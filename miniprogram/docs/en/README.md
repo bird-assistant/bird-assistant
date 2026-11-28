@@ -1,3 +1,5 @@
+> New [map reference boards and foldable navigation review](MAP-VISUAL-EXPLORATION.md) are ready. Runtime stays at 0.4.24 while references are selected.
+
 # Stable0.4.20 and reviewer/development candidate0.4.21
 
 28 November2026, Beijing time. **Keep0.4.20 as the upload checkpoint.** The user said they intend to upload; the console upload itself was not verified here. Frozen copies are `release/experience-0.4.20`. The existing `fix/recognition-acceptance-0.4.7` runtime stays0.4.20. New work is separate on **`feat/engineering-review-0.4.21`** in both owned repositories; this is the morning review candidate, not an automatic experience replacement. Team PR#30 and earlier0.4.18 remain intact.

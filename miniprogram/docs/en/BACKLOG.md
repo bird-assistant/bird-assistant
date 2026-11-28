@@ -1,3 +1,18 @@
+# Current review: new map references and foldable hierarchy
+
+29 November 2026. The app remains **0.4.24**. [New visual boards and navigation rules](MAP-VISUAL-EXPLORATION.md) are ready for choosing the planner and detail composition. 01 is photo-led, 02 map-led, 03 optional dark; white remains the default. The previous fixed left-controls/right-map home proposal is superseded by the user's full-map requirement. New overlays are proposed, not implemented.
+
+Completed source-layout review: 417 labelled phone/window scenarios × 23 states = 9,591 cases, with no detected geometry violations. [The audit report](PHONE-REVIEW-2026-11-29.md) separates measured source geometry, design changes and native-device gaps. This is not worldwide all-phone certification. Runtime update commands still target the existing standalone directory in [0.4.24](MAP-0.4.24.md).
+
+| ID | Current state | Next action |
+| --- | --- | --- |
+| R135 | 01 selected for planner and both detail pages | Implement the planner first against 01, then review details |
+| R136 | Full-map ownership and shared auxiliary-slot requirements recorded | Implement right drawer / shared bird-record slot after review |
+| R137 | Broader device matrix and primary-source register added | Review audit findings; retain unknown native windows explicitly |
+| R138 | Short-window filter collapse proposed | Pull/tap to reveal filters; retain vertical locate/bookmark actions |
+
+---
+
 # Current: 0.4.24 — map destinations and phone/foldable layouts
 
 29 November 2026. Stay on `feat/map-b-round-1`; [team draft PR #34](https://github.com/bird-assistant/bird-assistant/pull/34) advances to 0.4.24. Baguette accepted the first map's detached search/card composition and confirmed its simulator match. This round adds preview locating/drag feedback, observation/species/planner visuals and phone/foldable window handling.

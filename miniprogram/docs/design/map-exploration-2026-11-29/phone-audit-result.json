@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-29",
+  "runtimeVersion": "0.4.24",
+  "runtimeSourceCommit": "2abba2c6035a77af50cb7f82a21214c7d9243804",
+  "baselineSourceTree": "a695a31f39d5af2b901b747cf5726b3e9ece367f",
+  "cases": 9591,
+  "profiles": 417,
+  "states": 23,
+  "complete": true,
+  "exactManifestCoverage": true,
+  "geometryCheckPassed": true,
+  "failures": [],
+  "nativeHardwareAcceptance": false,
+  "generatedConceptAcceptance": false,
+  "byEvidence": {
+    "previous-review-window": 38,
+    "browser-descriptor-not-wechat": 102,
+    "published-harmony-vp-not-wechat": 13,
+    "synthetic-window-envelope": 252,
+    "synthetic-safe-area": 12
+  },
+  "shards": [
+    {
+      "shard": "1/4",
+      "cases": 2398,
+      "failures": 0
+    },
+    {
+      "shard": "2/4",
+      "cases": 2398,
+      "failures": 0
+    },
+    {
+      "shard": "3/4",
+      "cases": 2398,
+      "failures": 0
+    },
+    {
+      "shard": "4/4",
+      "cases": 2397,
+      "failures": 0
+    }
+  ],
+  "matrixSha256": "365262cf218955ff5d8959488c24c88415df7b21d35625efc8ce8b99a09926ae",
+  "manifestSha256": "47b26c18db710b943af228257465502ed386aa23698adaa90fcf31e137addc5c",
+  "browserHarness": "Chromium source projection, 4 independent shards, browser recycled every 100 cases. The earlier single-browser run crashed and was discarded.",
+  "scope": "Current WXML/WXSS only. Checks horizontal overflow, close shape, modal bounds, toolbar margins, map attribution separation, preview/locate separation, minimum preview/planner type, photo actions, wide columns and page scrolling.",
+  "openDesignFindings": [
+    "Current fixed-left-pane wide map is superseded by proposed full-map home.",
+    "Short-window filters still occupy permanent height and compact controls are not yet the requested vertical pair.",
+    "Planner/bird/observation visual direction awaits reference selection.",
+    "Generated concepts, real device/hinge/host behavior, all-world device catalogue and unmeasured WeChat windows are not certified."
+  ]
+}

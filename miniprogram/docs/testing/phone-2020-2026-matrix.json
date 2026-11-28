@@ -1,0 +1,3776 @@
+{
+  "asOf": "2026-11-29",
+  "runtimeVersion": "0.4.24",
+  "playwrightVersion": "1.62.0",
+  "scope": "Current map and destinations; iPads excluded. Model browser descriptors span the 2020–2026 review period but are not an exhaustive worldwide SKU inventory.",
+  "limits": "Published hardware pixels, HarmonyOS vp, browser viewport and actual WeChat app window are different evidence. Native SDK, hinges, cameras and WeChat cover-screen availability are not emulated.",
+  "profiles": [
+    {
+      "name": "iPhone 12/13 mini",
+      "width": 375,
+      "height": 812,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-mini",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 12/13 (Pro)",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 12/13 Pro Max",
+      "width": 428,
+      "height": 926,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-pro-max",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 14/15 Pro Max",
+      "width": 430,
+      "height": 932,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-14-15-pro-max",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 16",
+      "width": 393,
+      "height": 852,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-16",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 17",
+      "width": 402,
+      "height": 874,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-17",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "Pixel 9",
+      "width": 412,
+      "height": 923,
+      "dpr": 2.625,
+      "source": "user DevTools device-list screenshot",
+      "id": "pixel-9",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "Pixel 9 Pro",
+      "width": 410,
+      "height": 914,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "pixel-9-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate 80",
+      "width": 366,
+      "height": 809,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-80",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate 70 Pro",
+      "width": 376,
+      "height": 809,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-70-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura 80 Pro",
+      "width": 365,
+      "height": 814,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-80-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI nova 13",
+      "width": 361,
+      "height": 804,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-nova-13",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI nova 14 Ultra",
+      "width": 363,
+      "height": 817,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-nova-14-ultra",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pocket 2",
+      "width": 364,
+      "height": 861,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pocket-2",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X inner",
+      "width": 440,
+      "height": 707,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X outer",
+      "width": 327,
+      "height": 327,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-outer",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X Max inner",
+      "width": 940,
+      "height": 666,
+      "dpr": 2.75,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-max-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X Max outer",
+      "width": 460,
+      "height": 672,
+      "dpr": 2.75,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-max-outer",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate X6 inner",
+      "width": 717,
+      "height": 781,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-x6-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate X6 outer",
+      "width": 346,
+      "height": 781,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-x6-outer",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "Custom narrow boundary",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "source": "boundary test",
+      "id": "custom-narrow-boundary",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "Custom short boundary",
+      "width": 375,
+      "height": 600,
+      "dpr": 2,
+      "source": "boundary test",
+      "id": "custom-short-boundary",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "samsung-cover-narrow",
+      "name": "Samsung-style narrow cover window",
+      "width": 320,
+      "height": 780,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "samsung-flip-open",
+      "name": "Samsung-style flip phone open window",
+      "width": 360,
+      "height": 800,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "samsung-fold-open",
+      "name": "Samsung-style unfolded window",
+      "width": 690,
+      "height": 790,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "samsung-fold-landscape",
+      "name": "Samsung-style unfolded landscape window",
+      "width": 900,
+      "height": 650,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "samsung-multiwindow",
+      "name": "Samsung-style multiwindow",
+      "width": 360,
+      "height": 650,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "huawei-trifold-cover",
+      "name": "Huawei-style trifold cover window",
+      "width": 360,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "huawei-trifold-two",
+      "name": "Huawei-style trifold two-panel window",
+      "width": 720,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "huawei-trifold-three",
+      "name": "Huawei-style trifold expanded window",
+      "width": 1080,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "huawei-trifold-wide",
+      "name": "Huawei-style trifold landscape window",
+      "width": 1200,
+      "height": 680,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "fold-split-narrow",
+      "name": "Foldable narrow split window",
+      "width": 320,
+      "height": 680,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "map-rail-before",
+      "name": "Map rail boundary below",
+      "width": 679,
+      "height": 780,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "map-rail-at",
+      "name": "Map rail boundary at",
+      "width": 680,
+      "height": 780,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "trip-columns-before",
+      "name": "Trip columns boundary below",
+      "width": 719,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "trip-columns-at",
+      "name": "Trip columns boundary at",
+      "width": 720,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "iphone-safe-area",
+      "name": "iPhone-shaped window with 34px bottom-safe-area stress",
+      "width": 393,
+      "height": 852,
+      "dpr": 3,
+      "safeBottom": 34,
+      "source": "Synthetic safe-area stress scenario; not a measured phone viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "android-safe-area",
+      "name": "Android-shaped window with 24px bottom-safe-area stress",
+      "width": 365,
+      "height": 814,
+      "dpr": 3,
+      "safeBottom": 24,
+      "source": "Synthetic safe-area stress scenario; not a measured phone viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "pw-galaxy-s24-portrait",
+      "name": "Galaxy S24 browser portrait",
+      "width": 360,
+      "height": 780,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-s24-landscape",
+      "name": "Galaxy S24 browser landscape",
+      "width": 780,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-a55-portrait",
+      "name": "Galaxy A55 browser portrait",
+      "width": 480,
+      "height": 1040,
+      "dpr": 2.25,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-a55-landscape",
+      "name": "Galaxy A55 browser landscape",
+      "width": 1040,
+      "height": 480,
+      "dpr": 2.25,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-6-portrait",
+      "name": "Galaxy Z Fold 6 browser portrait",
+      "width": 928,
+      "height": 1004,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-6-landscape",
+      "name": "Galaxy Z Fold 6 browser landscape",
+      "width": 1004,
+      "height": 928,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-6-cover-portrait",
+      "name": "Galaxy Z Fold 6 Cover browser portrait",
+      "width": 484,
+      "height": 1112,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-6-cover-landscape",
+      "name": "Galaxy Z Fold 6 Cover browser landscape",
+      "width": 1112,
+      "height": 484,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-7-portrait",
+      "name": "Galaxy Z Fold 7 browser portrait",
+      "width": 984,
+      "height": 1016,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-7-landscape",
+      "name": "Galaxy Z Fold 7 browser landscape",
+      "width": 1016,
+      "height": 984,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-7-cover-portrait",
+      "name": "Galaxy Z Fold 7 Cover browser portrait",
+      "width": 360,
+      "height": 764,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-fold-7-cover-landscape",
+      "name": "Galaxy Z Fold 7 Cover browser landscape",
+      "width": 764,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-6-portrait",
+      "name": "Galaxy Z Flip 6 browser portrait",
+      "width": 360,
+      "height": 804,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-6-landscape",
+      "name": "Galaxy Z Flip 6 browser landscape",
+      "width": 804,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-6-cover-portrait",
+      "name": "Galaxy Z Flip 6 Cover browser portrait",
+      "width": 360,
+      "height": 298,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-6-cover-landscape",
+      "name": "Galaxy Z Flip 6 Cover browser landscape",
+      "width": 298,
+      "height": 360,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-7-portrait",
+      "name": "Galaxy Z Flip 7 browser portrait",
+      "width": 360,
+      "height": 764,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-7-landscape",
+      "name": "Galaxy Z Flip 7 browser landscape",
+      "width": 764,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-7-cover-portrait",
+      "name": "Galaxy Z Flip 7 Cover browser portrait",
+      "width": 474,
+      "height": 448,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-galaxy-z-flip-7-cover-landscape",
+      "name": "Galaxy Z Flip 7 Cover browser landscape",
+      "width": 448,
+      "height": 474,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-se-3rd-gen-portrait",
+      "name": "iPhone SE (3rd gen) browser portrait",
+      "width": 375,
+      "height": 667,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-se-3rd-gen-landscape",
+      "name": "iPhone SE (3rd gen) browser landscape",
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-portrait",
+      "name": "iPhone 12 browser portrait",
+      "width": 390,
+      "height": 664,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-landscape",
+      "name": "iPhone 12 browser landscape",
+      "width": 664,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-pro-portrait",
+      "name": "iPhone 12 Pro browser portrait",
+      "width": 390,
+      "height": 664,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-pro-landscape",
+      "name": "iPhone 12 Pro browser landscape",
+      "width": 664,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-pro-max-portrait",
+      "name": "iPhone 12 Pro Max browser portrait",
+      "width": 428,
+      "height": 746,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-pro-max-landscape",
+      "name": "iPhone 12 Pro Max browser landscape",
+      "width": 746,
+      "height": 428,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-mini-portrait",
+      "name": "iPhone 12 Mini browser portrait",
+      "width": 375,
+      "height": 629,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-12-mini-landscape",
+      "name": "iPhone 12 Mini browser landscape",
+      "width": 629,
+      "height": 375,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-portrait",
+      "name": "iPhone 13 browser portrait",
+      "width": 390,
+      "height": 664,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-landscape",
+      "name": "iPhone 13 browser landscape",
+      "width": 664,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-pro-portrait",
+      "name": "iPhone 13 Pro browser portrait",
+      "width": 390,
+      "height": 664,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-pro-landscape",
+      "name": "iPhone 13 Pro browser landscape",
+      "width": 664,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-pro-max-portrait",
+      "name": "iPhone 13 Pro Max browser portrait",
+      "width": 428,
+      "height": 746,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-pro-max-landscape",
+      "name": "iPhone 13 Pro Max browser landscape",
+      "width": 746,
+      "height": 428,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-mini-portrait",
+      "name": "iPhone 13 Mini browser portrait",
+      "width": 375,
+      "height": 629,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-13-mini-landscape",
+      "name": "iPhone 13 Mini browser landscape",
+      "width": 629,
+      "height": 375,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-portrait",
+      "name": "iPhone 14 browser portrait",
+      "width": 390,
+      "height": 664,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-landscape",
+      "name": "iPhone 14 browser landscape",
+      "width": 664,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-plus-portrait",
+      "name": "iPhone 14 Plus browser portrait",
+      "width": 428,
+      "height": 746,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-plus-landscape",
+      "name": "iPhone 14 Plus browser landscape",
+      "width": 746,
+      "height": 428,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-pro-portrait",
+      "name": "iPhone 14 Pro browser portrait",
+      "width": 393,
+      "height": 660,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-pro-landscape",
+      "name": "iPhone 14 Pro browser landscape",
+      "width": 660,
+      "height": 393,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-pro-max-portrait",
+      "name": "iPhone 14 Pro Max browser portrait",
+      "width": 430,
+      "height": 740,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-14-pro-max-landscape",
+      "name": "iPhone 14 Pro Max browser landscape",
+      "width": 740,
+      "height": 430,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-portrait",
+      "name": "iPhone 15 browser portrait",
+      "width": 393,
+      "height": 659,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-landscape",
+      "name": "iPhone 15 browser landscape",
+      "width": 659,
+      "height": 393,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-plus-portrait",
+      "name": "iPhone 15 Plus browser portrait",
+      "width": 430,
+      "height": 739,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-plus-landscape",
+      "name": "iPhone 15 Plus browser landscape",
+      "width": 739,
+      "height": 430,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-pro-portrait",
+      "name": "iPhone 15 Pro browser portrait",
+      "width": 393,
+      "height": 659,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-pro-landscape",
+      "name": "iPhone 15 Pro browser landscape",
+      "width": 659,
+      "height": 393,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-pro-max-portrait",
+      "name": "iPhone 15 Pro Max browser portrait",
+      "width": 430,
+      "height": 739,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-15-pro-max-landscape",
+      "name": "iPhone 15 Pro Max browser landscape",
+      "width": 739,
+      "height": 430,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-portrait",
+      "name": "iPhone 16 browser portrait",
+      "width": 393,
+      "height": 659,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-landscape",
+      "name": "iPhone 16 browser landscape",
+      "width": 659,
+      "height": 393,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-plus-portrait",
+      "name": "iPhone 16 Plus browser portrait",
+      "width": 430,
+      "height": 739,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-plus-landscape",
+      "name": "iPhone 16 Plus browser landscape",
+      "width": 739,
+      "height": 430,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-pro-portrait",
+      "name": "iPhone 16 Pro browser portrait",
+      "width": 402,
+      "height": 681,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-pro-landscape",
+      "name": "iPhone 16 Pro browser landscape",
+      "width": 681,
+      "height": 402,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-pro-max-portrait",
+      "name": "iPhone 16 Pro Max browser portrait",
+      "width": 440,
+      "height": 763,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16-pro-max-landscape",
+      "name": "iPhone 16 Pro Max browser landscape",
+      "width": 763,
+      "height": 440,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16e-portrait",
+      "name": "iPhone 16e browser portrait",
+      "width": 390,
+      "height": 651,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-16e-landscape",
+      "name": "iPhone 16e browser landscape",
+      "width": 651,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-portrait",
+      "name": "iPhone 17 browser portrait",
+      "width": 402,
+      "height": 681,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-landscape",
+      "name": "iPhone 17 browser landscape",
+      "width": 681,
+      "height": 402,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-air-portrait",
+      "name": "iPhone Air browser portrait",
+      "width": 420,
+      "height": 719,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-air-landscape",
+      "name": "iPhone Air browser landscape",
+      "width": 719,
+      "height": 420,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-pro-portrait",
+      "name": "iPhone 17 Pro browser portrait",
+      "width": 402,
+      "height": 681,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-pro-landscape",
+      "name": "iPhone 17 Pro browser landscape",
+      "width": 681,
+      "height": 402,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-pro-max-portrait",
+      "name": "iPhone 17 Pro Max browser portrait",
+      "width": 440,
+      "height": 763,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17-pro-max-landscape",
+      "name": "iPhone 17 Pro Max browser landscape",
+      "width": 763,
+      "height": 440,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17e-portrait",
+      "name": "iPhone 17e browser portrait",
+      "width": 390,
+      "height": 651,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-iphone-17e-landscape",
+      "name": "iPhone 17e browser landscape",
+      "width": 651,
+      "height": 390,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-4a-5g-portrait",
+      "name": "Pixel 4a (5G) browser portrait",
+      "width": 412,
+      "height": 765,
+      "dpr": 2.63,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-4a-5g-landscape",
+      "name": "Pixel 4a (5G) browser landscape",
+      "width": 765,
+      "height": 412,
+      "dpr": 2.63,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-5-portrait",
+      "name": "Pixel 5 browser portrait",
+      "width": 393,
+      "height": 727,
+      "dpr": 2.75,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-5-landscape",
+      "name": "Pixel 5 browser landscape",
+      "width": 727,
+      "height": 393,
+      "dpr": 2.75,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-6-portrait",
+      "name": "Pixel 6 browser portrait",
+      "width": 412,
+      "height": 839,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-6-landscape",
+      "name": "Pixel 6 browser landscape",
+      "width": 839,
+      "height": 412,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-6-pro-portrait",
+      "name": "Pixel 6 Pro browser portrait",
+      "width": 412,
+      "height": 816,
+      "dpr": 3.5,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-6-pro-landscape",
+      "name": "Pixel 6 Pro browser landscape",
+      "width": 816,
+      "height": 412,
+      "dpr": 3.5,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-7-portrait",
+      "name": "Pixel 7 browser portrait",
+      "width": 412,
+      "height": 839,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-7-landscape",
+      "name": "Pixel 7 browser landscape",
+      "width": 839,
+      "height": 412,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-7-pro-portrait",
+      "name": "Pixel 7 Pro browser portrait",
+      "width": 412,
+      "height": 816,
+      "dpr": 3.5,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-7-pro-landscape",
+      "name": "Pixel 7 Pro browser landscape",
+      "width": 816,
+      "height": 412,
+      "dpr": 3.5,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-8-portrait",
+      "name": "Pixel 8 browser portrait",
+      "width": 412,
+      "height": 839,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-8-landscape",
+      "name": "Pixel 8 browser landscape",
+      "width": 839,
+      "height": 412,
+      "dpr": 2.625,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-8-pro-portrait",
+      "name": "Pixel 8 Pro browser portrait",
+      "width": 448,
+      "height": 921,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-8-pro-landscape",
+      "name": "Pixel 8 Pro browser landscape",
+      "width": 921,
+      "height": 448,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-portrait",
+      "name": "Pixel 9 browser portrait",
+      "width": 360,
+      "height": 732,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-landscape",
+      "name": "Pixel 9 browser landscape",
+      "width": 732,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-pro-portrait",
+      "name": "Pixel 9 Pro browser portrait",
+      "width": 427,
+      "height": 876,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-pro-landscape",
+      "name": "Pixel 9 Pro browser landscape",
+      "width": 876,
+      "height": 427,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-pro-xl-portrait",
+      "name": "Pixel 9 Pro XL browser portrait",
+      "width": 448,
+      "height": 921,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-9-pro-xl-landscape",
+      "name": "Pixel 9 Pro XL browser landscape",
+      "width": 921,
+      "height": 448,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-portrait",
+      "name": "Pixel 10 browser portrait",
+      "width": 360,
+      "height": 732,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-landscape",
+      "name": "Pixel 10 browser landscape",
+      "width": 732,
+      "height": 360,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-pro-portrait",
+      "name": "Pixel 10 Pro browser portrait",
+      "width": 427,
+      "height": 876,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-pro-landscape",
+      "name": "Pixel 10 Pro browser landscape",
+      "width": 876,
+      "height": 427,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-pro-xl-portrait",
+      "name": "Pixel 10 Pro XL browser portrait",
+      "width": 448,
+      "height": 921,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "pw-pixel-10-pro-xl-landscape",
+      "name": "Pixel 10 Pro XL browser landscape",
+      "width": 921,
+      "height": 448,
+      "dpr": 3,
+      "evidence": "browser-descriptor-not-wechat",
+      "source": "Microsoft Playwright 1.62.0 devices; https://playwright.dev/python/docs/emulation#devices"
+    },
+    {
+      "id": "published-huawei-mate-60",
+      "name": "Huawei Mate 60 published logical size",
+      "width": 374,
+      "height": 826,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-60-pro",
+      "name": "Huawei Mate 60 Pro published logical size",
+      "width": 388,
+      "height": 836,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-70",
+      "name": "Huawei Mate 70 published logical size",
+      "width": 374,
+      "height": 826,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-70-pro",
+      "name": "Huawei Mate 70 Pro published logical size",
+      "width": 376,
+      "height": 810,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-pura-70",
+      "name": "Huawei Pura 70 published logical size",
+      "width": 358,
+      "height": 788,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-pura-70-pro",
+      "name": "Huawei Pura 70 Pro published logical size",
+      "width": 360,
+      "height": 812,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-x5-cover",
+      "name": "Huawei Mate X5 cover published logical size",
+      "width": 346,
+      "height": 802,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-x5-unfolded",
+      "name": "Huawei Mate X5 unfolded published logical size",
+      "width": 712,
+      "height": 798,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-xt-one-panel",
+      "name": "Huawei Mate XT one panel published logical size",
+      "width": 350,
+      "height": 776,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-xt-two-panels",
+      "name": "Huawei Mate XT two panels published logical size",
+      "width": 712,
+      "height": 776,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-mate-xt-three-panels",
+      "name": "Huawei Mate XT three panels published logical size",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-pura-x-cover",
+      "name": "Huawei Pura X cover published logical size",
+      "width": 326,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "published-huawei-pura-x-unfolded",
+      "name": "Huawei Pura X unfolded published logical size",
+      "width": 440,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "envelope-280-326",
+      "name": "Synthetic window 280 × 326",
+      "width": 280,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-400",
+      "name": "Synthetic window 280 × 400",
+      "width": 280,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-480",
+      "name": "Synthetic window 280 × 480",
+      "width": 280,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-568",
+      "name": "Synthetic window 280 × 568",
+      "width": 280,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-650",
+      "name": "Synthetic window 280 × 650",
+      "width": 280,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-706",
+      "name": "Synthetic window 280 × 706",
+      "width": 280,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-780",
+      "name": "Synthetic window 280 × 780",
+      "width": 280,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-844",
+      "name": "Synthetic window 280 × 844",
+      "width": 280,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-280-932",
+      "name": "Synthetic window 280 × 932",
+      "width": 280,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-326",
+      "name": "Synthetic window 300 × 326",
+      "width": 300,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-400",
+      "name": "Synthetic window 300 × 400",
+      "width": 300,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-480",
+      "name": "Synthetic window 300 × 480",
+      "width": 300,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-568",
+      "name": "Synthetic window 300 × 568",
+      "width": 300,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-650",
+      "name": "Synthetic window 300 × 650",
+      "width": 300,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-706",
+      "name": "Synthetic window 300 × 706",
+      "width": 300,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-780",
+      "name": "Synthetic window 300 × 780",
+      "width": 300,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-844",
+      "name": "Synthetic window 300 × 844",
+      "width": 300,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-300-932",
+      "name": "Synthetic window 300 × 932",
+      "width": 300,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-326",
+      "name": "Synthetic window 320 × 326",
+      "width": 320,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-400",
+      "name": "Synthetic window 320 × 400",
+      "width": 320,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-480",
+      "name": "Synthetic window 320 × 480",
+      "width": 320,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-568",
+      "name": "Synthetic window 320 × 568",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-650",
+      "name": "Synthetic window 320 × 650",
+      "width": 320,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-706",
+      "name": "Synthetic window 320 × 706",
+      "width": 320,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-780",
+      "name": "Synthetic window 320 × 780",
+      "width": 320,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-844",
+      "name": "Synthetic window 320 × 844",
+      "width": 320,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-320-932",
+      "name": "Synthetic window 320 × 932",
+      "width": 320,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-326",
+      "name": "Synthetic window 326 × 326",
+      "width": 326,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-400",
+      "name": "Synthetic window 326 × 400",
+      "width": 326,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-480",
+      "name": "Synthetic window 326 × 480",
+      "width": 326,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-568",
+      "name": "Synthetic window 326 × 568",
+      "width": 326,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-650",
+      "name": "Synthetic window 326 × 650",
+      "width": 326,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-706",
+      "name": "Synthetic window 326 × 706",
+      "width": 326,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-780",
+      "name": "Synthetic window 326 × 780",
+      "width": 326,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-844",
+      "name": "Synthetic window 326 × 844",
+      "width": 326,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-326-932",
+      "name": "Synthetic window 326 × 932",
+      "width": 326,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-326",
+      "name": "Synthetic window 340 × 326",
+      "width": 340,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-400",
+      "name": "Synthetic window 340 × 400",
+      "width": 340,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-480",
+      "name": "Synthetic window 340 × 480",
+      "width": 340,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-568",
+      "name": "Synthetic window 340 × 568",
+      "width": 340,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-650",
+      "name": "Synthetic window 340 × 650",
+      "width": 340,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-706",
+      "name": "Synthetic window 340 × 706",
+      "width": 340,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-780",
+      "name": "Synthetic window 340 × 780",
+      "width": 340,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-844",
+      "name": "Synthetic window 340 × 844",
+      "width": 340,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-340-932",
+      "name": "Synthetic window 340 × 932",
+      "width": 340,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-326",
+      "name": "Synthetic window 360 × 326",
+      "width": 360,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-400",
+      "name": "Synthetic window 360 × 400",
+      "width": 360,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-480",
+      "name": "Synthetic window 360 × 480",
+      "width": 360,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-568",
+      "name": "Synthetic window 360 × 568",
+      "width": 360,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-650",
+      "name": "Synthetic window 360 × 650",
+      "width": 360,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-706",
+      "name": "Synthetic window 360 × 706",
+      "width": 360,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-780",
+      "name": "Synthetic window 360 × 780",
+      "width": 360,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-844",
+      "name": "Synthetic window 360 × 844",
+      "width": 360,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-360-932",
+      "name": "Synthetic window 360 × 932",
+      "width": 360,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-326",
+      "name": "Synthetic window 375 × 326",
+      "width": 375,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-400",
+      "name": "Synthetic window 375 × 400",
+      "width": 375,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-480",
+      "name": "Synthetic window 375 × 480",
+      "width": 375,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-568",
+      "name": "Synthetic window 375 × 568",
+      "width": 375,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-650",
+      "name": "Synthetic window 375 × 650",
+      "width": 375,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-706",
+      "name": "Synthetic window 375 × 706",
+      "width": 375,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-780",
+      "name": "Synthetic window 375 × 780",
+      "width": 375,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-844",
+      "name": "Synthetic window 375 × 844",
+      "width": 375,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-375-932",
+      "name": "Synthetic window 375 × 932",
+      "width": 375,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-326",
+      "name": "Synthetic window 390 × 326",
+      "width": 390,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-400",
+      "name": "Synthetic window 390 × 400",
+      "width": 390,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-480",
+      "name": "Synthetic window 390 × 480",
+      "width": 390,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-568",
+      "name": "Synthetic window 390 × 568",
+      "width": 390,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-650",
+      "name": "Synthetic window 390 × 650",
+      "width": 390,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-706",
+      "name": "Synthetic window 390 × 706",
+      "width": 390,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-780",
+      "name": "Synthetic window 390 × 780",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-844",
+      "name": "Synthetic window 390 × 844",
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-390-932",
+      "name": "Synthetic window 390 × 932",
+      "width": 390,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-326",
+      "name": "Synthetic window 412 × 326",
+      "width": 412,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-400",
+      "name": "Synthetic window 412 × 400",
+      "width": 412,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-480",
+      "name": "Synthetic window 412 × 480",
+      "width": 412,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-568",
+      "name": "Synthetic window 412 × 568",
+      "width": 412,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-650",
+      "name": "Synthetic window 412 × 650",
+      "width": 412,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-706",
+      "name": "Synthetic window 412 × 706",
+      "width": 412,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-780",
+      "name": "Synthetic window 412 × 780",
+      "width": 412,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-844",
+      "name": "Synthetic window 412 × 844",
+      "width": 412,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-412-932",
+      "name": "Synthetic window 412 × 932",
+      "width": 412,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-326",
+      "name": "Synthetic window 440 × 326",
+      "width": 440,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-400",
+      "name": "Synthetic window 440 × 400",
+      "width": 440,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-480",
+      "name": "Synthetic window 440 × 480",
+      "width": 440,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-568",
+      "name": "Synthetic window 440 × 568",
+      "width": 440,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-650",
+      "name": "Synthetic window 440 × 650",
+      "width": 440,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-706",
+      "name": "Synthetic window 440 × 706",
+      "width": 440,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-780",
+      "name": "Synthetic window 440 × 780",
+      "width": 440,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-844",
+      "name": "Synthetic window 440 × 844",
+      "width": 440,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-440-932",
+      "name": "Synthetic window 440 × 932",
+      "width": 440,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-326",
+      "name": "Synthetic window 460 × 326",
+      "width": 460,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-400",
+      "name": "Synthetic window 460 × 400",
+      "width": 460,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-480",
+      "name": "Synthetic window 460 × 480",
+      "width": 460,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-568",
+      "name": "Synthetic window 460 × 568",
+      "width": 460,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-650",
+      "name": "Synthetic window 460 × 650",
+      "width": 460,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-706",
+      "name": "Synthetic window 460 × 706",
+      "width": 460,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-780",
+      "name": "Synthetic window 460 × 780",
+      "width": 460,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-844",
+      "name": "Synthetic window 460 × 844",
+      "width": 460,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-460-932",
+      "name": "Synthetic window 460 × 932",
+      "width": 460,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-326",
+      "name": "Synthetic window 540 × 326",
+      "width": 540,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-400",
+      "name": "Synthetic window 540 × 400",
+      "width": 540,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-480",
+      "name": "Synthetic window 540 × 480",
+      "width": 540,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-568",
+      "name": "Synthetic window 540 × 568",
+      "width": 540,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-650",
+      "name": "Synthetic window 540 × 650",
+      "width": 540,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-706",
+      "name": "Synthetic window 540 × 706",
+      "width": 540,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-780",
+      "name": "Synthetic window 540 × 780",
+      "width": 540,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-844",
+      "name": "Synthetic window 540 × 844",
+      "width": 540,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-540-932",
+      "name": "Synthetic window 540 × 932",
+      "width": 540,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-326",
+      "name": "Synthetic window 600 × 326",
+      "width": 600,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-400",
+      "name": "Synthetic window 600 × 400",
+      "width": 600,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-480",
+      "name": "Synthetic window 600 × 480",
+      "width": 600,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-568",
+      "name": "Synthetic window 600 × 568",
+      "width": 600,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-650",
+      "name": "Synthetic window 600 × 650",
+      "width": 600,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-706",
+      "name": "Synthetic window 600 × 706",
+      "width": 600,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-780",
+      "name": "Synthetic window 600 × 780",
+      "width": 600,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-844",
+      "name": "Synthetic window 600 × 844",
+      "width": 600,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-600-932",
+      "name": "Synthetic window 600 × 932",
+      "width": 600,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-326",
+      "name": "Synthetic window 640 × 326",
+      "width": 640,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-400",
+      "name": "Synthetic window 640 × 400",
+      "width": 640,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-480",
+      "name": "Synthetic window 640 × 480",
+      "width": 640,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-568",
+      "name": "Synthetic window 640 × 568",
+      "width": 640,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-650",
+      "name": "Synthetic window 640 × 650",
+      "width": 640,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-706",
+      "name": "Synthetic window 640 × 706",
+      "width": 640,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-780",
+      "name": "Synthetic window 640 × 780",
+      "width": 640,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-844",
+      "name": "Synthetic window 640 × 844",
+      "width": 640,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-640-932",
+      "name": "Synthetic window 640 × 932",
+      "width": 640,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-326",
+      "name": "Synthetic window 679 × 326",
+      "width": 679,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-400",
+      "name": "Synthetic window 679 × 400",
+      "width": 679,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-480",
+      "name": "Synthetic window 679 × 480",
+      "width": 679,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-568",
+      "name": "Synthetic window 679 × 568",
+      "width": 679,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-650",
+      "name": "Synthetic window 679 × 650",
+      "width": 679,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-706",
+      "name": "Synthetic window 679 × 706",
+      "width": 679,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-780",
+      "name": "Synthetic window 679 × 780",
+      "width": 679,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-844",
+      "name": "Synthetic window 679 × 844",
+      "width": 679,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-679-932",
+      "name": "Synthetic window 679 × 932",
+      "width": 679,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-326",
+      "name": "Synthetic window 680 × 326",
+      "width": 680,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-400",
+      "name": "Synthetic window 680 × 400",
+      "width": 680,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-480",
+      "name": "Synthetic window 680 × 480",
+      "width": 680,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-568",
+      "name": "Synthetic window 680 × 568",
+      "width": 680,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-650",
+      "name": "Synthetic window 680 × 650",
+      "width": 680,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-706",
+      "name": "Synthetic window 680 × 706",
+      "width": 680,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-780",
+      "name": "Synthetic window 680 × 780",
+      "width": 680,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-844",
+      "name": "Synthetic window 680 × 844",
+      "width": 680,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-680-932",
+      "name": "Synthetic window 680 × 932",
+      "width": 680,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-326",
+      "name": "Synthetic window 681 × 326",
+      "width": 681,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-400",
+      "name": "Synthetic window 681 × 400",
+      "width": 681,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-480",
+      "name": "Synthetic window 681 × 480",
+      "width": 681,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-568",
+      "name": "Synthetic window 681 × 568",
+      "width": 681,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-650",
+      "name": "Synthetic window 681 × 650",
+      "width": 681,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-706",
+      "name": "Synthetic window 681 × 706",
+      "width": 681,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-780",
+      "name": "Synthetic window 681 × 780",
+      "width": 681,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-844",
+      "name": "Synthetic window 681 × 844",
+      "width": 681,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-681-932",
+      "name": "Synthetic window 681 × 932",
+      "width": 681,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-326",
+      "name": "Synthetic window 699 × 326",
+      "width": 699,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-400",
+      "name": "Synthetic window 699 × 400",
+      "width": 699,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-480",
+      "name": "Synthetic window 699 × 480",
+      "width": 699,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-568",
+      "name": "Synthetic window 699 × 568",
+      "width": 699,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-650",
+      "name": "Synthetic window 699 × 650",
+      "width": 699,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-706",
+      "name": "Synthetic window 699 × 706",
+      "width": 699,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-780",
+      "name": "Synthetic window 699 × 780",
+      "width": 699,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-844",
+      "name": "Synthetic window 699 × 844",
+      "width": 699,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-699-932",
+      "name": "Synthetic window 699 × 932",
+      "width": 699,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-326",
+      "name": "Synthetic window 700 × 326",
+      "width": 700,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-400",
+      "name": "Synthetic window 700 × 400",
+      "width": 700,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-480",
+      "name": "Synthetic window 700 × 480",
+      "width": 700,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-568",
+      "name": "Synthetic window 700 × 568",
+      "width": 700,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-650",
+      "name": "Synthetic window 700 × 650",
+      "width": 700,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-706",
+      "name": "Synthetic window 700 × 706",
+      "width": 700,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-780",
+      "name": "Synthetic window 700 × 780",
+      "width": 700,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-844",
+      "name": "Synthetic window 700 × 844",
+      "width": 700,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-700-932",
+      "name": "Synthetic window 700 × 932",
+      "width": 700,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-326",
+      "name": "Synthetic window 701 × 326",
+      "width": 701,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-400",
+      "name": "Synthetic window 701 × 400",
+      "width": 701,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-480",
+      "name": "Synthetic window 701 × 480",
+      "width": 701,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-568",
+      "name": "Synthetic window 701 × 568",
+      "width": 701,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-650",
+      "name": "Synthetic window 701 × 650",
+      "width": 701,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-706",
+      "name": "Synthetic window 701 × 706",
+      "width": 701,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-780",
+      "name": "Synthetic window 701 × 780",
+      "width": 701,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-844",
+      "name": "Synthetic window 701 × 844",
+      "width": 701,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-701-932",
+      "name": "Synthetic window 701 × 932",
+      "width": 701,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-326",
+      "name": "Synthetic window 719 × 326",
+      "width": 719,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-400",
+      "name": "Synthetic window 719 × 400",
+      "width": 719,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-480",
+      "name": "Synthetic window 719 × 480",
+      "width": 719,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-568",
+      "name": "Synthetic window 719 × 568",
+      "width": 719,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-650",
+      "name": "Synthetic window 719 × 650",
+      "width": 719,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-706",
+      "name": "Synthetic window 719 × 706",
+      "width": 719,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-780",
+      "name": "Synthetic window 719 × 780",
+      "width": 719,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-844",
+      "name": "Synthetic window 719 × 844",
+      "width": 719,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-719-932",
+      "name": "Synthetic window 719 × 932",
+      "width": 719,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-326",
+      "name": "Synthetic window 720 × 326",
+      "width": 720,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-400",
+      "name": "Synthetic window 720 × 400",
+      "width": 720,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-480",
+      "name": "Synthetic window 720 × 480",
+      "width": 720,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-568",
+      "name": "Synthetic window 720 × 568",
+      "width": 720,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-650",
+      "name": "Synthetic window 720 × 650",
+      "width": 720,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-706",
+      "name": "Synthetic window 720 × 706",
+      "width": 720,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-780",
+      "name": "Synthetic window 720 × 780",
+      "width": 720,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-844",
+      "name": "Synthetic window 720 × 844",
+      "width": 720,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-720-932",
+      "name": "Synthetic window 720 × 932",
+      "width": 720,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-326",
+      "name": "Synthetic window 721 × 326",
+      "width": 721,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-400",
+      "name": "Synthetic window 721 × 400",
+      "width": 721,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-480",
+      "name": "Synthetic window 721 × 480",
+      "width": 721,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-568",
+      "name": "Synthetic window 721 × 568",
+      "width": 721,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-650",
+      "name": "Synthetic window 721 × 650",
+      "width": 721,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-706",
+      "name": "Synthetic window 721 × 706",
+      "width": 721,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-780",
+      "name": "Synthetic window 721 × 780",
+      "width": 721,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-844",
+      "name": "Synthetic window 721 × 844",
+      "width": 721,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-721-932",
+      "name": "Synthetic window 721 × 932",
+      "width": 721,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-326",
+      "name": "Synthetic window 760 × 326",
+      "width": 760,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-400",
+      "name": "Synthetic window 760 × 400",
+      "width": 760,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-480",
+      "name": "Synthetic window 760 × 480",
+      "width": 760,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-568",
+      "name": "Synthetic window 760 × 568",
+      "width": 760,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-650",
+      "name": "Synthetic window 760 × 650",
+      "width": 760,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-706",
+      "name": "Synthetic window 760 × 706",
+      "width": 760,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-780",
+      "name": "Synthetic window 760 × 780",
+      "width": 760,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-844",
+      "name": "Synthetic window 760 × 844",
+      "width": 760,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-760-932",
+      "name": "Synthetic window 760 × 932",
+      "width": 760,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-326",
+      "name": "Synthetic window 940 × 326",
+      "width": 940,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-400",
+      "name": "Synthetic window 940 × 400",
+      "width": 940,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-480",
+      "name": "Synthetic window 940 × 480",
+      "width": 940,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-568",
+      "name": "Synthetic window 940 × 568",
+      "width": 940,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-650",
+      "name": "Synthetic window 940 × 650",
+      "width": 940,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-706",
+      "name": "Synthetic window 940 × 706",
+      "width": 940,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-780",
+      "name": "Synthetic window 940 × 780",
+      "width": 940,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-844",
+      "name": "Synthetic window 940 × 844",
+      "width": 940,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-940-932",
+      "name": "Synthetic window 940 × 932",
+      "width": 940,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-326",
+      "name": "Synthetic window 1080 × 326",
+      "width": 1080,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-400",
+      "name": "Synthetic window 1080 × 400",
+      "width": 1080,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-480",
+      "name": "Synthetic window 1080 × 480",
+      "width": 1080,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-568",
+      "name": "Synthetic window 1080 × 568",
+      "width": 1080,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-650",
+      "name": "Synthetic window 1080 × 650",
+      "width": 1080,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-706",
+      "name": "Synthetic window 1080 × 706",
+      "width": 1080,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-780",
+      "name": "Synthetic window 1080 × 780",
+      "width": 1080,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-844",
+      "name": "Synthetic window 1080 × 844",
+      "width": 1080,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1080-932",
+      "name": "Synthetic window 1080 × 932",
+      "width": 1080,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-326",
+      "name": "Synthetic window 1108 × 326",
+      "width": 1108,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-400",
+      "name": "Synthetic window 1108 × 400",
+      "width": 1108,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-480",
+      "name": "Synthetic window 1108 × 480",
+      "width": 1108,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-568",
+      "name": "Synthetic window 1108 × 568",
+      "width": 1108,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-650",
+      "name": "Synthetic window 1108 × 650",
+      "width": 1108,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-706",
+      "name": "Synthetic window 1108 × 706",
+      "width": 1108,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-780",
+      "name": "Synthetic window 1108 × 780",
+      "width": 1108,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-844",
+      "name": "Synthetic window 1108 × 844",
+      "width": 1108,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1108-932",
+      "name": "Synthetic window 1108 × 932",
+      "width": 1108,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-326",
+      "name": "Synthetic window 1200 × 326",
+      "width": 1200,
+      "height": 326,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-400",
+      "name": "Synthetic window 1200 × 400",
+      "width": 1200,
+      "height": 400,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-480",
+      "name": "Synthetic window 1200 × 480",
+      "width": 1200,
+      "height": 480,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-568",
+      "name": "Synthetic window 1200 × 568",
+      "width": 1200,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-650",
+      "name": "Synthetic window 1200 × 650",
+      "width": 1200,
+      "height": 650,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-706",
+      "name": "Synthetic window 1200 × 706",
+      "width": 1200,
+      "height": 706,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-780",
+      "name": "Synthetic window 1200 × 780",
+      "width": 1200,
+      "height": 780,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-844",
+      "name": "Synthetic window 1200 × 844",
+      "width": 1200,
+      "height": 844,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "envelope-1200-932",
+      "name": "Synthetic window 1200 × 932",
+      "width": 1200,
+      "height": 932,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "inset-320-568-24",
+      "name": "Safe-area stress 320 × 568 + 24",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-320-568-34",
+      "name": "Safe-area stress 320 × 568 + 34",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-360-780-24",
+      "name": "Safe-area stress 360 × 780 + 24",
+      "width": 360,
+      "height": 780,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-360-780-34",
+      "name": "Safe-area stress 360 × 780 + 34",
+      "width": 360,
+      "height": 780,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-390-844-24",
+      "name": "Safe-area stress 390 × 844 + 24",
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-390-844-34",
+      "name": "Safe-area stress 390 × 844 + 34",
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-440-706-24",
+      "name": "Safe-area stress 440 × 706 + 24",
+      "width": 440,
+      "height": 706,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-440-706-34",
+      "name": "Safe-area stress 440 × 706 + 34",
+      "width": 440,
+      "height": 706,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-712-776-24",
+      "name": "Safe-area stress 712 × 776 + 24",
+      "width": 712,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-712-776-34",
+      "name": "Safe-area stress 712 × 776 + 34",
+      "width": 712,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-1108-776-24",
+      "name": "Safe-area stress 1108 × 776 + 24",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-1108-776-34",
+      "name": "Safe-area stress 1108 × 776 + 34",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    }
+  ]
+}

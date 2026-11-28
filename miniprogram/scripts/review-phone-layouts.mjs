@@ -127,7 +127,8 @@ const hub=defaults('field/hub/index'),social=defaults('field/social/index'),note
 const catalogue=require(resolve(root,'.test-build/services/guide-shelf.js'));
 const journalModel=require(resolve(root,'.test-build/services/journal-model.js')),thumbnail=require(resolve(root,'.test-build/services/journal-thumbnail.js'));
 const demoJournal=journalModel.makeJournal([0,1,2,3].map(i=>({id:'p'+i,src:'/assets/samples/field-'+i+'.png',label:'片段 '+(i+1),notes:'',sample:true,selected:true})), '雪枝与绿影中的两只鸟');demoJournal.elements[1].text='一段留在纸上的观察记录，保留还拿不准的地方。';
-const mapProfiles=mapDestinations?JSON.parse(readFileSync(resolve(root,'docs/testing/map-phone-windows.json'),'utf8')).profiles:[],mapManifest=[];
+const mapProfiles=mapDestinations?JSON.parse(readFileSync(resolve(root,process.env.BIRD_LAYOUT_PROFILES||'docs/testing/map-phone-windows.json'),'utf8')).profiles:[],mapManifest=[];
+if(mapDestinations&&(!Array.isArray(mapProfiles)||mapProfiles.some(p=>!p.id||!Number.isFinite(p.width)||!Number.isFinite(p.height)||p.width<=0||p.height<=0)))throw new Error('Invalid map review profiles');
 const profileSizes=mapDestinations?mapProfiles.map(p=>[p.width,p.height,p]):followup?JSON.parse(readFileSync(resolve(root,'docs/testing/device-profiles.json'),'utf8')).profiles.map(p=>[p.width,p.height]):[[320,568],[412,931],[768,1024]];
 const followupKinds=['mapIdle','mapFilter','singleSighting','tripSetup','trip','tripControls','libraryFilter','libraryCalendar','journalDeck','journalArmed','journalDelete','journalUp','journalShare','journalShareSquare','journalShareLandscape','forum','forumMine','forumBookmarks','pollOpen','pollSearch','discovery','settings','drafts','inbox','groups','chat','friends','tripHistory','calendarDay','journalUpEarly'];
 if(workbench)followupKinds.push('birdLibrary','birdSaved','externalGallery','externalTimeline','noteList','noteEdit','noteTrash','groupSettings','forward','threadedPost','growth');

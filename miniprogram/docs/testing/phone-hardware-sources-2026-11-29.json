@@ -1,0 +1,145 @@
+{
+  "asOf": "2026-11-29",
+  "purpose": "Primary-source discovery and coverage gaps for 2020–2026 phone/window review. Not an exhaustive world model inventory.",
+  "units": "hardwarePixels use portrait width×height unless explicitly landscape; never treat these as CSS or a measured WeChat window.",
+  "sources": [
+    {
+      "brand": "Apple",
+      "models": "iPhone SE (2020), 12 through 17 families, 16e/17e, Air; current 18 Pro and Pro Max discovered; iPhone Duo foldable",
+      "urls": [
+        "https://support.apple.com/en-us/108044",
+        "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/",
+        "https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/"
+      ],
+      "testedEvidence": "Available 2020+ Playwright browser descriptors and retained DevTools profiles; 18-series exact WeChat viewport UNKNOWN; Duo exact WeChat cover/inner window UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "Samsung",
+      "models": "S20–S26 families, Fold/Flip, Z TriFold",
+      "urls": [
+        "https://www.samsung.com/levant/mobile-phone-buying-guide/best-samsung-s-series-phone/",
+        "https://www.samsung.com/sa_en/support/mobile-devices/what-is-the-display-size-resolution-of-galaxy-flip-7-galaxy-fold-7/",
+        "https://www.samsung.com/us/support/answer/ANS10003235/",
+        "https://www.samsung.com/us/support/answer/ANS10010265/"
+      ],
+      "testedEvidence": "Playwright S24/A55 and Fold/Flip 6/7 browser descriptors, plus wide/cover/envelope scenarios; other exact host windows UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "Huawei",
+      "models": "Mate/Pura/nova/Pocket profiles, Mate X5/X6, Pura X and Pura X Max, Mate XT single/dual/triple",
+      "urls": [
+        "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/",
+        "https://consumer.huawei.com/cn/phones/pura-x/specs/",
+        "https://consumer.huawei.com/sg/phones/mate-x6/specs/",
+        "https://consumer.huawei.com/sg/phones/mate-xt-ultimate-design/specs/",
+        "https://consumer.huawei.com/cn/phones/pura-x-max/specs/"
+      ],
+      "testedEvidence": "Retained user DevTools profiles, 13 published-vp scenarios and synthetic envelope; no physical hinge/cover host certification",
+      "wechatWindow": null
+    },
+    {
+      "brand": "OPPO",
+      "models": "Find N5; current Find N6 visible in official catalogue navigation",
+      "urls": [
+        "https://www.oppo.com/en/smartphones/series-find-n/find-n5/specs/"
+      ],
+      "hardwarePixels": {
+        "findN5Inner": [
+          2248,
+          2480
+        ],
+        "findN5Cover": [
+          1140,
+          2616
+        ]
+      },
+      "testedEvidence": "Comparable size envelopes only; exact WeChat window UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "vivo",
+      "models": "X Fold5",
+      "urls": [
+        "https://www.vivo.com/en/products/param/x-fold5"
+      ],
+      "hardwarePixels": {
+        "inner": [
+          2200,
+          2480
+        ],
+        "cover": [
+          1172,
+          2748
+        ]
+      },
+      "testedEvidence": "Comparable size envelopes only; exact WeChat window UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "Xiaomi / Redmi / POCO",
+      "models": "Current official catalogue and Xiaomi 15 example; older global SKUs not exhaustively enumerated",
+      "urls": [
+        "https://www.mi.com/global/mobile/",
+        "https://www.mi.com/global/product/xiaomi-15/specs/"
+      ],
+      "hardwarePixels": {
+        "xiaomi15": [
+          1200,
+          2670
+        ]
+      },
+      "testedEvidence": "Comparable phone-window envelopes only; exact WeChat window UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "HONOR",
+      "models": "Magic V5; current V6 visible in official catalogue navigation",
+      "urls": [
+        "https://www.honor.com/global/phones/honor-magic-v5/spec/"
+      ],
+      "testedEvidence": "Comparable unfolded/cover envelopes only. Retrieved spec page omitted numeric display fields; leave values UNKNOWN.",
+      "wechatWindow": null
+    },
+    {
+      "brand": "OnePlus",
+      "models": "Open",
+      "urls": [
+        "https://www.oneplus.com/global/open/specs"
+      ],
+      "hardwarePixels": {
+        "inner": [
+          2268,
+          2440
+        ],
+        "cover": [
+          1116,
+          2484
+        ]
+      },
+      "testedEvidence": "Comparable unfolded/cover envelopes only; exact WeChat window UNKNOWN",
+      "wechatWindow": null
+    },
+    {
+      "brand": "Motorola",
+      "models": "razr 2025 / razr+ 2025 examples discovered",
+      "urls": [
+        "https://en-us.support.motorola.com/app/answers/detail/a_id/187124/~/specifications---motorola-razr-2025",
+        "https://en-us.support.motorola.com/app/answers/detail/a_id/187130/~/specifications---motorola-razr%20-2025"
+      ],
+      "testedEvidence": "Comparable flip/short-window envelopes only; full model catalogue and actual WeChat cover support UNKNOWN",
+      "wechatWindow": null
+    }
+  ],
+  "unresolved": [
+    "Complete worldwide 2020–2026 SKU enumeration",
+    "Actual WeChat window reports on unmeasured devices and display/font scaling settings",
+    "Native map coverage/layering/gestures",
+    "Physical hinges and supported cover-screen app operation",
+    "Keyboard and resize continuity on hardware",
+    "Models first sold after the 2026-11-29 cutoff are outside scope"
+  ],
+  "testedMatrix": "phone-2020-2026-matrix.json",
+  "runtimeVersion": "0.4.24"
+}

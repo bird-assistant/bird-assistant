@@ -9,9 +9,14 @@ async def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory')
     parser.add_argument('--browser', required=True)
+    parser.add_argument('--shard', default='1/1', help='One-based index/total for independent review batches')
     args=parser.parse_args()
     root=Path(args.directory).resolve()
-    cases=json.loads((root/'map-review-manifest.json').read_text())
+    all_cases=json.loads((root/'map-review-manifest.json').read_text())
+    shard,total=map(int,args.shard.split('/'))
+    if not 1<=shard<=total:parser.error('--shard must be index/total with 1 <= index <= total')
+    cases=all_cases[shard-1::total]
+    suffix='' if total==1 else f'-{shard}-of-{total}'
     failures=[]
     metrics=[]
     selected={'huawei-pura-80-pro','iphone-12-13-mini','custom-narrow-boundary','huawei-mate-x6-outer','huawei-mate-x6-inner','samsung-cover-narrow','samsung-fold-open','huawei-trifold-three','huawei-pura-x-outer'}
@@ -19,7 +24,14 @@ async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(executable_path=args.browser,args=['--no-sandbox','--allow-file-access-from-files'])
         page=await browser.new_page(reduced_motion='reduce')
-        for case in cases:
+        for index,case in enumerate(cases):
+            # A long catalogue must not accumulate thousands of navigations,
+            # decoded images and history entries in one renderer process.
+            if index and index%100==0:
+                await browser.close()
+                browser=await p.chromium.launch(executable_path=args.browser,args=['--no-sandbox','--allow-file-access-from-files'])
+                page=await browser.new_page(reduced_motion='reduce')
+                print(json.dumps({'progress':index,'cases':len(cases),'shard':args.shard}),flush=True)
             w,h=case['width'],case['height']
             await page.set_viewport_size({'width':w,'height':h})
             await page.goto((root/case['filename']).as_uri())
@@ -66,9 +78,9 @@ async def main():
                 if case['id']=='huawei-pura-80-pro' and case['state'] in {'mapTripSetup','mapTripAdvice','mapBird','mapRecord'}:
                     await page.screenshot(path=str(root/(case['state']+'-phone-full.png')),full_page=True,scale='css')
         await browser.close()
-    result={'cases':len(cases),'profiles':len({c['id'] for c in cases}),'states':len({c['state'] for c in cases}),'failures':failures,'nativeHardwareAcceptance':False}
-    (root/'map-destinations-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    (root/'map-destinations-metrics.json').write_text(json.dumps(metrics,ensure_ascii=False,indent=2)+'\n')
+    result={'cases':len(cases),'profiles':len({c['id'] for c in cases}),'states':len({c['state'] for c in cases}),'shard':args.shard,'failures':failures,'nativeHardwareAcceptance':False}
+    (root/('map-destinations-result'+suffix+'.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    (root/('map-destinations-metrics'+suffix+'.json')).write_text(json.dumps(metrics,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(result,ensure_ascii=False),flush=True)
     if failures:raise SystemExit(1)
 

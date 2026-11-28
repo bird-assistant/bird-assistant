@@ -1,3 +1,5 @@
+> Visual follow-up: the current wide map implementation remains the safe fallback. The new [full-map/auxiliary-pane proposal](MAP-VISUAL-EXPLORATION.md) supersedes its permanent left-rail design; it is awaiting reference review.
+
 # 0.4.24 — map destinations and phone/foldable layouts
 
 29 November 2026 (Beijing). Continue on `feat/map-b-round-1`. Baguette confirmed that the first map render matches the DevTools result and accepted the detached search/filter card. This round extends that direction to observation details, species information and trip planning. Journal, messaging, identification and optional dark mode remain outside this revision.

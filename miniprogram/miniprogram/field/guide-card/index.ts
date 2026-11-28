@@ -3,7 +3,7 @@ import {previewMedia} from '../../services/native-ui';
 import {api} from '../../services/community';
 import {fieldCard,rememberFieldCard,guideTraits,GuideBird,GuidePhoto,speciesPath} from '../../services/field-guide';
 Component({
-  properties:{birdId:String,profile:{type:Object,value:null},compact:Boolean,hideHeading:Boolean},
+  properties:{variant:String,birdId:String,profile:{type:Object,value:null},compact:Boolean,hideHeading:Boolean},
   observers:{'birdId,profile':function(){void this.loadBird();}},
   data:{bird:null as GuideBird|null,traits:[] as Array<{key:string;label:string;value:string}>,photo:null as GuidePhoto|null,src:'',busy:false,loading:true,photoLoaded:false,photoFailed:false,photoFetching:false,photoWidth:240,photoHeight:164,notice:'',_seq:0,_alive:true,_width:240,_iw:0,_ih:0},
   lifetimes:{attached(){this.data._alive=true;},ready(){this.measure();},detached(){this.data._alive=false;this.data._seq++;}},

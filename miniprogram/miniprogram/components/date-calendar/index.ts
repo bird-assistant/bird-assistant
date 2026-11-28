@@ -6,7 +6,7 @@ const touches=new WeakMap<object,{date:string;x:number;y:number;dragged:boolean}
 const grids=new WeakMap<object,WechatMiniprogram.BoundingClientRectCallbackResult>();
 const suppressed=new WeakSet<object>();
 Component({
-  properties:{open:{type:Boolean,value:false},from:{type:String,value:''},to:{type:String,value:''},min:{type:String,value:''},max:{type:String,value:''},single:{type:Boolean,value:false}},
+  properties:{variant:String,open:{type:Boolean,value:false},from:{type:String,value:''},to:{type:String,value:''},min:{type:String,value:''},max:{type:String,value:''},single:{type:Boolean,value:false}},
   data:{sheetDragStyle:'',activeEdge:'',dragging:false,month:'',label:'',draftFrom:'',draftTo:'',stage:0,bodyHeight:350,weekdays:['一','二','三','四','五','六','日'],cells:[] as ReturnType<typeof calendarCells>},
   observers:{open:function(open:boolean){resetSheetDrag(this);touches.delete(this);suppressed.delete(this);this.setData({dragging:false});if(open){this.setData({month:calendarMonth(this.data.from||this.data.min||beijingDate()),draftFrom:this.data.from,draftTo:this.data.to,stage:0,activeEdge:'',bodyHeight:Math.min(390,Math.max(40,wx.getWindowInfo().windowHeight-(this.data.single?210:270)))});this.project();}}},
   pageLifetimes:{resize(){touches.delete(this);this.setData({dragging:false,bodyHeight:Math.min(390,Math.max(40,wx.getWindowInfo().windowHeight-(this.data.single?210:270)))});}},

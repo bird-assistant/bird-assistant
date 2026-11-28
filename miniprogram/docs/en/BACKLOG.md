@@ -1,3 +1,19 @@
+# Current: 0.4.24 — map destinations and phone/foldable layouts
+
+29 November 2026. Stay on `feat/map-b-round-1`; [team draft PR #34](https://github.com/bird-assistant/bird-assistant/pull/34) advances to 0.4.24. Baguette accepted the first map's detached search/card composition and confirmed its simulator match. This round adds preview locating/drag feedback, observation/species/planner visuals and phone/foldable window handling.
+
+[New labelled previews, boundaries and checked Windows update block](MAP-0.4.24.md). 509 tests, 28 WXML / 31 WXSS and 874 source-layout cases pass. Hardware posture/host behavior remains separate. Review these map destinations next; journal remains deferred. Older sections below are history, including the retained 0.4.22 label.
+
+| ID | Status | Work |
+| --- | --- | --- |
+| R124 | Main map accepted; broader visual review open | Detached search stays; new map destinations await feedback |
+| R131 | Source checks pass; hardware pending | Phone/cover/unfolded/split windows, safe areas and continuity |
+| R132 | First destination visual pass | Record/species/planner; further map destinations follow |
+| R133 | Implemented and tested | Preview locate, preserved zoom, upward header drag and stale callbacks |
+| R134 | Implemented and tested | Package, startup and diagnostics agree on 0.4.24 |
+
+---
+
 # Current: focused Map B round 1 — visual review pending
 
 29 November 2026. Use `feat/map-b-round-1`, based on merged team main `ed907d9`, package version still 0.4.22. This isolates map home, filters, search and record drawer. The frozen experience baseline and [earlier broad candidate PR #33](https://github.com/bird-assistant/bird-assistant/pull/33) remain separate. R124 stays open; R125–R130 remain in that candidate's review queue.

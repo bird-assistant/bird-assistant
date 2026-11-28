@@ -1,3 +1,5 @@
+> Historical first pass. Use [0.4.24](MAP-0.4.24.md) for current previews and update instructions; Baguette accepted the main map direction.
+
 # Map B — first focused review
 
 29 November 2026 (Beijing). Branch `feat/map-b-round-1`, based on team main `ed907d93e5096ab8774d0f3289ef10ecf4d24818`. This is an isolated map iteration on the merged 0.4.22 baseline. The earlier broad 0.4.23 candidate and frozen 0.4.20 experience baseline remain separate. R124 stays open pending visual feedback. The next page is the journal, after map review.

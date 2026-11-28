@@ -1,3 +1,4 @@
+import {APP_VERSION} from './build';
 const KEY='bird-assistant.fault-summary.v1';
 type Fault={at:string;stage:string;kind:string;frames:string[]};
 /** Store categories and code locations only: no URL parameters, media paths, text or credentials. */
@@ -9,6 +10,6 @@ export function faultSummary(stage:string,value:unknown){
 }
 export function diagnosticText(){
   const device=wx.getDeviceInfo?.(),app=wx.getAppBaseInfo?.();const rows=wx.getStorageSync(KEY);
-  return JSON.stringify({version:'0.4.21',model:device?.model,platform:device?.platform,system:device?.system,wechat:app?.version,library:app?.SDKVersion,
+  return JSON.stringify({version:APP_VERSION,model:device?.model,platform:device?.platform,system:device?.system,wechat:app?.version,library:app?.SDKVersion,
     faults:Array.isArray(rows)?rows.slice(0,20):[]},null,2);
 }

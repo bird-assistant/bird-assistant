@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-29",
+  "version": "0.4.24",
+  "branch": "feat/map-b-round-1",
+  "previousSourceHead": "299b6f98c0f144a60aa28657294d59b1ab83b6d1",
+  "tests": 509,
+  "wxmlCompiled": 28,
+  "wxssCompiled": 31,
+  "profiles": 38,
+  "states": 23,
+  "layoutCases": 874,
+  "sourceProjection": "WXML/WXSS with fixture content; basemap, marker positions and native chrome illustrative",
+  "userAcceptance": "User confirmed the earlier map render matches the simulator and accepted its detached card. New destinations and foldable hardware remain review items.",
+  "nativeHardwareAcceptance": false,
+  "serverChanges": false,
+  "liveAiCalls": false,
+  "cloudActivation": false,
+  "screenshots": {
+    "map-phone.png": "mapBHome-huawei-pura-80-pro.png",
+    "map-iphone.png": "mapBHome-iphone-12-13-mini.png",
+    "map-narrow.png": "mapBHome-custom-narrow-boundary.png",
+    "map-cover.png": "mapBHome-samsung-cover-narrow.png",
+    "map-fold.png": "mapBHome-samsung-fold-open.png",
+    "map-trifold.png": "mapBHome-huawei-trifold-three.png",
+    "trip-phone-full.png": "mapTripSetup-phone-full.png",
+    "advice-phone.png": "mapTripAdvice-huawei-pura-80-pro.png",
+    "trip-wide.png": "mapTripAdvice-huawei-trifold-three.png",
+    "bird-phone-full.png": "mapBird-phone-full.png",
+    "bird-wide.png": "mapBird-huawei-trifold-three.png",
+    "bird-places-phone.png": "mapBirdPlaces-huawei-pura-80-pro.png",
+    "record-phone-full.png": "mapRecord-phone-full.png",
+    "time-phone.png": "mapTripTime-huawei-pura-80-pro.png",
+    "date-phone.png": "mapTripDate-huawei-pura-80-pro.png"
+  },
+  "photoCredit": {
+    "author": "Георгий Виноградов (Georgy Vinogradov)",
+    "license": "CC BY 4.0",
+    "source": "https://www.inaturalist.org/photos/605652534"
+  }
+}

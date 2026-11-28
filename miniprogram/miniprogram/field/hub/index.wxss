@@ -239,3 +239,5 @@
 @media(max-width:340px){.external-hub .explore-hero>view{font-size:23px}.external-hub .sightings-grid{gap:8px}.external-hub .sighting-image{height:112px}.external-hub .sighting-card-copy>view{font-size:14px}}
 @media(min-width:700px){.external-hub .sightings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.external-hub .sighting-image{height:180px}}
 .external-hub .sighting-card-copy{display:flex;flex-direction:column;align-items:stretch}.external-hub .sighting-card-copy>text:last-child{margin-top:auto;padding-top:5px}
+
+@import "../../styles/map-destinations.wxss";

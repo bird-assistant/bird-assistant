@@ -5,3 +5,5 @@
 .choice-panel,.calendar-panel{transition:transform .18s ease-out;overscroll-behavior:contain}.dialog-grip{position:absolute;left:calc(50% - 16px);top:7px;width:32px;height:4px;border-radius:4px;background:#cbd5c6;pointer-events:none}.choice-drag-header{touch-action:none}
 
 .calendar-heading{position:relative;padding-top:10px;margin-top:-10px}.calendar-heading .dialog-grip{top:0}
+
+.map-calendar{background:#fff;color:#203b30;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;border-radius:26px 26px 0 0}.map-calendar .calendar-title{font-size:20px;color:#183229}.map-calendar .calendar-hint{color:#687d72}.map-calendar .calendar-close{background:#edf4f0}.map-calendar .calendar-apply{background:#176449}.map-calendar .date-start,.map-calendar .date-end{background:#176449}.map-calendar .calendar-band{background:#e2f0e8}

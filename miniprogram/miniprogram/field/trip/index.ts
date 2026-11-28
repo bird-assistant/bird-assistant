@@ -20,6 +20,7 @@ Page({
   _owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
   _pendingId:'',_pendingBody:'',
   onLoad(options:Record<string,string|undefined>){
+    wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#f7f9fa',fail:()=>{}});
     if(options.history==='1'){this.setData({showHistory:true});wx.setNavigationBarTitle?.({title:'观鸟咨询记录'});void this.loadHistory();return;}
     const now=Date.now(),instant=new Date(now).toISOString(),today=beijingDate(instant);
     const nextHour=Number(beijingDateTime(instant).slice(11,13))+1;
@@ -41,8 +42,9 @@ Page({
   async removeHistory(event:Tap){const id=String(event.currentTarget.dataset.id);if(!id||!this._owner)return;const owner=this._owner,revision=sessionRevision();const result=await wx.showModal({title:'删除这次咨询记录？',content:'只删除当前账号保存在本机的这段咨询，不影响其他记录。',confirmText:'删除记录'});if(!result.confirm||owner!==this._owner||revision!==sessionRevision())return;try{removeTripHistory(owner,id);void this.loadHistory();}catch(error){this.setData({error:error instanceof Error?error.message:'记录未删除。'});}},
   async openHistory(event:Tap){const version=++this._version,revision=sessionRevision();try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const row=readTripHistory(owner).find(item=>item.id===event.currentTarget.dataset.id);if(!row)return;this._conversation=row;const last=row.turns[row.turns.length-1];this.onLoad({});this._conversation=row;const answer=presentTrip(last.plan),expired=Date.now()-Date.parse(last.saved)>=3600000;
     this.setData({...row.conditions,regionLabel:approximateRegion(row.conditions.point),...(row.conditions.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
-    wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});wx.pageScrollTo?.({scrollTop:0,duration:0});
+    wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
+  showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)wx.pageScrollTo?.({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
   listHistory(){this.setData({showHistory:true});void this.loadHistory();},
   setPoint(point:Point,place:string){
     this.changed();this.setData({point:{latitude:Number(point.latitude.toFixed(1)),longitude:Number(point.longitude.toFixed(1))},place,regionLabel:approximateRegion(point)});
@@ -90,7 +92,7 @@ Page({
       this._conversation=conversation;
       const exchanges=data.answer?[...data.exchanges,{turn:data.answer.turn,question:data.asked,answer:data.answer.answer}].slice(-3):[];
       this._pendingBody='';this.setData({answer,historySaved,historyNotice:expired?'原对话已过期，本次已开启新咨询。':'',sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),sourcesOpen:false,detailOpen:false,answerExpanded:false,tripExpanded:{},asked:question,question:'',exchanges,
-        windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
+        windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});this.showResults();
     }catch(error){if(version===this._version){if(error instanceof Error&&/对话已过期/.test(error.message)&&this._conversation?.turns.length)this._conversation.turns[this._conversation.turns.length-1].saved='1970-01-01T00:00:00Z';this.setData({error:error instanceof Error?error.message:'生成失败，请重试。'});}}
     finally{if(version===this._version)this.setData({busy:false});}
   },

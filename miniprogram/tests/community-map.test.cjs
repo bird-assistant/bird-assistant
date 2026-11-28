@@ -133,3 +133,23 @@ test('the idle map preview opens with an upward header swipe but ignores taps, h
   start();instance.previewDragCancel();end(120,540);assert.equal(opens,0);
   start();end(120,540);assert.equal(opens,1);end(120,500);assert.equal(opens,1);
 });
+
+test('preview locate keeps the native zoom and uses only the server-provided public or private display location',async t=>{
+  const {instance}=mapInstance(t,{createMapContext:()=>({getScale:o=>o.success({scale:13.4})})});const focuses=[];instance.focusMap=point=>focuses.push(point);
+  instance.data.mapPreview={id:'public',speciesName:'鸳鸯',placeName:'公开区域',visibility:'public',displayLocation:{latitude:40,longitude:116.3}};
+  await instance.locatePreview();assert.equal(focuses[0].scale,13.4);assert.equal(focuses[0].latitude,40);assert.match(focuses[0].label,/非精确拍摄点/);assert.equal(instance.data.listOpen,false);
+  instance.data.mapPreview={...instance.data.mapPreview,id:'private',visibility:'private'};await instance.locatePreview();assert.match(focuses[1].label,/我的拍摄点/);
+  instance.data.mapPreview={id:'unknown'};await instance.locatePreview();assert.equal(focuses.length,2);
+});
+test('a preview locate response cannot recenter a newer viewport or a hidden page',async t=>{
+  let pending;const {instance}=mapInstance(t,{createMapContext:()=>({getScale:o=>pending=o})});let focuses=0;instance.focusMap=()=>focuses++;
+  instance.data.mapPreview={id:'public',speciesName:'鸳鸯',displayLocation:{latitude:40,longitude:116.3}};
+  const first=instance.locatePreview();instance.data._seq++;pending.success({scale:12});await first;assert.equal(focuses,0);
+  const second=instance.locatePreview();instance.data._visible=false;pending.success({scale:12});await second;assert.equal(focuses,0);
+});
+test('cover-to-unfolded map resize retains filters and the selected observation and cancels partial header dragging',t=>{
+  let width=346,height=781;const {instance}=mapInstance(t,{getWindowInfo:()=>({windowWidth:width,windowHeight:height,screenHeight:height,statusBarHeight:24,safeArea:{bottom:height}})});
+  instance.data.selected=[{id:'keep'}];Object.assign(instance.data,{listOpen:true,period:2,origin:1,species:'duck',recordFocusLocked:true,focusedRecordId:'keep'});
+  instance.previewDragStart({touches:[{clientX:120,clientY:600}]});instance.previewDragMove({touches:[{clientX:120,clientY:560}]});assert.match(instance.data.previewDragStyle,/translateY/);
+  for(const dimensions of [[717,781],[1080,820],[346,781]]){[width,height]=dimensions;instance.resizeMap();assert.equal(instance.data.species,'duck');assert.equal(instance.data.period,2);assert.equal(instance.data.origin,1);assert.equal(instance.data.selected[0].id,'keep');assert.equal(instance.data.recordFocusLocked,true);assert.equal(instance.data.previewDragStyle,'');assert.equal(instance.data.wide,width>=680);}
+});

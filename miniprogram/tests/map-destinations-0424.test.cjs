@@ -1,0 +1,17 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+function page(path){let definition;global.Page=v=>definition=v;const entry=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[entry];require(entry);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const [key,value]of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):structuredClone(value);return p;}
+test('observation photos refit after a fold window resize without changing the record or its original dimensions',()=>{
+ let width=1080;global.wx={getWindowInfo:()=>({windowWidth:width})};const p=page('field/hub');p.data.mapDetail=true;p.data.record={id:'keep'};p.photoLoaded({detail:{width:375,height:500}});const before=p.data.photoWidth;width=320;p.onResize();assert.ok(p.data.photoWidth<=280);assert.ok(p.data.photoWidth<before);assert.equal(p.data.record.id,'keep');assert.equal(p.data.displayResolution,'375 × 500 px');assert.ok(p.data.photoHeight<=420);width=1080;p.onResize();assert.equal(p.data.photoWidth,before);
+});
+test('a returned trip answer scrolls into view after rendering, while a hidden or changed consultation cancels the scroll',()=>{
+ const pending=[],calls=[];global.wx={nextTick:fn=>pending.push(fn),pageScrollTo:v=>calls.push(v)};const p=page('field/trip');p.data.answer={brief:{headline:'Plan'}};p.showResults();assert.equal(calls.length,0);pending.shift()();assert.equal(calls[0].selector,'.trip-results');assert.equal(calls[0].duration,0);p.showResults();p.onHide();pending.shift()();assert.equal(calls.length,1);p.data.answer=null;p.showResults();pending.shift()();assert.equal(calls.length,1);
+});
+test('package, startup and diagnostic report share the current version',()=>{
+ const {APP_VERSION}=require('../.test-build/services/build.js');assert.equal(APP_VERSION,'0.4.24');assert.equal(require('../package.json').version,APP_VERSION);assert.equal(require('../package-lock.json').version,APP_VERSION);assert.match(fs.readFileSync('miniprogram/app.ts','utf8'),/APP_VERSION/);assert.match(fs.readFileSync('miniprogram/services/diagnostics.ts','utf8'),/version:APP_VERSION/);
+});
+
+test('unfolded map windows reserve a real map pane so locating centers in the visible map',()=>{
+ const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,p.drawerWidth+32);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.ok(p.nativeWidth>=300);}
+});

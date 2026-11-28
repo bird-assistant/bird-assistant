@@ -1,15 +1,17 @@
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
 export function mapPanes(width:number,height:number){
-  const fieldHeight=Math.max(0,Math.floor(height)),compact=fieldHeight<420,toolbarHeight=compact?96:104;
-  const mapHeight=fieldHeight,dockHeight=Math.min(fieldHeight,compact?76:156),wide=width>=700,creditReserve=0;
-  // Controls float over the map. On phones the native viewport ends above the
-  // dock, keeping its own provider attribution visible rather than painting over it.
+  const fieldHeight=Math.max(0,Math.floor(height)),compact=fieldHeight<360,tiny=fieldHeight<220,short=fieldHeight<520;
+  const toolbarHeight=tiny?80:compact?96:104,mapHeight=fieldHeight;
+  const dockHeight=Math.min(fieldHeight,compact?(tiny?64:76):156),wide=width>=680&&fieldHeight>=320,creditReserve=0;
+  // The native viewport owns its provider attribution, above the phone dock.
   const nativeHeight=wide?fieldHeight:Math.max(0,fieldHeight-dockHeight);
+  const drawerWidth=wide?Math.round(Math.min(360,Math.max(300,width*.37))):width;
+  const nativeLeft=wide?drawerWidth+32:0,nativeWidth=Math.max(0,width-nativeLeft);
   const sheetHeight=wide?Math.max(0,mapHeight-toolbarHeight-48):Math.min(340,Math.floor(mapHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
-  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,
+  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
-    drawerWidth:wide?Math.round(Math.min(380,width*.4)):width,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
+    drawerWidth,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
 }
 /** Exactly one to three 44px options; additional matches scroll. */
 export function speciesResultsHeight(count:number,more:boolean,available:number){return Math.min(Math.max(0,available),44*Math.min(3,Math.max(0,count)+(more?1:0)));}

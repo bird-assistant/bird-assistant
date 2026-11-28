@@ -1,0 +1,17 @@
+{
+  "runtimeVersion": "0.4.25",
+  "date": "2026-11-29",
+  "profiles": 417,
+  "states": 10,
+  "cases": 4170,
+  "complete": true,
+  "exactManifestCoverage": true,
+  "failures": [],
+  "nativeHardwareAcceptance": false,
+  "tests": 511,
+  "WXML": 28,
+  "WXSS": 31,
+  "runtimeFilesSha256": "a956e854acf37717d8b9ef1f26c6d6db03ea143f87d5e2375024e90781008db3",
+  "matrix": "docs/testing/phone-2020-2026-matrix.json (frozen from 0.4.24 audit)",
+  "scope": "Changed planner only. No-origin, long text, loading, error, origin chooser, date/time/history and answer. Includes submit/note separation, 44px date/time actions, condition value bounds and existing geometry checks."
+}

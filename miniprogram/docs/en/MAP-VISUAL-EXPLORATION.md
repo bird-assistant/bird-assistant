@@ -1,6 +1,8 @@
+> Follow-up: 01 is selected and the planner is implemented in [0.4.25](MAP-0.4.25.md). Bird/observation details and the foldable/short-window revisions remain next.
+
 # Map visual exploration — references before implementation
 
-29 November 2026 (Beijing). The app remains **0.4.24** on `feat/map-b-round-1`. These are new generated design references, not screenshots of implemented pages. Baguette selected 01 for the planner and both detail pages. Implement and compare the planner first, then move to the details. The accepted detached map search block stays.
+29 November 2026 (Beijing). The concepts were reviewed against **0.4.24** on `feat/map-b-round-1`. These are new generated design references, not screenshots of implemented pages. Baguette selected 01 for the planner and both detail pages. Implement and compare the planner first, then move to the details. The accepted detached map search block stays.
 
 ## Three directions with different composition
 

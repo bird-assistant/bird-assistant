@@ -4,5 +4,6 @@
   "usingComponents": {
     "choice-sheet": "/components/choice-sheet/index",
     "date-calendar": "/components/date-calendar/index"
-  }
+  },
+  "navigationBarBackgroundColor": "#ffffff"
 }

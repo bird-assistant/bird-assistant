@@ -1,4 +1,4 @@
-> New [map reference boards and foldable navigation review](MAP-VISUAL-EXPLORATION.md) are ready. Runtime stays at 0.4.24 while references are selected.
+> Current [0.4.25 planner](MAP-0.4.25.md) implements the selected 01 reference. [Concepts and foldable navigation](MAP-VISUAL-EXPLORATION.md) remain available; detail pages and map overlays follow.
 
 # Stable0.4.20 and reviewer/development candidate0.4.21
 

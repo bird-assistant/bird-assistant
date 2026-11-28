@@ -1,0 +1,1 @@
+Actual WXML/WXSS projections for the first selected-reference-01 planner implementation, 0.4.25. [English review](../../en/MAP-0.4.25.md) · [Chinese handoff](../../MAP-0.4.25.md). Consult layout-result.json for check scope; this does not emulate native WeChat or hardware. The bundled decorative header's provenance is recorded separately.

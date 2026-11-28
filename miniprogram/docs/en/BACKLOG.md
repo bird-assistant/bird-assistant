@@ -1,3 +1,21 @@
+# Current: 0.4.25 — planner reference 01 implemented
+
+29 November 2026. Baguette selected **01** for the planner, species information and observation detail. The **planner is implemented first** in `feat/map-b-round-1`, linked by [team draft PR #34](https://github.com/bird-assistant/bird-assistant/pull/34). [Actual renders and checked Windows update](MAP-0.4.25.md). Package, startup and diagnostics agree on **0.4.25**.
+
+The photo header, grouped settings, compact origin chooser and single primary action now follow the selected reference. The submit action does not cover the note. Existing requests/history/result content remain. 511 tests and 4,170 planner layout cases pass. The earlier 9,591-case whole-map audit is a separate 0.4.24 snapshot; neither establishes native hardware acceptance.
+
+Next: review the actual planner against 01, then implement bird/observation details from 01. Full-width unfolded map, one right auxiliary navigation slot and collapsed short-window filters are recorded in the [reference/navigation review](MAP-VISUAL-EXPLORATION.md), and remain unimplemented. Journal, messaging, identification, optional dark mode and server work are outside this focused pass.
+
+| ID | Status |
+| --- | --- |
+| R135 | 01 selected for all three pages; planner implemented, detail pages next |
+| R136 | Revised full-map/shared detail-slot requirements recorded; implementation pending |
+| R137 | 417-window matrix and source register; baseline 9,591 and planner 4,170 checks kept separate |
+| R138 | Short-window filter collapse/vertical controls proposed; implementation pending |
+| R139 | Planner 0.4.25 implemented and checked; user visual feedback pending |
+
+---
+
 # Current review: new map references and foldable hierarchy
 
 29 November 2026. The app remains **0.4.24**. [New visual boards and navigation rules](MAP-VISUAL-EXPLORATION.md) are ready for choosing the planner and detail composition. 01 is photo-led, 02 map-led, 03 optional dark; white remains the default. The previous fixed left-controls/right-map home proposal is superseded by the user's full-map requirement. New overlays are proposed, not implemented.

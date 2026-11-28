@@ -2,7 +2,6 @@
 .trip{max-width:1160px;margin:0 auto;padding:26px 20px calc(36px + env(safe-area-inset-bottom));min-height:100vh;box-sizing:border-box}
 .trip-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px}
 .trip-heading>view{flex:1;min-width:0}
-.trip-eyebrow{font-size:12px;color:#6a8374}
 .trip .title{font-size:25px;font-weight:600;line-height:1.4;margin:6px 0 0}
 .trip .text-button{min-height:42px;margin:0;padding:8px 0;background:transparent;color:#27684b;font-size:13px;line-height:1.6}
 .trip-heading>.text-button{flex:none;white-space:nowrap}
@@ -10,21 +9,10 @@
 .trip-setup,.trip-results{min-width:0}
 .trip .card{padding:20px;border:0;border-radius:20px;background:#fff;margin:0 0 16px;box-shadow:0 2px 14px #294b3506;line-height:1.7}
 .trip .heading{font-size:17px;font-weight:600;line-height:1.5;color:#253f31}
-.origin-kicker{display:block;font-size:12px;color:#7b8f82;margin-bottom:7px}
-.trip-origin .heading{font-size:21px;line-height:1.5;overflow-wrap:anywhere}
-.origin-region{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0 4px;font-size:13px;color:#577764}
-.origin-region text{font-size:10px;padding:2px 6px;background:#eff5f1;border:0;border-radius:6px;color:#7d9082}
 .trip .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .trip .controls button{min-height:44px;margin:0;padding:10px 13px;border:0;border-radius:12px;background:#eaf3ee;color:#2b6549;font-size:13px;line-height:1.6}
-.trip .origin-actions{margin:18px 0}
-.trip .origin-actions button{flex:1;width:0;min-width:0;white-space:normal}
-.trip .condition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.trip .trip-condition{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:72px;padding:12px;background:#f2f6f4;text-align:left;border:0;border-radius:14px}
-.condition-copy{flex:1;min-width:0}
-.condition-label{display:block;color:#748b7d;font-size:12px;line-height:1.5;margin-bottom:5px}
 .condition-value{display:block;color:#264d38;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picker-chevron{width:7px;height:7px;flex:none;margin-right:2px;border-right:1.5px solid #6b8a77;border-bottom:1.5px solid #6b8a77;transform:rotate(45deg)}
-.condition-help{font-size:12px;color:#7b8d81;line-height:1.7;margin:14px 0 8px}
 .question-label{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:24px 0 10px;font-size:15px;font-weight:600}
 .question-label text{font-size:12px;color:#86978c;font-weight:400}
 .trip textarea{display:block;box-sizing:border-box;width:100%;height:112px;min-height:112px;padding:14px;border:1px solid #e1eae5;border-radius:16px;background:#fff;color:#2b4235;font-size:14px;line-height:1.8}
@@ -32,10 +20,6 @@
 .trip .ask{width:100%;min-height:50px;padding:12px 16px;margin:18px 0 0;background:#176749;color:#fff;border:0;border-radius:15px;font-size:16px;font-weight:500;line-height:1.6}
 .trip .error{margin-top:12px;padding:12px;border-radius:12px;font-size:13px}
 .trip .note button{min-height:40px;margin-top:10px}
-.trip-empty{display:none}
-.trip-empty-title{font-size:20px;line-height:1.5;font-weight:500;color:#4e715c;margin:16px 0 10px}
-.trip-empty text{max-width:280px;font-size:14px;color:#84968b;line-height:1.8}
-.trip-empty image{width:40px;height:40px;opacity:.65}
 .trip .advice-overview{padding:22px;background:#e9f3ed;box-shadow:none}
 .advice-kicker{display:block;font-size:12px;color:#5f836d;margin-bottom:9px}
 .advice-headline{font-size:23px;font-weight:600;line-height:1.5;color:#214e36}
@@ -88,7 +72,6 @@
 .trip .card{padding:16px}
 .trip .title{font-size:23px}
 .condition-value{font-size:14px}
-.trip .trip-condition{padding:11px;gap:5px}
 .trip .controls button{padding-left:10px;padding-right:10px}
 .trip-heading{gap:12px}
 .trip-heading>.text-button{font-size:12px}
@@ -96,7 +79,6 @@
 
 @media(min-width:720px){.trip{padding:30px 28px 44px}
 .trip-workspace{grid-template-columns:minmax(300px,.86fr) minmax(0,1.14fr);gap:28px;align-items:start}
-.trip-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:340px;padding:36px 22px;background:#eef4f1;border-radius:24px}
 .trip .title{font-size:28px}
 .trip-heading{margin-bottom:28px}
 .trip .card{padding:22px}
@@ -111,3 +93,48 @@
 .advice-section:last-child{border-bottom:0}
 .advice-section .trip-section-heading{min-height:36px;margin-bottom:4px}
 .advice-section .advice-line{margin:6px 0 0}
+
+/* Selected reference 01: photograph, one settings group, one primary action. */
+.trip-photo-layout{padding:0 0 calc(24px + env(safe-area-inset-bottom));min-height:0;background:#fff}
+.trip-photo-layout .trip-workspace{display:block;max-width:600px;margin:0 auto}
+.trip-photo-layout .trip-hero{display:block;width:100%;height:164px;border-radius:0 0 22px 22px;background:#eaf1ee}
+.trip-form-body{padding:18px 20px 0}
+.trip-photo-layout .trip-heading{display:block;margin:0 0 8px}
+.trip-photo-layout .title{font-size:25px;line-height:1.4;font-weight:650;margin:0;color:#173d30;letter-spacing:0;overflow-wrap:anywhere}
+.trip-context-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.trip-start-line{display:flex;align-items:center;gap:7px;min-width:0;color:#4d6a5b;font-size:12px;line-height:1.7}
+.trip-start-line image{width:16px;height:17px;flex:none}
+.trip-start-line text{min-width:0;overflow-wrap:anywhere}
+.trip .trip-history-link{min-height:44px;flex:none;font-size:12px;padding:9px 0;white-space:nowrap}
+.trip-settings{background:#f1f6f3;border-radius:15px;padding:0 14px;margin:0 0 6px}
+.trip .trip-setting-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;margin:0;padding:1px 0;background:transparent;border:0;border-bottom:1px solid #dde8e2;border-radius:0;text-align:left}
+.trip .trip-setting-row:last-child{border-bottom:0}
+.trip-setting-label{display:flex;align-items:center;gap:12px;flex:none;font-size:15px;line-height:1.6;color:#233d31}
+.trip-setting-label image{display:block;width:19px;height:20px;flex:none}
+.setting-value,.departure-values{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.trip-photo-layout .condition-value{color:#264c3a;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.trip .settings-date,.trip .settings-time{display:flex;align-items:center;gap:9px;min-height:44px;min-width:44px;padding:5px 0;margin:0;background:transparent;border:0;border-radius:0;white-space:nowrap;overflow:visible}
+.departure-values{gap:10px}
+.trip-origin-compact{display:flex;align-items:center;gap:11px;padding:10px 0 4px}
+.origin-pin{width:19px;height:22px;flex:none}
+.origin-copy{flex:1;min-width:0}
+.origin-name{font-size:15px;line-height:1.6;color:#304f3e;overflow-wrap:anywhere}
+.origin-precision{font-size:11px;color:#7c8b81;line-height:1.7;overflow-wrap:anywhere}
+.trip .origin-change{display:flex;align-items:center;gap:9px;min-height:44px;min-width:54px;flex:none;padding:8px 0;background:transparent;color:#24694d;font-size:13px;border-radius:0}
+.origin-chevron{width:7px;height:7px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:rotate(45deg);flex:none;margin-right:3px}
+.trip-scope-note,.trip-species-context{font-size:11px;line-height:1.7;color:#819086;margin-top:7px}
+.trip-species-context{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trip-species-context button{padding:4px 0;min-height:32px;font-size:12px;background:transparent;color:#2a6a4c}
+.trip-photo-layout .question-label{margin:20px 0 9px;font-size:14px}
+.trip-photo-layout textarea{height:62px;min-height:62px;border:1px solid #dfe7e2;border-radius:11px;background:#fff;padding:12px 13px;font-size:14px;line-height:1.65}
+.trip-examples{display:flex;align-items:center;gap:12px;font-size:11px;color:#829086;margin-top:3px;flex-wrap:wrap}
+.trip .trip-examples button{min-height:36px;padding:5px 0;background:transparent;border:0;border-radius:0;font-size:12px;color:#4a7a5e}
+.trip .trip-disclosure{font-size:11px;line-height:1.75;margin-top:2px;color:#829086}
+.trip-submit{position:static;padding:16px 0 10px;background:#fff}
+.trip-photo-layout .ask{margin:0;min-height:50px;border-radius:12px;background:#0e674d;font-weight:600;font-size:16px}
+.trip-photo-layout .trip-results{padding:20px 20px 0}
+@media(max-width:350px){.trip-form-body{padding:18px 16px 0}.trip-photo-layout .title{font-size:23px}.trip-photo-layout .trip-hero{height:150px}.trip-setting-label{gap:8px;font-size:14px}.trip-settings{padding:0 12px}.departure-values{gap:7px}.trip-photo-layout .condition-value{font-size:14px}.trip-setting-label image{width:17px;height:18px}.trip-photo-layout .trip-results{padding-left:16px;padding-right:16px}}
+@media(min-width:720px){.trip-photo-layout{padding:26px 28px 40px}.trip-photo-layout .trip-hero{height:210px;border-radius:24px}.trip-photo-layout .trip-workspace-answer{display:grid;grid-template-columns:minmax(300px,.86fr) minmax(0,1.14fr);gap:28px;max-width:1104px;align-items:start}.trip-photo-layout .trip-workspace-answer .trip-form-body{padding:0}.trip-photo-layout .trip-results{padding:0}.trip-submit{position:static}.trip-photo-layout .title{font-size:27px}}
+@media(max-height:550px){.trip-photo-layout .trip-hero{height:118px}.trip-submit{position:static}}
+
+.trip-calendar-icon{position:relative;width:18px;height:18px;flex:none;border:1.4px solid #326b52;border-radius:3px}.trip-calendar-icon::before{content:'';position:absolute;left:0;right:0;top:4px;border-top:1.4px solid #326b52}.trip-calendar-icon::after{content:'';position:absolute;left:3px;right:3px;top:-3px;height:5px;border-left:1.4px solid #326b52;border-right:1.4px solid #326b52}

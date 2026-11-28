@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-29",
+  "purpose": "App-owned decorative mood header for selected planner reference 01; does not depict the selected origin",
+  "generator": "built-in image_gen",
+  "prompt": "Use case: photorealistic-natural. Asset type: a quiet decorative landscape header for a Chinese birdwatching trip-planning mobile app. Create a wide panoramic photograph, 3:1 horizontal composition, similar to a premium nature travel editorial. Early morning lake with soft peach sunlight low at the far left, pale mist over still blue-green water, a distant low dark tree line and gentle mountains; a few fine reed stems at the far left edge and three very small distant ducks near the water horizon. The middle and right are mostly calm water and atmospheric mist. Realistic subtle lighting, tasteful restrained colors, natural depth, no saturated postcard HDR. It should feel inviting and restful in a clean white/emerald app. Keep important scenery within the central horizontal band so an app can aspect-fill the header at different widths. Do not include ANY text, interface, device, border, watermark, logo, location labels or map. This is an app-owned decorative mood scene, no claim to show a named real location.",
+  "sourceDimensions": [
+    2172,
+    724
+  ],
+  "runtimeAsset": "miniprogram/field/assets/trip-dawn.jpg",
+  "export": "Same framing and pixel dimensions; JPEG encoding for package size, ffmpeg q:v 4",
+  "runtimeBytes": 119682,
+  "sourceAsset": "docs/design/trip-0.4.25/trip-dawn-source.png"
+}

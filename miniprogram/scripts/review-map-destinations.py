@@ -64,8 +64,19 @@ async def main():
             if not data['panel'] and data['setup'] and data['setup']['bottom']>h+1 and data['scrollHeight']<=h+1:fail('long planner cannot scroll to its actions')
             if data['setup']:
                 if data['valueFont']<14:fail('planner values too small')
-                if w>=720 and data['results']['x']<data['setup']['right']+20:fail('planner columns overlap')
-                if w<720 and data['results']['y']<data['setup']['bottom']-1:fail('planner stacked content overlaps')
+                if data['results'] and w>=720 and data['results']['x']<data['setup']['right']+20:fail('planner columns overlap')
+                if data['results'] and w<720 and data['results']['y']<data['setup']['bottom']-1:fail('planner stacked content overlaps')
+                planner=await page.evaluate('''() => {
+                    const r=e=>{const x=e.getBoundingClientRect();return {x:x.x,y:x.y,right:x.right,bottom:x.bottom,w:x.width,h:x.height}};
+                    const q=document.querySelector('.trip-form-body textarea'),submit=document.querySelector('.trip-submit .ask');
+                    return {question:q?r(q):null,submit:submit?r(submit):null,rows:[...document.querySelectorAll('.trip-setting-row')].map(e=>({bounds:r(e),values:[...e.querySelectorAll('.condition-value')].map(r)})),dateActions:[...document.querySelectorAll('.departure-values button')].map(r)};
+                }''')
+                if planner['question'] and planner['submit'] and planner['submit']['y']<planner['question']['bottom']+8:fail('planner submit overlays its note field')
+                for row in planner['rows']:
+                    for value in row['values']:
+                        if value['x']<row['bounds']['x']-.5 or value['right']>row['bounds']['right']+.5:fail('planner condition value leaves its row')
+                for action in planner['dateActions']:
+                    if action['h']<44 or action['w']<44:fail('planner date/time action below 44px')
             if data['photo']:
                 for action in data['photoActions']:
                     if action['x']<data['photo']['x']-.5 or action['right']>data['photo']['right']+.5:fail('photo action leaves the media width')

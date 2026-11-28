@@ -22,3 +22,20 @@
 .social .member-actions{gap:8px;margin:12px 0}.member-actions button{flex:1}.member-actions .member-more{flex:none;background:#fffef9;border:1px solid #dbe4d7}
 .member-tabs{display:flex;gap:16px;margin:18px 0 10px;border-bottom:1px solid #dce4d9}.social .member-tabs button{border-radius:0;margin:0;background:transparent;color:#617568;padding:6px 2px;border-bottom:3px solid transparent}.social .member-tabs .member-tab-active{border-bottom-color:#34654b;color:#28553e;font-weight:600}
 .member-feed{display:grid;gap:8px}.social .member-post{display:flex;width:100%;margin:0;gap:12px;align-items:center;padding:9px;text-align:left;background:#fffef9;border:1px solid #dce5da;border-radius:15px}.member-thumb{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none;background:#e6eddd;border-radius:10px;overflow:hidden}.member-thumb image{width:100%;height:100%}.member-thumb .member-glyph{width:23px;height:23px}.member-copy{flex:1;min-width:0}.member-copy text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.member-copy view{font-size:11px;color:#647a69}.member-arrow{width:12px;height:12px;margin-right:4px}
+
+/* Naturalist archival elevation for account, friends, inbox, groups, and chat. */
+.social-tabs{background:#e7decb;border:1px solid rgba(145,121,82,.15);border-radius:15px}
+.social .social-tabs .social-tab-on{background:#fffdf8;color:#174736;box-shadow:0 4px 12px rgba(38,44,34,.1)}
+.my-friend-code{background:linear-gradient(135deg,#f5ebd4 0%,#fffdf8 100%);border:1px solid #dfcca2;border-radius:18px;box-shadow:0 6px 18px rgba(130,96,36,.08)}
+.social .my-friend-code button{border-radius:999px;border:1px solid #d9c496;background:#fffdf8;color:#6c4b1a;font-weight:650;padding:8px 13px}
+.friend-card,.inbox-entry,.activity-row,.social .group-row,.social .member-post,.social .forward-target{border:1px solid rgba(145,121,82,.18);border-radius:18px;background:#fffdf8;box-shadow:0 8px 22px rgba(38,44,34,.065)}
+.inbox-entry.inbox-pinned{border-left:4px solid #c69645;background:linear-gradient(120deg,#faf3e3 0%,#fffdf8 45%)}
+.notification-tools button{border:1px solid rgba(145,121,82,.18);border-radius:18px;background:linear-gradient(145deg,#fffdf8 0%,#f4ecda 100%);color:#194434;font-weight:650;box-shadow:0 6px 18px rgba(38,44,34,.065)}
+.notification-count{background:linear-gradient(135deg,#c96945 0%,#ad4f30 100%);color:#fffdf8;font-weight:700;border-radius:999px;padding:2px 9px}
+.social-empty{border:1.5px dashed #cbbba0;border-radius:20px;background:linear-gradient(180deg,#fffdf8 0%,#f5efe0 100%)}
+.group-create{border-radius:18px;background:linear-gradient(135deg,#f3ead6 0%,#faf5ea 100%);border:1px solid #dfd0b0}
+.social .picked,.unread{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);color:#fffdf8}
+.social .bubble{border:1px solid rgba(145,121,82,.16);border-radius:18px;background:#fffdf8;box-shadow:0 4px 12px rgba(38,44,34,.055)}
+.social .bubble.own{background:linear-gradient(135deg,#e4f0dc 0%,#d5e7cb 100%);border-color:#bdd5b5}
+.social .composer{background:#f3ede0;border-top:1px solid rgba(154,128,84,.2)}
+.social-settings{background:#f6f0e4;border-radius:26px 26px 0 0;box-shadow:0 -16px 46px rgba(18,36,28,.22)}

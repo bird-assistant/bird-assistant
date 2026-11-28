@@ -19,3 +19,108 @@
 .stat-note{font-size:10px;color:#66776b;margin:8px 0 20px}.community-pass{width:100%;text-align:left;background:#fffef9;border:1px solid #dae4d8}.profile-menu-group .profile-menu{overflow:hidden;border-radius:15px}
 .album-tabs{position:sticky;top:var(--profile-header-height,88px);z-index:2;background:#fafbf5;padding:5px 0;flex-wrap:wrap}.day-pick{padding:10px;background:#fffef9;border-radius:10px}.album-tile,.shortcut{transition:transform .16s ease}
 .shortcut-hint{margin:-7px 0 9px;text-align:right;color:#64766a;font-size:10px}.month-panel{padding:10px;border-radius:16px;background:#fffef9;border:1px solid #dce5da}.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.month-head{display:flex;align-items:center;justify-content:space-between}.month-head button,.month-grid button{min-height:34px;padding:0;background:transparent;color:#405f4b}.month-grid text{color:#687a6e;font-size:11px}.month-grid .marked{background:#dbead8;color:#224d35;font-weight:600}
+
+/* Naturalist Field Passport + Plumage Quick Dock + Bento Grid Workspace ("我的"下面栏目界面). */
+.guest-edit-pill{display:inline-flex;width:auto;min-height:34px;margin:10px 0 2px;padding:6px 15px;border-radius:999px;background:#fffdf8;border:1px solid #d9ccb4;color:#215240;font-size:12px;font-weight:600;box-shadow:0 3px 10px rgba(38,44,34,.055)}
+.profile-shortcuts{gap:10px;margin:14px 0 10px}
+.shortcut{flex-direction:column;gap:8px;min-height:86px;padding:12px 8px;border-radius:20px;font-size:13px;font-weight:700;background:linear-gradient(155deg,#f8efd7 0%,#efe0bc 100%);color:#654718;border:1px solid #e0ca98;box-shadow:0 8px 20px rgba(130,96,36,.1)}
+.shortcut-badge{width:38px;height:38px;border-radius:13px;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(38,44,34,.1)}
+.shortcut-badge image{width:20px;height:20px}
+.shortcut-name{font-size:13px;line-height:1.2}
+.shortcut-chat{background:linear-gradient(155deg,#dff0f3 0%,#c9e2e9 100%);color:#194652;border-color:#b2d3dc;box-shadow:0 8px 20px rgba(25,70,82,.1)}
+.shortcut-groups{background:linear-gradient(155deg,#f8e8df 0%,#eed5c7 100%);color:#783823;border-color:#e0baa6;box-shadow:0 8px 20px rgba(120,56,35,.1)}
+.shortcut-identify{background:linear-gradient(155deg,#e2f1e6 0%,#cee6d5 100%);color:#184b38;border-color:#b6d9c2}
+.shortcut-places{background:linear-gradient(155deg,#f1ebd8 0%,#e4d9be 100%);color:#4d4528;border-color:#d3c4a0}
+.shortcut-activity{background:linear-gradient(155deg,#efeaf6 0%,#e2d9ef 100%);color:#473a69;border-color:#ccc0e3}
+.shortcut-hint{margin:-3px 4px 14px;color:#7c7867;font-size:10px}
+
+/* Ticket-notched Naturalist Field Passport */
+.profile-passport{position:relative;overflow:hidden;border-radius:22px;padding:14px 16px 16px;background:linear-gradient(135deg,#153b2d 0%,#235744 62%,#2d6852 100%);box-shadow:inset 0 0 0 1px rgba(226,192,126,.36),0 14px 30px rgba(18,48,37,.24)}
+.profile-passport::before,.profile-passport::after{content:"";position:absolute;top:46%;width:18px;height:18px;border-radius:50%;background:#f3ede0;pointer-events:none}
+.profile-passport::before{left:-9px}
+.profile-passport::after{right:-9px}
+.passport-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;margin-bottom:12px;border-bottom:1px dashed rgba(226,192,126,.35)}
+.passport-kicker{font-size:9px;font-weight:700;letter-spacing:2px;color:#ebd49d}
+.passport-seal{font-family:Georgia,"Songti SC",serif;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(235,212,157,.5);color:#f5e4b8;background:rgba(255,250,236,.1)}
+.profile-stats{background:transparent;border:0;border-radius:0;padding:2px 0;color:rgba(247,242,228,.8);font-size:11px;box-shadow:none}
+.profile-stats>view+view{border-left:1px solid rgba(226,192,126,.22)}
+.profile-stats text{font-family:Georgia,serif;font-size:27px;line-height:1.18;font-weight:700;color:#fffdf6;margin-bottom:4px}
+
+/* Art Exhibition Observation Album */
+.album-heading{margin-top:24px;margin-bottom:6px}
+.album-title{font-family:Georgia,"Songti SC",serif;font-size:20px;font-weight:700;color:#163327;letter-spacing:.3px}
+.album-link{padding:5px 12px;min-height:32px;border-radius:999px;background:#fffdf8;border:1px solid #d9ceb7;color:#1e503d;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(38,44,34,.045)}
+.album-tabs{background:#f3ede0;padding:6px 0;gap:7px;margin:2px 0 12px}
+.album-tabs button{min-height:36px;padding:5px 15px;border-radius:999px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);color:#5c6455;font-size:12px;font-weight:600;box-shadow:0 2px 6px rgba(38,44,34,.04)}
+.album-tabs .album-active{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);border-color:#1a4636;color:#fffdf8;font-weight:650;box-shadow:0 6px 14px rgba(22,61,47,.26)}
+.album-grid{gap:10px}
+.album-tile{padding:6px 6px 10px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);border-radius:16px;box-shadow:0 8px 22px rgba(38,44,34,.075)}
+.tile-media{border-radius:11px;overflow:hidden;background:linear-gradient(145deg,#ece4d2 0%,#f5efe2 100%)}
+.tile-title{margin:8px 4px 0;font-size:13px;font-weight:650;color:#173529}
+.tile-date{margin:2px 4px 0;font-size:10px;color:#787463}
+.album-empty{border-radius:20px;padding:18px 16px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);color:#1d4233;box-shadow:0 8px 24px rgba(38,44,34,.07)}
+.album-empty-icon{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#f5ebd3 0%,#ead8b0 100%);border:1px solid rgba(196,154,75,.28);display:flex;align-items:center;justify-content:center;flex:none}
+.album-empty-icon image{width:24px;height:24px}
+.album-empty button{padding:7px 16px;min-height:38px;border-radius:999px;background:linear-gradient(135deg,#c96945 0%,#ad4f30 100%);color:#fffdf8;font-weight:650;box-shadow:0 6px 16px rgba(173,79,48,.26)}
+.month-panel{padding:15px;border-radius:20px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);box-shadow:0 8px 24px rgba(38,44,34,.07)}
+.month-head{font-family:Georgia,serif;font-weight:700;color:#194434;margin-bottom:8px}
+.month-grid .marked{border-radius:11px;background:linear-gradient(135deg,#f3e5c3 0%,#e8d19f 100%);color:#6b4b16;font-weight:700}
+.stat-note{color:#7c7867;margin:10px 4px 20px}
+
+/* REVOLUTIONARY BENTO WORKSPACE ("我的"下面栏目界面) */
+.profile-menu-group{margin-top:22px}
+.profile-group-title{display:flex;align-items:center;gap:8px;font-family:Georgia,"Songti SC",serif;font-size:15px;font-weight:700;color:#173529;margin:0 4px 12px;letter-spacing:.4px}
+.profile-group-title::before{content:"";width:4px;height:15px;border-radius:999px;background:linear-gradient(180deg,#26624d,#c79848);flex:none}
+.group-theme-1 .profile-group-title{color:#184552}
+.group-theme-1 .profile-group-title::before{background:linear-gradient(180deg,#226475,#74b3c2)}
+.group-theme-2 .profile-group-title{color:#69491a}
+.group-theme-2 .profile-group-title::before{background:linear-gradient(180deg,#c59342,#e3be78)}
+
+/* Group 0 (观鸟工具): 2x2 Tactile Bento Tiles */
+.group-theme-0 .profile-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.group-theme-0 .menu-row{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:118px;padding:15px 14px 14px;border-radius:20px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);box-shadow:0 8px 22px rgba(38,44,34,.07);gap:10px}
+.group-theme-0 .menu-row:nth-child(1){background:linear-gradient(155deg,#fffdf8 40%,#edf4e5 100%)}
+.group-theme-0 .menu-row:nth-child(2){background:linear-gradient(155deg,#fffdf8 40%,#f8ece2 100%)}
+.group-theme-0 .menu-row:nth-child(3){background:linear-gradient(155deg,#fffdf8 40%,#f6f0de 100%)}
+.group-theme-0 .menu-row:nth-child(4){background:linear-gradient(155deg,#fffdf8 40%,#e6f1f3 100%)}
+.group-theme-0 .menu-icon{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#e2f0dd 0%,#cfe5cb 100%);border:1px solid rgba(36,76,60,.1)}
+.group-theme-0 .menu-row:nth-child(2) .menu-icon{background:linear-gradient(145deg,#f8e6db 0%,#eed2c1 100%);border-color:rgba(190,100,66,.16)}
+.group-theme-0 .menu-row:nth-child(3) .menu-icon{background:linear-gradient(145deg,#f7ecd0 0%,#ebd9ad 100%);border-color:rgba(184,142,60,.18)}
+.group-theme-0 .menu-row:nth-child(4) .menu-icon{background:linear-gradient(145deg,#dff0f4 0%,#c8e2ea 100%);border-color:rgba(36,96,112,.14)}
+.group-theme-0 .menu-arrow{position:absolute;top:16px;right:14px;width:13px;height:13px;opacity:.4}
+.group-theme-0 .menu-hint{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Group 1 (鸟友社区): 1 Featured Kingfisher-Teal Banner + 2 Twin Bento Tiles */
+.group-theme-1 .profile-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.group-theme-1 .menu-row{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:112px;padding:15px 14px 14px;border-radius:20px;background:linear-gradient(155deg,#fffdf8 45%,#eaf4f6 100%);border:1px solid rgba(40,104,120,.14);box-shadow:0 8px 22px rgba(25,68,80,.075);gap:10px}
+.group-theme-1 .menu-icon{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#ddf0f4 0%,#c7e2ea 100%);border:1px solid rgba(36,96,112,.14)}
+.group-theme-1 .menu-arrow{position:absolute;top:16px;right:14px;width:13px;height:13px;opacity:.4}
+.group-theme-1 .menu-hint{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.group-theme-1 .menu-row:first-child{grid-column:1/-1;flex-direction:row;align-items:center;min-height:76px;padding:14px 16px;background:linear-gradient(135deg,#1d5664 0%,#143f4a 100%);border:0;box-shadow:inset 0 0 0 1px rgba(179,220,230,.26),0 12px 26px rgba(20,63,74,.22)}
+.group-theme-1 .menu-row:first-child .menu-icon{background:rgba(255,253,248,.16);border-color:rgba(255,253,248,.28)}
+.group-theme-1 .menu-row:first-child .menu-icon image{filter:brightness(0) invert(1)}
+.group-theme-1 .menu-row:first-child .menu-label{color:#fffdf8}
+.group-theme-1 .menu-row:first-child .menu-hint{color:rgba(235,246,248,.78)}
+.group-theme-1 .menu-row:first-child .menu-arrow{position:static;filter:brightness(0) invert(1);opacity:.78}
+
+/* Group 2 (账号与偏好): Refined Archival Gold-Medallion Card */
+.group-theme-2 .profile-menu{background:#fffdf8;border:1px solid rgba(145,121,82,.18);border-radius:20px;box-shadow:0 10px 26px rgba(38,44,34,.075),0 2px 6px rgba(38,44,34,.03);overflow:hidden}
+.group-theme-2 .menu-row{gap:13px;min-height:66px;padding:12px 16px;background:transparent;border-bottom:1px solid #f0e8d8;color:#173529;font-size:14px;font-weight:600}
+.group-theme-2 .menu-row:last-child{border-bottom:0}
+.group-theme-2 .menu-icon{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#f8edd4 0%,#ecd9b1 100%);border:1px solid rgba(186,142,60,.2)}
+
+.menu-icon image{width:20px;height:20px}
+.menu-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%}
+.menu-copy .menu-label{flex:none;font-size:14px;font-weight:700;color:#163327;line-height:1.35}
+.menu-hint{font-size:11px;font-weight:400;color:#6e7363;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-arrow{width:13px;height:13px;opacity:.42;flex:none}
+
+/* Profile inline subviews (detail, edit, places, settings) */
+.detail-photo{border-radius:18px;background:#eae1ce;box-shadow:0 10px 26px rgba(38,44,34,.11)}
+.metadata{border:1px solid rgba(145,121,82,.18);border-radius:18px;background:#fffdf8;padding:4px 16px;margin-top:20px;box-shadow:0 6px 20px rgba(38,44,34,.065)}
+.metadata>view{border-bottom:1px solid #efe7d7;padding:13px 0}
+.metadata>view:last-child{border-bottom:0}
+.metadata>view>text:first-child{color:#6d7263}
+.metadata>view>text:last-child{color:#173529;font-weight:600}
+.avatar-grid button{border-radius:16px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);box-shadow:0 4px 14px rgba(38,44,34,.055)}
+.settings-divider{background:#ece3d0}

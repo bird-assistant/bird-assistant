@@ -239,3 +239,30 @@
 @media(max-width:340px){.external-hub .explore-hero>view{font-size:23px}.external-hub .sightings-grid{gap:8px}.external-hub .sighting-image{height:112px}.external-hub .sighting-card-copy>view{font-size:14px}}
 @media(min-width:700px){.external-hub .sightings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.external-hub .sighting-image{height:180px}}
 .external-hub .sighting-card-copy{display:flex;flex-direction:column;align-items:stretch}.external-hub .sighting-card-copy>text:last-child{margin-top:auto;padding-top:5px}
+
+/* Naturalist archival elevation across profile hub sections (growth, bookmarks, mine, library, external, record). */
+.hub .card,.hub .hub-list-card,.saved-card,.species-panel,.species-post,.place-card,.reply-composer,.guide-family,.guide-feature,.sighting-card{border:1px solid rgba(145,121,82,.18);border-radius:20px;background:#fffdf8;box-shadow:0 8px 24px rgba(38,44,34,.065),0 2px 6px rgba(38,44,34,.03)}
+.hub-list-controls{background:#faf5ea;border-top:1px solid #efe7d6}
+.hub-list-action{border-radius:999px;background:#fffdf8;border:1px solid #d8ccb3;color:#1e4d3c;font-weight:600}
+.saved-image{border-radius:12px}
+.saved-kind{display:inline-block;padding:2px 9px;border-radius:999px;background:#f3e8cf;color:#78551f;font-weight:600;margin-bottom:6px}
+.growth-score{background:linear-gradient(135deg,#153b2d 0%,#245a46 65%,#2f6b54 100%);border:0;border-radius:24px;color:#fffdf8;box-shadow:inset 0 0 0 1px rgba(226,192,126,.38),0 14px 32px rgba(18,48,37,.26)}
+.growth-score>text{color:#f5dfa8;font-family:Georgia,serif}
+.growth-score>view{color:#fffdf8;font-weight:700}
+.growth-score>view>text{color:rgba(247,242,228,.78);font-weight:400}
+.growth-stats{margin:16px 0 8px;padding:16px 6px;border-radius:20px;background:#fffdf8;border:1px solid rgba(145,121,82,.18);box-shadow:0 8px 22px rgba(38,44,34,.06)}
+.growth-stats>view+view{border-left:1px solid #efe7d6}
+.growth-stats text{font-family:Georgia,serif;color:#184535;font-weight:700}
+.growth-badge{padding:16px 12px;border-radius:18px;background:#f8f3e8;border:1.5px dashed #d3c5aa}
+.growth-earned{border-style:solid;border-color:#d1a85e;background:linear-gradient(145deg,#fffdf8 0%,#f6edd8 100%);color:#173d2f;box-shadow:0 8px 20px rgba(164,126,56,.14)}
+.growth-earned text{color:#686958}
+.explore-hero>view{font-family:Georgia,"Songti SC",serif;font-weight:700;color:#163327}
+.explore-tabs,.species-tabs{background:#e7decb;border:1px solid rgba(145,121,82,.15);border-radius:15px}
+.explore-tabs .explore-on,.species-tab.is-selected{background:#fffdf8;color:#174736;box-shadow:0 4px 12px rgba(38,44,34,.1)}
+.guide-comparison{background:linear-gradient(135deg,#f5ebd4 0%,#fffdf8 100%);border:1px solid #dfcca2;border-radius:18px;color:#5c4217;box-shadow:0 6px 18px rgba(130,96,36,.08)}
+.guide-family-name{background:#f3ebda;color:#6c5326;font-weight:700}
+.guide-bookmark{border-radius:15px;background:linear-gradient(135deg,#f4ebd6 0%,#fffdf8 100%);border:1px solid #dfcca2;color:#6c4b1a;font-weight:600}
+.sightings-summary{background:#fffdf8;border:1px solid rgba(145,121,82,.18);border-radius:20px;box-shadow:0 8px 22px rgba(38,44,34,.06)}
+.sightings-summary text{font-family:Georgia,serif;color:#184535}
+.poll-panel{background:#f6f0e4;border-radius:26px 26px 0 0;box-shadow:0 -16px 46px rgba(18,36,28,.22)}
+.poll-submit{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);box-shadow:0 8px 20px rgba(22,61,47,.26);font-weight:650}

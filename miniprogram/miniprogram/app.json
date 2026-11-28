@@ -24,9 +24,9 @@
   ],
   "window": {
     "navigationBarTitleText": "羽迹",
-    "navigationBarBackgroundColor": "#fafbf5",
+    "navigationBarBackgroundColor": "#f3ede0",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#fafbf5",
+    "backgroundColor": "#f3ede0",
     "backgroundTextStyle": "dark",
     "navigationStyle": "custom"
   },

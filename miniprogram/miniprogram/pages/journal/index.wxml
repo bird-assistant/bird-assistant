@@ -1,12 +1,13 @@
 <page-meta page-style="{{view === 'home' || view === 'editor' || shareOpen || calendarOpen || filterOpen || libraryToolsOpen || ai || aiHistoryOpen || cropOpen || layersOpen || templateOpen ? 'overflow:hidden;' : 'overflow:auto;'}}"/>
 <app-header title="{{headerTitle}}" back="{{view !== 'home'}}" bindback="back" />
 <view wx:if="{{view === 'home'}}" class="page journal-home {{homeCompact ? 'library-compact' : ''}} {{homeTiny ? 'library-tiny' : ''}}" style="top:{{headerHeight}}px;height:{{homeHeight}}px">
-  <view class="library-heading"><view><view class="library-eyebrow">FIELD NOTES / 羽迹</view><view class="library-title">我的手帐 <text>{{libraryTotal}} 份</text></view></view><button class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70"><image class="inline-symbol" src="/assets/icons/plus.png"/><text>新建</text></button></view>
-  <button wx:if="{{doc || resumeRow}}" class="library-resume" bindtap="resume">继续编辑 <text class="resume-name">{{doc ? doc.title : resumeRow.title}}</text><image class="resume-arrow" src="/assets/icons/arrow.png"/></button>
-  <view wx:if="{{!homeCompact}}" class="library-controls">  <input class="library-search" value="{{libraryText}}" bindinput="librarySearch" placeholder="搜索手帐名称" confirm-type="search" />
-  <view class="library-filters"><button class="journal-choice journal-choice-libraryOrder" data-key="libraryOrder" bindtap="openJournalChoice"><view class="library-filter">{{libraryOrders[libraryOrder]}}</view></button><button class="journal-choice journal-choice-libraryRatio" data-key="libraryRatio" bindtap="openJournalChoice"><view class="library-filter">{{libraryRatios[libraryRatio]}}</view></button><button class="text-button" bindtap="clearLibraryFilters">重置</button></view>
-  <view class="journal-date-range library-dates"><button class="date-range-trigger" data-target="library" bindtap="openCalendar">{{libraryFrom || '开始日期'}}</button><text>—</text><button class="date-range-trigger" data-target="library" bindtap="openCalendar">{{libraryTo || '结束日期'}}</button></view>
-</view><button wx:else class="library-tools-button" bindtap="openLibraryTools"><image src="/assets/icons/settings.png"/><text>查找与筛选</text><text class="tiny">{{libraryOrders[libraryOrder]}} · {{libraryRatios[libraryRatio]}}</text></button>
+  <view class="library-heading library-banner"><image class="banner-art" src="/assets/ui/journal-hero.jpg" mode="aspectFill" aria-hidden="true"/><view class="banner-scrim" aria-hidden="true"/><view class="banner-copy"><view class="library-eyebrow">FIELD NOTES · 羽迹手帐馆</view><view class="library-title">我的手帐 <text>{{libraryTotal}} 份</text></view></view><button class="button-with-icon library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70"><image class="inline-symbol" src="/assets/icons/plus.png"/><text>新建</text></button></view>
+  <button wx:if="{{doc || resumeRow}}" class="library-resume" bindtap="resume"><text class="resume-tag">继续编辑</text><text class="resume-name">{{doc ? doc.title : resumeRow.title}}</text><image class="resume-arrow" src="/assets/icons/arrow.png"/></button>
+  <view wx:if="{{!homeCompact}}" class="library-controls">
+    <view class="library-search-box"><image class="library-search-icon" src="/assets/icons/search.png" aria-hidden="true"/><input class="library-search" value="{{libraryText}}" bindinput="librarySearch" placeholder="搜索手帐名称" confirm-type="search" /></view>
+    <view class="library-filters"><button class="journal-choice journal-choice-libraryOrder" data-key="libraryOrder" bindtap="openJournalChoice"><view class="library-filter">{{libraryOrders[libraryOrder]}}<view class="filter-caret"/></view></button><button class="journal-choice journal-choice-libraryRatio" data-key="libraryRatio" bindtap="openJournalChoice"><view class="library-filter">{{libraryRatios[libraryRatio]}}<view class="filter-caret"/></view></button><button class="text-button filter-reset" bindtap="clearLibraryFilters">重置</button></view>
+    <view class="journal-date-range library-dates"><button class="date-range-trigger" data-target="library" bindtap="openCalendar">{{libraryFrom || '开始日期'}}</button><text>—</text><button class="date-range-trigger" data-target="library" bindtap="openCalendar">{{libraryTo || '结束日期'}}</button></view>
+  </view><button wx:else class="library-tools-button" bindtap="openLibraryTools"><image src="/assets/icons/settings.png"/><text>查找与筛选</text><text class="tiny">{{libraryOrders[libraryOrder]}} · {{libraryRatios[libraryRatio]}}</text></button>
   <view wx:if="{{libraryFrom && libraryTo && libraryFrom > libraryTo}}" class="notice-error">开始日期不能晚于结束日期。</view>
   <view wx:if="{{libraryRows.length}}" class="deck-position"><text>{{paperArmedId ? (paperDragDown ? (paperDragAction === 'delete' ? '松手，确认删除' : '继续下划，送入回收桶') : '') : paperPhase && paperPhase !== 'returning' ? '' : (deckIndex + 1)+' / '+libraryRows.length+' · 左右切换 · 长按1秒操作'}}</text></view>
   <view wx:if="{{paperArmedId || paperPhase === 'depart-share' || paperPhase === 'depart-delete'}}" class="paper-dismiss" catchtap="cancelPaper"/>
@@ -26,7 +27,21 @@
     </view></view>
   </view></view><view wx:if="{{(paperArmedId || paperPhase === 'depart-delete') && paperDragDown}}" class="paper-bin {{paperDragAction === 'delete' ? 'paper-bin-ready' : ''}}" aria-hidden="true"><view class="bin-lid"/><view class="bin-body"/></view>  <view wx:if="{{paperArmedId && !paperDragDown}}" class="paper-share-hint"><text>{{paperDragAction === 'share' ? '松手，让这一页飞向分享' : '上划分享 · 下划删除'}}</text><text class="paper-cancel-note">轻点空白处或左右划动退出</text></view><view class="deck-fade deck-fade-left" style="top:{{headerHeight}}px"/><view class="deck-fade deck-fade-right" style="top:{{headerHeight}}px"/></view>
 
-  <view wx:if="{{!libraryRows.length}}" class="library-empty">{{libraryTotal ? '没有符合筛选条件的手帐' : '还没有手帐，从照片或观察开始。'}}</view>
+  <view wx:if="{{!libraryRows.length}}" class="library-empty">
+    <view class="empty-collage" aria-hidden="true">
+      <view class="atelier-book"><view class="book-spine"/><view class="book-foil"><text class="book-mark">羽迹</text><text class="book-sub">NO.01</text></view><view class="book-ribbon"/></view>
+      <view class="collage-card collage-front"><view class="collage-tape"/><image src="/assets/samples/field-0.png" mode="aspectFill"/><text class="collage-caption">FIELD NOTES</text></view>
+      <image class="collage-stamp" src="/assets/decorations/stamp.png" mode="aspectFit"/>
+      <image class="collage-feather" src="/assets/decorations/feather.png" mode="aspectFit"/>
+    </view>
+    <view class="empty-headline">{{libraryTotal ? '没有符合筛选条件的手帐' : '把今天的羽影，贴进纸页里'}}</view>
+    <view class="empty-copy">{{libraryTotal ? '换个关键词、画布比例或日期范围再试试。' : '挑选 1–2 张观鸟照片或观察记录，排出一页带纸纹与贴纸的自然手帐。'}}</view>
+    <view wx:if="{{!libraryTotal}}" class="empty-actions">
+      <button class="primary empty-cta" bindtap="newJournal" hover-class="press-feedback">新建第一份手帐</button>
+      <button class="quiet empty-sample" data-count="2" bindtap="sample" hover-class="press-feedback">体验示例手帐</button>
+    </view>
+    <button wx:else class="quiet empty-reset" bindtap="clearLibraryFilters" hover-class="press-feedback">清除筛选条件</button>
+  </view>
 
   <view class="library-bottom {{paperArmedId ? 'paper-armed-bottom' : ''}}"><text>自动保存到本机</text><button class="text-button" data-count="2" bindtap="sample">试试示例构图</button></view>
 </view>

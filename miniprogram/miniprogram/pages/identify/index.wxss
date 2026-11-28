@@ -103,3 +103,14 @@
 .capture-buffer-note{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:3;min-height:24px;padding:2px 12px;color:#315c44;font-size:10px;line-height:1.5;flex:none}.capture-buffer-note>text{min-width:0;flex:1}.capture-buffer-note>view{display:flex;gap:5px;flex:none}.capture-buffer-note button{width:auto;min-height:28px;padding:4px 7px;line-height:20px;font-size:10px;background:#e4eddd;border:1px solid #c4d5b9}.camera-short .capture-buffer-note{font-size:9px;line-height:1.4;padding:1px 10px}
 
 .capture-buffer-note{padding:6px 9px;margin:0 0 6px;border-radius:10px;background:#eff4e8;color:#315c44}.camera-short .capture-buffer-note{padding:3px 7px;margin-bottom:4px}
+
+/* Cohesive translucent camera HUD and warm archival import/review cards. */
+.live-mode .segments{background:rgba(255,253,247,.94);border:1px solid rgba(235,212,157,.45);box-shadow:0 4px 12px rgba(16,42,32,.18)}
+.pause-button{background:rgba(255,253,247,.94);border:1px solid rgba(235,212,157,.45);box-shadow:0 4px 10px rgba(16,42,32,.16)}
+.clue-panel{background:rgba(255,253,247,.96);border:1px solid rgba(235,212,157,.5);border-radius:20px;box-shadow:0 6px 18px rgba(14,38,29,.2)}
+.import-drop{border:1.5px dashed #c8b694;border-radius:20px;background:linear-gradient(135deg,#faf3e3 0%,#fffdf8 100%);box-shadow:0 6px 18px rgba(38,44,34,.06)}
+.import-mode{border:1px solid #dcd1ba;border-radius:13px;background:#fffdf8;color:#5c6455;font-weight:600}
+.import-mode-on{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);border-color:#1a4636;color:#fffdf8;font-weight:650;box-shadow:0 5px 14px rgba(22,61,47,.24)}
+.evidence-item{border-radius:14px;background:#fffdf8;border-color:#dfd4bc;box-shadow:0 5px 14px rgba(38,44,34,.06)}
+.observation-context,.vision-result{border:1px solid rgba(145,121,82,.18);border-radius:18px;background:#fffdf8;box-shadow:0 6px 18px rgba(38,44,34,.06)}
+.vision-choice{border:1px solid #e2d8c3;border-radius:12px;background:#faf5ea;font-weight:600}

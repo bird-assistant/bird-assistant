@@ -50,4 +50,18 @@
 
 .record-row.record-focused{border-radius:10px;background:#e8f0e2;box-shadow:inset 3px 0 #659879}.record-focused .record-main{padding-left:8px}.map-actions .map-action{flex:none}.location-signal .location-wave{animation:none}.record-scroll{scroll-padding-top:0}
 
-.reset-map-view{position:absolute;top:12px;left:12px;z-index:4;width:auto;min-height:36px;padding:6px 12px;border:1px solid #d5e1cf;border-radius:18px;background:#fffef9;color:#285b49;font-size:12px;line-height:22px;box-shadow:0 3px 10px #253c3414}
+.reset-map-view{position:absolute;top:12px;left:12px;z-index:4;width:auto;min-height:36px;padding:6px 13px;border:1px solid rgba(36,76,60,.12);border-radius:999px;background:rgba(255,254,251,.94);color:#204f3e;font-size:12px;font-weight:500;line-height:22px;box-shadow:0 4px 14px rgba(27,54,42,.12)}
+
+/* Floating warm-archival botanical elevation for home map toolbar, dock, and drawer. */
+.map-toolbar{background:rgba(243,237,224,.95);border-bottom:1px solid rgba(154,128,84,.18);box-shadow:0 4px 16px rgba(38,44,34,.06)}
+.place-button{background:#f2e8d2;border:1px solid #decba4;color:#684919;font-weight:600}
+.search-button{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);font-weight:650;box-shadow:0 5px 14px rgba(22,61,47,.24)}
+.species-input{background:#fffdf8;border:1px solid #d9ceb7;box-shadow:0 2px 8px rgba(38,44,34,.04)}
+.filter-control{background:#fffdf8;border:1px solid #dcd1ba;color:#244739;box-shadow:0 2px 6px rgba(38,44,34,.04)}
+.map-action{background:rgba(255,253,248,.96);border:1px solid rgba(154,128,84,.2);border-radius:15px;box-shadow:0 6px 18px rgba(38,44,34,.14)}
+.summary-card{background:rgba(255,253,248,.97);border:1px solid rgba(196,154,75,.28);border-radius:22px;box-shadow:0 10px 28px rgba(26,48,38,.15)}
+.summary-heading{font-family:Georgia,"Songti SC",serif;color:#163529}
+.record-count{font-family:Georgia,serif;color:#1b4f3d}
+.trip-entry{background:linear-gradient(135deg,#f6ecd5 0%,#fffdf8 100%);border:1px solid #e0cba0;border-radius:16px;color:#6c4b1a;font-weight:650;box-shadow:0 5px 16px rgba(38,44,34,.1)}
+.save-map-place{background:rgba(255,253,248,.95);border:1px solid rgba(154,128,84,.18);border-radius:14px;box-shadow:0 4px 12px rgba(38,44,34,.08)}
+.record-sheet{background:linear-gradient(to top,#f6f0e4 0,#f6f0e4 28px,#f6f0e4f2 80px);border:1px solid rgba(196,154,75,.26);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -12px 34px rgba(18,36,28,.16)}

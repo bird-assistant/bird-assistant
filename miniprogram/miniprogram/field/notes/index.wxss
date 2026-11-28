@@ -9,3 +9,16 @@
 /* Functional captions stay readable on both the cream page and selected pale-green row. */
 .notebook .muted,.notebook .tiny,.editor-status,.editor-count,.note-section text{color:#53694c;font-size:12px}.note-row-meta{color:#53694c;font-size:12px}.note-excerpt,.notes-split .note-excerpt{color:#52674b}.note-link,.note-labels{color:#536b47;font-size:12px}.notes-heading .muted{font-size:12px}.note-section{font-size:13px}.note-detail-empty text{color:#53694c}
 .notes-list-pane,.note-detail-pane{box-sizing:border-box}
+.notebook{background:#f3ede0}
+.notes-title{font-family:Georgia,"Songti SC",serif;font-weight:700;color:#163327}
+.notebook button.new-note{border-radius:999px;padding:8px 16px}
+.notes-search{border-radius:14px;background:#fffdf8;border:1px solid rgba(145,121,82,.2);box-shadow:0 3px 10px rgba(38,44,34,.045)}
+.notes-tags button{background:#fffdf8;border:1px solid #dcd1ba;color:#5c6455;font-weight:600}
+.notes-tags button.on{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);border-color:#1a4636;color:#fffdf8;font-weight:650;box-shadow:0 5px 12px rgba(22,61,47,.22)}
+.note-row{background:#fffdf8;border:1px solid rgba(145,121,82,.18);border-radius:20px;box-shadow:0 8px 22px rgba(38,44,34,.065)}
+.note-pinned{border-left:4px solid #c69645;background:linear-gradient(120deg,#faf3e3 0%,#fffdf8 42%)}
+.note-selected{background:#f4ecda;border-color:#c69645;box-shadow:0 8px 22px rgba(154,120,56,.15)}
+.note-row-title{color:#163327;font-family:Georgia,"Songti SC",serif;font-weight:700}
+.note-labels text{padding:2px 9px;border-radius:999px;background:#f3e8cf;color:#78551f;font-size:11px;font-weight:600}
+.link-observation{border-radius:14px;background:#fffdf8;border:1px solid #dcd1ba;box-shadow:0 3px 10px rgba(38,44,34,.045);color:#1d4a39}
+.notes-empty{border:1.5px dashed #cbbba0;border-radius:20px;background:linear-gradient(180deg,#fffdf8 0%,#f5efe0 100%);margin:14px 0}

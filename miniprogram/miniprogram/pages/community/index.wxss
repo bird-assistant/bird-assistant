@@ -113,3 +113,22 @@
 .forum-page.forum-drafts{position:relative;width:100%;max-width:720px;margin:0 auto;padding:12px 16px 8px;box-sizing:border-box}.forum-drafts .draft-shelf-top{margin:0 0 12px}.forum-drafts .section-title{margin:4px 0 8px}
 
 .draft-slide{height:100%;display:block;overflow:hidden}.draft-deck .draft-shelf-content{overflow:hidden;align-items:stretch;gap:10px}.draft-deck .draft-shelf-content>view{flex:none;min-height:0}.draft-deck .draft-shelf-cover{flex:1;min-height:24px;height:0;max-height:220px}.draft-deck .draft-card-actions{margin-top:8px}.drafts-compact .draft-excerpt{-webkit-line-clamp:2}.drafts-compact .draft-times{display:none}.drafts-tiny .draft-shelf-top{margin:0 0 2px}.drafts-tiny .draft-shelf-top .tiny,.drafts-tiny .draft-excerpt,.drafts-tiny .draft-shelf-cover,.drafts-tiny .draft-shelf-content .tiny{display:none}.drafts-tiny .section-title{font-size:16px;margin:0}.drafts-tiny .draft-shelf-top button{min-height:28px;padding:4px 8px}.drafts-tiny .draft-deck-count{margin:0}.drafts-tiny .draft-deck .draft-shelf-card{padding:8px;margin:6px 0;height:calc(100% - 12px)}.drafts-tiny .draft-deck .strong{-webkit-line-clamp:1;font-size:14px}.drafts-tiny .draft-card-actions{margin-top:4px}.drafts-tiny .draft-card-actions button{min-height:30px;padding:5px}
+
+/* Naturalist archival elevation for Community feed, compose, drafts, and menu sheet. */
+.forum-page,.pull-refresh{background:#f3ede0}
+.new-post{border-radius:999px;background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);font-weight:650;box-shadow:inset 0 1px 0 rgba(246,224,174,.25),0 6px 16px rgba(22,61,47,.26)}
+.drafts-entry{border-radius:999px;background:#fffdf8;border:1px solid #d9ccb4;color:#1d4c3b;font-weight:600;box-shadow:0 3px 8px rgba(38,44,34,.05)}
+.forum-tabs{border:1px solid rgba(145,121,82,.16);background:#e7decb;border-radius:15px}
+.forum-tab-indicator{border-radius:11px;background:#fffdf8;box-shadow:0 4px 12px rgba(38,44,34,.1)}
+.post-card,.draft-shelf-card{border:1px solid rgba(145,121,82,.18);border-radius:20px;background:#fffdf8;box-shadow:0 10px 26px rgba(38,44,34,.07),0 2px 6px rgba(38,44,34,.03)}
+.author-avatar{background:linear-gradient(135deg,#f3e8cf 0%,#e6d4ad 100%);color:#72501a;font-weight:700;border:1px solid rgba(186,142,60,.25)}
+.post-topic{border:1px solid #e0cea6;border-radius:999px;padding:2px 9px;background:#f3e8cf;color:#78551f;font-weight:600}
+.post-title{font-family:Georgia,"Songti SC",serif;color:#163327}
+.post-body{color:#5d6658}
+.feed-thumbnail{border:1px solid rgba(145,121,82,.16);border-radius:12px}
+.post-actions{border-top:1px solid #efe7d7}
+.forum-menu,.post-writing-sheet{background:#f6f0e4;border-radius:26px 26px 0 0;box-shadow:0 -16px 46px rgba(18,36,28,.22)}
+.menu-item{border:1px solid rgba(145,121,82,.18);background:#fffdf8;border-radius:16px;box-shadow:0 5px 14px rgba(38,44,34,.055)}
+.menu-icon-wrap{border-radius:12px;background:linear-gradient(145deg,#f3e8d0 0%,#e8d6b0 100%)}
+.publish-post{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);font-weight:650;box-shadow:0 8px 20px rgba(22,61,47,.26)}
+.compose-tool{border:1px solid #d9ccb4;border-radius:13px;background:#fffdf8;color:#1e4d3c;box-shadow:0 2px 8px rgba(38,44,34,.045)}

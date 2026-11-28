@@ -1,14 +1,14 @@
 :host{display:block}
-.identity-card{overflow:hidden;border-radius:22px;background:#fffef9;border:1px solid #dae4d9;box-shadow:0 5px 14px rgba(43,63,46,.06)}
-.landscape{position:relative;height:clamp(130px,35vw,186px);overflow:hidden;background:#455f4a}
+.identity-card{overflow:hidden;border-radius:24px;background:#fffdf8;border:1px solid rgba(145,121,82,.2);box-shadow:0 14px 34px rgba(36,44,34,.11),0 2px 6px rgba(36,44,34,.04)}
+.landscape{position:relative;height:clamp(138px,36vw,192px);overflow:hidden;background:linear-gradient(135deg,#183f31 0%,#35634b 100%)}
 .cover-photo,.cover-shade{position:absolute;left:0;top:0;width:100%;height:100%}
-.cover-shade{background:linear-gradient(180deg,rgba(13,39,29,.16),transparent 44%,rgba(10,30,20,.2))}
-.cover-control,.edit-control{box-sizing:border-box;margin:0;width:auto;min-height:36px;line-height:1.2;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:24px;padding:0 14px}
-.cover-control::after,.edit-control::after{border:0}.cover-control{position:absolute;right:12px;top:12px;background:rgba(23,44,35,.78);color:white}
-.identity-body{padding:0 18px 17px}.identity-top{position:relative;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-34px;margin-bottom:8px}
-.portrait{display:flex;border-radius:50%;padding:4px;background:#fffef9;box-shadow:0 2px 5px rgba(33,53,39,.14)}
-.edit-control{color:#285b49;background:#edf3ea;margin-bottom:1px}.identity-name{font-size:25px;font-weight:650;color:#213e31;line-height:1.25;overflow-wrap:anywhere}
-.identity-sub{color:#546d60;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.identity-bio{color:#344b40;font-size:14px;line-height:1.6;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cover-shade{background:linear-gradient(180deg,rgba(14,34,26,.14) 0%,transparent 38%,rgba(14,34,26,.36) 100%)}
+.cover-control,.edit-control{box-sizing:border-box;margin:0;width:auto;min-height:36px;line-height:1.2;font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:center;border-radius:999px;padding:0 15px}
+.cover-control::after,.edit-control::after{border:0}.cover-control{position:absolute;right:12px;top:12px;background:rgba(16,38,29,.76);border:1px solid rgba(235,212,157,.45);color:#fffdf8}
+.identity-body{padding:0 18px 18px}.identity-top{position:relative;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-38px;margin-bottom:10px}
+.portrait{display:flex;border-radius:50%;padding:3px;background:#fffdf8;border:2px solid #d1a75d;box-shadow:0 8px 20px rgba(20,44,34,.2)}
+.edit-control{color:#174736;background:#f3e9d3;border:1px solid #decba3;box-shadow:0 4px 12px rgba(130,96,36,.12);margin-bottom:2px}.identity-name{font-family:Georgia,"Songti SC",serif;font-size:24px;font-weight:700;color:#163327;line-height:1.28;letter-spacing:.3px;overflow-wrap:anywhere}
+.identity-sub{color:#787361;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.identity-bio{color:#3c4f43;font-size:13.5px;line-height:1.68;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .pressed{opacity:.82;transform:scale(.97)}
-.identity-card{--accent:#315d41;--tint:#e6efe3}.theme-lake{--accent:#245971;--tint:#e1eef4}.theme-sunset{--accent:#874b37;--tint:#f7e9df}
-.identity-body{border-bottom:3px solid var(--tint)}.edit-control,.nature-tag{color:var(--accent);background:var(--tint)}.tag-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px}.nature-tag,.current-status{padding:3px 9px;border-radius:12px;font-size:11px}.current-status{color:var(--accent);font-weight:600}
+.identity-card{--accent:#1c513e;--tint:#f2e8d2}.theme-lake{--accent:#1d5868;--tint:#e0eff3}.theme-sunset{--accent:#964a30;--tint:#f8e8de}
+.identity-body{border-bottom:3px solid var(--tint)}.edit-control,.nature-tag{color:var(--accent);background:var(--tint)}.tag-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.nature-tag,.current-status{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600}.nature-tag{border:1px solid rgba(145,121,82,.16)}.current-status{color:var(--accent);background:#faf5ea;border:1px solid var(--tint);font-weight:650}

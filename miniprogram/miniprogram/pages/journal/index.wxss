@@ -123,4 +123,120 @@
 .editor-control-body{padding-bottom:calc(48px + env(safe-area-inset-bottom));box-sizing:border-box}
 @media(max-width:350px){.stage-sticky{padding-left:16px;padding-right:16px}.editor-toolbar{gap:4px}.editor-toolbar .tool{width:30px;min-width:30px;max-width:30px;padding:5px}.editor-toolbar .text-button{padding:7px 6px}.editor-toolbar .save-small{width:42px;min-width:42px;max-width:42px}.toolbar-status{font-size:9px}}
 
-.text-position-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.text-position-options button{width:auto;min-height:36px;padding:7px 9px;font-size:11px;line-height:20px;border:1px solid #c4d4b9;background:#e8efdf}
+.text-position-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.text-position-options button{width:auto;min-height:36px;padding:7px 11px;font-size:11px;line-height:20px;border:1px solid #cedcc6;border-radius:11px;background:#fffefb;color:#275644;box-shadow:0 2px 6px rgba(27,54,42,.04)}
+
+/* Naturalist Atelier Field Journal: warm paper, compact watercolor banner, washi-tape deck, 3D book showcase. */
+.journal-home{background:linear-gradient(180deg,#f3ede0 0%,#efe7d8 100%);padding:8px 16px 4px}
+.journal-home .library-heading{margin:0 0 7px}
+.library-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:18px;background:#163b2d;box-shadow:inset 0 0 0 1px rgba(226,192,126,.34),0 10px 24px rgba(22,52,40,.2)}
+.banner-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.banner-scrim{position:absolute;inset:0;background:linear-gradient(92deg,rgba(15,40,31,.82) 0%,rgba(15,40,31,.46) 52%,rgba(15,40,31,.08) 100%);pointer-events:none}
+.banner-copy{position:relative;z-index:1;min-width:0;flex:1}
+.library-eyebrow{font-size:9px;font-weight:700;letter-spacing:1.6px;color:#ebd49d;line-height:1.3}
+.library-title{font-family:Georgia,"Songti SC",serif;font-size:21px;font-weight:700;color:#fffdf7;letter-spacing:.3px;margin-top:2px;line-height:1.25;white-space:nowrap}
+.library-title text{display:inline-block;vertical-align:middle;font-family:Inter,"PingFang SC",sans-serif;font-size:10px;font-weight:600;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,250,236,.2);color:#f7edd4;border:1px solid rgba(235,212,157,.38)}
+.library-new{position:relative;z-index:1;flex:none;width:auto;min-width:74px;min-height:34px;margin:0;padding:6px 13px;border-radius:999px;background:linear-gradient(135deg,#fffdf5 0%,#f0dfba 100%);color:#163d2f;font-size:12px;font-weight:700;letter-spacing:.3px;box-shadow:0 5px 14px rgba(10,28,21,.26)}
+.journal-home .library-resume{border:1px solid rgba(154,128,84,.2);border-left:4px solid #c69645;border-radius:13px;background:#fffdf8;color:#1b4334;min-height:34px;padding:6px 12px;margin:0 0 6px;box-shadow:0 4px 12px rgba(38,44,34,.055)}
+.resume-tag{flex:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f3e7cc;color:#7a561e}
+.library-resume .resume-name{color:#183a2d;font-style:normal;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.library-controls{background:#fffdf8;border:1px solid rgba(145,121,82,.18);border-radius:16px;padding:7px 10px 6px;margin-bottom:4px;box-shadow:0 6px 18px rgba(38,44,34,.055)}
+.library-search-box{display:flex;align-items:center;gap:7px;padding:0 10px;height:34px;border-radius:11px;background:#f5efe2;border:1px solid #dfd5bf}
+.library-search-icon{width:15px;height:15px;opacity:.55;flex:none}
+.library-search-box .library-search{flex:1;min-width:0;height:32px;min-height:32px;line-height:32px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:13px}
+.library-filters{margin:6px 0 4px}
+.library-filters .journal-choice{min-height:28px}
+.library-filters .library-filter{display:flex;align-items:center;gap:5px;background:#f7f1e4;border:1px solid #dfd4bc;color:#274739;font-weight:600;padding:4px 10px;min-height:28px;border-radius:999px;font-size:11px;line-height:16px;box-shadow:none}
+.filter-caret{width:5px;height:5px;border-right:1.5px solid #6b634f;border-bottom:1.5px solid #6b634f;transform:rotate(45deg);margin-top:-3px;flex:none}
+.filter-reset{padding:3px 9px;border-radius:999px;background:#f5e9e2;color:#a05136;font-size:11px}
+.library-dates{padding:1px 0 0;gap:6px}
+.journal-date-range .date-range-trigger{min-height:26px;padding:3px 6px;border:1px solid #e2d8c3;border-radius:8px;background:#faf5ea;color:#575f4f;font-size:11px;font-weight:500}
+.library-tools-button{background:#fffdf8;border:1px solid rgba(145,121,82,.2);border-radius:14px;color:#1d4637;box-shadow:0 4px 14px rgba(38,44,34,.055)}
+.journal-home .journal-deck-frame{padding-bottom:38px}
+.deck-item{padding:6px 7px 6px}
+.deck-fade-left{background:linear-gradient(90deg,#f3ede0,transparent)}
+.deck-fade-right{background:linear-gradient(-90deg,#f3ede0,transparent)}
+.deck-card{position:relative;border:1px solid rgba(145,121,82,.22);border-radius:20px;background:#fffdf8;box-shadow:inset 7px 0 12px -8px rgba(105,86,52,.22),0 14px 30px rgba(36,42,32,.11)}
+.deck-card::after{content:"";position:absolute;top:-7px;left:50%;width:64px;height:14px;margin-left:-32px;border-radius:2px;background:rgba(213,184,124,.58);border-left:1px dashed rgba(154,122,62,.35);border-right:1px dashed rgba(154,122,62,.35);transform:rotate(-2deg);pointer-events:none}
+.deck-card.paper-armed::after{opacity:0}
+.deck-active .deck-card{border-color:#c69b4e;box-shadow:inset 7px 0 12px -8px rgba(105,86,52,.24),0 16px 36px rgba(24,52,40,.14)}
+.deck-meta{color:#76715e;font-weight:500}
+.deck-ratio{border:1px solid #e0cea6;border-radius:999px;padding:2px 9px;background:#f3e8cf;color:#78551f;font-weight:700}
+.deck-composition{border-radius:13px;background:linear-gradient(145deg,#ece4d3 0%,#f5efe2 100%);border:1px solid rgba(145,121,82,.16);box-shadow:inset 0 2px 6px rgba(38,44,34,.07)}
+.deck-placeholder{background:linear-gradient(145deg,#eee6d4 0%,#f8f2e4 100%);border-radius:13px}
+.deck-title{font-family:Georgia,"Songti SC",serif;font-weight:700;color:#173529;letter-spacing:.2px}
+.deck-footer{color:#777260}
+.deck-actions{gap:5px}
+.deck-footer button{min-width:0;padding:3px 9px;border-radius:999px;background:#efe7d5;color:#1f4c3b;font-weight:600}
+.deck-actions .delete-journal{background:#fcede6;color:#aa4e34}
+.deck-position{color:#686958;font-weight:600;min-height:22px;margin:2px 0 0}
+.library-empty{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:4px 0 6px;padding:18px 20px 20px;border:1px solid rgba(145,121,82,.2);border-radius:24px;background:linear-gradient(180deg,#fffdf8 0%,#faf4e8 70%,#f3ead8 100%);box-shadow:0 12px 30px rgba(38,44,34,.08)}
+.empty-collage{position:relative;width:244px;height:132px;margin-bottom:16px}
+.atelier-book{position:absolute;left:18px;top:10px;width:92px;height:108px;border-radius:5px 12px 12px 5px;background:linear-gradient(145deg,#215744 0%,#14382b 100%);box-shadow:0 10px 22px rgba(18,46,35,.26);transform:rotate(-5deg);padding:10px 10px 10px 15px;box-sizing:border-box}
+.book-spine{position:absolute;left:9px;top:0;bottom:0;width:2px;background:rgba(255,250,236,.18)}
+.book-foil{width:100%;height:100%;border:1px solid rgba(226,192,126,.55);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.book-mark{font-family:Georgia,"Songti SC",serif;font-size:15px;font-weight:700;color:#f3dca5;letter-spacing:2px}
+.book-sub{font-size:8px;letter-spacing:1.8px;color:rgba(243,220,165,.78)}
+.book-ribbon{position:absolute;right:14px;bottom:-10px;width:11px;height:18px;background:#c66343;border-radius:0 0 3px 3px}
+.collage-card{position:absolute;width:92px;height:108px;padding:6px 6px 21px;border-radius:8px;background:#fffdf8;border:1px solid rgba(145,121,82,.22);box-shadow:0 10px 22px rgba(36,42,32,.16);box-sizing:border-box}
+.collage-card image{display:block;width:100%;height:100%;border-radius:4px}
+.collage-front{right:18px;top:10px;transform:rotate(5deg);z-index:2}
+.collage-tape{position:absolute;top:-7px;left:50%;width:40px;height:11px;margin-left:-20px;background:rgba(216,184,116,.68);transform:rotate(-4deg)}
+.collage-caption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:Georgia,serif;font-size:8px;letter-spacing:1.2px;color:#7a6f59}
+.collage-stamp{position:absolute;right:0;top:-2px;width:30px;height:30px;z-index:3;opacity:.76;transform:rotate(14deg)}
+.collage-feather{position:absolute;left:-2px;bottom:0;width:28px;height:28px;z-index:3;opacity:.72;transform:rotate(-22deg)}
+.empty-headline{font-family:Georgia,"Songti SC",serif;font-size:19px;font-weight:700;color:#173529;line-height:1.4;margin-bottom:6px}
+.empty-copy{font-size:12px;line-height:1.75;color:#686e5d;max-width:268px;margin-bottom:18px}
+.empty-actions{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:296px}
+.empty-cta,.empty-sample,.empty-reset{flex:1;min-height:42px;padding:9px 12px;border-radius:999px;font-size:13px;font-weight:650}
+.empty-sample{background:#f3e9d4;border-color:#decba4;color:#6d4e1e}
+.empty-reset{flex:none;width:auto;padding:9px 22px}
+.library-compact .library-banner{padding:8px 12px;border-radius:16px}
+.library-compact .empty-collage{height:92px;width:188px;margin-bottom:10px}
+.library-compact .atelier-book{left:10px;width:72px;height:82px;padding:7px 7px 7px 12px}
+.library-compact .collage-card{right:10px;width:72px;height:82px;padding:4px 4px 15px}
+.library-tiny .empty-collage,.library-tiny .empty-copy{display:none}
+.library-bottom{color:#737362;font-weight:500}
+
+/* Picker and creation setup polish */
+.journal-source{background:#e8dfcc;padding:4px;border-radius:15px;gap:4px;border:1px solid rgba(145,121,82,.15)}
+.journal-source>button{border:0;border-radius:11px;background:transparent;color:#666b5b;font-weight:500}
+.journal-source>.on{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);color:#fffdf8;font-weight:650;box-shadow:0 4px 12px rgba(22,61,47,.24)}
+.asset{border-radius:16px;background:#fffdf8;border:1px solid rgba(145,121,82,.16);box-shadow:0 5px 16px rgba(38,44,34,.06);padding:8px 8px 10px}
+.asset image{border-radius:10px}
+.asset .strong{color:#173529;margin-top:8px}
+.chosen{border:2px solid #215744;background:#f5efe0;box-shadow:0 7px 18px rgba(33,87,68,.15);padding:7px 7px 9px}
+.tick{box-shadow:0 2px 6px rgba(38,44,34,.16)}
+.chosen .tick{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%)}
+.picked-list{border:1px solid rgba(145,121,82,.16);border-radius:16px;background:#fffdf8;box-shadow:0 5px 16px rgba(38,44,34,.055)}
+.picked-row{padding:8px 12px;border-bottom:1px solid #efe7d6}
+.film image{border-radius:11px;border:2px solid #fffdf8;box-shadow:0 4px 12px rgba(38,44,34,.14)}
+.photo-journal-option{border:1px solid #d6c8e0;border-radius:18px;background:linear-gradient(135deg,#f6efe4 0%,#f4ebf7 52%,#e8f3eb 100%);box-shadow:0 8px 22px rgba(105,86,142,.09)}
+
+/* Editor studio workspace (strictly preserves EDITOR_CHROME_HEIGHT = 128) */
+.stage-sticky{background:linear-gradient(180deg,#eae2d0 0%,#e0d6c2 100%);border-bottom:1px solid rgba(145,121,82,.2);box-shadow:0 6px 18px rgba(38,44,34,.09)}
+.journal-name-row>text{font-weight:700;color:#1a4234}
+.journal-name-row .text-button{padding:3px 9px;border-radius:999px;background:rgba(255,253,248,.82)}
+.journal-name-row .delete-journal{background:rgba(252,237,230,.92);color:#aa4e34}
+.editor-toolbar .tool{border-radius:11px;background:#fffdf8;border:1px solid rgba(145,121,82,.22);box-shadow:0 2px 6px rgba(38,44,34,.06)}
+.editor-toolbar .text-button{background:#fffdf8;border:1px solid #d8cbb2;border-radius:11px;color:#1c4b3a;font-weight:600;box-shadow:0 2px 6px rgba(38,44,34,.05)}
+.editor-toolbar .save-small{background:linear-gradient(135deg,#255f4a 0%,#163d2f 100%);border-radius:11px;font-weight:650;box-shadow:0 4px 12px rgba(22,61,47,.26)}
+.canvas-viewport{background:#d4c8b1;border-radius:10px;box-shadow:inset 0 2px 9px rgba(38,34,24,.12)}
+.journal-paper{box-shadow:0 12px 28px rgba(30,36,28,.2),0 2px 6px rgba(30,36,28,.1)}
+.editor-overview{border-radius:9px;background:rgba(255,253,248,.94);border:1px solid rgba(145,121,82,.22);box-shadow:0 2px 8px rgba(38,44,34,.14)}
+.stage-caption{color:#5c5a4a;font-weight:500}
+.composition-summary{padding:14px 15px;border:1px solid rgba(145,121,82,.16);border-radius:16px;background:#fffdf8;box-shadow:0 5px 16px rgba(38,44,34,.055)}
+.composition-name{color:#173529}
+.element-editor{border:1px solid rgba(145,121,82,.18);border-radius:18px;background:#fffdf8;box-shadow:0 8px 22px rgba(38,44,34,.065)}
+.editor-controls button.quiet,.editor-controls button.secondary,.journal-home .small-button{background:#fffdf8;border:1px solid #d8ccb3;color:#1f4d3c;box-shadow:0 2px 6px rgba(38,44,34,.045)}
+.lock-options button,.paper-options button{background:#f5efe1;color:#1f4b3a;border:1px solid #dbd0b8;border-radius:12px}
+.paper-colors button{background:#f8f3e8;border:1px solid #dcd1ba;border-radius:12px}
+.paper-colors .color-current{border:2px solid #205643;background:#efe6d2;box-shadow:0 3px 10px rgba(32,86,67,.14)}
+.decoration-grid button{background:#fffdf8;border:1px solid rgba(145,121,82,.16);border-radius:15px;box-shadow:0 4px 12px rgba(38,44,34,.055)}
+.template-sheet,.ai-sheet,.crop-sheet,.layer-sheet,.journal-share,.library-tools-sheet{background:#f6f0e4;border-radius:26px 26px 0 0}
+.template-option{background:#fffdf8;border:1px solid #dcd1ba;border-radius:16px;box-shadow:0 4px 12px rgba(38,44,34,.05)}
+.template-current{border:2px solid #205643;background:#f2ead8;box-shadow:0 6px 16px rgba(32,86,67,.14)}
+.layer-option{border:1px solid rgba(145,121,82,.16);border-radius:13px;background:#fffdf8;box-shadow:0 2px 8px rgba(38,44,34,.04)}
+.layer-current{border-color:#c49646;background:#f4ecda}
+.journal-share-summary{background:linear-gradient(135deg,#efe7d5 0%,#faf5ea 100%);border:1px solid rgba(145,121,82,.16);border-radius:18px}
+.journal-share-option{border:1px solid rgba(145,121,82,.16);border-radius:16px;background:#fffdf8;box-shadow:0 4px 12px rgba(38,44,34,.05)}
+.share-option-icon{border-radius:13px;background:linear-gradient(135deg,#f3e8d0 0%,#faf4e6 100%);border:1px solid rgba(196,150,70,.2)}

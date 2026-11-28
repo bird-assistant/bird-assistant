@@ -13,5 +13,5 @@ test('package, startup and diagnostic report share the current version',()=>{
 });
 
 test('unfolded map windows reserve a real map pane so locating centers in the visible map',()=>{
- const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,p.drawerWidth+32);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.ok(p.nativeWidth>=300);}
+ const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,p.drawerWidth+32);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,173);assert.ok(tiny.listHeight>=74);
 });

@@ -28,7 +28,7 @@ async def main():
                 const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
                 const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
                 const font=s=>{const e=document.querySelector(s);return e?parseFloat(getComputedStyle(e).fontSize):null};
-                return {scrollHeight:document.scrollingElement.scrollHeight,overflow:document.documentElement.scrollWidth,field:one('.field'),wide:!!document.querySelector('.field-wide'),toolbar:one('.map-toolbar'),native:one('.native'),dock:one('.map-dock'),drawer:one('.record-sheet'),tab:one('.tab-shell'),actions:[...document.querySelectorAll('.map-actions .map-action')].map(rect),detail:one('.preview-main'),locate:one('.preview-locate'),closes:[...document.querySelectorAll('.choice-close,.calendar-close,.sheet-close,.results-close')].map(rect),panel:one('.choice-panel,.calendar-panel'),setup:one('.trip-setup'),results:one('.trip-results'),valueFont:font('.condition-value'),previewFont:font('.preview-name'),photo:one('.photo-map'),photoActions:[...document.querySelectorAll('.photo-map .photo-caption button')].map(rect),guide:one('.guide-map'),media:one('.guide-media'),traits:one('.guide-traits')};
+                return {scrollHeight:document.scrollingElement.scrollHeight,overflow:document.documentElement.scrollWidth,fullList:!!document.querySelector('.tiny-list-open'),field:one('.field'),wide:!!document.querySelector('.field-wide'),toolbar:one('.map-toolbar'),native:one('.native'),dock:one('.map-dock'),drawer:one('.record-sheet'),tab:one('.tab-shell'),actions:[...document.querySelectorAll('.map-actions .map-action')].map(rect),detail:one('.preview-main'),locate:one('.preview-locate'),closes:[...document.querySelectorAll('.choice-close,.calendar-close,.sheet-close,.results-close')].map(rect),panel:one('.choice-panel,.calendar-panel'),setup:one('.trip-setup'),results:one('.trip-results'),valueFont:font('.condition-value'),previewFont:font('.preview-name'),photo:one('.photo-map'),photoActions:[...document.querySelectorAll('.photo-map .photo-caption button')].map(rect),guide:one('.guide-map'),media:one('.guide-media'),traits:one('.guide-traits')};
             }''')
             metrics.append({'state':case['state'],'profile':case['id'],**data})
             def fail(reason):failures.append({'state':case['state'],'profile':case['id'],'window':[w,h],'reason':reason})
@@ -41,7 +41,8 @@ async def main():
                 if data['field']['bottom']>end+1:fail('map enters navigation')
                 if data['toolbar']['x']<10 or data['toolbar']['right']>w-10:fail('search margins collapsed')
                 panel=data['drawer'] or data['dock']
-                if panel and not data['wide'] and abs(data['native']['bottom']-panel['y'])>1:fail('native attribution overlaps panel')
+                if panel and not data['wide'] and not data['fullList'] and abs(data['native']['bottom']-panel['y'])>1:fail('native attribution overlaps panel')
+                if data['fullList'] and (abs(panel['y']-data['field']['y'])>1 or panel['h']<data['field']['h']-1):fail('very short records do not use the available field')
                 if data['locate'] and data['detail']['right']>data['locate']['x']+.5:fail('locate action overlaps detail action')
                 if data['detail'] and data['detail']['w']<150:fail('observation preview squeezed')
                 if data['previewFont'] and data['previewFont']<14:fail('preview type reduced below 14px')

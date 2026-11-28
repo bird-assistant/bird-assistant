@@ -7,7 +7,7 @@ export function mapPanes(width:number,height:number){
   const nativeHeight=wide?fieldHeight:Math.max(0,fieldHeight-dockHeight);
   const drawerWidth=wide?Math.round(Math.min(360,Math.max(300,width*.37))):width;
   const nativeLeft=wide?drawerWidth+32:0,nativeWidth=Math.max(0,width-nativeLeft);
-  const sheetHeight=wide?Math.max(0,mapHeight-toolbarHeight-48):Math.min(340,Math.floor(mapHeight*.46));
+  const sheetHeight=tiny?fieldHeight:wide?Math.max(0,mapHeight-toolbarHeight-48):Math.min(340,Math.floor(mapHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
   return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),

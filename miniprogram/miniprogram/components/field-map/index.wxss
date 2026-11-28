@@ -25,3 +25,7 @@
 .field-wide{background:#f4f8f6}.field-wide .native{border-radius:24px 0 0 0}
 
 .rail-narrow .scope-symbol{display:none}
+
+.tiny-list-open .map-toolbar{visibility:hidden}.tiny-list-open .record-sheet{z-index:12}.field-tiny .sheet-scroll-tail{height:32px}
+
+.field-tiny .list-end{display:none}

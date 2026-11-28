@@ -1,3 +1,11 @@
+# Current: focused Map B round 1 — visual review pending
+
+29 November 2026. Use `feat/map-b-round-1`, based on merged team main `ed907d9`, package version still 0.4.22. This isolates map home, filters, search and record drawer. The frozen experience baseline and [earlier broad candidate PR #33](https://github.com/bird-assistant/bird-assistant/pull/33) remain separate. R124 stays open; R125–R130 remain in that candidate's review queue.
+
+[Before/after previews, implementation limits and checked Windows update block](MAP-B-ROUND-1.md). 502 tests, 28 WXML / 30 WXSS and 456 source layout cases pass; visual and native acceptance remain separate. Review map proportions first, then remaining map destinations; journal follows map acceptance. Older sections below are history, not the active branch instructions.
+
+---
+
 # Current review candidate: 0.4.22 — capture windows and phone layouts
 
 28 November 2026. Continue on **`feat/capture-and-layout-0.4.22`** in both owned repositories. It includes all 0.4.21 work. The frozen **`release/experience-0.4.20`** and team PR #30 are preserved; this is a review candidate, not a console upload. Follow this section; the earlier sections below are retained for traceability.

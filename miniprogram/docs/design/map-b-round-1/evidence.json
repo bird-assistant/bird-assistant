@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29",
+  "branch": "feat/map-b-round-1",
+  "baseline": "ed907d93e5096ab8774d0f3289ef10ecf4d24818",
+  "packageVersion": "0.4.22",
+  "clientTests": 502,
+  "compiledWxml": 28,
+  "compiledWxss": 30,
+  "projectedWindows": 38,
+  "projectedStates": 12,
+  "projectedCases": 456,
+  "nativeDevtoolsRun": false,
+  "visualAcceptance": "pending user review",
+  "nativeMap": "Illustration and schematic markers; not a Tencent SDK screenshot",
+  "nativeChrome": "OS status bar and WeChat capsule are not emulated",
+  "fixtures": "Public/private observation and error/search states; not live account data",
+  "photoCredit": "Георгий Виноградов (Georgy Vinogradov), CC BY 4.0, https://www.inaturalist.org/photos/605652534",
+  "scope": [
+    "map home",
+    "record drawer",
+    "species search",
+    "scope/date/source filters",
+    "map-only header/tab style"
+  ]
+}

@@ -1,6 +1,6 @@
 import { headerMetrics } from '../../services/layout';
 Component({
-  properties: { title: { type: String, value: '羽迹' }, back: { type: Boolean, value: false }, portrait:String },
+  properties: { title: { type: String, value: '羽迹' }, back: { type: Boolean, value: false }, portrait:String,variant:String },
   data: { headerHeight: 88, status: 24, right: 100 },
   lifetimes: { attached() { this.resizeHeader(); } },
   pageLifetimes:{resize(){this.resizeHeader();}},

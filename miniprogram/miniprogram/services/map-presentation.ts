@@ -1,12 +1,14 @@
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
 export function mapPanes(width:number,height:number){
-  const fieldHeight=Math.max(0,Math.floor(height)),toolbarHeight=fieldHeight<380?96:112;
-  const mapHeight=Math.max(0,fieldHeight-toolbarHeight);
-  const compact=mapHeight<260,creditReserve=0,sheetHeaderHeight=compact?58:78,wide=width>=700;
-  // Flush to the tab boundary, with an opaque bottom and an upward content fade.
-  const sheetHeight=wide?Math.max(0,mapHeight-16):Math.min(300,Math.max(0,Math.floor(mapHeight*.46)));
-  return {fieldHeight,toolbarHeight,mapHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,
-    searchHeight:Math.max(0,Math.min(132,mapHeight-36)),
+  const fieldHeight=Math.max(0,Math.floor(height)),compact=fieldHeight<420,toolbarHeight=compact?96:104;
+  const mapHeight=fieldHeight,dockHeight=Math.min(fieldHeight,compact?76:156),wide=width>=700,creditReserve=0;
+  // Controls float over the map. On phones the native viewport ends above the
+  // dock, keeping its own provider attribution visible rather than painting over it.
+  const nativeHeight=wide?fieldHeight:Math.max(0,fieldHeight-dockHeight);
+  const sheetHeight=wide?Math.max(0,mapHeight-toolbarHeight-48):Math.min(340,Math.floor(mapHeight*.46));
+  const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
+  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,
+    searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
     drawerWidth:wide?Math.round(Math.min(380,width*.4)):width,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
 }
 /** Exactly one to three 44px options; additional matches scroll. */

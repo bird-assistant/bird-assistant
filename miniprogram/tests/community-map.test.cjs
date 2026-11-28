@@ -96,7 +96,7 @@ test('a shared-location list ignores closed requests and pages without duplicate
 test('boundary drawers meet the tab bar with no clear footer while keeping at least half the phone map',()=>{
   const {mapPanes,clusterMarker,INDIVIDUAL_PIN_ZOOM}=require('../.test-build/services/map-presentation.js');
   for(const [width,height] of [[320,330],[390,676],[768,850],[1024,260],[1440,700]]){
-    const p=mapPanes(width,height);assert.equal(p.toolbarHeight+p.mapHeight,height);assert.equal(p.creditReserve,0);assert.ok(p.listHeight>0);
+    const p=mapPanes(width,height);assert.equal(p.mapHeight,height);assert.ok(p.nativeHeight<=height);assert.ok(p.toolbarHeight>0);assert.equal(p.creditReserve,0);assert.ok(p.listHeight>0);
     if(!p.wide)assert.ok(p.sheetHeight<=p.mapHeight*.46);assert.equal(p.listHeight+p.sheetHeaderHeight+p.creditReserve,p.sheetHeight);
   }
   const single=clusterMarker({latitude:39,longitude:116,count:1},0,INDIVIDUAL_PIN_ZOOM-1);assert.equal(single.callout.content,'1 条');assert.equal(single.label,undefined);
@@ -123,4 +123,13 @@ test('an unavailable observation image collapses its media box and a refreshed r
   page.photoError();assert.equal(page.data.photoFailed,true);
   const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/field/hub/index.wxml','utf8');assert.match(markup,/wx:if="\{\{photo && !photoFailed\}\}"/);assert.match(markup,/class="photo-unavailable"/);
   await page.load();assert.equal(page.data.photoFailed,false);assert.ok(page.data.photo);page.onUnload();
+});
+
+test('the idle map preview opens with an upward header swipe but ignores taps, horizontal movement and cancellation',t=>{
+  const {instance}=mapInstance(t);let opens=0;instance.list=()=>opens++;
+  const start=()=>instance.previewDragStart({touches:[{clientX:120,clientY:600}]});
+  const end=(x,y)=>instance.previewDragEnd({changedTouches:[{clientX:x,clientY:y}]});
+  start();end(120,600);start();end(180,540);assert.equal(opens,0);
+  start();instance.previewDragCancel();end(120,540);assert.equal(opens,0);
+  start();end(120,540);assert.equal(opens,1);end(120,500);assert.equal(opens,1);
 });

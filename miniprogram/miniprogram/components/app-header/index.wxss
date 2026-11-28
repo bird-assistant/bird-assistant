@@ -2,3 +2,5 @@
 .back{flex:none;min-width:38px;max-width:38px}.heading{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .header{padding-left:18px;gap:8px}.leaf{width:21px;height:21px}.heading{font-size:16px;font-weight:600}.subheading{font-size:13px;font-weight:400}
+
+.header.header-map{background:#f6f9fa;color:#162f28;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}.header-map .heading{font-family:inherit;font-size:20px;line-height:1.4;font-weight:600;letter-spacing:0}.header-map .leaf{width:23px;height:23px}

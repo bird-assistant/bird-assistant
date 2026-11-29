@@ -22,9 +22,10 @@ export function paperCloudOpacity(origin:number,height:number,width:number,trave
 }
 
 /** The paper's transform origin arrives at the measured bin mouth before it becomes ready. */
-export function paperDeletePose(progress:number,x:number,y:number){
+export function paperDeletePose(progress:number,x:number,y:number,width=0,height=0,departing=false){
   const p=Math.max(0,Math.min(1,progress));
-  return `transform:translateX(${x*p}px) translateY(${y*p}px) rotate(${p*2.8}deg) scale(${1-p*.92});opacity:1`;
+  const angle=2.8*Math.PI/180,contact=(height*.4*Math.cos(angle)+width*.5*Math.sin(angle))*.54;
+  return `transform:translateX(${x*p}px) translateY(${(y-(departing?0:contact))*p}px) rotate(${p*(departing?12:2.8)}deg) scale(${departing?.08:1-p*.46});opacity:1`;
 }
 
 /** Sample once when armed, not on a frame timer; each bird has its own position and appearance phase. */

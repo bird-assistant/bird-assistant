@@ -1,3 +1,5 @@
+> Superseded by [0.4.30](VISUAL-0.4.30.md). The user rejected the joined-prism geometry and these hand-authored sharing/bin clips. The old driver incorrectly exposed the bin during sharing; it is retired. These assets are historical, not current acceptance evidence.
+
 # 0.4.29 — connected paper faces, restored camera and forum refinement
 
 30 November 2026 (Beijing). Continue on personal `feat/map-b-round-1`; the team candidate remains [draft PR #36](https://github.com/bird-assistant/bird-assistant/pull/36). The historical fork branch name is still `feat/journal-visual-0.4.27`. Runtime/package version is **0.4.29**. Personal main remains documentation/evidence only.

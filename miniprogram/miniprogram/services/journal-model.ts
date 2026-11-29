@@ -1,10 +1,11 @@
 import {readProtectedData} from './protected-local-data';
 import { clamp } from './map-model';
 import { round2, floor2 } from './numbers';
+import {JournalPhotoMetadata,validJournalPhotoMetadata} from './journal-metadata';
 import {journalDecorations} from './journal-appearance';
-export interface JournalElement { id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;textAlign?:'left'|'center'|'right';bold?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
+export interface JournalElement { id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;photoDimensionsKnown?:boolean;photoMetadata?:JournalPhotoMetadata;borderWidth?:number;borderColor?:string;cornerRadius?:number;photoShadow?:'none'|'soft'|'lift';textAlign?:'left'|'center'|'right';bold?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
 export interface JournalDocument { version:1;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory; }
-export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;}
+export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
 export interface Snapshot { document:JournalDocument;selected:string; }
 export interface JournalEditHistory {version:1;past:Snapshot[];future:Snapshot[];selected:string;}
 export const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value)) as T;
@@ -48,7 +49,7 @@ export function makeJournal(assets:JournalAsset[],title:string,ratio='3:4',style
   d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
   d.headingId=d.elements[1].id;
   assets.forEach((a,i)=>{
-    const photo=element('photo',{src:a.src,persisted:!!a.persisted||a.sample,photoNumber:i+1,iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
+    const photo=element('photo',{src:a.src,...(a.photoMetadata?{photoMetadata:copy(a.photoMetadata)}:{}),persisted:!!a.persisted||a.sample,photoNumber:i+1,photoDimensionsKnown:!!(a.width&&a.height),iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
     d.elements.push(element('text',{photoId:photo.id,maxLines:2,text:a.label+(includeNotes&&a.notes?'\n'+a.notes:''),fontSize:24,font:'hand',color:'#52654e'}));
   });
   if(style==='nature')d.elements.push(element('leaf',{x:745,y:height*.04,w:75,h:75,color:'#839771',rotation:12}));
@@ -191,6 +192,12 @@ export const validJournal=(d:any)=>d&&d.version===1&&typeof d.id==='string'&&typ
     (d.createdAt==null||(typeof d.createdAt==='string'&&Number.isFinite(Date.parse(d.createdAt))))&&
     [d.width,d.height].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>0)&&Array.isArray(d.elements)&&
     d.elements.every((e:any)=>e&&typeof e.id==='string'&&typeof e.type==='string'&&typeof e.text==='string'&&typeof e.src==='string'&&(e.lockedRatio==null||(Number.isFinite(e.lockedRatio)&&e.lockedRatio>0))&&
+      (e.photoDimensionsKnown==null||typeof e.photoDimensionsKnown==='boolean')&&
+      (e.photoMetadata==null||validJournalPhotoMetadata(e.photoMetadata))&&
+      (e.borderWidth==null||(Number.isInteger(e.borderWidth)&&e.borderWidth>=0&&e.borderWidth<=12))&&
+      (e.cornerRadius==null||(Number.isInteger(e.cornerRadius)&&e.cornerRadius>=0&&e.cornerRadius<=5))&&
+      (e.borderColor==null||(typeof e.borderColor==='string'&&/^#[0-9a-fA-F]{6}$/.test(e.borderColor)))&&
+      (e.photoShadow==null||['none','soft','lift'].includes(e.photoShadow))&&
       (e.opacity==null||(Number.isFinite(e.opacity)&&e.opacity>=0&&e.opacity<=1))&&
       (e.textAlign==null||['left','center','right'].includes(e.textAlign))&&(e.bold==null||typeof e.bold==='boolean')&&
       (e.photoFit==null||['cover','stretch'].includes(e.photoFit))&&
@@ -208,4 +215,4 @@ export function readJournals():JournalDocument[] {
 }
 
 /** Durability timestamps and library cover projections are not user edits. */
-export function journalFingerprint(d:JournalDocument){const value=journalContent(d) as JournalDocument&{cover?:string};value.updatedAt='';delete value.cover;return JSON.stringify(value);}
+export function journalFingerprint(d:JournalDocument){const value=journalContent(d) as JournalDocument&{cover?:string};value.updatedAt='';delete value.cover;for(const e of value.elements)delete e.photoDimensionsKnown;return JSON.stringify(value);}

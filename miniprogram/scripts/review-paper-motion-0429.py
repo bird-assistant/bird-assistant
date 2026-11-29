@@ -1,4 +1,7 @@
-"""Record the actual paper styles and measured landing geometry, with native sharing/deletion still separate."""
+"""Retired 0.4.29 study: its manual driver incorrectly exposed the bin during sharing.
+Use review-paper-controller.py, which executes the production Page input handlers.
+Historical clips remain marked as superseded in the review documents.
+"""
 import argparse
 import asyncio
 import json
@@ -37,4 +40,4 @@ async def main():
     (args.output/'paper-motion-provenance.json').write_text(json.dumps({'scope':'Source motion study using the implemented paperDeletePose, paperCloudOpacity, CSS, bitmap pages and measured DOM bin mouth. No native share operation, file deletion or OS confirmation is recorded. Controller hold/hidden/return/fold behavior is covered by unit tests.','holdSeconds':1,'sharedPaperHiddenUntilDismissal':True,'nativeActionsPerformed':False},indent=2)+'\n')
     print(json.dumps({'clips':['paper-share-study.mp4','paper-delete-study.mp4']}))
 
-asyncio.run(main())
+raise SystemExit('Retired inaccurate driver. Use review-paper-controller.py with freshly measured source projections.')

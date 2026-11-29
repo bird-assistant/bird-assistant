@@ -13,14 +13,16 @@ function page(t){
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p._active=true;return p;
 }
-test('adjoining prism faces share the same 3D seam, including its full height, throughout a swipe',()=>{
+test('E side previews have a 5% inner gap and 90% near-edge height without stretching the paper',()=>{
  for(const w of [240,327,390,940,1108])for(const h of [160,320,600]){
-  const m=journalDeckLayout(w,h),pitch=m.deckPitch;
-  for(const fraction of [-1,-.75,-.5,0,.25,.5,1])for(const slot of [-1,0]){
-   const a=journalDeckGeometry(slot,pitch*fraction,pitch),b=journalDeckGeometry(slot+1,pitch*fraction,pitch),half=a.width/2;
-   const right=[a.x+half*Math.cos(a.angle),a.z-half*Math.sin(a.angle)],left=[b.x-half*Math.cos(b.angle),b.z+half*Math.sin(b.angle)];
-   assert.ok(Math.abs(right[0]-left[0])<1e-8);assert.ok(Math.abs(right[1]-left[1])<1e-8);
-   for(const y of [-m.deckPreviewHeight/2,m.deckPreviewHeight/2])assert.ok(Math.abs(y*1000/(1000-right[1])-y*1000/(1000-left[1]))<1e-8);
+  const m=journalDeckLayout(w,h),pitch=m.deckPitch,a=journalDeckGeometry(1,0,pitch),half=a.width/2;
+  const nearX=a.x-half*Math.cos(a.angle),nearZ=a.z+half*Math.sin(a.angle),projection=a.perspective/(a.perspective-nearZ);
+  assert.ok(Math.abs(projection-.9)<1e-8);assert.ok(Math.abs(nearX*projection/a.width-.55)<1e-8);
+  assert.ok(Math.abs(m.deckPreviewHeight/m.deckPaperWidth-4/3)<.001);
+  for(const f of [-.75,-.5,-.25,0,.25,.5,.75]){
+   const left=journalDeckGeometry(0,pitch*f,pitch),right=journalDeckGeometry(1,pitch*f,pitch);
+   const project=(g,edge)=>(g.x+edge*half*Math.cos(g.angle))*g.perspective/(g.perspective-g.z+edge*half*Math.sin(g.angle));
+   assert.ok(project(right,-1)-project(left,1)>0,'side covers retain a visible gap during a turn');
   }
   assert.equal(journalDeckPose(1,-pitch,pitch),journalDeckPose(0,0,pitch));
  }
@@ -36,8 +38,10 @@ test('home sharing keeps the paper hidden until dismissal, then restores it thro
  p.onResize();assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,doc.id);t.mock.timers.tick(2000);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.doc.id,doc.id);
  p.closeShare();assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(339);assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(1);assert.equal(p.data.paperPhase,'');assert.equal(p.data.paperVisualId,'');
 });
-test('deletion arrives at the measured bin mouth instead of stopping at a fixed 116px',()=>{
- assert.match(paperDeletePose(1,-87,294),/translateX\(-87px\) translateY\(294px\)/);assert.ok(Math.abs(Number(paperDeletePose(1,-87,294).match(/scale\(([^)]+)\)/)[1])-.08)<1e-8);
+test('deletion keeps a readable paper until its bottom edge reaches the measured mouth, then shrinks into it',()=>{
+ const pose=paperDeletePose(1,-87,294,280,400),angle=2.8*Math.PI/180,foot=(400*.4*Math.cos(angle)+280*.5*Math.sin(angle))*.54;
+ const dy=Number(pose.match(/translateY\(([^)]+)px\)/)[1]);assert.ok(Math.abs(dy+foot-294)<1e-8);assert.match(pose,/scale\(0.54\)/);assert.match(pose,/rotate\(2.8deg\)/);
+ assert.match(paperDeletePose(1,-87,294,280,400,true),/translateX\(-87px\) translateY\(294px\) rotate\(12deg\) scale\(0.08\)/);
  assert.match(paperDeletePose(0,-87,294),/translateX\(0px\) translateY\(0px\)/);
 });
 test('bin geometry is read after the armed view renders, and its actual mouth determines both landing axes',t=>{

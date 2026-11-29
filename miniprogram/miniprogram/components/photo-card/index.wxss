@@ -7,3 +7,5 @@
 .photo-map{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;color:#29493b}.photo-map .photo-face{border:0;border-radius:14px;background:transparent}.photo-map .photo-image{background:transparent}.photo-map .photo-caption{font-size:12px;padding:7px 0}.photo-map .photo-expand{min-height:42px;font-size:12px;color:#315e49}.photo-map .photo-caption-save{grid-template-columns:minmax(0,1fr) auto auto;gap:12px}
 
 .photo-map .photo-back{background:#f0f5f2}.photo-map .photo-stage{border-radius:14px}.photo-map .photo-caption{grid-template-columns:auto 1fr auto;gap:8px}.photo-map .photo-caption-label{display:none}.photo-map .photo-save{justify-self:start}.photo-map .photo-preview{justify-self:end;grid-column:3}.photo-map .photo-expand{min-width:0}
+
+.photo-stage,.photo-face,.photo-map .photo-stage,.photo-map .photo-face{border-radius:12px}.photo-front{background:transparent;border:0}.photo-image{background:transparent}

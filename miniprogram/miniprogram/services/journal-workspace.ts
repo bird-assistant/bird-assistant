@@ -19,21 +19,23 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
 export function journalDeckLayout(width:number,height:number,ratio='3:4'){
   const parts=ratio.split(':').map(Number),aspect=parts[0]>0&&parts[1]>0?parts[0]/parts[1]:.75;
   const available=Math.max(0,width),maxHeight=Math.max(0,height-22);
-  const paperWidth=round2(Math.max(0,Math.min(available*.68,maxHeight*aspect,600)));
+  const paperWidth=round2(Math.max(0,Math.min(available*.74,maxHeight*aspect,600)));
   return {deckLaneWidth:available,deckHeight:Math.max(0,height),deckPaperWidth:paperWidth,
-    deckPreviewHeight:round2(paperWidth/aspect),deckPitch:Math.max(1,paperWidth*(1+Math.SQRT1_2)/2)};
+    deckPreviewHeight:round2(paperWidth/aspect),deckPitch:Math.max(1,paperWidth*.73),deckPerspective:Math.max(1,paperWidth*6)};
 }
 
-/** Equal faces of an octagonal prism. All faces rotate about the same axis behind the paper. */
+/** E reference: 5% inner gap, 90% near-edge height, and only a narrow side strip in the viewport. */
 export function journalDeckGeometry(slot:number,offset:number,pitch:number){
-  const distance=slot+offset/Math.max(1,pitch),angle=distance*Math.PI/4,radius=Math.max(1,pitch)/Math.SQRT1_2;
-  return {distance,angle,radius,x:radius*Math.sin(angle),z:radius*(Math.cos(angle)-1),width:2*radius*Math.tan(Math.PI/8)};
+  const distance=slot+offset/Math.max(1,pitch),amount=Math.abs(distance),width=Math.max(1,pitch)/.73,angle=distance*Math.PI/3;
+  const centre=.55/.9+.25,depth=6*(1/.9-1)+Math.sqrt(3)/4;
+  const bend=amount<=1?Math.sign(distance)*.1*amount*(1-amount):0;
+  return {distance,angle,width,perspective:width*6,x:width*(centre*distance+bend),z:-width*depth*distance*distance};
 }
 
-/** Only three bitmap nodes turn; matching pivot transforms also keep seams joined while settling. */
+/** Three cached bitmap nodes, with the reference's separate covers rather than joined prism walls. */
 export function journalDeckPose(slot:number,offset:number,pitch:number){
-  const {distance,radius}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
-  return 'transform:translateZ(-'+round2(radius)+'px) rotateY('+round2(distance*45)+'deg) translateZ('+round2(radius)+'px);opacity:'+round2(1-amount*.12)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
+  const {distance,x,z}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
+  return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';filter:brightness('+round2(1-amount*.26)+');z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
 /** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */

@@ -24,13 +24,13 @@ test('available-window layout keeps both panes usable and falls back in a short 
 });
 test('the entire paper fits the measured gallery and preserves each supported aspect ratio',()=>{
  for(const w of [240,327,390,717,940,1200])for(const h of [24,60,160,320,660])for(const ratio of ['3:4','1:1','4:3']){
-  const p=layout.journalDeckLayout(w,h,ratio),n=ratio.split(':').map(Number);assert.ok(p.deckPreviewHeight<=h+.01);assert.ok(p.deckPaperWidth<=w*.68+.01);assert.ok(Math.abs(p.deckPaperWidth/p.deckPreviewHeight-n[0]/n[1])<.002||p.deckPreviewHeight===0);
+  const p=layout.journalDeckLayout(w,h,ratio),n=ratio.split(':').map(Number);assert.ok(p.deckPreviewHeight<=h+.01);assert.ok(p.deckPaperWidth<=w*.74+.01);assert.ok(Math.abs(p.deckPaperWidth/p.deckPreviewHeight-n[0]/n[1])<.002||p.deckPreviewHeight===0);
  }
 });
 test('a neighboring paper turns continuously into the front position at the completed swipe',()=>{
  assert.equal(layout.journalDeckPose(1,-220,220),layout.journalDeckPose(0,0,220));
  assert.equal(layout.journalDeckPose(0,-220,220),layout.journalDeckPose(-1,0,220));
- assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(-22.5deg\)/);
+ assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(-30deg\)/);
 });
 test('folding during an unsaved edit preserves the document, selection, history and tool tab',t=>{
  const {p,resize}=page(t),doc=model.makeJournal(assets,'Keep my original');p.openDocument(doc,true);const selected=doc.elements.find(e=>e.type==='text');p.select(tap(selected.id));p.text({currentTarget:{dataset:{key:'text'}},detail:{value:'My newest edit'}});p.endTextEdit();

@@ -1,0 +1,7 @@
+{
+  "cases": 10425,
+  "profiles": 417,
+  "states": 25,
+  "failures": [],
+  "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+}

@@ -128,34 +128,133 @@
 /* Decluttered native green & white journal surfaces and controls (preserves exact editor chrome & deck math). */
 .journal-hero{border:0;background:#edf4ec;border-radius:18px}
 .journal-card{border:0;background:#ffffff;border-radius:16px;box-shadow:0 2px 12px rgba(37,60,52,.055)}
-.library-resume{border:0;background:#edf4ec;border-radius:14px}
-.library-search{background:#ffffff;border:1px solid #e3ebe1;border-radius:14px}
-.library-filter{border:0;background:#edf4ec;color:#285b49;border-radius:999px}
-.library-tools-button{border:0;background:#edf4ec;border-radius:12px}
-.journal-date-range .date-range-trigger{border-bottom:0;border-radius:10px;background:#f1f5ee;color:#546b5d;padding:6px 8px}
+
+/* Home header: Profile-aligned deep forest-green card anchor (compact so deck stays tall) */
+.journal-home{padding:10px 16px 6px}
+.journal-home .library-heading{position:relative;overflow:hidden;margin:0 0 10px;padding:12px 15px;border-radius:18px;background:linear-gradient(135deg,#285b49 0%,#1d4939 100%);box-shadow:0 8px 20px rgba(29,73,57,.16);gap:12px}
+.library-heading-copy{flex:1;min-width:0}
+.journal-home .library-eyebrow{font-size:9px;font-weight:600;letter-spacing:1.8px;color:rgba(232,245,238,.74);margin:0}
+.library-title-row{display:flex;align-items:center;gap:8px;margin-top:2px;min-width:0}
+.journal-home .library-title{font-size:20px;line-height:1.25;font-weight:650;color:#ffffff;margin:0}
+.library-count-seal{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.15);color:#eef7f2;font-size:10px;font-weight:600;line-height:1.4;flex:none}
+.journal-home .library-new{min-width:78px;min-height:36px;height:36px;padding:0 13px;border-radius:999px;background:#ffffff;color:#1d4e3c;font-size:13px;font-weight:650;box-shadow:0 3px 10px rgba(15,41,31,.16)}
+.journal-home .library-new .inline-symbol{filter:none}
+
+/* Resume bar: Profile-style white card row with soft sage medallion */
+.journal-home .library-resume{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 12px;margin:0 0 8px;border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05);text-align:left}
+.resume-badge{width:28px;height:28px;border-radius:9px;background:#edf4ec;display:flex;align-items:center;justify-content:center;flex:none}
+.resume-badge image{width:16px;height:16px}
+.resume-copy{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.resume-kicker{flex:none;font-size:11px;color:#6f8376}
+.journal-home .resume-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;font-style:normal;color:#1e352b}
+.resume-arrow{width:12px;height:12px;opacity:.45;flex:none}
+
+/* Unified white filter card (compact so swipe deck gets maximum vertical space) */
+.library-controls{padding:8px 10px;margin:0 0 6px;border-radius:16px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.055);box-sizing:border-box}
+.library-search-box{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:11px;background:#f3f6f0}
+.library-search-icon{width:15px;height:15px;flex:none;opacity:.55}
+.library-search-box .library-search{flex:1;min-width:0;height:36px;min-height:36px;line-height:36px;padding:0;margin:0;border:0;border-radius:0;background:transparent;font-size:13px;color:#1e352b}
+.library-controls .library-filters{margin:7px 0 6px;gap:6px}
+.library-controls .library-filters .journal-choice{min-height:30px}
+.library-controls .library-filters .library-filter{border:0;background:#edf4ec;color:#285b49;border-radius:999px;padding:4px 11px;min-height:30px;font-size:11px;font-weight:500;line-height:22px}
+.library-controls .library-filters .text-button{font-size:11px;color:#6f8376;padding:4px 6px}
+.library-controls .library-dates{padding:0;gap:6px;margin:0}
+.journal-date-range .date-range-trigger{border-bottom:0;border-radius:9px;background:#f3f6f0;color:#546b5d;min-height:30px;padding:4px 8px;font-size:11px}
+.library-tools-button{border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05);min-height:40px;padding:6px 12px;margin:0 0 6px;color:#1e352b;font-weight:500}
+.tools-badge{width:26px;height:26px;border-radius:8px;background:#edf4ec;display:flex;align-items:center;justify-content:center;flex:none}
+.tools-badge image{width:15px;height:15px}
+
+/* Swipeable journal deck: clean book-like white cards */
+.deck-position{min-height:22px;margin:0;font-size:11px;color:#77897c}
+.journal-home .journal-deck-frame{width:calc(100% + 32px);margin:0 -16px;padding-bottom:38px}
 .deck-card{border:0;border-radius:20px;background:#ffffff;box-shadow:0 8px 24px rgba(35,69,50,.085)}
 .deck-active .deck-card{border:0;box-shadow:0 12px 30px rgba(35,69,50,.12)}
-.deck-ratio{border:0;background:#edf4ec;color:#285b49;border-radius:999px;padding:2px 8px}
-.deck-composition{border-radius:10px;background:#eef3eb}
-.journal-source>button{border:0;background:#edf3eb;color:#5a7062;border-radius:12px}
-.journal-source>.on{background:#285b49;color:#ffffff}
-.asset{border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.055)}
-.asset.chosen{border:0;padding:8px;box-shadow:0 0 0 2px #285b49,0 4px 14px rgba(40,91,73,.14)}
-.picked-list{border:0;background:#ffffff;border-radius:14px;box-shadow:0 2px 10px rgba(37,60,52,.05)}
-.picked-row{border-bottom:1px solid #eef3ec}
-.photo-journal-option{border:0;background:#edf4ec;border-radius:18px}
+.deck-meta{color:#77897c}
+.deck-ratio{border:0;background:#edf4ec;color:#285b49;border-radius:999px;padding:2px 8px;font-weight:600}
+.deck-composition{border-radius:12px;background:#f1f5ee}
+.deck-title{color:#1e352b;font-weight:650}
+.deck-footer{color:#77897c;border-top:1px solid #f0f4ee;padding-top:6px}
+.library-bottom{color:#7b8d80;padding:2px 2px 0}
+
+/* Empty state: Profile-aligned calm white showcase card (zero dashed lines, zero overlap) */
+.library-empty{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0}
+.library-empty-card{width:100%;padding:24px 20px;border-radius:20px;background:#ffffff;box-shadow:0 4px 18px rgba(37,60,52,.06);display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box}
+.library-empty-badge{width:52px;height:52px;border-radius:16px;background:#edf4ec;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.library-empty-badge image{width:26px;height:26px}
+.library-empty-title{display:block;font-size:17px;font-weight:650;color:#1e352b;line-height:1.4}
+.library-empty-copy{display:block;margin-top:6px;font-size:12px;color:#738679;line-height:1.65;max-width:260px}
+.library-empty-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:18px}
+.library-empty-actions button{min-height:42px;padding:8px 10px;border-radius:13px;font-size:13px;font-weight:600;margin:0}
+.library-empty-reset{margin-top:16px;min-height:38px;padding:6px 18px;border-radius:999px;background:#edf4ec;color:#285b49;font-size:12px;font-weight:600}
+
+/* Compact / tiny responsive tuning */
+.library-compact .library-heading{padding:9px 12px;margin-bottom:6px;border-radius:15px}
+.library-compact .library-title{font-size:18px}
+.library-compact .library-new{min-height:32px;height:32px;padding:0 11px;font-size:12px}
+.library-compact .library-resume{min-height:36px;padding:5px 10px;margin-bottom:6px}
+.library-compact .library-empty-card{padding:16px 14px}
+.library-compact .library-empty-badge{width:40px;height:40px;margin-bottom:8px}
+.library-tiny .library-heading{padding:6px 10px;margin-bottom:4px;border-radius:12px}
+.library-tiny .library-title{font-size:15px}
+.library-tiny .library-new{min-height:28px;height:28px;padding:0 9px;font-size:11px}
+.library-tiny .library-empty-copy{display:none}
+.library-tiny .library-empty-badge{display:none}
+
+/* Picker & Setup views: Profile-aligned modular white cards */
+.journal-source{background:#edf3eb;padding:4px;gap:4px;border-radius:14px;margin:14px 0}
+.journal-source>button{border:0;background:transparent;color:#5a7062;border-radius:10px;font-size:12px;min-height:36px;padding:6px 4px}
+.journal-source>.on{background:#ffffff;color:#285b49;font-weight:600;box-shadow:0 2px 8px rgba(37,60,52,.07)}
+.journal-panel{padding:12px 14px 6px;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.05);margin-bottom:10px}
+.journal-panel .date-fields{padding:0 0 6px}
+.journal-panel .check-option{margin:2px 0;padding:6px 0}
+.asset-grid{gap:10px;margin:16px 0}
+.asset{border:0;padding:6px 6px 10px;border-radius:16px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.asset image{border-radius:11px}
+.asset .strong{margin:8px 4px 0;font-size:13px;font-weight:600;color:#1e352b}
+.asset .tiny{margin:2px 4px 0;color:#788a7d}
+.asset.chosen{border:0;padding:6px 6px 10px;box-shadow:0 0 0 2px #285b49,0 4px 14px rgba(40,91,73,.14)}
+.picked-list{border:0;background:#ffffff;border-radius:16px;box-shadow:0 2px 12px rgba(37,60,52,.05)}
+.picked-row{padding:8px 12px;border-bottom:1px solid #eef3ec}
+.journal-setup-card{padding:14px 16px 16px;margin:12px 0;border-radius:18px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.journal-setup-card .label:first-child{margin-top:2px}
+.journal-setup-card .choice-row{margin:8px 0 4px}
+.journal-setup-card .choice-row button{background:#edf4ec;color:#285b49;border-radius:12px;font-weight:500}
+.setup-hint{margin-top:10px;color:#76897c}
+.photo-journal-option{margin-top:18px;padding:16px;border:0;background:#ffffff;border-radius:18px;box-shadow:0 3px 14px rgba(37,60,52,.055);line-height:1.7}
+.photo-option-head{display:flex;align-items:flex-start;gap:12px}
+.photo-option-badge{width:40px;height:40px;border-radius:13px;background:#edf4ec;display:flex;align-items:center;justify-content:center;flex:none}
+.photo-option-badge image{width:20px;height:20px}
+.photo-option-copy{flex:1;min-width:0}
+.photo-option-copy .tiny{margin-top:4px;color:#738679}
+
+/* Editor workspace: Profile-aligned 3-up Quick Dock + Grouped Canvas Card (preserves EDITOR_CHROME_HEIGHT = 128) */
 .stage-sticky{background:#f2f6ee;box-shadow:0 2px 10px rgba(37,60,52,.06)}
 .editor-toolbar .tool{background:#ffffff;border:0;border-radius:10px;box-shadow:0 1px 4px rgba(37,60,52,.06)}
 .editor-toolbar .text-button{background:#ffffff;border:0;border-radius:10px;color:#285b49;padding:7px 10px}
 .editor-controls button.quiet,.editor-controls button.secondary,.journal-home .small-button{background:#edf4ec;border:0;color:#285b49}
-.element-editor{border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055)}
+.editor-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.editor-quick-tile{flex-direction:column;gap:7px;min-height:76px;padding:10px 8px;margin:0;border:0;border-radius:16px;background:#ffffff;color:#1e352b;font-size:12px;font-weight:600;box-shadow:0 3px 12px rgba(37,60,52,.055)}
+.editor-quick-ai{background:#ffffff;color:#1d5540}
+.editor-quick-ai .quick-badge{background:#e4f2ea}
+.quick-badge{width:34px;height:34px;border-radius:11px;background:#edf4ec;display:flex;align-items:center;justify-content:center}
+.quick-badge image{width:18px;height:18px}
+.editor-canvas-card{padding:14px 15px 10px;margin:0 0 14px;border-radius:18px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.editor-canvas-card .composition-summary{margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #eef3ec}
+.editor-page-actions{margin:0 0 12px;gap:8px}
+.editor-page-actions button{min-height:38px;border-radius:11px;background:#edf4ec;color:#285b49;font-size:12px;font-weight:500}
+.editor-canvas-card .selection-summary{margin:0;padding:10px 0 8px;border-top:1px solid #eef3ec;min-height:36px}
+.editor-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #f2f6ef}
+.editor-meta-bar .editor-record-entry{width:auto;margin:0;padding:4px 0;font-size:11px;color:#285b49;flex:none}
+.editor-meta-bar .edit-history-hint{font-size:10px;color:#829386;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.element-editor{border:0;border-radius:18px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.055)}
 .text-content-fields{border-bottom:1px solid #eef3ec}
-.composition-summary{border-bottom:1px solid #eef3ec}
 .lock-options button,.paper-options button{background:#edf4ec;color:#285b49;border:0;border-radius:12px}
 .paper-colors button{background:#f2f6ee;border:0;border-radius:12px}
 .paper-colors .color-current{border:0;box-shadow:inset 0 0 0 2px #285b49;background:#e8f2ec}
 .text-position-options button{border:0;background:#edf4ec;color:#285b49;border-radius:10px}
-.layer-option{border:0;border-radius:12px;background:#ffffff;box-shadow:0 2px 8px rgba(37,60,52,.045)}
+.decoration-grid{gap:10px}
+.decoration-grid button{border:0;border-radius:15px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05);color:#1e352b}
+.layer-option{border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05)}
 .layer-current{background:#e5f2eb;box-shadow:inset 0 0 0 1.5px #285b49}
 .template-option{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
 .template-current{border:0;box-shadow:inset 0 0 0 2px #285b49,0 4px 14px rgba(40,91,73,.12)}

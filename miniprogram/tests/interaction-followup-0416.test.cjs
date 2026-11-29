@@ -56,7 +56,7 @@ test('journal filter sheets and confirmed ranges use the existing library withou
 });
 
 test('deck sizing uses available frame height, and never resizes underneath a held card',t=>{
-  const p=journal(t);let callback;global.wx.createSelectorQuery=()=>({select(){return this;},boundingClientRect(fn){callback=fn;return this;},exec(){}});p.fitDeck();callback({top:400,height:408});assert.equal(p.data.deckHeight,346);assert.equal(p.data.deckPreviewHeight,214);p.data.paperPhase='armed';p.data.deckHeight=300;p.fitDeck();callback({top:450,height:358});assert.equal(p.data.deckHeight,300);
+  const p=journal(t);let callback;global.wx.createSelectorQuery=()=>({select(){return this;},boundingClientRect(fn){callback=fn;return this;},exec(){}});p.fitDeck();callback({top:400,height:408});assert.equal(p.data.deckHeight,408);assert.ok(p.data.deckPreviewHeight<=386);assert.ok(p.data.deckPreviewHeight>214);p.data.paperPhase='armed';p.data.deckHeight=300;p.fitDeck();callback({top:450,height:358});assert.equal(p.data.deckHeight,300);
 });
 
 test('deliberate sharing finishes departure before opening the sheet, stays hidden, and returns without glow',t=>{

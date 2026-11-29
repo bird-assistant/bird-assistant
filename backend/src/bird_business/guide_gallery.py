@@ -28,8 +28,9 @@ def download_url(photo):
 
 
 def entries(directory, species):
-    return (read_data(directory / "guide_wikimedia.json").get(species, [])
-            + read_data(directory / "guide_gallery.json").get(species, []))
+    return read_data(directory / "guide_wikimedia.json").get(species, []) + read_data(
+        directory / "guide_gallery.json"
+    ).get(species, [])
 
 
 @lru_cache(maxsize=12)
@@ -56,8 +57,15 @@ def guide_photos(directory, species, cover):
         source = SOURCE + entry["id"]
         if cover and cover.get("sourceUrl") == source:
             continue
-        photos.append({"id": entry["id"], "sourceUrl": source, "credit": entry["credit"],
-                       "license": entry["license"], "licenseUrl": LICENSES[entry["license"]]})
+        photos.append(
+            {
+                "id": entry["id"],
+                "sourceUrl": source,
+                "credit": entry["credit"],
+                "license": entry["license"],
+                "licenseUrl": LICENSES[entry["license"]],
+            }
+        )
     if cover:
         if photos and photos[0]["id"].startswith("wm-"):
             photos.append({**cover, "id": "cover"})

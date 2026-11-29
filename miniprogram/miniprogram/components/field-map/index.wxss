@@ -70,3 +70,14 @@
 
 .field-wide .map-actions{top:auto;bottom:26px}.field-tiny .results-heading{min-height:32px}.field-tiny .results-close{height:32px;min-height:32px;width:32px;padding:7px}.field-tiny .species-result{height:36px;min-height:36px;padding-top:6px;padding-bottom:6px}.field-tiny .compact-trip{display:flex;align-items:center;gap:4px;min-height:36px;font-size:11px}.field-tiny .compact-records{min-width:0;flex:1;white-space:nowrap;overflow:hidden}
 .field-tiny .sheet-collapsed{right:62px;max-width:calc(100% - 62px)}
+
+/* 0.4.27: records meet the tab boundary; only expanded auxiliary content uses the right pane. */
+.map-dock,.record-sheet,.field-wide .map-dock,.field-wide .record-sheet,.field-tiny .map-dock,.field-tiny .record-sheet{bottom:0}
+.field-wide .map-dock{left:0;right:0;margin:0 auto;max-width:calc(100% - 32px)}
+.field-wide .summary-card{border-radius:24px 24px 0 0}
+.field-wide .record-sheet{top:16px;right:16px;left:auto;bottom:0;border-radius:24px 24px 0 0}
+.field-wide .sheet-collapsed{top:auto;left:0;right:0;margin:0 auto;border-radius:24px 24px 0 0}
+.field-wide .map-inspector{top:16px;bottom:0;border-radius:22px 22px 0 0}
+.map-side-open .map-toolbar{margin:0;max-width:none}
+.map-side-open .search-results{right:calc(50% + 32px);margin:0;max-width:none}
+@media(min-width:1000px){.map-side-open .search-results{right:calc(33.3333% + 32px)}}

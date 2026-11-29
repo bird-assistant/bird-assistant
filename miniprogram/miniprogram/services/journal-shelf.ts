@@ -2,7 +2,7 @@ import {JournalDocument,journalContent,readJournals,validJournal,uid} from './jo
 
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
-export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;}
+export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;}
 type Shelf={version:1;rows:ShelfRow[]};
 const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.ratio,createdAt:d.createdAt,updatedAt:d.updatedAt,
   cover:d.elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
@@ -30,9 +30,9 @@ export function removeJournalShelf(id:string){
 export function readJournalPreview(id:string):JournalDocument|null{
   const value=wx.getStorageSync(previewKey(id));return validJournal(value)?value as JournalDocument:null;
 }
-export function saveJournalThumbnail(id:string,revision:string,path:string){
+export function saveJournalThumbnail(id:string,revision:string,path:string,height=0){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
-  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path}:item)});return true;
+  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height}:item)});return true;
 }
 export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
@@ -46,11 +46,11 @@ export async function persistJournalThumbnail(temporary:string,id:string,revisio
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */
-export async function prepareThumbnailDocument(source:JournalDocument){
+export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=640){
   const document=journalContent(source),temporary:string[]=[];
   try{for(const image of document.elements.filter(e=>e.type==='photo'&&!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
-    const info=await wx.getImageInfo({src:image.src}),scale=Math.min(1,640/Math.max(info.width,info.height));if(scale===1)continue;
+    const info=await wx.getImageInfo({src:image.src}),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
     const result=await wx.compressImage({src:image.src,quality:80,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale))});
     if(result.tempFilePath!==image.src){temporary.push(result.tempFilePath);image.src=result.tempFilePath;}
   }}catch(error){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}throw error;}

@@ -14,10 +14,10 @@ export function forumPost(row:any){
     hasLikes:Number.isInteger(row.likes)&&row.likes>=0,hasReplies:Number.isInteger(row.replyCount)&&row.replyCount>=0,
     likes:Number.isInteger(row.likes)?row.likes:0,replyCount:Number.isInteger(row.replyCount)?row.replyCount:0,reacting:false,likePending:false,bookmarkPending:false};
 }
-export type ReplyView={id:string;memberId:string;publicName:string;body:string;species:string;parentId:string;replyToName:string;status:string;posted:string;created:string;initial:string;depth:number;indent:number;previewVisible:boolean};
+export type ReplyView={id:string;memberId:string;publicName:string;body:string;species:string;parentId:string;replyToName:string;status:string;posted:string;created:string;initial:string;depth:number;indent:number;previewVisible:boolean;likes:number;liked:boolean;pinned:boolean};
 export function forumThreads(value:any[]):Array<{id:string;root:ReplyView;children:ReplyView[];hiddenCount:number}>{
   const replies=new Map<string,ReplyView>();
-  for(const item of value||[]){if(!item||typeof item.id!=='string'||!item.id)continue;const name=item.publicName||'鸟友';replies.set(item.id,{...item,publicName:name,initial:Array.from(String(name))[0],parentId:item.parentId||'',status:item.status||'approved',posted:forumTime(item.created),depth:0,indent:0,previewVisible:true});}
+  for(const item of value||[]){if(!item||typeof item.id!=='string'||!item.id)continue;const name=item.publicName||'鸟友';replies.set(item.id,{...item,publicName:name,initial:Array.from(String(name))[0],parentId:item.parentId||'',likes:Number.isInteger(item.likes)&&item.likes>=0?item.likes:0,liked:item.liked===true,pinned:item.pinned===true,status:item.status||'approved',posted:forumTime(item.created),depth:0,indent:0,previewVisible:true});}
   const compare=(a:ReplyView,b:ReplyView)=>String(a.created||'').localeCompare(String(b.created||''))||a.id.localeCompare(b.id);
   // Repair cycles only in the presentation graph. Keep the original parent ID for reply actions.
   const parents=new Map<string,string>();for(const row of replies.values())parents.set(row.id,replies.has(row.parentId)&&row.parentId!==row.id?row.parentId:'');

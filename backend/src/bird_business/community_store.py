@@ -42,6 +42,13 @@ CREATE TABLE IF NOT EXISTS replies(id TEXT PRIMARY KEY, post TEXT NOT NULL, owne
  UNIQUE(owner,ref));
 CREATE TABLE IF NOT EXISTS reactions(owner TEXT,post TEXT,kind TEXT, PRIMARY KEY(owner,post,kind));
 CREATE INDEX IF NOT EXISTS reactions_post_kind ON reactions(post,kind);
+CREATE TABLE IF NOT EXISTS reply_likes(owner TEXT NOT NULL,reply TEXT NOT NULL,
+ PRIMARY KEY(owner,reply));
+CREATE INDEX IF NOT EXISTS reply_likes_reply ON reply_likes(reply);
+CREATE TABLE IF NOT EXISTS reply_pins(post TEXT PRIMARY KEY,reply TEXT NOT NULL,
+ owner TEXT NOT NULL,created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS reply_pins_reply ON reply_pins(reply);
+
 CREATE INDEX IF NOT EXISTS replies_post_status ON replies(post,status,created);
 CREATE TABLE IF NOT EXISTS bird_polls(post TEXT PRIMARY KEY, result TEXT, updated TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS bird_poll_result ON bird_polls(result,post) WHERE result IS NOT NULL;

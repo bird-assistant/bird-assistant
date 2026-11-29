@@ -1,0 +1,115 @@
+{
+  "version": "0.4.32",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "clientTests": 593,
+  "templateCompiler": {
+    "WCC": 30,
+    "WCSC": 34
+  },
+  "backendFocusedTests": 63,
+  "backendTestFiles": [
+    "test_community.py",
+    "test_business.py",
+    "test_sessions.py",
+    "test_admin_console.py"
+  ],
+  "backendLint": "targeted Ruff lint and format check passed",
+  "sourceMatrixCases": 32943,
+  "affectedRechecks": 4170,
+  "finalBoardRechecks": 869,
+  "results": {
+    "personal": {
+      "cases": 17097,
+      "profiles": 417,
+      "states": 41,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "studio": {
+      "cases": 15846,
+      "profiles": 417,
+      "states": 38,
+      "failures": [],
+      "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+    },
+    "composerRecheck": {
+      "cases": 1251,
+      "profiles": 417,
+      "states": 3,
+      "failures": [],
+      "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+    },
+    "toolsRecheck": {
+      "cases": 2085,
+      "profiles": 417,
+      "states": 5,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "pairedRecheck": {
+      "cases": 834,
+      "profiles": 417,
+      "states": 2,
+      "failures": [],
+      "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+    },
+    "finalPersonalBoards": {
+      "cases": 451,
+      "profiles": 11,
+      "states": 41,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "finalStudioBoards": {
+      "cases": 418,
+      "profiles": 11,
+      "states": 38,
+      "failures": [],
+      "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+    }
+  },
+  "runtimeSha256": {
+    "miniprogram/miniprogram/components/profile-cover/index.wxss": "b5d969a0581bbbe76b7608c99c4fc5c62f4c21fe8936a2c2de5d6ee8afefbc64",
+    "miniprogram/miniprogram/components/profile-works/index.wxss": "7090946f1458207eb0e9b0588bd3091257ff44f50769d7341f552d7d7a9bb31e",
+    "miniprogram/miniprogram/field/backup/index.wxml": "b788ff2bdfafc79d8a35df6870dc214e27f2671dea8a66f084bc96de7eab39b1",
+    "miniprogram/miniprogram/field/backup/index.wxss": "80431343d1549b4c37c168cdac79e5521ee108390bc6b9dcd168062fdec02174",
+    "miniprogram/miniprogram/field/cloud-vault/index.wxml": "f24ab14e52bf1c838bc4cd88642c10f9e055c07f94d64da244ab3c962294d40d",
+    "miniprogram/miniprogram/field/cloud-vault/index.wxss": "4008cdd4b63baddc365da4e0ae49956cd7ec7bdedd560291ab2f6561e796e14b",
+    "miniprogram/miniprogram/field/hub/index.ts": "856363084022e38cd79ee385518e17ca0ff95617d57798488308fcc3ab992981",
+    "miniprogram/miniprogram/field/hub/index.wxml": "0e0292e7874ab6badab55bfe56b211d18ceaebc22f96ddb88b67bb7708bd8ff3",
+    "miniprogram/miniprogram/field/hub/index.wxss": "3fe6f671d78ec83391f3a265bde7f5f9c1fc5a2dd402f1f8407bb7f915706652",
+    "miniprogram/miniprogram/field/notes/index.wxml": "49d4c5765d5f76bf144f3c0752f963f7dc94097dc948defb4c15aadf165615e6",
+    "miniprogram/miniprogram/field/notes/index.wxss": "642627184d3e2d1ae76d27a7b2c362f1fafe49590ce91967e7d7576160c07a21",
+    "miniprogram/miniprogram/field/social/index.ts": "9be0961a6eb600083272602d5418bd695b96b8db194397b0c3f5a3297fc26dea",
+    "miniprogram/miniprogram/field/social/index.wxml": "19cc6ff0554ab4de9956f28db6b0c056d99b5fb0562ba374447263814196d345",
+    "miniprogram/miniprogram/field/social/index.wxss": "97a10ce8e681a0e49b25d58da3775dd432e1c33a032fdf1f59f8efc51e80851d",
+    "miniprogram/miniprogram/field/studio/index.ts": "a03692932ebed4dae05dc3ab81e5946ed7e476acddd466e359255c7fec7ed4bb",
+    "miniprogram/miniprogram/field/studio/index.wxml": "dc47424569ce74ec2546b91c0d42ec60976cc57b554cfaa1fae0dcd3c31a9a7f",
+    "miniprogram/miniprogram/field/studio/index.wxss": "2ca893c9ddddb65b5a2f1bb6ffcd248329be531109d116cb88ce6d0797867f9e",
+    "miniprogram/miniprogram/pages/community/index.ts": "354418045c2d2261c16501d1f5ca6905fc78d1ada2e10d831f4e46edf69466da",
+    "miniprogram/miniprogram/pages/community/index.wxml": "524aef3070f2b9e21ddaa85c687dd336f9df351ff141c5ab61d19298f66836d2",
+    "miniprogram/miniprogram/pages/community/index.wxss": "947bf9d23dea7cf97178668b67d8024a45977d9a1954d83ab32549870993b74c",
+    "miniprogram/miniprogram/pages/identify/index.ts": "a7c5484b4cbdaabec0bec0ffbff6ec70fbd30c00f876b37544a555ce6af8ff3e",
+    "miniprogram/miniprogram/pages/identify/index.wxml": "b3d6e48d1ea766ab0479469ed1f4cb2dec4d4806c1d05baefb07a5203762e6bf",
+    "miniprogram/miniprogram/pages/identify/index.wxss": "e25293cb3be517b46de268a5965d1043f28c02538a2c649e18d1f8e11c983bfa",
+    "miniprogram/miniprogram/pages/profile/index.ts": "a2086a0a026db60d73fabcf8a70043431a436e22f6df9a8b3070a1ab56659195",
+    "miniprogram/miniprogram/pages/profile/index.wxml": "180dcc1602461ca1c0690849971aa946354ee616761110e3b8cde725bf25cf42",
+    "miniprogram/miniprogram/pages/profile/index.wxss": "024bad4cf69c77d4fafe59c49695364a079ddcea67690ec2aca442fefc8c2641",
+    "miniprogram/miniprogram/services/build.ts": "becefd6ca576e802196083d884aaadc52a449f91dc885c8e92fafc041b145dff",
+    "miniprogram/miniprogram/services/forum.ts": "a57c541738ea53801d1c5ce44ac9520f101cad433637c10386bfe8fff30327f4",
+    "miniprogram/miniprogram/services/media-review.ts": "ee620f55034ed7d8768a0b46701b8b392ba28c86f3b6006eaafacd41984e9163",
+    "miniprogram/miniprogram/services/personal-layout.ts": "80ea6eb9ae33cb0ebc24f8ff25b56018f03eb7296ed65db03ef3dfc5a4497f16"
+  },
+  "scope": "Actual compiled controllers and WXML/WXSS browser projections with fictional review content and credited fixture photos. No native device, account, camera, keyboard, physical hinge, model-call, delivery or deployment certification. Existing journal geometry/hold-share-bin code was not changed.",
+  "open": [
+    "Native keyboard/IME and long thread scroll",
+    "Actual account changes and chat card playback",
+    "Native safe areas/folding/hinge geometry",
+    "Backend deployment for new reply features",
+    "Coordinated integration of unmerged profile prototype PR35",
+    "Full quick/wait session and performance engineering",
+    "Native font/Canvas integration and post-opening motion",
+    "Hosted writing readiness"
+  ]
+}

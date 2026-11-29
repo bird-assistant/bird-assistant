@@ -1,5 +1,5 @@
 <page-meta page-style="overflow:hidden;"/>
-<app-header title="{{screen === 'edit' ? '写下此刻' : '我的随手记'}}" back bindback="back"/>
+<app-header variant="map" title="{{screen === 'edit' ? '写下此刻' : '我的随手记'}}" back bindback="back"/>
 <view class="page notebook {{split ? 'notes-split' : ''}}" style="top:{{workspaceTop}}px;height:{{workspaceHeight}}px">
   <view wx:if="{{error}}" class="note error" role="alert">{{error}}<button wx:if="{{screen === 'edit'}}" class="text-button" bindtap="saveCopy">保留当前文字，另存一份</button><button wx:else class="text-button" bindtap="reload">重新读取</button></view>
   <view class="notes-workspace" style="{{split ? 'grid-template-columns:'+listWidth+'px minmax(0,1fr)' : ''}}"><scroll-view wx:if="{{split || screen === 'list'}}" scroll-y scroll-top="{{listScroll}}" bindscroll="listScrolled" class="notes-list-pane">

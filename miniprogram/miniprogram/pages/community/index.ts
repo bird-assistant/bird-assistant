@@ -69,7 +69,7 @@ Page({
   },
   feedScroll(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.feedScrollTop=event.detail.scrollTop;},
   _feedTabTimer:0 as unknown as ReturnType<typeof setTimeout>,_reactionTimer:0 as unknown as ReturnType<typeof setTimeout>,
-  composeMediaChange(e:WechatMiniprogram.CustomEvent<{current:number}>){this.setData({composeMediaIndex:e.detail.current});},
+  composeMediaChange(e:WechatMiniprogram.CustomEvent<{current:number}>){const index=Number(e.detail.current);if(Number.isInteger(index)&&this.data.attachments[index])this.selectComposeAttachment(this.data.attachments[index].id);},
   switchFeed(event:WechatMiniprogram.TouchEvent){const tab=String(event.currentTarget.dataset.tab),index=this.data.feedTabs.findIndex(item=>item.id===tab);if(index<0||tab===this.data.feedTab)return;
     const from=this.data.feedTabIndex;clearTimeout(this._feedTabTimer);this.setData({feedIndicatorStyle:elasticTabStyle(from,index,3)});this._feedTabTimer=setTimeout(()=>{if(this._visible)this.setData({feedIndicatorStyle:elasticTabStyle(index,index,3,true)});},130);
     feedCache(this).set(this.data.feedTab,{posts:this.data.remotePosts,more:this.data.more,total:this.data.feedTotal,top:this.data.feedScrollTop});const cached=feedCache(this).get(tab);this._feedSeq++;
@@ -115,7 +115,7 @@ Page({
   setImages(attachments:PostImage[],active?:string){
     active=active||this.data.activeAttachment;
     checkPostImages(attachments);const selected=attachments.find(item=>item.id===active)||attachments[0];
-    const writingPhotoIds=this.data.writingPhotoIds.filter(id=>attachments.some(p=>p.id===id));this.setData({attachments,composeMediaIndex:Math.min(this.data.composeMediaIndex,Math.max(0,attachments.length-1)),activeAttachment:selected?.id||'',activeKind:selected?.kind||'photo',activeMetadata:selected?.fileMetadata||null,image:selected?.path||'',manualCamera:selected?.manualCamera||{},writingPhotoIds,writingIncludeImage:writingPhotoIds.length>0});this.clearWritingBrief();this.projectWritingPhotos();this.draftChanged();
+    const writingPhotoIds=this.data.writingPhotoIds.filter(id=>attachments.some(p=>p.id===id));this.setData({attachments,composeMediaIndex:Math.max(0,attachments.findIndex(item=>item.id===selected?.id)),activeAttachment:selected?.id||'',activeKind:selected?.kind||'photo',activeMetadata:selected?.fileMetadata||null,image:selected?.path||'',manualCamera:selected?.manualCamera||{},writingPhotoIds,writingIncludeImage:writingPhotoIds.length>0});this.clearWritingBrief();this.projectWritingPhotos();this.draftChanged();
   },
   readImageMetadata(images:PostImage[]){const generation=this._composeGeneration;
     for(const image of images.filter(item=>item.kind==='photo'&&item.path&&!item.fileMetadata))void readLocalPhotoMetadata(image.path).then(fileMetadata=>{
@@ -136,10 +136,10 @@ Page({
       finally{if(generation===this._composeGeneration)this.setData({picking:false});}
     },fail:error=>{if(generation===this._composeGeneration){this.setData({picking:false});if(!/cancel/i.test(error.errMsg))this.setData({error:'照片选择未完成，已有素材仍保留。'});}}});
   },
-  previewAttachment(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id),item=this.data.attachments.find(image=>image.id===id);if(!item?.path)return;
-    this.setData({activeAttachment:id,activeKind:item.kind,image:item.path,manualCamera:item.manualCamera,activeMetadata:item.fileMetadata||null});this.clearWritingBrief();this.draftChanged();previewMedia(this.data.attachments.map(image=>image.path).filter(Boolean),item.path);
-  },
-  attachmentDetails(event:WechatMiniprogram.TouchEvent){const item=this.data.attachments.find(image=>image.id===String(event.currentTarget.dataset.id));if(item){this.setData({activeAttachment:item.id,activeKind:item.kind,image:item.path,manualCamera:item.manualCamera,activeMetadata:item.fileMetadata||null});this.clearWritingBrief();this.draftChanged();}},
+  selectComposeAttachment(id:string){const index=this.data.attachments.findIndex(item=>item.id===id),item=this.data.attachments[index];if(!item)return;this.setData({composeMediaIndex:index,activeAttachment:id,activeKind:item.kind,image:item.path,manualCamera:item.manualCamera,activeMetadata:item.fileMetadata||null});this.clearWritingBrief();this.draftChanged();},
+  previewAttachment(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id),item=this.data.attachments.find(image=>image.id===id);if(!item?.path)return;this.selectComposeAttachment(id);previewMedia(this.data.attachments.map(image=>image.path).filter(Boolean),item.path);},
+  attachmentDetails(event:WechatMiniprogram.TouchEvent){this.selectComposeAttachment(String(event.currentTarget.dataset.id));},
+  moveAttachment(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.picking)return;const id=String(event.currentTarget.dataset.id),delta=Number(event.currentTarget.dataset.delta),items=this.data.attachments.slice(),index=items.findIndex(item=>item.id===id),to=index+delta;if(![-1,1].includes(delta)||index<0||to<0||to>=items.length)return;const item=items.splice(index,1)[0];items.splice(to,0,item);this.setImages(items,id);},
   removeAttachment(event:WechatMiniprogram.TouchEvent){if(this.data.busy)return;this.setImages(this.data.attachments.filter(item=>item.id!==String(event.currentTarget.dataset.id)));},
   previewPost(event:WechatMiniprogram.TouchEvent){const post=this.data.remotePosts.find((item:any)=>item.id===String(event.currentTarget.dataset.id));const urls=post?.gallery?.map((item:any)=>item.image).filter(Boolean)||[];const current=urls[Number(event.currentTarget.dataset.index)||0];if(current)previewMedia(urls,current);},
   chooseJournals(){if(this.data.busy||this.data.picking)return;try{this._journalDocuments=readJournals();const attached=new Set(this.data.attachments.filter(item=>item.kind==='journal').map(item=>item.journalId));

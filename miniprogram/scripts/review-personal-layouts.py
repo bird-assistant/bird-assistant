@@ -1,0 +1,101 @@
+"""Audit source projections of profile, account, inbox and group chat available windows."""
+import argparse
+import asyncio
+import json
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+
+async def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory')
+    parser.add_argument('--browser', default='/usr/bin/chromium')
+    parser.add_argument('--workers', type=int, default=3)
+    args = parser.parse_args()
+    root = Path(args.directory).resolve()
+    rows = json.loads((root / 'personal-review-manifest.json').read_text())
+    queue = asyncio.Queue()
+    for row in rows:
+        queue.put_nowait(row)
+    failures, checked = [], 0
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(executable_path=args.browser, args=['--no-sandbox', '--allow-file-access-from-files'])
+
+        async def worker():
+            nonlocal checked
+            page = await browser.new_page(reduced_motion='reduce')
+            used = 0
+            while not queue.empty():
+                row = queue.get_nowait()
+                if used and used % 50 == 0:
+                    await page.close()
+                    page = await browser.new_page(reduced_motion='reduce')
+                used += 1
+                await page.set_viewport_size({'width': row['width'], 'height': row['height']})
+                await page.goto((root / row['filename']).as_uri())
+                await page.evaluate('document.fonts.ready')
+                data = await page.evaluate('''()=>{
+                  const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
+                  const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
+                  const reach=(owner,selector)=>{const o=document.querySelector(owner),items=o?.querySelectorAll(selector),e=items?.[items.length-1];if(!o||!e)return null;o.scrollTop=o.scrollHeight;return {owner:rect(o),item:rect(e)};};
+                  const messages=document.querySelector('.thread-messages'),index=document.querySelector('.thread-index');
+                  return {overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
+                }''')
+                w, h = row['width'], row['height']
+                errors = []
+                if data['overflow'] > w + 1:
+                    errors.append('horizontal overflow')
+                if data['headers'] != 1:
+                    errors.append('missing or duplicated shared header')
+                if data['unresolved']:
+                    errors.append('unresolved visible expression')
+                if data['broken']:
+                    errors.append('unloaded fixture image')
+                for key in ['profile', 'identity', 'album', 'studio', 'studioPreview', 'studioControl', 'studioFooter', 'thread', 'threadMain', 'threadIndex', 'messages', 'dock', 'input', 'sheet', 'reader']:
+                    b = data[key]
+                    if b and (b['x'] < -1 or b['right'] > w + 1 or b['y'] < -1 or b['bottom'] > h + 1 or b['w'] < 0 or b['h'] < 0):
+                        errors.append(key + ' outside available window')
+                for first, second in [('identity', 'album'), ('studioPreview', 'studioControl'), ('threadIndex', 'threadMain')]:
+                    a, b = data[first], data[second]
+                    if a and b and a['right'] > b['x'] + 1:
+                        errors.append(first + ' overlaps ' + second)
+                for key in ['profileTail', 'albumTail', 'studioTail', 'indexTail']:
+                    r = data[key]
+                    if r and (r['item']['y'] < r['owner']['y'] - 1 or r['item']['bottom'] > r['owner']['bottom'] + 1):
+                        errors.append(key + ' cannot be reached by scrolling its pane')
+                if data['studio'] and data['studioFooter'] and data['studio']['bottom'] > data['studioFooter']['y'] + 1:
+                    errors.append('studio controls overlap footer')
+                if data['messages'] and data['dock'] and data['messages']['bottom'] > data['dock']['y'] + 1:
+                    errors.append('messages overlap input dock')
+                if data['dock'] and data['input'] and (data['input']['y'] < data['dock']['y'] - 1 or data['input']['bottom'] > data['dock']['bottom'] + 1):
+                    errors.append('chat input is clipped')
+                if data['dock'] and data['input'] and data['input']['w'] < data['dock']['w'] - 30:
+                    errors.append('chat input shrank away from the available dock width')
+                if data['thread'] and data['messages']['h'] < 30:
+                    errors.append('chat lost the message viewport')
+                if data['readerContent'] and data['readerHeading'] and data['readerHeading']['bottom'] > data['readerContent']['y'] + 1:
+                    errors.append('reader heading covers content')
+                if data['readerContent'] and data['readerContent']['h'] < 30:
+                    errors.append('reader content has no scroll viewport')
+                if len(data['links']) == 2 and (abs(data['links'][0]['y'] - data['links'][1]['y']) > 1 or min(b['w'] for b in data['links']) < (min(w, 796) - 65) / 2):
+                    errors.append('request shortcuts wrap into vertical columns')
+                for b in data['fields']:
+                    if b['x'] < -1 or b['right'] > w + 1:
+                        errors.append('profile or account field outside window')
+                if errors:
+                    failures.append({'state': row['state'], 'profile': row['id'], 'window': [w, h], 'errors': sorted(set(errors))})
+                checked += 1
+                if checked % 500 == 0:
+                    print(json.dumps({'checked': checked, 'failures': len(failures)}), flush=True)
+            await page.close()
+
+        await asyncio.gather(*(worker() for _ in range(args.workers)))
+        await browser.close()
+    result = {'cases': checked, 'profiles': len({r['id'] for r in rows}), 'states': len({r['state'] for r in rows}), 'failures': failures, 'scope': 'Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks.'}
+    (root / 'personal-layout-result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
+    print(json.dumps({'cases': checked, 'failures': len(failures), 'first': failures[:15]}, ensure_ascii=False))
+    if failures:
+        raise SystemExit(1)
+
+
+asyncio.run(main())

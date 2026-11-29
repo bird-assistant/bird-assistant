@@ -24,11 +24,11 @@ async def main():
             page=await browser.new_page(reduced_motion='reduce')
             used=0
             while not queue.empty():
+                row=queue.get_nowait()
                 if used and used%40==0:
                     await page.close()
                     page=await browser.new_page(reduced_motion='reduce')
                 used+=1
-                row=queue.get_nowait()
                 await page.set_viewport_size({'width':row['width'],'height':row['height']})
                 await page.goto((root/row['filename']).as_uri())
                 await page.evaluate('document.fonts.ready')
@@ -36,15 +36,19 @@ async def main():
                   const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
                   const controls=[...document.querySelectorAll('.settings>button,.publish-observation>button,.publish-species-search>button,.publish-species-search>input')];
-                  const css=s=>[...document.querySelectorAll(s)].map(e=>({radius:getComputedStyle(e).borderTopLeftRadius,background:getComputedStyle(e).backgroundColor}));const reach=s=>{const e=document.querySelector(s),owner=e?.closest('.media-aside');if(!e||!owner)return null;owner.scrollTop+=e.getBoundingClientRect().top-owner.getBoundingClientRect().top-8;return {button:rect(e),owner:rect(owner)};};const share=[...document.querySelectorAll('.record-share-actions>button')].map(rect);return {headerCount:document.querySelectorAll('.header').length,composerMedia:css('.compose-media-open,.compose-media-image,.compose-thumb'),feedMedia:css('.feed-view .post-media-photo'),share,threadRail:[...document.querySelectorAll('.thread-children')].map(e=>getComputedStyle(e).borderLeftWidth),mediaSplit:!!document.querySelector('.media-split'),media:one('.media-review'),mediaMain:one('.media-main'),mediaAside:one('.media-aside'),compareSplit:!!document.querySelector('.compare-split'),compare:one('.compare-page'),returnAction:reach('.media-return-actions>button:last-child'),publicationControls:controls.map(rect),replyDepths:[...document.querySelectorAll('[data-reply-depth]')].map(e=>Number(e.getAttribute('data-reply-depth'))),mediaMatte:[...document.querySelectorAll('.compose-media-stage,.compose-media-open')].map(e=>getComputedStyle(e).backgroundColor),unresolved:document.body.innerText.includes('{{'),overflow:document.documentElement.scrollWidth,broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),split:!!document.querySelector('.capture-split'),header:one('.header'),live:one('.live-screen'),camera:one('.viewfinder'),console:one('.capture-console'),tools:one('.capture-tools-scroll'),footer:one('.capture-footer'),shutter:one('.shutter'),forum:one('.forum-scroll'),nav:one('.feed-navigation'),posts:one('.feed-posts'),compose:one('.compose-workspace'),publish:one('.compose-footer'),cards:[...document.querySelectorAll('.post-card,.post-action,.compose-title,.compose-body')].map(rect)};
+                  const css=s=>[...document.querySelectorAll(s)].map(e=>({radius:getComputedStyle(e).borderTopLeftRadius,background:getComputedStyle(e).backgroundColor}));const reach=s=>{const e=document.querySelector(s),owner=e?.closest('.media-aside');if(!e||!owner)return null;owner.scrollTop+=e.getBoundingClientRect().top-owner.getBoundingClientRect().top-8;return {button:rect(e),owner:rect(owner)};};const share=[...document.querySelectorAll('.record-share-actions>button')].map(rect);return {pairedRows:document.querySelectorAll('.media-aside .paired-result-row').length,pairedAudio:document.querySelectorAll('.paired-player,.review-audio-player:not(.paired-player)').length,pairedPhoto:document.querySelectorAll('.paired-photo').length,headerCount:document.querySelectorAll('.header').length,composerMedia:css('.compose-media-open,.compose-media-open>img'),composerThumb:css('.compose-view .post-media-square,.compose-view .post-media-square>img'),feedMedia:css('.feed-view .post-media-photo'),share,threadRail:[...document.querySelectorAll('.thread-children')].map(e=>getComputedStyle(e).borderLeftWidth),mediaSplit:!!document.querySelector('.media-split'),media:one('.media-review'),mediaMain:one('.media-main'),mediaAside:one('.media-aside'),compareSplit:!!document.querySelector('.compare-split'),compare:one('.compare-page'),returnAction:reach('.media-return-actions>button:last-child'),publicationControls:controls.map(rect),replyDepths:[...document.querySelectorAll('[data-reply-depth]')].map(e=>Number(e.getAttribute('data-reply-depth'))),mediaMatte:[...document.querySelectorAll('.compose-media-stage,.compose-media-open')].map(e=>getComputedStyle(e).backgroundColor),unresolved:document.body.innerText.includes('{{'),overflow:document.documentElement.scrollWidth,broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),split:!!document.querySelector('.capture-split'),header:one('.header'),live:one('.live-screen'),camera:one('.viewfinder'),console:one('.capture-console'),tools:one('.capture-tools-scroll'),footer:one('.capture-footer'),shutter:one('.shutter'),forum:one('.forum-scroll'),nav:one('.feed-navigation'),posts:one('.feed-posts'),compose:one('.compose-workspace'),publish:one('.compose-footer'),cards:[...document.querySelectorAll('.post-card,.post-action,.compose-title,.compose-body')].map(rect)};
                 }''')
                 w,h=row['width'],row['height']
                 fail=[]
+                if row['state'] in ['reviewBoth','reviewBothAudio'] and (data['pairedRows']!=2 or data['pairedAudio']!=1):fail.append('combined review lost independent evidence controls')
+                if row['state']=='reviewBothAudio' and data['pairedPhoto']!=1:fail.append('audio review lost its companion photo')
                 if data['overflow']>w+1:fail.append('horizontal overflow')
                 if data['headerCount']!=1:fail.append('missing or duplicated shared header')
                 if any(c['radius']!='0px' for c in data['composerMedia']):fail.append('composer crops the media corners')
                 if any(c['radius']!='12px' for c in data['feedMedia']):fail.append('published media radius differs')
-                if any(c!='2px' for c in data['threadRail']):fail.append('reply group rail missing')
+                if any(c!='1px' for c in data['threadRail']):fail.append('reply conversation outline missing')
+                if row['state']=='composePhotos' and len(data['composerThumb'])<4:fail.append('composer thumbnail fixture missing')
+                if any(c['radius']!='12px' for c in data['composerThumb']):fail.append('small media preview radius differs')
                 if len(data['share'])==2:
                     a,b=data['share']
                     if abs(a['y']-b['y'])>1 or b['x']-a['right']<7:fail.append('share and forward lack a separated common row')

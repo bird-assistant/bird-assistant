@@ -30,7 +30,7 @@ test('the entire paper fits the measured gallery and preserves each supported as
 test('a neighboring paper turns continuously into the front position at the completed swipe',()=>{
  assert.equal(layout.journalDeckPose(1,-220,220),layout.journalDeckPose(0,0,220));
  assert.equal(layout.journalDeckPose(0,-220,220),layout.journalDeckPose(-1,0,220));
- assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(-19deg\)/);
+ assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(-22.5deg\)/);
 });
 test('folding during an unsaved edit preserves the document, selection, history and tool tab',t=>{
  const {p,resize}=page(t),doc=model.makeJournal(assets,'Keep my original');p.openDocument(doc,true);const selected=doc.elements.find(e=>e.type==='text');p.select(tap(selected.id));p.text({currentTarget:{dataset:{key:'text'}},detail:{value:'My newest edit'}});p.endTextEdit();

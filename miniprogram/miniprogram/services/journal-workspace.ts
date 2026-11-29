@@ -21,13 +21,19 @@ export function journalDeckLayout(width:number,height:number,ratio='3:4'){
   const available=Math.max(0,width),maxHeight=Math.max(0,height-22);
   const paperWidth=round2(Math.max(0,Math.min(available*.68,maxHeight*aspect,600)));
   return {deckLaneWidth:available,deckHeight:Math.max(0,height),deckPaperWidth:paperWidth,
-    deckPreviewHeight:round2(paperWidth/aspect),deckPitch:round2(Math.max(1,paperWidth*.88))};
+    deckPreviewHeight:round2(paperWidth/aspect),deckPitch:Math.max(1,paperWidth*(1+Math.SQRT1_2)/2)};
 }
 
-/** Only three bitmap nodes turn; the editable document is never sent through the swipe bridge. */
+/** Equal faces of an octagonal prism. All faces rotate about the same axis behind the paper. */
+export function journalDeckGeometry(slot:number,offset:number,pitch:number){
+  const distance=slot+offset/Math.max(1,pitch),angle=distance*Math.PI/4,radius=Math.max(1,pitch)/Math.SQRT1_2;
+  return {distance,angle,radius,x:radius*Math.sin(angle),z:radius*(Math.cos(angle)-1),width:2*radius*Math.tan(Math.PI/8)};
+}
+
+/** Only three bitmap nodes turn; matching pivot transforms also keep seams joined while settling. */
 export function journalDeckPose(slot:number,offset:number,pitch:number){
-  const distance=slot+offset/Math.max(1,pitch),amount=Math.min(1,Math.abs(distance));
-  return 'transform:translateX('+round2(distance*pitch)+'px) translateZ('+round2(-amount*100)+'px) rotateY('+round2(distance*38)+'deg) scale('+round2(1-amount*.16)+');opacity:'+round2(1-amount*.32)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
+  const {distance,radius}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
+  return 'transform:translateZ(-'+round2(radius)+'px) rotateY('+round2(distance*45)+'deg) translateZ('+round2(radius)+'px);opacity:'+round2(1-amount*.12)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
 /** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */

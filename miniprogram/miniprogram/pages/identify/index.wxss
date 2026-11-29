@@ -146,3 +146,47 @@
 .review-page .review-photo{border-radius:9px}.review-page .recognition-card{border:1px solid #e1e9dd;border-radius:12px;background:#fff;box-shadow:none}
 
 .field-kit .capture-buffer-note{background:#f6f9f2;color:#7d9076;border:1px solid #e3ebdc;border-radius:8px}.field-kit .capture-buffer-note button{background:transparent;color:#507844;border-color:#d7e4ce}.field-kit .recovery-entry>text{color:#8c9d84}
+
+/* 0.4.29: compact top modes above a full translucent camera workspace. */
+.camera-overlay .viewfinder{inset:auto;left:0;top:0;background:#21382c}
+.camera-overlay .live-mode{top:12px;left:12px;right:12px;gap:8px;z-index:6}
+.camera-overlay .live-mode .segments{flex:none;width:224px;max-width:calc(100% - 44px);padding:3px;border-radius:13px;background:#edf3e8c7;border:1px solid #ffffff45;box-shadow:none}
+.camera-overlay .live-mode .segments>button{height:32px;min-height:32px;line-height:20px;padding:6px 4px;border-radius:9px;font-size:11px;white-space:nowrap}
+.camera-overlay .live-mode .segments>button.on{background:#fffef9;color:#2e6043;box-shadow:0 1px 3px #17352b14}
+.camera-overlay .pause-button{width:32px;height:32px;min-height:32px;min-width:32px;max-width:32px;padding:7px;background:#ecf3e6b8;border:1px solid #ffffff45;border-radius:10px}
+.camera-overlay .pause-button .i{width:16px;height:16px}
+.camera-overlay .mode-caption{top:56px;left:12px;font-size:9px;padding:2px 6px;background:#173c3166;z-index:6}
+.camera-overlay .view-tags{top:85px;left:14px;right:14px}
+.camera-overlay .view-tags>text,.camera-overlay .view-tags>button{font-size:9px;background:#1b352b7a;border-radius:9px;padding:4px 8px}
+.camera-overlay .capture-console{border:0;background:linear-gradient(0deg,#102e24ec,#102e2480 58%,#102e2400);color:#edf4e4;overflow:hidden}
+.camera-overlay .capture-tools-content{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;padding:12px 12px 4px}
+.camera-overlay .live-bottom{position:relative;inset:auto;width:100%;max-width:none;padding:0;margin:0;background:transparent}
+.camera-overlay .capture-footer{padding:4px 12px 8px;background:transparent;border:0}
+.camera-overlay .capture-hint{font-size:9px;line-height:15px;min-height:15px;padding-top:6px;color:#e4eedbbf}
+.camera-overlay .capture-row{padding:4px 8px 0}.camera-overlay .shutter{width:60px;height:60px;min-height:60px;min-width:60px;max-width:60px}
+.camera-overlay .capture-side{font-size:10px}.camera-overlay .capture-icon{width:23px;height:23px}
+.camera-overlay .clue-panel{background:#eff5e6c9;border-color:#ffffff55;backdrop-filter:blur(18px);border-radius:14px;padding:3px;margin-bottom:2px}
+.camera-overlay .clue-handle{height:31px;min-height:31px}.camera-overlay .zoom-control{margin:0 0 7px}
+.camera-overlay .zoom-chip{width:116px;min-width:116px;min-height:30px;height:30px;gap:7px;padding:4px 10px;background:#183e3294;border:1px solid #f3f6e640}
+.camera-overlay .zoom-current{font-size:16px}.camera-overlay .zoom-swipe-hint{font-size:9px}
+.camera-overlay .mode-advice{position:relative;inset:auto;flex:none;max-width:none;margin:0 0 10px;padding:12px;background:#fffef9ef;font-size:11px;border-radius:12px;box-shadow:none}
+.camera-overlay .recovery-entry{position:relative;inset:auto;margin:0 0 8px;max-width:none}.camera-overlay .recovery-entry>text{font-size:9px}
+.camera-overlay .capture-observation-card{background:#f7faeef0;margin:0 0 8px}.camera-overlay .capture-buffer-note{background:#edf4e7e3;margin:0 0 8px}
+.camera-overlay.capture-split .live-mode{right:auto;width:calc(50% - 24px);max-width:640px}
+.camera-overlay.capture-split .capture-console{top:0;background:#edf3e8ef;border-left:1px solid #d6e1d0;color:#34513a}
+.camera-overlay.capture-split .capture-tools-content{justify-content:flex-start;padding:24px 18px 12px}
+.camera-overlay.capture-split .capture-footer{background:#e6efdfb8;border-top:1px solid #dbe5d3}
+.camera-overlay.capture-split .capture-side,.camera-overlay.capture-split .capture-hint{color:#70856b}.camera-overlay.capture-split .capture-icon{filter:none}
+.camera-overlay.capture-split .shutter{border-color:#4b7754}.camera-overlay.capture-split .shutter>view{background:#3e7250}
+.camera-overlay.capture-split .clue-panel{background:#ffffffb8;border-color:#dbe5d3}.camera-overlay.capture-split .zoom-control{color:#506f4b}
+.camera-overlay.capture-split .zoom-chip{background:#e0eada;border-color:#cddcc2;color:#3d663d}.camera-overlay.capture-split .zoom-range{color:#8c9d80}
+.camera-overlay.capture-split .zoom-tick text{color:#788f70}.camera-overlay.capture-split .zoom-axis,.camera-overlay.capture-split .zoom-tick-line{background:#a2b895}.camera-overlay.capture-split .zoom-centre{background:#567f45}
+.camera-overlay.camera-short .mode-caption{display:none}.camera-overlay.camera-short .view-tags{top:57px}
+.camera-overlay.camera-short .shutter{width:48px;height:48px;min-height:48px;min-width:48px;max-width:48px}
+.camera-overlay.camera-short .capture-row{padding-top:0}.camera-overlay.camera-short .capture-hint{min-height:12px;padding-top:3px;font-size:8px;line-height:12px}
+.camera-overlay.camera-short .capture-tools-content{padding-top:4px;padding-bottom:3px}.camera-overlay.camera-short .clue-handle{height:29px;min-height:29px}
+.camera-overlay.camera-short .zoom-chip{height:28px;min-height:28px}.camera-overlay.camera-short .clue-summary{padding:5px 7px}
+/* Very short cover/split windows share one row for the collapsed handles. */
+.camera-overlay.camera-tiny .live-bottom{display:grid;grid-template-columns:116px minmax(0,1fr);gap:5px;align-items:end}
+.camera-overlay.camera-tiny .live-bottom>view,.camera-overlay.camera-tiny .live-bottom>button{grid-column:1 / -1}.camera-overlay.camera-tiny .live-bottom>.zoom-control{grid-column:1;margin-bottom:0}.camera-overlay.camera-tiny .live-bottom>.clue-panel{grid-column:2;margin-bottom:0;min-width:0}
+.camera-overlay.camera-tiny .clue-handle-status{display:none}.camera-overlay.camera-tiny .clue-handle-title{font-size:10px}.camera-overlay.camera-tiny .capture-hint{display:none}.camera-overlay.camera-tiny .shutter{width:44px;height:44px;min-height:44px;min-width:44px;max-width:44px}.camera-overlay.camera-tiny .capture-row{padding:0 4px}.camera-overlay.camera-tiny .capture-side{font-size:8px;gap:1px;line-height:12px}.camera-overlay.camera-tiny .capture-icon{width:18px;height:18px}.camera-overlay.camera-tiny .evidence-count{height:20px;width:25px;font-size:10px}.camera-overlay.camera-tiny .view-tags{top:0;left:12px;right:12px}.camera-overlay.camera-tiny .view-tags>button{display:none}.camera-overlay.camera-tiny .view-tags>text{padding:0 3px;font-size:7px;line-height:10px;border-radius:0}

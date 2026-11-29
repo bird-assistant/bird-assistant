@@ -20,3 +20,15 @@ export function paperCloudOpacity(origin:number,height:number,width:number,trave
   const approach=Math.max(16,Math.min(64,origin-height*.6-boundary));
   return Math.max(0,Math.min(1,(approach-(top-boundary))/Math.max(1,approach-16)));
 }
+
+/** The paper's transform origin arrives at the measured bin mouth before it becomes ready. */
+export function paperDeletePose(progress:number,x:number,y:number){
+  const p=Math.max(0,Math.min(1,progress));
+  return `transform:translateX(${x*p}px) translateY(${y*p}px) rotate(${p*2.8}deg) scale(${1-p*.92});opacity:1`;
+}
+
+/** Sample once when armed, not on a frame timer; each bird has its own position and appearance phase. */
+export function paperFlock(random= Math.random){
+  return ['one','two','three','four','five','six'].map((id,index)=>({id,
+    style:`left:${Math.round(9+(index%3)*27+random()*12)}%;top:${Math.round(12+(index%2)*43+random()*18)}%;animation-delay:${-Math.round(random()*120)/10}s;animation-duration:${9+Math.round(random()*50)/10}s`}));
+}

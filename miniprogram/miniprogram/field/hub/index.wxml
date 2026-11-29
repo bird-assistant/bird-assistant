@@ -1,8 +1,8 @@
 <page-meta page-style="{{mapDetail ? 'background:#ffffff;' : ''}}{{pollOpen ? 'overflow:hidden;' : 'overflow:auto;'}}"/>
-<view class="page hub {{screen === 'external' ? 'external-hub' : ''}} {{mapDetail ? 'map-destination' : ''}} {{screen === 'species' ? 'map-species' : mapDetail ? 'map-record' : ''}}">
+<view class="page hub {{screen === 'record' && !mapDetail ? 'discussion-detail' : screen === 'publish' ? 'discussion-publish' : ''}} {{screen === 'external' ? 'external-hub' : ''}} {{mapDetail ? 'map-destination' : ''}} {{screen === 'species' ? 'map-species' : mapDetail ? 'map-record' : ''}}">
   <view wx:if="{{error}}" class="note error">{{error}} <button wx:if="{{screen !== 'publish'}}" class="text-button" bindtap="load">重新加载</button></view>
   <view wx:if="{{notice}}" class="note">{{notice}}</view>
-  <block wx:if="{{screen === 'publish'}}">
+  <block wx:if="{{screen === 'publish'}}"><view class="publish-heading"><text>发布前，再看一眼</text><text>补充鸟种与公开设置，确认后提交审核</text></view>
     <view wx:if="{{publishAttachments.length}}" class="post-media-grid"><view wx:for="{{publishAttachments}}" wx:key="id" class="post-media-item"><button class="post-media-square" data-index="{{index}}" bindtap="previewGallery" aria-label="查看{{item.label}}"><image src="{{item.path}}" mode="aspectFill"/><text wx:if="{{item.kind === 'journal'}}" class="post-media-badge">手帐</text></button></view></view><image wx:elif="{{photo}}" class="photo" src="{{photo}}" mode="aspectFit"/>
     <view wx:if="{{draft}}" class="card"><text class="strong">{{draft.speciesName}}</text><view>{{draft.date || '日期未知'}} {{draft.time}} · {{draft.place || '地点未填写'}}</view><view>{{draft.device}}</view>
       <input placeholder="搜索或更正鸟种" data-field="keyword" bindinput="field"/><button bindtap="findSpecies">查找鸟种</button>
@@ -17,10 +17,10 @@
       <species-search wx:if="{{speciesTags.length < 5}}" placeholder="搜索并添加相关鸟种" inline-results bindselect="addSpeciesTag"/>
       <text class="tiny">{{identificationHelp && !map && !sourceId && !draft.species ? '投票期间按标签展示，楼主采纳后只归入采纳鸟种。' : '审核通过后，帖子也会出现在这些鸟种的相关讨论中。'}}</text>
     </view>
-    <photo-editor wx:if="{{photo && !publishAttachments.length}}" value="{{manualCamera}}" bindchange="photoDetails"/><view class="settings"><button data-field="post" bindtap="flag">{{post ? '☑' : '☐'}} 发布到讨论</button><button wx:if="{{draft}}" data-field="map" bindtap="flag">{{map ? '☑' : '☐'}} 添加地图鸟讯</button>
-    <button data-field="anonymous" bindtap="flag">{{anonymous ? '☑' : '☐'}} 匿名署名</button><button wx:if="{{photo || draft.storedMedia}}" data-field="sharePhoto" bindtap="flag">{{sharePhoto ? '☑' : '☐'}} 展示照片</button>
-    <button wx:if="{{post && !map && !sourceId && !draft.species}}" data-field="identificationHelp" bindtap="flag" aria-pressed="{{identificationHelp}}">{{identificationHelp ? '☑' : '☐'}} 鸟种未知，发帖求鉴定</button>
-    <button wx:if="{{draft}}" data-field="shareDate" bindtap="flag">{{shareDate ? '☑' : '☐'}} 展示日期</button><button wx:if="{{draft || photo}}" data-field="shareCamera" bindtap="flag">{{shareCamera ? '☑' : '☐'}} 展示拍摄设备与参数</button></view>
+    <photo-editor wx:if="{{photo && !publishAttachments.length}}" value="{{manualCamera}}" bindchange="photoDetails"/><view class="publish-setting-label">公开设置</view><view class="settings"><button data-field="post" bindtap="flag" aria-pressed="{{post}}" class="{{post ? 'setting-on' : ''}}">发布到讨论</button><button wx:if="{{draft}}" data-field="map" bindtap="flag" aria-pressed="{{map}}" class="{{map ? 'setting-on' : ''}}">添加地图鸟讯</button>
+    <button data-field="anonymous" bindtap="flag" aria-pressed="{{anonymous}}" class="{{anonymous ? 'setting-on' : ''}}">匿名署名</button><button wx:if="{{photo || draft.storedMedia}}" data-field="sharePhoto" bindtap="flag" aria-pressed="{{sharePhoto}}" class="{{sharePhoto ? 'setting-on' : ''}}">展示照片</button>
+    <button wx:if="{{post && !map && !sourceId && !draft.species}}" data-field="identificationHelp" bindtap="flag" aria-pressed="{{identificationHelp}}" class="{{identificationHelp ? 'setting-on' : ''}}">鸟种未知，发帖求鉴定</button>
+    <button wx:if="{{draft}}" data-field="shareDate" bindtap="flag" aria-pressed="{{shareDate}}" class="{{shareDate ? 'setting-on' : ''}}">展示日期</button><button wx:if="{{draft || photo}}" data-field="shareCamera" bindtap="flag" aria-pressed="{{shareCamera}}" class="{{shareCamera ? 'setting-on' : ''}}">展示拍摄设备与参数</button></view>
     <button wx:if="{{draft}}" disabled="{{busy}}" data-mode="private" bindtap="prepare">只保存为云端私人观察</button><view wx:if="{{draft}}" class="tiny">生成预览会把照片和观察信息同步至你的私人记录。{{map ? '地图鸟讯单独审核，通过后将公开你选择的地点，请确认位置后提交；匿名署名不会隐藏该地点。' : '未选择地图鸟讯时，讨论不附拍摄位置。'}}</view>
     <button class="primary wide" disabled="{{busy}}" bindtap="prepare">{{draft ? '同步私人观察并预览' : '预览公开内容'}}</button>
     <view wx:if="{{preview}}" class="card"><view wx:for="{{previewLines}}" wx:key="*this">{{item}}</view><button class="primary wide" disabled="{{busy}}" bindtap="submit">确认提交审核</button></view>

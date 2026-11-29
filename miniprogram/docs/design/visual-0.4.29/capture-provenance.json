@@ -1,0 +1,301 @@
+{
+  "scope": "Actual WXML/WXSS and compiled-controller projections; fixtures and native camera scene are illustrative. Video drives the real carousel pose function; it is not native WeChat footage. Reduced-motion snapshots show the settled layout.",
+  "captures": [
+    {
+      "file": "gallery.png",
+      "source": "journalDeck-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "setup.png",
+      "source": "journalSetup-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "photo-tools.png",
+      "source": "editorPhoto-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "text-tools-phone.png",
+      "source": "editorCaption-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "decorations.png",
+      "source": "editorDecor-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "paper-options.png",
+      "source": "editorPortrait-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "sharing.png",
+      "source": "journalShare-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "sharing-square.png",
+      "source": "journalShareSquare-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "sharing-landscape.png",
+      "source": "journalShareLandscape-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "materials.png",
+      "source": "journalCreateSelected-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "editor-square.png",
+      "source": "editorSquare-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "editor-landscape.png",
+      "source": "editorLandscape-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "text-tools.png",
+      "source": "editorCaption-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "editor-dual.png",
+      "source": "editorPhoto-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "editor-trifold.png",
+      "source": "editorPortrait-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "ai-trifold.png",
+      "source": "journalAI-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "landscape-focus.png",
+      "source": "editorFocus-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "cover-gallery.png",
+      "source": "journalDeck-huawei-pura-x-outer-327x327.html",
+      "window": [
+        327,
+        327
+      ]
+    },
+    {
+      "file": "forum-phone.png",
+      "source": "forum-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "forum-dual.png",
+      "source": "forum-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "forum-empty.png",
+      "source": "forumEmpty-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "composer-phone.png",
+      "source": "composePhotos-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "composer-dual.png",
+      "source": "composePhotos-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "forum-writing.png",
+      "source": "postWriting-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-phone.png",
+      "source": "cameraIdle-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-dual.png",
+      "source": "cameraIdle-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "identify-trifold.png",
+      "source": "cameraIdle-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "identify-audio.png",
+      "source": "cameraAudio-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-tools.png",
+      "source": "cameraTools-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-import.png",
+      "source": "import-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-review.png",
+      "source": "review-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "post-detail.png",
+      "source": "threadedPost-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "publish-settings.png",
+      "source": "publish-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "poll-options.png",
+      "source": "pollOpen-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "poll-search.png",
+      "source": "pollSearch-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "drafts.png",
+      "source": "drafts-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "identify-cover.png",
+      "source": "cameraIdle-huawei-pura-x-outer-327x327.html",
+      "window": [
+        327,
+        327
+      ]
+    }
+  ]
+}

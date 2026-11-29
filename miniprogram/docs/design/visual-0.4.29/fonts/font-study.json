@@ -1,0 +1,124 @@
+{
+  "scope": "Actual upstream font files rendered with Pillow. This does not establish native WeChat font loading, line metrics or canvas export parity.",
+  "sources": [
+    {
+      "id": "cormorant",
+      "url": "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf",
+      "commit": "5026800714d07231937d92eb4cceabf06e05d74e",
+      "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+      "bytes": 1195560,
+      "licenseUrl": "https://github.com/google/fonts/blob/5026800714d07231937d92eb4cceabf06e05d74e/ofl/cormorantgaramond/OFL.txt"
+    },
+    {
+      "id": "mashan",
+      "url": "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+      "commit": "5026800714d07231937d92eb4cceabf06e05d74e",
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "bytes": 5857936,
+      "licenseUrl": "https://github.com/google/fonts/blob/5026800714d07231937d92eb4cceabf06e05d74e/ofl/mashanzheng/OFL.txt"
+    },
+    {
+      "id": "noto-serif",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf",
+      "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+      "bytes": 24543080,
+      "licenseUrl": "https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/LICENSE"
+    },
+    {
+      "id": "wenkai",
+      "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/fonts/TTF/LXGWWenKai-Regular.ttf",
+      "commit": "f4cc16fa07f7d115135d203065e711d43c3076d3",
+      "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "bytes": 25928940,
+      "licenseUrl": "https://github.com/lxgw/LxgwWenKai/blob/f4cc16fa07f7d115135d203065e711d43c3076d3/OFL.txt"
+    }
+  ],
+  "coverage": {
+    "cormorant": {
+      "chinese": {
+        "tested": 42,
+        "missing": "一享住冬分刻华嘴园天察帐手日树清湖照片留白的笔类红色蓝观记边这雀颜鵐鸟鸣鸯鸰鸳鹊鹡麻"
+      },
+      "traditional": {
+        "tested": 10,
+        "missing": "察觀類鳥鴛鴦鵲鶴鷦鷯"
+      },
+      "english": {
+        "tested": 22,
+        "missing": ""
+      },
+      "numbersSymbols": {
+        "tested": 38,
+        "missing": "℃。！（），？"
+      }
+    },
+    "mashan": {
+      "chinese": {
+        "tested": 42,
+        "missing": "鵐鸰鹡"
+      },
+      "traditional": {
+        "tested": 10,
+        "missing": "觀類鳥鴛鴦鵲鶴鷦鷯"
+      },
+      "english": {
+        "tested": 22,
+        "missing": "éï"
+      },
+      "numbersSymbols": {
+        "tested": 38,
+        "missing": "·½℃"
+      }
+    },
+    "noto-serif": {
+      "chinese": {
+        "tested": 42,
+        "missing": ""
+      },
+      "traditional": {
+        "tested": 10,
+        "missing": ""
+      },
+      "english": {
+        "tested": 22,
+        "missing": ""
+      },
+      "numbersSymbols": {
+        "tested": 38,
+        "missing": ""
+      }
+    },
+    "wenkai": {
+      "chinese": {
+        "tested": 42,
+        "missing": ""
+      },
+      "traditional": {
+        "tested": 10,
+        "missing": ""
+      },
+      "english": {
+        "tested": 22,
+        "missing": ""
+      },
+      "numbersSymbols": {
+        "tested": 38,
+        "missing": ""
+      }
+    }
+  },
+  "corpus": {
+    "chinese": "冬日清华园 湖边的一天 鸟类观察 树麻雀 白鹡鸰 红嘴蓝鹊 鸳鸯 鵐 鸟鸣 照片 笔记 分享 手帐 颜色 留住这一刻",
+    "traditional": "鳥類觀察 鵲 鶴 鴛鴦 鷦鷯",
+    "english": "Winter field notes Anas platyrhynchos Café naïve north lake",
+    "numbersSymbols": "0123456789 2026-11-30 3:4 1:1 4:3 50mm 1/1250s f/2.8 ISO400 -10.5°C ± × % ℃ ½ “”，。！？—…·（）"
+  },
+  "selection": {
+    "heading": "Ma Shan Zheng for short titles only",
+    "notes": "LXGW WenKai",
+    "alternative": "Noto Serif CJK SC",
+    "latin": "Cormorant Garamond where appropriate"
+  },
+  "runtimeIntegration": false
+}

@@ -35,16 +35,17 @@ async def main():
                 data=await page.evaluate('''()=>{
                   const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
-                  return {overflow:document.documentElement.scrollWidth,broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),header:one('.header'),live:one('.live-screen'),camera:one('.viewfinder'),console:one('.capture-console'),tools:one('.capture-tools-scroll'),footer:one('.capture-footer'),shutter:one('.shutter'),forum:one('.forum-scroll'),nav:one('.feed-navigation'),posts:one('.feed-posts'),compose:one('.compose-workspace'),publish:one('.compose-footer'),cards:[...document.querySelectorAll('.post-card,.post-action,.compose-title,.compose-body')].map(rect)};
+                  return {unresolved:document.body.innerText.includes('{{'),overflow:document.documentElement.scrollWidth,broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),split:!!document.querySelector('.capture-split'),header:one('.header'),live:one('.live-screen'),camera:one('.viewfinder'),console:one('.capture-console'),tools:one('.capture-tools-scroll'),footer:one('.capture-footer'),shutter:one('.shutter'),forum:one('.forum-scroll'),nav:one('.feed-navigation'),posts:one('.feed-posts'),compose:one('.compose-workspace'),publish:one('.compose-footer'),cards:[...document.querySelectorAll('.post-card,.post-action,.compose-title,.compose-body')].map(rect)};
                 }''')
                 w,h=row['width'],row['height']
                 fail=[]
                 if data['overflow']>w+1:fail.append('horizontal overflow')
                 if data['broken']:fail.append('unloaded fixture image')
+                if data['unresolved']:fail.append('unresolved visible template expression')
                 for key in ['live','camera','console','footer','shutter','forum']:
                     b=data[key]
                     if b and (b['x']< -1 or b['right']>w+1 or b['y']< -1 or b['bottom']>h+1):fail.append(key+' outside available window')
-                if data['camera'] and data['console']:
+                if data['camera'] and data['console'] and data['split']:
                     a,b=data['camera'],data['console']
                     if a['x']<b['right']-1 and b['x']<a['right']-1 and a['y']<b['bottom']-1 and b['y']<a['bottom']-1:fail.append('camera covered by tool pane')
                 if data['shutter'] and data['footer']:

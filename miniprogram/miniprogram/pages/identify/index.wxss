@@ -33,6 +33,7 @@
 .evidence-selected{border:2px solid #285b49;padding:3px}
 .evidence-remove{position:absolute;right:0;top:0;width:24px;height:24px;min-height:0;line-height:22px;padding:0;background:#fffef9db;border-radius:50%;font-size:18px}
 .review-photo{display:block;width:100%;height:auto;background:transparent;border-radius:12px}
+.saved-observation-photo{display:block;width:100%;height:420rpx;margin-bottom:12px;border-radius:12px;background:#f2f5ec}
 .review-video{display:block;width:100%;height:230px;border-radius:12px}
 .review-meta{margin:10px 0 16px;min-height:20px;align-items:flex-start}.review-page .label{margin:20px 0 8px}.review-share{margin-top:16px}
 .recognition-error{position:fixed;bottom:100px;left:18px;right:18px;z-index:30;padding:12px 14px;border-radius:12px;background:#fff4e9f5;color:#96503f;font-size:12px;box-shadow:0 3px 15px #253c3422}

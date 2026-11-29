@@ -7,6 +7,7 @@ export interface RecognitionCandidate {
 }
 export interface RecognitionSubject {
   rank:number; state:RecognitionState; reason:string;
+  fromLiveReview?:boolean;
   box:{x1:number;y1:number;x2:number;y2:number}; candidates:RecognitionCandidate[];
 }
 export interface RecognitionResult {

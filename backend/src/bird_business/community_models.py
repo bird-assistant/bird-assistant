@@ -63,6 +63,7 @@ class GalleryImage(Input):
 
 class Preview(Input):
     identification_help: bool = False
+    species_tags: list[Key] = Field(default_factory=list, max_length=5)
     species: Key | None = None
     external: Key | None = None
     sighting: Key | None = None
@@ -78,6 +79,8 @@ class Preview(Input):
 
     @model_validator(mode="after")
     def validate_content(self):
+        if self.species_tags and "post" not in self.channels:
+            raise ValueError("species tags require a discussion post")
         if self.gallery:
             if not self.share_photo or self.sighting or self.channels != {"post"}:
                 raise ValueError("gallery requires a discussion post with shared photos")

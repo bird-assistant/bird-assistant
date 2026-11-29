@@ -73,6 +73,117 @@ test('original capture is durably saved once, stays in the viewfinder, and later
  p.data.birdName='我的判断';p.data.notes='保留原图';p.save();await settle();const records=e.values.get('bird-assistant.records.v1').records;assert.equal(records.length,1);assert.equal(records[0].birdName,'我的判断');assert.equal(records[0].imagePath,'/user/saved.jpg');p.onUnload();
 });
 
+const captureBox={x1:.12,y1:.24,x2:.78,y2:.83};
+test('review receipt previews the durable original and sharing keeps it through the moderation receipt',async context=>{
+ const previews=[],requests=[];
+ environment({previewImage:options=>previews.push(options.urls),navigateTo(){}});
+ const review=page('pages/identify');review.onLoad();
+ const asset=review.addEvidence('/temp/shutter.jpg','photo','camera');
+ asset.confirmed={analysis:null,rank:1,name:'灰蓝山雀',species:'tit'};
+ review.setData({birdName:'灰蓝山雀'});review.save();await settle();
+ assert.equal(review.data.assets.length,0);assert.equal(review.data.imagePath,'');
+ review.preview();assert.deepEqual(previews,[['/user/saved.jpg']]);
+ const markup=require('node:fs').readFileSync('miniprogram/pages/identify/index.wxml','utf8');
+ assert.match(markup,/<image[^>]*src="\{\{savedDraft\.path\}\}"[^>]*bindtap="preview"/);
+ assert.match(markup,/<block wx:if="\{\{assets.length\}\}"><scroll-view[^>]*review-evidence-strip/);
+ review.shareSaved();const draft=community.getDraft();assert.equal(draft.path,'/user/saved.jpg');
+ const upload=context.mock.method(community,'uploadPhoto',async path=>{assert.equal(path,draft.path);return {id:'media1',camera:{}};});
+ const download=context.mock.method(community,'privatePhoto',async()=>{throw new Error('download unavailable');});
+ context.mock.method(community,'api',async(path,method,data)=>{
+   requests.push(path);
+   if(path.endsWith('/by-reference/'+asset.id)){assert.equal(data.media,'media1');return {id:'obs_1'};}
+   if(path.endsWith('/previews'))return {id:'preview1',display:{post:{media:'media1'}}};
+   if(path.endsWith('/publications'))return {items:[{status:'pending'}]};
+   assert.ok(path.endsWith('/map/observations/obs_1'));return {id:'obs_1',visibility:'private',speciesName:'灰蓝山雀',media:'media1',reference:asset.id};
+ });
+ const detail=page('field/hub');detail.onLoad({screen:'publish'});await detail.prepare(tap(''));await detail.submit();
+ assert.equal(upload.mock.callCount(),1);assert.equal(requests.length,4);assert.equal(download.mock.callCount(),0);
+ assert.equal(detail.data.record.speciesName,'灰蓝山雀');assert.equal(detail.data.photo,draft.path);assert.equal(detail.data.error,'');assert.match(detail.data.notice,/已提交审核/);
+ detail.photoError();await settle();assert.equal(detail.data.photoFailed,true);assert.equal(detail.data.error,'');assert.match(detail.data.notice,/已提交审核/);
+ assert.equal(requests.length,4);detail.onUnload();review.onUnload();
+});
+
+test('an older private sighting retries only its own photo and discards a late result after leaving',async context=>{
+ environment();const requests=[],released=[];
+ context.mock.method(community,'api',async path=>{requests.push(path);return {id:'obs_old',visibility:'private',reference:'old',media:'server-photo',note:'已保存'};});
+ let attempt=0,finish;
+ context.mock.method(community,'privatePhoto',async id=>{
+   assert.equal(id,'obs_old');attempt++;
+   if(attempt===1)throw new Error('图片离线');
+   if(attempt===2)return {path:'memory-first',release:()=>released.push('first')};
+   await new Promise(resolve=>{finish=resolve;});return {path:'memory-late',release:()=>released.push('late')};
+ });
+ const detail=page('field/hub');detail.setData({screen:'record',id:'obs_old',draft:{reference:'old'}});
+ detail._sighting='obs_old';detail._media='different-photo';detail._path='unrelated.jpg';
+ await detail.load();assert.equal(detail.data.error,'');assert.equal(detail.data.photo,'');assert.equal(detail.data.photoFailed,true);assert.equal(detail.data.record.note,'已保存');
+ await detail.retryRecordPhoto();assert.equal(detail.data.photo,'memory-first');assert.equal(detail.data.photoFailed,false);
+ const late=detail.retryRecordPhoto();detail.onUnload();finish();await late;
+ assert.deepEqual(released,['first','late']);assert.equal(requests.length,1);assert.notEqual(detail.data.photo,'memory-late');
+});
+const tit={rank:1,name:'灰蓝山雀',speciesId:'azure-tit',scientificName:'Cyanistes cyanus',scoreType:'dongniao_confidence',score:.951,scoreText:'懂鸟 95.1%',mapped:true};
+const shrike={rank:1,name:'灰伯劳',speciesId:'shrike',scientificName:'Lanius excubitor',scoreType:'relative_similarity',score:.75,scoreText:'0.75',mapped:true};
+function shutterFrame(candidate,age=0){
+ return {id:'frame-4',capturedAt:new Date(Date.now()-age).toISOString(),tracks:[{id:7,appearance:'confirmed',box:captureBox,state:'candidate',model:'实时检测',candidates:[candidate]}]};
+}
+function mockOriginal(t){
+ const network=require('../.test-build/services/vision-network.js'),requests=[];
+ t.mock.method(network,'connectVision',async()=>({}));t.mock.method(network,'photoBytes',async()=>new ArrayBuffer(4));
+ t.mock.method(network,'photoTransport',(_connection,_image,fields)=>({upload(_request,success){requests.push({fields,reply(candidate){
+  const raw={rank:1,scientific_name:candidate.scientificName,common_name_zh:candidate.name,species_id:candidate.speciesId,score_type:candidate.scoreType,score:candidate.score};
+  const reason=candidate===tit?'dongniao_review':'accepted';
+  success({statusCode:200,data:JSON.stringify({analysis_id:'photo-1',state:'candidate',policy:{reason},model:{backend:candidate===tit?'dongniao':'open-clip',name:'照片分析'},candidates:[raw],subjects:[{rank:1,state:'candidate',reason,candidates:[raw],bbox:captureBox}]})});
+ }});return {abort(){}};}}));return requests;
+}
+function cameraPage(){
+ const p=page('pages/identify');p.onLoad();p.saveAlbum=()=>{};p.data.cameraReady=true;p.data.liveActive=true;
+ p._camera={takePhoto(options){options.success({tempImagePath:'/temp/original.jpg'});}};return p;
+}
+test('shutter freezes the displayed Dongniao result through the photo card, review, save, reopen and GPU reanalysis',async t=>{
+ const e=environment(),p=cameraPage(),requests=mockOriginal(t);p._frame=shutterFrame(tit);
+ p.shutterPhoto();p._frame=shutterFrame(shrike);await settle();
+ assert.equal(requests.length,0);assert.match(p.data.captureCard.title,/灰蓝山雀 · 懂鸟 95.1%/);
+ p.reviewCapture();assert.deepEqual(p.data.analysis.subjects[0].candidates,[tit]);
+ const key='bird-assistant.records.v1',id=e.values.get(key).records[0].id;
+ assert.deepEqual(e.values.get(key).records[0].analysis.candidates,[tit]);
+ p.selectCandidate(7,1);p.save();await settle();p.onUnload();
+ const other=page('pages/identify');other.onLoad();other.restoreObservation(id);
+ assert.deepEqual(other.data.analysis.candidates,[tit]);assert.equal(other.data.birdName,tit.name);
+ const retry=other.reanalyseCurrent();await settle();requests[0].reply(shrike);await retry;
+ assert.deepEqual(other.data.analysis.subjects[0].candidates,[tit]);assert.equal(e.values.get(key).records.length,1);
+ assert.deepEqual(e.values.get(key).records[0].analysis.candidates,[tit]);other.onUnload();
+});
+
+test('in-flight live result belongs to its shutter photo whichever request returns first',async t=>{
+ const requests=mockOriginal(t);
+ for(const liveFirst of [true,false]){
+  const e=environment(),p=cameraPage();p._frame=shutterFrame(shrike);let finish;
+  p._live={pendingPhotoReview:()=>new Promise(resolve=>finish=resolve),photoFeedback(){},stop(){}};
+  p.shutterPhoto();await settle();const request=requests.at(-1);
+  const gpu=async()=>{request.reply(shrike);await settle();},vendor=async()=>{finish(new Map([[7,[tit]]]));await settle();};
+  if(liveFirst){await vendor();await gpu();}else{await gpu();await vendor();}
+  assert.equal(p.data.captureCard.title,'灰蓝山雀 · 懂鸟 95.1%');
+  assert.deepEqual(p.data.analysis.candidates,[tit]);assert.deepEqual(e.values.get('bird-assistant.records.v1').records[0].analysis.candidates,[tit]);p.onUnload();
+ }
+});
+
+test('an expired live result is ignored; an older GPU-only saved photo can request Dongniao and retain its notes',async t=>{
+ const e=environment(),p=cameraPage(),requests=mockOriginal(t);p._frame=shutterFrame(tit,10000);p.shutterPhoto();await settle();
+ requests[0].reply(shrike);await settle();p.reviewCapture();assert.equal(p.data.analysis.candidates[0].name,shrike.name);
+ const id=e.values.get('bird-assistant.records.v1').records[0].id;p.data.notes='木雕';p.save();await settle();p.onUnload();
+ const other=page('pages/identify');other.onLoad();other.restoreObservation(id);
+ const retry=other.reanalyseCurrent();await settle();assert.equal(requests[1].fields.live_review_reason,'ambiguous_candidates');requests[1].reply(tit);await retry;
+ const record=e.values.get('bird-assistant.records.v1').records[0];assert.equal(record.id,id);assert.equal(record.notes,'木雕');assert.deepEqual(record.analysis.candidates,[tit]);other.onUnload();
+});
+
+test('mixed photo keeps each reviewed bird on its own target even when GPU ranks are reversed',()=>{
+ const {shutterReview,reconcilePhoto}=require('../.test-build/services/capture-review.js');
+ const {frozenResult}=require('../.test-build/services/vision-live.js');const frame=shutterFrame(tit);
+ const right={x1:.83,x2:.99,y1:.3,y2:.7};frame.tracks.push({...frame.tracks[0],id:2,box:right,candidates:[shrike]});
+ const snapshot=shutterReview(frozenResult(frame));const photo={...snapshot,subjects:[{...snapshot.subjects[1],rank:7},{...snapshot.subjects[0],rank:1,candidates:[shrike]}]};
+ const merged=reconcilePhoto(snapshot,photo);assert.equal(merged.subjects.length,2);assert.deepEqual(merged.subjects.find(s=>s.box===right).candidates,[shrike]);assert.deepEqual(merged.candidates[0],tit);
+ assert.equal(new Set(merged.subjects.map(s=>s.rank)).size,2);assert.equal(merged.subjects[0].rank,7);
+});
+
 test('a delayed original-save acknowledgment cannot replace a newer capture card or restart recognition after hiding',async()=>{
  for(const failed of [false,true]){
  const e=environment();let finish;e.fs.saveFile=o=>finish=o;const p=page('pages/identify');p.onLoad();p.saveAlbum=()=>{};let jobs=0;p.analyseCaptureQueue=()=>jobs++;

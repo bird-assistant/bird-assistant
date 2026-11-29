@@ -2,13 +2,15 @@ import {navigate} from './navigation';
 import {businessOrigin} from './vision-network';
 import {api} from './community';
 
-export type GuidePhoto={credit:string;license:string;sourceUrl:string;licenseUrl:string};
+export type GuidePhoto={id?:string;provider?:string;modification?:string;credit:string;license:string;sourceUrl:string;licenseUrl:string};
 export type GuideBird={id:string;name:string;english:string;scientific:string;family:string;guide:{
-  fields:{key:string;label:string;value:string}[];photo:GuidePhoto|null;mark?:string;markUrl?:string;
+  fields:{key:string;label:string;value:string}[];photo:GuidePhoto|null;photos?:GuidePhoto[];externalGallery?:string;mark?:string;markUrl?:string;
   inferred:boolean;source:string;sourceUrl:string}};
 
 export function speciesPath(id:string){return '/api/v1/species/'+encodeURIComponent(id);}
-export function picture(id:string){return businessOrigin()+speciesPath(id)+'/photo';}
+export function picture(id:string,photoId?:string){
+  return businessOrigin()+speciesPath(id)+(photoId?'/photos/'+encodeURIComponent(photoId):'/photo');
+}
 const cards=new Map<string,{until:number;job:Promise<GuideBird>}>();
 export function rememberFieldCard(bird:GuideBird){const id=businessOrigin()+':'+bird.id;cards.set(id,{until:Date.now()+300000,job:Promise.resolve(bird)});while(cards.size>32)cards.delete(cards.keys().next().value!);}
 export function fieldCard(id:string):Promise<GuideBird>{

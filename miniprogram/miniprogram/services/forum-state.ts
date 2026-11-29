@@ -3,7 +3,7 @@ type State={revision:number;fields:Record<string,unknown>};
 const states=new Map<string,State>();let revision=-1,clock=0;
 function scope(){const current=sessionRevision();if(current!==revision){states.clear();clock=0;revision=current;}}
 export function forumReadStamp(){scope();return clock;}
-const keys=['likes','replyCount','reactions','bookmarked','poll'];
+const keys=['likes','replyCount','reactions','bookmarked','poll','speciesTags'];
 function fields(row:Record<string,unknown>){const value:Record<string,unknown>={};for(const key of keys)if(Object.prototype.hasOwnProperty.call(row,key))value[key]=row[key];return value;}
 /** Partial legacy lists must not erase known counts, ballots or reactions. */
 export function rememberForumPost<T extends {id:string}>(row:T,stamp=forumReadStamp()):T{

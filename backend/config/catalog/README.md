@@ -50,3 +50,15 @@ curl -fL https://ndownloader.figshare.com/files/34480856 -o /tmp/avonet-v7.xlsx
 python scripts/build_field_guide.py /tmp/avonet-v7.xlsx
 PYTHONPATH=src python scripts/seed_guide_photos.py
 ```
+
+`guide_gallery.json` 保存资料库中每个鸟种的多张实拍照片。每张图使用 iNaturalist 照片 ID 去重，并保留摄影者和图片许可。详情和封面沿用同一个排序。按当前已启用且有公开记录的鸟种补图时，在 `backend` 目录运行：
+
+```bash
+PYTHONPATH=src python scripts/build_recorded_gallery.py \
+  --database /var/lib/bird-business/observations.sqlite3 \
+  --images /var/lib/bird-business/guide-gallery
+```
+
+脚本复用已下载的 JPEG，优先从已公开的 GBIF 鸟讯选图，再按学名检索更多照片。更新清单后随业务服务发布。JPEG 部署到业务数据库同级的 `guide-gallery/`，手机通过业务域名读取。
+
+`guide_wikimedia.json` 收录百科词条和维基共享资源物种分类页中的参考照片。界面优先展示百科照片，逐张显示作者、原图页面和文件许可，并注明已缩放。`build_encyclopedia_photos.py` 的 `--observations` 接收以已记录物种 ID 为键的 JSON，`--images` 指向同一个图片目录，加 `--categories` 可从物种分类页继续补图。

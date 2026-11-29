@@ -32,6 +32,32 @@ MAP = "/api/v1/map/observations"
 OBS = "/api/v2/observations"
 
 
+def test_recorded_library_requires_enabled_species_and_public_records(field):
+    client, _, _, store = field
+    route = "/api/v1/species/library/recorded"
+    supported, pending, disabled = list(store.guide_orders)[:3]
+    del store.guide_orders[disabled]
+    with store.transaction() as db:
+        db.execute("INSERT INTO sightings VALUES('private','owner','ref','{}','today')")
+        db.executemany(
+            "INSERT INTO publications(id,owner,channel,sighting,status,display,species,day,created) "
+            "VALUES(?,'owner',?,?,?,'{}',?,'','today')",
+            [
+                ("map1", "map", "shared", "approved", supported),
+                ("post1", "post", "shared", "approved", supported),
+                ("map2", "map", None, "approved", supported),
+                ("pending", "post", None, "pending", pending),
+                ("old", "map", None, "approved", disabled),
+            ],
+        )
+    bird, = client.get(route).json()["items"]
+    assert (bird["id"], bird["records"], bird["order"]) == (supported, 2, store.guide_orders[supported])
+    assert client.get("/api/v1/species/" + supported).json()["order"] == bird["order"]
+    with store.transaction() as db:
+        db.execute("UPDATE publications SET status='withdrawn' WHERE species=?", (supported,))
+    assert client.get(route).json()["items"] == []
+
+
 def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(field):
     client, (author, reader, _), staff, _store = field
     assert client.get(ROOT + "/capabilities").json() == {"postGallery": 1, "maxImages": 9, "maxJournals": 3}
@@ -303,20 +329,46 @@ def test_field_guide_matches_photo_traits_and_caches_misses(field, monkeypatch):
     species = "/api/v1/species/avibase-C22FBF8D"
     guide = client.get(species + "/guide").json()["guide"]
     assert "栗色" in guide["mark"] and len(guide["fields"]) == 7
-    assert guide["photo"]["credit"] and guide["photo"]["license"] in {"CC BY 4.0", "CC0 1.0"}
+    assert guide["photo"]["credit"] and guide["photo"]["licenseUrl"].startswith("https://creativecommons.org/")
     assert client.get(species + "/reference").json()["photo"] == guide["photo"]
+    if guide["photo"].get("id"):
+        photo_bytes = BytesIO()
+        Image.new("RGB", (12, 8)).save(photo_bytes, "JPEG")
+        monkeypatch.setattr("bird_business.guide_api.entry_image", lambda entry: photo_bytes.getvalue())
     assert Image.open(BytesIO(client.get(species + "/photo").content)).format == "JPEG"
     assert client.get("/api/v1/species/unlisted/guide").status_code == 404
     from bird_business.field_guide import read_data
 
     seed = read_data(store.catalog_dir / "guide_photos.json")
+    galleries = read_data(store.catalog_dir / "guide_gallery.json")
+    encyclopedia = read_data(store.catalog_dir / "guide_wikimedia.json")
     with store.transaction() as database:
-        unseeded = next(row[0] for row in database.execute("SELECT id FROM taxa") if row[0] not in seed)
+        unseeded = next(row[0] for row in database.execute("SELECT id FROM taxa")
+                        if row[0] not in seed and row[0] not in galleries and row[0] not in encyclopedia)
     calls = []
     monkeypatch.setattr("bird_business.guide_api.fetch_reference", lambda name: calls.append(name))
     for _ in range(2):
         assert client.get("/api/v1/species/" + unseeded + "/reference").json() == {"photo": None}
     assert len(calls) == 1
+
+
+def test_species_gallery_cover_matches_attribution_and_rejects_unrelated_photo(field, tmp_path):
+    client, _, _, store = field
+    store.catalog_dir = tmp_path
+    first, other = list(store.guide_orders)[:2]
+    root = "/api/v1/species/" + first
+    photos = [{"id": str(index), "ext": "jpg", "credit": "Birdwatcher " + str(index), "license": "CC BY 4.0"}
+              for index in (101, 102)]
+    (tmp_path / "guide_gallery.json").write_text(json.dumps({first: photos}))
+    store.gallery_dir.mkdir()
+    for photo in photos:
+        Image.new("RGB", (8, 10), (int(photo["id"]), 90, 42)).save(store.gallery_dir / (photo["id"] + ".jpg"))
+    guide = client.get(root + "/guide").json()["guide"]
+    assert [photo["credit"] for photo in guide["photos"]] == ["Birdwatcher 101", "Birdwatcher 102"]
+    assert guide["photos"][0] == guide["photo"] == client.get(root + "/reference").json()["photo"]
+    assert client.get(root + "/photo").content == client.get(root + "/photos/101").content
+    assert Image.open(BytesIO(client.get(root + "/photos/102").content)).size == (8, 10)
+    assert client.get(f"/api/v1/species/{other}/photos/101").status_code == 404
 
 
 def test_showcase_rechecks_signed_approved_works_on_save_and_read(field):
@@ -536,6 +588,13 @@ def test_recognition_to_map_and_withdrawal(field):
     assert client.post(OBS, headers=author, json=observation).json()["id"] == record
     assert client.get(MAP + "/" + record, headers=reader).status_code == 404
     assert client.get(OBS + "/" + record + "/photo", headers=reader).status_code == 404
+    owned = client.get(MAP + "/" + record, headers=author).json()
+    assert (owned["visibility"], owned["media"], owned["time"]) == ("private", media["id"], "09:15")
+    private_image = client.get(OBS + "/" + owned["id"] + "/photo", headers=author)
+    assert private_image.status_code == 200 and private_image.headers["content-type"] == "image/jpeg"
+    with Image.open(BytesIO(private_image.content)) as decoded:
+        decoded.load()
+        assert decoded.size == (40, 30)
     assert client.get(MAP, headers=author).json()["items"][0]["displayLocation"]["latitude"] == 39.91471
     preview = client.post(
         ROOT + "/previews",
@@ -703,10 +762,10 @@ def test_incomplete_external_snapshot_is_rejected(monkeypatch):
         import_community.collect_rows(DATASET)
 
 
-def publish_forum(field, owner=None, *, species=None, approved=True):
+def publish_forum(field, owner=None, *, species=None, approved=True, **options):
     client, users, staff, _ = field
     owner = owner or users[0]
-    payload = {"title": "一次观察", "body": "树下看到了一只鸟。", "channels": ["post"]}
+    payload = {"title": "一次观察", "body": "树下看到了一只鸟。", "channels": ["post"], **options}
     if species:
         payload["species"] = species
     preview = client.post(ROOT + "/previews", headers=owner, json=payload)
@@ -831,6 +890,58 @@ def test_species_discussion_topic_is_explicit_and_cannot_override_observations_o
         ).status_code
         == 404
     )
+
+
+def test_guide_discussions_share_approved_posts_and_follow_poll_adoption(field):
+    client, (author, reader, _), _, store = field
+    first, second, adopted = list(store.guide_orders)[:3]
+
+    def feed(species="", **params):
+        return client.get(ROOT + "/posts", params={"species": species, **params}).json()
+
+    def ids(species):
+        return {post["id"] for post in feed(species)["items"]}
+
+    ordinary = publish_forum(field, species=first, species_tags=[first, second, second])
+    poll = publish_forum(field, identification_help=True, species_tags=[first, second])
+    untagged = publish_forum(field, identification_help=True)
+    publish_forum(field, approved=False, species_tags=[first])
+    assert ids(first) == ids(second) == {ordinary, poll}
+    assert ids("") == {ordinary, poll, untagged}
+    page = feed(second, limit=1)
+    assert page["hasMore"] and page["total"] == 2
+    assert page["items"][0]["id"] != feed(second, limit=1, offset=1)["items"][0]["id"]
+    for record in (poll, untagged):
+        path = ROOT + "/publications/" + record
+        choice = {"species": adopted}
+        assert client.put(path + "/identification/vote", headers=reader, json=choice).is_success
+        assert record not in ids(adopted)
+        assert client.put(path + "/identification/resolve", headers=author, json=choice).is_success
+        detail = client.get(path).json()
+        assert [tag["id"] for tag in detail["speciesTags"]] == [adopted]
+        assert detail["poll"]["result"]["id"] == adopted
+    assert ids(first) == ids(second) == {ordinary}
+    assert ids(adopted) == {poll, untagged}
+    assert {item["id"] for item in feed()["items"]} == {ordinary, poll, untagged}
+    library = client.get("/api/v1/species/library/recorded").json()["items"]
+    assert {item["id"] for item in library} == {first, adopted}
+    tags = feed(second)["items"][0]["speciesTags"]
+    assert len(tags) == 2 and {tag["id"] for tag in tags} == {first, second}
+    assert client.delete(ROOT + "/publications/" + ordinary, headers=author).is_success
+    assert not ids(second)
+
+
+def test_species_tags_validate_catalogue_and_channels(field):
+    client, (author, _, _), _, store = field
+    species = next(iter(store.guide_orders))
+    payload = {"body": "鸟种讨论", "species_tags": [species], "channels": ["post"]}
+    for overrides, status in [
+        ({"channels": ["map"]}, 422),
+        ({"species_tags": ["missing"]}, 404),
+        ({"species_tags": [species] * 6}, 422),
+    ]:
+        response = client.post(ROOT + "/previews", headers=author, json={**payload, **overrides})
+        assert response.status_code == status
 
 
 def test_reply_parent_migration_preserves_the_old_database_and_reopens_idempotently(tmp_path):

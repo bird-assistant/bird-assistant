@@ -3,6 +3,86 @@ const assert=require('node:assert/strict');
 const {LiveVision,overlay,frozenResult,liveLocation}=require('../.test-build/services/vision-live.js');
 const {historicalFields,jpegMetadata}=require('../.test-build/services/photo-context.js');
 const {photoBytes}=require('../.test-build/services/vision-network.js');
+const {LiveReview}=require('../.test-build/services/live-review.js');
+
+const left={x1:0,y1:.1,x2:.4,y2:.8},right={x1:.6,y1:.1,x2:1,y2:.8};
+const reviewed={rank:1,name:'灰蓝山雀',score:.87,scoreType:'dongniao_confidence',scoreText:'懂鸟 87.0%'};
+const flushReview=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('live GPU events trigger a single second pass on the same JPEG and keep the reviewed moving target',async t=>{
+  const network=require('../.test-build/services/vision-network.js'),session='vs_live';
+  let message,reply;const displayed=[],uploads=[];
+  global.wx={getSetting:async()=>({authSetting:{}}),connectSocket:()=>({onMessage:callback=>message=callback,onClose(){},onError(){},close(){}})};
+  t.mock.method(network,'connectVision',async()=>({origin:'https://test.invalid',header:{}}));
+  t.mock.method(network,'sessionRequest',async()=>({session_id:session,websocket_path:`/api/v1/vision/sessions/${session}/events`}));
+  t.mock.method(network,'photoTransport',(_connection,image,fields)=>({upload(_request,success){uploads.push({image,fields});reply=success;return {abort(){}};}}));
+  const live=new LiveVision({}, {},()=>'quick',()=>{},frame=>displayed.push(frame),assert.fail,true);
+  const send=payload=>message({data:JSON.stringify({session_id:session,...payload})});
+  let sequence=0;
+  const raw={track_id:1,state:'confirmed',visibility:'detected',bbox:left,recognizable:true,species:{state:'candidate',stability:'stable',candidates:[{species_id:'shrike',scientific_name:'Lanius excubitor',common_name_zh:'灰伯劳',score_type:'relative_similarity',score:.6}],decision:{accepted:true,top_similarity:.32,min_similarity:.2,margin:.04,min_margin:.01}}};
+  function frame(tracks){
+    const id='frame-'+(++sequence),image=new ArrayBuffer(sequence);
+    live.pending={id,capturedAt:new Date().toISOString(),image};
+    send({type:'vision.frame.result',frame_id:id,image_width:320,image_height:480,tracks});
+    return image;
+  }
+  try{
+    await live.start();send({type:'vision.session.started'});
+    frame([raw]);assert.equal(uploads.length,0);
+    const uncertain={...raw,track_id:9,bbox:right,species:{...raw.species,stability:'held'}};
+    const image=frame([raw,uncertain]);assert.equal(uploads[0].image,image);
+    assert.equal(uploads[0].fields.live_review_reason,'ambiguous_candidates');
+    const moved={...uncertain,bbox:{...right,x1:.54}};frame([raw,moved]);assert.equal(uploads.length,1);
+    const payload=structuredClone(require('./fixtures/recognition.json').photo);
+    const candidate={...payload.candidates[0],common_name_zh:reviewed.name,score:.87,score_type:reviewed.scoreType};
+    Object.assign(payload,{model:{name:'懂鸟',backend:'dongniao'},policy:{reason:'ambiguous_candidates'},candidates:[candidate],subjects:[{rank:1,state:'candidate',reason:'dongniao_review',bbox:right,candidates:[candidate]}]});
+    reply({statusCode:200,data:JSON.stringify(payload)});await flushReview();
+    for(const current of [displayed.at(-1), (frame([raw,moved]),displayed.at(-1))]){
+      assert.match(current.tracks[0].label,/灰伯劳/);assert.equal(current.tracks[1].label,'灰蓝山雀 · 懂鸟 87.0%');
+      assert.deepEqual(current.tracks[1].box,moved.bbox);assert.equal(frozenResult(current).subjects[1].reason,'dongniao_review');
+    }
+    assert.equal(uploads.length,1);
+    frame([]);frame([raw]);assert.match(displayed.at(-1).tracks[0].label,/灰伯劳/);
+  }finally{live.stop();}
+});
+
+test('late review cannot tag a replacement, an overlapping bird, or supersede a matched shutter photo',async()=>{
+  for(const scenario of ['replacement','overlap','photo']){
+    let finish,current;
+    const review=new LiveReview(()=>({result:new Promise(resolve=>finish=resolve),cancel(){}}),frame=>current=frame);
+    const target={id:1,box:left,appearance:'confirmed',state:'unknown',candidates:[],reviewReason:'below_similarity_threshold',label:'GPU'};
+    const frame={tracks:[target],image:new ArrayBuffer(1),capturedAt:new Date().toISOString()};
+    if(scenario==='overlap')frame.tracks.push({...target,id:2});
+    review.receive(frame);
+    const result={subjects:[{box:left,state:'candidate',candidates:[reviewed]}]};
+    if(scenario==='replacement'){review.receive({...frame,tracks:[]});review.receive(frame);}
+    if(scenario==='photo')review.photoFeedback(2800)({subjects:[{box:left,state:'candidate',candidates:[{...reviewed,name:'高清照片候选'}]}]});
+    finish(result);await flushReview();
+    assert.equal(current.tracks[0].label,scenario==='photo'?'高清照片候选 · 懂鸟 87.0%':'GPU');review.clear();
+  }
+});
+
+test('quota errors keep GPU results and delay the next external call',async t=>{
+  const {RecognitionError}=require('../.test-build/services/recognition.js');
+  let now=1000,calls=0,current;t.mock.method(Date,'now',()=>now);
+  const review=new LiveReview(()=>{calls++;return {result:Promise.reject(new RecognitionError('PHOTO_REVIEW_BUSY','', '',null)),cancel(){}};},frame=>current=frame);
+  const frame={tracks:[{id:1,box:left,appearance:'confirmed',state:'unknown',label:'GPU',candidates:[],reviewReason:'below_similarity_threshold'}]};
+  review.receive(frame);await flushReview();assert.equal(current.tracks[0].label,'GPU');
+  now+=59999;review.receive(frame);assert.equal(calls,1);
+  now+=1;review.receive(frame);assert.equal(calls,2);await flushReview();review.clear();
+});
+
+test('a shutter can receive a later decision on its own continuous track, even if the request starts after the tap',async()=>{
+  let finish;
+  const review=new LiveReview(()=>({result:new Promise(resolve=>finish=resolve),cancel(){}}),()=>{});
+  const track={id:8,box:left,appearance:'confirmed',state:'candidate',candidates:[]};
+  review.receive({tracks:[track]});const abandoned=review.pendingPhotoReview();review.receive({tracks:[]});
+  assert.equal((await abandoned).size,0);
+  review.receive({tracks:[track]});const waiting=review.pendingPhotoReview();
+  review.receive({tracks:[{...track,reviewReason:'ambiguous_candidates'}]});
+  finish({subjects:[{box:left,state:'candidate',candidates:[reviewed]}]});
+  assert.deepEqual((await waiting).get(8),[reviewed]);review.clear();
+});
 
 test('live location falls back on denial, invalid coordinates or failure and accepts zero coordinates',async()=>{
   global.wx={getSetting:async()=>({authSetting:{}}),getLocation:()=>assert.fail('unexpected location request')};

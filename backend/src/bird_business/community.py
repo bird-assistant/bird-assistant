@@ -38,6 +38,7 @@ from bird_business.community_store import (
     uid,
 )
 from bird_business.field_guide import field_marks, guide, observation_thumbnail
+from bird_business.guide_gallery import guide_photos
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
 
@@ -141,9 +142,10 @@ def species_detail(species: str, database: DB):
             "records": [
                 public(row)
                 for row in db.execute(
-                    "SELECT * FROM publications WHERE species=? AND status='approved' "
+                    "SELECT * FROM publications WHERE status='approved' AND "
+                    "(species=? OR id IN (SELECT post FROM bird_polls WHERE result=?)) "
                     "ORDER BY created DESC LIMIT 60",
-                    (species,),
+                    (species, species),
                 )
             ],
         }
@@ -156,7 +158,15 @@ def guide_record(db, database, species):
         cached = db.execute("SELECT metadata FROM field_photos WHERE species=?", (species,)).fetchone()
         if cached and cached[0]:
             profile["photo"] = json.loads(cached[0])
-    return {**bird, "guide": {**profile, **field_marks(bird["scientific"])}}
+    profile["photos"] = guide_photos(database.catalog_dir, species, profile["photo"])
+    profile["photo"] = next(iter(profile["photos"]), None)
+    code = database.ebird_codes.get(species)
+    if code and len(profile["photos"]) < 3:
+        profile["externalGallery"] = (
+            "https://search.macaulaylibrary.org/catalog?mediaType=photo&taxonCode=" + code
+        )
+    return {**bird, "order": database.guide_orders.get(species, ""),
+            "guide": {**profile, **field_marks(bird["scientific"])}}
 
 
 @router.get("/api/v1/species/{species}/guide")
@@ -458,6 +468,9 @@ def preview(body: Preview, database: DB, owner: Member):
         }
         if body.identification_help:
             displays["post"]["identificationHelp"] = True
+        if body.species_tags:
+            tags = [taxon(db, species_id) for species_id in dict.fromkeys(body.species_tags)]
+            displays["post"]["speciesTags"] = [{"id": tag["id"], "name": species_name(tag)} for tag in tags]
         if gallery:
             displays["post"]["gallery"] = gallery
         preview_id = uid("preview")
@@ -488,6 +501,7 @@ def publish(body: Submit, database: DB, owner: Member):
         result = []
         for channel, display in json.loads(item["payload"]).items():
             record = uid(channel)
+            tags = display.pop("speciesTags", [])
             point = display.get("displayLocation") or {}
             db.execute(
                 "INSERT INTO publications VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -508,6 +522,10 @@ def publish(body: Submit, database: DB, owner: Member):
             )
             if display.get("identificationHelp"):
                 db.execute("INSERT INTO bird_polls VALUES(?,NULL,?)", (record, now()))
+            db.executemany(
+                "INSERT INTO post_species_tags(post,species) VALUES(?,?)",
+                [(record, tag["id"]) for tag in tags],
+            )
             result.append({"id": record, "channel": channel, "status": "pending"})
         return {"items": result}
 
@@ -597,6 +615,15 @@ def discussion_reply(db, row):
 
 def discussion_post(db, row, viewer):
     item = {**public(row), **discussion_summary(db, row["id"], viewer)}
+    if row["channel"] == "post":
+        item["speciesTags"] = [
+            {"id": bird["id"], "name": species_name(dict(bird))}
+            for bird in db.execute(
+                "SELECT id,name,english,scientific FROM taxa WHERE id IN "
+                "(SELECT species FROM discussion_species WHERE post=?) ORDER BY name,id",
+                (row["id"],),
+            )
+        ]
     if item.get("identificationHelp"):
         item["poll"] = poll_summary(db, row, viewer)
     return item
@@ -669,11 +696,15 @@ def feed(
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
     with database.transaction() as db:
-        where = " FROM publications WHERE status='approved' AND channel='post' AND (?='' OR species=?)"
-        total = db.execute("SELECT count(*)" + where, (species, species)).fetchone()[0]
+        where = " FROM publications WHERE status='approved' AND channel='post'"
+        filters = ()
+        if species:
+            where += " AND id IN (SELECT post FROM discussion_species WHERE species=?)"
+            filters = (species,)
+        total = db.execute("SELECT count(*)" + where, filters).fetchone()[0]
         rows = db.execute(
             "SELECT *" + where + " ORDER BY created DESC,id LIMIT ? OFFSET ?",
-            (species, species, limit, offset),
+            (*filters, limit, offset),
         )
         items = [discussion_post(db, row, owner) for row in rows]
         return {

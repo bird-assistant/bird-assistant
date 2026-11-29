@@ -180,7 +180,11 @@ for(const [width,height,profileWindow] of profileSizes)for(const kind of (follow
  }else if(['journalCreate','journalCreateDates'].includes(kind)){
   path='pages/journal/index';data={...journal,view:'picker',headerTitle:'新建手帐',source:'album',unknown:true,from:kind==='journalCreateDates'?'2026-11-01':'',to:kind==='journalCreateDates'?'2026-11-28':'',assets:[],picked:[],chosen:0,assetImageHeight:130};
  }else if(['birdLibrary','birdSaved'].includes(kind)){
-  path='field/hub/index';const summaries=birds.map(b=>({...b,family:'示例科别 · 布局测试'}));data={...hub,screen:'library',guideShelf:kind==='birdSaved'?'saved':'catalogue',guideTotal:120,guideHasMore:true,guideGroups:catalogue.guideGroups(summaries),guideSavedIds:['duck'],featured:birds.map(b=>({...b,image:b.src,photo:b.guide.photo}))};
+  path='field/hub/index';
+  const {atlasView}=require(resolve(root,'.test-build/field/services/recorded-atlas.js'));
+  const summaries=birds.map(bird=>({...bird,order:bird.id==='duck'?'Anseriformes':'Gruiformes',records:3,credit:'',license:''}));
+  const guideShelf=kind==='birdSaved'?'saved':'catalogue';
+  data={...hub,screen:'library',guideShelf,atlas:atlasView(summaries,guideShelf,['duck'],'','Anatidae',30),atlasActive:'Anseriformes'};
  }else if(['externalGallery','externalTimeline'].includes(kind)){
   path='field/hub/index';const items=[0,1,2,3].map(i=>({id:'external_'+i,title:['湖边的水鸟观察','林缘的一次相遇','灰喜鹊停在枝头','这次观察没有附图'][i],image:i===3?'':'/assets/samples/field-'+i+'.png',placeName:'北京 · 约一公里公开网格',date:i<2?'2026-11-27':'2026-11-26',source:i%2?'Birda · GBIF':'iNaturalist · GBIF'})),explore=catalogue.externalExplore(items,'','',false);data={...hub,screen:'external',items,externalView:kind==='externalGallery'?'gallery':'timeline',externalShown:explore.shown,externalSources:explore.sources,externalDays:explore.days,externalNext:true};
  }else if(['noteList','noteEdit','noteTrash','noteFailure'].includes(kind)){

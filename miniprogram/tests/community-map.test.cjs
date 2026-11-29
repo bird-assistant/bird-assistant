@@ -111,18 +111,44 @@ test('species search dismisses the keyboard and discards a late response after e
   const third=instance.search();definition.pageLifetimes.hide.call(instance);requests[2]({items:[{id:'hidden'}]});await third;assert.deepEqual(instance.data.matches,[]);assert.equal(instance.data.searching,false);
 });
 
-test('an unavailable observation image collapses its media box and a refreshed record can try again',async context=>{
-  const service=require('../.test-build/services/community.js');
-  context.mock.method(service,'api',async()=>({id:'obs_1',speciesName:'灰喜鹊',source:'iNaturalist',image:'https://example.invalid/photo.jpg',visibility:'public'}));
-  context.mock.method(service,'sessionState',()=> 'out');
-  context.mock.method(service,'imageUrl',value=>value||'');
-  let definition;global.Page=value=>definition=value;global.wx={getWindowInfo:()=>({windowWidth:390})};
+function recordPage(id){
+  let definition;global.Page=value=>definition=value;
   const entry=require.resolve('../.test-build/field/hub/index.js');delete require.cache[entry];require(entry);
-  const page={...definition,data:{...structuredClone(definition.data),screen:'record',id:'obs_1'},setData(changes){Object.assign(this.data,changes);}};
-  await page.load();page.photoLoaded({detail:{width:1200,height:400}});assert.ok(page.data.photoHeight<120);
-  page.photoError();assert.equal(page.data.photoFailed,true);
-  const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/field/hub/index.wxml','utf8');assert.match(markup,/wx:if="\{\{photo && !photoFailed\}\}"/);assert.match(markup,/class="photo-unavailable"/);
-  await page.load();assert.equal(page.data.photoFailed,false);assert.ok(page.data.photo);page.onUnload();
+  return {...definition,data:{...structuredClone(definition.data),screen:'record',id},setData(changes){Object.assign(this.data,changes);}};
+}
+
+test('map detail falls back from a direct image to its anonymous JPEG, retries just the photo and releases it',async context=>{
+  const id='map_1',path=service.community+'/publications/'+id,urls=[],released=[];
+  const api=context.mock.method(service,'api',async route=>{assert.equal(route,path);return {id,channel:'map',image:path+'/photo',visibility:'public'};});
+  const {instance}=mapInstance(context,{navigateTo:options=>urls.push(options.url),setNavigationBarTitle(){}});
+  instance.go({currentTarget:{dataset:{id}}});assert.equal(urls[0],'/field/hub/index?screen=record&id=map_1');
+  let status=503,calls=0;
+  wx.request=options=>{calls++;assert.equal(options.url,service.imageUrl(path+'/photo'));assert.equal(options.header,undefined);
+    options.success({statusCode:status,data:Uint8Array.from([255,216,255,217]).buffer});};
+  wx.createBufferURL=()=> 'memory://photo';wx.revokeBufferURL=url=>released.push(url);
+  const page=recordPage(id);await page.load();assert.equal(page.data.photo,service.imageUrl(path+'/photo'));
+  await page.photoError();assert.equal(page.data.photoFailed,true);assert.equal(page.data.error,'');
+  status=200;await page.retryRecordPhoto();assert.equal(page.data.photo,'memory://photo');assert.equal(page.data.photoFailed,false);
+  page.photoLoaded({detail:{width:1200,height:400}});assert.ok(page.data.photoHeight<120);
+  await page.photoError();assert.equal(page.data.photoFailed,true);assert.equal(calls,2);assert.equal(api.mock.callCount(),1);
+  page.onUnload();assert.deepEqual(released,['memory://photo']);
+});
+
+test('an old gallery image response cannot replace the selected photo and an imageless map item makes no photo request',async context=>{
+  const id='post_one',path=service.community+'/publications/'+id;
+  let record={id,channel:'post',visibility:'public',image:path+'/photo',gallery:[{image:path+'/photos/0'},{image:path+'/photos/1'}]};
+  global.wx={getStorageSync:()=> 'out',setNavigationBarTitle(){}};
+  context.mock.method(service,'api',async()=>record);
+  const media=require('../.test-build/field/services/media-save.js');let finish,released=0;
+  const fallback=context.mock.method(media,'readPublishedPhoto',()=>new Promise(resolve=>{finish=resolve;}));
+  const page=recordPage(id);await page.load();const pending=page.photoError();
+  page.selectRecordImage({currentTarget:{dataset:{index:1}}});finish({path:'old',release:()=>released++});await pending;
+  assert.equal(released,1);assert.equal(page.data.photo,service.imageUrl(path+'/photos/1'));
+  await page.photoError({detail:{src:service.imageUrl(path+'/photos/0')}});assert.equal(fallback.mock.callCount(),1);
+  record={id:'map_empty',channel:'map',image:'',visibility:'public'};page.setData({id:record.id});await page.load();await page.retryRecordPhoto();
+  assert.equal(page.data.photo,'');assert.equal(page.data.photoFailed,false);assert.equal(fallback.mock.callCount(),1);
+  const markup=require('node:fs').readFileSync('miniprogram/field/hub/index.wxml','utf8');assert.match(markup,/这条观察没有公开照片/);
+  page.onUnload();
 });
 
 test('the idle map preview opens with an upward header swipe but ignores taps, horizontal movement and cancellation',t=>{

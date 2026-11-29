@@ -20,11 +20,13 @@ import {startAudioRecognition} from '../../services/audio-network';
 import { connectVision, photoBytes, photoTransport } from '../../services/vision-network';
 import { FrameCapacityError, reclaimFrames, storeFrame } from '../../services/frame-cache';
 import { LiveVision, LiveFrame, LiveTrack, frozenResult, overlay } from '../../services/vision-live';
+import {captureTitle, reconcilePhoto, shutterReview} from '../../services/capture-review';
 import { readPhotoMetadata, historicalFields } from '../../services/photo-context';
 import {compareBirds} from '../../services/field-guide';
 import { Draft, hub, setDraft } from '../../services/community';
 
 interface Evidence extends ContextInput {resolution?:string;observationId?:string;confirmedTargets?:Array<{rank:number;species:string|null;name:string;analysis:string|null}>;included:boolean;fileMetadata?:LocalPhotoMetadata;selected:boolean;name:string;sizeLabel:string;status:string;id:string;path:string;kind:'photo'|'video'|'audio';source:'album'|'camera';sample:boolean;persisted:boolean;album:string;birdName:string;notes:string;latitude?:string;longitude?:string;analysis?:RecognitionResult;confirmed?:{rank:number;species:string|null;name:string;analysis:string|null};}
+type PhotoFeedback = (result:RecognitionResult)=>void;
 
 Page({
   data: {bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
@@ -35,7 +37,7 @@ Page({
   _unloaded:false,
   _visible:true,
   _captureGeneration:0,
-  _captureQueue:[] as Evidence[],_captureJob:null as ReturnType<typeof startRecognition>|null,_captureAnalysisGeneration:0,
+  _captureQueue:[] as Array<{asset:Evidence;feedback?:PhotoFeedback}>,_captureJob:null as ReturnType<typeof startRecognition>|null,_captureAnalysisGeneration:0,
   _recordPending:false,
   _videoStopping:false,
   _photoPending:false,
@@ -123,7 +125,8 @@ Page({
   clearObservedTime(){if(this.data.busy||this.data.batching)return;this.setData({observedTime:'',error:''});this.retainReviewDraft();},
   preview() {
     if(this.data.mediaKind==='audio'){if(!this._player)this._player=new LocalAudioPlayback(()=>{if(!this._unloaded)this.setData({error:'音频回放未完成，素材仍保留。'});});this._player.play(this.data.imagePath);return;}
-    if (this.data.imagePath&&this.data.mediaKind==='photo') wx.previewImage({ urls: [this.data.imagePath], fail: () => wx.showToast({ title: '预览未完成，当前素材仍保留', icon: 'none' }) });
+    const path=this.data.imagePath||this.data.savedDraft?.path;
+    if (path&&this.data.mediaKind==='photo') wx.previewImage({ urls: [path], fail: () => wx.showToast({ title: '预览未完成，当前素材仍保留', icon: 'none' }) });
   },
   save() {
     if (this.data.busy || this.data.batching || this.data.picking || this.data.analyzing || !this.data.imagePath) return;
@@ -292,7 +295,11 @@ Page({
     if(key==='longitude')this.setData({longitude:event.detail.value});
     this.retainReviewDraft();
   },
-  async analyse(){
+  reanalyseCurrent(){
+    const recheck=this.data.source==='camera' && this.data.analysis?.candidates[0]?.scoreType==='relative_similarity';
+    return this.analyse(recheck);
+  },
+  async analyse(recheck=false){
     const asset=this.data.assets.find(item=>item.id===this.data.currentId);
     if(!asset||this.data.busy||this.data.analyzing)return;
     if(asset.sample||asset.kind==='video'){
@@ -310,11 +317,22 @@ Page({
         if(generation!==this._analysisGeneration)return;
         const image=await photoBytes(asset.path);
         if(generation!==this._analysisGeneration)return;
-        this._photoJob=startRecognition(photoTransport(connection,image,fields),{kind:'photo',filePath:asset.path,reference:asset.id});
+        const requestFields=recheck?{...fields,live_review_reason:'ambiguous_candidates'}:fields;
+        this._photoJob=startRecognition(photoTransport(connection,image,requestFields),{kind:'photo',filePath:asset.path,reference:asset.id});
       }
       const result=await this._photoJob.result;
       if(generation!==this._analysisGeneration)return;
-      if(asset.kind==='photo')result.photoContext=fields;asset.analysis=result;if(asset.observationId)localRepository().update(asset.observationId,{analysis:result});this.setData({analysis:result});
+      if(asset.kind==='photo'){
+        if(recheck && !result.subjects.some(subject=>subject.candidates[0]?.scoreType==='dongniao_confidence')){
+          this.setData({error:'懂鸟未返回可用候选，已保留此前的识别结果。'});return false;
+        }
+        result.photoContext=fields;
+        this.updatePhotoResult(asset,reconcilePhoto(asset.analysis,result));
+      }else{
+        asset.analysis=result;
+        if(asset.observationId)localRepository().update(asset.observationId,{analysis:result});
+        this.setData({analysis:result});
+      }
       return true;
     }catch(error){
       if(generation!==this._analysisGeneration)return;
@@ -407,13 +425,16 @@ Page({
       this._live=new LiveVision(this._camera,canvas,()=>this.data.captureBurst?'burst':this.data.mode,(message,keepLastFrame)=>{
         if(keepLastFrame && this._frame?.tracks.length){this.setData({liveText:message});return;}
         this.clearTracks();this.setData({liveText:message});
-      },frame=>{
+      },(frame,refresh)=>{
+        if(generation!==this._liveGeneration || (refresh && this._frame?.id!==frame.id))return;
         this._frame=frame;
         const score=frame.tracks.filter(track=>track.appearance==='confirmed').reduce((sum,track)=>sum+(track.box.x2-track.box.x1)*(track.box.y2-track.box.y1)+(track.state==='candidate'?.25:0),0);
         this._recovery?.add(frame,score);this.setData({recoveryCount:this._recovery?.list().length||0});
         const viewport=this._viewport||bounds;
         const tracks=frame.tracks.map(track=>({...track,style:overlay(track.box,frame.width,frame.height,viewport.width,viewport.height)}));
-        this.setData({liveTracks:tracks,liveText:tracks[0]?.label||'当前画面未发现鸟类'},()=>this.measureClues());
+        const primary=tracks.find(track=>track.candidates[0]?.scoreType==='dongniao_confidence')??tracks[0];
+        this.setData({liveTracks:tracks,liveText:primary?.label||'当前画面未发现鸟类'},()=>this.measureClues());
+        if(refresh)return;
         clearTimeout(this._staleTimer);
         this._staleTimer=setTimeout(()=>{this.clearTracks();this.setData({liveText:'等待新画面'});},this.data.mode==='wait'?4500:2800);
       },message=>{this.stopVision();this.setData({liveText:message});},!!this._buffer);
@@ -516,56 +537,79 @@ Page({
     if(!this.data.cameraReady)return;
     this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.setData({captureBurst:true,bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
     const analyzeOnCapture=this.data.liveActive;
+    const maxAge=this.data.mode==='wait'?4500:2800;
+    const age=this._frame?Date.now()-Date.parse(this._frame.capturedAt):Infinity;
+    const atShutter=analyzeOnCapture && this._frame && age>=0 && age<=maxAge ? frozenResult(this._frame) : undefined;
+    const feedback=atShutter?this._live?.photoFeedback(maxAge):undefined;
+    const pending=atShutter?this._live?.pendingPhotoReview():undefined;
     const capture=this._captureGeneration;this._photoPending=true;
     this.setData({busy:true,error:''});
     this._camera?.takePhoto({quality:'original',captureMetadata:true,success:result=>{
       if(capture!==this._captureGeneration||!this._visible||this._unloaded)return;this._photoPending=false;
       const asset=this.addEvidence(result.tempImagePath,'photo','camera'),captured=new Date();
+      if(atShutter){
+        atShutter.analysisId=asset.id;
+        asset.analysis=shutterReview(atShutter);
+        void pending?.then(found=>{
+          if(!found.size || asset.confirmed)return;
+          const reviewed=shutterReview(atShutter,found);
+          if(reviewed)this.updatePhotoResult(asset,asset.analysis?reconcilePhoto(reviewed,asset.analysis):reviewed);
+        }).catch(error=>{if(!this._unloaded)this.setData({error:errorText(error)});});
+      }
       if(this._frame&&Math.abs(captured.getTime()-Date.parse(this._frame.capturedAt))<5000)this.attachFrameLocation(asset,this._frame);
       asset.observedDate=beijingDate(captured.toISOString());asset.observedTime=new Date(captured.getTime()+8*3600000).toISOString().slice(11,16);
-      this.setData({observedDate:asset.observedDate,observedTime:asset.observedTime,captureCard:{id:asset.id,path:asset.path,title:'正在保存照片',status:'保存到本机后可继续拍摄'}});
+      this.setData({observedDate:asset.observedDate,observedTime:asset.observedTime,analysis:asset.analysis||null,captureCard:{id:asset.id,path:asset.path,title:asset.analysis?captureTitle(asset.analysis):'正在保存照片',status:'保存到本机后可继续拍摄'}});
       if(typeof wx.getImageInfo==='function')wx.getImageInfo({src:result.tempImagePath,success:info=>{asset.resolution=info.width+' × '+info.height+' px';if(!this._unloaded&&this.data.captureCard?.id===asset.id)this.setData({captureCard:{...this.data.captureCard,pixels:asset.resolution}});},fail:()=>{}});
-      void this.persistCapture(asset,analyzeOnCapture);
+      void this.persistCapture(asset,analyzeOnCapture,feedback);
     },fail:error=>{if(capture===this._captureGeneration&&this._visible&&!this._unloaded){this._photoPending=false;this.setData({busy:false,error:errorText(error)});}}});
   },
-  async persistCapture(asset:Evidence,analyze:boolean){
+  async persistCapture(asset:Evidence,analyze:boolean,feedback?:PhotoFeedback){
     const generation=this._captureAnalysisGeneration;
     try{
       const path=await persistImage(asset.path);asset.path=path;asset.persisted=true;
       const point=asset.latitude&&asset.longitude?{latitude:Number(asset.latitude),longitude:Number(asset.longitude),system:'WGS84' as const}:null;
       const communityDraft:Draft={reference:asset.id,path,species:null,speciesName:'待鉴定',analysis:null,target:null,date:asset.observedDate,time:asset.observedTime,note:'',place:asset.placeName,point,device:wx.getDeviceInfo?.().model||''};
-      const record=localRepository().save({communityDraft,imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',observedDate:asset.observedDate,observedTime:asset.observedTime,placeName:asset.placeName});asset.observationId=record.id;
-      asset.status='已存入我的观察 · 待鉴定';
+      const record=localRepository().save({communityDraft,imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',analysis:asset.analysis,observedDate:asset.observedDate,observedTime:asset.observedTime,placeName:asset.placeName});asset.observationId=record.id;
+      const needsAnalysis=analyze && !asset.analysis?.subjects.every(subject=>subject.fromLiveReview);
+      const title=asset.analysis?captureTitle(asset.analysis):'照片已保存';
+      asset.status=asset.analysis?'已存入我的观察 · 点开复核':'已存入我的观察 · 待鉴定';
       if(!this._unloaded){
-        this.setData({...(this.data.captureCard?.id===asset.id&&!this._photoPending?{busy:false}:{}),assets:this.data.assets,...(this.data.currentId===asset.id?{imagePath:path,persisted:true}:{}),...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path,pixels:asset.resolution||'',title:'照片已保存',status:analyze?'正在等待识别 · 可继续拍摄':asset.status}}:{})});
+        this.setData({...(this.data.captureCard?.id===asset.id&&!this._photoPending?{busy:false}:{}),assets:this.data.assets,...(this.data.currentId===asset.id?{imagePath:path,persisted:true}:{}),...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path,pixels:asset.resolution||'',title,status:needsAnalysis?'正在等待识别 · 可继续拍摄':asset.status}}:{})});
         this.saveAlbum(asset);
       }
-      if(analyze&&generation===this._captureAnalysisGeneration&&this._visible&&!this._unloaded){
-        if(this._captureQueue.length<2){this._captureQueue.push(asset);void this.analyseCaptureQueue();}
-        else this.captureStatus(asset,'待鉴定','识别队列已满，照片已保存，可稍后复核');
+      if(needsAnalysis&&generation===this._captureAnalysisGeneration&&this._visible&&!this._unloaded){
+        if(this._captureQueue.length<2){this._captureQueue.push({asset,feedback});void this.analyseCaptureQueue();}
+        else this.captureStatus(asset,title,'识别队列已满，照片已保存，可稍后复核');
       }
     }catch(error){if(!this._unloaded){asset.status='本机保存未完成 · 点开复核后重试';this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
   },
   captureStatus(asset:Evidence,title:string,status:string){asset.status=status;if(this._unloaded)return;
     this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path:asset.path,pixels:asset.resolution||'',title,status}}:{})});
   },
+  updatePhotoResult(asset:Evidence,result:RecognitionResult){
+    asset.analysis=result;
+    if(asset.observationId)localRepository().update(asset.observationId,{analysis:result});
+    if(this._unloaded)return;
+    const current=this.data.assets.find(item=>item.id===asset.id);
+    if(current)current.analysis=result;
+    if(this.data.currentId===asset.id)this.setData({analysis:result});
+    this.captureStatus(asset,captureTitle(result),asset.observationId?'已存入我的观察 · 点开复核':'候选待复核');
+  },
   async analyseCaptureQueue(){
     if(this._captureJob||!this._captureQueue.length||!this._visible)return;
-    const asset=this._captureQueue.shift()!,generation=this._captureAnalysisGeneration;
+    const {asset,feedback}=this._captureQueue.shift()!,generation=this._captureAnalysisGeneration;
     // Reserve the slot before awaiting login/decoding; never start two uploads.
     this._captureJob={cancel(){},result:Promise.resolve(null as unknown as RecognitionResult)};
-    this.captureStatus(asset,'照片已保存','正在识别这张原图 · 可继续拍摄');
+    this.captureStatus(asset,asset.analysis?captureTitle(asset.analysis):'照片已保存','正在识别这张原图 · 可继续拍摄');
     try{
       const fields=historicalFields(asset.observedDate,asset.observedTime,asset.latitude||'',asset.longitude||''),connection=await connectVision();
       if(generation!==this._captureAnalysisGeneration)return;
       const image=await photoBytes(asset.path);if(generation!==this._captureAnalysisGeneration)return;
       this._captureJob=startRecognition(photoTransport(connection,image,fields),{kind:'photo',filePath:asset.path,reference:asset.id});
       const result=await this._captureJob.result;if(generation!==this._captureAnalysisGeneration)return;
-      result.photoContext=fields;asset.analysis=result;
-      if(asset.observationId)localRepository().update(asset.observationId,{analysis:result});
-      if(this.data.currentId===asset.id)this.setData({analysis:result});
-      this.captureStatus(asset,result.candidates[0]?.name?'可能是'+result.candidates[0].name:'待鉴定','已存入我的观察 · 点开复核');
-    }catch(error){if(generation===this._captureAnalysisGeneration)this.captureStatus(asset,'照片已保存',error instanceof Error?error.message:'识别未完成，可稍后重试');}
+      result.photoContext=fields;feedback?.(result);
+      if(!asset.confirmed)this.updatePhotoResult(asset,reconcilePhoto(asset.analysis,result));
+    }catch(error){if(generation===this._captureAnalysisGeneration)this.captureStatus(asset,asset.analysis?captureTitle(asset.analysis):'照片已保存',error instanceof Error?error.message:'识别未完成，可稍后重试');}
     finally{if(generation===this._captureAnalysisGeneration){this._captureJob=null;void this.analyseCaptureQueue();}}
   },
   cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.setData({captureCard:{...this.data.captureCard,status:'识别已暂停 · 原图已保留，可继续复核'}});},

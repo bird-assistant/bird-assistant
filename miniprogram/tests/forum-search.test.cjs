@@ -139,10 +139,22 @@ test('edited failed replies get a new idempotency key and an old server never re
   assert.equal(p.data.replyTarget,null);await p.action(tap('reply'));p.data.body='edited';await p.action(tap('reply'));
   assert.equal(payloads[0].parentId,undefined);assert.notEqual(payloads[1].reference,payloads[0].reference);assert.equal(p.data.body,'edited');p.onUnload();
 });
-test('species topic association is sent only when the server advertises support',async t=>{
-  const payloads=[];t.mock.method(service,'api',async(_p,_m,body)=>{payloads.push(body);return {id:'preview',display:{post:{body:'text'}}};});
-  const p=page('field/hub',{screen:'publish',postSpecies:'bird',postSpeciesName:'喜鹊',body:'text'});await p.prepare(tap());assert.equal(payloads[0].species,undefined);
-  p.data.speciesSupported=true;await p.prepare(tap());assert.equal(payloads[1].species,'bird');p.onUnload();
+test('guide-seeded tags remain editable and never turn an unknown bird into an identification',async t=>{
+  const guide=page('field/hub',{screen:'species',id:'magpie',record:{name:'喜鹊'}});
+  t.mock.method(service,'hub',()=>{});guide.startSpeciesDiscussion();
+  const draft=service.takeCompose();assert.deepEqual(draft.speciesTags,[{id:'magpie',name:'喜鹊'}]);
+  const form=page('field/hub',{screen:'publish',...draft,body:'求辨认',identificationHelp:true});
+  const second={id:'duck',name:'鸳鸯'};form.addSpeciesTag({detail:second});form.addSpeciesTag({detail:second});
+  let echoed=true;
+  t.mock.method(service,'api',async(_path,_method,body)=>{
+    assert.equal(body.species,undefined);assert.equal(body.identification_help,true);
+    assert.deepEqual(body.species_tags,form.data.speciesTags.map(tag=>tag.id));
+    return {id:'preview',display:{post:{identificationHelp:true,speciesTags:echoed?form.data.speciesTags:[]}}};
+  });
+  await form.prepare(tap());assert.deepEqual(form.data.speciesTags,[...draft.speciesTags,second]);assert.match(form.data.previewLines[0],/#喜鹊.*#鸳鸯/);
+  form.removeSpeciesTag(tap('','magpie'));assert.equal(form.data.preview,null);
+  echoed=false;await form.prepare(tap());assert.equal(form.data.preview,null);assert.match(form.data.error,/鸟种标签/);
+  form.onUnload();guide.onUnload();
 });
 test('platform component registration and image selectors avoid both reported compiler warnings',()=>{
   const app=JSON.parse(fs.readFileSync('miniprogram/app.json'));assert.equal(app.usingComponents?.['app-header'],undefined);
@@ -197,4 +209,27 @@ test('discussion species guide returns to the same results and draft before the 
   assert.equal(visits.length,3);visits[2].fail();
   picker.select(event);
   assert.equal(post.data.replySpecies,bird.id);assert.equal(post.data.replySuggestOpen,false);
+});
+
+test('the poll guide opens a candidate or adopted bird and returns to the same unsubmitted ballot',()=>{
+  const markup=fs.readFileSync('miniprogram/field/hub/index.wxml','utf8');
+  const picker=markup.match(/<species-search\b[^>]*bindselect="choosePollSpecies"[^>]*\/>/)[0];
+  assert.match(picker,/show-guide="{{true}}"/);
+  assert.match(picker,/retain-results-on-hide="{{true}}"/);
+  for(const source of ['item.id','pollSelection','record.poll.result.id']){
+    assert.ok(markup.includes('data-id="{{'+source+'}}" catchtap="openPollGuide"'));
+  }
+  const candidate={id:'owl/a',name:'短耳鸮',votes:1};
+  const poll={candidates:[candidate],total:1,mine:null,result:null};
+  const post=page('field/hub',{screen:'record',id:'post-1',record:{poll}});
+  post._sessionSeen=service.sessionRevision();
+  const visits=[];wx.navigateTo=options=>visits.push(options);wx.showToast=()=>{};
+  post.openPoll();post.choosePollSpecies({detail:{id:'other',name:'长耳鸮'}});
+  post.openPollGuide(tap('',candidate.id));post.openPollGuide(tap('',candidate.id));
+  assert.deepEqual(visits.map(visit=>visit.url),['/field/hub/index?screen=species&id=owl%2Fa']);
+  post.onHide();assert.ok(post.data.pollOpen);post.onShow();
+  assert.equal(post.data.pollSelection,'other');assert.equal(post.data.record.poll.mine,null);
+  poll.result=candidate;
+  post.openPollGuide(tap('',candidate.id));visits[1].fail();post.openPollGuide(tap('',candidate.id));
+  assert.equal(visits.length,3);assert.ok(post.data.pollOpen);post.onUnload();
 });

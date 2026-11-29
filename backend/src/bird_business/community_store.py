@@ -44,6 +44,18 @@ CREATE TABLE IF NOT EXISTS reactions(owner TEXT,post TEXT,kind TEXT, PRIMARY KEY
 CREATE INDEX IF NOT EXISTS reactions_post_kind ON reactions(post,kind);
 CREATE INDEX IF NOT EXISTS replies_post_status ON replies(post,status,created);
 CREATE TABLE IF NOT EXISTS bird_polls(post TEXT PRIMARY KEY, result TEXT, updated TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS bird_poll_result ON bird_polls(result,post) WHERE result IS NOT NULL;
+CREATE TABLE IF NOT EXISTS post_species_tags(post TEXT NOT NULL, species TEXT NOT NULL,
+ PRIMARY KEY(post,species));
+CREATE INDEX IF NOT EXISTS tagged_discussions ON post_species_tags(species,post);
+CREATE VIEW IF NOT EXISTS discussion_species AS
+ SELECT post,result AS species FROM bird_polls WHERE result IS NOT NULL
+ UNION ALL
+ SELECT tags.post,tags.species FROM post_species_tags tags
+ WHERE NOT EXISTS (SELECT 1 FROM bird_polls WHERE post=tags.post AND result IS NOT NULL)
+ UNION ALL
+ SELECT p.id,p.species FROM publications p WHERE p.channel='post' AND p.species!=''
+ AND NOT EXISTS (SELECT 1 FROM bird_polls WHERE post=p.id);
 CREATE TABLE IF NOT EXISTS bird_votes(post TEXT NOT NULL, member TEXT NOT NULL, species TEXT NOT NULL,
  PRIMARY KEY(post,member));
 CREATE INDEX IF NOT EXISTS bird_vote_totals ON bird_votes(post,species);
@@ -136,6 +148,14 @@ def one(db: sqlite3.Connection, sql: str, *args: object) -> sqlite3.Row:
 class CommunityStore:
     def __init__(self, database: Path, catalog: Path):
         self.catalog_dir = catalog.parent
+        self.gallery_dir = database.parent / "guide-gallery"
+        with catalog.open(encoding="utf-8-sig", newline="") as source:
+            self.guide_orders = {}
+            self.ebird_codes = {}
+            for row in csv.DictReader(source):
+                if row["enabled"].lower() == "true":
+                    self.guide_orders[row["species_id"]] = row.get("order", "")
+                    self.ebird_codes[row["species_id"]] = row.get("ebird_code", "")
         self.lock = RLock()
         self.db = sqlite3.connect(str(database), timeout=10, check_same_thread=False)
         self.db.row_factory = sqlite3.Row

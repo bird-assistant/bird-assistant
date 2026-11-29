@@ -13,6 +13,15 @@ test('public guide images are downloaded without credentials, reused locally and
 test('concurrent cache downloads merge their manifest and duplicate requests share one job',async()=>{
  const e=environment();const result=await Promise.all([cache.publicGuidePhoto('a'),cache.publicGuidePhoto('b'),cache.publicGuidePhoto('a')]);assert.equal(result[0],result[2]);assert.equal(e.requests.length,2);assert.equal(cache.publicGuideCacheInfo().files,2);
 });
+test('two attributed photos of the same species retain distinct files in the bounded cache',async()=>{
+ const env=environment();
+ const first=await cache.publicGuidePhoto('tree',{id:'101',credit:'Observer A'});
+ const second=await cache.publicGuidePhoto('tree',{id:'102',credit:'Observer B'});
+ assert.notEqual(first,second);
+ assert.deepEqual(env.requests.map(request=>new URL(request.url).pathname),['/api/v1/species/tree/photos/101','/api/v1/species/tree/photos/102']);
+ assert.equal(await cache.publicGuidePhoto('tree',{id:'101',credit:'Observer A'}),first);
+ assert.equal(env.requests.length,2);
+});
 test('the image cache enforces both file and byte budgets with least recently used derived files',async()=>{
  const e=environment();for(let i=0;i<34;i++)await cache.publicGuidePhoto('small_'+i);assert.equal(cache.publicGuideCacheInfo().files,32);assert.equal(e.removed.length,2);
  cache.clearPublicGuideCache();e.size(3*1024*1024);for(let i=0;i<7;i++)await cache.publicGuidePhoto('big_'+i);const info=cache.publicGuideCacheInfo();assert.ok(info.kilobytes<=16*1024);assert.equal(info.files,5);assert.equal(e.files.has('/user/original.jpg'),true);

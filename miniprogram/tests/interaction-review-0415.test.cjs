@@ -126,10 +126,9 @@ test('a late chat acknowledgment preserves a newer draft; a hidden completion ca
 });
 
 
-test('a share or discovery sheet hides bottom navigation and restores it on closing without losing the selected tab',()=>{
-  environment();const tabs=require('../.test-build/services/tabs.js');assert.equal(tabs.navigationFocused({view:'home',shareOpen:true}),true);assert.equal(tabs.navigationFocused({view:'feed',moreOpen:true}),true);assert.equal(tabs.navigationFocused({view:'home'}),false);
-  const p=page('pages/community'),bar={};p.getTabBar=()=>({setData:values=>Object.assign(bar,values)});p.moreSections();assert.equal(bar.hidden,true);p.closeMore();assert.equal(bar.hidden,false);
-  const j=page('pages/journal'),doc=model.makeJournal([asset],'Navigation');store.saveJournalState(doc,store.editorHistory([],[]));j.getTabBar=p.getTabBar;j.shareJournal(tap(doc.id));assert.equal(bar.hidden,true);j.closeShare();assert.equal(bar.hidden,false);j.onUnload();
+test('the share sheet hides bottom navigation and restores it on closing',()=>{
+  environment();const tabs=require('../.test-build/services/tabs.js');assert.equal(tabs.navigationFocused({view:'home',shareOpen:true}),true);assert.equal(tabs.navigationFocused({view:'feed'}),false);
+  const j=page('pages/journal'),doc=model.makeJournal([asset],'Navigation'),bar={};store.saveJournalState(doc,store.editorHistory([],[]));j.getTabBar=()=>({setData:values=>Object.assign(bar,values)});j.shareJournal(tap(doc.id));assert.equal(bar.hidden,true);j.closeShare();assert.equal(bar.hidden,false);j.onUnload();
 });
 
 test('saving a temporary original while the share sheet is open preserves the preview contract and still exports',async t=>{

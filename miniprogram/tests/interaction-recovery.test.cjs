@@ -118,6 +118,19 @@ test('a forum author can open the authorized original point and a hidden page ca
   const late=p.viewMap();p.onHide();assert.equal(p.data.mapOpening,false);
   pending[1].resolve({id:'obs_owner',visibility:'private',displayLocation:{latitude:40,longitude:116}});await late;assert.equal(service.takeMapFocus(),null);p.onUnload();
 });
+test('authors can view their approved map publication exactly as another viewer without opening the private point',async context=>{
+  global.wx={...windowFake(),switchTab(){}};
+  const original={visibility:'private',displayLocation:{latitude:39.991234,longitude:116.312345},channels:[{id:'map_ready',status:'approved',channel:'map'},{id:'map_pending',status:'pending',channel:'map'}]};
+  const publication={id:'map_ready',channel:'map',visibility:'public',ownedSighting:'obs_owner',displayLocation:{latitude:40,longitude:116.3}};
+  const requests=[];
+  context.mock.method(service,'api',async path=>{requests.push(path);assert.equal(path,service.community+'/publications/map_ready');return publication;});
+  const hub=page('field/hub');hub.data.record=original;
+  const tap=id=>({currentTarget:{dataset:{audience:'public',id}}});
+  await hub.viewMap(tap('map_pending'));assert.equal(service.takeMapFocus(),null);
+  await hub.viewMap(tap('map_ready'));const fromOriginal=service.takeMapFocus();
+  assert.equal(fromOriginal.scope,1);assert.equal(fromOriginal.latitude,40);assert.equal(fromOriginal.longitude,116.3);
+  hub.data.record=publication;await hub.viewMap(tap());assert.deepEqual(service.takeMapFocus(),fromOriginal);assert.equal(requests.length,1);
+});
 test('a slow trip-center read cannot navigate after leaving, and a lost callback has a bounded fallback',async t=>{
   t.mock.timers.enable({apis:['setTimeout']});const callbacks=[],visits=[];
   const {instance,definition}=map(t,{getCenterLocation:o=>callbacks.push(o)});global.wx.navigateTo=o=>visits.push(o.url);

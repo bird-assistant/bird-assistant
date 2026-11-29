@@ -32,12 +32,16 @@ test('vertical zoom gestures reveal and hide the ruler without sending zoom comm
   p.zoomStart(touch(120,140));p.zoomMove(touch(123,190));p.zoomEnd();assert.equal(p.data.zoomOpen,false);assert.equal(requests.length,1);
   p.onHide();p.zoomStart(touch(100,120));p.zoomMove(touch(-300,120));p.zoomEnd();assert.equal(requests.length,1);p.onUnload();
 });
-test('the styled forum menu preserves every destination, dismisses on back and hides with the page',t=>{
-  const visits=[];t.mock.method(service,'hub',id=>visits.push(id));const p=page('community');let drafts=0;p.openDrafts=()=>drafts++;
-  for(const item of p.data.moreItems){p.moreSections();assert.equal(p.data.moreOpen,true);p.moreSection(tap(item.id));assert.equal(p.data.moreOpen,false);}
-  assert.deepEqual(visits,['library','external','friends','inbox','groups']);assert.equal(drafts,1);
-  p.moreSections();p.back();assert.equal(p.data.moreOpen,false);assert.equal(p.data.view,'feed');
-  p.moreSections();p.onHide();assert.equal(p.data.moreOpen,false);p.onUnload();
+test('the forum opens the bird library directly and retains the selected feed',t=>{
+  const visits=[];
+  t.mock.method(service,'hub',id=>visits.push(id));
+  const forum=page('community');
+  forum.data.feedTab='bookmarks';
+  forum.openLibrary();
+  assert.deepEqual(visits,['library']);
+  assert.equal(forum.data.feedTab,'bookmarks');
+  assert.equal(forum.data.view,'feed');
+  forum.onUnload();
 });
 test('forum reaction locks belong to each page instance and reject a duplicate pending tap',async t=>{
   const requests=[];t.mock.method(service,'api',()=>new Promise(resolve=>requests.push(resolve)));

@@ -1,5 +1,4 @@
-import {businessOrigin} from './vision-network';
-import {speciesPath} from './field-guide';
+import {picture} from './field-guide';
 import {nativeDeadline} from './native-deadline';
 
 export const PUBLIC_GUIDE_CACHE_KEY='bird-assistant.public-guide-photos.v1';
@@ -23,9 +22,9 @@ export function publicGuideCacheInfo(){const index=read();return {files:index.it
 export function clearPublicGuideCache(){const index=read(),kept=index.items.filter(e=>!remove(e.path));wx.setStorageSync(PUBLIC_GUIDE_CACHE_KEY,{version:1,items:kept});return {removed:index.items.length-kept.length,remaining:kept.length};}
 
 /** Only the anonymous species-photo route is eligible; never private observations or message media. */
-export function publicGuidePhoto(id:string,photo?:{credit?:string;license?:string;sourceUrl?:string}):Promise<string>{
+export function publicGuidePhoto(id:string,photo?:{id?:string;credit?:string;license?:string;sourceUrl?:string}):Promise<string>{
   if(!id||id.length>160)return Promise.resolve('');
-  const url=businessOrigin()+speciesPath(id)+'/photo';
+  const url=picture(id,photo?.id);
   const identity=JSON.stringify([photo?.sourceUrl||'',photo?.license||'',photo?.credit||'']).slice(0,4096),jobKey=url+'\n'+identity;
   if(jobs.has(jobKey))return jobs.get(jobKey)!;
   const job=load(url,identity).finally(()=>{if(jobs.get(jobKey)===job)jobs.delete(jobKey);});jobs.set(jobKey,job);return job;

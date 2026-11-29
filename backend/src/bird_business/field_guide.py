@@ -136,7 +136,11 @@ def observation_thumbnail(url):
         r"https://inaturalist-open-data\.s3\.amazonaws\.com/photos/\d+/medium\.(jpg|jpeg|png)", url, re.I
     ):
         raise ValueError("unknown photo")
-    with Image.open(BytesIO(fetch_bytes(url, 3000000))) as image:
+    return render_thumbnail(fetch_bytes(url, 3000000))
+
+
+def render_thumbnail(content):
+    with Image.open(BytesIO(content)) as image:
         if image.width * image.height > 5000000:
             raise ValueError("reference too large")
         rendered = ImageOps.exif_transpose(image).convert("RGB")

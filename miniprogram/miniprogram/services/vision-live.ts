@@ -1,12 +1,13 @@
-import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFailure } from './recognition';
-import { connectVision, sendImage, sessionRequest, VisionConnection } from './vision-network';
+import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFailure, startRecognition } from './recognition';
+import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
+import {LiveReview, ReviewReason} from './live-review';
 
 const sessions='/api/v1/vision/sessions';
 type Box = {x1:number;y1:number;x2:number;y2:number};
 export interface LiveTrack {
   id:number; box:Box; style:string; appearance:string; label:string; state:string;
-  candidates:RecognitionCandidate[]; model:string; scope:string; catalogVersion:string;
+  candidates:RecognitionCandidate[]; model:string; scope:string; catalogVersion:string; reviewReason?:ReviewReason;
 }
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
   context:RecognitionResult['frameContext'];revision:string;}
@@ -36,18 +37,31 @@ function readTrack(raw:any):LiveTrack {
   else if(state==='unavailable') label='鸟种模型暂不可用';
   else if(state==='candidate') label=(candidates[0].scoreType==='mock'?'示例候选 · ':'候选 · ')+candidates[0].name;
   const scope=species.decision?.candidate_scope;
-  return {id:raw.track_id,box,style:'',appearance,label,state,candidates,model:species.model||'',
+  let reviewReason:ReviewReason|undefined;
+  const decision=species.decision;
+  if(appearance==='confirmed' && !candidates.some(item=>item.scoreType==='mock')){
+    if(state==='unavailable')reviewReason='species_backend_disabled';
+    else if(species.stability==='held'||species.stability==='switch_pending')reviewReason='ambiguous_candidates';
+    else if(state==='unknown' && decision?.accepted===false){
+      reviewReason=decision.reason==='below_similarity_threshold'?'below_similarity_threshold':'ambiguous_candidates';
+    }else if(state==='candidate' && decision?.accepted){
+      if(Number.isFinite(decision.margin) && decision.min_margin>0 && decision.margin<2*decision.min_margin)reviewReason='ambiguous_candidates';
+      else if(Number.isFinite(decision.top_similarity) && Number.isFinite(decision.min_similarity) && decision.top_similarity<decision.min_similarity+.02)reviewReason='below_similarity_threshold';
+    }
+  }
+  return {id:raw.track_id,box,style:'',appearance,label,state,candidates,reviewReason,model:species.model||'',
     scope:scope==='local_seasonal'?'当地时节':scope==='country'?'国家范围':scope==='global'?'全球范围':'',catalogVersion:species.decision?.catalog_version||''};
 }
 
 export function frozenResult(frame:LiveFrame):RecognitionResult {
   const subjects=frame.tracks.filter(track=>track.appearance!=='lost').map(track=>({rank:track.id,box:track.box,
     state:track.appearance==='confirmed'&&track.state==='candidate'?'candidate' as const:'unknown' as const,
-    reason:track.state,candidates:track.candidates}));
+    reason:track.candidates[0]?.scoreType==='dongniao_confidence'?'dongniao_review':track.state,candidates:track.candidates}));
   const first=subjects.find(subject=>subject.state==='candidate');
   const model=frame.tracks.find(track=>track.model);
+  const reviewed=subjects.some(subject=>subject.reason==='dongniao_review');
   return {analysisId:frame.id,kind:'photo',state:first?'candidate':'unknown',reason:'live_frame',subjects,
-    candidates:first?.candidates||[],frameContext:frame.context,model:{name:model?.model||'实时检测',backend:'live',revision:frame.revision,catalogVersion:model?.catalogVersion},
+    candidates:first?.candidates||[],frameContext:frame.context,model:{name:reviewed?'实时检测 + 懂鸟':model?.model||'实时检测',backend:'live',revision:frame.revision,catalogVersion:model?.catalogVersion},
     example:subjects.some(subject=>subject.candidates.some(candidate=>candidate.scoreType==='mock'))};
 }
 
@@ -71,6 +85,7 @@ export async function liveLocation():Promise<Record<string,number>> {
 
 export class LiveVision {
   private sampling=new LiveSampling();
+  private reviews?:LiveReview;
   private connection?:VisionConnection;
   private path='';
   private socket?:WechatMiniprogram.SocketTask;
@@ -87,13 +102,18 @@ export class LiveVision {
   private ready=false;
   private revision='';
   constructor(private camera:WechatMiniprogram.CameraContext,private canvas:WechatMiniprogram.Canvas,
-    private mode:()=>string,private status:(message:string,keepLastFrame?:boolean)=>void,private result:(frame:LiveFrame)=>void,
+    private mode:()=>string,private status:(message:string,keepLastFrame?:boolean)=>void,private result:(frame:LiveFrame,refresh?:boolean)=>void,
     private failed:(message:string)=>void,private externallyFed=false) {}
 
   async start(){
     try {
       this.connection=await connectVision();
       if(this.stopped)return;
+      const connection=this.connection;
+      if(connection.origin.startsWith('https://')){
+        this.reviews=new LiveReview((image,reason)=>startRecognition(photoTransport(connection,image,{live_review_reason:reason}),
+          {kind:'photo',filePath:'memory://live-frame',reference:'live-frame'}),this.result);
+      }
       const location=await liveLocation();
       if(this.stopped)return;
       const session=await sessionRequest(this.connection,sessions,'POST',{observation_mode:'live',...location});
@@ -112,7 +132,7 @@ export class LiveVision {
     this.socket=socket;
     const disconnected=()=>{
       if(this.stopped||this.socket!==socket)return;
-      this.socket=undefined;this.ready=false;this.clearFrame();socket.close({});
+      this.socket=undefined;this.ready=false;this.clearFrame();this.reviews?.clear();socket.close({});
       if(++this.retries>3){this.fail('实时连接已断开，可重新开启。');return;}
       this.status('连接中断，正在恢复取景识别');
       this.reconnect=setTimeout(()=>this.listen(),500*this.retries);
@@ -139,13 +159,16 @@ export class LiveVision {
           this.retries=0;
           const context=msg.observation_context;
           const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);
-          this.result({...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
-            context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}});
+          const frame={...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
+            context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}};
+          if(this.reviews)this.reviews.receive(frame);else this.result(frame);
         }
       }catch{this.fail('实时结果无法读取，可重新开启或拍照复核。');}
     });
   }
   acceptFrame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){this.frame(frame);}
+  photoFeedback(maxAge:number){return this.reviews?.photoFeedback(maxAge);}
+  pendingPhotoReview(){return this.reviews?.pendingPhotoReview();}
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
     if(this.stopped||!this.ready||this.pending||this.upload||Date.now()<this.next||!this.connection)return;
     if(!this.sampling.allow(Date.now(),this.mode(),this.interval,frame.data))return;
@@ -179,7 +202,7 @@ export class LiveVision {
   private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}
   private release(){if(this.connection&&this.path){void sessionRequest(this.connection,this.path,'DELETE').catch(()=>{});this.path='';}}
   stop(){
-    this.stopped=true;this.ready=false;this.clearFrame();if(this.reconnect)clearTimeout(this.reconnect);
+    this.stopped=true;this.ready=false;this.clearFrame();this.reviews?.clear();if(this.reconnect)clearTimeout(this.reconnect);
     this.listener?.stop({});this.upload?.abort();this.socket?.close({});this.release();
   }
 }

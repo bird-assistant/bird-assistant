@@ -1,5 +1,6 @@
 import type {PostImage} from './post-media';
 import {nativeDeadline} from './native-deadline';
+import {clearPrivatePreviews,ObservationPhoto,privateJpegFile,requestPhotoBytes} from './observation-photo';
 import {navigate} from './navigation';
 import {PhotoDetails} from './photo-details';
 import {businessOrigin,connectBusiness,forgetConnection,sendImage,VisionConnection} from './vision-network';
@@ -9,7 +10,7 @@ export type Method='GET'|'POST'|'PUT'|'DELETE';
 export interface Point {latitude:number;longitude:number;system:'GCJ-02'|'WGS84'}
 export interface Draft {reference:string;path:string;storedMedia?:string;species:string|null;speciesName:string;analysis:string|null;target:number|null;
   date:string;time:string;note:string;place:string;point:Point|null;device:string;}
-type Compose={title:string;body:string;photo:string;sourceId?:string;speciesId?:string;speciesName?:string;speciesSupported?:boolean;manualCamera?:PhotoDetails;attachments?:PostImage[]};
+type Compose={title:string;body:string;photo:string;sourceId?:string;speciesTags?:Array<{id:string;name:string}>;manualCamera?:PhotoDetails;attachments?:PostImage[]};
 let compose:Compose|null=null;
 export function setCompose(value:Compose){compose=value;}
 export function takeCompose(){const result=compose;compose=null;return result;}
@@ -35,6 +36,7 @@ export function sessionRevision(){return revision;}
 export function sessionState(){return wx.getStorageSync?.(sessionKey) || '';}
 export function setSession(active:boolean){
   revision++;
+  clearPrivatePreviews();
   wx.setStorageSync(sessionKey,active?'active':'out');
   if(!active){forgetConnection();compose=null;draft=null;focus=null;}
 }
@@ -149,12 +151,20 @@ export async function downloadMemberCover(member:string,version:string){
   }
   throw new Error('请重新登录');
 }
-export async function privatePhoto(id:string){
-  ensureSession();
-  const connection=await connectBusiness();
-  const response=await new Promise<WechatMiniprogram.DownloadFileSuccessCallbackResult>((resolve,reject)=>wx.downloadFile({
-    url:connection.origin+'/api/v2/observations/'+encodeURIComponent(id)+'/photo',header:connection.header,success:resolve,fail:reject}));
-  if(response.statusCode!==200)throw failure(response.statusCode,null);
-  return response.tempFilePath;
+export async function privatePhoto(id:string):Promise<ObservationPhoto>{
+  const revision=sessionRevision();
+  const checkSession=()=>{ensureSession();if(revision!==sessionRevision())throw new Error('社区账号已切换。');};
+  for(const refresh of [false,true]){
+    checkSession();
+    const {origin,header}=await connectBusiness(refresh);
+    checkSession();
+    const url=origin+'/api/v2/observations/'+encodeURIComponent(id)+'/photo';
+    const reply=await requestPhotoBytes(url,header);
+    checkSession();
+    if(reply.statusCode===401&&!refresh)continue;
+    if(reply.statusCode!==200)throw failure(reply.statusCode,null);
+    return privateJpegFile(reply.data);
+  }
+  throw failure(401,null);
 }
 export function imageUrl(path?:string){return path?.startsWith(community+'/publications/')?businessOrigin()+path:'';}

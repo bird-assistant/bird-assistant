@@ -119,3 +119,42 @@ def test_gpu_busy_takes_no_second_slot():
     gateway = PhotoGateway(Mock())
     with gateway.gpu_slot:
         assert gateway.primary(b"", "image/jpeg", {}, {}) == (None, "gpu_busy")
+
+
+def test_live_second_pass_uses_shared_vendor_without_a_second_gpu_inference(jpeg_bytes):
+    vendor = Mock()
+    vendor.identify.return_value = [
+        {
+            "rank": 1,
+            "bbox": dict(x1=0.1, y1=0.2, x2=0.7, y2=0.8),
+            "state": "candidate",
+            "reason": "dongniao_review",
+            "candidates": [
+                {
+                    "rank": 1,
+                    "scientific_name": "Cyanistes cyanus",
+                    "score_type": "dongniao_confidence",
+                    "score": 0.87,
+                }
+            ],
+        }
+    ]
+    app = create_app(BusinessSettings(allow_anonymous=False, api_keys="test", _env_file=None), vendor)
+    with TestClient(app) as client:
+        app.state.gateway.primary = Mock(side_effect=AssertionError("live GPU already ran"))
+        files = {"image": ("frame.jpg", jpeg_bytes, "image/jpeg")}
+        data = {"live_review_reason": "ambiguous_candidates"}
+        assert client.post(PHOTO_PATH, files=files, data=data).status_code == 401
+        headers = {"x-api-key": "test"}
+        assert (
+            client.post(
+                PHOTO_PATH, headers=headers, files=files, data={"live_review_reason": "always"}
+            ).status_code
+            == 422
+        )
+        vendor.identify.assert_not_called()
+        reply = client.post(PHOTO_PATH, headers=headers, files=files, data=data)
+        assert reply.status_code == 200
+        assert reply.json()["subjects"] == vendor.identify.return_value
+        assert reply.json()["model"]["details"]["trigger"] == "ambiguous_candidates"
+        vendor.identify.assert_called_once()

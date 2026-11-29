@@ -25,6 +25,7 @@ from bird_common.mobile_auth import MobileAuth
 from bird_vision.images import decode_image
 
 PHOTO_PATH = "/api/v1/vision/analyses"
+LiveReviewReason = Literal["below_similarity_threshold", "ambiguous_candidates", "species_backend_disabled"]
 REVIEW_REASONS = {
     "ambiguous_candidates",
     "below_similarity_threshold",
@@ -133,9 +134,11 @@ class PhotoGateway:
         finally:
             self.gpu_slot.release()
 
-    def analyze(self, data, mime, fields, headers):
+    def analyze(self, data, mime, fields, headers, live_review_reason: LiveReviewReason | None = None):
         started = time.monotonic()
-        local, reason = self.primary(data, mime, fields, headers)
+        local, reason = (
+            (None, live_review_reason) if live_review_reason else self.primary(data, mime, fields, headers)
+        )
         if local is not None:
             if local["model"]["device"] == "cpu":
                 reason = "gpu_unavailable"
@@ -220,6 +223,7 @@ def create_app(settings=None, vendor=None) -> FastAPI:
     async def analyze(
         request: Request,
         image: Annotated[UploadFile, File()],
+        live_review_reason: Annotated[LiveReviewReason | None, Form()] = None,
         observation_mode: Annotated[Literal["historical"] | None, Form()] = None,
         captured_at: Annotated[datetime | None, Form()] = None,
         capture_time_precision: Annotated[Literal["exact", "date", "month", "unknown"], Form()] = "unknown",
@@ -252,7 +256,9 @@ def create_app(settings=None, vendor=None) -> FastAPI:
         headers = {
             key: request.headers[key] for key in ("authorization", "x-api-key") if key in request.headers
         }
-        return await asyncio.to_thread(request.app.state.gateway.analyze, data, mime, fields, headers)
+        return await asyncio.to_thread(
+            request.app.state.gateway.analyze, data, mime, fields, headers, live_review_reason
+        )
 
     return build_service_app(
         settings=settings,

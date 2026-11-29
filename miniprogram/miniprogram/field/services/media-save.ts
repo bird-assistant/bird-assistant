@@ -1,4 +1,5 @@
 import {businessOrigin} from '../../services/vision-network';
+import {jpegPreview,requestPhotoBytes} from '../../services/observation-photo';
 
 /** Only public, server-redacted publication images. Never expose an upload or private file URL. */
 export function publishedPhotoUrl(value:string):string {
@@ -6,6 +7,12 @@ export function publishedPhotoUrl(value:string):string {
   if(!/^\/api\/v1\/community\/publications\/[a-zA-Z0-9_-]{1,128}\/(?:photo|photos\/[0-8])$/.test(path))throw new Error('这张图片暂不提供保存，请从公开帖子重新打开。');
   return origin+path;
 }
+export async function readPublishedPhoto(value:string){
+  const reply=await requestPhotoBytes(publishedPhotoUrl(value));
+  if(reply.statusCode!==200)throw new Error('公开照片暂不可用。');
+  return jpegPreview(reply.data);
+}
+
 export function downloadPublishedPhoto(value:string):Promise<string> {
   const url=publishedPhotoUrl(value);
   return new Promise((resolve,reject)=>wx.downloadFile({url,timeout:30000,success:result=>{

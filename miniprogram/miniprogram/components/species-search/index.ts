@@ -2,11 +2,11 @@ import {speciesSearch} from '../../services/species-search';
 const searches=new WeakMap<object,ReturnType<typeof speciesSearch>>();
 const guideVisits=new WeakSet<object>();
 Component({
-  properties:{placeholder:{type:String,value:'输入中文名、英文名或学名'},selectedIds:{type:Array,value:[] as string[]},showGuide:{type:Boolean,value:false},inlineResults:{type:Boolean,value:false}},
+  properties:{placeholder:{type:String,value:'输入中文名、英文名或学名'},selectedIds:{type:Array,value:[] as string[]},showGuide:{type:Boolean,value:false},inlineResults:{type:Boolean,value:false},retainResultsOnHide:Boolean},
   data:{availableHeight:240,above:false,query:'',matches:[] as Array<{id:string;name?:string;english?:string;scientific?:string;chosen?:boolean}>,searching:false,searchError:'',searchMore:false,listHeight:220},
   lifetimes:{attached(){searches.set(this,speciesSearch(state=>{if(searches.has(this))this.setData({...state,listHeight:Math.min(this.data.availableHeight,Math.max(54,state.matches.length*54+(state.searchMore||state.searchError?42:0))),matches:state.matches.map(row=>({...row,chosen:(this.data.selectedIds as string[]).includes(row.id)}))});}));this.resizeResults();},detached(){const query=searches.get(this);searches.delete(this);query?.close();}},
   pageLifetimes:{
-    hide(){if(!guideVisits.has(this))searches.get(this)?.close();},
+    hide(){if(!this.data.retainResultsOnHide&&!guideVisits.has(this))searches.get(this)?.close();},
     show(){guideVisits.delete(this);},
     resize(){this.resizeResults();}
   },

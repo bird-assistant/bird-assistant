@@ -18,7 +18,7 @@ DNS 生效前可在 WSL 用 `curl --noproxy '*' --resolve api.auroraliu.cn:8080:
 
 课程机的 `bird-photo.service` 监听 `127.0.0.1:8210`。服务从 `/opt/bird-assistant/photo/src` 加载代码，从同目录树的 `config/catalog` 加载名录，沿用业务机的微信签名配置。懂鸟密钥仅在课程机 `/etc/bird-assistant/dongniao.env` 配置为 `BIRD_DONGNIAO_API_KEY`，文件权限为 `0600`。轮换密钥后重启 `bird-photo`。
 
-新版小程序对 `POST /api/v1/vision/analyses` 发送 `X-Bird-Photo-Review: 1`。网关先请求本地 GPU 隧道，推理忙、不可用、鸟种相似度低或候选难以区分时，使用懂鸟复核。坐标和 EXIF 仅用于自己的模型，转交懂鸟的是重新编码的 JPEG。可信候选保留在原来的鸟框中，疑难目标按框的位置匹配外部结果，界面分别显示相似度和懂鸟置信度。实时取景使用自有模型，用户保留疑难帧时走照片复核。
+新版小程序对 `POST /api/v1/vision/analyses` 发送 `X-Bird-Photo-Review: 1`。照片先通过 GPU 隧道识别，推理忙、不可用、相似度低或候选难以区分时，交给懂鸟。实时取景先读取 GPU 的逐目标判定，遇到低相似度、候选接近、跨帧判定不稳或鸟种模型不可用时，将同一帧带上 `live_review_reason` 发至已鉴权的照片网关，直接进行第二次识别。相似度高出模型门槛不足 0.02 或候选差距不足模型最低差距两倍时也会触发。懂鸟接收重新编码的 JPEG。结果按拍摄时的框与持续可见的目标匹配，显示在实时鸟框和画面线索中。
 
 懂鸟 v2 的照片上传和结果查询共用本机 SQLite 滚动窗口 `/var/lib/bird-photo/calls.sqlite3`。上传一次、每次轮询各占一次请求，过去 60 秒最多 60 次。额度用尽时优先返回已有的本地结果，两边均无法识别时返回可重试的错误。旧版小程序继续使用原有照片接口。开发者工具默认使用直连 GPU 的本机隧道，联调完整复核链路时将 `extConfig.visionOrigin` 设为课程机 HTTPS 入口。[懂鸟官方接口说明](https://ai.open.hhodata.com/doc/)
 

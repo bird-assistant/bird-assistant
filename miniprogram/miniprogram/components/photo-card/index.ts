@@ -12,7 +12,7 @@ Component({
     save(){if(this.data.canSave&&!this.data.saving)this.triggerEvent('save');},
     flip(){if(!this.data.fileInfo&&!this.data.manualInfo){wx.showToast({title:'暂无可用拍摄参数',icon:'none'});return;}this.setData({flipped:!this.data.flipped});},
     loaded(event:WechatMiniprogram.CustomEvent<{width:number;height:number}>){this.triggerEvent('loaded',event.detail);},
-    failed(){this.triggerEvent('failed');},
+    failed(event:WechatMiniprogram.CustomEvent){this.triggerEvent('failed',{src:event.currentTarget.dataset.src});},
     preview(){if(this.data.src)previewMedia([this.data.src],this.data.src);}
   }
 });

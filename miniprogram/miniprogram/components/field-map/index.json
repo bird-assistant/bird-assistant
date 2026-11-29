@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
-    "choice-sheet": "/components/choice-sheet/index"
+    "choice-sheet": "/components/choice-sheet/index",
+    "map-inspector": "/components/map-inspector/index"
   }
 }

@@ -84,7 +84,7 @@ test('a location picker may finish while hidden, but cannot update a page that h
 });
 
 test('opening a saved location uses the real map handoff with the exact point and label',()=>{
-  let switched;environment({switchTab:o=>switched=o.url});const p=page('pages/profile');p.data.savedPlaces=[{id:'place',name:'Wetland',latitude:31.14,longitude:121.66}];p.openPlace(tap('place'));const focus=community.takeMapFocus();assert.equal(switched,'/pages/home/index');assert.equal(focus.latitude,31.14);assert.equal(focus.longitude,121.66);assert.equal(focus.scale,15);assert.match(focus.focusLabel,/Wetland/);
+  let switched;environment({switchTab:o=>switched=o.url});const p=page('pages/profile');p.data.savedPlaces=[{id:'place',name:'Wetland',latitude:31.14,longitude:121.66}];p.openPlace(tap('place'));const focus=community.takeMapFocus();assert.equal(switched,'/pages/home/index');assert.equal(focus.latitude,31.14);assert.equal(focus.longitude,121.66);assert.equal(focus.scale,12);assert.match(focus.focusLabel,/Wetland/);
 });
 
 test('preview cleanup retains originals, history, current/legacy draft references, avatars and unrelated vision cache',()=>{

@@ -8,12 +8,12 @@ import {layout} from '../../services/layout';
 import {readMapView,saveMapView} from '../../services/map-view';
 import {speciesSearch} from '../../services/species-search';
 import {spacedClusters} from '../../services/map-clusters';
-import {mapPanes,clusterMarker,speciesResultsHeight,recordPane} from '../../services/map-presentation';
+import {mapPanes,mapCenterOffset,clusterMarker,speciesResultsHeight,recordPane} from '../../services/map-presentation';
 import {MapTargets} from '../../services/map-targets';
 import {getCanvas} from '../../services/canvas';
 import {MapIconCache} from '../../services/map-icons';
 import {mapPreview,mapRecordView,MapRecordView} from '../../services/map-preview';
-import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
+import {resetSheetDrag} from '../../services/sheet-gesture';
 
 type Pin=MapRecordView;
 type Input=WechatMiniprogram.CustomEvent<{value:string}>;
@@ -34,14 +34,15 @@ const icons=new WeakMap<object,MapIconCache>();
 const previewTouches=new WeakMap<object,{x:number;y:number;dy:number}>();
 const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
-  data:{previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:156,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:64,creditReserve:0,compact:false,listHeight:160,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:4,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的标记'],
+  data:{detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:156,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:64,creditReserve:0,compact:false,listHeight:160,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的标记'],
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
     markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
   lifetimes:{attached(){const view=readMapView();if(view)this.setData(view);},ready(){this.startPreview();this.resizeMap();this.watchViewport();if(wx.nextTick)wx.nextTick(()=>void this.load());else void this.load();},detached(){this.suspend();previews.delete(this);icons.get(this)?.close();icons.delete(this);savedTargets.delete(this);searches.delete(this);targets.delete(this);cellQueries.delete(this);hints.delete(this);focuses.delete(this);placeChoices.delete(this);this.data._ready=false;}},
   pageLifetimes:{resize(){this.resizeMap();this.queueLoad();},hide(){this.suspend();},show(){
     this.data._visible=true;this.renderClusters(this.data._zoom||this.data.scale);hints.delete(this);const choice=placeChoices.get(this),focus=choice?choice.point:takeMapFocus();
     this.setData({nativeActive:true},()=>{
-      if(choice&&!choice.point)return; // The native chooser may finish after onShow.
+      if(!this.data._visible)return;this.centerMap?.();
+      if(choice&&!choice.point){this.watchViewport();this.queueLoad(0);return;} // A chooser return must not stop ordinary map updates.
       if(choice)placeChoices.delete(this);
       if(focus){this.closeList();if('species' in focus)this.setData({species:focus.species,speciesLabel:focus.speciesLabel,scope:focus.scope,origin:0,period:0});this.focusMap({...focus,label:'label' in focus?String(focus.label):focus.focusLabel||focus.speciesLabel||'',until:Date.now()+5000});}
       else if(!focuses.has(this)){const view=readMapView();if(view)this.setData(view);this.watchViewport();if(this.data._ready){if(wx.nextTick)wx.nextTick(()=>void this.load());else void this.load();}}
@@ -58,19 +59,31 @@ Component({
     previewImageFailed(event:WechatMiniprogram.TouchEvent){const row=this.data.mapPreview;if(row&&row.id===event.currentTarget.dataset.id)this.setData({mapPreview:{...row,thumb:''}});},
     recordImageFailed(event:WechatMiniprogram.TouchEvent){this.setData({selected:this.data.selected.map(row=>row.id===event.currentTarget.dataset.id?{...row,thumb:''}:row)});},
     previewDragStart(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0];if(touch&&event.touches.length===1)previewTouches.set(this,{x:touch.clientX,y:touch.clientY,dy:0});},
-    previewDragMove(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.touches[0];if(!start||!touch)return;if(event.touches.length!==1||Math.abs(touch.clientX-start.x)>36){this.previewDragCancel();return;}start.dy=Math.max(-56,Math.min(0,touch.clientY-start.y));this.setData({previewDragStyle:'transform:translateY('+start.dy*.45+'px);transition:none;'});},
-    previewDragEnd(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.changedTouches[0];this.previewDragCancel();if(start&&touch&&touch.clientY-start.y<-32&&Math.abs(touch.clientX-start.x)<36)this.list();},
+    previewDragMove(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.touches[0];if(!start||!touch)return;if(event.touches.length!==1||Math.abs(touch.clientX-start.x)>36){this.previewDragCancel();return;}start.dy=Math.max(-56,Math.min(80,touch.clientY-start.y));this.setData({previewDragStyle:'transform:translateY('+start.dy*.45+'px);transition:none;'});},
+    previewDragEnd(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.changedTouches[0];this.previewDragCancel();if(!start||!touch||Math.abs(touch.clientX-start.x)>=36)return;const dy=touch.clientY-start.y;if(dy>32)this.collapsePreview();else if(dy< -32){if(this.data.previewCollapsed)this.expandPreview();else this.list();}},
+    collapsePreview(){this.data._restoreExpanded=false;this.setData({previewCollapsed:true});this.centerMap?.();},
+    expandPreview(){this.data._restoreExpanded=true;this.setData({previewCollapsed:false});this.centerMap?.();},
+    togglePreview(){if(this.data.previewCollapsed)this.expandPreview();else this.list();},
+    toggleFilters(){this.setData({filtersExpanded:!this.data.filtersExpanded,toolbarHeight:this.data.filtersExpanded?60:104});this.centerMap?.();},
+    toolbarDragStart(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0];if(touch)previewTouches.set(this,{x:touch.clientX,y:touch.clientY,dy:0});},
+    toolbarDragEnd(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.changedTouches[0];previewTouches.delete(this);if(start&&touch&&Math.abs(touch.clientX-start.x)<36&&Math.abs(touch.clientY-start.y)>28){this.setData({filtersExpanded:touch.clientY>start.y,toolbarHeight:touch.clientY>start.y?104:60});this.centerMap?.();}},
     previewDragCancel(){previewTouches.delete(this);this.setData({previewDragStyle:''});},
-    async locatePreview(){const row=this.data.mapPreview;if(!row?.displayLocation||this.data.loading||this.data.dirty)return;const token=++this.data._focusSeq,viewSequence=this.data._seq;let scale=readMapView()?.scale??this.data.scale;try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时');if(Number.isFinite(actual))scale=actual;}catch{}if(!this.data._visible||token!==this.data._focusSeq||viewSequence!==this.data._seq||this.data._moving)return;this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});},
-    openPreview(){if(this.data.mapPreview)hub('record',this.data.mapPreview.id);else if(this.data.previewState==='error')this.refreshPreview(true);else this.list();},
+    async locatePreview(){const row=this.data.mapPreview;if(!row?.displayLocation)return;const token=++this.data._focusSeq,viewSequence=this.data._seq;let scale=readMapView()?.scale??this.data.scale;try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时');if(Number.isFinite(actual))scale=actual;}catch{}if(!this.data._visible||token!==this.data._focusSeq||viewSequence!==this.data._seq||this.data._moving)return;this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});},
+    openPreview(){if(this.data.mapPreview)this.openDetail('record',this.data.mapPreview.id);else if(this.data.previewState==='error')this.refreshPreview(true);else this.list();},
     searchFocus(){this.setData({searchActive:true});},
-    recordDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},recordDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},recordDragEnd(){endSheetDrag(this);},recordDragCancel(){resetSheetDrag(this);},
+    recordDragStart(event:WechatMiniprogram.TouchEvent){this.previewDragStart(event);},
+    recordDragMove(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.touches[0];if(!start||!touch)return;if(event.touches.length!==1||Math.abs(touch.clientX-start.x)>36){this.recordDragCancel();return;}start.dy=touch.clientY-start.y;this.setData({sheetDragStyle:'transform:translateY('+Math.max(-20,Math.min(60,start.dy*.4))+'px);transition:none;'});},
+    recordDragEnd(event:WechatMiniprogram.TouchEvent){const start=previewTouches.get(this),touch=event.changedTouches?.[0];this.recordDragCancel();if(!start)return;const dy=touch?touch.clientY-start.y:start.dy;if(dy>32)this.collapseList();else if(dy< -32)this.openListPanel();},
+    recordDragCancel(){previewTouches.delete(this);this.setData({sheetDragStyle:''});},
+    collapseList(){this.data._restoreExpanded=false;this.setData({sheetCollapsed:true});this.centerMap?.();},
+    openListPanel(){this.data._restoreExpanded=true;this.setData({sheetCollapsed:false});this.centerMap?.();},
+    holdPanel(){},
     openFilter(event:WechatMiniprogram.TouchEvent){const field=String(event.currentTarget.dataset.field),sets:Record<string,{title:string;options:string[];selected:number;subtitle?:string;descriptions?:string[]}>={scope:{title:'显示哪些观察',options:this.data.scopes,selected:this.data.scope,subtitle:'绿色为公开鸟讯，青蓝色为仅自己可见的私人观察。',descriptions:['查看公开记录和自己的私人观察','只看审核通过的公开地图记录','私人位置仅自己可见，添加好友不会公开']},period:{title:'观察日期',options:this.data.periods,selected:this.data.period,subtitle:'按观察日期筛选当前地图区域。'},origin:{title:'记录来源',options:this.data.origins,selected:this.data.origin,subtitle:'分别查看鸟友分享和外部公开鸟讯。',descriptions:['合并显示符合其他筛选条件的记录','来自羽迹用户的观察与公开分享','来自 iNaturalist 等外部来源']}};const set=sets[field];if(!set)return;this.closeSearch();this.setData({filterOpen:true,filterField:field,filterTitle:set.title,filterOptions:set.options,filterSelected:set.selected,filterDescriptions:set.descriptions||[],filterSubtitle:set.subtitle||''});this.triggerEvent('overlaychange',{open:true});},
     closeFilter(){if(!this.data.filterOpen)return;this.setData({filterOpen:false});this.triggerEvent('overlaychange',{open:false});},
     chooseFilter(event:Input){const field=this.data.filterField,value=Number(event.detail.value);if(!['scope','period','origin'].includes(field)||!Number.isInteger(value)||value<0||value>=this.data.filterOptions.length)return;this.closeFilter();this.filter({currentTarget:{dataset:{field}},detail:{value:String(value)}} as unknown as Input);},
     async saveMapPlace(){try{const point=readMapView()||this.data;const choice=await wx.chooseLocation({latitude:point.latitude,longitude:point.longitude});const saved=savePlace({name:choice.name||'我的地点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible){this.setData({savedPlaceNotice:'已收藏 '+saved.name+' · 在「我的 → 收藏地点」查看'});this.renderClusters(this.data._zoom||this.data.scale);}wx.showToast({title:'已收藏地点',icon:'success'});}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
 
-    suspend(){this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
+    suspend(){clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){
       if(!this.data._visible||this.data._watchTimer)return;
       this.data._watchTimer=setTimeout(()=>{this.data._watchTimer=0;if(!this.data._visible)return;void this.updateViewport(false).finally(()=>this.watchViewport());},2500);
@@ -93,11 +106,19 @@ Component({
         this.setData({markers:markers.map((marker,index)=>groups[index]&&marker.anchor&&cache!.get(groups[index].count,groups[index].visibility||'public')?{...marker,iconPath:cache!.get(groups[index].count,groups[index].visibility||'public')!}:marker)});
       }).catch(()=>{});
     },
-    resizeMap(){previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height);this.setData({previewDragStyle:'',headerHeight:box.headerHeight,...panes,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,Math.max(0,panes.mapHeight-panes.toolbarHeight-80))});this.sizeRecords?.();},
-    sizeRecords(){const panes=mapPanes(wx.getWindowInfo().windowWidth,this.data.fieldHeight);this.setData(recordPane(panes.sheetHeight,this.data.sheetHeaderHeight,this.data.selected.length,!!this.data.cursor,this.data.recordsLoading));},
+    resizeMap(){previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height);this.setData({previewDragStyle:'',headerHeight:box.headerHeight,...panes,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,Math.max(0,panes.mapHeight-panes.toolbarHeight-80))});this.sizeRecords?.();this.centerMap?.();},
+    sizeRecords(){const panes=mapPanes(wx.getWindowInfo().windowWidth,this.data.fieldHeight);this.setData(this.data.wide?{sheetHeight:panes.sheetHeight,listHeight:panes.listHeight}:recordPane(panes.sheetHeight,this.data.sheetHeaderHeight,this.data.selected.length,!!this.data.cursor,this.data.recordsLoading));},
+    centerMap(){
+      if(!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
+      const width=wx.getWindowInfo().windowWidth,right=this.data.wide&&(this.data.detailId||this.data.listOpen&&!this.data.sheetCollapsed)?this.data.drawerWidth+16:0;
+      const top=(this.data.compact?8:16)+this.data.toolbarHeight+12,bottom=this.data.wide?24:26+(this.data.listOpen?(this.data.sheetCollapsed?this.data.sheetHeaderHeight-18:this.data.sheetHeight):this.data.previewCollapsed?54:this.data.dockHeight);
+      const offset=mapCenterOffset(width,this.data.mapHeight,top,bottom,right);
+      const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;
+      try{wx.createMapContext('field-map',this).setCenterOffset?.({offset,fail:()=>{}});}catch{/* Older bridges retain the full map surface. */}
+    },
     focusMap(point:Focus){
       if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)return;
-      hints.delete(this);this.data._viewRead++;this.data._seq++;this.data._viewKey='';
+      this.centerMap?.();hints.delete(this);this.data._viewRead++;this.data._seq++;this.data._viewKey='';
       focuses.set(this,{...point,until:Date.now()+5000});
       this.startMapRipple(point);
       saveMapView({latitude:point.latitude,longitude:point.longitude,scale:point.scale});
@@ -125,8 +146,8 @@ Component({
     moreSpecies(){void this.query().more();},
     closeSearch(){this.setData({searchActive:false});searches.get(this)?.close();this.data._searchSeq++;this.setData({matches:[],searching:false,searchError:''});wx.hideKeyboard?.({fail:()=>{}});},
     clearSpecies(){this.closeSearch();this.closeList();this.setData({species:'',keyword:'',speciesLabel:'所有鸟种'});void this.load();},
-    closeList(){resetSheetDrag(this);this.releaseRecordFocus();this.data._recordSeq++;this.setData({listOpen:false,sheetCollapsed:false,selected:[],cursor:'',recordsLoading:false,recordsError:''});this.refreshPreview();},
-    expandList(){const locked=this.data.recordFocusLocked;this.releaseRecordFocus();if(locked){this.data._bounds={};this.data._restoreExpanded=true;this.setData({sheetCollapsed:false,listTitle:'本区域观察'});void this.showRecords(false);return;}this.data._restoreExpanded=this.data.sheetCollapsed;this.setData({sheetCollapsed:!this.data.sheetCollapsed});},
+    closeList(){resetSheetDrag(this);this.releaseRecordFocus();this.data._recordSeq++;this.setData({listOpen:false,sheetCollapsed:false,selected:[],cursor:'',recordsLoading:false,recordsError:''});this.centerMap?.();this.refreshPreview();},
+    expandList(){const locked=this.data.recordFocusLocked;this.releaseRecordFocus();if(locked){this.data._bounds={};this.openListPanel();this.setData({listTitle:'本区域观察'});void this.showRecords(false);return;}if(this.data.sheetCollapsed)this.openListPanel();else this.collapseList();},
     retryRecords(){void this.showRecords(false);},
     async planTrip(){
       const token=++this.data._tripSeq;let deadline=0;
@@ -174,7 +195,8 @@ Component({
         if(!force&&key===this.data._viewKey){
           this.refreshPreview();
           // Even a gesture ending at the same coordinates restores the sheet.
-          if(!this.data.recordFocusLocked&&this.data.listOpen&&this.data._restoreExpanded&&!this.data._moving&&this.data.sheetCollapsed&&!this.data.recordsLoading){
+          if(!this.data.recordFocusLocked&&this.data.listOpen&&!this.data._moving&&(this.data._recordRefresh||this.data._restoreExpanded&&this.data.sheetCollapsed)&&!this.data.recordsLoading){
+            this.data._recordRefresh=false;
             this.data._bounds={};this.setData({listTitle:'本区域观察'});void this.showRecords(false);
           }
           return;
@@ -183,7 +205,7 @@ Component({
         seq=++this.data._seq;
         this.data._query=data;this.data._zoom=scale;
         this.setData({loading:true,dirty:true,error:''});
-        if(!this.data.recordFocusLocked&&this.data.listOpen&&!Object.keys(this.data._bounds).length){this.setData({listTitle:'本区域观察'});void this.showRecords(false);}
+        if(!this.data.recordFocusLocked&&this.data.listOpen&&!Object.keys(this.data._bounds).length){this.data._recordRefresh=false;this.setData({listTitle:'本区域观察'});void this.showRecords(false);}
         const res=await api(observations,'GET',{...data,zoom});
         if(seq!==this.data._seq)return;
         this.data._groups=res.clusters.map((group:Cluster)=>({...group,...(this.data.scope===2?{visibility:'private' as const}:{})}));cellQueries.set(this,data);
@@ -216,30 +238,39 @@ Component({
       if(Number.isFinite(reported)&&reported>=3&&reported<=20){
         const region=detail.region,center=detail.centerLocation;
         hints.set(this,{scale:reported,...(region?{region}:{}),...(center?{center}:{})});
+        this.data._zoom=reported;const last=readMapView();saveMapView({latitude:center?.latitude??last?.latitude??this.data.latitude,longitude:center?.longitude??last?.longitude??this.data.longitude,scale:reported});
         if(this.data._groups.length)this.renderClusters(reported);
       }
       if(type==='begin'){
         this.closeSearch();
         if(cause!=='update'&&(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||['drag','scale','gesture'].includes(cause||''))){
           focuses.delete(this);this.setData({focusLabel:''});
-          if(!this.data._moving)this.data._restoreExpanded=!this.data.sheetCollapsed;
-          previews.get(this)?.close();this.setData({mapPreview:null,previewState:'loading'});
+          previews.get(this)?.close();this.setData({mapMoving:true,previewCollapsed:true});
           this.data._moving=true;this.data._viewRead++;this.data._seq++;this.data._viewKey='';this.data._recordSeq++;
-          if(this.data.listOpen&&!this.data.recordFocusLocked){this.data._bounds={};this.setData({mapMoving:true,sheetCollapsed:true,recordsLoading:false,listTitle:'本区域观察',cursor:''});}
-          clearTimeout(this.data._motionTimer);this.pollMotion();
+          if(this.data.listOpen){if(!this.data.recordFocusLocked)this.data._bounds={};this.setData({mapMoving:true,sheetCollapsed:true,recordsLoading:false,...(!this.data.recordFocusLocked?{listTitle:'本区域观察',cursor:''}:{})});}
+          clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.data._gestureTimer=setTimeout(()=>this.recoverMotion(),1800);clearTimeout(this.data._motionTimer);this.pollMotion();
         }
       }else if(type==='end'){
         const rotate=Number(detail.rotate),skew=Number(detail.skew);
         const angle=Number.isFinite(rotate)?((rotate%360)+360)%360:this.data.rotate,tilt=Number.isFinite(skew)?Math.max(0,Math.min(60,skew)):this.data.skew;
         if(angle!==this.data.rotate||tilt!==this.data.skew)this.setData({rotate:angle,skew:tilt});
-        this.data._moving=false;this.setData({mapMoving:false});clearTimeout(this.data._motionTimer);this.data._motionTimer=0;
-        clearTimeout(this.data._timer);this.data._timer=0;
-        this.data._viewRead++;
-        this.queueLoad(0);
+        if(this.data._moving)this.finishMotion();else this.queueLoad(0);
       }else if(hints.has(this))this.queueLoad(0);
     },
+    mapTouchStart(){this.data._touchActive=true;},
+    mapTouchEnd(){this.data._touchActive=false;if(this.data._moving)this.finishMotion();},
+    recoverMotion(){if(!this.data._visible)return;if(this.data._touchActive){this.data._gestureTimer=setTimeout(()=>this.recoverMotion(),1200);return;}this.finishMotion();},
+    finishMotion(){
+      if(!this.data._visible)return;
+      this.data._touchActive=false;this.data._moving=false;clearTimeout(this.data._gestureTimer);clearTimeout(this.data._motionTimer);this.data._motionTimer=0;
+      this.setData({mapMoving:false,...(this.data._restoreExpanded?{sheetCollapsed:false,previewCollapsed:false}:{})});
+      clearTimeout(this.data._timer);this.data._timer=0;this.data._viewRead++;
+      if(this.data.listOpen&&!this.data.recordFocusLocked){this.data._bounds={};this.data._recordRefresh=true;}
+      this.centerMap?.();this.refreshPreview();this.queueLoad(0);
+    },
     mapUpdated(){
-      if(this.data._ready&&!this.data.error&&!ripples.has(this))this.queueLoad();
+      // Native render events also fire for our own overlays/circles. They are not gestures.
+      if(this.data._ready&&this.data._visible&&!this.data.error&&!ripples.has(this)&&Date.now()-this.data._lastMapUpdate>1000){this.data._lastMapUpdate=Date.now();this.queueLoad();}
     },
     filter(event:Input){const key=event.currentTarget.dataset.field;this.closeList();this.setData({[key]:Number(event.detail.value)});void this.load();},
     input(event:Input){this.setData({keyword:event.detail.value});this.query().input(event.detail.value);},
@@ -270,18 +301,26 @@ Component({
       try{const res=await api(observations,'GET',{...this.data._recordQuery,...this.data._bounds,sort:'recent',cursor:append?this.data.cursor:'',limit:60});
         const items=res.items.map((row:Pin)=>mapRecordView(row));
         if(seq===this.data._recordSeq&&this.data._visible)this.setData({recordOrder:res.sort||'collected',orderingNotice:res.sort==='recent'?'':'当前服务仍按收录时间返回，本批已按观察日期整理；完整日期排序需更新服务。',selected:(append?Array.from(new Map(this.data.selected.concat(items).map((row:Pin)=>[row.id,row])).values()):items).sort((a:Pin,b:Pin)=>(b.date||'').localeCompare(a.date||'')),cursor:res.nextCursor,listTotal:res.total??this.data.listTotal,...(!this.data._moving?{sheetCollapsed:!this.data._restoreExpanded}:{})});
-      }catch{if(seq===this.data._recordSeq&&this.data._visible)this.setData({recordsError:'记录加载失败，请重试。',...(!this.data._moving?{sheetCollapsed:!this.data._restoreExpanded}:{})});}finally{if(seq===this.data._recordSeq&&this.data._visible){this.setData({recordsLoading:false});this.sizeRecords();}}
+      }catch{if(seq===this.data._recordSeq&&this.data._visible)this.setData({recordsError:'记录加载失败，请重试。',...(!this.data._moving?{sheetCollapsed:!this.data._restoreExpanded}:{})});}finally{if(seq===this.data._recordSeq&&this.data._visible){this.setData({recordsLoading:false});this.sizeRecords();this.centerMap?.();}}
     },
     more(){if(this.data.cursor&&!this.data.recordsLoading)void this.showRecords(true);},
-    list(){this.releaseRecordFocus();if(this.data.listOpen){this.closeList();return;}this.closeSearch();this.data._restoreExpanded=true;this.data._bounds={};this.setData({sheetCollapsed:false,listTotal:this.data.total,listTitle:'本区域观察'});void this.showRecords(false);},
-    guide(event:WechatMiniprogram.TouchEvent){hub('species',event.currentTarget.dataset.id||this.data.species);},
-    go(event:WechatMiniprogram.TouchEvent){hub('record',event.currentTarget.dataset.id);},
+    list(){this.releaseRecordFocus();if(this.data.listOpen){this.closeList();return;}this.closeSearch();this.data._restoreExpanded=true;this.data._bounds={};this.setData({previewCollapsed:false,sheetCollapsed:false,listTotal:this.data.total,listTitle:'本区域观察'});void this.showRecords(false);},
+    openDetail(screen:string,id:string){if(!id)return;this.closeSearch();if(!this.data.wide&&!this.data.detailId){hub(screen,id);return;}const stack=this.data.detailStack.concat({screen,id});this.setData({detailStack:stack,detailScreen:screen,detailId:id});this.centerMap?.();},
+    inspectorOpen(event:WechatMiniprogram.CustomEvent<{screen:string;id:string}>){this.openDetail(event.detail.screen,event.detail.id);},
+    backDetail(){const stack=this.data.detailStack.slice(0,-1),last=stack[stack.length-1];this.setData({detailStack:stack,detailScreen:last?.screen||'',detailId:last?.id||''});this.centerMap?.();},
+    closeDetail(){this.setData({detailStack:[],detailScreen:'',detailId:''});this.centerMap?.();},
+    inspectorLocate(event:WechatMiniprogram.CustomEvent<{point:{latitude:number;longitude:number};label:string;scope:number}>){this.closeDetail();this.setData({scope:event.detail.scope});this.focusMap({...event.detail.point,label:event.detail.label,scale:readMapView()?.scale??this.data.scale,until:0});},
+    guide(event:WechatMiniprogram.TouchEvent){this.openDetail('species',event.currentTarget.dataset.id||this.data.species);},
+    go(event:WechatMiniprogram.TouchEvent){this.openDetail('record',event.currentTarget.dataset.id);},
     async position(){
       if(this.data.locating)return;const token=++this.data._locationSeq;this.setData({locating:true,error:''});
-      try{const point=await wx.getLocation({type:'gcj02',isHighAccuracy:true,highAccuracyExpireTime:6000});
+      try{const point=await nativeDeadline<WechatMiniprogram.GetLocationSuccessCallbackResult>((resolve,reject)=>{
+        const result=wx.getLocation({type:'gcj02',isHighAccuracy:true,highAccuracyExpireTime:6000,success:resolve,fail:reject}) as unknown as Promise<WechatMiniprogram.GetLocationSuccessCallbackResult>|undefined;
+        if(result&&typeof result.then==='function')void result.then(resolve,reject);
+      },10000,'定位请求超时，请重试。');
         if(token!==this.data._locationSeq||!this.data._visible)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('invalid native location');
-        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:16,label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
+        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
       }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用，请检查微信与系统定位授权；仍可手动选区。'});}
       finally{if(token===this.data._locationSeq&&this.data._visible)this.setData({locating:false});}
     },
@@ -291,7 +330,7 @@ Component({
         const point=await wx.chooseLocation({latitude:this.data.latitude,longitude:this.data.longitude});
         if(placeChoices.get(this)!==choice)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude))throw new Error('invalid location');
-        choice.point={latitude:point.latitude,longitude:point.longitude,scale:16,label:point.name||point.address||'所选地点',until:Date.now()+5000};
+        choice.point={latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.name||point.address||'所选地点',until:Date.now()+5000};
         // chooseLocation legitimately hides the page. Keep its result until show.
         if(this.data._visible){placeChoices.delete(this);this.closeList();this.focusMap(choice.point);}
       }catch(error){if(placeChoices.get(this)===choice){placeChoices.delete(this);if(this.data._visible){this.watchViewport();this.queueLoad(0);}if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点选择未完成，可重试或拖动地图选区。'});}}

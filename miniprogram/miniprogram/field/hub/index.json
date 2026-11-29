@@ -3,9 +3,11 @@
   "navigationBarTitleText": "羽迹社区",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "guide-card": "../guide-card/index",
+    "guide-card": "/components/guide-card/index",
     "species-search": "/components/species-search/index",
     "photo-editor": "/components/photo-editor/index",
     "photo-card": "/components/photo-card/index"
-  }
+  },
+  "navigationBarBackgroundColor": "#ffffff",
+  "backgroundColor": "#ffffff"
 }

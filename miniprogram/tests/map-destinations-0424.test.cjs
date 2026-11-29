@@ -12,8 +12,8 @@ test('package, startup and diagnostic report share the current version',()=>{
  const {APP_VERSION}=require('../.test-build/services/build.js');assert.match(APP_VERSION,/^0\.4\.\d+$/);assert.equal(require('../package.json').version,APP_VERSION);assert.equal(require('../package-lock.json').version,APP_VERSION);assert.match(fs.readFileSync('miniprogram/app.ts','utf8'),/APP_VERSION/);assert.match(fs.readFileSync('miniprogram/services/diagnostics.ts','utf8'),/version:APP_VERSION/);
 });
 
-test('unfolded map windows reserve a real map pane so locating centers in the visible map',()=>{
- const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,p.drawerWidth+32);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,173);assert.ok(tiny.listHeight>=74);
+test('unfolded map windows keep the whole native map with proportional overlays',()=>{
+ const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,0);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.equal(p.drawerWidth,Math.round(w/(w>=1000?3:2)));assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,173);assert.ok(tiny.listHeight>=74);
 });
 
 test('the origin action sheet routes to location/map picking without interpreting its index as a condition value',()=>{

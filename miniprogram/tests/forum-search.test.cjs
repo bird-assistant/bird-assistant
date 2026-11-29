@@ -88,7 +88,7 @@ test('comparison uses one centered full-width card and evenly sized columns with
   const {comparisonWidth}=require('../.test-build/services/field-guide.js');
   assert.equal(comparisonWidth(390,1),358);assert.equal(comparisonWidth(390,2),173);assert.equal(comparisonWidth(320,3),156);
   assert.equal(comparisonWidth(1024,1),420);assert.ok(comparisonWidth(768,3)*3+24<=736);
-  const css=fs.readFileSync('miniprogram/field/guide-card/index.wxss','utf8');assert.match(css,/background:transparent/);assert.match(css,/height:164px/);
+  const css=fs.readFileSync('miniprogram/components/guide-card/index.wxss','utf8');assert.match(css,/background:transparent/);assert.match(css,/height:164px/);
 });
 test('field guide requests coalesce and failures do not poison the public metadata cache',async t=>{
   const guide=require('../.test-build/services/field-guide.js');let calls=0,release;

@@ -138,3 +138,5 @@
 @media(max-height:550px){.trip-photo-layout .trip-hero{height:118px}.trip-submit{position:static}}
 
 .trip-calendar-icon{position:relative;width:18px;height:18px;flex:none;border:1.4px solid #326b52;border-radius:3px}.trip-calendar-icon::before{content:'';position:absolute;left:0;right:0;top:4px;border-top:1.4px solid #326b52}.trip-calendar-icon::after{content:'';position:absolute;left:3px;right:3px;top:-3px;height:5px;border-left:1.4px solid #326b52;border-right:1.4px solid #326b52}
+
+.trip-photo-layout .trip-hero{border-radius:0}@media(min-width:720px){.trip-photo-layout .trip-hero{border-radius:20px}}

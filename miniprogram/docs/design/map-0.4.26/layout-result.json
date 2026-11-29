@@ -1,0 +1,31 @@
+{
+  "version": "0.4.26",
+  "cases": 13344,
+  "profiles": 417,
+  "states": 32,
+  "failures": [],
+  "replacementPhotoFitAudit": {
+    "cases": 1668,
+    "profiles": 417,
+    "states": 4,
+    "failures": [],
+    "note": "Photo fixtures execute the compiled source fit methods; these four state checks replace their earlier matrix samples, not an additional coverage count."
+  },
+  "nativeHardwareAcceptance": false,
+  "checks": [
+    "full native map bounds",
+    "search/action separation",
+    "half/third overlay sizing",
+    "choice panel bounds",
+    "no horizontal overflow",
+    "photo action bounds",
+    "planner action/note separation"
+  ],
+  "nativePending": [
+    "long-session click lock-up",
+    "SDK center-offset target position",
+    "real fold/unfold continuity",
+    "inner native scrolling",
+    "selected-point publication after business service update"
+  ]
+}

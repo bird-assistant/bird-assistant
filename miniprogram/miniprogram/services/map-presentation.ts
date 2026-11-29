@@ -1,17 +1,22 @@
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
 export function mapPanes(width:number,height:number){
   const fieldHeight=Math.max(0,Math.floor(height)),compact=fieldHeight<360,tiny=fieldHeight<220,short=fieldHeight<520;
-  const toolbarHeight=tiny?80:compact?96:104,mapHeight=fieldHeight;
-  const dockHeight=Math.min(fieldHeight,compact?(tiny?64:76):156),wide=width>=680&&fieldHeight>=320,creditReserve=0;
-  // The native viewport owns its provider attribution, above the phone dock.
-  const nativeHeight=wide?fieldHeight:Math.max(0,fieldHeight-dockHeight);
-  const drawerWidth=wide?Math.round(Math.min(360,Math.max(300,width*.37))):width;
-  const nativeLeft=wide?drawerWidth+32:0,nativeWidth=Math.max(0,width-nativeLeft);
-  const sheetHeight=tiny?fieldHeight:wide?Math.max(0,mapHeight-toolbarHeight-48):Math.min(340,Math.floor(mapHeight*.46));
+  const toolbarHeight=tiny?44:compact?60:104,mapHeight=fieldHeight;
+  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):156),wide=width>=680&&fieldHeight>=320,creditReserve=0;
+  // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
+  const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
+  const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;
+  const sheetHeight=tiny?fieldHeight:wide?Math.max(0,fieldHeight-52):Math.min(340,Math.floor(fieldHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
   return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
     drawerWidth,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
+}
+
+/** Center a located point in the uncovered map, not underneath a search/result panel. */
+export function mapCenterOffset(width:number,height:number,top:number,bottom:number,right=0):number[]{
+  if(width<=0||height<=0)return [.5,.5];
+  return [Math.max(.25,Math.min(.75,(width-right)/width/2)),Math.max(.25,Math.min(.75,(top+Math.max(top,height-bottom))/height/2))];
 }
 /** Exactly one to three 44px options; additional matches scroll. */
 export function speciesResultsHeight(count:number,more:boolean,available:number){return Math.min(Math.max(0,available),44*Math.min(3,Math.max(0,count)+(more?1:0)));}

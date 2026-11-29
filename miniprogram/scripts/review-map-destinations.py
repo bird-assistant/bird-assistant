@@ -19,8 +19,8 @@ async def main():
     suffix='' if total==1 else f'-{shard}-of-{total}'
     failures=[]
     metrics=[]
-    selected={'huawei-pura-80-pro','iphone-12-13-mini','custom-narrow-boundary','huawei-mate-x6-outer','huawei-mate-x6-inner','samsung-cover-narrow','samsung-fold-open','huawei-trifold-three','huawei-pura-x-outer'}
-    states={'mapBHome','mapBRecords','mapBScope','mapTripSetup','mapTripAdvice','mapTripTime','mapTripDate','mapBird','mapBirdPlaces','mapRecord','mapRecordMissing'}
+    selected={'huawei-pura-80-pro','iphone-12-13-mini','custom-narrow-boundary','huawei-mate-x6-outer','huawei-mate-x6-inner','samsung-cover-narrow','samsung-fold-open','huawei-trifold-three','huawei-pura-x-outer','pura-x-max-inner-window','unfolded-compact-window'}
+    states={'mapBHome','mapBRecords','mapBScope','mapTripSetup','mapTripAdvice','mapTripTime','mapTripDate','mapBird','mapBirdPlaces','mapRecord','mapRecordMissing','mapBLoading','mapBPreviewCollapsed','mapBInspectorBird','mapBInspectorRecord'}
     async with async_playwright() as p:
         browser=await p.chromium.launch(executable_path=args.browser,args=['--no-sandbox','--allow-file-access-from-files'])
         page=await browser.new_page(reduced_motion='reduce')
@@ -53,13 +53,14 @@ async def main():
                 if data['field']['bottom']>end+1:fail('map enters navigation')
                 if data['toolbar']['x']<10 or data['toolbar']['right']>w-10:fail('search margins collapsed')
                 panel=data['drawer'] or data['dock']
-                if panel and not data['wide'] and not data['fullList'] and abs(data['native']['bottom']-panel['y'])>1:fail('native attribution overlaps panel')
+                if abs(data['native']['h']-data['field']['h'])>1 or abs(data['native']['w']-data['field']['w'])>1 or abs(data['native']['x']-data['field']['x'])>1:fail('native map does not cover the complete field')
+                if panel and panel['bottom']>data['native']['bottom']-18 and not data['fullList']:fail('panel covers provider attribution')
                 if data['fullList'] and (abs(panel['y']-data['field']['y'])>1 or panel['h']<data['field']['h']-1):fail('very short records do not use the available field')
                 if data['locate'] and data['detail']['right']>data['locate']['x']+.5:fail('locate action overlaps detail action')
                 if data['detail'] and data['detail']['w']<150:fail('observation preview squeezed')
                 if data['previewFont'] and data['previewFont']<14:fail('preview type reduced below 14px')
                 for action in data['actions']:
-                    if action['y']<data['toolbar']['bottom']+4:fail('floating control overlaps search')
+                    if action['y']<data['toolbar']['bottom']+4 and action['right']>data['toolbar']['x'] and action['x']<data['toolbar']['right']:fail('floating control overlaps search')
                     if action['bottom']>data['native']['bottom']-14:fail('floating control covers attribution')
             if not data['panel'] and data['setup'] and data['setup']['bottom']>h+1 and data['scrollHeight']<=h+1:fail('long planner cannot scroll to its actions')
             if data['setup']:
@@ -80,7 +81,7 @@ async def main():
             if data['photo']:
                 for action in data['photoActions']:
                     if action['x']<data['photo']['x']-.5 or action['right']>data['photo']['right']+.5:fail('photo action leaves the media width')
-            if data['guide'] and w>=700 and data['traits']['x']<data['media']['right']+20:fail('bird photo and traits overlap')
+            if data['media'] and data['traits'] and data['traits']['y']<data['media']['bottom']-1:fail('bird facts overlap the fitted photo')
             if case['id'] in selected and case['state'] in states:
                 filename=case['state']+'-'+case['id']+'.png'
                 if case['state']=='mapTripAdvice' and w<720:

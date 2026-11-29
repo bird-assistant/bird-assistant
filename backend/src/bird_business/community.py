@@ -374,7 +374,12 @@ def private_photo(record: str, database: DB, owner: Member):
 
 @router.get(ROOT + "/capabilities")
 def publication_capabilities():
-    return {"postGallery": 1, "maxImages": MAX_POST_IMAGES, "maxJournals": MAX_POST_JOURNALS}
+    return {
+        "mapSelectedLocation": 1,
+        "postGallery": 1,
+        "maxImages": MAX_POST_IMAGES,
+        "maxJournals": MAX_POST_JOURNALS,
+    }
 
 
 def gallery_metadata(image):
@@ -451,8 +456,19 @@ def preview(body: Preview, database: DB, owner: Member):
         displays = {
             channel: {
                 **value,
-                "displayLocation": display_point(point) if channel == "map" else None,
-                "placeName": "约十公里范围" if channel == "map" else "",
+                "displayLocation": display_point(point, body.location_precision != "selected")
+                if channel == "map"
+                else None,
+                "placeName": (sighting.get("place") or "所选公开位置")
+                if channel == "map" and body.location_precision == "selected"
+                else "约十公里范围"
+                if channel == "map"
+                else "",
+                **(
+                    {"precisionLabel": "作者所选位置", "locationPrecision": "selected"}
+                    if channel == "map" and body.location_precision == "selected"
+                    else {}
+                ),
             }
             for channel in body.channels
         }

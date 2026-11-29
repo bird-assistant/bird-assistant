@@ -62,6 +62,7 @@ class GalleryImage(Input):
 
 
 class Preview(Input):
+    location_precision: Literal["approximate", "selected"] = "approximate"
     identification_help: bool = False
     species: Key | None = None
     external: Key | None = None

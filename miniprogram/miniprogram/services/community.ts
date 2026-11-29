@@ -1,6 +1,7 @@
 import type {PostImage} from './post-media';
 import {nativeDeadline} from './native-deadline';
 import {navigate} from './navigation';
+import {readMapView} from './map-view';
 import {PhotoDetails} from './photo-details';
 import {businessOrigin,connectBusiness,forgetConnection,sendImage,VisionConnection} from './vision-network';
 
@@ -15,7 +16,7 @@ export function setCompose(value:Compose){compose=value;}
 export function takeCompose(){const result=compose;compose=null;return result;}
 type MapFocus={latitude:number;longitude:number;species:string;speciesLabel:string;scope:number;scale:number;focusLabel:string};
 let focus:MapFocus|null=null;
-export function openMap(point:{latitude:number;longitude:number},species='',speciesLabel='所有鸟种',scope=0,options={scale:11,precisionLabel:'公开区域，非精确拍摄点'}){focus={latitude:point.latitude,longitude:point.longitude,species,speciesLabel,scope,scale:options.scale,focusLabel:options.precisionLabel};wx.switchTab({url:'/pages/home/index',fail:()=>{focus=null;wx.showToast?.({title:'地图未能打开，请重试',icon:'none'});}});}
+export function openMap(point:{latitude:number;longitude:number},species='',speciesLabel='所有鸟种',scope=0,options={scale:11,precisionLabel:'公开区域，非精确拍摄点'}){focus={latitude:point.latitude,longitude:point.longitude,species,speciesLabel,scope,scale:readMapView()?.scale??12,focusLabel:options.precisionLabel};wx.switchTab({url:'/pages/home/index',fail:()=>{focus=null;wx.showToast?.({title:'地图未能打开，请重试',icon:'none'});}});}
 export function takeMapFocus(){const result=focus;focus=null;return result;}
 let draft:Draft|null=null;
 export function setDraft(value:Draft){draft=value;}

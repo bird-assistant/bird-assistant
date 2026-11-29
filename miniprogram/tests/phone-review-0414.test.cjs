@@ -164,7 +164,7 @@ test('fault summaries retain useful categories and frame locations without copyi
 
 test('returning from a species region link restores its species and privacy filters as well as the map coordinates',t=>{
  const {p,definition}=map(t,{createMapContext:()=>({moveToLocation(){}}),switchTab(){}});community.openMap({latitude:31.2,longitude:121.5},'bird-id','目标鸟种',1,{scale:11,precisionLabel:'约十公里公开区域'});definition.pageLifetimes.show.call(p);
- assert.equal(p.data.species,'bird-id');assert.equal(p.data.speciesLabel,'目标鸟种');assert.equal(p.data.scope,1);assert.equal(p.data.scale,11);assert.match(p.data.focusLabel,/公开区域/);
+ assert.equal(p.data.species,'bird-id');assert.equal(p.data.speciesLabel,'目标鸟种');assert.equal(p.data.scope,1);assert.equal(p.data.scale,12);assert.match(p.data.focusLabel,/公开区域/);
 });
 
 test('reopening a captured private observation retains its original publication reference and independent target judgments',()=>{

@@ -79,5 +79,6 @@
     "chooseLocation"
   ],
   "sitemapLocation": "sitemap.json",
-  "resizable": true
+  "resizable": true,
+  "enablePassiveEvent": false
 }

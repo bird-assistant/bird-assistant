@@ -1,3 +1,4 @@
+import {selectionColors} from './color';
 import type {JournalDocument,JournalElement} from './journal-model';
 
 export const journalBorderColors=['#fffef9','#285b49','#8b765f','#25342d','#c5a66e','#a5b7ab'];
@@ -11,4 +12,11 @@ export function photoPresentation(e:JournalElement,d:JournalDocument,scale:numbe
 }
 export function roundedPhotoPath(ctx:WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){
   r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+export function journalSelection(e:JournalElement,d:JournalDocument,scale:number){
+  const colors=selectionColors(e.type==='photo'&&e.borderWidth!==0?e.borderColor||'#fffef9':e.type==='text'?e.color:d.background),outset=3+(e.type==='photo'?(e.borderWidth??6)*scale:0);
+  return {selectionInk:colors.ink,selectionHalo:colors.halo,selectionStyle:`inset:-${outset}px;box-shadow:0 0 0 1px ${colors.halo}`,
+    selectionH:`background-image:repeating-linear-gradient(90deg,${colors.ink} 0,${colors.ink} 5px,transparent 5px,transparent 10px)`,
+    selectionV:`background-image:repeating-linear-gradient(0deg,${colors.ink} 0,${colors.ink} 5px,transparent 5px,transparent 10px)`};
 }

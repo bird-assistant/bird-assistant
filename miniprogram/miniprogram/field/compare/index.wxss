@@ -33,3 +33,6 @@
 .remove-bird{background:transparent;color:#85917d;border:0}
 
 .compare-empty{padding:42px 24px;text-align:center;font-size:13px;line-height:1.9;color:#85917d;border:1px dashed #d7e2d2;border-radius:16px}
+
+/* 0.4.31: retain the observed target beside independently scrolling reference cards. */
+.compare-page{max-width:1108px;background:#fff}.compare-guide-pane{display:block;min-width:0}.compare-title{font-size:24px;line-height:1.5;color:#284837}.compare-count{flex:none;font-size:11px;color:#90a185}.compare-note{font-size:11px;color:#8b9f7c;line-height:1.8}.column{border-radius:12px;background:#fff;border-color:#e0e8d9}.column-actions>button{border-radius:12px}.compare-empty{border-radius:12px}.own{width:100%;max-width:420px}.own-label{font-size:11px;font-weight:400;color:#88a175;margin-bottom:12px}.compare-split{position:fixed;left:0;right:0;max-width:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);overflow:hidden}.compare-split>.own{box-sizing:border-box;max-width:none;margin:0;padding:28px 22px;overflow-y:auto;align-self:stretch}.compare-split>.compare-guide-pane{height:100%;box-sizing:border-box;padding:26px 16px;border-left:1px solid #e0e8d9}.compare-split .compare-note{margin-bottom:18px}@media(max-width:350px){.compare-title{font-size:21px}.compare-heading{gap:8px}}

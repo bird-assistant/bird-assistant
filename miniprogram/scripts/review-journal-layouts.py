@@ -39,11 +39,23 @@ async def main():
                   const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?r(e):null};
                   const reach=(owner,selector)=>{const box=document.querySelector(owner),button=box?.querySelector(selector);if(!button)return null;box.scrollTop+=button.getBoundingClientRect().top-box.getBoundingClientRect().top-8;return {box:r(box),button:r(button),scroll:box.scrollHeight};};
-                  return {unresolved:document.body.innerText.includes('{{'),shareOpen:!!document.querySelector('.journal-share'),activeOpacity:document.querySelector('.deck-active .deck-card')?Number(getComputedStyle(document.querySelector('.deck-active .deck-card')).opacity):null,brokenImages:[...document.images].filter(i=>i.src&&!i.naturalWidth).map(i=>i.src),overflow:document.documentElement.scrollWidth,header:one('.header'),home:one('.journal-home'),setupStage:one('.setup-stage'),setupLabel:one('.setup-preview-label'),setupPaper:one('.setup-paper'),setupNote:one('.setup-preview-note'),frame:one('.journal-deck-frame'),paper:one('.deck-active'),caption:one('.gallery-caption'),actions:one('.gallery-actions'),editor:one('.editor-page'),canvas:one('.canvas-viewport'),controls:one('.editor-controls'),flow:one('.journal-flow'),main:one('.flow-main'),aside:one('.flow-aside'),next:one('.flow-next'),panel:one('.choice-panel'),calendar:one('.calendar-panel'),share:one('.journal-share'),export:reach('.editor-controls','.studio-export'),generate:reach('.setup-aside','.studio-generate')};
+                  const rail=document.querySelector('.gallery-action-rail'),palette=document.querySelector('.color-dialog');return {rail:rail?r(rail):null,railLast:reach('.gallery-action-rail','button:last-child'),palette:palette?r(palette):null,paletteFooter:one('.color-actions'),paletteValues:reach('.color-scroll','.color-values'),cardRadii:[...document.querySelectorAll('.deck-card,.deck-surface')].map(e=>getComputedStyle(e).borderTopLeftRadius),unresolved:document.body.innerText.includes('{{'),shareOpen:!!document.querySelector('.journal-share'),activeOpacity:document.querySelector('.deck-active .deck-card')?Number(getComputedStyle(document.querySelector('.deck-active .deck-card')).opacity):null,brokenImages:[...document.images].filter(i=>i.src&&!i.naturalWidth).map(i=>i.src),overflow:document.documentElement.scrollWidth,header:one('.header'),home:one('.journal-home'),setupStage:one('.setup-stage'),setupLabel:one('.setup-preview-label'),setupPaper:one('.setup-paper'),setupNote:one('.setup-preview-note'),frame:one('.journal-deck-frame'),paper:one('.deck-active'),caption:one('.gallery-caption'),actions:one('.gallery-actions'),editor:one('.editor-page'),canvas:one('.canvas-viewport'),controls:one('.editor-controls'),flow:one('.journal-flow'),main:one('.flow-main'),aside:one('.flow-aside'),next:one('.flow-next'),panel:one('.choice-panel'),calendar:one('.calendar-panel'),share:one('.journal-share'),export:reach('.editor-controls','.studio-export'),generate:reach('.setup-aside','.studio-generate')};
                 }''')
                 fail = []
                 w, h = row['width'], row['height']
                 if errors: fail.extend(errors)
+                if any(radius!='12px' for radius in result['cardRadii']):fail.append('cover clipping radii disagree')
+                if result['rail'] and result['frame'] and result['rail']['x']<result['frame']['right']-1:fail.append('short-cover rail overlaps carousel lane')
+                if result['railLast']:
+                    a,b=result['railLast']['button'],result['railLast']['box']
+                    if a['y']<b['y']-1 or a['bottom']>b['bottom']+1:fail.append('short-cover More action unreachable')
+                for key in ['palette','paletteFooter']:
+                    b=result[key]
+                    if b and (b['x']< -1 or b['right']>w+1 or b['y']< -1 or b['bottom']>h+1):fail.append(key+' outside available window')
+                if result['paletteValues']:
+                    a,b=result['paletteValues']['button'],result['paletteValues']['box']
+                    if a['y']<b['y']-1 or a['bottom']>b['bottom']+1:fail.append('color values cannot be reached inside picker')
+
                 if result['brokenImages']:fail.append('review fixture image failed to load')
                 if result['unresolved']:fail.append('unresolved visible template expression')
                 if result['shareOpen'] and result['activeOpacity'] is not None and result['activeOpacity'] > .01:fail.append('background journal visible during sharing')

@@ -1,0 +1,10 @@
+{
+  "version": "0.4.31",
+  "screens": "Current WXML/WXSS plus compiled controllers captured in Chromium. Not native WeChat.",
+  "reference": "Generated identification concept, separate from implemented screens.",
+  "fixtures": "Credited journal-0.4.27 photos and explicitly supplied layout posts/candidate data; not real identification results.",
+  "photoCredits": "../journal-0.4.27/fixtures/credits.json",
+  "audioVideo": "No recorded native decoder acceptance or live model outputs.",
+  "overrides": "Dark corner probes change only the diagnostic backdrop/shadow and, in one probe, replace the composition with a deliberately opaque rectangular bitmap.",
+  "controllers": "Production Page handlers; in-memory storage; native confirmation simulated as cancellation."
+}

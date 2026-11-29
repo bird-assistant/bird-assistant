@@ -6,9 +6,10 @@ const [initialPath,measurePath,action,output]=process.argv.slice(2);
 if(!['share','delete','carousel'].includes(action))throw new Error('Expected share, delete or carousel');
 const initial=JSON.parse(readFileSync(initialPath)),rects=JSON.parse(readFileSync(measurePath));
 const {journalDeckLayout}=require('../.test-build/services/journal-workspace.js');
+const windowWidth=rects.window?.width||365,windowHeight=rects.window?.height||814;
 const store=new Map();let modal;
 mock.timers.enable({apis:['setTimeout','Date'],now:0});
-global.wx={canIUse:()=>false,nextTick:f=>f(),getWindowInfo:()=>({windowWidth:365,windowHeight:814,screenHeight:814,statusBarHeight:24,pixelRatio:3}),getMenuButtonBoundingClientRect:()=>({left:265,top:30,bottom:62}),getStorageSync:k=>structuredClone(store.get(k)||''),setStorageSync:(k,v)=>store.set(k,structuredClone(v)),pageScrollTo(){},getFileSystemManager:()=>({unlink(){throw new Error('Replay may not delete a file');}}),showModal:o=>modal=o};
+global.wx={canIUse:()=>false,nextTick:f=>f(),getWindowInfo:()=>({windowWidth,windowHeight,screenHeight:windowHeight,statusBarHeight:24,pixelRatio:3}),getMenuButtonBoundingClientRect:()=>({left:windowWidth-100,top:30,bottom:62}),getStorageSync:k=>structuredClone(store.get(k)||''),setStorageSync:(k,v)=>store.set(k,structuredClone(v)),pageScrollTo(){},getFileSystemManager:()=>({unlink(){throw new Error('Replay may not delete a file');}}),showModal:o=>modal=o};
 global.wx.createSelectorQuery=()=>{const selected=[];let selector,callback;return {select(s){selector=s;return this;},boundingClientRect(fn){selected.push({selector,fn});return this;},exec(fn){const rows=selected.map(({selector,fn})=>{const rect=rects[selector]||null;fn?.(rect);return rect;});fn?.(rows);}};};
 let definition;global.Page=v=>definition=v;require('../.test-build/pages/journal/index.js');
 const p={data:structuredClone(initial.data),setData(v,done){Object.assign(this.data,v);done?.();},getTabBar:()=>({setData(){}})};
@@ -17,7 +18,7 @@ p._active=true;p.data.doc={...initial.document,id:p.data.libraryRows[p.data.deck
 p.setData(journalDeckLayout(rects['.journal-deck-frame'].width,rects['.journal-deck-frame'].height));p.projectDeck();clearTimeout(p._thumbTimer);
 // Make bird placement reproducible while still executing the production sampler.
 const random=Math.random;let seed=43;Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
-const id=p.data.deckCurrent.id,start={x:182,y:430};
+const card=rects['.deck-active .deck-card'],id=p.data.deckCurrent.id,start={x:card.left+card.width/2,y:card.top+card.height*.6};
 const finger=(x=start.x,y=start.y)=>({touches:[{clientX:x,clientY:y}],currentTarget:{dataset:{id,index:p.data.deckIndex}}});
 const states=[],frames=[];let lastJson='',state=-1;
 function capture(time){const json=JSON.stringify(p.data);if(json!==lastJson){states.push({data:JSON.parse(json)});state++;lastJson=json;}frames.push({time,state});}

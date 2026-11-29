@@ -1,0 +1,51 @@
+{
+  "version": "0.4.31",
+  "asOf": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "clientTests": 587,
+  "wccFiles": 30,
+  "wcscFiles": 34,
+  "sourceMatrix": {
+    "journal": {
+      "cases": 14595,
+      "profiles": 417,
+      "states": 35,
+      "failures": 0
+    },
+    "studio": {
+      "cases": 15012,
+      "profiles": 417,
+      "states": 36,
+      "failures": 0
+    }
+  },
+  "uniqueSourceCases": 29607,
+  "cropProjectionRecheck": {
+    "cases": 1251,
+    "profiles": 417,
+    "states": 3,
+    "failures": 0,
+    "reason": "Use the actual native custom-component tag so parent width rules apply to the isolated bird crop. Rechecks are not additional device models."
+  },
+  "controllerReplay": {
+    "frames": 654,
+    "windows": [
+      [
+        365,
+        814
+      ],
+      [
+        327,
+        327
+      ]
+    ],
+    "productionHandlers": true,
+    "nativeDeletion": "simulated cancellation",
+    "fileOrModelActions": false
+  },
+  "cornerProbe": "corner-probe.json",
+  "geometry": "Accepted 0.4.30 journal-workspace geometry unchanged",
+  "reference": "identification-reference.png is generated concept art only; no generated model scores or metadata used as application facts.",
+  "scope": "Compiled controllers, WXML/WXSS in Chromium and in-memory wx adapters. Real WeChat rendering, keyboard, camera, media decoding, Canvas, physical folding and share-menu acceptance remain separate.",
+  "hostedCI": "Must be checked at the final published commit; not inferred from an older commit."
+}

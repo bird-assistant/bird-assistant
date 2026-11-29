@@ -1,16 +1,18 @@
+import {layout} from '../../services/layout';
 import {hub} from '../../services/community';
 import {comparisonWidth,SubjectPhoto} from '../../services/field-guide';
 
 type Tap=WechatMiniprogram.TouchEvent;
 Page({
-  data:{columnWidth:340,ids:[] as string[],candidates:[] as string[],subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
+  data:{compareSplit:false,headerHeight:88,paneHeight:600,columnWidth:340,ids:[] as string[],candidates:[] as string[],subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
   onLoad(options:Record<string,string|undefined>){
     const ids=(options.ids||'').split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,3);
     this.setData({ids,candidates:options.select==='1'?ids:[]});this.resizeColumns();
-    this.getOpenerEventChannel?.().on?.('subject',(subject:SubjectPhoto)=>this.setData({subject}));
+    this.getOpenerEventChannel?.().on?.('subject',(subject:SubjectPhoto)=>{this.setData({subject});this.resizeColumns();});
   },
   onResize(){this.resizeColumns();},
-  resizeColumns(){this.setData({columnWidth:comparisonWidth(wx.getWindowInfo().windowWidth,this.data.ids.length)});},
+  resizeColumns(){const box=layout(true),split=!!this.data.subject&&box.width>=760&&box.height>=380;this.setData({compareSplit:split,headerHeight:box.headerHeight,paneHeight:box.height,columnWidth:comparisonWidth(split?box.width*2/3:box.width,this.data.ids.length)});},
+  back(){wx.navigateBack({delta:1,fail:()=>wx.switchTab({url:'/pages/identify/index'})});},
   add(event:Tap&{detail?:{id?:string}}){const id=String(event.detail?.id||event.currentTarget.dataset.id||'');const ids=this.data.ids;
     if(id&&!ids.includes(id)&&ids.length<3){this.setData({ids:ids.concat(id),notice:''});this.resizeColumns();}},
   remove(event:Tap){this.setData({ids:this.data.ids.filter(id=>id!==event.currentTarget.dataset.id)});this.resizeColumns();},

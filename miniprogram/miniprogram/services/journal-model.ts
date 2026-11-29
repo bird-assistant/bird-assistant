@@ -1,7 +1,8 @@
 import {readProtectedData} from './protected-local-data';
 import { clamp } from './map-model';
 import { round2, floor2 } from './numbers';
-export interface JournalElement { id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
+import {journalDecorations} from './journal-appearance';
+export interface JournalElement { id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;textAlign?:'left'|'center'|'right';bold?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
 export interface JournalDocument { version:1;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory; }
 export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;}
 export interface Snapshot { document:JournalDocument;selected:string; }
@@ -14,7 +15,7 @@ export function textLayout(e:JournalElement,d:JournalDocument) {
   const rows:Array<{text:string;size:number;bold:boolean;y:number}>=[];let y=0;
   for(const part of [{text:e.title,size:e.titleSize||Math.round(e.fontSize*1.3),bold:true},{text:e.text,size:e.fontSize,bold:false}]){
     if(!part.text)continue;if(rows.length)y+=e.fontSize*.25;
-    for(const text of textLines(part.text,e.w,part.size)){rows.push({text,size:part.size,bold:part.bold,y});y+=part.size*1.4;}
+    for(const text of textLines(part.text,e.w,part.size)){rows.push({text,size:part.size,bold:part.bold||!!e.bold,y});y+=part.size*1.4;}
   }
   const h=Math.max(e.fontSize*1.4,y),available=Math.max(1,d.height-e.y),visible=rows.filter(r=>r.y+r.size*1.4<=available).slice(0,e.maxLines||rows.length);
   const overflow=visible.length<rows.length;
@@ -38,13 +39,13 @@ export function elementLabel(e:JournalElement,d:JournalDocument) {
   const col=clamp(Math.floor((e.x+e.w/2)/d.width*3),0,2),row=clamp(Math.floor((e.y+e.h/2)/d.height*3),0,2);
   if(e.type==='photo')return '照片 '+e.photoNumber+'（'+[['左上','上中','右上'],['左中','正中','右中'],['左下','下中','右下']][row][col]+'）';
   if(e.type==='text'){const t=e.title||e.text||'空文本框';return Array.from(t).slice(0,18).join('')+(Array.from(t).length>18?'…':'');}
-  return ({leaf:'叶子',flower:'小花',star:'星星',feather:'羽毛',stamp:'邮戳',tape:'纸胶带',sprig:'枝叶',grass:'芦苇',sun:'日光',moon:'月相',waves:'水纹',compass:'方位'} as Record<string,string>)[e.type]||'装饰';
+  return journalDecorations.find(item=>item.id===e.type)?.name||'装饰';
 }
 export function makeJournal(assets:JournalAsset[],title:string,ratio='3:4',style='nature',variant=1,includeNotes=false):JournalDocument {
   const width=900,height=ratio==='1:1'?900:ratio==='4:3'?675:1200;
   const createdAt=new Date().toISOString();
-  const d:JournalDocument={version:1,id:uid(),title:title||'未命名手帐',ratio,style,width,height,background:style==='minimal'?'#fffef9':style==='magazine'?'#eee8da':'#f5efdf',variant,paper:style==='minimal'?'plain':'fiber',elements:[],createdAt,updatedAt:createdAt};
-  d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
+  const d:JournalDocument={version:1,id:uid(),title:title||'未命名手帐',ratio,style,width,height,background:style==='minimal'?'#fffef9':style==='magazine'?'#eee8da':'#f5efdf',variant,paper:style==='minimal'?'plain':style==='nature'?'botanical':'fiber',elements:[],createdAt,updatedAt:createdAt};
+  d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
   d.headingId=d.elements[1].id;
   assets.forEach((a,i)=>{
     const photo=element('photo',{src:a.src,persisted:!!a.persisted||a.sample,photoNumber:i+1,iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
@@ -190,6 +191,8 @@ export const validJournal=(d:any)=>d&&d.version===1&&typeof d.id==='string'&&typ
     (d.createdAt==null||(typeof d.createdAt==='string'&&Number.isFinite(Date.parse(d.createdAt))))&&
     [d.width,d.height].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>0)&&Array.isArray(d.elements)&&
     d.elements.every((e:any)=>e&&typeof e.id==='string'&&typeof e.type==='string'&&typeof e.text==='string'&&typeof e.src==='string'&&(e.lockedRatio==null||(Number.isFinite(e.lockedRatio)&&e.lockedRatio>0))&&
+      (e.opacity==null||(Number.isFinite(e.opacity)&&e.opacity>=0&&e.opacity<=1))&&
+      (e.textAlign==null||['left','center','right'].includes(e.textAlign))&&(e.bold==null||typeof e.bold==='boolean')&&
       (e.photoFit==null||['cover','stretch'].includes(e.photoFit))&&
       (e.flowPosition==null||['before-photos','after-photos','left-of-photos','right-of-photos'].includes(e.flowPosition))&&
       (e.ornamentRatioLocked==null||typeof e.ornamentRatioLocked==='boolean')&&

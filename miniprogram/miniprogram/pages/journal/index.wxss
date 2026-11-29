@@ -330,3 +330,62 @@
 .journal-editor .editor-control-body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .flow-picker .flow-aside{min-height:112px}
 .flow-picker .flow-aside.has-picked{min-height:156px}
+
+/* 0.4.28: paper width, focused editing and vertical tool sheets. */
+.journal-editor,.journal-editor .stage-sticky,.journal-editor .canvas-viewport{background:#fff}
+.journal-editor .stage-sticky{padding-left:16px;padding-right:16px}
+.journal-editor.editor-split .stage-sticky{padding-left:24px;padding-right:24px}
+.journal-editor .canvas-viewport{border-radius:0;max-width:900px}
+.canvas-scroll{width:100%;overflow:hidden}
+.canvas-document{position:relative;overflow:hidden}
+.journal-editor .journal-paper{box-shadow:none}
+.journal-editor .stage-caption{color:#849188}
+.studio-side-sheet.sheet-frame{border-radius:0}
+.setup-stage{position:relative;box-sizing:border-box;max-height:none;flex:none;padding:16px 24px;gap:12px;overflow:hidden}
+.setup-stage .setup-preview-label{position:static;align-self:stretch;flex:none;display:block;line-height:16px}
+.setup-stage .setup-preview-note{position:static;display:block;flex:none;line-height:16px;margin:0}
+.setup-stage.setup-compact{padding:12px;gap:0}
+.setup-compact .setup-preview-label,.setup-compact .setup-preview-note{display:none}
+.flow-split .setup-stage{gap:12px;padding:16px 24px;max-height:none}
+.flow-split .setup-stage.setup-compact{padding:12px;gap:0}
+.journal-editor .editor-control-body{padding-top:0}
+.journal-editor .inspector-tabs{margin-bottom:10px}
+.journal-editor .selection-summary{margin:0;padding:8px 0;min-height:36px}
+.journal-editor .element-editor{padding:12px 0}
+.journal-editor .element-editor .label{margin-top:12px}
+.journal-editor .value-row{margin-top:8px;min-height:32px}
+.journal-editor .element-editor slider{margin:0 0 6px}
+.journal-editor .rotation-label{margin-top:8px}
+.journal-editor .editor-quick-tools{margin-bottom:10px}
+
+.font-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.font-options>button,.text-format-row>button,.opacity-row button{box-sizing:border-box;min-width:0;margin:0;min-height:34px;padding:7px 4px;background:#f7f9f7;border:1px solid #e1e7e2;border-radius:7px;color:#52685a;font-size:11px;line-height:18px}
+.font-options>button{font-size:13px;min-height:40px}
+.font-note{font-size:10px;line-height:1.6;color:#87948b;margin:6px 0 10px}
+.text-format-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+.font-options .appearance-current,.text-format-row .appearance-current,.opacity-row .appearance-current{border-color:#699879;background:#edf4ee;color:#285b49}
+.ink-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+.ink-options>button{min-height:34px;padding:5px;margin:0;background:#fff;border:1px solid #e1e7e2;border-radius:7px}
+.ink-options>button>view{height:22px;border-radius:3px;border:1px solid #0000000b}
+.ink-options>.ink-current{border:2px solid #4b7a59;padding:4px}
+.opacity-row{display:flex;align-items:center;gap:12px;margin:12px 0;color:#718176;font-size:11px}
+.opacity-row>text{flex:none}.opacity-row>view{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:1;min-width:0}
+.element-actions{gap:6px;margin-top:10px}.element-actions>button{font-size:11px;min-height:36px;padding:7px 3px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric-cell{min-width:0}.metric-cell .number-field{max-width:86px}.metric-cell .number-input{width:52px}
+.metric-cell .value-row{font-size:11px;gap:4px;flex-wrap:wrap}
+.journal-editor .paper-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.journal-editor .paper-colors>button{min-width:0;min-height:34px;margin:0;padding:5px;border-radius:7px}
+.journal-editor .paper-colors>button>view{width:100%;height:22px;border-radius:3px}
+.journal-editor .paper-colors>button>text{display:none}
+.journal-editor .decoration-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.journal-editor .decoration-grid>button{padding:10px 3px;border:1px solid #e5ebe5;border-radius:8px;background:#f9fbf8;gap:5px}
+.journal-editor .decoration-grid text{font-size:10px}
+.journal-share{background:#fff;border-radius:18px 18px 0 0}
+.journal-share-summary{background:#fff;border:1px solid #e5ebe5;border-radius:12px;margin-top:12px;padding:16px}
+.journal-share-option{background:#fff;border-color:#e5ebe5;border-radius:10px;font-size:14px}
+.studio-side-sheet.journal-share{border-radius:0}
+
+.writing-connection{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;color:#738779;font-size:11px;border-bottom:1px solid #e7ece7;margin-bottom:12px}.writing-connection button{width:auto;min-height:32px;padding:4px 0;margin:0;font-size:11px}.writing-probe-status{font-size:12px;line-height:1.7;background:#f6f8f5;border:1px solid #e3e9e2;border-radius:8px;padding:10px 12px;margin:8px 0 14px;color:#526b59;overflow-wrap:anywhere}
+
+.journal-editor .element-editor>.row.between{min-height:32px;gap:8px}.journal-editor .element-editor>.row>.strong{flex:1;min-width:0;font-size:13px}.journal-editor .element-layers{min-height:30px;width:auto;padding:5px;margin:0;font-size:11px}.journal-editor .element-editor .danger-text{min-height:30px;padding:5px 0;line-height:20px;font-size:11px}.journal-editor .ratio-locks>.label{margin:8px 0 6px;font-size:11px}.journal-editor .lock-options{gap:6px}.journal-editor .lock-options>button{font-size:11px;min-height:34px;line-height:20px;padding:6px 4px}.journal-editor .metric-grid{margin-top:5px}

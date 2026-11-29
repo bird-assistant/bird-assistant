@@ -104,3 +104,50 @@
 .forum-page.forum-drafts{position:relative;width:100%;max-width:720px;margin:0 auto;padding:12px 16px 8px;box-sizing:border-box}.forum-drafts .draft-shelf-top{margin:0 0 12px}.forum-drafts .section-title{margin:4px 0 8px}
 
 .draft-slide{height:100%;display:block;overflow:hidden}.draft-deck .draft-shelf-content{overflow:hidden;align-items:stretch;gap:10px}.draft-deck .draft-shelf-content>view{flex:none;min-height:0}.draft-deck .draft-shelf-cover{flex:1;min-height:24px;height:0;max-height:220px}.draft-deck .draft-card-actions{margin-top:8px}.drafts-compact .draft-excerpt{-webkit-line-clamp:2}.drafts-compact .draft-times{display:none}.drafts-tiny .draft-shelf-top{margin:0 0 2px}.drafts-tiny .draft-shelf-top .tiny,.drafts-tiny .draft-excerpt,.drafts-tiny .draft-shelf-cover,.drafts-tiny .draft-shelf-content .tiny{display:none}.drafts-tiny .section-title{font-size:16px;margin:0}.drafts-tiny .draft-shelf-top button{min-height:28px;padding:4px 8px}.drafts-tiny .draft-deck-count{margin:0}.drafts-tiny .draft-deck .draft-shelf-card{padding:8px;margin:6px 0;height:calc(100% - 12px)}.drafts-tiny .draft-deck .strong{-webkit-line-clamp:1;font-size:14px}.drafts-tiny .draft-card-actions{margin-top:4px}.drafts-tiny .draft-card-actions button{min-height:30px;padding:5px}
+
+/* 0.4.28 — Field feed: one chronological stream, with a useful wide navigation rail. */
+.forum-scroll{background:#f5f8f6}.field-feed{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#263d31;box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 28px}
+.forum-title{font-size:24px;font-weight:600;line-height:1.4;color:#233f30;margin-bottom:3px}
+.field-feed .forum-topbar{align-items:center;gap:12px;margin:0 0 16px}
+.field-feed .forum-caption{font-size:11px;line-height:1.7;color:#84938a}
+.field-feed .forum-tools{gap:7px;flex:none}.field-feed .forum-tools>button{min-height:36px;margin:0;padding:8px 10px;font-size:11px;line-height:20px;border-radius:9px}
+.field-feed .new-post{background:#2b6148;color:#fff}.field-feed .drafts-entry{background:#fff;border:1px solid #dce7df;color:#5d7765}
+.field-feed .forum-tabs{margin:0;background:transparent;border-bottom:1px solid #dce6df;border-radius:0;padding:0 0 1px}
+.field-feed .forum-tab{font-size:13px;min-height:40px;color:#8b9b8f;white-space:nowrap;padding:8px 4px}
+.field-feed .forum-tab.selected{color:#2c6245;font-weight:600}
+.field-feed .forum-tab-indicator{top:auto;bottom:0;left:0;height:2px;width:33.333%;border-radius:0;background:#538464;box-shadow:none}
+.feed-library-link{display:flex;align-items:center;gap:8px;width:100%;min-height:35px;margin:8px 0 15px;padding:7px 2px;background:transparent;color:#73897a;font-size:11px;text-align:left;line-height:20px}
+.feed-library-link>image{width:15px;height:15px;opacity:.7;flex:none}.feed-library-link>text{margin-left:auto;color:#9aaba0}
+.field-feed .draft-resume{margin:0 0 10px;border:1px solid #e2e9e2;background:#fff;border-radius:8px;font-size:11px}
+.field-feed .post-card{background:#fff;border:1px solid #e0e8e1;border-radius:12px;box-shadow:0 2px 6px #243e3006;padding:15px;margin:0 0 16px}
+.field-feed .post-author{gap:9px;margin-bottom:12px}.field-feed .author-avatar{width:32px;height:32px;min-width:32px;background:#e9f0e8;border-radius:50%;font-size:12px;color:#56765b}
+.field-feed .author-name{font-size:12px;color:#3f5c48;font-weight:600}.field-feed .post-time{font-size:10px;line-height:1.6;color:#9ba69e;margin-top:2px}
+.field-feed .post-title{font-size:18px;line-height:1.5;color:#263c2e;font-weight:600;margin:0 0 6px}
+.field-feed .post-body{font-size:14px;line-height:1.8;color:#697b6d;-webkit-line-clamp:3;margin:0}
+.field-feed .post-copy{padding:0}.field-feed .discussion-tags{gap:6px;margin:10px 0}
+.field-feed .discussion-tags>button{background:#f0f5ef;border:0;border-radius:5px;font-size:10px;min-height:24px;padding:3px 7px;color:#65816a;line-height:18px}
+.field-feed .post-media-grid{gap:7px;margin-top:12px}.field-feed .post-media-square{border-radius:7px;background:#f3f6f2}
+.field-feed .media-single{grid-template-columns:1fr}.field-feed .media-single .post-media-square{padding-bottom:66.666%}
+.field-feed .post-actions{border-top:1px solid #edf1ed;padding-top:8px;margin-top:12px}
+.field-feed .post-action{background:transparent;color:#7a8d7d;font-size:11px;min-height:34px}.field-feed .post-action.is-on{color:#285b49}
+.field-feed .poll-badge{border-radius:8px!important;background:#f2f6ee!important;box-shadow:none}
+.field-feed .post-topic{font-size:10px;color:#78917e}.field-feed .forum-empty{border:1px dashed #dbe5db;border-radius:12px;background:#fff;padding:40px 22px}
+.field-feed .feed-status{font-size:11px;color:#91a095}.field-feed .feed-more{background:#fff;border:1px solid #dce6dc;color:#59745f;border-radius:9px;font-size:12px}
+.forum-split.field-feed{max-width:1320px;padding:24px 28px 32px}
+.forum-split .feed-layout{display:grid;grid-template-columns:minmax(220px,28%) minmax(0,1fr);gap:32px;align-items:start}
+.forum-split .feed-navigation{position:sticky;top:0;min-width:0}.forum-split .forum-topbar{flex-direction:column;align-items:stretch;gap:22px;margin-bottom:20px}
+.forum-split .forum-title{font-size:29px}.forum-split .forum-tools{display:flex;width:100%}.forum-split .forum-tools>button{flex:1;min-width:0}
+.forum-split .feed-posts{min-width:0;max-width:800px;width:100%}.forum-split .post-card{padding:22px;margin-bottom:20px}
+.forum-split .post-title{font-size:20px}.forum-split .post-body{font-size:15px}
+.compose-intro{color:#57745f;font-size:14px;line-height:1.7;margin:18px 0}
+.field-feed .compose-title{font-size:20px;height:54px;border:0;border-bottom:1px solid #dce6dd;background:transparent;border-radius:0;padding:6px 0;box-sizing:border-box}
+.field-feed .compose-body{min-height:160px;font-size:15px;line-height:1.9;border:0;background:transparent;padding:16px 0;box-sizing:border-box}
+.field-feed .compose-tools{gap:8px}.field-feed .compose-tool{background:#fff;border:1px solid #dce6de;border-radius:8px;font-size:11px;min-height:40px;padding:8px 5px}
+.field-feed .compose-footer{gap:10px;padding-top:18px;border-top:1px solid #dce6dd;margin-top:18px}
+.field-feed .compose-footer>button{font-size:13px;min-height:44px;border-radius:9px}.field-feed .publish-post{background:#2b6148;color:#fff}
+.forum-split .compose-workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:32px;align-items:start}
+.compose-writing,.compose-attachments{min-width:0}.forum-split .compose-attachments{padding:20px;background:#fff;border:1px solid #e1e8e1;border-radius:12px}
+.forum-split .compose-body{min-height:250px}.forum-split .compose-footer{justify-content:flex-end}.forum-split .compose-footer>button{flex:none;width:auto;min-width:150px}
+@media(max-width:350px){.field-feed{padding-left:12px;padding-right:12px}.forum-title{font-size:21px}.field-feed .forum-tools>button{padding:7px 8px;font-size:10px}.field-feed .forum-caption{font-size:10px}.field-feed .post-card{padding:12px}.field-feed .post-title{font-size:17px}}
+
+.field-feed .post-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:7px}.field-feed .post-media-grid.media-single{grid-template-columns:minmax(0,1fr)}.field-feed .post-media-grid>.post-media-item{width:100%;min-width:0;margin:0;max-width:none}.field-feed .post-media-square{width:100%;margin:0}.field-feed.compose-view{background:#fff}

@@ -51,7 +51,7 @@ test('template previews do not mutate the journal, and paper/ratio choices are s
   const {p,storage}=page();p.openDocument(journal.makeJournal([...assets(),{...assets()[0],id:'b'}],'Pair'),true);
   const before=structuredClone(p.data.doc);p.chooseTemplate();assert.equal(p.data.templateOptions.length,3);assert.deepEqual(p.data.doc,before);
   p.applyTemplate(tap(2));assert.equal(p.data.doc.variant,2);p.undo();assert.deepEqual(p.data.doc,before);
-  p.paper(tap('grid'));assert.equal(p.data.paperSource,'/assets/papers/grid.png');await p.persistDraft();assert.equal(storage.get(journal.JOURNAL_KEY)[0].paper,'grid');p.undo();assert.equal(p.data.doc.paper,'fiber');p.onUnload();
+  p.paper(tap('grid'));assert.equal(p.data.paperSource,'/assets/papers/grid.png');await p.persistDraft();assert.equal(storage.get(journal.JOURNAL_KEY)[0].paper,'grid');p.undo();assert.equal(p.data.doc.paper,before.paper);p.onUnload();
 });
 test('autosave timestamps cannot stale an AI suggestion but a real document edit does',async()=>{
   let resolve;ai.installJournalAiTransport({generate:input=>({result:new Promise(r=>{resolve=()=>r({version:1,requestId:input.requestId,title:'Suggestion',body:'User-provided observation, polished.',design:{style:'nature',variant:2}});}),cancel(){}})});

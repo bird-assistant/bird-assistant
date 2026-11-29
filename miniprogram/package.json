@@ -1,6 +1,6 @@
 {
   "name": "bird-assistant-miniprogram",
-  "version": "0.4.27",
+  "version": "0.4.28",
   "private": true,
   "description": "\u7fbd\u8ff9 Bird Assistant \u2014 native WeChat development checkpoint",
   "engines": {

@@ -104,3 +104,45 @@
 .capture-buffer-note{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:3;min-height:24px;padding:2px 12px;color:#315c44;font-size:10px;line-height:1.5;flex:none}.capture-buffer-note>text{min-width:0;flex:1}.capture-buffer-note>view{display:flex;gap:5px;flex:none}.capture-buffer-note button{width:auto;min-height:28px;padding:4px 7px;line-height:20px;font-size:10px;background:#e4eddd;border:1px solid #c4d5b9}.camera-short .capture-buffer-note{font-size:9px;line-height:1.4;padding:1px 10px}
 
 .capture-buffer-note{padding:6px 9px;margin:0 0 6px;border-radius:10px;background:#eff4e8;color:#315c44}.camera-short .capture-buffer-note{padding:3px 7px;margin-bottom:4px}
+
+/* 0.4.28 — Camera field kit: bounded native stage and separately scrolling tools. */
+.field-kit{background:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.field-kit .viewfinder{inset:auto;left:0;top:0;background:#21382c}
+.capture-console{position:absolute;bottom:0;right:0;box-sizing:border-box;background:#fff;color:#294433;overflow:hidden;border-top:1px solid #e0e8df}
+.capture-tools-scroll{display:block;box-sizing:border-box;width:100%;min-height:0;overflow:hidden}
+.capture-tools-content{padding:14px 16px 8px;box-sizing:border-box}
+.field-kit .live-mode{position:relative;inset:auto;gap:10px;margin:0 0 5px}
+.field-kit .live-mode .segments{max-width:none;border:1px solid #e5ebe5;border-radius:20px;background:#f4f7f3;box-shadow:none;padding:3px}
+.field-kit .live-mode .segments>button{height:34px;min-height:34px;font-size:12px;border-radius:17px;line-height:20px;padding:7px 4px;color:#87948a}
+.field-kit .live-mode .segments>button.on{background:#2f6a49;color:#fff;box-shadow:none}
+.field-kit .pause-button{height:34px;width:34px;min-width:34px;max-width:34px;min-height:34px;border:1px solid #e0e8df;background:#fff;border-radius:10px;padding:8px}
+.field-kit .pause-button .i{width:16px;height:16px}
+.field-kit .mode-caption{position:relative;inset:auto;display:block;width:auto;max-width:none;padding:4px 0;margin:0;background:transparent;color:#9aa59c;font-size:10px;line-height:17px}
+.field-kit .mode-advice{position:relative;inset:auto;max-width:none;margin:12px 0;padding:14px;background:#f7f9f5;border-color:#e1e8dd;border-radius:10px;box-shadow:none}
+.field-kit .view-tags{top:14px;left:14px;right:14px}.field-kit .view-tags>text,.field-kit .view-tags>button{border-radius:20px;background:#1b352b80;color:#fff;padding:5px 10px;font-size:10px}
+.field-kit .live-bottom{position:relative;inset:auto;padding:0;margin:0;max-width:none;background:transparent}
+.field-kit .zoom-control{color:#56735c;margin:5px 0 9px}.field-kit .zoom-chip{min-height:29px;padding:3px 11px;margin:0 auto;background:#f2f6ef;border:1px solid #e0e8db;color:#37633f;line-height:20px}
+.field-kit .zoom-current{font-size:15px}.field-kit .zoom-swipe-hint,.field-kit .zoom-range{color:#8d9b8c}
+.field-kit .zoom-presets button{background:#f5f8f2;color:#577451;border-color:#d9e4d1}.field-kit .zoom-presets .zoom-selected{background:#e4eddb;border-color:#8cac7a;color:#325c30}
+.field-kit .zoom-axis{background:#d7e2d1}.field-kit .zoom-tick-line,.field-kit .zoom-major .zoom-tick-line{background:#a5baa0}.field-kit .zoom-tick text{color:#8b9d84}.field-kit .zoom-centre{background:#4f7946;box-shadow:none}
+.field-kit .clue-panel{background:#fff;border:1px solid #e0e8de;border-radius:10px;margin-bottom:0;padding:3px;box-shadow:none}
+.field-kit .clue-handle{background:transparent;color:#54705a}.field-kit .clue-tabs>button.on{background:#edf4e9;color:#35623d;box-shadow:none}
+.field-kit .clue-title{font-size:12px}.field-kit .clue-note{font-size:10px;color:#99a591}.field-kit .vision-toggle,.field-kit .audio-capture{border-radius:8px;min-height:32px;padding:6px 10px}
+.capture-footer{box-sizing:border-box;padding:4px 12px 8px;background:#fff;border-top:1px solid #eef2ec;overflow:hidden}
+.field-kit .capture-row{padding-top:3px;gap:14px}.field-kit .capture-side{color:#7a8d7b;font-size:10px;gap:4px}.field-kit .capture-icon{filter:none;width:23px;height:23px}
+.field-kit .shutter{width:60px;height:60px;min-width:60px;max-width:60px;min-height:60px;border:2px solid #44805a;padding:4px;background:#fff}
+.field-kit .shutter>view{background:#2e704b}.field-kit .shutter.video-recording>view{background:#af5c4d}.field-kit .capture-hint{min-height:16px;padding-top:5px;color:#a0ab9f;font-size:9px;line-height:14px}
+.field-kit .evidence-count{background:#eff5e9;border:1px solid #dfe9d8;color:#628458;border-radius:8px;font-size:12px}
+.field-kit .camera-cover{top:50%;transform:translateY(-50%);max-height:calc(100% - 24px);overflow-y:auto;background:#f9fbf4f0;border-radius:12px}
+.field-kit .camera-cover-copy{font-size:11px}.field-kit .camera-cover-actions>button{font-size:11px;min-height:32px;padding:6px 3px}
+.field-kit .recovery-entry{position:relative;inset:auto;margin:8px 0;color:#7b8f74}
+.field-kit .capture-observation-card{margin:10px 0;background:#f6f9f2;border:1px solid #e1e8da;border-radius:9px}
+.capture-split .capture-console{top:0;border-top:0;border-left:1px solid #dfe8dc}.capture-split .capture-tools-content{padding:24px 20px 16px}
+.capture-split .capture-footer{padding-top:12px}.capture-split .view-tags{top:20px;left:20px;right:20px}
+.camera-short.field-kit .capture-tools-content{padding-top:8px;padding-bottom:5px}.camera-short.field-kit .mode-caption{display:none}.camera-short.field-kit .shutter{width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px}.camera-short.field-kit .capture-row{padding-top:0}.camera-short.field-kit .capture-hint{font-size:8px;padding-top:3px;line-height:12px;min-height:12px}.camera-short.field-kit .capture-footer{padding-top:5px}.camera-short.field-kit .live-mode .segments>button{height:30px;min-height:30px;padding:5px 3px}
+.import-page,.review-page{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#294030}
+.import-page .title,.review-page .title{font-family:inherit;font-weight:600}.import-page .import-drop{background:#f7faf5;border:1px dashed #a9bfa1;border-radius:12px;min-height:100px}
+.import-page .segments{background:#f4f7f2;border:1px solid #e0e8dc;border-radius:10px}.import-page .segments>button.on{background:#fff;color:#336442;box-shadow:none}
+.review-page .review-photo{border-radius:9px}.review-page .recognition-card{border:1px solid #e1e9dd;border-radius:12px;background:#fff;box-shadow:none}
+
+.field-kit .capture-buffer-note{background:#f6f9f2;color:#7d9076;border:1px solid #e3ebdc;border-radius:8px}.field-kit .capture-buffer-note button{background:transparent;color:#507844;border-color:#d7e4ce}.field-kit .recovery-entry>text{color:#8c9d84}

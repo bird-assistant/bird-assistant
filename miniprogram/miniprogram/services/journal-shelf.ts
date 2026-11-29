@@ -1,8 +1,9 @@
 import {JournalDocument,journalContent,readJournals,validJournal,uid} from './journal-model';
 
+export const JOURNAL_PREVIEW_RENDERER='paper-0428';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
-export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;}
+export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;thumbnailRenderer?:string;}
 type Shelf={version:1;rows:ShelfRow[]};
 const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.ratio,createdAt:d.createdAt,updatedAt:d.updatedAt,
   cover:d.elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
@@ -32,7 +33,7 @@ export function readJournalPreview(id:string):JournalDocument|null{
 }
 export function saveJournalThumbnail(id:string,revision:string,path:string,height=0){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
-  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height}:item)});return true;
+  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:JOURNAL_PREVIEW_RENDERER}:item)});return true;
 }
 export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
@@ -41,7 +42,7 @@ export function discardThumbnail(path:string){
 export async function persistJournalThumbnail(temporary:string,id:string,revision:string){
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
-  const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'.png';
+  const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png';
   await new Promise<void>((resolve,reject)=>fs.saveFile({tempFilePath:temporary,filePath:path,success:()=>resolve(),fail:reject}));return path;
 }
 

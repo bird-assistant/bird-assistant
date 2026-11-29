@@ -30,7 +30,7 @@ test('the entire paper fits the measured gallery and preserves each supported as
 test('a neighboring paper turns continuously into the front position at the completed swipe',()=>{
  assert.equal(layout.journalDeckPose(1,-220,220),layout.journalDeckPose(0,0,220));
  assert.equal(layout.journalDeckPose(0,-220,220),layout.journalDeckPose(-1,0,220));
- assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(19deg\)/);
+ assert.match(layout.journalDeckPose(0,-110,220),/rotateY\(-19deg\)/);
 });
 test('folding during an unsaved edit preserves the document, selection, history and tool tab',t=>{
  const {p,resize}=page(t),doc=model.makeJournal(assets,'Keep my original');p.openDocument(doc,true);const selected=doc.elements.find(e=>e.type==='text');p.select(tap(selected.id));p.text({currentTarget:{dataset:{key:'text'}},detail:{value:'My newest edit'}});p.endTextEdit();
@@ -58,5 +58,5 @@ test('a stale preview cannot replace a newer editable revision or its cache dime
  const {storage}=page(t);storage.set(shelf.JOURNAL_SHELF_KEY,{version:1,rows:[{id:'one',title:'Keep',updatedAt:'2026-11-29',thumbnail:'old.png',revision:'new'}]});assert.equal(shelf.saveJournalThumbnail('one','old','stale.png',1440),false);assert.equal(shelf.readJournalShelf()[0].thumbnail,'old.png');assert.equal(shelf.saveJournalThumbnail('one','new','sharp.png',1200),true);assert.equal(shelf.readJournalShelf()[0].thumbnailHeight,1200);
 });
 test('wide focus uses the whole canvas window, Back restores its inspector, and folding restores phone tools',t=>{
- const {p,resize}=page(t);p.openDocument(model.makeJournal(assets,'Focus keeps my draft'),true);resize(1108,776);const before=structuredClone(p.data.doc),past=structuredClone(p._past);p.toggleEditorFocus();assert.equal(p.data.editorFocus,true);assert.equal(p.data.editorPaneWidth,1108);p.back();assert.equal(p.data.view,'editor');assert.equal(p.data.editorFocus,false);assert.ok(p.data.editorPaneWidth<1108);p.toggleEditorFocus();resize(390,844);assert.equal(p.data.editorFocus,false);assert.equal(p.data.editorPaneWidth,390);assert.deepEqual(p.data.doc,before);assert.deepEqual(p._past,past);assert.equal(p.data.dirty,true);
+ const {p,resize}=page(t);p.openDocument(model.makeJournal(assets,'Focus keeps my draft','4:3'),true);resize(1108,776);const before=structuredClone(p.data.doc),past=structuredClone(p._past);p.toggleEditorFocus();assert.equal(p.data.editorFocus,true);assert.equal(p.data.editorPaneWidth,1108);p.back();assert.equal(p.data.view,'editor');assert.equal(p.data.editorFocus,false);assert.ok(p.data.editorPaneWidth<1108);p.toggleEditorFocus();resize(390,844);assert.equal(p.data.editorFocus,false);assert.equal(p.data.editorPaneWidth,390);assert.deepEqual(p.data.doc,before);assert.deepEqual(p._past,past);assert.equal(p.data.dirty,true);
 });

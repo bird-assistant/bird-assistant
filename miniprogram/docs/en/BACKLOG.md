@@ -1,3 +1,25 @@
+# Current: 0.4.26 — map stabilization and reference-01 details
+
+29 November 2026. Continue on `feat/map-b-round-1`. [Source changes, actual previews, service dependency and checked Windows update](MAP-0.4.26.md) · [team draft PR 34](https://github.com/bird-assistant/bird-assistant/pull/34).
+
+The native map stays full-size, both panels follow a manual/automatic reopen preference, loading blocks/search arrow are removed, all locating uses the retained zoom and visible-map midpoint, short-window filters collapse, unfolded windows get proportional right overlays and a shared detail stack, and bird/observation pages use photos without colored backdrops. Client verification: 523 tests and template compilation. Community service: 28 tests and targeted Ruff checks.
+
+Next: native long-session review of search/filter/detail/back and map dragging, especially the reported click lock-up, then visual approval before journal. The selected-point publication fix is prepared but requires a business-service update; an old service is stopped before silently publishing another kilometre-shifted point. Existing approximate records are not retroactively made precise. No deployment or experience upload was performed. Current source-layout evidence is linked from the review.
+
+| ID | State / next action |
+| --- | --- |
+| R135 / R139 | Reference 01 now applied to planner plus species/observation pages; visual acceptance pending |
+| R136 | Full map and half/third shared right detail slot implemented; native fold/Back continuity pending |
+| R137 / R138 | Current available-window audit and collapsed short-window filters; physical device acceptance separate |
+| R140 | Stable full native map under changing overlays; gray loading gates and search arrow removed |
+| R141 | Manual/automatic panel reopen state and missing-end recovery tested; long-session native freeze remains open |
+| R142 | Preserved zoom and overlay-aware native center offset implemented; verify target position on native maps |
+| R143 | No image backdrops, photo-led details and planner hero edges implemented for review |
+| R144 | Selected-location server contract + client capability gate tested; deployment/old-post correction pending |
+| R145 | Choice-sheet caps, inner touch ownership and non-passive touch configuration; verify native inner scroll |
+
+---
+
 # Current: 0.4.25 — planner reference 01 implemented
 
 29 November 2026. Baguette selected **01** for the planner, species information and observation detail. The **planner is implemented first** in `feat/map-b-round-1`, linked by [team draft PR #34](https://github.com/bird-assistant/bird-assistant/pull/34). [Actual renders and checked Windows update](MAP-0.4.25.md). Package, startup and diagnostics agree on **0.4.25**.

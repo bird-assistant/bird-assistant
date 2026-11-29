@@ -3,8 +3,8 @@ import {previewMedia} from '../../services/native-ui';
 import {api} from '../../services/community';
 import {fieldCard,rememberFieldCard,guideTraits,GuideBird,GuidePhoto,picture,speciesPath} from '../../services/field-guide';
 Component({
-  properties:{variant:String,birdId:String,profile:{type:Object,value:null},compact:Boolean,hideHeading:Boolean},
-  observers:{'birdId,profile':function(){void this.loadBird();}},
+  properties:{variant:String,birdId:String,profile:{type:Object,value:null},compact:Boolean,hideHeading:Boolean,photoOnly:Boolean,factsOnly:Boolean,photoMaxHeight:{type:Number,value:340}},
+  observers:{photoMaxHeight(){this.fitPhoto();},'birdId,profile':function(){void this.loadBird();}},
   data:{bird:null as GuideBird|null,traits:[] as Array<{key:string;label:string;value:string}>,photo:null as GuidePhoto|null,src:'',busy:false,loading:true,photoLoaded:false,photoFailed:false,photoFetching:false,photoWidth:240,photoHeight:164,notice:'',_seq:0,_alive:true,_width:240,_iw:0,_ih:0,
     gallery:[] as Array<GuidePhoto & {url:string}>, photoIndex:0,_photoRequest:0},
   lifetimes:{attached(){this.data._alive=true;},ready(){this.measure();},detached(){this.data._alive=false;this.data._seq++;}},
@@ -14,7 +14,7 @@ Component({
       if(typeof wx.createSelectorQuery!=='function')return;
       wx.createSelectorQuery().in(this).select('.reference-box').boundingClientRect(rect=>{if(!this.data._alive)return;const box=rect as WechatMiniprogram.BoundingClientRectCallbackResult;if(box?.width){this.data._width=box.width;this.fitPhoto();}}).exec();
     },
-    fitPhoto(){const width=this.data._iw,height=this.data._ih;if(!width||!height)return;const h=Math.min(this.data.compact?164:340,this.data._width*height/width);this.setData({photoWidth:Math.round(h*width/height),photoHeight:Math.round(h)});},
+    fitPhoto(){const width=this.data._iw,height=this.data._ih;if(!width||!height)return;const h=Math.min(this.data.compact?164:this.data.photoMaxHeight,this.data._width*height/width);this.setData({photoWidth:Math.round(h*width/height),photoHeight:Math.round(h)});},
     loaded(event:WechatMiniprogram.CustomEvent<{width:number;height:number}>){if(event.currentTarget.dataset.src!==this.data.src)return;this.data._iw=event.detail.width;this.data._ih=event.detail.height;this.setData({photoLoaded:true,photoFailed:false});this.fitPhoto();this.measure();},
     failed(event:WechatMiniprogram.CustomEvent){if(event.currentTarget.dataset.src===this.data.src)this.setData({photoFailed:true,photoLoaded:false});},
     retryPhoto(){void this.loadPhoto(this.data.birdId,this.data._seq);},
@@ -40,8 +40,8 @@ Component({
         const photos=bird.guide.photos?.length?bird.guide.photos:(bird.guide.photo?[bird.guide.photo]:[]);
         const gallery=photos.map(photo=>({...photo,url:picture(id,photo.id)}));
         const photo=gallery[0]||null;
-        this.setData({bird,traits,gallery,photo,src:'',photoFetching:!!photo,loading:false});
-        if(photo)void this.loadPhoto(id,seq);
+        this.setData({bird,traits,gallery,photo,src:'',photoFetching:!!photo&&!this.data.factsOnly,loading:false});
+        if(photo&&!this.data.factsOnly)void this.loadPhoto(id,seq);
         wx.nextTick(()=>this.measure());
       }catch{if(seq===this.data._seq&&this.data._alive)this.setData({loading:false,notice:'资料加载失败，可重试。'});}
     },

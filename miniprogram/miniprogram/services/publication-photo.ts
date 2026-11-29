@@ -1,5 +1,5 @@
-import {businessOrigin} from '../../services/vision-network';
-import {jpegPreview,requestPhotoBytes} from '../../services/observation-photo';
+import {businessOrigin} from './vision-network';
+import {jpegPreview,requestPhotoBytes} from './observation-photo';
 
 /** Only public, server-redacted publication images. Never expose an upload or private file URL. */
 export function publishedPhotoUrl(value:string):string {

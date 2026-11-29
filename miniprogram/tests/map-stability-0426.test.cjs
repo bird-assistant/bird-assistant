@@ -1,0 +1,97 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const api=require('../.test-build/services/community.js');
+const {mapPanes,mapCenterOffset}=require('../.test-build/services/map-presentation.js');
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+function map(t,width=390,height=844){
+ let definition;global.Component=v=>definition=v;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+ const stored=new Map(),offsets=[],calls=[];const native={getScale:o=>o.success({scale:15.25}),getCenterLocation:o=>o.success({latitude:40,longitude:116.3}),getRegion:o=>o.success({southwest:{latitude:39.9,longitude:116.2},northeast:{latitude:40.1,longitude:116.4}}),setCenterOffset:o=>{offsets.push(o.offset);o.success?.();},moveToLocation:o=>{calls.push(o);o.complete?.();}};
+ global.wx={getWindowInfo:()=>({windowWidth:width,windowHeight:height,screenHeight:height,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),createMapContext:()=>native,getStorageSync:k=>stored.get(k),setStorageSync:(k,v)=>stored.set(k,v),hideKeyboard(){},nextTick:f=>f()};
+ const p={data:structuredClone(definition.data),...definition.methods,setData(v,done){Object.assign(this.data,v);done?.();},triggerEvent(){}};p.data._ready=true;p.resizeMap();t.after(()=>definition.lifetimes.detached.call(p));return {p,definition,offsets,calls,stored,native};
+}
+const event=(type='begin')=>({detail:{type,causedBy:'drag'}});
+const touch=y=>({touches:[{clientX:100,clientY:y}],changedTouches:[{clientX:100,clientY:y}]});
+test('the native map always fills the complete window, with half/third auxiliary slots only',()=>{
+ for(const [w,h]of [[280,180],[390,680],[690,540],[940,490],[1108,620]]){const p=mapPanes(w,h);assert.equal(p.nativeLeft,0);assert.equal(p.nativeWidth,w);assert.equal(p.nativeHeight,h);if(p.wide)assert.ok(Math.abs(p.drawerWidth-w/(w>=1000?3:2))<=.5);}
+ const source=readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(source,/left:0;width:100%;height:{{mapHeight}}px/);assert.doesNotMatch(source,/class="search-button"/);
+});
+test('preview automatic collapse is independent of loading, and only manual expansion reenables reopening',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};
+ for(let i=0;i<3;i++){p.moved(event());assert.equal(p.data.previewCollapsed,true);p.moved(event('end'));assert.equal(p.data.previewCollapsed,false);}
+ p.previewDragStart(touch(100));p.previewDragMove(touch(160));p.previewDragEnd(touch(160));assert.equal(p.data._restoreExpanded,false);
+ p.moved(event());p.moved(event('end'));assert.equal(p.data.previewCollapsed,true);
+ p.previewDragStart(touch(160));p.previewDragEnd(touch(100));assert.equal(p.data._restoreExpanded,true);assert.equal(p.data.previewCollapsed,false);
+ p.moved(event());p.moved(event('end'));assert.equal(p.data.previewCollapsed,false);
+});
+test('manual list collapse is a retained preference, including a late record response',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let resolve; t.mock.method(api,'api',()=>new Promise(r=>resolve=r));const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};p.data.listOpen=true;
+ const request=p.showRecords(false);p.recordDragStart(touch(100));p.recordDragMove(touch(180));p.recordDragEnd(touch(180));p.moved(event());p.moved(event('end'));resolve({items:[],total:0});await request;assert.equal(p.data.sheetCollapsed,true);assert.equal(p.data._restoreExpanded,false);
+ p.recordDragStart(touch(180));p.recordDragEnd(touch(100));assert.equal(p.data.sheetCollapsed,false);assert.equal(p.data._restoreExpanded,true);
+});
+test('a missing native end event releases moving state, while a still-active finger keeps the panel collapsed',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};
+ p.mapTouchStart();p.moved(event());t.mock.timers.tick(5000);assert.equal(p.data.mapMoving,true);p.mapTouchEnd();assert.equal(p.data.mapMoving,false);assert.equal(p.data.previewCollapsed,false);
+ p.moved(event());t.mock.timers.tick(1900);assert.equal(p.data._moving,false);assert.equal(p.data.mapMoving,false);assert.equal(p.data.previewCollapsed,false);
+});
+test('hide invalidates pending motion/overlay callbacks and repeated show/hide keeps filters operable',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});t.mock.method(api,'api',async()=>({clusters:[],total:0}));const {p,definition}=map(t);p.load=async()=>{};
+ for(let i=0;i<20;i++){p.openFilter({currentTarget:{dataset:{field:'period'}}});assert.equal(p.data.filterOpen,true);p.moved(event());definition.pageLifetimes.hide.call(p);t.mock.timers.tick(5000);assert.equal(p.data.nativeActive,false);assert.equal(p.data.filterOpen,false);assert.equal(p.data.mapMoving,false);definition.pageLifetimes.show.call(p);await settle();assert.equal(p.data.nativeActive,true);p.openFilter({currentTarget:{dataset:{field:'origin'}}});assert.equal(p.data.filterOpen,true);p.closeFilter();}
+});
+test('located coordinates occupy the midpoint between search and lower overlays without resizing the map',t=>{
+ const {p,offsets}=map(t);p.centerMap();const last=offsets.at(-1);const top=(p.data.compact?8:16)+p.data.toolbarHeight+12,bottom=26+p.data.dockHeight;assert.deepEqual(last,mapCenterOffset(390,p.data.fieldHeight,top,bottom));const count=offsets.length;p.centerMap();assert.equal(offsets.length,count);p.collapsePreview();assert.ok(offsets.at(-1)[1]>last[1]);assert.equal(p.data.nativeHeight,p.data.fieldHeight);
+});
+test('all cross-page map links preserve a fractional last zoom regardless of old caller scale hints',t=>{
+ const {stored}=map(t);stored.set('bird-assistant.map-view.v1',{version:1,latitude:40,longitude:116.3,scale:15.25});global.wx.switchTab=()=>{};
+ for(const scale of [11,14,17]){api.openMap({latitude:39.99,longitude:116.31},'bird','鸟种',1,{scale,precisionLabel:'作者所选位置'});const focus=api.takeMapFocus();assert.equal(focus.scale,15.25);assert.equal(focus.longitude,116.31);}
+});
+test('wide bird and observation details replace one slot and back restores the previous detail without touching map filters',t=>{
+ const {p}=map(t,1108,820);p.data.scope=1;p.data.period=3;p.openDetail('species','bird-a');p.openDetail('record','map-a');assert.equal(p.data.detailStack.length,2);assert.equal(p.data.detailScreen,'record');p.backDetail();assert.equal(p.data.detailId,'bird-a');p.closeDetail();assert.equal(p.data.detailId,'');assert.equal(p.data.scope,1);assert.equal(p.data.period,3);
+});
+test('wide observation details display private photo paths, release stale previews and retry public photos',async context=>{
+  let definition,finishPrivate;
+  global.Component=value=>{definition=value;};
+  const file=require.resolve('../.test-build/components/map-inspector/index.js');
+  delete require.cache[file];
+  require(file);
+  const panel={data:{...structuredClone(definition.data),screen:'record',recordId:'obs_private'},...definition.methods,
+    setData(values){Object.assign(this.data,values);}};
+  const image=api.community+'/publications/map_public/photo';
+  context.mock.method(api,'api',async path=>path.endsWith('/obs_private')?{visibility:'private',media:true}:{visibility:'public',image});
+  const release=context.mock.fn(),privatePreview={path:'wxfile://preview',release,inlinePreview:()=>'data:image/jpeg;base64,abcd'};
+  const privateRead=context.mock.method(api,'privatePhoto',async()=>privatePreview);
+  await panel.load();
+  assert.equal(panel.data.photo,privatePreview.path);
+  panel.photoFailed({detail:{src:panel.data.photo}});
+  assert.equal(panel.data.photo,privatePreview.inlinePreview());
+  privateRead.mock.mockImplementation(()=>new Promise(resolve=>{finishPrivate=resolve;}));
+  const pending=panel.load();
+  await settle();
+  panel.data.recordId='map_public';
+  await panel.load();
+  finishPrivate(privatePreview);
+  await pending;
+  assert.equal(release.mock.callCount(),2);
+  assert.equal(panel.data.photo,api.imageUrl(image));
+  const publication=require('../.test-build/services/publication-photo.js');
+  const publicRelease=context.mock.fn();
+  const publicRead=context.mock.method(publication,'readPublishedPhoto',async()=>({path:'blob:public',release:publicRelease}));
+  await panel.photoFailed({detail:{src:panel.data.photo}});
+  assert.deepEqual(publicRead.mock.calls[0].arguments,[image]);
+  assert.equal(panel.data.photo,'blob:public');
+  definition.lifetimes.detached.call(panel);
+  assert.equal(publicRelease.mock.callCount(),1);
+});
+function hubPage(){let definition;global.Page=v=>definition=v;const file=require.resolve('../.test-build/field/hub/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.data.draft={reference:'keep',species:'bird',point:{latitude:39.997513,longitude:116.329087,system:'GCJ-02'}};p.data.map=true;p.data.post=false;p._sighting='obs_keep';return p;}
+test('an old service cannot silently publish a displaced public location and the draft remains editable',async t=>{
+ const requests=[];t.mock.method(api,'api',async path=>{requests.push(path);return {postGallery:1};});const p=hubPage(),draft=p.data.draft;await p.prepare({currentTarget:{dataset:{}}});assert.match(p.data.error,/十公里/);assert.equal(p.data.preview,null);assert.equal(p.data.draft,draft);assert.equal(p.data.busy,false);assert.deepEqual(requests,[api.community+'/capabilities']);
+});
+test('a capable service receives explicit selected-location consent without rounding or changing the private point',async t=>{
+ const requests=[];t.mock.method(api,'api',async(path,method,body)=>{requests.push({path,method,body});return path.endsWith('/capabilities')?{mapSelectedLocation:1}:{id:'preview',display:{map:{locationPrecision:'selected',displayLocation:{latitude:39.997513,longitude:116.329087}}}};});const p=hubPage(),point=structuredClone(p.data.draft.point);await p.prepare({currentTarget:{dataset:{}}});assert.equal(p.data.error,'');assert.equal(requests.at(-1).body.location_precision,'selected');assert.deepEqual(p.data.draft.point,point);assert.match(p.data.previewLines[0],/所选位置/);assert.equal(p.data.busy,false);
+});
+test('a missing native GPS callback releases the locating button and permits a later attempt',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);let calls=0;global.wx.getLocation=()=>{calls++;return new Promise(()=>{});};const first=p.position();assert.equal(p.data.locating,true);t.mock.timers.tick(10000);await first;assert.equal(p.data.locating,false);const second=p.position();assert.equal(calls,2);t.mock.timers.tick(10000);await second;assert.equal(p.data.locating,false);
+});
+test('map operation always collapses a focused record list while retaining its row order',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};p.data.listOpen=true;p.data.recordFocusLocked=true;p.data.selected=[{id:'first'},{id:'focused'}];p.moved(event());assert.equal(p.data.sheetCollapsed,true);assert.equal(p.data.recordFocusLocked,true);p.moved(event('end'));assert.equal(p.data.sheetCollapsed,false);assert.deepEqual(p.data.selected.map(row=>row.id),['first','focused']);
+});

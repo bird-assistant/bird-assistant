@@ -1,4 +1,5 @@
 import {approximateRegion} from '../../services/region-label';
+import {readMapView} from '../../services/map-view';
 import {navigate} from '../../services/navigation';
 import {api,hub,key,openMap,sessionRevision,sessionState} from '../../services/community';
 import {beijingDate,beijingDateTime} from '../../services/observation-context';
@@ -14,7 +15,7 @@ const ranges = [10,30,80];
 const times = Array.from({length:24},(_,hour)=>String(hour).padStart(2,'0')+':00');
 
 Page({
-  data:{regionLabel:'',filterMaxBody:216,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
@@ -52,7 +53,7 @@ Page({
   async locate(){try{const point=await wx.getLocation({type:'gcj02'});this.setPoint(point,'我的位置附近');}
     catch{this.setData({error:'未取得定位，可以使用地图中心或手动选点。'});}},
   pick(){navigate({url:'/field/picker/index',events:{point:(point:Point&{name?:string;address?:string})=>this.setPoint(point,point.address||point.name||'手动选择的区域')}});},
-  openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.setData({filterMaxBody:180,calendarOpen:false,filterOpen:true,filterField:field,filterTitle:'选择出发区域',filterOptions:['使用我的位置','在地图选点'],filterSelected:-1});return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:field==='hour'?216:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},
+  openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.setData({filterMaxBody:270,calendarOpen:false,filterOpen:true,filterField:field,filterTitle:'选择出发区域',filterOptions:['使用我的位置','在地图选点'],filterSelected:-1});return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},
   closeCondition(){this.setData({filterOpen:false,calendarOpen:false});},
   chooseCondition(event:WechatMiniprogram.CustomEvent<{value:number}>){if(this.data.filterField==='origin'){this.closeCondition();if(event.detail.value===0)void this.locate();else if(event.detail.value===1)this.pick();return;}this.filters({currentTarget:{dataset:{field:this.data.filterField}},detail:{value:String(event.detail.value)}} as unknown as Input);this.closeCondition();},
   chooseDate(event:WechatMiniprogram.CustomEvent<{from:string}>){if(event.detail.from)this.filters({currentTarget:{dataset:{field:'date'}},detail:{value:event.detail.from}} as unknown as Input);this.closeCondition();},
@@ -106,10 +107,10 @@ Page({
   copySource(event:Tap){const url=event.currentTarget.dataset.url;if(typeof url==='string'&&url.startsWith('https://'))void wx.setClipboardData({data:url});},
   sources(){this.setData({sourcesOpen:!this.data.sourcesOpen});},
   externalMap(event:Tap){const stop=this.data.answer?.stops[Number(event.currentTarget.dataset.index)];
-    if(stop)wx.openLocation({...stop.point,name:stop.name+'（公开观测区域）',address:'约十公里的公开区域中心，并非照片的精确拍摄位置。',scale:11,fail:()=>this.setData({error:'位置未打开，可使用「羽迹地图」查看该区域。'})});},
+    if(stop)wx.openLocation({...stop.point,name:stop.name+'（公开观测区域）',address:'约十公里的公开区域中心，并非照片的精确拍摄位置。',scale:readMapView()?.scale??12,fail:()=>this.setData({error:'位置未打开，可使用「羽迹地图」查看该区域。'})});},
   park(event:Tap){const {index,source}=event.currentTarget.dataset;
     const park=source==='site'?this.data.answer?.stops[Number(index)]?.park:this.data.answer?.parks[Number(index)];
-    if(park)wx.openLocation({...park.point,name:park.name,scale:14,fail:()=>this.setData({error:'地点未打开，请稍后重试。'})});},
+    if(park)wx.openLocation({...park.point,name:park.name,scale:readMapView()?.scale??12,fail:()=>this.setData({error:'地点未打开，请稍后重试。'})});},
   bird(event:Tap){hub('species',event.currentTarget.dataset.id);},
   record(event:Tap){hub('record',event.currentTarget.dataset.id);}
 });

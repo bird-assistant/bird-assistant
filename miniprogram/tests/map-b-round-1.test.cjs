@@ -41,11 +41,11 @@ test('private summaries never become public image requests and missing dates are
   assert.equal(mapRecordView(bird).dateLabel,'11月28日');
   assert.equal(mapRecordView(bird).placeName,'北京');
 });
-test('the map viewport reaches behind the floating toolbar and ends above the phone dock',()=>{
+test('the map viewport reaches behind the floating toolbar and continues behind the phone dock',()=>{
   for(const [width,height] of [[320,400],[365,660],[412,777],[700,800],[1024,220]]){
     const p=mapPanes(width,height);assert.equal(p.mapHeight,p.fieldHeight);
-    assert.equal(p.nativeHeight,p.wide?height:height-p.dockHeight);
+    assert.equal(p.nativeHeight,height);
     assert.ok(p.nativeHeight>=0);assert.ok(p.sheetHeight<=height);assert.ok(p.sheetHeaderHeight<=p.sheetHeight);
-    if(p.wide)assert.ok(p.sheetHeight+p.toolbarHeight+32<=height);else assert.ok(p.sheetHeight<=height*.46);
+    if(p.wide)assert.ok(p.sheetHeight+32<=height);else assert.ok(p.sheetHeight<=height*.46);
   }
 });

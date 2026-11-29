@@ -1,0 +1,75 @@
+{
+  "note": "Available CSS window simulations; not native device certification.",
+  "profiles": [
+    {
+      "name": "iPhone 12/13 mini",
+      "width": 375,
+      "height": 812,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-mini"
+    },
+    {
+      "name": "HUAWEI Pura 80 Pro",
+      "width": 365,
+      "height": 814,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-80-pro"
+    },
+    {
+      "name": "HUAWEI Mate X6 inner",
+      "width": 717,
+      "height": 781,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-x6-inner"
+    },
+    {
+      "name": "Custom narrow boundary",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "source": "boundary test",
+      "id": "custom-narrow-boundary"
+    },
+    {
+      "id": "samsung-cover-narrow",
+      "name": "Samsung-style narrow cover window",
+      "width": 320,
+      "height": 780,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport"
+    },
+    {
+      "id": "samsung-fold-open",
+      "name": "Samsung-style unfolded window",
+      "width": 690,
+      "height": 790,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport"
+    },
+    {
+      "id": "huawei-trifold-three",
+      "name": "Huawei-style trifold expanded window",
+      "width": 1080,
+      "height": 820,
+      "dpr": 2,
+      "source": "Synthetic app-window scenario, not a measured hardware viewport"
+    },
+    {
+      "id": "pura-x-max-inner-window",
+      "label": "Pura X Max inner window simulation",
+      "width": 940,
+      "height": 666,
+      "safeBottom": 0
+    },
+    {
+      "id": "unfolded-compact-window",
+      "label": "Compact unfolded available window",
+      "width": 720,
+      "height": 540,
+      "safeBottom": 0
+    }
+  ]
+}

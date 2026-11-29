@@ -62,6 +62,7 @@ class GalleryImage(Input):
 
 
 class Preview(Input):
+    location_precision: Literal["approximate", "selected"] = "approximate"
     identification_help: bool = False
     species_tags: list[Key] = Field(default_factory=list, max_length=5)
     species: Key | None = None

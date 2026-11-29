@@ -79,7 +79,10 @@ def update_showcase(body: Showcase, database: DB, owner: Member):
 
 @router.post("/account/showcase/cover", status_code=201)
 def upload_cover(
-    file: UploadFile, layout: Annotated[str, Form(max_length=8192)], database: DB, owner: Member,
+    file: UploadFile,
+    layout: Annotated[str, Form(max_length=8192)],
+    database: DB,
+    owner: Member,
 ):
     try:
         settings = Showcase.model_validate_json(layout)
@@ -92,7 +95,8 @@ def upload_cover(
     with database.transaction() as db:
         db.execute(
             "INSERT INTO profile_covers VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET "
-            "version=excluded.version,jpeg=excluded.jpeg", (owner, version, jpeg),
+            "version=excluded.version,jpeg=excluded.jpeg",
+            (owner, version, jpeg),
         )
         return save_showcase(db, owner, settings.model_copy(update={"cover": None, "coverPhoto": version}))
 

@@ -60,7 +60,12 @@ def test_recorded_library_requires_enabled_species_and_public_records(field):
 
 def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(field):
     client, (author, reader, _), staff, _store = field
-    assert client.get(ROOT + "/capabilities").json() == {"postGallery": 1, "maxImages": 9, "maxJournals": 3}
+    assert client.get(ROOT + "/capabilities").json() == {
+        "mapSelectedLocation": 1,
+        "postGallery": 1,
+        "maxImages": 9,
+        "maxJournals": 3,
+    }
 
     def upload(color, who):
         data = BytesIO()
@@ -418,7 +423,9 @@ def test_album_cover_is_saved_atomically_and_respects_profile_access(field):
         image = BytesIO()
         Image.new("RGB", (40, 30), color).save(image, "PNG")
         return client.post(
-            endpoint + "/cover", headers=author, files={"file": ("bird.png", image.getvalue())},
+            endpoint + "/cover",
+            headers=author,
+            files={"file": ("bird.png", image.getvalue())},
             data={"layout": json.dumps(layout or {"tags": ["湿地观鸟"]})},
         )
 
@@ -1114,3 +1121,63 @@ def test_map_clusters_distinguish_the_owners_private_records_without_exposing_th
     ]
     assert other["total"] == 1
     assert all(group["visibility"] == "public" for group in other["clusters"])
+
+
+def test_selected_public_location_keeps_the_chosen_point_and_legacy_previews_stay_approximate(field):
+    client, (author, reader, _), staff, _store = field
+    species = client.get("/api/v1/species", params={"q": "树麻雀"}).json()["items"][0]["id"]
+    point = {"latitude": 39.997513, "longitude": 116.329087, "system": "GCJ-02"}
+    record = client.post(
+        OBS,
+        headers=author,
+        json={
+            "reference": "selected-location",
+            "species": species,
+            "point": point,
+            "place": "所选观鸟地点",
+            "date": "2026-11-29",
+        },
+    ).json()["id"]
+    assert client.get(ROOT + "/capabilities").json()["mapSelectedLocation"] == 1
+    selected = client.post(
+        ROOT + "/previews",
+        headers=author,
+        json={
+            "sighting": record,
+            "channels": ["map", "post"],
+            "location_precision": "selected",
+            "share_date": True,
+        },
+    ).json()
+    display = selected["display"]["map"]
+    expected = {"latitude": point["latitude"], "longitude": point["longitude"]}
+    assert display["displayLocation"] == expected
+    assert display["locationPrecision"] == "selected"
+    assert display["precisionLabel"] == "作者所选位置"
+    assert selected["display"]["post"]["displayLocation"] is None
+    publications = client.post(
+        ROOT + "/publications",
+        headers=author,
+        json={
+            "preview": selected["id"],
+        },
+    ).json()["items"]
+    for publication in publications:
+        assert client.post(
+            ROOT + "/moderation/" + publication["id"], headers=staff, json={"status": "approved"}
+        ).is_success
+    pin = next(item["id"] for item in publications if item["channel"] == "map")
+    assert client.get(MAP + "/" + pin, headers=reader).json()["displayLocation"] == expected
+    places = client.get("/api/v1/species/" + species + "/places").json()
+    assert places["items"][0]["displayLocation"] == expected
+    old = client.post(
+        ROOT + "/previews",
+        headers=author,
+        json={
+            "sighting": record,
+            "channels": ["map"],
+        },
+    ).json()["display"]["map"]
+    assert old["displayLocation"] == {"latitude": 40.0, "longitude": 116.3}
+    assert old["placeName"] == "约十公里范围"
+    assert "locationPrecision" not in old

@@ -2,7 +2,7 @@ import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../se
 import {previewMedia} from '../../services/native-ui';
 import {displayedDistance} from '../../services/map-ordering';
 import {acceptPickedMedia} from '../../services/media-import';
-import {readPublishedPhoto,savePublishedPhoto} from '../services/media-save';
+import {readPublishedPhoto,savePublishedPhoto} from '../../services/publication-photo';
 import {PostImage,postGallery,checkPostImages} from '../../services/post-media';
 import {cleanPhotoDetails,withPhotoDetails,withEmbeddedPhotoDetails,PhotoDetails} from '../../services/photo-details';
 import {forumReadStamp,rememberForumPost,patchForumPost,patchForumReaction} from '../../services/forum-state';
@@ -135,7 +135,7 @@ Page({
     this.setData({photo:image.image,recordPhotoLoading:false,photoFailed:false,displayResolution:'',photoInfo:photoInfo(image.camera),manualPhotoInfo:photoInfo(image.manualCamera,'作者填写')});
   },
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){this.setData({manualCamera:cleanPhotoDetails(event.detail),preview:null});},
-  mapChrome(){wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#f7f9fa',fail:()=>{}});},
+  mapChrome(){wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#ffffff',fail:()=>{}});},
   onResize(){this.fitRecordPhoto();},
   fitRecordPhoto(){const size=this._photoSize;if(!size)return;const available=Math.max(0,Math.min(this.data.mapDetail?680:620,wx.getWindowInfo().windowWidth)-(this.data.mapDetail?40:32));this.setData({photoHeight:Math.max(60,Math.min(420,available*size.height/size.width)),photoWidth:Math.min(available,420*size.width/size.height)});},
   releaseRecordPhoto(){this._recordPhoto?.release?.();this._recordPhoto=undefined;},
@@ -367,8 +367,8 @@ Page({
         if(original.id===record.ownedSighting&&original.visibility==='private'&&original.displayLocation){point=original.displayLocation;precise=true;}
       }
       if(!point){this.setData({notice:'这条观察没有记录拍摄位置。'});return;}
-      const label=locationRecord.precisionLabel||'约十公里公开区域';
-      openMap(point,'','所有鸟种',precise?2:1,{scale:precise?17:/一公里/.test(label)?13:11,precisionLabel:precise?'我的私人拍摄点':label+' · 非精确拍摄点'});
+      const label=locationRecord.precisionLabel||'公开位置（精度未注明）';
+      openMap(point,'','所有鸟种',precise?2:1,{scale:readMapView()?.scale??12,precisionLabel:precise?'我的私人拍摄点':label});
     }catch(error){if(token===this._mapGeneration&&!this._closed)this.setData({error:message(error)});}
     finally{if(token===this._mapGeneration&&!this._closed)this.setData({mapOpening:false});}
   },
@@ -429,16 +429,17 @@ Page({
         this._sighting=result.id;
       }
       if(privateOnly){this.setData({screen:'record',id:this._sighting,notice:'已保存到云端私人观察。'});await this.load();return;}
+      if(d.map){const capabilities=await api(community+'/capabilities');if(capabilities.mapSelectedLocation!==1)throw new Error('当前服务仍会把公开位置取整到约十公里，暂未发布。请团队更新位置服务后重试，草稿已保留。');}
       const preview=await api(community+'/previews','POST',{sighting:this._sighting||null,media:this._media||null,
-        ...(help?{identification_help:true}:{}),
+        ...(d.map?{location_precision:'selected'}:{}),...(help?{identification_help:true}:{}),
         ...(d.post&&d.speciesTags.length?{species_tags:d.speciesTags.map(tag=>tag.id)}:{}),
         ...(gallery?{gallery}:{}),external:d.sourceId||null,title:d.title,body:withPhotoDetails(!draft&&d.shareCamera?withEmbeddedPhotoDetails(d.body,this._cameraDetails):d.body,gallery?{}:d.manualCamera),anonymous:d.anonymous,share_camera:d.shareCamera,share_photo:d.sharePhoto,share_date:d.shareDate,
         channels:[...(d.post?['post']:[]),...(d.map?['map']:[])]});
       if(help&&!preview.display?.post?.identificationHelp)throw new Error('当前服务尚未支持求鉴定帖，请更新业务后端后重试。');
       if(d.post&&d.speciesTags.some(tag=>!preview.display?.post?.speciesTags?.some((saved:{id:string})=>saved.id===tag.id)))throw new Error('服务未保存所选鸟种标签，请更新业务后端后重试。');
       const previewLines=Object.keys(preview.display).map(channel=>{const row=preview.display[channel];
-        return [channel==='map'?'地图鸟讯':row.identificationHelp?'鸟种求鉴定':'讨论帖',row.publicName,row.title,row.body,row.date,row.sourceRecord?'附外部鸟讯来源卡':'',row.media?(gallery?'含'+gallery.length+'张图片':'含照片'):'无照片',
-          ...(row.speciesTags||[]).map((tag:{name:string})=>'#'+tag.name),...Object.values(row.camera||{}),row.displayLocation?'区域中心 '+row.displayLocation.latitude+', '+row.displayLocation.longitude:'隐藏位置'].filter(Boolean).join(' · ');});
+        return [channel==='map'?'地图鸟讯':row.identificationHelp?'鸟种求鉴定':'讨论帖',row.publicName,row.title,row.body,row.date,row.placeName,row.sourceRecord?'附外部鸟讯来源卡':'',row.media?(gallery?'含'+gallery.length+'张图片':'含照片'):'无照片',
+          ...(row.speciesTags||[]).map((tag:{name:string})=>'#'+tag.name),...Object.values(row.camera||{}),row.displayLocation?(row.locationPrecision==='selected'?'所选位置 ':'约略区域中心 ')+row.displayLocation.latitude+', '+row.displayLocation.longitude:'隐藏位置'].filter(Boolean).join(' · ');});
       if(!this._closed)this.setData({preview,previewLines});
     }catch(error){this.setData({error:message(error)});}finally{this.setData({busy:false});}
   },

@@ -103,10 +103,10 @@ test('optional camera settings survive a durable compose draft and the unchanged
   const post=require('../.test-build/services/forum.js').forumPost({body:request.body});assert.equal(post.body,'我的笔记');assert.equal(post.manualCamera.focusMode,'AF-C');assert.equal(post.embeddedCamera.iso,'1600');
   assert.equal(post.embeddedCamera.model,undefined);p.onUnload();fresh.onUnload();h.onUnload();
 });
-test('private map links request a close view while coarse public links keep their precision label',()=>{
+test('private and public links retain the last zoom and their precision labels',()=>{
   global.wx={...windowFake(),switchTab(){}};const h=page('field/hub');
-  h.data.record={visibility:'private',displayLocation:{latitude:39.991234,longitude:116.312345}};h.viewMap();const precise=service.takeMapFocus();assert.equal(precise.scale,17);assert.equal(precise.latitude,39.991234);assert.equal(precise.scope,2);
-  h.data.record={visibility:'public',precisionLabel:'约一公里公开网格',displayLocation:{latitude:39.99,longitude:116.31}};h.viewMap();const publicPoint=service.takeMapFocus();assert.equal(publicPoint.scale,13);assert.match(publicPoint.focusLabel,/非精确拍摄点/);
+  h.data.record={visibility:'private',displayLocation:{latitude:39.991234,longitude:116.312345}};h.viewMap();const precise=service.takeMapFocus();assert.equal(precise.scale,12);assert.equal(precise.latitude,39.991234);assert.equal(precise.scope,2);
+  h.data.record={visibility:'public',precisionLabel:'约一公里公开网格',displayLocation:{latitude:39.99,longitude:116.31}};h.viewMap();const publicPoint=service.takeMapFocus();assert.equal(publicPoint.scale,12);assert.match(publicPoint.focusLabel,/约一公里公开网格/);
 });
 test('a forum author can open the authorized original point and a hidden page cannot trigger a late map jump',async t=>{
   global.wx={...windowFake(),switchTab(){}};const pending=[];
@@ -114,7 +114,7 @@ test('a forum author can open the authorized original point and a hidden page ca
   const p=page('field/hub');p.data.record={ownedSighting:'obs_owner',displayLocation:{latitude:39.9,longitude:116.3},visibility:'public'};
   const first=p.viewMap();assert.equal(pending[0].path,'/api/v1/map/observations/obs_owner');
   pending[0].resolve({id:'obs_owner',visibility:'private',displayLocation:{latitude:39.991234,longitude:116.312345}});await first;
-  const focus=service.takeMapFocus();assert.equal(focus.scale,17);assert.equal(focus.latitude,39.991234);assert.equal(focus.scope,2);assert.equal(p.data.mapOpening,false);
+  const focus=service.takeMapFocus();assert.equal(focus.scale,12);assert.equal(focus.latitude,39.991234);assert.equal(focus.scope,2);assert.equal(p.data.mapOpening,false);
   const late=p.viewMap();p.onHide();assert.equal(p.data.mapOpening,false);
   pending[1].resolve({id:'obs_owner',visibility:'private',displayLocation:{latitude:40,longitude:116}});await late;assert.equal(service.takeMapFocus(),null);p.onUnload();
 });

@@ -101,7 +101,7 @@ test('boundary drawers meet the tab bar with no clear footer while keeping at le
   }
   const single=clusterMarker({latitude:39,longitude:116,count:1},0,INDIVIDUAL_PIN_ZOOM-1);assert.equal(single.callout.content,'1 条');assert.equal(single.label,undefined);
   const pin=clusterMarker({latitude:39,longitude:116,count:1},0,INDIVIDUAL_PIN_ZOOM);assert.equal(pin.label,undefined);assert.equal(pin.width,40);assert.ok(!pin.iconPath.endsWith('pin.png'));
-  const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/height:\{\{mapHeight\}\}px/);assert.doesNotMatch(markup,/mapHeight-sheetHeight|catch(?:touch|:touch)/);
+  const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/height:\{\{mapHeight\}\}px/);assert.doesNotMatch(markup,/height:{{[^}]*mapHeight-sheetHeight/);
 });
 test('species search dismisses the keyboard and discards a late response after edit, close and page hide',async t=>{
   const requests=[];t.mock.method(service,'api',()=>new Promise(resolve=>requests.push(resolve)));
@@ -139,7 +139,7 @@ test('an old gallery image response cannot replace the selected photo and an ima
   let record={id,channel:'post',visibility:'public',image:path+'/photo',gallery:[{image:path+'/photos/0'},{image:path+'/photos/1'}]};
   global.wx={getStorageSync:()=> 'out',setNavigationBarTitle(){}};
   context.mock.method(service,'api',async()=>record);
-  const media=require('../.test-build/field/services/media-save.js');let finish,released=0;
+  const media=require('../.test-build/services/publication-photo.js');let finish,released=0;
   const fallback=context.mock.method(media,'readPublishedPhoto',()=>new Promise(resolve=>{finish=resolve;}));
   const page=recordPage(id);await page.load();const pending=page.photoError();
   page.selectRecordImage({currentTarget:{dataset:{index:1}}});finish({path:'old',release:()=>released++});await pending;

@@ -1,0 +1,23 @@
+{
+  "version": "0.4.26",
+  "render": "WXML/WXSS source projection",
+  "basemap": "illustration; not native SDK capture",
+  "nativeHardwareAcceptance": false,
+  "profiles": "../../testing/map-0426-review-windows.json",
+  "images": {
+    "map-loading.png": "mapBLoading-huawei-pura-80-pro.png",
+    "map-collapsed.png": "mapBPreviewCollapsed-huawei-pura-80-pro.png",
+    "map-records.png": "mapBRecords-huawei-pura-80-pro.png",
+    "species.png": "mapBird-huawei-pura-80-pro.png",
+    "observation.png": "mapRecord-huawei-pura-80-pro.png",
+    "pura-x-max-map.png": "mapBHome-pura-x-max-inner-window.png",
+    "pura-x-max-detail.png": "mapBInspectorBird-pura-x-max-inner-window.png",
+    "trifold-detail.png": "mapBInspectorBird-huawei-trifold-three.png",
+    "iphone-map.png": "mapBHome-iphone-12-13-mini.png",
+    "short-window.png": "mapBHome-custom-narrow-boundary.png",
+    "planner.png": "mapTripSetup-huawei-pura-80-pro.png",
+    "filter.png": "mapBScope-huawei-pura-80-pro.png",
+    "map-home.png": "mapBHome-huawei-pura-80-pro.png"
+  },
+  "photoFitting": "Rendered with compiled hub/guide/inspector fitting methods, using the fixture natural aspect ratio."
+}

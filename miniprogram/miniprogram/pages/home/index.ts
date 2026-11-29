@@ -21,7 +21,7 @@ Page({
   onLoad(){resetSheetDrag(this);installAdaptiveSheets(this,()=>this.data.sheet);const box=layout(),w=Math.max(box.width,box.height*.625);this.setData({height:box.height,viewportW:box.width,sheetHeight:Math.min(420,box.height*.65),worldW:w,worldH:w*1.6});this.updateMap();},
   onResize(){fitAdaptiveSheets(this);},
   onShow(){this.resetGesture();this.stopFlight();selectTab(this,0);},
-  onHide(){resetSheetDrag(this);this.resetGesture();this.stopFlight();this.closeSearch();},onUnload(){stopAdaptiveSheets(this);this.resetGesture();this.stopFlight();},
+  onHide(){this.setData({mapOverlay:false,filterOpen:false});resetSheetDrag(this);this.resetGesture();this.stopFlight();this.closeSearch();},onUnload(){stopAdaptiveSheets(this);this.resetGesture();this.stopFlight();},
   resetGesture(){this._gesture=null;},
   stopFlight(){
     if(this._flightTimer!==null){clearTimeout(this._flightTimer);this._flightTimer=null;}

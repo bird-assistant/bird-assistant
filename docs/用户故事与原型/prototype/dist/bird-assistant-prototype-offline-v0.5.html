@@ -69,6 +69,76 @@ form[data-form="profile"]>.button+.button{margin-top:10px}
 .reference-link{color:var(--forest);text-underline-offset:3px}
 .scenario-help{font-size:11px;line-height:1.8;color:#536d5d;margin:10px 0 0}
 @media(max-width:650px){.review .scenario-help{display:none}}
+
+/* v0.6: unified account, profile review and experience levels */
+.profile-id{flex:1;min-width:0}
+.profile-bio{font-size:13px;line-height:1.8;color:var(--sub);margin:14px 0 4px}
+.uid b,.uid-line,.uid-box{font-variant-numeric:tabular-nums}
+.uid b{letter-spacing:.5px}
+.pill.suspended{background:#fbe9e6;color:var(--red)}
+.uid-box{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f2f6ec;border:1px solid #dde6d6;border-radius:9px;padding:11px;font-size:15px;font-weight:600;letter-spacing:1px}
+.uid-box .tiny{font-weight:400;letter-spacing:normal;font-size:10px}
+.uid-line{font-size:22px;font-weight:600;letter-spacing:2px;color:var(--forest);margin:2px 0 6px!important}
+.level-card{border:1px solid #dce5d4;background:#fffef9;border-radius:14px;padding:14px;margin:14px 0}
+.level-card strong{font-size:13px}
+.xp-bar{height:8px;border-radius:5px;background:#e6eedd;overflow:hidden;margin:9px 0 7px}
+.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,#7d9c6b,#4d7a45);border-radius:5px;transition:width .2s ease}
+.badge-head{margin:20px 0 8px;font-size:14px}
+.badge-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.badge-chip{display:inline-flex;align-items:center;gap:5px;background:#edf3e5;border:1px solid #d9e5cf;border-radius:16px;padding:5px 10px;font-size:11px;color:#4c6c45}
+.badge-chip .icon{--icon-size:13px;color:#5d8052}
+.level-tag{display:inline-block;background:#e9f0e1;color:#4f6f49;border-radius:9px;padding:1px 6px;font-size:9px;margin-left:4px;line-height:1.6;vertical-align:1px}
+.badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 16px}
+.badge-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid #dfe7d8;background:#fffef9;border-radius:12px;padding:11px;min-height:112px}
+.badge-card .badge-mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e7efdd;color:#5d8052}
+.badge-card .badge-mark .icon{--icon-size:17px}
+.badge-card strong{font-size:12px}
+.badge-card.locked{opacity:.62;background:#f7f8f2}
+.badge-card.chosen{border:2px solid var(--forest);padding:10px;background:#f0f5e8}
+.level-list{display:grid;gap:6px;margin:8px 0 6px}
+.level-row{display:flex;align-items:center;gap:9px;font-size:12px;padding:9px 11px;border:1px solid #e1e8da;border-radius:10px;background:#fffef9}
+.level-row b{color:#4f6f49;font-size:11px;min-width:40px}
+.level-row em{margin-left:auto;font-style:normal;font-size:10px;color:var(--sub)}
+.level-row.current{border-color:#a9c39a;background:#eff5e7;font-weight:600}
+.text-button.inline{display:inline;padding:0;font-size:inherit}
+
+/* v0.7: persistent side rail, quick notes and daily quiz */
+.side-rail{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:7px;align-items:center}
+.rail-button{position:relative;width:44px;min-height:46px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fdfef9f5;border:1px solid #d7e1cf;border-radius:14px;box-shadow:0 3px 10px #243b3522;color:var(--forest);font-size:8px;line-height:1.15;letter-spacing:.2px}
+.rail-button .icon{--icon-size:18px}
+.rail-button:active{background:#ecf2e6}
+.quick-text{min-height:132px!important}
+.note-list{margin-top:12px}
+.note-card{border:1px solid #e1e8da;background:#fffef9;border-radius:12px;padding:12px 13px;margin:9px 0}
+.note-text{font-size:13px;line-height:1.75;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-meta{align-items:flex-end}
+.note-meta .text-button{color:var(--red);font-size:11px}
+.quiz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.quiz-stats div{background:#eff4e7;border-radius:12px;padding:10px 6px;text-align:center}
+.quiz-stats b{display:block;font-size:19px;font-weight:500;color:#436a3e}
+.quiz-stats span{font-size:10px;color:#74836a;display:block;margin-top:4px}
+.quiz-card h3{font-size:14px;line-height:1.7;margin:10px 0 12px}
+.quiz-options{display:grid;gap:8px}
+.quiz-option{display:flex;gap:9px;align-items:flex-start;text-align:left;background:#fffef9;border:1px solid #dce6d5;border-radius:11px;padding:11px;font-size:12px;line-height:1.6;min-height:44px;width:100%}
+.quiz-option.chosen{border:2px solid var(--forest);padding:10px;background:#f0f5e8}
+.quiz-option.correct{border-color:#7fa86c;background:#eef6e4}
+.quiz-option.wrong{border-color:#d9a79a;background:#fbeee9}
+.quiz-option:disabled{opacity:1;cursor:default}
+.quiz-letter{flex:0 0 20px;height:20px;border-radius:50%;background:#e9f0e1;color:#4f6f49;font-size:10px;display:grid;place-items:center;margin-top:1px}
+.quiz-option.chosen .quiz-letter{background:var(--forest);color:#fff}
+.quiz-option.correct .quiz-letter{background:#5f8a4f;color:#fff}
+.quiz-option.wrong .quiz-letter{background:#b2695a;color:#fff}
+.quiz-result{margin-top:12px;border-radius:11px;padding:11px 12px;font-size:12px;line-height:1.7}
+.quiz-result p{margin:4px 0 0}
+.quiz-result.ok{background:#eef6e4;border:1px solid #d5e6c6;color:#41613a}
+.quiz-result.no{background:#fbeee9;border:1px solid #eed6cd;color:#8a4a3d}
+.quiz-result strong{font-size:13px}
+
+/* v0.7 layout: reserve a right gutter so the side rail never covers controls */
+.pad{padding-right:56px}
+.map-sheet{padding-right:62px}
+.map-controls{right:64px}
+.map-summary{right:64px}
 </style>
 </head>
 <body>
@@ -78,11 +148,13 @@ form[data-form="profile"]>.button+.button{margin-top:10px}
       <div class="status"><b>09:41</b><span>▰ ▰ ▰</span></div>
       <header id="app-header" class="app-header"></header>
       <div id="app" class="app" tabindex="-1"></div>
+      <div id="side-rail" class="side-rail" aria-label="快捷入口"></div>
       <nav id="nav" class="nav" aria-label="主导航"></nav>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </section>
   </main>
   <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <input id="avatar-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
   <script>'use strict';
 
 const $ = s => document.querySelector(s);
@@ -103,7 +175,9 @@ const paths = {
   pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   heart:'M12 21S2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-10 13-10 13Z',
   clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v6l4 2',settings:'M9 3h6l1 4 4 2v6l-4 2-1 4H9l-1-4-4-2V9l4-2ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
-  close:'m6 6 12 12M6 18 18 6',check:'m4 12 5 5L20 6', sound:'M4 10h4l5-5v14l-5-5H4Zm12-2a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14'
+  close:'m6 6 12 12M6 18 18 6',check:'m4 12 5 5L20 6', sound:'M4 10h4l5-5v14l-5-5H4Zm12-2a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  note:'M4 3h10l6 6v12H4ZM14 3v6h6M8 13h8M8 17h5',
+  quiz:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9a2.5 2.5 0 1 1 3.8 2.2c-.8.4-1.3 1-1.3 1.9M12 17h.01'
 };
 function icon(n){return `<svg class="icon" data-icon="${n}" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]||paths.leaf}"/></svg>`;}
 function btn(label,action,kind='',attrs=''){return `<button type="button" class="button ${kind}" data-action="${action}" ${attrs}>${label}</button>`;}
@@ -127,8 +201,96 @@ function sp(code){return species[code]?L(species[code]):code || L(species.unreso
 function place(loc){return loc?L(places[loc.place])+ (loc.custom?T(' · 自选点',' · selected point'):''):T('未添加地点','Location not added');}
 function when(value){return value?esc(value.replace('T',' ')):T('观察时间未知','Observation time unknown');}
 function myName(){return S.profile.name || 'Baguette';}
-function author(obj){return obj.anonymous?T('匿名观鸟者','Anonymous observer'):obj.owner==='me'?myName():L(users[obj.owner]);}
 function observedSpecies(){return new Set(S.records.filter(r=>r.owner==='me'&&r.species!=='unresolved').map(r=>r.species)).size;}
+const levelSteps=[
+  {level:1,min:0,name:pair('观鸟新手','Birding novice')},
+  {level:2,min:100,name:pair('入门观察者','Apprentice observer')},
+  {level:3,min:300,name:pair('熟练观察者','Practised observer')},
+  {level:4,min:700,name:pair('资深观鸟者','Experienced birder')},
+  {level:5,min:1500,name:pair('鸟类观察专家','Birding specialist')},
+  {level:6,min:3000,name:pair('观鸟大师','Master birder')}
+];
+const demoAccounts={
+  lin:{uid:'7391042',level:4,bio:pair('沿着林间小径慢慢走，偏爱听声辨鸟。','Walks woodland paths slowly, identifying birds by ear.')},
+  mei:{uid:'6158307',level:3,bio:pair('正在练习先看体形，再看颜色。','Practising shape first, then colour.')},
+  yue:{uid:'5204168',level:2,bio:pair('周末去湖畔公园看水鸟。','Weekend waterbird watcher at Lakeside park.')}
+};
+const quizBank=[
+  {id:'q-cuckoo',q:pair('大杜鹃（布谷鸟）以哪种繁殖方式闻名？','What breeding behaviour is the common cuckoo known for?'),options:[pair('巢寄生，把卵产在其他鸟的巢中','Brood parasitism, laying eggs in nests of other birds'),pair('自己掘洞筑巢','Digging its own burrow nest'),pair('在水面搭建浮巢','Building a floating nest'),pair('由群体共同育雏','Raising chicks cooperatively')],answer:0,explain:pair('大杜鹃把卵产在别的鸟巢里，由宿主代为孵化和育雏。','Common cuckoos lay eggs in the nests of other birds, leaving incubation and rearing to the hosts.')},
+  {id:'q-order',q:pair('观察一只不熟悉的鸟时，较可靠的识别顺序是？','When watching an unfamiliar bird, which identification order is most reliable?'),options:[pair('只比对照片里的颜色','Compare colours in photos only'),pair('先看体形、姿态与行为，再看颜色和细节','Note shape, posture and behaviour first, then colour and detail'),pair('只听叫声就足够','Rely on the call alone'),pair('先数清羽毛数量','Count the feathers first')],answer:1,explain:pair('体形、姿态和行为受光线影响较小，先判断类群再看颜色细节更可靠。','Shape, posture and behaviour change less with light; grouping the bird first makes later colour details more reliable.')},
+  {id:'q-heron',q:pair('苍鹭细长尖锐的喙最适合做什么？','What does the long, pointed bill of a grey heron suit best?'),options:[pair('啄开坚果','Cracking nuts'),pair('在浅水中捕鱼','Catching fish in shallow water'),pair('吸食花蜜','Drinking nectar'),pair('撕开树皮','Tearing bark')],answer:1,explain:pair('苍鹭常在浅水静立，用长喙快速夹住鱼虾。','Grey herons stand still in shallow water and stab at fish and crustaceans with the long bill.')},
+  {id:'q-morning',q:pair('一天中许多鸟类最活跃、也最适合观鸟的时段通常是？','When are many birds most active and easiest to watch?'),options:[pair('正午','At noon'),pair('清晨','Early morning'),pair('午夜','At midnight'),pair('下午最热的时候','In the hottest afternoon')],answer:1,explain:pair('清晨鸟鸣与觅食活动最集中，光线也较柔和。','Dawn concentrates birdsong and foraging, and the light is softer.')},
+  {id:'q-migration',q:pair('候鸟长距离迁徙时主要依靠什么辨别方向？','What mainly guides migratory birds over long distances?'),options:[pair('只靠出生地的记忆','Memory of the birthplace alone'),pair('太阳、星辰与地磁等多种线索','Several cues such as the sun, stars and geomagnetic field'),pair('只靠气味','Smell alone'),pair('随气流任意漂流','Drifting with the wind')],answer:1,explain:pair('研究认为候鸟综合使用太阳、星辰、地磁和地形等多种线索。','Research suggests migrants combine the sun, stars, geomagnetic cues and landmarks.')},
+  {id:'q-nest',q:pair('遇到正在育雏的鸟巢，合适的做法是？','What is the right thing to do near a nest with chicks?'),options:[pair('靠近拍摄特写','Move close for close-up photos'),pair('保持距离并尽快离开','Keep your distance and move away'),pair('清理巢边枝叶','Clear branches around the nest'),pair('投喂食物吸引亲鸟','Offer food to attract the parents')],answer:1,explain:pair('干扰育雏可能导致弃巢，观鸟时应保持距离并缩短停留。','Disturbance can cause nest abandonment; keep distance and keep visits short.')},
+  {id:'q-wave',q:pair('观鸟时说的“鸟浪”通常指什么？','In birding, what is a “bird wave”?'),options:[pair('鸟群集体俯冲入水','A flock diving into water together'),pair('多种鸟组成的混合觅食群依次经过','A mixed-species foraging flock moving through'),pair('大风把鸟吹落地面','Strong wind grounding birds'),pair('夜间迁徙的鸟撞上建筑','Night migrants striking buildings')],answer:1,explain:pair('鸟浪是不同鸟种结成的混合群，沿林间依次觅食移动。','A bird wave is a mixed-species flock moving through the trees to forage.')},
+  {id:'q-beak',q:pair('鸟喙（嘴）的形状主要与什么有关？','What does bill shape mainly reflect?'),options:[pair('食性与取食方式','Diet and how it feeds'),pair('羽毛颜色','Plumage colour'),pair('迁徙距离','Migration distance'),pair('鸣叫音量','Call volume')],answer:0,explain:pair('细长的喙便于探入花中或泥里，粗短的喙适合咬开种子。','Slender bills probe flowers or mud, while stout bills crack seeds.')}
+];
+function dayKey(d=new Date()){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+function dayIndex(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);}
+function questionForDate(d){return quizBank[((dayIndex(d)%quizBank.length)+quizBank.length)%quizBank.length];}
+function todayQuestion(){return questionForDate(new Date());}
+function todayQuizAnswer(){return S.quiz.answers[dayKey()]||null;}
+function quizStats(){const v=Object.values(S.quiz.answers);return {days:v.length,correct:v.filter(a=>a.correct).length};}
+function nowStamp(d=new Date()){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+function noteText(n){return typeof n.text==='object'?L(n.text):String(n.text||'');}
+function seedDay(n){const d=new Date();d.setDate(d.getDate()-n);return d;}
+const badgeCatalog=[
+  {id:'first-note',name:pair('初次记录','First record'),hint:pair('保存第 1 条私人观察','Save your first private observation'),goal:1,count:()=>S.records.filter(r=>r.owner==='me').length},
+  {id:'sound-ear',name:pair('鸣声倾听','Listen for calls'),hint:pair('保存 1 条声音线索','Save one sound clue'),goal:1,count:()=>S.records.filter(r=>r.owner==='me'&&r.media?.kind==='sound').length},
+  {id:'five-notes',name:pair('五步足迹','Five footsteps'),hint:pair('保存 5 条私人观察','Save five private observations'),goal:5,count:()=>S.records.filter(r=>r.owner==='me').length},
+  {id:'three-species',name:pair('三类辨识','Three species'),hint:pair('标注 3 个不同鸟种','Identify three different species'),goal:3,count:()=>observedSpecies()},
+  {id:'collector',name:pair('收藏家','Collector'),hint:pair('收藏 3 条记录','Collect three records'),goal:3,count:()=>S.collect.size},
+  {id:'map-guide',name:pair('地图引路人','Map guide'),hint:pair('发布 1 条地图贡献','Publish one map contribution'),goal:1,count:()=>S.pins.filter(p=>p.owner==='me'&&p.available).length},
+  {id:'community-voice',name:pair('社区分享者','Community voice'),hint:pair('发布 1 篇帖子或回复','Publish a post or reply'),goal:1,count:()=>S.posts.filter(p=>p.owner==='me'&&p.available).length+S.posts.reduce((n,p)=>n+p.replies.filter(r=>r.owner==='me').length,0)},
+  {id:'garden-green',name:pair('庭院常青','Evergreen garden'),hint:pair('达到 Lv.4','Reach Lv.4'),goal:4,count:()=>currentLevel().level},
+  {id:'quiz-first',name:pair('每日一问','Daily quizzer'),hint:pair('累计参与 1 天每日问答','Join the daily quiz on one day'),goal:1,count:()=>quizStats().days},
+  {id:'quiz-three',name:pair('三日不辍','Three-day quizzer'),hint:pair('累计参与 3 天每日问答','Join the daily quiz on three days'),goal:3,count:()=>quizStats().days},
+  {id:'quiz-five',name:pair('识鸟小达人','Bird quiz whiz'),hint:pair('累计答对 5 道每日问答','Answer five daily questions correctly'),goal:5,count:()=>quizStats().correct}
+];
+function xp(){
+  return 20+S.records.filter(r=>r.owner==='me').length*30+observedSpecies()*10
+    +S.records.filter(r=>r.owner==='me'&&r.media?.kind==='sound').length*15
+    +S.pins.filter(p=>p.owner==='me'&&p.available).length*20
+    +S.posts.filter(p=>p.owner==='me'&&p.available).length*25
+    +S.posts.reduce((n,p)=>n+p.replies.filter(r=>r.owner==='me').length,0)*10
+    +S.collect.size*5+quizStats().correct*10;
+}
+function currentLevel(total=xp()){
+  let step=levelSteps[0],next=levelSteps[1];
+  for(let i=0;i<levelSteps.length;i++)if(total>=levelSteps[i].min){step=levelSteps[i];next=levelSteps[i+1];}
+  return {...step,min:step.min,next:next?next.min:null,toNext:next?next.min-total:0,percent:next?Math.round((total-step.min)/(next.min-step.min)*100):100,total};
+}
+function levelFor(owner){
+  if(owner==='me')return currentLevel();
+  return levelSteps[(demoAccounts[owner]?.level||1)-1];
+}
+function communityIdentity(owner){
+  if(owner==='me'){
+    const hidden=S.account.moderation!=='approved'||!!S.account.suspended;
+    return {name:hidden?T('观鸟者','Observer'):myName(),avatar:hidden?null:S.profile.avatar,defaulted:hidden,level:currentLevel().level};
+  }
+  return {name:L(users[owner]),avatar:null,defaulted:false,level:demoAccounts[owner]?.level||1};
+}
+function avatarInner(owner){const id=communityIdentity(owner);return id.avatar?`<img src="${esc(id.avatar)}" alt="${esc(id.name)}">`:esc(id.name.slice(0,1));}
+function levelTag(owner){
+  const id=communityIdentity(owner);if(id.defaulted)return '';
+  const lv=levelFor(owner);
+  return `<span class="level-tag" title="${esc(L(lv.name))}">Lv.${lv.level}</span>`;
+}
+function author(obj){return obj.anonymous?T('匿名观鸟者','Anonymous observer'):obj.owner==='me'?communityIdentity('me').name:L(users[obj.owner]);}
+function earnedBadges(){return badgeCatalog.filter(b=>b.count()>=b.goal);}
+function myBadges(){
+  const earned=new Set(earnedBadges().map(b=>b.id));
+  return S.profile.badges.map(id=>badgeCatalog.find(b=>b.id===id)).filter(b=>b&&earned.has(b.id));
+}
+function communityPaused(){return !!S.account.suspended||S.account.moderation==='violation';}
+function moderationBanner(){
+  const m=S.account.moderation;
+  if(m==='approved')return '';
+  if(S.account.suspended)return `${note(m==='pending'?T('修改已提交重新审核。审核通过前，社区发布、回复与点赞仍暂停；通过后自动恢复。','Your edit is under review. Community posting, replies and likes stay paused until it is approved.'):T('资料被判定含有违规内容，社区发布、回复与点赞已暂停。请修改昵称、头像或简介并重新提交审核，通过后自动恢复。','Your profile was found to contain violating content, so posting, replies and likes in the community are paused. Edit your nickname, avatar or bio and resubmit; access resumes after approval.'),'error')}<div class="row"><button type="button" class="button small" data-action="edit-profile">${T('修改资料','Edit profile')}</button><button type="button" class="text-button" data-action="moderation">${T('审核详情','Review details')} ›</button></div>`;
+  if(m==='pending')return `${note(T('昵称、头像与个人简介正在审核（机器粗筛 → 人工复检）。审核完成前，社区中以默认头像和“观鸟者”显示你的内容。','Your nickname, avatar and bio are in review (automated screening, then human re-check). Until it completes, the community shows your content with a default avatar and “Observer”.'),'warm')}<div class="row"><button type="button" class="text-button" data-action="moderation">${T('查看审核状态','View review status')} ›</button></div>`;
+  return `${note(T('资料被判定含有违规内容，社区发布、回复与点赞已暂停。请修改昵称、头像或简介并重新提交审核，通过后自动恢复。','Your profile was found to contain violating content, so posting, replies and likes in the community are paused. Edit your nickname, avatar or bio and resubmit; access resumes after approval.'),'error')}<div class="row"><button type="button" class="button small" data-action="edit-profile">${T('修改资料','Edit profile')}</button><button type="button" class="text-button" data-action="moderation">${T('审核详情','Review details')} ›</button></div>`;
+}
 function initial(){
   const records=[
     {id:'a',owner:'lin',species:'sparrow',time:'2026-10-21T07:45',uploaded:'2026-10-21T08:10',location:{place:'lake',x:35,y:43,source:'selected'},weather:pair('晴，微风','Sunny, light breeze'),notes:pair('在湖边的灌木上停留。','Perched on a shrub by the lake.'),media:{kind:'photo',color:'#856b4b'},candidates:['sparrow','house']},
@@ -137,11 +299,20 @@ function initial(){
     {id:'d',owner:'me',species:'unresolved',time:'2026-10-19T06:50',uploaded:'2026-10-19T07:05',location:null,weather:'',notes:pair('录下了线索，之后再核对。','Keep the clue and review it later.'),media:{kind:'sound',duration:3},candidates:['cuckoo','tit']}
   ];
   const publicPart=r=>({sourceId:r.id,owner:r.owner,species:r.species,time:r.time,location:clone(r.location),media:clone(r.media),notes:clone(r.notes),weather:clone(r.weather),anonymous:false,available:true});
+  const seedFirst=seedDay(1),seedSecond=seedDay(2),seedQuizFirst=questionForDate(seedFirst),seedQuizSecond=questionForDate(seedSecond);
   return {view:{name:'home'},history:[],tab:'home',records,pins:[{id:'pin-a',...publicPart(records[0])},{id:'pin-b',...publicPart(records[1])}],
     posts:[{id:'post-a',owner:'mei',title:pair('辨认一只鸟时，你会先看哪里？','What do you notice first when identifying a bird?'),body:pair('我正在练习先观察体形，再看颜色。大家觉得哪些特征最有帮助？','I am learning to notice shape before colour. Which features help you most?'),attachment:publicPart(records[0]),available:true,replies:[{owner:'lin',body:pair('可以先留意大小、嘴形和姿态。','Start with size, beak shape and posture.')}],likes:12}],
     collect:new Set(['c']),bookmarks:new Set(),likes:new Set(),friends:{lin:'friends',mei:'incoming',yue:'none'},
     map:{x:0,y:0,z:1,filter:'all',date:'all',species:'all',query:'',sheet:null,place:'lake'},collection:'mine',
-    profile:{name:'Baguette',avatar:null},preferences:{anonymous:false},forms:{},dirty:new Set(),scenario:'normal',dialog:null,analysisToken:0,saveBusy:false,
+    notes:[
+      {id:'note-a',text:pair('湖畔公园的柳树上，两只白头鹎在互相追逐。','Two light-vented bulbuls chased each other in a willow at Lakeside park.'),created:nowStamp(new Date(Date.now()-2*3600*1000)),place:'lake'},
+      {id:'note-b',text:pair('明早想再去听一次杜鹃的叫声。','Try listening for the cuckoo again tomorrow morning.'),created:nowStamp(seedFirst),place:null}
+    ],
+    quiz:{answers:{
+      [dayKey(seedFirst)]:{id:seedQuizFirst.id,choice:seedQuizFirst.answer,correct:true,day:dayKey(seedFirst)},
+      [dayKey(seedSecond)]:{id:seedQuizSecond.id,choice:(seedQuizSecond.answer+1)%seedQuizSecond.options.length,correct:false,day:dayKey(seedSecond)}
+    }},
+    profile:{name:'Baguette',avatar:null,bio:'喜欢在城市公园与湿地间慢慢走，用照片和声音记下每一次相遇。',badges:['first-note','sound-ear']},account:{uid:'4827315',moderation:'approved',suspended:false,reason:'',submitted:null,createdAt:'2026-10-01'},reports:[],preferences:{anonymous:false},forms:{},dirty:new Set(),scenario:'normal',dialog:null,analysisToken:0,saveBusy:false,
     input:null,sound:{recording:false,duration:0,ready:false},selected:'unresolved'};
 }
 function reset(){clearTimeout(analysisTimer);clearInterval(audioTimer);clearTimeout(toastTimer);$('#toast').classList.remove('show');$('#toast').textContent='';S=initial();sequence=0;render();}
@@ -164,7 +335,18 @@ function requestLeave(target){
 }
 function finishLeave(target){
   if(target?.tab)return goTab(target.tab);
+  if(target?.name){const previous=clone(S.view);S.view={name:target.name};S.dialog=null;S.history.push(previous);render();$('#app').scrollTop=0;return;}
   S.view=S.history.pop()||{name:S.tab};S.dialog=null;render();
+}
+function openShortcutPage(name){
+  if(S.dialog)S.dialog=null;
+  if(S.view.name===name){render();return;}
+  if(name==='quickNote'){if(!S.forms.note?.draftKept)S.forms.note={text:'',place:''};else delete S.forms.note.draftKept;}
+  if(S.dirty.has(S.view.name)){S.dialog={kind:'leave',target:{name}};render();return;}
+  push(name);
+}
+function renderSideRail(){
+  $('#side-rail').innerHTML=`<button type="button" class="rail-button" data-action="quick-note" aria-label="${T('我的随手记','My quick notes')}" title="${T('我的随手记','My quick notes')}">${icon('note')}<span>${T('随手记','Note')}</span></button>`;
 }
 function toast(text){clearTimeout(toastTimer);const node=$('#toast');node.textContent=text;node.classList.add('show');toastTimer=setTimeout(()=>node.classList.remove('show'),2800);}
 function source(id){return S.records.find(r=>r.id===id&&r.owner==='me');}
@@ -223,7 +405,7 @@ function errorMessage(code){
     publication_failed:pair('发布暂未完成，已保留表单。请稍后重试。','Publication failed. Your form is retained for retry.'),
     empty_post:pair('请写一点帖子内容，草稿仍然保留。','Write some post content; your draft remains available.'),
     post_failed:pair('发帖暂未完成。草稿和所选附件仍在，可重试。','Post failed. The draft and selected attachment are retained for retry.'),
-    empty_reply:pair('请输入回复内容','Enter a reply'),reply_failed:pair('回复发送失败，草稿已保留，可重试。','Reply failed. The draft is retained for retry.'),empty_name:pair('显示名称不能为空','Display name cannot be empty')
+    empty_reply:pair('请输入回复内容','Enter a reply'),reply_failed:pair('回复发送失败，草稿已保留，可重试。','Reply failed. The draft is retained for retry.'),empty_name:pair('显示名称不能为空','Display name cannot be empty'),long_name:pair('昵称最多 20 个字','Nicknames can be at most 20 characters'),long_bio:pair('个人简介最多 80 个字','Bios can be at most 80 characters'),missing_reason:pair('请选择举报原因','Choose a report reason'),community_paused:pair('社区发布、回复与点赞已暂停，请先修改资料并通过审核。','Community posting, replies and likes are paused. Edit your profile and pass review first.'),empty_note:pair('先写一点内容，再保存随手记。','Write something before saving the note.'),missing_choice:pair('请先选择一个答案','Choose an answer first')
   };
   return messages[code]?L(messages[code]):code;
 }
@@ -234,11 +416,13 @@ function bookmarkList(){
 function identifyPage(){
   return `<div class="pad"><div class="row between"><div class="eyebrow">${T('留意一声鸟鸣，一次停留','Notice a call, a fleeting encounter')}</div><button class="text-button" type="button" data-action="history">${T('识别与观察历史','Observation history')}</button></div><h1 class="page-title" style="margin-top:14px">${T('刚刚发现了什么？','What did you find?')}</h1><p class="sub">${T('拍下外观，或留下声音。暂时不知道鸟名，也可以先记录。','Keep a photograph or a sound. You can record it even when the species is uncertain.')}</p><div class="modes">${[['camera',T('相机','Camera'),T('拍摄一张示例照片','Capture a sample photo'),'camera'],['image',T('照片相册','Photo library'),T('选择本地照片或示例','Choose a local photo or sample'),'gallery'],['mic',T('鸟鸣录音','Bird sound'),T('录音与回听流程','Record and review a sound'),'sound'],['video',T('短视频','Short video'),T('候选功能，查看设计说明','Candidate feature; view the design'),'candidate-video']].map(([i,t,d,a])=>`<button class="mode ${a.startsWith('candidate')?'candidate-mode':''}" type="button" data-action="${a}">${icon(i)}<strong>${t}</strong><small>${d}</small></button>`).join('')}</div>${note(T('交互演示：图像与声音结果均为示例，没有连接识别模型。','Interaction demo: photo and audio results are examples; no recognition model is connected.'),'warm')}<button type="button" class="menu" data-action="candidate-live">${icon('scan')}${T('连续相机辅助识别','Continuous camera assistance')}<span class="end">${T('候选','Candidate')} ›</span></button><div class="section-title">${T('最近的私人记录','Recent private records')}</div>${S.records.filter(r=>r.owner==='me').slice(-2).reverse().map(r=>recordRow(r,'source')).join('')}</div>`;
 }
-function postCard(p){return `<article class="post"><div class="row"><button class="avatar" type="button" data-action="observer" data-id="${p.owner}" aria-label="${T('打开作者主页','Open author profile')}">${esc(author(p).slice(0,1))}</button><div><strong style="font-size:12px">${esc(author(p))}</strong><div class="tiny">${T('观鸟讨论 · 示例内容','Birding discussion · sample content')}</div></div></div><button class="post-open" type="button" data-action="post" data-id="${p.id}"><h3>${esc(L(p.title)||T('一次观察','An observation'))}</h3><p>${esc(L(p.body))}</p>${p.attachment?art(p.attachment.media):''}</button><div class="post-actions"><button type="button" class="${S.likes.has(p.id)?'on':''}" data-action="like" data-id="${p.id}">${icon('heart')}${p.likes+(S.likes.has(p.id)?1:0)}</button><button type="button" data-action="post" data-id="${p.id}">${icon('chat')}${p.replies.length} ${T('回复','replies')}</button><button type="button" class="${S.bookmarks.has('post:'+p.id)?'on':''}" data-action="bookmark-post" data-id="${p.id}">${icon('collection')}${S.bookmarks.has('post:'+p.id)?T('已保存','Saved'):T('保存','Save')}</button></div></article>`;}
-function communityPage(){return `<div class="pad"><div class="eyebrow">${T('发现，也可以一起分享','Discoveries are worth sharing')}</div><h1 class="page-title" style="margin-top:10px">${T('鸟友讨论','Discussion')}</h1><p class="sub">${T('一条鸟讯，一个问题，一段观察故事。','A sighting, a question, a story from the field.')}</p>${btn(T('＋ 写一篇帖子','＋ Write a post'),'new-post','secondary wide')}${S.posts.filter(p=>p.available).slice().reverse().map(postCard).join('')}</div>`;}
+function postCard(p){return `<article class="post"><div class="row"><button class="avatar" type="button" data-action="observer" data-id="${p.owner}" aria-label="${T('打开作者主页','Open author profile')}">${avatarInner(p.owner)}</button><div><strong style="font-size:12px">${esc(author(p))}</strong><div class="tiny">${T('观鸟讨论 · 示例内容','Birding discussion · sample content')}</div></div></div><button class="post-open" type="button" data-action="post" data-id="${p.id}"><h3>${esc(L(p.title)||T('一次观察','An observation'))}</h3><p>${esc(L(p.body))}</p>${p.attachment?art(p.attachment.media):''}</button><div class="post-actions"><button type="button" class="${S.likes.has(p.id)?'on':''}" data-action="like" data-id="${p.id}">${icon('heart')}${p.likes+(S.likes.has(p.id)?1:0)}</button><button type="button" data-action="post" data-id="${p.id}">${icon('chat')}${p.replies.length} ${T('回复','replies')}</button><button type="button" class="${S.bookmarks.has('post:'+p.id)?'on':''}" data-action="bookmark-post" data-id="${p.id}">${icon('collection')}${S.bookmarks.has('post:'+p.id)?T('已保存','Saved'):T('保存','Save')}</button></div></article>`;}
+function communityPage(){return `<div class="pad"><div class="eyebrow">${T('发现，也可以一起分享','Discoveries are worth sharing')}</div><h1 class="page-title" style="margin-top:10px">${T('鸟友讨论','Discussion')}</h1><p class="sub">${T('一条鸟讯，一个问题，一段观察故事。','A sighting, a question, a story from the field.')}</p>${moderationBanner()}${communityPaused()?'':btn(T('＋ 写一篇帖子','＋ Write a post'),'new-post','secondary wide')}${S.posts.filter(p=>p.available).slice().reverse().map(postCard).join('')}</div>`;}
 function profilePage(){
   const mine=S.records.filter(r=>r.owner==='me');
-  return `<div class="pad"><div class="row"><div class="avatar large">${S.profile.avatar?`<img src="${esc(S.profile.avatar)}" alt="${T('我的头像','My avatar')}">`:esc(myName().slice(0,1))}</div><div><h1 style="font-size:21px;margin:0 0 7px">${esc(myName())}</h1><span class="pill">${T('演示身份','Demo identity')}</span><button class="text-button" style="display:block;margin-top:4px" type="button" data-action="edit-profile">${T('编辑资料','Edit profile')}</button></div></div><div class="stats"><div><b>${mine.length}</b><span>${T('我的观察','My observations')}</span></div><div><b>${observedSpecies()}</b><span>${T('已标注鸟种','Selected species')}</span></div><div><b>${S.collect.size}</b><span>${T('收藏记录','Collected records')}</span></div></div><p class="tiny">${T('鸟种数按本人观察中已标注的鸟种去重，不含待鉴定记录与他人书签。','Species count deduplicates your selected species, excluding unresolved records and bookmarks of others.')}</p>${[['clock',T('观察与识别历史','Observation history'),'history'],['collection',T('我的收藏','My collection'),'my-collection'],['collection',T('保存的他人内容','Saved from others'),'saved'],['user',T('我的好友','Friends'),'friends'],['chat',T('私聊与群聊','Private and group chat'),'candidate-chat'],['leaf',T('徽章与成长','Badges and progress'),'candidate-badges'],['settings',T('设置与缓存','Settings and cache'),'settings']].map(([i,t,a])=>`<button type="button" class="menu" data-action="${a}">${icon(i)}${t}<span class="end">${a.startsWith('candidate')?T('候选','Candidate'):''} ›</span></button>`).join('')}${note(T('当前为会话内演示。刷新或重置会清除本次新增的记录与互动。','This is a session-only demonstration. Refreshing or resetting clears new records and interactions.'))}</div>`;
+  const lv=currentLevel(),badges=myBadges(),m=S.account.moderation;
+  const statePill=S.account.suspended?`<span class="pill suspended">${T('社区功能暂停','Community paused')}</span>`:m==='pending'?`<span class="pill pending">${T('资料审核中','Profile in review')}</span>`:m==='violation'?`<span class="pill suspended">${T('社区功能暂停','Community paused')}</span>`:`<span class="pill">${T('资料已通过审核','Profile approved')}</span>`;
+  return `<div class="pad"><div class="row"><div class="avatar large">${S.profile.avatar?`<img src="${esc(S.profile.avatar)}" alt="${T('我的头像','My avatar')}">`:esc(myName().slice(0,1))}</div><div class="profile-id"><h1 style="font-size:21px;margin:0 0 7px">${esc(myName())}</h1><div class="pills">${statePill}<span class="pill">Lv.${lv.level} ${esc(L(lv.name))}</span></div><p class="tiny uid">${T('鸟友号','Bird ID')} <b>${esc(S.account.uid)}</b> · ${T('系统生成，不可修改','System generated, not editable')}</p><button class="text-button" style="display:block;margin-top:4px" type="button" data-action="edit-profile">${T('编辑资料','Edit profile')}</button></div></div><p class="profile-bio">${esc(S.profile.bio||T('还没有个人简介。','No bio yet.'))}</p>${moderationBanner()}<div class="stats"><div><b>${mine.length}</b><span>${T('我的观察','My observations')}</span></div><div><b>${observedSpecies()}</b><span>${T('已标注鸟种','Selected species')}</span></div><div><b>${S.collect.size}</b><span>${T('收藏记录','Collected records')}</span></div></div><p class="tiny">${T('鸟种数按本人观察中已标注的鸟种去重，不含待鉴定记录与他人书签。','Species count deduplicates your selected species, excluding unresolved records and bookmarks of others.')}</p><div class="level-card"><div class="row between"><strong>Lv.${lv.level} · ${esc(L(lv.name))}</strong><span class="tiny">${lv.total} ${T('经验','XP')}</span></div><div class="xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lv.percent}"><i style="width:${lv.percent}%"></i></div><p class="tiny">${lv.next?`${T('距下一等级还需','Next level in')} ${lv.toNext} ${T('经验','XP')}`:T('已达到最高等级','Highest level reached')} · <button class="text-button inline" type="button" data-action="badges">${T('查看规则','View rules')}</button></p></div><div class="row between badge-head"><strong>${T('我的徽章','My badges')}</strong><button class="text-button" type="button" data-action="edit-badges">${T('编辑展示','Edit display')}</button></div><div class="badge-chips">${badges.length?badges.map(b=>`<span class="badge-chip">${icon('leaf')}${esc(L(b.name))}</span>`).join(''):`<span class="tiny">${T('尚未选择展示徽章。','No badges chosen for display yet.')}</span>`}</div>${[['note',T('我的随手记','My quick notes'),'notes'],['clock',T('观察与识别历史','Observation history'),'history'],['collection',T('我的收藏','My collection'),'my-collection'],['collection',T('保存的他人内容','Saved from others'),'saved'],['user',T('我的好友','Friends'),'friends'],['chat',T('私聊与群聊','Private and group chat'),'candidate-chat'],['quiz',T('每日观鸟问答','Daily bird quiz'),'quiz'],['leaf',T('徽章与成长','Badges and progress'),'badges'],['user',T('账号与鸟友号','Account and bird ID'),'account'],['settings',T('设置与缓存','Settings and cache'),'settings']].map(([i,t,a])=>`<button type="button" class="menu" data-action="${a}">${icon(i)}${t}<span class="end">${a.startsWith('candidate')?T('候选','Candidate'):a==='quiz'&&!todayQuizAnswer()?T('待回答','To answer'):''} ›</span></button>`).join('')}${note(T('当前为会话内演示。刷新或重置会清除本次新增的记录与互动。','This is a session-only demonstration. Refreshing or resetting clears new records and interactions.'))}</div>`;
 }
 
 function detailPage(){
@@ -332,7 +516,8 @@ function composePage(){
 function postPage(){
   const p=post(S.view.id);if(!p)return unavailable();
   const f=S.forms.reply||{body:''};S.forms.reply=f;
-  return `<div class="pad">${postCard(p)}${p.attachment?`<div class="snapshot"><h3>${T('关联观察','Attached observation')}</h3><p>${esc(sp(p.attachment.species))} · ${when(p.attachment.time)}</p>${p.attachment.location?`<p>${esc(place(p.attachment.location))}</p>`:''}${p.attachment.notes?`<p>${esc(L(p.attachment.notes))}</p>`:''}<p>${T('原观察者','Original observer')}: ${esc(author(p.attachment))}</p></div>`:''}${p.owner==='me'?`<div class="row">${btn(T('编辑帖子','Edit post'),'edit-post','secondary small',`data-id="${p.id}"`)}${btn(T('撤回帖子','Withdraw post'),'withdraw-post','danger small',`data-id="${p.id}"`)}</div>`:''}<div class="section-title">${T('回复','Replies')} · ${p.replies.length}</div>${p.replies.map(r=>`<div class="reply"><div class="tiny">${r.owner==='me'?esc(myName()):esc(L(users[r.owner]))}</div>${esc(L(r.body))}</div>`).join('')}<form data-form="reply">${textarea(T('写一条回复','Write a reply'),'body',f.body)}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('发送回复','Post reply'),'reply','secondary wide')}</form><p class="tiny">${T('讨论中的物种建议不会直接覆盖原作者的观察记录。','Species suggestions in replies do not automatically change the owner’s record.')}</p></div>`;
+  const replyForm=communityPaused()?`${note(T('资料审核未通过，社区回复已暂停。请先修改昵称、头像或简介并重新通过审核。','Community replies are paused until your profile passes review. Edit your nickname, avatar or bio and resubmit.'),'error')}${btn(T('修改资料','Edit profile'),'edit-profile','secondary wide')}`:`<form data-form="reply">${textarea(T('写一条回复','Write a reply'),'body',f.body)}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('发送回复','Post reply'),'reply','secondary wide')}</form>`;
+  return `<div class="pad">${postCard(p)}${p.attachment?`<div class="snapshot"><h3>${T('关联观察','Attached observation')}</h3><p>${esc(sp(p.attachment.species))} · ${when(p.attachment.time)}</p>${p.attachment.location?`<p>${esc(place(p.attachment.location))}</p>`:''}${p.attachment.notes?`<p>${esc(L(p.attachment.notes))}</p>`:''}<p>${T('原观察者','Original observer')}: ${esc(author(p.attachment))}</p></div>`:''}${p.owner==='me'?`<div class="row">${btn(T('编辑帖子','Edit post'),'edit-post','secondary small',`data-id="${p.id}"`)}${btn(T('撤回帖子','Withdraw post'),'withdraw-post','danger small',`data-id="${p.id}"`)}</div>`:''}<div class="section-title">${T('回复','Replies')} · ${p.replies.length}</div>${p.replies.map(r=>`<div class="reply"><div class="tiny">${esc(communityIdentity(r.owner).name)} ${levelTag(r.owner)}</div>${esc(L(r.body))}</div>`).join('')}${replyForm}<p class="tiny">${T('讨论中的物种建议不会直接覆盖原作者的观察记录。','Species suggestions in replies do not automatically change the owner’s record.')}</p></div>`;
 }
 function sharedCollectionPage(){
   const uid=S.view.id;
@@ -343,11 +528,51 @@ function sharedCollectionPage(){
 function speciesCollectionPage(){const code=S.view.id,rs=S.records.filter(r=>r.owner==='me'&&r.species===code&&S.collect.has(r.id));return `<div class="pad"><h1 class="page-title">${esc(sp(code))}</h1><p class="sub">${T('我的收藏 · 仅自己可见','My collection · private')} · ${rs.length} ${T('次观察','observations')}</p>${rs.map(r=>recordRow(r,'source')).join('')||empty(T('暂无收藏记录','No collected records'))}</div>`;}
 function observerPage(){
   const uid=S.view.id;if(uid==='me')return profilePage();
-  const state=S.friends[uid]||'none';
-  return `<div class="pad"><div class="row"><div class="avatar large">${esc(L(users[uid]).slice(0,1))}</div><div><h1 class="page-title">${esc(L(users[uid]))}</h1><span class="pill">${T('示例鸟友','Demo observer')}</span></div></div><p class="sub" style="margin-top:20px">${T('喜欢沿着小径慢慢走，留意身边的鸟。','Enjoys slow walks and noticing birds along the way.')}</p><div class="actions">${state==='friends'?btn(T('已是好友 · 移除关系','Friends · remove connection'),'friend-remove','quiet',`data-id="${uid}"`):state==='pending'?`${btn(T('好友申请待回应','Friend request pending'),'noop','secondary','disabled')}${btn(T('取消申请','Cancel request'),'friend-cancel','quiet',`data-id="${uid}"`)}`:state==='incoming'?`${btn(T('接受好友申请','Accept friend request'),'friend-accept','',`data-id="${uid}"`)}${btn(T('婉拒申请','Decline request'),'friend-decline','quiet',`data-id="${uid}"`)}`:btn(T('申请添加好友','Request friendship'),'friend-request','',`data-id="${uid}"`)}${btn(T('查看对方分享的收藏','View shared collection'),'shared-collection','secondary',`data-id="${uid}"`)}</div>${note(T('此处采用双向申请的候选规则，真实消息不会发送。好友关系不会自动公开私人记录。','This demonstrates a proposed mutual-request model. No real notifications are sent, and friendship does not expose private records.'))}</div>`;
+  const state=S.friends[uid]||'none',a=demoAccounts[uid]||{uid:'0000000',level:1,bio:pair('','')},lv=levelSteps[a.level-1];
+  return `<div class="pad"><div class="row"><div class="avatar large">${esc(L(users[uid]).slice(0,1))}</div><div><h1 class="page-title" style="margin:0 0 6px">${esc(L(users[uid]))}</h1><div class="pills"><span class="pill">Lv.${lv.level} ${esc(L(lv.name))}</span><span class="pill">${T('示例鸟友','Demo observer')}</span></div><p class="tiny uid">${T('鸟友号','Bird ID')} <b>${esc(a.uid)}</b></p></div></div><p class="profile-bio">${esc(L(a.bio))}</p><div class="actions">${state==='friends'?btn(T('已是好友 · 移除关系','Friends · remove connection'),'friend-remove','quiet',`data-id="${uid}"`):state==='pending'?`${btn(T('好友申请待回应','Friend request pending'),'noop','secondary','disabled')}${btn(T('取消申请','Cancel request'),'friend-cancel','quiet',`data-id="${uid}"`)}`:state==='incoming'?`${btn(T('接受好友申请','Accept friend request'),'friend-accept','',`data-id="${uid}"`)}${btn(T('婉拒申请','Decline request'),'friend-decline','quiet',`data-id="${uid}"`)}`:btn(T('申请添加好友','Request friendship'),'friend-request','',`data-id="${uid}"`)}${btn(T('查看对方分享的收藏','View shared collection'),'shared-collection','secondary',`data-id="${uid}"`)}${btn(T('举报资料','Report profile'),'report','quiet',`data-id="${uid}"`)}</div>${note(T('此处采用双向申请的候选规则，真实消息不会发送。好友关系不会自动公开私人记录。举报仅针对昵称、头像与简介。','This demonstrates a proposed mutual-request model. No real notifications are sent, and friendship does not expose private records. Reports cover the nickname, avatar and bio only.'))}</div>`;
 }
 function friendsPage(){return `<div class="pad"><h1 class="page-title">${T('我的好友与申请','Friends and requests')}</h1>${['lin','mei','yue'].map(uid=>`<button class="record" type="button" data-action="observer" data-id="${uid}"><div class="avatar">${esc(L(users[uid]).slice(0,1))}</div><div class="info"><strong>${esc(L(users[uid]))}</strong><p>${({friends:T('已是好友','Friends'),incoming:T('对方请求添加你','Incoming request'),pending:T('申请待回应','Request pending'),none:T('可以认识的新鸟友','Suggested observer')})[S.friends[uid]||'none']}</p></div>${icon('arrow')}</button>`).join('')}</div>`;}
-function editProfilePage(){const f=S.forms.profile||{name:myName(),avatar:S.profile.avatar};S.forms.profile=f;return `<div class="pad"><h1 class="page-title">${T('编辑个人资料','Edit my profile')}</h1><form data-form="profile">${field(T('显示名称','Display name'),'name',f.name)}<div class="field"><label>${T('示例头像','Sample avatar')}</label><div class="row"><div class="avatar large">${f.avatar?`<img src="${esc(f.avatar)}" alt="${T('头像预览','Avatar preview')}">`:esc((f.name||'B').slice(0,1))}</div>${btn(T('换一个示例头像','Change sample avatar'),'sample-avatar','secondary small')}</div></div>${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('保存资料','Save profile'),'save-profile','wide')}${btn(T('取消修改','Cancel changes'),'cancel-profile','quiet wide')}</form></div>`;}
+function editProfilePage(){const f=S.forms.profile||{name:myName(),avatar:S.profile.avatar,bio:S.profile.bio||''};S.forms.profile=f;return `<div class="pad"><h1 class="page-title">${T('编辑个人资料','Edit my profile')}</h1><form data-form="profile"><div class="field"><label>${T('鸟友号','Bird ID')}</label><div class="uid-box">${esc(S.account.uid)}<span class="tiny">${T('系统统一生成，不可编辑','System generated, not editable')}</span></div></div><div class="field"><label>${T('头像','Avatar')}</label><div class="row"><div class="avatar large">${f.avatar?`<img src="${esc(f.avatar)}" alt="${T('头像预览','Avatar preview')}">`:esc((f.name||'B').slice(0,1))}</div><div class="stack">${btn(T('上传头像','Upload avatar'),'upload-avatar','secondary small','data-form="profile"')}${btn(T('使用示例头像','Use sample avatar'),'sample-avatar','quiet small','data-form="profile"')}</div></div><small>${T('支持 JPG、PNG 或 WebP，2 MB 以内。头像与昵称、简介一起提交审核。','JPG, PNG or WebP up to 2 MB. The avatar is reviewed together with your nickname and bio.')}</small></div><div class="field"><label for="f-name">${T('昵称','Nickname')}</label><input id="f-name" name="name" type="text" maxlength="20" value="${esc(f.name)}"><small>${T('最多 20 个字，将提交审核。','Up to 20 characters; submitted for review.')}</small></div><div class="field"><label for="f-bio">${T('个人简介','Bio')}</label><textarea id="f-bio" name="bio" maxlength="80">${esc(f.bio)}</textarea><small>${T('最多 80 个字，将提交审核。','Up to 80 characters; submitted for review.')}</small></div>${note(T('保存后会先进行机器粗筛，再人工复检。审核完成前，社区中以默认头像和“观鸟者”显示你的内容；若内容违规，社区发布、回复与点赞将暂停，直至修改并通过审核。','Saving sends the profile to automated screening and then a human re-check. Until it completes, the community shows a default avatar and “Observer”. If content violates the rules, community posting, replies and likes are paused until it is edited and approved.'),'warm')}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('保存并提交审核','Save and submit for review'),'save-profile','wide')}${btn(T('取消修改','Cancel changes'),'cancel-profile','quiet wide')}</form></div>`;}
+function accountPage(){return `<div class="pad"><h1 class="page-title">${T('统一账号与鸟友号','Unified account and bird ID')}</h1><p class="sub">${T('本机观察与社区使用同一个账号，不再区分本机账号和社区账号。','Local observations and the community share one account; there is no separate community account.')}</p><div class="snapshot"><h3>${T('鸟友号','Bird ID')}</h3><p class="uid-line">${esc(S.account.uid)}</p><p>${T('由系统在注册时统一生成，为 7 位数字。鸟友号唯一且不可编辑，注册和编辑资料时都无需填写。','Generated by the system at registration as a seven-digit number. It is unique, cannot be edited, and is never entered during registration or profile editing.')}</p></div><div class="snapshot"><h3>${T('当前资料','Current profile')}</h3><p>${esc(myName())} · Lv.${currentLevel().level} ${esc(L(currentLevel().name))}</p><p>${esc(S.profile.bio||T('还没有个人简介。','No bio yet.'))}</p><p>${T('审核状态','Review status')}: ${reviewStatusText()}</p></div>${moderationBanner()}<div class="actions">${btn(T('编辑资料','Edit profile'),'edit-profile','secondary wide')}${btn(T('审核说明与演示','Review details and demo'),'moderation','quiet wide')}${btn(T('体验注册流程','Walk through registration'),'start-register','quiet wide')}</div>${note(T('注册演示会以新资料覆盖当前会话的演示账号，并生成新的鸟友号；已保存的观察与帖子仍留在本次会话。','The registration demo replaces the demo account in this session and generates a new bird ID; saved observations and posts remain in this session.'))}</div>`;}
+function reviewStatusText(){const m=S.account.moderation;return m==='pending'?(S.account.suspended?T('修改已提交，重新审核中；社区功能仍暂停','Edit submitted and under review; community remains paused'):T('机器粗筛与人工复检中','Automated screening and human re-check in progress')):m==='violation'?T('未通过审核，社区功能暂停','Not approved; community paused'):T('已通过审核','Approved');}
+function registerPage(){
+  const f=S.forms.register||{name:'',avatar:null,bio:''};S.forms.register=f;
+  return `<div class="pad"><h1 class="page-title">${T('注册统一账号','Create a unified account')}</h1><p class="sub">${T('一个账号同时用于本机观察与社区，不需要分别注册。','One account covers local observations and the community; no separate sign-up is needed.')}</p><form data-form="register"><div class="field"><label>${T('头像','Avatar')}</label><div class="row"><div class="avatar large">${f.avatar?`<img src="${esc(f.avatar)}" alt="${T('头像预览','Avatar preview')}">`:esc((f.name||T('观','O')).slice(0,1))}</div><div class="stack">${btn(T('上传头像','Upload avatar'),'upload-avatar','secondary small','data-form="register"')}${btn(T('使用示例头像','Use sample avatar'),'sample-avatar','quiet small','data-form="register"')}</div></div><small>${T('支持 JPG、PNG 或 WebP，2 MB 以内。','JPG, PNG or WebP up to 2 MB.')}</small></div><div class="field"><label for="f-name">${T('昵称','Nickname')}</label><input id="f-name" name="name" type="text" maxlength="20" value="${esc(f.name)}"><small>${T('最多 20 个字。注册时无需填写鸟友号，鸟友号将由系统生成。','Up to 20 characters. No bird ID is entered; the system generates it.')}</small></div><div class="field"><label for="f-bio">${T('个人简介（可选）','Bio (optional)')}</label><textarea id="f-bio" name="bio" maxlength="80">${esc(f.bio)}</textarea><small>${T('最多 80 个字。','Up to 80 characters.')}</small></div>${note(T('提交后会先进行机器粗筛，再人工复检。审核完成前，社区中以默认头像和“观鸟者”显示你的内容；若内容违规，社区发布、回复与点赞将暂停，直至修改并通过审核。','After submission, content goes through automated screening and then a human re-check. Until it completes, the community shows a default avatar and “Observer”. If content violates the rules, community posting, replies and likes are paused until it is edited and approved.'),'warm')}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('注册并提交审核','Register and submit for review'),'submit-register','wide')}${btn(T('取消','Cancel'),'cancel-register','quiet wide')}</form></div>`;
+}
+function moderationPage(){
+  const m=S.account.moderation,submitted=S.account.submitted;
+  const process=[[T('机器粗筛','Automated screening'),T('检查昵称、头像与简介中的明显违规内容。','Flags obvious violations in the nickname, avatar and bio.')],[T('人工复检','Human re-check'),T('对疑似内容与举报进行人工确认，减少误判。','A person confirms flagged content and reports to reduce mistakes.')]];
+  return `<div class="pad"><h1 class="page-title">${T('资料审核','Profile review')}</h1><p class="sub">${T('审核对象：昵称、头像与个人简介。鸟友号由系统生成，不参与审核。','In scope: nickname, avatar and bio. The system-generated bird ID is not reviewed.')}</p><div class="snapshot"><h3>${T('当前状态','Current status')}</h3><p><span class="pill ${m==='violation'?'suspended':m==='pending'?'pending':''}">${reviewStatusText()}</span></p>${m==='violation'&&S.account.reason?`<p>${T('原因','Reason')}: ${esc(S.account.reason)}</p>`:''}  <p>${T('社区显示','Community display')}: ${esc(communityIdentity('me').name)} · ${communityIdentity('me').avatar?T('自定义头像','Custom avatar'):T('默认头像','Default avatar')}</p></div><div class="section-title">${T('审核方式','How review works')}</div>${process.map(([title,body],i)=>`<div class="snapshot"><h3>${i+1}. ${title}</h3><p>${body}</p></div>`).join('')}${submitted?`<div class="snapshot"><h3>${T('本次提交的资料','Submitted profile')}</h3><p>${T('昵称','Nickname')}: ${esc(submitted.name)}</p><p>${T('简介','Bio')}: ${esc(submitted.bio||T('（空）','(empty)'))}</p></div>`:''}${m==='approved'?note(T('当前资料已通过审核，社区显示你的昵称和头像。','Your profile is approved; the community shows your nickname and avatar.')):''}${m==='pending'?note(S.account.suspended?T('修改已提交重新审核。审核通过前，社区发布、回复与点赞仍暂停。','Your edit is under review. Posting, replies and likes remain paused until it is approved.'):T('审核完成前，社区中以默认头像和“观鸟者”显示你的内容。你仍可浏览和记录，但社区中的发布与回复会以默认身份出现。','Until review completes, the community shows a default avatar and “Observer”. Browsing and recording stay available, while community posts and replies use the default identity.'),S.account.suspended?'error':'warm'):''}${m==='violation'?note(T('社区发布、回复与点赞已暂停。修改昵称、头像或简介并重新提交，通过审核后自动恢复。','Community posting, replies and likes are paused. Edit the nickname, avatar or bio and resubmit; access resumes after approval.'),'error'):''}<div class="snapshot"><h3>${T('演示控制','Demo controls')}</h3><p>${T('真实审核由机器粗筛与人工复检完成；以下按钮只用于查看状态流转。','Real review uses automated screening plus human re-check; these buttons only demonstrate state transitions.')}</p><div class="row">${btn(T('模拟审核通过','Simulate approval'),'moderation-pass','secondary small')}${btn(T('模拟判定违规','Simulate violation'),'moderation-fail','quiet small')}</div></div><div class="actions">${btn(T('修改资料','Edit profile'),'edit-profile')}${btn(T('账号与鸟友号','Account and bird ID'),'account','secondary')}</div></div>`;
+}
+function badgesPage(){
+  const f=S.forms.badges||{selected:[...S.profile.badges]};S.forms.badges=f;
+  const lv=currentLevel();
+  return `<div class="pad"><h1 class="page-title">${T('徽章与成长','Badges and progress')}</h1><p class="sub">${T('保留徽章系统，成长积分改为经验与等级。徽章记录你的观鸟足迹，等级由累计经验决定。','Badges remain, while growth points become experience and levels. Badges record your birding footprint; levels come from accumulated experience.')}</p><div class="level-card"><div class="row between"><strong>Lv.${lv.level} · ${esc(L(lv.name))}</strong><span class="tiny">${lv.total} ${T('经验','XP')}</span></div><div class="xp-bar"><i style="width:${lv.percent}%"></i></div><p class="tiny">${lv.next?`${T('距 Lv.','Next Lv.')}${lv.level+1} ${T('还需','in')} ${lv.toNext} ${T('经验','Experience')}`:T('已达到最高等级','Highest level reached')}</p></div><div class="section-title">${T('等级阶梯','Level ladder')}</div><div class="level-list">${levelSteps.map(s=>`<div class="level-row ${s.level===lv.level?'current':''}"><b>Lv.${s.level}</b><span>${esc(L(s.name))}</span><em>${s.min} ${T('经验','XP')}</em></div>`).join('')}</div><div class="snapshot"><h3>${T('经验规则（演示）','Experience rules (demo)')}</h3><p>${T('创建账号 +20；每条私人观察 +30；每个已标注鸟种 +10；每条声音线索 +15；每条地图贡献 +20；每篇帖子 +25；每条回复 +10；每条收藏 +5。经验按当前保留的内容计算；撤回公开内容或取消收藏后，对应经验不再计入。徽章不重复计经验。','Account +20; each private observation +30; each identified species +10; each sound clue +15; each map contribution +20; each post +25; each reply +10; each collected record +5. Experience reflects currently retained content; withdrawing public content or removing a collection stops counting that experience. Badges do not add extra experience.')}</p></div><div class="section-title">${T('徽章','Badges')}</div><p class="tiny">${T('可选择最多 3 枚已获得的徽章展示在个人资料。','Choose up to three earned badges to show on your profile.')}</p><div class="badge-grid">${badgeCatalog.map(b=>{const count=Math.min(b.count(),b.goal),earned=count>=b.goal,chosen=earned&&f.selected.includes(b.id);return `<button type="button" class="badge-card ${earned?'earned':'locked'} ${chosen?'chosen':''}" data-action="toggle-badge" data-id="${b.id}" ${earned?'':'disabled'}><span class="badge-mark">${icon('leaf')}</span><strong>${esc(L(b.name))}</strong><span class="tiny">${esc(L(b.hint))}</span><span class="tiny">${earned?T('已获得','Earned'):`${count}/${b.goal}`}${chosen?` · ${T('展示中','Shown')}`:''}</span></button>`;}).join('')}</div>${btn(T('保存展示徽章','Save displayed badges'),'save-badges','wide')}${btn(T('取消','Cancel'),'cancel-badges','quiet wide')}</div>`;
+}
+function noteCard(n,canDelete=true){
+  return `<article class="note-card"><p class="note-text">${esc(noteText(n))}</p><div class="row between note-meta"><span class="tiny">${when(n.created)}${n.place?` · ${esc(place({place:n.place}))}`:''}</span>${canDelete?`<button type="button" class="text-button" data-action="delete-note" data-id="${n.id}">${T('删除','Delete')}</button>`:''}</div></article>`;
+}
+function quickNotePage(){
+  const f=S.forms.note||{text:'',place:''};S.forms.note=f;
+  const recent=[...S.notes].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,2);
+  return `<div class="pad"><div class="row between"><h1 class="page-title" style="margin:0">${T('我的随手记','My quick notes')}</h1><span class="pill">${T('仅自己可见','Private')}</span></div><p class="sub">${T('想到就记：一句话、一个地点，或一条还没确认的线索。保存后会回到刚才的页面。','Jot it down: a sentence, a place, or a clue you have not confirmed. Saving returns to the page you came from.')}</p><form data-form="note"><div class="field"><label for="f-text">${T('记下此刻','What did you notice?')}</label><textarea id="f-text" name="text" class="quick-text" autofocus placeholder="${T('例如：湖边的柳树上，有两只白头鹎在追逐。','For example: two light-vented bulbuls chasing each other in a willow by the lake.')}">${esc(f.text||'')}</textarea></div>${select(T('地点（可选）','Place (optional)'),'place',[['',T('不添加地点','No place')],['lake',L(places.lake)],['wood',L(places.wood)]],f.place)}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('保存并返回','Save and return'),'save-note','wide')}${btn(T('保存并查看全部','Save and view all'),'save-note-list','secondary wide')}${btn(T('取消','Cancel'),'cancel-note','quiet wide')}</form>${note(T('随手记只保存在本机，不计入公开地图和社区，也不产生经验。','Quick notes stay on this device, are not published to the map or community, and earn no experience.'))}${recent.length?`<div class="row between section-title"><span>${T('最近记录','Recent notes')}</span><button class="text-button" type="button" data-action="notes">${T('全部','All')} ›</button></div>${recent.map(n=>noteCard(n,false)).join('')}`:''}</div>`;
+}
+function notesPage(){
+  const list=[...S.notes].sort((a,b)=>b.created.localeCompare(a.created));
+  return `<div class="pad"><div class="row between"><h1 class="page-title" style="margin:0">${T('我的随手记','My quick notes')}</h1><span class="pill">${T('仅自己可见','Private')}</span></div><p class="sub">${list.length?`${list.length} ${T('条记录，按时间倒序。','notes, newest first.')}`:T('还没有随手记。','No quick notes yet.')}</p>${btn(T('＋ 记一条随手记','＋ New quick note'),'quick-note','secondary wide')}<div class="note-list">${list.map(n=>noteCard(n)).join('')||empty(T('在任意页面点右侧的「随手记」按钮即可快速记下。','Use the Note button on the right edge of any screen to jot something down.'))}</div>${note(T('随手记不会被公开，也不计入观察统计与经验；需要长期保存的观察请走「即刻识别 → 私人记录」。','Quick notes are never published and do not count towards observation statistics or experience. Use Identify → private record for observations you want to keep.'))}</div>`;
+}
+function quizPage(){
+  const q=todayQuestion(),ans=todayQuizAnswer(),stats=quizStats(),f=S.forms.quiz||{choice:null};S.forms.quiz=f;
+  const chosen=ans?ans.choice:f.choice,answered=!!ans;
+  return `<div class="pad"><div class="row between"><h1 class="page-title" style="margin:0">${T('每日观鸟问答','Daily bird quiz')}</h1><span class="pill ${answered?'':'pending'}">${answered?T('今日已完成','Done today'):T('今日 1 题','1 question')}</span></div><p class="sub">${T('每天 1 题，答对 +10 经验；累计参与与答对次数还能解锁徽章。','One question a day. A correct answer earns 10 XP; cumulative participation and correct answers unlock badges.')}</p><div class="quiz-stats"><div><b>${stats.days}</b><span>${T('累计参与','Days joined')}</span></div><div><b>${stats.correct}</b><span>${T('累计答对','Correct')}</span></div><div><b>${stats.correct*10}</b><span>${T('问答经验','Quiz XP')}</span></div></div><div class="snapshot quiz-card"><div class="row between"><span class="pill">${T('今日题目','Question of the day')}</span><span class="tiny">${esc(dayKey())}</span></div><h3>${esc(L(q.q))}</h3><div class="quiz-options">${q.options.map((o,i)=>{const isChosen=chosen===i,isCorrect=answered&&i===q.answer,isWrong=answered&&isChosen&&i!==q.answer;return `<button type="button" class="quiz-option ${isCorrect?'correct':''} ${isWrong?'wrong':''} ${isChosen&&!answered?'chosen':''}" data-action="pick-answer" data-id="${i}" ${answered?'disabled':''} aria-pressed="${isChosen}"><span class="quiz-letter">${'ABCD'[i]}</span><span>${esc(L(o))}</span></button>`;}).join('')}</div>${answered?`<div class="quiz-result ${ans.correct?'ok':'no'}"><strong>${ans.correct?T('回答正确','Correct'):T('回答错误','Not quite')}</strong><p>${ans.correct?T('+10 经验已计入。','10 XP has been added.'):T('今天的机会已用完，明天再来。','The attempt is used; come back tomorrow.')}</p><p class="tiny">${esc(L(q.explain))}</p></div>`:`${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${btn(T('提交答案','Submit answer'),'submit-quiz','wide')}`}</div>${answered?'':note(T('每天只有 1 题，提交后当天不能重答。','There is only one question per day and no retry after submitting.'))}<div class="actions">${btn(T('查看徽章与经验','View badges and XP'),'badges','secondary wide')}${btn(T('我的随手记','My quick notes'),'notes','quiet wide')}</div></div>`;
+}
+function reportPage(){
+  const uid=S.view.id,a=demoAccounts[uid]||{uid:'',bio:pair('','')};
+  const f=S.forms.report||{field:'nickname',reason:'offensive',details:''};S.forms.report=f;
+  const fields=[['nickname',T('昵称','Nickname')],['avatar',T('头像','Avatar')],['bio',T('个人简介','Bio')]];
+  const reasons=[['offensive',T('不当或冒犯性内容','Offensive content')],['impersonation',T('冒充他人','Impersonation')],['spam',T('广告或骚扰','Spam or harassment')],['other',T('其他','Other')]];
+  return `<div class="pad"><h1 class="page-title">${T('举报资料','Report profile')}</h1><p class="sub">${T('可举报其他鸟友的昵称、头像或个人简介。举报会先经过机器粗筛，再进入人工复检。','Report another observer’s nickname, avatar or bio. Reports go through automated screening and then a human re-check.')}</p><div class="snapshot"><h3>${T('被举报的账号','Reported account')}</h3><p>${esc(L(users[uid]))} · ${T('鸟友号','Bird ID')} ${esc(a.uid)}</p><p>${esc(L(a.bio))}</p></div><form data-form="report">${select(T('举报内容','Content reported'),'field',fields,f.field)}${select(T('举报原因','Reason'),'reason',reasons,f.reason)}${textarea(T('补充说明（可选）','Details (optional)'),'details',f.details)}${f.error?`<div class="form-error" role="alert">${esc(errorMessage(f.error))}</div>`:''}${note(T('请勿在举报中填写他人的私人信息。演示不会发送真实举报。','Do not include anyone’s private information. This demo does not send a real report.'))}${btn(T('提交举报','Submit report'),'submit-report','wide')}${btn(T('取消','Cancel'),'cancel-report','quiet wide')}</form></div>`;
+}
 function settingsPage(){const f=S.forms.preferences||{anonymous:S.preferences.anonymous};S.forms.preferences=f;return `<div class="pad"><h1 class="page-title">${T('设置与缓存','Settings and cache')}</h1><form data-form="preferences">${check(T('今后地图发布默认匿名署名','Default future map contributions to anonymous attribution'),'anonymous',f.anonymous)}${btn(T('保存偏好','Save preference'),'save-preferences','secondary wide')}</form>${note(T('此偏好仅影响今后的发布表单，不会改写或撤回既有公开内容。','This affects future publication forms only. Existing public content is not changed or withdrawn.'))}<button type="button" class="menu" data-action="permissions">${icon('locate')}${T('定位与输入权限说明','Location and input permission guide')}<span class="end">›</span></button><button type="button" class="menu" data-action="cache">${icon('settings')}${T('缓存管理','Cache management')}<span class="end">›</span></button></div>`;}
 function cachePage(){return `<div class="pad"><h1 class="page-title">${T('管理可重新获取的缓存','Manage recoverable cache')}</h1>${note(T('本原型只演示确认流程，不删除设备文件。','This prototype only demonstrates the confirmation flow; it does not delete device files.'))}<div class="snapshot"><h3>${T('可清理内容（示例）','Disposable items (example)')}</h3><p>${T('可重新获取的缩略图与临时预览。','Recoverable thumbnails and temporary previews.')}</p><h3 style="margin-top:15px">${T('不会清理','Protected from clearing')}</h3><p>${T('仅存一份的原始照片、声音、私人观察和未同步资料。','Unique original images, sounds, private observations and unsynchronised files.')}</p></div>${btn(T('预览清理并确认','Review and confirm clearing'),'cache-confirm','secondary wide')}</div>`;}
 function permissionsPage(){return `<div class="pad"><h1 class="page-title">${T('权限与可选路径','Permissions and alternatives')}</h1>${note(T('本演示不请求真实定位、相机或麦克风权限。','This demonstration does not request real location, camera or microphone permissions.'))}<div class="snapshot"><h3>${T('未开启定位','Without location permission')}</h3><p>${T('仍然可以搜索示例地点、拖动地图，并手动选择观察位置。','Search example places, move the map and select an observation point manually.')}</p></div><div class="snapshot"><h3>${T('相机或麦克风不可用','Camera or microphone unavailable')}</h3><p>${T('照片可以改用相册；声音线索可稍后补录。已输入的内容保持可用。','Use the photo library instead of the camera, or add sound later. Entered content stays available.')}</p></div>${btn(T('手动浏览地图','Browse map manually'),'home-manual','secondary wide')}</div>`;}
@@ -372,6 +597,7 @@ function confirmPage(){
   const d=S.dialog;
   if(d.kind==='leave')return `<div class="pad"><h1 class="page-title">${T('保留刚才填写的内容？','Keep what you entered?')}</h1><p class="sub">${T('可以暂存这份演示草稿后离开，也可以丢弃本页修改。','Keep this session draft before leaving, or discard the changes on this page.')}</p><div class="actions">${btn(T('保留草稿并离开','Keep draft and leave'),'leave-keep')}${btn(T('丢弃修改并离开','Discard changes and leave'),'leave-discard','danger')}${btn(T('继续编辑','Continue editing'),'dialog-cancel','quiet')}</div></div>`;
   if(d.kind==='cache')return `<div class="pad"><h1 class="page-title">${T('确认清理缓存示例','Confirm example cache clearing')}</h1><p class="sub">${T('仅模拟清理可重新获取的预览缓存。原始资料和观察记录保留。','Only simulate clearing recoverable preview cache. Original evidence and observation records remain.')}</p><div class="actions">${btn(T('确认模拟清理','Confirm simulated clearing'),'cache-done')}${btn(T('取消','Cancel'),'dialog-cancel','quiet')}</div></div>`;
+  if(d.kind==='note')return `<div class="pad"><h1 class="page-title">${T('删除这条随手记？','Delete this quick note?')}</h1><p class="sub">${T('删除后无法恢复。观察记录、收藏与经验不受影响。','This cannot be undone. Observations, collections and experience are unaffected.')}</p><div class="actions">${btn(T('确认删除','Delete note'),'confirm-delete-note','danger')}${btn(T('保留','Keep it'),'dialog-cancel','quiet')}</div></div>`;
   return `<div class="pad"><h1 class="page-title">${d.kind==='pin'?T('撤回这条地图贡献？','Withdraw this map contribution?'):T('撤回这篇帖子？','Withdraw this post?')}</h1><p class="sub">${d.kind==='pin'?T('此地图副本将不再公开。私人原始记录与独立论坛帖子仍保留。','This map copy becomes unavailable. The private original and independent forum posts remain.'):T('此帖子将不再公开。私人原始记录与独立地图贡献仍保留。','This post becomes unavailable. The private original and independent map contributions remain.')}</p><div class="actions">${btn(T('确认撤回','Confirm withdrawal'),'withdraw-confirm','danger')}${btn(T('保留内容','Keep this content'),'dialog-cancel','quiet')}</div></div>`;
 }
 
@@ -395,13 +621,13 @@ function scenarioHelp(){
 }
 function reviewPanel(){
   const scenarioOptions=[['normal',T('正常示例流程','Normal sample flow')],['no-candidates',T('分析后无可靠候选','No reliable candidates')],['analysis-error',T('分析服务失败','Analysis service failure')],['save-error',T('私人保存失败','Private save failure')],['publish-error',T('发布或回复失败','Publication or reply failure')],['denied',T('权限不可用','Permission unavailable')],['source-conflict',T('来源建议分歧（示例）','Sources disagree (sample)')],['source-error',T('参考来源不可用（示例）','Reference unavailable (sample)')]];
-  return `<div class="mobile-label" style="display:none">${T('羽迹 · 交互演示','Bird Assistant · Prototype')}</div><div class="eyebrow">${T('软件工程课程项目','Software engineering project')}</div><h1>${T('羽迹','Bird Assistant')}<br><span style="font-size:.64em">${T('把每次发现留下来','Keep every encounter')}</span></h1><p class="description">${T('一个可以点击的手机竖屏原型。先探索，再记录。收藏与公开分享，由自己决定。','A clickable portrait prototype. Explore, record and decide separately what to collect or share.')}</p><div class="tools"><button type="button" data-action="lang" data-id="zh" class="${lang==='zh'?'selected':''}">中文</button><button type="button" data-action="lang" data-id="en" class="${lang==='en'?'selected':''}">English</button><button type="button" data-action="reset">${T('重置演示','Reset demo')}</button><button type="button" class="size-switch" data-action="compact">${compact?T('标准屏幕','Standard screen'):T('紧凑屏幕','Compact screen')}</button></div><h2 class="scenario-label">${T('评阅情景','Review scenario')}</h2><select id="scenario" aria-label="${T('评阅情景','Review scenario')}">${scenarioOptions.map(([v,t])=>`<option value="${v}" ${S.scenario===v?'selected':''}>${t}</option>`).join('')}</select><p class="scenario-help">${scenarioHelp()}</p><h2>${T('本次演示中的变化','Changes in this session')}</h2><div class="checklist"><div class="stat"><b>${S.records.filter(r=>r.owner==='me').length}</b>${T('私人观察','Private observations')}</div><div class="stat"><b>${S.pins.filter(p=>p.available).length}</b>${T('公开地图贡献','Public map contributions')}</div><div class="stat"><b>${S.posts.filter(p=>p.available).length}</b>${T('公开帖子','Public posts')}</div><div class="stat"><b>${observedSpecies()}</b>${T('本人已标注鸟种','My selected species')}</div></div><details id="story-details"><summary>${T('19 个故事入口与评阅提示','19 story entry points and review guide')}</summary><div class="story-list">${storyIndex.map(([id,title,target])=>`<button type="button" data-action="story-entry" data-id="${target}" data-story="${id}"><strong>${id}</strong> ${esc(L(title))}</button>`).join('')}</div></details><div class="review-mode">${T('建议依次体验：私人保存 → 加入收藏 → 地图发布 → 论坛发布 → 分别撤回。对照计数，检查它们是否保持独立。','Try private save → collection → map publication → forum publication → separate withdrawals. Compare the counts to check their independence.')}</div><p class="footnote">${T('示意地图、合成示例声音、模拟识别和演示身份。数据仅在本次会话保留。没有真实账号服务或对外消息。','Illustrative map, synthetic sample sound, simulated identification and demo identity. Data lives only in this session. No real account service or outbound messages.')}<br>${T('团队提交用中文，英文副本保持同一组故事编号。','The team copy uses Chinese; the English copy keeps the same story IDs.')}<br><a class="download-link" href="bird-assistant-prototype-offline-v0.5.html" download>${T('下载离线原型','Download the offline prototype')}</a></p>`;
+  return `<div class="mobile-label" style="display:none">${T('羽迹 · 交互演示','Bird Assistant · Prototype')}</div><div class="eyebrow">${T('软件工程课程项目','Software engineering project')}</div><h1>${T('羽迹','Bird Assistant')}<br><span style="font-size:.64em">${T('把每次发现留下来','Keep every encounter')}</span></h1><p class="description">${T('一个可以点击的手机竖屏原型。先探索，再记录。收藏与公开分享，由自己决定。','A clickable portrait prototype. Explore, record and decide separately what to collect or share.')}</p><div class="tools"><button type="button" data-action="lang" data-id="zh" class="${lang==='zh'?'selected':''}">中文</button><button type="button" data-action="lang" data-id="en" class="${lang==='en'?'selected':''}">English</button><button type="button" data-action="reset">${T('重置演示','Reset demo')}</button><button type="button" class="size-switch" data-action="compact">${compact?T('标准屏幕','Standard screen'):T('紧凑屏幕','Compact screen')}</button></div><h2 class="scenario-label">${T('评阅情景','Review scenario')}</h2><select id="scenario" aria-label="${T('评阅情景','Review scenario')}">${scenarioOptions.map(([v,t])=>`<option value="${v}" ${S.scenario===v?'selected':''}>${t}</option>`).join('')}</select><p class="scenario-help">${scenarioHelp()}</p><h2>${T('本次演示中的变化','Changes in this session')}</h2><div class="checklist"><div class="stat"><b>${S.records.filter(r=>r.owner==='me').length}</b>${T('私人观察','Private observations')}</div><div class="stat"><b>${S.pins.filter(p=>p.available).length}</b>${T('公开地图贡献','Public map contributions')}</div><div class="stat"><b>${S.posts.filter(p=>p.available).length}</b>${T('公开帖子','Public posts')}</div><div class="stat"><b>${observedSpecies()}</b>${T('本人已标注鸟种','My selected species')}</div><div class="stat"><b>${S.notes.length}</b>${T('我的随手记','My quick notes')}</div><div class="stat"><b>${todayQuizAnswer()?'✓':'—'}</b>${T('今日问答','Daily quiz')}</div></div><details id="story-details"><summary>${T('19 个故事入口与评阅提示','19 story entry points and review guide')}</summary><div class="story-list">${storyIndex.map(([id,title,target])=>`<button type="button" data-action="story-entry" data-id="${target}" data-story="${id}"><strong>${id}</strong> ${esc(L(title))}</button>`).join('')}</div></details><div class="review-mode">${T('建议依次体验：私人保存 → 加入收藏 → 地图发布 → 论坛发布 → 分别撤回。对照计数，检查它们是否保持独立。','Try private save → collection → map publication → forum publication → separate withdrawals. Compare the counts to check their independence.')}</div><p class="footnote">${T('示意地图、合成示例声音、模拟识别和演示身份。数据仅在本次会话保留。没有真实账号服务或对外消息。','Illustrative map, synthetic sample sound, simulated identification and demo identity. Data lives only in this session. No real account service or outbound messages.')}<br>${T('团队提交用中文，英文副本保持同一组故事编号。','The team copy uses Chinese; the English copy keeps the same story IDs.')}<br><a class="download-link" href="bird-assistant-prototype-offline-v0.5.html" download>${T('下载离线原型','Download the offline prototype')}</a></p>`;
 }
-const pageTitles={home:()=>T('首页','Home'),collection:()=>T('收藏','Collection'),identify:()=>T('即刻识别','Identify'),community:()=>T('讨论','Discussion'),profile:()=>T('我的','Profile'),history:()=>T('观察历史','History'),record:()=>T('观察详情','Observation'),camera:()=>T('相机','Camera'),gallery:()=>T('选择照片','Photo library'),photo:()=>T('照片预览','Photo preview'),sound:()=>T('鸟鸣录音','Bird sound'),analysis:()=>T('分析','Analysis'),candidates:()=>T('复核候选','Review candidates'),comparison:()=>T('比较线索','Compare evidence'),save:()=>T('私人记录','Private record'),location:()=>T('确认位置','Confirm location'),publish:()=>T('地图发布','Map publication'),compose:()=>T('写帖子','Compose post'),post:()=>T('帖子详情','Post'),manage:()=>T('记录管理','Manage record'),speciesCollection:()=>T('我的收藏','My collection'),sharedCollection:()=>T('分享的收藏','Shared collection'),observer:()=>T('鸟友主页','Observer'),friends:()=>T('好友','Friends'),editProfile:()=>T('编辑资料','Edit profile'),settings:()=>T('设置','Settings'),cache:()=>T('缓存管理','Cache'),permissions:()=>T('权限说明','Permissions'),denied:()=>T('权限不可用','Permission unavailable'),candidate:()=>T('候选功能','Candidate feature'),saved:()=>T('已保存','Saved')};
+const pageTitles={home:()=>T('首页','Home'),collection:()=>T('收藏','Collection'),identify:()=>T('即刻识别','Identify'),community:()=>T('讨论','Discussion'),profile:()=>T('我的','Profile'),history:()=>T('观察历史','History'),record:()=>T('观察详情','Observation'),camera:()=>T('相机','Camera'),gallery:()=>T('选择照片','Photo library'),photo:()=>T('照片预览','Photo preview'),sound:()=>T('鸟鸣录音','Bird sound'),analysis:()=>T('分析','Analysis'),candidates:()=>T('复核候选','Review candidates'),comparison:()=>T('比较线索','Compare evidence'),save:()=>T('私人记录','Private record'),location:()=>T('确认位置','Confirm location'),publish:()=>T('地图发布','Map publication'),compose:()=>T('写帖子','Compose post'),post:()=>T('帖子详情','Post'),manage:()=>T('记录管理','Manage record'),speciesCollection:()=>T('我的收藏','My collection'),sharedCollection:()=>T('分享的收藏','Shared collection'),observer:()=>T('鸟友主页','Observer'),friends:()=>T('好友','Friends'),editProfile:()=>T('编辑资料','Edit profile'),badges:()=>T('徽章与成长','Badges and progress'),account:()=>T('账号与鸟友号','Account and bird ID'),register:()=>T('注册账号','Register'),moderation:()=>T('资料审核','Profile review'),report:()=>T('举报资料','Report profile'),quickNote:()=>T('随手记','Quick note'),notes:()=>T('我的随手记','My quick notes'),quiz:()=>T('每日问答','Daily quiz'),settings:()=>T('设置','Settings'),cache:()=>T('缓存管理','Cache'),permissions:()=>T('权限说明','Permissions'),denied:()=>T('权限不可用','Permission unavailable'),candidate:()=>T('候选功能','Candidate feature'),saved:()=>T('已保存','Saved')};
 const mains=['home','collection','identify','community','profile'];
 function content(){
   if(S.dialog)return confirmPage();
-  const handlers={home:()=>mainMap(),collection:collectionPage,identify:identifyPage,community:communityPage,profile:profilePage,record:detailPage,camera:()=>photoPage(true),gallery:()=>photoPage(false),photo:previewPage,sound:soundPage,analysis:analysisPage,candidates:candidatesPage,comparison:comparisonPage,save:savePage,location:()=>mainMap(true),history:historyPage,manage:managePage,publish:publishPage,compose:composePage,post:postPage,speciesCollection:speciesCollectionPage,sharedCollection:sharedCollectionPage,observer:observerPage,friends:friendsPage,editProfile:editProfilePage,settings:settingsPage,cache:cachePage,permissions:permissionsPage,denied:deniedPage,candidate:candidatePage,saved:()=>`<div class="pad"><h1 class="page-title">${T('保存的内容','Saved content')}</h1>${bookmarkList()}</div>`};
+  const handlers={home:()=>mainMap(),collection:collectionPage,identify:identifyPage,community:communityPage,profile:profilePage,record:detailPage,camera:()=>photoPage(true),gallery:()=>photoPage(false),photo:previewPage,sound:soundPage,analysis:analysisPage,candidates:candidatesPage,comparison:comparisonPage,save:savePage,location:()=>mainMap(true),history:historyPage,manage:managePage,publish:publishPage,compose:composePage,post:postPage,speciesCollection:speciesCollectionPage,sharedCollection:sharedCollectionPage,observer:observerPage,friends:friendsPage,editProfile:editProfilePage,badges:badgesPage,account:accountPage,register:registerPage,moderation:moderationPage,report:reportPage,quickNote:quickNotePage,notes:notesPage,quiz:quizPage,settings:settingsPage,cache:cachePage,permissions:permissionsPage,denied:deniedPage,candidate:candidatePage,saved:()=>`<div class="pad"><h1 class="page-title">${T('保存的内容','Saved content')}</h1>${bookmarkList()}</div>`};
   return (handlers[S.view.name]||identifyPage)();
 }
 function renderApp(){
@@ -413,6 +639,7 @@ function renderApp(){
   $('#app-header').innerHTML=focused?`<button type="button" class="back" data-action="back">${icon('back')}${esc((pageTitles[name]||pageTitles.home)())}</button><span class="badge">${T('交互演示','Prototype')}</span>`:`<div class="brand">${icon('leaf')}${T('羽迹','Bird Assistant')}</div><span class="capsule">••• <span style="border-left:1px solid #dbe2d7;padding-left:10px">◉</span></span>`;
   $('#app').innerHTML=content();
   $('#nav').innerHTML=[['home',T('首页','Home'),'home'],['collection',T('收藏','Collection'),'collection'],['identify',T('识别','Identify'),'scan'],['community',T('讨论','Discussion'),'chat'],['profile',T('我的','Profile'),'user']].map(([id,t,i])=>`<button type="button" class="${id===S.tab?'active ':''}${id==='identify'?'central':''}" data-action="nav" data-id="${id}" ${id===S.tab?'aria-current="page"':''}>${id==='identify'?`<span class="orb">${icon(i)}</span>`:icon(i)}<span>${t}</span></button>`).join('');
+  renderSideRail();
   bindMap();
 }
 function renderReview(){const open=$('#story-details')?.open;$('#review').innerHTML=reviewPanel();$('#review').setAttribute('aria-label',T('原型评阅','Prototype review'));if(open&&$('#story-details'))$('#story-details').open=true;}
@@ -487,10 +714,13 @@ document.addEventListener('click',event=>{
   if(a==='identify-home'){goTab('identify');return;}
   if(a==='reset'){reset();return;}
   if(a==='nav'){requestLeave({tab:id});return;}
+  if(a==='quick-note'){openShortcutPage('quickNote');return;}
+  if(a==='quiz'){openShortcutPage('quiz');return;}
+  if(a==='notes'){openShortcutPage('notes');return;}
   if(a==='back'){if(S.dialog){S.dialog=null;render();return;}if(S.view.name==='analysis'){S.analysisToken++;clearTimeout(analysisTimer);}if(S.sound.recording)stopSound();requestLeave(null);return;}
   if(a==='leave-keep'||a==='leave-discard'){
     const target=S.dialog.target,name=S.view.name;
-    const formKey=({editProfile:'profile',settings:'preferences',post:'reply'})[name]||name;
+    const formKey=({editProfile:'profile',settings:'preferences',post:'reply',quickNote:'note'})[name]||name;
     if(a==='leave-discard')delete S.forms[formKey];
     else if(S.forms[formKey])S.forms[formKey].draftKept=true;
     S.dirty.delete(name);finishLeave(target);return;
@@ -553,16 +783,18 @@ document.addEventListener('click',event=>{
   if(a==='confirm-publish'){confirmPublish();return;}
   if(a==='manage'){push('manage',{id});return;}
   if(a==='edit-record'){startSave(id);return;}
-  if(a==='new-post'){startPost(id||null);return;}
-  if(a==='edit-post'){startPost(null,id);return;}
+  if(a==='new-post'){if(communityPaused()){push('moderation');toast(T('社区发布已暂停，请先修改资料并通过审核','Community posting is paused until your profile passes review'));return;}startPost(id||null);return;}
+  if(a==='edit-post'){if(communityPaused()){push('moderation');toast(T('社区编辑已暂停，请先修改资料并通过审核','Community editing is paused until your profile passes review'));return;}startPost(null,id);return;}
   if(a==='refresh-attachment'){refreshAttachment();S.dirty.add('compose');renderApp();return;}
   if(a==='confirm-post'){confirmPost();return;}
   if(a==='post'){push('post',{id});return;}
-  if(a==='like'){S.likes.has(id)?S.likes.delete(id):S.likes.add(id);renderApp();return;}
+  if(a==='like'){if(communityPaused()){toast(T('社区点赞已暂停，请先修改资料并通过审核','Community likes are paused until your profile passes review'));return;}S.likes.has(id)?S.likes.delete(id):S.likes.add(id);renderApp();return;}
   if(a==='bookmark-pin'||a==='bookmark-post'){const key=(a==='bookmark-pin'?'pin:':'post:')+id;S.bookmarks.has(key)?S.bookmarks.delete(key):S.bookmarks.add(key);render();toast(S.bookmarks.has(key)?T('已保存为书签，不计入本人观察的鸟种','Bookmarked; personal species count unchanged'):T('已取消书签','Bookmark removed'));return;}
   if(a==='bookmark-remove'){S.bookmarks.delete(id);renderApp();return;}
   if(a==='reply'){
-    const f=S.forms.reply,p=post(S.view.id);if(!f.body.trim()){f.error='empty_reply';renderApp();return;}
+    const f=S.forms.reply,p=post(S.view.id);
+    if(communityPaused()){f.error='community_paused';renderApp();return;}
+    if(!f.body.trim()){f.error='empty_reply';renderApp();return;}
     if(S.scenario==='publish-error'){f.error='reply_failed';renderApp();return;}
     p.replies.push({owner:'me',body:f.body.trim()});S.forms.reply={body:''};S.dirty.delete('post');renderApp();return;
   }
@@ -576,13 +808,90 @@ document.addEventListener('click',event=>{
   if(a==='friend-request'||a==='friend-cancel'||a==='friend-remove'||a==='friend-accept'||a==='friend-decline'){
     S.friends[id]=a==='friend-request'?'pending':a==='friend-accept'?'friends':'none';render();toast(T('演示关系已更新，未发送真实通知','Demo connection updated; no real notification sent'));return;
   }
-  if(a==='edit-profile'){if(!S.forms.profile?.draftKept)S.forms.profile={name:myName(),avatar:S.profile.avatar};else {delete S.forms.profile.draftKept;S.dirty.add('editProfile');}push('editProfile');return;}
-  if(a==='sample-avatar'){S.forms.profile.avatar='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dae7ce"/><circle cx="50" cy="50" r="30" fill="#67895a"/><path d="m25 36 11-20 8 18m12 0 10-18 10 20" fill="#67895a"/><circle cx="39" cy="47" r="11" fill="#f4eccf"/><circle cx="62" cy="47" r="11" fill="#f4eccf"/><circle cx="39" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><path d="m46 60 5 9 5-9" fill="#b98b4d"/></svg>`);S.dirty.add('editProfile');renderApp();return;}
+  if(a==='edit-profile'){if(!S.forms.profile?.draftKept)S.forms.profile={name:myName(),avatar:S.profile.avatar,bio:S.profile.bio||''};else {delete S.forms.profile.draftKept;S.dirty.add('editProfile');}push('editProfile');return;}
+  if(a==='upload-avatar'){S.avatarForm=b.dataset.form||'profile';$('#avatar-input').click();return;}
+  if(a==='sample-avatar'){const key=b.dataset.form||'profile';S.forms[key]=S.forms[key]||{};S.forms[key].avatar='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dae7ce"/><circle cx="50" cy="50" r="30" fill="#67895a"/><path d="m25 36 11-20 8 18m12 0 10-18 10 20" fill="#67895a"/><circle cx="39" cy="47" r="11" fill="#f4eccf"/><circle cx="62" cy="47" r="11" fill="#f4eccf"/><circle cx="39" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><path d="m46 60 5 9 5-9" fill="#b98b4d"/></svg>`);S.dirty.add(key==='register'?'register':'editProfile');renderApp();return;}
   if(a==='save-profile'){
-    const f=S.forms.profile;if(!f.name.trim()){f.error='empty_name';renderApp();return;}
-    S.profile={name:f.name.trim(),avatar:f.avatar};S.dirty.delete('editProfile');replace('profile');toast(T('资料已更新','Profile updated'));return;
+    const f=S.forms.profile;
+    if(!f.name.trim()){f.error='empty_name';renderApp();return;}
+    if(f.name.trim().length>20){f.error='long_name';renderApp();return;}
+    if((f.bio||'').trim().length>80){f.error='long_bio';renderApp();return;}
+    S.profile={name:f.name.trim(),avatar:f.avatar,bio:(f.bio||'').trim(),badges:S.profile.badges};
+    S.account={...S.account,moderation:'pending',reason:'',submitted:{name:S.profile.name,avatar:S.profile.avatar,bio:S.profile.bio}};
+    delete S.forms.profile;S.dirty.delete('editProfile');replace('profile');toast(T('资料已提交审核；审核完成前社区使用默认身份','Profile submitted for review; the community uses a default identity until approved'));return;
   }
   if(a==='cancel-profile'){S.dirty.delete('editProfile');delete S.forms.profile;finishLeave(null);return;}
+  if(a==='badges'||a==='edit-badges'){if(!S.forms.badges?.draftKept)S.forms.badges={selected:[...S.profile.badges]};else {delete S.forms.badges.draftKept;S.dirty.add('badges');}push('badges');return;}
+  if(a==='toggle-badge'){
+    const f=S.forms.badges||{selected:[...S.profile.badges]};S.forms.badges=f;
+    const bd=badgeCatalog.find(x=>x.id===id);if(!bd||bd.count()<bd.goal)return;
+    if(f.selected.includes(id))f.selected=f.selected.filter(x=>x!==id);
+    else if(f.selected.length>=3){toast(T('最多展示 3 枚徽章','Show up to three badges'));return;}
+    else f.selected.push(id);
+    S.dirty.add('badges');renderApp();return;
+  }
+  if(a==='save-badges'){
+    const f=S.forms.badges;if(!f){replace('profile');return;}
+    const earned=new Set(earnedBadges().map(b=>b.id));
+    S.profile.badges=f.selected.filter(x=>earned.has(x)).slice(0,3);
+    delete S.forms.badges;S.dirty.delete('badges');replace('profile');toast(T('个人资料展示的徽章已更新','Profile badges updated'));return;
+  }
+  if(a==='cancel-badges'){delete S.forms.badges;S.dirty.delete('badges');replace('profile');return;}
+  if(a==='account'){push('account');return;}
+  if(a==='moderation'){push('moderation');return;}
+  if(a==='moderation-pass'){S.account={...S.account,moderation:'approved',suspended:false,reason:'',submitted:null};render();toast(T('演示：资料审核已通过','Demo: profile approved'));return;}
+  if(a==='moderation-fail'){S.account={...S.account,moderation:'violation',suspended:true,reason:T('昵称或简介包含不当内容（示例）','Nickname or bio contains inappropriate content (sample)')};render();toast(T('演示：资料被判违规，社区功能暂停','Demo: profile flagged; community paused'));return;}
+  if(a==='start-register'){if(!S.forms.register?.draftKept)S.forms.register={name:'',avatar:null,bio:''};else {delete S.forms.register.draftKept;S.dirty.add('register');}push('register');return;}
+  if(a==='cancel-register'){delete S.forms.register;S.dirty.delete('register');finishLeave(null);return;}
+  if(a==='submit-register'){
+    const f=S.forms.register;
+    if(!f.name.trim()){f.error='empty_name';renderApp();return;}
+    if(f.name.trim().length>20){f.error='long_name';renderApp();return;}
+    if((f.bio||'').trim().length>80){f.error='long_bio';renderApp();return;}
+    const uid=String(1000000+Math.floor(Math.random()*9000000));
+    S.profile={name:f.name.trim(),avatar:f.avatar,bio:(f.bio||'').trim(),badges:earnedBadges().slice(0,2).map(b=>b.id)};
+    S.account={uid,moderation:'pending',suspended:false,reason:'',submitted:{name:S.profile.name,avatar:S.profile.avatar,bio:S.profile.bio},createdAt:'2026-10-22'};
+    delete S.forms.register;S.dirty.delete('register');replace('moderation');toast(T('注册完成，鸟友号已由系统生成；资料已提交审核','Registered; the system generated your bird ID and submitted the profile for review'));return;
+  }
+  if(a==='report'){if(!S.forms.report?.draftKept)S.forms.report={field:'nickname',reason:'offensive',details:''};else {delete S.forms.report.draftKept;S.dirty.add('report');}push('report',{id});return;}
+  if(a==='submit-report'){
+    const target=S.view.id,f=S.forms.report;
+    if(!f.reason){f.error='missing_reason';renderApp();return;}
+    S.reports.push({target,field:f.field,reason:f.reason,details:(f.details||'').trim(),at:'2026-10-22'});
+    delete S.forms.report;S.dirty.delete('report');replace('observer',{id:target});toast(T('举报已提交，将先机器粗筛再人工复检','Report submitted for automated screening and human re-check'));return;
+  }
+  if(a==='cancel-report'){delete S.forms.report;S.dirty.delete('report');finishLeave(null);return;}
+  if(a==='save-note'||a==='save-note-list'){
+    const f=S.forms.note||{},text=(f.text||'').trim();
+    if(!text){S.forms.note={...f,error:'empty_note'};renderApp();return;}
+    S.notes.unshift({id:'note-'+(++sequence),text,created:nowStamp(),place:f.place||null});
+    delete S.forms.note;S.dirty.delete('quickNote');S.dirty.delete('notes');
+    if(a==='save-note-list'){replace('notes');}else{finishLeave(null);}
+    toast(T('已记下，可在「我的随手记」回看','Saved; find it in My quick notes'));return;
+  }
+  if(a==='cancel-note'){delete S.forms.note;S.dirty.delete('quickNote');finishLeave(null);return;}
+  if(a==='delete-note'){S.dialog={kind:'note',id};render();return;}
+  if(a==='confirm-delete-note'){
+    const d=S.dialog;S.notes=S.notes.filter(n=>n.id!==d.id);S.dialog=null;render();toast(T('已删除这条随手记','Quick note deleted'));return;
+  }
+  if(a==='pick-answer'){
+    if(todayQuizAnswer())return;
+    S.forms.quiz={choice:Number(id)};renderApp();return;
+  }
+  if(a==='submit-quiz'){
+    const q=todayQuestion(),key=dayKey();
+    if(S.quiz.answers[key])return;
+    const choice=S.forms.quiz?.choice;
+    if(choice===null||choice===undefined||Number.isNaN(choice)){S.forms.quiz={...(S.forms.quiz||{}),error:'missing_choice'};renderApp();return;}
+    const before=new Set(earnedBadges().map(b=>b.id));
+    const correct=choice===q.answer;
+    S.quiz.answers[key]={id:q.id,choice,correct,day:key};
+    const unlocked=earnedBadges().filter(b=>!before.has(b.id));
+    delete S.forms.quiz;render();
+    if(unlocked.length)toast(T('已解锁徽章：','Badge unlocked: ')+unlocked.map(b=>L(b.name)).join(T('、',', ')));
+    else toast(correct?T('回答正确，+10 经验','Correct, +10 XP'):T('回答错误，今天的机会已用完','Not quite; the attempt is used'));
+    return;
+  }
   if(a==='settings'){push('settings');return;}
   if(a==='permissions'){push('permissions');return;}
   if(a==='save-preferences'){S.preferences.anonymous=!!S.forms.preferences.anonymous;S.dirty.delete('settings');toast(T('已保存，仅影响今后发布','Saved for future publications only'));return;}
@@ -598,7 +907,7 @@ document.addEventListener('input',event=>{
   const input=event.target,form=input.closest('[data-form]');if(!form||!input.name)return;
   const key=form.dataset.form;S.forms[key] ||= {};
   S.forms[key][input.name]=input.type==='checkbox'?input.checked:input.value;
-  const viewName=key==='profile'?'editProfile':key==='preferences'?'settings':key==='reply'?'post':key;
+  const viewName=key==='profile'?'editProfile':key==='preferences'?'settings':key==='reply'?'post':key==='note'?'quickNote':key;
   S.dirty.add(viewName);
   if(key==='publish'&&$('#public-preview'))$('#public-preview').innerHTML=publicationPreview(S.forms.publish);
 });
@@ -609,6 +918,8 @@ document.addEventListener('change',event=>{
   const form=input.closest('[data-form]');if(!form)return;
   const key=form.dataset.form;S.forms[key] ||= {};S.forms[key][input.name]=input.type==='checkbox'?input.checked:input.value;
   if(key==='regional'){renderApp();return;}
+  if(key==='report'){S.dirty.add('report');return;}
+  if(key==='note'){S.dirty.add('quickNote');return;}
   if(key==='compose'&&input.name==='recordId'){refreshAttachment();renderApp();return;}
   if((key==='publish'||key==='compose')&&input.type==='checkbox'){S.dirty.add(key);renderApp();return;}
 });
@@ -625,6 +936,15 @@ $('#photo-input').addEventListener('change',event=>{
   const file=event.target.files[0];if(!file)return;
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>6*1024*1024){toast(T('本次原型支持 6 MB 以内的 JPG、PNG 或 WebP 图片。请重选，原内容仍保留。','This prototype accepts JPG, PNG or WebP images up to 6 MB. Choose another; previous content remains.'));event.target.value='';return;}
   const reader=new FileReader();reader.onload=()=>{S.input={id:'input-'+(++sequence),media:{kind:'photo',url:reader.result}};delete S.forms.candidates;delete S.forms.save;push('photo');};reader.onerror=()=>toast(T('图片读取失败，请重选','Could not read the image; choose another'));reader.readAsDataURL(file);event.target.value='';
+});
+$('#avatar-input').addEventListener('change',event=>{
+  const file=event.target.files[0];if(!file)return;
+  const key=S.avatarForm==='register'?'register':'profile';
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){toast(T('头像支持 2 MB 以内的 JPG、PNG 或 WebP 图片。请重选，原资料仍保留。','Avatars must be JPG, PNG or WebP up to 2 MB. Choose another; your profile is unchanged.'));event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{S.forms[key]=S.forms[key]||{};S.forms[key].avatar=reader.result;S.dirty.add(key==='register'?'register':'editProfile');renderApp();toast(T('头像已选择；保存资料后与昵称、简介一起提交审核','Avatar selected; it is submitted with your nickname and bio when you save'));};
+  reader.onerror=()=>toast(T('头像读取失败，请重选','Could not read the avatar; choose another'));
+  reader.readAsDataURL(file);event.target.value='';
 });
 
 function bindMap(){

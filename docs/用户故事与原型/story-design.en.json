@@ -381,7 +381,7 @@
       "value": "manage how I appear and find my own records",
       "priority": "Medium",
       "difficulty": "Medium",
-      "reason": "Account identity is a backend dependency; the prototype uses an explicitly simulated identity.",
+      "reason": "Account identity is a backend dependency; the prototype uses an explicitly simulated identity. The unified account's bird ID is system generated, while profile review and reporting backends are not implemented; the prototype only simulates state transitions.",
       "pages": [
         "P20",
         "P30",
@@ -389,9 +389,13 @@
         "P04"
       ],
       "conditions": [
-        "Provide entries to observation history, my collection, saved content, friends and settings.",
-        "Allow editing a display name and avatar with save, cancel and validation-error states; an abandoned edit does not change the profile.",
-        "Explain any displayed counts. User-selected species from personal observations exclude unresolved candidates and bookmarks of others; badge rules remain a candidate feature."
+        "Provide entries to observation history, my collection, saved content, friends, account and settings.",
+        "Local observations and the community share one account. The bird ID is a system-generated seven-digit number, read-only, and never entered during registration or profile editing.",
+        "Allow editing a nickname, uploaded avatar and bio with save, cancel and validation-error states; an abandoned edit does not change the profile. Saving or registering clearly says the profile goes through automated screening and a human re-check.",
+        "Until review completes, the community shows the account's content with a default avatar and “Observer”. Violating content pauses community posting, replies and likes until the profile is edited and approved. Other observers can report a nickname, avatar or bio.",
+        "The profile shows an experience level and “My badges”, with up to three earned badges chosen for display. There are six levels with increasing experience requirements, and the level appears after the nickname in community replies.",
+        "Explain any displayed counts. User-selected species from personal observations exclude unresolved candidates and bookmarks of others.",
+        "A persistent “Quick note” button sits at the side of every screen so a note with text and an optional place can be captured from anywhere. Quick notes are private, never published and earn no experience. A daily bird quiz offers one multiple-choice question per day; a correct answer earns 10 XP, and cumulative days joined plus correct answers unlock badges."
       ],
       "origin": "User brainstorm with proposed acceptance details"
     },
@@ -592,7 +596,7 @@
     {
       "id": "P20",
       "title": "My dashboard",
-      "design": "Profile details, well-defined activity counts and links to history, collection, saved content, friends and settings.",
+      "design": "Unified account details, a seven-digit system bird ID, experience level and a “My badges” display area; well-defined activity counts plus quick notes, history, collection, saved content, friends, daily quiz, account and settings entries. Includes demo sub-states for unified registration, review status and community suspension.",
       "stories": [
         "USR-01"
       ]
@@ -600,7 +604,7 @@
     {
       "id": "P21",
       "title": "Public profile and friends",
-      "design": "Visible profile, permitted collections, connection state and friend-list entry; no identity link for anonymous posts.",
+      "design": "Visible profile, bird ID, level and bio, permitted collections, connection state, friend-list entry and a report entry for nickname, avatar or bio; no identity link for anonymous posts.",
       "stories": [
         "COL-02",
         "SOC-01"
@@ -656,7 +660,7 @@
     {
       "id": "P30",
       "title": "Edit my profile",
-      "design": "Display name and avatar draft with validation feedback, save success and cancel.",
+      "design": "Nickname, avatar upload and bio; read-only bird ID; review reminder, submission, validation feedback, save and cancel.",
       "stories": [
         "USR-01"
       ]
@@ -752,8 +756,8 @@
     [
       "BADGE-01",
       "Badges and progress",
-      "Badge explanation and earned states; proposed bird garden with recording/learning, feather leaves and decoration.",
-      "Choose meaningful, verifiable rules; personal statistics must keep a defined basis."
+      "Earned badge states and editing of badges shown on the profile; growth points become a six-level experience system, with the level shown on the profile and after nicknames in community replies; the daily quiz adds badges for cumulative participation and correct answers.",
+      "Badge rules and experience accounting must stay explainable; bird-garden decorations remain a candidate, with no streak penalties."
     ],
     [
       "WEATHER-01",

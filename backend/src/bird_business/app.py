@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
+from bird_business.chat_push import ChatPush, configured
 from bird_business.community import router as community_router
 from bird_business.community_store import CommunityStore
 from bird_business.config import BusinessSettings, get_settings
@@ -52,9 +53,15 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
             ),
         )
         LOGGER.info("business service ready", extra={"detail": f"database={observations.path}"})
+        reminders = ChatPush(resolved, app.state.community) if configured(resolved) else None
+        if reminders:
+            reminders.thread.start()
         try:
             yield
         finally:
+            if reminders:
+                reminders.stopping.set()
+                reminders.thread.join()
             LOGGER.info("stopping business service")
             observations.close()
             app.state.community.db.close()

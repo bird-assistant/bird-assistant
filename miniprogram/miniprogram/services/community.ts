@@ -153,13 +153,17 @@ export async function downloadMemberCover(member:string,version:string){
   throw new Error('请重新登录');
 }
 export async function privatePhoto(id:string):Promise<ObservationPhoto>{
+  return authenticatedPhoto('/api/v2/observations/'+encodeURIComponent(id)+'/photo');
+}
+export function chatPhoto(message:string){return authenticatedPhoto(community+'/chat-media/'+encodeURIComponent(message));}
+async function authenticatedPhoto(endpoint:string):Promise<ObservationPhoto>{
   const revision=sessionRevision();
   const checkSession=()=>{ensureSession();if(revision!==sessionRevision())throw new Error('社区账号已切换。');};
   for(const refresh of [false,true]){
     checkSession();
     const {origin,header}=await connectBusiness(refresh);
     checkSession();
-    const url=origin+'/api/v2/observations/'+encodeURIComponent(id)+'/photo';
+    const url=origin+endpoint;
     const reply=await requestPhotoBytes(url,header);
     checkSession();
     if(reply.statusCode===401&&!refresh)continue;

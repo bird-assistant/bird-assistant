@@ -3,6 +3,8 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import Field
 
+from bird_business.chat_cards import history_line, same_card, save_card
+from bird_business.chat_push import cancel_waiting, enqueue_reminders
 from bird_business.community import DB, ROOT, Member, conflict, limited
 from bird_business.community_models import Input, Key, Message
 from bird_business.community_store import member_card, now, one, relationship, uid
@@ -51,8 +53,11 @@ VISIBLE = (
 def rooms(database: DB, owner: Member):
     with database.transaction() as db:
         rows = db.execute(
-            "SELECT r.id,r.name,g.state,(SELECT count(*) FROM group_messages m WHERE m.room=r.id "
-            "AND m.sender!=:owner AND m.created>g.seen AND g.state='joined' AND " + VISIBLE + ") unread "
+            "SELECT r.id,r.name,g.state,EXISTS(SELECT 1 FROM chat_mutes WHERE owner=:owner "
+            "AND kind='group' AND target=r.id) muted,(SELECT count(*) FROM group_messages m "
+            "WHERE m.room=r.id AND m.sender!=:owner AND m.created>g.seen AND g.state='joined' AND "
+            + VISIBLE
+            + ") unread "
             "FROM group_members g JOIN bird_groups r ON g.room=r.id WHERE g.member=:owner "
             "ORDER BY r.created DESC",
             {"owner": owner},
@@ -87,10 +92,21 @@ def join_or_leave(
                 (stamp, stamp, room, owner),
             )
         elif action == "disband" and group["owner"] == owner:
+            db.execute(
+                "DELETE FROM chat_cards WHERE message IN (SELECT id FROM group_messages WHERE room=?)",
+                (room,),
+            )
+            for member in db.execute("SELECT member FROM group_members WHERE room=?", (room,)).fetchall():
+                cancel_waiting(db, member[0], "group", room)
+            for table in ("chat_subscriptions", "chat_mutes"):
+                db.execute(f"DELETE FROM {table} WHERE kind='group' AND target=?", (room,))
             db.execute("DELETE FROM group_members WHERE room=?", (room,))
             db.execute("DELETE FROM group_messages WHERE room=?", (room,))
             db.execute("DELETE FROM bird_groups WHERE id=?", (room,))
         elif action in {"decline", "leave"} and group["owner"] != owner:
+            cancel_waiting(db, owner, "group", room)
+            for table in ("chat_subscriptions", "chat_mutes"):
+                db.execute(f"DELETE FROM {table} WHERE kind='group' AND target=? AND owner=?", (room, owner))
             db.execute("DELETE FROM group_members WHERE room=? AND member=?", (room, owner))
         else:
             raise conflict()
@@ -112,7 +128,7 @@ def history(room: str, database: DB, owner: Member, before: str = ""):
             **dict(group),
             "members": [member_card(db, row[0]) for row in members],
             "items": [
-                {**dict(row), "nickname": member_card(db, row["sender"])["nickname"]}
+                {**history_line(db, row), "nickname": member_card(db, row["sender"])["nickname"]}
                 for row in reversed(rows)
             ],
         }
@@ -137,7 +153,7 @@ def send(room: str, body: Message, database: DB, owner: Member):
             "SELECT * FROM group_messages WHERE sender=? AND ref=?", (owner, body.reference)
         ).fetchone()
         if old:
-            if old["room"] != room or old["body"] != body.body:
+            if old["room"] != room or old["body"] != body.body or not same_card(db, old["id"], body.card):
                 raise conflict()
             return {"id": old["id"]}
         limited(db, "group_messages", "sender", owner, 120)
@@ -146,4 +162,6 @@ def send(room: str, body: Message, database: DB, owner: Member):
             "INSERT INTO group_messages VALUES(?,?,?,?,?,?)",
             (key, room, owner, body.body, now(), body.reference),
         )
+        save_card(db, key, owner, body.card)
+        enqueue_reminders(db, key, "group", owner, room)
         return {"id": key}

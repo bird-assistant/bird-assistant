@@ -36,6 +36,10 @@ class BusinessSettings(BaseSettings):
     admin_password_sha256: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     wechat_app_id: str = ""
     wechat_app_secret: str = ""
+    chat_template_id: str = ""
+    chat_template_text_field: str = Field(default="thing1", pattern=r"^thing\d+$")
+    chat_template_time_field: str = Field(default="", pattern=r"^(time\d+)?$")
+    chat_miniprogram_state: Literal["developer", "trial", "formal"] = "formal"
     mobile_signing_key: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     qwen_api_key: SecretStr = SecretStr("")
     qwen_base_url: str = Field(

@@ -65,3 +65,8 @@
 .field-tiny .map-toolbar{height:44px;padding:4px;top:8px}.field-tiny .filters-toggle{height:36px;min-height:36px;top:4px;right:4px}.field-tiny .map-actions{top:54px;right:12px;gap:6px}.field-tiny .map-dock{right:62px;max-width:calc(100% - 62px);height:44px;bottom:18px}.field-tiny .compact-actions{padding:0 10px}.field-tiny .compact-trip{display:none}.field-tiny .compact-records{font-size:12px;min-height:40px}.field-tiny .record-sheet{bottom:18px}
 .map-inspector{bottom:26px}.inspector-phone{bottom:0}
 .field-compact .map-actions{top:76px;bottom:auto}.field-tiny .map-actions{top:16px;bottom:auto;right:12px}.field-tiny .map-toolbar{left:12px;right:62px;width:auto;max-width:none;margin:0;padding:4px}.field-tiny .place-label{display:none}.field-tiny .place-button{min-width:24px;padding:0 4px}.field-tiny .map-dock{bottom:26px}
+
+.field-tiny .record-sheet{bottom:26px}.tiny-list-open .map-actions{visibility:hidden}
+
+.field-wide .map-actions{top:auto;bottom:26px}.field-tiny .results-heading{min-height:32px}.field-tiny .results-close{height:32px;min-height:32px;width:32px;padding:7px}.field-tiny .species-result{height:36px;min-height:36px;padding-top:6px;padding-bottom:6px}.field-tiny .compact-trip{display:flex;align-items:center;gap:4px;min-height:36px;font-size:11px}.field-tiny .compact-records{min-width:0;flex:1;white-space:nowrap;overflow:hidden}
+.field-tiny .sheet-collapsed{right:62px;max-width:calc(100% - 62px)}

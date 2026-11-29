@@ -70,6 +70,27 @@
       "width": 720,
       "height": 540,
       "safeBottom": 0
+    },
+    {
+      "id": "tiny-narrow-window",
+      "label": "Synthetic very short window",
+      "width": 280,
+      "height": 326,
+      "safeBottom": 0
+    },
+    {
+      "id": "compact-border-window",
+      "label": "Synthetic compact boundary",
+      "width": 320,
+      "height": 400,
+      "safeBottom": 0
+    },
+    {
+      "id": "short-normal-window",
+      "label": "Synthetic short normal boundary",
+      "width": 390,
+      "height": 580,
+      "safeBottom": 0
     }
   ]
 }

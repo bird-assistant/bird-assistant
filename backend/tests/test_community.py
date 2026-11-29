@@ -50,7 +50,7 @@ def test_recorded_library_requires_enabled_species_and_public_records(field):
                 ("old", "map", None, "approved", disabled),
             ],
         )
-    bird, = client.get(route).json()["items"]
+    (bird,) = client.get(route).json()["items"]
     assert (bird["id"], bird["records"], bird["order"]) == (supported, 2, store.guide_orders[supported])
     assert client.get("/api/v1/species/" + supported).json()["order"] == bird["order"]
     with store.transaction() as db:
@@ -334,7 +334,9 @@ def test_field_guide_matches_photo_traits_and_caches_misses(field, monkeypatch):
     species = "/api/v1/species/avibase-C22FBF8D"
     guide = client.get(species + "/guide").json()["guide"]
     assert "栗色" in guide["mark"] and len(guide["fields"]) == 7
-    assert guide["photo"]["credit"] and guide["photo"]["licenseUrl"].startswith("https://creativecommons.org/")
+    assert guide["photo"]["credit"] and guide["photo"]["licenseUrl"].startswith(
+        "https://creativecommons.org/"
+    )
     assert client.get(species + "/reference").json()["photo"] == guide["photo"]
     if guide["photo"].get("id"):
         photo_bytes = BytesIO()
@@ -348,8 +350,11 @@ def test_field_guide_matches_photo_traits_and_caches_misses(field, monkeypatch):
     galleries = read_data(store.catalog_dir / "guide_gallery.json")
     encyclopedia = read_data(store.catalog_dir / "guide_wikimedia.json")
     with store.transaction() as database:
-        unseeded = next(row[0] for row in database.execute("SELECT id FROM taxa")
-                        if row[0] not in seed and row[0] not in galleries and row[0] not in encyclopedia)
+        unseeded = next(
+            row[0]
+            for row in database.execute("SELECT id FROM taxa")
+            if row[0] not in seed and row[0] not in galleries and row[0] not in encyclopedia
+        )
     calls = []
     monkeypatch.setattr("bird_business.guide_api.fetch_reference", lambda name: calls.append(name))
     for _ in range(2):
@@ -362,8 +367,10 @@ def test_species_gallery_cover_matches_attribution_and_rejects_unrelated_photo(f
     store.catalog_dir = tmp_path
     first, other = list(store.guide_orders)[:2]
     root = "/api/v1/species/" + first
-    photos = [{"id": str(index), "ext": "jpg", "credit": "Birdwatcher " + str(index), "license": "CC BY 4.0"}
-              for index in (101, 102)]
+    photos = [
+        {"id": str(index), "ext": "jpg", "credit": "Birdwatcher " + str(index), "license": "CC BY 4.0"}
+        for index in (101, 102)
+    ]
     (tmp_path / "guide_gallery.json").write_text(json.dumps({first: photos}))
     store.gallery_dir.mkdir()
     for photo in photos:
@@ -693,6 +700,224 @@ def test_direct_messages_and_blocks(field):
     assert client.put(ROOT + "/blocks/" + sender, headers=reader).is_success
     assert client.post(path, headers=author, json={**content, "reference": "dm2"}).status_code == 403
     assert client.delete(ROOT + "/blocks/" + sender, headers=reader).is_success
+
+
+@pytest.mark.parametrize("kind", ["chat", "group"])
+def test_chat_card_history_privacy_and_retries(field, kind):
+    client, (author, reader, outsider), _, store = field
+    sender, peer = [client.get(ROOT + "/me", headers=headers).json()["id"] for headers in (author, reader)]
+    room = "group_cards"
+    with store.transaction() as db:
+        db.execute("INSERT INTO photos VALUES('private-img',? ,x'FFD8FFD9','{}','today')", (sender,))
+        db.execute(
+            "INSERT INTO publications(id,channel,status,display,owner,species,day,created) "
+            "VALUES('post-a','post','approved',?,'author','','','today')",
+            (json.dumps({"title": "鸟友讨论"}),),
+        )
+        if kind == "group":
+            db.execute("INSERT INTO bird_groups VALUES(?,?,'鸟友','now','room')", (room, sender))
+            db.executemany(
+                "INSERT INTO group_members VALUES(?,?,'joined',?,'','')",
+                [(room, member, sender) for member in (sender, peer)],
+            )
+    saved = client.post(
+        OBS,
+        headers=author,
+        json={
+            "reference": "my-obs",
+            "date": "2026-11-29",
+            "place": "私人地点",
+            "note": "观察笔记",
+            "point": {"latitude": 40, "longitude": 116, "system": "GCJ-02"},
+            "media": "private-img",
+        },
+    ).json()["id"]
+    group = ROOT + "/groups/" + room
+    send = group + "/messages" if kind == "group" else ROOT + "/messages/" + peer
+    history = group if kind == "group" else ROOT + "/messages/" + sender
+    cards = [
+        {"kind": "journal", "media": "private-img", "title": "我的手账"},
+        {"kind": "observation", "id": saved},
+        {"kind": "location", "longitude": 116.35, "latitude": 39.99},
+        {"kind": "post", "id": "post-a"},
+    ]
+    for card in cards:
+        payload = {"body": "分享", "reference": card["kind"], "card": card}
+        sent = client.post(send, headers=author, json=payload)
+        assert sent.status_code == 201, sent.text
+        assert client.post(send, headers=author, json=payload).json() == sent.json()
+    items = client.get(history, headers=reader).json()["items"]
+    assert len(items) == 4
+    assert items[1]["card"] == {
+        "kind": "observation",
+        "title": "待鉴定观察",
+        "date": "2026-11-29",
+        "note": "观察笔记",
+        "hasPhoto": True,
+    }
+    assert items[2]["card"]["longitude"] == 116.35
+    assert items[3]["card"]["title"] == "鸟友讨论"
+    assert client.get(MAP + "/" + saved, headers=reader).status_code == 404
+    photo_url = ROOT + "/chat-media/" + items[0]["id"]
+    assert client.get(photo_url, headers=reader).content == bytes.fromhex("FFD8FFD9")
+    assert client.get(photo_url, headers=outsider).status_code == 404
+    assert (
+        client.post(
+            send, headers=author, json={"body": "分享", "reference": "journal", "card": cards[2]}
+        ).status_code
+        == 409
+    )
+    reverse = send if kind == "group" else history
+    assert (
+        client.post(
+            reverse, headers=reader, json={"body": "他人的手账", "reference": "bad", "card": cards[0]}
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            reverse, headers=reader, json={"body": "他人的观察", "reference": "bad", "card": cards[1]}
+        ).status_code
+        == 404
+    )
+    with store.transaction() as db:
+        db.execute("UPDATE publications SET status='withdrawn' WHERE id='post-a'")
+    assert not client.get(history, headers=reader).json()["items"][-1]["card"]["available"]
+    if kind == "group":
+        assert client.put(group + "/membership/leave", headers=reader).is_success
+    else:
+        assert client.put(ROOT + "/blocks/" + sender, headers=reader).is_success
+    assert client.get(photo_url, headers=reader).status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["chat", "group"])
+def test_wechat_reminder_consumed_once_and_opens_correct_recipient_chat(field, kind, monkeypatch):
+    from bird_business import chat_push, social
+
+    client, (author, reader, outsider), _, store = field
+    settings = client.app.state.settings
+    settings.chat_template_id = "approved-template"
+    settings.wechat_app_id = "wx-test"
+    settings.wechat_app_secret = "test-app-secret"
+    reminder_reader = {
+        "Authorization": "Bearer " + client.app.state.auth.issue("wx:wx-test:intended-recipient")
+    }
+    sender, peer, other = [
+        client.get(ROOT + "/me", headers=headers).json()["id"]
+        for headers in (author, reminder_reader, outsider)
+    ]
+    target = sender if kind == "chat" else "group_notice"
+    reminder = ROOT + "/chat-reminders/" + kind + "/" + target
+    monkeypatch.setattr(social, "wechat_openid", lambda *_: "intended-recipient")
+    if kind == "group":
+        with store.transaction() as db:
+            db.executemany(
+                "INSERT INTO group_members VALUES(?,?,'joined',?,'','')",
+                [(target, member, sender) for member in (sender, peer)],
+            )
+            db.execute("INSERT INTO group_members VALUES(?,?,'invited',?,'','')", (target, other, sender))
+    assert not client.get(reminder, headers=reminder_reader).json()["armed"]
+    assert client.put(reminder, headers=reader, json={"code": "mismatch"}).status_code == 404
+    assert client.put(
+        reminder, headers=reminder_reader, json={"code": "valid", "environment": "trial"}
+    ).json()["armed"]
+    route = ROOT + ("/messages/" + peer if kind == "chat" else "/groups/" + target + "/messages")
+    for reference in ["first", "first", "second"]:
+        assert (
+            client.post(
+                route, headers=author, json={"body": "private text", "reference": reference}
+            ).status_code
+            == 201
+        )
+    assert not client.get(reminder, headers=reminder_reader).json()["armed"]
+    calls = []
+
+    def gateway(path, payload):
+        if "stable_token" in path:
+            return {"access_token": "test-token", "expires_in": 7200}
+        calls.append(payload)
+        return {"errcode": 43101}
+
+    monkeypatch.setattr(chat_push, "wechat_request", gateway)
+    worker = chat_push.ChatPush(settings, store)
+    assert worker.deliver_one()
+    assert not worker.deliver_one()
+    assert len(calls) == 1
+    assert calls[0]["touser"] == "intended-recipient"
+    assert calls[0]["page"] == f"field/social/index?screen={kind}&id={target}"
+    assert calls[0]["miniprogram_state"] == "trial"
+    assert "private text" not in str(calls[0])
+
+
+def test_group_mutes_are_per_member_and_unused_wechat_credits_follow_the_recipient(field, monkeypatch):
+    from bird_business import social
+
+    client, (author, _, outsider), _, store = field
+    settings = client.app.state.settings
+    settings.chat_template_id = "chat-template"
+    settings.wechat_app_id = "wx-test"
+    settings.wechat_app_secret = "test-secret"
+    monkeypatch.setattr(social, "wechat_openid", lambda _, code: code)
+    readers = [
+        {"Authorization": "Bearer " + client.app.state.auth.issue("wx:wx-test:" + name)}
+        for name in ("first", "second")
+    ]
+    sender, first, second, invited = [
+        client.get(ROOT + "/me", headers=headers).json()["id"] for headers in (author, *readers, outsider)
+    ]
+    with store.transaction() as db:
+        for room in ("marsh", "lake"):
+            db.execute("INSERT INTO bird_groups VALUES(?,?,?,?,?)", (room, sender, room, "", room))
+            db.executemany(
+                "INSERT INTO group_members VALUES(?,?,'joined',?,'','')",
+                [(room, member, sender) for member in (sender, first, second)],
+            )
+            db.execute("INSERT INTO group_members VALUES(?,?,'invited',?,'','')", (room, invited, sender))
+    marsh = ROOT + "/chat-reminders/group/marsh"
+    lake = ROOT + "/chat-reminders/group/lake"
+    direct = ROOT + "/chat-reminders/chat/" + sender
+
+    def send(path, reference):
+        result = client.post(ROOT + path, headers=author, json={"body": "你好", "reference": reference})
+        assert result.status_code == 201
+        return result.json()["id"]
+
+    def pending():
+        with store.transaction() as db:
+            return {tuple(row) for row in db.execute("SELECT owner,message FROM chat_deliveries")}
+
+    def status(path, headers):
+        return client.get(path, headers=headers).json()
+
+    assert status(marsh, readers[0])["muted"] is False
+    assert client.put(marsh + "/mute", headers=outsider, json={"muted": True}).status_code == 404
+    send("/groups/marsh/messages", "no-grants")
+    assert not pending()
+    for name, headers in zip(("first", "second"), readers, strict=True):
+        for credits in (1, 2):
+            assert (
+                client.put(lake, headers=headers, json={"code": name, "scope": "unmuted_chats"}).json()[
+                    "credits"
+                ]
+                == credits
+            )
+    shared = send("/groups/marsh/messages", "shared")
+    assert send("/groups/marsh/messages", "shared") == shared
+    assert pending() == {(first, shared), (second, shared)}
+    assert client.put(marsh + "/mute", headers=readers[0], json={"muted": True}).is_success
+    assert status(marsh, readers[0])["muted"] and not status(lake, readers[0])["muted"]
+    assert not status(marsh, readers[1])["muted"] and status(direct, readers[0])["credits"] == 2
+    assert pending() == {(second, shared)}
+    next_message = send("/groups/marsh/messages", "muted")
+    dm = send("/messages/" + first, "direct")
+    entries = {(second, shared), (second, next_message), (first, dm)}
+    assert pending() == entries
+    assert client.put(marsh + "/mute", headers=readers[0], json={"muted": False}).is_success
+    restored = send("/groups/marsh/messages", "after-unmute")
+    assert pending() == entries | {(first, restored)}
+    assert status(lake, readers[0])["credits"] == 0
+    send("/groups/lake/messages", "no-credits-left")
+    assert pending() == entries | {(first, restored)}
 
 
 def test_external_rights_and_withdrawal(field):

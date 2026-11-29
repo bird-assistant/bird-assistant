@@ -1,12 +1,12 @@
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
 export function mapPanes(width:number,height:number){
-  const fieldHeight=Math.max(0,Math.floor(height)),compact=fieldHeight<360,tiny=fieldHeight<220,short=fieldHeight<520;
+  const fieldHeight=Math.max(0,Math.floor(height)),wide=width>=680&&fieldHeight>=320,compact=!wide&&fieldHeight<420,tiny=fieldHeight<260,short=fieldHeight<520;
   const toolbarHeight=tiny?44:compact?60:104,mapHeight=fieldHeight;
-  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):156),wide=width>=680&&fieldHeight>=320,creditReserve=0;
+  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):156),creditReserve=0;
   // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
   const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
   const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;
-  const sheetHeight=tiny?fieldHeight:wide?Math.max(0,fieldHeight-52):Math.min(340,Math.floor(fieldHeight*.46));
+  const sheetHeight=tiny?Math.max(0,fieldHeight-26):wide?Math.max(0,fieldHeight-52):Math.min(340,Math.floor(fieldHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
   return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
@@ -19,7 +19,8 @@ export function mapCenterOffset(width:number,height:number,top:number,bottom:num
   return [Math.max(.25,Math.min(.75,(width-right)/width/2)),Math.max(.25,Math.min(.75,(top+Math.max(top,height-bottom))/height/2))];
 }
 /** Exactly one to three 44px options; additional matches scroll. */
-export function speciesResultsHeight(count:number,more:boolean,available:number){return Math.min(Math.max(0,available),44*Math.min(3,Math.max(0,count)+(more?1:0)));}
+export function speciesResultsHeight(count:number,more:boolean,available:number,row=44){return Math.min(Math.max(0,available),row*Math.min(3,Math.max(0,count)+(more?1:0)));}
+export function speciesResultsSpace(height:number,toolbar:number,tiny:boolean){return Math.max(0,height-(tiny?54:toolbar+24)-(tiny?32:40)-8);}
 export const INDIVIDUAL_PIN_ZOOM=16;
 export function clusterMarker(group:{latitude:number;longitude:number;count:number},index:number,_zoom=4){
   return {id:index+1,latitude:group.latitude,longitude:group.longitude,

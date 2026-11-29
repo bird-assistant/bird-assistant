@@ -89,6 +89,17 @@ CREATE INDEX IF NOT EXISTS group_member_state ON group_members(member,state);
 CREATE TABLE IF NOT EXISTS group_messages(id TEXT PRIMARY KEY,room TEXT NOT NULL,sender TEXT NOT NULL,
  body TEXT NOT NULL,created TEXT NOT NULL,ref TEXT NOT NULL,UNIQUE(sender,ref));
 CREATE INDEX IF NOT EXISTS group_history ON group_messages(room,created);
+CREATE TABLE IF NOT EXISTS chat_cards(message TEXT PRIMARY KEY, request TEXT NOT NULL,
+ display TEXT NOT NULL, media TEXT);
+CREATE TABLE IF NOT EXISTS chat_subscriptions(owner TEXT,kind TEXT,target TEXT,openid TEXT NOT NULL,
+ template TEXT NOT NULL,environment TEXT NOT NULL,PRIMARY KEY(owner,kind,target));
+CREATE INDEX IF NOT EXISTS subscribed_chat ON chat_subscriptions(kind,target);
+CREATE TABLE IF NOT EXISTS chat_mutes(owner TEXT,kind TEXT,target TEXT,PRIMARY KEY(owner,kind,target));
+CREATE TABLE IF NOT EXISTS chat_wechat_permissions(owner TEXT PRIMARY KEY,openid TEXT NOT NULL,
+ template TEXT NOT NULL,environment TEXT NOT NULL,credits INTEGER NOT NULL CHECK(credits>=0));
+CREATE TABLE IF NOT EXISTS chat_deliveries(message TEXT,owner TEXT,kind TEXT,target TEXT,sender TEXT,
+ openid TEXT,template TEXT,environment TEXT NOT NULL,attempt INTEGER DEFAULT 0,ready REAL DEFAULT 0,
+ PRIMARY KEY(message,owner));
 """
 
 
@@ -163,6 +174,8 @@ class CommunityStore:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
         with self.transaction() as db:
+            if "pooled" not in {row["name"] for row in db.execute("PRAGMA table_info(chat_deliveries)")}:
+                db.execute("ALTER TABLE chat_deliveries ADD COLUMN pooled INTEGER NOT NULL DEFAULT 0")
             # Additive migration: old replies and their moderation state stay intact.
             if "parent" not in {row["name"] for row in db.execute("PRAGMA table_info(replies)")}:
                 db.execute("ALTER TABLE replies ADD COLUMN parent TEXT")

@@ -1,16 +1,113 @@
+import hashlib
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Form, Query, Response, UploadFile
+from fastapi import APIRouter, Form, Query, Request, Response, UploadFile
 from pydantic import Field, ValidationError
 
 from bird_business.bird_polls import poll_summary
+from bird_business.chat_push import cancel_waiting, configured, joined, muted
 from bird_business.community import DB, ROOT, Member, conflict, decode_photo, limited, public
 from bird_business.community_models import Input
 from bird_business.community_store import blocked, identifier, member_card, missing, now, one, relationship
 from bird_business.showcase import Showcase, read_showcase, save_showcase
 from bird_common.errors import ServiceError
+from bird_common.mobile_auth import Login, wechat_openid
 
 router = APIRouter(prefix=ROOT, tags=["birders"])
+
+
+class ReminderSubscription(Login):
+    environment: Literal["developer", "trial", "formal"] | None = None
+    scope: Literal["conversation", "unmuted_chats"] = "conversation"
+
+
+class ChatMute(Input):
+    muted: bool
+
+
+def reminder_access(db, owner, kind, target):
+    if kind == "group":
+        if not joined(db, target, owner):
+            raise missing()
+    else:
+        reachable(db, owner, target)
+
+
+@router.put("/chat-reminders/{kind}/{target}/mute")
+def set_chat_mute(kind: Literal["chat", "group"], target: str, body: ChatMute, database: DB, owner: Member):
+    with database.transaction() as db:
+        reminder_access(db, owner, kind, target)
+        if body.muted:
+            db.execute("INSERT OR IGNORE INTO chat_mutes VALUES(?,?,?)", (owner, kind, target))
+            cancel_waiting(db, owner, kind, target)
+        else:
+            db.execute("DELETE FROM chat_mutes WHERE owner=? AND kind=? AND target=?", (owner, kind, target))
+        return {"muted": body.muted}
+
+
+@router.get("/chat-reminders/{kind}/{target}")
+def reminder_settings(
+    kind: Literal["chat", "group"], target: str, request: Request, database: DB, owner: Member
+):
+    settings = request.app.state.settings
+    with database.transaction() as db:
+        reminder_access(db, owner, kind, target)
+        active = db.execute(
+            "SELECT 1 FROM chat_subscriptions WHERE owner=? AND kind=? AND target=? AND template=?",
+            (owner, kind, target, settings.chat_template_id),
+        ).fetchone()
+        account = db.execute(
+            "SELECT credits FROM chat_wechat_permissions WHERE owner=? AND template=?",
+            (owner, settings.chat_template_id),
+        ).fetchone()
+        return {
+            "template": settings.chat_template_id if configured(settings) else "",
+            "armed": bool(active),
+            "muted": muted(db, owner, kind, target),
+            "authorized": account is not None,
+            "credits": account[0] if account else 0,
+        }
+
+
+@router.put("/chat-reminders/{kind}/{target}")
+def subscribe_chat(
+    kind: Literal["chat", "group"],
+    target: str,
+    body: ReminderSubscription,
+    request: Request,
+    database: DB,
+    owner: Member,
+):
+    settings = request.app.state.settings
+    if not configured(settings):
+        raise ServiceError("REMINDER_UNAVAILABLE", "微信提醒模板尚未配置", 503)
+    openid = wechat_openid(settings, body.code)
+    identity = hashlib.sha256(f"wx:{settings.wechat_app_id}:{openid}".encode()).hexdigest()[:32]
+    with database.transaction() as db:
+        one(db, "SELECT id FROM members WHERE id=? AND subject=?", owner, "mobile:" + identity)
+        reminder_access(db, owner, kind, target)
+        environment = body.environment or settings.chat_miniprogram_state
+        if body.scope == "unmuted_chats":
+            row = db.execute(
+                "INSERT INTO chat_wechat_permissions VALUES(?,?,?,?,1) ON CONFLICT(owner) DO UPDATE SET "
+                "credits=CASE WHEN template=excluded.template THEN credits+1 ELSE 1 END, "
+                "template=excluded.template,openid=excluded.openid,environment=excluded.environment "
+                "RETURNING credits",
+                (owner, openid, settings.chat_template_id, environment),
+            ).fetchone()
+            return {"authorized": True, "credits": row[0]}
+        db.execute(
+            "INSERT OR REPLACE INTO chat_subscriptions VALUES(?,?,?,?,?,?)",
+            (
+                owner,
+                kind,
+                target,
+                openid,
+                settings.chat_template_id,
+                environment,
+            ),
+        )
+    return {"armed": True}
 
 
 class Profile(Input):

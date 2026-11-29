@@ -11,6 +11,8 @@ from fastapi import APIRouter, Depends, Query, Request, Response, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from bird_business.bird_polls import poll_summary, resolve_poll, retract_vote, vote
+from bird_business.chat_cards import history_line, same_card, save_card, shared_photo
+from bird_business.chat_push import enqueue_reminders, muted
 from bird_business.community_geo import display_point
 from bird_business.community_models import (
     MAX_POST_IMAGES,
@@ -165,8 +167,11 @@ def guide_record(db, database, species):
         profile["externalGallery"] = (
             "https://search.macaulaylibrary.org/catalog?mediaType=photo&taxonCode=" + code
         )
-    return {**bird, "order": database.guide_orders.get(species, ""),
-            "guide": {**profile, **field_marks(bird["scientific"])}}
+    return {
+        **bird,
+        "order": database.guide_orders.get(species, ""),
+        "guide": {**profile, **field_marks(bird["scientific"])},
+    }
 
 
 @router.get("/api/v1/species/{species}/guide")
@@ -362,10 +367,18 @@ def invalidate_previews(db, record):
 def my_observations(database: DB, owner: Member, limit: Limit = 50, offset: Annotated[int, Query(ge=0)] = 0):
     with database.transaction() as db:
         rows = db.execute(
-            "SELECT * FROM sightings WHERE owner=? ORDER BY created DESC LIMIT ? OFFSET ?",
+            "SELECT s.id,s.payload,COALESCE(NULLIF(t.name,''),NULLIF(t.english,''),"
+            "t.scientific,'待鉴定观察') speciesName "
+            "FROM sightings s LEFT JOIN taxa t ON t.id=json_extract(s.payload,'$.species') "
+            "WHERE s.owner=? ORDER BY s.created DESC,s.id LIMIT ? OFFSET ?",
             (owner, limit, offset),
         )
-        return {"items": [{"id": row["id"], **json.loads(row["payload"])} for row in rows]}
+        return {
+            "items": [
+                {"id": row["id"], "speciesName": row["speciesName"], **json.loads(row["payload"])}
+                for row in rows
+            ]
+        }
 
 
 @router.get("/api/v2/observations/{record}/photo")
@@ -1044,6 +1057,7 @@ def inbox(database: DB, owner: Member):
                 {
                     **dict(row),
                     "profile": member_card(db, row["peer"]),
+                    "muted": muted(db, owner, "chat", row["peer"]),
                     "unread": db.execute(
                         "SELECT count(*) FROM messages WHERE sender=? AND recipient=? AND created>COALESCE("
                         "(SELECT stamp FROM chat_reads WHERE owner=? AND peer=?),'')",
@@ -1075,7 +1089,17 @@ def messages(peer: str, database: DB, owner: Member, before: str = ""):
             "(sender=? AND recipient=?)) AND (?='' OR created<?) ORDER BY created DESC LIMIT 60",
             (peer, owner, owner, peer, before, before),
         ).fetchall()
-        return {"items": [dict(row) for row in reversed(rows)]}
+        return {"items": [history_line(db, row) for row in reversed(rows)]}
+
+
+@router.get(ROOT + "/chat-media/{message}")
+def chat_photo(message: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        return Response(
+            shared_photo(db, message, owner),
+            media_type="image/jpeg",
+            headers={"Cache-Control": "private, no-store"},
+        )
 
 
 @router.post(ROOT + "/messages/{peer}", status_code=201)
@@ -1094,7 +1118,11 @@ def send(peer: str, body: Message, database: DB, owner: Member):
             "SELECT * FROM messages WHERE sender=? AND ref=?", (owner, body.reference)
         ).fetchone()
         if previous:
-            if previous["recipient"] != peer or previous["body"] != body.body:
+            if (
+                previous["recipient"] != peer
+                or previous["body"] != body.body
+                or not same_card(db, previous["id"], body.card)
+            ):
                 raise conflict()
             return {"id": previous["id"]}
         settings = db.execute("SELECT dm FROM profiles WHERE member=?", (peer,)).fetchone()
@@ -1105,6 +1133,8 @@ def send(peer: str, body: Message, database: DB, owner: Member):
         db.execute(
             "INSERT INTO messages VALUES(?,?,?,?,?,?)", (key, owner, peer, body.body, now(), body.reference)
         )
+        save_card(db, key, owner, body.card)
+        enqueue_reminders(db, key, "chat", owner, peer)
         return {"id": key}
 
 
@@ -1224,6 +1254,8 @@ def decide_report(db, record, status, staff):
         if record.startswith(("msg_", "gmsg_")):
             chats = "messages" if record.startswith("msg_") else "group_messages"
             db.execute(f"UPDATE {chats} SET body=? WHERE id=?", ("[该消息已被管理员移除]", record))
+            db.execute("DELETE FROM chat_cards WHERE message=?", (record,))
+            db.execute("DELETE FROM chat_deliveries WHERE message=?", (record,))
         else:
             db.execute(
                 "UPDATE publications SET status='rejected' WHERE id=? AND status='approved'", (record,)

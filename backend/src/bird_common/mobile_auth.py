@@ -75,16 +75,14 @@ class MobileAuth(ApiKeyAuth):
         return principal
 
 
-@router.post("/api/v1/vision/auth/wechat")
-def login(body: Login, request: Request, response: Response) -> dict:
-    settings = request.app.state.settings
+def wechat_openid(settings, code: str) -> str:
     if not settings.wechat_app_id or not settings.wechat_app_secret or settings.allow_anonymous:
         raise ServiceError("LOGIN_UNAVAILABLE", "WeChat login is not configured", 503)
     params = urlencode(
         dict(
             appid=settings.wechat_app_id,
             secret=settings.wechat_app_secret,
-            js_code=body.code,
+            js_code=code,
             grant_type="authorization_code",
         )
     )
@@ -96,6 +94,13 @@ def login(body: Login, request: Request, response: Response) -> dict:
     openid = result.get("openid") if isinstance(result, dict) else None
     if not isinstance(openid, str) or not openid:
         raise ServiceError("LOGIN_FAILED", "WeChat login failed", 401)
+    return openid
+
+
+@router.post("/api/v1/vision/auth/wechat")
+def login(body: Login, request: Request, response: Response) -> dict:
+    settings = request.app.state.settings
+    openid = wechat_openid(settings, body.code)
     response.headers["Cache-Control"] = "no-store"
     token = request.app.state.auth.issue(f"wx:{settings.wechat_app_id}:{openid}")
     return {"access_token": token, "expires_in": TTL}

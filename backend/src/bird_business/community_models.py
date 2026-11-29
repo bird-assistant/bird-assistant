@@ -108,9 +108,27 @@ class Reply(Input):
     parentId: Key | None = None
 
 
+class JournalCard(Input):
+    kind: Literal["journal"]
+    media: Key
+    title: str = Field(min_length=1, max_length=100)
+
+
+class ReferenceCard(Input):
+    kind: Literal["observation", "post"]
+    id: Key
+
+
+class LocationCard(Input):
+    kind: Literal["location"]
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
 class Message(Input):
     body: Text
     reference: Key
+    card: Annotated[JournalCard | ReferenceCard | LocationCard, Field(discriminator="kind")] | None = None
 
 
 class Report(Input):

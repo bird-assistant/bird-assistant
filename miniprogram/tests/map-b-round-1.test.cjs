@@ -46,6 +46,6 @@ test('the map viewport reaches behind the floating toolbar and continues behind 
     const p=mapPanes(width,height);assert.equal(p.mapHeight,p.fieldHeight);
     assert.equal(p.nativeHeight,height);
     assert.ok(p.nativeHeight>=0);assert.ok(p.sheetHeight<=height);assert.ok(p.sheetHeaderHeight<=p.sheetHeight);
-    if(p.wide)assert.ok(p.sheetHeight+32<=height);else assert.ok(p.sheetHeight<=height*.46);
+    if(p.wide)assert.ok(p.sheetHeight+32<=height);else if(p.tiny)assert.equal(p.sheetHeight,Math.max(0,height-26));else assert.ok(p.sheetHeight<=height*.46);
   }
 });

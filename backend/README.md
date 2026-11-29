@@ -35,6 +35,14 @@
 
 启用实时 GBIF 时，实时会话创建后立即预取当前月份窗口；批量历史图片可先调用 `/api/v1/species/occurrence/cache/prepare` 准备实际涉及的月份，再上传图片。查询直接分页读取 GBIF `scientificName` 分面，不再逐个请求物种详情；完成和明确空结果写入 `runtime/gbif-occurrence-cache.sqlite3`，默认保留 30 天、最多 2,048 项，同一区域后续会话和服务重启直接复用。后台网络不占用 GPU 推理槽，也不计入 `BIRD_VISION_INFERENCE_TIMEOUT_SECONDS`。
 
+## 0.4.33 会话语音输入与每日签到
+
+业务服务新增登录态 `POST /api/v1/journal/transcriptions`，接收客户端显式提交的1–30秒单声道16kHz PCM WAV，经现有国内千问网关转写。结果只进入可编辑预览，不自动发消息。语音额度与写作额度分开；录音与转写正文不写入本服务数据库。`BIRD_BUSINESS_QWEN_ASR_MODEL` 留空可关闭；密钥仍仅配置在服务器。配置能力不代表模型账号已具备实际调用权限。
+
+`GET/POST /api/v1/community/checkins` 使用当前账号与服务器北京时间，同日重复操作不重复计数；现有SQLite启动时增加独立签到表，不分配经验、奖励或问答积分。群列表同时增加符合入群时间与屏蔽规则的真实末条消息预览。旧客户端可忽略新增字段。
+
+[0.4.33接口、配置与验收说明](../miniprogram/docs/en/VISUAL-0.4.33.md#backend-handoff)记录限额、错误边界及部署后的检查。本分支未更新运行中的服务器。
+
 ## 本地开发
 
 ```bash

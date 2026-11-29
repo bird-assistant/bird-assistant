@@ -213,7 +213,7 @@ async def capabilities(
         "configured": bool(settings.qwen_api_key.get_secret_value()),
         "textModel": settings.qwen_text_model,
         "imageModel": settings.qwen_model,
-        "asrEnabled": False,
+        "asrEnabled": bool(settings.qwen_api_key.get_secret_value() and settings.qwen_asr_model),
         "sharedPlanningCredential": settings.qwen_api_key == settings.trip_api_key,
     }
 

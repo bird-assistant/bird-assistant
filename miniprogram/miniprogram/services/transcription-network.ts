@@ -2,7 +2,7 @@ import {businessOrigin,connectBusiness,forgetConnection} from './vision-network'
 
 export const SPEECH_MAX_BYTES=3*1024*1024;
 export class TranscriptionError extends Error {constructor(readonly code:string,message:string){super(message);this.name='TranscriptionError';}}
-const copy:Record<string,string>={NOT_CONFIGURED:'语音转写服务尚未启用，录音和文字仍保留。',AUDIO_DURATION:'请使用1–30秒的语音，原有文字仍保留。',INVALID_AUDIO:'录音格式无法读取，请重新录制或直接输入文字。',NO_SPEECH:'没有读到清楚的人声，请重录或直接输入。',RATE_LIMITED:'转写或写作额度已用完，或服务正忙，请稍后重试。'};
+const copy:Record<string,string>={NOT_CONFIGURED:'语音转写服务尚未启用，录音和文字仍保留。',AUDIO_DURATION:'请使用1–30秒的语音，原有文字仍保留。',INVALID_AUDIO:'录音格式无法读取，请重新录制或直接输入文字。',NO_SPEECH:'没有读到清楚的人声，请重录或直接输入。',RATE_LIMITED:'转写额度已用完，或服务正忙，请稍后重试。',MODEL_UNAVAILABLE:'当前转写模型暂不可用，录音和文字仍保留。',PROVIDER_AUTH:'转写服务暂不可用，录音和文字仍保留。'};
 export function startTranscription(filePath:string,requestId:string):{result:Promise<string>;cancel():void}{
   let cancelled=false,task:WechatMiniprogram.RequestTask|undefined,rejectCancel:(error:Error)=>void=()=>{};
   const cancellation=new Promise<never>((_resolve,reject)=>rejectCancel=reject);

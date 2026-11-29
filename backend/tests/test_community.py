@@ -62,6 +62,8 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
     client, (author, reader, _), staff, _store = field
     assert client.get(ROOT + "/capabilities").json() == {
         "mapSelectedLocation": 1,
+        "dailyCheckIn": 1,
+        "groupMessagePreview": 1,
         "postGallery": 1,
         "maxImages": 9,
         "maxJournals": 3,
@@ -549,7 +551,8 @@ def test_group_invite_consent_membership_and_history(field):
     call("PUT", "/friends/" + ids[1] + "/request")
     call("PUT", "/friends/" + ids[0] + "/accept", 1)
     call("PUT", invite)
-    assert call("GET", "/groups", 1)["items"][0]["state"] == "invited"
+    invite_row = call("GET", "/groups", 1)["items"][0]
+    assert invite_row["state"] == "invited" and "lastMessage" not in invite_row
     call("GET", room, 1, status=404)
     call("PUT", room + "/membership/decline", 1)
     assert not call("GET", "/groups", 1)["items"]
@@ -557,10 +560,13 @@ def test_group_invite_consent_membership_and_history(field):
     call("POST", room + "/messages", 0, {"body": "入群前", "reference": "old"}, 201)
     call("PUT", room + "/membership/accept", 1)
     assert not call("GET", room, 1)["items"]
+    assert call("GET", "/groups", 1)["items"][0]["lastMessage"] is None
     message = {"body": "明早去观鸟", "reference": "greeting"}
     sent = call("POST", room + "/messages", 0, message, 201)["id"]
     assert sent == call("POST", room + "/messages", 0, message, 201)["id"]
-    assert call("GET", "/groups", 1)["items"][0]["unread"] == 1
+    preview = call("GET", "/groups", 1)["items"][0]
+    assert preview["unread"] == 1 and preview["lastMessage"]["body"] == "明早去观鸟"
+    assert preview["lastMessage"]["sender"] == ids[0] and preview["memberCount"] == 2
     call("PUT", room + "/read/" + sent, 1)
     assert call("GET", "/groups", 1)["items"][0]["unread"] == 0
     call("GET", room, 2, status=404)
@@ -1489,3 +1495,72 @@ def test_only_the_post_author_can_pin_approved_replies_and_a_late_unpin_cannot_c
     )
     assert client.put(pin(first), headers=author).is_success
     assert client.delete(pin(first), headers=author).json()["pinnedReply"] is None
+
+
+def test_checkins_are_idempotent_server_dated_private_and_do_not_award_points(field, monkeypatch):
+    from datetime import date
+
+    from bird_business import checkins
+
+    client, (author, reader, _), _, store = field
+    endpoint = ROOT + "/checkins"
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 11, 28))
+    assert client.get(endpoint).status_code == 401
+    client.app.state.settings.allow_anonymous = True
+    assert client.get(endpoint).status_code == 401
+    assert client.post(endpoint, json={"version": 1}).status_code == 401
+    client.app.state.settings.allow_anonymous = False
+    assert client.post(endpoint, headers=author, json={"version": 1, "day": "2026-01-01"}).status_code == 422
+    for day in [28, 29, 30]:
+        monkeypatch.setattr(checkins, "today", lambda day=day: date(2026, 11, day))
+        assert client.post(endpoint, headers=author, json={"version": 1}).status_code == 201
+        again = client.post(endpoint, headers=author, json={"version": 1})
+        assert again.status_code == 200 and again.json()["streak"] == day - 27
+    summary = client.get(endpoint, headers=author)
+    assert summary.headers["cache-control"] == "no-store"
+    assert summary.json()["total"] == 3 and summary.json()["checkedIn"]
+    other = client.get(endpoint, headers=reader).json()
+    assert not other["checkedIn"] and other["total"] == 0 and not other["days"]
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 12, 1))
+    still_current = client.get(endpoint, headers=author).json()
+    assert still_current["streak"] == 3 and not still_current["checkedIn"]
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 12, 2))
+    assert client.get(endpoint, headers=author).json()["streak"] == 0
+    restarted = client.post(endpoint, headers=author, json={"version": 1}).json()
+    assert restarted["streak"] == 1 and restarted["best"] == 3 and restarted["total"] == 4
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM member_checkins").fetchone()[0] == 4
+        assert db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0
+
+
+def test_group_previews_hide_blocked_senders_and_never_expose_prejoin_history(field):
+    client, users, _, _ = field
+    ids = [
+        client.put(
+            ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"preview_{i}"}
+        ).json()["id"]
+        for i, user in enumerate(users)
+    ]
+    room = client.post(
+        ROOT + "/groups", headers=users[0], json={"name": "晨光", "reference": "preview-room"}
+    ).json()["id"]
+    route = ROOT + "/groups/" + room
+    client.put(ROOT + "/friends/" + ids[1] + "/request", headers=users[0])
+    client.put(ROOT + "/friends/" + ids[0] + "/accept", headers=users[1])
+    client.post(
+        route + "/messages", headers=users[0], json={"body": "入群前的私密文字", "reference": "before"}
+    )
+    client.put(route + "/invites/" + ids[1], headers=users[0])
+    invitation = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert "lastMessage" not in invitation
+    assert client.put(route + "/membership/accept", headers=users[1]).is_success
+    assert client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]["lastMessage"] is None
+    client.post(route + "/messages", headers=users[0], json={"body": "现在可以看见", "reference": "after"})
+    assert (
+        client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]["lastMessage"]["body"]
+        == "现在可以看见"
+    )
+    assert client.put(ROOT + "/blocks/" + ids[0], headers=users[1]).is_success
+    blocked = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert blocked["lastMessage"] is None and blocked["unread"] == 0
+    assert not client.get(ROOT + "/groups", headers=users[2]).json()["items"]

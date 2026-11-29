@@ -28,9 +28,9 @@ export function inboxFingerprint(item:{created?:string;body?:string}){return JSO
 export function localInbox(owner:string,items:any[],showHidden=false){
   const v=read(owner);
   return items.map(item=>{const p=v.conversations[conversation('chat',item.peer)]||defaults();return {...item,alias:p.alias,pinned:p.pinned,quiet:p.quiet,hidden:!!p.hidden&&p.hidden===inboxFingerprint(item),excerpt:p.draft?'草稿 · '+p.draft:item.body,hasDraft:!!p.draft};})
-    .filter(item=>showHidden||!item.hidden).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.created).localeCompare(String(a.created))||String(a.peer).localeCompare(String(b.peer)));
+    .filter(item=>showHidden||!item.hidden).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.created||'').localeCompare(String(a.created||''))||String(a.peer).localeCompare(String(b.peer)));
 }
-export function localGroups(owner:string,items:any[]){return items.map(item=>{const p=conversationPrefs(owner,'group',item.id);return {...item,alias:p.alias,pinned:p.pinned,quiet:p.quiet};}).sort((a,b)=>Number(b.pinned)-Number(a.pinned));}
+export function localGroups(owner:string,items:any[]){return items.map(item=>{const p=conversationPrefs(owner,'group',item.id);return {...item,alias:p.alias,pinned:p.pinned,quiet:p.quiet,hasDraft:!!p.draft,...(p.draft?{excerpt:'草稿 · '+p.draft}:{})};}).sort((a,b)=>Number(b.pinned)-Number(a.pinned));}
 export function dismissActivity(owner:string,id:string){const v=read(owner);v.dismissed=Array.from(new Set([id,...v.dismissed])).slice(0,120);wx.setStorageSync(storageKey(owner),v);}
 export function localActivity(owner:string,items:any[],showHidden=false){const v=read(owner);return items.map(item=>({...item,hidden:v.dismissed.includes(item.id)})).filter(item=>showHidden||!item.hidden);}
 export function restoreActivity(owner:string){const v=read(owner);v.dismissed=[];wx.setStorageSync(storageKey(owner),v);}

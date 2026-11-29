@@ -53,7 +53,8 @@ VISIBLE = (
 def rooms(database: DB, owner: Member):
     with database.transaction() as db:
         rows = db.execute(
-            "SELECT r.id,r.name,g.state,EXISTS(SELECT 1 FROM chat_mutes WHERE owner=:owner "
+            "SELECT r.id,r.name,r.created,g.joined,g.state,EXISTS(SELECT 1 FROM chat_mutes "
+            "WHERE owner=:owner "
             "AND kind='group' AND target=r.id) muted,(SELECT count(*) FROM group_messages m "
             "WHERE m.room=r.id AND m.sender!=:owner AND m.created>g.seen AND g.state='joined' AND "
             + VISIBLE
@@ -62,7 +63,28 @@ def rooms(database: DB, owner: Member):
             "ORDER BY r.created DESC",
             {"owner": owner},
         )
-        return {"items": [dict(row) for row in rows]}
+        items = []
+        for row in rows:
+            item = dict(row)
+            if item["state"] == "joined":
+                last = db.execute(
+                    "SELECT id,sender,body,created FROM group_messages m WHERE room=:room "
+                    "AND created>=:joined AND " + VISIBLE + " ORDER BY created DESC,id DESC LIMIT 1",
+                    dict(room=item["id"], joined=item["joined"], owner=owner),
+                ).fetchone()
+                item["memberCount"] = db.execute(
+                    "SELECT count(*) FROM group_members WHERE room=? AND state='joined'", (item["id"],)
+                ).fetchone()[0]
+                item["lastMessage"] = (
+                    {**history_line(db, last), "nickname": member_card(db, last["sender"])["nickname"]}
+                    if last
+                    else None
+                )
+            items.append(item)
+        items.sort(
+            key=lambda item: (item.get("lastMessage") or {}).get("created", item["created"]), reverse=True
+        )
+        return {"items": items}
 
 
 @router.put("/{room}/invites/{peer}")

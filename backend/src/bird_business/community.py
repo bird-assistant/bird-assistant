@@ -399,6 +399,8 @@ def private_photo(record: str, database: DB, owner: Member):
 def publication_capabilities():
     return {
         "mapSelectedLocation": 1,
+        "dailyCheckIn": 1,
+        "groupMessagePreview": 1,
         "postGallery": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,
@@ -1111,8 +1113,9 @@ def inbox(database: DB, owner: Member):
         return {
             "items": [
                 {
-                    **dict(row),
+                    **history_line(db, row),
                     "profile": member_card(db, row["peer"]),
+                    "relationship": relationship(db, owner, row["peer"]),
                     "muted": muted(db, owner, "chat", row["peer"]),
                     "unread": db.execute(
                         "SELECT count(*) FROM messages WHERE sender=? AND recipient=? AND created>COALESCE("
@@ -1121,7 +1124,7 @@ def inbox(database: DB, owner: Member):
                     ).fetchone()[0],
                 }
                 for row in db.execute(
-                    "SELECT * FROM (SELECT id,body,created, "
+                    "SELECT * FROM (SELECT id,body,created,sender, "
                     "CASE WHEN sender=? THEN recipient ELSE sender END peer, row_number() OVER "
                     "(PARTITION BY CASE WHEN sender=? THEN recipient ELSE sender END "
                     "ORDER BY created DESC) pos "

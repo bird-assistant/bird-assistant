@@ -38,8 +38,14 @@ async def main():
                   const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
                   const reach=(owner,selector)=>{const o=document.querySelector(owner),items=o?.querySelectorAll(selector),e=items?.[items.length-1];if(!o||!e)return null;o.scrollTop=o.scrollHeight;return {owner:rect(o),item:rect(e)};};
-                  const messages=document.querySelector('.thread-messages'),index=document.querySelector('.thread-index');
-                  return {overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
+                  const messages=document.querySelector('.thread-messages');
+                  const pair=(a,b)=>{const first=document.querySelector(a),second=document.querySelector(b);if(!first||!second)return null;const start=second.scrollTop;first.scrollTop=first.scrollHeight;return {first:rect(first),second:rect(second),independent:second.scrollTop===start,firstScroll:getComputedStyle(first).overflowY,secondScroll:getComputedStyle(second).overflowY};};
+                  const inboxPair=pair('.inbox-group-scroll','.inbox-direct-scroll'),indexPair=pair('.index-group-scroll','.index-direct-scroll');
+                  const actions=[...document.querySelectorAll('.friend-actions,.invitation-actions')].map(e=>[...e.querySelectorAll('button')].map(rect));
+                  const rowAnatomy=[...document.querySelectorAll('.conversation-row')].every(e=>{const b=rect(e),time=e.querySelector('.conversation-time'),preview=e.querySelector('.conversation-row-preview');return (!time||rect(time).right<=b.right+1)&&(!preview||rect(preview).right<=b.right+1);});
+                  const redCounters=[...document.querySelectorAll('.unread,.notification-count')].every(e=>getComputedStyle(e).backgroundColor==='rgb(216, 69, 63)');
+
+                  return {inbox:one('.social-inbox'),inboxGroups:one('.inbox-group-section'),inboxDirect:one('.inbox-direct-section'),inboxPair,indexPair,actions,rowAnatomy,redCounters,groupTail:reach('.inbox-group-scroll','.conversation-row:last-of-type'),directTail:reach('.inbox-direct-scroll','.conversation-hidden'),indexGroupTail:reach('.index-group-scroll','.conversation-row:last-of-type'),indexDirectTail:reach('.index-direct-scroll','.conversation-row:last-of-type'),speech:one('.chat-speech-scroll'),speechTail:reach('.chat-speech-scroll','.speech-preview>.speech-button'),overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
                 }''')
                 w, h = row['width'], row['height']
                 errors = []
@@ -51,7 +57,7 @@ async def main():
                     errors.append('unresolved visible expression')
                 if data['broken']:
                     errors.append('unloaded fixture image')
-                for key in ['profile', 'identity', 'album', 'studio', 'studioPreview', 'studioControl', 'studioFooter', 'thread', 'threadMain', 'threadIndex', 'messages', 'dock', 'input', 'sheet', 'reader']:
+                for key in ['profile', 'identity', 'album', 'studio', 'studioPreview', 'studioControl', 'studioFooter', 'thread', 'threadMain', 'threadIndex', 'messages', 'dock', 'input', 'sheet', 'reader', 'inbox', 'inboxGroups', 'inboxDirect', 'speech']:
                     b = data[key]
                     if b and (b['x'] < -1 or b['right'] > w + 1 or b['y'] < -1 or b['bottom'] > h + 1 or b['w'] < 0 or b['h'] < 0):
                         errors.append(key + ' outside available window')
@@ -59,7 +65,7 @@ async def main():
                     a, b = data[first], data[second]
                     if a and b and a['right'] > b['x'] + 1:
                         errors.append(first + ' overlaps ' + second)
-                for key in ['profileTail', 'albumTail', 'studioTail', 'indexTail']:
+                for key in ['profileTail', 'albumTail', 'studioTail', 'indexTail', 'groupTail', 'directTail', 'indexGroupTail', 'indexDirectTail', 'speechTail']:
                     r = data[key]
                     if r and (r['item']['y'] < r['owner']['y'] - 1 or r['item']['bottom'] > r['owner']['bottom'] + 1):
                         errors.append(key + ' cannot be reached by scrolling its pane')
@@ -82,6 +88,29 @@ async def main():
                 for b in data['fields']:
                     if b['x'] < -1 or b['right'] > w + 1:
                         errors.append('profile or account field outside window')
+                for key in ['inboxPair', 'indexPair']:
+                    pair = data[key]
+                    if pair and (not pair['independent'] or pair['firstScroll'] not in ['auto', 'scroll'] or pair['secondScroll'] not in ['auto', 'scroll']):
+                        errors.append(key + ' lacks independent scrolling')
+                if data['threadIndex']:
+                    expected = round(w / 3) if w >= 1000 else round(w / 2)
+                    if abs(data['threadIndex']['w'] - expected) > 1:
+                        errors.append('chat pane ratio differs from half/third policy')
+                a, b = data['inboxGroups'], data['inboxDirect']
+                if a and b:
+                    if w >= 760 and data['inbox']['h'] >= 380:
+                        expected = round(w / 3) if w >= 1000 else round(w / 2)
+                        if abs(b['x'] - expected) > 1 or abs(a['y'] - b['y']) > 1:
+                            errors.append('wide inbox does not use two measured panes')
+                    elif a['bottom'] > b['y'] + 1:
+                        errors.append('groups do not precede direct messages')
+                for actions in data['actions']:
+                    if len(actions) == 2 and (actions[0]['right'] + 7 > actions[1]['x'] or abs(actions[0]['y'] - actions[1]['y']) > 1):
+                        errors.append('invitation actions have no row gap')
+                if not data['rowAnatomy']:
+                    errors.append('conversation timestamp or preview escapes its row')
+                if not data['redCounters']:
+                    errors.append('unread counter lost the red notification color')
                 if errors:
                     failures.append({'state': row['state'], 'profile': row['id'], 'window': [w, h], 'errors': sorted(set(errors))})
                 checked += 1

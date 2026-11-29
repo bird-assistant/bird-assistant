@@ -20,16 +20,16 @@
 
 .one-column{justify-content:center}
 
-.column{flex:none;min-width:0;padding:12px;border:1px solid #dce5d7;border-radius:16px;background:#fffef9;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.column{flex:none;min-width:0;padding:14px;border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
 
 .column-actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
 
 .choose-bird,.bird-detail,.remove-bird{width:100%;min-height:40px;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;padding:8px;font-size:12px;line-height:1.5;box-sizing:border-box}
 
-.bird-detail{background:#edf3e7;border:1px solid #d7e2d2;color:#285b49}
+.bird-detail{background:#edf4ec;border:0;color:#285b49}
 
-.choose-bird{background:#285b49;color:white}
+.choose-bird{background:#285b49;color:#ffffff}
 
-.remove-bird{background:transparent;color:#85917d;border:0}
+.remove-bird{background:transparent;color:#7c8f82;border:0}
 
-.compare-empty{padding:42px 24px;text-align:center;font-size:13px;line-height:1.9;color:#85917d;border:1px dashed #d7e2d2;border-radius:16px}
+.compare-empty{padding:42px 24px;text-align:center;font-size:13px;line-height:1.9;color:#7c8f82;border:0;border-radius:18px;background:#f2f6ee}

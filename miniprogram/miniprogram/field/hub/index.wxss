@@ -258,4 +258,52 @@
 .poll-guide-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .poll-guide{flex:none;margin:0;padding:0 10px;min-height:42px;border-radius:10px;background:#edf4e6;color:#285b49;font-size:12px;line-height:42px}
 
+/* Decluttered native green & white hub surfaces: remove wireframe boxes, dashed empties & decorative stripes. */
+.hub .card{border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055)}
+.hub input,.hub textarea{border:1px solid #e3ebe1;background:#ffffff;border-radius:12px}
+.record-photo{border:0}
+.photo-unavailable{border:0;background:#f2f6ee;border-radius:14px}
+.source-card{border:0;background:#f2f6ee;border-radius:14px}
+.observation-panel{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.observation-field+.observation-field{border-top:1px solid #eef3ec}
+.record-actions{border-top:1px solid #eef3ec;border-bottom:1px solid #eef3ec}
+.reply-thread{border-bottom:1px solid #eef3ec}
+.thread-children{border-left:0;border-radius:12px;background:#f3f7f0}
+.reply-composer{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.species-tabs{border:0;background:#edf3eb;border-radius:14px}
+.species-tab.is-selected{background:#ffffff;box-shadow:0 2px 8px rgba(37,60,52,.07)}
+.species-panel{border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055)}
+.start-discussion{border:0;background:#edf4ec;border-radius:12px}
+.place-card{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.places-more{border:0;background:#edf4ec;color:#285b49;border-radius:12px}
+.species-empty,.explore-empty{border:0;background:#f2f6ee;border-radius:16px}
+.species-post{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.topic-banner{border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05)}
+.photo-info-card{border:0;border-radius:16px;background:#f3f7f0}
+.photo-setting{border:0;background:#ffffff;border-radius:8px}
+.featured .featured-bird,.guide-feature,.sighting-card{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.hub-list-controls{border-top:1px solid #eef3ec}
+.hub-list-action{border:0;background:#edf4ec;color:#285b49;border-radius:10px}
+.saved-card{border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055)}
+.saved-footer{border-top:1px solid #eef3ec}
+.record-poll-badge{border:0;background:#edf4ec;color:#285b49}
+.poll-candidate-choice{border:0;border-radius:14px;background:#ffffff;box-shadow:0 2px 10px rgba(37,60,52,.05)}
+.poll-candidate-selected{box-shadow:inset 0 0 0 1.5px #285b49}
+.explore-tabs{border:0;background:#edf3eb;border-radius:14px}
+.explore-tabs .explore-on{background:#ffffff;box-shadow:0 2px 8px rgba(37,60,52,.07)}
+.guide-comparison{border:0;background:#edf4ec;border-radius:16px}
+.guide-family{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.guide-bookmark{border:0;background:#edf4ec;border-radius:14px;color:#285b49}
+.explore-pagination button{border:0;background:#edf4ec;color:#285b49;border-radius:12px}
+.sightings-toolbar .photo-filter{border:0;background:#f2f6ee}
+.sightings-toolbar .filter-picked{background:#e4f1e9;color:#285b49}
+.external-hub .explore-source-strip button{border:0;background:#eef3eb}
+.sighting-day-label{border-left:0;padding:4px 0 8px;font-weight:600;color:#285b49}
+.growth-score{border:0;background:#edf4ec;border-radius:20px;color:#285b49}
+.growth-badge{border:0;background:#f2f6ee;border-radius:16px}
+.growth-earned{background:#ffffff;color:#285b49;box-shadow:0 2px 12px rgba(37,60,52,.06)}
+.atlas-find{border:1px solid #e3ebe1;background:#ffffff;border-radius:14px}
+.atlas-order{border-top:0;border-radius:12px 12px 0 0;background:#edf4ec}
+.atlas-detail{border-top:0;border-radius:18px;background:#ffffff;box-shadow:0 3px 14px rgba(37,60,52,.06)}
+
 @import "../../styles/map-destinations.wxss";

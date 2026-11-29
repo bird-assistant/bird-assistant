@@ -104,3 +104,19 @@
 .capture-buffer-note{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:3;min-height:24px;padding:2px 12px;color:#315c44;font-size:10px;line-height:1.5;flex:none}.capture-buffer-note>text{min-width:0;flex:1}.capture-buffer-note>view{display:flex;gap:5px;flex:none}.capture-buffer-note button{width:auto;min-height:28px;padding:4px 7px;line-height:20px;font-size:10px;background:#e4eddd;border:1px solid #c4d5b9}.camera-short .capture-buffer-note{font-size:9px;line-height:1.4;padding:1px 10px}
 
 .capture-buffer-note{padding:6px 9px;margin:0 0 6px;border-radius:10px;background:#eff4e8;color:#315c44}.camera-short .capture-buffer-note{padding:3px 7px;margin-bottom:4px}
+
+/* Decluttered native green & white import/review surfaces (preserves camera HUD & evidence-item box sizing). */
+.import-drop{border:0;border-radius:18px;background:#edf4ec}
+.import-mode{border:0;background:#edf3eb;color:#5a7062;border-radius:12px}
+.import-mode-on{background:#285b49;color:#ffffff}
+.import-empty{border:0;border-radius:16px;background:#f2f6ee}
+.observation-context{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.context-fields{border-top:1px solid #eef3ec}
+.context-field{border:1px solid #e3ebe1;background:#ffffff}
+.candidate-info{border:0;background:#edf4ec;color:#285b49;border-radius:12px}
+.evidence-item{border-color:#edf2ea;background:#ffffff}
+.capture-buffer-note button{border:0;background:#e2ede5}
+.vision-result{background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.05)}
+.vision-choice{background:#f3f7f0;border-radius:10px}
+.vision-subject{border-top:1px solid #eef3ec}
+.import-example,.divider{border-top:1px solid #eef3ec}

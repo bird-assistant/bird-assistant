@@ -63,3 +63,21 @@ button{display:flex;align-items:center;justify-content:center}
 .sheet-frame{transition:transform .18s ease-out;overscroll-behavior:contain}.sheet-scroll{overscroll-behavior-y:contain}.dialog-grip{position:absolute;left:calc(50% - 16px);top:4px;width:32px;height:4px;border-radius:4px;background:#cbd5c6;pointer-events:none}.sheet-header-fixed{touch-action:none}
 .discussion-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .discussion-tags button{margin:0;padding:4px 10px;min-height:30px;height:auto;font-size:13px;line-height:22px;color:#255946;background:#edf3e9;border-radius:16px}
+
+/* Calm native green & white surface hierarchy: fewer wireframes, dashes, and AI-gradient noise. */
+button{background:#edf4ec;color:#285b49;border:0}
+button.primary{background:#285b49;color:#ffffff;font-weight:500}
+button.quiet{background:#f2f6ee;border:0;color:#4f685a}
+.card{border:0;border-radius:18px;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.055)}
+.pill{color:#285b49;background:#edf4ec;border-radius:999px;padding:3px 10px}
+.note{color:#536b5d;background:#f0f5ee;border:0;border-radius:14px}
+.error{color:#96503f;background:#fdf3ee}
+input,textarea{border:1px solid #e3ebe1;background:#ffffff;border-radius:12px}
+.select-field{background:#ffffff;border:1px solid #e3ebe1;border-radius:12px}
+.number-field{border:1px solid #e3ebe1;background:#ffffff}
+.empty{border:0;border-radius:16px;background:#f2f6ee;color:#6d8174}
+.segments{background:#edf3eb;border:0;border-radius:14px}
+.segments .on{background:#ffffff;color:#285b49;box-shadow:0 2px 8px rgba(37,60,52,.07)}
+.ai-button{background:#e5f2eb;color:#1b5640;border:0;font-weight:600;box-shadow:none}
+.record{border-bottom:1px solid #eef3ec}
+.menu-row{border-bottom:1px solid #eef3ec}

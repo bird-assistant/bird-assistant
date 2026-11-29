@@ -1,0 +1,28 @@
+{
+  "checkedAtBeijing": "2026-11-30T00:25:43.819311+08:00",
+  "origin": "https://api.auroraliu.cn:8080",
+  "probe": "Public unauthenticated GET only; no drafts/photos/model requests.",
+  "routes": [
+    {
+      "path": "/api/v1/journal/capabilities",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/journal/suggestions",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/map/trip-plan",
+      "method": "GET",
+      "status": 405
+    },
+    {
+      "path": "/readyz",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "localHelper": "User-reported configured=true, qwen-plus, qwen3-vl-plus at localhost:18200; provider generation not tested in this workspace."
+}

@@ -17,7 +17,10 @@
     "short-window.png": "mapBHome-custom-narrow-boundary.png",
     "planner.png": "mapTripSetup-huawei-pura-80-pro.png",
     "filter.png": "mapBScope-huawei-pura-80-pro.png",
-    "map-home.png": "mapBHome-huawei-pura-80-pro.png"
+    "map-home.png": "mapBHome-huawei-pura-80-pro.png",
+    "observation-full.png": "mapRecord-phone-full.png",
+    "species-full.png": "mapBird-phone-full.png"
   },
-  "photoFitting": "Rendered with compiled hub/guide/inspector fitting methods, using the fixture natural aspect ratio."
+  "photoFitting": "Rendered with compiled hub/guide/inspector fitting methods, using the fixture natural aspect ratio.",
+  "checks": "Final candidate geometry; 12 available-window profiles, 32 states each. Native SDK acceptance remains pending."
 }

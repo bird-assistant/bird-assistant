@@ -4,17 +4,21 @@
   "profiles": 417,
   "states": 32,
   "failures": [],
-  "replacementPhotoFitAudit": {
-    "cases": 1668,
-    "profiles": 417,
-    "states": 4,
+  "galleryReview": {
+    "cases": 384,
+    "profiles": 12,
+    "states": 32,
+    "shard": "1/1",
     "failures": [],
-    "note": "Photo fixtures execute the compiled source fit methods; these four state checks replace their earlier matrix samples, not an additional coverage count."
+    "nativeHardwareAcceptance": false
   },
+  "photoFitting": "All photo states execute the compiled hub/guide/inspector fitting methods.",
   "nativeHardwareAcceptance": false,
   "checks": [
     "full native map bounds",
     "search/action separation",
+    "action/result-overlay separation",
+    "search suggestions within map field",
     "half/third overlay sizing",
     "choice panel bounds",
     "no horizontal overflow",

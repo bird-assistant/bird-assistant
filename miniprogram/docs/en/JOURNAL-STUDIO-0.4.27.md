@@ -76,7 +76,7 @@ Source checks do not establish native touch performance, keyboard handling, phys
 
 1. Review the phone board, perspective motion and wide editor. Give feedback on paper size, tool density and pane proportions.
 2. Native acceptance: long-hold then up-share/down-delete and cancel; inner sheet scrolling and close/backdrop/drag dismissal; keyboard text/numeric editing; fold/resize with a selected element and dirty history; large existing documents and idle thumbnail upgrades.
-3. Continue the remaining visual surfaces after that feedback: identification, discussion/chat and profile destinations. Keep the existing accepted bird/observation detail treatment unless feedback asks for changes.
+3. Continue identification and discussion/chat after that feedback. Coordinate profile work with the teammate's pending [prototype PR #35](https://github.com/bird-assistant/bird-assistant/pull/35), which changes account, badges, quick notes and daily quiz flows. That PR currently changes prototype/docs rather than the Mini Program runtime. Keep the existing accepted bird/observation detail treatment unless feedback asks for changes.
 4. Review/deploy the selected-location service contract separately; verify two-account visibility with the same AppID/service. Upload an experience build only when explicitly requested.
 
 ## Existing Windows checkout — expect 0.4.27

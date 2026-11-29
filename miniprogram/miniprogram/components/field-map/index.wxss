@@ -81,3 +81,5 @@
 .map-side-open .map-toolbar{margin:0;max-width:none}
 .map-side-open .search-results{right:calc(50% + 32px);margin:0;max-width:none}
 @media(min-width:1000px){.map-side-open .search-results{right:calc(33.3333% + 32px)}}
+.field-wide .map-toolbar{max-width:none;margin:0;transition:left .22s ease,right .22s ease}
+@media(prefers-reduced-motion:reduce){.field-wide .map-toolbar{transition:none}}

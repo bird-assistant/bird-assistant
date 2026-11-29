@@ -39,11 +39,12 @@ async def main():
                   const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?r(e):null};
                   const reach=(owner,selector)=>{const box=document.querySelector(owner),button=box?.querySelector(selector);if(!button)return null;box.scrollTop+=button.getBoundingClientRect().top-box.getBoundingClientRect().top-8;return {box:r(box),button:r(button),scroll:box.scrollHeight};};
-                  return {overflow:document.documentElement.scrollWidth,header:one('.header'),home:one('.journal-home'),frame:one('.journal-deck-frame'),paper:one('.deck-active'),caption:one('.gallery-caption'),actions:one('.gallery-actions'),editor:one('.editor-page'),canvas:one('.canvas-viewport'),controls:one('.editor-controls'),flow:one('.journal-flow'),main:one('.flow-main'),aside:one('.flow-aside'),next:one('.flow-next'),panel:one('.choice-panel'),calendar:one('.calendar-panel'),share:one('.journal-share'),export:reach('.editor-controls','.studio-export'),generate:reach('.setup-aside','.studio-generate')};
+                  return {brokenImages:[...document.images].filter(i=>i.src&&!i.naturalWidth).map(i=>i.src),overflow:document.documentElement.scrollWidth,header:one('.header'),home:one('.journal-home'),frame:one('.journal-deck-frame'),paper:one('.deck-active'),caption:one('.gallery-caption'),actions:one('.gallery-actions'),editor:one('.editor-page'),canvas:one('.canvas-viewport'),controls:one('.editor-controls'),flow:one('.journal-flow'),main:one('.flow-main'),aside:one('.flow-aside'),next:one('.flow-next'),panel:one('.choice-panel'),calendar:one('.calendar-panel'),share:one('.journal-share'),export:reach('.editor-controls','.studio-export'),generate:reach('.setup-aside','.studio-generate')};
                 }''')
                 fail = []
                 w, h = row['width'], row['height']
                 if errors: fail.extend(errors)
+                if result['brokenImages']:fail.append('review fixture image failed to load')
                 if result['overflow'] > w + 1: fail.append('horizontal page overflow')
                 for key in ['home','editor','flow','controls','main','aside','panel','calendar','share']:
                     box = result[key]

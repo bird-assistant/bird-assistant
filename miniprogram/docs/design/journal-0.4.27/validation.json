@@ -1,0 +1,66 @@
+{
+  "version": "0.4.27",
+  "date": "2026-11-29",
+  "timezone": "Asia/Shanghai",
+  "team_base": "4be4db22250ad0b768c04c5ddb053471835cb219",
+  "client": {
+    "command": "npm run verify",
+    "tests": 555,
+    "passed": 555,
+    "wxml": 29,
+    "wxss": 32
+  },
+  "backend": {
+    "python": "3.12.14",
+    "passed": 524,
+    "skipped": 53,
+    "deprecation_warnings": "errors",
+    "ruff": "0.17.2",
+    "format_only_files": [
+      "scripts/build_encyclopedia_photos.py",
+      "scripts/build_recorded_gallery.py",
+      "src/bird_business/guide_api.py",
+      "src/bird_business/guide_gallery.py"
+    ],
+    "ast_equivalence": true,
+    "scope": "Local suite and temporary installed dependencies; hosted CI is reported separately."
+  },
+  "journal_layout": {
+    "cases": 12510,
+    "profiles": 417,
+    "states": 30,
+    "failures": [],
+    "scope": "Actual compiled-controller and WXML/WXSS browser projections; not native WeChat acceptance."
+  },
+  "map_layout": {
+    "cases": 6672,
+    "profiles": 417,
+    "states": 16,
+    "failures": [],
+    "scope": "Source projection geometry; native SDK and physical postures remain separate."
+  },
+  "sha256_client_paths": {
+    "miniprogram/pages/journal/index.ts": "c044a4790643515c62c6e3c42bd54ec1418b3da8d1fe94603f71c27bf26ac85e",
+    "miniprogram/pages/journal/index.wxml": "18d80c7bacef78c6c85e837dc44439e9d0417eb1f3c6d319124c10f30399eda1",
+    "miniprogram/pages/journal/index.wxss": "4849994b5800f27672772fa42e94df93c9c0a64449a0e42f948b767e96a61af5",
+    "miniprogram/services/journal-workspace.ts": "3f3ddf40dd21f607fa2498a5e03a8e80e3e8881f79423c86959ccd27565bbb1c",
+    "miniprogram/services/journal-shelf.ts": "96d9600b6c165fd07cd1c91c1e8655e293cffe843455e75c5d9192e761d4e27c",
+    "miniprogram/components/field-map/index.ts": "e8ec103d3c2f820baadf4cd67310519d4540e7e7f91c7fc5bdb86305dd6b6973",
+    "miniprogram/components/field-map/index.wxml": "868d191fc925f2974eb5d6e6a8de80b6757ba1e3ecdcf4e6e6e48ccaa481e88e",
+    "miniprogram/components/field-map/index.wxss": "9ee9056e2ba2937ceed5ad01eadf91b0b6b79553401a083c519845b4365cc5b8",
+    "miniprogram/services/map-presentation.ts": "c7c877ba68e3f8ef7c52776d18cb99485db792c5169405e2c54e77d22a02695b",
+    "scripts/review-phone-layouts.mjs": "6ce08d8e90f744f3a09af9acd9b9fb4d3fd8e241093df779613b9b6a845a54b0",
+    "scripts/review-journal-layouts.py": "8bd9deaf35e237ce5caefc9e03738cf1042c847168d7fb439de77bc1504d5c68",
+    "scripts/review-map-panels-0427.py": "f8e664c9070e64a20678c0c4b176d87e0b82887c0df7266de510e5949a7f83d7",
+    "scripts/capture-journal-0427.py": "b769d7ea22574a5be0a3762be658f4f48230c9f95fd60a722120dad566269042",
+    "tests/journal-workspace-0427.test.cjs": "fed7a965a4b75d0e4b7bd455a02fff9d506d17ff1a1ce70d260142c308da450f",
+    "docs/testing/phone-2020-2026-matrix.json": "365262cf218955ff5d8959488c24c88415df7b21d35625efc8ce8b99a09926ae",
+    "package.json": "0fae91480aa5a441fdd7d88f86fba4172a5853771a42850060c934594f15fc3a",
+    "package-lock.json": "b3f7bb295dd34b46e21b795a621e171ce4fe47213a94101eb5557b2288e06470"
+  },
+  "native_acceptance": false,
+  "deployment": false,
+  "experience_upload": false,
+  "live_model_requests": false,
+  "scope": "Compiled-controller WXML/WXSS projections and source tests; physical folds, native SDK, keyboard, touch latency, FPS and visual acceptance remain separate."
+}

@@ -57,3 +57,6 @@ test('dense-screen preview dimensions are bounded by both edge size and decoded 
 test('a stale preview cannot replace a newer editable revision or its cache dimensions',t=>{
  const {storage}=page(t);storage.set(shelf.JOURNAL_SHELF_KEY,{version:1,rows:[{id:'one',title:'Keep',updatedAt:'2026-11-29',thumbnail:'old.png',revision:'new'}]});assert.equal(shelf.saveJournalThumbnail('one','old','stale.png',1440),false);assert.equal(shelf.readJournalShelf()[0].thumbnail,'old.png');assert.equal(shelf.saveJournalThumbnail('one','new','sharp.png',1200),true);assert.equal(shelf.readJournalShelf()[0].thumbnailHeight,1200);
 });
+test('wide focus uses the whole canvas window, Back restores its inspector, and folding restores phone tools',t=>{
+ const {p,resize}=page(t);p.openDocument(model.makeJournal(assets,'Focus keeps my draft'),true);resize(1108,776);const before=structuredClone(p.data.doc),past=structuredClone(p._past);p.toggleEditorFocus();assert.equal(p.data.editorFocus,true);assert.equal(p.data.editorPaneWidth,1108);p.back();assert.equal(p.data.view,'editor');assert.equal(p.data.editorFocus,false);assert.ok(p.data.editorPaneWidth<1108);p.toggleEditorFocus();resize(390,844);assert.equal(p.data.editorFocus,false);assert.equal(p.data.editorPaneWidth,390);assert.deepEqual(p.data.doc,before);assert.deepEqual(p._past,past);assert.equal(p.data.dirty,true);
+});

@@ -7,7 +7,7 @@
     </view>
   </view>
 
-  <view class="map-toolbar" style="height:{{toolbarHeight}}px;{{wide && (detailId || listOpen && !sheetCollapsed) ? 'right:'+(drawerWidth+32)+'px;' : ''}}" bindtouchstart="toolbarDragStart" bindtouchend="toolbarDragEnd">
+  <view class="map-toolbar" style="height:{{toolbarHeight}}px;{{wide ? 'left:'+((detailId || listOpen && !sheetCollapsed) ? 16 : (nativeWidth > 712 ? (nativeWidth-680)/2 : 16))+'px;right:'+((detailId || listOpen && !sheetCollapsed) ? drawerWidth+32 : (nativeWidth > 712 ? (nativeWidth-680)/2 : 16))+'px;' : ''}}" bindtouchstart="toolbarDragStart" bindtouchend="toolbarDragEnd">
     <view class="search-row">
       <image class="search-symbol" src="/assets/icons/search.png" aria-hidden="true"/>
       <view class="species-input"><input class="bird-input" placeholder="搜索鸟种" value="{{keyword}}" bindinput="input" bindfocus="searchFocus" bindconfirm="search" confirm-type="search" maxlength="80" aria-label="搜索鸟种名称"/><button wx:if="{{keyword || species}}" class="clear-search" bindtap="clearSpecies" aria-label="清除鸟种筛选"><image class="close-icon clear-icon" src="/assets/icons/close.png"/></button></view>

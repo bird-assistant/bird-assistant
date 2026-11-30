@@ -1,0 +1,127 @@
+{
+  "version": "0.4.35",
+  "runtimeVersion": "0.4.35",
+  "sourceStatus": "passed",
+  "errors": [],
+  "warnings": [
+    "A real local AppID is required for phone/experience acceptance; setup preserves existing identity."
+  ],
+  "local": {
+    "identity": "tourist",
+    "urlChecksEnabled": true,
+    "minificationEnabled": true,
+    "cloudBackup": "disabled"
+  },
+  "routes": 14,
+  "inventory": {
+    "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+    "packages": [
+      {
+        "name": "main",
+        "files": 281,
+        "sourceBytes": 2252869,
+        "largest": [
+          {
+            "path": "assets/spotlights/november-hyde-park.jpg",
+            "bytes": 138816
+          },
+          {
+            "path": "pages/journal/index.ts",
+            "bytes": 97873
+          },
+          {
+            "path": "pages/journal/index.wxss",
+            "bytes": 83305
+          },
+          {
+            "path": "assets/covers/waterside.jpg",
+            "bytes": 83023
+          },
+          {
+            "path": "assets/map-preview.png",
+            "bytes": 70208
+          }
+        ]
+      },
+      {
+        "name": "field",
+        "files": 41,
+        "sourceBytes": 568281,
+        "largest": [
+          {
+            "path": "field/assets/trip-dawn.jpg",
+            "bytes": 119682
+          },
+          {
+            "path": "field/social/index.wxss",
+            "bytes": 64964
+          },
+          {
+            "path": "field/hub/index.wxss",
+            "bytes": 59956
+          },
+          {
+            "path": "field/social/index.ts",
+            "bytes": 52158
+          },
+          {
+            "path": "field/hub/index.ts",
+            "bytes": 50699
+          }
+        ]
+      }
+    ]
+  },
+  "nativeAcceptance": "pending",
+  "nativeGates": [
+    "DevTools full Compile and actual upload-package analysis",
+    "Real AppID binding and legal request/upload/socket domains",
+    "Phone keyboard, microphone, crop/export, share and persistent-draft smoke",
+    "Dual-screen half/half, trifold thirds and resize/background continuity",
+    "Authenticated hosted capabilities and an explicitly chosen end-to-end operation"
+  ],
+  "publicService": {
+    "checkedAt": "2026-11-30T02:58:47.018Z",
+    "scope": "Unauthenticated public configuration only; no model call or delivery test.",
+    "status": "blocked",
+    "checks": [
+      {
+        "service": "vision",
+        "http": 200,
+        "status": "ready",
+        "missing": []
+      },
+      {
+        "service": "community",
+        "http": 200,
+        "status": "older-contract",
+        "missing": [
+          "dailyCheckIn",
+          "groupMessagePreview",
+          "groupAvatars"
+        ]
+      },
+      {
+        "service": "journal",
+        "http": 404,
+        "status": "route-unavailable",
+        "missing": []
+      }
+    ]
+  },
+  "validation": {
+    "clientTests": 627,
+    "wxml": 33,
+    "wxss": 37,
+    "newPreflightTests": 10,
+    "runtimeSourceUnchanged": true,
+    "backendSourceUnchanged": true,
+    "priorVisualEvidence": "visual-0.4.35/validation.json (baseline, not rerun)",
+    "workspaceIdentityNote": "Placeholder config in this review workspace; not the user local AppID.",
+    "nativeCompile": false,
+    "phoneAcceptance": false,
+    "inferenceRequested": false,
+    "messagesSent": false,
+    "experienceUploaded": false
+  }
+}

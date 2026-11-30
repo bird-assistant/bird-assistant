@@ -1,5 +1,7 @@
 # 0.4.35 — progress and the next experience candidate
 
+**30 November follow-up:** The [current Windows/DevTools update block and release preflight](DEVTOOLS-UPDATE-0.4.35.md) are now prominent in the plan. Release-tooling verification is **627 tests / 33 WXML / 37 WXSS**; app source and previous visual evidence are unchanged.90% remains an estimate, not a cap.
+
 30 November 2026 (Beijing). This records source readiness, not a claim that a new experience version is already online.
 
 | Progress measure | Current meaning |

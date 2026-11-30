@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "preflight": "node scripts/release-preflight.mjs",
     "check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit --module Node16 --moduleResolution Node16",
     "test": "node scripts/test.mjs",

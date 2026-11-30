@@ -146,3 +146,6 @@ page{background:var(--ui-surface,#fff)}
 .settings-divider{background:#eef3ec}
 }
 @media(prefers-color-scheme:dark){.shortcut-badge{display:flex}.menu-copy{flex:1;min-width:0;text-align:left}.menu-hint{display:block;color:var(--ui-muted);font-size:11px}.passport-head{display:flex;justify-content:space-between;color:var(--ui-muted);font-size:11px}.bird-growth-links button{background:var(--ui-soft);color:var(--ui-ink)}}
+
+/* An optional activity belongs beside check-in, never over the map. */
+.checkin-quiz{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:10px 0;border:0;border-top:1px solid #64857425;border-radius:0;background:transparent;text-align:left;box-sizing:border-box}.checkin-quiz>image{width:20px;height:20px;flex:none}.checkin-quiz>view{flex:1;min-width:0}.checkin-quiz>view>text{display:block;font-size:13px;line-height:20px;font-weight:600;color:#254e3b}.checkin-quiz>view>text+text{font-size:11px;line-height:17px;font-weight:400;color:#62766a}.checkin-quiz>.checkin-quiz-arrow{width:14px;height:14px}.checkin-quiz::after{border:0}

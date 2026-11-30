@@ -237,7 +237,7 @@ test('shelf cache failures never undo a saved journal, and an old render cannot 
 });
 
 test('thumbnail preparation downsizes only temporary copies and cleans them without touching original media or journal geometry',async()=>{
- const e=environment({getImageInfo:async()=>({width:4096,height:3072}),compressImage:async o=>{assert.equal(o.src,'/private/original.jpg');assert.equal(o.compressedWidth,640);return {tempFilePath:'/tmp/derivative.jpg'};}});
+ const e=environment({getImageInfo:o=>o.success({width:4096,height:3072}),compressImage:o=>{assert.equal(o.src,'/private/original.jpg');assert.equal(o.compressedWidth,640);o.success({tempFilePath:'/tmp/derivative.jpg'});}});
  const d=model.makeJournal([{...assets(1)[0],src:'/private/original.jpg'}],'Original'),before=JSON.stringify(d),prepared=await shelf.prepareThumbnailDocument(d);assert.equal(JSON.stringify(d),before);assert.equal(prepared.document.elements.find(e=>e.type==='photo').src,'/tmp/derivative.jpg');prepared.release();assert.deepEqual(e.deleted,['/tmp/derivative.jpg']);
 });
 

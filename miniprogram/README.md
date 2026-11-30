@@ -1,3 +1,11 @@
+# 当前候选：0.4.38 手帐与地图修复
+
+[本轮截图、动效、原生故障处理与完整 Windows 更新命令](docs/JOURNAL-MAP-0.4.38.md) · [团队草稿 PR #38](https://github.com/bird-assistant/bird-assistant/pull/38)。每日问答改为每日签到内的自愿入口；手帐预览清晰度升级、首末圆点、不透明云雾、等大操作、金色收藏角标、定位准星和具体原生 Promise 空异常路径已修复。672 项客户端测试与模板编译通过，微信完整编译／手机复测仍待验收。
+
+本候选包含团队 main `6afb674` 已合并的个人页／问答、资源与后端工作。下方保留历史记录，其旧版本号和当时的 PR 状态不代表当前状态。个人英文计划：[NEXT-STEPS](https://github.com/NoctisBaguette/bird-assistant-miniprogram/blob/main/docs/NEXT-STEPS.md)。
+
+---
+
 # 当前：0.4.32 个人页、消息与回复工具
 
 2026年11月30日（北京时间）。[本轮源码画板、接口与验收边界](docs/VISUAL-0.4.32.md) · [团队草稿PR #36](https://github.com/bird-assistant/bird-assistant/pull/36)。个人页／主页布置、账号／隐私、私聊群聊及相关工具已做视觉重整；讨论新增附件顺序、回复对话框与真实点赞／发布者置顶，音画同屏复核保留各自证据。回复接口须后续更新业务服务才启用，本轮不部署。

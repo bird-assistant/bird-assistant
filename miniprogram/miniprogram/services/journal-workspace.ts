@@ -19,7 +19,7 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
 export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){
   // A carousel is a uniform set of covers. Authored ratios belong to the editor/export.
   const aspect=.75;
-  const available=Math.max(0,width),maxHeight=Math.max(0,height-22);
+  const available=Math.max(0,width),maxHeight=Math.max(0,height-(height<32?2:22));
   const paperWidth=round2(Math.max(0,Math.min(available*.74,maxHeight*aspect,600)));
   return {deckLaneWidth:available,deckHeight:Math.max(0,height),deckPaperWidth:paperWidth,
     deckPreviewHeight:round2(paperWidth/aspect),deckPitch:Math.max(1,paperWidth*.73),deckPerspective:Math.max(1,paperWidth*6)};
@@ -39,11 +39,30 @@ export function journalDeckPose(slot:number,offset:number,pitch:number){
   return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
+/** A finite three-position window. Only interior transitions travel the window itself. */
+export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
+  const total=Math.max(0,Math.floor(count)),current=Math.max(0,Math.min(total-1,index));
+  const position=Math.max(0,Math.min(total-1,current-Math.max(-1,Math.min(1,offset/Math.max(1,pitch)))));
+  const windowStart=Math.max(0,Math.min(Math.max(0,total-3),position-1));
+  const slots=total>=3?Array.from({length:5},(_,i)=>Math.floor(windowStart)-1+i):total===2?[-2,0,-1,1,3]:[-1,0,1,2,3];
+  return slots.map(item=>{
+    const available=item>=0&&item<total;
+    const distance=total>=3?item-windowStart-1:total===2?item===-1?0:item< -1?-2:item>1?2:item*2-1:item;
+    const amount=Math.abs(distance),focus=available?Math.max(0,1-Math.abs(item-position)):0;
+    const scale=amount<=1?1+focus*.5:Math.max(.2,1-(amount-1)*.8);
+    const opacity=total>=3?Math.max(0,Math.min(1,2-amount)):amount<=1?1:0;
+    const from=[159,180,168],to=[63,150,110],color=from.map((value,i)=>Math.round(value+(to[i]-value)*focus));
+    return {id:'dot'+item,index:item,available,visible:opacity>.5,
+      style:`transform:translateX(${distance*22}px);opacity:${opacity}`,
+      dotStyle:`transform:scale(${scale});background:rgb(${color.join(',')})`};
+  });
+}
+
 /** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */
 export function journalThumbnailSize(width:number,height:number,pixelRatio:number){
   const aspect=width>0&&height>0?width/height:.75,dpr=Math.max(1,Math.min(3,pixelRatio||1));
-  let h=Math.max(768,Math.min(1440,520*dpr)),w=h*aspect;
-  const shrink=Math.min(1,1440/Math.max(w,h),Math.sqrt(1600000/(w*h)));
+  let h=Math.max(768,Math.min(1920,640*dpr)),w=h*aspect;
+  const shrink=Math.min(1,1920/Math.max(w,h),Math.sqrt(2764800/(w*h)));
   w=Math.max(1,Math.round(w*shrink));h=Math.max(1,Math.round(h*shrink));
   return {width:w,height:h};
 }

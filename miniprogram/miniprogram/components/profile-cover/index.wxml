@@ -1,14 +1,14 @@
 <view class="identity-card theme-{{theme}}">
   <view class="landscape">
-    <image class="cover-photo" style="top:{{-focus * .45}}%;height:145%" src="{{customImage || '/assets/covers/' + cover + '.jpg'}}" mode="aspectFill" aria-hidden="true"/>
+    <image class="component-image cover-photo" style="top:{{-focus * .45}}%;height:145%" src="{{customImage || '/assets/covers/' + cover + '.jpg'}}" mode="aspectFill" aria-hidden="true"/>
     <view class="cover-shade"/>
-    <button wx:if="{{editable && showCoverButton}}" class="cover-control" bindtap="changeCover" hover-class="pressed" aria-label="更换主页封面">
+    <button wx:if="{{editable && showCoverButton}}" class="component-button cover-control" bindtap="changeCover" hover-class="pressed" aria-label="更换主页封面">
       <text class="cover-control-label">换封面</text>
     </button>
   </view>
   <view class="identity-body">
     <view class="identity-top"><view class="portrait"><profile-avatar avatar="{{avatar}}" name="{{name}}" size="72"/></view>
-      <button wx:if="{{editable}}" class="edit-control" bindtap="editProfile" hover-class="pressed">{{action}}</button>
+      <button wx:if="{{editable}}" class="component-button edit-control" bindtap="editProfile" hover-class="pressed">{{action}}</button>
     </view>
     <view class="identity-name">{{name}} <text wx:if="{{level}}" class="level-chip">Lv.{{level}}</text></view><view wx:if="{{subtitle}}" class="identity-sub">{{subtitle}}</view>
     <view wx:if="{{badges.length}}" class="tag-strip"><text wx:for="{{badges}}" wx:key="*this" class="nature-tag">{{item}}</text></view>

@@ -1,0 +1,117 @@
+{
+  "profiles": [
+    {
+      "name": "Custom narrow boundary",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "source": "boundary test",
+      "id": "custom-narrow-boundary",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 12/13 mini",
+      "width": 375,
+      "height": 812,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-mini",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "iPhone 12/13 (Pro)",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "iphone-12-13-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate 70 Pro",
+      "width": 376,
+      "height": 809,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-70-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X outer",
+      "width": 327,
+      "height": 327,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-outer",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X Max inner",
+      "width": 940,
+      "height": 666,
+      "dpr": 2.75,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-max-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Mate X6 inner",
+      "width": 717,
+      "height": 781,
+      "dpr": 3.125,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-mate-x6-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "published-huawei-mate-xt-three-panels",
+      "name": "Huawei Mate XT three panels published logical size",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "audit-844x390",
+      "name": "Available window boundary",
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "evidence": "synthetic-stress-window"
+    },
+    {
+      "id": "audit-216x215",
+      "name": "Available window boundary",
+      "width": 216,
+      "height": 215,
+      "dpr": 2,
+      "evidence": "synthetic-stress-window"
+    },
+    {
+      "id": "audit-600x1024",
+      "name": "Available window boundary",
+      "width": 600,
+      "height": 1024,
+      "dpr": 2,
+      "evidence": "synthetic-stress-window"
+    },
+    {
+      "id": "audit-1032x1376",
+      "name": "Available window boundary",
+      "width": 1032,
+      "height": 1376,
+      "dpr": 2,
+      "evidence": "synthetic-stress-window"
+    },
+    {
+      "name": "HUAWEI Pura 80 Pro",
+      "width": 365,
+      "height": 814,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-80-pro",
+      "evidence": "previous-review-window"
+    }
+  ]
+}

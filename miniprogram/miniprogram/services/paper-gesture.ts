@@ -24,17 +24,17 @@ export function paperCloudOpacity(origin:number,height:number,width:number,trave
 /** The complete rotated cover fits inside the measured fog at the drag's hard stop. */
 export function paperSharePose(progress:number,origin:number,width:number,height:number,top:number,bottom:number,departing=false){
   const p=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
-  const h=Math.max(1,height),w=Math.max(1,width),space=Math.max(1,bottom-top-16),endAngle=(departing?12:8)*Math.PI/180;
+  const h=Math.max(1,height),w=Math.max(1,width),space=Math.max(1,bottom-top-24),endAngle=(departing?12:8)*Math.PI/180;
   const endScale=Math.max(.001,Math.min(departing?.08:.32,space/(h*Math.cos(endAngle)+w*Math.sin(endAngle))));
   const endTop=(h*.6*Math.cos(endAngle)+w*.5*Math.sin(endAngle))*endScale;
   const occupied=(h*Math.cos(endAngle)+w*Math.sin(endAngle))*endScale;
-  const travel=top+(bottom-top-occupied)/2+endTop-origin,angle=p*(departing?12:8)*Math.PI/180;
+  const travel=top+12+(bottom-top-24-occupied)/2+endTop-origin,angle=p*(departing?12:8)*Math.PI/180;
   const scale=(1-p)+endScale*p,y=travel*p;
   const upper=origin+y-(h*.6*Math.cos(angle)+w*.5*Math.sin(angle))*scale;
   const lower=origin+y+(h*.4*Math.cos(angle)+w*.5*Math.sin(angle))*scale;
   const approach=Math.max(16,Math.min(64,origin-h*.6-bottom));
   const fog=p?Math.max(0,Math.min(1,(approach-(upper-bottom))/Math.max(1,approach-16))):0;
-  return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) rotate(${-p*(departing?12:8)}deg) scale(${scale});opacity:${departing?0:1}`};
+  return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) rotate(${-p*(departing?12:8)}deg) scale(${scale});opacity:${departing?0:Math.max(0,1-Math.max(0,(p-.88)/.12))}`};
 }
 
 /** The paper's transform origin arrives at the measured bin mouth before it becomes ready. */

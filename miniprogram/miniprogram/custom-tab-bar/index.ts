@@ -1,3 +1,4 @@
+import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
 
 Component({
@@ -26,12 +27,9 @@ Component({
       if (!TABS[index]) return;
       if (index === this.data.selected) { this.pulseTab(index); return; }
       markTabTap(index);
-      wx.switchTab({
-        url: TABS[index].route,
-        fail: () => {
-          markTabTap(undefined);
-          wx.showToast({ title: '页面暂时无法打开，请重试', icon: 'none' });
-        }
+      nativeEffect(fail=>wx.switchTab({url:TABS[index].route,fail}),'tab-switch',()=>{
+        markTabTap(undefined);
+        nativeEffect(fail=>wx.showToast({title:'页面暂时无法打开，请重试',icon:'none',fail}),'tab-error-toast');
       });
     }
   }

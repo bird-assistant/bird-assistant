@@ -8,7 +8,7 @@ import {cleanPhotoDetails,withPhotoDetails,withEmbeddedPhotoDetails,PhotoDetails
 import {forumReadStamp,rememberForumPost,patchForumPost,patchForumReaction} from '../../services/forum-state';
 import {installAdaptiveSheets,stopAdaptiveSheets,fitAdaptiveSheets} from '../../services/adaptive-sheets';
 import {layout} from '../../services/layout';
-import {navigate} from '../../services/navigation';
+import {navigate,scrollPage} from '../../services/navigation';
 import {api,community,Draft,getDraft,hub,imageUrl,key,openMap,Point,privatePhoto,sessionRevision,sessionState,setCompose,setDraft,takeCompose,uploadPhoto} from '../../services/community';
 
 import {forumPost,forumThreads} from '../../services/forum';
@@ -196,7 +196,7 @@ Page({
   selectAtlasOrder(event:Tap){
     const order=String(event.currentTarget.dataset.id);
     this.setData({atlasActive:order});
-    wx.pageScrollTo({selector:'#atlas-order-'+order,duration:0});
+    scrollPage({selector:'#atlas-order-'+order,duration:0});
   },
   onPageScroll(){
     if(this.data.screen!=='library'||this.data.atlas.flat||!this.data.atlas.index.length)return;
@@ -322,7 +322,7 @@ Page({
   },
   replyTo(event:Tap){const id=String(event.currentTarget.dataset.id),row=this.data.record?.replies?.find((item:any)=>item.id===id)||(this.data.record?.pinnedReply?.id===id?this.data.record.pinnedReply:null);if(!row||row.status==='pending')return;
     if(!this.data.record.features?.threadedReplies){this.setData({notice:'当前服务需更新后才能回复指定楼层，你仍可发表普通回复。'});this.focusReplies();return;}
-    this.setData({replyTarget:{id,name:row.publicName||'鸟友'},replyFocused:true});this.replyEdited();wx.pageScrollTo({selector:'#reply-composer',duration:160});},
+    this.setData({replyTarget:{id,name:row.publicName||'鸟友'},replyFocused:true});this.replyEdited();scrollPage({selector:'#reply-composer',duration:160});},
   restoreReplyDraft(){
     if(this.data.screen!=='record'||!this.data.self||this._replyOwner===this.data.self&&this._replyRevision===sessionRevision())return;
     this._replyOwner=this.data.self;this._replyRevision=sessionRevision();
@@ -361,7 +361,7 @@ Page({
       this.setData({record:{...this.data.record,replies,replyHasMore:result.replyHasMore===true&&(result.replies||[]).length>0},replyThreads:forumThreads(replies)});
     }catch(error){if(generation===this._generation&&!this._closed)this.setData({error:message(error)});}finally{this._replyLoading=false;}
   },
-  focusReplies(){this.setData({replyFocused:true});wx.pageScrollTo({selector:'#reply-composer',duration:160});},
+  focusReplies(){this.setData({replyFocused:true});scrollPage({selector:'#reply-composer',duration:160});},
   speciesMap(event:Tap){const place=this.data.places.find(row=>row.id===event.currentTarget.dataset.id);if(place)openMap(place.displayLocation,this.data.id,this.data.record.name||this.data.record.english,1);},
   async viewMap(event?:Tap){
     if(this.data.mapOpening||this._closed)return;

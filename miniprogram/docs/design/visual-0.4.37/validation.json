@@ -1,0 +1,30 @@
+{
+  "version": "0.4.37",
+  "baseTeamCommit": "6afb674abc2c6b15673cc2ae9dbf55d5e566797d",
+  "clientTests": 656,
+  "clientFailures": 0,
+  "wxmlCompiled": 34,
+  "wxssCompiled": 38,
+  "routes": 15,
+  "warmCacheProof": {
+    "swipes": 200,
+    "authoredPageReads": 0,
+    "canvasExports": 0,
+    "scope": "Compiled Page with wx adapter, not device FPS"
+  },
+  "alignment": {
+    "sourceCases": 5416,
+    "iconOrStackCentres": 3681,
+    "actionGroups": 1264,
+    "failures": 0
+  },
+  "nightFixedChrome": {
+    "sourceCases": 2041,
+    "failures": 0
+  },
+  "controllerReplayFrames": 327,
+  "rawMainSourceBytes": 1969730,
+  "rawFieldSourceBytes": 577394,
+  "scope": "Current WXML/WXSS Chromium projections with Noto CJK fonts; fictional content and existing credited photographs. Not native WeChat screenshots, physical device emulation, native upload size, device FPS or hosted service acceptance. Public model/message/share calls were not made.",
+  "nativeFreeze": "Specific rejected scroll promises, unsupported component selectors and redundant overlapping native map reads are addressed. Whole-app freeze root cause is not established by the supplied log. Local canary base-library choice is preserved."
+}

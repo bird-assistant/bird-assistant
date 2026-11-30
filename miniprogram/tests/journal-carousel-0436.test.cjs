@@ -45,19 +45,19 @@ test('a mixed-ratio swipe settles the index, slots and transforms in one bridge 
  assert.equal(settled.length,1);assert.equal(settled[0].deckSettling,false);assert.equal(settled[0].deckOffset,0);assert.equal(settled[0].deckSlots[1].slot,0);
  assert.equal(p.data.deckPaperWidth,frame.deckPaperWidth);assert.equal(p.data.deckPreviewHeight,frame.deckPreviewHeight);assert.deepEqual(documents,before);
 });
-test('each pending neighbor has its real document fallback until its own matching bitmap loads',t=>{
- const {p}=fixture(t);assert.deepEqual(Object.keys(p.data.deckPreviews),['j0','j1','j2']);
- p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.ok(p.data.deckPreviews.j1);assert.equal(p.data.deckReady.j1,undefined);
- p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.equal(p.data.deckReady.j1,'cached-j1.png');assert.equal(p.data.deckPreviews.j1,undefined);assert.ok(p.data.deckPreviews.j0&&p.data.deckPreviews.j2);
+test('each pending neighbor retains its saved path and static placeholder until its matching bitmap loads',t=>{
+ const {p}=fixture(t);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,3);
+ p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckReady.j1,undefined);
+ p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.equal(p.data.deckReady.j1,'cached-j1.png');assert.equal(p.data.deckPreviews.j1,undefined);assert.equal(p.data.deckThumbnails.j0,'cached-j0.png');assert.equal(p.data.deckThumbnails.j2,'cached-j2.png');
  p.thumbnailFailed({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.equal(p.data.deckThumbnails.j1,'cached-j1.png');
 });
 test('a returning mounted neighbor resets decode readiness and keeps a complete cover during loading',t=>{
  const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j0',path:'cached-j0.png'}}});p.projectDeck(2,true);assert.equal(p.data.deckSlots.length,3);p.projectDeck(1,true);
- assert.equal(p.data.deckReady.j0,undefined);assert.ok(p.data.deckPreviews.j0);assert.equal(p.data.deckSlots.length,3);
+ assert.equal(p.data.deckReady.j0,undefined);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,3);
 });
 test('returning from another journal view waits for fresh image-load events even when the same rows return',t=>{
  const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.ok(p.data.deckReady.j1);
- p.data.view='editor';p.back();assert.equal(p.data.view,'home');assert.equal(p.data.deckReady.j1,undefined);assert.ok(p.data.deckPreviews.j1);
+ p.data.view='editor';p.back();assert.equal(p.data.view,'home');assert.equal(p.data.deckReady.j1,undefined);assert.deepEqual(p.data.deckPreviews,{});
  p.data.view='editor';p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.equal(p.data.deckReady.j1,undefined);
 });
 test('an unreadable current preview cannot stop a good neighbor from rendering at rest',async t=>{
@@ -67,7 +67,7 @@ test('an unreadable current preview cannot stop a good neighbor from rendering a
  global.wx.getFileSystemManager=()=>({accessSync(){},saveFile:o=>o.success({savedFilePath:o.filePath}),unlink(){}});
  global.wx.createSelectorQuery=()=>({in(){return this;},select(){return this;},fields(){return this;},exec(fn){fn([{node:canvas}]);}});
  await p.prepareDeckThumbnail();assert.equal(p.data.previewErrors.j1,true);assert.equal(p._thumbBusy,false);
- t.mock.timers.tick(80);for(let i=0;i<30;i++)await Promise.resolve();
+ t.mock.timers.tick(240);for(let i=0;i<30;i++)await Promise.resolve();
  assert.ok(p.data.deckThumbnails.j0,'next preview completes without another touch');assert.equal(p._thumbBusy,false);
 });
 test('delayed frame measurements cannot replace a newer resize or reset a settling drag',t=>{
@@ -76,9 +76,9 @@ test('delayed frame measurements cannot replace a newer resize or reset a settli
  p.fitDeck();p.moveDeck(-80,true);callbacks[2]({width:390,height:230});assert.equal(p.data.deckOffset,-80);assert.equal(p.data.deckSettling,true);
 });
 test('cancelling a held operation resumes idle preview work after the return animation',t=>{
- const {p}=fixture(t);clearTimeout(p._thumbTimer);let resumed=0;p.prepareDeckThumbnail=()=>{resumed++;};
+ const {p}=fixture(t);p.data.deckThumbnails.j1='';clearTimeout(p._thumbTimer);let resumed=0;p.prepareDeckThumbnail=()=>{resumed++;};
  p.data.paperVisualId='j1';p.data.paperPhase='armed';p.returnPaper();t.mock.timers.tick(339);assert.equal(resumed,0);
- t.mock.timers.tick(1);assert.equal(p.data.paperPhase,'');t.mock.timers.tick(80);assert.equal(resumed,1);
+ t.mock.timers.tick(1);assert.equal(p.data.paperPhase,'');t.mock.timers.tick(240);assert.equal(resumed,1);
 });
 test('upward drag has a hard stop inside the fog for short, ordinary and unfolded covers',()=>{
  for(const width of [90,260,440,600])for(const height of [120,350,600,800])for(const fogHeight of [24,48,100,180]){

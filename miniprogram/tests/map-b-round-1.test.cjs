@@ -38,7 +38,7 @@ test('private summaries never become public image requests and missing dates are
   assert.equal(mapRecordView({...bird,visibility:'private'}).thumb,'');
   assert.equal(mapRecordView({...bird,visibility:'private'}).locationLabel,'仅自己');
   assert.equal(mapRecordView({...bird,date:''}).dateLabel,'日期未填');
-  assert.equal(mapRecordView(bird).dateLabel,'11月28日');
+  assert.equal(mapRecordView(bird).dateLabel,'2026年11月28日');
   assert.equal(mapRecordView(bird).placeName,'北京');
 });
 test('the map viewport reaches behind the floating toolbar and continues behind the phone dock',()=>{

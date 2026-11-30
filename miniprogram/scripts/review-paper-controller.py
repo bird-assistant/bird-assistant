@@ -33,7 +33,7 @@ MORPH = r"""({html,time})=>{
 async def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('calibration',type=Path);parser.add_argument('output',type=Path)
-    parser.add_argument('--browser',default='/tmp/chromium');parser.add_argument('--width',type=int,default=365);parser.add_argument('--height',type=int,default=814);args=parser.parse_args()
+    parser.add_argument('--browser',default='/tmp/chromium');parser.add_argument('--width',type=int,default=365);parser.add_argument('--height',type=int,default=814);parser.add_argument('--checks-only',action='store_true');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=True)
     profile=args.calibration/'profile.json';profile.write_text(json.dumps({'profiles':[{'id':'replay','width':args.width,'height':args.height}]}))
     findings=[]
@@ -55,7 +55,9 @@ async def main():
             subprocess.run(['node','scripts/review-phone-layouts.mjs','--journal-review'],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
             source=lambda state:html_dir/f'journalReplay{state}-replay-{args.width}x{args.height}.html'
             await page.goto(source(0).resolve().as_uri());await page.evaluate('document.fonts.ready');await page.evaluate('window.births=new WeakMap()')
-            frames=args.calibration/(action+'-frames');frames.mkdir(exist_ok=True)
+            frames=args.calibration/(action+'-frames')
+            if not args.checks_only:frames.mkdir(exist_ok=True)
+            endpoint_time=None
             for index,frame in enumerate(replay['frames']):
                 data=replay['states'][frame['state']]['data']
                 await page.evaluate(MORPH,{'html':source(frame['state']).read_text(),'time':frame['time']})
@@ -69,13 +71,17 @@ async def main():
                 if data['paperPhase'] and data['paperPhase']!='returning' and result['background']:raise AssertionError('Inactive journal exposed during an operation')
                 if data['paperPhase']=='hidden' and result['paper']:raise AssertionError('Focused paper exposed before dismissal')
                 if data['paperPhase'] and data['paperPhase']!='returning' and result['caption']:raise AssertionError('Gallery caption exposed during an operation')
+                if action=='share' and data['paperDragProgress']>=1 and data['paperPhase']=='armed':
+                    if endpoint_time is None:endpoint_time=frame['time']
+                    if frame['time']-endpoint_time>=150 and result['paper']:raise AssertionError('Stopped cover remains visible after the 90ms drag easing settles')
                 if result['overlap']:raise AssertionError(f'{action} hint overlaps the paper at {frame["time"]}')
                 findings.append({'action':action,'time':round(frame['time']),**result})
-                await page.screenshot(path=str(frames/f'{index:03}.png'))
-                if index in [0,30,48,53,60,72,98,107]:await page.screenshot(path=str(args.output/f'{action}-{index:03}.png'))
-            subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','24','-i',str(frames/'%03d.png'),'-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p','-crf','23','-movflags','+faststart',str(args.output/f'{action}-controller.mp4')],check=True)
-            for f in frames.glob('*.png'):f.unlink()
-            frames.rmdir()
+                if not args.checks_only:await page.screenshot(path=str(frames/f'{index:03}.png'))
+                if not args.checks_only and index in [0,30,48,53,60,72,98,107]:await page.screenshot(path=str(args.output/f'{action}-{index:03}.png'))
+            if not args.checks_only:
+                subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','24','-i',str(frames/'%03d.png'),'-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p','-crf','23','-movflags','+faststart',str(args.output/f'{action}-controller.mp4')],check=True)
+                for f in frames.glob('*.png'):f.unlink()
+                frames.rmdir()
         await browser.close()
     (args.output/'controller-replay.json').write_text(json.dumps({'scope':'Actual compiled Page touch handlers, 1s hold, input drag and timer-driven departure/return. Current WXML/WXSS with measured browser rectangles. wx storage is in memory; native deletion confirmation is simulated and cancelled. Sharing destinations and native WeChat rendering still require device acceptance. Replaces the hand-authored 0.4.29 clips.','frames':findings},indent=2)+'\n')
     print(json.dumps({'clips':['carousel-controller.mp4','share-controller.mp4','delete-controller.mp4'],'frames':len(findings)}))

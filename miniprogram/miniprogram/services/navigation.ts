@@ -1,3 +1,4 @@
+import {nativeEffect} from './native-deadline';
 import { NavigationPage, syncNavigation } from './tabs';
 
 type Destination=WechatMiniprogram.NavigateToOption;
@@ -17,18 +18,24 @@ function replaceable(page:StackPage|undefined){
 /** Reuse read-only destinations and bound related-detail chains below WeChat's ten-page limit. */
 export function navigate(options:Destination):void{
   const pages:StackPage[]=typeof getCurrentPages==='function'?getCurrentPages():[],target=identity(options.url),top=pages[pages.length-1];
-  const fail:NonNullable<Destination['fail']>=error=>{options.fail?.(error);wx.showToast?.({title:'页面未能打开，请返回一页后重试',icon:'none'});};
+  const fail:NonNullable<Destination['fail']>=error=>{options.fail?.(error);nativeEffect(fail=>wx.showToast?.({title:'页面未能打开，请返回一页后重试',icon:'none',fail}),'navigation-toast');};
   // Event-channel pickers always get a fresh page and a fresh channel.
   if(!options.events&&!options.success){
-    for(let i=pages.length-1;i>=0;i--){if(pageIdentity(pages[i])!==target)continue;if(i===pages.length-1)return;if(!pages.slice(i+1).every(replaceable))break;wx.navigateBack({delta:pages.length-1-i,fail});return;}
+    for(let i=pages.length-1;i>=0;i--){if(pageIdentity(pages[i])!==target)continue;if(i===pages.length-1)return;if(!pages.slice(i+1).every(replaceable))break;nativeEffect(failure=>wx.navigateBack({delta:pages.length-1-i,fail:failure}),'navigate-back',fail);return;}
   }
   if(pages.length>=9&&replaceable(top)&&!options.events&&!options.success){
-    wx.redirectTo({url:options.url,fail});return;
+    nativeEffect(failure=>wx.redirectTo({url:options.url,fail:failure}),'navigate-redirect',fail);return;
   }
-  wx.navigateTo({...options,fail});
+  nativeEffect(failure=>wx.navigateTo({...options,fail:failure}),'navigate-open',fail);
+}
+
+/** Scroll positioning is optional UI work; a detached bridge must not reject into global navigation. */
+export function scrollPage(options:WechatMiniprogram.PageScrollToOption):void{
+  nativeEffect(fail=>wx.pageScrollTo({...options,fail}),'page-scroll',options.fail);
 }
 
 export function resetPageScroll(page: NavigationPage): void {
   syncNavigation(page);
-  wx.nextTick(()=>wx.pageScrollTo({scrollTop:0,duration:0}));
+  const reset=()=>scrollPage({scrollTop:0,duration:0});
+  if(wx.nextTick)wx.nextTick(reset);else reset();
 }

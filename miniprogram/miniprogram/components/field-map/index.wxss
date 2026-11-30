@@ -122,3 +122,5 @@
 .record-name{max-width:100%;line-height:20px}
 .record-date{line-height:14px;font-variant-numeric:tabular-nums}
 .record-copy{gap:3px}
+
+.record-locate-icon{display:block;width:19px;height:19px;flex:none;object-fit:contain}

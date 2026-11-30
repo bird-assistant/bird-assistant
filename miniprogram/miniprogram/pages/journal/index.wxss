@@ -484,10 +484,11 @@
 .journal-studio .gallery-meta{display:flex;flex-direction:column;gap:2px;margin:0 0 9px;min-height:39px}
 .journal-studio .gallery-meta .gallery-date{max-width:100%;font-size:10px;line-height:16px;color:#bfd0c4;margin:0}
 .journal-studio .gallery-meta .gallery-title{max-width:100%;font-size:16px;line-height:22px;color:#f0f5ee}
-.journal-studio .gallery-actions>button{display:flex;align-items:center;justify-content:center;margin:0;min-height:36px;line-height:20px;padding:8px 16px;box-shadow:none}
-.journal-studio .gallery-actions>.gallery-edit{background:#f0f5ed;color:#234e3c;border:1px solid #e1ebdf;min-width:116px}
+.journal-studio .gallery-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:330px;margin-left:auto;margin-right:auto}
+.journal-studio .gallery-actions>button{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;margin:0;min-height:36px;line-height:20px;padding:8px 16px;box-shadow:none}
+.journal-studio .gallery-actions>.gallery-edit{background:#f0f5ed;color:#234e3c;border:1px solid #e1ebdf;min-width:0}
 .journal-studio .gallery-actions>.gallery-secondary{background:#ffffff10;border:1px solid #b7d1bf66;color:#edf5ee}
-.journal-studio .gallery-actions>.gallery-delete{background:transparent;border:1px solid #c5b7a755;color:#e7d9cb;min-width:60px}
+.journal-studio .gallery-actions>.gallery-delete{background:#9e3e3a;border:1px solid #d78c83;color:#fff;min-width:0}
 .journal-studio .library-bottom,.journal-studio .library-bottom>button{color:#b9cbbf}
 .journal-studio .deck-dots{position:relative;display:block;width:66px;height:20px;margin:1px auto 5px;overflow:hidden}
 .journal-studio .deck-dots>.deck-dot-hit{position:absolute;top:0;left:22px;width:22px;height:20px;min-height:20px;min-width:0;padding:0;margin:0;border:0;background:transparent;overflow:visible;display:flex;align-items:center;justify-content:center;opacity:1;border-radius:0}
@@ -504,13 +505,18 @@
 .journal-studio .deck-card.paper-armed::after{animation-delay:-.95s}
 .journal-studio .deck-card.paper-flight:not(.paper-armed)::before,.journal-studio .deck-card.paper-flight:not(.paper-armed)::after{content:none}
 @keyframes paper-signal{0%{opacity:0;transform:scale(.992)}12%{opacity:.95}65%{opacity:.38}100%{opacity:0;transform:scale(1.075)}}
-.journal-studio .paper-cloud{overflow:hidden;border-radius:0;background:linear-gradient(0deg,#f0f5e600 0,#f0f5e6ee 25%,#f2f6e9f7 56%,#edf4e5c9 76%,#edf4e500 100%);box-shadow:none;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 20%,#000 72%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0,#000 20%,#000 72%,transparent 100%)}
+.journal-studio .paper-cloud{overflow:hidden;border-radius:0;background:linear-gradient(0deg,#fafbf5,#edf3e6 52%,#fafbf5);box-shadow:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 100%)}
 .journal-studio .paper-cloud::after{content:none}
-.journal-studio .cloud-whisper{top:44%;font-size:17px;line-height:25px;font-weight:600;letter-spacing:2px;color:#2a513c;opacity:1;text-shadow:0 1px 8px #f8fbef}
-.journal-studio .paper-share-hint{color:#d4e5d4}
+.journal-studio .cloud-whisper{top:44%;font-size:17px;line-height:25px;font-weight:600;letter-spacing:2px;color:#fff;opacity:1;text-shadow:0 1px 3px #183b30;background:#254e3b;border-radius:12px;padding:6px 8px}
+.journal-studio .paper-share-hint{color:#fff;bottom:18px;font-size:14px;font-weight:600;line-height:22px}
 .journal-studio .paper-cancel-note{color:#b9cdbb}
 .journal-studio .paper-bin{color:#c3d5c5}
 .journal-studio.library-tiny .gallery-action-rail .gallery-edit{min-width:0}
 .journal-studio .short-journal-title{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#e7f0e8;font-size:11px}
 .journal-studio.library-tiny .cloud-whisper{font-size:12px;line-height:18px;letter-spacing:1px}
 @media(prefers-reduced-motion:reduce){.journal-studio .deck-card.paper-armed::before{animation:none;opacity:.8;transform:none}.journal-studio .deck-card.paper-armed::after{display:none}.journal-studio .dots-settling>.deck-dot-hit,.journal-studio .dots-settling .deck-dot{transition:none}}
+
+/* Direction labels occupy the clear top/bottom lanes, above their stage. */
+.journal-studio .gallery-gesture .deck-position>text{color:#fff;font-size:13px;font-weight:600;line-height:22px}.journal-studio .paper-share-hint .paper-cancel-note{color:#f0f5f0;font-weight:400}.journal-studio.library-tiny .gallery-action-rail .gallery-actions{display:flex;grid-template-columns:none}.journal-studio.library-tiny .paper-share-hint{bottom:0;font-size:10px;line-height:18px}.journal-studio.library-tiny .cloud-whisper{padding:2px 6px;top:35%;font-size:11px;line-height:16px}
+
+.journal-studio .deck-position>.short-journal-title{color:#f0f5ee}

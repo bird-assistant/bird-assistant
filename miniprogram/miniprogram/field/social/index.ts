@@ -1,4 +1,4 @@
-import {offerDailyQuiz,readIdentity} from '../../services/birder-identity';
+import {readIdentity} from '../../services/birder-identity';
 import {choosePhoto} from '../../services/media';
 import {layout} from '../../services/layout';
 import {messageClock} from '../../services/personal-layout';
@@ -103,7 +103,7 @@ Page({
     }catch(error){if(this._visible&&generation===this._generation&&revision===sessionRevision())this.setData({error:explain(error),ready:true});}
   },
   async login(){if(this.data.working)return;this.setData({working:true});
-    try{await connectBusiness(true);setSession(true);await this.start();if(this.data.registered)void offerDailyQuiz(()=>this._visible);}
+    try{await connectBusiness(true);setSession(true);await this.start();}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
   async logout(){if(!await confirmAction('退出当前羽迹账号？'))return;setSession(false);this.clearPrivate();},
   edit(){this.setData({editing:true,form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},

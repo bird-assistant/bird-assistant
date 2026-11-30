@@ -1,0 +1,125 @@
+{
+  "scope": "Current compiled controller, current WXML/WXSS, actual rendered cover PNGs; Chromium projection, not native WeChat acceptance",
+  "endpointChecks": [
+    {
+      "state": "journalFirst",
+      "buttons": [
+        {
+          "text": "\u6253\u5f00",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5206\u4eab",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5220\u9664",
+          "width": 104.34375,
+          "height": 38
+        }
+      ],
+      "dots": [
+        {
+          "index": 0,
+          "x": 149.5,
+          "transform": "matrix(1.5, 0, 0, 1.5, 0, 0)",
+          "color": "rgb(63, 150, 110)"
+        },
+        {
+          "index": 1,
+          "x": 171.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        },
+        {
+          "index": 2,
+          "x": 193.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        }
+      ]
+    },
+    {
+      "state": "journalDeck",
+      "buttons": [
+        {
+          "text": "\u6253\u5f00",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5206\u4eab",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5220\u9664",
+          "width": 104.34375,
+          "height": 38
+        }
+      ],
+      "dots": [
+        {
+          "index": 0,
+          "x": 149.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        },
+        {
+          "index": 1,
+          "x": 171.5,
+          "transform": "matrix(1.5, 0, 0, 1.5, 0, 0)",
+          "color": "rgb(63, 150, 110)"
+        },
+        {
+          "index": 2,
+          "x": 193.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        }
+      ]
+    },
+    {
+      "state": "journalLast",
+      "buttons": [
+        {
+          "text": "\u6253\u5f00",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5206\u4eab",
+          "width": 104.328125,
+          "height": 38
+        },
+        {
+          "text": "\u5220\u9664",
+          "width": 104.34375,
+          "height": 38
+        }
+      ],
+      "dots": [
+        {
+          "index": 0,
+          "x": 149.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        },
+        {
+          "index": 1,
+          "x": 171.5,
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "color": "rgb(159, 180, 168)"
+        },
+        {
+          "index": 2,
+          "x": 193.5,
+          "transform": "matrix(1.5, 0, 0, 1.5, 0, 0)",
+          "color": "rgb(63, 150, 110)"
+        }
+      ]
+    }
+  ]
+}

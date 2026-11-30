@@ -47,12 +47,12 @@ test('cold captures queue in idle time, while a warm library never queues resolu
  p.data.deckThumbnails.j0='';p.scheduleDeckThumbnail();t.mock.timers.tick(239);assert.equal(renders,0);t.mock.timers.tick(1);assert.equal(renders,1);
  p._paperTouch={};p.scheduleDeckThumbnail();t.mock.timers.tick(2000);assert.equal(renders,1);p._paperTouch=null;
 });
-test('three dots exchange positions, size and color continuously, including library ends',()=>{
- for(const index of [0,1,7]){const dots=workspace.journalDeckDots(index,8);assert.equal(dots.filter(dot=>dot.visible).length,3);assert.equal(dots.filter(dot=>!dot.style.endsWith('opacity:0')).length,3);}
- const start=workspace.journalDeckDots(3,8),end=workspace.journalDeckDots(3,8,-100,100),next=workspace.journalDeckDots(4,8);
- for(const slot of [0,1,2]){assert.equal(end[slot+2].style,next[slot+1].style);assert.equal(end[slot+2].dotStyle,next[slot+1].dotStyle);}
- assert.match(start[2].dotStyle,/scale\(1.5\)/);assert.equal(start[2].index,3);assert.equal(end[3].index,4);assert.equal(end[0].visible,false);
- assert.deepEqual(workspace.journalDeckDots(3,8,-10000,100),end);
+test('three dots travel between interior journals, while the first and last focus their endpoint',()=>{
+ for(const index of [0,1,7]){const dots=workspace.journalDeckDots(index,8);assert.equal(dots.filter(dot=>dot.visible).length,3);}
+ const active=index=>workspace.journalDeckDots(index,8).find(dot=>dot.index===index);
+ assert.match(active(0).style,/translateX\(-22px\)/);assert.match(active(7).style,/translateX\(22px\)/);assert.match(active(3).style,/translateX\(0px\)/);
+ for(const index of [0,3,6]){const end=workspace.journalDeckDots(index,8,-100,100),next=workspace.journalDeckDots(index+1,8);for(const item of end.filter(dot=>dot.visible)){const target=next.find(dot=>dot.index===item.index);assert.equal(item.style,target.style);assert.equal(item.dotStyle,target.dotStyle);}}
+ assert.match(active(0).dotStyle,/scale\(1.5\)/);assert.deepEqual(workspace.journalDeckDots(3,8,-10000,100),workspace.journalDeckDots(3,8,-100,100));
 });
 test('bookmark visibility persists and rerenders gold saved pins without refetching or changing sighting filters',()=>{
  const state=environment();let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);

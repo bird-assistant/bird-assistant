@@ -1,3 +1,4 @@
+import {nativeDeadline} from './native-deadline';
 /** Canvas 2D uses decoded images, never page-relative draw commands. */
 export function canvasImagePath(path:string):string {
   return /^(?:\.\/)?assets\//.test(path) ? '/'+path.replace(/^\.\//,'') : path;
@@ -30,8 +31,8 @@ export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):P
 }
 
 export function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
-  return deadline(new Promise<string>((resolve,reject)=>wx.canvasToTempFilePath({
+  return nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
     success:r=>resolve(r.tempFilePath),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);reject(new Error('成品图导出未完成，请重试；当前手帐仍保留。'));}
-  })),'成品图导出超时，请重试；当前手帐仍保留。');
+  }),12000,'成品图导出超时，请重试；当前手帐仍保留。','journal-export');
 }

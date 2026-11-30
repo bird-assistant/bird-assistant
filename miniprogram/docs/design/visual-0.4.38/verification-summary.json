@@ -1,0 +1,16 @@
+{
+  "version": "0.4.38",
+  "clientTests": 672,
+  "wxml": 34,
+  "wxss": 38,
+  "routes": 15,
+  "lightLayoutCases": 3530,
+  "iconOrStackCentersChecked": 3337,
+  "actionGroupsChecked": 1316,
+  "darkLayoutCases": 611,
+  "layoutFailures": 0,
+  "controllerFrames": 327,
+  "nativeAcceptance": "pending: full Compile, upload package, simulator freeze retest, phone gestures/canvas and fold continuity",
+  "backendChanged": false,
+  "realModelOrMessageOperation": false
+}

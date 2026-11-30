@@ -193,7 +193,8 @@ Page({
   },
   scheduleDeckThumbnail(delay=240){
     clearTimeout(this._thumbTimer);if(!this._active||this.data.view!=='home'||this.data.paperPhase||this._paperTouch||this.data.deckSettling)return;
-    const pending=this.data.libraryRows.some(row=>!this.data.deckThumbnails[row.id]&&!this.data.previewErrors[row.id]);
+    const metadata=new Map(this._documents.map(row=>[row.id,row]));
+    const pending=this.data.libraryRows.some(row=>(!this.data.deckThumbnails[row.id]||metadata.get(row.id)?.thumbnailRenderer!==JOURNAL_PREVIEW_RENDERER)&&!this.data.previewErrors[row.id]);
     if(pending)this._thumbTimer=setTimeout(()=>void this.prepareDeckThumbnail(),delay);
   },
   async prepareDeckThumbnail(){
@@ -207,7 +208,7 @@ Page({
     if(!source||!document){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:true}});this.scheduleDeckThumbnail();return;}
     this._thumbBusy=true;let release=()=>{},canvas:WechatMiniprogram.Canvas|undefined,pendingPath='';
     try{
-      const cover=journalCoverDocument(document),size=journalThumbnailSize(cover.width,cover.height,3),prepared=await prepareThumbnailDocument(cover,Math.min(1024,Math.max(size.width,size.height)));release=prepared.release;
+      const cover=journalCoverDocument(document),size=journalThumbnailSize(cover.width,cover.height,3),prepared=await prepareThumbnailDocument(cover,Math.max(size.width,size.height));release=prepared.release;
       if(!this._active||this.data.view!=='home'||this._paperTouch||this.data.deckSettling)return;
       const scale=size.height/cover.height;
       canvas=await getCanvas(this,'#journal-thumbnail-export',size.width,size.height);canvas.getContext('2d').scale(scale,scale);

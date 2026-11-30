@@ -1,7 +1,7 @@
 import {nativeDeadline} from './native-deadline';
 import {JournalDocument,journalContent,journalFingerprint,readJournals,validJournal,uid} from './journal-model';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-0436';
+export const JOURNAL_PREVIEW_RENDERER='cover-0438-hq';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
 export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;thumbnailRenderer?:string;}
@@ -46,7 +46,7 @@ export async function persistJournalThumbnail(temporary:string,id:string,revisio
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
   const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png';
-  await new Promise<void>((resolve,reject)=>fs.saveFile({tempFilePath:temporary,filePath:path,success:()=>resolve(),fail:reject}));return path;
+  await nativeDeadline<void>((resolve,reject)=>fs.saveFile({tempFilePath:temporary,filePath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save');return path;
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */
@@ -54,8 +54,8 @@ export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=64
   const document=journalContent(source),temporary:string[]=[];
   try{for(const image of document.elements.filter(e=>e.type==='photo'&&!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
-    const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>{wx.getImageInfo({src:image.src,success:resolve,fail:reject});},8000,'预览素材读取超时'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
-    const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>{wx.compressImage({src:image.src,quality:80,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject});},8000,'预览素材准备超时');
+    const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>wx.getImageInfo({src:image.src,success:resolve,fail:reject}),8000,'预览素材读取超时','journal-photo-info'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
+    const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>wx.compressImage({src:image.src,quality:92,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject}),8000,'预览素材准备超时','journal-photo-copy');
     if(result.tempFilePath!==image.src){temporary.push(result.tempFilePath);image.src=result.tempFilePath;}
   }}catch(error){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}throw error;}
   return {document,release(){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}}};

@@ -51,7 +51,7 @@ test('More uses the existing dismissible choice sheet and routes the selected ac
  const {p}=page(t);p.data.doc=model.makeJournal(assets,'Chosen');let renamed='';p.renameJournal=e=>renamed=e.currentTarget.dataset.id;p.openJournalMore(tap(p.data.doc.id));assert.equal(p.data.filterOpen,true);assert.equal(p.data.filterSelected,-1);p.chooseJournalChoice({detail:{value:1}});assert.equal(p.data.filterOpen,false);assert.equal(renamed,p.data.doc.id);
 });
 test('dense-screen preview dimensions are bounded by both edge size and decoded pixel memory',()=>{
- for(const ratio of [.25,.75,1,4/3,4])for(const dpr of [1,2,3,3.5,Infinity]){const p=layout.journalThumbnailSize(ratio*1000,1000,dpr);assert.ok(p.width<=1440&&p.height<=1440);assert.ok(p.width*p.height<=1600000+1600);assert.ok(Math.abs(p.width/p.height-ratio)<.01);}
+ for(const ratio of [.25,.75,1,4/3,4])for(const dpr of [1,2,3,3.5,Infinity]){const p=layout.journalThumbnailSize(ratio*1000,1000,dpr);assert.ok(p.width<=1920&&p.height<=1920);assert.ok(p.width*p.height<=2764800+1920);assert.ok(Math.abs(p.width/p.height-ratio)<.01);}
  assert.ok(layout.journalThumbnailSize(900,1200,3).height>384);
 });
 test('a stale preview cannot replace a newer editable revision or its cache dimensions',t=>{

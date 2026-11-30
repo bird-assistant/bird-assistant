@@ -28,6 +28,14 @@ test('release preflight reads without changing private AppID/settings and separa
   assert.doesNotMatch(output,/wx0123456789abcdef|never-print-this|privateToken/);
   assert.equal(readFileSync(join(root,'project.config.json'),'utf8'),before);
 });
+test('main package size warning counts main assets separately from subpackages',async t=>{
+  const {inspectProject}=await moduleUnderTest,{root,put}=fixture(t);
+  const largeAsset='x'.repeat(2*1024*1024);
+  put('miniprogram/field/photo.jpg',largeAsset);
+  assert.ok(!inspectProject(root).warnings.some(item=>item.includes('2048 KiB')));
+  put('miniprogram/assets/photo.jpg',largeAsset);
+  assert.ok(inspectProject(root).warnings.some(item=>item.includes('2048 KiB')));
+});
 test('release preflight detects source/startup version drift and a wrong DevTools root',async t=>{
   const {inspectProject}=await moduleUnderTest,{root,put}=fixture(t);
   put('miniprogram/services/build.ts',"export const APP_VERSION='0.4.34';");

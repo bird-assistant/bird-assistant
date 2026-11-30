@@ -2,7 +2,9 @@
   <view class="landscape">
     <image class="cover-photo" style="top:{{-focus * .45}}%;height:145%" src="{{customImage || '/assets/covers/' + cover + '.jpg'}}" mode="aspectFill" aria-hidden="true"/>
     <view class="cover-shade"/>
-    <button wx:if="{{editable && showCoverButton}}" class="cover-control" bindtap="changeCover" hover-class="pressed">换封面</button>
+    <button wx:if="{{editable && showCoverButton}}" class="cover-control" bindtap="changeCover" hover-class="pressed" aria-label="更换主页封面">
+      <text class="cover-control-label">换封面</text>
+    </button>
   </view>
   <view class="identity-body">
     <view class="identity-top"><view class="portrait"><profile-avatar avatar="{{avatar}}" name="{{name}}" size="72"/></view>

@@ -106,12 +106,18 @@ def test_observation_review_keeps_channel_feedback_private(console):
     assert group["id"] == sighting
     assert {row["id"] for row in rows} == {row["id"] for row in group["channels"]}
     channels = {row["channel"]: row["id"] for row in rows}
+    map_queue = "/admin/queue?tab=map"
+    pending = client.get(map_queue).json()
+    assert pending["counts"]["map"] == 1
+    assert [item["id"] for item in pending["items"]] == [channels["map"]]
     rejected = client.post(
         "/admin/actions/pending/" + channels["map"],
         headers=headers,
         json={"status": "rejected", "reason": "请核对位置"},
     )
     assert rejected.is_success and len(client.get(queue).json()["items"][0]["channels"]) == 2
+    pending = client.get(map_queue).json()
+    assert pending["items"] == [] and pending["counts"]["map"] == 0 and pending["counts"]["post"] == 1
     assert client.post(
         "/admin/actions/pending/" + channels["post"], headers=headers, json={"status": "approved"}
     ).is_success

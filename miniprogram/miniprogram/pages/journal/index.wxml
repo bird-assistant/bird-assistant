@@ -1,7 +1,14 @@
 <page-meta page-style="{{colorOpen || view === 'home' || view === 'picker' || view === 'setup' || view === 'editor' || shareOpen || calendarOpen || filterOpen || libraryToolsOpen || ai || aiHistoryOpen || cropOpen || layersOpen || templateOpen ? 'overflow:hidden;' : 'overflow:auto;'}}"/>
 <app-header variant="map" title="{{headerTitle}}" back="{{view !== 'home'}}" bindback="back" />
 <view wx:if="{{view === 'home'}}" class="page journal-home journal-studio {{journalSplit ? 'library-split' : ''}} {{homeCompact ? 'library-compact' : ''}} {{homeTiny ? 'library-tiny' : ''}}" style="top:{{headerHeight}}px;height:{{homeHeight}}px">
-  <view class="library-side"><view class="library-heading"><view class="library-heading-copy"><view class="library-eyebrow">FIELD JOURNAL</view><view class="library-title">我的手帐 <text class="library-count-seal">{{libraryTotal}} 份</text></view></view><button wx:if="{{homeTiny}}" class="library-mini-filter" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image src="/assets/icons/settings.png"/></button><button class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70"><image class="inline-symbol" src="/assets/icons/plus.png"/><text>新建</text></button></view>
+  <view class="library-side">
+    <view class="library-heading">
+      <view class="library-title">我的手帐<text class="library-count-seal">{{libraryTotal}} 份</text></view>
+      <button wx:if="{{homeTiny}}" class="library-mini-filter" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image src="/assets/icons/settings.png"/></button>
+      <button class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70" aria-label="新建手帐">
+        <image class="inline-symbol" src="/assets/icons/plus.png"/><text>新建</text>
+      </button>
+    </view>
   <button wx:if="{{doc || resumeRow}}" class="library-resume" bindtap="resume">继续编辑 <text class="resume-name">{{doc ? doc.title : resumeRow.title}}</text><image class="resume-arrow" src="/assets/icons/arrow.png"/></button>
   <view wx:if="{{!homeCompact}}" class="library-controls">  <input class="library-search" value="{{libraryText}}" bindinput="librarySearch" placeholder="搜索手帐名称" confirm-type="search" />
   <view class="library-filters"><button class="journal-choice journal-choice-libraryOrder" data-key="libraryOrder" bindtap="openJournalChoice"><view class="library-filter">{{libraryOrders[libraryOrder]}}</view></button><button class="journal-choice journal-choice-libraryRatio" data-key="libraryRatio" bindtap="openJournalChoice"><view class="library-filter">{{libraryRatios[libraryRatio]}}</view></button><button class="text-button" bindtap="clearLibraryFilters">重置</button></view>

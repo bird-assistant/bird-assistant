@@ -36,7 +36,7 @@ const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
   data:{detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:156,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:64,creditReserve:0,compact:false,listHeight:160,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的标记'],
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
-    markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
+    stackedDock:true,markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
   lifetimes:{attached(){const view=readMapView();if(view)this.setData(view);},ready(){this.startPreview();this.resizeMap();this.watchViewport();if(wx.nextTick)wx.nextTick(()=>void this.load());else void this.load();},detached(){this.suspend();previews.delete(this);icons.get(this)?.close();icons.delete(this);savedTargets.delete(this);searches.delete(this);targets.delete(this);cellQueries.delete(this);hints.delete(this);focuses.delete(this);placeChoices.delete(this);this.data._ready=false;}},
   pageLifetimes:{resize(){this.resizeMap();this.queueLoad();},hide(){this.suspend();},show(){
     this.data._visible=true;this.renderClusters(this.data._zoom||this.data.scale);hints.delete(this);const choice=placeChoices.get(this),focus=choice?choice.point:takeMapFocus();
@@ -51,6 +51,7 @@ Component({
   methods:{
     startPreview(){if(!previews.has(this))previews.set(this,mapPreview(state=>{if(this.data._visible)this.setData(state);}));},
     refreshPreview(force=false){
+      if(this.data.stackedDock){previews.get(this)?.close();return;}
       if(this.data._moving||this.data.listOpen||!this.data._visible)return;
       const preview=previews.get(this);if(!preview)return;
       if(!this.data.total){preview.close();this.setData({previewState:'empty',mapPreview:null});return;}
@@ -112,7 +113,7 @@ Component({
       if(!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
       const width=wx.getWindowInfo().windowWidth,side=this.data.wide&&!!(this.data.detailId||this.data.listOpen&&!this.data.sheetCollapsed),right=side?this.data.drawerWidth+16:0;
       const top=(this.data.compact?8:16)+this.data.toolbarHeight;
-      const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.sheetHeaderHeight-(this.data.compact?0:18):this.data.sheetHeight):this.data.previewCollapsed?Math.min(54,this.data.dockHeight):this.data.dockHeight;
+      const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.sheetHeaderHeight-(this.data.compact?0:18):this.data.sheetHeight):this.data.previewCollapsed&&!this.data.stackedDock?Math.min(54,this.data.dockHeight):this.data.dockHeight;
       const bottom=side?0:lower;
       const offset=mapCenterOffset(width,this.data.mapHeight,top,bottom,right);
       const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;

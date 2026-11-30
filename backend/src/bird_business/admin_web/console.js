@@ -1,6 +1,6 @@
 "use strict";
 
-const labels = {observation:"待审观察", reply:"回复", reports:"举报", history:"审核记录"};
+const labels = {observation:"待审观察", map:"地图鸟讯", reply:"回复", reports:"举报", history:"审核记录"};
 const results = {approved:"已通过", rejected:"已驳回", report_kept:"保留被举报内容", report_removed:"已移除被举报内容"};
 const get = id => document.getElementById(id);
 const state = {csrf:"", view:"overview", table:"", tab:"observation", page:1, version:0, saving:false, query:"", room:"", groupPage:1, detail:"members"};
@@ -135,8 +135,8 @@ function card(item,tab) {
   if (tab !== "history") {
     const reported = tab === "reports";
     const kind = reported ? "report" : "pending";
-    const accept = reported ? "保留内容" : "通过";
-    const reject = reported ? "移除内容" : "驳回";
+    const accept = reported ? "保留内容" : tab === "map" ? "通过地图鸟讯" : "通过";
+    const reject = reported ? "移除内容" : tab === "map" ? "退回地图鸟讯" : "驳回";
     const actions = element("div","","actions");
     actions.append(button(accept,()=>decide(item,"approved",accept,kind),"primary"),
                    button(reject,()=>decide(item,"rejected",reject,kind),"danger"));
@@ -165,7 +165,7 @@ async function refresh() {
     get("tabs").replaceChildren(...tabs);
     get("queue-title").textContent = ["post","map","reply"].includes(tab) ? "待审核的"+labels[tab] : labels[tab];
     get("list").replaceChildren(...result.items.map(item=>card(item,tab)));
-    if (!result.items.length) get("list").append(element("div","当前没有记录。","empty"));
+    if (!result.items.length) get("list").append(element("div",tab === "map" ? "当前没有待审核的地图鸟讯。" : "当前没有记录。","empty"));
     showPages(result);
   } catch(error) {
     if (version === state.version) get("list").replaceChildren();

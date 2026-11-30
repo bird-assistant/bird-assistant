@@ -1,7 +1,7 @@
 <view wx:if="{{nativeActive}}" class="field {{wide ? 'field-wide' : ''}} {{wide && (detailId || listOpen && !sheetCollapsed) ? 'map-side-open' : ''}} {{wide && drawerWidth < 330 ? 'rail-narrow' : ''}} {{compact ? 'field-compact' : ''}} {{short ? 'field-short' : ''}} {{tiny ? 'field-tiny' : ''}} {{tiny && listOpen && !sheetCollapsed ? 'tiny-list-open' : ''}} {{compact && !filtersExpanded ? 'filters-collapsed' : ''}}" style="top:{{headerHeight}}px;height:{{fieldHeight}}px">
   <view class="map-canvas" style="height:{{mapHeight}}px">
     <map show-location="{{showUserLocation}}" id="field-map" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{scale}}" rotate="{{rotate}}" skew="{{skew}}" markers="{{markers}}" circles="{{circles}}" bindregionchange="moved" bindtouchstart="mapTouchStart" bindtouchend="mapTouchEnd" bindtouchcancel="mapTouchEnd" bindupdated="mapUpdated" bindtap="closeSearch" bindmarkertap="marker" bindcallouttap="marker" enable-rotate enable-overlooking class="native" style="left:0;width:100%;height:{{mapHeight}}px" enable-scroll="{{!filterOpen}}" enable-zoom="{{!filterOpen}}"/>
-    <view wx:if="{{wide || !listOpen || sheetCollapsed || mapHeight - sheetHeight - 26 >= (compact ? 8 : 16) + toolbarHeight + (short ? 96 : 112) + 12}}" class="map-actions" style="bottom:{{wide ? 24 : (listOpen ? (sheetCollapsed ? sheetHeaderHeight - (compact ? 0 : 18) : sheetHeight) : previewCollapsed ? (dockHeight < 54 ? dockHeight : 54) : dockHeight) + 46}}px">
+    <view wx:if="{{wide || !listOpen || sheetCollapsed || mapHeight - sheetHeight - 26 >= (compact ? 8 : 16) + toolbarHeight + (short ? 96 : 112) + 12}}" class="map-actions" style="bottom:{{wide ? 24 : stackedDock && !listOpen ? dockHeight + 12 : (listOpen ? (sheetCollapsed ? sheetHeaderHeight - (compact ? 0 : 18) : sheetHeight) : previewCollapsed ? (dockHeight < 54 ? dockHeight : 54) : dockHeight) + 46}}px">
       <button class="map-action" bindtap="position" aria-label="{{locating ? '正在定位' : '定位到我的位置'}}" hover-class="map-pressed"><view wx:if="{{locating}}" class="action-spinner" aria-role="status"/><image wx:else class="action-icon" src="/assets/icons/locate.png"/></button>
       <button class="map-action" bindtap="saveMapPlace" aria-label="收藏地点" hover-class="map-pressed"><image class="action-icon" src="/assets/icons/collection.png"/></button>
     </view>
@@ -25,9 +25,19 @@
 
   <view wx:if="{{rotate || skew || focusLabel || savedPlaceNotice}}" class="map-context" style="top:{{toolbarHeight+28}}px"><button wx:if="{{rotate || skew}}" class="reset-map-view" bindtap="resetPerspective" aria-label="恢复朝北的平面地图">朝北 · 2D</button><view wx:if="{{focusLabel || savedPlaceNotice}}" class="focus-notice">{{savedPlaceNotice || focusLabel}}</view></view>
 
-  <view wx:if="{{!listOpen && !detailId}}" class="map-dock {{previewCollapsed ? 'preview-collapsed' : ''}}" style="height:{{previewCollapsed ? (dockHeight < 54 ? dockHeight : 54) : dockHeight}}px;{{wide ? 'width:'+drawerWidth+'px;' : ''}}{{previewDragStyle}}">
+  <view wx:if="{{!listOpen && !detailId}}" class="map-dock {{stackedDock ? 'regional-dock' : previewCollapsed ? 'preview-collapsed' : ''}}" style="{{stackedDock ? '' : 'height:'+(previewCollapsed && dockHeight > 54 ? 54 : dockHeight)+'px;'+previewDragStyle}}{{wide ? 'width:'+drawerWidth+'px;' : ''}}">
     <view wx:if="{{error}}" class="map-notice"><text class="map-text notice-text">{{error}}</text><button class="notice-retry" bindtap="load">重试</button></view>
-    <view wx:if="{{compact}}" class="compact-actions" bindtouchstart="previewDragStart" bindtouchmove="previewDragMove" bindtouchend="previewDragEnd" bindtouchcancel="previewDragCancel"><button class="compact-records" bindtap="togglePreview">本区域鸟讯 · {{loading ? '更新中…' : total}}<view class="filter-arrow"/></button><button class="compact-trip" bindtap="planTrip">出行顾问<view class="drawn-chevron"/></button></view>
+    <block wx:if="{{stackedDock}}">
+      <view class="regional-summary">
+        <button class="regional-records" bindtap="list" disabled="{{dirty || loading}}" hover-class="map-pressed">
+          <view class="regional-copy"><text class="regional-title">{{species ? speciesLabel : '本区域鸟讯'}}</text><text class="regional-meta">{{loading || dirty ? '正在更新区域' : total ? '查看观察记录' : '此区域暂无记录'}} · 按观察日期查看</text></view>
+          <text class="regional-count">{{loading || dirty ? '…' : total}}</text><view class="drawn-chevron"/>
+        </button>
+        <button wx:if="{{species}}" class="guide-link" bindtap="guide">鸟种图鉴</button>
+      </view>
+      <button class="regional-trip" bindtap="planTrip" hover-class="map-pressed"><image class="regional-leaf" src="/assets/icons/leaf.png"/><text>观鸟出行顾问</text><view class="drawn-chevron"/></button>
+    </block>
+    <view wx:elif="{{compact}}" class="compact-actions" bindtouchstart="previewDragStart" bindtouchmove="previewDragMove" bindtouchend="previewDragEnd" bindtouchcancel="previewDragCancel"><button class="compact-records" bindtap="togglePreview">本区域鸟讯 · {{loading ? '更新中…' : total}}<view class="filter-arrow"/></button><button class="compact-trip" bindtap="planTrip">出行顾问<view class="drawn-chevron"/></button></view>
     <view wx:else class="summary-card">
       <view class="summary-head" bindtouchstart="previewDragStart" bindtouchmove="previewDragMove" bindtouchend="previewDragEnd" bindtouchcancel="previewDragCancel"><view class="dock-grip" aria-hidden="true"/>
       <view class="dock-heading"><button class="summary-main" bindtap="togglePreview" aria-label="查看{{species ? speciesLabel : '本区域'}}的{{total}}条鸟讯"><text class="map-text summary-heading">{{species ? speciesLabel : '本区域鸟讯'}}</text><text class="map-text record-count">{{loading ? '…' : total}}</text></button><button class="trip-entry" bindtap="planTrip">出行顾问<view class="drawn-chevron"/></button></view></view>

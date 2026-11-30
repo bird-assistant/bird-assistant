@@ -136,11 +136,13 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
     tokens = 0
     finalizing = False
     final_attempts = 0
+    timed_out_lookup = False
     for step in range(4):
         remaining = deadline - monotonic()
         if remaining < 1:
             raise ServiceError("TRIP_TIMEOUT", "出行咨询超时，请重试", 504)
-        allow_tools = step < 2 and tool_count < 4 and not finalizing
+        # Keep time for a grounded final answer after an optional lookup round.
+        allow_tools = step < 2 and tool_count < 4 and not finalizing and remaining >= 27
         if allow_tools:
             instruction = '如需补查则调用工具。材料齐备时可直接返回最终 JSON，或仅返回 {"ready":true}。'
             options = {"tools": evidence.tools()}
@@ -155,7 +157,17 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
             )
             options = {"response_format": {"type": "json_object"}}
         current_messages = [{"role": "system", "content": SYSTEM + "\n" + instruction}, *messages]
-        message = chat(settings, {"messages": current_messages, **options}, min(remaining, 32))
+        budget = min(20, remaining - 19) if allow_tools else min(remaining, 32)
+        try:
+            message = chat(settings, {"messages": current_messages, **options}, budget)
+        except ServiceError as error:
+            if error.code != "TRIP_TIMEOUT" or not allow_tools or deadline - monotonic() < 8:
+                raise
+            # A timed-out lookup has no assistant/tool message to append. Finalize
+            # once using the initial verified evidence; never repeat the slow round.
+            timed_out_lookup = True
+            finalizing = True
+            continue
         usage = message.get("usage", {})
         if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
             tokens += max(0, usage["total_tokens"])
@@ -180,7 +192,11 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
                     clean_calls.append(
                         {"id": call_id, "type": "function", "function": {"name": name, "arguments": args}}
                     )
-                    result = evidence.call(name, args)
+                    result = (
+                        evidence.call(name, args)
+                        if deadline - monotonic() >= 14
+                        else {"error": "补充查询时间不足，请仅依据已有证据，不推测缺失资料"}
+                    )
                 except (TypeError, KeyError, ValueError):
                     raise ServiceError("TRIP_OUTPUT", "云端模型工具请求格式错误", 502) from None
                 replies.append({"role": "tool", "tool_call_id": call_id, "content": dump(result)})
@@ -191,7 +207,13 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
         try:
             answer = Answer.model_validate_json(content)
             evidence.validate(answer)
-            return answer, {"version": VERSION, "calls": step + 1, "tools": tool_count, "tokens": tokens}
+            return answer, {
+                "version": VERSION,
+                "calls": step + 1,
+                "tools": tool_count,
+                "tokens": tokens,
+                "lookupTimedOut": timed_out_lookup,
+            }
         except (ValidationError, ValueError, TypeError):
             if final_attempts >= 2:
                 break

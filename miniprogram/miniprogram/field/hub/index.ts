@@ -1,3 +1,6 @@
+import {elasticTabStyle} from '../../services/elastic-tabs';
+import {easeSpeciesScroll,speciesScrollTarget} from '../services/species-motion';
+import {watchNearby} from '../services/nearby-watch';
 import {choosePhoto,persistImage} from '../../services/media';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {previewMedia} from '../../services/native-ui';
@@ -46,7 +49,8 @@ Page({
   },
   _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasMeasured:0,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',expandedThreads:{} as Record<string,boolean>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof forumThreads>,pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
+  data:{speciesTabStyle:elasticTabStyle(0,0,3,true,0),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',expandedThreads:{} as Record<string,boolean>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof forumThreads>,pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -81,13 +85,13 @@ Page({
     if(this.data.screen==='library')this.projectGuide();
     if(this._pollNeedsRefresh){this._pollNeedsRefresh=false;void this.load();}
   },
-  onHide(){
+  onHide(){this.stopSpeciesMotion();
     this.storeReplyDraft();resetSheetDrag(this);
     this._pollNeedsRefresh=this.data.pollBusy;this._pollGeneration++;
     if(this.data.pollBusy)this.setData({pollBusy:false,pollOpen:false});
     this._mapGeneration++;this.setData({mapOpening:false});
   },
-  onUnload(){this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
+  onUnload(){this.stopSpeciesMotion();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
   copyCredit(event:Tap){void wx.setClipboardData({data:event.currentTarget.dataset.url});},
   onShareAppMessage(){
     const record=this.data.record;
@@ -253,7 +257,22 @@ Page({
   go(event:Tap){hub(event.currentTarget.dataset.screen,event.currentTarget.dataset.id||'');},
   sparrowPair(){compareBirds(['avibase-C22FBF8D','avibase-240E3390']);},
   compareSpecies(){compareBirds(this.data.screen==='species'?[this.data.id]:[]);},
-  changeTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['identity','places','posts'].includes(tab))this.setData({tab});},
+  stopSpeciesMotion(){clearTimeout(this._speciesTabTimer);this._speciesScrollSequence++;this._stopSpeciesScroll?.();this._stopSpeciesScroll=null;},
+  speciesTouched(){this._speciesScrollSequence++;this._stopSpeciesScroll?.();this._stopSpeciesScroll=null;},
+  changeTab(event:Tap){
+    const tab=String(event.currentTarget.dataset.tab),tabs=['identity','places','posts'],to=tabs.indexOf(tab);if(to<0)return;
+    this.stopSpeciesMotion();const sequence=this._speciesScrollSequence,from=tabs.indexOf(this.data.tab);
+    this.setData({tab,speciesTabStyle:elasticTabStyle(Math.max(0,from),to,3,false,0)});
+    this._speciesTabTimer=setTimeout(()=>{if(!this._closed)this.setData({speciesTabStyle:elasticTabStyle(to,to,3,true,0)});},130);
+    if(typeof wx.createSelectorQuery!=='function')return;
+    const measure=()=>wx.createSelectorQuery().in(this).select('.species-tabs').boundingClientRect().selectViewport().scrollOffset().exec(boxes=>{
+      if(sequence!==this._speciesScrollSequence||this._closed||!boxes[0]||!boxes[1])return;
+      const target=speciesScrollTarget(tab,boxes[0].top,boxes[1].scrollTop,this.data.hubHeaderHeight,wx.getWindowInfo().windowHeight);
+      if(target!==null)this._stopSpeciesScroll=easeSpeciesScroll(boxes[1].scrollTop,target,()=>sequence===this._speciesScrollSequence&&!this._closed);
+    });
+    if(wx.nextTick)wx.nextTick(measure);else measure();
+  },
+  nearbyBird(){const bird={id:this.data.id,name:this.data.record.name||this.data.record.english};const watched=watchNearby(bird);if(!watched.some(row=>row.id===bird.id)){wx.showToast({title:'临时关注已满，可在出行顾问中调整',icon:'none'});return;}const point=readMapView();navigate({url:'/field/trip/index?nearby=1&species='+encodeURIComponent(bird.id)+'&label='+encodeURIComponent(bird.name)+(point?'&lat='+point.latitude+'&lon='+point.longitude:'')});},
   sortPlaces(event:Tap){const sort=String(event.currentTarget.dataset.sort);if(!['distance','recent'].includes(sort)||sort==='distance'&&!this.data.placePoint)return;this.setData({placeSort:sort});void this.loadPlaces(false);},
   async loadPlaces(append:boolean){
     if(append&&(this.data.placeLoading||this.data.places.length>=this.data.placeCount))return;

@@ -1,0 +1,29 @@
+{
+  "scope": "Source WXML/WXSS projected in Chromium; not native WeChat decoding, fonts, device FPS or hardware emulation. Authored content is fictional.",
+  "theme": "dark",
+  "cases": 234,
+  "stateNames": [
+    "accountPrivacy",
+    "backupReady",
+    "growth",
+    "mapBird",
+    "mapBirdPlaces",
+    "mapBirdPosts",
+    "mapTripDate",
+    "mapTripDay",
+    "mapTripDusk",
+    "mapTripError",
+    "mapTripNearby",
+    "mapTripNight",
+    "mapTripSetup",
+    "mapTripTime",
+    "noteEdit",
+    "noteList",
+    "personalPlaces",
+    "personalSettings"
+  ],
+  "iconOrStackCentersChecked": 0,
+  "actionGroupsChecked": 0,
+  "failureCount": 0,
+  "failures": []
+}

@@ -349,3 +349,8 @@
 
 .record-share-actions .share-export-icon{display:block;width:20px;height:20px;flex:none;margin:0}
 @media(prefers-color-scheme:dark){.share-export-icon{filter:brightness(0) invert(1);opacity:.85}}
+
+/* Species facts are part of the page; only the tab underline moves. */
+.hub .species-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 0 12px}.hub .species-tabs{position:relative;display:flex;gap:0;padding:0;border:0;border-bottom:1px solid var(--ui-line,#e2ebe6);border-radius:0;background:transparent;overflow:visible}.hub .species-tab{position:relative;z-index:1;min-height:48px;padding:13px 3px;background:transparent;border-radius:0;box-shadow:none}.hub .species-tab.is-selected{background:transparent;box-shadow:none;border:0}.species-tab-indicator{position:absolute;bottom:-1px;height:3px;border-radius:2px;background:#27765a;transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}.hub .nearby-species-link{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;margin:0 0 16px;padding:12px;background:var(--ui-soft,#edf4ef);font-size:14px;color:var(--ui-ink,#285b49);text-align:left}.nearby-species-link>image{width:18px;height:18px;flex:none}.nearby-species-link>image:last-child{margin-left:auto}.private-observation-help{padding:18px;border-radius:16px;background:var(--ui-soft,#edf4ef);margin-bottom:20px}.private-observation-help>view{font-size:17px;font-weight:600;margin-bottom:8px}.private-observation-help>text{font-size:13px;line-height:1.85;color:var(--ui-muted,#637b6a)}
+@media(prefers-reduced-motion:reduce){.species-tab-indicator{transition:none}}
+.private-observation-help>text{display:block;margin-top:8px}

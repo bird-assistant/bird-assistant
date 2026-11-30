@@ -50,7 +50,7 @@ Component({
       if(!this.data._visible)return;this.centerMap?.();
       if(choice&&!choice.point){this.watchViewport();this.queueLoad(0);return;} // A chooser return must not stop ordinary map updates.
       if(choice)placeChoices.delete(this);
-      if(focus){this.closeList();if('species' in focus)this.setData({species:focus.species,speciesLabel:focus.speciesLabel,scope:focus.scope,origin:0,period:0});this.focusMap({...focus,label:'label' in focus?String(focus.label):focus.focusLabel||focus.speciesLabel||'',until:Date.now()+5000});}
+      if(focus){this.closeList();if('species' in focus)this.setData({species:focus.species,speciesLabel:focus.speciesLabel,keyword:focus.species?focus.speciesLabel:'',scope:focus.scope,origin:0,period:0});this.focusMap({...focus,label:'label' in focus?String(focus.label):focus.focusLabel||focus.speciesLabel||'',until:Date.now()+5000});}
       else if(!focuses.has(this)){const view=readMapView();if(view)this.setData(view);this.watchViewport();if(this.data._ready){if(wx.nextTick)wx.nextTick(()=>void this.load());else void this.load();}}
     });
   }},

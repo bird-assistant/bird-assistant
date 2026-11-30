@@ -1,0 +1,23 @@
+{
+  "tool": "built-in image generation",
+  "purpose": "One production contributor-badge art sample and departure-hour hero variants. Existing dawn photograph retained.",
+  "packaging": "ImageMagick resize and JPEG/PNG encoding only; generated composition not altered.",
+  "artwork": {
+    "badge": {
+      "prompt": "Use case: stylized-concept. Asset type: transparent achievement badge artwork for a Chinese nature and birdwatching mobile app. Create ONE exquisite collectible enamel-and-embroidered medallion for 'community contributor': a small realistic azure-winged magpie tenderly passing a green twig to another bird, framed by slender ginkgo and reed leaves in a refined circular jade green and softly brushed champagne gold rim. Rich tactile painted enamel, subtle raised relief, handcrafted natural history museum quality, restrained elegant Chinese nature aesthetic, warm ivory internal enamel, deep forest green, muted teal blue feathers, tiny warm copper accents. Perfectly front facing, centered, entire emblem visible with generous transparent margin, a short tasteful woven ribbon underneath, silhouette balanced at thumbnail size. No letters, numbers, words, writing, logo or watermark. Avoid generic line icons, SVG appearance, flat vector clip art, excessive filigree, mockup background and surrounding objects. Genuine transparent background.",
+      "source": "exec-06980dc2-c43b-4995-b15a-37af1dd31f63.png"
+    },
+    "day": {
+      "prompt": "Use case: photorealistic-natural. Asset type: a panoramic 3:1 hero photograph for a refined Chinese birdwatching trip planner, landscape 1536x512. Calm freshwater lake and distant layered wooded Chinese hills, reeds along near bank, a few tiny water birds well away from camera, airy tranquil spacious composition. Realistic fine natural photographic detail, quiet colors, no people, no buildings, no text, no logo or watermark. Keep the horizon near the upper third, foreground water below. Late morning around 11am, soft clear blue sky, natural luminous green hills, silver teal blue water, realistic daylight. No orange sunrise tones.",
+      "source": "/workspace/scratch/7d32dcda5cc6/generated_images/exec-04fdc196-386e-46e3-a41c-b7239de39af2.png"
+    },
+    "dusk": {
+      "prompt": "Use case: photorealistic-natural. Asset type: a panoramic 3:1 hero photograph for a refined Chinese birdwatching trip planner, landscape 1536x512. Calm freshwater lake and distant layered wooded Chinese hills, reeds along near bank, a few tiny water birds well away from camera, airy tranquil spacious composition. Realistic fine natural photographic detail, quiet colors, no people, no buildings, no text, no logo or watermark. Keep the horizon near the upper third, foreground water below. Sunset around 6pm, subtle copper and dusty pink reflection, lavender blue hills, reeds silhouetted, warm yet restrained.",
+      "source": "/workspace/scratch/7d32dcda5cc6/generated_images/exec-7a88c1e5-11f3-4885-9c3c-e585b4931744.png"
+    },
+    "night": {
+      "prompt": "Use case: photorealistic-natural. Asset type: a panoramic 3:1 hero photograph for a refined Chinese birdwatching trip planner, landscape 1536x512. Calm freshwater lake and distant layered wooded Chinese hills, reeds along near bank, a few tiny water birds well away from camera, airy tranquil spacious composition. Realistic fine natural photographic detail, quiet colors, no people, no buildings, no text, no logo or watermark. Keep the horizon near the upper third, foreground water below. Night around 9pm, silver crescent moon and faint stars above misty blue-black hills, moonlight on still deep teal water, readable dark twilight reeds. Natural photographic realism, no fantasy glow.",
+      "source": "/workspace/scratch/7d32dcda5cc6/generated_images/exec-504b6f8c-65c8-4413-b0c6-1bad903ed59a.png"
+    }
+  }
+}

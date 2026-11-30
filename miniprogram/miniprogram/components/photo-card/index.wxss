@@ -12,4 +12,9 @@
 .photo-stage,.photo-face,.photo-map .photo-stage,.photo-map .photo-face{border-radius:12px}.photo-front{background:transparent;border:0}.photo-image{background:transparent}
 @media(prefers-color-scheme:dark){.photo-card,.photo-map{color:#dae7d1}.photo-back,.photo-map .photo-back{background:#1d3327;border-color:#354c3a}.photo-provenance,.photo-model,.photo-param-label,.photo-copy,.photo-caption{color:#adbf9e}.photo-param-value,.photo-device{color:#dce8d2}.photo-expand,.photo-map .photo-expand,.photo-return{color:#c7ddbc}.photo-return{background:#243c2c;border-color:#466047}.photo-camera,.photo-expand-icon{filter:brightness(0) invert(1);opacity:.8}}
 
-.photo-stage{overflow:hidden}.photo-face{width:100%;height:100%;box-sizing:border-box}.photo-data{max-height:100%;padding:16px}.photo-back-heading{padding-right:0}.photo-image{object-fit:contain}.photo-return{display:none}
+.photo-stage{overflow:visible}.photo-face{width:100%;height:100%;box-sizing:border-box}.photo-data{max-height:100%;padding:16px}.photo-back-heading{padding-right:0}.photo-image{object-fit:contain}.photo-return{display:none}
+
+/* The stage must not crop projected faces; each face owns its rounded mask. */
+.photo-card,.photo-stage{overflow:visible}.photo-face{transition:transform .48s cubic-bezier(.2,.7,.2,1);opacity:1;backface-visibility:hidden;-webkit-backface-visibility:hidden}.photo-flipped .photo-front,.photo-back{opacity:1}.photo-image{border-radius:12px}
+
+@media(prefers-reduced-motion:reduce){.photo-face{transition:none}}

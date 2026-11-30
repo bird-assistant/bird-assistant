@@ -30,7 +30,7 @@ class Trip(BaseModel):
     date: date
     startHour: int = Field(ge=0, le=23)
     hours: Literal[1, 2, 3, 4]
-    radius: Literal[10, 30, 80]
+    radius: Literal[10, 30, 50, 80]
     species: str = Field(default="", max_length=100)
     question: Question
     requestId: str = Field(pattern=r"^[a-zA-Z0-9_-]{8,80}$")

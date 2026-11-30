@@ -1,3 +1,30 @@
+> 0.4.41 团队交接见仓库 docs/PR/0.4.41-zh.md；内部下一步保留英文，历史条目全部保留。
+
+# Current: 0.4.41 — species interactions, nearby evidence and focused page repairs
+
+1 December 2026 (Beijing). [English repair review, source screenshots, limits and Windows update commands](REPAIR-0.4.41.md). Runtime: `feat/map-b-round-1`, [private draft PR #5](https://github.com/NoctisBaguette/bird-assistant-miniprogram/pull/5). Team source including the trip backend: [draft PR #39](https://github.com/bird-assistant/bird-assistant/pull/39). Private main remains documentation/evidence only. The user has not yet simulator-tested 0.4.40; their supplied screenshots are not represented as verified failures of that revision.
+
+All prior history, including the original 48 items and every earlier R item, remains below unchanged. This newest status supersedes older descriptions of the same feature.
+
+| ID | State / next action |
+| --- | --- |
+| R303 | SOURCE-COMPLETE — transparent species facts panel, elastic three-tab underline; identity always eases to the top; places/posts only move a below-midpoint bar up under the header; above-midpoint position remains. Stable mounted hero prevents content-height jumps; finger/new tab/hide cancels scrolling |
+| R304 | SOURCE-COMPLETE — species/place-to-map handoff fills the bird search name as well as its filter; X clears both. Existing public scope, sorting, zoom and location precision remain |
+| R305 | FIRST STAGE SOURCE-COMPLETE — `找鸟线索` inside the advisor, up to five deduplicated temporary watched birds, no silent sixth-item eviction; existing public species/place API, nearest 50 areas, radius filter, observation dates/counts/distances, per-bird retry and stale-result cancellation. Works without Qwen. No-record does not mean absent; this is recorded evidence, not an encounter probability |
+| R306 | SOURCE-COMPLETE / SERVER UPDATE FOR 50 KM — 10/30/50/80 km search ranges; existing dawn plus generated daylight/sunset/night backgrounds chosen by selected departure hour, shared custom header and refined form/overlays. Time bands are decorative, not astronomical sunrise or weather forecasts. An older server rejecting 50 km gets a useful alternative-range message; the evidence explorer can already filter to 50 km |
+| R307 | SERVER SOURCE-COMPLETE / HOSTED ACCEPTANCE OPEN — reserve final-answer time in the 48-second Qwen budget; after an optional model lookup times out, finalize once from existing validated evidence instead of repeating the slow tool round; stop late extra evidence calls. Offline timeout/finalization regression passes. Hosted model latency, credentials, proxy and deployed revision still require authenticated diagnosis. Public readiness only proved the vision service ready; no paid inference, credentials change or deployment occurred |
+| R308 | SOURCE-COMPLETE — scoped notes pane spacing, full write target, quieter empty/list surfaces; saved-place vertical ellipsis; readable settings rows, account/privacy shortcut grid and account explanation, backup/export/recovery spacing. Private-observation page now explains the actual save flow and the distinction from journal backup |
+| R309 | FIRST RENDERED SAMPLE INTEGRATED — generated enamel/embroidered community-contributor badge replaces that badge's old icon; generated day/dusk/night hero art, packaged under the field subpackage. Remaining 12 badge designs and the rank emblem still need individual art direction/rendering; this checkpoint does not claim the whole badge collection is redesigned |
+| R310 | DESIGN DECISION / NEXT — keep manual System / Light / Dark selection in Settings. Current automatic system theme remains. Audit token usage and isolated components before implementing a manual override; do not ship a toggle that only changes some surfaces. Future day-bird/night-owl outline logo can indicate theme; no logo replacement or hidden logo gesture yet |
+| R311 | SOURCE-COMPLETE — photo and parameter faces keep the supplied dimensions, photo uses aspectFit, rounded clipping belongs to faces rather than the perspective stage; successive flips advance by +180 degrees; scroll gestures do not flip; reduced-motion transition preserved |
+| R312 | LOCAL VALIDATION — 704 client tests, typecheck/native WXML/WXSS compilation; 552 backend passes / 53 optional-runtime skips, 87.64% coverage; 234 light + 234 dark source geometry cases over thirteen windows, 13 photo-window geometry checks and intermediate-turn captures. Source projections are not WeChat/device acceptance; native fonts, IME, 3D rendering, package size and phone service flows remain open |
+| R313 | P1 / OCCURRENCE EXPLORER — extend the evidence-first view with provenance/freshness/deduplication, vetted association/public sources and licensed bounded web retrieval. Add seasonal/time/weather context only with stated support. Validate effort/negative observations and calibration before any encounter probabilities. Province search requires real administrative boundaries and bounded spatial queries; blank must never mean an unbounded expensive search. Current radius/first-50 limitation remains visible |
+| R314 | NEXT EXECUTION ORDER — native acceptance of 0.4.40/0.4.41 and actual upload package → hosted parity including trip patch, replies/group events and Qwen writing → original R298 system/cache/cancellation work and R299 recognition acceptance → R300 bilingual content evaluation. Keep all prior open items; avoid another unrelated visual rewrite |
+
+The existing central Identify control, journal gestures/fog, map result deck, notification semantics, profile ticket and twelve-month background coverage are not redesigned here. No experience upload, server deployment, real message, paid inference or CloudBase activation was performed.
+
+---
+
 # 当前：0.4.40 — 按反馈恢复地图与手帐交互
 
 [英文修复评审、截图、控制器录像及完整 Windows 更新命令](REPAIR-0.4.40.md)。继续 [团队草稿 PR #39](https://github.com/bird-assistant/bird-assistant/pull/39)。本轮仅修复用户列出的问题，保留完整历史。

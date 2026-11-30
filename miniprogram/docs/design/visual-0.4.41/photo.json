@@ -1,0 +1,226 @@
+{
+  "scope": "Chromium projection; native 3D acceptance remains pending",
+  "cases": [
+    {
+      "file": "postPhoto-audit-1032x1376-1032x1376.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-audit-216x215-216x215.html",
+      "stage": {
+        "width": 176,
+        "height": 132
+      },
+      "front": {
+        "width": 176,
+        "height": 132
+      },
+      "back": {
+        "width": 176,
+        "height": 132
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-audit-600x1024-600x1024.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-audit-844x390-844x390.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-custom-narrow-boundary-320x568.html",
+      "stage": {
+        "width": 280,
+        "height": 210
+      },
+      "front": {
+        "width": 280,
+        "height": 210
+      },
+      "back": {
+        "width": 280,
+        "height": 210
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-huawei-mate-70-pro-376x809.html",
+      "stage": {
+        "width": 336,
+        "height": 252
+      },
+      "front": {
+        "width": 336,
+        "height": 252
+      },
+      "back": {
+        "width": 336,
+        "height": 252
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-huawei-mate-x6-inner-717x781.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-huawei-pura-80-pro-365x814.html",
+      "stage": {
+        "width": 325,
+        "height": 243.75
+      },
+      "front": {
+        "width": 325,
+        "height": 244
+      },
+      "back": {
+        "width": 325,
+        "height": 244
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-huawei-pura-x-max-inner-940x666.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-huawei-pura-x-outer-327x327.html",
+      "stage": {
+        "width": 287,
+        "height": 215.25
+      },
+      "front": {
+        "width": 287,
+        "height": 215
+      },
+      "back": {
+        "width": 287,
+        "height": 215
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-iphone-12-13-mini-375x812.html",
+      "stage": {
+        "width": 335,
+        "height": 251.25
+      },
+      "front": {
+        "width": 335,
+        "height": 251
+      },
+      "back": {
+        "width": 335,
+        "height": 251
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-iphone-12-13-pro-390x844.html",
+      "stage": {
+        "width": 350,
+        "height": 262.5
+      },
+      "front": {
+        "width": 350,
+        "height": 263
+      },
+      "back": {
+        "width": 350,
+        "height": 263
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    },
+    {
+      "file": "postPhoto-published-huawei-mate-xt-three-panels-1108x776.html",
+      "stage": {
+        "width": 560,
+        "height": 420
+      },
+      "front": {
+        "width": 560,
+        "height": 420
+      },
+      "back": {
+        "width": 560,
+        "height": 420
+      },
+      "clippingAncestors": [],
+      "contain": "contain"
+    }
+  ]
+}

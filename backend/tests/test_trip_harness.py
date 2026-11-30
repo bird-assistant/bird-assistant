@@ -15,6 +15,28 @@ from bird_common.errors import ServiceError
 ROUTE = "/api/v1/map/trip-plan"
 
 
+def test_optional_qwen_lookup_timeout_still_finalizes_verified_evidence(advisor, monkeypatch):
+    client, (owner, _), body = advisor
+    clock = [trip_harness.monotonic()]
+    monkeypatch.setattr(trip_harness, "monotonic", lambda: clock[0])
+    calls = []
+
+    def chat(settings, payload, timeout):
+        calls.append(payload)
+        if len(calls) == 1:
+            clock[0] += timeout
+            raise ServiceError("TRIP_TIMEOUT", "offline timeout", 504)
+        assert "tools" not in payload
+        assert payload["response_format"] == {"type": "json_object"}
+        return final()
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    reply = client.post(ROUTE, headers=owner, json={**body, "radius": 50})
+    assert reply.status_code == 200
+    assert reply.json()["trace"]["lookupTimedOut"] is True
+    assert len(calls) == 2
+
+
 @pytest.fixture
 def advisor(tmp_path, monkeypatch):
     settings = BusinessSettings(

@@ -1,0 +1,44 @@
+{
+  "profiles": [
+    {
+      "id": "cover-safe-360-298-34",
+      "name": "cover-safe-360-298-34",
+      "width": 360,
+      "height": 298,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-available-window",
+      "source": "Additional short-cover / keyboard-sized / inset stress case; not a measured native phone"
+    },
+    {
+      "id": "dual-keyboard-760-448-34",
+      "name": "dual-keyboard-760-448-34",
+      "width": 760,
+      "height": 448,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-available-window",
+      "source": "Additional short-cover / keyboard-sized / inset stress case; not a measured native phone"
+    },
+    {
+      "id": "wide-short-940-320-24",
+      "name": "wide-short-940-320-24",
+      "width": 940,
+      "height": 320,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-available-window",
+      "source": "Additional short-cover / keyboard-sized / inset stress case; not a measured native phone"
+    },
+    {
+      "id": "near-wide-999-448",
+      "name": "near-wide-999-448",
+      "width": 999,
+      "height": 448,
+      "dpr": 1,
+      "safeBottom": 0,
+      "evidence": "synthetic-available-window",
+      "source": "Additional short-cover / keyboard-sized / inset stress case; not a measured native phone"
+    }
+  ]
+}

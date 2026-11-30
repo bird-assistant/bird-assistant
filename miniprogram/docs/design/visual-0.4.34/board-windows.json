@@ -1,0 +1,113 @@
+{
+  "asOf": "2026-11-30",
+  "runtimeVersion": "0.4.34",
+  "playwrightVersion": "1.62.0",
+  "scope": "Current map and destinations; iPads excluded. Model browser descriptors span the 2020–2026 review period but are not an exhaustive worldwide SKU inventory.",
+  "limits": "Published hardware pixels, HarmonyOS vp, browser viewport and actual WeChat app window are different evidence. Native SDK, hinges, cameras and WeChat cover-screen availability are not emulated.",
+  "profiles": [
+    {
+      "name": "HUAWEI Pura 80 Pro",
+      "width": 365,
+      "height": 814,
+      "dpr": 3.5,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-80-pro",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X outer",
+      "width": 327,
+      "height": 327,
+      "dpr": 3,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-outer",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "HUAWEI Pura X Max inner",
+      "width": 940,
+      "height": 666,
+      "dpr": 2.75,
+      "source": "user DevTools device-list screenshot",
+      "id": "huawei-pura-x-max-inner",
+      "evidence": "previous-review-window"
+    },
+    {
+      "name": "Custom narrow boundary",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "source": "boundary test",
+      "id": "custom-narrow-boundary",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "android-safe-area",
+      "name": "Android-shaped window with 24px bottom-safe-area stress",
+      "width": 365,
+      "height": 814,
+      "dpr": 3,
+      "safeBottom": 24,
+      "source": "Synthetic safe-area stress scenario; not a measured phone viewport",
+      "evidence": "previous-review-window"
+    },
+    {
+      "id": "published-huawei-mate-xt-three-panels",
+      "name": "Huawei Mate XT three panels published logical size",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "evidence": "published-harmony-vp-not-wechat",
+      "source": "https://developer.huawei.com/consumer/en/doc/doccenter-ux-design/design-layout-basics-0000001795579413/"
+    },
+    {
+      "id": "envelope-320-568",
+      "name": "Synthetic window 320 × 568",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "evidence": "synthetic-window-envelope",
+      "source": "Window-size stress scenario, including cover/landscape/split windows; no hardware identity"
+    },
+    {
+      "id": "inset-320-568-24",
+      "name": "Safe-area stress 320 × 568 + 24",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-320-568-34",
+      "name": "Safe-area stress 320 × 568 + 34",
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-1108-776-24",
+      "name": "Safe-area stress 1108 × 776 + 24",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 24,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    },
+    {
+      "id": "inset-1108-776-34",
+      "name": "Safe-area stress 1108 × 776 + 34",
+      "width": 1108,
+      "height": 776,
+      "dpr": 1,
+      "safeBottom": 34,
+      "evidence": "synthetic-safe-area",
+      "source": "Bottom-inset stress scenario, not a hardware measurement"
+    }
+  ]
+}

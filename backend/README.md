@@ -43,6 +43,12 @@
 
 [0.4.33接口、配置与验收说明](../miniprogram/docs/en/VISUAL-0.4.33.md#backend-handoff)记录限额、错误边界及部署后的检查。本分支未更新运行中的服务器。
 
+## 0.4.34 群头像
+
+新增群主操作 `PUT /api/v1/community/groups/{room}/avatar`，使用本账号已上传的正方形媒体和 `expectedVersion`，重编码至不超过512px且无EXIF的JPEG。独立新增 `group_avatars` 表，保留旧群表结构。列表／详情增加头像版本，群详情给出群主编辑权限。读取 `.../{room}/avatar/{version}` 仅限当前成员／受邀者和当前版本，响应不允许公开缓存；不授予邀请者群消息历史。离群失去读取权限，解散清理群头像；不创建聊天消息或观察。
+
+[0.4.34视觉与接口交接](../miniprogram/docs/VISUAL-0.4.34.md)及[体验候选检查点](../miniprogram/docs/RELEASE-CHECKPOINT-0.4.34.md)记录并发版本、权限、原生裁切与后续部署验收。运行服务尚未更新。
+
 ## 本地开发
 
 ```bash

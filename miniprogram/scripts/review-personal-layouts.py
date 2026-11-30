@@ -40,12 +40,15 @@ async def main():
                   const reach=(owner,selector)=>{const o=document.querySelector(owner),items=o?.querySelectorAll(selector),e=items?.[items.length-1];if(!o||!e)return null;o.scrollTop=o.scrollHeight;return {owner:rect(o),item:rect(e)};};
                   const messages=document.querySelector('.thread-messages');
                   const pair=(a,b)=>{const first=document.querySelector(a),second=document.querySelector(b);if(!first||!second)return null;const start=second.scrollTop;first.scrollTop=first.scrollHeight;return {first:rect(first),second:rect(second),independent:second.scrollTop===start,firstScroll:getComputedStyle(first).overflowY,secondScroll:getComputedStyle(second).overflowY};};
+                  const wholeGroupRows=[...document.querySelectorAll('.inbox-group-scroll,.index-group-scroll')].map(o=>{const row=o.querySelector('.conversation-row');return row?{h:o.clientHeight,row:row.getBoundingClientRect().height,count:o.querySelectorAll('.conversation-row').length}:null;}).filter(Boolean);
+                  const listWeights=[...document.querySelectorAll('.conversation-row-head>span:first-child')].map(e=>getComputedStyle(e).fontWeight);
+                  const textArea=document.querySelector('.chat-input>textarea');const textStyle=textArea?getComputedStyle(textArea):null;
                   const inboxPair=pair('.inbox-group-scroll','.inbox-direct-scroll'),indexPair=pair('.index-group-scroll','.index-direct-scroll');
                   const actions=[...document.querySelectorAll('.friend-actions,.invitation-actions')].map(e=>[...e.querySelectorAll('button')].map(rect));
                   const rowAnatomy=[...document.querySelectorAll('.conversation-row')].every(e=>{const b=rect(e),time=e.querySelector('.conversation-time'),preview=e.querySelector('.conversation-row-preview');return (!time||rect(time).right<=b.right+1)&&(!preview||rect(preview).right<=b.right+1);});
                   const redCounters=[...document.querySelectorAll('.unread,.notification-count')].every(e=>getComputedStyle(e).backgroundColor==='rgb(216, 69, 63)');
 
-                  return {inbox:one('.social-inbox'),inboxGroups:one('.inbox-group-section'),inboxDirect:one('.inbox-direct-section'),inboxPair,indexPair,actions,rowAnatomy,redCounters,groupTail:reach('.inbox-group-scroll','.conversation-row:last-of-type'),directTail:reach('.inbox-direct-scroll','.conversation-hidden'),indexGroupTail:reach('.index-group-scroll','.conversation-row:last-of-type'),indexDirectTail:reach('.index-direct-scroll','.conversation-row:last-of-type'),speech:one('.chat-speech-scroll'),speechTail:reach('.chat-speech-scroll','.speech-preview>.speech-button'),overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
+                  return {inboxCollapsed:!!document.querySelector('.social-inbox .groups-collapsed'),wholeGroupRows,listWeights,textArea:textArea?{rect:rect(textArea),line:parseFloat(textStyle.lineHeight),overflow:textStyle.overflowY}:null,composerActions:one('.chat-input-actions'),crop:one('.crop-dialog'),cropHeading:one('.crop-heading'),cropFooter:one('.crop-footer'),cropBody:one('.crop-scroll'),cropTail:reach('.crop-scroll','.crop-caption'),picker:one('.location-picker'),pickerPanel:one('.picker-panel'),pickerLocate:one('.picker-locate'),pickerButtons:[...document.querySelectorAll('.picker-actions>button')].map(rect),inbox:one('.social-inbox'),inboxGroups:one('.inbox-group-section'),inboxDirect:one('.inbox-direct-section'),inboxPair,indexPair,actions,rowAnatomy,redCounters,groupTail:reach('.inbox-group-scroll','.conversation-row:last-of-type'),directTail:reach('.inbox-direct-scroll','.conversation-hidden'),indexGroupTail:reach('.index-group-scroll','.conversation-row:last-of-type'),indexDirectTail:reach('.index-direct-scroll','.conversation-row:last-of-type'),speech:one('.chat-speech-scroll'),speechTail:reach('.chat-speech-scroll','.speech-preview>.speech-button'),overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
                 }''')
                 w, h = row['width'], row['height']
                 errors = []
@@ -57,7 +60,7 @@ async def main():
                     errors.append('unresolved visible expression')
                 if data['broken']:
                     errors.append('unloaded fixture image')
-                for key in ['profile', 'identity', 'album', 'studio', 'studioPreview', 'studioControl', 'studioFooter', 'thread', 'threadMain', 'threadIndex', 'messages', 'dock', 'input', 'sheet', 'reader', 'inbox', 'inboxGroups', 'inboxDirect', 'speech']:
+                for key in ['profile', 'identity', 'album', 'studio', 'studioPreview', 'studioControl', 'studioFooter', 'thread', 'threadMain', 'threadIndex', 'messages', 'dock', 'input', 'sheet', 'reader', 'inbox', 'inboxGroups', 'inboxDirect', 'speech', 'crop', 'cropHeading', 'cropFooter', 'cropBody', 'picker', 'pickerPanel', 'pickerLocate']:
                     b = data[key]
                     if b and (b['x'] < -1 or b['right'] > w + 1 or b['y'] < -1 or b['bottom'] > h + 1 or b['w'] < 0 or b['h'] < 0):
                         errors.append(key + ' outside available window')
@@ -65,7 +68,7 @@ async def main():
                     a, b = data[first], data[second]
                     if a and b and a['right'] > b['x'] + 1:
                         errors.append(first + ' overlaps ' + second)
-                for key in ['profileTail', 'albumTail', 'studioTail', 'indexTail', 'groupTail', 'directTail', 'indexGroupTail', 'indexDirectTail', 'speechTail']:
+                for key in ['profileTail', 'albumTail', 'studioTail', 'indexTail', 'groupTail', 'directTail', 'indexGroupTail', 'indexDirectTail', 'speechTail', 'cropTail']:
                     r = data[key]
                     if r and (r['item']['y'] < r['owner']['y'] - 1 or r['item']['bottom'] > r['owner']['bottom'] + 1):
                         errors.append(key + ' cannot be reached by scrolling its pane')
@@ -98,7 +101,7 @@ async def main():
                         errors.append('chat pane ratio differs from half/third policy')
                 a, b = data['inboxGroups'], data['inboxDirect']
                 if a and b:
-                    if w >= 760 and data['inbox']['h'] >= 380:
+                    if w >= 760 and data['inbox']['h'] >= 380 and not data['inboxCollapsed']:
                         expected = round(w / 3) if w >= 1000 else round(w / 2)
                         if abs(b['x'] - expected) > 1 or abs(a['y'] - b['y']) > 1:
                             errors.append('wide inbox does not use two measured panes')
@@ -111,8 +114,23 @@ async def main():
                     errors.append('conversation timestamp or preview escapes its row')
                 if not data['redCounters']:
                     errors.append('unread counter lost the red notification color')
+                for r in data['wholeGroupRows']:
+                    if r['count'] and r['h'] >= r['row'] and abs(r['h'] / r['row'] - round(r['h'] / r['row'])) > .03:
+                        errors.append('group viewport ends in a fractional row')
+                if len(set(data['listWeights'])) > 1 or any(int(v) < 600 for v in data['listWeights']):
+                    errors.append('conversation name weights are inconsistent')
+                if data['textArea']:
+                    t = data['textArea']
+                    if t['rect']['h'] < 22 or t['rect']['h'] > 111 or t['overflow'] not in ['auto', 'scroll']:
+                        errors.append('composer text height or internal scrolling is invalid')
+                    if data['composerActions'] and t['rect']['bottom'] > data['composerActions']['y'] + 1:
+                        errors.append('text covers reserved composer actions')
+                if data['cropBody'] and data['cropFooter'] and data['cropBody']['bottom'] > data['cropFooter']['y'] + 1:
+                    errors.append('crop tools overlap fixed footer')
+                if len(data['pickerButtons']) == 2 and data['pickerButtons'][0]['right'] + 7 > data['pickerButtons'][1]['x']:
+                    errors.append('picker action gap missing')
                 if errors:
-                    failures.append({'state': row['state'], 'profile': row['id'], 'window': [w, h], 'errors': sorted(set(errors))})
+                    failures.append({'state': row['state'], 'profile': row['id'], 'window': [w, h], 'errors': sorted(set(errors))}); print(json.dumps({'failure': failures[-1]}), flush=True)
                 checked += 1
                 if checked % 500 == 0:
                     print(json.dumps({'checked': checked, 'failures': len(failures)}), flush=True)

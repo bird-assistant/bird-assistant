@@ -64,6 +64,7 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
         "mapSelectedLocation": 1,
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,
+        "groupAvatars": 1,
         "postGallery": 1,
         "maxImages": 9,
         "maxJournals": 3,
@@ -1564,3 +1565,71 @@ def test_group_previews_hide_blocked_senders_and_never_expose_prejoin_history(fi
     blocked = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
     assert blocked["lastMessage"] is None and blocked["unread"] == 0
     assert not client.get(ROOT + "/groups", headers=users[2]).json()["items"]
+
+
+def test_group_avatar_is_owner_managed_square_scoped_and_does_not_create_messages(field):
+    client, users, _, store = field
+    ids = [
+        client.put(
+            ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"avatar_{i}"}
+        ).json()["id"]
+        for i, user in enumerate(users)
+    ]
+    room = client.post(
+        ROOT + "/groups", headers=users[0], json={"name": "晨光", "reference": "avatar-room"}
+    ).json()["id"]
+    route = ROOT + "/groups/" + room
+    client.put(ROOT + "/friends/" + ids[1] + "/request", headers=users[0])
+    client.put(ROOT + "/friends/" + ids[0] + "/accept", headers=users[1])
+    client.put(route + "/invites/" + ids[1], headers=users[0])
+
+    def upload(user, color, size=(640, 640)):
+        output = BytesIO()
+        Image.new("RGB", size, color).save(output, "PNG")
+        return client.post(
+            ROOT + "/media", headers=user, files={"file": ("avatar.png", output.getvalue(), "image/png")}
+        ).json()["id"]
+
+    first = upload(users[0], "green")
+    wrong_owner = upload(users[1], "blue")
+    nonsquare = upload(users[0], "white", (640, 480))
+    assert client.put(route + "/avatar", headers=users[0], json={"media": nonsquare}).status_code == 422
+    assert client.put(route + "/avatar", headers=users[0], json={"media": wrong_owner}).status_code == 404
+    result = client.put(route + "/avatar", headers=users[0], json={"media": first})
+    assert result.is_success
+    version = result.json()["avatarVersion"]
+    assert (
+        client.put(route + "/avatar", headers=users[0], json={"media": first}).json()["avatarVersion"]
+        == version
+    )
+    assert client.get(route, headers=users[0]).json()["canEditAvatar"]
+    invite = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert invite["avatarVersion"] == version and "lastMessage" not in invite
+    photo = client.get(route + "/avatar/" + version, headers=users[1])
+    assert photo.is_success and photo.headers["cache-control"] == "private, no-store"
+    with Image.open(BytesIO(photo.content)) as decoded:
+        assert decoded.size == (512, 512) and not decoded.getexif()
+    assert client.get(route + "/avatar/" + version, headers=users[2]).status_code == 404
+    assert client.get(route + "/avatar/" + "a" * 64, headers=users[0]).status_code == 404
+    client.put(route + "/membership/accept", headers=users[1])
+    assert not client.get(route, headers=users[1]).json()["canEditAvatar"]
+    assert client.put(route + "/avatar", headers=users[1], json={"media": wrong_owner}).status_code == 404
+    second = upload(users[0], "yellow")
+    assert (
+        client.put(
+            route + "/avatar", headers=users[0], json={"media": second, "expectedVersion": ""}
+        ).status_code
+        == 409
+    )
+    updated = client.put(
+        route + "/avatar", headers=users[0], json={"media": second, "expectedVersion": version}
+    ).json()["avatarVersion"]
+    assert updated != version
+    assert client.get(route + "/avatar/" + version, headers=users[0]).status_code == 404
+    assert client.put(route + "/membership/leave", headers=users[1]).is_success
+    assert client.get(route + "/avatar/" + updated, headers=users[1]).status_code == 404
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM group_messages").fetchone()[0] == 0
+    assert client.put(route + "/membership/disband", headers=users[0]).is_success
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM group_avatars").fetchone()[0] == 0

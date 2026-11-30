@@ -1,6 +1,9 @@
+from hashlib import sha256
+from io import BytesIO
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
+from PIL import Image
 from pydantic import Field
 
 from bird_business.chat_cards import history_line, same_card, save_card
@@ -53,13 +56,15 @@ VISIBLE = (
 def rooms(database: DB, owner: Member):
     with database.transaction() as db:
         rows = db.execute(
-            "SELECT r.id,r.name,r.created,g.joined,g.state,EXISTS(SELECT 1 FROM chat_mutes "
+            "SELECT r.id,r.name,r.created,g.joined,g.state,COALESCE(a.version,'') avatarVersion,"
+            "EXISTS(SELECT 1 FROM chat_mutes "
             "WHERE owner=:owner "
             "AND kind='group' AND target=r.id) muted,(SELECT count(*) FROM group_messages m "
             "WHERE m.room=r.id AND m.sender!=:owner AND m.created>g.seen AND g.state='joined' AND "
             + VISIBLE
             + ") unread "
-            "FROM group_members g JOIN bird_groups r ON g.room=r.id WHERE g.member=:owner "
+            "FROM group_members g JOIN bird_groups r ON g.room=r.id "
+            "LEFT JOIN group_avatars a ON a.room=r.id WHERE g.member=:owner "
             "ORDER BY r.created DESC",
             {"owner": owner},
         )
@@ -122,6 +127,7 @@ def join_or_leave(
                 cancel_waiting(db, member[0], "group", room)
             for table in ("chat_subscriptions", "chat_mutes"):
                 db.execute(f"DELETE FROM {table} WHERE kind='group' AND target=?", (room,))
+            db.execute("DELETE FROM group_avatars WHERE room=?", (room,))
             db.execute("DELETE FROM group_members WHERE room=?", (room,))
             db.execute("DELETE FROM group_messages WHERE room=?", (room,))
             db.execute("DELETE FROM bird_groups WHERE id=?", (room,))
@@ -139,7 +145,12 @@ def join_or_leave(
 def history(room: str, database: DB, owner: Member, before: str = ""):
     with database.transaction() as db:
         joined = membership(db, room, owner)["joined"]
-        group = one(db, "SELECT id,name,owner FROM bird_groups WHERE id=?", room)
+        group = one(
+            db,
+            "SELECT r.id,r.name,r.owner,COALESCE(a.version,'') avatarVersion "
+            "FROM bird_groups r LEFT JOIN group_avatars a ON a.room=r.id WHERE r.id=?",
+            room,
+        )
         rows = db.execute(
             "SELECT id,sender,body,created FROM group_messages m WHERE room=:room AND created>=:joined "
             "AND (:before='' OR created<:before) AND " + VISIBLE + " ORDER BY created DESC LIMIT 60",
@@ -148,6 +159,7 @@ def history(room: str, database: DB, owner: Member, before: str = ""):
         members = db.execute("SELECT member FROM group_members WHERE room=? AND state='joined'", (room,))
         return {
             **dict(group),
+            "canEditAvatar": group["owner"] == owner,
             "members": [member_card(db, row[0]) for row in members],
             "items": [
                 {**history_line(db, row), "nickname": member_card(db, row["sender"])["nickname"]}
@@ -187,3 +199,49 @@ def send(room: str, body: Message, database: DB, owner: Member):
         save_card(db, key, owner, body.card)
         enqueue_reminders(db, key, "group", owner, room)
         return {"id": key}
+
+
+class GroupAvatar(Input):
+    media: str = Field(pattern=r"^[a-f0-9]{64}$")
+    expectedVersion: str = Field(default="", pattern=r"^(?:[a-f0-9]{64})?$")
+
+
+@router.put("/{room}/avatar")
+def set_avatar(room: str, body: GroupAvatar, database: DB, owner: Member):
+    with database.transaction() as db:
+        membership(db, room, owner)
+        one(db, "SELECT id FROM bird_groups WHERE id=? AND owner=?", room, owner)
+        photo = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", body.media, owner)[0]
+        with Image.open(BytesIO(photo)) as source:
+            if source.width != source.height:
+                raise ServiceError("AVATAR_SQUARE_REQUIRED", "crop a square avatar first", 422)
+            image = source.convert("RGB")
+            image.thumbnail((512, 512))
+            output = BytesIO()
+            image.save(output, "JPEG", quality=88, exif=b"")
+        data = output.getvalue()
+        version = sha256(data).hexdigest()
+        old = db.execute("SELECT version FROM group_avatars WHERE room=?", (room,)).fetchone()
+        current = old[0] if old else ""
+        if current != version and current != body.expectedVersion:
+            raise ServiceError("AVATAR_CHANGED", "group avatar changed; refresh before applying", 409)
+        db.execute(
+            "INSERT INTO group_avatars VALUES(?,?,?,?) ON CONFLICT(room) DO UPDATE SET "
+            "jpeg=excluded.jpeg,version=excluded.version,updated=excluded.updated",
+            (room, data, version, now()),
+        )
+        return {"avatarVersion": version}
+
+
+@router.get("/{room}/avatar/{version}")
+def avatar(room: str, version: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        # Invited people can see the selected group identity, never its message history.
+        one(
+            db,
+            "SELECT member FROM group_members WHERE room=? AND member=? AND state IN ('joined','invited')",
+            room,
+            owner,
+        )
+        data = one(db, "SELECT jpeg FROM group_avatars WHERE room=? AND version=?", room, version)[0]
+        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})

@@ -1,0 +1,1 @@
+<view class="avatar-observe" style="width:{{size}}px;height:{{size}}px"><profile-avatar avatar="{{path || 'letter'}}" name="{{name}}" size="{{size}}"/></view>

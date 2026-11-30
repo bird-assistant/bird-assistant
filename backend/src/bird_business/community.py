@@ -401,6 +401,7 @@ def publication_capabilities():
         "mapSelectedLocation": 1,
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,
+        "groupAvatars": 1,
         "postGallery": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,

@@ -38,3 +38,11 @@ export function conversationPreview(item:{body?:string;sender?:string;card?:{kin
   const text=item.card?'['+(labels[item.card.kind]||'分享')+'] '+(item.card.title||''):item.excerpt||item.body||'';
   return (item.sender&&item.sender===owner?'我：':senderName?senderName+'：':'')+text;
 }
+
+/** Group times by a real five-minute gap; retain a separator for a day change. */
+export function messageSeparator(current:string,previous?:string,today=beijingDate()){
+  const now=Date.parse(current),before=previous?Date.parse(previous):NaN;
+  if(!Number.isFinite(now))return '';
+  const day=(t:number)=>new Date(t+8*3600000).toISOString().slice(0,10);
+  return !Number.isFinite(before)||now-before>=5*60000||day(now)!==day(before)?conversationTime(current,today):'';
+}

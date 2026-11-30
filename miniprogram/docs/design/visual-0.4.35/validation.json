@@ -1,0 +1,138 @@
+{
+  "version": "0.4.35",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "clientTests": 617,
+  "nativeTemplateCompiler": {
+    "WCC": 33,
+    "WCSC": 37
+  },
+  "backend": "Unchanged from0.4.34; previous121 focused tests are baseline evidence. HostedCI read separately on final head.",
+  "results": {
+    "full": {
+      "theme": "light",
+      "cases": 28356,
+      "profiles": 417,
+      "states": 68,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "inboxRecheck": {
+      "theme": "light",
+      "cases": 3336,
+      "profiles": 417,
+      "states": 8,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "stressLight": {
+      "theme": "light",
+      "cases": 272,
+      "profiles": 4,
+      "states": 68,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "stressDark": {
+      "theme": "dark",
+      "cases": 272,
+      "profiles": 4,
+      "states": 68,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "boardsLight": {
+      "theme": "light",
+      "cases": 748,
+      "profiles": 11,
+      "states": 68,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "boardsDark": {
+      "theme": "dark",
+      "cases": 748,
+      "profiles": 11,
+      "states": 68,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "additionalMainThemes": {
+      "cases": 456,
+      "failures": [],
+      "scope": "Additional source theme/media checks, not native maps/camera/Canvas acceptance."
+    }
+  },
+  "unresolvedFailures": [],
+  "resolvedFindings": [
+    "Browser-only projection now translates page selectors inside media queries, so dark variables are actually tested.",
+    "Recording overlay moved outside composer stacking context; close and focus remain reachable.",
+    "A360x298 window with34px inset and an error banner had less than one row of list space. The compact toolbar now retains both request shortcuts as labelled icons; all272 stress cases and3336 inbox rechecks pass.",
+    "Duration-limit recorder callbacks wait for finger release; left cancellation still prevents upload at30seconds.",
+    "New crop/dictation styles use native-supported class selectors, with the selector test extended to both components."
+  ],
+  "preservedBaseline": [
+    "miniprogram/miniprogram/pages/journal/index.wxss",
+    "miniprogram/miniprogram/pages/identify/index.wxss",
+    "miniprogram/miniprogram/pages/community/index.wxss",
+    "miniprogram/miniprogram/field/hub/index.wxss",
+    "miniprogram/miniprogram/services/paper-gesture.ts",
+    "miniprogram/miniprogram/services/journal-workspace.ts"
+  ],
+  "runtimeSha256": {
+    "miniprogram/miniprogram/app.json": "b1af22dffda0c4d5acd63807732cffa558af98815cb826b15cdd262ecf993414",
+    "miniprogram/miniprogram/app.wxss": "8dadd91cae0b8020e41470256f556adc66a2d4c8497f2c5b141cd2146e5f4123",
+    "miniprogram/miniprogram/components/app-header/index.wxss": "c3548a5cb10fddb03faba135833271b58547083e3f3f0253b29a806ae81f4d86",
+    "miniprogram/miniprogram/components/avatar-crop/index.ts": "3181c5c64eaf3570f0ad7d2c2c5f7f71ec8b1650015e8a8381f6782b6e2ed68c",
+    "miniprogram/miniprogram/components/avatar-crop/index.wxml": "22d6047e778a5fb6009aafcd0aedaa3f1f3e0846c98fefba91feb0d75054afb8",
+    "miniprogram/miniprogram/components/avatar-crop/index.wxss": "26134c3d81bb300dc37ea4b6ba8f1c396687975e5e88e2fa58390f153a2c0055",
+    "miniprogram/miniprogram/components/chat-dictation/index.json": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+    "miniprogram/miniprogram/components/chat-dictation/index.ts": "b5e21c84831b9ba938fd747f15054d5cd347665a3a03ecbb0a9f6aa5e5b99d0d",
+    "miniprogram/miniprogram/components/chat-dictation/index.wxml": "686e34ccfd34f5b91da73de5cc132e6abacae01989f1fa1f00b2db4669389d0e",
+    "miniprogram/miniprogram/components/chat-dictation/index.wxss": "503cd85a3a4ccde5b44bcfdffe4b3a9cdf72c32ea9a3055e552453f052511a2c",
+    "miniprogram/miniprogram/components/choice-sheet/index.wxss": "978207a93632377f75c2edd36ef66c72a1108c86a0d993867cf3dd51b7792cf8",
+    "miniprogram/miniprogram/components/date-calendar/index.wxss": "58ab44e82f7d13eb7869b8494793e082e16e6ee028d0f8a2c5b51785dea165e3",
+    "miniprogram/miniprogram/components/field-map/index.wxss": "acc9ee2a42571a3463d7b733057c09de31b8ef8de99effe6d69a22dbe513ba6e",
+    "miniprogram/miniprogram/components/guide-card/index.wxss": "be530910c644065bde485321552c240b93401d9613c1d41fea8d8d2a117c04e4",
+    "miniprogram/miniprogram/components/map-inspector/index.wxss": "6e91bb05f3d40781a4bd00826a87f34c096beb78c660c5473eefb65b3c3fb44a",
+    "miniprogram/miniprogram/components/photo-card/index.wxss": "2afa7563cdcf23f1acdf692dae05778220fd1598e8bbda57e8a3554292853b33",
+    "miniprogram/miniprogram/components/photo-editor/index.wxss": "6abc22559bb903dbf9bb8efa276f728c8b9d5a74a5eff854a0127c3755a3abef",
+    "miniprogram/miniprogram/components/profile-avatar/index.wxss": "37497ed5322d8d9d3c54532341a40604369ebab45aacb1529278754810ec5cde",
+    "miniprogram/miniprogram/components/profile-cover/index.wxss": "5f3992a80cca66084ac8387d9241b6979cb3edd6ed95dd110318171925ce72af",
+    "miniprogram/miniprogram/components/profile-works/index.wxss": "fb3ee882db906b3efd7a2c9b758538b162b0f7e47f67ecd357d8f0861a9b2319",
+    "miniprogram/miniprogram/components/species-search/index.wxss": "4f436ad73f55e02a11fdcfd042256dc40b43ed59199efd41e6ccab4d3f67fa69",
+    "miniprogram/miniprogram/components/speech-note/index.wxss": "5f6cc95b00e6fae764b6a7163cecb9b3e9f76ea6cd2ca26cd64b7a594596f192",
+    "miniprogram/miniprogram/custom-tab-bar/index.wxss": "50ed7331337c478a8f2a1cc793fdfb8abd22cf474996bfbfa5a40407e8d4d968",
+    "miniprogram/miniprogram/field/backup/index.wxss": "bc85c57b502edc8f96e28650e766c6ff974dee2e6876bb70ec716c4070471c2a",
+    "miniprogram/miniprogram/field/cloud-vault/index.wxss": "9075d9bca730415936f8cdcb76d3d0a3339ffc3f207cc08c19e0ee394bfa377a",
+    "miniprogram/miniprogram/field/compare/index.wxss": "776ae7052d3c3083191416a1565dd887d1c134f64c06f001f7197859d5fd631a",
+    "miniprogram/miniprogram/field/hub/index.wxss": "896cf07d9d45b82f6374ab6565eeb51de3150a9ebc7abf1d18d4b0619b3ec32b",
+    "miniprogram/miniprogram/field/notes/index.wxss": "431ee122c38d3db31b944d1afbb8424515595ee1a50cb2b8972e41198634919c",
+    "miniprogram/miniprogram/field/picker/index.wxss": "e26adede17574676c4f969188f2ec086bd272af4b3acb67eeecbca4ae84d32eb",
+    "miniprogram/miniprogram/field/social/index.json": "e1113cf88fbd9fc2a8198ad98b41dea84cb1aed657f629694df47ea4a2c014ef",
+    "miniprogram/miniprogram/field/social/index.ts": "f57fa21cbd9e5ab210db2135f3dce1910e667cecf5e4be49b5213c90ed326b87",
+    "miniprogram/miniprogram/field/social/index.wxml": "7cdf516f53383d0a7f84bf644398c072115862dfa94587351fc662a80eafd57b",
+    "miniprogram/miniprogram/field/social/index.wxss": "ca980b3063d4619a7fe8093952dd3e58d9e16490949f6360efeb34bb00328c86",
+    "miniprogram/miniprogram/field/studio/index.wxss": "8d0816367d197f3788b71b8c84c88bd937a9f43ae4191ad449fb11cb8cb59efa",
+    "miniprogram/miniprogram/field/trip/index.wxss": "cf546ef2bb39ecc08f6f86bd88a6a503de2db9086a6060497bca1912f326a1df",
+    "miniprogram/miniprogram/pages/community/index.wxss": "71a96b31a406006b69a042051f71e216c687ac44c04d8d23d20fe7bcab3a35b2",
+    "miniprogram/miniprogram/pages/home/index.wxss": "189787922df3f25a54c7f54b8dd99c2fda8831655efe89380cd69e264f2e9d0b",
+    "miniprogram/miniprogram/pages/identify/index.wxss": "70fd38608ea27e3ee764145a763f59e6a41df2a7d13c041c5093244339d345e8",
+    "miniprogram/miniprogram/pages/journal/index.wxss": "3aa3d9abc9741e284f253bc04555e05d72010445a8073c40017578172fd7d970",
+    "miniprogram/miniprogram/pages/profile/index.wxml": "be77d3979c55a9f382a05e08c4b3a39bed41ab8b6f42f03b08194c1552e22a87",
+    "miniprogram/miniprogram/pages/profile/index.wxss": "30701bf090edb1cdb14aedb639744ab47d9bf3203874aa79e4b0cba20b71d1e6",
+    "miniprogram/miniprogram/services/adaptive-sheets.ts": "a37dbf40f5d1f0fbe15e01b233b1df7107326692014d8b52486948a9fcf39e79",
+    "miniprogram/miniprogram/services/build.ts": "cee0ad9f15afdfeaade67ac36031679724c7820955878875564e50782cb9a304",
+    "miniprogram/miniprogram/services/messaging-layout.ts": "88191318b8b1d00c872b0a61a89330a04a1397e2975d2afaed64e1c80904c8b4",
+    "miniprogram/miniprogram/styles/map-destinations.wxss": "f98da8c7a56f58becd012c8fad48f29e9e3ef78da89e3fa908a7f8dee015cc31",
+    "miniprogram/miniprogram/styles/writing-feedback.wxss": "06e1dc590990fb30f14269ad17cadb48d2e0f3c836b695f53b773dffdeed01e2",
+    "miniprogram/miniprogram/theme.json": "e71d1743bf22b2984e877747ef120dbf5bc47f535c9f58c71a375c5d19d0e407"
+  },
+  "scope": "Actual compiled controller/WXML/WXSS projections and fake-recorder/transport tests. Fictional records and licensed or original fixture imagery. Not native keyboard, microphone, provider entitlement, physical hinge, delivery or experience-upload acceptance.",
+  "progress": {
+    "mainTabs": "5/5",
+    "routeShells": "14/14",
+    "visualEstimatePercent": 90,
+    "meaning": "Visual estimate pending phone feedback; not total product engineering completion."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "light": {
+    "surface": "#fafbf5",
+    "background": "#fafbf5",
+    "navText": "black",
+    "backgroundText": "dark",
+    "tabText": "#788979",
+    "tabSelected": "#285b49"
+  },
+  "dark": {
+    "surface": "#14261e",
+    "background": "#101e19",
+    "navText": "white",
+    "backgroundText": "light",
+    "tabText": "#9fb599",
+    "tabSelected": "#d1e6c5"
+  }
+}

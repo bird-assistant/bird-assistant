@@ -11,6 +11,7 @@ async def main():
     parser.add_argument('directory')
     parser.add_argument('--browser', default='/usr/bin/chromium')
     parser.add_argument('--workers', type=int, default=3)
+    parser.add_argument('--theme', choices=['light','dark'], default='light')
     args = parser.parse_args()
     root = Path(args.directory).resolve()
     rows = json.loads((root / 'personal-review-manifest.json').read_text())
@@ -23,13 +24,13 @@ async def main():
 
         async def worker():
             nonlocal checked
-            page = await browser.new_page(reduced_motion='reduce')
+            page = await browser.new_page(reduced_motion='reduce', color_scheme=args.theme)
             used = 0
             while not queue.empty():
                 row = queue.get_nowait()
                 if used and used % 50 == 0:
                     await page.close()
-                    page = await browser.new_page(reduced_motion='reduce')
+                    page = await browser.new_page(reduced_motion='reduce', color_scheme=args.theme)
                 used += 1
                 await page.set_viewport_size({'width': row['width'], 'height': row['height']})
                 await page.goto((root / row['filename']).as_uri())
@@ -38,7 +39,7 @@ async def main():
                   const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
                   const one=s=>{const e=document.querySelector(s);return e?rect(e):null};
                   const reach=(owner,selector)=>{const o=document.querySelector(owner),items=o?.querySelectorAll(selector),e=items?.[items.length-1];if(!o||!e)return null;o.scrollTop=o.scrollHeight;return {owner:rect(o),item:rect(e)};};
-                  const messages=document.querySelector('.thread-messages');
+                  const messages=document.querySelector('.thread-messages');if(messages)messages.scrollTop=messages.scrollHeight;const lastMessage=messages?.querySelectorAll('.message-line');const last=lastMessage?.[lastMessage.length-1];
                   const pair=(a,b)=>{const first=document.querySelector(a),second=document.querySelector(b);if(!first||!second)return null;const start=second.scrollTop;first.scrollTop=first.scrollHeight;return {first:rect(first),second:rect(second),independent:second.scrollTop===start,firstScroll:getComputedStyle(first).overflowY,secondScroll:getComputedStyle(second).overflowY};};
                   const wholeGroupRows=[...document.querySelectorAll('.inbox-group-scroll,.index-group-scroll')].map(o=>{const row=o.querySelector('.conversation-row');return row?{h:o.clientHeight,row:row.getBoundingClientRect().height,count:o.querySelectorAll('.conversation-row').length}:null;}).filter(Boolean);
                   const listWeights=[...document.querySelectorAll('.conversation-row-head>span:first-child')].map(e=>getComputedStyle(e).fontWeight);
@@ -48,7 +49,7 @@ async def main():
                   const rowAnatomy=[...document.querySelectorAll('.conversation-row')].every(e=>{const b=rect(e),time=e.querySelector('.conversation-time'),preview=e.querySelector('.conversation-row-preview');return (!time||rect(time).right<=b.right+1)&&(!preview||rect(preview).right<=b.right+1);});
                   const redCounters=[...document.querySelectorAll('.unread,.notification-count')].every(e=>getComputedStyle(e).backgroundColor==='rgb(216, 69, 63)');
 
-                  return {inboxCollapsed:!!document.querySelector('.social-inbox .groups-collapsed'),wholeGroupRows,listWeights,textArea:textArea?{rect:rect(textArea),line:parseFloat(textStyle.lineHeight),overflow:textStyle.overflowY}:null,composerActions:one('.chat-input-actions'),crop:one('.crop-dialog'),cropHeading:one('.crop-heading'),cropFooter:one('.crop-footer'),cropBody:one('.crop-scroll'),cropTail:reach('.crop-scroll','.crop-caption'),picker:one('.location-picker'),pickerPanel:one('.picker-panel'),pickerLocate:one('.picker-locate'),pickerButtons:[...document.querySelectorAll('.picker-actions>button')].map(rect),inbox:one('.social-inbox'),inboxGroups:one('.inbox-group-section'),inboxDirect:one('.inbox-direct-section'),inboxPair,indexPair,actions,rowAnatomy,redCounters,groupTail:reach('.inbox-group-scroll','.conversation-row:last-of-type'),directTail:reach('.inbox-direct-scroll','.conversation-hidden'),indexGroupTail:reach('.index-group-scroll','.conversation-row:last-of-type'),indexDirectTail:reach('.index-direct-scroll','.conversation-row:last-of-type'),speech:one('.chat-speech-scroll'),speechTail:reach('.chat-speech-scroll','.speech-preview>.speech-button'),overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
+                  return {inboxTight:!!document.querySelector('.social-inbox.inbox-tight'),themeSurface:getComputedStyle(document.body).getPropertyValue('--ui-surface').trim(),lastMessage:last?rect(last):null,voice:one('.dictation-overlay'),voiceTop:one('.dictation-top'),voiceFocus:one('.dictation-focus'),voiceDirections:one('.dictation-directions'),voiceRecovery:one('.dictation-recovery'),inboxCollapsed:!!document.querySelector('.social-inbox .groups-collapsed'),wholeGroupRows,listWeights,textArea:textArea?{rect:rect(textArea),line:parseFloat(textStyle.lineHeight),overflow:textStyle.overflowY}:null,composerActions:one('.chat-input-actions'),crop:one('.crop-dialog'),cropHeading:one('.crop-heading'),cropFooter:one('.crop-footer'),cropBody:one('.crop-scroll'),cropTail:reach('.crop-scroll','.crop-caption'),picker:one('.location-picker'),pickerPanel:one('.picker-panel'),pickerLocate:one('.picker-locate'),pickerButtons:[...document.querySelectorAll('.picker-actions>button')].map(rect),inbox:one('.social-inbox'),inboxGroups:one('.inbox-group-section'),inboxDirect:one('.inbox-direct-section'),inboxPair,indexPair,actions,rowAnatomy,redCounters,groupTail:reach('.inbox-group-scroll','.conversation-row:last-of-type'),directTail:reach('.inbox-direct-scroll','.conversation-hidden'),indexGroupTail:reach('.index-group-scroll','.conversation-row:last-of-type'),indexDirectTail:reach('.index-direct-scroll','.conversation-row:last-of-type'),speech:one('.chat-speech-scroll'),speechTail:reach('.chat-speech-scroll','.speech-preview>.speech-button'),overflow:document.documentElement.scrollWidth,headers:document.querySelectorAll('.header').length,unresolved:document.body.innerText.includes('{{'),broken:[...document.images].filter(e=>e.src&&!e.naturalWidth).map(e=>e.src),profile:one('.personal-split'),identity:one('.personal-split>.profile-identity'),album:one('.personal-split>.profile-album'),profileTail:reach('.personal-split>.profile-identity','.menu-row'),albumTail:reach('.personal-split>.profile-album','.stat-note'),studio:one('.studio'),studioPreview:one('.studio-split>.studio-preview-pane'),studioControl:one('.studio-control-pane'),studioTail:reach('.studio-control-pane','.studio-control-body>button:last-child,.public-item:last-child'),studioFooter:one('.studio-footer'),thread:one('.social-thread'),threadMain:one('.social-thread>.social-main'),threadIndex:one('.thread-index'),indexTail:reach('.thread-index','.thread-index-add'),messages:messages?rect(messages):null,dock:one('.chat-dock'),input:one('.chat-input'),sheet:one('.social-settings'),reader:one('.chat-reader'),readerHeading:one('.reader-heading'),readerContent:one('.reader-content'),bubbles:[...document.querySelectorAll('.bubble')].map(rect),bubbleText:[...document.querySelectorAll('.message-body')].map(e=>({b:rect(e),text:e.textContent})),links:[...document.querySelectorAll('.notification-tools>button')].map(rect),fields:[...document.querySelectorAll('.account-form>input,.account-form>textarea,.crop-stage,.avatar-grid,.profile-stats')].map(rect),tab:one('.tab-shell')};
                 }''')
                 w, h = row['width'], row['height']
                 errors = []
@@ -74,6 +75,16 @@ async def main():
                         errors.append(key + ' cannot be reached by scrolling its pane')
                 if data['studio'] and data['studioFooter'] and data['studio']['bottom'] > data['studioFooter']['y'] + 1:
                     errors.append('studio controls overlap footer')
+                if args.theme=='dark' and not data['themeSurface']:
+                    errors.append('dark interface palette did not reach the page')
+                if data['lastMessage'] and data['dock'] and data['lastMessage']['bottom'] + 12 > data['dock']['y']:
+                    errors.append('last message lacks composer margin')
+                if data['voiceFocus'] and data['voiceDirections'] and data['voiceFocus']['bottom'] > data['voiceDirections']['y'] + 1:
+                    errors.append('recording focus overlaps gesture directions')
+                if data['voice'] and (data['voice']['x'] < -1 or data['voice']['right'] > w+1 or data['voice']['bottom'] > h+1):
+                    errors.append('dictation overlay escapes the available window')
+                if data['sheet'] and h >= 500 and data['sheet']['h'] > h*.64 + 3:
+                    errors.append('conversation settings exceed compact height budget')
                 if data['messages'] and data['dock'] and data['messages']['bottom'] > data['dock']['y'] + 1:
                     errors.append('messages overlap input dock')
                 if data['dock'] and data['input'] and (data['input']['y'] < data['dock']['y'] - 1 or data['input']['bottom'] > data['dock']['bottom'] + 1):
@@ -86,7 +97,7 @@ async def main():
                     errors.append('reader heading covers content')
                 if data['readerContent'] and data['readerContent']['h'] < 30:
                     errors.append('reader content has no scroll viewport')
-                if len(data['links']) == 2 and (abs(data['links'][0]['y'] - data['links'][1]['y']) > 1 or min(b['w'] for b in data['links']) < (min(w, 796) - 65) / 2):
+                if len(data['links']) == 2 and (abs(data['links'][0]['y'] - data['links'][1]['y']) > 1 or min(b['w'] for b in data['links']) < (40 if data['inboxTight'] else (min(w, 796) - 65) / 2)):
                     errors.append('request shortcuts wrap into vertical columns')
                 for b in data['fields']:
                     if b['x'] < -1 or b['right'] > w + 1:
@@ -138,8 +149,8 @@ async def main():
 
         await asyncio.gather(*(worker() for _ in range(args.workers)))
         await browser.close()
-    result = {'cases': checked, 'profiles': len({r['id'] for r in rows}), 'states': len({r['state'] for r in rows}), 'failures': failures, 'scope': 'Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks.'}
-    (root / 'personal-layout-result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
+    result = {'theme':args.theme,'cases': checked, 'profiles': len({r['id'] for r in rows}), 'states': len({r['state'] for r in rows}), 'failures': failures, 'scope': 'Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks.'}
+    (root / ('personal-layout-result.json' if args.theme=='light' else 'personal-dark-layout-result.json')).write_text(json.dumps(result, ensure_ascii=False, indent=2))
     print(json.dumps({'cases': checked, 'failures': len(failures), 'first': failures[:15]}, ensure_ascii=False))
     if failures:
         raise SystemExit(1)

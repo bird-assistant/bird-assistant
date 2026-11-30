@@ -17,7 +17,7 @@ test('group windows use complete two, three or four rows and collapse preserves 
 });
 test('native line changes grow from one to five lines, use a short-window cap, and retain text around speech tools',()=>{
  assert.equal(composerTextHeight(1,700),22);assert.equal(composerTextHeight(3,700),66);assert.equal(composerTextHeight(9,700),110);assert.equal(composerTextHeight(9,300),66);assert.equal(composerTextHeight(9,300,true),22);
- fake();const {p}=host('field/social');Object.assign(p.data,{threadView:true,personalHeight:700,text:'Keep every line',self:'me',id:'peer',screen:'chat'});p.composerLineChange({detail:{lineCount:8}});assert.equal(p.data.composerHeight,110);p.data.personalHeight=300;p.fitComposer();assert.equal(p.data.composerHeight,66);p.toggleSpeech();assert.equal(p.data.composerHeight,22);p.closeSpeech();assert.equal(p.data.composerHeight,66);assert.equal(p.data.text,'Keep every line');
+ fake();const {p}=host('field/social');Object.assign(p.data,{threadView:true,personalHeight:700,text:'Keep every line',self:'me',id:'peer',screen:'chat'});p.composerLineChange({detail:{lineCount:8}});assert.equal(p.data.composerHeight,110);p.data.personalHeight=300;p.fitComposer();assert.equal(p.data.composerHeight,66);p._visible=true;p.voiceVisibility({detail:{open:true}});assert.equal(p.data.composerHeight,22);p.closeSpeech();assert.equal(p.data.composerHeight,66);assert.equal(p.data.text,'Keep every line');
 });
 test('friend remarks are explicit, account-scoped and preserve public nickname and the existing draft',()=>{
  fake();community.setSession(true);const {p}=host('field/social');p._visible=true;p.data.self='me';p.projectFriends([{id:'peer',nickname:'林间散步',handle:'forest',relationship:'friends'}]);

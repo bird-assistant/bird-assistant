@@ -8,11 +8,11 @@
 
 .compare-title{font-size:18px;font-weight:600}
 
-.compare-count{font-size:12px;color:#7b8974}
+.compare-count{font-size:12px;color:var(--ui-ink,#7b8974)}
 
 .compare-search{position:relative;z-index:20}
 
-.compare-note{margin:10px 0 14px;font-size:12px;line-height:1.7;color:#7b8974}
+.compare-note{margin:10px 0 14px;font-size:12px;line-height:1.7;color:var(--ui-ink,#7b8974)}
 
 .comparison-scroll{width:100%;overflow:hidden}
 
@@ -20,19 +20,19 @@
 
 .one-column{justify-content:center}
 
-.column{flex:none;min-width:0;padding:12px;border:1px solid #dce5d7;border-radius:16px;background:#fffef9;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.column{flex:none;min-width:0;padding:12px;border:1px solid var(--ui-line,#dce5d7);border-radius:16px;background:var(--ui-surface,#fffef9);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
 
 .column-actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
 
 .choose-bird,.bird-detail,.remove-bird{width:100%;min-height:40px;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;padding:8px;font-size:12px;line-height:1.5;box-sizing:border-box}
 
-.bird-detail{background:#edf3e7;border:1px solid #d7e2d2;color:#285b49}
+.bird-detail{background:var(--ui-surface,#edf3e7);border:1px solid var(--ui-line,#d7e2d2);color:var(--ui-ink,#285b49)}
 
-.choose-bird{background:#285b49;color:white}
+.choose-bird{background:#285b49;color:var(--ui-on-accent,white)}
 
-.remove-bird{background:transparent;color:#85917d;border:0}
+.remove-bird{background:transparent;color:var(--ui-ink,#85917d);border:0}
 
-.compare-empty{padding:42px 24px;text-align:center;font-size:13px;line-height:1.9;color:#85917d;border:1px dashed #d7e2d2;border-radius:16px}
+.compare-empty{padding:42px 24px;text-align:center;font-size:13px;line-height:1.9;color:var(--ui-ink,#85917d);border:1px dashed var(--ui-line,#d7e2d2);border-radius:16px}
 
 /* 0.4.31: retain the observed target beside independently scrolling reference cards. */
-.compare-page{max-width:1108px;background:#fff}.compare-guide-pane{display:block;min-width:0}.compare-title{font-size:24px;line-height:1.5;color:#284837}.compare-count{flex:none;font-size:11px;color:#90a185}.compare-note{font-size:11px;color:#8b9f7c;line-height:1.8}.column{border-radius:12px;background:#fff;border-color:#e0e8d9}.column-actions>button{border-radius:12px}.compare-empty{border-radius:12px}.own{width:100%;max-width:420px}.own-label{font-size:11px;font-weight:400;color:#88a175;margin-bottom:12px}.compare-split{position:fixed;left:0;right:0;max-width:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);overflow:hidden}.compare-split>.own{box-sizing:border-box;max-width:none;margin:0;padding:28px 22px;overflow-y:auto;align-self:stretch}.compare-split>.compare-guide-pane{height:100%;box-sizing:border-box;padding:26px 16px;border-left:1px solid #e0e8d9}.compare-split .compare-note{margin-bottom:18px}@media(max-width:350px){.compare-title{font-size:21px}.compare-heading{gap:8px}}
+.compare-page{max-width:1108px;background:var(--ui-surface,#fff)}.compare-guide-pane{display:block;min-width:0}.compare-title{font-size:24px;line-height:1.5;color:var(--ui-ink,#284837)}.compare-count{flex:none;font-size:11px;color:var(--ui-ink,#90a185)}.compare-note{font-size:11px;color:var(--ui-ink,#8b9f7c);line-height:1.8}.column{border-radius:12px;background:var(--ui-surface,#fff);border-color:var(--ui-line,#e0e8d9)}.column-actions>button{border-radius:12px}.compare-empty{border-radius:12px}.own{width:100%;max-width:420px}.own-label{font-size:11px;font-weight:400;color:var(--ui-ink,#88a175);margin-bottom:12px}.compare-split{position:fixed;left:0;right:0;max-width:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);overflow:hidden}.compare-split>.own{box-sizing:border-box;max-width:none;margin:0;padding:28px 22px;overflow-y:auto;align-self:stretch}.compare-split>.compare-guide-pane{height:100%;box-sizing:border-box;padding:26px 16px;border-left:1px solid var(--ui-line,#e0e8d9)}.compare-split .compare-note{margin-bottom:18px}@media(max-width:350px){.compare-title{font-size:21px}.compare-heading{gap:8px}}

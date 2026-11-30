@@ -30,7 +30,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
           const viewport=Math.min(window.windowHeight,(initialHeight||window.windowHeight)-keyboard);
-          const height=sheetBodyHeight(body.height,header,viewport,window.statusBarHeight||0,id==='journalShare'?.94:.84,id==='journalShare'?16:56);
+          const height=sheetBodyHeight(body.height,header,viewport,window.statusBarHeight||0,id==='journalShare'?.94:id==='socialSettings'?(viewport<420?.8:.62):.84,id==='journalShare'?16:56);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }
         const finish=()=>{if(again){again=false;schedule();}};

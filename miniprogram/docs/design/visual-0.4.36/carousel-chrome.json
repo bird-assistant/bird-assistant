@@ -1,0 +1,17 @@
+{
+  "scope": "Source WXML/WXSS projection; geometry/overflow and visible pending covers, not native phone or FPS acceptance.",
+  "theme": "light",
+  "cases": 3336,
+  "states": [
+    "journalArmed",
+    "journalDeck",
+    "journalDelete",
+    "journalEmpty",
+    "journalMissingPreview",
+    "journalPending",
+    "journalShare",
+    "journalUp"
+  ],
+  "distinctWindowSizes": 346,
+  "failures": []
+}

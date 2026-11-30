@@ -1,6 +1,6 @@
 import {JournalDocument,journalContent,readJournals,validJournal,uid} from './journal-model';
 
-export const JOURNAL_PREVIEW_RENDERER='paper-0430';
+export const JOURNAL_PREVIEW_RENDERER='cover-0436';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
 export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;thumbnailRenderer?:string;}

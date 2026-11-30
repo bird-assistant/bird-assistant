@@ -22,9 +22,9 @@ test('available-window layout keeps both panes usable and falls back in a short 
   for(const ratio of [.75,1,4/3]){const q=layout.journalEditorPanes(h,900/ratio,p.journalSplit);assert.ok(q.stageHeight>=0&&q.controlsHeight>=0);assert.ok(q.stageHeight+(h<360?96:128)<=(p.journalSplit?h:Math.max(h,h<360?96:128))+.01);if(!p.journalSplit)assert.ok(q.stageHeight+q.controlsHeight+(h<360?96:128)<=Math.max(h,h<360?96:128)+.01);else assert.equal(q.controlsHeight,h);}
  }
 });
-test('the entire paper fits the measured gallery and preserves each supported aspect ratio',()=>{
+test('all carousel covers fit the measured gallery in one ratio, independently of authored ratio',()=>{
  for(const w of [240,327,390,717,940,1200])for(const h of [24,60,160,320,660])for(const ratio of ['3:4','1:1','4:3']){
-  const p=layout.journalDeckLayout(w,h,ratio),n=ratio.split(':').map(Number);assert.ok(p.deckPreviewHeight<=h+.01);assert.ok(p.deckPaperWidth<=w*.74+.01);assert.ok(Math.abs(p.deckPaperWidth/p.deckPreviewHeight-n[0]/n[1])<.002||p.deckPreviewHeight===0);
+  const p=layout.journalDeckLayout(w,h,ratio),n=ratio.split(':').map(Number);assert.ok(p.deckPreviewHeight<=h+.01);assert.ok(p.deckPaperWidth<=w*.74+.01);assert.ok(Math.abs(p.deckPaperWidth/p.deckPreviewHeight-.75)<.002||p.deckPreviewHeight===0);
  }
 });
 test('a neighboring paper turns continuously into the front position at the completed swipe',()=>{

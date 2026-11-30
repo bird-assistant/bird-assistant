@@ -1,0 +1,43 @@
+{
+  "version": "0.4.36",
+  "date": "2026-11-30",
+  "clientTests": 639,
+  "wxml": 33,
+  "wxss": 37,
+  "newCarouselRegressionTests": 12,
+  "carouselCases": 3336,
+  "carouselProfiles": 417,
+  "carouselStates": 8,
+  "journalBoundsCases": 3336,
+  "fixedHeaderCasesPerTheme": 1947,
+  "fixedHeaderDistinctStateNames": 165,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "controllerFrames": 327,
+  "clips": [
+    {
+      "file": "delete-controller.mp4",
+      "duration": "4.541667",
+      "size": "95723"
+    },
+    {
+      "file": "carousel-controller.mp4",
+      "duration": "4.541667",
+      "size": "200944"
+    },
+    {
+      "file": "share-controller.mp4",
+      "duration": "4.541667",
+      "size": "127789"
+    }
+  ],
+  "nativePhoneAcceptance": false,
+  "nativeFpsMeasured": false,
+  "originalJournalOrHistoryRewrittenForCovers": false,
+  "backendChanged": false,
+  "realMessagesOrSharesSent": false,
+  "experienceUploaded": false,
+  "scope": "Current source/browser projections and compiled real Page controller replays; fixture journals and cached images, no native WeChat recording or physical-device certification."
+}

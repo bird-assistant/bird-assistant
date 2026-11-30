@@ -1,0 +1,7 @@
+{
+  "cases": 3336,
+  "profiles": 417,
+  "states": 8,
+  "failures": [],
+  "scope": "Actual compiled-controller and WXML/WXSS browser projections; not native WeChat acceptance."
+}

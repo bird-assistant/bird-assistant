@@ -1,3 +1,56 @@
+# Current: 0.4.36 — uniform carousel, idle previews and fixed controls
+
+30 November2026 (Beijing). [Actual implementation, screenshots, motion and full Windows/DevTools update block](JOURNAL-CAROUSEL-0.4.36.md). Continue personal `feat/map-b-round-1` and [team draft PR #36](https://github.com/bird-assistant/bird-assistant/pull/36); team main and PR #35 remain unchanged. Package/startup0.4.36.
+
+| ID | Current state / next action |
+| --- | --- |
+| R251 | Uniform3:4 carousel frame/pitch/perspective; disposable reflowed cover copies preserve the authored page/editor/share/export ratio |
+| R252 | Loading cover remains until matching bitmap load; row failures do not stall idle neighbors; late old-path callbacks ignored; only three mounted cards |
+| R253 | Decode readiness resets on remount and return from another view; cancelled operations resume idle work; pending layouts avoid original-photo decoding |
+| R254 | Atomic carousel settlement and stale measurement guards; inner shade retains E perspective without a transform-host filter |
+| R255 | Stronger upward shrink and a measured hard stop with the full rotated cover inside fog; hold, clouds/birds, hidden background, return and bin landing retained |
+| R256 | Journal controls use a non-scrolling view; source inventory and light/dark fixed-control budgets reviewed across current route fixtures |
+| R257 | 639 client tests, all templates,3336 carousel source cases,1947 header cases per theme and327 replay frames pass; native decoding/FPS/phone acceptance remain separate |
+| R258 | Review this focused regression in DevTools/phone, then continue native/hosted acceptance and unified capture/sync engineering;90% remains an estimate, not a cap |
+
+The current update commands stay here and in each final handoff. Keep the localhost writing helper running; no AppID replacement or storage clear is required.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    Set-Location 'C:\Workspace\bird-assistant\bird-assistant-miniprogram'
+    function Invoke-CheckedGit {
+        & git @args
+        if ($LASTEXITCODE -ne 0) { throw 'Git stopped; inspect the error before continuing.' }
+    }
+    $birdChanges = & git status --porcelain
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the working tree.' }
+    if ($birdChanges) { throw 'Preserve local changes before upgrading; nothing was reset.' }
+    Invoke-CheckedGit fetch origin feat/map-b-round-1
+    & git show-ref --verify --quiet refs/heads/feat/map-b-round-1
+    if ($LASTEXITCODE -eq 0) {
+        Invoke-CheckedGit switch feat/map-b-round-1
+    } else {
+        Invoke-CheckedGit switch --track -c feat/map-b-round-1 origin/feat/map-b-round-1
+    }
+    Invoke-CheckedGit merge --ff-only origin/feat/map-b-round-1
+    & npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation stopped.' }
+    & npm.cmd run setup
+    if ($LASTEXITCODE -ne 0) { throw 'Setup stopped.' }
+    & npm.cmd run verify
+    if ($LASTEXITCODE -ne 0) { throw 'Verification stopped.' }
+    & npm.cmd run preflight
+    if ($LASTEXITCODE -ne 0) { throw 'Inspect the preflight source/configuration errors.' }
+    & node -p "require('./package.json').version"
+    if ($LASTEXITCODE -ne 0) { throw 'Version check stopped.' }
+}
+```
+
+Expected **0.4.36 / 639 tests / 33 WXML / 37 WXSS**. Fully Compile the same project and check the actual native package before experience upload. No deployment, merge, real share/message/model request or experience upload was performed. Earlier source/service evidence, the original48 backlog IDs and all R checkpoints remain below unchanged.
+
+---
+
 # Current: 0.4.35 — DevTools update and integration follow-through
 
 30 November 2026 (Beijing). **Approximately 90% is an estimate, not a stopping point.** Continue useful visual/compatibility improvements while completing native and hosted-service acceptance, then the capture-session and synchronization work. Runtime remains0.4.35 because this follow-up changes release tooling rather than app appearance.

@@ -16,8 +16,9 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
   return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};
 }
 
-export function journalDeckLayout(width:number,height:number,ratio='3:4'){
-  const parts=ratio.split(':').map(Number),aspect=parts[0]>0&&parts[1]>0?parts[0]/parts[1]:.75;
+export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){
+  // A carousel is a uniform set of covers. Authored ratios belong to the editor/export.
+  const aspect=.75;
   const available=Math.max(0,width),maxHeight=Math.max(0,height-22);
   const paperWidth=round2(Math.max(0,Math.min(available*.74,maxHeight*aspect,600)));
   return {deckLaneWidth:available,deckHeight:Math.max(0,height),deckPaperWidth:paperWidth,
@@ -35,7 +36,7 @@ export function journalDeckGeometry(slot:number,offset:number,pitch:number){
 /** Three cached bitmap nodes, with the reference's separate covers rather than joined prism walls. */
 export function journalDeckPose(slot:number,offset:number,pitch:number){
   const {distance,x,z}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
-  return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';filter:brightness('+round2(1-amount*.26)+');z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
+  return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
 /** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */

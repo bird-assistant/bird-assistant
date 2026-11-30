@@ -61,7 +61,7 @@ test('deck sizing uses available frame height, and never resizes underneath a he
 
 test('deliberate sharing finishes departure before opening the sheet, stays hidden, and returns without glow',t=>{
   const p=journal(t),id=p.data.libraryRows[0].id;p.deckTouchStart(touch(id));t.mock.timers.tick(1000);p.deckTouchMove(touch(id,100,50));p.deckTouchEnd();
-  assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'depart-share');assert.match(p.data.paperDragStyle,/scale\(\.08\)/);t.mock.timers.tick(359);assert.equal(p.data.shareOpen,false);t.mock.timers.tick(1);
+  assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'depart-share');assert.ok(Number(p.data.paperDragStyle.match(/scale\(([^)]+)\)/)[1])<=.080001);t.mock.timers.tick(359);assert.equal(p.data.shareOpen,false);t.mock.timers.tick(1);
   assert.equal(p.data.shareOpen,true);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,id);assert.equal(p.data.paperArmedId,'');p.closeShare();assert.equal(p.data.paperPhase,'returning');assert.equal(p.data.shareOpen,false);t.mock.timers.tick(340);assert.equal(p.data.paperPhase,'');assert.equal(p.data.paperVisualId,'');
 });
 

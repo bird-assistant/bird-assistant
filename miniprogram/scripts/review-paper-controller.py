@@ -25,7 +25,7 @@ MORPH = r"""({html,time})=>{
   while(cursor){const next=cursor.nextSibling;cursor.remove();cursor=next;}
  }
  morph(document.body,source.body);
- for(const image of document.querySelectorAll('.projection-journal-page')){const parent=image.parentElement;image.style.transform='scale('+Math.min(parent.clientWidth/image.offsetWidth,parent.clientHeight/image.offsetHeight)+')';}
+ for(const image of document.querySelectorAll('.projection-journal-page')){const parent=image.parentElement;image.style.transform='scale('+(parent.classList.contains('deck-bitmap')?Math.max:Math.min)(parent.clientWidth/image.offsetWidth,parent.clientHeight/image.offsetHeight)+')';}
  for(const b of document.querySelectorAll('.sheet-measure')){const id=b.getAttribute('data-sheet-id'),h=[...document.querySelectorAll('.sheet-header-fixed')].find(e=>e.getAttribute('data-sheet-id')===id);b.parentElement.style.height=Math.max(24,Math.min(b.scrollHeight,innerHeight-(h?.getBoundingClientRect().height||72)-32))+'px';}
  void document.body.offsetHeight;advance();
 }"""

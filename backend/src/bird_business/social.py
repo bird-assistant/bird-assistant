@@ -1,14 +1,19 @@
 import hashlib
+import json
+import re
+import secrets
+import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Query, Request, Response, UploadFile
-from pydantic import Field, ValidationError
+from pydantic import AliasChoices, Field, ValidationError
 
 from bird_business.bird_polls import poll_summary
 from bird_business.chat_push import cancel_waiting, configured, joined, muted
 from bird_business.community import DB, ROOT, Member, conflict, decode_photo, limited, public
 from bird_business.community_models import Input
 from bird_business.community_store import blocked, identifier, member_card, missing, now, one, relationship
+from bird_business.growth import progress, public_progress, quiz
 from bird_business.showcase import Showcase, read_showcase, save_showcase
 from bird_common.errors import ServiceError
 from bird_common.mobile_auth import Login, wechat_openid
@@ -112,7 +117,7 @@ def subscribe_chat(
 
 class Profile(Input):
     nickname: str = Field(min_length=1, max_length=24)
-    handle: str = Field(pattern=r"^[a-zA-Z0-9_]{3,24}$")
+    handle: str | None = Field(default=None, validation_alias=AliasChoices("birdNumber", "handle"))
     bio: str = Field(default="", max_length=160)
     avatar: Literal["owl", "finch", "leaf", "water", "mountain", "letter"] = "owl"
     discoverable: bool = True
@@ -135,21 +140,92 @@ def reachable(db, owner, peer):
 def account(database: DB, owner: Member):
     with database.transaction() as db:
         row = db.execute("SELECT discoverable,dm,bookmarks FROM profiles WHERE member=?", (owner,)).fetchone()
-        return {"id": owner, "profile": {**member_card(db, owner), **dict(row)} if row else None}
+        profile = {**member_card(db, owner), **dict(row), **public_progress(db, owner)} if row else None
+        return {"id": owner, "profile": profile, "birdNumber": profile["handle"] if profile else None}
+
+
+def ensure_profile(db, owner):
+    while not db.execute("SELECT 1 FROM profiles WHERE member=?", (owner,)).fetchone():
+        handle = f"bird{secrets.randbelow(100_000_000):08d}"
+        db.execute(
+            "INSERT INTO profiles VALUES(?,?,?,'owl','',0,'friends','private') ON CONFLICT DO NOTHING",
+            (owner, handle, "鸟友 " + handle[-4:]),
+        )
+
+
+@router.put("/account/identity")
+def ensure_identity(database: DB, owner: Member):
+    with database.transaction() as db:
+        ensure_profile(db, owner)
+    return account(database, owner)
+
+
+class QuizSubmission(Input):
+    day: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    choice: int = Field(ge=0, le=3, strict=True)
+
+
+class BadgeSelection(Input):
+    labels: list[str] = Field(max_length=3)
+
+
+@router.get("/me/quiz")
+def daily_quiz(database: DB, owner: Member):
+    with database.transaction() as db:
+        return quiz(db, owner)
+
+
+@router.post("/me/quiz/prompt")
+def claim_prompt(database: DB, owner: Member):
+    with database.transaction() as db:
+        return quiz(db, owner, prompt=True)
+
+
+@router.put("/me/quiz")
+def answer_quiz(body: QuizSubmission, database: DB, owner: Member):
+    with database.transaction() as db:
+        return quiz(db, owner, submission=body)
+
+
+@router.put("/me/badges")
+def display_badges(body: BadgeSelection, database: DB, owner: Member):
+    with database.transaction() as db:
+        if len(set(body.labels)) != len(body.labels) or set(body.labels) - set(progress(db, owner)["badges"]):
+            raise ServiceError("INVALID_BADGES", "请选择最多三枚已获得的徽章", 422)
+        db.execute("INSERT OR REPLACE INTO bird_badge_pins VALUES(?,?)", (owner, json.dumps(body.labels)))
+        return progress(db, owner)
 
 
 @router.put("/account")
 def save_account(body: Profile, database: DB, owner: Member):
     with database.transaction() as db:
-        handle = body.handle.lower()
-        if db.execute("SELECT member FROM profiles WHERE handle=? AND member!=?", (handle, owner)).fetchone():
-            raise ServiceError("HANDLE_TAKEN", "handle already taken", 409)
-        db.execute(
-            "INSERT INTO profiles VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(member) DO UPDATE SET "
-            "handle=excluded.handle,nickname=excluded.nickname,avatar=excluded.avatar,bio=excluded.bio,"
-            "discoverable=excluded.discoverable,dm=excluded.dm,bookmarks=excluded.bookmarks",
-            (owner, handle, body.nickname, body.avatar, body.bio, body.discoverable, body.dm, body.bookmarks),
-        )
+        ensure_profile(db, owner)
+        handle = body.handle
+        if handle is not None and not (
+            re.fullmatch(r"[A-Za-z][A-Za-z0-9]{2,23}", handle) and re.search(r"[0-9]", handle)
+        ):
+            existing = one(db, "SELECT handle FROM profiles WHERE member=?", owner)[0]
+            if existing != handle:
+                raise ServiceError("INVALID_HANDLE", "鸟友号须为 3–24 位英文字母和数字，以字母开头", 422)
+        try:
+            db.execute(
+                "UPDATE profiles SET handle=coalesce(?,handle),nickname=?,avatar=?,bio=?,"
+                "discoverable=?,dm=?,bookmarks=? WHERE member=?",
+                (
+                    handle,
+                    body.nickname,
+                    body.avatar,
+                    body.bio,
+                    body.discoverable,
+                    body.dm,
+                    body.bookmarks,
+                    owner,
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            if exc.sqlite_errorcode != sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+                raise
+            raise ServiceError("HANDLE_TAKEN", "handle already taken", 409) from exc
         return {"id": owner}
 
 
@@ -159,10 +235,11 @@ def search(database: DB, owner: Member, q: Annotated[str, Query(min_length=1, ma
         registered(db, owner)
         rows = db.execute(
             "SELECT member FROM profiles WHERE discoverable=1 AND member!=? AND "
-            "(handle=lower(?) OR instr(nickname,?)>0) AND NOT EXISTS (SELECT 1 FROM blocks b "
+            "(handle=? OR instr(nickname,?)>0) "
+            "AND NOT EXISTS (SELECT 1 FROM blocks b "
             "WHERE (b.owner=? AND b.member=profiles.member) OR (b.member=? AND b.owner=profiles.member)) "
-            "ORDER BY (handle=lower(?)) DESC,nickname,member LIMIT 40",
-            (owner, q, q, owner, owner, q),
+            "ORDER BY (handle=?) DESC,nickname,member LIMIT 40",
+            (owner, q.removeprefix("@"), q, owner, owner, q.removeprefix("@")),
         )
         return {"items": [member_card(db, row[0]) for row in rows]}
 
@@ -230,7 +307,7 @@ def profile(peer: str, database: DB, owner: Member):
             else []
         )
         return {
-            "profile": member_card(db, peer),
+            "profile": {**member_card(db, peer), **public_progress(db, peer)},
             "showcase": read_showcase(db, peer),
             "relationship": status,
             "registered": bool(settings),

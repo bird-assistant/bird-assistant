@@ -18,7 +18,8 @@
         "trip/index",
         "notes/index",
         "backup/index",
-        "cloud-vault/index"
+        "cloud-vault/index",
+        "daily-quiz/index"
       ]
     }
   ],

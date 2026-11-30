@@ -40,6 +40,7 @@ from bird_business.community_store import (
     uid,
 )
 from bird_business.field_guide import field_marks, guide, observation_thumbnail
+from bird_business.growth import progress
 from bird_business.guide_gallery import guide_photos
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
@@ -1023,30 +1024,7 @@ def bookmarks(database: DB, owner: Member):
 @router.get(ROOT + "/me")
 def growth(database: DB, owner: Member):
     with database.transaction() as db:
-        sightings = db.execute("SELECT count(*) FROM sightings WHERE owner=?", (owner,)).fetchone()[0]
-        contributions = db.execute(
-            "SELECT count(DISTINCT preview) FROM publications WHERE owner=? AND status='approved'", (owner,)
-        ).fetchone()[0]
-        answers = db.execute(
-            "SELECT count(*) FROM replies WHERE owner=? AND status='approved'", (owner,)
-        ).fetchone()[0]
-        return {
-            "id": owner,
-            "observations": sightings,
-            "contributions": contributions,
-            "replies": answers,
-            "points": sightings + 5 * contributions + 2 * answers,
-            "badges": [
-                label
-                for label, unlocked in [
-                    ("初次记录", sightings >= 1),
-                    ("社区贡献者", contributions >= 1),
-                    ("观鸟笔记家", sightings >= 10),
-                    ("热心鸟友", answers >= 3),
-                ]
-                if unlocked
-            ],
-        }
+        return progress(db, owner)
 
 
 @router.get(ROOT + "/inbox")

@@ -1,3 +1,4 @@
+import {openQuiz,readIdentity} from '../../services/birder-identity';
 import {publicGuideCacheInfo,clearPublicGuideCache} from '../../services/public-guide-photos';
 import {readSavedPlaces,savePlace,removeSavedPlace,SavedPlace} from '../../services/saved-places';
 import {previewCacheInfo,clearPreviewCache,PreviewCacheInfo} from '../../services/preview-cache';
@@ -69,22 +70,24 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
     .slice(0,3).map(record => ({id:record.id, name:record.birdName, path:record.imagePath,
       kind:record.mediaKind || 'photo', date:record.observedDate || ''}));
 }
-const menu=[{id:'backup',icon:'image',name:'本机备份与恢复'},{id:'notes',icon:'journal',name:'我的随手记'},{id:'journal',icon:'journal',name:'我的手帐'},{id:'account',icon:'user',name:'社区账号与隐私'},{id:'groups',icon:'chat',name:'观鸟群聊'},{id:'cloud',icon:'pin',name:'云端私人观察'},{id:'publications',icon:'leaf',name:'我的社区发布'},{id:'history',icon:'clock',name:'观察与识别历史'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录'},{id:'collection',icon:'collection',name:'收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签'},{id:'places',icon:'pin',name:'收藏地点'},{id:'friends',icon:'user',name:'我的好友'},{id:'chat',icon:'chat',name:'私信与通知'},{id:'badges',icon:'leaf',name:'徽章与成长'},{id:'settings',icon:'settings',name:'设置与缓存'}];
+const menu=[{id:'backup',icon:'image',name:'本机备份与恢复'},{id:'notes',icon:'journal',name:'我的随手记'},{id:'journal',icon:'journal',name:'我的手帐'},{id:'account',icon:'user',name:'鸟友号与隐私'},{id:'groups',icon:'chat',name:'观鸟群聊'},{id:'cloud',icon:'pin',name:'云端私人观察'},{id:'publications',icon:'leaf',name:'我的社区发布'},{id:'history',icon:'clock',name:'观察与识别历史'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录'},{id:'collection',icon:'collection',name:'收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签'},{id:'places',icon:'pin',name:'收藏地点'},{id:'friends',icon:'user',name:'我的好友'},{id:'chat',icon:'chat',name:'私信与通知'},{id:'badges',icon:'leaf',name:'徽章与成长'},{id:'settings',icon:'settings',name:'设置与缓存'}];
 Page({
   async loadIdentity(generation:number, revision:number){
     const current=()=>this._visible && this._profileGeneration===generation && sessionRevision()===revision;
     try {
-      const account=await api(community+'/account');
+      const account=await readIdentity();
       if(!current())return;
       if(!account.profile){this.setData({identity:'register',communityMemberId:account.id});return;}
       this.setData({identity:'ready',communityMemberId:account.id,communityName:account.profile.nickname,communityAvatar:account.profile.avatar,
-        handle:account.profile.handle,bio:account.profile.bio});
+        level:account.profile.level||0,featured:account.profile.featured||[],handle:account.profile.birdNumber,bio:account.profile.bio});
       const member=await api(community+'/members/'+encodeURIComponent(account.id));
       if(!current())return;
       const showcase=await loadPresentation(account.id,member.showcase);
       if(current())this.setData({showcase,identityNotice:showcase.coverNotice?'封面加载失败，点此重试':''});
     }catch{if(current())this.setData({identity:this.data.communityName?'ready':'offline',identityNotice:'主页资料暂未加载，点此重试'});}
   },
+  dailyQuiz(){if(sessionState()==='active')openQuiz();else hub('account');},
+  openGrowth(){hub(sessionState()==='active'?'growth':'account');},
   retryIdentity(){this.onShow();},
   onPageScroll(event:{scrollTop:number}){this._scrollTop=event.scrollTop;const compactCover=event.scrollTop>180;if(compactCover!==this.data.compactCover)this.setData({compactCover});},
   changeShortcut(event:WechatMiniprogram.TouchEvent){
@@ -111,7 +114,7 @@ Page({
     this._visible=true;const generation=++this._profileGeneration,revision=sessionRevision();
     selectTab(this, 4);
     const active=sessionState()==='active';
-    this.setData({communityName:'',communityAvatar:'',communityMemberId:'',handle:'',bio:'',identity:active?'loading':'guest',identityNotice:'',showcase:present()});
+    this.setData({communityName:'',communityAvatar:'',communityMemberId:'',handle:'',level:0,featured:[],bio:'',identity:active?'loading':'guest',identityNotice:'',showcase:present()});
     if(active)void this.loadIdentity(generation,revision);
     if (this.data.edit) return;
     try {
@@ -243,7 +246,7 @@ Page({
   },
   async checkWriting(){
     if(this.data.writingChecking)return;
-    if(sessionState()!=='active'){this.setData({writingStatus:'请先登录社区账号，再检查手机写作服务。',writingReady:false});return;}
+    if(sessionState()!=='active'){this.setData({writingStatus:'请先登录羽迹，再检查手机写作服务。',writingReady:false});return;}
     const generation=++this._writingCheck,revision=sessionRevision();this.setData({writingChecking:true,writingStatus:'正在检查服务配置…',writingReady:false});
     const current=()=>this._visible&&generation===this._writingCheck&&revision===sessionRevision()&&sessionState()==='active';
     try{const connection=await connectBusiness();if(!current())return;await writingReadiness(connection.origin,connection.header.Authorization?.replace(/^Bearer /,'')||'');

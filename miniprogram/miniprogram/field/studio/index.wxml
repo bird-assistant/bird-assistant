@@ -1,6 +1,6 @@
 <app-header title="{{preview ? '访客预览' : '布置主页'}}" back bindback="back"/>
 <view class="page studio"><view wx:if="{{loading}}" class="note">正在读取主页…</view><view wx:if="{{error}}" class="note error">{{error}}<button wx:if="{{!profile}}" bindtap="load">重新读取</button></view>
-<block wx:if="{{profile}}"><profile-cover cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" focus="{{layout.focus}}" avatar="{{profile.avatar}}" name="{{profile.nickname}}" subtitle="@{{profile.handle}}" bio="{{profile.bio}}" theme="{{layout.theme}}" tags="{{layout.tags}}" status="{{layout.status}}"/>
+<block wx:if="{{profile}}"><profile-cover cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" focus="{{layout.focus}}" avatar="{{profile.avatar}}" name="{{profile.nickname}}" level="{{profile.level}}" badges="{{profile.featured}}" subtitle="{{profile.birdNumber ? '@' + profile.birdNumber : ''}}" bio="{{profile.bio}}" theme="{{layout.theme}}" tags="{{layout.tags}}" status="{{layout.status}}"/>
 <profile-works items="{{display.items}}" theme="{{layout.theme}}" preview/>
 <block wx:if="{{!preview}}">
   <view class="studio-head">封面照片</view>

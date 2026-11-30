@@ -386,7 +386,7 @@ def test_species_gallery_cover_matches_attribution_and_rejects_unrelated_photo(f
 def test_showcase_rechecks_signed_approved_works_on_save_and_read(field):
     client, (author, viewer, _), _, store = field
     owner = client.put(
-        ROOT + "/account", headers=author, json={"handle": "finch", "nickname": "林雀"}
+        ROOT + "/account", headers=author, json={"handle": "finch1", "nickname": "林雀"}
     ).json()["id"]
     with store.transaction() as db:
         for post, member, status in [
@@ -422,7 +422,7 @@ def test_showcase_rechecks_signed_approved_works_on_save_and_read(field):
 
 def test_album_cover_is_saved_atomically_and_respects_profile_access(field):
     client, (author, visitor, _), _, store = field
-    account = client.put(ROOT + "/account", headers=author, json={"handle": "album", "nickname": "林雀"})
+    account = client.put(ROOT + "/account", headers=author, json={"handle": "album1", "nickname": "林雀"})
     owner = account.json()["id"]
     endpoint = ROOT + "/account/showcase"
 
@@ -468,14 +468,14 @@ def test_registered_friends_inbox_and_privacy(field):
 
     first = call("GET", "/account")
     assert first["profile"] is None
-    settings = {"handle": "Tit_001", "nickname": "山雀", "bookmarks": "friends"}
+    settings = {"handle": "Tit001", "nickname": "山雀", "bookmarks": "friends"}
     author_id = call("PUT", "/account", author, settings)["id"]
     assert author_id == first["id"]
-    call("PUT", "/account", reader, {**settings, "handle": "tit_001"}, 409)
-    reader_id = call("PUT", "/account", reader, {"handle": "owl_002", "nickname": "猫头鹰"})["id"]
-    call("PUT", "/account", outsider, {"handle": "hide_003", "nickname": "不参与搜索", "discoverable": False})
-    assert call("GET", "/members?q=tit_001", reader)["items"][0]["nickname"] == "山雀"
-    assert not call("GET", "/members?q=hide_003")["items"]
+    call("PUT", "/account", reader, {**settings, "handle": "tit001"}, 409)
+    reader_id = call("PUT", "/account", reader, {"handle": "owl002", "nickname": "猫头鹰"})["id"]
+    call("PUT", "/account", outsider, {"handle": "hide003", "nickname": "不参与搜索", "discoverable": False})
+    assert call("GET", "/members?q=tit001", reader)["items"][0]["nickname"] == "山雀"
+    assert not call("GET", "/members?q=hide003")["items"]
 
     def publish(anonymous):
         preview = call(
@@ -522,7 +522,7 @@ def test_registered_friends_inbox_and_privacy(field):
     call("PUT", "/blocks/" + author_id, reader)
     assert call("GET", "/blocks", reader)["items"][0]["id"] == author_id
     assert not call("GET", "/friends")["items"] and not call("GET", "/inbox", reader)["items"]
-    assert not call("GET", "/members?q=owl_002")["items"]
+    assert not call("GET", "/members?q=owl002")["items"]
     call("GET", page, reader, status=404)
     call("PUT", request + "/request", status=404)
     call("DELETE", "/blocks/" + author_id, reader)
@@ -538,7 +538,7 @@ def test_group_invite_consent_membership_and_history(field):
         return response.json()
 
     ids = [
-        call("PUT", "/account", index, {"nickname": "鸟友", "handle": f"group_{index}"})["id"]
+        call("PUT", "/account", index, {"nickname": "鸟友", "handle": f"group{index}"})["id"]
         for index in range(3)
     ]
     group = {"name": "清晨观鸟", "reference": "new"}
@@ -918,6 +918,103 @@ def test_group_mutes_are_per_member_and_unused_wechat_credits_follow_the_recipie
     assert status(lake, readers[0])["credits"] == 0
     send("/groups/lake/messages", "no-credits-left")
     assert pending() == entries | {(first, restored)}
+
+
+def test_unified_identity_daily_quiz_and_profile_badges(field, monkeypatch):
+    from datetime import date, timedelta
+
+    from bird_business import growth
+
+    client, (owner, other, _), _, _store = field
+    quiz = ROOT + "/me/quiz"
+    identity = ROOT + "/account/identity"
+    profile = client.put(identity, headers=owner).json()["profile"]
+    number = profile["birdNumber"]
+    assert number.startswith("bird") and len(number) == 12 and number[4:].isdigit()
+    assert client.put(identity, headers=owner).json()["profile"]["birdNumber"] == number
+    assert client.put(identity, headers=other).json()["profile"]["birdNumber"] != number
+    assert client.put(
+        ROOT + "/account", headers=owner, json={"nickname": "山雀", "discoverable": True}
+    ).is_success
+    found = client.get(ROOT + "/members", headers=other, params={"q": number}).json()["items"]
+    assert [item["id"] for item in found] == [profile["id"]]
+    assert (
+        client.put(
+            ROOT + "/account", headers=owner, json={"nickname": "山雀", "birdNumber": "1234567"}
+        ).status_code
+        == 422
+    )
+    assert client.put(ROOT + "/me/badges", headers=owner, json={"labels": ["识鸟小达人"]}).status_code == 422
+    start = date(2026, 11, 30)
+    for offset in range(9):
+        day = start + timedelta(days=offset)
+        monkeypatch.setattr(growth, "today", lambda day=day: day)
+        question = client.get(quiz, headers=owner).json()
+        assert "answer" not in question and question["choice"] is None
+        assert client.post(quiz + "/prompt", headers=owner).json()["prompt"]
+        assert not client.post(quiz + "/prompt", headers=owner).json()["prompt"]
+        answer = growth.QUESTIONS[day.toordinal() % len(growth.QUESTIONS)][2]
+        choice = (answer + 1) % 4 if offset == 0 else answer
+        body = {"day": day.isoformat(), "choice": choice}
+        result = client.put(quiz, headers=owner, json=body).json()
+        assert result["choice"] == choice and result["answer"] == answer and result["explanation"]
+        assert client.put(quiz, headers=owner, json={**body, "choice": (choice + 1) % 4}).json() == result
+        assert client.get(quiz, headers=other).json()["choice"] is None
+    assert client.put(quiz, headers=owner, json={"day": start.isoformat(), "choice": 0}).status_code == 409
+    summary = client.get(ROOT + "/me", headers=owner).json()
+    assert (summary["level"], summary["quizDays"], summary["quizCorrect"], summary["xp"]) == (2, 9, 8, 100)
+    pinned = ["三日不辍", "每日一问"]
+    assert (
+        client.put(ROOT + "/me/badges", headers=owner, json={"labels": pinned}).json()["featured"] == pinned
+    )
+    public = client.get(ROOT + "/members/" + profile["id"], headers=other).json()["profile"]
+    assert public["level"] == 2 and public["featured"] == pinned and public["birdNumber"] == number
+
+
+def test_handle_registration_rename_and_competing_claims(field, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from bird_business import social
+
+    client, (first, second, viewer), _, store = field
+    account = ROOT + "/account"
+    numbers = iter([1, 1, 2, 3])
+    monkeypatch.setattr(social.secrets, "randbelow", lambda limit: next(numbers))
+    profiles = [
+        client.put(account + "/identity", headers=user).json()["profile"] for user in (first, second, viewer)
+    ]
+    assert [profile["birdNumber"] for profile in profiles] == ["bird00000001", "bird00000002", "bird00000003"]
+    start = Barrier(2)
+
+    def claim(user, handle):
+        start.wait(timeout=5)
+        return client.put(account, headers=user, json={"nickname": "候鸟", "birdNumber": handle})
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        replies = list(workers.map(claim, [first, second], ["BlueTit27", "bluetit27"]))
+    assert sorted(reply.status_code for reply in replies) == [200, 409]
+    winner = 0 if replies[0].is_success else 1
+    assert replies[1 - winner].json()["error"]["code"] == "HANDLE_TAKEN"
+    chosen = ["BlueTit27", "bluetit27"][winner]
+    public = client.get(ROOT + "/members", headers=viewer, params={"q": "@BLUETIT27"}).json()["items"]
+    assert len(public) == 1 and public[0]["id"] == profiles[winner]["id"]
+    assert public[0]["birdNumber"] == public[0]["handle"] == chosen
+    assert (
+        client.get(ROOT + "/members/" + public[0]["id"], headers=viewer).json()["profile"]["birdNumber"]
+        == chosen
+    )
+    user = (first, second)[winner]
+    for invalid in ("", "27Tit", "OnlyLetters", "Tit_27", "鸟友27", "a1", "a" * 24 + "1"):
+        result = client.put(account, headers=user, json={"nickname": "新昵称", "birdNumber": invalid})
+        assert result.status_code == 422 and result.json()["error"]["code"] == "INVALID_HANDLE"
+    assert client.put(account, headers=user, json={"nickname": "新昵称"}).is_success
+    assert client.put(account + "/identity", headers=user).json()["birdNumber"] == chosen
+    with store.transaction() as db:
+        db.execute("UPDATE profiles SET handle='old_003' WHERE member=?", (profiles[2]["id"],))
+    assert client.put(account, headers=viewer, json={"nickname": "老鸟友", "handle": "old_003"}).is_success
+    assert client.get(account, headers=viewer).json()["birdNumber"] == "old_003"
+    assert client.put(account, headers=viewer, json={"nickname": "老鸟友", "birdNumber": "Marsh3"}).is_success
 
 
 def test_external_rights_and_withdrawal(field):

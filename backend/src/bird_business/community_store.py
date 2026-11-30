@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS trip_turns(owner TEXT NOT NULL, request TEXT NOT NULL
  fingerprint TEXT NOT NULL, created TEXT NOT NULL, history TEXT, response TEXT, PRIMARY KEY(owner,request));
 CREATE INDEX IF NOT EXISTS trip_turn_time ON trip_turns(created);
 CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY, subject TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS bird_quiz(owner TEXT NOT NULL,day TEXT NOT NULL,choice INTEGER,correct INTEGER,
+ PRIMARY KEY(owner,day));
+CREATE TABLE IF NOT EXISTS bird_badge_pins(owner TEXT PRIMARY KEY,labels TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS taxa(id TEXT PRIMARY KEY, scientific TEXT, name TEXT, english TEXT, family TEXT,
  sensitive INTEGER, version TEXT);
 CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, owner TEXT NOT NULL, jpeg BLOB NOT NULL, camera TEXT,
@@ -121,7 +124,8 @@ def missing() -> ServiceError:
 
 def member_card(db, member):
     profile = db.execute(
-        "SELECT member id,nickname,handle,avatar,bio FROM profiles WHERE member=?", (member,)
+        "SELECT member id,nickname,handle,handle AS birdNumber,avatar,bio FROM profiles WHERE member=?",
+        (member,),
     ).fetchone()
     return (
         dict(profile)

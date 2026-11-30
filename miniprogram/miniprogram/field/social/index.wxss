@@ -30,3 +30,24 @@
 .chat-room .rich-card{display:flex;align-items:center;gap:12px;margin:3px 0;text-align:left;border:0;border-left:3px solid #579780;background:#eff7f2;padding:10px 14px;border-radius:8px}.rich-card image{width:27px;height:27px;flex:none}.rich-card text,.pending-card text{display:block;font-size:11px;color:#42715e}.rich-card view,.pending-card view{overflow-wrap:anywhere}
 .chat-room .chat-dock{display:block;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f9fcfa;border-radius:20px;box-shadow:0 3px 18px #2447381c;z-index:2}.chat-input,.pending-card,.reader-heading{display:flex;align-items:center;gap:10px}.chat-room .chat-input textarea{flex:1;min-width:0;min-height:36px;max-height:100px;padding:8px;background:transparent}.chat-room .chat-input button{flex:none;margin:0;min-height:40px;border-radius:30px}.chat-room .tool-toggle{width:40px;padding:0;background:#e3efe7;font-size:22px}.chat-room .send-chat{background:#26705d;color:white}.pending-card{justify-content:space-between;padding:8px;border-left:3px solid #58947b;background:#eff6ef}.pending-card>view{min-width:0}.tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.chat-room .tool-grid button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 1px;background:#edf4ef;border-radius:12px;font-size:12px}.tool-grid image{width:22px;height:22px}.choices-list{height:145px}.chat-room .choices-list button{display:block;width:100%;margin:0;padding:8px 4px;text-align:left;background:transparent;border-bottom:1px solid #dce8df;font-size:13px}.choices-list text{font-size:12px;color:#617769}.chat-canvas{position:fixed;left:-9999px;top:0;width:1px;height:1px;pointer-events:none}
 .chat-reader{position:fixed;z-index:181;bottom:0;left:0;right:0;margin:auto;max-width:620px;box-sizing:border-box;padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:#fcfdf9;border-radius:22px 22px 0 0}.reader-heading{justify-content:space-between;color:#416c5c}.reader-heading button{margin:0;padding:5px 12px}.reader-content{height:58vh}.reader-content image{width:100%;border-radius:12px}.reader-content text{display:block;white-space:pre-wrap}.reader-title{font-weight:650;font-size:21px;margin:12px 0}
+
+/* Decluttered native green & white social surfaces: remove boxy borders, dashes & heavy left stripes. */
+.social-tabs{border:0;background:#edf3eb;border-radius:14px}
+.social .social-tabs .social-tab-on{background:#ffffff;box-shadow:0 2px 8px rgba(37,60,52,.07)}
+.social .conversation,.social .group-row,.friend-card,.inbox-entry,.activity-row,.social .member-post,.social .forward-target{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.inbox-entry.inbox-pinned{border-left:0;background:#edf5ef}
+.notification-tools button{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.social-empty{border:0;border-radius:16px;background:#f2f6ee}
+.group-create,.my-friend-code,.forward-confirm{border:0;border-radius:16px;background:#edf4ec}
+.group-invite-grid button{border:0;background:#edf4ec;border-radius:10px}
+.member-actions .member-more{border:0;background:#edf4ec}
+.forward-preview{border:0;border-radius:16px;background:#ffffff;box-shadow:0 2px 12px rgba(37,60,52,.055)}
+.social .message-share-card{border:0;background:#f3f7f0;border-radius:12px}
+.social .forward-target.target-picked{background:#e5f2eb;box-shadow:inset 0 0 0 1.5px #285b49}
+.chat-room .chat-heading{border:0;background:#ffffff;box-shadow:0 2px 14px rgba(37,60,52,.06)}
+.chat-room .bubble{border:0;box-shadow:0 2px 8px rgba(37,60,52,.05)}
+.chat-room .bubble.own{border:0;background:#dff0e4}
+.chat-room .rich-card{border-left:0;background:#eef5f0;border-radius:12px}
+.pending-card{border-left:0;background:#edf4ec;border-radius:10px}
+.friend-actions{border-top:1px solid #eef3ec}
+.preference-row{border-bottom:1px solid #eef3ec}

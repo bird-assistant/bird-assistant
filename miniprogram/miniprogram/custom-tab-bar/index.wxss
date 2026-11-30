@@ -1,4 +1,4 @@
-.tab-shell{position:fixed;bottom:0;left:0;right:0;z-index:1000;background:#fffef9;border-top:1px solid #e0e7d9;padding-bottom:env(safe-area-inset-bottom)}
+.tab-shell{position:fixed;bottom:0;left:0;right:0;z-index:1000;background:#ffffff;border-top:1px solid #edf2ea;padding-bottom:env(safe-area-inset-bottom)}
 .tab-row{display:flex;align-items:flex-start;max-width:620px;height:65px;margin:0 auto}
 .tab{box-sizing:border-box;width:20%;height:65px;border:0;border-radius:0;background:none;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;overflow:visible;line-height:1.2;color:#7c8d76}
 .tab::after{border:0}.tab-icon{width:22px;height:22px;opacity:.62}.tab-label{font-size:10px;line-height:16px}.selected{color:#285b49;font-weight:600}.selected .tab-icon{opacity:1}

@@ -20,3 +20,98 @@
 .stat-note{font-size:10px;color:#66776b;margin:8px 0 20px}.community-pass{width:100%;text-align:left;background:#fffef9;border:1px solid #dae4d8}.profile-menu-group .profile-menu{overflow:hidden;border-radius:15px}
 .album-tabs{position:sticky;top:var(--profile-header-height,88px);z-index:2;background:#fafbf5;padding:5px 0;flex-wrap:wrap}.day-pick{padding:10px;background:#fffef9;border-radius:10px}.album-tile,.shortcut{transition:transform .16s ease}
 .shortcut-hint{margin:-7px 0 9px;text-align:right;color:#64766a;font-size:10px}.month-panel{padding:10px;border-radius:16px;background:#fffef9;border:1px solid #dce5da}.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.month-head{display:flex;align-items:center;justify-content:space-between}.month-head button,.month-grid button{min-height:34px;padding:0;background:transparent;color:#405f4b}.month-grid text{color:#687a6e;font-size:11px}.month-grid .marked{background:#dbead8;color:#224d35;font-weight:600}
+
+/* Profile: native green & white calm Bento workspace (borderless surface contrast). */
+.guest-edit-pill{display:inline-flex;width:auto;min-height:34px;margin:10px 0 2px;padding:6px 14px;border-radius:999px;background:#edf4ec;border:0;color:#285b49;font-size:12px;font-weight:600}
+.profile-shortcuts{gap:10px;margin:14px 0 10px}
+.shortcut{flex-direction:column;gap:8px;min-height:84px;padding:12px 8px;border-radius:18px;font-size:13px;font-weight:600;background:#ffffff;color:#1e3d31;border:0;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.shortcut-badge{width:38px;height:38px;border-radius:13px;background:#edf4ec;display:flex;align-items:center;justify-content:center}
+.shortcut-badge image{width:20px;height:20px}
+.shortcut-name{font-size:13px;line-height:1.2}
+.shortcut-chat{background:#ffffff;color:#1e3d31}
+.shortcut-chat .shortcut-badge{background:#e7f2ef}
+.shortcut-groups{background:#ffffff;color:#1e3d31}
+.shortcut-groups .shortcut-badge{background:#edf4ea}
+.shortcut-identify .shortcut-badge{background:#e4f1e9}
+.shortcut-places .shortcut-badge{background:#eaf3eb}
+.shortcut-activity .shortcut-badge{background:#e7f2ef}
+.shortcut-hint{margin:-2px 4px 14px;color:#7c8f82;font-size:10px}
+
+/* Native forest-green Field Record Passport (no gold, no dashed lines) */
+.profile-passport{position:relative;overflow:hidden;border-radius:20px;padding:15px 16px 16px;background:linear-gradient(135deg,#285b49 0%,#1d4939 100%);box-shadow:0 10px 24px rgba(29,73,57,.18)}
+.profile-passport::before,.profile-passport::after{content:"";position:absolute;top:46%;width:16px;height:16px;border-radius:50%;background:#fafbf5;pointer-events:none}
+.profile-passport::before{left:-8px}
+.profile-passport::after{right:-8px}
+.passport-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.16)}
+.passport-kicker{font-size:10px;font-weight:600;letter-spacing:1.8px;color:rgba(232,245,238,.78)}
+.passport-seal{font-size:10px;font-weight:600;padding:2px 9px;border-radius:999px;color:#eef7f2;background:rgba(255,255,255,.14)}
+.profile-stats{background:transparent;border:0;border-radius:0;padding:2px 0;color:rgba(232,245,238,.82);font-size:11px;box-shadow:none}
+.profile-stats>view+view{border-left:1px solid rgba(255,255,255,.16)}
+.profile-stats text{font-family:Georgia,serif;font-size:26px;line-height:1.18;font-weight:700;color:#ffffff;margin-bottom:4px}
+
+/* Clean borderless Observation Album */
+.album-heading{margin-top:24px;margin-bottom:6px}
+.album-title{font-size:19px;font-weight:650;color:#1e352b;letter-spacing:.2px}
+.album-link{padding:5px 10px;min-height:32px;border-radius:999px;background:#edf4ec;border:0;color:#285b49;font-size:12px;font-weight:500}
+.album-tabs{background:#fafbf5;padding:6px 0;gap:7px;margin:2px 0 12px}
+.album-tabs button{min-height:34px;padding:5px 14px;border-radius:999px;background:#edf3eb;border:0;color:#586e60;font-size:12px;font-weight:500}
+.album-tabs .album-active{background:#285b49;color:#ffffff;font-weight:600;box-shadow:0 4px 12px rgba(40,91,73,.2)}
+.album-grid{gap:10px}
+.album-tile{padding:6px 6px 10px;background:#ffffff;border:0;border-radius:16px;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.tile-media{border-radius:11px;overflow:hidden;background:#eef3ec}
+.tile-title{margin:8px 4px 0;font-size:13px;font-weight:600;color:#1e352b}
+.tile-date{margin:2px 4px 0;font-size:10px;color:#788a7d}
+.album-empty{border-radius:18px;padding:16px;background:#ffffff;border:0;color:#1e352b;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.album-empty-icon{width:44px;height:44px;border-radius:14px;background:#edf4ec;display:flex;align-items:center;justify-content:center;flex:none}
+.album-empty-icon image{width:22px;height:22px}
+.album-empty button{padding:7px 15px;min-height:36px;border-radius:999px;background:#285b49;color:#ffffff;font-weight:600}
+.month-panel{padding:14px;border-radius:18px;background:#ffffff;border:0;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.month-head{font-weight:650;color:#1e3d31;margin-bottom:8px}
+.month-grid .marked{border-radius:10px;background:#dff0e4;color:#1d543e;font-weight:650}
+.stat-note{color:#7c8e81;margin:10px 4px 20px}
+
+/* Bento Workspace ("我的"下面栏目界面) in pure native green & white */
+.profile-menu-group{margin-top:22px}
+.profile-group-title{font-size:14px;font-weight:650;color:#355344;margin:0 4px 10px;letter-spacing:.3px}
+
+/* Group 0 (观鸟工具): 2x2 Clean White Bento Tiles */
+.group-theme-0 .profile-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.group-theme-0 .menu-row{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:114px;padding:15px 14px 14px;border-radius:18px;background:#ffffff;border:0;box-shadow:0 3px 14px rgba(37,60,52,.055);gap:10px}
+.group-theme-0 .menu-icon{width:38px;height:38px;border-radius:13px;background:#edf4ec}
+.group-theme-0 .menu-arrow{position:absolute;top:16px;right:14px;width:12px;height:12px;opacity:.38}
+.group-theme-0 .menu-hint{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Group 1 (鸟友社区): 1 Featured Forest-Green Banner + 2 Twin White Bento Tiles */
+.group-theme-1 .profile-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.group-theme-1 .menu-row{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:110px;padding:15px 14px 14px;border-radius:18px;background:#ffffff;border:0;box-shadow:0 3px 14px rgba(37,60,52,.055);gap:10px}
+.group-theme-1 .menu-icon{width:38px;height:38px;border-radius:13px;background:#edf4ec}
+.group-theme-1 .menu-arrow{position:absolute;top:16px;right:14px;width:12px;height:12px;opacity:.38}
+.group-theme-1 .menu-hint{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.group-theme-1 .menu-row:first-child{grid-column:1/-1;flex-direction:row;align-items:center;min-height:74px;padding:14px 16px;background:linear-gradient(135deg,#285b49 0%,#1d4939 100%);border:0;box-shadow:0 8px 20px rgba(29,73,57,.18)}
+.group-theme-1 .menu-row:first-child .menu-icon{background:rgba(255,255,255,.15)}
+.group-theme-1 .menu-row:first-child .menu-icon image{filter:brightness(0) invert(1)}
+.group-theme-1 .menu-row:first-child .menu-label{color:#ffffff}
+.group-theme-1 .menu-row:first-child .menu-hint{color:rgba(232,245,238,.8)}
+.group-theme-1 .menu-row:first-child .menu-arrow{position:static;filter:brightness(0) invert(1);opacity:.78}
+
+/* Group 2 (账号与偏好): Single Clean Elevated White Card */
+.group-theme-2 .profile-menu{background:#ffffff;border:0;border-radius:18px;box-shadow:0 3px 14px rgba(37,60,52,.055);overflow:hidden}
+.group-theme-2 .menu-row{gap:13px;min-height:64px;padding:12px 16px;background:transparent;border-bottom:1px solid #eef3ec;color:#1e352b;font-size:14px;font-weight:600}
+.group-theme-2 .menu-row:last-child{border-bottom:0}
+.group-theme-2 .menu-icon{width:38px;height:38px;border-radius:12px;background:#edf4ec}
+
+.menu-icon image{width:20px;height:20px}
+.menu-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%}
+.menu-copy .menu-label{flex:none;font-size:14px;font-weight:650;color:#1e352b;line-height:1.35}
+.menu-hint{font-size:11px;font-weight:400;color:#738679;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-arrow{width:12px;height:12px;opacity:.4;flex:none}
+
+/* Profile inline subviews (detail, edit, places, settings) */
+.detail-photo{border-radius:16px;background:#edf3ec}
+.metadata{border:0;border-radius:16px;background:#ffffff;padding:4px 16px;margin-top:20px;box-shadow:0 3px 14px rgba(37,60,52,.055)}
+.metadata>view{border-bottom:1px solid #eef3ec;padding:13px 0}
+.metadata>view:last-child{border-bottom:0}
+.metadata>view>text:first-child{color:#6f8275}
+.metadata>view>text:last-child{color:#1e352b;font-weight:500}
+.avatar-grid button{border-radius:16px;background:#ffffff;border:0;box-shadow:0 2px 10px rgba(37,60,52,.05)}
+.settings-divider{background:#eef3ec}

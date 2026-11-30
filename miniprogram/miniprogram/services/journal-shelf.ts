@@ -1,7 +1,7 @@
 import {nativeDeadline} from './native-deadline';
 import {JournalDocument,journalContent,journalFingerprint,readJournals,validJournal,uid} from './journal-model';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-0438-hq';
+export const JOURNAL_PREVIEW_RENDERER='cover-0439-bitmap';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
 export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;thumbnailRenderer?:string;}
@@ -46,7 +46,7 @@ export async function persistJournalThumbnail(temporary:string,id:string,revisio
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
   const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png';
-  await nativeDeadline<void>((resolve,reject)=>fs.saveFile({tempFilePath:temporary,filePath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save');return path;
+  await nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save');if(temporary.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))try{fs.unlinkSync(temporary);}catch{}return path;
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */

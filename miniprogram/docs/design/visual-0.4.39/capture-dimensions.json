@@ -1,0 +1,23 @@
+{
+  "renderer": "compiled services/journal-render.ts on browser Canvas 2D; native export remains a device check",
+  "captures": [
+    {
+      "id": "sample0",
+      "width": 1440,
+      "height": 1920,
+      "bytes": 1603409
+    },
+    {
+      "id": "sample1",
+      "width": 1440,
+      "height": 1920,
+      "bytes": 1602584
+    },
+    {
+      "id": "sample2",
+      "width": 1440,
+      "height": 1920,
+      "bytes": 1602259
+    }
+  ]
+}

@@ -52,6 +52,10 @@ CREATE TABLE IF NOT EXISTS reply_pins(post TEXT PRIMARY KEY,reply TEXT NOT NULL,
  owner TEXT NOT NULL,created TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS reply_pins_reply ON reply_pins(reply);
 
+CREATE TABLE IF NOT EXISTS reply_media(reply TEXT NOT NULL,position INTEGER NOT NULL,media TEXT NOT NULL,
+ PRIMARY KEY(reply,position));
+CREATE TABLE IF NOT EXISTS group_events(message TEXT PRIMARY KEY,room TEXT NOT NULL,kind TEXT NOT NULL,
+ actor TEXT NOT NULL,detail TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS replies_post_status ON replies(post,status,created);
 CREATE TABLE IF NOT EXISTS bird_polls(post TEXT PRIMARY KEY, result TEXT, updated TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS bird_poll_result ON bird_polls(result,post) WHERE result IS NOT NULL;

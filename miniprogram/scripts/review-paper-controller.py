@@ -35,7 +35,7 @@ async def main():
     parser.add_argument('calibration',type=Path);parser.add_argument('output',type=Path)
     parser.add_argument('--browser',default='/tmp/chromium');parser.add_argument('--width',type=int,default=365);parser.add_argument('--height',type=int,default=814);parser.add_argument('--checks-only',action='store_true');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];args.output.mkdir(parents=True,exist_ok=True)
-    profile=args.calibration/'profile.json';profile.write_text(json.dumps({'profiles':[{'id':'replay','width':args.width,'height':args.height}]}))
+    profile=args.output/'profile.json';profile.write_text(json.dumps({'profiles':[{'id':'replay','width':args.width,'height':args.height}]}))
     findings=[]
     async with async_playwright() as pw:
         browser=await pw.chromium.launch(executable_path=args.browser,args=['--no-sandbox','--allow-file-access-from-files'])
@@ -43,19 +43,19 @@ async def main():
         rows=json.loads((args.calibration/'journal-review-manifest.json').read_text())
         def source_row(state):return next(r for r in rows if r['state']==state and r['width']==args.width and r['height']==args.height and not r.get('safeBottom'))
         await page.goto((args.calibration/source_row('journalArmed')['filename']).resolve().as_uri());await page.evaluate('document.fonts.ready')
-        rectangles=await page.evaluate("""Object.fromEntries(['.library-heading','.library-tools-button','.deck-active .deck-card','.paper-bin','.journal-deck-frame','.paper-share-hint'].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return [s,{left:b.left,top:b.top,width:b.width,height:b.height,bottom:b.bottom}]}))""")
+        rectangles=await page.evaluate("""Object.fromEntries(['.library-heading','.library-resume','.deck-active .deck-card','.paper-bin','.journal-deck-frame','.paper-share-hint'].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return [s,{left:b.left,top:b.top,width:b.width,height:b.height,bottom:b.bottom}]}))""")
         rectangles['window']={'width':args.width,'height':args.height}
-        (args.calibration/'measure.json').write_text(json.dumps(rectangles))
+        (args.output/'measure.json').write_text(json.dumps(rectangles))
         initial=(args.calibration/source_row('journalDeck')['filename']).with_suffix('.data.json')
         for action in ['carousel','share','delete']:
-            capture=args.calibration/(action+'.json')
-            subprocess.run(['node','scripts/record-paper-controller.cjs',str(initial),str(args.calibration/'measure.json'),action,str(capture)],cwd=root,check=True)
-            replay=json.loads(capture.read_text());html_dir=args.calibration/(action+'-html')
+            capture=args.output/(action+'.json')
+            subprocess.run(['node','scripts/record-paper-controller.cjs',str(initial),str(args.output/'measure.json'),action,str(capture)],cwd=root,check=True)
+            replay=json.loads(capture.read_text());html_dir=args.output/(action+'-html')
             env={**os.environ,'BIRD_LAYOUT_PROFILES':str(profile),'BIRD_LAYOUT_OUT':str(html_dir),'BIRD_REPLAY_STATES':str(capture)}
             subprocess.run(['node','scripts/review-phone-layouts.mjs','--journal-review'],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
             source=lambda state:html_dir/f'journalReplay{state}-replay-{args.width}x{args.height}.html'
             await page.goto(source(0).resolve().as_uri());await page.evaluate('document.fonts.ready');await page.evaluate('window.births=new WeakMap()')
-            frames=args.calibration/(action+'-frames')
+            frames=args.output/(action+'-frames')
             if not args.checks_only:frames.mkdir(exist_ok=True)
             endpoint_time=None
             for index,frame in enumerate(replay['frames']):

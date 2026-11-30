@@ -1,3 +1,6 @@
+import {nativeCallbacks} from '../../services/native-deadline';
+import {journalBitmap} from '../../services/journal-bitmap';
+import {verifyCapture} from '../../services/canvas-png';
 import {journalCoverDocument} from '../../services/journal-cover';
 import {hexColor} from '../../services/color';
 import {elasticTabStyle} from '../../services/elastic-tabs';
@@ -165,7 +168,7 @@ Page({
     this.setData({resumeRow:this._documents.find(row=>row.id===id)||(typeof id==='string'&&id?{id,title:'上次编辑的手帐',ratio:'',updatedAt:'',revision:'',cover:'',thumbnail:''}:null),drafts:journalLibrary(this._documents,{text:'',ratio:'',order:'updated',from:'',to:''}),libraryTotal:this._documents.length});this.filterLibrary(false);
   }catch(e){this.setData({error:errorText(e)});}},
   filterLibrary(reset=true){this.closePaperAction();const d=this.data,rows=journalLibrary(this._documents,{text:d.libraryText,ratio:d.libraryRatio?d.libraryRatios[d.libraryRatio]:'',order:d.libraryOrder===1?'created':'updated',from:d.libraryFrom,to:d.libraryTo});
-    const thumbnails:Record<string,string>={};for(const row of this._documents)if(row.thumbnail&&row.thumbnailRenderer===JOURNAL_PREVIEW_RENDERER)thumbnails[row.id]=row.thumbnail;
+    const thumbnails:Record<string,string>={};for(const row of this._documents)if(row.thumbnail)thumbnails[row.id]=row.thumbnail;
     this.setData({libraryRows:rows,deckThumbnails:thumbnails,deckIndex:reset?0:Math.min(this.data.deckIndex,Math.max(0,rows.length-1))});this.projectDeck();
   },
   projectDeck(nextIndex?:number,settled=false){
@@ -212,7 +215,7 @@ Page({
       if(!this._active||this.data.view!=='home'||this._paperTouch||this.data.deckSettling)return;
       const scale=size.height/cover.height;
       canvas=await getCanvas(this,'#journal-thumbnail-export',size.width,size.height);canvas.getContext('2d').scale(scale,scale);
-      await renderJournal(canvas,prepared.document);const temporary=await exportCanvas(canvas),path=await persistJournalThumbnail(temporary,row.id,source.revision+'-h'+size.height);pendingPath=path;
+      await renderJournal(canvas,prepared.document);const temporary=await exportCanvas(canvas);await verifyCapture(temporary,size.width,size.height);const path=await persistJournalThumbnail(temporary,row.id,source.revision+'-h'+size.height);pendingPath=path;
       if(!saveJournalThumbnail(row.id,source.revision,path,size.height))return;pendingPath='';
       const previous=source.thumbnail,current=this._documents.find(item=>item.id===row.id);if(current){current.thumbnail=path;current.thumbnailHeight=size.height;current.thumbnailRenderer=JOURNAL_PREVIEW_RENDERER;}
       if(this._active&&this.data.view==='home')this.setData({deckThumbnails:{...this.data.deckThumbnails,[row.id]:path}});
@@ -286,18 +289,18 @@ Page({
     if(typeof wx.createSelectorQuery==='function'){
       // Measure the title, controls and card together so the fog keeps its accepted lower boundary.
       wx.createSelectorQuery().select('.library-heading').boundingClientRect()
-        .select(this.data.homeCompact?'.library-tools-button':'.library-dates').boundingClientRect()
+        .select('.library-resume').boundingClientRect()
         .select('.deck-active .deck-card').boundingClientRect().select('.paper-bin').boundingClientRect().exec(results=>{
           if(this.data.paperArmedId!==id)return;
           const rows=results as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>,heading=rows[0],controls=rows[1],box=rows[2],bin=rows[3];
           const top=Math.max(this.data.headerHeight,heading?.bottom||this.data.headerHeight);
-          const bottom=Math.max(top+24,controls?.bottom||this._paperCloudBottom);
-          this._paperCloudBottom=bottom;
-          this.setData({paperCloudTop:top,paperCloudHeight:bottom-top});
+          const core=Math.max(top+36,controls?.bottom||top+36)+Math.min(92,Math.max(20,this.data.deckHeight*.22)),fade=this.data.homeTiny?20:52;
+          this._paperCloudBottom=core;
+          this.setData({paperCloudTop:top,paperCloudHeight:core+fade-top});
           if(!box)return;
           const window=wx.getWindowInfo(),safe=Math.max(0,(window.screenHeight||window.windowHeight)-(window.safeArea?.bottom||window.screenHeight||window.windowHeight)),origin=box.top+box.height*.6;
           this._paperOrigin=origin;this._paperCardHeight=box.height;this._paperCardWidth=box.width;
-          this._paperDeleteX=bin?bin.left+bin.width/2-box.left-box.width/2:0;this._paperDeleteY=bin?bin.top+12-origin:window.windowHeight-124-safe-origin;this._paperShareY=bottom-36-origin;
+          this._paperDeleteX=bin?bin.left+bin.width/2-box.left-box.width/2:0;this._paperDeleteY=bin?bin.top+12-origin:window.windowHeight-124-safe-origin;this._paperShareY=core-36-origin;
         });
     }
   },
@@ -379,11 +382,10 @@ Page({
       if(!current())return;
       const document=readJournals().find(item=>item.id===id);if(!document)throw new Error('手帐未找到，请重新打开。');
       if(this.data.shareOpen&&this._shareBefore!==journalFingerprint(document))throw new Error('手帐内容已更新，请关闭分享后重新预览。');
-      const canvas=await getCanvas(this,'#journal-export',document.width,document.height);if(!current())return;
-      await renderJournal(canvas,document);if(!current())return;const path=await exportCanvas(canvas);if(!current())return;
+      const path=await journalBitmap(this,'#journal-export',document);if(!current())return;
       if(destination===0){await wx.saveImageToPhotosAlbum({filePath:path});if(current())wx.showToast({title:'已保存PNG成品图',icon:'success'});}
       else if(destination===1){
-        const draft=newPostDraft();draft.title=document.title;draft.images=[postImage(path,'journal',document.title,document.id)];
+        const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(path,'journal',document.title,document.id),journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}];
         const saved=await savePostDraft(draft);
         if(!current())return;queuePostDraft(saved.id!);
         wx.switchTab({url:'/pages/community/index',fail:()=>{if(this._active)this.setData({error:'手帐已放入本机帖子草稿，可从讨论页的草稿箱继续。'});}});
@@ -434,12 +436,12 @@ Page({
   importPhotos(){
     const count=6-this.data.chosen;if(count<1){wx.showToast({title:'每页先选最多 6 张，可先取消一张',icon:'none'});return;}
     const token=++this._assetPickToken,catalog=this._catalog;
-    wx.chooseImage({count,sizeType:['original'],sourceType:['album'],success:async r=>{
+    nativeCallbacks(wx.chooseImage,{count,sizeType:['original'],sourceType:['album'],success:async r=>{
       const active=()=>token===this._assetPickToken&&catalog===this._catalog&&this.data.view==='picker';
       try{const files=await acceptPickedMedia(r.tempFilePaths.map(path=>({path,kind:'photo' as const})),active);if(!active()||!files.length)return;
       const metadata=await Promise.all(files.map(file=>readJournalPhotoMetadata(file.path)));if(!active())return;
       this._catalog.push(...files.map((file,i)=>({id:'album-'+Date.now()+'-'+i,src:file.path,label:'片段 '+(i+1),notes:'',sample:false,selected:true,source:'album',photoMetadata:metadata[i],date:metadata[i].extracted.capturedAt?.slice(0,10)})));this.setData({source:'album',error:''});this.syncAssets();}catch(error){if(active())this.setData({error:'照片导入未完成，已有素材仍保留。'+errorText(error)});}
-    },fail:e=>{if(token===this._assetPickToken&&!/cancel/i.test(e.errMsg))this.setData({error:'照片选择未完成，已有素材保留。'});}});
+    },fail:e=>{if(token===this._assetPickToken&&!/cancel/i.test(e.errMsg))this.setData({error:'照片选择未完成，已有素材保留。'});}},'media-picker');
   },
   chooseAsset(e:Touch){const a=this._catalog.find(a=>a.id===e.currentTarget.dataset.id);if(a){if(!a.selected&&this.data.chosen>=6){wx.showToast({title:'每页先选最多 6 张，可先取消一张',icon:'none'});return;}a.selected=!a.selected;}this.syncAssets();},
   next(){if(this.data.from&&this.data.to&&this.data.from>this.data.to)return;if(this.data.chosen)this.setData({view:'setup',headerTitle:'风格与比例',assets:this._catalog.filter(a=>a.selected)});this.projectSetup();resetPageScroll(this);},
@@ -613,12 +615,12 @@ Page({
   addDecoration(e:Touch){const type=String(e.currentTarget.dataset.id);if(!journalDecorations.some(item=>item.id===type)||!this.data.doc)return;const before=this.before(),d=this.data.doc!,a=element(type,{x:700,y:d.height*.48,w:80,h:80,color:'#839771',ornamentOriginalRatio:1,ornamentRatioLocked:false});d.elements.push(a);this.setData({selectedId:a.id,inspectorTab:'element',overview:false});this.commit(before);},
   addPhoto(){
     const id=this.data.doc?.id;if(!id)return;const token=++this._assetPickToken;
-    wx.chooseImage({count:1,sourceType:['album'],sizeType:['original'],success:async r=>{
+    nativeCallbacks(wx.chooseImage,{count:1,sourceType:['album'],sizeType:['original'],success:async r=>{
       const active=()=>token===this._assetPickToken&&this.data.doc?.id===id&&this.data.view==='editor';
       try{const files=await acceptPickedMedia(r.tempFilePaths.map(path=>({path,kind:'photo' as const})),active);if(!active()||!files.length)return;
       const metadata=await readJournalPhotoMetadata(files[0].path);if(!active())return;
       const before=this.before(),d=this.data.doc!,number=Math.max(0,...d.elements.map(e=>e.photoNumber))+1,a=element('photo',{x:100,y:d.height*.3,w:360,h:270,src:files[0].path,photoNumber:number,photoMetadata:metadata});d.elements.push(a);this.setData({selectedId:a.id,inspectorTab:'element',overview:false});this.commit(before);}catch(error){if(active())this.setData({error:'照片导入未完成，已有素材仍保留。'+errorText(error)});}
-    }});
+    }},'media-picker');
   },
   imageLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){
     if(!Number.isFinite(e.detail.width)||!Number.isFinite(e.detail.height)||e.detail.width<=0||e.detail.height<=0)return;
@@ -705,7 +707,7 @@ Page({
       const canvas=await getCanvas(this,'#journal-export',d.width,d.height);
       await renderJournal(canvas,d);
       const path=await exportCanvas(canvas);if(this.data.doc&&journalFingerprint(this.data.doc)===journalFingerprint(d))this.setData({exportPath:path});else this.setData({error:'已导出开始时的版本；画布已修改，请重新导出当前版本。'});
-      wx.previewImage({urls:[path],fail:()=>this.setData({error:'成品图已生成，预览暂未打开；可点击保存到手机相册。'})});
+      nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>this.setData({error:'成品图已生成，预览暂未打开；可点击保存到手机相册。'})},'image-preview');
     }catch(error){this.setData({error:errorText(error)});}
     finally {this.setData({exporting:false});}
   },

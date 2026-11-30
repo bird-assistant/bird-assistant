@@ -1,3 +1,5 @@
+import {invalidateIdentity} from './identity-cache';
+import {cachedDisplayMedia,setDisplayMediaOwner} from './display-media-cache';
 import type {PostImage} from './post-media';
 import {nativeDeadline} from './native-deadline';
 import {clearPrivatePreviews,ObservationPhoto,privateJpegFile,requestPhotoBytes} from './observation-photo';
@@ -37,7 +39,7 @@ export function sessionRevision(){return revision;}
 export function sessionState(){return wx.getStorageSync?.(sessionKey) || '';}
 export function setSession(active:boolean){
   revision++;
-  clearPrivatePreviews();
+  clearPrivatePreviews();invalidateIdentity();setDisplayMediaOwner('');
   wx.setStorageSync(sessionKey,active?'active':'out');
   if(!active){forgetConnection();compose=null;draft=null;focus=null;}
 }
@@ -64,7 +66,7 @@ export async function api(path:string,method:Method='GET',data?:object):Promise<
     const timeout=path==='/api/v1/map/trip-plan'?60000:15000;
     const reply=await nativeDeadline<{statusCode:number;data:any}>((resolve,reject)=>wx.request({url:connection.origin+path,
       method,data,header:connection.header,timeout,success:resolve,fail:()=>reject(new Error('网络连接失败，请重试。'))}),timeout+2000,'网络响应超时，请重试。');
-    if(reply.statusCode>=200&&reply.statusCode<300)return reply.data;
+    if(reply.statusCode>=200&&reply.statusCode<300){if(method!=='GET'&&path.startsWith(community+'/account'))invalidateIdentity();return reply.data;}
     if(reply.statusCode!==401||refresh)throw failure(reply.statusCode,reply.data);
   }
 }
@@ -109,10 +111,10 @@ async function uploadCommunityImage(path: string, endpoint:string, fields:Record
     if (original) reply = await requestPhoto(connection, endpoint, original, fields);
     else {
       try {
-        reply = await new Promise<UploadReply>((resolve, reject) => wx.uploadFile({
+        reply = await nativeDeadline<UploadReply>((resolve, reject) => wx.uploadFile({
           url: connection.origin + endpoint, name: 'file', filePath: path, formData:fields,
           header: connection.header, timeout: 60000, success: resolve, fail: reject
-        }));
+        }),70000,'照片上传超时，回复和原图仍保留。','community-photo-upload');
       } catch (error) {
         const detail = String((error as {errMsg?: string})?.errMsg || '');
         if (/cancel/i.test(detail)) throw new Error('照片上传已取消。');
@@ -139,14 +141,15 @@ export async function saveAlbumCover(path:string,layout:object){
   const result=await uploadCommunityImage(path,community+'/account/showcase/cover',{layout:serialized});
   if(!result?.layout?.coverPhoto)throw new Error('封面保存结果异常，请重试。');
 }
-export async function downloadMemberCover(member:string,version:string){
+export async function downloadMemberCover(member:string,version:string){return cachedDisplayMedia('member-cover:'+member+':'+version,()=>fetchMemberCover(member,version));}
+async function fetchMemberCover(member:string,version:string){
   ensureSession();
   const endpoint=community+'/members/'+encodeURIComponent(member)+'/cover/'+encodeURIComponent(version);
   for(const refresh of [false,true]){
     const connection=await connectBusiness(refresh);
-    const result=await new Promise<WechatMiniprogram.DownloadFileSuccessCallbackResult>((resolve,reject)=>wx.downloadFile({
+    const result=await nativeDeadline<WechatMiniprogram.DownloadFileSuccessCallbackResult>((resolve,reject)=>wx.downloadFile({
       url:connection.origin+endpoint,header:connection.header,timeout:15000,success:resolve,
-      fail:()=>reject(new Error('封面下载失败，请检查网络后重试。'))}));
+      fail:()=>reject(new Error('封面下载失败，请检查网络后重试。'))}),17000,'封面下载超时','member-cover');
     if(result.statusCode===200)return result.tempFilePath;
     if(result.statusCode!==401 || refresh)throw failure(result.statusCode,null);
   }

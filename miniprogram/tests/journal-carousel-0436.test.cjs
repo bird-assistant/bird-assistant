@@ -64,7 +64,7 @@ test('an unreadable current preview cannot stop a good neighbor from rendering a
  const {p,stored}=fixture(t);stored.delete('bird-assistant.journal.preview.v1.j1');p.data.deckThumbnails={};p._documents.forEach(row=>row.thumbnail='');
  const ctx={scale(){},fillRect(){},save(){},restore(){},translate(){},rotate(){},fillText(){},drawImage(){}},canvas={getContext:()=>ctx,createImage(){return {width:240,height:240,set src(v){this.onload();}};}};
  global.wx.env={USER_DATA_PATH:'wxfile://user'};global.wx.canvasToTempFilePath=o=>o.success({tempFilePath:'wxfile://temporary'});
- global.wx.getFileSystemManager=()=>({accessSync(){},saveFile:o=>o.success({savedFilePath:o.filePath}),unlink(){}});
+ global.wx.getFileSystemManager=()=>({accessSync(){},copyFile:o=>o.success({}),unlink(){}});
  global.wx.createSelectorQuery=()=>({in(){return this;},select(){return this;},fields(){return this;},exec(fn){fn([{node:canvas}]);}});
  await p.prepareDeckThumbnail();assert.equal(p.data.previewErrors.j1,true);assert.equal(p._thumbBusy,false);
  t.mock.timers.tick(240);for(let i=0;i<30;i++)await Promise.resolve();

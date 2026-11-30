@@ -17,6 +17,35 @@ from bird_common.errors import ServiceError
 router = APIRouter(prefix=ROOT + "/groups", tags=["birding-groups"])
 
 
+def group_event(db, room, actor, kind, detail):
+    key, stamp = uid("event"), now()
+    nickname = member_card(db, actor)["nickname"]
+    body = nickname + (" 修改了群头像" if kind == "avatar" else " 将群名称改为「" + detail + "」")
+    db.execute("INSERT INTO group_messages VALUES(?,?,?,?,?,?)", (key, room, actor, body, stamp, key))
+    db.execute("INSERT INTO group_events VALUES(?,?,?,?,?)", (key, room, kind, actor, detail))
+    enqueue_reminders(db, key, "group", actor, room)
+    return key
+
+
+class RenameGroup(Input):
+    name: str = Field(min_length=1, max_length=40)
+    expectedName: str = Field(min_length=1, max_length=40)
+
+
+@router.put("/{room}/name")
+def rename_group(room: str, body: RenameGroup, database: DB, owner: Member):
+    with database.transaction() as db:
+        membership(db, room, owner)
+        group = one(db, "SELECT name FROM bird_groups WHERE id=? AND owner=?", room, owner)
+        if group["name"] == body.name:
+            return {"name": body.name}
+        if group["name"] != body.expectedName:
+            raise conflict()
+        db.execute("UPDATE bird_groups SET name=? WHERE id=?", (body.name, room))
+        event = group_event(db, room, owner, "name", body.name)
+        return {"name": body.name, "event": event}
+
+
 class NewGroup(Input):
     name: str = Field(min_length=1, max_length=40)
     reference: Key
@@ -47,8 +76,9 @@ def create(body: NewGroup, database: DB, owner: Member):
 
 
 VISIBLE = (
+    "(EXISTS (SELECT 1 FROM group_events e WHERE e.message=m.id) OR "
     "NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.owner=:owner AND b.member=m.sender) "
-    "OR (b.member=:owner AND b.owner=m.sender))"
+    "OR (b.member=:owner AND b.owner=m.sender)))"
 )
 
 
@@ -129,6 +159,7 @@ def join_or_leave(
                 db.execute(f"DELETE FROM {table} WHERE kind='group' AND target=?", (room,))
             db.execute("DELETE FROM group_avatars WHERE room=?", (room,))
             db.execute("DELETE FROM group_members WHERE room=?", (room,))
+            db.execute("DELETE FROM group_events WHERE room=?", (room,))
             db.execute("DELETE FROM group_messages WHERE room=?", (room,))
             db.execute("DELETE FROM bird_groups WHERE id=?", (room,))
         elif action in {"decline", "leave"} and group["owner"] != owner:
@@ -230,6 +261,8 @@ def set_avatar(room: str, body: GroupAvatar, database: DB, owner: Member):
             "jpeg=excluded.jpeg,version=excluded.version,updated=excluded.updated",
             (room, data, version, now()),
         )
+        if current != version:
+            group_event(db, room, owner, "avatar", version)
         return {"avatarVersion": version}
 
 

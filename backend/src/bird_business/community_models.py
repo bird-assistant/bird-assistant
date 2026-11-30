@@ -102,10 +102,19 @@ class Submit(Input):
 
 class Reply(Input):
     identification_vote: bool = False
-    body: Text
+    body: str = Field(default="", max_length=2000)
+    media: list[Key] = Field(default_factory=list, max_length=3)
     reference: Key
     species: Key | None = None
     parentId: Key | None = None
+
+    @model_validator(mode="after")
+    def require_reply_content(self):
+        if not self.body.strip() and not self.media:
+            raise ValueError("reply needs text or photos")
+        if len(set(self.media)) != len(self.media):
+            raise ValueError("reply photos must be distinct")
+        return self
 
 
 class JournalCard(Input):

@@ -20,4 +20,4 @@ export function endSheetDrag(host:Host){
   const speed=drag.dy/Math.max(1,Date.now()-drag.started);
   if(drag.dy>=72||drag.dy>=28&&speed>.65)((host as unknown as Record<string,unknown>)[drag.close] as ()=>void).call(host);
 }
-export function resetSheetDrag(host:Host){gestures.delete(host);host.setData({sheetDragStyle:''});}
+export function resetSheetDrag(host:Host){const previous=gestures.get(host);gestures.delete(host);if(previous?.dy||(host as Host&{data?:{sheetDragStyle?:string}}).data?.sheetDragStyle)host.setData({sheetDragStyle:''});}

@@ -43,6 +43,9 @@ def save_card(db, message, owner, card):
 
 def history_line(db, row):
     line = dict(row)
+    system = db.execute("SELECT kind FROM group_events WHERE message=?", (row["id"],)).fetchone()
+    if system:
+        line["system"] = system[0]
     card = db.execute("SELECT display FROM chat_cards WHERE message=?", (row["id"],)).fetchone()
     if card:
         display = json.loads(card[0])

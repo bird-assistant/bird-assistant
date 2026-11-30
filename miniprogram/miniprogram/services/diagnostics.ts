@@ -11,5 +11,5 @@ export function faultSummary(stage:string,value:unknown){
 export function diagnosticText(){
   const device=wx.getDeviceInfo?.(),app=wx.getAppBaseInfo?.();const rows=wx.getStorageSync(KEY);
   return JSON.stringify({version:APP_VERSION,model:device?.model,platform:device?.platform,system:device?.system,wechat:app?.version,library:app?.SDKVersion,
-    faults:Array.isArray(rows)?rows.slice(0,20):[]},null,2);
+    capture:wx.getStorageSync('bird-assistant.capture-diagnostic.v1')||undefined,faults:Array.isArray(rows)?rows.slice(0,20):[]},null,2);
 }

@@ -1,31 +1,27 @@
 import {acceptPickedMedia} from './media-import';
+import {nativeOperation,nativeDeadline} from './native-deadline';
 export class MediaError extends Error {
   constructor(message: string, readonly detail: { errMsg: string; errno?: number }) { super(message); this.name = 'MediaError'; }
 }
 
-export function choosePhoto(sourceType: Array<'album' | 'camera'>): Promise<string | null> {
-  return new Promise((resolve, reject) => {
-    wx.chooseImage({
-      count: 1,
-      sizeType: ['original'],
-      sourceType,
-      success: result => {
-        const path=result.tempFilePaths[0];if(!path){reject(new MediaError('没有读取到图片，请重新选择。',{errMsg:'empty photo selection'}));return;}
-        void acceptPickedMedia([{path,kind:'photo'}]).then(files=>resolve(files[0]?.path||null),reject);
-      },
-      fail: error => /cancel/i.test(error.errMsg) ? resolve(null) : reject(new MediaError('图片选择未完成，请重试或使用另一种输入。', error))
-    });
-  });
+export async function choosePhoto(sourceType: Array<'album' | 'camera'>): Promise<string | null> {
+  let result:WechatMiniprogram.ChooseImageSuccessCallbackResult;
+  try{result=await nativeOperation<WechatMiniprogram.ChooseImageSuccessCallbackResult>((success,fail)=>wx.chooseImage({count:1,sizeType:['original'],sourceType,success,fail}),'图片选择未完成，请重试','photo-picker');}
+  catch(error){if(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||'')))return null;if(error&&typeof (error as {errMsg?:string}).errMsg==='string')throw new MediaError('图片选择未完成，请重试或使用另一种输入。',error as WechatMiniprogram.GeneralCallbackResult);throw error;}
+  const path=result.tempFilePaths[0];if(!path)throw new MediaError('没有读取到图片，请重新选择。',{errMsg:'empty photo selection'});
+  return (await acceptPickedMedia([{path,kind:'photo'}]))[0]?.path||null;
 }
 
 export function persistImage(tempFilePath: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    wx.getFileSystemManager().saveFile({
+  // Direct canvas exports already reside in the durable app data directory.
+  if(wx.env?.USER_DATA_PATH&&tempFilePath.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))return Promise.resolve(tempFilePath);
+  return nativeDeadline<string>((resolve, reject) => {
+    return wx.getFileSystemManager().saveFile({
       tempFilePath,
       success: result => resolve(result.savedFilePath),
       fail: error => reject(new MediaError('素材未能保存在本机。请检查可用空间后重试，当前输入仍保留。', error))
     });
-  });
+  },12000,'素材保存超时，请检查可用空间后重试','media-save');
 }
 
 export function errorText(error: unknown): string {

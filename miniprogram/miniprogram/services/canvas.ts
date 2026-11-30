@@ -1,3 +1,4 @@
+import {backingPng} from './canvas-png';
 import {nativeDeadline} from './native-deadline';
 /** Canvas 2D uses decoded images, never page-relative draw commands. */
 export function canvasImagePath(path:string):string {
@@ -30,7 +31,8 @@ export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):P
   }),'图片读取超时，导出未完成；手帐仍保留。');
 }
 
-export function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
+export async function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
+  try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export',error instanceof Error?error.message:'native export');}
   return nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
     success:r=>resolve(r.tempFilePath),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);reject(new Error('成品图导出未完成，请重试；当前手帐仍保留。'));}

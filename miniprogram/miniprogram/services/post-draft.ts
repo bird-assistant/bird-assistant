@@ -162,3 +162,13 @@ function deleteNow(id:string){
   const retained=new Set(pathsIn([...items,...pending]));
   removeOwned(pathsIn(base.items.filter(item=>item.id===id)).filter(path=>!retained.has(path)));
 }
+
+/** Upgrade one unchanged capture without replacing text or concurrent draft/recovery edits. */
+export function replacePostDraftCapture(id:string,imageId:string,expectedPath:string,path:string):Promise<boolean>{
+  const task=writes.then(async()=>{
+    const draft=readPostDraft(id),image=draft?.images.find(item=>item.id===imageId);
+    if(!draft||!image||image.path!==expectedPath||draft.missingMedia)return false;
+    const value={...draft,saveId:draft.saveId||uid(),images:draft.images.map(item=>item.id===imageId?{...item,path,journalRenderer:'bitmap-0439'}:item)};
+    await saveNow(value);return true;
+  });writes=task.then(()=>undefined,()=>undefined);return task;
+}

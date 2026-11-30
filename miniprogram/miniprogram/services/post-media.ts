@@ -4,7 +4,7 @@ import {key} from './community';
 
 export const POST_IMAGE_LIMIT=9;
 export const POST_JOURNAL_LIMIT=3;
-export interface PostImage {id:string;path:string;kind:'photo'|'journal';label:string;journalId?:string;manualCamera:PhotoDetails;fileMetadata?:LocalPhotoMetadata;}
+export interface PostImage {id:string;path:string;kind:'photo'|'journal';label:string;journalId?:string;journalCapturedAt?:string;journalRenderer?:string;manualCamera:PhotoDetails;fileMetadata?:LocalPhotoMetadata;}
 export function postImage(path:string,kind:PostImage['kind']='photo',label='照片',journalId?:string):PostImage {
   return {id:key(),path,kind,label:label.slice(0,100),...(journalId?{journalId}:{}),manualCamera:{}};
 }

@@ -1,0 +1,12 @@
+{
+  "scope": "Source WXML/WXSS projected in Chromium; not native WeChat decoding, fonts, device FPS or hardware emulation. Authored content is fictional.",
+  "theme": "light",
+  "cases": 13,
+  "stateNames": [
+    "growth"
+  ],
+  "iconOrStackCentersChecked": 0,
+  "actionGroupsChecked": 0,
+  "failureCount": 0,
+  "failures": []
+}

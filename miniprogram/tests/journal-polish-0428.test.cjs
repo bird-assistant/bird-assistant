@@ -58,7 +58,7 @@ test('an upgraded renderer cache is replaced once in idle time and does not rege
  const ctx={scale(){},fillRect(){},save(){},restore(){},translate(){},rotate(){},fillText(){},drawImage(){}};
  const canvas={getContext:()=>ctx,createImage(){return {width:240,height:240,set src(value){this.onload();}};}};
  const query={in(){return this;},select(){return this;},fields(){return this;},node(){return this;},exec(fn){fn([{node:canvas,width:1,height:1}]);}};
- Object.assign(global.wx,{env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>structuredClone(stored.get(k)||''),setStorageSync:(k,v)=>stored.set(k,structuredClone(v)),createSelectorQuery:()=>query,canvasToTempFilePath(o){renders++;o.success({tempFilePath:'wxfile://temp'});},getFileSystemManager:()=>({accessSync(){},saveFile(o){o.success({savedFilePath:o.filePath});},unlink(){}})});
+ Object.assign(global.wx,{env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>structuredClone(stored.get(k)||''),setStorageSync:(k,v)=>stored.set(k,structuredClone(v)),createSelectorQuery:()=>query,canvasToTempFilePath(o){renders++;o.success({tempFilePath:'wxfile://temp'});},getFileSystemManager:()=>({accessSync(){},copyFile(o){o.success({});},unlink(){}})});
  p._documents=[structuredClone(row)];p.data.libraryRows=[row];p.data.deckIndex=0;p.data.deckThumbnails={[doc.id]:'old.png'};
  await p.prepareDeckThumbnail();assert.equal(renders,1);assert.equal(p._documents[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);assert.equal(shelf.readJournalShelf()[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);await p.prepareDeckThumbnail();assert.equal(renders,1);
 });

@@ -1,0 +1,1 @@
+.sheet-grab{display:flex;align-items:center;justify-content:center;height:20px;min-height:20px;margin:-5px 0 1px;flex:none;touch-action:none}.sheet-grab-mark{width:36px;height:4px;border-radius:999px;background:#c8d8d0;pointer-events:none}

@@ -31,7 +31,7 @@ test('actual map viewport controller recovers from a returned null rejection wit
 });
 test('canvas export and capture persistence observe native null promises and leave originals intact',async()=>{
  wxState();global.wx.canvasToTempFilePath=()=>Promise.reject(null);await assert.rejects(require('../.test-build/services/canvas.js').exportCanvas({width:1440,height:1920}),/原生接口返回空异常/);
- global.wx.env={USER_DATA_PATH:'wxfile://user'};global.wx.getFileSystemManager=()=>({accessSync(){},saveFile:()=>Promise.reject(null)});await assert.rejects(shelf.persistJournalThumbnail('temp','keep','revision'),/预览保存超时|空异常/);
+ global.wx.env={USER_DATA_PATH:'wxfile://user'};global.wx.getFileSystemManager=()=>({accessSync(){},copyFile:()=>Promise.reject(null)});await assert.rejects(shelf.persistJournalThumbnail('temp','keep','revision'),/预览保存超时|空异常/);
 });
 test('high density saved covers use a 1440 by 1920 capture, bounded at 2.77 megapixels',()=>{
  assert.deepEqual(workspace.journalThumbnailSize(900,1200,3),{width:1440,height:1920});assert.notEqual(shelf.JOURNAL_PREVIEW_RENDERER,'cover-0436');

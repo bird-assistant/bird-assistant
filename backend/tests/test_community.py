@@ -65,6 +65,9 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,
         "groupAvatars": 1,
+        "groupEvents": 1,
+        "groupRename": 1,
+        "replyMedia": 1,
         "postGallery": 1,
         "maxImages": 9,
         "maxJournals": 3,
@@ -1664,12 +1667,12 @@ def test_group_previews_hide_blocked_senders_and_never_expose_prejoin_history(fi
     assert not client.get(ROOT + "/groups", headers=users[2]).json()["items"]
 
 
-def test_group_avatar_is_owner_managed_square_scoped_and_does_not_create_messages(field):
+def test_group_avatar_is_owner_managed_square_scoped_and_emits_one_notice_per_change(field):
     client, users, _, store = field
     ids = [
-        client.put(
-            ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"avatar{i}"}
-        ).json()["id"]
+        client.put(ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"avatar{i}"}).json()[
+            "id"
+        ]
         for i, user in enumerate(users)
     ]
     room = client.post(
@@ -1726,7 +1729,102 @@ def test_group_avatar_is_owner_managed_square_scoped_and_does_not_create_message
     assert client.put(route + "/membership/leave", headers=users[1]).is_success
     assert client.get(route + "/avatar/" + updated, headers=users[1]).status_code == 404
     with store.transaction() as db:
-        assert db.execute("SELECT count(*) FROM group_messages").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM group_messages").fetchone()[0] == 2
+        assert db.execute("SELECT count(*) FROM group_events WHERE kind='avatar'").fetchone()[0] == 2
     assert client.put(route + "/membership/disband", headers=users[0]).is_success
     with store.transaction() as db:
         assert db.execute("SELECT count(*) FROM group_avatars").fetchone()[0] == 0
+
+
+def test_reply_photos_preserve_ownership_moderation_thread_and_idempotency(field):
+    client, (author, reader, _), staff, _store = field
+    post, other = publish_forum(field), publish_forum(field)
+    route = ROOT + "/publications/" + post
+
+    def upload(who, color):
+        output = BytesIO()
+        Image.new("RGB", (40, 30), color).save(output, "PNG")
+        response = client.post(ROOT + "/media", headers=who, files={"file": ("photo.png", output.getvalue())})
+        assert response.status_code == 201
+        return response.json()["id"]
+
+    owned, foreign = upload(reader, "green"), upload(author, "blue")
+    root = client.post(
+        route + "/replies", headers=author, json={"body": "Root", "reference": "photo-root"}
+    ).json()["id"]
+    client.post(ROOT + "/moderation/" + root, headers=staff, json={"status": "approved"})
+    payload = {"body": "", "media": [owned], "reference": "photo-reply", "parentId": root}
+    assert (
+        client.post(route + "/replies", headers=reader, json={**payload, "media": [foreign]}).status_code
+        == 404
+    )
+    assert (
+        client.post(route + "/replies", headers=reader, json={**payload, "media": [owned] * 4}).status_code
+        == 422
+    )
+    assert client.post(route + "/replies", headers=reader, json={**payload, "media": []}).status_code == 422
+    response = client.post(route + "/replies", headers=reader, json=payload)
+    assert response.status_code == 201, response.text
+    reply_id = response.json()["id"]
+    assert client.post(route + "/replies", headers=reader, json=payload).json()["id"] == reply_id
+    assert (
+        client.post(route + "/replies", headers=reader, json={**payload, "media": [foreign]}).status_code
+        == 409
+    )
+    photo_route = route + "/replies/" + reply_id + "/photos/0"
+    assert client.get(photo_route).status_code == 404
+    private = client.get(route, headers=reader).json()
+    pending = next(row for row in private["replies"] if row["id"] == reply_id)
+    assert pending["mediaCount"] == 1 and pending["gallery"] == []
+    client.post(ROOT + "/moderation/" + reply_id, headers=staff, json={"status": "approved"})
+    public = client.get(route).json()
+    reply = next(row for row in public["replies"] if row["id"] == reply_id)
+    assert reply["gallery"] == [{"image": photo_route}] and reply["parentId"] == root
+    assert client.get(photo_route).headers["content-type"] == "image/jpeg"
+    assert (
+        client.get(ROOT + "/publications/" + other + "/replies/" + reply_id + "/photos/0").status_code == 404
+    )
+    client.post(ROOT + "/moderation/" + reply_id, headers=staff, json={"status": "rejected"})
+    assert client.get(photo_route).status_code == 404
+
+
+def test_group_rename_creates_server_authored_notice_once_and_cannot_be_spoofed(field):
+    client, users, _staff, _store = field
+    ids = [
+        client.put(ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"notice{i}"}).json()[
+            "id"
+        ]
+        for i, user in enumerate(users)
+    ]
+    room = client.post(
+        ROOT + "/groups", headers=users[0], json={"name": "Before", "reference": "notice-group"}
+    ).json()["id"]
+    route = ROOT + "/groups/" + room
+    client.put(ROOT + "/friends/" + ids[1] + "/request", headers=users[0])
+    client.put(ROOT + "/friends/" + ids[0] + "/accept", headers=users[1])
+    client.put(route + "/invites/" + ids[1], headers=users[0])
+    client.put(route + "/membership/accept", headers=users[1])
+    body = {"name": "After", "expectedName": "Before"}
+    assert client.put(route + "/name", headers=users[1], json=body).status_code == 404
+    assert client.put(route + "/name", headers=users[2], json=body).status_code == 404
+    changed = client.put(route + "/name", headers=users[0], json=body)
+    assert changed.is_success, changed.text
+    assert client.put(route + "/name", headers=users[0], json=body).is_success
+    assert (
+        client.put(
+            route + "/name", headers=users[0], json={"name": "Stale", "expectedName": "Before"}
+        ).status_code
+        == 409
+    )
+    for user in users[:2]:
+        history = client.get(route, headers=user).json()
+        assert history["name"] == "After" and len(history["items"]) == 1
+        assert history["items"][0]["system"] == "name" and "After" in history["items"][0]["body"]
+    assert (
+        client.post(
+            route + "/messages",
+            headers=users[0],
+            json={"body": "Spoof", "reference": "spoof", "system": "avatar"},
+        ).status_code
+        == 422
+    )

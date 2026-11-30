@@ -403,6 +403,9 @@ def publication_capabilities():
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,
         "groupAvatars": 1,
+        "groupEvents": 1,
+        "groupRename": 1,
+        "replyMedia": 1,
         "postGallery": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,
@@ -639,6 +642,26 @@ def discussion_summary(db, record, owner):
 def discussion_reply(db, row, viewer=None):
     result = dict(row)
     result["publicName"] = member_card(db, result["memberId"])["nickname"]
+    attached = db.execute(
+        "SELECT position FROM reply_media WHERE reply=? ORDER BY position", (result["id"],)
+    ).fetchall()
+    result["mediaCount"] = len(attached)
+    result["gallery"] = (
+        [
+            {
+                "image": ROOT
+                + "/publications/"
+                + result.get("postId", result.get("post", ""))
+                + "/replies/"
+                + result["id"]
+                + "/photos/"
+                + str(photo[0])
+            }
+            for photo in attached
+        ]
+        if result.get("status") == "approved"
+        else []
+    )
     parent = db.execute("SELECT owner,status FROM replies WHERE id=?", (result["parentId"],)).fetchone()
     result["replyToName"] = (
         member_card(db, parent["owner"])["nickname"] if parent and parent["status"] == "approved" else ""
@@ -655,7 +678,7 @@ def discussion_reply(db, row, viewer=None):
 
 def pinned_discussion_reply(db, record, viewer):
     row = db.execute(
-        "SELECT r.id,r.owner memberId,r.body,r.species,r.created,r.status,r.parent parentId "
+        "SELECT r.id,r.post postId,r.owner memberId,r.body,r.species,r.created,r.status,r.parent parentId "
         "FROM reply_pins p JOIN replies r ON r.id=p.reply AND r.post=p.post "
         "WHERE p.post=? AND r.status='approved'",
         (record,),
@@ -720,7 +743,12 @@ def detail(
         ).fetchone()[0]
         return {
             **discussion_post(db, row, owner),
-            "features": {"threadedReplies": True, "replyLikes": True, "replyPinning": True},
+            "features": {
+                "threadedReplies": True,
+                "replyLikes": True,
+                "replyPinning": True,
+                "replyMedia": True,
+            },
             "canPinReplies": row["owner"] == owner,
             "pinnedReply": pinned_discussion_reply(db, record, owner),
             "related": dict(related) if related else None,
@@ -730,7 +758,7 @@ def detail(
             "replies": [
                 discussion_reply(db, reply, owner)
                 for reply in db.execute(
-                    "SELECT id,owner memberId,body,species,created,status,parent parentId "
+                    "SELECT id,post postId,owner memberId,body,species,created,status,parent parentId "
                     "FROM replies WHERE post=? AND (status='approved' OR (owner=? AND status='pending')) "
                     "ORDER BY created DESC,id DESC LIMIT 100 OFFSET ?",
                     (record, owner, replyOffset),
@@ -763,7 +791,7 @@ def feed(
             "items": items,
             "total": total,
             "hasMore": offset + len(items) < total,
-            "features": {"threadedReplies": True},
+            "features": {"threadedReplies": True, "replyMedia": True},
         }
 
 
@@ -962,6 +990,14 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
             "SELECT * FROM replies WHERE owner=? AND ref=?", (owner, body.reference)
         ).fetchone()
         if existing:
+            previous_media = [
+                row[0]
+                for row in db.execute(
+                    "SELECT media FROM reply_media WHERE reply=? ORDER BY position", (existing["id"],)
+                )
+            ]
+            if previous_media != body.media:
+                raise conflict()
             if (existing["post"], existing["body"], existing["species"], existing["parent"]) != (
                 record,
                 body.body,
@@ -969,7 +1005,12 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
                 body.parentId,
             ):
                 raise conflict()
-            return {"id": existing["id"], "status": existing["status"], "parentId": existing["parent"]}
+            return {
+                "id": existing["id"],
+                "status": existing["status"],
+                "parentId": existing["parent"],
+                "mediaCount": len(previous_media),
+            }
         if body.parentId:
             # A reply cannot attach to another post or disclose an unapproved parent.
             one(
@@ -978,6 +1019,8 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
                 body.parentId,
                 record,
             )
+        for media in body.media:
+            one(db, "SELECT id FROM photos WHERE owner=? AND id=?", owner, media)
         limited(db, "replies", "owner", owner, 40)
         if body.identification_vote:
             vote(db, post, owner, body.species)
@@ -987,7 +1030,9 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
             "VALUES(?,?,?,?,?,?,?,?,?)",
             (key, record, owner, body.body, body.species, "pending", now(), body.reference, body.parentId),
         )
-        return {"id": key, "status": "pending", "parentId": body.parentId}
+        for position, media in enumerate(body.media):
+            db.execute("INSERT INTO reply_media VALUES(?,?,?)", (key, position, media))
+        return {"id": key, "status": "pending", "parentId": body.parentId, "mediaCount": len(body.media)}
 
 
 @router.put(ROOT + "/publications/{record}/replies/{reply_id}/like")
@@ -1301,3 +1346,19 @@ def decide_report(db, record, status, staff):
     db.execute("DELETE FROM reports WHERE target=?", (record,))
     log_decision(db, record, "report_removed" if status == "rejected" else "report_kept", staff)
     return {"id": record, "status": status}
+
+
+@router.get(ROOT + "/publications/{record}/replies/{reply_id}/photos/{position}")
+def reply_photo(record: str, reply_id: str, position: int, database: DB):
+    with database.transaction() as db:
+        visible(db, record)
+        row = one(
+            db,
+            "SELECT p.jpeg FROM reply_media rm JOIN replies r ON r.id=rm.reply "
+            "JOIN photos p ON p.id=rm.media AND p.owner=r.owner "
+            "WHERE r.id=? AND r.post=? AND r.status='approved' AND rm.position=?",
+            reply_id,
+            record,
+            position,
+        )
+        return Response(row[0], media_type="image/jpeg", headers={"Cache-Control": "no-store"})

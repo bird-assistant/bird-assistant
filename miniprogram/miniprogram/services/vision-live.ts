@@ -2,6 +2,7 @@ import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFa
 import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
 import {LiveReview, ReviewReason} from './live-review';
+import {nativeEffect} from './native-deadline';
 
 const sessions='/api/v1/vision/sessions';
 type Box = {x1:number;y1:number;x2:number;y2:number};
@@ -128,11 +129,12 @@ export class LiveVision {
   private fail(message:string){if(!this.stopped){this.stop();this.failed(message);}}
   private listen(){
     if(this.stopped||!this.connection)return;
-    const socket=wx.connectSocket({url:this.connection.origin.replace(/^http/,'ws')+this.path+'/events',header:this.connection.header,success:()=>{}});
-    this.socket=socket;
+    const connection=this.connection;
+    nativeEffect(fail=>{this.socket=wx.connectSocket({url:connection.origin.replace(/^http/,'ws')+this.path+'/events',header:connection.header,success:()=>{},fail});return this.socket;},'live-connect',()=>this.fail('实时连接未建立，可拍照后分析。'));
+    const socket=this.socket;if(!socket||this.stopped)return;
     const disconnected=()=>{
       if(this.stopped||this.socket!==socket)return;
-      this.socket=undefined;this.ready=false;this.clearFrame();this.reviews?.clear();socket.close({});
+      this.socket=undefined;this.ready=false;this.clearFrame();this.reviews?.clear();nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-reconnect-close');
       if(++this.retries>3){this.fail('实时连接已断开，可重新开启。');return;}
       this.status('连接中断，正在恢复取景识别');
       this.reconnect=setTimeout(()=>this.listen(),500*this.retries);
@@ -149,7 +151,7 @@ export class LiveVision {
           this.clearFrame();this.ready=true;this.revision=msg.details?.model_revision||'';
           this.status(msg.details?.latitude==null?'正在寻找鸟类 · 未提供定位，候选范围较广':'正在寻找鸟类');
           this.timeout=setTimeout(()=>this.fail('未收到相机画面，可拍照后分析。'),12000);
-          if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));this.listener.start({fail:()=>this.fail('无法读取相机帧，可拍照后分析。')});}
+          if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));const listener=this.listener;nativeEffect(fail=>listener.start({success:()=>{},fail}),'live-frame-start',()=>this.fail('无法读取相机帧，可拍照后分析。'));}
         }else if(msg.type==='vision.session.closed') this.fail('视觉会话已结束，可重新开启。');
         else if(this.pending && msg.frame_id===this.pending.id){
           const pending=this.pending;this.clearFrame();
@@ -203,6 +205,9 @@ export class LiveVision {
   private release(){if(this.connection&&this.path){void sessionRequest(this.connection,this.path,'DELETE').catch(()=>{});this.path='';}}
   stop(){
     this.stopped=true;this.ready=false;this.clearFrame();this.reviews?.clear();if(this.reconnect)clearTimeout(this.reconnect);
-    this.listener?.stop({});this.upload?.abort();this.socket?.close({});this.release();
+    const listener=this.listener,socket=this.socket,upload=this.upload;this.listener=undefined;this.socket=undefined;this.upload=undefined;
+    if(listener)nativeEffect(fail=>listener.stop({success:()=>{},fail}),'live-frame-stop');
+    if(upload)nativeEffect(()=>upload.abort(),'live-upload-abort');
+    if(socket)nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-socket-close');this.release();
   }
 }

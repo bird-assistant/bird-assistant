@@ -1,3 +1,4 @@
+@import "../../styles/sheet-grab.wxss";
 .component-button{box-sizing:border-box;min-width:0;margin:0}.component-button::after{border:0}.component-image{display:block}
 :host{display:block}
 .field{position:fixed;z-index:10;left:0;right:0;overflow:hidden;background:var(--ui-surface,#e3eee8);color:var(--ui-ink,#172e28);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;font-size:15px;box-sizing:border-box}

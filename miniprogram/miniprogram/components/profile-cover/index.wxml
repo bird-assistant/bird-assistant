@@ -8,7 +8,8 @@
     <view class="identity-top"><view class="portrait"><profile-avatar avatar="{{avatar}}" name="{{name}}" size="72"/></view>
       <button wx:if="{{editable}}" class="edit-control" bindtap="editProfile" hover-class="pressed">{{action}}</button>
     </view>
-    <view class="identity-name">{{name}}</view><view wx:if="{{subtitle}}" class="identity-sub">{{subtitle}}</view>
+    <view class="identity-name">{{name}} <text wx:if="{{level}}" class="level-chip">Lv.{{level}}</text></view><view wx:if="{{subtitle}}" class="identity-sub">{{subtitle}}</view>
+    <view wx:if="{{badges.length}}" class="tag-strip"><text wx:for="{{badges}}" wx:key="*this" class="nature-tag">{{item}}</text></view>
     <view wx:if="{{bio}}" class="identity-bio">{{bio}}</view>
     <view wx:if="{{tags.length || status}}" class="tag-strip"><text wx:if="{{status}}" class="current-status">● {{status}}</text><text wx:for="{{tags}}" wx:key="*this" class="nature-tag">{{item}}</text></view>
   </view>

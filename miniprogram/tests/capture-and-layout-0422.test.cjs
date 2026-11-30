@@ -61,8 +61,8 @@ test('editor reserves name row, toolbar and caption across narrow phones and wid
  assert.equal(EDITOR_CHROME_HEIGHT,128);for(const h of [190,320,480,650,1080])for(const document of [180,900,1600]){const b=editorPanes(h,document);assert.ok(b.stageHeight>=0);assert.ok(b.controlsHeight>=0);assert.ok(b.stageHeight+b.controlsHeight+128<=h+.01);}
 });
 test('signed-in My profile uses the server identity and rejects a stale response after logout',async t=>{
- const kv=environment(),community=require('../.test-build/services/community.js');community.setSession(true);let finish;t.mock.method(community,'api',()=>new Promise(resolve=>finish=resolve));const p=page('pages/profile');p.onShow();finish({id:'same-wechat-member',profile:{nickname:'Community Bird',handle:'bird_1',avatar:'finch'}});await Promise.resolve();assert.equal(p.data.communityName,'Community Bird');assert.equal(p.data.communityMemberId,'same-wechat-member');
- p.onShow();community.setSession(false);finish({id:'old-member',profile:{nickname:'Stale',handle:'old',avatar:'owl'}});await Promise.resolve();assert.notEqual(p.data.communityName,'Stale');p.onHide();assert.equal(kv.get('bird-assistant.community.session.v1'),'out');
+ const kv=environment(),community=require('../.test-build/services/community.js');community.setSession(true);let finish;t.mock.method(community,'api',()=>new Promise(resolve=>finish=resolve));const p=page('pages/profile');p.onShow();finish({id:'same-wechat-member',profile:{nickname:'Community Bird',handle:'bird_1',avatar:'finch'}});await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.communityName,'Community Bird');assert.equal(p.data.communityMemberId,'same-wechat-member');
+ p.onShow();community.setSession(false);finish({id:'old-member',profile:{nickname:'Stale',handle:'old',avatar:'owl'}});await new Promise(resolve=>setImmediate(resolve));assert.notEqual(p.data.communityName,'Stale');p.onHide();assert.equal(kv.get('bird-assistant.community.session.v1'),'out');
 });
 
 test('budget pressure retains at least one pre-tap source even when later frames score higher',()=>{

@@ -34,7 +34,7 @@ Status: screen specifications paired with a clickable demonstration. Real recogn
 | P17 | Discussion feed | Post list with media, authors and reply entry; compose directly or attach an existing observation. | COM-01 COM-02 |
 | P18 | Post and replies | Public content and permitted evidence, reply draft, pending/error states, reversible like and bookmark. | COM-01 COM-02 COL-04 |
 | P19 | Post editor | Body and optional observation/media/location; selected public fields preview; save draft/discard/publish routes. | COM-01 |
-| P20 | My dashboard | Profile details, well-defined activity counts and links to history, collection, saved content, friends and settings. | USR-01 |
+| P20 | My dashboard | Unified account details, a seven-digit system bird ID, experience level and a “My badges” display area; well-defined activity counts plus quick notes, history, collection, saved content, friends, daily quiz, account and settings entries. Includes demo sub-states for unified registration, review status and community suspension. | USR-01 |
 | P21 | Public profile and friends | Visible profile, permitted collections, connection state and friend-list entry; no identity link for anonymous posts. | COL-02 SOC-01 |
 | P25 | Preferences | Permission status, future publication defaults, visibility explanation and cache manager entry. | USR-02 |
 | P26 | Owner record and publication management | Private source and published destinations listed separately; edit preview states what changes; separate withdraw actions. | MAP-04 MAP-05 ID-04 COM-01 |
@@ -47,7 +47,9 @@ Status: screen specifications paired with a clickable demonstration. Real recogn
 
 ## Candidate screen reservations
 
-P10 is reserved for short video; P22 and P23 for messages; P24 for badges. These are outside the 19-card proposed set until their scope is promoted and designed in sufficient detail. Continuous camera assistance also requires a separate state design.
+P10 is reserved for short video; P22 and P23 for messages. P24 badges and progress are now an interactive sub-page of P20 (my badges, experience and levels) rather than a candidate note. Unified registration, profile review and profile reporting also appear as demo sub-states of P20, P21 and P30 without changing the 28 formal screen IDs. Continuous camera assistance still requires a separate state design.
+
+Cross-screen shortcut: every screen keeps a single small “Quick note” side button. It captures text and an optional place, returns to the previous screen, stays private and earns no experience. The daily quiz offers one multiple-choice question per day; a correct answer earns 10 XP, and cumulative days joined plus correct answers unlock badges. The quiz entry lives only in the My page menu rather than persisting on every screen. Both are demo sub-pages of P20 and add no formal screen IDs.
 
 ## Editing and publication
 

@@ -1,3 +1,4 @@
+import {offerDailyQuiz,readIdentity} from '../../services/birder-identity';
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto, uploadPhoto, Point} from '../../services/community';
 import type {ObservationPhoto} from '../../services/observation-photo';
 import {readJournals} from '../../services/journal-model';
@@ -12,14 +13,14 @@ import {loadPresentation} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
 type Input = WechatMiniprogram.CustomEvent<{value:string}>;
-type Card = {id:string; nickname:string; handle:string; avatar:string; bio:string};
+type Card = {id:string; nickname:string; handle:string; birdNumber?:string; avatar:string; bio:string};
 type Friend = Card & {relationship:string};
 type CardKind='observation'|'journal'|'location'|'post';
 const cardLabels={observation:'私人观察',journal:'手账',location:'地图位置',post:'讨论帖'};
 type DraftCard={kind:CardKind;id?:string;media?:string;title?:string;latitude?:number;longitude?:number};
 type SharedCard=DraftCard & {title:string;note?:string;date?:string;hasPhoto?:boolean;available?:boolean};
 type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;card?:SharedCard};
-const screens:Record<string,string> = {account:'社区账号', friends:'我的鸟友',member:'鸟友主页',
+const screens:Record<string,string> = {account:'鸟友号与隐私', friends:'我的鸟友',member:'鸟友主页',
   inbox:'私信与通知',chat:'鸟友私信',groups:'观鸟群聊',group:'观鸟群聊',forward:'转发给鸟友',blocked:'屏蔽名单'};
 const defaults = {nickname:'',handle:'',avatar:'owl',bio:'',discoverable:true,dm:'friends',bookmarks:'private'};
 const call = (path:string, method:'GET'|'POST'|'PUT'|'DELETE'='GET', body?:object) => api(community+path,method,body);
@@ -84,7 +85,7 @@ Page({
     const generation=++this._generation,revision=sessionRevision();
     this._pending=false;this.setData({active:true,error:''});
     try{
-      const account=await call('/account');
+      const account=await readIdentity();
       if(!this._visible||generation!==this._generation||revision!==sessionRevision()||sessionState()!=='active')return;
       this.setData({self:account.id,account:account.profile,registered:!!account.profile,ready:true});
       if(this._openEdit && account.profile){this._openEdit=false;this.edit();}
@@ -96,26 +97,32 @@ Page({
     }catch(error){if(this._visible&&generation===this._generation&&revision===sessionRevision())this.setData({error:explain(error),ready:true});}
   },
   async login(){if(this.data.working)return;this.setData({working:true});
-    try{await connectBusiness(true);setSession(true);await this.start();}
+    try{await connectBusiness(true);setSession(true);await this.start();if(this.data.registered)void offerDailyQuiz(()=>this._visible);}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
-  async logout(){if(!await confirmAction('退出这台设备上的社区账号？'))return;setSession(false);this.clearPrivate();},
-  edit(){this.setData({editing:true,form:{...defaults,...this.data.account},error:''});},
+  async logout(){if(!await confirmAction('退出当前羽迹账号？'))return;setSession(false);this.clearPrivate();},
+  edit(){this.setData({editing:true,form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},
   cancel(){this.setData({editing:false,error:''});},
   formInput(event:Input){const field=String(event.currentTarget.dataset.field);this.setData({['form.'+field]:event.detail.value});},
   choice(event:Tap){this.setData({['form.'+event.currentTarget.dataset.field]:event.currentTarget.dataset.value});},
   toggleSearch(event:WechatMiniprogram.CustomEvent<{value:boolean}>){this.setData({'form.discoverable':event.detail.value});},
   async save(){
     const form=this.data.form;
-    if(!form.nickname.trim() || !/^[A-Za-z0-9_]{3,24}$/.test(form.handle)){this.setData({error:'请填写昵称，鸟友号需为 3–24 位字母、数字或下划线。'});return;}
+    if(!form.nickname.trim()){this.setData({error:'请填写昵称'});return;}
+    const birdNumber=form.handle.trim();
+    const currentHandle=this.data.account?.birdNumber||this.data.account?.handle||'';
+    const changed=birdNumber!==currentHandle;
+    if(changed && (!/^[A-Za-z][A-Za-z0-9]{2,23}$/.test(birdNumber) || !/[0-9]/.test(birdNumber))){
+      this.setData({error:'鸟友号需为 3–24 位，以英文字母开头，只能用字母和数字，至少含一位数字。'});return;
+    }
     await this.run(async current=>{
-      await call('/account','PUT',{nickname:form.nickname,handle:form.handle,bio:form.bio,avatar:form.avatar,
+      await call('/account','PUT',{...(changed?{birdNumber}:{}),nickname:form.nickname,bio:form.bio,avatar:form.avatar,
         discoverable:!!form.discoverable,dm:form.dm,bookmarks:form.bookmarks});
       if(current()){this.setData({editing:false});await this.start();}
     });
   },
   friendTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['accepted','incoming','outgoing'].includes(tab))this.setData({friendTab:tab});},
-  copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.handle||'未创建')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
-  copyHandle(){const handle=this.data.account?.handle;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
+  copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
+  copyHandle(){const handle=this.data.account?.birdNumber;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
   friendRequests(){wx.navigateTo({url:'/field/social/index?screen=friends&tab=incoming'});},
   selectMemberTab(event:Tap){
     this.setData({memberTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.member?.showBookmarks ? 'bookmarks' : 'posts'});
@@ -239,7 +246,7 @@ Page({
   preference(event:Tap){const field=String(event.currentTarget.dataset.field);if(field!=='pinned'&&field!=='quiet')return;
     try{const prefs=saveConversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id,{[field]:!this.data.prefs[field]});this.setData({prefs,localError:''});}catch(error){this.setData({localError:explain(error)});}},
   saveAlias(){try{const prefs=saveConversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id,{alias:this.data.aliasDraft.trim()});this.setData({prefs,localError:''});wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}},
-  projectMembers(){const q=this.data.memberQuery.trim().toLocaleLowerCase();this.setData({visibleMembers:(this.data.group?.members||[]).filter((m:Card)=>!q||(m.nickname+' '+m.handle).toLocaleLowerCase().includes(q))});},
+  projectMembers(){const q=this.data.memberQuery.trim().toLocaleLowerCase();this.setData({visibleMembers:(this.data.group?.members||[]).filter((m:Card)=>!q||(m.nickname+' '+(m.birdNumber||m.handle)).toLocaleLowerCase().includes(q))});},
   openShared(event:Tap){const line=this.data.lines.find(item=>item.id===event.currentTarget.dataset.id),share=line?readPublicShare(line.body):null;if(share)hub('record',share.id);},
   chooseForward(event:Tap){const kind=String(event.currentTarget.dataset.kind),id=String(event.currentTarget.dataset.id);const item=kind==='chat'?this.data.accepted.find(m=>m.id===id):kind==='group'?this.data.groups.find(m=>m.id===id):null;if(!item)return;this.setData({forwardTarget:{id,kind:kind as ConversationKind,name:item.nickname||item.name},forwardReceipt:''});this._reference='';},
   async sendForward(){const share=this.data.forwardShare,target=this.data.forwardTarget;if(!share||!target)return;

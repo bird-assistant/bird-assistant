@@ -5,7 +5,7 @@ import {freshLayout,Layout,loadPresentation,present,previewLayout,profileStatuse
 
 type Tap = WechatMiniprogram.TouchEvent;
 Page({
-  data:{profile:null as {nickname:string;handle:string;avatar:string;bio:string}|null,
+  data:{profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
     catalogue:[] as Work[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
     themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],

@@ -3,6 +3,8 @@ Component({
     cover: {type: String, value: 'woodland'},
     avatar: {type: String, value: 'owl'},
     name: String,
+    level: Number,
+    badges: {type:Array,value:[]},
     subtitle: String,
     bio: String,
     customImage: String,

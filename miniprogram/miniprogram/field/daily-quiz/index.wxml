@@ -1,0 +1,12 @@
+<view class="quiz-page">
+  <view wx:if="{{!active}}"><button bindtap="login">登录羽迹，参与每日问答</button></view>
+  <block wx:if="{{quiz}}">
+    <view class="quiz-meta"><image src="/assets/icons/leaf.png"/>每日一问 · {{quiz.day}}</view>
+    <view class="quiz-title">{{quiz.question}}</view>
+    <button wx:for="{{quiz.options}}" wx:key="*this" class="option {{selected === index ? 'selected' : ''}} {{quiz.choice !== null && quiz.answer === index ? 'correct' : ''}}" data-index="{{index}}" bindtap="choose"><text>{{index+1}}</text>{{item}}</button>
+    <button wx:if="{{quiz.choice === null}}" class="submit" disabled="{{selected < 0 || busy}}" loading="{{busy}}" bindtap="submit">提交答案</button>
+    <view wx:else class="result"><view>{{quiz.choice === quiz.answer ? '答对了 · +10 经验' : '今日已完成'}}</view><text>正确答案：{{quiz.options[quiz.answer]}}</text><text>{{quiz.explanation}}</text></view>
+  </block>
+  <view wx:if="{{busy && !quiz}}">正在加载今日题目…</view>
+  <button wx:if="{{error}}" bindtap="load">{{error}} 重新加载</button>
+</view>

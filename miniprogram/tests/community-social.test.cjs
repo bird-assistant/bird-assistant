@@ -39,8 +39,9 @@ test('community registration preserves the requested friends page and logout cle
   try{
     assert.equal(instance.data.active,false);
     await instance.login();assert.equal(instance.data.registered,false);
-    instance.setData({form:{...instance.data.form,nickname:'山雀',handle:'tit_22'}});
+    instance.setData({form:{...instance.data.form,nickname:'山雀',handle:'Tit22'}});
     await instance.save();assert.equal(instance.data.screen,'friends');
+    assert.equal(profile.birdNumber,'Tit22');
     assert.equal(instance.data.incoming[0].nickname,'蓝鹊');
     instance.go({currentTarget:{dataset:{screen:'member',id:'peer'}}});
     assert.match(urls[0],/field\/social\/index\?screen=member&id=peer$/);
@@ -48,6 +49,29 @@ test('community registration preserves the requested friends page and logout cle
     const service=require('../.test-build/services/community.js');
     await assert.rejects(service.api(service.community+'/inbox'),/重新登录/);
   } finally {instance.onUnload();}
+});
+
+test('a rejected handle edit keeps its draft and retries on the same account',async()=>{
+  let profile={id:'mine',nickname:'林雀',birdNumber:'bird00000001',handle:'bird00000001'};
+  const submitted=[];
+  const {instance}=openPage('account','',(path,options)=>{
+    if(path==='/account' && options.method==='PUT'){
+      submitted.push(options.data.birdNumber);
+      if(submitted.length===1)return {status:409,data:{error:{code:'HANDLE_TAKEN'}}};
+      profile={...profile,...options.data,handle:options.data.birdNumber};
+    }
+    return {data:{id:'mine',profile}};
+  });
+  try{
+    await instance.login();instance.edit();
+    assert.equal(instance.data.form.handle,'bird00000001');
+    const select=handle=>instance.setData({form:{...instance.data.form,handle}});
+    select('bird_01');await instance.save();assert.deepEqual(submitted,[]);
+    select('BlueTit27');await instance.save();assert.match(instance.data.error,/已被使用/);
+    assert.equal(instance.data.editing,true);assert.equal(instance.data.form.handle,'BlueTit27');
+    select('BlueTit28');await instance.save();assert.equal(instance.data.editing,false);
+    assert.equal(instance.data.account.birdNumber,'BlueTit28');
+  }finally{instance.onUnload();}
 });
 
 test('a failed message retains its draft and reuses the same request identifier on retry',async()=>{

@@ -97,3 +97,57 @@ The v0.4 visual and central-circle checks are historical results; related styles
 统一中文验收用语、鸟种统计说明与成长文案；补齐中文 G01–G10 规则编号，明确好友关系与可见范围的区别，修正英文稿中过时的目录引用。19 个故事、28 个页面或状态及 8 个竞品的 9 维结构均通过静态校验，故事卡正文与中英文 JSON 条件逐项对应。JavaScript 语法、文档相对链接、差异空白检查和离线打包一致性检查通过。CSS 与 HTML 页面结构保持原样；本次记录不新增浏览器、真机或模型测试结论。
 
 This pass polished Chinese wording, exposed the shared rule IDs, clarified friend-only access and corrected the English folder reference. The existing structural validators, paired story-text checks, JavaScript syntax, relative links, whitespace and offline-bundle consistency checks passed. CSS and the HTML shell are unchanged. This entry adds no new browser, phone or model test claims.
+
+
+# 「我的」模块回归记录 v0.6 / Profile module regression (2026-11-28)
+
+环境：桌面 Chrome，`file://` 打开 `dist/index.html`；414 px 标准框与 360 px 紧凑框；中英文切换。通过界面操作核对，未直接改写应用状态。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 个人资料 | 显示 7 位鸟友号且无编辑入口；等级为 Lv.2，含经验进度条与「我的徽章」展示区。 |
+| 编辑资料 | 鸟友号只读；昵称、头像上传与简介可编辑；保存按钮为「保存并提交审核」，提示机器粗筛 → 人工复检。 |
+| 注册统一账号 | 无鸟友号填写项，无“社区账号”定语；头像支持上传；提交后生成新的 7 位鸟友号并进入审核。 |
+| 资料审核中 | 社区仍可发布，但帖子头像与回复署名显示默认头像和“观鸟者”；回复后不显示等级标签。 |
+| 判定违规 | 社区「写一篇帖子」入口移除，回复表单被暂停说明替代，点赞被阻止；修改资料保存后仍暂停，模拟审核通过后恢复。 |
+| 举报资料 | 公开主页可举报昵称、头像或简介；选择原因并提交后提示机器粗筛与人工复检。 |
+| 徽章展示 | 徽章页列出 8 枚徽章、获得状态与进度；最多选择 3 枚，保存后个人资料展示区同步更新。 |
+| 经验与等级 | 初始 110 经验（Lv.2）；发布回复后变为 120；6 级门槛为 0/100/300/700/1500/3000，逐级增加。 |
+| 社区回复 | 其他示例用户显示 Lv.4/Lv.3 等标签；本人在通过审核后回复显示“昵称 Lv.2”。 |
+| 头像上传 | 选择 32 KB JPG 后预览成功；保存并通过审核后，个人资料与社区帖子均显示该头像。 |
+| 中英文与紧凑框 | 个人资料与徽章页在 360 px 英文框无横向溢出；新页面文案均有英文副本。 |
+
+边界：资料审核、举报与经验计算均为前端演示，没有真实审核服务、举报后端或账号持久化；上传图片只在本会话读取，不上传服务器。本节取代前文关于徽章仅为候选说明、头像仅为示例头像的边界描述。
+
+The v0.6 regression covered the unified account, read-only seven-digit bird ID, registration without a bird ID field, avatar upload, profile-review states (pending, violation, resubmission and approval), default community identity, profile reporting, badge display editing, six experience levels and level labels in replies at 414/360 px in Chinese and English. Review, reporting and experience are front-end simulations; no moderation service, report backend or account persistence exists, and uploaded images stay in the session.
+
+
+# 「我的随手记」与每日问答回归记录 v0.7 / Quick notes and daily quiz (2026-11-29)
+
+环境：桌面 Chrome，`file://` 打开 `dist/index.html`；414 px 标准框与 360 px 紧凑框；中英文切换。通过界面操作核对，未直接改写应用状态。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 跨页面入口 | 首页、识别、收藏、讨论、我的以及所有聚焦页面右侧均显示「随手记」「问答」两个小按钮；资料审核与删除确认等对话框中也保持可见。 |
+| 与页面控件的关系 | 地图页把缩放与汇总卡片左移，正文页保留右侧留白，侧栏按钮未覆盖菜单、统计卡、级别卡、题目选项、备注删除等可交互控件；414/360 宽均无横向溢出。 |
+| 快速记录 | 在任意页面点「随手记」→ 输入文字与可选地点 → 「保存并返回」后回到原页面，评阅计数与个人页入口同步更新。 |
+| 草稿保护 | 在随手记中输入后直接切到问答，出现保留草稿对话框；选择保留后再次进入随手记，内容仍在。 |
+| 随手记列表 | 按时间倒序显示，标注时间与可选地点；删除需二次确认，删除后计数减少，观察、收藏与经验不变。 |
+| 每日问答 | 每天 1 题、4 个选项；未选答案提交显示校验提示；选择后高亮，提交后显示正误与解释并锁定当天作答。 |
+| 经验 | 示例初始为 120 经验（含历史 1 道答对）；今日答对后变为 130，问答经验与个人资料等级进度同步更新。 |
+| 徽章 | 新增「每日一问」「三日不辍」「识鸟小达人」；累计参与 3 天后自动解锁「三日不辍」，提示「已解锁徽章」，徽章页与展示编辑可用。 |
+| 入口状态 | 未作答时侧栏问答按钮显示橙点、个人页菜单显示「待回答」；作答后橙点消失、评阅「今日问答」显示 ✓。 |
+| 中英文与紧凑框 | 随手记、问答、徽章在 360 px 英文框无横向溢出；题目、选项、解释与提醒均有英文副本。 |
+
+边界：问答按本机日期从 8 道示例题中取 1 题，无真实题库、每日重置或奖励校验后端；随手记与问答记录只在本会话保留，刷新或重置会恢复演示数据。真实账号、审核、持久存储仍未实现。
+
+The v0.7 regression covered the persistent side-rail entries, quick-note capture with optional place, return-to-origin saving, draft protection across screens, the notes list with confirmed deletion, the one-question-per-day multiple-choice quiz, answer locking, experience changes, three quiz badges, unread/solved entry states, and 414/360 px layouts in Chinese and English. The quiz picks one of eight sample questions by the local date; there is no real question bank, daily reset service, reward validation backend or persistence.
+
+
+## 问答入口调整 v0.8 / Quiz entry moved (2026-11-29)
+
+按评审意见，问答入口不再随每个页面常驻：侧栏只保留一个「随手记」小按钮；「每日问答」改为只在「我的」页菜单中进入，并继续显示「待回答」状态。
+
+复核：首页、识别、收藏、讨论、我的、徽章、随手记、问答与删除确认对话框中侧栏均只有「随手记」一个按钮；「我的 → 每日观鸟问答」仍可进入并正常作答，经验、徽章与当天锁定行为不变；414/360 宽、中英文均无横向溢出，侧栏未遮挡可交互控件。
+
+Per review, the quiz entry is no longer persistent on every screen: the side rail keeps a single “Quick note” button, and “Daily quiz” is reachable only from the My page menu, where its “to answer” state remains. Rechecked the home, identify, collection, discussion, profile, badges, quick-note, quiz and delete-confirmation screens; the quiz stays playable with unchanged experience, badges and same-day locking, with no horizontal overflow or covered controls at 414/360 px in either language.

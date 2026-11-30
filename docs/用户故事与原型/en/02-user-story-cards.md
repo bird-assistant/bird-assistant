@@ -292,9 +292,13 @@ As a account owner, I want to view my activity and change my public profile deta
 
 Acceptance conditions
 
-1. Provide entries to observation history, my collection, saved content, friends and settings.
-2. Allow editing a display name and avatar with save, cancel and validation-error states; an abandoned edit does not change the profile.
-3. Explain any displayed counts. User-selected species from personal observations exclude unresolved candidates and bookmarks of others; badge rules remain a candidate feature.
+1. Provide entries to observation history, my collection, saved content, friends, account and settings.
+2. Local observations and the community share one account. The bird ID is a system-generated seven-digit number, read-only, and never entered during registration or profile editing.
+3. Allow editing a nickname, uploaded avatar and bio with save, cancel and validation-error states; an abandoned edit does not change the profile. Saving or registering clearly says the profile goes through automated screening and a human re-check.
+4. Until review completes, the community shows the account's content with a default avatar and “Observer”. Violating content pauses community posting, replies and likes until the profile is edited and approved. Other observers can report a nickname, avatar or bio.
+5. The profile shows an experience level and “My badges”, with up to three earned badges chosen for display. There are six levels with increasing experience requirements, and the level appears after the nickname in community replies.
+6. Explain any displayed counts. User-selected species from personal observations exclude unresolved candidates and bookmarks of others.
+7. A persistent “Quick note” button sits at the side of every screen so a note with text and an optional place can be captured from anywhere. Quick notes are private, never published and earn no experience. A daily bird quiz offers one multiple-choice question per day; a correct answer earns 10 XP, and cumulative days joined plus correct answers unlock badges.
 
 ## USR-02 Manage preferences and cached data
 

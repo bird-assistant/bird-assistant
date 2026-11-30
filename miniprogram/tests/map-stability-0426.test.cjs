@@ -48,8 +48,8 @@ test('phone shows separate regional records and trip buttons and opens the date-
  assert.equal(mapPanes(320,280).stackedDock,false);assert.equal(mapPanes(940,600).stackedDock,false);
  const template=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
  const dock=template.match(/<block wx:if="{{stackedDock}}">([\s\S]*?)<\/block>/)[1];
- assert.match(dock,/class="regional-records" bindtap="list"/);assert.match(dock,/按观察日期查看/);
- assert.match(dock,/class="regional-trip" bindtap="planTrip"/);assert.match(dock,/观鸟出行顾问/);
+ assert.match(dock,/class="[^"]*regional-records" bindtap="list"/);assert.match(dock,/按观察日期查看/);
+ assert.match(dock,/class="[^"]*regional-trip" bindtap="planTrip"/);assert.match(dock,/观鸟出行顾问/);
  const requests=[];t.mock.method(api,'api',async (path,method,query)=>{requests.push(query);return {items:[],total:0,sort:'recent'};});
  p.data.previewCollapsed=true;p.data._query={species:'sparrow'};p.list();await settle();
  assert.equal(p.data.listOpen,true);assert.equal(p.data.sheetCollapsed,false);assert.equal(requests[0].sort,'recent');assert.equal(requests[0].species,'sparrow');

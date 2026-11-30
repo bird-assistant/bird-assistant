@@ -42,7 +42,7 @@ test('reopening a calendar releases an interrupted drag and short outer screens 
 });
 
 test('map custom choices apply the selected scope and dismiss without changing an untouched filter',()=>{
-  environment();const {p,events}=component('field-map');let loads=0;p.load=()=>loads++;p.openFilter(tap('field','scope'));assert.deepEqual(p.data.filterOptions,['公开与我的','公开鸟讯','我的标记']);p.closeFilter();assert.equal(p.data.scope,0);assert.equal(loads,0);
+  environment();const {p,events}=component('field-map');let loads=0;p.load=()=>loads++;p.openFilter(tap('field','scope'));assert.deepEqual(p.data.filterOptions,['公开与我的','公开鸟讯','我的观察与收藏']);p.closeFilter();assert.equal(p.data.scope,0);assert.equal(loads,0);
   p.openFilter(tap('field','scope'));p.chooseFilter({detail:{value:2}});assert.equal(p.data.scope,2);assert.equal(p.data.filterOpen,false);assert.equal(loads,1);assert.equal(events.at(-1).detail.open,false);
 });
 

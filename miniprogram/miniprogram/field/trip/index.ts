@@ -1,6 +1,6 @@
 import {approximateRegion} from '../../services/region-label';
 import {readMapView} from '../../services/map-view';
-import {navigate} from '../../services/navigation';
+import {navigate,scrollPage} from '../../services/navigation';
 import {api,hub,key,openMap,sessionRevision,sessionState} from '../../services/community';
 import {beijingDate,beijingDateTime} from '../../services/observation-context';
 import {presentTrip,TripPlan as Plan} from '../services/trip-plan';
@@ -45,7 +45,7 @@ Page({
     this.setData({...row.conditions,regionLabel:approximateRegion(row.conditions.point),...(row.conditions.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
     wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
-  showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)wx.pageScrollTo?.({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
+  showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)scrollPage({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
   listHistory(){this.setData({showHistory:true});void this.loadHistory();},
   setPoint(point:Point,place:string){
     this.changed();this.setData({point:{latitude:Number(point.latitude.toFixed(1)),longitude:Number(point.longitude.toFixed(1))},place,regionLabel:approximateRegion(point)});

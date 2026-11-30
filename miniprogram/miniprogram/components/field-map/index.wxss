@@ -1,3 +1,4 @@
+.component-button{box-sizing:border-box;min-width:0;margin:0}.component-button::after{border:0}.component-image{display:block}
 :host{display:block}
 .field{position:fixed;z-index:10;left:0;right:0;overflow:hidden;background:var(--ui-surface,#e3eee8);color:var(--ui-ink,#172e28);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;font-size:15px;box-sizing:border-box}
 .map-canvas{position:absolute;left:0;right:0;top:0;overflow:hidden}.native{position:absolute;top:0;left:0;width:100%}
@@ -99,3 +100,25 @@
 .regional-trip{width:100%;height:44px;min-height:44px;padding:0 14px;justify-content:flex-start;border-radius:12px;background:var(--ui-soft,#edf3e7);font-size:14px}
 .regional-leaf{width:18px;height:18px;flex:none}.regional-trip .drawn-chevron{margin-left:auto}
 @media(prefers-color-scheme:dark){.regional-leaf{filter:brightness(0) invert(1);opacity:.8}}
+
+/* Native component geometry is independent of page resets and default image baselines. */
+.map-action{position:relative}
+.map-action .action-icon,.map-action .action-spinner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:block;flex:none}
+.map-action .action-spinner{animation:map-action-spin .8s linear infinite}
+@keyframes map-action-spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.preview-locate,.record-locate{display:flex;align-items:center;justify-content:center;padding:0;line-height:normal}
+.locate-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;margin:0}
+.locate-stack .preview-locate-icon{display:block;width:19px;height:19px;flex:none;margin:0}
+.locate-stack .location-signal{position:relative;display:block;flex:none;margin:0}
+.locate-stack .locate-label{display:block;line-height:15px;font-size:11px;text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.map-action .action-spinner{animation:none}}
+
+/* Keep complete years readable without squeezing the bird name off its row. */
+.preview-copy{gap:2px}
+.preview-name{line-height:21px}
+.preview-date{display:block;line-height:14px;font-size:10px;color:var(--ui-muted,#6b8074);font-variant-numeric:tabular-nums;white-space:nowrap}
+.preview-meta{font-size:11px;line-height:16px}
+.record-heading{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.record-name{max-width:100%;line-height:20px}
+.record-date{line-height:14px;font-variant-numeric:tabular-nums}
+.record-copy{gap:3px}

@@ -115,7 +115,7 @@ test('journal subpages reclaim navigation space; editor stage and controls fit w
 });
 test('opening the composer resets retained feed scroll and returning restores main navigation',async t=>{
   const community=require('../.test-build/services/community.js');let loads=0;t.mock.method(community,'api',async()=>{loads++;return {items:[],hasMore:false};});
-  const {p,bar,scroll}=page('community');p.compose();assert.equal(bar.hidden,true);assert.deepEqual(scroll.at(-1),{scrollTop:0,duration:0});p.back();assert.equal(bar.hidden,false);assert.equal(p.data.view,'feed');
+  const {p,bar,scroll}=page('community');p.compose();assert.equal(bar.hidden,true);assert.equal(scroll.at(-1).scrollTop,0);assert.equal(scroll.at(-1).duration,0);assert.equal(typeof scroll.at(-1).fail,'function');p.back();assert.equal(bar.hidden,false);assert.equal(p.data.view,'feed');
   await new Promise(resolve=>setImmediate(resolve));assert.equal(loads,1);p.onUnload();
 });
 test('Canvas packaged image paths stay rooted; a decoded image failure rejects instead of hanging',async t=>{

@@ -7,9 +7,9 @@ export interface MapRecord {
 }
 export type MapRecordView=MapRecord & {speciesName:string;placeName:string;date:string;dateLabel:string;thumb:string;locationLabel:string};
 export function mapRecordView(row:MapRecord):MapRecordView {
-  const date=String(row.date||''),match=/^\d{4}-(\d{2})-(\d{2})$/.exec(date);
+  const date=String(row.date||''),match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   return {...row,speciesName:row.speciesName||'待鉴定',placeName:chinesePlace(row.placeName||''),date,
-    dateLabel:match?Number(match[1])+'月'+Number(match[2])+'日':date||'日期未填',
+    dateLabel:match?match[1]+'年'+Number(match[2])+'月'+Number(match[3])+'日':date||'日期未填',
     // Private observation summaries intentionally contain no public photo URL.
     thumb:row.visibility==='public'&&row.image?imageUrl(row.image):'',
     locationLabel:row.visibility==='private'?'仅自己':row.precisionLabel||'公开区域'};

@@ -39,6 +39,18 @@ export function journalDeckPose(slot:number,offset:number,pitch:number){
   return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
+/** Three visible positions, with offscreen entry/exit nodes so neighboring dots can exchange roles. */
+export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
+  return [-2,-1,0,1,2].map(slot=>{
+    const distance=slot+Math.max(-1,Math.min(1,offset/Math.max(1,pitch))),amount=Math.abs(distance),focus=Math.max(0,1-amount);
+    const scale=amount<=1?1+focus*.5:Math.max(.2,1-(amount-1)*.8),opacity=Math.max(0,Math.min(1,2-amount));
+    const from=[159,180,168],to=[63,150,110],color=from.map((value,i)=>Math.round(value+(to[i]-value)*focus));
+    return {id:'dot'+slot,index:index+slot,available:index+slot>=0&&index+slot<count,visible:amount<1.5,
+      style:`transform:translateX(${distance*22}px);opacity:${opacity}`,
+      dotStyle:`transform:scale(${scale});background:rgb(${color.join(',')})`};
+  });
+}
+
 /** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */
 export function journalThumbnailSize(width:number,height:number,pixelRatio:number){
   const aspect=width>0&&height>0?width/height:.75,dpr=Math.max(1,Math.min(3,pixelRatio||1));

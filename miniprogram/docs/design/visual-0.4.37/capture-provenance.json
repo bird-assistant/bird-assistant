@@ -1,0 +1,17 @@
+{
+  "source": "Current compiled Page controller and checked-in WXML/WXSS. Native map shown schematically.",
+  "photographCredits": "../journal-0.4.27/fixtures/credits.json",
+  "figures": [
+    "carousel-board.png",
+    "map-board.png",
+    "short-cover.png",
+    "dual-screen.png",
+    "trifold.png"
+  ],
+  "motion": [
+    "carousel-controller.mp4",
+    "share-controller.mp4",
+    "delete-controller.mp4"
+  ],
+  "scope": "Fictional fixture journals. Sharing/deletion confirmations are simulated and deletion is cancelled. No user screenshots were committed. Native input, actual file decoding, actual model requests and device performance need acceptance."
+}

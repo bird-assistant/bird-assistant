@@ -2,7 +2,7 @@ import {layout} from '../../services/layout';
 import {personalLayout} from '../../services/personal-layout';
 import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
 import {choosePhoto} from '../../services/media';
-import {navigate} from '../../services/navigation';
+import {navigate,scrollPage} from '../../services/navigation';
 import {freshLayout,Layout,loadPresentation,present,previewLayout,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
@@ -115,7 +115,7 @@ Page({
   undoOrder(){if(!this.data.saving && this.data.previousOrder.length){this.update({...this.data.layout,works:this.data.previousOrder});this.setData({previousOrder:[]});}},
   previewSection(event:Tap){this.setData({previewTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.bookmarksVisible?'bookmarks':'posts'});},
   focus(event:WechatMiniprogram.CustomEvent<{value:number}>){if(!this.data.saving)this.update({...this.data.layout,focus:event.detail.value});},
-  togglePreview(){this.setData({preview:!this.data.preview});wx.pageScrollTo({scrollTop:0,duration:180});},
+  togglePreview(){this.setData({preview:!this.data.preview});scrollPage({scrollTop:0,duration:180});},
   back(){if(this.data.saving)return;if(this.data.preview){this.togglePreview();return;}wx.navigateBack();},
   async save(){
     if(this.data.saving || this.data.picking || !this._owner || this._revision!==sessionRevision())return;

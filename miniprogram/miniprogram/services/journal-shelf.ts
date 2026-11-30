@@ -1,4 +1,5 @@
-import {JournalDocument,journalContent,readJournals,validJournal,uid} from './journal-model';
+import {nativeDeadline} from './native-deadline';
+import {JournalDocument,journalContent,journalFingerprint,readJournals,validJournal,uid} from './journal-model';
 
 export const JOURNAL_PREVIEW_RENDERER='cover-0436';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
@@ -19,10 +20,12 @@ export function readJournalShelf():ShelfRow[]{
 }
 export function updateJournalShelf(document:JournalDocument){
   try{
-    const rows=readJournalShelf(),next=metadata(document);
+    const rows=readJournalShelf(),previous=rows.find(row=>row.id===document.id),before=previous?readJournalPreview(document.id):null;
+    const unchanged=!!before&&journalFingerprint(before)===journalFingerprint(document);
+    const next=unchanged&&previous?{...previous,...metadata(document),revision:previous.revision,thumbnail:previous.thumbnail,thumbnailHeight:previous.thumbnailHeight,thumbnailRenderer:previous.thumbnailRenderer}:metadata(document);
     wx.setStorageSync(previewKey(document.id),journalContent(document));
     wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:[next,...rows.filter(row=>row.id!==document.id)]});
-    discardThumbnail(rows.find(row=>row.id===document.id)?.thumbnail||'');
+    if(!unchanged)discardThumbnail(previous?.thumbnail||'');
   }catch{try{wx.removeStorageSync(JOURNAL_SHELF_KEY);}catch{/* Source content is already safely saved. */}}
 }
 export function removeJournalShelf(id:string){
@@ -51,8 +54,8 @@ export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=64
   const document=journalContent(source),temporary:string[]=[];
   try{for(const image of document.elements.filter(e=>e.type==='photo'&&!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
-    const info=await wx.getImageInfo({src:image.src}),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
-    const result=await wx.compressImage({src:image.src,quality:80,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale))});
+    const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>{wx.getImageInfo({src:image.src,success:resolve,fail:reject});},8000,'预览素材读取超时'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
+    const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>{wx.compressImage({src:image.src,quality:80,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject});},8000,'预览素材准备超时');
     if(result.tempFilePath!==image.src){temporary.push(result.tempFilePath);image.src=result.tempFilePath;}
   }}catch(error){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}throw error;}
   return {document,release(){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}}};

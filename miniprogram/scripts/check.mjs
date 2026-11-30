@@ -3,6 +3,7 @@ import {resolve,dirname,join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertRuntimeSyntax} from './runtime-syntax.mjs';
 import {assertWxmlSyntax} from './wxml-syntax.mjs';
+import {assertNativeWxss} from './native-wxss.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const json=path=>JSON.parse(readFileSync(resolve(root,path),'utf8'));
@@ -30,19 +31,8 @@ for(const route of new Set([...app.pages,...subpages,...templates])){
   for(const name of handlers)assert(new RegExp('\\b'+name+'\\s*\\(').test(source),'Missing handler '+name+' in '+route);
   for(const [,asset] of markup.matchAll(/src="(\/assets\/[^"{}]+)"/g))assert(existsSync(resolve(root,'miniprogram','.'+asset)),'Missing image: '+asset);
 }
-for(const component of ['custom-tab-bar/index','components/app-header/index']){
-  const stylesheet=readFileSync(resolve(root,'miniprogram',component+'.wxss'),'utf8');
-  const blocks=[];
-  for(const match of stylesheet.matchAll(/([^{}]*)[{}]/g)){
-    if(match[0].endsWith('}')){blocks.pop();continue;}
-    const selector=match[1].trim();
-    const atRule=/^@(media\b|keyframes\s)/.test(selector);
-    const valid=blocks.at(-1)==='keyframes'
-      ? selector.split(',').every(part=>/^(?:from|to|\d+(?:\.\d+)?%)$/.test(part.trim()))
-      : atRule||selector.split(',').every(part=>part.trim().startsWith('.'));
-    assert(valid,'Component styles must use class selectors: '+component+' '+selector);
-    blocks.push(selector.startsWith('@keyframes ')?'keyframes':'rule');
-  }
+for(const path of files(resolve(root,'miniprogram'))){
+  if(path.endsWith('.wxss')&&/^(components|custom-tab-bar)\//.test(relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')))assertNativeWxss(readFileSync(path,'utf8'),path);
 }
 function files(path){return readdirSync(path).flatMap(name=>{const full=join(path,name);return statSync(full).isDirectory()?files(full):[full];});}
 for(const path of files(resolve(root,'miniprogram'))){
@@ -61,4 +51,4 @@ if(existsSync(resolve(root,'project.config.json'))){
   const local=json('project.config.json');assert(local.miniprogramRoot==='miniprogram/','Local config points at a different root.');
   assert(existsSync(resolve(root,local.miniprogramRoot,'app.json')),'Local config cannot resolve app.json.');
 }
-process.stdout.write('PASS: routes, config, assets, handlers, strict WXML attributes/expressions/tag balance and service boundaries. DevTools compilation still required.\n');
+process.stdout.write('PASS: routes, config, assets, handlers, strict WXML attributes/expressions/tag balance native component class selectors and service boundaries. DevTools compilation still required.\n');

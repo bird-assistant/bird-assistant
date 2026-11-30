@@ -28,7 +28,13 @@ export function navigate(options:Destination):void{
   wx.navigateTo({...options,fail});
 }
 
+/** Scroll positioning is optional UI work; a detached bridge must not reject into global navigation. */
+export function scrollPage(options:WechatMiniprogram.PageScrollToOption):void{
+  try{const task=wx.pageScrollTo({...options,fail:options.fail||(()=>{})}) as unknown as {catch?:(reject:()=>void)=>unknown}|undefined;task?.catch?.(()=>{});}catch{/* Keep the current content and navigation available. */}
+}
+
 export function resetPageScroll(page: NavigationPage): void {
   syncNavigation(page);
-  wx.nextTick(()=>wx.pageScrollTo({scrollTop:0,duration:0}));
+  const reset=()=>scrollPage({scrollTop:0,duration:0});
+  if(wx.nextTick)wx.nextTick(reset);else reset();
 }

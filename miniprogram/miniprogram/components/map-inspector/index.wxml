@@ -1,24 +1,24 @@
 <scroll-view scroll-y enhanced bounces="{{false}}" class="inspector-scroll" style="height:{{paneHeight}}px" catchtouchmove="hold">
   <view class="inspector-body">
     <view wx:if="{{busy}}" class="inspector-status">正在加载资料…</view>
-    <view wx:if="{{error}}" class="inspector-status">{{error}}<button class="inspector-control" bindtap="load">重新加载</button></view>
+    <view wx:if="{{error}}" class="inspector-status">{{error}}<button class="component-button inspector-control" bindtap="load">重新加载</button></view>
     <block wx:if="{{record}}">
       <block wx:if="{{screen === 'species'}}">
         <guide-card variant="map" bird-id="{{recordId}}" profile="{{record}}" photo-only photo-max-height="{{paneHeight * .43}}" hide-heading/>
         <view class="inspector-heading"><text class="inspector-title">{{record.name || record.english}}</text><text class="inspector-latin">{{record.scientific}}</text><text class="inspector-muted">{{record.english}} · {{record.family}}</text></view>
-        <view class="inspector-tabs"><button data-tab="identity" bindtap="changeTab" class="inspector-control inspector-tab {{tab === 'identity' ? 'selected' : ''}}">认识它</button><button data-tab="places" bindtap="changeTab" class="inspector-control inspector-tab {{tab === 'places' ? 'selected' : ''}}">出现地点</button><button class="inspector-control inspector-tab" bindtap="fullPage">更多资料 ›</button></view>
+        <view class="inspector-tabs"><button data-tab="identity" bindtap="changeTab" class="component-button inspector-control inspector-tab {{tab === 'identity' ? 'selected' : ''}}">认识它</button><button data-tab="places" bindtap="changeTab" class="component-button inspector-control inspector-tab {{tab === 'places' ? 'selected' : ''}}">出现地点</button><button class="component-button inspector-control inspector-tab" bindtap="fullPage">更多资料 ›</button></view>
         <guide-card wx:if="{{tab === 'identity'}}" variant="map" bird-id="{{recordId}}" profile="{{record}}" facts-only hide-heading/>
-        <block wx:else><view wx:if="{{!places.length}}" class="inspector-status">暂无已加载的公开出现地点。</view><button wx:for="{{places}}" wx:key="id" class="inspector-control inspector-place" data-index="{{index}}" bindtap="locatePlace"><text>{{item.placeName || '公开观察位置'}}</text><text class="inspector-muted">{{item.latest}} · {{item.records || item.count || 0}} 条　定位 ›</text></button></block>
+        <block wx:else><view wx:if="{{!places.length}}" class="inspector-status">暂无已加载的公开出现地点。</view><button wx:for="{{places}}" wx:key="id" class="component-button inspector-control inspector-place" data-index="{{index}}" bindtap="locatePlace"><text>{{item.placeName || '公开观察位置'}}</text><text class="inspector-muted">{{item.latest}} · {{item.records || item.count || 0}} 条　定位 ›</text></button></block>
       </block>
       <block wx:else>
         <view class="inspector-author"><view class="inspector-avatar">羽</view><view><text>{{record.publicName || record.source || '鸟友'}}</text><text class="inspector-muted">{{record.date}} · {{record.visibility === 'private' ? '私人观察' : '公开观察'}}</text></view></view>
         <photo-card wx:if="{{photo}}" variant="map" src="{{photo}}" width="{{photoWidth}}" height="{{photoHeight}}" file-info="{{photoInfo}}" bindloaded="photoLoaded" bindfailed="photoFailed" can-save="{{record.visibility === 'public'}}" bindsave="savePhoto"/>
         <view wx:elif="{{photoLoading}}" class="inspector-status">正在读取观察照片…</view>
-        <view wx:elif="{{photoError}}" class="inspector-status">{{photoError}}<button class="inspector-control" bindtap="readPhoto">重新加载照片</button></view>
+        <view wx:elif="{{photoError}}" class="inspector-status">{{photoError}}<button class="component-button inspector-control" bindtap="readPhoto">重新加载照片</button></view>
         <view class="inspector-heading"><text class="inspector-title">{{record.title || record.speciesName || '观察记录'}}</text><text class="inspector-copy">{{record.body || record.note}}</text></view>
         <view class="inspector-facts"><view>{{record.date || '日期未注明'}}</view><view>{{record.placeName || record.place || record.precisionLabel || '地点未注明'}}</view></view>
-        <view class="inspector-actions"><button class="inspector-control" wx:if="{{record.displayLocation || record.ownedSighting}}" bindtap="locate">在地图中定位</button><button wx:if="{{record.speciesId || record.species}}" class="inspector-control inspector-action primary" bindtap="openSpecies">查看鸟种</button></view>
-        <button class="inspector-control inspector-link" wx:if="{{record.sourceUrl}}" bindtap="copySource">{{record.source || '原始记录'}} · 来源 ↗</button><button class="inspector-control inspector-link" bindtap="fullPage">打开完整详情 ›</button>
+        <view class="inspector-actions"><button class="component-button inspector-control" wx:if="{{record.displayLocation || record.ownedSighting}}" bindtap="locate">在地图中定位</button><button wx:if="{{record.speciesId || record.species}}" class="component-button inspector-control inspector-action primary" bindtap="openSpecies">查看鸟种</button></view>
+        <button class="component-button inspector-control inspector-link" wx:if="{{record.sourceUrl}}" bindtap="copySource">{{record.source || '原始记录'}} · 来源 ↗</button><button class="component-button inspector-control inspector-link" bindtap="fullPage">打开完整详情 ›</button>
       </block>
     </block>
   </view>

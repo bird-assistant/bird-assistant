@@ -1,0 +1,41 @@
+/* The recorded-bird catalogue only: this stylesheet ships with the field subpackage. */
+.hub.guide-library{padding-left:16px;padding-right:16px}
+.hub.guide-library .atlas-cover{height:126px;border-radius:16px}
+.hub.guide-library .atlas-cover-type{padding:19px 18px}
+.hub.guide-library .atlas-cover-type>view{font-family:"Noto Serif CJK SC","Songti SC",serif;font-size:27px;line-height:1.3;letter-spacing:1px;margin:0 0 9px}
+.hub.guide-library .atlas-cover-type>text{font-size:11px;line-height:18px;letter-spacing:0}
+.hub.guide-library .atlas-cover-type .atlas-scope{font-size:10px;margin-top:4px;opacity:.9}
+.hub.guide-library .atlas-find{min-height:46px;height:46px;margin:14px 0 10px;padding:0 12px;gap:9px;overflow:hidden}
+.hub.guide-library .atlas-find>image{width:18px;height:18px;flex:none}
+.hub.guide-library .atlas-find>input{height:44px;min-height:44px;line-height:44px;border:0;border-radius:0;padding:0;background:transparent;margin:0;width:0;font-size:13px}
+.hub.guide-library .atlas-find>button{width:30px;min-height:36px;flex:none;padding:6px;margin:0}
+.hub.guide-library .atlas-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px;padding:4px;gap:4px}
+.hub.guide-library .atlas-tabs>button{width:100%;min-width:0;min-height:36px;font-size:12px;line-height:20px;padding:8px 2px;white-space:nowrap}
+.hub.guide-library .atlas-layout{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:start}
+.hub.guide-library .atlas-main{min-width:0;width:100%}
+.hub.guide-library .atlas-main>view{margin:0 0 16px;background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#e2eae3);border-radius:14px;overflow:hidden}
+.hub.guide-library .atlas-order{padding:13px 12px 11px;border-radius:0;border:0;background:var(--ui-soft,#edf4ec)}
+.hub.guide-library .atlas-order>text:first-child{font-family:"Noto Serif CJK SC","Songti SC",serif;font-size:20px;line-height:28px;font-weight:600}
+.hub.guide-library .atlas-order>text+text{font-size:10px;line-height:16px;overflow-wrap:anywhere}
+.hub.guide-library .atlas-section{margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.hub.guide-library .atlas-family{width:100%;padding:13px 12px;gap:10px;border-radius:0;border:0;border-top:1px solid var(--ui-line,#e4ece5);align-items:center}
+.hub.guide-library .atlas-family>view:first-child{flex:1;min-width:0}
+.hub.guide-library .atlas-family-name{font:600 16px/24px "Noto Serif CJK SC","Songti SC",serif}
+.hub.guide-library .atlas-latin{font:italic 11px/17px Georgia,serif;overflow-wrap:anywhere}
+.hub.guide-library .atlas-sample{font-size:10px;line-height:17px;margin-top:4px;color:var(--ui-muted,#6d8176)}
+.hub.guide-library .atlas-family-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;font-size:10px;line-height:16px}
+.atlas-family-meta .family-chevron{width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin:1px 2px 3px}
+.atlas-family-meta .family-chevron-open{transform:rotate(225deg)}
+.hub.guide-library .atlas-bird{padding:11px 12px;gap:9px;border:0;border-top:1px solid var(--ui-line,#edf1ed);align-items:flex-start}
+.hub.guide-library .atlas-thumb{width:42px;height:48px;border-radius:8px}
+.hub.guide-library .atlas-names>text:first-child{font-family:inherit;font-size:13px;line-height:20px;font-weight:600}
+.hub.guide-library .atlas-names>text:nth-child(2){font-size:10px;line-height:16px}
+.hub.guide-library .atlas-names .atlas-credit{font-size:8px;line-height:13px;overflow-wrap:anywhere;margin-top:3px}
+.hub.guide-library .atlas-count{font-size:9px;line-height:20px;white-space:nowrap}
+.hub.guide-library .atlas-rail{position:sticky;width:56px;min-width:0;max-height:none;box-sizing:border-box;border:1px solid var(--ui-line,#dfe8e1);border-radius:12px;background:var(--ui-surface,#f8faf6);overflow:hidden}
+.hub.guide-library .atlas-rail button{width:100%;min-height:38px;line-height:18px;padding:10px 2px;margin:0;font-size:10px;white-space:normal;border:0;border-radius:0}
+.hub.guide-library .atlas-rail .active{border-radius:9px;background:#305d48;color:white}
+.hub.guide-library .atlas-source{font-size:9px;line-height:18px;margin:0;padding:0 0 16px}
+.hub.guide-library .atlas-layout.atlas-flat{grid-template-columns:minmax(0,1fr)}
+@media(max-width:330px){.hub.guide-library{padding-left:12px;padding-right:12px}.hub.guide-library .atlas-cover{height:116px}.hub.guide-library .atlas-cover-type{padding:16px}.hub.guide-library .atlas-cover-type>view{font-size:25px}.hub.guide-library .atlas-layout{grid-template-columns:minmax(0,1fr) 48px;gap:8px}.hub.guide-library .atlas-rail{width:48px}.hub.guide-library .atlas-family{padding:11px 10px;gap:6px}.hub.guide-library .atlas-order{padding:11px 10px}.hub.guide-library .atlas-tabs>button{font-size:11px}.hub.guide-library .atlas-bird{flex-wrap:wrap;padding:10px;gap:7px}.hub.guide-library .atlas-count{margin-left:auto}.hub.guide-library .atlas-thumb{width:36px;height:42px}}
+@media(min-width:680px){.hub.guide-library{max-width:860px;margin-left:auto;margin-right:auto}.hub.guide-library .atlas-layout{grid-template-columns:minmax(0,1fr) 86px;gap:20px}.hub.guide-library .atlas-rail{width:86px}.hub.guide-library .atlas-rail button{font-size:12px}.hub.guide-library .atlas-family{padding:16px 20px}.hub.guide-library .atlas-bird{padding:14px 20px}.hub.guide-library .atlas-thumb{width:54px;height:58px}.hub.guide-library .atlas-names>text:first-child{font-size:15px}}

@@ -77,3 +77,10 @@ page{background:var(--ui-surface,#fff)}.social{max-width:1000px;padding:20px 18p
 .social-thread .chat-tools{display:block;max-height:230px;overflow:visible}.social-thread .chat-tools>.tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.social-thread .tool-grid>button{height:66px;min-height:66px;padding:8px 2px;margin:0;gap:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px}.social-thread .chat-tools .choices-list{max-height:132px;margin-top:7px}
 
 .chat-system-line{margin:9px 18px;padding:4px 6px;text-align:center;color:#718176;font-size:11px;line-height:19px;overflow-wrap:anywhere}.group-name-editor{display:flex;align-items:center;gap:8px;margin:10px 0}.group-name-editor>input{flex:1;min-width:0;margin:0}.group-name-editor>button{flex:none;min-height:36px;margin:0;padding:7px 10px;font-size:12px}
+
+.social-inbox .inbox-tabs{position:relative;isolation:isolate}
+.inbox-tab-indicator{position:absolute;top:3px;bottom:3px;border-radius:10px;background:var(--ui-surface,#fff);box-shadow:0 1px 5px #35543e0a;transition:left .28s cubic-bezier(.18,.85,.26,1.18),width .28s cubic-bezier(.18,.85,.26,1.18);pointer-events:none;z-index:0}
+.social-inbox .inbox-tabs>button{position:relative;z-index:1;background:transparent;box-shadow:none}
+.social-inbox .inbox-tabs>.inbox-tab-on{background:transparent;box-shadow:none}
+@media(prefers-color-scheme:dark){.inbox-tab-indicator{background:#304d38}}
+@media(prefers-reduced-motion:reduce){.inbox-tab-indicator{transition:none}}

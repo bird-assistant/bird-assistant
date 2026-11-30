@@ -1,3 +1,4 @@
+@import "../../styles/native-fields.wxss";
 @import "../../styles/sheet-grab.wxss";
 .component-button{box-sizing:border-box;min-width:0;margin:0}.component-button::after{border:0}.component-image{display:block}
 :host{display:block}
@@ -88,23 +89,7 @@
 
 @media(prefers-color-scheme:dark){.action-icon,.inspector-header-icon,.search-icon{filter:brightness(0) invert(1);opacity:.8}}
 
-.map-dock.regional-dock{left:14px;right:14px;bottom:24px;display:flex;flex-direction:column;gap:8px}
-.regional-summary,.regional-trip{box-sizing:border-box;display:flex;align-items:center;border:1px solid var(--ui-line,#dce5d7);box-shadow:0 4px 16px #253c3418}
-.regional-summary{height:72px;padding:0 14px;border-radius:17px;background:var(--ui-surface,#fffef9)}
-.regional-records,.regional-trip{margin:0;gap:12px;color:var(--ui-ink,#285b49);line-height:1.4;text-align:left}
-.regional-records{flex:1;display:flex;align-items:center;min-width:0;height:100%;padding:0;border:0;background:transparent}
-.regional-records::after,.regional-trip::after{border:0}
-.regional-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.regional-title,.regional-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.regional-title{font-size:16px;font-weight:600}.regional-meta{color:var(--ui-muted,#71816b);font-size:12px}
-.regional-count{flex:none;font-size:20px;font-weight:600}
-.regional-trip{width:100%;height:44px;min-height:44px;padding:0 14px;justify-content:flex-start;border-radius:12px;background:var(--ui-soft,#edf3e7);font-size:14px}
-.regional-leaf{width:18px;height:18px;flex:none}.regional-trip .drawn-chevron{margin-left:auto}
-@media(prefers-color-scheme:dark){.regional-leaf{filter:brightness(0) invert(1);opacity:.8}}
-
-/* Native component geometry is independent of page resets and default image baselines. */
-.map-action{position:relative}
-.map-action .action-icon,.map-action .action-spinner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:block;flex:none}
+.map-action .action-spinner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:block;flex:none}
 .map-action .action-spinner{animation:map-action-spin .8s linear infinite}
 @keyframes map-action-spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .preview-locate,.record-locate{display:flex;align-items:center;justify-content:center;padding:0;line-height:normal}
@@ -125,3 +110,21 @@
 .record-copy{gap:3px}
 
 .record-locate-icon{display:block;width:19px;height:19px;flex:none;object-fit:contain}
+
+/* 0.4.40: restore the photo preview; a grab strip never takes a header column. */
+.sheet-header>.sheet-grab{position:absolute;left:0;right:0;top:0;height:18px;min-height:18px;margin:0}
+.summary-head>.preview-grab{height:16px;min-height:16px;margin:0}
+.sheet-header .sheet-grab-mark,.summary-head .sheet-grab-mark{width:32px;height:4px}
+.record-focused{box-shadow:none}
+.record-focused .record-main{padding-left:0}
+.locate-signal{position:relative;width:21px;height:21px;display:flex;align-items:center;justify-content:center;flex:none}
+.locate-ripple{position:absolute;inset:1px;border:1px solid currentColor;border-radius:50%;opacity:0;pointer-events:none}
+.locate-active .locate-ripple{animation:row-locate-ripple 1.2s ease-out 3}
+.locate-active .locate-ripple-late{animation-delay:.35s}
+@keyframes row-locate-ripple{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+@media(prefers-reduced-motion:reduce){.locate-active .locate-ripple{animation:none}}
+
+.locate-active.locate-pulse-again .locate-ripple{animation-name:row-locate-ripple-again}
+@keyframes row-locate-ripple-again{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+
+.field-compact .sheet-header>.sheet-grab{height:12px;min-height:12px}

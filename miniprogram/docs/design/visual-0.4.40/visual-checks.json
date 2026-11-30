@@ -1,0 +1,314 @@
+{
+  "scope": "Capture the requested repairs from current source; fixtures are fictional, not native WeChat.",
+  "cases": [
+    {
+      "state": "mapBHome",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": {
+        "x": 18,
+        "y": 642,
+        "width": 329,
+        "height": 70
+      },
+      "title": null,
+      "fields": [
+        {
+          "tag": "INPUT",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "fontSize": "15px",
+          "lineHeight": "normal",
+          "placeholderFontSize": "15px"
+        }
+      ],
+      "failedImages": []
+    },
+    {
+      "state": "mapBRecords",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": {
+        "x": 16,
+        "y": 465,
+        "width": 102,
+        "height": 23.796875
+      },
+      "fields": [
+        {
+          "tag": "INPUT",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "fontSize": "15px",
+          "lineHeight": "normal",
+          "placeholderFontSize": "15px"
+        }
+      ],
+      "failedImages": []
+    },
+    {
+      "state": "journalArmed",
+      "deckVisible": true,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "journalUpEarly",
+      "deckVisible": true,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": {
+        "x": 0,
+        "y": 120,
+        "width": 365,
+        "height": 80
+      },
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "journalUp",
+      "deckVisible": false,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": {
+        "x": 0,
+        "y": 120,
+        "width": 365,
+        "height": 80
+      },
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "journalDelete",
+      "deckVisible": true,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "journalShare",
+      "deckVisible": true,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": null,
+      "share": {
+        "x": 0,
+        "y": 288,
+        "width": 365,
+        "height": 526
+      },
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "journalShareGesture",
+      "deckVisible": false,
+      "deck": {
+        "x": 0,
+        "y": 188,
+        "width": 365,
+        "height": 414
+      },
+      "fog": null,
+      "share": {
+        "x": 0,
+        "y": 288,
+        "width": 365,
+        "height": 526
+      },
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "birdLibrary",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [
+        {
+          "tag": "INPUT",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "fontSize": "13px",
+          "lineHeight": "normal",
+          "placeholderFontSize": "13px"
+        }
+      ],
+      "failedImages": []
+    },
+    {
+      "state": "birdSaved",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [
+        {
+          "tag": "INPUT",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "fontSize": "13px",
+          "lineHeight": "normal",
+          "placeholderFontSize": "13px"
+        }
+      ],
+      "failedImages": []
+    },
+    {
+      "state": "inbox",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "inboxActivity",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "personalHome",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "personalCalendarOther",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "forum",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [],
+      "failedImages": []
+    },
+    {
+      "state": "compose",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [
+        {
+          "tag": "INPUT",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "fontSize": "18px",
+          "lineHeight": "normal",
+          "placeholderFontSize": "18px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "paddingTop": "12px",
+          "paddingBottom": "16px",
+          "fontSize": "14px",
+          "lineHeight": "25.9px",
+          "placeholderFontSize": "14px"
+        }
+      ],
+      "failedImages": []
+    },
+    {
+      "state": "postPhoto",
+      "deckVisible": false,
+      "deck": null,
+      "fog": null,
+      "share": null,
+      "preview": null,
+      "title": null,
+      "fields": [
+        {
+          "tag": "TEXTAREA",
+          "paddingTop": "12px",
+          "paddingBottom": "12px",
+          "fontSize": "14px",
+          "lineHeight": "25.9px",
+          "placeholderFontSize": "14px"
+        }
+      ],
+      "failedImages": []
+    }
+  ]
+}

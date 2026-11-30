@@ -1,10 +1,13 @@
+import {refreshAttention,watchAttention} from '../services/notification-badges';
+const attentionWatchers=new WeakMap<object,{dispose:()=>void;timer:ReturnType<typeof setTimeout>|null}>();
 import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
 
 Component({
-  data: { hidden: false, selected: 0, pulse: -1, tabs: TABS },
+  data: { profileAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
   lifetimes: {
     attached() {
+      attentionWatchers.set(this,{dispose:watchAttention(value=>{if(this.data.profileAttention!==value.any)this.setData({profileAttention:value.any});}),timer:null});this.resumeAttention();
       const pages = getCurrentPages();
       const current = pages[pages.length - 1];
       if (current) {
@@ -12,9 +15,14 @@ Component({
         this.setData({ selected: Math.max(0, index), hidden: !!current.data.focusedPage });
         playTabArrival(this, index);
       }
-    }
+    },
+    detached(){this.pauseAttention();attentionWatchers.get(this)?.dispose();attentionWatchers.delete(this);}
   },
+  pageLifetimes:{show(){this.resumeAttention();},hide(){this.pauseAttention();}},
   methods: {
+    refreshNotifications(){void refreshAttention();},
+    resumeAttention(){this.pauseAttention();this.refreshNotifications();const watch=attentionWatchers.get(this);if(watch)watch.timer=setTimeout(()=>this.resumeAttention(),60000);},
+    pauseAttention(){const watch=attentionWatchers.get(this);if(watch?.timer){clearTimeout(watch.timer);watch.timer=null;}},
     pulseTab(index: number) {
       if (this.data.pulse === index) {
         this.setData({ pulse: -1 }, () => this.setData({ pulse: index }));

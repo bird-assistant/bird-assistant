@@ -17,3 +17,6 @@
 @media(prefers-color-scheme:dark){.tab-shell,.map-tabs{background:#14261e;border-color:#2e4536}.map-tabs .tab,.tab{color:#9fb599}.selected,.map-tabs .selected{color:#d1e6c5}.tab-icon{filter:brightness(0) invert(1);opacity:.65}.selected .tab-icon{opacity:1}.orb,.map-tabs .orb{border-color:#14261e;background:#38794f}}
 
 .orb .scan-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;flex:none;margin:0}
+
+.tab-attention{position:absolute;left:calc(50% + 7px);top:4px;width:7px;height:7px;border-radius:50%;background:#d7524b;box-shadow:0 0 0 2px var(--ui-surface,#fffef9);pointer-events:none}
+.profile-tab{position:relative}

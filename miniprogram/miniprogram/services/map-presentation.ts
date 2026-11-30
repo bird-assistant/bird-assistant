@@ -2,14 +2,13 @@
 export function mapPanes(width:number,height:number){
   const fieldHeight=Math.max(0,Math.floor(height)),wide=width>=680&&fieldHeight>=320,compact=!wide&&fieldHeight<420,tiny=fieldHeight<260,short=fieldHeight<520;
   const toolbarHeight=tiny?44:compact?60:104,mapHeight=fieldHeight;
-  const stackedDock=!wide&&!compact;
-  const dockHeight=Math.min(fieldHeight,stackedDock?148:compact?(fieldHeight<300?44:64):156),creditReserve=0;
+  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):156),creditReserve=0;
   // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
   const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
   const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;
   const sheetHeight=tiny?Math.max(0,fieldHeight-54):wide?Math.max(0,fieldHeight-16):Math.min(340,Math.floor(fieldHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
-  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,stackedDock,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
+  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
     drawerWidth,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
 }

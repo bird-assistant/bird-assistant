@@ -2,6 +2,13 @@ export const PAPER_HOLD_MS=1000;
 export const PAPER_HOLD_SLOP=10;
 export type PaperAction=''|'share'|'delete';
 
+/** A shallow fog core starts below the title; its lower blend is independent of card size. */
+export function paperCloudBounds(header:number,headingBottom:number,controlsBottom:number,cardTop:number,tiny=false){
+  const top=Math.max(header,headingBottom||header);
+  const core=top+Math.min(tiny?38:72,Math.max(tiny?24:52,Math.min((controlsBottom||top+38)+14,(cardTop||top+72)-4)-top));
+  return {top,bottom:core,height:core+(tiny?16:28)-top};
+}
+
 /** Intent follows finger travel; the visual paper follows with resistance. */
 export function paperDrag(dx:number,dy:number,viewport=900){
   if(![dx,dy,viewport].every(Number.isFinite))return {cancel:true,action:'' as PaperAction,progress:0,down:false,up:false,style:''};
@@ -24,24 +31,27 @@ export function paperCloudOpacity(origin:number,height:number,width:number,trave
 /** The complete rotated cover fits inside the measured fog at the drag's hard stop. */
 export function paperSharePose(progress:number,origin:number,width:number,height:number,top:number,bottom:number,departing=false){
   const p=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
-  const h=Math.max(1,height),w=Math.max(1,width),space=Math.max(1,bottom-top-24),endAngle=(departing?12:8)*Math.PI/180;
-  const endScale=Math.max(.001,Math.min(departing?.08:.32,space/(h*Math.cos(endAngle)+w*Math.sin(endAngle))));
-  const endTop=(h*.6*Math.cos(endAngle)+w*.5*Math.sin(endAngle))*endScale;
-  const occupied=(h*Math.cos(endAngle)+w*Math.sin(endAngle))*endScale;
-  const travel=top+12+(bottom-top-24-occupied)/2+endTop-origin,angle=p*(departing?12:8)*Math.PI/180;
+  const h=Math.max(1,height),w=Math.max(1,width),margin=Math.min(10,Math.max(0,(bottom-top-2)/2));
+  // This envelope includes perspective enlargement of the nearer bottom edge.
+  const projection=1.25,space=Math.max(1,bottom-top-margin*2),endAngle=(departing?14:10)*Math.PI/180;
+  const endScale=Math.max(.0001,Math.min(departing?.055:.22,space/((h*Math.cos(endAngle)+w*Math.sin(endAngle))*projection)));
+  const endTop=(h*.6*Math.cos(endAngle)+w*.5*Math.sin(endAngle))*endScale*projection;
+  const occupied=(h*Math.cos(endAngle)+w*Math.sin(endAngle))*endScale*projection;
+  const travel=top+margin+(space-occupied)/2+endTop-origin,angle=p*(departing?14:10)*Math.PI/180;
   const scale=(1-p)+endScale*p,y=travel*p;
-  const upper=origin+y-(h*.6*Math.cos(angle)+w*.5*Math.sin(angle))*scale;
-  const lower=origin+y+(h*.4*Math.cos(angle)+w*.5*Math.sin(angle))*scale;
-  const approach=Math.max(16,Math.min(64,origin-h*.6-bottom));
-  const fog=p?Math.max(0,Math.min(1,(approach-(upper-bottom))/Math.max(1,approach-16))):0;
-  return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) rotate(${-p*(departing?12:8)}deg) scale(${scale});opacity:${departing?0:Math.max(0,1-Math.max(0,(p-.88)/.12))}`};
+  const upper=origin+y-(h*.6*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
+  const lower=origin+y+(h*.4*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
+  // Arming or a small finger tremor never reveals an opaque fog bank.
+  const reveal=Math.max(0,Math.min(1,(p-.06)/.52)),fog=reveal*reveal*(3-2*reveal);
+  const concealed=p>=.58&&upper>=top-1e-7&&lower<=bottom+1e-7;
+  return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) perspective(880px) rotateX(${p*(departing?60:48)}deg) rotate(${-p*(departing?14:10)}deg) scale(${scale});opacity:${departing||concealed?0:1}`};
 }
 
 /** The paper's transform origin arrives at the measured bin mouth before it becomes ready. */
 export function paperDeletePose(progress:number,x:number,y:number,width=0,height=0,departing=false){
   const p=Math.max(0,Math.min(1,progress));
-  const angle=2.8*Math.PI/180,contact=(height*.4*Math.cos(angle)+width*.5*Math.sin(angle))*.54;
-  return `transform:translateX(${x*p}px) translateY(${(y-(departing?0:contact))*p}px) rotate(${p*(departing?12:2.8)}deg) scale(${departing?.08:1-p*.46});opacity:1`;
+  const angle=10*Math.PI/180,contact=(height*.4*Math.cos(angle)+width*.5*Math.sin(angle))*.34;
+  return `transform:translateX(${x*p}px) translateY(${(y-(departing?0:contact))*p}px) perspective(880px) rotateX(${-p*(departing?50:30)}deg) rotate(${p*(departing?18:10)}deg) scale(${departing?.055:1-p*.66});opacity:1`;
 }
 
 /** Sample once when armed, not on a frame timer; each bird has its own position and appearance phase. */

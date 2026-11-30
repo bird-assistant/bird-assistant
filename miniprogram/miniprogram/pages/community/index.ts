@@ -52,6 +52,7 @@ Page({
   _writingBrief:null as ReturnType<typeof postWritingBrief>|null,
   onShow(){this._visible=true;const target=takeForumTab(),queuedDraft=takePostDraft();if(target){this.setData({view:'feed'});this.switchFeed({currentTarget:{dataset:{tab:target}}} as unknown as WechatMiniprogram.TouchEvent);}else if(queuedDraft)this.loadDraft(queuedDraft);this.refreshDrafts();this.resizeFeed();selectTab(this,3);if(this.data.view==='feed')void this.loadFeed();},
   async onPullDownRefresh(){try{if(this.data.view==='feed')await this.loadFeed(false,true);}finally{wx.stopPullDownRefresh?.();}},
+  openMessages(){hub('inbox');},
   onReachBottom(){if(this.data.view==='feed'&&this.data.more)void this.loadFeed(true);},
   async loadFeed(append=false,force=false){
     if(this.data.feedLoading&&!force)return;

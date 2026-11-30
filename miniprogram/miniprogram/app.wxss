@@ -1,3 +1,4 @@
+@import "styles/native-fields.wxss";
 @import "styles/sheet-grab.wxss";
 page{background:var(--ui-surface,#fafbf5);color:var(--ui-ink,#253c34);font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:14px;line-height:1.6}
 view,text,image,button,input,textarea{box-sizing:border-box}

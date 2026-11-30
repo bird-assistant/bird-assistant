@@ -156,3 +156,8 @@ page{background:var(--ui-surface,#fff)}
 @media(prefers-color-scheme:dark){.observation-calendar .month-panel::before,.observation-calendar .daily-checkin::before{background:rgba(25,44,33,.88)}.observation-calendar .month-grid>button{color:#dfebdd}.observation-calendar .month-grid>button[disabled]{color:#b3c4b6}.observation-calendar .month-head>text,.observation-calendar .checkin-quiz>view>text{color:#dfebdd}.observation-calendar .checkin-quiz>view>text+text{color:#adc1b0}}
 
 .personal-home-wide{padding-bottom:0}
+
+/* The two mask halves overlap in the middle, never along a punched edge. */
+.profile-passport{-webkit-mask-image:radial-gradient(circle at 0 50%,transparent 7px,#000 7.5px),radial-gradient(circle at 100% 50%,transparent 7px,#000 7.5px);mask-image:radial-gradient(circle at 0 50%,transparent 7px,#000 7.5px),radial-gradient(circle at 100% 50%,transparent 7px,#000 7.5px);-webkit-mask-size:51% 100%,51% 100%;mask-size:51% 100%,51% 100%;-webkit-mask-position:left top,right top;mask-position:left top,right top;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-over;mask-composite:add}
+.personal-page .calendar-streak-actions .share-export-icon{width:17px;height:17px;flex:none;margin:0}
+@media(prefers-color-scheme:dark){.share-export-icon{filter:brightness(0) invert(1);opacity:.85}}

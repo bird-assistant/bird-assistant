@@ -32,16 +32,16 @@ test('a short hold does not arm sharing or deletion; one second does',t=>{
  p.deckTouchStart({touches:[{clientX:190,clientY:400}],currentTarget:{dataset:{id:'keep'}}});
  t.mock.timers.tick(999);assert.equal(p.data.paperArmedId,'');t.mock.timers.tick(1);assert.equal(p.data.paperArmedId,'keep');assert.equal(p.data.paperPhase,'armed');
 });
-test('home sharing keeps the paper hidden until dismissal, then restores it through the return phase',t=>{
+test('swipe sharing keeps the paper hidden until dismissal, then restores it through the return phase',t=>{
  const p=page(t),doc=model.makeJournal([],'Keep my journal');p.data.doc=doc;p.data.view='home';
- p.shareJournal({currentTarget:{dataset:{id:doc.id}}});assert.equal(p.data.shareOpen,true);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,doc.id);
+ p.shareJournal({currentTarget:{dataset:{id:doc.id}}},true);assert.equal(p.data.shareOpen,true);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,doc.id);
  p.onResize();assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,doc.id);t.mock.timers.tick(2000);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.doc.id,doc.id);
  p.closeShare();assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(339);assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(1);assert.equal(p.data.paperPhase,'');assert.equal(p.data.paperVisualId,'');
 });
 test('deletion keeps a readable paper until its bottom edge reaches the measured mouth, then shrinks into it',()=>{
- const pose=paperDeletePose(1,-87,294,280,400),angle=2.8*Math.PI/180,foot=(400*.4*Math.cos(angle)+280*.5*Math.sin(angle))*.54;
- const dy=Number(pose.match(/translateY\(([^)]+)px\)/)[1]);assert.ok(Math.abs(dy+foot-294)<1e-8);assert.match(pose,/scale\(0.54\)/);assert.match(pose,/rotate\(2.8deg\)/);
- assert.match(paperDeletePose(1,-87,294,280,400,true),/translateX\(-87px\) translateY\(294px\) rotate\(12deg\) scale\(0.08\)/);
+ const pose=paperDeletePose(1,-87,294,280,400),angle=10*Math.PI/180,foot=(400*.4*Math.cos(angle)+280*.5*Math.sin(angle))*.34;
+ const dy=Number(pose.match(/translateY\(([^)]+)px\)/)[1]);assert.ok(Math.abs(dy+foot-294)<1e-8);assert.ok(Math.abs(Number(pose.match(/scale\(([^)]+)\)/)[1])-.34)<1e-8);assert.match(pose,/rotate\(10deg\)/);
+ assert.match(paperDeletePose(1,-87,294,280,400,true),/translateX\(-87px\) translateY\(294px\) perspective\(880px\) rotateX\(-50deg\) rotate\(18deg\) scale\(0.055\)/);
  assert.match(paperDeletePose(0,-87,294),/translateX\(0px\) translateY\(0px\)/);
 });
 test('bin geometry is read after the armed view renders, and its actual mouth determines both landing axes',t=>{

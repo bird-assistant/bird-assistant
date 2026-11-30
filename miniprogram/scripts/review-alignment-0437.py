@@ -45,6 +45,7 @@ async def main():
                         for(let i=0;i<buttons.length;i++)for(let j=i+1;j<buttons.length;j++){const x=rect(buttons[i]),y=rect(buttons[j]);if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1)errors.push('Overlapping buttons in '+host.className);}
                       }
                       if(document.documentElement.scrollWidth>innerWidth+2)errors.push('Horizontal page overflow');
+                      const attention=document.querySelector('.tab-attention');if(attention&&visible(attention)){const owner=attention.closest('button'),icon=owner?.querySelector('.tab-icon'),d=rect(attention),t=rect(owner),i=icon?rect(icon):null;if(!i||d.left<t.left||d.right>t.right||d.top<t.top||cx(d)<=cx(i)||d.top>=cy(i))errors.push('Profile attention dot is detached from My icon');}
                       for(const selector of ['.header','.library-side','.choice-panel','.calendar-panel','.color-dialog','.journal-share'])for(const e of document.querySelectorAll(selector)){
                         if(!visible(e)||withinScroll(e))continue;const b=rect(e);if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>innerHeight+1)errors.push(selector+' outside available window');
                         if(['.header','.library-side'].includes(selector)&&e.scrollHeight>e.clientHeight+1)errors.push(selector+' exceeds fixed height');

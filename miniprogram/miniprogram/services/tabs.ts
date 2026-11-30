@@ -36,6 +36,7 @@ export function syncNavigation(page: NavigationPage): void {
 export function selectTab(page: NavigationPage, selected: number): void {
   const bar = page.getTabBar?.();
   bar?.setData({ selected });
+  bar?.refreshNotifications?.();
   syncNavigation(page);
   playTabArrival(bar, selected);
 }

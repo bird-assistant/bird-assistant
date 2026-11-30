@@ -68,19 +68,19 @@
       </view>
       <view wx:elif="{{mediaKind === 'video' || isSample}}" class="media-help">{{isSample ? '示例素材仅供体验，不会上传识别。' : '视频可以私人保留和预览，暂不参与照片识别。'}}</view><view wx:else class="review-awaiting"><text>这份素材尚未识别</text><text>可以先补充观察笔记，也可以在上方选择识别范围。</text></view>
       <button wx:if="{{mediaKind !== 'video' && !isSample && analysis}}" class="quiet wide reanalyse-current" bindtap="reanalyseCurrent" disabled="{{analyzing || batching || busy}}" loading="{{analyzing}}">{{source === 'camera' && analysis.candidates.length && analysis.candidates[0].scoreType === 'relative_similarity' ? '用懂鸟复核这张照片' : '仅重新分析当前素材'}}</button>
-      <view class="observation-writing"><view class="media-section-head"><text>这次观察</text><text>可编辑</text></view><text class="label">鸟名</text><input value="{{birdName}}" bindinput="changeName" disabled="{{busy || batching}}" placeholder="待鉴定，或填写你判断的鸟名"/><text class="label">观察笔记</text><textarea auto-height value="{{notes}}" bindinput="changeNotes" disabled="{{busy || batching}}" placeholder="看到了什么？听到了什么？"/></view>
+      <view class="observation-writing"><view class="media-section-head"><text>这次观察</text><text>可编辑</text></view><text class="label">鸟名</text><input placeholder-class="native-placeholder" class="native-input" value="{{birdName}}" bindinput="changeName" disabled="{{busy || batching}}" placeholder="待鉴定，或填写你判断的鸟名"/><text class="label">观察笔记</text><textarea disable-default-padding placeholder-class="native-placeholder" class="native-textarea" auto-height value="{{notes}}" bindinput="changeNotes" disabled="{{busy || batching}}" placeholder="看到了什么？听到了什么？"/></view>
           <view class="observation-context">
       <button class="context-toggle" bindtap="toggleContext" disabled="{{busy || batching}}" aria-label="补充或收起观察时间与地点">
         <view class="context-heading"><text class="strong">观察时间与地点 · 可选</text><text class="tiny">{{observedDate || '时间未知'}}{{observedTime ? ' '+observedTime : ''}} · {{placeName || '地点未填写'}}</text></view><text class="context-toggle-label">{{contextOpen ? '收起' : '补充'}}</text>
       </button>
       <view wx:if="{{contextOpen}}" class="context-fields">
-        <block wx:if="{{mediaKind === 'photo' && !isSample}}"><button class="text-button" bindtap="usePhotoMetadata">读取照片拍摄信息</button><text class="tiny">可填写拍摄点 WGS84 坐标。留空也能识别，候选范围会更广。</text><input value="{{latitude}}" data-key="latitude" bindinput="changeCoordinate" placeholder="纬度" /><input value="{{longitude}}" data-key="longitude" bindinput="changeCoordinate" placeholder="经度" /></block>
+        <block wx:if="{{mediaKind === 'photo' && !isSample}}"><button class="text-button" bindtap="usePhotoMetadata">读取照片拍摄信息</button><text class="tiny">可填写拍摄点 WGS84 坐标。留空也能识别，候选范围会更广。</text><input placeholder-class="native-placeholder" class="native-input" value="{{latitude}}" data-key="latitude" bindinput="changeCoordinate" placeholder="纬度" /><input placeholder-class="native-placeholder" class="native-input" value="{{longitude}}" data-key="longitude" bindinput="changeCoordinate" placeholder="经度" /></block>
         <view class="context-pickers">
           <view><text class="context-label">观察日期</text><picker mode="date" value="{{observedDate || today}}" end="{{today}}" disabled="{{busy || batching}}" data-key="observedDate" bindchange="changeContext"><view class="context-field">{{observedDate || '日期未知 · 选择'}}</view></picker></view>
           <view><text class="context-label">时刻（可选）</text><picker mode="time" value="{{observedTime || '12:00'}}" disabled="{{busy || !observedDate}}" data-key="observedTime" bindchange="changeContext"><view class="context-field {{observedDate ? '' : 'context-disabled'}}">{{observedTime || '时刻未知'}}</view></picker></view>
         </view>
         <view wx:if="{{observedDate}}" class="context-clear"><button wx:if="{{observedTime}}" class="text-button" bindtap="clearObservedTime" disabled="{{busy || batching}}">仅保留日期</button><button class="text-button" bindtap="clearObservedDate" disabled="{{busy || batching}}">清除观察时间</button></view>
-        <text class="label">观察地点</text><input value="{{placeName}}" data-key="placeName" bindinput="changeContext" maxlength="80" disabled="{{busy || batching}}" placeholder="公园或区域名称（可留空）" />
+        <text class="label">观察地点</text><input placeholder-class="native-placeholder" class="native-input" value="{{placeName}}" data-key="placeName" bindinput="changeContext" maxlength="80" disabled="{{busy || batching}}" placeholder="公园或区域名称（可留空）" />
         <view class="tiny context-help">时间按北京时间填写；不确定可留空。保存时间不会代替观察时间。</view>
       </view>
     </view>

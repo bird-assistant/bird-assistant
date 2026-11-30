@@ -1,0 +1,13 @@
+{
+  "text": "让这一页，乘风去见鸟友",
+  "font": {
+    "id": "mashan",
+    "url": "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "commit": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+    "bytes": 5857936,
+    "licenseUrl": "https://github.com/google/fonts/blob/5026800714d07231937d92eb4cceabf06e05d74e/ofl/mashanzheng/OFL.txt"
+  },
+  "license": "../../visual-0.4.29/fonts/mashan-OFL.txt",
+  "image": "miniprogram/assets/sharing-whisper.png"
+}

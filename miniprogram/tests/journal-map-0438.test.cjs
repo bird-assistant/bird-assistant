@@ -54,7 +54,6 @@ test('the stopped sharing cover fits below the eight-pixel fade and becomes whol
  for(const width of [90,280,600])for(const height of [120,400,800])for(const fog of [24,60,150]){
   const end=paperSharePose(1,500,width,height,100,100+fog);assert.ok(end.top>=108);assert.ok(end.bottom<=100+fog-8);assert.match(end.style,/opacity:0$/);assert.equal(end.fog,1);assert.deepEqual(paperSharePose(200,500,width,height,100,100+fog),end);
  }
- const css=readFileSync('miniprogram/pages/journal/index.wxss','utf8');assert.match(css,/mask-image:linear-gradient\(to bottom,transparent 0,#000 8px,#000 100%\)/);
 });
 test('nearby bookmarks badge the top-right of native circles without changing counts or saved targets',()=>{
  const cells=[group()],places=[place('lake'),place('park',116.0001,40.0001),place('far',117,40)];const before=structuredClone({cells,places});

@@ -1,0 +1,55 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {registerPage}=require('./helpers/page-lifecycle.cjs');
+function environment(){const saved=new Map();global.wx={canIUse:()=>false,getStorageSync:k=>saved.get(k)||'',setStorageSync:(k,v)=>saved.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),nextTick:fn=>fn(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};return saved;}
+function host(path,component=false){let d;global[component?'Component':'Page']=value=>d=value;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(d.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const[k,v]of Object.entries(component?d.methods:d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return component?p:registerPage(p);}
+const tap=(key,value)=>({currentTarget:{dataset:{[key]:value}}});
+
+test('restored map preview actually schedules the current region and preserves retry',t=>{
+ environment();const source=require('../.test-build/services/map-preview.js'),calls=[];t.mock.method(source,'mapPreview',()=>({schedule:(query,force)=>calls.push({query,force}),close(){}}));
+ const p=host('components/field-map',true);p.data.total=3;p.data._query={species:'sparrow',minLatitude:40};p.startPreview();p.refreshPreview();p.data.previewState='error';p.openPreview();assert.equal(calls.length,2);assert.deepEqual(calls[0].query,p.data._query);assert.equal(calls[1].force,true);
+ p.data.listOpen=true;p.refreshPreview();assert.equal(calls.length,2,'a hidden preview does not fetch over the result list');
+});
+test('locating the same preview/row again restarts the row pulse and keeps the native map zoom',async()=>{
+ environment();wx.createMapContext=()=>({getScale:options=>options.success({scale:14.5})});const p=host('components/field-map',true),points=[],row={id:'bird',speciesName:'样例',displayLocation:{latitude:40,longitude:116},visibility:'public'};p.focusMap=point=>points.push(point);p.data.mapPreview=row;p.data.selected=[row];await p.locatePreview();await p.locatePreview();await p.focusRecord(tap('id',row.id));assert.equal(p.data.locatePulse,3);assert.equal(points.length,3);assert.ok(points.every(point=>point.scale===14.5&&point.latitude===40&&point.longitude===116));assert.equal(p.data.recordFocusLocked,true);
+});
+test('arming and tiny upward motion have no fog; completed paper is hidden inside the bounded core',()=>{
+ const {paperSharePose,paperCloudBounds}=require('../.test-build/services/paper-gesture.js');
+ for(const tiny of [false,true])for(const height of [100,260,500,800]){
+  const cloud=paperCloudBounds(88,148,190,220,tiny);assert.ok(cloud.height<=(tiny?54:100));
+  let prior=0;for(let i=0;i<=100;i++){const p=i/100,pose=paperSharePose(p,420,280,height,cloud.top,cloud.bottom);assert.ok(pose.fog>=prior);prior=pose.fog;if(p<=.06)assert.equal(pose.fog,0);if(pose.style.endsWith('opacity:0'))assert.ok(pose.top>=cloud.top-1e-7&&pose.bottom<=cloud.bottom+1e-7);}
+  const end=paperSharePose(1,420,280,height,cloud.top,cloud.bottom);assert.equal(end.fog,1);assert.ok(end.scale<=.22);assert.match(end.style,/rotateX\(48deg\)/);assert.match(end.style,/opacity:0$/);
+ }
+});
+test('button share keeps the deck; swipe share stays hidden across a native return and restores on close',t=>{
+ environment();t.mock.timers.enable({apis:['setTimeout']});const p=host('pages/journal'),doc=require('../.test-build/services/journal-model.js').makeJournal([],'Unchanged');p.data.doc=doc;p.data.view='home';p._active=true;
+ p.shareJournal(tap('id',doc.id));assert.equal(p.data.shareOpen,true);assert.equal(p.data.shareFromGesture,false);assert.equal(p.data.paperVisualId,'');assert.equal(p.data.paperPhase,'');p.closeShare();assert.equal(p.data.paperPhase,'');
+ p.shareJournal(tap('id',doc.id),true);assert.equal(p.data.shareFromGesture,true);assert.equal(p.data.paperPhase,'hidden');p.closePaperAction();assert.equal(p.data.paperPhase,'hidden');p.closeShare();assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(340);assert.equal(p.data.paperPhase,'');assert.equal(p.data.shareFromGesture,false);
+});
+test('inbox indicator stretches in both directions, settles, and cancels its pending animation on hide',t=>{
+ environment();t.mock.timers.enable({apis:['setTimeout']});const p=host('field/social');p._visible=true;p.inboxTab(tap('tab','activity'));assert.match(p.data.inboxIndicatorStyle,/width:calc\(100% - 6px\)/);t.mock.timers.tick(130);assert.match(p.data.inboxIndicatorStyle,/left:calc\(50%/);p.inboxTab(tap('tab','messages'));assert.match(p.data.inboxIndicatorStyle,/width:calc\(100% - 6px\)/);p.stop();t.mock.timers.tick(200);assert.match(p.data.inboxIndicatorStyle,/left:calc\(0%/);assert.match(p.data.inboxIndicatorStyle,/width:calc\(50% - 6px\)/);
+});
+test('catalogue rail keeps the target below the fixed header and ignores a late previous selection',t=>{
+ environment();const callbacks=[],scrolls=[];wx.createSelectorQuery=()=>({in(){return this;},select(){return this;},boundingClientRect(){return this;},selectViewport(){return this;},scrollOffset(){return this;},exec(fn){callbacks.push(fn);}});t.mock.method(require('../.test-build/services/navigation.js'),'scrollPage',value=>scrolls.push(value.scrollTop));const p=host('field/hub');Object.assign(p.data,{screen:'library',hubHeaderHeight:88,atlas:{flat:false,index:[{id:'first'},{id:'last'}]}});p.selectAtlasOrder(tap('id','first'));p.selectAtlasOrder(tap('id','last'));callbacks[0]([{top:300},{scrollTop:800}]);assert.deepEqual(scrolls,[]);callbacks[1]([{top:200},{scrollTop:800}]);assert.deepEqual(scrolls,[902]);p.selectAtlasOrder(tap('id','unknown'));assert.equal(p.data.atlasActive,'last');
+});
+test('all calendar months, including future years and image-error fallback, use an existing local asset',()=>{
+ environment();const {calendarSpotlight}=require('../.test-build/services/calendar-spotlight.js');for(const year of [2026,2027,2028])for(let m=1;m<=12;m++){const scene=calendarSpotlight(year+'-'+String(m).padStart(2,'0')+'-01');assert.ok(fs.existsSync('miniprogram'+scene.image));assert.ok(scene.title.includes('月'));}
+ const p=host('pages/profile');p.data.month='2027-01-01';p.data.calendarSpotlight=calendarSpotlight(p.data.month);p.calendarImageError();assert.match(p.data.calendarSpotlight.caption,/2018年11月/);const current=p.data.calendarSpotlight;p.calendarImageError();assert.equal(p.data.calendarSpotlight,current);
+});
+
+function attention(t,responder){environment();let active=true,revision=1,id='me';const api=require('../.test-build/services/community.js'),identity=require('../.test-build/services/birder-identity.js');t.mock.method(api,'sessionState',()=>active?'active':'out');t.mock.method(api,'sessionRevision',()=>revision);t.mock.method(identity,'readIdentity',async()=>({id,profile:{nickname:id}}));t.mock.method(api,'api',responder);const file=require.resolve('../.test-build/services/notification-badges.js');delete require.cache[file];const service=require(file);return{service,setAccount(value){id=value;revision++;},logout(){active=false;revision++;}};}
+const responses=(path)=>path.endsWith('/checkins')?Promise.reject(new Error('old server')):Promise.resolve({items:[]});
+test('attention reads coalesce, retain muted-conversation preferences and acknowledge only viewed activity',async t=>{
+ const calls=[],env=attention(t,async path=>{calls.push(path);if(path.endsWith('/inbox'))return{items:[{peer:'quiet',unread:5}]};if(path.endsWith('/activity'))return{items:[{id:'reply-1'}]};return responses(path);});
+ require('../.test-build/services/social-local.js').saveConversationPrefs('me','chat','quiet',{quiet:true});const a=env.service.refreshAttention(),b=env.service.refreshAttention();assert.equal(a,b);await a;
+ assert.equal(calls.length,5);assert.equal(env.service.attentionSnapshot().messages,false);assert.equal(env.service.attentionSnapshot().activity,true);assert.equal(env.service.attentionSnapshot().checkIn,true);await env.service.refreshAttention();assert.equal(calls.length,5);
+ env.service.acknowledgeActivity('other',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,true);env.service.acknowledgeActivity('me',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,false);
+ env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().activity,false);
+});
+test('a missing groups endpoint cannot hide a new direct message or friend request',async t=>{
+ const env=attention(t,async path=>{if(path.endsWith('/groups'))throw new Error('unavailable');if(path.endsWith('/inbox'))return{items:[{peer:'bird',unread:1}]};if(path.endsWith('/friends'))return{items:[{id:'friend',relationship:'incoming'}]};return responses(path);});await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().messages,true);assert.equal(env.service.attentionSnapshot().requests,true);
+});
+test('a late attention response from the previous account cannot repopulate the next account dot',async t=>{
+ let release;const env=attention(t,path=>path.endsWith('/inbox')?new Promise(resolve=>release=resolve):responses(path));const work=env.service.refreshAttention();await new Promise(setImmediate);env.logout();await env.service.refreshAttention();release({items:[{peer:'secret',unread:20}]});await work;assert.deepEqual(env.service.attentionSnapshot(),{messages:false,requests:false,activity:false,checkIn:false,any:false});
+});

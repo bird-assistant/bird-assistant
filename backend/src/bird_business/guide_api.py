@@ -38,9 +38,15 @@ def recorded_library(database: DB):
             cover = photos.get(bird["id"]) or (json.loads(metadata) if metadata else None)
             gallery = guide_photos(database.catalog_dir, bird["id"], cover)
             photo = gallery[0] if gallery else {}
-            items.append({**bird, "order": database.guide_orders[bird["id"]],
-                          "credit": photo.get("credit", ""), "license": photo.get("license", ""),
-                          "photoCount": len(gallery)})
+            items.append(
+                {
+                    **bird,
+                    "order": database.guide_orders[bird["id"]],
+                    "credit": photo.get("credit", ""),
+                    "license": photo.get("license", ""),
+                    "photoCount": len(gallery),
+                }
+            )
         return {"items": items, "source": "AviList v2026 · CC BY 4.0"}
 
 

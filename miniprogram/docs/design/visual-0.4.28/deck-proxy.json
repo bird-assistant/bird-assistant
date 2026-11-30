@@ -1,0 +1,31 @@
+{
+  "scenario": "Warm shelf; 18 six-photo journals with eight extra text boxes and bounded edit history; open home then 100 deck changes",
+  "sourceBytes": 425085,
+  "baseline": {
+    "home": {
+      "fullLibraryReads": 1,
+      "fullLibraryBytes": 425085,
+      "setDataCalls": 5,
+      "serializedBridgeBytes": 66056
+    },
+    "swipes": {
+      "fullLibraryReads": 0,
+      "setDataCalls": 200,
+      "serializedBridgeBytes": 6658977
+    }
+  },
+  "updated": {
+    "home": {
+      "fullLibraryReads": 0,
+      "fullLibraryBytes": 0,
+      "setDataCalls": 7,
+      "serializedBridgeBytes": 11291
+    },
+    "swipes": {
+      "fullLibraryReads": 0,
+      "setDataCalls": 200,
+      "serializedBridgeBytes": 132217
+    }
+  },
+  "limits": "Node storage/bridge proxy; excludes first migration, thumbnail creation, native decoding and animation FPS."
+}

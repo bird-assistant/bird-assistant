@@ -1,13 +1,23 @@
 /** One local player per owning view. Stopping clears ownership before native callbacks fire. */
 export class LocalAudioPlayback {
   private player:WechatMiniprogram.InnerAudioContext|null=null;
-  constructor(private failed:()=>void){}
+  private path='';
+  private playing=false;
+  constructor(private failed:()=>void,private changed?:(state:{playing:boolean;current:number;duration:number})=>void){}
+  private publish(){const player=this.player;this.changed?.({playing:this.playing,current:Math.max(0,Number(player?.currentTime)||0),duration:Math.max(0,Number(player?.duration)||0)});}
   play(path:string){
     this.stop();if(!path)return;
     try{const player=wx.createInnerAudioContext();this.player=player;player.src=path;
+      this.path=path;
       player.onEnded(()=>{if(this.player===player)this.stop();});
-      player.onError(()=>{if(this.player!==player)return;this.stop();this.failed();});player.play();
+      player.onError(()=>{if(this.player!==player)return;this.stop();this.failed();});
+      player.onTimeUpdate?.(()=>{if(this.player===player)this.publish();});
+      player.onPlay?.(()=>{if(this.player===player){this.playing=true;this.publish();}});
+      player.onPause?.(()=>{if(this.player===player){this.playing=false;this.publish();}});
+      player.play();this.playing=true;this.publish();
     }catch{this.stop();this.failed();}
   }
-  stop(){const player=this.player;this.player=null;if(!player)return;try{player.stop();}catch{}try{player.destroy();}catch{}}
+  toggle(path:string){if(!this.player||this.path!==path){this.play(path);return;}try{if(this.playing){this.player.pause();this.playing=false;}else{this.player.play();this.playing=true;}this.publish();}catch{this.stop();this.failed();}}
+  seek(seconds:number){const player=this.player,duration=Number(player?.duration);if(player&&Number.isFinite(seconds)&&duration>0){player.seek(Math.max(0,Math.min(duration,seconds)));this.publish();}}
+  stop(){const player=this.player;this.player=null;this.path='';this.playing=false;this.publish();if(!player)return;try{player.stop();}catch{}try{player.destroy();}catch{}}
 }

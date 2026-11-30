@@ -1,0 +1,165 @@
+{
+  "scope": "Actual WXML/WXSS with compiled-controller geometry and credited fixture photographs. Basemap and native chrome are illustrative. The video drives the same pure carousel pose function; it is not native WeChat footage.",
+  "captures": [
+    {
+      "file": "phone-gallery.png",
+      "source": "journalDeck-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-materials.png",
+      "source": "journalCreateSelected-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-setup.png",
+      "source": "journalSetup-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-editor.png",
+      "source": "editorPortrait-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-elements.png",
+      "source": "editorPhoto-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-more.png",
+      "source": "journalMore-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-share.png",
+      "source": "journalShare-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-crop.png",
+      "source": "editorCrop-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "phone-empty.png",
+      "source": "journalEmpty-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "cover-gallery.png",
+      "source": "journalDeck-huawei-pura-x-outer-327x327.html",
+      "window": [
+        327,
+        327
+      ]
+    },
+    {
+      "file": "dual-editor.png",
+      "source": "editorPhoto-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "dual-setup.png",
+      "source": "journalSetup-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "trifold-focus.png",
+      "source": "editorFocus-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "trifold-editor.png",
+      "source": "editorPortrait-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "trifold-ai.png",
+      "source": "journalAI-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "trifold-crop.png",
+      "source": "editorCrop-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    },
+    {
+      "file": "phone-map.png",
+      "source": "mapBHome-huawei-pura-80-pro-365x814.html",
+      "window": [
+        365,
+        814
+      ]
+    },
+    {
+      "file": "dual-map-compact.png",
+      "source": "mapBHome-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "dual-map-expanded.png",
+      "source": "mapBRecords-huawei-pura-x-max-inner-940x666.html",
+      "window": [
+        940,
+        666
+      ]
+    },
+    {
+      "file": "trifold-map-expanded.png",
+      "source": "mapBRecords-published-huawei-mate-xt-three-panels-1108x776.html",
+      "window": [
+        1108,
+        776
+      ]
+    }
+  ]
+}

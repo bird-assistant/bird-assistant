@@ -25,8 +25,17 @@ def read_observations(db):
 
 def search(scientific):
     for offset in (0, 30):
-        query = urlencode({"datasetKey": DATASET, "scientificName": scientific, "mediaType": "StillImage",
-                           "license": ["CC_BY_4_0", "CC0_1_0"], "limit": 30, "offset": offset}, doseq=True)
+        query = urlencode(
+            {
+                "datasetKey": DATASET,
+                "scientificName": scientific,
+                "mediaType": "StillImage",
+                "license": ["CC_BY_4_0", "CC0_1_0"],
+                "limit": 30,
+                "offset": offset,
+            },
+            doseq=True,
+        )
         page = json.loads(fetch_bytes("https://api.gbif.org/v1/occurrence/search?" + query, 4_000_000))
         for record in page["results"]:
             for media in record.get("media", []):
@@ -88,8 +97,11 @@ def main():
         with sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro", uri=True) as db:
             pool = read_observations(db)
     with (args.catalog / "avilist_v2026_global.csv").open(encoding="utf-8-sig") as file:
-        taxa = {row["species_id"]: row["scientific_name"] for row in csv.DictReader(file)
-                if row["enabled"].lower() == "true"}
+        taxa = {
+            row["species_id"]: row["scientific_name"]
+            for row in csv.DictReader(file)
+            if row["enabled"].lower() == "true"
+        }
     args.images.mkdir(parents=True, exist_ok=True)
     manifest = args.catalog / "guide_gallery.json"
     previous = json.loads(manifest.read_text()) if manifest.exists() else {}
@@ -97,15 +109,23 @@ def main():
 
     def save():
         temporary = manifest.with_suffix(".tmp")
-        temporary.write_text("{\n" + ",\n".join(
-            json.dumps(key) + ":" + json.dumps(photos, ensure_ascii=False, separators=(",", ":"))
-            for key, photos in sorted(selected.items()) if photos
-        ) + "\n}\n", encoding="utf-8")
+        temporary.write_text(
+            "{\n"
+            + ",\n".join(
+                json.dumps(key) + ":" + json.dumps(photos, ensure_ascii=False, separators=(",", ":"))
+                for key, photos in sorted(selected.items())
+                if photos
+            )
+            + "\n}\n",
+            encoding="utf-8",
+        )
         temporary.replace(manifest)
 
     with ThreadPoolExecutor(max_workers=args.workers) as workers:
-        jobs = {workers.submit(collect, taxa[key], pool[key], selected[key], args.images, args.target): key
-                for key in selected}
+        jobs = {
+            workers.submit(collect, taxa[key], pool[key], selected[key], args.images, args.target): key
+            for key in selected
+        }
         for count, job in enumerate(as_completed(jobs), 1):
             selected[jobs[job]] = job.result()
             if count % 25 == 0:

@@ -1,0 +1,109 @@
+{
+  "version": "0.4.34",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "clientTests": 609,
+  "backendFocusedTests": 121,
+  "templateCompiler": {
+    "WCC": 32,
+    "WCSC": 36
+  },
+  "backendTests": [
+    "test_community.py",
+    "test_writing.py",
+    "test_transcription.py",
+    "test_business.py",
+    "test_sessions.py",
+    "test_admin_console.py"
+  ],
+  "lint": "targeted Ruff and affected-file format checks passed",
+  "sourceMatrixCases": 26688,
+  "affectedRechecks": 6255,
+  "additionalStressCases": 56,
+  "finalBoardCases": 704,
+  "unresolvedFailures": [],
+  "results": {
+    "full": {
+      "cases": 26688,
+      "profiles": 417,
+      "states": 64,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "finalChat": {
+      "cases": 5838,
+      "profiles": 417,
+      "states": 14,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "wideCollapse": {
+      "cases": 417,
+      "profiles": 417,
+      "states": 1,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "extraStress": {
+      "cases": 56,
+      "profiles": 4,
+      "states": 14,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "boards": {
+      "cases": 704,
+      "profiles": 11,
+      "states": 64,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    }
+  },
+  "resolvedFindings": [
+    "The new native scroll wrappers need a column flex direction to give the inner scroll-view a height; fixed before the full sweep.",
+    "A 360x298 cover with34px bottom inset clipped the speech confirmation and message viewport; tighter short-window composer padding, gap and tool strip plus a30px minimum message viewport pass all56 additional cases and5838 chat rechecks.",
+    "A pre-existing mid-month occurrence-prefetch test depended on the real date and failed correctly at month-end. That test now freezes mid-month; the explicit month-boundary test is retained. Production session behavior is unchanged."
+  ],
+  "runtimeSha256": {
+    "backend/src/bird_business/community.py": "0705104ef78b1c34bbed3f092abf74cd4b9e34d71ced84a5160870ab6cef1500",
+    "backend/src/bird_business/community_store.py": "75878dd3a0d10bf7697a88749f177bee3ce401cc0f14fd39031848ccdf5ea026",
+    "backend/src/bird_business/social_groups.py": "36ce080df53c4d117efd4b1fa9260550ce87def41f99ca666bfa3531e23a4873",
+    "miniprogram/miniprogram/assets/spotlights/november-hyde-park.jpg": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938",
+    "miniprogram/miniprogram/components/avatar-crop/index.json": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+    "miniprogram/miniprogram/components/avatar-crop/index.ts": "8d1c0815c324c84ba5d60bfd8176977f5333c11c4a8257424179a4e886bafa0a",
+    "miniprogram/miniprogram/components/avatar-crop/index.wxml": "d85a160cea22dd976b172a24e993e75713ebe24e6d1dc54c4b8147d2711da68c",
+    "miniprogram/miniprogram/components/avatar-crop/index.wxss": "508b93d3a46e4c91892e141f3445b6262e70ec6055ec3a3dc645c7dad226d83f",
+    "miniprogram/miniprogram/components/group-avatar/index.json": "08ece9cd7459967512f3e4868b300af1abe8fa339cfb791c7c27238d4873f184",
+    "miniprogram/miniprogram/components/group-avatar/index.ts": "e8d52874ccabe76176ab3eefefde887076b708c3c3fa262dec586517b27e3ddf",
+    "miniprogram/miniprogram/components/group-avatar/index.wxml": "0561695935251ac1664bc4db5f8663dddd880a7fc35d90c0403af0ae6d846e83",
+    "miniprogram/miniprogram/components/group-avatar/index.wxss": "a44c3dec4105f044575867c78675432ccf236deb6a7b3c6cd02c1e2049f160a2",
+    "miniprogram/miniprogram/field/picker/index.json": "37365c364f0c1ec99f7468784884cb3b056354980c617e481b3571d705ddc701",
+    "miniprogram/miniprogram/field/picker/index.ts": "1c2a195f94220f0efe36a9e8f325c77cee15ea770c9d3836c59b0527bc8a330d",
+    "miniprogram/miniprogram/field/picker/index.wxml": "369d25c4d042eb26649474fbe27d91ad875dfc7632fb139057ccce23ffe30ef8",
+    "miniprogram/miniprogram/field/picker/index.wxss": "103c12b8726a3027ee6b5ecba2450b7c75b3e047954c8a889639fa1d720f9960",
+    "miniprogram/miniprogram/field/social/index.json": "8c6fdd63c2af14773889459e744c62d27e0507cbdfb2fd0f34b47aefdc6b4dbc",
+    "miniprogram/miniprogram/field/social/index.ts": "8dc096dbc62f5f742ac1098456336513c5b1bbd6782fb61477f629d421a62396",
+    "miniprogram/miniprogram/field/social/index.wxml": "0154fc6613150e4199ead6e25b6b88f073497cad9df5948b5d0d119e67c4dd14",
+    "miniprogram/miniprogram/field/social/index.wxss": "4f5dcf526e44f0703245e54273af820008ff5b41d0e3158751466451f751c616",
+    "miniprogram/miniprogram/pages/profile/index.ts": "494d70249a34797285483804d583e28f70c1eac3f2f610c83e634df8c0852f63",
+    "miniprogram/miniprogram/pages/profile/index.wxml": "8d9725c7f975fd58632edc3ad5160c2e72c0bfa577d8af466644e6435034a048",
+    "miniprogram/miniprogram/pages/profile/index.wxss": "312ec16272d538e96493b88065f1fdaadd49cd1d7287ed6d340f1dc95e81dfd4",
+    "miniprogram/miniprogram/services/build.ts": "c11ddc8b4c4e0110fcbe226dd0c24133c4c2c82701989292fb4de8af62a7145e",
+    "miniprogram/miniprogram/services/calendar-spotlight.ts": "5e7a84eab0e96ea1187cf54e5b1575a09593fe449ea23b4962d190de9410f036",
+    "miniprogram/miniprogram/services/community.ts": "c94f6ca5cc1e88c1dc1384b960486a1a486f4d8bfb574d6277206ab261ed1f95",
+    "miniprogram/miniprogram/services/messaging-layout.ts": "e0460ee6314d39b1c1ac66ece51e9a8fbf9c85710b80b65e2423d3985437d7f4"
+  },
+  "visualProgress": {
+    "mainTabs": {
+      "prepared": 5,
+      "total": 5
+    },
+    "routeShells": {
+      "prepared": 14,
+      "total": 14
+    },
+    "estimatedPolishPercent": 90,
+    "estimateScope": "Visual polish estimate, not total product engineering completion."
+  },
+  "scope": "Compiled-controller/WXML/WXSS browser projections with fictional review data and credited imagery. Native keyboard/IME, microphone/album/Canvas output, actual safe areas/hinges, real account/message delivery and hosted API/model entitlement remain separate acceptance. Accepted journal geometry/hold/share/bin code unchanged."
+}

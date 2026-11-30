@@ -9,6 +9,7 @@ from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
 from bird_business.chat_push import ChatPush, configured
+from bird_business.checkins import router as checkins_router
 from bird_business.community import router as community_router
 from bird_business.community_store import CommunityStore
 from bird_business.config import BusinessSettings, get_settings
@@ -17,6 +18,8 @@ from bird_business.guide_api import router as guide_router
 from bird_business.metrics import BusinessMetrics
 from bird_business.social import router as social_router
 from bird_business.social_groups import router as groups_router
+from bird_business.transcription import install as install_transcription
+from bird_business.transcription import router as transcription_router
 from bird_business.trip import router as trip_router
 from bird_business.writing import install as install_writing
 from bird_business.writing import router as writing_router
@@ -37,6 +40,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         metrics.stored.set(observations.count())
         app.state.settings = resolved
         install_writing(app)
+        install_transcription(app)
         app.state.admin_sessions = AdminSessions(resolved.admin_password_sha256)
         app.state.store = observations
         app.state.metrics = metrics
@@ -83,8 +87,10 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(guide_router)
     service.include_router(trip_router)
     service.include_router(social_router)
+    service.include_router(checkins_router)
     service.include_router(groups_router)
     service.include_router(writing_router)
+    service.include_router(transcription_router)
     return service
 
 

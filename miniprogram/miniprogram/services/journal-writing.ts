@@ -27,7 +27,7 @@ export function journalWritingBrief(d:JournalDocument,o:JournalWritingOptions):{
   // Supply the model with bounded choices and a layout-derived writing budget.
   // It can choose a style/variant; it cannot invent image paths or edit geometry.
   const layoutPlan={ratio:d.ratio,photos:photos.map(p=>({id:p!.id,shape:p!.iw>p!.ih?'landscape':p!.iw<p!.ih?'portrait':'square'})),captionMaxChars:20,
-    titleMaxChars:40,keepSavedName:true,keepOriginalPhotos:true,allowedStyles:['nature','magazine','minimal'],allowedVariants:d.elements.filter(e=>e.type==='photo').length<=2?[1,2,3]:[1,2]};
+    titleMaxChars:40,keepSavedName:true,keepOriginalPhotos:true,allowedStyles:['nature','magazine','minimal'],styleNotes:{nature:'植物纸页与手写标题，轻盈自然',magazine:'纸上杂志，强调图文层级',minimal:'纯白图鉴，简洁清晰'},allowedVariants:d.elements.filter(e=>e.type==='photo').length<=2?[1,2,3]:[1,2]};
   let low=20,high=maxChars,best=0;
   while(low<=high){const count=Math.floor((low+high)/2);try{applyJournalWriting(d,context,{version:1,requestId:'fit-check',title:'题'.repeat(40),body:'字'.repeat(count),design:{style:'nature',variant:1},captions:o.includeCaptions?photos.map(p=>({id:p!.id,text:'字'.repeat(20)})):[]});best=count;low=count+1;}catch{high=count-1;}}
   if(!best)throw new Error('这一页暂时放不下建议文字，请调整照片或选择其他应用位置后再生成。');
@@ -71,7 +71,7 @@ export function applyJournalWriting(document:JournalDocument,context:JournalWrit
       box.text=caption.text;box.title='';box.maxLines=0;box.fontSize=d.elements.filter(e=>e.type==='photo').length>=5?18:20;
     }
   }
-  if(design){d.style=suggestion.design.style;d.variant=suggestion.design.variant;d.background=d.style==='minimal'?'#ffffff':d.style==='magazine'?'#eee8da':'#f5efdf';}
+  if(design){d.style=suggestion.design.style;d.variant=suggestion.design.variant;d.background=d.style==='minimal'?'#ffffff':d.style==='magazine'?'#eee8da':'#f5efdf';d.paper=d.style==='nature'?'botanical':d.style==='minimal'?'plain':'fiber';const heading=journalHeading(d);if(heading)heading.font=d.style==='nature'?'brush':d.style==='minimal'?'sans':'serif';}
   const reflow=design||target.flowPosition||target.photoId||context.destination==='overview'||context.includeCaptions;
   if(reflow)reflowJournalPhotos(d);else fit(d);
   // A suggestion never renames the saved journal or changes its source image bytes.

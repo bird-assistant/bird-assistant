@@ -1,0 +1,18 @@
+{
+  "scope": "Actual source CSS rendered with fictional local DOM fixtures. Not native recording, provider output or message delivery. Reduced-motion source rules disable these effects.",
+  "captures": [
+    {
+      "name": "chat-motion",
+      "animations": []
+    },
+    {
+      "name": "dictation-motion",
+      "animations": [
+        {
+          "playState": "running",
+          "timing": 1500
+        }
+      ]
+    }
+  ]
+}

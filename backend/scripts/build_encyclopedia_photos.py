@@ -14,8 +14,11 @@ from PIL import Image, ImageOps
 
 AGENT = "BirdAssistantFieldGuide/1.0 (https://github.com/bird-assistant/bird-assistant)"
 COMMONS = "commons.wikimedia.org"
-REJECT = re.compile(r"illustration|painting|lithograph|taxiderm|specimen|range map|drawing|bird eggs|"
-                    r"monograph of the|Keulemans|Gould\.jpg|Gronvold|Thorburn", re.I)
+REJECT = re.compile(
+    r"illustration|painting|lithograph|taxiderm|specimen|range map|drawing|bird eggs|"
+    r"monograph of the|Keulemans|Gould\.jpg|Gronvold|Thorburn",
+    re.I,
+)
 
 
 def fetch(url, limit):
@@ -29,7 +32,7 @@ def fetch(url, limit):
         except OSError:
             if attempt == 2:
                 raise
-            sleep(2 ** attempt)
+            sleep(2**attempt)
 
 
 def query(host, **params):
@@ -52,23 +55,33 @@ def metadata(page, scientific):
     info = (page.get("imageinfo") or [{}])[0]
     if info.get("mime") != "image/jpeg":
         return None
-    fields = {key: plain(val["value"]) for key, val in info["extmetadata"].items()
-              if isinstance(val["value"], str)}
+    fields = {
+        key: plain(val["value"]) for key, val in info["extmetadata"].items() if isinstance(val["value"], str)
+    }
     evidence = " ".join([page["title"], fields.get("Categories", ""), fields.get("ImageDescription", "")])
     if not re.search(r"\b" + re.escape(scientific) + r"\b", evidence, re.I) or REJECT.search(evidence):
         return None
     license_url = fields.get("LicenseUrl", "").replace("http://", "https://").rstrip("/")
     if fields.get("LicenseShortName") == "Public domain":
         license_url = "https://creativecommons.org/publicdomain/mark/1.0"
-    if not re.fullmatch(r"https://creativecommons\.org/(?:licenses/by(?:-sa)?/[1-4]\.\d(?:/[a-z-]+)?"
-                        r"|publicdomain/(?:zero|mark)/1\.0)", license_url):
+    if not re.fullmatch(
+        r"https://creativecommons\.org/(?:licenses/by(?:-sa)?/[1-4]\.\d(?:/[a-z-]+)?"
+        r"|publicdomain/(?:zero|mark)/1\.0)",
+        license_url,
+    ):
         return None
     credit = fields.get("Attribution") or fields.get("Artist")
     thumb = info["thumburl"].split("?")[0]
     if not credit or urlsplit(thumb).hostname not in {"upload.wikimedia.org", "thumb.wikimedia.org"}:
         return None
-    return {"id": "wm-" + str(page["pageid"]), "credit": credit, "license": fields["LicenseShortName"],
-            "licenseUrl": license_url + "/", "sourceUrl": info["descriptionurl"], "thumbnail": thumb}
+    return {
+        "id": "wm-" + str(page["pageid"]),
+        "credit": credit,
+        "license": fields["LicenseShortName"],
+        "licenseUrl": license_url + "/",
+        "sourceUrl": info["descriptionurl"],
+        "thumbnail": thumb,
+    }
 
 
 def save_image(photo, directory):
@@ -89,9 +102,14 @@ def batch(names, directory):
     titles = ["File:" + name for name in leads.values() if name]
     if not titles:
         return {}
-    result = query(COMMONS, titles="|".join(titles), prop="imageinfo", iiprop="url|extmetadata|mime",
-                   iiurlwidth=500, iiextmetadatafilter="Artist|Attribution|LicenseShortName|LicenseUrl|"
-                   "ImageDescription|Categories")
+    result = query(
+        COMMONS,
+        titles="|".join(titles),
+        prop="imageinfo",
+        iiprop="url|extmetadata|mime",
+        iiurlwidth=500,
+        iiextmetadatafilter="Artist|Attribution|LicenseShortName|LicenseUrl|ImageDescription|Categories",
+    )
     files = {page["title"]: page for page in result["pages"].values()}
     output = {}
     for name, title in leads.items():
@@ -109,9 +127,16 @@ def category_photos(scientific, previous, target, directory):
     selected = {item["id"]: item for item in previous}
     continuation = {}
     for _ in range(3):
-        params = dict(generator="categorymembers", gcmtitle="Category:" + scientific, gcmtype="file",
-                      gcmlimit=15, prop="imageinfo", iiprop="url|extmetadata|mime", iiurlwidth=500,
-                      iiextmetadatafilter="Artist|Attribution|LicenseShortName|LicenseUrl|ImageDescription|Categories")
+        params = dict(
+            generator="categorymembers",
+            gcmtitle="Category:" + scientific,
+            gcmtype="file",
+            gcmlimit=15,
+            prop="imageinfo",
+            iiprop="url|extmetadata|mime",
+            iiurlwidth=500,
+            iiextmetadatafilter="Artist|Attribution|LicenseShortName|LicenseUrl|ImageDescription|Categories",
+        )
         args = urlencode({"action": "query", "format": "json", **params, **continuation})
         result = json.loads(fetch("https://" + COMMONS + "/w/api.php?" + args, 12_000_000))
         for page in result.get("query", {}).get("pages", {}).values():
@@ -140,8 +165,11 @@ def main():
     args = parser.parse_args()
     eligible = json.loads(args.observations.read_text())
     with (args.catalog / "avilist_v2026_global.csv").open(encoding="utf-8-sig") as source:
-        taxa = {row["scientific_name"]: row["species_id"] for row in csv.DictReader(source)
-                if row["species_id"] in eligible and row["enabled"].lower() == "true"}
+        taxa = {
+            row["scientific_name"]: row["species_id"]
+            for row in csv.DictReader(source)
+            if row["species_id"] in eligible and row["enabled"].lower() == "true"
+        }
     manifest = args.catalog / "guide_wikimedia.json"
     data = json.loads(manifest.read_text()) if manifest.exists() else {}
     names = [name for name, species in taxa.items() if species not in data]
@@ -150,13 +178,22 @@ def main():
         if args.categories:
             gallery_file = args.catalog / "guide_gallery.json"
             other = json.loads(gallery_file.read_text()) if gallery_file.exists() else {}
-            jobs = {executor.submit(category_photos, name, data.get(species, []),
-                                    max(1, 4 - len(other.get(species, []))), args.images): name
-                    for name, species in taxa.items()
-                    if len(data.get(species, [])) < max(1, 4 - len(other.get(species, [])))}
+            jobs = {
+                executor.submit(
+                    category_photos,
+                    name,
+                    data.get(species, []),
+                    max(1, 4 - len(other.get(species, []))),
+                    args.images,
+                ): name
+                for name, species in taxa.items()
+                if len(data.get(species, [])) < max(1, 4 - len(other.get(species, [])))
+            }
         else:
-            jobs = {executor.submit(batch, names[start:start + 15], args.images): None
-                    for start in range(0, len(names), 15)}
+            jobs = {
+                executor.submit(batch, names[start : start + 15], args.images): None
+                for start in range(0, len(names), 15)
+            }
         for job, name in jobs.items():
             try:
                 found = {name: job.result()} if name else job.result()

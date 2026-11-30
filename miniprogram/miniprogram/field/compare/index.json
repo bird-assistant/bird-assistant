@@ -1,9 +1,10 @@
 {
-  "navigationStyle": "default",
+  "navigationStyle": "custom",
   "navigationBarTitleText": "鸟种对比",
   "usingComponents": {
     "guide-card": "/components/guide-card/index",
     "bird-crop": "/components/bird-crop/index",
-    "species-search": "/components/species-search/index"
+    "species-search": "/components/species-search/index",
+    "app-header": "/components/app-header/index"
   }
 }

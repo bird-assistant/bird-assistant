@@ -5,6 +5,9 @@ import { businessOrigin, connectBusiness, forgetConnection } from './vision-netw
 
 export const LOCAL_WRITING_SETTING='bird-assistant.writing.devtools-local.v1';
 const LOCAL_WRITING='http://127.0.0.1:18200';
+export function usesLocalWriting(){return wx.getDeviceInfo?.().platform==='devtools'&&wx.getStorageSync?.(LOCAL_WRITING_SETTING)===true;}
+export function writingConnectionName(){return usesLocalWriting()?'本机联调写作':'在线写作服务';}
+export interface WritingCapabilities {version:1;configured:true;textModel:string;imageModel:string;}
 
 function localSession():Promise<string>{
   return new Promise((resolve,reject)=>wx.request({url:LOCAL_WRITING+'/dev/writing/session',method:'POST',
@@ -16,19 +19,26 @@ function localSession():Promise<string>{
 }
 
 /** No model call and no media preparation before checking the hosted feature. */
-export function writingReadiness(origin:string,token:string):Promise<void>{
+export function writingReadiness(origin:string,token:string):Promise<WritingCapabilities>{
   return new Promise((resolve,reject)=>wx.request({url:origin+'/api/v1/journal/capabilities',method:'GET',timeout:8000,header:{Authorization:'Bearer '+token},
     success:reply=>{
-      const capabilities=reply.data as {version?:number;configured?:boolean};
-      if(reply.statusCode===200&&capabilities?.version===1&&capabilities.configured===true){resolve();return;}
+      const capabilities=reply.data as {version?:number;configured?:boolean;textModel?:string;imageModel?:string};
+      if(reply.statusCode===200&&capabilities?.version===1&&capabilities.configured===true){const model=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(v)?v:'已配置模型';resolve({version:1,configured:true,textModel:model(capabilities.textModel),imageModel:model(capabilities.imageModel)});return;}
       faultSummary('writing-http','HTTP '+reply.statusCode);if(reply.statusCode===401){forgetConnection();reject(new JournalAiError('AUTH_REQUIRED','登录已过期，请重试。'));return;}
       reject(new JournalAiError(reply.statusCode===404?'NOT_DEPLOYED':'NOT_CONFIGURED',reply.statusCode===404?'手机写作服务尚未上线，请维护者更新业务服务与写作路由。你的文字和照片仍保留，出行服务可独立使用。':'手机写作服务暂未就绪，请稍后重试；原稿仍保留。'));
     },fail:()=>reject(new JournalAiError('NETWORK','写作服务连接失败，请检查网络或小程序域名配置；原稿仍保留。'))}));
 }
 
+/** Inspect the selected route without preparing photos or requesting a generation. */
+export async function inspectWritingConnection(){
+  if(usesLocalWriting())return {name:writingConnectionName(),...await writingReadiness(LOCAL_WRITING,await localSession())};
+  const connection=await connectBusiness();
+  return {name:writingConnectionName(),...await writingReadiness(connection.origin,connection.header.Authorization?.replace(/^Bearer /,'')||'')};
+}
+
 /** Reuse the business service's user session; no provider secret or second login system. */
 export function teamWritingTransport(page:WechatMiniprogram.Page.TrivialInstance) {
-  if(wx.getDeviceInfo?.().platform==='devtools'&&wx.getStorageSync?.(LOCAL_WRITING_SETTING)===true){
+  if(usesLocalWriting()){
     return journalGatewayTransport({endpoint:LOCAL_WRITING+'/api/v1/journal/suggestions',localDev:true,
       session:localSession,prepare:(input:JournalAiInput)=>prepareJournalPhotos(page,input)});
   }

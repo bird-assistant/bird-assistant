@@ -1,0 +1,49 @@
+import {round2} from './numbers';
+
+/** The available WeChat window determines the layout, including desktop and split windows. */
+export function journalWorkspace(width:number,height:number){
+  const w=Math.max(0,Number.isFinite(width)?width:0),h=Math.max(0,Number.isFinite(height)?height:0);
+  const split=w>=700&&h>=380,triple=split&&w>=1000;
+  const inspectorWidth=split?Math.round(triple?Math.min(480,w/3):w/2):w;
+  return {journalSplit:split,journalTriple:triple,inspectorWidth,editorPaneWidth:split?w-inspectorWidth:w,
+    journalWindowWidth:w,flowHeight:h,flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
+}
+
+export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
+  const h=Math.max(0,height),chrome=h<360?96:128;
+  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(72,(h-chrome)*.34));
+  const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
+  return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};
+}
+
+export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){
+  // A carousel is a uniform set of covers. Authored ratios belong to the editor/export.
+  const aspect=.75;
+  const available=Math.max(0,width),maxHeight=Math.max(0,height-22);
+  const paperWidth=round2(Math.max(0,Math.min(available*.74,maxHeight*aspect,600)));
+  return {deckLaneWidth:available,deckHeight:Math.max(0,height),deckPaperWidth:paperWidth,
+    deckPreviewHeight:round2(paperWidth/aspect),deckPitch:Math.max(1,paperWidth*.73),deckPerspective:Math.max(1,paperWidth*6)};
+}
+
+/** E reference: 5% inner gap, 90% near-edge height, and only a narrow side strip in the viewport. */
+export function journalDeckGeometry(slot:number,offset:number,pitch:number){
+  const distance=slot+offset/Math.max(1,pitch),amount=Math.abs(distance),width=Math.max(1,pitch)/.73,angle=distance*Math.PI/3;
+  const centre=.55/.9+.25,depth=6*(1/.9-1)+Math.sqrt(3)/4;
+  const bend=amount<=1?Math.sign(distance)*.1*amount*(1-amount):0;
+  return {distance,angle,width,perspective:width*6,x:width*(centre*distance+bend),z:-width*depth*distance*distance};
+}
+
+/** Three cached bitmap nodes, with the reference's separate covers rather than joined prism walls. */
+export function journalDeckPose(slot:number,offset:number,pitch:number){
+  const {distance,x,z}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
+  return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
+}
+
+/** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */
+export function journalThumbnailSize(width:number,height:number,pixelRatio:number){
+  const aspect=width>0&&height>0?width/height:.75,dpr=Math.max(1,Math.min(3,pixelRatio||1));
+  let h=Math.max(768,Math.min(1440,520*dpr)),w=h*aspect;
+  const shrink=Math.min(1,1440/Math.max(w,h),Math.sqrt(1600000/(w*h)));
+  w=Math.max(1,Math.round(w*shrink));h=Math.max(1,Math.round(h*shrink));
+  return {width:w,height:h};
+}

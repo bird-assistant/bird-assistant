@@ -45,6 +45,13 @@ CREATE TABLE IF NOT EXISTS replies(id TEXT PRIMARY KEY, post TEXT NOT NULL, owne
  UNIQUE(owner,ref));
 CREATE TABLE IF NOT EXISTS reactions(owner TEXT,post TEXT,kind TEXT, PRIMARY KEY(owner,post,kind));
 CREATE INDEX IF NOT EXISTS reactions_post_kind ON reactions(post,kind);
+CREATE TABLE IF NOT EXISTS reply_likes(owner TEXT NOT NULL,reply TEXT NOT NULL,
+ PRIMARY KEY(owner,reply));
+CREATE INDEX IF NOT EXISTS reply_likes_reply ON reply_likes(reply);
+CREATE TABLE IF NOT EXISTS reply_pins(post TEXT PRIMARY KEY,reply TEXT NOT NULL,
+ owner TEXT NOT NULL,created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS reply_pins_reply ON reply_pins(reply);
+
 CREATE INDEX IF NOT EXISTS replies_post_status ON replies(post,status,created);
 CREATE TABLE IF NOT EXISTS bird_polls(post TEXT PRIMARY KEY, result TEXT, updated TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS bird_poll_result ON bird_polls(result,post) WHERE result IS NOT NULL;
@@ -73,6 +80,8 @@ CREATE TABLE IF NOT EXISTS field_photos(species TEXT PRIMARY KEY, metadata TEXT,
 CREATE INDEX IF NOT EXISTS published_observation ON publications(owner,sighting,created);
 CREATE TABLE IF NOT EXISTS identifications(id TEXT PRIMARY KEY,sighting TEXT,reply TEXT UNIQUE,
  species TEXT,created TEXT);
+CREATE TABLE IF NOT EXISTS member_checkins(owner TEXT NOT NULL,day TEXT NOT NULL,created TEXT NOT NULL,
+ PRIMARY KEY(owner,day));
 CREATE TABLE IF NOT EXISTS profiles(member TEXT PRIMARY KEY, handle TEXT UNIQUE COLLATE NOCASE NOT NULL,
  nickname TEXT NOT NULL, avatar TEXT NOT NULL, bio TEXT NOT NULL, discoverable INTEGER NOT NULL,
  dm TEXT NOT NULL, bookmarks TEXT NOT NULL);
@@ -83,6 +92,8 @@ CREATE TABLE IF NOT EXISTS chat_reads(owner TEXT, peer TEXT, stamp TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS profile_showcases(member TEXT PRIMARY KEY, layout TEXT NOT NULL,
  expires TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS profile_covers(member TEXT PRIMARY KEY,version TEXT NOT NULL,jpeg BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS group_avatars(room TEXT PRIMARY KEY,jpeg BLOB NOT NULL,
+ version TEXT NOT NULL,updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bird_groups(id TEXT PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL,
  created TEXT NOT NULL, ref TEXT NOT NULL, UNIQUE(owner,ref));
 CREATE TABLE IF NOT EXISTS group_members(room TEXT, member TEXT, state TEXT NOT NULL,

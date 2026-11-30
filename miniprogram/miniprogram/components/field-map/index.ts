@@ -113,7 +113,7 @@ Component({
       const width=wx.getWindowInfo().windowWidth,side=this.data.wide&&!!(this.data.detailId||this.data.listOpen&&!this.data.sheetCollapsed),right=side?this.data.drawerWidth+16:0;
       const top=(this.data.compact?8:16)+this.data.toolbarHeight;
       const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.sheetHeaderHeight-(this.data.compact?0:18):this.data.sheetHeight):this.data.previewCollapsed?Math.min(54,this.data.dockHeight):this.data.dockHeight;
-      const bottom=side?26:26+lower;
+      const bottom=side?0:lower;
       const offset=mapCenterOffset(width,this.data.mapHeight,top,bottom,right);
       const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;
       try{wx.createMapContext('field-map',this).setCenterOffset?.({offset,fail:()=>{}});}catch{/* Older bridges retain the full map surface. */}

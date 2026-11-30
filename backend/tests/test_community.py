@@ -62,6 +62,9 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
     client, (author, reader, _), staff, _store = field
     assert client.get(ROOT + "/capabilities").json() == {
         "mapSelectedLocation": 1,
+        "dailyCheckIn": 1,
+        "groupMessagePreview": 1,
+        "groupAvatars": 1,
         "postGallery": 1,
         "maxImages": 9,
         "maxJournals": 3,
@@ -549,7 +552,8 @@ def test_group_invite_consent_membership_and_history(field):
     call("PUT", "/friends/" + ids[1] + "/request")
     call("PUT", "/friends/" + ids[0] + "/accept", 1)
     call("PUT", invite)
-    assert call("GET", "/groups", 1)["items"][0]["state"] == "invited"
+    invite_row = call("GET", "/groups", 1)["items"][0]
+    assert invite_row["state"] == "invited" and "lastMessage" not in invite_row
     call("GET", room, 1, status=404)
     call("PUT", room + "/membership/decline", 1)
     assert not call("GET", "/groups", 1)["items"]
@@ -557,10 +561,13 @@ def test_group_invite_consent_membership_and_history(field):
     call("POST", room + "/messages", 0, {"body": "入群前", "reference": "old"}, 201)
     call("PUT", room + "/membership/accept", 1)
     assert not call("GET", room, 1)["items"]
+    assert call("GET", "/groups", 1)["items"][0]["lastMessage"] is None
     message = {"body": "明早去观鸟", "reference": "greeting"}
     sent = call("POST", room + "/messages", 0, message, 201)["id"]
     assert sent == call("POST", room + "/messages", 0, message, 201)["id"]
-    assert call("GET", "/groups", 1)["items"][0]["unread"] == 1
+    preview = call("GET", "/groups", 1)["items"][0]
+    assert preview["unread"] == 1 and preview["lastMessage"]["body"] == "明早去观鸟"
+    assert preview["lastMessage"]["sender"] == ids[0] and preview["memberCount"] == 2
     call("PUT", room + "/read/" + sent, 1)
     assert call("GET", "/groups", 1)["items"][0]["unread"] == 0
     call("GET", room, 2, status=404)
@@ -1503,3 +1510,223 @@ def test_selected_public_location_keeps_the_chosen_point_and_legacy_previews_sta
     assert old["displayLocation"] == {"latitude": 40.0, "longitude": 116.3}
     assert old["placeName"] == "约十公里范围"
     assert "locationPrecision" not in old
+
+
+def approved_reply(field, post, author, reference, parent=None):
+    client, _, staff, _ = field
+    response = client.post(
+        ROOT + "/publications/" + post + "/replies",
+        headers=author,
+        json={"body": "保留真实回复", "reference": reference, "parentId": parent},
+    )
+    assert response.status_code == 201
+    reply_id = response.json()["id"]
+    assert client.post(
+        ROOT + "/moderation/" + reply_id, headers=staff, json={"status": "approved"}
+    ).is_success
+    return reply_id
+
+
+def test_reply_likes_are_idempotent_scoped_and_never_expose_pending_replies(field):
+    client, (author, reader, other), _, _ = field
+    post = publish_forum(field)
+    reply_id = approved_reply(field, post, reader, "reply-like")
+    child = approved_reply(field, post, other, "reply-child-like", reply_id)
+    path = ROOT + "/publications/" + post
+    endpoint = path + "/replies/" + child + "/like"
+    assert client.put(endpoint).status_code == 401
+    for _ in range(2):
+        assert client.put(endpoint, headers=author).json() == {"id": child, "liked": True, "likes": 1}
+    assert client.put(endpoint, headers=reader).json()["likes"] == 2
+    for headers, liked in (({}, False), (author, True), (other, False)):
+        detail = client.get(path, headers=headers).json()
+        row = next(r for r in detail["replies"] if r["id"] == child)
+        assert row["likes"] == 2 and row["liked"] is liked
+        assert detail["features"]["replyLikes"]
+    for _ in range(2):
+        assert client.delete(endpoint, headers=author).json()["likes"] == 1
+    wrong = publish_forum(field)
+    assert (
+        client.put(
+            ROOT + "/publications/" + wrong + "/replies/" + child + "/like", headers=author
+        ).status_code
+        == 404
+    )
+    pending = client.post(
+        path + "/replies", headers=reader, json={"body": "尚未审核", "reference": "like-pending"}
+    ).json()["id"]
+    assert client.put(path + "/replies/" + pending + "/like", headers=reader).status_code == 404
+    assert client.delete(path, headers=author).is_success
+    assert client.put(endpoint, headers=reader).status_code == 404
+
+
+def test_only_the_post_author_can_pin_approved_replies_and_a_late_unpin_cannot_clear_a_new_pin(field):
+    client, (author, reader, other), staff, store = field
+    post = publish_forum(field)
+    first = approved_reply(field, post, reader, "pin-first")
+    second = approved_reply(field, post, other, "pin-second", first)
+    path = ROOT + "/publications/" + post
+
+    def pin(reply_id):
+        return path + "/replies/" + reply_id + "/pin"
+
+    assert client.put(pin(first), headers=reader).status_code == 403
+    for _ in range(2):
+        assert client.put(pin(first), headers=author).json()["pinnedReply"]["id"] == first
+    assert client.put(pin(second), headers=author).json()["pinnedReply"]["id"] == second
+    assert client.delete(pin(first), headers=author).json()["pinnedReply"]["id"] == second
+    # The pin is available even when it lies outside the current replies page.
+    detail = client.get(path, params={"replyOffset": 100}, headers=author).json()
+    assert detail["replies"] == [] and detail["pinnedReply"]["id"] == second and detail["canPinReplies"]
+    public = client.get(path).json()
+    assert not public["canPinReplies"] and public["pinnedReply"]["parentId"] == first
+    with store.transaction() as db:
+        db.execute("UPDATE replies SET status='rejected' WHERE id=?", (second,))
+    assert client.get(path).json()["pinnedReply"] is None
+    assert client.put(pin(second), headers=author).status_code == 404
+    other_post = publish_forum(field)
+    assert (
+        client.put(
+            ROOT + "/publications/" + other_post + "/replies/" + first + "/pin", headers=author
+        ).status_code
+        == 404
+    )
+    assert client.put(pin(first), headers=author).is_success
+    assert client.delete(pin(first), headers=author).json()["pinnedReply"] is None
+
+
+def test_checkins_are_idempotent_server_dated_private_and_do_not_award_points(field, monkeypatch):
+    from datetime import date
+
+    from bird_business import checkins
+
+    client, (author, reader, _), _, store = field
+    endpoint = ROOT + "/checkins"
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 11, 28))
+    assert client.get(endpoint).status_code == 401
+    client.app.state.settings.allow_anonymous = True
+    assert client.get(endpoint).status_code == 401
+    assert client.post(endpoint, json={"version": 1}).status_code == 401
+    client.app.state.settings.allow_anonymous = False
+    assert client.post(endpoint, headers=author, json={"version": 1, "day": "2026-01-01"}).status_code == 422
+    for day in [28, 29, 30]:
+        monkeypatch.setattr(checkins, "today", lambda day=day: date(2026, 11, day))
+        assert client.post(endpoint, headers=author, json={"version": 1}).status_code == 201
+        again = client.post(endpoint, headers=author, json={"version": 1})
+        assert again.status_code == 200 and again.json()["streak"] == day - 27
+    summary = client.get(endpoint, headers=author)
+    assert summary.headers["cache-control"] == "no-store"
+    assert summary.json()["total"] == 3 and summary.json()["checkedIn"]
+    other = client.get(endpoint, headers=reader).json()
+    assert not other["checkedIn"] and other["total"] == 0 and not other["days"]
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 12, 1))
+    still_current = client.get(endpoint, headers=author).json()
+    assert still_current["streak"] == 3 and not still_current["checkedIn"]
+    monkeypatch.setattr(checkins, "today", lambda: date(2026, 12, 2))
+    assert client.get(endpoint, headers=author).json()["streak"] == 0
+    restarted = client.post(endpoint, headers=author, json={"version": 1}).json()
+    assert restarted["streak"] == 1 and restarted["best"] == 3 and restarted["total"] == 4
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM member_checkins").fetchone()[0] == 4
+        assert db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0
+
+
+def test_group_previews_hide_blocked_senders_and_never_expose_prejoin_history(field):
+    client, users, _, _ = field
+    ids = [
+        client.put(
+            ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"preview{i}"}
+        ).json()["id"]
+        for i, user in enumerate(users)
+    ]
+    room = client.post(
+        ROOT + "/groups", headers=users[0], json={"name": "晨光", "reference": "preview-room"}
+    ).json()["id"]
+    route = ROOT + "/groups/" + room
+    client.put(ROOT + "/friends/" + ids[1] + "/request", headers=users[0])
+    client.put(ROOT + "/friends/" + ids[0] + "/accept", headers=users[1])
+    client.post(
+        route + "/messages", headers=users[0], json={"body": "入群前的私密文字", "reference": "before"}
+    )
+    client.put(route + "/invites/" + ids[1], headers=users[0])
+    invitation = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert "lastMessage" not in invitation
+    assert client.put(route + "/membership/accept", headers=users[1]).is_success
+    assert client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]["lastMessage"] is None
+    client.post(route + "/messages", headers=users[0], json={"body": "现在可以看见", "reference": "after"})
+    assert (
+        client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]["lastMessage"]["body"]
+        == "现在可以看见"
+    )
+    assert client.put(ROOT + "/blocks/" + ids[0], headers=users[1]).is_success
+    blocked = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert blocked["lastMessage"] is None and blocked["unread"] == 0
+    assert not client.get(ROOT + "/groups", headers=users[2]).json()["items"]
+
+
+def test_group_avatar_is_owner_managed_square_scoped_and_does_not_create_messages(field):
+    client, users, _, store = field
+    ids = [
+        client.put(
+            ROOT + "/account", headers=user, json={"nickname": "鸟友", "handle": f"avatar{i}"}
+        ).json()["id"]
+        for i, user in enumerate(users)
+    ]
+    room = client.post(
+        ROOT + "/groups", headers=users[0], json={"name": "晨光", "reference": "avatar-room"}
+    ).json()["id"]
+    route = ROOT + "/groups/" + room
+    client.put(ROOT + "/friends/" + ids[1] + "/request", headers=users[0])
+    client.put(ROOT + "/friends/" + ids[0] + "/accept", headers=users[1])
+    client.put(route + "/invites/" + ids[1], headers=users[0])
+
+    def upload(user, color, size=(640, 640)):
+        output = BytesIO()
+        Image.new("RGB", size, color).save(output, "PNG")
+        return client.post(
+            ROOT + "/media", headers=user, files={"file": ("avatar.png", output.getvalue(), "image/png")}
+        ).json()["id"]
+
+    first = upload(users[0], "green")
+    wrong_owner = upload(users[1], "blue")
+    nonsquare = upload(users[0], "white", (640, 480))
+    assert client.put(route + "/avatar", headers=users[0], json={"media": nonsquare}).status_code == 422
+    assert client.put(route + "/avatar", headers=users[0], json={"media": wrong_owner}).status_code == 404
+    result = client.put(route + "/avatar", headers=users[0], json={"media": first})
+    assert result.is_success
+    version = result.json()["avatarVersion"]
+    assert (
+        client.put(route + "/avatar", headers=users[0], json={"media": first}).json()["avatarVersion"]
+        == version
+    )
+    assert client.get(route, headers=users[0]).json()["canEditAvatar"]
+    invite = client.get(ROOT + "/groups", headers=users[1]).json()["items"][0]
+    assert invite["avatarVersion"] == version and "lastMessage" not in invite
+    photo = client.get(route + "/avatar/" + version, headers=users[1])
+    assert photo.is_success and photo.headers["cache-control"] == "private, no-store"
+    with Image.open(BytesIO(photo.content)) as decoded:
+        assert decoded.size == (512, 512) and not decoded.getexif()
+    assert client.get(route + "/avatar/" + version, headers=users[2]).status_code == 404
+    assert client.get(route + "/avatar/" + "a" * 64, headers=users[0]).status_code == 404
+    client.put(route + "/membership/accept", headers=users[1])
+    assert not client.get(route, headers=users[1]).json()["canEditAvatar"]
+    assert client.put(route + "/avatar", headers=users[1], json={"media": wrong_owner}).status_code == 404
+    second = upload(users[0], "yellow")
+    assert (
+        client.put(
+            route + "/avatar", headers=users[0], json={"media": second, "expectedVersion": ""}
+        ).status_code
+        == 409
+    )
+    updated = client.put(
+        route + "/avatar", headers=users[0], json={"media": second, "expectedVersion": version}
+    ).json()["avatarVersion"]
+    assert updated != version
+    assert client.get(route + "/avatar/" + version, headers=users[0]).status_code == 404
+    assert client.put(route + "/membership/leave", headers=users[1]).is_success
+    assert client.get(route + "/avatar/" + updated, headers=users[1]).status_code == 404
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM group_messages").fetchone()[0] == 0
+    assert client.put(route + "/membership/disband", headers=users[0]).is_success
+    with store.transaction() as db:
+        assert db.execute("SELECT count(*) FROM group_avatars").fetchone()[0] == 0

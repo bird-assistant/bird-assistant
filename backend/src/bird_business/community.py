@@ -400,6 +400,9 @@ def private_photo(record: str, database: DB, owner: Member):
 def publication_capabilities():
     return {
         "mapSelectedLocation": 1,
+        "dailyCheckIn": 1,
+        "groupMessagePreview": 1,
+        "groupAvatars": 1,
         "postGallery": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,
@@ -633,14 +636,31 @@ def discussion_summary(db, record, owner):
     }
 
 
-def discussion_reply(db, row):
+def discussion_reply(db, row, viewer=None):
     result = dict(row)
     result["publicName"] = member_card(db, result["memberId"])["nickname"]
     parent = db.execute("SELECT owner,status FROM replies WHERE id=?", (result["parentId"],)).fetchone()
     result["replyToName"] = (
         member_card(db, parent["owner"])["nickname"] if parent and parent["status"] == "approved" else ""
     )
+    result["likes"] = db.execute(
+        "SELECT count(*) FROM reply_likes WHERE reply=?", (result["id"],)
+    ).fetchone()[0]
+    result["liked"] = bool(
+        db.execute("SELECT 1 FROM reply_likes WHERE reply=? AND owner=?", (result["id"], viewer)).fetchone()
+    )
+    result["pinned"] = bool(db.execute("SELECT 1 FROM reply_pins WHERE reply=?", (result["id"],)).fetchone())
     return result
+
+
+def pinned_discussion_reply(db, record, viewer):
+    row = db.execute(
+        "SELECT r.id,r.owner memberId,r.body,r.species,r.created,r.status,r.parent parentId "
+        "FROM reply_pins p JOIN replies r ON r.id=p.reply AND r.post=p.post "
+        "WHERE p.post=? AND r.status='approved'",
+        (record,),
+    ).fetchone()
+    return discussion_reply(db, row, viewer) if row else None
 
 
 def discussion_post(db, row, viewer):
@@ -700,13 +720,15 @@ def detail(
         ).fetchone()[0]
         return {
             **discussion_post(db, row, owner),
-            "features": {"threadedReplies": True},
+            "features": {"threadedReplies": True, "replyLikes": True, "replyPinning": True},
+            "canPinReplies": row["owner"] == owner,
+            "pinnedReply": pinned_discussion_reply(db, record, owner),
             "related": dict(related) if related else None,
             "ownedSighting": row["sighting"] if row["owner"] == owner else None,
             "replyHasMore": replyOffset + 100 < reply_total,
             "replyOffset": replyOffset,
             "replies": [
-                discussion_reply(db, reply)
+                discussion_reply(db, reply, owner)
                 for reply in db.execute(
                     "SELECT id,owner memberId,body,species,created,status,parent parentId "
                     "FROM replies WHERE post=? AND (status='approved' OR (owner=? AND status='pending')) "
@@ -968,6 +990,43 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
         return {"id": key, "status": "pending", "parentId": body.parentId}
 
 
+@router.put(ROOT + "/publications/{record}/replies/{reply_id}/like")
+@router.delete(ROOT + "/publications/{record}/replies/{reply_id}/like")
+def like_reply(record: str, reply_id: str, request: Request, database: DB, owner: Member):
+    with database.transaction() as db:
+        visible(db, record)
+        one(db, "SELECT id FROM replies WHERE id=? AND post=? AND status='approved'", reply_id, record)
+        if request.method == "PUT":
+            db.execute("INSERT OR IGNORE INTO reply_likes VALUES(?,?)", (owner, reply_id))
+        else:
+            db.execute("DELETE FROM reply_likes WHERE owner=? AND reply=?", (owner, reply_id))
+        return {
+            "id": reply_id,
+            "liked": request.method == "PUT",
+            "likes": db.execute("SELECT count(*) FROM reply_likes WHERE reply=?", (reply_id,)).fetchone()[0],
+        }
+
+
+@router.put(ROOT + "/publications/{record}/replies/{reply_id}/pin")
+@router.delete(ROOT + "/publications/{record}/replies/{reply_id}/pin")
+def pin_reply(record: str, reply_id: str, request: Request, database: DB, owner: Member):
+    with database.transaction() as db:
+        post = visible(db, record)
+        if post["owner"] != owner:
+            raise ServiceError("FORBIDDEN", "只有发布者可以置顶回复", 403)
+        one(db, "SELECT id FROM replies WHERE id=? AND post=? AND status='approved'", reply_id, record)
+        if request.method == "PUT":
+            db.execute(
+                "INSERT INTO reply_pins VALUES(?,?,?,?) ON CONFLICT(post) DO UPDATE SET "
+                "reply=excluded.reply,owner=excluded.owner,created=excluded.created",
+                (record, reply_id, owner, now()),
+            )
+        else:
+            # A late unpin of an old comment cannot clear a newly selected pin.
+            db.execute("DELETE FROM reply_pins WHERE post=? AND reply=?", (record, reply_id))
+        return {"pinnedReply": pinned_discussion_reply(db, record, owner)}
+
+
 @router.post("/api/v2/observations/{record}/adopt")
 def adopt(record: str, body: Adopt, database: DB, owner: Member):
     with database.transaction() as db:
@@ -1033,8 +1092,9 @@ def inbox(database: DB, owner: Member):
         return {
             "items": [
                 {
-                    **dict(row),
+                    **history_line(db, row),
                     "profile": member_card(db, row["peer"]),
+                    "relationship": relationship(db, owner, row["peer"]),
                     "muted": muted(db, owner, "chat", row["peer"]),
                     "unread": db.execute(
                         "SELECT count(*) FROM messages WHERE sender=? AND recipient=? AND created>COALESCE("
@@ -1043,7 +1103,7 @@ def inbox(database: DB, owner: Member):
                     ).fetchone()[0],
                 }
                 for row in db.execute(
-                    "SELECT * FROM (SELECT id,body,created, "
+                    "SELECT * FROM (SELECT id,body,created,sender, "
                     "CASE WHEN sender=? THEN recipient ELSE sender END peer, row_number() OVER "
                     "(PARTITION BY CASE WHEN sender=? THEN recipient ELSE sender END "
                     "ORDER BY created DESC) pos "

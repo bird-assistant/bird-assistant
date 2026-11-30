@@ -1,6 +1,6 @@
 {
   "name": "bird-assistant-miniprogram",
-  "version": "0.4.26",
+  "version": "0.4.36",
   "private": true,
   "description": "羽迹 Bird Assistant — native WeChat development checkpoint",
   "engines": {
@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "preflight": "node scripts/release-preflight.mjs",
     "check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit --module Node16 --moduleResolution Node16",
     "test": "node scripts/test.mjs",

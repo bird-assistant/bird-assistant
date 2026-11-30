@@ -1,0 +1,103 @@
+{
+  "version": "0.4.33",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "clientTests": 600,
+  "templateCompiler": {
+    "WCC": 30,
+    "WCSC": 34
+  },
+  "backendFocusedTests": 120,
+  "backendTestFiles": [
+    "test_community.py",
+    "test_writing.py",
+    "test_transcription.py",
+    "test_business.py",
+    "test_sessions.py",
+    "test_admin_console.py"
+  ],
+  "backendLint": "targeted Ruff lint and new/affected file format checks passed",
+  "sourceMatrixCases": 39198,
+  "affectedRechecks": 417,
+  "finalBoardRechecks": 616,
+  "finalUnresolvedFailures": [],
+  "results": {
+    "personalInitial": {
+      "cases": 23352,
+      "profiles": 417,
+      "states": 56,
+      "failures": [
+        {
+          "state": "inboxError",
+          "profile": "pw-galaxy-z-flip-6-cover-portrait",
+          "window": [
+            360,
+            298
+          ],
+          "errors": [
+            "groupTail cannot be reached by scrolling its pane"
+          ]
+        }
+      ],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "studio": {
+      "cases": 15846,
+      "profiles": 417,
+      "states": 38,
+      "failures": [],
+      "scope": "Compiled-controller and WXML/WXSS browser projections; native camera, keyboard, physical folding and network acceptance remain separate."
+    },
+    "inboxErrorAfterFix": {
+      "cases": 417,
+      "profiles": 417,
+      "states": 1,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    },
+    "finalPersonalBoards": {
+      "cases": 616,
+      "profiles": 11,
+      "states": 56,
+      "failures": [],
+      "scope": "Compiled controllers and WXML/WXSS browser projections. Native keyboard, physical hinges, real accounts and delivery remain separate acceptance checks."
+    }
+  },
+  "resolution": "The initial personal sweep found one inboxError row reachability failure at a 360x298 browser cover-window descriptor. A more specific compact error-banner padding rule fixes it; all417 inboxError profiles and all616 final board cases pass. The changed selector applies only to that error state; all other personal states retain the tested styles. Counts are source cases, not device counts.",
+  "runtimeSha256": {
+    "backend/src/bird_business/app.py": "723eae579b5accb213eddf4915f7ad7160635ec34b4e950790e94295b4d44095",
+    "backend/src/bird_business/checkins.py": "80676eb8a315f10f993b793444e9bc301f2485ca98c63416e8152c49bb0939d1",
+    "backend/src/bird_business/community.py": "071fb24bfaca28a6a5bdd1e4c6e6d121ab8c128d4a2e0fc7d1b96c56d02d020e",
+    "backend/src/bird_business/community_store.py": "292e3240bb22da482ebbea5476f63045f7b0f0a343664967631a7f4a37598f51",
+    "backend/src/bird_business/config.py": "90b0598e65c97eada01fe85a34eca682a51c83d841cec0ac6208a1d1308bef89",
+    "backend/src/bird_business/social_groups.py": "405c2bd63af79b12355148a46ccf0f696fc0c1cd31010925698f9675c3e4e512",
+    "backend/src/bird_business/transcription.py": "1f23191dce0dce24418e6df0c3197e217583add49373975fdbad58e8c9075b3d",
+    "backend/src/bird_business/writing.py": "1bd3bd53cc3e6cf7a017039ff033ccfd150ac373391b2d5d22742be8260a8f18",
+    "miniprogram/miniprogram/components/speech-note/index.ts": "abe42ec5959dca8e7d80eb649525338e5847a78b5ccdff6225290e97cebd2e60",
+    "miniprogram/miniprogram/components/speech-note/index.wxml": "5a98a1eaa896cda362521b5d7393d621a3e325987afc3b79cf44a735d3830d8d",
+    "miniprogram/miniprogram/components/speech-note/index.wxss": "aee965b984e055efea221cd1891f8687fca14cd956450a75ef382f6a22a30adc",
+    "miniprogram/miniprogram/field/social/index.json": "db963a8c2668d72a8ed4e70c2887af8fc16f40b594700b8b573e2f47c641a729",
+    "miniprogram/miniprogram/field/social/index.ts": "2776ba0a5e553bf8459faeb01595e122b42faba2ebdd4589c569e7f2f53cef99",
+    "miniprogram/miniprogram/field/social/index.wxml": "80eaa7c71e5024d666fcbf3f5199e42bf24b7c12ea86e8bcd5ed1745970d2cb2",
+    "miniprogram/miniprogram/field/social/index.wxss": "0649ba45cab874c026746e3e4416190a1eaa8585c37731e8e016b4c6611e07a7",
+    "miniprogram/miniprogram/pages/profile/index.ts": "2db5ec067707f576bff015bba7b778c23cd9b7b0f2e0ca536d85764f31958a91",
+    "miniprogram/miniprogram/pages/profile/index.wxml": "3a7dcb1c75625eb46914f3a7a21741304cab9984be7462ed88083e9be4b4fa91",
+    "miniprogram/miniprogram/pages/profile/index.wxss": "2abf25c2f90330a92ae81121ca41324090eaed092b0508ce847e81452dffa20b",
+    "miniprogram/miniprogram/services/build.ts": "f8464323b6fe2f2d9d016ef8a6d77c653d69ac1ddd35d33862afca8c2a901299",
+    "miniprogram/miniprogram/services/messaging-layout.ts": "2708fd4c58eb673ea8678d6ea1b1f72896dd20e6efb6f554525e4ab385336085",
+    "miniprogram/miniprogram/services/profile-activity.ts": "91ace488ba320c59f4ea15a96cfb099a19100523d36eb416f31c92db624dc219",
+    "miniprogram/miniprogram/services/social-local.ts": "685df82922d541704c8d3b4b8f5eac8f0772ffd8904f33c8b250e2a8810382d2",
+    "miniprogram/miniprogram/services/transcription-network.ts": "a6952915d1ab0c53f233a86ed3b3e187554d6b69bd8aa877628b5c00e962eaa6"
+  },
+  "scope": "Real compiled controllers and WXML/WXSS browser projections using fictional content/credited fixture photographs. No native keyboard, microphone/WAV encoder, physical hinge, account delivery, model entitlement or deployed-service certification. Accepted E journal geometry and hold/share/bin code unchanged.",
+  "open": [
+    "Native microphone permissions/WAV output and hide/unload",
+    "Cloud ASR deployment, model entitlement and explicitly authorized clip acceptance",
+    "Actual keyboard/IME, safe areas, long threads and folding/hinges",
+    "Real account switch, check-in service rollout and message delivery",
+    "Coordinated prototype PR35 UID/moderation/experience/quiz contracts",
+    "Full quick/wait session engineering",
+    "Native font/Canvas/export and post-entry motion",
+    "Hosted writing-route readiness"
+  ]
+}

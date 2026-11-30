@@ -1,1 +1,7 @@
-{"navigationStyle":"default","navigationBarTitleText":"选择观察地点"}
+{
+  "navigationStyle": "default",
+  "navigationBarTitleText": "\u9009\u62e9\u89c2\u5bdf\u5730\u70b9",
+  "usingComponents": {
+    "app-header": "/components/app-header/index"
+  }
+}

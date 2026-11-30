@@ -1,0 +1,3 @@
+/* Shared timing and opt-out for small, local interactions. */
+@keyframes field-heart-pop{0%{transform:scale(1)}28%{transform:scale(1.32) rotate(-10deg)}52%{transform:scale(.92) rotate(7deg)}76%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes field-bookmark-seat{0%{transform:translateY(0)}28%{transform:translateY(-4px) rotate(-9deg)}54%{transform:translateY(1px) rotate(6deg)}78%{transform:translateY(-1px)}100%{transform:translateY(0)}}

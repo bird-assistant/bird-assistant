@@ -1,4 +1,4 @@
-<app-header title="云端收藏副本" back bindback="back"/>
+<app-header variant="map" title="云端收藏副本" back bindback="back"/>
 <view class="page vault-page"><view class="eyebrow">YOUR PLACES / 羽迹</view><view class="title">想去的地方，另留一份</view><view class="subtitle">当前微信账号专属的收藏地点副本，独立于社区账号。由你决定何时备份与合并，不自动上传。</view>
  <view wx:if="{{!ready}}" class="vault-pending"><image src="/assets/icons/collection.png"/><view>云端收藏备份尚未开通</view><text>完整文件备份现已可用。开通后可将收藏副本保留在当前微信账号下，并在其他设备合并恢复。</text></view>
  <view wx:if="{{error}}" class="note error" role="alert">{{error}}</view><view wx:if="{{status}}" class="note" role="status">{{status}}</view>

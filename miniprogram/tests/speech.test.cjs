@@ -36,7 +36,7 @@ test('wrong references and provider errors never expose remote debug messages',a
   transport(t);global.wx.request=o=>{o.success({statusCode:200,data:{version:1,requestId:'other-recording',text:'not mine'}});return{abort(){}};};await assert.rejects(asr.startTranscription('voice.wav','speech-a').result,e=>e.code==='INVALID_OUTPUT');
   for(const code of ['NOT_CONFIGURED','__proto__','toString']){global.wx.request=o=>{o.success({statusCode:503,data:{error:{code,message:'private-provider-debug'}}});return{abort(){}};};await assert.rejects(asr.startTranscription('voice.wav','speech-a').result,error=>!error.message.includes('private-provider-debug')&&!error.message.includes('function'));}
 });
-function component(){let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/speech-note/index.js');delete require.cache[file];require(file);const events=[],patches=[],p={data:{...structuredClone(definition.data),acceptedId:''},setData(value){patches.push(value);Object.assign(this.data,value);},triggerEvent:(...value)=>events.push(value)};for(const[key,value]of Object.entries(definition.methods))p[key]=value.bind(p);definition.lifetimes.created.call(p);return{p,definition,events,patches};}
+function component(){let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/speech-note/index.js');delete require.cache[file];require(file);const events=[],patches=[],p={data:{...structuredClone(definition.data),acceptedId:''},setData(value,done){patches.push(value);Object.assign(this.data,value);done?.();},triggerEvent:(...value)=>events.push(value)};for(const[key,value]of Object.entries(definition.methods))p[key]=value.bind(p);definition.lifetimes.created.call(p);return{p,definition,events,patches};}
 test('speech preview requires explicit confirmation, keeps user edits, acknowledges one application and ignores late hidden results',async t=>{
   let finish,cancelled=0;t.mock.method(asr,'startTranscription',()=>({result:new Promise(resolve=>finish=resolve),cancel(){cancelled++;}}));
   const {p,definition,events}=component();p.data.clipPath='voice.wav';const job=p.transcribe();finish('灰喜鹊和 tree sparrow');await job;assert.equal(events.length,0);p.edit({detail:{value:'树麻雀和 tree sparrow'}});p.confirm();assert.equal(events[0][1].text,'树麻雀和 tree sparrow');p.data.acceptedId=events[0][1].id;p.confirm();assert.equal(events.length,1);
@@ -51,4 +51,8 @@ test('journal and forum append only confirmed speech once, keep prior text, and 
     const event={detail:{id:'confirmed-a',text:'混合 English 术语'}};p[method](event);p[method](event);assert.equal(p.data[field],'Existing user words\n混合 English 术语');assert.equal(p.data[receipt],'confirmed-a');
     p.data[field]='x'.repeat(max);p[method]({detail:{id:'overflow',text:'extra'}});assert.equal(p.data[field].length,max);assert.equal(p.data[receipt],'confirmed-a');p.data[panel]=false;p[method]({detail:{id:'late',text:'late'}});assert.equal(p.data[field].length,max);
   }
+});
+
+test('compact chat speech announces an available preview without inserting or sending it',async t=>{
+ let finish;t.mock.method(asr,'startTranscription',()=>({result:new Promise(resolve=>finish=resolve),cancel(){}}));const {p,events}=component();Object.assign(p.data,{clipPath:'voice.wav',compact:true});const work=p.transcribe();finish('这段话要先确认。');await work;assert.deepEqual(events,[['previewready']]);assert.equal(p.data.transcript,'这段话要先确认。');assert.equal(p.data.busy,false);p.confirm();assert.equal(events[1][0],'confirm');
 });

@@ -1,0 +1,14 @@
+{
+  "id": "november-hyde-park",
+  "title": "Hyde Park Autumn 2018 - 09",
+  "author": "Garry Knight",
+  "captured": "2018-11-09",
+  "location": "Hyde Park / Kensington Gardens, London",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Hyde_Park_Autumn_2018_-_09_(32220701448).jpg",
+  "asset": "miniprogram/assets/spotlights/november-hyde-park.jpg",
+  "changes": "960px source thumbnail resized to720px and re-encoded as optimized JPEG without EXIF; UI crops by aspect fill and applies separate overlays.",
+  "sourceSha256": "c7f8cbc8e4953767f31d909a88ed113803c32cb6c1a074cab601cde46c3d4728",
+  "assetSha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938"
+}

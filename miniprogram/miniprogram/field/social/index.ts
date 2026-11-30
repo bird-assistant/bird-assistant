@@ -1,11 +1,15 @@
 import {offerDailyQuiz,readIdentity} from '../../services/birder-identity';
+import {choosePhoto} from '../../services/media';
+import {layout} from '../../services/layout';
+import {messageClock} from '../../services/personal-layout';
+import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../../services/messaging-layout';
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto, uploadPhoto, Point} from '../../services/community';
 import type {ObservationPhoto} from '../../services/observation-photo';
 import {readJournals} from '../../services/journal-model';
 import {renderJournal} from '../../services/journal-render';
-import {getCanvas,exportCanvas} from '../../services/canvas';
+import {getCanvas,exportCanvas,deadline} from '../../services/canvas';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
-import {installAdaptiveSheets,stopAdaptiveSheets} from '../../services/adaptive-sheets';
+import {installAdaptiveSheets,stopAdaptiveSheets,fitAdaptiveSheets} from '../../services/adaptive-sheets';
 import {ConversationKind,conversationPrefs,saveConversationPrefs,localInbox,localGroups,localActivity,inboxFingerprint,dismissActivity,restoreActivity,readPublicShare,publicShareBody,PublicShare} from '../../services/social-local';
 import {beijingDateTime} from '../../services/observation-context';
 import {businessOrigin,connectBusiness} from '../../services/vision-network';
@@ -19,9 +23,9 @@ type CardKind='observation'|'journal'|'location'|'post';
 const cardLabels={observation:'私人观察',journal:'手账',location:'地图位置',post:'讨论帖'};
 type DraftCard={kind:CardKind;id?:string;media?:string;title?:string;latitude?:number;longitude?:number};
 type SharedCard=DraftCard & {title:string;note?:string;date?:string;hasPhoto?:boolean;available?:boolean};
-type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;card?:SharedCard};
+type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;avatar?:string;card?:SharedCard};
 const screens:Record<string,string> = {account:'鸟友号与隐私', friends:'我的鸟友',member:'鸟友主页',
-  inbox:'私信与通知',chat:'鸟友私信',groups:'观鸟群聊',group:'观鸟群聊',forward:'转发给鸟友',blocked:'屏蔽名单'};
+  inbox:'鸟友与消息',chat:'鸟友私信',groups:'观鸟群聊',group:'观鸟群聊',forward:'转发给鸟友',blocked:'屏蔽名单'};
 const defaults = {nickname:'',handle:'',avatar:'owl',bio:'',discoverable:true,dm:'friends',bookmarks:'private'};
 const call = (path:string, method:'GET'|'POST'|'PUT'|'DELETE'='GET', body?:object) => api(community+path,method,body);
 const encoded = encodeURIComponent;
@@ -33,21 +37,23 @@ function merged(history:ChatLine[], incoming:ChatLine[]) {
   const byId=new Map<string,ChatLine>();
   for(const line of history.concat(incoming)) byId.set(line.id,line);
   return Array.from(byId.values()).sort((left,right)=>left.created.localeCompare(right.created))
-    .map(line=>({...line,timeLabel:beijingDateTime(line.created),share:line.card?null:readPublicShare(line.body)}));
+    .map((line,index,all)=>({...line,timeLabel:beijingDateTime(line.created),clock:messageClock(line.created),day:beijingDateTime(line.created).slice(0,10),showDay:index===0||beijingDateTime(all[index-1].created).slice(0,10)!==beijingDateTime(line.created).slice(0,10),separator:messageSeparator(line.created,all[index-1]?.created),share:line.card?null:readPublicShare(line.body)}));
 }
 
 Page({
   sheetDragStart(event:Tap){beginSheetDrag(this,event);},sheetDragMove(event:Tap){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string}[],moreChoices:false,
+  data:{...messagingLayout(390,650),groupSettingsTab:'info',avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string}[],moreChoices:false,
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
     registered:false,form:{...defaults},account:null as (Card & typeof defaults)|null,
     avatars:['owl','finch','leaf','mountain','water','letter'],visibilities:['private','friends','public'],
-    visibilityNames:['仅自己','好友','公开'], term:'', searched:false, matches:[] as Card[],friends:[] as Friend[],
-    incoming:[] as Friend[],outgoing:[] as Friend[],accepted:[] as Friend[],blocked:[] as Card[],
+    visibilityNames:['仅自己','好友','公开'], term:'', searched:false, matches:[] as Card[],friends:[] as (Friend & {alias?:string})[],
+    incoming:[] as Friend[],outgoing:[] as Friend[],accepted:[] as (Friend & {alias?:string})[],blocked:[] as Card[],
     inbox:[] as any[],activity:[] as any[],identifications:[] as any[],groups:[] as any[],invites:[] as any[],group:null as any,
     member:null as any, lines:[] as ChatLine[], earlier:false, text:'',groupName:'', invitees:[] as Friend[]},
+  _avatarChoice:0,_avatarChoosing:false,_avatarBase:'',_avatarContext:'',
+  _speechContext:'',_speechDraft:'',_draftThread:'',_indexRequest:0,_indexPending:false,_stickToLatest:true,
   _rawInbox:null as any[]|null,_rawActivity:null as any[]|null,_sessionSeen:0,_draftOwner:'',_draftRevision:0,_draftTimer:0,
   _reminderLoad:0,_rememberedConsent:false,_requestingConsent:false,
   _sharedPhoto:null as ObservationPhoto|null,_photoRequest:0,
@@ -57,11 +63,11 @@ Page({
     this._openEdit=options.screen==='account' && options.edit==='1';
     const screen=options.screen && screens[options.screen]?options.screen:'account';
     this.setData({screen,id:options.id || '',pageTitle:screens[screen],friendTab:['accepted','incoming','outgoing'].includes(options.tab||'')?options.tab!:'accepted'});
-    wx.setNavigationBarTitle({title:screens[screen]});
+    wx.setNavigationBarTitle({title:screens[screen]});this.resizeSocial();
   },
   _openEdit:false,
   onShow(){
-    clearInterval(this._timer);this._visible=true;
+    this.resizeSocial();clearInterval(this._timer);this._visible=true;
     this._rememberedConsent=false;
     if(sessionState()==='active')void this.start();
     else this.clearPrivate();
@@ -70,15 +76,15 @@ Page({
     }
   },
   onHide(){this.closeCard();this.saveDraft();this.stop();},onUnload(){this.closeCard();this.saveDraft();this.stop();stopAdaptiveSheets(this);},
-  stop(){clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false});},
+  stop(){if(!this._avatarChoosing)this.cancelGroupAvatar(true);this.closeSpeech();this._indexRequest++;this._indexPending=false;clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false});},
   onPullDownRefresh(){if(this.data.settingsOpen){wx.stopPullDownRefresh();return;}void this.start().finally(()=>wx.stopPullDownRefresh());},
-  clearPrivate(){clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
+  clearPrivate(){this.cancelGroupAvatar(true);this._avatarChoosing=false;this.closeSpeech();this._indexRequest++;this._indexPending=false;this._draftThread='';clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
     this._reminderLoad++;this._rememberedConsent=false;
     this.setData({reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0});
     this.closeCard();this.setData({pendingCard:null,pendingTitle:'',choices:[],pickKind:'',moreChoices:false,cardTools:false,reminderTemplate:'',reminderArmed:false,reminderHint:''});
     this.setData({active:false,ready:true,working:false,registered:false,self:'',account:null,editing:false,form:{...defaults},
       friends:[],incoming:[],outgoing:[],accepted:[],matches:[],blocked:[],inbox:[],activity:[],identifications:[],groups:[],invites:[],
-      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardTarget:null,forwardReceipt:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
+      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
   async start(){
     if(this._sessionSeen!==sessionRevision()){this._sessionSeen=sessionRevision();this.clearPrivate();this.setData({ready:false});}
     if(sessionState()!=='active'){this.clearPrivate();return;}
@@ -87,7 +93,7 @@ Page({
     try{
       const account=await readIdentity();
       if(!this._visible||generation!==this._generation||revision!==sessionRevision()||sessionState()!=='active')return;
-      this.setData({self:account.id,account:account.profile,registered:!!account.profile,ready:true});
+      this.setData({self:account.id,account:account.profile,registered:!!account.profile,ready:true});this.resizeSocial();
       if(this._openEdit && account.profile){this._openEdit=false;this.edit();}
       if(account.profile){
         this.restoreDraft();
@@ -123,32 +129,49 @@ Page({
   friendTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['accepted','incoming','outgoing'].includes(tab))this.setData({friendTab:tab});},
   copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
   copyHandle(){const handle=this.data.account?.birdNumber;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
+  friendRemark(event:Tap){const id=String(event.currentTarget.dataset.id||this.data.id),friend=this.data.accepted.find(f=>f.id===id);if(!friend)return;const owner=this.data.self,revision=sessionRevision();let previous='';try{previous=conversationPrefs(owner,'chat',id).alias;}catch(error){this.setData({localError:explain(error)});return;}wx.showModal({title:'设置鸟友备注',content:previous,editable:true,placeholderText:'最多40字；留空恢复原昵称',confirmText:'保存',success:value=>{if(!value.confirm||!this._visible||owner!==this.data.self||revision!==sessionRevision())return;try{saveConversationPrefs(owner,'chat',id,{alias:(value.content||'').trim()});this.projectFriends(this.data.friends);this.projectInbox();wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}}});},
   friendRequests(){wx.navigateTo({url:'/field/social/index?screen=friends&tab=incoming'});},
   selectMemberTab(event:Tap){
     this.setData({memberTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.member?.showBookmarks ? 'bookmarks' : 'posts'});
   },
   toggleRelationshipMenu(){this.setData({relationshipMenu:!this.data.relationshipMenu});},
-  back(){wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/community/index'})});},
+  back(){if(this.data.avatarCropOpen){this.cancelGroupAvatar();return;}if(this.data.speechOpen){this.closeSpeech();return;}if(this.data.settingsOpen){this.closeSettings();return;}if(this.data.openedCard){this.closeCard();return;}if(this.data.threadView&&this.data.text&&!this.saveDraft())return;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});},
+  resizeSocial(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=messagingLayout(box.width,box.height),threadView=['chat','group'].includes(this.data.screen)&&this.data.active&&this.data.registered;this.setData({...panes,socialBottomInset:Math.max(0,box.tabHeight-66),socialHeaderHeight:box.headerHeight,inboxGroupScroll:this.data.inboxGroupScroll,inboxDirectScroll:this.data.inboxDirectScroll,indexGroupScroll:this.data.indexGroupScroll,indexDirectScroll:this.data.indexDirectScroll,threadView,inboxView:this.data.screen==='inbox'&&this.data.active&&this.data.registered,threadSplit:threadView&&panes.personalSplit});this.fitComposer();this.fitInboxRows();this.measureMessages();if(this._visible&&threadView&&panes.personalSplit)void this.loadThreadIndex();},
+  fitInboxRows(){if(typeof wx.createSelectorQuery!=='function'||typeof wx.nextTick!=='function')return;wx.nextTick(()=>{if(!this._visible)return;wx.createSelectorQuery().in(this).select('.inbox-lists').boundingClientRect().select('.thread-index').boundingClientRect().select('.index-error').boundingClientRect().exec(boxes=>{if(!this._visible)return;const first=boxes[0],second=boxes[1],changes:Record<string,number>={};if(first&&this.data.personalSplit){changes.inboxGroupViewport=Math.max(1,Math.floor((first.height-8-this.data.socialBottomInset-34)/this.data.conversationRowHeight))*this.data.conversationRowHeight;}if(first&&!this.data.personalSplit){const v=inboxGroupLayout(Math.max(0,first.height-8-this.data.socialBottomInset),this.data.groups.length,this.data.conversationRowHeight,this.data.inboxCompact);changes.inboxGroupRows=v.rows;changes.inboxGroupSectionHeight=v.sectionHeight;changes.inboxGroupViewport=v.viewportHeight;}if(second){const v=inboxGroupLayout(Math.max(0,second.height-106-(boxes[2]?boxes[2].height+6:0)),this.data.groups.length,this.data.conversationRowHeight);changes.indexGroupRows=v.rows;changes.indexGroupSectionHeight=v.sectionHeight;}if(Object.keys(changes).some(k=>this.data[k as 'inboxGroupRows']!==changes[k]))this.setData(changes);});});},
+  fitComposer(){const h=composerTextHeight(this.data.composerLines,this.data.personalHeight,this.data.speechOpen||this.data.cardTools);if(h!==this.data.composerHeight)this.setData({composerHeight:h});this.measureMessages();},
+  composerLineChange(event:WechatMiniprogram.CustomEvent<{lineCount:number}>){if(!Number.isFinite(event.detail.lineCount)||event.detail.lineCount<1)return;this.data.composerLines=event.detail.lineCount;this.fitComposer();},
+  onResize(){this.resizeSocial();fitAdaptiveSheets(this);},
+  inboxTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['messages','activity'].includes(tab)){this.setData({inboxTab:tab});this.fitInboxRows();}},
+  measureMessages(){if(!this.data.threadView||typeof wx.createSelectorQuery!=='function'||typeof wx.nextTick!=='function')return;wx.nextTick(()=>wx.createSelectorQuery().in(this).select('.thread-messages').boundingClientRect(box=>{if(this._visible&&this.data.threadView&&box&&!Array.isArray(box)&&box.height>0){const changed=Math.abs(this.data.messageViewportHeight-box.height)>1;if(changed){this.setData({messageViewportHeight:box.height});if(this._stickToLatest)this.latestMessages();}}}).exec());},
+  messageScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number;scrollHeight:number}>){this._stickToLatest=event.detail.scrollHeight-event.detail.scrollTop-this.data.messageViewportHeight<80;if(this.data.atLatest!==this._stickToLatest)this.setData({atLatest:this._stickToLatest});},
+  latestMessages(){this._stickToLatest=true;this.setData({atLatest:true,chatScrollTarget:''});wx.nextTick?.(()=>{if(this._visible)this.setData({chatScrollTarget:'chat-end'});});},
+  async loadThreadIndex(){if(this._indexPending||!this.data.threadSplit||!this.data.registered||!this._visible)return;const token=++this._indexRequest,revision=sessionRevision(),owner=this.data.self;this._indexPending=true;
+    const current=()=>this._visible&&token===this._indexRequest&&revision===sessionRevision()&&owner===this.data.self&&sessionState()==='active';
+    try{const results=await Promise.all([call('/inbox'),call('/groups'),call('/friends')]);if(!current())return;this.projectFriends(results[2].items);this._rawInbox=results[0].items.map((item:any)=>({...item,timeLabel:beijingDateTime(item.created)}));this.projectInbox();const joined=results[1].items.filter((item:any)=>item.state==='joined');this.projectGroups(joined);this.setData({indexError:''});}catch(error){if(current())this.setData({indexError:explain(error)});}finally{if(token===this._indexRequest)this._indexPending=false;}
+  },
+  switchThread(event:Tap){const kind=String(event.currentTarget.dataset.kind),id=String(event.currentTarget.dataset.id);if(!['chat','group'].includes(kind)||!id||this.data.working||kind===this.data.screen&&id===this.data.id)return;if(this.data.avatarCropOpen){this.setData({localError:'请先保存或关闭群头像裁切。'});return;}if(this.data.speechOpen){this.setData({localError:'请先加入或关闭语音输入，再切换会话。'});return;}if(this.data.pendingCard){this.setData({localError:'请先发送或移除待发送附件，再切换会话。'});return;}if(!this.saveDraft())return;
+    this.closeSettings();this.closeCard();this._generation++;this._operation++;this._pending=false;this._seen='';this._reference='';this._draftOwner='';this._draftThread='';this._stickToLatest=true;this._reminderLoad++;this._rememberedConsent=false;
+    this.setData({screen:kind,id,pageTitle:screens[kind],member:null,group:null,lines:[],text:'',chatScrollTarget:'',atLatest:true,earlier:false,pendingCard:null,pendingTitle:'',cardTools:false,pickKind:'',choices:[],error:'',localError:'',reminderReady:false,reminderArmed:false});this.restoreDraft();this.resizeSocial();void this.loadReminder();void this.refresh();
+  },
   go(event:Tap){hub(String(event.currentTarget.dataset.screen),String(event.currentTarget.dataset.id||''));},
   input(event:Input){const field=String(event.currentTarget.dataset.field);this.setData({[field]:event.detail.value});
-    if(field==='text'){this._reference='';clearTimeout(this._draftTimer);this._draftTimer=setTimeout(()=>this.saveDraft(),450);}if(field==='memberQuery')this.projectMembers();if(field==='groupName')this._groupReference='';},
+    if(field==='text'){if(!event.detail.value)this.setData({composerLines:1});this.fitComposer();this._reference='';clearTimeout(this._draftTimer);this._draftTimer=setTimeout(()=>this.saveDraft(),450);}if(field==='memberQuery')this.projectMembers();if(field==='groupName')this._groupReference='';},
   async run(action:(current:()=>boolean)=>Promise<void>){
     if(this.data.working)return;const operation=++this._operation,revision=sessionRevision();this.setData({working:true,error:''});
     const current=()=>this._visible&&operation===this._operation&&revision===sessionRevision()&&sessionState()==='active';
     try{await action(current);}catch(error){if(current())this.setData({error:explain(error)});}finally{if(current())this.setData({working:false});}
   },
   async refresh(older=false){
-    if(!this.data.registered || sessionState()!=='active' || this._pending)return;
+    if(!this.data.registered || sessionState()!=='active' || this._pending || this.data.avatarCropOpen || this.data.groupAvatarBusy)return;
     const generation=this._generation,revision=sessionRevision();
     this._pending=true;
     const valid=()=>this._visible && generation===this._generation && revision===sessionRevision() && sessionState()==='active';
-    const screen=this.data.screen, peer=encoded(this.data.id);
+    const screen=this.data.screen, peer=encoded(this.data.id);if(this.data.threadSplit)void this.loadThreadIndex();
     try{
       if(screen==='friends' || screen==='inbox' || screen==='group' || screen==='forward'){
         const friends:Friend[]=(await call('/friends')).items;
         if(!valid())return;
-        this.setData({friends,incoming:friends.filter(item=>item.relationship==='incoming'),
-          outgoing:friends.filter(item=>item.relationship==='outgoing'),accepted:friends.filter(item=>item.relationship==='friends')});
+        this.projectFriends(friends);
       }
       if(screen==='member'||screen==='chat'){
         const member=await call('/members/'+peer);if(!valid())return;
@@ -164,8 +187,7 @@ Page({
       }
       if(screen==='inbox'||screen==='groups'||screen==='forward'){
         const groups=(await call('/groups')).items;if(!valid())return;
-        let joined=groups.filter((item:any)=>item.state==='joined');try{joined=localGroups(this.data.self,joined);}catch(error){this.setData({localError:explain(error)});}
-        this.setData({groups:joined,invites:groups.filter((item:any)=>item.state==='invited')});
+        this.projectGroups(groups.filter((item:any)=>item.state==='joined'));this.setData({invites:groups.filter((item:any)=>item.state==='invited')});
         if(screen==='inbox'){
           const result=await Promise.all([call('/inbox'),call('/activity')]);if(!valid())return;
           this._rawInbox=result[0].items.map((item:any)=>({...item,timeLabel:beijingDateTime(item.created)}));this._rawActivity=result[1].items.map((item:any)=>({...item,timeLabel:beijingDateTime(item.created)}));this.projectInbox();this.setData({identifications:result[1].identifications||[]});
@@ -179,8 +201,8 @@ Page({
         const path=(screen==='chat'?'/messages/':'/groups/')+peer;
         const result=await call(path+cursor);if(!valid())return;
         const incoming:ChatLine[]=result.items;
-        this.setData({lines:merged(history,incoming),earlier:older||!history.length?incoming.length===60:this.data.earlier},()=>{
-          if(!older&&!history.length&&incoming.length&&valid())wx.pageScrollTo?.({selector:'#chat-end',duration:0});
+        this.setData({lines:merged(history,incoming).map(line=>({...line,avatar:line.sender===this.data.self?this.data.account?.avatar:screen==='chat'?this.data.member?.profile?.avatar:result.members?.find((m:Card)=>m.id===line.sender)?.avatar||'letter'})),earlier:older||!history.length?incoming.length===60:this.data.earlier},()=>{
+          if(valid()){this.measureMessages();if(older&&history.length)this.setData({chatScrollTarget:'chat-line-'+history[0].id});else if(this._stickToLatest&&incoming.length)this.latestMessages();}
         });
         if(screen==='group'){
           const members=new Set(result.members.map((member:Card)=>member.id));
@@ -212,27 +234,50 @@ Page({
       await this.start();
     });
   },
+  toggleCreateGroup(){this.setData({creatingGroup:!this.data.creatingGroup});},
   async createGroup(){const name=this.data.groupName.trim();if(!name)return;
     await this.run(async current=>{if(!this._groupReference)this._groupReference=key();const reference=this._groupReference;
       const result=await call('/groups','POST',{name,reference});if(!current())return;
       if(this._groupReference===reference)this._groupReference='';
-      if(this.data.groupName.trim()===name){this.setData({groupName:''});hub('group',result.id);}else{wx.showToast({title:'群聊已创建，可从群聊列表查看',icon:'none'});await this.refresh();}
+      if(this.data.groupName.trim()===name){this.setData({groupName:'',creatingGroup:false});hub('group',result.id);}else{wx.showToast({title:'群聊已创建，可从群聊列表查看',icon:'none'});await this.refresh();}
     });},
   restoreDraft(){
-    if(!['chat','group'].includes(this.data.screen)||this._draftOwner===this.data.self&&this._draftRevision===sessionRevision())return;
-    this._draftOwner=this.data.self;this._draftRevision=sessionRevision();this.setData({text:'',lines:[],prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',localError:''});this._reference='';
-    try{const prefs=conversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id);this._reference=prefs.reference;this.setData({text:prefs.draft,prefs,aliasDraft:prefs.alias});}
+    if(!['chat','group'].includes(this.data.screen)||this._draftOwner===this.data.self&&this._draftRevision===sessionRevision()&&this._draftThread===this.data.screen+':'+this.data.id)return;
+    this._draftOwner=this.data.self;this._draftThread=this.data.screen+':'+this.data.id;this._draftRevision=sessionRevision();this.setData({text:'',lines:[],prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',localError:''});this._reference='';
+    try{const prefs=conversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id);this._reference=prefs.reference;this.setData({text:prefs.draft,prefs,aliasDraft:prefs.alias,composerLines:Math.max(1,prefs.draft.split('\n').length)});this.fitComposer();}
     catch(error){this.setData({localError:explain(error)});}
   },
   saveDraft(){
-    clearTimeout(this._draftTimer);if(!this._draftOwner||this._draftOwner!==this.data.self||this._draftRevision!==sessionRevision()||sessionState()!=='active')return;
-    try{saveConversationPrefs(this._draftOwner,this.data.screen as ConversationKind,this.data.id,{draft:this.data.text,reference:this.data.pendingCard?'':this._reference});}
-    catch(error){this.setData({localError:explain(error)});}
+    clearTimeout(this._draftTimer);if(!this._draftOwner||this._draftOwner!==this.data.self||this._draftRevision!==sessionRevision()||sessionState()!=='active')return !this.data.text;
+    try{saveConversationPrefs(this._draftOwner,this.data.screen as ConversationKind,this.data.id,{draft:this.data.text,reference:this.data.pendingCard?'':this._reference});return true;}
+    catch(error){this.setData({localError:explain(error)});return false;}
   },
+  projectFriends(friends:Friend[]){let decorated:(Friend & {alias?:string})[]=friends;try{decorated=localInbox(this.data.self,friends.map(f=>({...f,peer:f.id})),true);}catch(error){this.setData({localError:explain(error)});}this.setData({friends:decorated,friendListReady:true,incoming:friends.filter(item=>item.relationship==='incoming'),outgoing:friends.filter(item=>item.relationship==='outgoing'),accepted:decorated.filter(item=>item.relationship==='friends')});this.projectInbox();},
+  projectGroups(items:any[]){let groups=items;try{groups=localGroups(this.data.self,items);}catch(error){this.setData({localError:explain(error)});}groups=groups.map(item=>({...item,stampLabel:conversationTime(item.lastMessage?.created||item.created),previewText:item.hasDraft?item.excerpt:item.lastMessage?conversationPreview(item.lastMessage,this.data.self,item.lastMessage.nickname):'仅成员可见 · '+(item.memberCount?item.memberCount+'位鸟友':'进入群聊'),hasUnread:!!item.unread&&!item.quiet&&!item.muted}));this.setData({groups});this.filterGroups();this.fitInboxRows();},
   projectInbox(){
-    try{this.setData({inbox:localInbox(this.data.self,this._rawInbox||[],this.data.showHidden).map(item=>({...item,excerpt:item.hasDraft?item.excerpt:readPublicShare(item.body)?.title?'公开内容 · '+readPublicShare(item.body)!.title:item.body})),activity:localActivity(this.data.self,this._rawActivity||[],this.data.showHidden)});}
-    catch(error){this.setData({inbox:this._rawInbox||[],activity:this._rawActivity||[],localError:explain(error)});}
+    try{const accepted=new Set(this.data.accepted.map(item=>item.id));const inbox=localInbox(this.data.self,this._rawInbox||[],this.data.showHidden).map(item=>({...item,isFriend:item.relationship==='friends'||accepted.has(item.peer),relationshipKnown:typeof item.relationship==='string'||this.data.friendListReady,stampLabel:conversationTime(item.created),hasUnread:!!item.unread&&!item.quiet&&!item.muted,previewText:conversationPreview({...item,excerpt:item.hasDraft?item.excerpt:readPublicShare(item.body)?.title?'公开内容 · '+readPublicShare(item.body)!.title:item.body},this.data.self)}));this.setData({inbox,activity:localActivity(this.data.self,this._rawActivity||[],this.data.showHidden)});this.filterInbox();}
+    catch(error){this.setData({inbox:[],filteredInbox:[],activity:[],localError:explain(error)});}
   },
+  filterInbox(){this.setData({filteredInbox:this.data.inbox.filter(item=>this.data.directFilter==='all'||this.data.directFilter==='friends'&&item.isFriend||this.data.directFilter==='others'&&item.relationshipKnown&&!item.isFriend)});},
+  selectDirectFilter(event:Tap){const value=String(event.currentTarget.dataset.value);if(['all','friends','others'].includes(value)){this.setData({directFilter:value});this.filterInbox();}},
+  selectInboxSection(event:Tap){const section=String(event.currentTarget.dataset.section);if(['groups','direct'].includes(section))this.setData({inboxSection:section,inboxGroupScroll:this.data.inboxGroupScroll,inboxDirectScroll:this.data.inboxDirectScroll});},
+  toggleGroups(){this.setData({groupsCollapsed:!this.data.groupsCollapsed,inboxGroupScroll:this.data.inboxGroupScroll,indexGroupScroll:this.data.indexGroupScroll});this.fitInboxRows();},
+  listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number;scrollHeight?:number}>){const field=String(event.currentTarget.dataset.field);if(['inboxGroupScroll','inboxDirectScroll','indexGroupScroll','indexDirectScroll'].includes(field)){this.data[field as 'inboxGroupScroll']=event.detail.scrollTop;const fade={inboxGroupScroll:'groupFade',inboxDirectScroll:'directFade',indexGroupScroll:'indexGroupFade',indexDirectScroll:'indexDirectFade'}[field as 'inboxGroupScroll'];if(fade&&typeof event.detail.scrollHeight==='number'&&typeof wx.createSelectorQuery==='function'){const selector={inboxGroupScroll:'.inbox-group-scroll',inboxDirectScroll:'.inbox-direct-scroll',indexGroupScroll:'.index-group-scroll',indexDirectScroll:'.index-direct-scroll'}[field as 'inboxGroupScroll'];wx.createSelectorQuery().in(this).select(selector).boundingClientRect(box=>{if(box&&!Array.isArray(box)){const value=event.detail.scrollHeight!-event.detail.scrollTop>box.height+2;if(this.data[fade as 'groupFade']!==value)this.setData({[fade]:value});}}).exec();}}},
+  filterGroups(){const query=this.data.groupQuery.trim().toLocaleLowerCase();this.setData({shownGroups:this.data.groups.filter(item=>!query||String(item.alias||item.name).toLocaleLowerCase().includes(query))});},
+  groupSearch(event:Input){this.setData({groupQuery:event.detail.value});this.filterGroups();},
+  openConversation(event:Tap){if(this.data.threadSplit)this.switchThread(event);else hub(event.currentTarget.dataset.kind==='group'?'group':'chat',String(event.currentTarget.dataset.id));},
+  moreConversation(event:Tap){const id=String(event.currentTarget.dataset.id);const item=this.data.inbox.find(item=>item.peer===id);if(!item)return;wx.showActionSheet({itemList:['打开会话',item.hidden?'恢复显示':'隐藏会话'],success:result=>{if(result.tapIndex===0)hub('chat',id);else if(result.tapIndex===1){if(item.hidden)this.restoreConversation(event);else this.hideConversation(event);}}});},
+  voiceHoldStart(event:Tap){if(this._visible&&this.data.threadView&&!this.data.working)this.selectComponent?.('#chat-speech')?.start?.(event);},
+  voiceHoldMove(event:Tap){this.selectComponent?.('#chat-speech')?.move?.(event);},
+  voiceHoldEnd(){this.selectComponent?.('#chat-speech')?.end?.();},
+  voiceHoldCancel(){this.selectComponent?.('#chat-speech')?.cancelGesture?.();},
+  toggleSpeech(){this.closeSpeech();},
+  voiceVisibility(event:WechatMiniprogram.CustomEvent<{open:boolean}>){if(event.detail.open){if(!this._visible||!this.data.threadView||this.data.working)return;this._speechContext=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();this._speechDraft=this.data.text;this.setData({speechOpen:true,speechApplied:'',cardTools:false,localError:''});}else{this._speechContext='';this.setData({speechOpen:false});}this.fitComposer();},
+  voicePreviewReady(){},
+  closeSpeech(){this.selectComponent?.('#chat-speech')?.stopWork?.();this._speechContext='';if(this.data.speechOpen){this.setData({speechOpen:false});this.fitComposer();}},
+  confirmChatSpeech(event:WechatMiniprogram.CustomEvent<{id:string;text:string;send?:boolean}>){const expected=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();if(!this._visible||!this.data.speechOpen||sessionState()!=='active'||expected!==this._speechContext||event.detail.id===this.data.speechApplied)return;const addition=event.detail.text?.trim();if(!addition||!event.detail.id)return;const unchanged=this._speechDraft===this.data.text,text=[this.data.text.trim(),addition].filter(Boolean).join('\n');if(text.length>2000){this.setData({localError:'消息最多2000字，转写仍保留；可复制文字后缩短草稿。'});return;}this._reference='';this.setData({text,speechApplied:event.detail.id,composerLines:Math.max(1,text.split('\n').length)});const saved=this.saveDraft();this.fitComposer();this.latestMessages();if(event.detail.send&&unchanged&&saved&&!this.data.pendingCard)void this.send();else if(event.detail.send)this.setData({localError:'文字已加入草稿，请核对后发送。'});},
+  messageMenu(event:Tap){const line=this.data.lines.find(v=>v.id===event.currentTarget.dataset.id);if(!line)return;const owner=this.data.self,revision=sessionRevision();wx.showActionSheet({itemList:line.sender===owner?['复制文字']:['复制文字','举报消息'],success:result=>{if(!this._visible||revision!==sessionRevision()||owner!==this.data.self)return;if(result.tapIndex===0)wx.setClipboardData({data:line.body});else if(result.tapIndex===1)void this.mutate({currentTarget:{dataset:{op:'report',id:line.id}}} as unknown as Tap);}});},
+  selectSettingsTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['info','members','invite'].includes(tab))this.setData({groupSettingsTab:tab});},
   hidden(){this.setData({showHidden:!this.data.showHidden});this.projectInbox();},
   toggleHiddenConversation(event:Tap){const item=this.data.inbox.find(row=>row.peer===event.currentTarget.dataset.id);if(item?.hidden)this.restoreConversation(event);else this.hideConversation(event);},
   hideConversation(event:Tap){const item=this._rawInbox?.find(row=>row.peer===event.currentTarget.dataset.id);if(!item)return;
@@ -240,7 +285,10 @@ Page({
   restoreConversation(event:Tap){try{saveConversationPrefs(this.data.self,'chat',String(event.currentTarget.dataset.id),{hidden:''});this.projectInbox();}catch(error){this.setData({localError:explain(error)});}},
   hideActivity(event:Tap){try{dismissActivity(this.data.self,String(event.currentTarget.dataset.id));this.projectInbox();}catch(error){this.setData({localError:explain(error)});}},
   restoreNotifications(){try{restoreActivity(this.data.self);this.projectInbox();}catch(error){this.setData({localError:explain(error)});}},
-  openSettings(){if(!this.data.self)return;try{const prefs=conversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id);this.setData({prefs,aliasDraft:prefs.alias,settingsOpen:true,memberQuery:'',localError:''});this.projectMembers();void this.loadReminder();}catch(error){this.setData({localError:explain(error)});}},
+  async chooseGroupAvatar(){if(!this.data.group?.canEditAvatar||this.data.group.owner!==this.data.self||this.data.groupAvatarBusy)return;const choice=++this._avatarChoice,owner=this.data.self,room=this.data.id,revision=sessionRevision();this._avatarChoosing=true;this.setData({groupAvatarError:''});try{const path=await choosePhoto(['album']);if(path&&this._visible&&choice===this._avatarChoice&&owner===this.data.self&&room===this.data.id&&revision===sessionRevision()){this._avatarBase=this.data.group.avatarVersion||'';this._avatarContext=owner+'|'+room+'|'+revision;this._generation++;this._pending=false;this.setData({avatarCropPath:path,avatarCropOpen:true});}}catch(error){if(choice===this._avatarChoice)this.setData({groupAvatarError:explain(error)});}finally{if(choice===this._avatarChoice)this._avatarChoosing=false;}},
+  cancelGroupAvatar(force=false){const saving=this.data.groupAvatarBusy;this._avatarChoice++;this._avatarContext='';this.setData({avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:''});if(saving&&force!==true)wx.showToast({title:'已关闭，请回群设置确认保存结果',icon:'none'});},
+  async confirmGroupAvatar(event:WechatMiniprogram.CustomEvent<{path:string}>){const context=this.data.self+'|'+this.data.id+'|'+sessionRevision();if(this.data.groupAvatarBusy||!this._visible||!this.data.avatarCropOpen||context!==this._avatarContext||!event.detail.path||this.data.group?.owner!==this.data.self)return;const choice=this._avatarChoice,room=this.data.id;this._generation++;this._pending=false;const current=()=>this._visible&&choice===this._avatarChoice&&context===this._avatarContext&&context===this.data.self+'|'+this.data.id+'|'+sessionRevision();this.setData({groupAvatarBusy:true,groupAvatarError:''});try{const media=await deadline(uploadPhoto(event.detail.path),'群头像上传尚未确认，请重新加载后重试。',70000);if(!current())return;const result=await call('/groups/'+encoded(room)+'/avatar','PUT',{media:media.id,expectedVersion:this._avatarBase});if(!current())return;if(typeof result?.avatarVersion!=='string'||!/^([a-f0-9]{64})$/.test(result.avatarVersion))throw new Error('群头像保存结果无法确认，请重新加载后重试。');this.setData({group:{...this.data.group,avatarVersion:result.avatarVersion},avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false});this._avatarContext='';if(this.data.groups.length)this.projectGroups(this.data.groups.map(g=>g.id===room?{...g,avatarVersion:result.avatarVersion}:g));wx.showToast({title:'群头像已更新',icon:'success'});}catch(error){if(current())this.setData({groupAvatarError:explain(error)});}finally{if(current())this.setData({groupAvatarBusy:false});}},
+  openSettings(){if(!this.data.self)return;try{const prefs=conversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id);this.setData({prefs,aliasDraft:prefs.alias,settingsOpen:true,groupSettingsTab:'info',memberQuery:'',localError:''});this.projectMembers();void this.loadReminder();}catch(error){this.setData({localError:explain(error)});}},
   closeSettings(){resetSheetDrag(this);this.setData({settingsOpen:false});},
   stopTouch(){},
   preference(event:Tap){const field=String(event.currentTarget.dataset.field);if(field!=='pinned'&&field!=='quiet')return;
@@ -324,7 +372,8 @@ Page({
     }catch{if(current()){this._rememberedConsent=false;this.setData({reminderHint:'未取得新的提醒授权，可点此重试'});}}
     finally{this._requestingConsent=false;}
   },
-  tools(){this.setData({cardTools:!this.data.cardTools,pickKind:'',choices:[]});},
+  viewConversation(){if(this.data.screen==='chat')hub('member',this.data.id);else this.openSettings();},
+  tools(){this.closeSpeech();this.setData({cardTools:!this.data.cardTools,pickKind:'',choices:[]});this.fitComposer();},
   stageCard(card:DraftCard|null,title=''){
     this._reference='';this.setData({pendingCard:card,pendingTitle:title,cardTools:false,pickKind:'',choices:[],moreChoices:false});
   },
@@ -395,5 +444,5 @@ Page({
       const path=this.data.screen==='group'?'/groups/'+encoded(this.data.id)+'/messages':'/messages/'+encoded(this.data.id);
       await call(path,'POST',{body,reference,...(card?{card}:{})});if(!current())return;
       if(this._reference===reference)this._reference='';if(this.data.text===draft)this.setData({text:''});if(card)this.setData({pendingCard:null,pendingTitle:''});this.saveDraft();await this.refresh();
-      if(current())wx.pageScrollTo?.({selector:'#chat-end',duration:160});});}
+      if(current())this.latestMessages();});}
 });

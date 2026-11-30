@@ -1,0 +1,7 @@
+{
+  "cases": 6672,
+  "profiles": 417,
+  "states": 16,
+  "failures": [],
+  "scope": "Source projection geometry; native SDK and physical postures remain separate."
+}

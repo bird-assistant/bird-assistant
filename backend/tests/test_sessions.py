@@ -110,6 +110,12 @@ async def test_submit_transfers_upload_reservation_to_queued_image(manager) -> N
 
 
 async def test_live_session_prefetches_occurrence_cache(manager, monkeypatch) -> None:
+    class OrdinaryDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 15, 12, tzinfo=UTC)
+
+    monkeypatch.setattr(sessions_module, "datetime", OrdinaryDateTime)
     prepare = Mock(return_value={"status": "pending", "source": "gbif", "candidate_count": 0})
     monkeypatch.setattr(manager.pipeline.species, "prepare_occurrence_cache", prepare)
     session = await manager.create(

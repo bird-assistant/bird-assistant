@@ -6,7 +6,7 @@ export function mapPanes(width:number,height:number){
   // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
   const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
   const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;
-  const sheetHeight=tiny?Math.max(0,fieldHeight-26):wide?Math.max(0,fieldHeight-52):Math.min(340,Math.floor(fieldHeight*.46));
+  const sheetHeight=tiny?Math.max(0,fieldHeight-54):wide?Math.max(0,fieldHeight-16):Math.min(340,Math.floor(fieldHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
   return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),

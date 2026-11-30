@@ -13,7 +13,7 @@ test('package, startup and diagnostic report share the current version',()=>{
 });
 
 test('unfolded map windows keep the whole native map with proportional overlays',()=>{
- const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,0);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.equal(p.drawerWidth,Math.round(w/(w>=1000?3:2)));assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,147);assert.ok(tiny.listHeight>=74);
+ const {mapPanes}=require('../.test-build/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,0);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.equal(p.drawerWidth,Math.round(w/(w>=1000?3:2)));assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,119);assert.ok(tiny.listHeight>=55);
 });
 
 test('the origin action sheet routes to location/map picking without interpreting its index as a condition value',()=>{

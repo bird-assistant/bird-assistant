@@ -194,7 +194,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
         "configured": True,
         "textModel": "qwen-plus",
         "imageModel": "qwen3-vl-plus",
-        "asrEnabled": False,
+        "asrEnabled": True,
         "sharedPlanningCredential": True,
     }
     assert "qwen-test-secret" not in reply.text

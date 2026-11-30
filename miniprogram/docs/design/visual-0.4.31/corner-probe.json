@@ -1,0 +1,67 @@
+{
+  "scope": "Actual source clipping layers against a diagnostic dark backdrop. Also tests a deliberately opaque rectangular bitmap; no artwork or geometry changed. Browser-only pixel evidence.",
+  "findings": [
+    {
+      "path": "composition",
+      "cornerRGB": [
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ]
+      ],
+      "backgroundRGB": [
+        8,
+        25,
+        21
+      ],
+      "passed": true
+    },
+    {
+      "path": "opaque-bitmap",
+      "cornerRGB": [
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ],
+        [
+          8,
+          25,
+          21
+        ]
+      ],
+      "backgroundRGB": [
+        8,
+        25,
+        21
+      ],
+      "passed": true
+    }
+  ]
+}

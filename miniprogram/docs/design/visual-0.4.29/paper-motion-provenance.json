@@ -1,0 +1,6 @@
+{
+  "scope": "Source motion study using the implemented paperDeletePose, paperCloudOpacity, CSS, bitmap pages and measured DOM bin mouth. No native share operation, file deletion or OS confirmation is recorded. Controller hold/hidden/return/fold behavior is covered by unit tests.",
+  "holdSeconds": 1,
+  "sharedPaperHiddenUntilDismissal": true,
+  "nativeActionsPerformed": false
+}

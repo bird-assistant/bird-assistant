@@ -1,0 +1,9 @@
+{
+  "scope": "Standalone source-based motion prototype, not native WeChat navigation. No service requests or publication.",
+  "sources": [
+    "forum",
+    "threadedPost"
+  ],
+  "selected": "A / card reveal with C / quiet fade as fallback",
+  "nativeRouteChanged": false
+}

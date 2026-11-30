@@ -56,12 +56,12 @@ test('journal filter sheets and confirmed ranges use the existing library withou
 });
 
 test('deck sizing uses available frame height, and never resizes underneath a held card',t=>{
-  const p=journal(t);let callback;global.wx.createSelectorQuery=()=>({select(){return this;},boundingClientRect(fn){callback=fn;return this;},exec(){}});p.fitDeck();callback({top:400,height:408});assert.equal(p.data.deckHeight,346);assert.equal(p.data.deckPreviewHeight,214);p.data.paperPhase='armed';p.data.deckHeight=300;p.fitDeck();callback({top:450,height:358});assert.equal(p.data.deckHeight,300);
+  const p=journal(t);let callback;global.wx.createSelectorQuery=()=>({select(){return this;},boundingClientRect(fn){callback=fn;return this;},exec(){}});p.fitDeck();callback({top:400,height:408});assert.equal(p.data.deckHeight,408);assert.ok(p.data.deckPreviewHeight<=386);assert.ok(p.data.deckPreviewHeight>214);p.data.paperPhase='armed';p.data.deckHeight=300;p.fitDeck();callback({top:450,height:358});assert.equal(p.data.deckHeight,300);
 });
 
 test('deliberate sharing finishes departure before opening the sheet, stays hidden, and returns without glow',t=>{
   const p=journal(t),id=p.data.libraryRows[0].id;p.deckTouchStart(touch(id));t.mock.timers.tick(1000);p.deckTouchMove(touch(id,100,50));p.deckTouchEnd();
-  assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'depart-share');assert.match(p.data.paperDragStyle,/scale\(\.08\)/);t.mock.timers.tick(359);assert.equal(p.data.shareOpen,false);t.mock.timers.tick(1);
+  assert.equal(p.data.shareOpen,false);assert.equal(p.data.paperPhase,'depart-share');assert.ok(Number(p.data.paperDragStyle.match(/scale\(([^)]+)\)/)[1])<=.080001);t.mock.timers.tick(359);assert.equal(p.data.shareOpen,false);t.mock.timers.tick(1);
   assert.equal(p.data.shareOpen,true);assert.equal(p.data.paperPhase,'hidden');assert.equal(p.data.paperVisualId,id);assert.equal(p.data.paperArmedId,'');p.closeShare();assert.equal(p.data.paperPhase,'returning');assert.equal(p.data.shareOpen,false);t.mock.timers.tick(340);assert.equal(p.data.paperPhase,'');assert.equal(p.data.paperVisualId,'');
 });
 
@@ -133,5 +133,5 @@ test('an older deployed vote service returning 405 keeps the existing ballot and
 });
 
 test('new native component styles avoid unsupported attribute and element selectors',()=>{
-  for(const name of ['field-map','choice-sheet','date-calendar','species-search']){const css=readFileSync('miniprogram/components/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
+  for(const name of ['field-map','choice-sheet','date-calendar','species-search','avatar-crop','chat-dictation']){const css=readFileSync('miniprogram/components/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
 });

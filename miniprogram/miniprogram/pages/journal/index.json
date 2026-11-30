@@ -4,6 +4,7 @@
     "app-header": "/components/app-header/index",
     "speech-note": "../../components/speech-note/index",
     "choice-sheet": "/components/choice-sheet/index",
-    "date-calendar": "/components/date-calendar/index"
+    "date-calendar": "/components/date-calendar/index",
+    "color-picker": "/components/color-picker/index"
   }
 }

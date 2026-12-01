@@ -9,12 +9,12 @@ from uuid import uuid4
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from bird_business.community import DB, Member, limited, taxon
+from bird_business.community import DB, Member, limited, species_name, taxon
 from bird_business.community_geo import distance_km as distance
 from bird_business.community_store import now
 from bird_business.trip_advice import BEIJING
 from bird_business.trip_evidence import TripEvidence
-from bird_business.trip_harness import dump, run_harness
+from bird_business.trip_harness import VERSION, Answer, Brief, dump, run_harness
 from bird_business.trip_parks import park_points
 from bird_common.errors import ServiceError
 
@@ -32,25 +32,29 @@ class Trip(BaseModel):
     hours: Literal[1, 2, 3, 4]
     radius: Literal[10, 30, 50, 80]
     species: str = Field(default="", max_length=100)
+    speciesIds: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        default_factory=list, max_length=5
+    )
     question: Question
     requestId: str = Field(pattern=r"^[a-zA-Z0-9_-]{8,80}$")
     parentTurn: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
 
 
-def nearby(db, point, radius, species, today, month):
+def nearby(db, point, radius, species_ids, today, month):
+    species_filter = " AND p.species IN (" + ",".join("?" for _ in species_ids) + ")" if species_ids else ""
     rows = db.execute(
         """SELECT p.id,p.lat,p.lon,p.day,p.species,t.name,t.english,
         json_extract(p.display,'$.placeName') place FROM publications p JOIN taxa t ON t.id=p.species
         WHERE p.channel='map' AND p.status='approved' AND t.sensitive=0 AND p.lat BETWEEN ? AND ?
-        AND p.lon IS NOT NULL AND p.day BETWEEN ? AND ? AND (?='' OR p.species=?)
-        ORDER BY p.day DESC,p.id""",
+        AND p.lon IS NOT NULL AND p.day BETWEEN ? AND ?"""
+        + species_filter
+        + " ORDER BY p.day DESC,p.id",
         (
             point["latitude"] - radius / 110,
             point["latitude"] + radius / 110,
             (today - timedelta(days=365)).isoformat(),
             today.isoformat(),
-            species,
-            species,
+            *species_ids,
         ),
     )
     sites = {}
@@ -88,16 +92,20 @@ def nearby(db, point, radius, species, today, month):
         site["richness"] = len(site["birds"])
         site["birds"] = sorted(
             site["birds"].values(), key=lambda bird: (bird["latest"], bird["count"]), reverse=True
-        )[:4]
+        )[: max(4, len(species_ids))]
     return list(sites.values())
 
 
-def requested_taxon(db, body, history):
+def requested_taxa(db, body, history):
+    if body.speciesIds:
+        if body.species and body.species not in body.speciesIds:
+            raise ServiceError("TRIP_SPECIES", "单选与多选鸟种不一致", 422)
+        return [taxon(db, key) for key in dict.fromkeys(body.speciesIds)]
     if body.species:
-        return taxon(db, body.species)
+        return [taxon(db, body.species)]
     for question in [body.question, *(row["content"] for row in reversed(history) if row["role"] == "user")]:
         if any(term in question for term in ("所有鸟种", "不限鸟种", "不限定鸟种")):
-            return {}
+            return []
         found = db.execute(
             """SELECT * FROM taxa WHERE (length(name)>=2 AND instr(?,name)>0)
             OR (instr(name,'(')>1 AND instr(?,trim(substr(name,1,instr(name,'(')-1)))>0)
@@ -107,8 +115,8 @@ def requested_taxon(db, body, history):
             (question, question, question, question),
         ).fetchone()
         if found:
-            return dict(found)
-    return {}
+            return [dict(found)]
+    return []
 
 
 def local_parks(point, radius):
@@ -126,7 +134,9 @@ def reserve(db, owner, body, current, settings):
     expiry = (current - timedelta(hours=1)).astimezone(UTC).isoformat()
     db.execute("DELETE FROM trip_turns WHERE created<?", (expiry,))
     db.execute("DELETE FROM trip_requests WHERE created<?", (expiry,))
-    fingerprint = sha256(body.model_dump_json().encode()).hexdigest()
+    fingerprint = sha256(
+        body.model_dump_json(exclude=set() if body.speciesIds else {"speciesIds"}).encode()
+    ).hexdigest()
     existing = db.execute(
         "SELECT * FROM trip_turns WHERE owner=? AND request=?", (owner, body.requestId)
     ).fetchone()
@@ -162,18 +172,23 @@ def reserve(db, owner, body, current, settings):
 def collect(database, body, history, current, start):
     point = {"latitude": round(body.latitude, 1), "longitude": round(body.longitude, 1)}
     with database.transaction() as db:
-        focus = requested_taxon(db, body, history)
-        sites = nearby(db, point, body.radius, focus.get("id", ""), current.date(), body.date.strftime("%m"))
-    closest = sorted(sites, key=lambda site: (site["km"], -date.fromisoformat(site["latest"]).toordinal()))[
-        :4
-    ]
+        targets = requested_taxa(db, body, history)
+        target_names = {bird["id"]: species_name(bird) for bird in targets}
+        sites = nearby(db, point, body.radius, target_names, current.date(), body.date.strftime("%m"))
+    closest = sorted(sites, key=lambda site: (site["km"], -date.fromisoformat(site["latest"]).toordinal()))
+    first_sites = {}
+    for site in closest:
+        for bird in site["birds"]:
+            if bird["id"] in target_names:
+                first_sites.setdefault(bird["id"], site)
     recent = sorted(sites, key=lambda site: site["latest"], reverse=True)[:2]
     richest = sorted(sites, key=lambda site: (site["richness"], site["seasonal"]), reverse=True)[:2]
     selection = []
-    for site in [*closest, *recent, *richest]:
+    for site in [*first_sites.values(), *closest[:4], *recent, *richest]:
         if site not in selection:
             selection.append(site)
-    parks = [] if focus.get("sensitive") else local_parks(point, body.radius)
+    protected = any(bird["sensitive"] for bird in targets)
+    parks = [] if protected or (targets and not sites) else local_parks(point, body.radius)
     parks.sort(
         key=lambda park: (
             not (park["name"] in body.question or park["name"].removeprefix("北京") in body.question),
@@ -181,10 +196,10 @@ def collect(database, body, history, current, start):
         )
     )
     parks = parks[:4]
-    evidence = TripEvidence(database, point, start, body.hours, selection, parks)
+    evidence = TripEvidence(database, point, start, body.hours, selection, parks, target_names)
     for name in dict.fromkeys(
         [
-            focus.get("name") or focus.get("english") or "",
+            *target_names.values(),
             *(bird["name"] for site in selection[:2] for bird in site["birds"][:1]),
         ]
     ):
@@ -192,14 +207,46 @@ def collect(database, body, history, current, start):
             evidence.call("get_species_guide", json.dumps({"name": name}))
     context = {
         "question": body.question,
-        "focus": focus.get("name") or focus.get("english") or "",
+        "focus": "、".join(target_names.values()),
+        "targetCoverage": [
+            {"id": key, "name": name, "hasRecords": key in first_sites} for key, name in target_names.items()
+        ],
         "start": start.isoformat(),
         "hours": body.hours,
         "radiusKm": body.radius,
         "areaGCJ02": point,
-        "protectedSpecies": bool(focus.get("sensitive")),
+        "protectedSpecies": protected,
     }
     return context, evidence
+
+
+def records_answer(context, evidence):
+    names = context["focus"]
+    scope = f"出发区域{context['radiusKm']}公里内，过去一年"
+    destinations = list(evidence.sites)[:3]
+    if destinations:
+        site = evidence.sites[destinations[0]]
+        bird = site["birds"][0]
+        headline = f"可从有{bird['name']}公开记录的区域开始"
+        detail = f"{site['displayName']}最近一条{bird['name']}记录是{bird['latest']}。"
+        uncertainty = "确切位置和当天是否能遇见，仍需现场观察。"
+    else:
+        headline = f"{names}暂无附近公开记录" if len(names) <= 70 else "所选鸟种暂无附近公开记录"
+        detail = f"{scope}没有检索到{names}的公开鸟讯。"
+        uncertainty = "当地仍可能有这种鸟。可以扩大搜索范围，或更换出发区域再查。"
+    return Answer(
+        answer=detail + uncertainty,
+        brief=Brief(
+            headline=headline,
+            reasons=[detail] if len(detail) <= 130 else [],
+            watchFor=[],
+            preparation=[],
+            uncertainty=[uncertainty],
+        ),
+        destinations=destinations,
+        sources=["F0", *destinations, *(guide["id"] for guide in evidence.guides.values())],
+        stages=[],
+    )
 
 
 @router.get("/trip-capabilities")
@@ -237,13 +284,23 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
             return cached
         deadline = monotonic() + 48
         context, evidence = collect(database, body, history, current, start)
-        answer, trace = run_harness(settings, context, history, evidence, deadline)
+        engine, model = "public-records", "公开地图鸟讯检索"
+        trace = {"version": VERSION, "calls": 0, "tools": 0, "tokens": 0, "lookupTimedOut": False}
+        if context["focus"] and not evidence.sites:
+            answer = records_answer(context, evidence)
+        else:
+            answer, trace = run_harness(settings, context, history, evidence, deadline)
+            if evidence.addresses_targets(answer):
+                engine, model = "dashscope", settings.trip_model
+            else:
+                answer = records_answer(context, evidence)
         response = {
             **evidence.render(answer),
             "turn": turn,
-            "engine": "dashscope",
-            "model": settings.trip_model,
+            "engine": engine,
+            "model": model,
             "focus": context["focus"],
+            "targetCoverage": context["targetCoverage"],
             "start": start.isoformat(),
             "end": (start + timedelta(hours=body.hours)).isoformat(),
             "trace": trace,

@@ -9,8 +9,9 @@ from bird_business.trip_parks import PARK_CONTEXT
 
 
 class TripEvidence:
-    def __init__(self, database, point, start, hours, sites, parks):
+    def __init__(self, database, point, start, hours, sites, parks, target_names=None):
         self.database = database
+        self.target_names = target_names or {}
         self.point = point
         self.start = start
         self.hours = hours
@@ -165,6 +166,8 @@ class TripEvidence:
             result = []
             for bird in matches:
                 key = bird["id"]
+                if self.target_names and key not in self.target_names:
+                    continue
                 if key not in self.guides:
                     profile = guide(self.database.catalog_dir, key)
                     source = "G" + str(len(self.guides) + 1)
@@ -181,6 +184,36 @@ class TripEvidence:
                 result.append(self.guides[key])
             return {"matches": result}
         return {"error": "工具或参数不在本轮可用范围内"}
+
+    def addresses_targets(self, answer):
+        if not self.target_names:
+            return True
+        names = sorted(
+            {
+                part.strip().casefold()
+                for name in self.target_names.values()
+                for part in re.split(r"[()（）]", name)
+                if part.strip()
+            },
+            key=len,
+            reverse=True,
+        )
+        primary = [answer.answer, answer.brief.headline] if answer.brief else [answer.answer]
+        if not all(any(name in text.casefold() for name in names) for text in primary):
+            return False
+        advice = answer.model_dump_json().casefold()
+        for name in names:
+            advice = advice.replace(name, " ")
+        with self.database.transaction() as db:
+            other = db.execute(
+                """SELECT id FROM taxa WHERE ((length(name)>=2 AND instr(?,name)>0)
+                OR (length(english)>2 AND instr(?,lower(english))>0))
+                AND id NOT IN ("""
+                + ",".join("?" for _ in self.target_names)
+                + ") LIMIT 1",
+                (advice, advice, *self.target_names),
+            ).fetchone()
+        return other is None
 
     def validate(self, answer):
         destinations = {**self.sites, **self.parks}

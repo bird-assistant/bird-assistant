@@ -39,3 +39,29 @@ test('late nearby results cannot overwrite a changed origin or range, including 
  environment();const c=require('../.test-build/services/community.js'),pending=[];t.mock.method(c,'api',()=>new Promise((resolve,reject)=>pending.push({resolve,reject})));const {p}=host('field/trip');p.data.point={latitude:40,longitude:116};p.data.watchBirds=[{id:'swan',name:'黑天鹅'}];
  const first=p.loadNearby();p.data.radius=10;const second=p.loadNearby();pending[1].resolve({items:[{id:'new',km:8,latest:'2026-01-01'}]});await second;pending[0].reject(new Error('old request failed'));await first;assert.equal(p.data.evidenceRows[0].places[0].id,'new');assert.equal(p.data.evidenceRows[0].error,'');assert.equal(p.data.evidenceBusy,false);
 });
+
+test('watch chips drive the request, reset the parent and restore the targets from history',async t=>{
+ environment();
+ const service=require('../.test-build/services/community.js');
+ const watches=require('../.test-build/field/services/nearby-watch.js');
+ watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
+ const requests=[];
+ t.mock.method(service,'api',async(url,method,body)=>{
+   if(url.endsWith('/me'))return {id:'owner'};
+   if(url.endsWith('/places'))return {items:[]};
+   requests.push(body);
+   return {turn:'turn'+requests.length,answer:'回答',start:'2026-12-02T07:00:00+08:00',end:'2026-12-02T09:00:00+08:00'};
+ });
+ const {p}=host('field/trip');p.onLoad({lat:'39.9',lon:'116.4'});
+ await p.ask();
+ const grosbeak={id:'avibase-507C9379',name:'黑尾蜡嘴雀'},swan={id:'avibase-46B54DB1',name:'黑天鹅'};
+ p.addWatch({detail:grosbeak});assert.equal(p.data.answer,null);
+ await p.ask();assert.equal(requests[1].species,grosbeak.id);assert.match(requests[1].question,/黑尾蜡嘴雀/);assert.equal(requests[1].parentTurn,null);
+ p.addWatch({detail:swan});p.setData({radius:50,question:'带孩子怎么走？'});await p.ask();
+ assert.deepEqual(requests[2].speciesIds,[grosbeak.id,swan.id]);assert.equal(requests[2].question,'带孩子怎么走？');assert.equal(requests[2].parentTurn,null);
+ p.removeWatch(tap('id',grosbeak.id));assert.equal(p.data.answer,null);assert.equal(p.data.species,swan.id);
+ p.allBirds();assert.deepEqual(p.data.watchBirds,[]);
+ await p.openHistory(tap('id',requests[2].requestId));p.onShow();
+ assert.deepEqual(p.data.watchBirds.map(bird=>bird.id),[grosbeak.id,swan.id]);assert.equal(p.data.radius,50);
+ await p.ask();assert.equal(requests[3].parentTurn,'turn3');assert.deepEqual(requests[3].speciesIds,requests[2].speciesIds);
+});

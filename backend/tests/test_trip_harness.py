@@ -75,6 +75,76 @@ def final(**changes):
     return {"content": json.dumps({**plan, **changes}), "usage": {"total_tokens": 42}}
 
 
+GROSBEAK = "avibase-507C9379"
+SWAN = "avibase-46B54DB1"
+WALLCREEPER = "avibase-89C42590"
+
+
+def add_map_record(client, species, status="approved"):
+    with client.app.state.community.transaction() as db:
+        db.execute(
+            """INSERT INTO publications(id,owner,channel,status,display,species,lat,lon,day,created)
+               VALUES(?, 'observer', 'map', ?, '{}', ?, 39.9, 116.4, ?, '')""",
+            (species, status, species, datetime.now(BEIJING).date().isoformat()),
+        )
+
+
+def test_selected_grosbeak_without_public_records_does_not_substitute_other_birds(advisor, monkeypatch):
+    client, (owner, _), body = advisor
+    add_map_record(client, WALLCREEPER)
+    add_map_record(client, GROSBEAK, "pending")
+    monkeypatch.setattr(trip_harness, "cloud_chat", lambda *_: pytest.fail("unexpected provider request"))
+    query = {**body, "species": GROSBEAK, "question": "这个时段去哪儿观鸟？"}
+    reply = client.post(ROUTE, headers=owner, json=query)
+    assert reply.is_success
+    result = reply.json()
+    assert result["focus"] == "黑尾蜡嘴雀" and "黑尾蜡嘴雀" in result["brief"]["headline"]
+    assert "30公里" in result["answer"] and "过去一年" in result["answer"]
+    assert "红翅旋壁雀" not in reply.text
+    assert not result["stops"] and not result["parks"] and not result["referenceMap"]
+    assert result["trace"]["calls"] == 0 and result["sources"][0]["id"] == "F0"
+    assert client.post(ROUTE, headers=owner, json=query).json() == result
+
+
+@pytest.mark.parametrize("off_topic", ["headline", "also_recommends_other_bird", ""])
+def test_multiple_targets_only_use_selected_records_and_guard_visible_headline(
+    advisor, monkeypatch, off_topic
+):
+    client, (owner, _), body = advisor
+    add_map_record(client, GROSBEAK)
+    add_map_record(client, WALLCREEPER)
+
+    def chat(settings, payload, timeout):
+        initial = json.loads(payload["messages"][-1]["content"])
+        assert initial["evidence"]["F0"]["areas"][0]["birds"] == ["黑尾蜡嘴雀"]
+        assert [row["hasRecords"] for row in initial["request"]["targetCoverage"]] == [True, False]
+        headline = "去看红翅旋壁雀" if off_topic == "headline" else "黑尾蜡嘴雀有公开记录，可从这片区域开始"
+        watch = ["沿岩坡看红翅旋壁雀"] if off_topic == "also_recommends_other_bird" else []
+        return final(
+            answer="有黑尾蜡嘴雀的记录，黑天鹅暂无公开记录。",
+            destinations=["A1"],
+            sources=["A1"],
+            brief={
+                "headline": headline,
+                "reasons": [],
+                "watchFor": watch,
+                "preparation": [],
+                "uncertainty": [],
+            },
+        )
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    query = {**body, "speciesIds": [GROSBEAK, SWAN], "question": "怎么走？"}
+    response = client.post(ROUTE, headers=owner, json=query)
+    assert response.is_success
+    result = response.json()
+    assert result["focus"] == "黑尾蜡嘴雀、黑天鹅"
+    assert result["engine"] == ("public-records" if off_topic else "dashscope")
+    assert "黑尾蜡嘴雀" in result["brief"]["headline"] and "红翅旋壁雀" not in response.text
+    assert result["stops"][0]["birds"][0]["id"] == GROSBEAK
+    assert [row["hasRecords"] for row in result["targetCoverage"]] == [True, False]
+
+
 def test_structured_brief_is_validated_and_keeps_evidence_cards(advisor, monkeypatch):
     client, (owner, _), body = advisor
     brief = {
@@ -146,6 +216,7 @@ def test_validation_repair_and_no_fabricated_fallback(advisor, monkeypatch):
 
 def test_prose_then_valid_park_with_separate_evidence(advisor, monkeypatch):
     client, (owner, _), body = advisor
+    add_map_record(client, "avibase-76C44D5A")
     requests = []
 
     def chat(settings, payload, timeout):
@@ -155,7 +226,11 @@ def test_prose_then_valid_park_with_separate_evidence(advisor, monkeypatch):
         assert payload["response_format"] == {"type": "json_object"}
         if len(requests) == 2:
             return final(sources=["P99"])
-        return final(sources=["F0", "W0"], stages=[{"offsetMinutes": 120, "action": "结束观察"}])
+        return final(
+            answer="附近有红嘴蓝鹊的历史记录，可沿公园步道踏查。园内是否出现仍需观察。",
+            sources=["F0", "W0"],
+            stages=[{"offsetMinutes": 120, "action": "结束观察"}],
+        )
 
     monkeypatch.setattr(trip_harness, "cloud_chat", chat)
     response = client.post(ROUTE, headers=owner, json={**body, "question": "我想看红嘴蓝鹊，应该去哪里"})

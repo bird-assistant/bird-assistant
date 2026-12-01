@@ -1,6 +1,11 @@
 export type WatchBird={id:string;name:string};
 let birds:WatchBird[]=[];
 export function nearbyWatch(){return birds.map(bird=>({...bird}));}
+export function replaceNearbyWatch(selected:WatchBird[]){
+  birds=[];
+  for(const bird of selected)watchNearby(bird);
+  return nearbyWatch();
+}
 export function watchNearby(bird:WatchBird){
   if(!bird.id||!bird.name)return nearbyWatch();
   if(birds.length<5&&!birds.some(row=>row.id===bird.id))birds=[...birds,bird];

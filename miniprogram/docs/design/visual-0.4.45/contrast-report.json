@@ -1,0 +1,441 @@
+{
+  "cases": 48,
+  "failedCases": 0,
+  "scope": "local source projections; opposite OS preference; authored pages, disabled text, gradient/photo backdrops and mock-map annotations excluded from flat text gate",
+  "textTarget": 4.5,
+  "glyphTarget": 3,
+  "results": [
+    {
+      "theme": "dark",
+      "state": "chat",
+      "profile": "narrow",
+      "textPairs": 15,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chat",
+      "profile": "phone",
+      "textPairs": 15,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chat",
+      "profile": "tablet",
+      "textPairs": 73,
+      "minFlatText": 4.89,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatMultiLine",
+      "profile": "narrow",
+      "textPairs": 15,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatMultiLine",
+      "profile": "phone",
+      "textPairs": 15,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatMultiLine",
+      "profile": "tablet",
+      "textPairs": 73,
+      "minFlatText": 4.89,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatScrolled",
+      "profile": "narrow",
+      "textPairs": 16,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatScrolled",
+      "profile": "phone",
+      "textPairs": 16,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "chatScrolled",
+      "profile": "tablet",
+      "textPairs": 74,
+      "minFlatText": 4.89,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "forum",
+      "profile": "narrow",
+      "textPairs": 44,
+      "minFlatText": 6.13,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "forum",
+      "profile": "phone",
+      "textPairs": 44,
+      "minFlatText": 6.13,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "forum",
+      "profile": "tablet",
+      "textPairs": 44,
+      "minFlatText": 6.13,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "group",
+      "profile": "narrow",
+      "textPairs": 18,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "group",
+      "profile": "phone",
+      "textPairs": 18,
+      "minFlatText": 6.89,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "group",
+      "profile": "tablet",
+      "textPairs": 76,
+      "minFlatText": 4.89,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inbox",
+      "profile": "narrow",
+      "textPairs": 63,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inbox",
+      "profile": "phone",
+      "textPairs": 63,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inbox",
+      "profile": "tablet",
+      "textPairs": 63,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inboxGroupsCollapsed",
+      "profile": "narrow",
+      "textPairs": 44,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inboxGroupsCollapsed",
+      "profile": "phone",
+      "textPairs": 44,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "inboxGroupsCollapsed",
+      "profile": "tablet",
+      "textPairs": 44,
+      "minFlatText": 5.69,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "threadedPost",
+      "profile": "narrow",
+      "textPairs": 58,
+      "minFlatText": 6.12,
+      "glyphs": 11,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "threadedPost",
+      "profile": "phone",
+      "textPairs": 58,
+      "minFlatText": 6.12,
+      "glyphs": 11,
+      "failures": []
+    },
+    {
+      "theme": "dark",
+      "state": "threadedPost",
+      "profile": "tablet",
+      "textPairs": 58,
+      "minFlatText": 6.12,
+      "glyphs": 11,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chat",
+      "profile": "narrow",
+      "textPairs": 15,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chat",
+      "profile": "phone",
+      "textPairs": 15,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chat",
+      "profile": "tablet",
+      "textPairs": 73,
+      "minFlatText": 2.69,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatMultiLine",
+      "profile": "narrow",
+      "textPairs": 15,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatMultiLine",
+      "profile": "phone",
+      "textPairs": 15,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatMultiLine",
+      "profile": "tablet",
+      "textPairs": 73,
+      "minFlatText": 2.69,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatScrolled",
+      "profile": "narrow",
+      "textPairs": 16,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatScrolled",
+      "profile": "phone",
+      "textPairs": 16,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "chatScrolled",
+      "profile": "tablet",
+      "textPairs": 74,
+      "minFlatText": 2.69,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "forum",
+      "profile": "narrow",
+      "textPairs": 44,
+      "minFlatText": 2.32,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "forum",
+      "profile": "phone",
+      "textPairs": 44,
+      "minFlatText": 2.32,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "forum",
+      "profile": "tablet",
+      "textPairs": 44,
+      "minFlatText": 2.32,
+      "glyphs": 17,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "group",
+      "profile": "narrow",
+      "textPairs": 18,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "group",
+      "profile": "phone",
+      "textPairs": 18,
+      "minFlatText": 2.69,
+      "glyphs": 3,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "group",
+      "profile": "tablet",
+      "textPairs": 76,
+      "minFlatText": 2.69,
+      "glyphs": 5,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inbox",
+      "profile": "narrow",
+      "textPairs": 63,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inbox",
+      "profile": "phone",
+      "textPairs": 63,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inbox",
+      "profile": "tablet",
+      "textPairs": 63,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inboxGroupsCollapsed",
+      "profile": "narrow",
+      "textPairs": 44,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inboxGroupsCollapsed",
+      "profile": "phone",
+      "textPairs": 44,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "inboxGroupsCollapsed",
+      "profile": "tablet",
+      "textPairs": 44,
+      "minFlatText": 3.13,
+      "glyphs": 7,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "threadedPost",
+      "profile": "narrow",
+      "textPairs": 58,
+      "minFlatText": 2.34,
+      "glyphs": 11,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "threadedPost",
+      "profile": "phone",
+      "textPairs": 58,
+      "minFlatText": 2.34,
+      "glyphs": 11,
+      "failures": []
+    },
+    {
+      "theme": "light",
+      "state": "threadedPost",
+      "profile": "tablet",
+      "textPairs": 58,
+      "minFlatText": 2.34,
+      "glyphs": 11,
+      "failures": []
+    }
+  ]
+}

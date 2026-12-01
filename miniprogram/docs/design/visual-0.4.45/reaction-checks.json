@@ -1,0 +1,128 @@
+[
+  {
+    "theme": "dark",
+    "state": "inbox",
+    "selected": []
+  },
+  {
+    "theme": "dark",
+    "state": "chat",
+    "selected": []
+  },
+  {
+    "theme": "dark",
+    "state": "group",
+    "selected": []
+  },
+  {
+    "theme": "dark",
+    "state": "forum",
+    "selected": [
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "state": "threadedPost",
+    "selected": [
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(255, 255, 255)",
+        "filter": "brightness(0) invert(1)"
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "state": "inbox",
+    "selected": []
+  },
+  {
+    "theme": "light",
+    "state": "chat",
+    "selected": []
+  },
+  {
+    "theme": "light",
+    "state": "group",
+    "selected": []
+  },
+  {
+    "theme": "light",
+    "state": "forum",
+    "selected": [
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "state": "threadedPost",
+    "selected": [
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/heart-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "src": "file:///workspace/scratch/4a0105e8ab6f/bird-assistant/miniprogram/miniprogram/assets/icons/collection-filled.png",
+        "color": "rgb(40, 91, 73)",
+        "filter": "none"
+      }
+    ]
+  }
+]

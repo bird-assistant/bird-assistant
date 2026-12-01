@@ -202,7 +202,7 @@
 .ui-dark .field-feed .feed-status,.ui-dark .field-feed .compose-media-caption,
 .ui-dark .field-feed .compose-save-status {color:var(--ui-muted)}
 .ui-dark .field-feed .post-action {color:var(--ui-muted)}
-.ui-dark .field-feed .post-action.is-on {color:var(--ui-accent);background:var(--ui-control);border-radius:10px}
+.ui-dark .field-feed .post-action.is-on {color:#fff;background:transparent}
 .ui-dark .field-feed .post-action .action-icon {filter:brightness(0) invert(1);opacity:.86}
 .ui-dark .field-feed .post-action.is-on .action-icon {opacity:1}
 .ui-dark .field-feed .author-avatar {background:var(--ui-control);color:var(--ui-accent)}
@@ -226,3 +226,6 @@
 .ui-dark .compose-thumb-selected {box-shadow:0 0 0 2px var(--ui-accent)}
 .ui-dark .ballot-symbol {border-color:var(--ui-accent)}
 .ui-dark .ballot-symbol>view {background:var(--ui-accent)}
+
+/* Selection belongs to the glyph, including the brief tap feedback. */
+.field-feed .post-action-hover {background:transparent}

@@ -362,7 +362,7 @@
 
 /* 0.4.43: visible species selection, post reactions and poll affordances. */
 .ui-dark .record-action {color:var(--ui-muted)}
-.ui-dark .record-action.is-on {background:var(--ui-control);color:var(--ui-accent);border-radius:10px}
+.ui-dark .record-action.is-on {background:transparent;color:#fff}
 .ui-dark .record-action-icon {filter:brightness(0) invert(1);opacity:.9}
 .ui-dark .record-action.is-on .record-action-icon {opacity:1}
 .ui-dark .species-tab {color:var(--ui-muted)}
@@ -377,3 +377,6 @@
 .ui-dark .pinned-reply,.ui-dark .reply-card {border-color:var(--ui-line)}
 .ui-dark .ballot-symbol {border-color:var(--ui-accent)}
 .ui-dark .ballot-symbol>view {background:var(--ui-accent)}
+
+.record-action-hover{background:transparent}
+.ui-dark .reply-liked{color:#fff!important}

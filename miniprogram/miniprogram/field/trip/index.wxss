@@ -95,12 +95,12 @@
 .advice-section .advice-line{margin:6px 0 0}
 
 /* Selected reference 01: photograph, one settings group, one primary action. */
-.trip-photo-layout{padding:0 0 calc(24px + env(safe-area-inset-bottom));min-height:0;background:#fff}
+.trip-photo-layout{padding:0 0 calc(24px + env(safe-area-inset-bottom));min-height:0;background:var(--ui-surface,#fff)}
 .trip-photo-layout .trip-workspace{display:block;max-width:600px;margin:0 auto}
 .trip-photo-layout .trip-hero{display:block;width:100%;height:164px;border-radius:0 0 22px 22px;background:#eaf1ee}
 .trip-form-body{padding:18px 20px 0}
 .trip-photo-layout .trip-heading{display:block;margin:0 0 8px}
-.trip-photo-layout .title{font-size:25px;line-height:1.4;font-weight:650;margin:0;color:#173d30;letter-spacing:0;overflow-wrap:anywhere}
+.trip-photo-layout .title{font-size:25px;line-height:1.4;font-weight:650;margin:0;color:var(--ui-ink,#173d30);letter-spacing:0;overflow-wrap:anywhere}
 .trip-context-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
 .trip-start-line{display:flex;align-items:center;gap:7px;min-width:0;color:var(--ui-ink,#4d6a5b);font-size:12px;line-height:1.7}
 .trip-start-line image{width:16px;height:17px;flex:none}
@@ -112,7 +112,7 @@
 .trip-setting-label{display:flex;align-items:center;gap:12px;flex:none;font-size:15px;line-height:1.6;color:var(--ui-ink,#233d31)}
 .trip-setting-label image{display:block;width:19px;height:20px;flex:none}
 .setting-value,.departure-values{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
-.trip-photo-layout .condition-value{color:#264c3a;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.trip-photo-layout .condition-value{color:var(--ui-ink,#264c3a);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
 .trip .settings-date,.trip .settings-time{display:flex;align-items:center;gap:9px;min-height:44px;min-width:44px;padding:5px 0;margin:0;background:transparent;border:0;border-radius:0;white-space:nowrap;overflow:visible}
 .departure-values{gap:10px}
 .trip-origin-compact{display:flex;align-items:center;gap:11px;padding:10px 0 4px}
@@ -126,7 +126,7 @@
 .trip-species-context{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .trip-species-context button{padding:4px 0;min-height:32px;font-size:12px;background:transparent;color:var(--ui-ink,#2a6a4c)}
 .trip-photo-layout .question-label{margin:20px 0 9px;font-size:14px}
-.trip-photo-layout textarea{height:62px;min-height:62px;border:1px solid #dfe7e2;border-radius:11px;background:#fff;padding:12px 13px;font-size:14px;line-height:1.65}
+.trip-photo-layout textarea{height:62px;min-height:62px;border:1px solid #dfe7e2;border-radius:11px;background:var(--ui-surface,#fff);padding:12px 13px;font-size:14px;line-height:1.65}
 .trip-examples{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--ui-ink,#829086);margin-top:3px;flex-wrap:wrap}
 .trip .trip-examples button{min-height:36px;padding:5px 0;background:transparent;border:0;border-radius:0;font-size:12px;color:var(--ui-ink,#4a7a5e)}
 .trip .trip-disclosure{font-size:11px;line-height:1.75;margin-top:2px;color:var(--ui-ink,#829086)}
@@ -143,3 +143,5 @@
 
 .trip-shell{min-height:100vh;box-sizing:border-box;background:var(--ui-surface,#fff)}.trip-photo-layout .trip-hero{height:156px;border-radius:0}.trip-photo-layout .trip-form-body{padding-top:22px}.trip-photo-layout .title{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:27px;font-weight:600;line-height:1.5;color:var(--ui-ink,#214c3b)}.trip-photo-layout .trip-heading{margin-bottom:6px}.trip-photo-layout{background:var(--ui-surface,#fff)}.trip .trip-settings{background:var(--ui-soft,#f0f5f2);margin:10px 0}.trip .trip-scope-note{font-size:12px;line-height:1.7}.trip .trip-origin-compact{margin:16px 0 8px}.nearby-explorer{margin:22px 0;border-top:1px solid var(--ui-line,#e1ebe5);border-bottom:1px solid var(--ui-line,#e1ebe5);padding:10px 0}.trip .nearby-toggle{display:flex;gap:12px;align-items:center;width:100%;padding:10px 0;margin:0;text-align:left;background:transparent;min-height:58px}.nearby-toggle>image{width:24px;height:24px;flex:none}.nearby-toggle>view{flex:1;min-width:0}.nearby-toggle>view>text{display:block;font-size:16px;font-weight:600;color:var(--ui-ink,#285b49)}.nearby-toggle>view>text+text{font-size:12px;font-weight:400;color:var(--ui-muted,#758b7b);margin-top:4px}.nearby-toggle>.disclosure-chevron{flex:none}.nearby-watch-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.nearby-watch{display:flex;align-items:center;background:var(--ui-soft,#eaf3ed);border-radius:18px;padding-left:12px;font-size:13px}.trip .nearby-watch>button{display:flex;align-items:center;justify-content:center;width:36px;min-height:36px;padding:10px;margin:0;background:transparent}.nearby-watch image{width:12px;height:12px}.nearby-help{font-size:12px;line-height:1.8;color:var(--ui-muted,#758978);margin:10px 0}.trip .nearby-refresh{min-height:44px;width:100%;margin:12px 0;padding:10px;border:1px solid var(--ui-line,#dae7df);background:var(--ui-soft,#f1f6f3);color:var(--ui-ink,#35654b);font-size:13px}.nearby-bird{padding:14px 0;border-top:1px solid var(--ui-line,#e5ede7)}.nearby-bird-title{font-size:16px;font-weight:600;color:var(--ui-ink,#315f47)}.nearby-bird-title>text{font-size:11px;font-weight:400;color:var(--ui-muted,#728776);margin-left:10px}.trip .nearby-place{width:100%;display:flex;gap:10px;align-items:center;padding:13px 0;margin:0;text-align:left;background:transparent;border-bottom:1px solid var(--ui-line,#edf1ee);border-radius:0}.nearby-place>image{width:17px;height:18px;flex:none}.nearby-place>view{flex:1;min-width:0}.nearby-place text{display:block;font-size:14px;line-height:1.7;overflow-wrap:anywhere}.nearby-place text+text{font-size:11px;color:var(--ui-muted,#7b8f7e)}.nearby-place>image:last-child{width:10px;height:10px}.trip .condition-value{color:var(--ui-ink,#2d5a43)}
 @media(max-width:350px){.trip-photo-layout .title{font-size:24px}.trip-form-body{padding-left:16px;padding-right:16px}.trip-setting-label{font-size:13px;gap:8px}.departure-values{gap:8px}.trip .condition-value{font-size:13px}}
+
+@import "../../styles/close-control.wxss";

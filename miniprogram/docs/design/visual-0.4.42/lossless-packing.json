@@ -1,0 +1,80 @@
+{
+  "savedBytes": 95063,
+  "files": [
+    {
+      "path": "miniprogram/assets/cloud-scroll-right.png",
+      "savedBytes": 21932,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/cloud-scroll-left.png",
+      "savedBytes": 11586,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/papers/grid.png",
+      "savedBytes": 6003,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/papers/wash.png",
+      "savedBytes": 5633,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/papers/linen.png",
+      "savedBytes": 7026,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/papers/dots.png",
+      "savedBytes": 5407,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/papers/ruled.png",
+      "savedBytes": 5191,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/label.png",
+      "savedBytes": 2183,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/waves.png",
+      "savedBytes": 2580,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/leaf.png",
+      "savedBytes": 4647,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/feather.png",
+      "savedBytes": 4465,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/sprig.png",
+      "savedBytes": 5008,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/fern.png",
+      "savedBytes": 5377,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/decorations/grass.png",
+      "savedBytes": 5846,
+      "decodedPixelsIdentical": true
+    },
+    {
+      "path": "miniprogram/assets/icons/map-cluster.png",
+      "savedBytes": 2179,
+      "decodedPixelsIdentical": true
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "styleVersion": "jade-enamel-v1",
+  "tool": "built-in image generation",
+  "reference": "masters/3.png",
+  "normalizedMaster": [
+    1280,
+    1280
+  ],
+  "runtime": [
+    320,
+    320
+  ],
+  "runtimeEncoding": "Indexed RGBA PNG, 256 colors, alpha preserved",
+  "artwork": [
+    {
+      "id": "0",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement while keeping the same ring and ribbon family: First observation (初次记录): one lively small Eurasian tree sparrow resting on a tender ginkgo twig, looking down at a single fresh unfurling leaf, a few delicate reed stems below. An inviting first discovery.",
+      "sourceName": "exec-c3d49814-c194-47b5-a785-342db364a48f.png",
+      "master": "masters/0.png",
+      "runtime": "/field/assets/badges/0.png",
+      "runtimeBytes": 32199
+    },
+    {
+      "id": "1",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement while keeping the same ring and ribbon family: Five observation footsteps (五步足迹): one elegant little blue tit poised above a short curved path of exactly five small warm stone stepping stones crossing shallow teal water, sparse delicate grasses and ginkgo leaves around the interior. The stones are objects, no numerals or text.",
+      "sourceName": "exec-91751781-716f-4211-b343-14255b64ff49.png",
+      "master": "masters/1.png",
+      "runtime": "/field/assets/badges/1.png",
+      "runtimeBytes": 35365
+    },
+    {
+      "id": "2",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement while keeping the same ring and ribbon family: Bird field-note keeper (观鸟笔记家): a small realistic robin perched beside a closed ivory field notebook with a plain jade-green spine and a single fine feather quill laid diagonally over it, ginkgo sprig and reed details. Notebook has absolutely no writing or marks.",
+      "sourceName": "exec-5410b4bb-c1fa-417b-8d03-99ed4ae49b66.png",
+      "master": "masters/2.png",
+      "runtime": "/field/assets/badges/2.png",
+      "runtimeBytes": 32957
+    },
+    {
+      "id": "3",
+      "prompt": "User-approved contributor reference, preserved as the style anchor.",
+      "sourceName": "f563290d-b2ad-43ef-8e8d-6ed931236663.webp",
+      "master": "masters/3.png",
+      "runtime": "/field/assets/badges/3.png",
+      "runtimeBytes": 34582
+    },
+    {
+      "id": "4",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement while keeping the same ring and ribbon family: Helpful bird friend (热心鸟友): two small realistic songbirds sheltered together on a ginkgo branch, one reaching toward the other with a tiny leaf, a graceful protective arc of ginkgo foliage. Different central composition from the source's pair of magpies, keep the kind community feeling.",
+      "sourceName": "exec-a6e90fa5-05de-4330-af45-a13a868e4cb7.png",
+      "master": "masters/4.png",
+      "runtime": "/field/assets/badges/4.png",
+      "runtimeBytes": 33834
+    },
+    {
+      "id": "5",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Collector (收藏家): three distinct exquisite natural bird feathers in muted teal, warm copper and ivory arranged as a small curated fan beside a single ginkgo leaf, a little realistic bird watching from a twig, subtle natural history collection mood. No labels or lettering.",
+      "sourceName": "exec-caae6a7b-5387-4e22-8eea-e4027e08b6ca.png",
+      "master": "masters/5.png",
+      "runtime": "/field/assets/badges/5.png",
+      "runtimeBytes": 34176
+    },
+    {
+      "id": "6",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Recognizing three bird types (三类辨识): exactly three distinct realistic small birds, a tree sparrow, a robin and a kingfisher, perched at different heights on one graceful twig, balanced inside the medallion with sparse ginkgo foliage. Keep birds clear and individually readable.",
+      "sourceName": "exec-078dc4b6-2a5f-4d97-b29d-488fbd15f5db.png",
+      "master": "masters/6.png",
+      "runtime": "/field/assets/badges/6.png",
+      "runtimeBytes": 32514
+    },
+    {
+      "id": "7",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Community sharing (社区分享者): a realistic songbird with partially open wings offering a tiny golden-green seed to two small birds resting below on a ginkgo branch, visually expressing sharing and exchange. No speech bubbles or text.",
+      "sourceName": "exec-21d47745-9470-4aba-b0eb-f478a03dcdaa.png",
+      "master": "masters/7.png",
+      "runtime": "/field/assets/badges/7.png",
+      "runtimeBytes": 34174
+    },
+    {
+      "id": "8",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Map guide (地图引路人): a graceful realistic kingfisher perched beside a small raised-relief folded cream map, a single forest green location pin shape set into the map, a soft winding teal river and reed details. The map is decorative and has absolutely no lettering, numbers or drawn text.",
+      "sourceName": "exec-83e48443-a2c4-41b3-8531-cdabce76204a.png",
+      "master": "masters/8.png",
+      "runtime": "/field/assets/badges/8.png",
+      "runtimeBytes": 35123
+    },
+    {
+      "id": "9",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Evergreen courtyard (庭院常青): a realistic emerald-and-ivory songbird nestled among a flourishing living ginkgo sapling and delicate evergreen leaves, a small sunlit courtyard arch softly suggested in ivory relief behind. Calm enduring growth, no buildings outside the badge.",
+      "sourceName": "exec-f6f9373e-4358-489f-ab6d-a4b13a0567dd.png",
+      "master": "masters/9.png",
+      "runtime": "/field/assets/badges/9.png",
+      "runtimeBytes": 35734
+    },
+    {
+      "id": "10",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: First daily bird question (每日一问): a thoughtful little realistic owl perched on a plain closed cream book, one ginkgo sprig and a small warm gold sun disc above its shoulder. The book is entirely blank, no writing or punctuation.",
+      "sourceName": "exec-80af57ab-b042-4112-86ec-6de10ce8a783.png",
+      "master": "masters/10.png",
+      "runtime": "/field/assets/badges/10.png",
+      "runtimeBytes": 31170
+    },
+    {
+      "id": "11",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Three days of persistence (三日不辍): one realistic swallow curving around three small gold sun discs in a gentle rising arc over a ginkgo branch and reeds. Exactly three sun discs, no numerals or writing. A calm sense of returning each day.",
+      "sourceName": "exec-9eec449b-76a3-4693-9d58-7c786b89662d.png",
+      "master": "masters/11.png",
+      "runtime": "/field/assets/badges/11.png",
+      "runtimeBytes": 32249
+    },
+    {
+      "id": "12",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Young bird expert (识鸟小达人): a bright-eyed realistic small owl spreading one wing beside a single elegant magnifying glass framing a detailed little feather, ginkgo and reed accents. No human characters, no spectacles on the bird, no writing.",
+      "sourceName": "exec-3566e73e-0d15-469c-b505-6dbd35024d04.png",
+      "master": "masters/12.png",
+      "runtime": "/field/assets/badges/12.png",
+      "runtimeBytes": 35045
+    },
+    {
+      "id": "progress",
+      "prompt": "Use case: stylized-concept. Asset: ONE production collectible achievement badge for a Chinese birdwatching app. The attached image is the exact style and framing reference. Preserve its round deep jade-green enamel rim with softly brushed champagne-gold edging, warm ivory interior, raised natural-history relief, extremely fine realistic tactile feathers/leaves, and short woven forest-green ribbon with gold trim and small copper central band. Full frontal centered view. Entire badge and ribbon visible, generous even transparent margins, square 1280x1280 canvas. Match the reference's medallion diameter, ribbon size and visual weight; no writing, numbers, symbols pretending to be letters, watermark, background scene, or flat clip-art. Genuine transparent background. Change the interior motif for this achievement, preserving the exact same jade/gold ring, ivory enamel, woven ribbon and visual proportions: Rank and growth emblem: a dignified realistic owl with gently open wings above a single rising ginkgo branch, a balanced small crest-like central composition expressing learning and growth. Keep the same circular jade-and-gold medallion and woven ribbon, absolutely no level number or writing.",
+      "sourceName": "exec-75b989e7-7941-43f8-af50-6d670969fd50.png",
+      "master": "masters/progress.png",
+      "runtime": "/field/assets/badges/progress.png",
+      "runtimeBytes": 32554
+    }
+  ]
+}

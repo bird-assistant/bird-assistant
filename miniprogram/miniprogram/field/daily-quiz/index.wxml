@@ -1,4 +1,5 @@
-<view class="quiz-page">
+<page-meta page-style="{{uiPageStyle}}"/>
+<view class="quiz-page {{uiThemeClass}}" style="{{uiThemeStyle}}">
   <view wx:if="{{!active}}"><button bindtap="login">登录羽迹，参与每日问答</button></view>
   <block wx:if="{{quiz}}">
     <view class="quiz-meta"><image src="/assets/icons/leaf.png"/>每日一问 · {{quiz.day}}</view>

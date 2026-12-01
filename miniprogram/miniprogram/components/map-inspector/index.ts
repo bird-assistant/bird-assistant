@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {api,community,imageUrl,privatePhoto,hub,sessionRevision} from '../../services/community';
 import {previewMedia} from '../../services/native-ui';
 import {photoInfo} from '../../services/photo-info';
@@ -12,9 +13,9 @@ function releasePreview(owner:object){
 /** One replaceable detail surface. The parent owns its back stack and the map camera. */
 Component({
   properties:{screen:String,recordId:String,paneWidth:{type:Number,value:360},paneHeight:{type:Number,value:600}},
-  data:{busy:false,error:'',record:null as any,photo:'',photoLoading:false,photoError:'',photoWidth:280,photoHeight:200,tab:'identity',places:[] as any[],photoInfo:null as ReturnType<typeof photoInfo>,_seq:0,_alive:true,_iw:0,_ih:0},
+  data:{...themeData(),busy:false,error:'',record:null as any,photo:'',photoLoading:false,photoError:'',photoWidth:280,photoHeight:200,tab:'identity',places:[] as any[],photoInfo:null as ReturnType<typeof photoInfo>,_seq:0,_alive:true,_iw:0,_ih:0},
   observers:{'screen,recordId':function(){void this.load();},'paneWidth,paneHeight':function(){this.fit();}},
-  lifetimes:{attached(){this.data._alive=true;},detached(){this.data._alive=false;this.data._seq++;releasePreview(this);}},
+  lifetimes:{attached(){bindTheme(this);this.data._alive=true;},detached(){unbindTheme(this);this.data._alive=false;this.data._seq++;releasePreview(this);}},
   methods:{
     hold(){},
     fit(){const w=this.data._iw,h=this.data._ih;if(!w||!h)return;const height=Math.min(420,Math.max(80,this.data.paneHeight*.56),Math.max(0,this.data.paneWidth-40)*h/w);this.setData({photoHeight:height,photoWidth:height*w/h});},

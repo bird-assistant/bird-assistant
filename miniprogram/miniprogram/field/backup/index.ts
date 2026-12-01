@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {readJournals} from '../../services/journal-model';
 import {readSavedPlaces} from '../../services/saved-places';
 import {BackupInfo,exportLocalBackup,inspectLocalBackup,restoreLocalBackup} from '../../services/local-backup';
@@ -5,11 +6,11 @@ import {beijingDateTime} from '../../services/observation-context';
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(e:unknown)=>e instanceof Error?e.message:'备份操作未完成，现有资料仍保留。';
 Page({
-  data:{rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,selected:0,working:false,picking:false,status:'',error:'',
+  data:{...themeData(),rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,selected:0,working:false,picking:false,status:'',error:'',
     readyPath:'',readySize:'',readyPhotos:0,importInfo:null as (BackupInfo&{date:string;size:string})|null},
   _visible:false,_disposed:false,_generation:0,_importPath:'',
-  onLoad(){this.refresh();},onShow(){this._visible=true;},
-  onHide(){this._visible=false;if(this.data.working)this.cancel();},onUnload(){this._disposed=true;this.cancel();},
+  onLoad(){bindTheme(this,true);this.refresh();},onShow(){bindTheme(this,true);this._visible=true;},
+  onHide(){this._visible=false;if(this.data.working)this.cancel();},onUnload(){unbindTheme(this);this._disposed=true;this.cancel();},
   refresh(){try{const journals=readJournals(),places=readSavedPlaces();this.setData({rows:journals.map(j=>({id:j.id,title:j.title,chosen:true})),selected:journals.length,placeCount:places.length,error:''});}catch(e){this.setData({error:explain(e)});}},
   choose(event:Tap){if(this.data.working)return;const rows=this.data.rows.map(r=>r.id===event.currentTarget.dataset.id?{...r,chosen:!r.chosen}:r);this.setData({rows,selected:rows.filter(r=>r.chosen).length});},
   all(){if(this.data.working)return;const chosen=this.data.selected!==this.data.rows.length;this.setData({rows:this.data.rows.map(r=>({...r,chosen})),selected:chosen?this.data.rows.length:0});},

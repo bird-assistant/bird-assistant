@@ -1,4 +1,7 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 Component({
+  lifetimes:{detached(){unbindTheme(this);},attached(){bindTheme(this);}},
+  data:themeData(),
   properties: {
     cover: {type: String, value: 'woodland'},
     avatar: {type: String, value: 'owl'},

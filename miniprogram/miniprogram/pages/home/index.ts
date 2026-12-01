@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {installAdaptiveSheets,fitAdaptiveSheets,stopAdaptiveSheets} from '../../services/adaptive-sheets';
 import { round2 } from '../../services/numbers';
@@ -14,14 +15,14 @@ Page({
   openHomeFilter(event:Touch){const field=String(event.currentTarget.dataset.key),options=field==='visibility'?this.data.visibilityOptions:field==='date'?this.data.dateOptions:this.data.speciesOptions;this.setData({filterOpen:true,filterField:field,filterOptions:options,filterSelected:Number((this.data as Record<string,unknown>)[field])});syncNavigation(this);},
   closeHomeFilter(){this.setData({filterOpen:false});syncNavigation(this);},
   homeFilterChange(event:WechatMiniprogram.CustomEvent<{value:number}>){this.filter({currentTarget:{dataset:{key:this.data.filterField}},detail:{value:String(event.detail.value)}} as any);this.closeHomeFilter();},
-  data: {sheetDragStyle:'',mapOverlay:false,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,sheetHeights:{} as Record<string,number>,mapMoving:false,searchFocused:false,screenMarkers:[] as Array<ReturnType<typeof markers>[number]&{screenX:number;screenY:number}>,focusPin:null as {screenX:number;screenY:number}|null,height:600,viewportW:390,sheetHeight:390,tiles,focusPoint:null as {x:number;y:number}|null,selectedMarkerIds:[] as string[],worldW:400,worldH:640,x:0,y:0,zoom:1,invZoom:1,markers:markers(mapRecords,400,640,1),query:'',searchOpen:false,results:places,visibility:0,date:0,species:0,visibilityOptions:['公开与我的','公开鸟讯','我的标记'],dateOptions:['所有示例日期','10月21日'],speciesOptions:['所有鸟种','树麻雀','大山雀','普通翠鸟'],region:'lake',regionName:'湖畔公园',focused:'',sheet:false,detail:null as typeof mapRecords[number]|null,sheetRecords:mapRecords.slice(0,1),saved:false,checked:false },
+  data:{...themeData(),sheetDragStyle:'',mapOverlay:false,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,sheetHeights:{} as Record<string,number>,mapMoving:false,searchFocused:false,screenMarkers:[] as Array<ReturnType<typeof markers>[number]&{screenX:number;screenY:number}>,focusPin:null as {screenX:number;screenY:number}|null,height:600,viewportW:390,sheetHeight:390,tiles,focusPoint:null as {x:number;y:number}|null,selectedMarkerIds:[] as string[],worldW:400,worldH:640,x:0,y:0,zoom:1,invZoom:1,markers:markers(mapRecords,400,640,1),query:'',searchOpen:false,results:places,visibility:0,date:0,species:0,visibilityOptions:['公开与我的','公开鸟讯','我的标记'],dateOptions:['所有示例日期','10月21日'],speciesOptions:['所有鸟种','树麻雀','大山雀','普通翠鸟'],region:'lake',regionName:'湖畔公园',focused:'',sheet:false,detail:null as typeof mapRecords[number]|null,sheetRecords:mapRecords.slice(0,1),saved:false,checked:false },
   _gesture:null as {x:number;y:number;offsetX:number;offsetY:number;distance:number;zoom:number;moved:boolean}|null,
   _flight:null as {from:MapView;to:MapView;startedAt:number|null}|null,
   _flightTimer:null as ReturnType<typeof setTimeout>|null,
-  onLoad(){resetSheetDrag(this);installAdaptiveSheets(this,()=>this.data.sheet);const box=layout(),w=Math.max(box.width,box.height*.625);this.setData({height:box.height,viewportW:box.width,sheetHeight:Math.min(420,box.height*.65),worldW:w,worldH:w*1.6});this.updateMap();},
+  onLoad(){bindTheme(this,true);resetSheetDrag(this);installAdaptiveSheets(this,()=>this.data.sheet);const box=layout(),w=Math.max(box.width,box.height*.625);this.setData({height:box.height,viewportW:box.width,sheetHeight:Math.min(420,box.height*.65),worldW:w,worldH:w*1.6});this.updateMap();},
   onResize(){fitAdaptiveSheets(this);},
-  onShow(){this.resetGesture();this.stopFlight();selectTab(this,0);},
-  onHide(){this.setData({mapOverlay:false,filterOpen:false});resetSheetDrag(this);this.resetGesture();this.stopFlight();this.closeSearch();},onUnload(){stopAdaptiveSheets(this);this.resetGesture();this.stopFlight();},
+  onShow(){bindTheme(this,true);this.resetGesture();this.stopFlight();selectTab(this,0);},
+  onHide(){this.setData({mapOverlay:false,filterOpen:false});resetSheetDrag(this);this.resetGesture();this.stopFlight();this.closeSearch();},onUnload(){unbindTheme(this);stopAdaptiveSheets(this);this.resetGesture();this.stopFlight();},
   resetGesture(){this._gesture=null;},
   stopFlight(){
     if(this._flightTimer!==null){clearTimeout(this._flightTimer);this._flightTimer=null;}

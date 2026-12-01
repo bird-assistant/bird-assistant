@@ -87,7 +87,7 @@
 .field-wide .map-toolbar{max-width:none;margin:0;transition:left .22s ease,right .22s ease}
 @media(prefers-reduced-motion:reduce){.field-wide .map-toolbar{transition:none}}
 
-@media(prefers-color-scheme:dark){.action-icon,.inspector-header-icon,.search-icon{filter:brightness(0) invert(1);opacity:.8}}
+.ui-dark .action-icon,.ui-dark.action-icon,.ui-dark .inspector-header-icon,.ui-dark.inspector-header-icon,.ui-dark .search-icon,.ui-dark.search-icon{filter:brightness(0) invert(1);opacity:.8}
 
 .map-action .action-spinner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:block;flex:none}
 .map-action .action-spinner{animation:map-action-spin .8s linear infinite}
@@ -128,3 +128,13 @@
 @keyframes row-locate-ripple-again{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.65);opacity:0}}
 
 .field-compact .sheet-header>.sheet-grab{height:12px;min-height:12px}
+
+/* Continue each moving surface below the tab edge; the fixed tab bar stays above it. */
+.map-dock::after,.record-sheet::after{content:"";position:absolute;top:100%;left:0;right:0;height:96px;background:var(--ui-surface,#fff);pointer-events:none}
+.record-sheet{overflow:visible}.record-scroll{overflow:hidden}
+
+@import "../../styles/close-control.wxss";
+
+.sheet-collapsed .sheet-header{padding-top:8px}
+
+.ui-dark .search-symbol,.ui-dark .place-icon,.ui-dark .scope-symbol,.ui-dark .preview-locate-icon,.ui-dark .record-locate-icon,.ui-dark .record-fallback-icon,.ui-dark .preview-fallback-icon{filter:brightness(0) invert(1);opacity:.78}.ui-dark .calendar-symbol{border-color:#a6b9ad}

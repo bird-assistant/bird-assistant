@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {blankFieldNote,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
 import {beijingDateTime} from '../../services/observation-context';
 import {isSampleObservation,localRepository} from '../../services/repository';
@@ -7,17 +8,17 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(error:unknown)=>error instanceof Error?error.message:'保存未完成，请重试。';
 Page({
-  data:{split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'>&{when:string;excerpt:string;linked:string}>,
+  data:{...themeData(),split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'>&{when:string;excerpt:string;linked:string}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
   _saveTimer:0,_visible:false,_leaveGuard:false,
-  onLoad(){this.resizeWorkspace();this.reload();},onShow(){this._visible=true;if(this.data.screen==='list')this.reload();},
+  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();},onShow(){bindTheme(this,true);this._visible=true;if(this.data.screen==='list')this.reload();},
   onResize(){this.resizeWorkspace();},
   resizeWorkspace(){if(typeof wx.getWindowInfo!=='function')return;const info=wx.getWindowInfo(),header=layout(true).headerHeight;
     this.setData({...workspaceLayout(info.windowWidth,info.windowHeight,header),workspaceTop:header});},
   listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.listScroll=event.detail.scrollTop;},
   onHide(){clearTimeout(this._saveTimer);this.flush();this._visible=false;},
-  onUnload(){clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
+  onUnload(){unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
   guardLeaving(enabled:boolean){if(this._leaveGuard===enabled)return;this._leaveGuard=enabled;
     try{const ignore=()=>{},result=enabled?wx.enableAlertBeforeUnload?.({message:'当前笔记尚未保存，请先重试或另存一份。',fail:ignore}):wx.disableAlertBeforeUnload?.({fail:ignore});(result as unknown as {catch?:(fn:()=>void)=>void}|undefined)?.catch?.(ignore);}catch{/* Unsupported hosts still retain the editor and its explicit save error. */}
   },

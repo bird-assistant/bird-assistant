@@ -15,3 +15,9 @@ export function easeSpeciesScroll(from:number,to:number,active:()=>boolean){
   };
   step();return ()=>clearTimeout(timer);
 }
+
+/** Animate one fixed-width layer; changing left/width leaves stale native raster edges. */
+export function speciesUnderlineStyle(from:number,to:number,settled=false){
+  const left=settled?to:Math.min(from,to),span=settled?1:Math.abs(to-from)+1;
+  return `transform:translateX(${left*100}%) scaleX(${span});`;
+}

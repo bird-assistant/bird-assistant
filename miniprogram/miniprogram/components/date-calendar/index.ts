@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {calendarCells,calendarMonth,orderedDates} from '../../services/calendar';
 import {beijingDate} from '../../services/observation-context';
@@ -6,8 +7,9 @@ const touches=new WeakMap<object,{date:string;x:number;y:number;dragged:boolean}
 const grids=new WeakMap<object,WechatMiniprogram.BoundingClientRectCallbackResult>();
 const suppressed=new WeakSet<object>();
 Component({
+  lifetimes:{detached(){unbindTheme(this);},attached(){bindTheme(this);}},
   properties:{variant:String,open:{type:Boolean,value:false},from:{type:String,value:''},to:{type:String,value:''},min:{type:String,value:''},max:{type:String,value:''},single:{type:Boolean,value:false}},
-  data:{sheetDragStyle:'',activeEdge:'',dragging:false,month:'',label:'',draftFrom:'',draftTo:'',stage:0,bodyHeight:350,weekdays:['一','二','三','四','五','六','日'],cells:[] as ReturnType<typeof calendarCells>},
+  data:{...themeData(),sheetDragStyle:'',activeEdge:'',dragging:false,month:'',label:'',draftFrom:'',draftTo:'',stage:0,bodyHeight:350,weekdays:['一','二','三','四','五','六','日'],cells:[] as ReturnType<typeof calendarCells>},
   observers:{open:function(open:boolean){resetSheetDrag(this);touches.delete(this);suppressed.delete(this);this.setData({dragging:false});if(open){this.setData({month:calendarMonth(this.data.from||this.data.min||beijingDate()),draftFrom:this.data.from,draftTo:this.data.to,stage:0,activeEdge:'',bodyHeight:Math.min(390,Math.max(40,wx.getWindowInfo().windowHeight-(this.data.single?210:270)))});this.project();}}},
   pageLifetimes:{resize(){touches.delete(this);this.setData({dragging:false,bodyHeight:Math.min(390,Math.max(40,wx.getWindowInfo().windowHeight-(this.data.single?210:270)))});}},
   methods:{sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},

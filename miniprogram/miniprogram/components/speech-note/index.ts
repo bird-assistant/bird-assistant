@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {SpeechCapture,SpeechState} from '../../services/speech-capture';
 import {startTranscription} from '../../services/transcription-network';
 const id=()=> 'speech-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -6,8 +7,8 @@ const instances=new WeakMap<object,Runtime>();
 function runtime(instance:object){let state=instances.get(instance);if(!state){state={closed:false,hidden:false,generation:0,startX:0,capture:null,job:null};instances.set(instance,state);}return state;}
 Component({
   properties:{acceptedId:{type:String,value:''},compact:{type:Boolean,value:false},confirmLabel:{type:String,value:'加入文字要求'}},
-  data:{state:'idle' as SpeechState,cancelled:false,clipPath:'',duration:0,busy:false,transcript:'',proposalId:'',error:''},
-  lifetimes:{created(){runtime(this);},detached(){runtime(this).closed=true;this.stopWork();}},
+  data:{...themeData(),state:'idle' as SpeechState,cancelled:false,clipPath:'',duration:0,busy:false,transcript:'',proposalId:'',error:''},
+  lifetimes:{attached(){bindTheme(this);},created(){runtime(this);},detached(){unbindTheme(this);runtime(this).closed=true;this.stopWork();}},
   pageLifetimes:{hide(){runtime(this).hidden=true;this.stopWork();},show(){runtime(this).hidden=false;}},
   methods:{
     start(event:WechatMiniprogram.TouchEvent){const control=runtime(this);if(control.closed||control.hidden||this.data.busy||this.data.state!=='idle')return;control.startX=event.touches[0]?.clientX||0;this.setData({cancelled:false,error:''});

@@ -1,0 +1,22 @@
+{
+  "tool": "built-in image generation",
+  "masterCanvas": [
+    1254,
+    1254
+  ],
+  "runtimeCanvas": [
+    96,
+    96
+  ],
+  "alpha": true,
+  "day": {
+    "master": "bird-day-master.png",
+    "runtime": "/assets/brand/bird-day.png",
+    "prompt": "Use case: logo-brand. Asset type: tiny app-header brand mark for a refined Chinese birdwatching app named 羽迹, but NO text. Create ONE exquisite simple bird emblem, a poised little songbird in side profile perched on one gently curving ginkgo twig, with a small open wing forming a graceful feather arc. Restrained jade/forest green silhouette with warm ivory negative spaces and one very subtle muted champagne edge, smooth hand-painted enamel feeling, clean bold enough to read at 28 px. Intentionally few details, natural history elegance, no surrounding circle, no badge rim, no ribbon, no words, no letters, no watermark. Center the entire compact mark with even 8% transparent margin on a square canvas. Genuine transparent background. This is the daylight variant, designed for a cream/white header."
+  },
+  "night": {
+    "master": "owl-night-master.png",
+    "runtime": "/assets/brand/owl-night.png",
+    "prompt": "Use case: logo-brand. Asset type: tiny app-header brand mark for a refined Chinese birdwatching app named 羽迹, but NO text. Create ONE exquisite simple owl emblem, a poised little owl in side/front three-quarter profile perched on one gently curving ginkgo twig, with the edge of its folded wing forming a graceful feather arc. Restrained warm ivory and pale sage silhouette with deep forest negative spaces and one very subtle muted champagne accent, smooth hand-painted enamel feeling, clean bold enough to read at 28 px. Intentionally few details, natural history elegance, no surrounding circle, no badge rim, no ribbon, no words, no letters, no watermark. Center the entire compact mark with even 8% transparent margin on a square canvas. Genuine transparent background. This is the night variant, designed for a deep forest #14261e header. Match the calm visual family of a small jade bird mark."
+  }
+}

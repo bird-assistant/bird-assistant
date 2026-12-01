@@ -1,3 +1,5 @@
+> 当前为 0.4.42：地图拖动、图鉴照片滑动、主题与整套徽章。见 [中文评审](REPAIR-0.4.42.md) 与 [维护者部署交接](../../docs/PR/0.4.42-zh.md)。线上写作 / 音频路由和真机验收仍未完成；内部英文完整计划保留在个人仓库。以下历史全部保留。
+
 > 0.4.41 团队交接见仓库 docs/PR/0.4.41-zh.md；内部下一步保留英文，历史条目全部保留。
 
 # Current: 0.4.41 — species interactions, nearby evidence and focused page repairs

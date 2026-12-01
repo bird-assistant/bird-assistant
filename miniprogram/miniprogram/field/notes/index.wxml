@@ -1,6 +1,6 @@
-<page-meta page-style="overflow:hidden;"/>
+<page-meta page-style="{{uiPageStyle}}overflow:hidden;"/>
 <app-header variant="map" title="{{screen === 'edit' ? '写下此刻' : '我的随手记'}}" back bindback="back"/>
-<view class="page notebook {{split ? 'notes-split' : ''}}" style="top:{{workspaceTop}}px;height:{{workspaceHeight}}px">
+<view class="page notebook {{split ? 'notes-split' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}top:{{workspaceTop}}px;height:{{workspaceHeight}}px">
   <view wx:if="{{error}}" class="note error" role="alert">{{error}}<button wx:if="{{screen === 'edit'}}" class="text-button" bindtap="saveCopy">保留当前文字，另存一份</button><button wx:else class="text-button" bindtap="reload">重新读取</button></view>
   <view class="notes-workspace" style="{{split ? 'grid-template-columns:'+listWidth+'px minmax(0,1fr)' : ''}}"><scroll-view wx:if="{{split || screen === 'list'}}" scroll-y scroll-top="{{listScroll}}" bindscroll="listScrolled" class="notes-list-pane" enhanced show-scrollbar="{{false}}"><view class="notes-list-content">
     <view class="notes-heading"><view><text class="eyebrow">FIELD MEMOS / 羽迹</text><view class="notes-title">{{trash ? '笔记回收站' : '留住一点发现'}}</view><text class="muted">{{trash ? trashCount : count}} 篇 · 保存在这台设备</text></view><button wx:if="{{!trash}}" class="primary new-note" bindtap="create" aria-label="写新笔记"><image src="/assets/icons/plus.png"/>写一笔</button></view>

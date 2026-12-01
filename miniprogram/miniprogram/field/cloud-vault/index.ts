@@ -1,13 +1,14 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {callPrivateVault,cloudVaultReady,mergeCloudPlaces,VaultCopy} from '../../services/cloud-vault';
 import {readSavedPlaces} from '../../services/saved-places';
 import {uid} from '../../services/journal-model';
 import {beijingDateTime} from '../../services/observation-context';
 const explain=(error:unknown)=>error instanceof Error?error.message:'云端操作未完成，本机收藏仍保留。';
 Page({
- data:{ready:false,known:false,working:false,localCount:0,cloudCount:0,present:false,when:'',names:[] as string[],error:'',status:''},
+ data:{...themeData(),ready:false,known:false,working:false,localCount:0,cloudCount:0,present:false,when:'',names:[] as string[],error:'',status:''},
  _copy:null as VaultCopy|null,_generation:0,_alive:false,
- onLoad(){this.setData({ready:cloudVaultReady()});this.localCount();},onShow(){this._alive=true;},
- onHide(){this._alive=false;this._generation++;this._copy=null;this.setData({working:false,known:false,status:'返回后请重新读取云端副本。未自动修改本机收藏。'});},onUnload(){this._alive=false;this._generation++;this._copy=null;},
+ onLoad(){bindTheme(this,true);this.setData({ready:cloudVaultReady()});this.localCount();},onShow(){bindTheme(this,true);this._alive=true;},
+ onHide(){this._alive=false;this._generation++;this._copy=null;this.setData({working:false,known:false,status:'返回后请重新读取云端副本。未自动修改本机收藏。'});},onUnload(){unbindTheme(this);this._alive=false;this._generation++;this._copy=null;},
  localCount(){try{this.setData({localCount:readSavedPlaces().length});}catch(e){this.setData({error:explain(e)});}},
  async read(){if(this.data.working||!this.data.ready)return;const generation=++this._generation;this.setData({working:true,error:'',status:''});
   try{const copy=await callPrivateVault('read');if(!this._alive||generation!==this._generation)return;this.show(copy);this.localCount();}

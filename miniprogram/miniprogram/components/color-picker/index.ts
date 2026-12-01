@@ -1,10 +1,12 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {hexColor,colorRgb,colorHsv,rgbColor,hsvColor} from '../../services/color';
 type Surface={bounds:{left:number;top:number;width:number;height:number}|null;touch:{clientX:number;clientY:number}|null;generation:number};
 const surfaces=new WeakMap<object,Surface>();
 function surfaceState(owner:object){let state=surfaces.get(owner);if(!state){state={bounds:null,touch:null,generation:0};surfaces.set(owner,state);}return state;}
 Component({
+  lifetimes:{detached(){unbindTheme(this);},attached(){bindTheme(this);}},
   properties:{open:Boolean,value:{type:String,value:'#285b49'},title:{type:String,value:'选择颜色'},side:Boolean,top:Number,width:Number},
-  data:{h:150,s:50,v:40,draft:'#285b49',hexDraft:'#285b49',valid:true,hue:'#00ff80',rgb:{r:40,g:91,b:73},swatches:['#ffffff','#eeeeee','#cccccc','#888888','#444444','#000000','#e45252','#ed8b3a','#e3c448','#5caa6a','#38a8a3','#4f92cd','#8962bd','#cb6b9b','#785748','#fff3d2']},
+  data:{...themeData(),h:150,s:50,v:40,draft:'#285b49',hexDraft:'#285b49',valid:true,hue:'#00ff80',rgb:{r:40,g:91,b:73},swatches:['#ffffff','#eeeeee','#cccccc','#888888','#444444','#000000','#e45252','#ed8b3a','#e3c448','#5caa6a','#38a8a3','#4f92cd','#8962bd','#cb6b9b','#785748','#fff3d2']},
   pageLifetimes:{resize(){this.surfaceEnd();}},
   observers:{'open,value'(open:boolean,value:string){this.surfaceEnd();if(open)this.project(hexColor(value)||'#285b49');},'side,top,width'(){this.surfaceEnd();}},
   methods:{

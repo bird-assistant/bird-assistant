@@ -109,9 +109,9 @@ test('clearing disposable previews allows the shelf to rebuild from unchanged ed
 test('writing readiness checks send no media or model request, surface the deployment failure, and ignore results after hiding',async t=>{
   const e=environment(),network=require('../.test-build/services/vision-network.js'),writing=require('../.test-build/services/writing-network.js');community.setSession(true);const p=page('pages/profile');p._visible=true;let resolve,checks=0;
   t.mock.method(network,'connectBusiness',async()=>({origin:'https://business.test',header:{Authorization:'Bearer local-test'}}));
-  t.mock.method(writing,'writingReadiness',()=>{checks++;return new Promise(done=>resolve=done);});
+  t.mock.method(writing,'inspectWritingConnection',()=>{checks++;return new Promise(done=>resolve=done);});
   const work=p.checkWriting();await tick();assert.equal(checks,1);assert.equal(p.data.writingChecking,true);p.onHide();resolve();await work;assert.equal(p.data.writingReady,false);assert.equal(p.data.writingChecking,false);
-  p._visible=true;t.mock.method(writing,'writingReadiness',async()=>{throw new Error('手机写作服务尚未上线');});await p.checkWriting();assert.match(p.data.writingStatus,/尚未上线/);assert.equal(p.data.writingChecking,false);p.onUnload();assert.ok(e.values.size);
+  p._visible=true;t.mock.method(writing,'inspectWritingConnection',async()=>{throw new Error('手机写作服务尚未上线');});await p.checkWriting();assert.match(p.data.writingStatus,/尚未上线/);assert.equal(p.data.writingChecking,false);p.onUnload();assert.ok(e.values.size);
 });
 
 test('writing checks require an active community session and never trigger an implicit sign-in',async t=>{

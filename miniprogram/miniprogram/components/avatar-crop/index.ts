@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {avatarCrop} from '../../services/crop';
 import {getCanvas,loadCanvasImage,exportCanvas} from '../../services/canvas';
 import {round2} from '../../services/numbers';
@@ -6,9 +7,9 @@ const states=new WeakMap<object,State>();
 function runtime(host:object){let s=states.get(host);if(!s){s={generation:0,active:true,drag:null,exporting:false};states.set(host,s);}return s;}
 Component({
   properties:{src:{type:String,value:''},busy:{type:Boolean,value:false},error:{type:String,value:''}},
-  data:{ready:false,loadError:'',imagePath:'',iw:1,ih:1,side:220,wide:false,safeBottom:0,zoom:1,rotation:0,x:0,y:0,displayW:220,displayH:220},
+  data:{...themeData(),ready:false,loadError:'',imagePath:'',iw:1,ih:1,side:220,wide:false,safeBottom:0,zoom:1,rotation:0,x:0,y:0,displayW:220,displayH:220},
   observers:{src(){void this.load();}},
-  lifetimes:{created(){runtime(this);},attached(){this.resize();if(!this.data.ready)void this.load();},detached(){runtime(this).active=false;runtime(this).generation++;}},
+  lifetimes:{created(){runtime(this);},attached(){bindTheme(this);this.resize();if(!this.data.ready)void this.load();},detached(){unbindTheme(this);runtime(this).active=false;runtime(this).generation++;}},
   pageLifetimes:{hide(){runtime(this).active=false;runtime(this).generation++;},show(){runtime(this).active=true;if(!this.data.ready)void this.load();},resize(){this.resize();}},
   methods:{
     block(){},

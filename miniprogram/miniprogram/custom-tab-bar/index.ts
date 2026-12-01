@@ -1,12 +1,13 @@
+import {themeData,bindTheme,unbindTheme} from '../services/theme';
 import {refreshAttention,watchAttention} from '../services/notification-badges';
 const attentionWatchers=new WeakMap<object,{dispose:()=>void;timer:ReturnType<typeof setTimeout>|null}>();
 import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
 
 Component({
-  data: { profileAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
+  data:{...themeData(), profileAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
   lifetimes: {
-    attached() {
+    attached() {bindTheme(this);
       attentionWatchers.set(this,{dispose:watchAttention(value=>{if(this.data.profileAttention!==value.any)this.setData({profileAttention:value.any});}),timer:null});this.resumeAttention();
       const pages = getCurrentPages();
       const current = pages[pages.length - 1];
@@ -16,7 +17,7 @@ Component({
         playTabArrival(this, index);
       }
     },
-    detached(){this.pauseAttention();attentionWatchers.get(this)?.dispose();attentionWatchers.delete(this);}
+    detached(){unbindTheme(this);this.pauseAttention();attentionWatchers.get(this)?.dispose();attentionWatchers.delete(this);}
   },
   pageLifetimes:{show(){this.resumeAttention();},hide(){this.pauseAttention();}},
   methods: {

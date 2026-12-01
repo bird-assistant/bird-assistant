@@ -1,11 +1,13 @@
+import {refreshTheme} from './services/theme';
 import {APP_VERSION} from './services/build';
 import {faultSummary} from './services/diagnostics';
 declare const require:(path:string)=>{protectLocalCollections:()=>void};
 App({
   foreground:false,
-  onShow(){this.foreground=true;},
+  onShow(){refreshTheme();this.foreground=true;},
   onHide(){this.foreground=false;},
   onLaunch() {
+    refreshTheme();
     // Registration and service configuration are explicit. No location, login or cloud initialization here.
     setTimeout(()=>{try{require('./services/startup-protection').protectLocalCollections();}catch(error){faultSummary('local-data-protection',error);}},0);
     console.info('[Bird Assistant] native local checkpoint '+APP_VERSION+' · map destinations / phone layouts');

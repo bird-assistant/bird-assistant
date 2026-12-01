@@ -6,4 +6,6 @@
 
 .header.header-map{background:var(--ui-surface,#f6f9fa);color:var(--ui-ink,#162f28);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}.header-map .heading{font-family:inherit;font-size:20px;line-height:1.4;font-weight:600;letter-spacing:0}.header-map .leaf{width:23px;height:23px}
 
-@media(prefers-color-scheme:dark){.header,.header.header-map{background:#14261e;color:#e4eddf;border-color:#2e4536}.leaf,.back-icon{filter:brightness(0) saturate(100%) invert(84%) sepia(12%) saturate(400%) hue-rotate(45deg)}}
+.ui-dark .header,.ui-dark.header,.ui-dark .header.header-map,.ui-dark.header.header-map{background:#14261e;color:#e4eddf;border-color:#2e4536}.ui-dark .leaf,.ui-dark.leaf,.ui-dark .back-icon,.ui-dark.back-icon{filter:brightness(0) saturate(100%) invert(84%) sepia(12%) saturate(400%) hue-rotate(45deg)}
+
+.brand-mark{width:30px;height:30px;flex:none}.ui-dark .brand-mark{filter:none;opacity:1}

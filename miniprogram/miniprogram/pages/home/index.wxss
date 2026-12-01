@@ -17,3 +17,5 @@
 .map-gesture{pointer-events:auto;touch-action:none}
 
 .map-filters .demo-filter{flex:1;width:0;padding:0;background:transparent}.demo-filter .filter{width:100%}
+
+@import "../../styles/close-control.wxss";

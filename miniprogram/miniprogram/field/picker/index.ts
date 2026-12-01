@@ -1,13 +1,14 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {readMapView} from '../../services/map-view';
 import {layout} from '../../services/layout';
 import {Point} from '../../services/community';
 
 Page({
-  data:{headerHeight:68,availableHeight:600,safeBottom:0,scale:12,latitude:39.92,longitude:116.4,point:null as Point|null,pointLabel:'',markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,error:''},
+  data:{...themeData(),headerHeight:68,availableHeight:600,safeBottom:0,scale:12,latitude:39.92,longitude:116.4,point:null as Point|null,pointLabel:'',markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,error:''},
   _visible:false,_locate:0,
-  onLoad(){const view=readMapView();if(view)this.setData(view);this.resizePicker();},
-  onShow(){this._visible=true;this.resizePicker();},
-  onHide(){this._visible=false;this._locate++;},onUnload(){this._visible=false;this._locate++;},
+  onLoad(){bindTheme(this,true);const view=readMapView();if(view)this.setData(view);this.resizePicker();},
+  onShow(){bindTheme(this,true);this._visible=true;this.resizePicker();},
+  onHide(){this._visible=false;this._locate++;},onUnload(){unbindTheme(this);this._visible=false;this._locate++;},
   onResize(){this.resizePicker();},
   resizePicker(){const box=layout(true);this.setData({headerHeight:box.headerHeight,availableHeight:Math.max(0,box.height),safeBottom:Math.max(0,box.tabHeight-66)});},
   moved(event:WechatMiniprogram.CustomEvent){const scale=Number(event.detail?.scale);if(scale>=3&&scale<=20)this.data.scale=scale;},

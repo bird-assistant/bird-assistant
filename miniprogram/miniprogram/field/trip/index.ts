@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {nearbyWatch,watchNearby,unwatchNearby,nearbyEvidence,departureScene,WatchBird} from '../services/nearby-watch';
 import {approximateRegion} from '../../services/region-label';
 import {readMapView} from '../../services/map-view';
@@ -16,12 +17,12 @@ const ranges = [10,30,50,80];
 const times = Array.from({length:24},(_,hour)=>String(hour).padStart(2,'0')+':00');
 
 Page({
-  data:{scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{...themeData(),scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
   _pendingId:'',_pendingBody:'',
-  onLoad(options:Record<string,string|undefined>){
+  onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
     wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#ffffff',fail:()=>{}});
     if(options.history==='1'){this.setData({showHistory:true});wx.setNavigationBarTitle?.({title:'观鸟咨询记录'});void this.loadHistory();return;}
     const now=Date.now(),instant=new Date(now).toISOString(),today=beijingDate(instant);
@@ -34,8 +35,8 @@ Page({
     if(options.species)watchNearby({id:options.species,name:this.data.speciesLabel});this.setData({watchBirds:nearbyWatch()});if(this.data.nearbyOpen)void this.loadNearby();
   },
   onHide(){this._evidenceSequence++;this.setData({evidenceBusy:false});this.setData({filterOpen:false,calendarOpen:false});this._version++;this._accountVersion++;this.setData({busy:false,accountChecking:!!this._owner});},
-  onShow(){this.setData({watchBirds:nearbyWatch()});if(this.data.accountChecking)void this.checkAccount();},
-  onUnload(){this._evidenceSequence++;this._version++;this._accountVersion++;},
+  onShow(){bindTheme(this,true);this.setData({watchBirds:nearbyWatch()});if(this.data.accountChecking)void this.checkAccount();},
+  onUnload(){unbindTheme(this);this._evidenceSequence++;this._version++;this._accountVersion++;},
   clearAccount(){this._evidenceSequence++;this.setData({evidenceRows:[],evidenceBusy:false});this._conversation=null;this._owner='';this._pendingId='';this._pendingBody='';this.setData({answer:null,exchanges:[],historyRows:[],point:null,place:'还未选择起点',regionLabel:'',asked:'',question:'',historyNotice:'',historySaved:'',accountChecking:false,busy:false,error:'请先登录当前社区账号，再打开咨询记录。'});},
   async checkAccount(){const token=++this._accountVersion,revision=sessionRevision();if(sessionState()==='out'){this.clearAccount();return;}try{const owner=await tripHistoryOwner();if(token!==this._accountVersion||revision!==sessionRevision())return;if(owner!==this._owner)this.clearAccount();else this.setData({accountChecking:false});}catch{if(token===this._accountVersion)this.setData({error:'暂时无法确认当前账号，请重试。'});}},
   back(){wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/home/index'})});},

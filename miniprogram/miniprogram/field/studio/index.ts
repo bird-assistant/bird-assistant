@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {layout} from '../../services/layout';
 import {personalLayout} from '../../services/personal-layout';
 import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
@@ -7,7 +8,8 @@ import {freshLayout,Layout,loadPresentation,present,previewLayout,profileStatuse
 
 type Tap = WechatMiniprogram.TouchEvent;
 Page({
-  data:{...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
+  onLoad(){bindTheme(this,true);},
+  data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
     catalogue:[] as Work[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
     themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
@@ -16,7 +18,7 @@ Page({
   _owner:'',_revision:-1,_load:0,_syncIdentity:false,_rows:[] as number[],_savedCover:'',
   resizeStudio(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=personalLayout(box.width,box.height),info=wx.getWindowInfo(),safe=Math.max(0,(info.screenHeight||info.windowHeight)-(info.safeArea?.bottom||info.screenHeight||info.windowHeight)),footer=(panes.personalShort?52:62)+safe;this.setData({...panes,studioHeaderHeight:box.headerHeight,studioFooterHeight:footer,studioPaneHeight:Math.max(0,box.height-footer),studioPreviewWidth:Math.round(box.width>=1000?box.width*2/3:box.width/2)});},
   onResize(){this.resizeStudio();},
-  onShow(){
+  onShow(){bindTheme(this,true);
     this.resizeStudio();
     if(!this.data.profile || this._revision!==sessionRevision()){void this.load();return;}
     if(this._syncIdentity){this._syncIdentity=false;void this.refreshIdentity();}
@@ -27,7 +29,7 @@ Page({
       if(revision===sessionRevision() && account.id===this._owner)this.setData({profile:account.profile,bookmarksVisible:account.profile?.bookmarks==='public'});
     }catch{this.setData({error:'资料刷新失败，请重新进入主页。'});}
   },
-  onUnload(){this._load++;},
+  onUnload(){unbindTheme(this);this._load++;},
   async load(){
     const generation=++this._load, revision=sessionRevision();
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';

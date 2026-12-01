@@ -1,4 +1,4 @@
-<scroll-view scroll-y enhanced bounces="{{false}}" class="inspector-scroll" style="height:{{paneHeight}}px" catchtouchmove="hold">
+<scroll-view scroll-y enhanced bounces="{{false}}" class="inspector-scroll {{uiThemeClass}}" style="{{uiThemeStyle}}height:{{paneHeight}}px" catchtouchmove="hold">
   <view class="inspector-body">
     <view wx:if="{{busy}}" class="inspector-status">正在加载资料…</view>
     <view wx:if="{{error}}" class="inspector-status">{{error}}<button class="component-button inspector-control" bindtap="load">重新加载</button></view>

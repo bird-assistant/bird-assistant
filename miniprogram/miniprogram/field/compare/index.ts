@@ -1,11 +1,14 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {layout} from '../../services/layout';
 import {hub} from '../../services/community';
 import {comparisonWidth,SubjectPhoto} from '../../services/field-guide';
 
 type Tap=WechatMiniprogram.TouchEvent;
 Page({
-  data:{compareSplit:false,headerHeight:88,paneHeight:600,columnWidth:340,ids:[] as string[],candidates:[] as string[],subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
-  onLoad(options:Record<string,string|undefined>){
+  onUnload(){unbindTheme(this);},
+  onShow(){bindTheme(this,true);},
+  data:{...themeData(),compareSplit:false,headerHeight:88,paneHeight:600,columnWidth:340,ids:[] as string[],candidates:[] as string[],subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
+  onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
     const ids=(options.ids||'').split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,3);
     this.setData({ids,candidates:options.select==='1'?ids:[]});this.resizeColumns();
     this.getOpenerEventChannel?.().on?.('subject',(subject:SubjectPhoto)=>{this.setData({subject});this.resizeColumns();});

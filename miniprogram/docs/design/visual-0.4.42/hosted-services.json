@@ -1,0 +1,62 @@
+{
+  "checked": "2026-12-01T01:30:00.549Z",
+  "origin": "https://api.auroraliu.cn:8080",
+  "readOnly": true,
+  "vision": {
+    "status": 200,
+    "ready": true,
+    "models": [
+      {
+        "name": "yolo-bird-detector",
+        "backend": "ultralytics-yolo",
+        "device": "cuda:0",
+        "ready": true
+      },
+      {
+        "name": "bioclip-2-zero-shot",
+        "backend": "open-clip",
+        "device": "cuda:0",
+        "ready": true
+      },
+      {
+        "name": "inference-runtime",
+        "backend": "session-manager",
+        "device": "cuda:0",
+        "ready": true
+      }
+    ]
+  },
+  "audio": {
+    "status": 404,
+    "ready": false,
+    "actualRecognition": "NOT TESTED"
+  },
+  "writing": {
+    "suggestionsStatus": 404,
+    "capabilitiesStatus": 404,
+    "routePresent": false,
+    "configured": "NOT CHECKED WITHOUT A USER SESSION",
+    "action": "Deploy the active business checkout and journal proxy route; a working trip endpoint does not establish writing readiness."
+  },
+  "trip": {
+    "status": 405,
+    "routePresent": true,
+    "capabilitiesStatus": 404,
+    "configuration": "NOT CHECKED WITHOUT A USER SESSION"
+  },
+  "privateMapProtection": {
+    "status": 401,
+    "passed": true
+  },
+  "placesOrdering": {
+    "status": 200,
+    "current": true,
+    "action": "current"
+  },
+  "acceptance": {
+    "realIdentification": "NOT TESTED",
+    "wechatLogin": "NOT TESTED",
+    "qwen": "NOT CALLED",
+    "publications": "NOT CREATED"
+  }
+}

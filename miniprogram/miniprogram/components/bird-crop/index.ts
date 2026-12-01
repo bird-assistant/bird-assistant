@@ -1,6 +1,8 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 Component({
+  lifetimes:{detached(){unbindTheme(this);},attached(){bindTheme(this);}},
   properties:{src:String,box:{type:Object,value:null as {x1:number;y1:number;x2:number;y2:number}|null}},
-  data:{style:'',height:'65%',width:0,pixelsHigh:0},
+  data:{...themeData(),style:'',height:'65%',width:0,pixelsHigh:0},
   observers:{'box,width,pixelsHigh':function(){this.reframe();}},
   methods:{
     loaded(event:WechatMiniprogram.CustomEvent<{width:number;height:number}>){this.setData({width:event.detail.width,pixelsHigh:event.detail.height});},

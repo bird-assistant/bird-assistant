@@ -1,3 +1,4 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {SpeechCapture,SpeechState} from '../../services/speech-capture';
 import {startTranscription} from '../../services/transcription-network';
 type Control={active:boolean;hidden:boolean;generation:number;startX:number;send:boolean;released:boolean;capture:SpeechCapture|null;job:ReturnType<typeof startTranscription>|null};
@@ -5,9 +6,9 @@ const controls=new WeakMap<object,Control>();
 function control(host:object){let c=controls.get(host);if(!c){c={active:true,hidden:false,generation:0,startX:0,send:false,released:false,capture:null,job:null};controls.set(host,c);}return c;}
 Component({
   properties:{entryHidden:{type:Boolean,value:false},disabled:{type:Boolean,value:false},acceptedId:{type:String,value:''}},
-  data:{open:false,state:'idle' as SpeechState,busy:false,direction:'insert',clipPath:'',error:'',proposalId:'',transcript:''},
+  data:{...themeData(),open:false,state:'idle' as SpeechState,busy:false,direction:'insert',clipPath:'',error:'',proposalId:'',transcript:''},
   observers:{acceptedId(value:string){if(value&&value===this.data.proposalId)this.stopWork();}},
-  lifetimes:{created(){control(this);},detached(){control(this).active=false;this.stopWork();}},
+  lifetimes:{attached(){bindTheme(this);},created(){control(this);},detached(){unbindTheme(this);control(this).active=false;this.stopWork();}},
   pageLifetimes:{hide(){control(this).hidden=true;this.stopWork();},show(){control(this).hidden=false;}},
   methods:{
     block(){},

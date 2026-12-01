@@ -1,0 +1,62 @@
+{
+  "version": "0.4.42",
+  "generatedAt": "2026-12-01T01:27:47.743016+00:00",
+  "client": {
+    "tests": 716,
+    "failed": 0,
+    "typecheck": "passed",
+    "nativeWxml": 34,
+    "nativeWxss": 42
+  },
+  "backend": {
+    "passed": 550,
+    "optionalRuntimeSkipped": 57,
+    "coveragePercent": 86.61,
+    "changedFilesRuff": "passed",
+    "liveQwenCalls": 0
+  },
+  "sourceProjections": {
+    "cases": 1216,
+    "failures": 0,
+    "groups": {
+      "light": 228,
+      "dark": 228,
+      "map-light": 380,
+      "map-dark": 380
+    },
+    "profilesPerGroup": {
+      "map-dark": 38,
+      "dark": 38,
+      "map-light": 38,
+      "light": 38
+    },
+    "manualThemeAgainstOppositeSystemMedia": true,
+    "checks": [
+      "page overflow",
+      "theme persistence across media choice",
+      "map/tab bounds",
+      "sheet/header bounds",
+      "close circles",
+      "transparent latest-message rail",
+      "content-sized latest pill",
+      "scroller/composer bounds",
+      "drag backfill"
+    ],
+    "nativeAcceptance": false
+  },
+  "rawRuntimeBytes": {
+    "main": 2040195,
+    "field": 1287236
+  },
+  "actualNativeUploadSize": "pending DevTools analysis",
+  "losslessMainPngSavings": 95063,
+  "generatedArtwork": {
+    "newBadgeRenders": 13,
+    "catalogueBadgeCount": 13,
+    "rankEmblem": 1,
+    "retainedContributorReference": 1,
+    "newHeaderMarks": 2
+  },
+  "hostedAcceptance": "writing/audio routes unavailable; new trip capabilities not deployed; no authenticated model call",
+  "phoneAcceptance": "pending"
+}

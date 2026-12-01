@@ -1,12 +1,14 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {api,community,sessionRevision,sessionState,hub} from '../../services/community';
 
 type DailyQuestion={day:string;question:string;options:string[];choice:number|null;answer?:number;explanation?:string};
 const path=community+'/me/quiz';
 Page({
-  data:{quiz:null as DailyQuestion|null,selected:-1, busy:false, error:'', active:false},
+  onLoad(){bindTheme(this,true);},
+  data:{...themeData(),quiz:null as DailyQuestion|null,selected:-1, busy:false, error:'', active:false},
   _generation:0,
-  onShow(){void this.load();},
-  onHide(){this._generation++;},onUnload(){this._generation++;},
+  onShow(){bindTheme(this,true);void this.load();},
+  onHide(){this._generation++;},onUnload(){unbindTheme(this);this._generation++;},
   login(){hub('account');},
   async load(){
     const generation=++this._generation,revision=sessionRevision(),active=sessionState()==='active';

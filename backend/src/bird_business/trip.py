@@ -6,7 +6,7 @@ from time import monotonic
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from bird_business.community import DB, Member, limited, taxon
@@ -200,6 +200,20 @@ def collect(database, body, history, current, start):
         "protectedSpecies": bool(focus.get("sensitive")),
     }
     return context, evidence
+
+
+@router.get("/trip-capabilities")
+def trip_capabilities(request: Request, response: Response, owner: Member):
+    """Readiness and deployed contract only; no provider request or quota reservation."""
+    response.headers["Cache-Control"] = "no-store"
+    settings = request.app.state.settings
+    return {
+        "version": 1,
+        "configured": bool(settings.trip_api_key.get_secret_value()),
+        "model": settings.trip_model,
+        "budgetedLookups": 1,
+        "ranges": [10, 30, 50, 80],
+    }
 
 
 @router.post("/trip-plan")

@@ -183,3 +183,5 @@
 
 .field-feed .forum-tools>.forum-messages{display:flex;align-items:center;justify-content:center;flex:none;width:32px;min-height:36px;padding:6px;margin:0;background:transparent;border:0}.forum-messages>image{width:20px;height:20px}
 @media(max-width:340px){.field-feed .forum-tools{gap:6px}.field-feed .forum-heading{min-width:0}.field-feed .forum-title{font-size:20px}.field-feed .forum-caption{font-size:9px}.field-feed .forum-tools>.forum-messages{width:28px;padding:4px}}
+
+@import "../../styles/close-control.wxss";

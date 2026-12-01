@@ -1,6 +1,6 @@
 # 0.4.44：明亮快门与观察日历毛玻璃
 
-2026 年 12 月 1 日（北京时间）。继续草稿 [PR #40](https://github.com/bird-assistant/bird-assistant/pull/40)。本轮为小幅界面修复。
+2026 年 12 月 1 日（北京时间）。基于已合并的 [PR #40](https://github.com/bird-assistant/bird-assistant/pull/40)，新草稿为 [PR #41](https://github.com/bird-assistant/bird-assistant/pull/41)。本轮为小幅界面修复。
 
 - 深色拍摄按钮改为明亮象牙白内芯与外圈，手机和平板均清晰可见；录像保留红色与停止形状。
 - **我的 → 观察相册 → 日历**：去除月份与签到面板叠加的深色底，统一单层半透明毛玻璃、柔和亮边与模糊；同步调整操作按钮、统计块和照片遮罩，让两种主题下的背景都更明显。

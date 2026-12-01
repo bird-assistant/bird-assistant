@@ -1,4 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
+import {departurePoint,departureAccuracy} from '../../services/departure-origin';
 import {nearbyWatch,watchNearby,unwatchNearby,replaceNearbyWatch,nearbyEvidence,departureScene,WatchBird} from '../services/nearby-watch';
 import {approximateRegion} from '../../services/region-label';
 import {readMapView} from '../../services/map-view';
@@ -11,7 +12,7 @@ import {adviceParagraphs,adviceSections} from '../services/trip-advice';
 
 type Tap = WechatMiniprogram.TouchEvent;
 type Input = WechatMiniprogram.CustomEvent<{value:string}>;
-type Point = {latitude:number;longitude:number};
+type Point = {latitude:number;longitude:number;accuracy?:number};
 const day = 86400000;
 const ranges = [10,30,50,80];
 const times = Array.from({length:24},(_,hour)=>String(hour).padStart(2,'0')+':00');
@@ -21,7 +22,7 @@ function targetFields(watchBirds:WatchBird[]){
 }
 
 Page({
-  data:{...themeData(),scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{...themeData(),scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
@@ -32,13 +33,13 @@ Page({
     const now=Date.now(),instant=new Date(now).toISOString(),today=beijingDate(instant);
     const nextHour=Number(beijingDateTime(instant).slice(11,13))+1;
     const latitude=Number(options.lat),longitude=Number(options.lon);
-    const point=Number.isFinite(latitude)&&Number.isFinite(longitude)?{latitude,longitude}:null;
+    const point=departurePoint({latitude,longitude});
     let selected=nearbyWatch();
     if(options.species){
       const bird={id:options.species,name:decodeURIComponent(options.label||options.species)};
       selected=options.nearby==='1'?watchNearby(bird):replaceNearbyWatch([bird]);
     }
-    this.setData({point,place:point?(options.place?decodeURIComponent(options.place):'当前地图中心'):'还未选择起点',regionLabel:approximateRegion(point),today,lastDay:beijingDate(new Date(now+6*day).toISOString()),
+    this.setData({point,locationAccuracy:null,place:point?(options.place?decodeURIComponent(options.place):'当前地图中心'):'还未选择起点',regionLabel:approximateRegion(point),today,lastDay:beijingDate(new Date(now+6*day).toISOString()),
       date:nextHour>17?beijingDate(new Date(now+day).toISOString()):today,hour:nextHour>17?7:Math.max(6,nextHour),
       ...targetFields(selected),scene:departureScene(nextHour>17?7:Math.max(6,nextHour)),nearbyOpen:options.nearby==='1'});
     if(this.data.nearbyOpen)void this.loadNearby();
@@ -46,7 +47,7 @@ Page({
   onHide(){this._evidenceSequence++;this.setData({evidenceBusy:false});this.setData({filterOpen:false,calendarOpen:false});this._version++;this._accountVersion++;this.setData({busy:false,accountChecking:!!this._owner});},
   onShow(){bindTheme(this,true);this.updateTargets(nearbyWatch());if(this.data.accountChecking)void this.checkAccount();},
   onUnload(){unbindTheme(this);this._evidenceSequence++;this._version++;this._accountVersion++;},
-  clearAccount(){this._evidenceSequence++;this.setData({evidenceRows:[],evidenceBusy:false});this._conversation=null;this._owner='';this._pendingId='';this._pendingBody='';this.setData({answer:null,exchanges:[],historyRows:[],point:null,place:'还未选择起点',regionLabel:'',asked:'',question:'',historyNotice:'',historySaved:'',accountChecking:false,busy:false,error:'请先登录当前社区账号，再打开咨询记录。'});},
+  clearAccount(){this._evidenceSequence++;this.setData({evidenceRows:[],evidenceBusy:false});this._conversation=null;this._owner='';this._pendingId='';this._pendingBody='';this.setData({answer:null,exchanges:[],historyRows:[],point:null,locationAccuracy:null,place:'还未选择起点',regionLabel:'',asked:'',question:'',historyNotice:'',historySaved:'',accountChecking:false,busy:false,error:'请先登录当前社区账号，再打开咨询记录。'});},
   async checkAccount(){const token=++this._accountVersion,revision=sessionRevision();if(sessionState()==='out'){this.clearAccount();return;}try{const owner=await tripHistoryOwner();if(token!==this._accountVersion||revision!==sessionRevision())return;if(owner!==this._owner)this.clearAccount();else this.setData({accountChecking:false});}catch{if(token===this._accountVersion)this.setData({error:'暂时无法确认当前账号，请重试。'});}},
   back(){wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/home/index'})});},
   heroFailed(){if(this.data.scene!=='dawn')this.setData({scene:'dawn'});},
@@ -80,13 +81,15 @@ Page({
   async openHistory(event:Tap){const version=++this._version,revision=sessionRevision();try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const row=readTripHistory(owner).find(item=>item.id===event.currentTarget.dataset.id);if(!row)return;this._conversation=row;const last=row.turns[row.turns.length-1];this.onLoad({});this._conversation=row;const answer=presentTrip(last.plan),expired=Date.now()-Date.parse(last.saved)>=3600000;
     const stored=row.conditions;
     const selected=replaceNearbyWatch(stored.watchBirds??(stored.species?[{id:stored.species,name:stored.speciesLabel}]:[]));
-    this.setData({...stored,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:approximateRegion(stored.point),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
+    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:approximateRegion(stored.point),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
     wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
   showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)scrollPage({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
   listHistory(){this.setData({showHistory:true});void this.loadHistory();},
   setPoint(point:Point,place:string){
-    this.changed();this.setData({point:{latitude:Number(point.latitude.toFixed(1)),longitude:Number(point.longitude.toFixed(1))},place,regionLabel:approximateRegion(point)});if(this.data.nearbyOpen)void this.loadNearby();
+    const origin=departurePoint(point);
+    if(!origin){this.setData({error:'未取得有效位置，请重新定位或在地图选点。'});return;}
+    this.changed();this.setData({point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:approximateRegion(origin)});if(this.data.nearbyOpen)void this.loadNearby();
   },
   async locate(){try{const point=await wx.getLocation({type:'gcj02'});this.setPoint(point,'我的位置附近');}
     catch{this.setData({error:'未取得定位，可以使用地图中心或手动选点。'});}},
@@ -118,7 +121,7 @@ Page({
     try{
       const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;if(this._owner&&this._owner!==owner){this.clearAccount();return;}this._owner=owner;
       const last=baseConversation?.turns[baseConversation.turns.length-1],expired=last&&Date.now()-Date.parse(last.saved)>=3600000;
-      const payload={...data.point,date:data.date,startHour:data.hour,hours:data.hours,radius:data.radius,
+      const payload={latitude:data.point.latitude,longitude:data.point.longitude,date:data.date,startHour:data.hour,hours:data.hours,radius:data.radius,
         species:data.species,...(selected.length>1?{speciesIds:selected.map(bird=>bird.id)}:{}),question,parentTurn:expired?null:data.answer?.turn||null};
       const signature=JSON.stringify(payload);
       if(this._pendingBody!==signature){this._pendingId=key();this._pendingBody=signature;}
@@ -126,7 +129,7 @@ Page({
       const raw:Plan=await api('/api/v1/map/trip-plan','POST',{...payload,requestId});
       const answer=presentTrip(raw);
       if(revision!==sessionRevision())return;
-      const saved=new Date().toISOString(),conditions:TripConditions={point:data.point,place:data.place,date:data.date,hour:data.hour,hours:data.hours,radius:data.radius,species:data.species,speciesLabel:data.speciesLabel,watchBirds:selected};
+      const saved=new Date().toISOString(),conditions:TripConditions={point:data.point,place:data.place,date:data.date,hour:data.hour,hours:data.hours,radius:data.radius,species:data.species,speciesLabel:data.speciesLabel,watchBirds:selected,...(data.locationAccuracy!==null?{locationAccuracy:data.locationAccuracy}:{})};
       const conversation:TripConversation={id:baseConversation?.id||requestId,updated:saved,conditions,turns:[...(baseConversation?.turns||[]),{question,plan:answer,saved}].slice(-6)};
       let historySaved='已保存到本机咨询记录';try{saveTripHistory(owner,conversation);}catch(error){historySaved=error instanceof Error?error.message:'本机记录未保存，请先保留本次回答。';}
       if(version!==this._version)return;

@@ -1,4 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
+import {departurePoint} from '../../services/departure-origin';
 import {SheetSnap} from '../../services/sheet-snap';
 import {bookmarkMarkers,BookmarkTargets} from '../../services/map-bookmarks';
 import {MapViewportWork} from '../../services/map-viewport-work';
@@ -167,7 +168,9 @@ Component({
         const map=wx.createMapContext('field-map',this);
         const center=await Promise.race([nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>map.getCenterLocation({success:resolve,fail:reject}),1800,'地图中心读取超时','map-center'),new Promise<never>((_resolve,reject)=>{deadline=setTimeout(()=>reject(new Error('native map read timeout')),1800);})]);
         if(!this.data._visible||token!==this.data._tripSeq)return;
-        const latitude=center.latitude.toFixed(1),longitude=center.longitude.toFixed(1);
+        const point=departurePoint(center);
+        if(!point)throw new Error('invalid map centre');
+        const {latitude,longitude}=point;
         navigate({url:`/field/trip/index?lat=${latitude}&lon=${longitude}&species=${encodeURIComponent(this.data.species)}&label=${encodeURIComponent(this.data.speciesLabel)}&place=${encodeURIComponent(this.data.focusLabel||'')}`});
       }catch{if(this.data._visible&&token===this.data._tripSeq)navigate({url:'/field/trip/index'});}finally{clearTimeout(deadline);}
     },

@@ -6,13 +6,201 @@ from urllib.error import HTTPError
 import pytest
 from fastapi.testclient import TestClient
 
-from bird_business import trip_harness
+from bird_business import trip, trip_diagnostics, trip_harness
 from bird_business.app import create_app
 from bird_business.config import BusinessSettings
 from bird_business.trip_advice import BEIJING
 from bird_common.errors import ServiceError
+from bird_common.logging import JsonFormatter
 
 ROUTE = "/api/v1/map/trip-plan"
+
+
+def finished_stages(caplog):
+    return [
+        row
+        for row in caplog.records
+        if row.name == "bird_business.trip_diagnostics" and row.getMessage() == "trip_stage_finished"
+    ]
+
+
+def test_model_round_timings_correlate_without_logging_private_content(advisor, monkeypatch, caplog):
+    client, (owner, _), body = advisor
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    clock = [100.0]
+    for module in (trip, trip_harness, trip_diagnostics):
+        monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    calls = []
+
+    def chat(_settings, payload, _timeout):
+        calls.append(payload)
+        clock[0] += len(calls)
+        if len(calls) == 1:
+            return {
+                "tool_calls": [
+                    {
+                        "id": "private-tool-id",
+                        "function": {
+                            "name": "get_species_guide",
+                            "arguments": json.dumps({"name": "PRIVATE_TOOL_ARGUMENT"}),
+                        },
+                    }
+                ]
+            }
+        if len(calls) == 2:
+            return {"content": '{"ready":true}'}
+        return final()
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    response = client.post(
+        ROUTE,
+        headers={**owner, "X-Request-ID": "trip-rounds-001"},
+        json={**body, "question": "PRIVATE_QUESTION_CONTENT"},
+    )
+    assert response.is_success and response.json()["trace"]["calls"] == 3
+    rows = finished_stages(caplog)
+    model = [row for row in rows if row.detail["stage"] in {"lookup", "final", "repair"}]
+    assert [row.detail["stage"] for row in model] == ["lookup", "lookup", "final"]
+    assert [row.duration_ms for row in model] == [1000, 2000, 3000]
+    assert [row.detail["call"] for row in model] == [1, 2, 3]
+    assert all(row.detail["budget_ms"] > 0 for row in model)
+    assert {row.detail["stage"] for row in rows} >= {"collect", "initial_evidence", "tool"}
+    assert all(row.request_id == response.headers["x-request-id"] == "trip-rounds-001" for row in rows)
+    serialized = "\n".join(JsonFormatter().format(row) for row in caplog.records if row.name == rows[0].name)
+    for private in (
+        "PRIVATE_QUESTION_CONTENT",
+        "PRIVATE_TOOL_ARGUMENT",
+        "private-tool-id",
+        "test-offline",
+        str(body["latitude"]),
+        str(body["longitude"]),
+    ):
+        assert private not in serialized
+
+
+def test_lookup_timeout_is_logged_before_grounded_finalization(advisor, monkeypatch, caplog):
+    client, (owner, _), body = advisor
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    clock = [100.0]
+    for module in (trip, trip_harness, trip_diagnostics):
+        monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    count = 0
+
+    def chat(_settings, _payload, timeout):
+        nonlocal count
+        count += 1
+        if count == 1:
+            clock[0] += timeout
+            raise ServiceError("TRIP_TIMEOUT", "PRIVATE_PROVIDER_MESSAGE", 504)
+        clock[0] += 1
+        return final()
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    response = client.post(ROUTE, headers={**owner, "X-Request-ID": "trip-lookup-001"}, json=body)
+    assert response.is_success and response.json()["trace"]["lookupTimedOut"] is True
+    rows = [row for row in finished_stages(caplog) if row.detail["stage"] in {"lookup", "final"}]
+    assert [row.detail["outcome"] for row in rows] == ["error", "ok"]
+    assert rows[0].detail["error_code"] == "TRIP_TIMEOUT"
+    assert rows[0].duration_ms == rows[0].detail["budget_ms"] == 20000
+    assert all(row.request_id == "trip-lookup-001" for row in rows)
+    assert "PRIVATE_PROVIDER_MESSAGE" not in caplog.text
+
+
+def test_final_timeout_remains_an_error_and_identifies_its_round(advisor, monkeypatch, caplog):
+    client, (owner, _), body = advisor
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    count = 0
+
+    def chat(_settings, _payload, _timeout):
+        nonlocal count
+        count += 1
+        if count == 1:
+            return {"content": '{"ready":true}'}
+        raise ServiceError("TRIP_TIMEOUT", "cloud response timeout", 504)
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    response = client.post(ROUTE, headers={**owner, "X-Request-ID": "trip-final-001"}, json=body)
+    assert response.status_code == 504
+    assert response.json()["error"]["code"] == "TRIP_TIMEOUT"
+    row = next(row for row in finished_stages(caplog) if row.detail["stage"] == "final")
+    assert row.detail["outcome"] == "error" and row.detail["error_code"] == "TRIP_TIMEOUT"
+    assert row.detail["call"] == 2 and row.request_id == response.json()["error"]["request_id"]
+
+
+def test_format_repair_has_a_distinct_timing_stage(advisor, monkeypatch, caplog):
+    client, (owner, _), body = advisor
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    replies = iter([{"content": '{"ready":true}'}, {"content": "invalid output"}, final()])
+    monkeypatch.setattr(trip_harness, "cloud_chat", lambda *_: next(replies))
+    assert client.post(ROUTE, headers=owner, json=body).is_success
+    rows = [row for row in finished_stages(caplog) if row.detail["stage"] in {"lookup", "final", "repair"}]
+    assert [row.detail["stage"] for row in rows] == ["lookup", "final", "repair"]
+
+
+def test_unexpected_stage_error_does_not_log_exception_text_or_untrusted_tool_name(caplog):
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    with (
+        pytest.raises(RuntimeError, match="PRIVATE_EXCEPTION"),
+        trip_diagnostics.trip_stage("trip-error-001", "tool", tool="PRIVATE_TOOL_NAME"),
+    ):
+        raise RuntimeError("PRIVATE_EXCEPTION")
+    row = finished_stages(caplog)[0]
+    assert row.detail["tool"] == "unknown" and row.detail["error_code"] == "INTERNAL_ERROR"
+    assert "PRIVATE_" not in caplog.text
+
+
+def test_evidence_exhausting_the_budget_is_distinct_from_a_model_timeout(monkeypatch, caplog):
+    caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
+    clock = [100.0]
+    for module in (trip_harness, trip_diagnostics):
+        monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+
+    class Evidence:
+        def initial(self):
+            clock[0] += 49
+            return {}
+
+    def forbidden(*_args):
+        pytest.fail("a depleted consultation must not start a provider call")
+
+    with pytest.raises(ServiceError) as error:
+        trip_harness.run_harness(None, {}, [], Evidence(), 148, forbidden, request_id="trip-deadline-001")
+    assert error.value.code == "TRIP_TIMEOUT"
+    rows = finished_stages(caplog)
+    assert [row.detail["stage"] for row in rows] == ["initial_evidence", "deadline"]
+    assert rows[0].duration_ms == 49000
+    assert rows[1].detail["error_code"] == "TRIP_TIMEOUT"
+
+
+def test_radius_uses_private_origin_while_model_and_public_points_stay_coarse(advisor, monkeypatch):
+    client, (owner, _), body = advisor
+    add_map_record(client, GROSBEAK)
+    with client.app.state.community.transaction() as db:
+        db.execute("UPDATE publications SET lat=40.2,lon=116.5 WHERE id=?", (GROSBEAK,))
+    origin = {"latitude": 39.95001, "longitude": 116.35001}
+    seen = []
+    nearby = trip.nearby
+
+    def capture(db, point, *args):
+        seen.append(point.copy())
+        return nearby(db, point, *args)
+
+    def chat(_settings, payload, _timeout):
+        initial = json.loads(payload["messages"][-1]["content"])
+        assert initial["request"]["areaGCJ02"] == {"latitude": 40.0, "longitude": 116.4}
+        assert initial["evidence"]["F0"]["areas"] == []
+        assert all(str(value) not in json.dumps(payload) for value in origin.values())
+        return final()
+
+    monkeypatch.setattr(trip, "nearby", capture)
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    response = client.post(ROUTE, headers=owner, json={**body, **origin, "radius": 30})
+    assert response.is_success and seen == [origin]
+    with client.app.state.community.transaction() as db:
+        assert tuple(db.execute("SELECT lat,lon FROM publications WHERE id=?", (GROSBEAK,)).fetchone()) == (
+            40.2,
+            116.5,
+        )
 
 
 def test_optional_qwen_lookup_timeout_still_finalizes_verified_evidence(advisor, monkeypatch):

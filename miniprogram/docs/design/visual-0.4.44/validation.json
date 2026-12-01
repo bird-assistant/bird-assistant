@@ -1,0 +1,971 @@
+{
+  "version": "0.4.44",
+  "method": "Actual WXML/WXSS source projections in Chromium; not WeChat/device acceptance. Glass layers are inspected explicitly, including ::before.",
+  "clientTests": 716,
+  "nativeTemplates": {
+    "wxml": 34,
+    "wxss": 43
+  },
+  "cases": [
+    {
+      "theme": "dark",
+      "filename": "personalCalendar-phone-390x844.html",
+      "state": "personalCalendar",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 330,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 330,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 330,
+            "height": 238.484375
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 238.484375
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 160,
+          "height": 38
+        },
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 160,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "filename": "personalCalendar-narrow-320x568.html",
+      "state": "personalCalendar",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 272,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 272,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 272,
+            "height": 249.78125
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 249.78125
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 132,
+          "height": 38
+        },
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 132,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "filename": "personalCalendar-tablet-768x1024.html",
+      "state": "personalCalendar",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 412,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 412,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(220, 241, 221, 0.24)",
+            "blur": "none",
+            "width": 412,
+            "height": 238.484375
+          },
+          "plate": {
+            "background": "rgba(25, 44, 33, 0.64)",
+            "border": "rgb(220, 231, 223)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 238.484375
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 201,
+          "height": 38
+        },
+        {
+          "background": "rgba(25, 44, 33, 0.64)",
+          "border": "rgba(220, 241, 221, 0.24)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 201,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraIdle-phone-390x844.html",
+      "state": "cameraIdle",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.20001220703125,
+            "height": 31.199951171875
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraAudio-phone-390x844.html",
+      "state": "cameraAudio",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.20001220703125,
+            "height": 31.199951171875
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraIdle-narrow-320x568.html",
+      "state": "cameraIdle",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.20001220703125,
+            "height": 31.20001220703125
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraAudio-narrow-320x568.html",
+      "state": "cameraAudio",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.20001220703125,
+            "height": 31.20001220703125
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraIdle-tablet-768x1024.html",
+      "state": "cameraIdle",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.199951171875,
+            "height": 31.199951171875
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "dark",
+      "filename": "cameraAudio-tablet-768x1024.html",
+      "state": "cameraAudio",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgb(24, 41, 35)",
+          "border": "rgb(247, 255, 243)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(247, 255, 243)",
+          "border": "rgb(230, 238, 228)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": [],
+      "recording": {
+        "overflow": false,
+        "shutter": {
+          "ring": {
+            "background": "rgb(24, 41, 35)",
+            "border": "rgb(247, 255, 243)",
+            "blur": "none",
+            "width": 60,
+            "height": 60
+          },
+          "core": {
+            "background": "rgb(241, 132, 117)",
+            "border": "rgb(230, 238, 228)",
+            "blur": "none",
+            "width": 31.199951171875,
+            "height": 31.199951171875
+          }
+        },
+        "glass": [],
+        "actions": []
+      }
+    },
+    {
+      "theme": "light",
+      "filename": "personalCalendar-phone-390x844.html",
+      "state": "personalCalendar",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 330,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 330,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 330,
+            "height": 238.484375
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 330,
+            "height": 238.484375
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 160,
+          "height": 38
+        },
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 160,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "filename": "personalCalendar-narrow-320x568.html",
+      "state": "personalCalendar",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 272,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 272,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 272,
+            "height": 249.78125
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 272,
+            "height": 249.78125
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 132,
+          "height": 38
+        },
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 132,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "filename": "personalCalendar-tablet-768x1024.html",
+      "state": "personalCalendar",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": null,
+      "glass": [
+        {
+          "name": "activity-overview",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.16)",
+            "blur": "none",
+            "width": 412,
+            "height": 74.546875
+          },
+          "plate": {
+            "background": "rgba(24, 52, 36, 0.46)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 74.546875
+          }
+        },
+        {
+          "name": "month-panel",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 412,
+            "height": 330
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 330
+          }
+        },
+        {
+          "name": "daily-checkin",
+          "host": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(255, 255, 255, 0.55)",
+            "blur": "none",
+            "width": 412,
+            "height": 238.484375
+          },
+          "plate": {
+            "background": "rgba(251, 253, 246, 0.72)",
+            "border": "rgb(37, 60, 52)",
+            "blur": "blur(16px) saturate(1.12)",
+            "width": 412,
+            "height": 238.484375
+          }
+        }
+      ],
+      "actions": [
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 201,
+          "height": 38
+        },
+        {
+          "background": "rgba(251, 253, 246, 0.72)",
+          "border": "rgba(255, 255, 255, 0.55)",
+          "blur": "blur(16px) saturate(1.12)",
+          "width": 201,
+          "height": 38
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "filename": "cameraIdle-phone-390x844.html",
+      "state": "cameraIdle",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(237, 244, 226)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(239, 245, 225)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    },
+    {
+      "theme": "light",
+      "filename": "cameraAudio-phone-390x844.html",
+      "state": "cameraAudio",
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(237, 244, 226)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(239, 245, 225)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    },
+    {
+      "theme": "light",
+      "filename": "cameraIdle-narrow-320x568.html",
+      "state": "cameraIdle",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(237, 244, 226)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(239, 245, 225)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    },
+    {
+      "theme": "light",
+      "filename": "cameraAudio-narrow-320x568.html",
+      "state": "cameraAudio",
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(237, 244, 226)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(239, 245, 225)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    },
+    {
+      "theme": "light",
+      "filename": "cameraIdle-tablet-768x1024.html",
+      "state": "cameraIdle",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(75, 119, 84)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(62, 114, 80)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    },
+    {
+      "theme": "light",
+      "filename": "cameraAudio-tablet-768x1024.html",
+      "state": "cameraAudio",
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20,
+      "overflow": false,
+      "shutter": {
+        "ring": {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(75, 119, 84)",
+          "blur": "none",
+          "width": 60,
+          "height": 60
+        },
+        "core": {
+          "background": "rgb(62, 114, 80)",
+          "border": "rgb(40, 91, 73)",
+          "blur": "none",
+          "width": 48,
+          "height": 48
+        }
+      },
+      "glass": [],
+      "actions": []
+    }
+  ]
+}

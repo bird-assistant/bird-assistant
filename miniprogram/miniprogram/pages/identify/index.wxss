@@ -229,3 +229,11 @@
 .camera-overlay.ui-dark.capture-split .capture-footer {background:var(--ui-surface);border-color:var(--ui-line)}
 .ui-dark .clue-tabs>.on .ui-glyph {filter:brightness(0)}
 .camera-overlay.ui-dark.capture-split .capture-icon {filter:brightness(0) invert(1)}
+
+/* The shutter stays luminous against both the feed and the dark console. */
+.camera-overlay.ui-dark .shutter {
+  border-color:#f7fff3;background:#182923;
+  box-shadow:0 0 0 1px #102219b3;
+}
+.camera-overlay.ui-dark .shutter>view {background:#f7fff3}
+.camera-overlay.ui-dark .shutter.video-recording>view {background:#f18475}

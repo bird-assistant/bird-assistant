@@ -5,10 +5,10 @@ import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
 
 Component({
-  data:{...themeData(), profileAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
+  data:{...themeData(), profileAttention:false,forumAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
   lifetimes: {
     attached() {bindTheme(this);
-      attentionWatchers.set(this,{dispose:watchAttention(value=>{if(this.data.profileAttention!==value.any)this.setData({profileAttention:value.any});}),timer:null});this.resumeAttention();
+      attentionWatchers.set(this,{dispose:watchAttention(value=>{const forumAttention=value.posts||value.messages||value.requests||value.activity;if(this.data.profileAttention!==value.any||this.data.forumAttention!==forumAttention)this.setData({profileAttention:value.any,forumAttention});}),timer:null});this.resumeAttention();
       const pages = getCurrentPages();
       const current = pages[pages.length - 1];
       if (current) {

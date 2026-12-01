@@ -2,10 +2,11 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from bird_business.community import ROOT, public
 from bird_business.community_models import Input, Key
+from bird_business.profile_covers import PREFIX, PRESETS
 from bird_common.errors import ServiceError
 
 Tag = Literal["湿地观鸟", "林间漫步", "城市观鸟", "鸟类摄影", "手帐记录", "观鸟新手"]
@@ -13,13 +14,20 @@ Tag = Literal["湿地观鸟", "林间漫步", "城市观鸟", "鸟类摄影", "�
 
 class Showcase(Input):
     theme: Literal["forest", "lake", "sunset"] = "forest"
-    landscape: Literal["woodland", "waterside"] = "woodland"
+    landscape: str = "woodland"
     focus: int = Field(default=25, ge=0, le=100)
     cover: Key | None = None
     coverPhoto: Key | None = None
     works: list[Key] = Field(default_factory=list, max_length=3)
     tags: list[Tag] = Field(default_factory=list, max_length=3)
     status: Literal["", "正在观鸟", "整理手帐", "等待鉴定"] = ""
+
+    @field_validator("landscape")
+    @classmethod
+    def known_landscape(cls, value: str):
+        if value not in {"woodland", "waterside"} and value not in PRESETS:
+            raise ValueError("unknown landscape")
+        return value
 
     @model_validator(mode="after")
     def unique_selections(self):
@@ -64,7 +72,8 @@ def read_showcase(db, owner):
         "coverImage": (
             f"{ROOT}/members/{owner}/cover/{layout.coverPhoto}"
             if layout.coverPhoto
-            else posts.get(layout.cover, {}).get("image", "")
+            else posts.get(layout.cover, {}).get("image")
+            or (f"{PREFIX}/{layout.landscape}/cover.jpg" if layout.landscape in PRESETS else "")
         ),
     }
 

@@ -1,6 +1,7 @@
-<view class="identity-card theme-{{theme}} {{uiThemeClass}}" style="{{uiThemeStyle}}">
+<view class="identity-card {{manualFraming ? '' : 'preset-identity'}} theme-{{theme}} {{uiThemeClass}}" style="{{uiThemeStyle}}">
   <view class="landscape">
-    <image class="component-image cover-photo" style="top:{{-focus * .45}}%;height:145%" src="{{customImage || '/assets/covers/' + cover + '.jpg'}}" mode="aspectFill" aria-hidden="true"/>
+    <image class="component-image cover-photo" style="top:{{-focus * .08}}%;height:108%" src="{{cover === 'waterside' ? '/assets/covers/waterside.jpg' : '/assets/covers/woodland.jpg'}}" mode="aspectFill" aria-hidden="true"/>
+    <image wx:if="{{customImage}}" class="component-image cover-photo" style="top:{{-focus * (manualFraming ? .45 : .08)}}%;height:{{manualFraming ? 145 : 108}}%" src="{{customImage}}" mode="aspectFill" aria-hidden="true"/>
     <view class="cover-shade"/>
     <button wx:if="{{editable && showCoverButton}}" class="component-button cover-control" bindtap="changeCover" hover-class="pressed" aria-label="更换主页封面">
       <text class="cover-control-label">换封面</text>

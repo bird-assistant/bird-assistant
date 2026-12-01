@@ -16,6 +16,7 @@ from bird_business.config import BusinessSettings, get_settings
 from bird_business.db import ObservationStore
 from bird_business.guide_api import router as guide_router
 from bird_business.metrics import BusinessMetrics
+from bird_business.profile_covers import router as profile_cover_router
 from bird_business.social import router as social_router
 from bird_business.social_groups import router as groups_router
 from bird_business.transcription import install as install_transcription
@@ -87,6 +88,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(guide_router)
     service.include_router(trip_router)
     service.include_router(social_router)
+    service.include_router(profile_cover_router)
     service.include_router(checkins_router)
     service.include_router(groups_router)
     service.include_router(writing_router)

@@ -14,6 +14,7 @@ from bird_business.community import DB, ROOT, Member, conflict, decode_photo, li
 from bird_business.community_models import Input
 from bird_business.community_store import blocked, identifier, member_card, missing, now, one, relationship
 from bird_business.growth import progress, public_progress, quiz
+from bird_business.profile_covers import cover_catalogue
 from bird_business.showcase import Showcase, read_showcase, save_showcase
 from bird_common.errors import ServiceError
 from bird_common.mobile_auth import Login, wechat_openid
@@ -309,6 +310,7 @@ def profile(peer: str, database: DB, owner: Member):
         return {
             "profile": {**member_card(db, peer), **public_progress(db, peer)},
             "showcase": read_showcase(db, peer),
+            **({"coverPresets": cover_catalogue()} if peer == owner else {}),
             "relationship": status,
             "registered": bool(settings),
             "canMessage": owner != peer

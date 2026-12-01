@@ -7,12 +7,17 @@ export interface Layout {
   theme:string; landscape:string; focus:number; cover:string|null; coverPhoto?:string|null; works:string[]; tags:string[]; status:string;
 }
 export interface Work {id:string; title:string; image?:string; date?:string; speciesName?:string; speciesId?:string}
+export interface CoverPreset {id:string; name:string; image:string; thumb:string}
 export interface Presentation {layout:Layout; coverImage:string; items:Work[]; coverNotice?:string}
+export function profileImageUrl(path?:string):string {
+  const url=imageUrl(path);
+  return url && path?.startsWith('/api/v1/community/publications/profile-covers/') ? url+'?framing=2' : url;
+}
 export function freshLayout():Layout {
   return {theme:'forest',landscape:'woodland',focus:25,cover:null,works:[],tags:[],status:''};
 }
 export function present(raw?:Partial<Presentation>):Presentation {
-  return {layout:{...freshLayout(),...raw?.layout},coverImage:imageUrl(raw?.coverImage),
+  return {layout:{...freshLayout(),...raw?.layout},coverImage:profileImageUrl(raw?.coverImage),
     items:(raw?.items || []).map(item=>({...item,image:imageUrl(item.image)}))};
 }
 export async function loadPresentation(member:string,raw?:Partial<Presentation>):Promise<Presentation>{
@@ -23,8 +28,9 @@ export async function loadPresentation(member:string,raw?:Partial<Presentation>)
   }
   return display;
 }
-export function previewLayout(layout:Layout, catalogue:Work[],albumPhoto=''):Presentation {
+export function previewLayout(layout:Layout, catalogue:Work[],albumPhoto='',presets:CoverPreset[]=[]):Presentation {
   const lookup = new Map(catalogue.map(item=>[item.id,item]));
+  const preset=presets.find(item=>item.id===layout.landscape);
   return {layout,items:layout.works.map(id=>lookup.get(id)).filter((item):item is Work=>!!item),
-    coverImage:albumPhoto || lookup.get(layout.cover || '')?.image || ''};
+    coverImage:albumPhoto || lookup.get(layout.cover || '')?.image || preset?.image || ''};
 }

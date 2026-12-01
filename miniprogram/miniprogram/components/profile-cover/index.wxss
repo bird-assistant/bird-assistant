@@ -64,3 +64,6 @@
 .ui-dark.identity-card{--accent:#c4dec0;--tint:#2b4535}.ui-dark.theme-lake{--accent:#bddee6;--tint:#243e44}.ui-dark.theme-sunset{--accent:#ebc8af;--tint:#4b382c}.ui-dark .current-status{background:var(--ui-soft,#23382e)}
 
 @import "../../styles/dark-controls.wxss";
+.preset-identity .landscape { height:auto; }
+.preset-identity .landscape::before { content:""; display:block; padding-top:50%; }
+.preset-identity .identity-top { margin-top:-6px; }

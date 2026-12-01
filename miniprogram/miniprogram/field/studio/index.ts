@@ -4,13 +4,17 @@ import {personalLayout} from '../../services/personal-layout';
 import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
 import {choosePhoto} from '../../services/media';
 import {navigate,scrollPage} from '../../services/navigation';
-import {freshLayout,Layout,loadPresentation,present,previewLayout,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
+import {CoverPreset,freshLayout,Layout,loadPresentation,present,previewLayout,profileImageUrl,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
+const localPresets:CoverPreset[] = [
+  {id:'woodland',name:'林间枝影',image:'',thumb:'/field/assets/cover-thumbs/woodland.jpg'},
+  {id:'waterside',name:'水岸鸟踪',image:'',thumb:'/field/assets/cover-thumbs/waterside.jpg'}
+];
 Page({
   onLoad(){bindTheme(this,true);},
   data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
-    catalogue:[] as Work[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
+    catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
     themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
     preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
@@ -33,7 +37,7 @@ Page({
   async load(){
     const generation=++this._load, revision=sessionRevision();
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';
-    this.setData({profile:null,catalogue:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
+    this.setData({profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
       preview:false,dirty:false,saving:false,publicPosts:[],publicBookmarks:[],previewTab:'posts',
       bookmarksVisible:false,previousOrder:[],dragId:'',albumPath:'',picking:false});
     const current=()=>generation===this._load && revision===sessionRevision();
@@ -51,7 +55,11 @@ Page({
       const catalogue=new Map<string,Work>();
       for(const post of [...display.items,...result.posts.map((item:Work)=>({...item,image:imageUrl(item.image)}))])catalogue.set(post.id,post);
       if(display.layout.cover && !catalogue.has(display.layout.cover))catalogue.set(display.layout.cover,{id:display.layout.cover,title:'当前封面',image:display.coverImage});
-      this._owner=account.id;this.setData({profile:account.profile,catalogue:Array.from(catalogue.values()),
+      const remotePresets=(result.coverPresets || []).map((preset:CoverPreset)=>({
+        ...preset,image:profileImageUrl(preset.image),thumb:profileImageUrl(preset.thumb)
+      }));
+      const presets=[...localPresets,...remotePresets];
+      this._owner=account.id;this.setData({profile:account.profile,catalogue:Array.from(catalogue.values()),presets,
         publicPosts:result.posts,publicBookmarks:result.bookmarks,bookmarksVisible:account.profile.bookmarks==='public'});
       this.update(display.layout,false);
       if(display.coverNotice)this.setData({error:display.coverNotice+'，可以重新选择照片。'});
@@ -60,7 +68,7 @@ Page({
   },
   update(layout:Layout,dirty=true){
     const albumImage=this.data.albumPath || (layout.coverPhoto?this._savedCover:'');
-    this.setData({layout,dirty,display:previewLayout(layout,this.data.catalogue,albumImage),
+    this.setData({layout,dirty,display:previewLayout(layout,this.data.catalogue,albumImage,this.data.presets),
       tags:profileTags.map(name=>({name,selected:layout.tags.includes(name)})),
       choices:this.data.catalogue.map(item=>({...item,rank:layout.works.indexOf(item.id)+1})),error:''});
   },

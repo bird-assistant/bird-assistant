@@ -34,6 +34,17 @@ test('the profile restores its local cover and private album excludes samples in
   assert.equal(page.data.cover,'waterside');
 });
 
+test('remote preset previews and visitor pages resolve the same photo; a custom photo takes precedence',()=>{
+  const {freshLayout,previewLayout,present,profileImageUrl}=require('../.test-build/services/profile-showcase.js');
+  global.wx={};
+  const layout={...freshLayout(),landscape:'golden-perch'};
+  const path='/api/v1/community/publications/profile-covers/golden-perch/cover.jpg';
+  const presets=[{id:layout.landscape,image:profileImageUrl(path)}];
+  assert.ok(presets[0].image.endsWith(path+'?framing=2'));
+  assert.equal(previewLayout(layout,[],'',presets).coverImage,present({layout,coverImage:path}).coverImage);
+  assert.equal(previewLayout(layout,[],'wxfile://album',presets).coverImage,'wxfile://album');
+});
+
 test('a failed showcase save keeps the selection for a retry', async context => {
   let definition;
   let exits = 0;
@@ -82,4 +93,29 @@ test('a picked cover is previewed locally, survives a cancelled picker, and uplo
   page.choose({currentTarget:{dataset:{field:'landscape',value:'woodland'}}});
   assert.equal(page.data.albumPath,'');
   assert.equal(page.data.display.coverImage,'');
+});
+
+test('the studio offers both bundled covers and the server photos as thumbnail choices',async context=>{
+  let definition;
+  global.Page=page=>{definition=page;};
+  global.wx={};
+  const studio=require.resolve('../.test-build/field/studio/index.js');
+  delete require.cache[studio];require(studio);
+  const community=require('../.test-build/services/community.js');
+  const base='/api/v1/community/publications/profile-covers/sky-swallow/';
+  const remote={id:'sky-swallow',name:'晴空飞燕',image:base+'cover.jpg',thumb:base+'thumb.jpg'};
+  let coverPresets=[remote];
+  context.mock.method(community,'sessionState',()=> 'active');
+  context.mock.method(community,'api',async path=>path.endsWith('/account') ? {id:'owner',profile:{}} :
+    {showcase:{},posts:[],bookmarks:[],coverPresets});
+  const page={...definition,data:structuredClone(definition.data),setData(values){Object.assign(this.data,values);}};
+  await page.load();
+  assert.deepEqual(page.data.presets.map(item=>item.id),['woodland','waterside','sky-swallow']);
+  assert.ok(page.data.presets.every(item=>item.thumb));
+  assert.ok(page.data.presets[2].thumb.endsWith('thumb.jpg?framing=2'));
+  page.choose({currentTarget:{dataset:{field:'landscape',value:'sky-swallow'}}});
+  assert.equal(page.data.display.coverImage,page.data.presets[2].image);
+  coverPresets=[];
+  await page.load();
+  assert.deepEqual(page.data.presets.map(item=>item.id),['woodland','waterside']);
 });

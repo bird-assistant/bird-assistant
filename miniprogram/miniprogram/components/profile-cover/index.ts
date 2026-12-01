@@ -11,6 +11,7 @@ Component({
     subtitle: String,
     bio: String,
     customImage: String,
+    manualFraming: Boolean,
     focus: {type:Number,value:25},
     theme: {type:String,value:'forest'},
     tags: {type:Array,value:[]},

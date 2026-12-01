@@ -426,6 +426,33 @@ def test_showcase_rechecks_signed_approved_works_on_save_and_read(field):
     assert card["layout"]["cover"] is None and card["layout"]["status"] == ""
 
 
+def test_server_cover_catalogue_and_visitor_view(field):
+    client, (author, visitor, _), _, _store = field
+    account = {"handle": "cover1", "nickname": "山雀"}
+    owner = client.put(ROOT + "/account", headers=author, json=account).json()
+    profile = ROOT + "/members/" + owner["id"]
+    presets = client.get(profile, headers=author).json()["coverPresets"]
+    assert len(presets) == len({preset["id"] for preset in presets}) == 7
+    for preset in presets:
+        for size in ("thumb", "image"):
+            response = client.get(preset[size])
+            assert response.status_code == 200 and response.headers["content-type"] == "image/jpeg"
+            with Image.open(BytesIO(response.content)) as photo:
+                assert not photo.getexif()
+                if size == "thumb":
+                    assert photo.size == (240, 180)
+                else:
+                    assert photo.size == (1200, 648)
+    chosen = presets[0]
+    path = ROOT + "/account/showcase"
+    assert client.put(path, headers=author, json={"landscape": chosen["id"], "focus": 68}).is_success
+    visible = client.get(profile, headers=visitor).json()["showcase"]
+    assert visible["coverImage"] == chosen["image"] and visible["layout"]["focus"] == 68
+    assert client.put(path, headers=author, json={"landscape": "unknown"}).status_code == 422
+    assert client.get(ROOT + "/publications/profile-covers/unknown/cover.jpg").status_code == 404
+    assert client.put(path, headers=author, json={"landscape": "waterside"}).json()["coverImage"] == ""
+
+
 def test_album_cover_is_saved_atomically_and_respects_profile_access(field):
     client, (author, visitor, _), _, store = field
     account = client.put(ROOT + "/account", headers=author, json={"handle": "album1", "nickname": "林雀"})

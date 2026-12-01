@@ -2,7 +2,7 @@
 <view class="quiz-page {{uiThemeClass}}" style="{{uiThemeStyle}}">
   <view wx:if="{{!active}}"><button bindtap="login">登录羽迹，参与每日问答</button></view>
   <block wx:if="{{quiz}}">
-    <view class="quiz-meta"><image src="/assets/icons/leaf.png"/>每日一问 · {{quiz.day}}</view>
+    <view class="quiz-meta"><image class="ui-glyph" src="/assets/icons/leaf.png"/>每日一问 · {{quiz.day}}</view>
     <view class="quiz-title">{{quiz.question}}</view>
     <button wx:for="{{quiz.options}}" wx:key="*this" class="option {{selected === index ? 'selected' : ''}} {{quiz.choice !== null && quiz.answer === index ? 'correct' : ''}}" data-index="{{index}}" bindtap="choose"><text>{{index+1}}</text>{{item}}</button>
     <button wx:if="{{quiz.choice === null}}" class="submit" disabled="{{selected < 0 || busy}}" loading="{{busy}}" bindtap="submit">提交答案</button>

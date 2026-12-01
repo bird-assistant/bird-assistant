@@ -1,6 +1,6 @@
 <view wx:if="{{open}}" class="color-backdrop {{uiThemeClass}}" catchtap="close" catchtouchmove="hold" style="{{uiThemeStyle}}"/>
 <view wx:if="{{open}}" class="color-dialog {{side ? 'color-side' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}{{side ? 'top:'+top+'px;width:'+width+'px;' : ''}}" role="dialog" aria-label="{{title}}">
-  <view class="color-heading"><text>{{title}}</text><button class="ui-close component-button color-close" bindtap="close" aria-label="关闭颜色面板"><image class="ui-close-glyph" src="/assets/icons/close.png"/></button></view>
+  <view class="color-heading"><text>{{title}}</text><button class="ui-close component-button color-close" bindtap="close" aria-label="关闭颜色面板"><image class="ui-glyph ui-close-glyph" src="/assets/icons/close.png"/></button></view>
   <scroll-view scroll-y enhanced bounces="{{false}}" class="color-scroll"><view class="color-body"><view class="color-current"><view class="color-sample" style="background:{{draft}}"/><text>{{draft}}</text><text class="color-preview-label">预览</text></view>
   <view class="color-surface" style="background-color:{{hue}}" catchtouchstart="surfaceStart" catchtouchmove="surface" catchtouchend="surfaceEnd" catchtouchcancel="surfaceEnd"><view class="color-whites"/><view class="color-blacks"/><view class="color-cursor" style="left:{{s}}%;top:{{100-v}}%"/></view>
   <view class="color-range"><text class="color-range-label">色相</text><slider block-size="16" class="color-slider" min="0" max="360" step="1" value="{{h}}" data-key="h" bindchanging="hsv" bindchange="hsv" activeColor="{{hue}}"/></view>

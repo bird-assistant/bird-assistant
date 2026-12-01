@@ -1,0 +1,38 @@
+{
+  "version": "0.4.43",
+  "clientTests": 716,
+  "typecheck": "passed",
+  "nativeWxml": 34,
+  "nativeWxss": 43,
+  "sourceProjectionCases": 300,
+  "sourceProjectionFailures": 0,
+  "states": 50,
+  "windows": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ]
+  ],
+  "manualThemesAgainstOppositeOsPreference": true,
+  "flatEnabledDarkTextTarget": 4.5,
+  "monochromeGlyphTarget": 3,
+  "elasticLabelCheck": "passed",
+  "lightComparisonScreens": 8,
+  "lightPixelsCompared": 2633280,
+  "lightPixelsChanged": 0,
+  "rawSourceBytes": {
+    "main": 2053791,
+    "field": 1290882
+  },
+  "backendCodeChanged": false,
+  "hostedOperations": 0,
+  "nativePhoneAcceptance": "next interactive round"
+}

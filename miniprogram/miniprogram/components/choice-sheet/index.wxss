@@ -22,3 +22,5 @@
 .choice-bookmark-dot,.choice-switch-on{background:#287a59}.choice-drag-header{touch-action:auto}
 
 @import "../../styles/close-control.wxss";
+
+@import "../../styles/dark-controls.wxss";

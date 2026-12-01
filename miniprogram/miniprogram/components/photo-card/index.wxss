@@ -18,3 +18,5 @@
 .photo-card,.photo-stage{overflow:visible}.photo-face{transition:transform .48s cubic-bezier(.2,.7,.2,1);opacity:1;backface-visibility:hidden;-webkit-backface-visibility:hidden}.photo-flipped .photo-front,.photo-back{opacity:1}.photo-image{border-radius:12px}
 
 @media(prefers-reduced-motion:reduce){.photo-face{transition:none}}
+
+@import "../../styles/dark-controls.wxss";

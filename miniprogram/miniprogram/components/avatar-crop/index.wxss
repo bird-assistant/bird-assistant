@@ -5,3 +5,5 @@
 .ui-dark .crop-dialog,.ui-dark.crop-dialog{background:#111f19;color:#dce8d4}.ui-dark .crop-heading,.ui-dark.crop-heading,.ui-dark .crop-footer,.ui-dark.crop-footer{border-color:#354a3b;background:#172a20}.ui-dark .crop-heading .crop-heading-subtitle,.ui-dark.crop-heading .crop-heading-subtitle,.ui-dark .crop-value,.ui-dark.crop-value,.ui-dark .crop-caption,.ui-dark.crop-caption{color:var(--ui-muted,#a6b99b)}.ui-dark .crop-dialog .crop-button,.ui-dark.crop-dialog .crop-button{background:#253c2b;border-color:#3b533e;color:#d8e7cc}.ui-dark .crop-heading>.crop-close,.ui-dark.crop-heading>.crop-close{background:transparent;color:#dce8d4}.ui-dark .crop-footer>.crop-save,.ui-dark.crop-footer>.crop-save{background:#397b51;border-color:#397b51;color:#fff}.ui-dark .crop-tools>.crop-tool-hint,.ui-dark.crop-tools>.crop-tool-hint,.ui-dark .crop-value>.crop-value-hint,.ui-dark.crop-value>.crop-value-hint{color:var(--ui-muted,#a6b99b)}
 
 @import "../../styles/close-control.wxss";
+
+@import "../../styles/dark-controls.wxss";

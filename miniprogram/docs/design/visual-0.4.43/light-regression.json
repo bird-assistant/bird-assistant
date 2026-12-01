@@ -1,0 +1,46 @@
+{
+  "baseline": "e122efc3f1b98637855d37769fdfb1c6ae978474",
+  "sameProjectorForBoth": true,
+  "comparisons": [
+    {
+      "state": "personalHome",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "forum",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "personalSettings",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "cameraIdle",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "editorPortrait",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "dailyQuiz",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "comparisonPage",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    },
+    {
+      "state": "mapTripSetup",
+      "pixelsChanged": 0,
+      "pixels": 329160
+    }
+  ]
+}

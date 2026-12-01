@@ -89,3 +89,5 @@ input,textarea{border:1px solid var(--ui-line,#e3ebe1);background:var(--ui-surfa
 
 /* System theme changes interface chrome only; authored paper and original media keep their colors. */
 .ui-dark button.primary,button.ui-dark.primary{background:#36744f;color:#f4f8f0}.ui-dark button[disabled],button.ui-dark[disabled]{opacity:.55}.ui-dark .note.error,.ui-dark.note.error{background:#3b3026;color:var(--ui-muted,#ebc3a6)}.ui-dark .inline-symbol,.ui-dark.inline-symbol,.ui-dark .i,.ui-dark.i{opacity:.9}
+
+@import "styles/dark-controls.wxss";

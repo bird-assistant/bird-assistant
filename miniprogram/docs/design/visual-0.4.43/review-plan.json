@@ -1,0 +1,108 @@
+{
+  "profiles": [
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "safeBottom": 20
+    },
+    {
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "safeBottom": 0
+    },
+    {
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 2,
+      "safeBottom": 20
+    }
+  ],
+  "baseline": "e122efc3f1b98637855d37769fdfb1c6ae978474",
+  "manualThemes": [
+    "dark",
+    "light"
+  ],
+  "oppositeOsPreference": true,
+  "groups": {
+    "personal": {
+      "flag": "--personal-review",
+      "states": [
+        "personalHome",
+        "personalSettings",
+        "personalPlaces",
+        "personalCalendar",
+        "personalDetail",
+        "personalStudio",
+        "personalHistory",
+        "inbox",
+        "chat",
+        "growth",
+        "noteList",
+        "backupReady",
+        "cloudReady",
+        "accountLogin",
+        "accountPrivacy",
+        "personalGuest",
+        "locationPicker"
+      ]
+    },
+    "studio": {
+      "flag": "--studio-review",
+      "states": [
+        "forum",
+        "forumMine",
+        "forumBookmarks",
+        "forumEmpty",
+        "compose",
+        "composePhotos",
+        "postWriting",
+        "drafts",
+        "threadedPost",
+        "pollOpen",
+        "cameraIdle",
+        "cameraAudio",
+        "import",
+        "reviewPhoto",
+        "birdLibrary"
+      ]
+    },
+    "journal": {
+      "flag": "--journal-review",
+      "states": [
+        "journalDeck",
+        "journalSetup",
+        "editorPortrait",
+        "journalAI",
+        "editorPalette",
+        "libraryFilter"
+      ]
+    },
+    "map": {
+      "flag": "--map-destinations",
+      "states": [
+        "mapBHome",
+        "mapBRecords",
+        "mapBScope",
+        "mapBird",
+        "mapBirdPlaces",
+        "mapBirdPosts",
+        "mapTripSetup",
+        "mapTripAdvice",
+        "mapTripTime",
+        "mapRecord"
+      ]
+    },
+    "misc": {
+      "flag": "--visual-review",
+      "states": [
+        "dailyQuiz",
+        "comparisonPage"
+      ]
+    }
+  }
+}

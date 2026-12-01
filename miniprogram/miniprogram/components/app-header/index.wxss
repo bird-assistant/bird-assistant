@@ -9,3 +9,5 @@
 .ui-dark .header,.ui-dark.header,.ui-dark .header.header-map,.ui-dark.header.header-map{background:#14261e;color:#e4eddf;border-color:#2e4536}.ui-dark .leaf,.ui-dark.leaf,.ui-dark .back-icon,.ui-dark.back-icon{filter:brightness(0) saturate(100%) invert(84%) sepia(12%) saturate(400%) hue-rotate(45deg)}
 
 .brand-mark{width:30px;height:30px;flex:none}.ui-dark .brand-mark{filter:none;opacity:1}
+
+@import "../../styles/dark-controls.wxss";

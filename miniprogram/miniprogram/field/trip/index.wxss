@@ -145,3 +145,8 @@
 @media(max-width:350px){.trip-photo-layout .title{font-size:24px}.trip-form-body{padding-left:16px;padding-right:16px}.trip-setting-label{font-size:13px;gap:8px}.departure-values{gap:8px}.trip .condition-value{font-size:13px}}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: generation and secondary controls stay distinct from the settings card. */
+.ui-dark .trip .ask,.ui-dark.trip .ask {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .trip-history-link {color:var(--ui-accent)}
+.ui-dark .trip-examples>button {background:var(--ui-control);color:var(--ui-accent)}

@@ -94,3 +94,9 @@ page{background:var(--ui-surface,#fff)}.social{max-width:1000px;padding:20px 18p
 .social-thread .message-scroll-area .latest-messages{pointer-events:auto;flex:none;width:auto;max-width:calc(100% - 32px);margin:0;border-radius:999px;font-size:11px;min-height:32px}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: white badge counts retain contrast on the small colored badges. */
+.ui-dark.social .notification-count,.ui-dark.social .unread,
+.ui-dark.social .conversation-row .unread {
+  background:#b63c38;color:#fff;
+}

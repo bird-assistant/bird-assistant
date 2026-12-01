@@ -168,3 +168,45 @@ page{background:var(--ui-surface,#fff)}
 .theme-options{display:flex;gap:4px;padding:4px;background:var(--ui-soft,#edf3eb);border-radius:14px}.theme-options>button{flex:1;min-width:0;margin:0;padding:9px 4px;min-height:42px;background:transparent;color:var(--ui-muted,#647e6e);border-radius:11px;font-size:13px}.theme-options>.theme-selected{background:var(--ui-surface,#fff);color:var(--ui-ink,#285b49);box-shadow:0 2px 9px #123b2912;font-weight:600}
 
 .writing-route-choice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 2px}.writing-route-choice>view{flex:1;min-width:0}.writing-route-choice text{display:block;font-size:13px;color:var(--ui-ink,#34583f)}.writing-route-choice text+text{font-size:11px;color:var(--ui-muted,#7d8d7e);margin-top:4px}
+
+/* 0.4.43: distinguish navigation tiles, glyphs and selected controls in dark mode. */
+.ui-dark .profile-shortcuts>.shortcut,
+.ui-dark .group-theme-0 .menu-row,
+.ui-dark .group-theme-1 .menu-row,
+.ui-dark .group-theme-2 .profile-menu {
+  background:var(--ui-raised);box-shadow:inset 0 0 0 1px var(--ui-line);
+}
+.ui-dark .group-theme-2 .menu-row {background:transparent}
+.ui-dark .menu-icon,.ui-dark .shortcut-badge {background:var(--ui-control)}
+.ui-dark .menu-icon image,.ui-dark .menu-arrow,
+.ui-dark .album-empty-icon image,.ui-dark .checkin-quiz>image {
+  filter:brightness(0) invert(1);opacity:.9;
+}
+.ui-dark .group-theme-0 .menu-arrow,.ui-dark .group-theme-1 .menu-arrow {opacity:.8}
+.ui-dark .group-theme-1 .menu-row:first-child {
+  background:linear-gradient(115deg,#305f49,#234432);
+  box-shadow:inset 0 0 0 1px var(--ui-control-border);
+}
+.ui-dark .group-theme-1 .menu-row:first-child .menu-icon {background:#3d6b52}
+.ui-dark .menu-copy .menu-label,.ui-dark .shortcut-name {color:var(--ui-ink)}
+.ui-dark .menu-hint,.ui-dark .shortcut-hint,.ui-dark .profile-group-title,
+.ui-dark .tile-date,.ui-dark .stat-note {color:var(--ui-muted)}
+.ui-dark .bird-growth-links>button,.ui-dark .add-place,.ui-dark .album-link {
+  background:var(--ui-control);color:var(--ui-accent);
+  box-shadow:inset 0 0 0 1px var(--ui-control-border);
+}
+.ui-dark .album-link {padding-left:9px;padding-right:9px;border-radius:10px}
+.ui-dark .album-tabs {background:transparent}
+.ui-dark .album-tabs>button {background:var(--ui-soft);color:var(--ui-muted)}
+.ui-dark .personal-page .album-tabs>.album-active,.ui-dark.personal-page .album-tabs>.album-active,
+.ui-dark .theme-options>.theme-selected {
+  background:var(--ui-accent);color:var(--ui-accent-ink);box-shadow:none;
+}
+.ui-dark .observation-calendar .month-grid>.marked {
+  background:var(--ui-accent);color:var(--ui-accent-ink);
+}
+.ui-dark .observation-calendar .month-grid>.marked>text {color:var(--ui-accent-ink)}
+.ui-dark .calendar-streak-actions>button {background:var(--ui-control);border-color:var(--ui-control-border)}
+.ui-dark .theme-options {background:var(--ui-track)}
+.ui-dark .settings-row-group {box-shadow:inset 0 0 0 1px var(--ui-line)}
+.ui-dark .settings-row>.settings-row-value {color:var(--ui-accent)}

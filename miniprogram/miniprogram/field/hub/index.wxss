@@ -359,3 +359,21 @@
 @media(prefers-reduced-motion:reduce){.species-tab-indicator{transition:none}}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: visible species selection, post reactions and poll affordances. */
+.ui-dark .record-action {color:var(--ui-muted)}
+.ui-dark .record-action.is-on {background:var(--ui-control);color:var(--ui-accent);border-radius:10px}
+.ui-dark .record-action-icon {filter:brightness(0) invert(1);opacity:.9}
+.ui-dark .record-action.is-on .record-action-icon {opacity:1}
+.ui-dark .species-tab {color:var(--ui-muted)}
+.ui-dark .hub .species-tab.is-selected,.ui-dark.hub .species-tab.is-selected {color:var(--ui-accent)}
+.ui-dark .species-tab-indicator {background:var(--ui-accent)}
+.ui-dark .atlas-tabs,.ui-dark .atlas-rail {background:var(--ui-track)}
+.ui-dark .atlas-tabs .active,.ui-dark .atlas-rail .active,.ui-dark .atlas-save.marked {
+  background:var(--ui-accent);color:var(--ui-accent-ink);
+}
+.ui-dark .poll-candidate-selected {border-color:var(--ui-accent);box-shadow:inset 0 0 0 1.5px var(--ui-accent)}
+.ui-dark .poll-dot-selected {border-color:var(--ui-accent)}
+.ui-dark .pinned-reply,.ui-dark .reply-card {border-color:var(--ui-line)}
+.ui-dark .ballot-symbol {border-color:var(--ui-accent)}
+.ui-dark .ballot-symbol>view {background:var(--ui-accent)}

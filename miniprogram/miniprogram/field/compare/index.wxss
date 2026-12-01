@@ -36,3 +36,9 @@
 
 /* 0.4.31: retain the observed target beside independently scrolling reference cards. */
 .compare-page{max-width:1108px;background:var(--ui-surface,#fff)}.compare-guide-pane{display:block;min-width:0}.compare-title{font-size:24px;line-height:1.5;color:var(--ui-ink,#284837)}.compare-count{flex:none;font-size:11px;color:var(--ui-ink,#90a185)}.compare-note{font-size:11px;color:var(--ui-ink,#8b9f7c);line-height:1.8}.column{border-radius:12px;background:var(--ui-surface,#fff);border-color:var(--ui-line,#e0e8d9)}.column-actions>button{border-radius:12px}.compare-empty{border-radius:12px}.own{width:100%;max-width:420px}.own-label{font-size:11px;font-weight:400;color:var(--ui-ink,#88a175);margin-bottom:12px}.compare-split{position:fixed;left:0;right:0;max-width:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);overflow:hidden}.compare-split>.own{box-sizing:border-box;max-width:none;margin:0;padding:28px 22px;overflow-y:auto;align-self:stretch}.compare-split>.compare-guide-pane{height:100%;box-sizing:border-box;padding:26px 16px;border-left:1px solid var(--ui-line,#e0e8d9)}.compare-split .compare-note{margin-bottom:18px}@media(max-width:350px){.compare-title{font-size:21px}.compare-heading{gap:8px}}
+
+/* 0.4.43: reference cards and their actions have separate dark surfaces. */
+.ui-dark.compare-page {background:#101e19}
+.ui-dark .choose-bird {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .bird-detail {background:var(--ui-control);border-color:var(--ui-control-border);color:var(--ui-accent)}
+.ui-dark .remove-bird {color:var(--ui-muted)}

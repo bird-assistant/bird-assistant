@@ -138,3 +138,5 @@
 .sheet-collapsed .sheet-header{padding-top:8px}
 
 .ui-dark .search-symbol,.ui-dark .place-icon,.ui-dark .scope-symbol,.ui-dark .preview-locate-icon,.ui-dark .record-locate-icon,.ui-dark .record-fallback-icon,.ui-dark .preview-fallback-icon{filter:brightness(0) invert(1);opacity:.78}.ui-dark .calendar-symbol{border-color:#a6b9ad}
+
+@import "../../styles/dark-controls.wxss";

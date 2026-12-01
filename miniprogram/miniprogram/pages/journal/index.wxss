@@ -539,3 +539,34 @@
 @media(prefers-reduced-motion:reduce){.journal-studio .paper-cloud::after{animation:none}}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: dark editor chrome surrounds the untouched authored page. */
+.ui-dark.journal-editor,.ui-dark.journal-flow,.ui-dark.journal-studio {
+  color:var(--ui-ink);background:#101e19;
+}
+.ui-dark .stage-sticky {background:var(--ui-surface)}
+.ui-dark .editor-controls {color:var(--ui-ink);background:var(--ui-surface)}
+.ui-dark .editor-toolbar .tool,.ui-dark .editor-toolbar .text-button,
+.ui-dark .studio-more,.ui-dark .paper-colors>button,
+.ui-dark .editor-controls button.quiet,.ui-dark .editor-controls button.secondary {
+  color:var(--ui-ink);background:var(--ui-control);border-color:var(--ui-control-border);
+}
+.ui-dark .toolbar-status,.ui-dark .stage-caption {color:var(--ui-muted)}
+.ui-dark .paper-colors>.color-current {border-color:var(--ui-accent)}
+.ui-dark .journal-home .library-new,.ui-dark.journal-home .library-new {
+  background:var(--ui-accent);color:var(--ui-accent-ink);
+}
+.ui-dark .library-new .inline-symbol {filter:brightness(0)}
+.ui-dark .library-tools-button>image,.ui-dark .editor-toolbar .tool>image {
+  filter:brightness(0) invert(1);opacity:.92;
+}
+.ui-dark .gallery-actions>.gallery-edit {background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent)}
+.ui-dark .deck-preview-retry {background:var(--ui-control);color:var(--ui-ink)}
+.ui-dark .deck-placeholder {color:#345344}
+.ui-dark .deck-placeholder>text:first-child {color:#55705c}
+.journal-flow.ui-dark .primary,.journal-editor.ui-dark .save-small {
+  background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent);
+}
+.ui-dark .studio-ratios>.active {background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent)}
+.ui-dark .studio-style.style-current {border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.ui-dark .inspector-tab-marker {background:var(--ui-accent)}

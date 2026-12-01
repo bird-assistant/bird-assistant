@@ -16,7 +16,7 @@ const paperGesture=require(resolve(root,'.test-build/services/paper-gesture.js')
 const details=require(resolve(root,'.test-build/services/photo-details.js'));
 const metadata=require(resolve(root,'.test-build/services/photo-info.js'));
 const definitionCache=new Map();
-function defaults(path,component=false){if(!definitionCache.has(path)){let definition;global[component?'Component':'Page']=v=>definition=v;const file=resolve(root,'.test-build',path+'.js');delete require.cache[require.resolve(file)];require(file);definitionCache.set(path,definition);}return structuredClone(definitionCache.get(path).data);}
+function defaults(path,component=false){if(!definitionCache.has(path)){let definition;global[component?'Component':'Page']=v=>definition=v;const file=resolve(root,'.test-build',path+'.js');delete require.cache[require.resolve(file)];require(file);definitionCache.set(path,definition);}const data=structuredClone(definitionCache.get(path).data);if('uiTheme' in data)Object.assign(data,projectedTheme());return data;}
 // Execute the real fit methods so a fixture cannot quietly use a different photo size.
 function fittedPhoto(path,width,height=0,ratio=.75,cap=340){
  const component=path.startsWith('components/'),data=defaults(path,component),definition=definitionCache.get(path);
@@ -26,7 +26,14 @@ function fittedPhoto(path,width,height=0,ratio=.75,cap=340){
  return {photoWidth:host.data.photoWidth,photoHeight:host.data.photoHeight};
 }
 global.wx={canIUse:()=>false,getStorageSync:()=>process.env.BIRD_LAYOUT_THEME||'system',getAppBaseInfo:()=>({theme:process.env.BIRD_LAYOUT_SYSTEM_THEME||'light'})};
-const projectedTheme=()=>require(resolve(root,'.test-build/services/theme.js')).themeData();
+let projectedThemeModule;
+const projectedTheme=()=>{
+ if(!projectedThemeModule){
+  if(!process.env.BIRD_LAYOUT_REF)projectedThemeModule=require(resolve(root,'.test-build/services/theme.js'));
+  else{const source=execFileSync('git',['show',process.env.BIRD_LAYOUT_REF+':'+refPrefix+'services/theme.ts'],{cwd:root,encoding:'utf8'}),ts=require('typescript');projectedThemeModule={};new Function('exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(projectedThemeModule);}
+ }
+ return projectedThemeModule.themeData();
+};
 const camera=defaults('pages/identify/index'),feed=defaults('pages/community/index'),profile=defaults('pages/profile/index'),trip=defaults('field/trip/index'),journal=defaults('pages/journal/index');
 const initials=require(resolve(root,'.test-build/services/profile-initials.js'));
 const advice=require(resolve(root,'.test-build/field/services/trip-advice.js'));
@@ -74,7 +81,7 @@ function children(nodes,data,context){let html='',taken=false;
 }
 function render(node,data,context){
   const a=Object.fromEntries(Object.entries(node.attrs).map(([key,v])=>[key,val(v,data)]));
-  if(node.tag==='swiper-item'&&Number(data.index)!==Number(data.photoIndex))return '';
+  if(node.tag==='swiper-item'&&Number(data.index)!==Number(context.swiperIndex??0))return '';
   if(node.tag==='page-meta'){context.pageStyle=a['page-style']||'';return '';}
   if(a.slot==='refresher'&&!data.refreshing&&!data.pullProgress)return '';
   if(node.tag==='choice-sheet'||node.tag==='date-calendar'){
@@ -148,7 +155,7 @@ function render(node,data,context){
     attrs+=' '+key+'="'+escape(v)+'"';}
   if(tag==='img')return '<img'+attrs+' style="'+escape((a.style||'')+';object-fit:'+(a.mode==='aspectFill'?'cover':'contain'))+'">';
   if(tag==='input')return '<input'+attrs+'>';
-  let inside=children(node.children,data,context);if(tag==='textarea')inside=escape(a.value||'');
+  let inside=children(node.children,data,node.tag==='swiper'?{...context,swiperIndex:Number(a.current)||0}:context);if(tag==='textarea')inside=escape(a.value||'');
   if(node.tag==='map')inside=(context.mapMarkers||[]).map(m=>m.saved?'<img class="projection-saved-pin" src="'+(m.marker?.iconPath||'/assets/icons/map-bookmark-gold.png')+'" style="position:absolute;left:'+m.x+'%;top:'+m.y+'%;width:'+(m.marker?.width||(m.badge?20:26))+'px;height:'+(m.marker?.height||(m.badge?26:32))+'px;transform:translate('+(m.badge?'0,-100%':'-50%,-50%')+');z-index:10">':'<div class="projection-pin" style="left:'+m.x+'%;top:'+m.y+'%;background:'+(m.private?'#467f88':'#285b49')+'">'+m.count+'</div>').join('')+'<div class="projection-map-label">示意底图 · 非地图服务截图</div><div class="projection-credit">腾讯地图 · 原生署名区域示意</div>';
   return '<'+tag+attrs+'>'+inside+'</'+tag+'>';
 }
@@ -189,7 +196,7 @@ if(mapReview)followupKinds.splice(0,followupKinds.length,'mapBHome','mapBRecords
 if(mapDestinations)followupKinds.push('mapTripSetup','mapTripAdvice','mapTripHistory','mapTripTime','mapTripDate','mapTripOrigin','mapTripNoOrigin','mapTripLongOrigin','mapTripBusy','mapTripError','mapTripDay','mapTripDusk','mapTripNight','mapTripNearby','mapBird','mapBirdPlaces','mapBirdPosts','mapBirdEmpty','mapRecord','mapRecordMissing');
 if(journalReview)followupKinds.splice(0,followupKinds.length,'journalDeck','journalFirst','journalLast','journalPending','journalMissingPreview','journalArmed','journalDelete','journalUp','journalShare','journalShareSquare','journalShareLandscape','journalShareGesture','libraryFilter','libraryCalendar','journalEmpty','journalCreate','journalCreateDates','journalCreateSelected','journalSetup','journalSetupSquare','journalSetupLandscape','editorPortrait','editorSquare','editorLandscape','editorSideText','editorCaption','editorPhoto','editorPhotoAppearance','editorPhotoMetadata','editorPalette','editorPaletteGreen','editorPaletteBlack','editorDecor','editorCrop','editorLayers','editorTemplates','editorFocus','journalMore','journalAI','emptyHistory');
 if(studioReview)followupKinds.splice(0,followupKinds.length,'forum','forumMine','forumBookmarks','forumEmpty','forumError','compose','composePhotos','postWriting','drafts','cameraIdle','cameraCapture','cameraBurst','cameraExpired','cameraAudio','cameraTools','import','importAudio','review','reviewPhoto','reviewAudio','reviewAudioResult','reviewVideo','reviewBatch','reviewUnknown','reviewSaved','reviewNotes','reviewError','reviewCompare','reviewBoth','reviewBothAudio','threadedPost','threadedPostExpanded','postPhoto','postPhotoBack','publish','birdLibrary','birdSaved','mapBird','pollOpen','pollSearch');
-if(visualReview)followupKinds.push('dailyQuiz');
+if(visualReview)followupKinds.push('dailyQuiz','comparisonPage');
 if(personalReview)followupKinds.splice(0,followupKinds.length,'personalHome','personalGuest','personalCalendar','personalBirds','personalFavorites','personalHistory','personalCollection','personalDetail','personalPlaces','personalSettings','personalLocalEdit','personalCrop','personalStudio','personalStudioPreview','personalCalendarSigned','personalCalendarGuest','personalCalendarError','personalDetailAudio','accountLogin','accountRegister','accountEdit','accountPrivacy','inbox','inboxActivity','friends','friendsRequests','groups','group','chat','chatEmpty','groupSettings','chatTools','chatReader','chatVoice','chatVoiceReview','groupVoiceReview','chatOther','inboxFriends','inboxOthers','inboxDirect','inboxEmpty','inboxError','inboxGroupsCollapsed','groupEmpty','forward','blocked','externalGallery','externalTimeline','birdLibrary','birdSaved','growth','noteList','noteEdit','noteTrash','backupReady','cloudReady','groupAvatarCrop','groupAvatarError','chatMultiLine','chatScrolled','chatLongInput','chatVoiceSend','chatVoiceError','groupMembers','groupInvite','personalCalendarOther','locationPicker','locationPickerSelected','locationPickerError');
 if(replayStates)followupKinds.splice(0,followupKinds.length,...replayStates.states.map((_,i)=>'journalReplay'+i));
 if(journalReview)for(const state of ['journalUpEarly','journalShareGesture'])if(!followupKinds.includes(state))followupKinds.push(state);
@@ -317,6 +324,8 @@ for(const [width,height,profileWindow] of profileSizes)for(const kind of (follow
   const ratio=kind==='journalShareSquare'?'1:1':kind==='journalShareLandscape'?'4:3':'3:4',doc=journalModel.makeJournal([0,1].map(i=>({id:'p'+i,src:journalReview?journalFixturePhotos[i%journalFixturePhotos.length]:'/assets/samples/field-'+i+'.png',label:'片段 '+(i+1),sample:true,selected:true})),demoJournal.title,ratio);context.journalDocument=doc;const previewWidth=Math.min(160,(width-82)*.46,height*.23*(doc.width/doc.height)),previewHeight=previewWidth/(doc.width/doc.height);
   data={...journal,homeHeight:Math.max(0,height-154),homeCompact:height-154<560,homeTiny:height-154<340,resumeRow:rows[1],view:'home',libraryRows:rows,deckIndex:1,deckSlots:rows.map((row,index)=>({...row,index,slot:index-1})),libraryTotal:3,deckThumbnails:{sample0:'projection:journal',sample1:'projection:journal',sample2:'projection:journal'},headerHeight:88,paperCloudHeight:310,paperVisualId:['journalArmed','journalDelete','journalUp','journalUpEarly'].includes(kind)?'sample1':'',paperPhase:['journalArmed','journalDelete','journalUp','journalUpEarly'].includes(kind)?'armed':'',paperArmedId:['journalArmed','journalDelete','journalUp','journalUpEarly'].includes(kind)?'sample1':'',paperDragStyle:kind==='journalDelete'?'transform:translateY(80px) rotate(2deg) scale(.54);opacity:.42':kind==='journalUp'?'transform:translateY(-70px) rotate(-2deg) scale(.56);opacity:1':'',paperFog:kind==='journalUp'?1:kind==='journalUpEarly'?.01:0,paperDragDown:kind==='journalDelete',paperDragUp:kind==='journalUp'||kind==='journalUpEarly',paperDragProgress:['journalUp','journalDelete'].includes(kind)?1:kind==='journalUpEarly'?.2:0,paperDragAction:kind==='journalDelete'?'delete':kind==='journalUp'?'share':'',filterOpen:kind==='libraryFilter',filterTitle:'手帐排序',filterOptions:['最近修改','创建时间'],filterSelected:0,calendarOpen:kind==='libraryCalendar'||kind==='calendarDay',calendarFrom:'2026-11-03',calendarTo:kind==='calendarDay'?'2026-11-03':'2026-11-14',shareOpen:kind.startsWith('journalShare'),shareId:demoJournal.id,shareTitle:demoJournal.title,shareRatio:ratio,sharePreviewWidth:previewWidth,sharePreviewHeight:previewHeight,sharePreview:thumbnail.journalThumbnail(doc,previewHeight)};
   if(kind==='journalShareGesture')Object.assign(data,{shareFromGesture:true,paperVisualId:'sample1',paperPhase:'hidden'});
+ }else if(kind==='comparisonPage'){
+  path='field/compare/index';const p=projectPage(path,{...defaults(path),ids:['duck','crane'],candidates:['duck','crane'],subject:{src:journalFixturePhotos[0],box:null}},width,height,'resizeColumns');data=p.data;context.headerTitle='鸟种对比';
  }else if(kind==='dailyQuiz'){
   path='field/daily-quiz/index';data={...defaults(path),active:true,quiz:{day:'2026-11-30',question:'观察水鸟时，怎样做更合适？',options:['保持距离，安静观察','靠近巢穴拍摄','追逐起飞的鸟群'],choice:null},selected:0};context.headerTitle='每日观鸟问答';context.pageStyle='padding-top:88px';
  }else if(['mapIdle','mapLocating','mapFilter','mapPerspective'].includes(kind)){
@@ -369,7 +378,7 @@ for(const [width,height,profileWindow] of profileSizes)for(const kind of (follow
      if(['compose','composePhotos','postWriting'].includes(kind)){data.view='compose';tab=false;Object.assign(data,{title:'湖边的一次相遇',body:'今天沿着湖边走了一会儿，想记下看见的颜色和停留的位置。还拿不准鸟种，准备和鸟友一起看看。',draftStatus:'已保存在本机'});if(kind!=='compose'){data.attachments=[{id:'photo-one',kind:'photo',path:journalFixturePhotos[0],label:'湖边相遇'},{id:'photo-two',kind:'photo',path:journalFixturePhotos[1],label:'林间相遇'}];Object.assign(data,{activeAttachment:'photo-one',activeKind:'photo',image:journalFixturePhotos[0],composeMediaIndex:0});}if(kind==='postWriting')Object.assign(data,{writingOpen:true,writingPhotos:[{id:'photo-one',path:journalFixturePhotos[0],label:'照片 1',selected:true}],writingPhotoCount:1});}
      if(kind==='forumEmpty')data.remotePosts=[];
      if(kind==='forumError'){data.remotePosts=[];data.error='讨论暂时未能加载，已有草稿仍保留。';}
-     const def=definitionCache.get(path),p={data,setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.resizeFeed();data=p.data;data.headerHeight=data.forumHeaderHeight;
+     const def=definitionCache.get(path),p={data,setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.resizeFeed();data=p.data;data.headerHeight=data.forumHeaderHeight;data.feedIndicatorStyle=require(resolve(root,'.test-build/services/elastic-tabs.js')).elasticTabStyle(data.feedTabIndex,data.feedTabIndex,3,true);
      if(studioReview&&data.view==='feed')data.remotePosts=data.remotePosts.map((post,i)=>({...post,gallery:[{image:journalFixturePhotos[i%4],kind:'photo'}]}));
    }else{
      if(kind==='cameraIdle'){data.captureCard=null;data.bufferStatus='';data.mode='quick';}
@@ -414,5 +423,5 @@ for(const [width,height,profileWindow] of profileSizes)for(const kind of (follow
  if(process.env.BIRD_CAPTURE_DATA_OUT)writeFileSync(resolve(out,filename.replace('.html','.data.json')),JSON.stringify({data,document:context.journalDocument,documents:context.journalDocuments}));
  writeFileSync(resolve(out,filename),html.replaceAll('"/field/assets/','"file://'+resolve(root,'miniprogram/field/assets')+'/').replaceAll('"/assets/','"file://'+resolve(root,'miniprogram/assets')+'/').replaceAll('url("/assets/','url("file://'+resolve(root,'miniprogram/assets')+'/'));
 }
-if(mapDestinations||journalReview||studioReview||personalReview)writeFileSync(resolve(out,journalReview?'journal-review-manifest.json':studioReview?'studio-review-manifest.json':personalReview?'personal-review-manifest.json':'map-review-manifest.json'),JSON.stringify(mapManifest,null,2));
+if(mapDestinations||journalReview||studioReview||personalReview||visualReview)writeFileSync(resolve(out,journalReview?'journal-review-manifest.json':studioReview?'studio-review-manifest.json':personalReview?'personal-review-manifest.json':visualReview?'visual-review-manifest.json':'map-review-manifest.json'),JSON.stringify(mapManifest,null,2));
 console.log(out);

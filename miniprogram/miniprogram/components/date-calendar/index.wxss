@@ -13,3 +13,5 @@
 @media(max-height:340px){.calendar-panel{padding:12px 12px 8px}.calendar-heading{padding-top:6px;margin-top:-6px;margin-bottom:6px;gap:8px}.calendar-title{font-size:15px}.calendar-hint{display:none}.calendar-close{flex-basis:30px;min-width:30px;max-width:30px;width:30px;min-height:30px;max-height:30px;height:30px}.calendar-endpoints{margin-bottom:4px;gap:6px}.calendar-endpoint{min-height:32px;padding:4px 6px}.endpoint-caption,.endpoint-value{display:inline;font-size:10px}.endpoint-caption{margin-right:4px}.calendar-actions{margin-top:4px;gap:8px}.calendar-action{min-height:30px;padding:5px 8px;font-size:12px;line-height:20px}}
 
 @import "../../styles/close-control.wxss";
+
+@import "../../styles/dark-controls.wxss";

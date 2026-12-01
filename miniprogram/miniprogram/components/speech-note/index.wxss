@@ -4,3 +4,5 @@
 .speech-compact{margin:0;color:var(--ui-ink,#365b3d)}.speech-compact .speech-notice{font-size:10px;color:var(--ui-ink,#7b897b);line-height:1.7;margin:0 0 7px}.speech-compact .speech-hold{border-color:var(--ui-line,#d9e4d2);background:var(--ui-surface,#edf4e6);color:var(--ui-ink,#335b39);font-size:12px;padding:10px}.speech-compact .speech-actions{margin:8px 0}.speech-compact .speech-button{border-radius:10px}.speech-compact .speech-preview{margin-top:8px}.speech-compact .speech-preview>.speech-text{font-size:10px}.speech-compact .speech-input{background:var(--ui-surface,#fff);border-radius:12px;color:var(--ui-ink,#253b2a);font-size:13px;min-height:58px}.speech-compact .speech-error{font-size:10px}
 
 .speech-compact .speech-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.speech-compact .speech-preview>.speech-text{grid-column:1/-1;margin:0}.speech-compact .speech-preview>.speech-input{min-width:0;margin:0}.speech-compact .speech-preview>.speech-button{max-width:90px;white-space:nowrap}
+
+@import "../../styles/dark-controls.wxss";

@@ -66,7 +66,7 @@ test('bookmark badge collision is recalculated at zoom, with bearing/tilt and an
  assert.equal(bookmarkMarkers([place('wrapped',-179.99999,0)],[group(179.99999,0)],10)[0].cluster,0);
 });
 test('record locate uses the original crosshair asset rather than the substituted ring signal',()=>{
- const markup=readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/<image class="component-image record-locate-icon" src="\/assets\/icons\/locate.png"\/>/);assert.doesNotMatch(markup,/class="location-signal"/);
+ const markup=readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/<image class="[^"]*\brecord-locate-icon\b[^"]*" src="\/assets\/icons\/locate.png"\/>/);assert.doesNotMatch(markup,/class="location-signal"/);
 });
 
 test('tab switching owns native null failures and leaves the current tab available for a retry',async()=>{

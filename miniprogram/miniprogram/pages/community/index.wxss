@@ -185,3 +185,44 @@
 @media(max-width:340px){.field-feed .forum-tools{gap:6px}.field-feed .forum-heading{min-width:0}.field-feed .forum-title{font-size:20px}.field-feed .forum-caption{font-size:9px}.field-feed .forum-tools>.forum-messages{width:28px;padding:4px}}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: charcoal canvas, jade selected state and readable post actions. */
+.ui-dark .field-feed,.ui-dark.forum-scroll {background:#101e19}
+.ui-dark .field-feed .forum-tabs {background:var(--ui-track);box-shadow:inset 0 0 0 1px var(--ui-line)}
+.ui-dark .field-feed .forum-tab {color:var(--ui-muted)}
+.ui-dark .field-feed .forum-tab.selected {color:var(--ui-ink)}
+/* A travelling indicator crosses inactive labels too; keep every label readable. */
+.ui-dark .field-feed .forum-tab-indicator {
+  background:var(--ui-control);box-shadow:inset 0 0 0 1.5px var(--ui-accent);
+}
+.ui-dark .field-feed .post-card {background:var(--ui-surface);border-color:var(--ui-line)}
+.ui-dark .field-feed .post-title,.ui-dark .field-feed .author-name {color:var(--ui-ink)}
+.ui-dark .field-feed .post-body {color:#d2dfd4}
+.ui-dark .field-feed .post-time,.ui-dark .field-feed .forum-caption,
+.ui-dark .field-feed .feed-status,.ui-dark .field-feed .compose-media-caption,
+.ui-dark .field-feed .compose-save-status {color:var(--ui-muted)}
+.ui-dark .field-feed .post-action {color:var(--ui-muted)}
+.ui-dark .field-feed .post-action.is-on {color:var(--ui-accent);background:var(--ui-control);border-radius:10px}
+.ui-dark .field-feed .post-action .action-icon {filter:brightness(0) invert(1);opacity:.86}
+.ui-dark .field-feed .post-action.is-on .action-icon {opacity:1}
+.ui-dark .field-feed .author-avatar {background:var(--ui-control);color:var(--ui-accent)}
+.ui-dark .field-feed .poll-badge {background:var(--ui-control)!important;border-color:var(--ui-control-border);color:var(--ui-accent)}
+.ui-dark .field-feed .forum-messages>image,.ui-dark .field-feed .feed-library-link>image,
+.ui-dark .field-feed .compose-tool .tool-icon {filter:brightness(0) invert(1);opacity:.9}
+.ui-dark .field-feed .forum-messages,.ui-dark .field-feed .drafts-entry,
+.ui-dark .field-feed .compose-tool,.ui-dark .field-feed .save-post {
+  background:var(--ui-control);color:var(--ui-ink);
+  box-shadow:inset 0 0 0 1px var(--ui-control-border);
+}
+.ui-dark .field-feed .new-post,.ui-dark .field-feed .publish-post,
+.ui-dark .field-feed .compose-top-next {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .field-feed .compose-top-next>image {filter:brightness(0)}
+.ui-dark .draft-box-paper {background:var(--ui-accent);border-color:var(--ui-accent)}
+.ui-dark .draft-box-paper::before,.ui-dark .draft-box-paper::after {background:var(--ui-accent-ink)}
+.ui-dark .draft-box-tray,.ui-dark .draft-box-tray::after {border-color:var(--ui-accent)}
+.ui-dark .post-media-details.is-selected {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .writing-photo-selected .writing-photo-label {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .writing-photo-selected .check-symbol {filter:brightness(0)}
+.ui-dark .compose-thumb-selected {box-shadow:0 0 0 2px var(--ui-accent)}
+.ui-dark .ballot-symbol {border-color:var(--ui-accent)}
+.ui-dark .ballot-symbol>view {background:var(--ui-accent)}

@@ -205,3 +205,27 @@
 .paired-player{margin-top:18px}.paired-photo{margin-top:18px;padding-top:16px;border-top:1px solid var(--ui-line,#e1e9dc)}.paired-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--ui-ink,#8b9f7d);margin-bottom:12px}.paired-heading>button{margin:0;padding:6px 10px;min-height:30px;font-size:10px;border:1px solid var(--ui-line,#e0e9d9);border-radius:10px;background:var(--ui-surface,#fff);color:var(--ui-ink,#789963)}.paired-photo>image{display:block;width:100%;height:auto;background:transparent;border-radius:0}.paired-photo>text{display:block;margin-top:8px;font-size:10px;color:var(--ui-ink,#99aa8a);overflow-wrap:anywhere}.paired-results{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--ui-line,#e2eadc)}.paired-caveat{display:block;font-size:10px;line-height:1.9;color:var(--ui-ink,#95a78a);margin:8px 0 10px}.paired-result-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;padding:12px 8px;border:0;border-bottom:1px solid var(--ui-line,#e8eee3);border-radius:0;background:var(--ui-surface,#fff);text-align:left}.paired-result-row>image{flex:none;width:20px;height:20px;opacity:.7}.paired-result-row>view{flex:1;min-width:0}.paired-result-row>view>text{display:block;font-size:11px;line-height:1.8;color:var(--ui-ink,#769566);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.paired-result-row>view>text+text{font-size:10px;color:var(--ui-ink,#9dae91)}.paired-result-row>text{flex:none;font-size:10px;color:var(--ui-ink,#87a174)}.paired-result-row.paired-current{background:var(--ui-surface,#f6fbf1);border-radius:10px}.paired-results .media-section-head{margin-bottom:4px}
 
 @import "../../styles/close-control.wxss";
+
+/* 0.4.43: camera controls use their own dark surfaces, even over a bright feed. */
+.ui-dark .live-mode .segments {background:rgba(16,34,25,.96);border-color:var(--ui-control-border)}
+.ui-dark .live-mode .segments>button {color:var(--ui-muted)}
+.ui-dark .live-mode .segments>button.on {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .mode-advice {background:var(--ui-raised);color:var(--ui-ink);border-color:var(--ui-control-border)}
+.ui-dark .media-return-actions>button,.ui-dark .media-review .candidate-info,
+.ui-dark .media-review .reanalyse-current {background:var(--ui-control);color:var(--ui-accent);border-color:var(--ui-control-border)}
+.ui-dark .media-return-actions image,.ui-dark .audio-player-label>image {filter:brightness(0) invert(1);opacity:.9}
+.ui-dark .media-review .review-checked {background:var(--ui-accent);border-color:var(--ui-accent)}
+.ui-dark .media-review .review-checked>image {filter:brightness(0)}
+.ui-dark .evidence-item.evidence-selected {border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.ui-dark .clue-handle,.ui-dark .pause-button,.ui-dark .mode-caption {
+  background:var(--ui-glass);color:var(--ui-ink);border-color:var(--ui-control-border);
+}
+.ui-dark .clue-handle-title {color:var(--ui-ink)}
+.ui-dark .clue-handle-status {color:var(--ui-muted)}
+.ui-dark .control-chevron {border-color:var(--ui-muted)}
+.ui-dark .clue-tabs>button.on {background:var(--ui-accent);color:var(--ui-accent-ink)}
+.camera-overlay.ui-dark .clue-panel {background:var(--ui-glass);border-color:var(--ui-control-border)}
+.camera-overlay.ui-dark.capture-split .capture-console,
+.camera-overlay.ui-dark.capture-split .capture-footer {background:var(--ui-surface);border-color:var(--ui-line)}
+.ui-dark .clue-tabs>.on .ui-glyph {filter:brightness(0)}
+.camera-overlay.ui-dark.capture-split .capture-icon {filter:brightness(0) invert(1)}

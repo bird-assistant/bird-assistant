@@ -229,3 +229,6 @@
 
 /* Selection belongs to the glyph, including the brief tap feedback. */
 .field-feed .post-action-hover {background:transparent}
+
+.forum-messages{position:relative}
+.forum-message-dot{position:absolute;left:calc(50% + 4px);top:calc(50% - 12px);width:7px;height:7px;border-radius:50%;background:#d7524b;box-shadow:0 0 0 1.5px var(--ui-surface,#fffef9);pointer-events:none}

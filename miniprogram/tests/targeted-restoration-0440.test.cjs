@@ -43,7 +43,7 @@ const responses=(path)=>path.endsWith('/checkins')?Promise.reject(new Error('old
 test('attention reads coalesce, retain muted-conversation preferences and acknowledge only viewed activity',async t=>{
  const calls=[],env=attention(t,async path=>{calls.push(path);if(path.endsWith('/inbox'))return{items:[{peer:'quiet',unread:5}]};if(path.endsWith('/activity'))return{items:[{id:'reply-1'}]};return responses(path);});
  require('../.test-build/services/social-local.js').saveConversationPrefs('me','chat','quiet',{quiet:true});const a=env.service.refreshAttention(),b=env.service.refreshAttention();assert.equal(a,b);await a;
- assert.equal(calls.length,5);assert.equal(env.service.attentionSnapshot().messages,false);assert.equal(env.service.attentionSnapshot().activity,true);assert.equal(env.service.attentionSnapshot().checkIn,true);await env.service.refreshAttention();assert.equal(calls.length,5);
+ assert.equal(calls.length,6);assert.equal(env.service.attentionSnapshot().messages,false);assert.equal(env.service.attentionSnapshot().activity,true);assert.equal(env.service.attentionSnapshot().checkIn,true);await env.service.refreshAttention();assert.equal(calls.length,6);
  env.service.acknowledgeActivity('other',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,true);env.service.acknowledgeActivity('me',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,false);
  env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().activity,false);
 });
@@ -51,5 +51,19 @@ test('a missing groups endpoint cannot hide a new direct message or friend reque
  const env=attention(t,async path=>{if(path.endsWith('/groups'))throw new Error('unavailable');if(path.endsWith('/inbox'))return{items:[{peer:'bird',unread:1}]};if(path.endsWith('/friends'))return{items:[{id:'friend',relationship:'incoming'}]};return responses(path);});await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().messages,true);assert.equal(env.service.attentionSnapshot().requests,true);
 });
 test('a late attention response from the previous account cannot repopulate the next account dot',async t=>{
- let release;const env=attention(t,path=>path.endsWith('/inbox')?new Promise(resolve=>release=resolve):responses(path));const work=env.service.refreshAttention();await new Promise(setImmediate);env.logout();await env.service.refreshAttention();release({items:[{peer:'secret',unread:20}]});await work;assert.deepEqual(env.service.attentionSnapshot(),{messages:false,requests:false,activity:false,checkIn:false,any:false});
+ let release;const env=attention(t,path=>path.endsWith('/inbox')?new Promise(resolve=>release=resolve):responses(path));const work=env.service.refreshAttention();await new Promise(setImmediate);env.logout();await env.service.refreshAttention();release({items:[{peer:'secret',unread:20}]});await work;assert.deepEqual(env.service.attentionSnapshot(),{posts:false,messages:false,requests:false,activity:false,checkIn:false,any:false});
+});
+
+test('viewing the latest posts clears only those posts and preserves an unread chat',async t=>{
+ let posts=[{id:'new-post'}];const env=attention(t,async path=>path.endsWith('/posts')?{items:posts}:path.endsWith('/inbox')?{items:[{peer:'bird',unread:1}]}:responses(path));
+ await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().posts,true);assert.equal(env.service.attentionSnapshot().messages,true);
+ await env.service.acknowledgePosts(posts);assert.equal(env.service.attentionSnapshot().posts,false);assert.equal(env.service.attentionSnapshot().messages,true);
+ posts=[{id:'newer-post'},{id:'new-post'}];env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().posts,true);
+ await env.service.acknowledgePosts([{id:'new-post'}]);assert.equal(env.service.attentionSnapshot().posts,true);
+ env.setAccount('other');await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().posts,true,'post receipts belong to their account');
+});
+test('late forum acknowledgements cannot clear the next account and an outage retains the post dot',async t=>{
+ let fail=false;const env=attention(t,async path=>{if(path.endsWith('/posts')){if(fail)throw Error('offline');return{items:[{id:'unread'}]};}return responses(path);});
+ await env.service.refreshAttention();fail=true;env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().posts,true);
+ let release;t.mock.method(require('../.test-build/services/birder-identity.js'),'readIdentity',()=>new Promise(resolve=>release=resolve));const pending=env.service.acknowledgePosts([{id:'unread'}]);env.logout();release({id:'me',profile:{nickname:'me'}});await pending;assert.equal(env.service.attentionSnapshot().posts,false);assert.equal(wx.getStorageSync('bird-assistant.posts-seen.v1.me'),'','a stale receipt is never written');
 });

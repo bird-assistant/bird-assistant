@@ -7,6 +7,8 @@ from PIL import Image
 from pydantic import Field
 
 from bird_business.chat_cards import history_line, same_card, save_card
+from bird_business.chat_metadata import FEATURES as CHAT_FEATURES
+from bird_business.chat_metadata import same_reply, save_reply
 from bird_business.chat_push import cancel_waiting, enqueue_reminders
 from bird_business.community import DB, ROOT, Member, conflict, limited
 from bird_business.community_models import Input, Key, Message
@@ -111,7 +113,7 @@ def rooms(database: DB, owner: Member):
                     "SELECT count(*) FROM group_members WHERE room=? AND state='joined'", (item["id"],)
                 ).fetchone()[0]
                 item["lastMessage"] = (
-                    {**history_line(db, last), "nickname": member_card(db, last["sender"])["nickname"]}
+                    {**history_line(db, last, owner), "nickname": member_card(db, last["sender"])["nickname"]}
                     if last
                     else None
                 )
@@ -149,6 +151,11 @@ def join_or_leave(
                 (stamp, stamp, room, owner),
             )
         elif action == "disband" and group["owner"] == owner:
+            for table in ("chat_replies", "chat_reactions"):
+                db.execute(
+                    f"DELETE FROM {table} WHERE message IN (SELECT id FROM group_messages WHERE room=?)",
+                    (room,),
+                )
             db.execute(
                 "DELETE FROM chat_cards WHERE message IN (SELECT id FROM group_messages WHERE room=?)",
                 (room,),
@@ -190,10 +197,11 @@ def history(room: str, database: DB, owner: Member, before: str = ""):
         members = db.execute("SELECT member FROM group_members WHERE room=? AND state='joined'", (room,))
         return {
             **dict(group),
+            "features": CHAT_FEATURES,
             "canEditAvatar": group["owner"] == owner,
             "members": [member_card(db, row[0]) for row in members],
             "items": [
-                {**history_line(db, row), "nickname": member_card(db, row["sender"])["nickname"]}
+                {**history_line(db, row, owner), "nickname": member_card(db, row["sender"])["nickname"]}
                 for row in reversed(rows)
             ],
         }
@@ -218,7 +226,12 @@ def send(room: str, body: Message, database: DB, owner: Member):
             "SELECT * FROM group_messages WHERE sender=? AND ref=?", (owner, body.reference)
         ).fetchone()
         if old:
-            if old["room"] != room or old["body"] != body.body or not same_card(db, old["id"], body.card):
+            if (
+                old["room"] != room
+                or old["body"] != body.body
+                or not same_card(db, old["id"], body.card)
+                or not same_reply(db, old["id"], body.replyTo)
+            ):
                 raise conflict()
             return {"id": old["id"]}
         limited(db, "group_messages", "sender", owner, 120)
@@ -228,6 +241,7 @@ def send(room: str, body: Message, database: DB, owner: Member):
             (key, room, owner, body.body, now(), body.reference),
         )
         save_card(db, key, owner, body.card)
+        save_reply(db, key, body.replyTo, owner, "group", room)
         enqueue_reminders(db, key, "group", owner, room)
         return {"id": key}
 

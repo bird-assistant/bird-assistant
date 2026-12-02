@@ -191,6 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
+        "writingPolicyVersion": 2,
         "configured": True,
         "textModel": "qwen-plus",
         "imageModel": "qwen3-vl-plus",
@@ -414,3 +415,58 @@ def test_photo_journal_prompt_keeps_existing_text_and_picture_ids_with_plain_lan
     monkeypatch.setattr(writing, "build_opener", lambda *_: Transport())
     writing.generate(BusinessSettings(qwen_api_key="offline-test"), requested, ["fixture-copy"])
     assert len(calls) == 1
+
+
+def test_text_only_prompt_preserves_unknowns_and_does_not_claim_photo_evidence(monkeypatch):
+    import json
+
+    from bird_business import writing
+
+    original = "看到一只鸟停在树枝上，鸟种不确定。请整理成自然的一句话，不添加观察细节。"
+    expected = {
+        "title": "树枝上的鸟",
+        "body": "一只鸟停在树枝上，暂时无法确定种类。",
+        "design": {"style": "nature", "variant": 1},
+    }
+    calls = []
+
+    class Transport:
+        def open(self, request, timeout):
+            payload = json.loads(request.data)
+            calls.append(payload)
+            assert payload["model"] == "qwen-plus"
+            assert payload["messages"][0]["role"] == "system"
+            policy = payload["messages"][0]["content"]
+            assert "本次没有关联照片" in policy and "未鸣叫" in policy
+            content = payload["messages"][1]["content"]
+            assert len(content) == 1 and content[0]["type"] == "text"
+            evidence = json.loads(content[0]["text"])
+            assert evidence["evidenceMode"] == "text_only"
+            assert evidence["prompt"] == original and evidence["selectedPictures"] == []
+            return BytesIO(
+                json.dumps(
+                    {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(expected)}}]}
+                ).encode()
+            )
+
+    monkeypatch.setattr(writing, "build_opener", lambda *_: Transport())
+    result = writing.generate(
+        BusinessSettings(qwen_api_key="offline-test"),
+        writing.Brief.model_validate(brief(prompt=original, purpose="论坛草稿")),
+        [],
+    )
+    assert result == expected and len(calls) == 1
+
+
+@pytest.mark.parametrize("caption_length,accepted", [(20, True), (21, False)])
+def test_photo_journal_caption_budget_is_enforced_before_returning_preview(setup, caption_length, accepted):
+    client, app, _, _ = setup
+    app.state.writing_upstream = lambda *_: {
+        "title": "树枝上的鸟",
+        "body": "鸟停在树枝上。",
+        "design": {"style": "nature", "variant": 1},
+        "captions": [{"id": "p-1", "text": "字" * caption_length}],
+    }
+    response = client.post("/api/v1/journal/suggestions", json=brief(purpose="照片手帐", images=[picture()]))
+    assert response.status_code == (200 if accepted else 502)
+    assert app.state.community.db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0

@@ -1,6 +1,7 @@
 import json
 
-from bird_business.community_store import blocked, encode, missing, one
+from bird_business.chat_metadata import message_access, reaction_summary, reply_summary
+from bird_business.community_store import encode, one
 
 
 def card_request(card):
@@ -21,8 +22,14 @@ def save_card(db, message, owner, card):
         display = {"title": card.title}
     elif card.kind == "location":
         display = {"title": "地图位置", "latitude": card.latitude, "longitude": card.longitude}
-    elif card.kind == "post":
-        one(db, "SELECT id FROM publications WHERE id=? AND channel='post' AND status='approved'", card.id)
+    elif card.kind in {"post", "publication"}:
+        one(
+            db,
+            "SELECT id FROM publications WHERE id=? AND status='approved' "
+            "AND (?='publication' OR channel='post')",
+            card.id,
+            card.kind,
+        )
         display = {"title": "社区讨论帖", "id": card.id}
     else:
         payload = json.loads(
@@ -41,7 +48,7 @@ def save_card(db, message, owner, card):
     )
 
 
-def history_line(db, row):
+def history_line(db, row, owner=None):
     line = dict(row)
     system = db.execute("SELECT kind FROM group_events WHERE message=?", (row["id"],)).fetchone()
     if system:
@@ -49,36 +56,44 @@ def history_line(db, row):
     card = db.execute("SELECT display FROM chat_cards WHERE message=?", (row["id"],)).fetchone()
     if card:
         display = json.loads(card[0])
-        if display["kind"] == "post":
+        if display["kind"] in {"post", "publication"}:
             post = db.execute(
-                "SELECT display FROM publications WHERE id=? AND status='approved'", (display["id"],)
+                "SELECT display,channel FROM publications WHERE id=? AND status='approved'", (display["id"],)
             ).fetchone()
             display["available"] = bool(post)
             display["title"] = (
                 (json.loads(post[0]).get("title") or "社区讨论帖") if post else "讨论帖已不可见"
             )
+            details = json.loads(post[0]) if post else {}
+            display["hasPhoto"] = bool(details.get("media") or details.get("gallery"))
+            display["contentType"] = (
+                "discovery"
+                if post and post["channel"] == "map"
+                else "journal"
+                if details.get("gallery")
+                and all(image.get("kind") == "journal" for image in details["gallery"])
+                else "post"
+            )
         line["card"] = display
+    if owner:
+        quote = reply_summary(db, row["id"], owner)
+        if quote:
+            line["reply"] = quote
+        line["reactions"] = reaction_summary(db, row["id"], owner)
     return line
 
 
 def shared_photo(db, message, owner):
-    if message.startswith("msg_"):
-        row = one(
-            db, "SELECT sender,recipient FROM messages WHERE id=? AND ? IN (sender,recipient)", message, owner
+    row = message_access(db, message, owner)
+    card = one(db, "SELECT display FROM chat_cards WHERE message=?", message)
+    display = json.loads(card[0])
+    if display["kind"] in {"post", "publication"}:
+        post = one(
+            db, "SELECT owner,display FROM publications WHERE id=? AND status='approved'", display["id"]
         )
-        peer = row["recipient"] if row["sender"] == owner else row["sender"]
-        if blocked(db, owner, peer):
-            raise missing()
-    else:
-        row = one(
-            db,
-            "SELECT m.sender FROM group_messages m JOIN group_members g ON g.room=m.room "
-            "WHERE m.id=? AND g.member=? AND g.state='joined' AND m.created>=g.joined",
-            message,
-            owner,
-        )
-        if blocked(db, owner, row["sender"]):
-            raise missing()
+        details = json.loads(post["display"])
+        media = (details.get("gallery") or [{"media": details.get("media")}])[0].get("media")
+        return one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", media, post["owner"])[0]
     return one(
         db,
         "SELECT p.jpeg FROM photos p JOIN chat_cards c ON c.media=p.id WHERE c.message=? AND p.owner=?",

@@ -124,7 +124,7 @@ class JournalCard(Input):
 
 
 class ReferenceCard(Input):
-    kind: Literal["observation", "post"]
+    kind: Literal["observation", "post", "publication"]
     id: Key
 
 
@@ -138,6 +138,11 @@ class Message(Input):
     body: Text
     reference: Key
     card: Annotated[JournalCard | ReferenceCard | LocationCard, Field(discriminator="kind")] | None = None
+    replyTo: Key | None = None
+
+
+class MessageReaction(Input):
+    emoji: Literal["like", "love", "laugh", "wow", "sad", "bird"]
 
 
 class Report(Input):

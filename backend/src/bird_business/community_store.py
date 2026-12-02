@@ -109,6 +109,9 @@ CREATE TABLE IF NOT EXISTS group_messages(id TEXT PRIMARY KEY,room TEXT NOT NULL
 CREATE INDEX IF NOT EXISTS group_history ON group_messages(room,created);
 CREATE TABLE IF NOT EXISTS chat_cards(message TEXT PRIMARY KEY, request TEXT NOT NULL,
  display TEXT NOT NULL, media TEXT);
+CREATE TABLE IF NOT EXISTS chat_replies(message TEXT PRIMARY KEY,target TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_reactions(message TEXT NOT NULL,owner TEXT NOT NULL,
+ emoji TEXT NOT NULL,created TEXT NOT NULL,PRIMARY KEY(message,owner));
 CREATE TABLE IF NOT EXISTS chat_subscriptions(owner TEXT,kind TEXT,target TEXT,openid TEXT NOT NULL,
  template TEXT NOT NULL,environment TEXT NOT NULL,PRIMARY KEY(owner,kind,target));
 CREATE INDEX IF NOT EXISTS subscribed_chat ON chat_subscriptions(kind,target);

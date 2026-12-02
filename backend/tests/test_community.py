@@ -61,6 +61,10 @@ def test_recorded_library_requires_enabled_species_and_public_records(field):
 def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(field):
     client, (author, reader, _), staff, _store = field
     assert client.get(ROOT + "/capabilities").json() == {
+        "messageReplies": 1,
+        "messageReactions": 1,
+        "chatThumbnails": 1,
+        "typedForwardCards": 2,
         "mapSelectedLocation": 1,
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,

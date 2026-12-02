@@ -12,6 +12,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from bird_business.bird_polls import poll_summary, resolve_poll, retract_vote, vote
 from bird_business.chat_cards import history_line, same_card, save_card, shared_photo
+from bird_business.chat_metadata import FEATURES as CHAT_FEATURES
+from bird_business.chat_metadata import same_reply, save_reply, set_reaction
 from bird_business.chat_push import enqueue_reminders, muted
 from bird_business.community_geo import display_point
 from bird_business.community_models import (
@@ -21,6 +23,7 @@ from bird_business.community_models import (
     BirdChoice,
     Decision,
     Message,
+    MessageReaction,
     Preview,
     Reply,
     Report,
@@ -399,6 +402,7 @@ def private_photo(record: str, database: DB, owner: Member):
 @router.get(ROOT + "/capabilities")
 def publication_capabilities():
     return {
+        **CHAT_FEATURES,
         "mapSelectedLocation": 1,
         "dailyCheckIn": 1,
         "groupMessagePreview": 1,
@@ -1137,7 +1141,7 @@ def inbox(database: DB, owner: Member):
         return {
             "items": [
                 {
-                    **history_line(db, row),
+                    **history_line(db, row, owner),
                     "profile": member_card(db, row["peer"]),
                     "relationship": relationship(db, owner, row["peer"]),
                     "muted": muted(db, owner, "chat", row["peer"]),
@@ -1172,7 +1176,7 @@ def messages(peer: str, database: DB, owner: Member, before: str = ""):
             "(sender=? AND recipient=?)) AND (?='' OR created<?) ORDER BY created DESC LIMIT 60",
             (peer, owner, owner, peer, before, before),
         ).fetchall()
-        return {"items": [history_line(db, row) for row in reversed(rows)]}
+        return {"items": [history_line(db, row, owner) for row in reversed(rows)], "features": CHAT_FEATURES}
 
 
 @router.get(ROOT + "/chat-media/{message}")
@@ -1183,6 +1187,34 @@ def chat_photo(message: str, database: DB, owner: Member):
             media_type="image/jpeg",
             headers={"Cache-Control": "private, no-store"},
         )
+
+
+@router.get(ROOT + "/chat-media/{message}/thumbnail")
+def chat_thumbnail(message: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        data = shared_photo(db, message, owner)
+        try:
+            with Image.open(BytesIO(data)) as original:
+                image = ImageOps.fit(ImageOps.exif_transpose(original).convert("RGB"), (256, 256))
+                output = BytesIO()
+                image.save(output, "JPEG", quality=86, optimize=True)
+        except (UnidentifiedImageError, OSError, ValueError) as error:
+            raise missing() from error
+        return Response(
+            output.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "private, no-store"}
+        )
+
+
+@router.put(ROOT + "/chat-messages/{message}/reaction")
+def react_message(message: str, body: MessageReaction, database: DB, owner: Member):
+    with database.transaction() as db:
+        return set_reaction(db, message, owner, body.emoji)
+
+
+@router.delete(ROOT + "/chat-messages/{message}/reaction")
+def unreact_message(message: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        return set_reaction(db, message, owner, None)
 
 
 @router.post(ROOT + "/messages/{peer}", status_code=201)
@@ -1205,6 +1237,7 @@ def send(peer: str, body: Message, database: DB, owner: Member):
                 previous["recipient"] != peer
                 or previous["body"] != body.body
                 or not same_card(db, previous["id"], body.card)
+                or not same_reply(db, previous["id"], body.replyTo)
             ):
                 raise conflict()
             return {"id": previous["id"]}
@@ -1217,6 +1250,7 @@ def send(peer: str, body: Message, database: DB, owner: Member):
             "INSERT INTO messages VALUES(?,?,?,?,?,?)", (key, owner, peer, body.body, now(), body.reference)
         )
         save_card(db, key, owner, body.card)
+        save_reply(db, key, body.replyTo, owner, "chat", peer)
         enqueue_reminders(db, key, "chat", owner, peer)
         return {"id": key}
 
@@ -1338,6 +1372,8 @@ def decide_report(db, record, status, staff):
             chats = "messages" if record.startswith("msg_") else "group_messages"
             db.execute(f"UPDATE {chats} SET body=? WHERE id=?", ("[该消息已被管理员移除]", record))
             db.execute("DELETE FROM chat_cards WHERE message=?", (record,))
+            db.execute("DELETE FROM chat_replies WHERE message=?", (record,))
+            db.execute("DELETE FROM chat_reactions WHERE message=?", (record,))
             db.execute("DELETE FROM chat_deliveries WHERE message=?", (record,))
         else:
             db.execute(

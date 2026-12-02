@@ -13,6 +13,7 @@ from bird_business.community import DB, Member, limited, species_name, taxon
 from bird_business.community_geo import distance_km as distance
 from bird_business.community_store import now
 from bird_business.trip_advice import BEIJING
+from bird_business.trip_diagnostics import DIAGNOSTICS_VERSION, trip_stage
 from bird_business.trip_evidence import TripEvidence
 from bird_business.trip_harness import VERSION, Answer, Brief, dump, run_harness
 from bird_business.trip_parks import park_points
@@ -170,7 +171,8 @@ def reserve(db, owner, body, current, settings):
 
 
 def collect(database, body, history, current, start):
-    point = {"latitude": round(body.latitude, 1), "longitude": round(body.longitude, 1)}
+    # Private origin drives distance/radius calculations; model context stays coarse.
+    point = {"latitude": body.latitude, "longitude": body.longitude}
     with database.transaction() as db:
         targets = requested_taxa(db, body, history)
         target_names = {bird["id"]: species_name(bird) for bird in targets}
@@ -214,7 +216,7 @@ def collect(database, body, history, current, start):
         "start": start.isoformat(),
         "hours": body.hours,
         "radiusKm": body.radius,
-        "areaGCJ02": point,
+        "areaGCJ02": {key: round(value, 1) for key, value in point.items()},
         "protectedSpecies": protected,
     }
     return context, evidence
@@ -259,6 +261,8 @@ def trip_capabilities(request: Request, response: Response, owner: Member):
         "configured": bool(settings.trip_api_key.get_secret_value()),
         "model": settings.trip_model,
         "budgetedLookups": 1,
+        "diagnosticsVersion": DIAGNOSTICS_VERSION,
+        "privateOriginPrecision": 1,
         "ranges": [10, 30, 50, 80],
     }
 
@@ -283,13 +287,15 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
             metrics.trip_runs.labels("cached").inc()
             return cached
         deadline = monotonic() + 48
-        context, evidence = collect(database, body, history, current, start)
+        request_id = getattr(request.state, "request_id", None)
+        with trip_stage(request_id, "collect"):
+            context, evidence = collect(database, body, history, current, start)
         engine, model = "public-records", "公开地图鸟讯检索"
         trace = {"version": VERSION, "calls": 0, "tools": 0, "tokens": 0, "lookupTimedOut": False}
         if context["focus"] and not evidence.sites:
             answer = records_answer(context, evidence)
         else:
-            answer, trace = run_harness(settings, context, history, evidence, deadline)
+            answer, trace = run_harness(settings, context, history, evidence, deadline, request_id=request_id)
             if evidence.addresses_targets(answer):
                 engine, model = "dashscope", settings.trip_model
             else:

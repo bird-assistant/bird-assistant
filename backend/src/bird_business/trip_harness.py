@@ -6,10 +6,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from bird_business.trip_diagnostics import trip_stage
 from bird_common.errors import ServiceError
 
 ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-VERSION = "trip-cloud-v4"
+VERSION = "trip-cloud-v5"
 SYSTEM = """你是羽迹的中文观鸟出行顾问。直接回答用户的问题，结合时段、同行者、天气和目标鸟种给出备选。
 当本轮 targetCoverage 有目标时，正文和 brief.headline 要点名目标鸟种。只围绕所选鸟种安排观察，
 逐种参考 hasRecords。明确指出缺少公开记录的目标，不以其他鸟种替代。当前目标优先于历史对话。
@@ -128,11 +129,13 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def run_harness(settings, context, history, evidence, deadline, chat=None):
+def run_harness(settings, context, history, evidence, deadline, chat=None, *, request_id=None):
     chat = chat or cloud_chat
+    with trip_stage(request_id, "initial_evidence"):
+        initial = evidence.initial()
     messages = [
         *history,
-        {"role": "user", "content": dump({"request": context, "evidence": evidence.initial()})},
+        {"role": "user", "content": dump({"request": context, "evidence": initial})},
     ]
     tool_count = 0
     tokens = 0
@@ -142,7 +145,8 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
     for step in range(4):
         remaining = deadline - monotonic()
         if remaining < 1:
-            raise ServiceError("TRIP_TIMEOUT", "出行咨询超时，请重试", 504)
+            with trip_stage(request_id, "deadline", call=step + 1):
+                raise ServiceError("TRIP_TIMEOUT", "出行咨询超时，请重试", 504)
         # Keep time for a grounded final answer after an optional lookup round.
         allow_tools = step < 2 and tool_count < 4 and not finalizing and remaining >= 27
         if allow_tools:
@@ -161,7 +165,9 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
         current_messages = [{"role": "system", "content": SYSTEM + "\n" + instruction}, *messages]
         budget = min(20, remaining - 19) if allow_tools else min(remaining, 32)
         try:
-            message = chat(settings, {"messages": current_messages, **options}, budget)
+            phase = "lookup" if allow_tools else "final" if final_attempts == 1 else "repair"
+            with trip_stage(request_id, phase, call=step + 1, budget_seconds=budget):
+                message = chat(settings, {"messages": current_messages, **options}, budget)
         except ServiceError as error:
             if error.code != "TRIP_TIMEOUT" or not allow_tools or deadline - monotonic() < 8:
                 raise
@@ -194,11 +200,11 @@ def run_harness(settings, context, history, evidence, deadline, chat=None):
                     clean_calls.append(
                         {"id": call_id, "type": "function", "function": {"name": name, "arguments": args}}
                     )
-                    result = (
-                        evidence.call(name, args)
-                        if deadline - monotonic() >= 14
-                        else {"error": "补充查询时间不足，请仅依据已有证据，不推测缺失资料"}
-                    )
+                    if deadline - monotonic() >= 14:
+                        with trip_stage(request_id, "tool", call=step + 1, tool=name):
+                            result = evidence.call(name, args)
+                    else:
+                        result = {"error": "补充查询时间不足，请仅依据已有证据，不推测缺失资料"}
                 except (TypeError, KeyError, ValueError):
                     raise ServiceError("TRIP_OUTPUT", "云端模型工具请求格式错误", 502) from None
                 replies.append({"role": "tool", "tool_call_id": call_id, "content": dump(result)})

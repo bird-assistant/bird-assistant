@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
+from bird_business.bird_finder import router as bird_finder_router
 from bird_business.chat_push import ChatPush, configured
 from bird_business.checkins import router as checkins_router
 from bird_business.community import router as community_router
@@ -87,6 +88,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(community_router)
     service.include_router(guide_router)
     service.include_router(trip_router)
+    service.include_router(bird_finder_router)
     service.include_router(social_router)
     service.include_router(profile_cover_router)
     service.include_router(checkins_router)

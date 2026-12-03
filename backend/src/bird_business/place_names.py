@@ -2,6 +2,12 @@
 
 NAMES = {
     "beijing": "北京",
+    "haidian": "海淀区",
+    "haidian district": "海淀区",
+    "hai dian district": "海淀区",
+    "summer palace": "颐和园",
+    "yuanmingyuan": "圆明园",
+    "tsinghua university": "清华大学",
     "tianjin": "天津",
     "shanghai": "上海",
     "chongqing": "重庆",
@@ -48,3 +54,16 @@ NAMES = {
 
 def chinese_place(value):
     return NAMES.get(value.strip().lower(), value)
+
+
+def public_locality(record):
+    """Use the source's openly published locality labels without refining coordinates."""
+    values = []
+    for field in ("stateProvince", "municipality", "county", "locality"):
+        value = record.get(field)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        value = chinese_place(value.strip()[:120])
+        if value not in values:
+            values.append(value)
+    return " · ".join(values) or "公开区域"

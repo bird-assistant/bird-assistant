@@ -238,6 +238,7 @@ def species_places(
         ).fetchone()
         rows = db.execute(
             "SELECT lat,lon,count(*) n,max(day) latest,min(json_extract(display,'$.placeName')) label,"
+            "json_group_array(DISTINCT json_extract(display,'$.placeName')) labels,"
             " distance_km(lat,lon,:latitude,:longitude) km"
             + filters
             + " ORDER BY "
@@ -253,6 +254,9 @@ def species_places(
                 {
                     "id": f"{row['lat']},{row['lon']}",
                     "placeName": row["label"],
+                    "placeNames": [
+                        name for name in json.loads(row["labels"]) if isinstance(name, str) and name
+                    ][:8],
                     "latest": row["latest"],
                     "km": round(row["km"], 1) if row["km"] is not None else None,
                     "records": row["n"],

@@ -9,6 +9,7 @@ from bird_business.community_geo import display_point
 from bird_business.community_store import CommunityStore, encode, now
 from bird_business.config import BusinessSettings
 from bird_business.field_guide import media_candidate
+from bird_business.place_names import public_locality
 
 DATASET = "50c9509d-22c7-4a22-a47d-8c48425ef4a7"
 DATASETS = {DATASET: "iNaturalist", "6ff8b3b0-ef0f-4f79-a310-5a5615c6aa0b": "Birda"}
@@ -79,7 +80,7 @@ def snapshot(store: CommunityStore, rows: list[dict]) -> int:
                 publicName=source,
                 displayLocation=point,
                 coordinateSystem="GCJ-02",
-                placeName=record.get("stateProvince") or "公开区域",
+                placeName=public_locality(record),
                 media=None,
                 camera={},
             )
@@ -141,6 +142,9 @@ def collect_rows(dataset):
         "recordedBy",
         "modified",
         "stateProvince",
+        "municipality",
+        "county",
+        "locality",
     ]
     while True:
         page = fetch_page(dataset, offset)

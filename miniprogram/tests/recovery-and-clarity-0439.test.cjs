@@ -10,7 +10,7 @@ function environment(){
  getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24,safeArea:{bottom:820}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),nextTick:fn=>fn(),canIUse:()=>false,setNavigationBarTitle(){},pageScrollTo(){},showToast(){},hideKeyboard(){}};
  return {saved,files,deleted,fileSystem};
 }
-function host(name,component=false){let d;global[component?'Component':'Page']=value=>d=value;const path=require.resolve('../.test-build/'+name+'/index.js');delete require.cache[path];require(path);const patches=[],p={data:{...Object.fromEntries(Object.entries(d.properties||{}).map(([key,v])=>[key,v.value])),...structuredClone(d.data)},events:[],setData(value,done){patches.push(value);Object.assign(this.data,value);done?.();},triggerEvent(...value){this.events.push(value);}};for(const[k,v]of Object.entries(component?d.methods:d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return {p:component?p:registerPage(p),d,patches};}
+function host(name,component=false){let d;global[component?'Component':'Page']=value=>d=value;const path=require.resolve('../.test-build/'+(name==='pages/journal'?'journal/editor':name)+'/index.js');delete require.cache[path];require(path);const patches=[],p={data:{...Object.fromEntries(Object.entries(d.properties||{}).map(([key,v])=>[key,v.value])),...structuredClone(d.data)},events:[],setData(value,done){patches.push(value);Object.assign(this.data,value);done?.();},triggerEvent(...value){this.events.push(value);}};for(const[k,v]of Object.entries(component?d.methods:d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return {p:component?p:registerPage(p),d,patches};}
 const tap=(key,value)=>({currentTarget:{dataset:{[key]:value}}});
 
 test('close and member buttons have no ancestor that captures touchstart as a sheet drag',()=>{
@@ -23,7 +23,7 @@ test('close and member buttons have no ancestor that captures touchstart as a sh
 
 test('choice/calendar close dispatches, page close handlers and group Members remain operable',()=>{
  environment();for(const component of ['choice-sheet','date-calendar','color-picker']){const {p}=host('components/'+component,true);p.data.open=true;p.close();assert.equal(p.events.at(-1)[0],'close');}
- const {p}=host('pages/journal');for(const [flag,method] of [['libraryToolsOpen','closeLibraryTools'],['calendarOpen','closeCalendar'],['shareOpen','closeShare'],['layersOpen','closeLayers'],['templateOpen','closeTemplates']]){p.data[flag]=true;p[method]();assert.equal(p.data[flag],false,method);}
+ const {p}=host('journal/editor');for(const [flag,method] of [['libraryToolsOpen','closeLibraryTools'],['calendarOpen','closeCalendar'],['shareOpen','closeShare'],['layersOpen','closeLayers'],['templateOpen','closeTemplates']]){p.data[flag]=true;p[method]();assert.equal(p.data[flag],false,method);}
  const social=host('field/social').p;social.data.settingsOpen=true;social.selectSettingsTab(tap('tab','members'));assert.equal(social.data.groupSettingsTab,'members');social.closeSettings();assert.equal(social.data.settingsOpen,false);
  const forum=host('pages/community').p;forum.data.journalPicker=true;forum.data.busy=true;const generation=forum._composeGeneration;forum.closeJournals();assert.equal(forum.data.journalPicker,false);assert.equal(forum.data.busy,false);assert.ok(forum._composeGeneration>generation);
 });

@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "找鸟线索",
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "species-search": "/components/species-search/index"
+  }
+}

@@ -1,6 +1,9 @@
+import {clearJournalRecovery} from './journal-recovery';
+import {isJournalQuotaError,reclaimJournalOutputs} from './journal-output-storage';
 import {commitProtectedData} from './protected-local-data';
 import {JournalDocument,JournalEditHistory,Snapshot,journalContent,readJournals,validJournal} from './journal-model';
 import {updateJournalShelf,removeJournalShelf} from './journal-shelf';
+import {notifyJournalChanges} from './journal-events';
 
 export const JOURNAL_EDIT_LIMIT=20;
 export const JOURNAL_HISTORY_BYTES=350000;
@@ -43,14 +46,22 @@ export function saveJournalState(document:JournalDocument,history:JournalEditHis
     const state=item.editHistory!;let previous=bytes(state);
     while(excess>0&&(state.past.length||state.future.length)){dropFarthest(state);const next=bytes(state);excess+=next-previous;previous=next;}
   }
-  commitProtectedData({journals:items});
+  try{commitProtectedData({journals:items});}catch(error){
+    if(!isJournalQuotaError(error))throw error;
+    const keep:string[]=[];const visit=(value:unknown)=>{if(typeof value==='string')keep.push(value);else if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')Object.values(value).forEach(visit);};visit(items);
+    if(!reclaimJournalOutputs(true,keep).removed)throw error;
+    commitProtectedData({journals:items});
+  }
+  clearJournalRecovery(content.id);
   updateJournalShelf(saved);
+  notifyJournalChanges();
   try{wx.setStorageSync(LAST_JOURNAL,content.id);}catch{/* This navigation hint is independent of the saved content. */}
   return journalContent(saved);
 }
 /** Delete the document and its embedded history; media can be shared elsewhere. */
 export function deleteJournalState(id:string){
   const items=readJournals().filter(item=>item.id!==id);commitProtectedData({journals:items});
-  removeJournalShelf(id);
+  clearJournalRecovery(id);removeJournalShelf(id);
+  notifyJournalChanges();
   try{if(wx.getStorageSync(LAST_JOURNAL)===id){if(items.length)wx.setStorageSync(LAST_JOURNAL,items[0].id);else wx.removeStorageSync(LAST_JOURNAL);}}catch{}
 }

@@ -6,7 +6,7 @@ export function journalWorkspace(width:number,height:number){
   const split=w>=700&&h>=380,triple=split&&w>=1000;
   const inspectorWidth=split?Math.round(triple?Math.min(480,w/3):w/2):w;
   return {journalSplit:split,journalTriple:triple,inspectorWidth,editorPaneWidth:split?w-inspectorWidth:w,
-    journalWindowWidth:w,flowHeight:h,flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
+    journalWindowWidth:w,flowHeight:h,pickedViewportHeight:Math.round(Math.max(24,Math.min(125,(h-230)*.4))),flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
 }
 
 export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
@@ -35,8 +35,10 @@ export function journalDeckGeometry(slot:number,offset:number,pitch:number){
 
 /** Three cached bitmap nodes, with the reference's separate covers rather than joined prism walls. */
 export function journalDeckPose(slot:number,offset:number,pitch:number){
-  const {distance,x,z}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
-  return 'transform:translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
+  const {distance,x,z,perspective}=journalDeckGeometry(slot,offset,pitch),amount=Math.min(1,Math.abs(distance));
+  // A settled cover needs no 3D layer. Each moving/side cover owns the same centred projection.
+  if(distance===0)return 'transform:none;opacity:1;z-index:10';
+  return 'transform:perspective('+round2(perspective)+'px) translateX('+round2(x)+'px) translateZ('+round2(z)+'px) rotateY('+round2(distance*60)+'deg);opacity:'+round2(1-amount*.1)+';z-index:'+Math.max(1,10-Math.round(Math.abs(distance)*3));
 }
 
 /** A finite three-position window. Only interior transitions travel the window itself. */
@@ -58,11 +60,11 @@ export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
   });
 }
 
-/** Bound decoded RGBA memory as well as each edge. Old 384px previews can be upgraded in idle time. */
+/** One static cover, capped at 960 px high and under 0.7 megapixels. */
 export function journalThumbnailSize(width:number,height:number,pixelRatio:number){
-  const aspect=width>0&&height>0?width/height:.75,dpr=Math.max(1,Math.min(3,pixelRatio||1));
-  let h=Math.max(768,Math.min(1920,640*dpr)),w=h*aspect;
-  const shrink=Math.min(1,1920/Math.max(w,h),Math.sqrt(2764800/(w*h)));
+  const aspect=width>0&&height>0?width/height:.75,dpr=Math.max(1,Math.min(2,pixelRatio||1));
+  let h=Math.max(512,Math.min(960,480*dpr)),w=h*aspect;
+  const shrink=Math.min(1,960/Math.max(w,h),Math.sqrt(691200/(w*h)));
   w=Math.max(1,Math.round(w*shrink));h=Math.max(1,Math.round(h*shrink));
   return {width:w,height:h};
 }

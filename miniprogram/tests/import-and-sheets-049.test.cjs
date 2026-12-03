@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -16,7 +17,7 @@ function environment(){
     getFileSystemManager:()=>({getFileInfo:o=>o.success({size:48}),readFile:o=>{reads.push(o.filePath);const bytes=o.filePath.includes('forged')?Buffer.from('PK\x03\x04not-audio'):wav;o.success({data:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length)});}})};
   return {dialogs,reads,saved};
 }
-function page(name){let d;global.Page=value=>d=value;const path=require.resolve('../.test-build/'+name+'/index.js');delete require.cache[path];require(path);const patches=[],p={data:structuredClone(d.data),setData(value,done){patches.push(structuredClone(value));Object.assign(this.data,value);done?.();}};for(const[k,v]of Object.entries(d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return {p:registerPage(p),patches};}
+function page(name){let d;global.Page=value=>d=value;const path=require.resolve('../.test-build/'+(name==='pages/journal'?'journal/editor':name)+'/index.js');delete require.cache[path];require(path);const patches=[],p={data:structuredClone(d.data),setData(value,done){patches.push(structuredClone(value));Object.assign(this.data,value);done?.();}};for(const[k,v]of Object.entries(d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return {p:registerPage(p),patches};}
 function card(){let d;global.Component=value=>d=value;const path=require.resolve('../.test-build/components/photo-card/index.js');delete require.cache[path];require(path);const p={data:{...structuredClone(d.data),fileInfo:{title:'Device'},manualInfo:null},setData(value){Object.assign(this.data,value);}};for(const[k,v]of Object.entries(d.methods))p[k]=v.bind(p);return p;}
 
 test('audio signatures distinguish supported containers from documents and renamed content',()=>{
@@ -62,12 +63,12 @@ test('vertical scrolling and its trailing tap do not flip the card; an explicit 
 });
 test('every custom sheet keeps its close header outside the bounded scrolling body',()=>{
   let total=0;
-  for(const name of ['community','journal','home']){const markup=fs.readFileSync('miniprogram/pages/'+name+'/index.wxml','utf8'),headers=[...markup.matchAll(/class="[^"]*\bsheet-header-fixed\b[^"]*"/g)],bodies=[...markup.matchAll(/<scroll-view\b[^>]*class="[^"]*\bsheet-scroll\b[^"]*"[^>]*>([\s\S]*?)<\/scroll-view>/g)];assert.equal(headers.length,bodies.length,name);for(const body of bodies){assert.doesNotMatch(body[1],/sheet-header-fixed|aria-label="关闭/);}total+=headers.length;}
-  assert.equal(total,11);
+  for(const name of ['pages/community','pages/journal','pages/home','journal/editor']){const markup=fs.readFileSync('miniprogram/'+name+'/index.wxml','utf8'),headers=[...markup.matchAll(/class="[^"]*\bsheet-header-fixed\b[^"]*"/g)],bodies=[...markup.matchAll(/<scroll-view\b[^>]*class="[^"]*\bsheet-scroll\b[^"]*"[^>]*>([\s\S]*?)<\/scroll-view>/g)];assert.equal(headers.length,bodies.length,name);for(const body of bodies){assert.doesNotMatch(body[1],/sheet-header-fixed|aria-label="关闭/);}total+=headers.length;}
+  assert.equal(total,14);
 });
 test('post image validation preserves the existing draft and excludes unreadable selections',async()=>{
   const {dialogs}=environment(),{p}=page('pages/community');p.data.body='Keep my observation';let picker;global.wx.chooseImage=o=>picker=o;p.attach();await picker.success({tempFilePaths:['bad.pdf','bird.jpg']});assert.equal(p.data.body,'Keep my observation');assert.deepEqual(p.data.attachments.map(a=>a.path),['bird.jpg']);assert.equal(dialogs.length,1);assert.equal(p.data.picking,false);
 });
 test('journal photo validation cannot insert a late photo into a different document',async()=>{
-  environment();const {p}=page('pages/journal');p.sample();p.generate();await p.persistDraft();let picker,decode;global.wx.chooseImage=o=>picker=o;global.wx.getImageInfo=o=>decode=o;p.addPhoto();const running=picker.success({tempFilePaths:['late.jpg']});const count=p.data.doc.elements.length;p.data.doc.id='different-document';decode.success({width:20,height:20});await running;assert.equal(p.data.doc.elements.length,count);
+  environment();const {p}=page('journal/editor');p.sample();p.generate();await p.persistDraft();let picker,decode;global.wx.chooseImage=o=>picker=o;global.wx.getImageInfo=o=>decode=o;p.addPhoto();const running=picker.success({tempFilePaths:['late.jpg']});const count=p.data.doc.elements.length;p.data.doc.id='different-document';decode.success({width:20,height:20});await running;assert.equal(p.data.doc.elements.length,count);
 });

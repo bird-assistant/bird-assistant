@@ -1,3 +1,5 @@
+import {expandFloatingNote,subscribeFloatingNote} from '../../services/floating-note';
+import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {blankFieldNote,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
 import {beijingDateTime} from '../../services/observation-context';
@@ -11,14 +13,14 @@ Page({
   data:{...themeData(),split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'>&{when:string;excerpt:string;linked:string}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
-  _saveTimer:0,_visible:false,_leaveGuard:false,
-  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();},onShow(){bindTheme(this,true);this._visible=true;if(this.data.screen==='list')this.reload();},
+  _floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
+  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(this._visible&&this.data.screen==='list')this.reload();});},onShow(){bindTheme(this,true);this._visible=true;if(this.data.screen==='list')this.reload();},
   onResize(){this.resizeWorkspace();},
   resizeWorkspace(){if(typeof wx.getWindowInfo!=='function')return;const info=wx.getWindowInfo(),header=layout(true).headerHeight;
     this.setData({...workspaceLayout(info.windowWidth,info.windowHeight,header),workspaceTop:header});},
   listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.listScroll=event.detail.scrollTop;},
   onHide(){clearTimeout(this._saveTimer);this.flush();this._visible=false;},
-  onUnload(){unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
+  onUnload(){this._floatingUnsubscribe?.();unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
   guardLeaving(enabled:boolean){if(this._leaveGuard===enabled)return;this._leaveGuard=enabled;
     try{const ignore=()=>{},result=enabled?wx.enableAlertBeforeUnload?.({message:'当前笔记尚未保存，请先重试或另存一份。',fail:ignore}):wx.disableAlertBeforeUnload?.({fail:ignore});(result as unknown as {catch?:(fn:()=>void)=>void}|undefined)?.catch?.(ignore);}catch{/* Unsupported hosts still retain the editor and its explicit save error. */}
   },
@@ -31,6 +33,7 @@ Page({
   search(event:Input){this.setData({query:event.detail.value});this.reload();},
   tag(event:Tap){const tag=String(event.currentTarget.dataset.tag||'');this.setData({tag:this.data.tag===tag?'':tag});this.reload();},
   toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
+  floatNote(){expandFloatingNote(true);},
   create(){if(!this.flush())return;this.setData({screen:'edit',trash:false,query:'',tag:'',note:blankFieldNote(),dirty:false,tagText:'',saved:'尚未填写',error:'',linkedName:'',linkOpen:false});if(this.data.split)this.reload();},
   open(event:Tap){if(this.data.note?.id===event.currentTarget.dataset.id)return;if(!this.flush())return;try{const note=readFieldNotes().find(n=>n.id===event.currentTarget.dataset.id);if(!note)return;
     this.setData({screen:'edit',note,tagText:note.tags.join('，'),saved:'已保存在本机',dirty:false,error:'',linkOpen:false,
@@ -58,7 +61,7 @@ Page({
   copy(){const note=this.data.note;if(!note)return;wx.setClipboardData({data:[note.title,note.body,note.tags.length?'#'+note.tags.join(' #'):''].filter(Boolean).join('\n\n'),fail:()=>this.setData({error:'复制未完成，请重试。'})});},
   trash(){const note=this.data.note;if(!note)return;if(!this.flush())return;
     const saved=this.data.note!;if(!saved.revision){this.setData({screen:'list',note:null});this.reload();return;}
-    wx.showModal({title:saved.deletedAt?'还原这篇笔记？':'移入笔记回收站？',content:saved.deletedAt?'将恢复到我的随手记。':'可以在回收站还原。关联的观察原件会保留。',confirmText:saved.deletedAt?'还原':'移入',success:reply=>{
+    showAppModal({title:saved.deletedAt?'还原这篇笔记？':'移入笔记回收站？',content:saved.deletedAt?'将恢复到我的随手记。':'可以在回收站还原。关联的观察原件会保留。',confirmText:saved.deletedAt?'还原':'移入',success:reply=>{
       if(!reply.confirm||this.data.note?.id!==saved.id)return;try{trashFieldNote(saved.id,saved.revision,!!saved.deletedAt);this.setData({screen:'list',note:null,dirty:false});this.reload();}catch(error){this.setData({error:explain(error)});}
     }});
   }

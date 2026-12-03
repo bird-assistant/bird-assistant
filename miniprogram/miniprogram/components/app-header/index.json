@@ -1,1 +1,1 @@
-{"component":true,"usingComponents":{"profile-avatar":"/components/profile-avatar/index"}}
+{"component":true,"usingComponents":{"profile-avatar":"/components/profile-avatar/index","field-overlay":"/components/field-overlay/index"}}

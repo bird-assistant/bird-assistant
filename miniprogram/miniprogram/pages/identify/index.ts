@@ -1,3 +1,5 @@
+import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
+import {reviewTargets,targetNames} from '../../services/review-targets';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {nativeCallbacks} from '../../services/native-deadline';
 import {captureWorkspace} from '../../services/capture-workspace';
@@ -22,21 +24,21 @@ import {recognitionAvailable,recognizeWithProvider} from '../../services/recogni
 import {startAudioRecognition} from '../../services/audio-network';
 import { connectVision, photoBytes, photoTransport } from '../../services/vision-network';
 import { FrameCapacityError, reclaimFrames, storeFrame } from '../../services/frame-cache';
-import { LiveVision, LiveFrame, LiveTrack, frozenResult, overlay } from '../../services/vision-live';
-import {mediaReviewLayout,audioTime,pairedEvidence} from '../../services/media-review';
+import { LiveVision, LiveFrame, LiveTrack, frozenResult, overlay, trackLabel } from '../../services/vision-live';
+import {mediaReviewLayout,reviewPhotoFit,audioTime,pairedEvidence} from '../../services/media-review';
 import {captureTitle, reconcilePhoto, shutterReview} from '../../services/capture-review';
 import { readPhotoMetadata, historicalFields } from '../../services/photo-context';
 import {compareBirds} from '../../services/field-guide';
 import { Draft, hub, setDraft } from '../../services/community';
 
-interface Evidence extends ContextInput {resolution?:string;observationId?:string;confirmedTargets?:Array<{rank:number;species:string|null;name:string;analysis:string|null}>;included:boolean;fileMetadata?:LocalPhotoMetadata;selected:boolean;name:string;sizeLabel:string;status:string;id:string;path:string;kind:'photo'|'video'|'audio';source:'album'|'camera';sample:boolean;persisted:boolean;album:string;birdName:string;notes:string;latitude?:string;longitude?:string;analysis?:RecognitionResult;confirmed?:{rank:number;species:string|null;name:string;analysis:string|null};}
+interface Evidence extends ContextInput {frameId?:string;resolution?:string;observationId?:string;confirmedTargets?:Array<{rank:number;species:string|null;name:string;analysis:string|null}>;included:boolean;fileMetadata?:LocalPhotoMetadata;selected:boolean;name:string;sizeLabel:string;status:string;id:string;path:string;kind:'photo'|'video'|'audio';source:'album'|'camera';sample:boolean;persisted:boolean;album:string;birdName:string;notes:string;latitude?:string;longitude?:string;analysis?:RecognitionResult;confirmed?:{rank:number;species:string|null;name:string;analysis:string|null};}
 type PhotoFeedback = (result:RecognitionResult)=>void;
 
 Page({
-  data:{...themeData(),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
+  data:{...themeData(),...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
   _quickFallbackTimer:0 as ReturnType<typeof setTimeout>,
   _buffer:null as CameraBuffer|null,_bufferGeneration:0,_bufferFrames:[] as BufferedFrame[],_bufferResults:null as Map<string,RecognitionResult>|null,_bufferJob:null as ReturnType<typeof startRecognition>|null,_bufferAnalysisGeneration:0,_bufferSecond:-1,
-  _metadataGeneration:0,
+  _photoFitGeneration:0,_metadataGeneration:0,_reviewPhotoSize:null as {width:number;height:number}|null,
   _recovery:null as RecoveryFrames<LiveFrame>|null,
   _unloaded:false,
   _visible:true,
@@ -76,8 +78,11 @@ Page({
   _clueToggled:false,
   autoClueLayout(split:boolean){return this._clueToggled?{}:{clueCollapsed:!split,expanded:split};},
   measureCameraViewport(){if(!this.data.liveActive||!wx.nextTick||!wx.createSelectorQuery)return;wx.nextTick(()=>wx.createSelectorQuery().in(this).select('.viewfinder').boundingClientRect(result=>{if(result&&!Array.isArray(result))this._viewport={width:result.width,height:result.height};}).exec());},
+  toggleWriting(){this.setData({writingOpen:!this.data.writingOpen});},
+  toggleMetadata(){this.setData({metadataOpen:!this.data.metadataOpen});},
+  chooseReviewTarget(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;const rank=Number(event.currentTarget.dataset.rank);if(!this.data.analysis?.subjects.some(subject=>subject.rank===rank))return;this.setData({activeTargetRank:rank});this.projectCombined();},
   toggleReviewOptions(){this.setData({reviewOptionsOpen:!this.data.reviewOptionsOpen});},
-  resizeMedia(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true);this.setData({...mediaReviewLayout(box.width,box.height),mediaHeaderHeight:box.headerHeight});},
+  resizeMedia(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true);this.setData({...mediaReviewLayout(box.width,box.height),mediaHeaderHeight:box.headerHeight});this.fitReviewPhoto();},
   onResize(){if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
 
   onShow() {bindTheme(this,true); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this.setData({pageVisible:true,today:beijingDate()});selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
@@ -119,7 +124,7 @@ Page({
     }).catch(error => { if (token === this._pickToken) this.setData({ picking: false, error: errorText(error) }); });
   },
   retainReviewDraft(){const a=this.data.assets.find(item=>item.id===this.data.currentId);if(a){a.birdName=this.data.birdName;a.notes=this.data.notes;a.observedDate=this.data.observedDate;a.observedTime=this.data.observedTime;a.placeName=this.data.placeName;a.latitude=this.data.latitude;a.longitude=this.data.longitude;}this.projectCombined();},
-  changeName(event: WechatMiniprogram.CustomEvent<{ value: string }>) { if(this.data.busy||this.data.batching)return;this.setData({ birdName: event.detail.value });this.retainReviewDraft(); },
+  changeName(event: WechatMiniprogram.CustomEvent<{ value: string }>) { if(this.data.busy||this.data.batching)return;const asset=this.data.assets.find(item=>item.id===this.data.currentId);if(asset&&this.data.analysis?.kind==='photo'&&event.detail.value!==targetNames(asset.confirmedTargets||[],this.data.analysis.analysisId)){asset.confirmed=undefined;asset.confirmedTargets=[];}this.setData({ birdName: event.detail.value });this.retainReviewDraft(); },
   changeNotes(event: WechatMiniprogram.CustomEvent<{ value: string }>) { if(this.data.busy||this.data.batching)return;this.setData({ notes: event.detail.value });this.retainReviewDraft(); },
   toggleContext(){if(!this.data.busy&&!this.data.batching)this.setData({contextOpen:!this.data.contextOpen,today:beijingDate()});},
   changeContext(event:WechatMiniprogram.CustomEvent<{value:string}>){
@@ -134,7 +139,7 @@ Page({
   },
   clearObservedDate(){if(this.data.busy||this.data.batching)return;this.setData({observedDate:'',observedTime:'',error:''});this.retainReviewDraft();},
   clearObservedTime(){if(this.data.busy||this.data.batching)return;this.setData({observedTime:'',error:''});this.retainReviewDraft();},
-  projectCombined(){const next=pairedEvidence(this.data.assets,this.data.importMode,this.data.currentId,this.data.pairedPhotoId,this.data.pairedAudioId);if(this.data.pairedAudio?.path&&next.pairedAudio?.path!==this.data.pairedAudio.path&&this.data.mediaKind!=='audio')this.stopAudio();if(JSON.stringify(next)!==JSON.stringify({pairedPhoto:this.data.pairedPhoto,pairedAudio:this.data.pairedAudio,pairedRows:this.data.pairedRows}))this.setData(next);},
+  projectCombined(){const asset=this.data.assets.find(item=>item.id===this.data.currentId),targets=reviewTargets(this.data.analysis,asset?.confirmedTargets,this.data.activeTargetRank);if(JSON.stringify(targets)!==JSON.stringify({reviewSubjects:this.data.reviewSubjects,activeTargetRank:this.data.activeTargetRank,activeSubject:this.data.activeSubject,confirmedTargetCount:this.data.confirmedTargetCount}))this.setData(targets);const next=pairedEvidence(this.data.assets,this.data.importMode,this.data.currentId,this.data.pairedPhotoId,this.data.pairedAudioId);if(this.data.pairedAudio?.path&&next.pairedAudio?.path!==this.data.pairedAudio.path&&this.data.mediaKind!=='audio')this.stopAudio();if(JSON.stringify(next)!==JSON.stringify({pairedPhoto:this.data.pairedPhoto,pairedAudio:this.data.pairedAudio,pairedRows:this.data.pairedRows}))this.setData(next);},
   playReviewAudio(path:string){if(!path)return;if(!this._player)this._player=new LocalAudioPlayback(()=>{if(!this._unloaded)this.setData({error:'音频回放未完成，素材仍保留。'});},state=>{if(!this._unloaded&&!this._audioSeeking)this.setData({reviewAudioPlaying:state.playing,reviewAudioCurrent:state.current,reviewAudioDuration:state.duration,reviewAudioTime:audioTime(state.current),reviewAudioLength:state.duration?audioTime(state.duration):'--:--'});});this._player.toggle(path);},
   previewCompanionAudio(){const audio=this.data.pairedAudio;if(audio)this.playReviewAudio(audio.path);},
   preview() {const path=this.data.imagePath||this.data.savedDraft?.path;if(this.data.mediaKind==='audio'){if(path)this.playReviewAudio(path);return;}if(path&&this.data.mediaKind==='photo')nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>wx.showToast({title:'预览未完成，当前素材仍保留',icon:'none'})},'image-preview');},
@@ -142,7 +147,8 @@ Page({
   seekAudio(e:WechatMiniprogram.CustomEvent<{value:number}>){this._audioSeeking=false;this._player?.seek(Number(e.detail.value));},
   cancelAudioSeek(){this._audioSeeking=false;this.setData({reviewAudioCurrent:this._audioSeekBefore,reviewAudioTime:audioTime(this._audioSeekBefore)});},
   stopAudio(){this._audioSeeking=false;this._audioSeekBefore=0;this._player?.stop();},
-  reviewImageLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){const a=this.data.assets.find(a=>a.id===this.data.currentId);if(a&&Number.isFinite(e.detail.width)&&Number.isFinite(e.detail.height)&&e.detail.width>0&&e.detail.height>0){a.resolution=Math.round(e.detail.width)+' × '+Math.round(e.detail.height)+' px';this.setData({assets:this.data.assets});}},
+  fitReviewPhoto(){const size=this._reviewPhotoSize;if(!size)return;const token=++this._photoFitGeneration;const apply=(width:number)=>{if(token===this._photoFitGeneration&&size===this._reviewPhotoSize&&!this._unloaded)this.setData(reviewPhotoFit(Math.max(1,width),this.data.mediaPaneHeight,size.width,size.height));};apply(this.data.mediaMainWidth-(this.data.mediaSplit?66:54));if(wx.nextTick&&wx.createSelectorQuery)wx.nextTick(()=>wx.createSelectorQuery().in(this).select(this.data.analysis?.subjects.length?'.review-targets':'.review-photo').boundingClientRect(bounds=>{if(bounds&&!Array.isArray(bounds)&&bounds.width)apply(bounds.width);}).exec());},
+  reviewImageLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){const a=this.data.assets.find(a=>a.id===this.data.currentId);if(a&&Number.isFinite(e.detail.width)&&Number.isFinite(e.detail.height)&&e.detail.width>0&&e.detail.height>0){a.resolution=Math.round(e.detail.width)+' × '+Math.round(e.detail.height)+' px';this._reviewPhotoSize={width:e.detail.width,height:e.detail.height};this.setData({assets:this.data.assets,reviewImageReady:true});this.fitReviewPhoto();}},
   save() {
     if (this.data.busy || this.data.batching || this.data.picking || this.data.analyzing || !this.data.imagePath) return;
     try{observationContext(this.data,new Date().toISOString());}
@@ -277,7 +283,7 @@ Page({
   addSample(){this.addEvidence('/assets/samples/field-0.png','photo','album',true);},
   review(){this.releaseCapture();this.cancelAnalysis();this.stopVision();this.resetZoomRequests();this.setData({view:'review',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},
   selectEvidence(e:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;this.cancelAnalysis();this.activateEvidence(String(e.currentTarget.dataset.id));},
-  activateEvidence(id:string){this.stopAudio();const a=this.data.assets.find(item=>item.id===id);if(!a)return;this.retainReviewDraft();this.setData({...(a.kind==='photo'?{pairedPhotoId:a.id}:a.kind==='audio'?{pairedAudioId:a.id}:{}),currentName:a.name,analysis:a.analysis||null,isSample:a.sample,latitude:a.latitude||'',longitude:a.longitude||'',currentId:a.id,fileMetadata:a.fileMetadata||null,imagePath:a.path,mediaKind:a.kind,source:a.source,persisted:a.persisted,albumStatus:a.album,birdName:a.birdName||'',notes:a.notes||'',observedDate:a.observedDate||'',observedTime:a.observedTime||'',placeName:a.placeName||'',error:''});this.projectCombined();},
+  activateEvidence(id:string){this.stopAudio();this._reviewPhotoSize=null;this.setData({reviewImageReady:false});const a=this.data.assets.find(item=>item.id===id);if(!a)return;this.retainReviewDraft();this.setData({...(a.kind==='photo'?{pairedPhotoId:a.id}:a.kind==='audio'?{pairedAudioId:a.id}:{}),...reviewTargets(a.analysis,a.confirmedTargets,a.confirmed?.rank),metadataOpen:false,currentName:a.name,analysis:a.analysis||null,isSample:a.sample,latitude:a.latitude||'',longitude:a.longitude||'',currentId:a.id,fileMetadata:a.fileMetadata||null,imagePath:a.path,mediaKind:a.kind,source:a.source,persisted:a.persisted,albumStatus:a.album,birdName:a.birdName||'',notes:a.notes||'',observedDate:a.observedDate||'',observedTime:a.observedTime||'',placeName:a.placeName||'',error:''});this.projectCombined();},
   removeEvidence(e:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;const id=String(e.currentTarget.dataset.id);if(this.data.pairedAudio?.id===id)this.stopAudio();if(this.data.currentId===id){this.stopAudio();this.cancelAnalysis();}this.setData({assets:this.data.assets.filter(a=>a.id!==id),...(this.data.currentId===id?{currentId:'',fileMetadata:null,imagePath:'',birdName:'',notes:'',observedDate:'',observedTime:'',placeName:'',contextOpen:false,albumStatus:'',persisted:false,error:''}:{})});
     this.projectCombined();reclaimFrames(this.data.assets.map(asset => asset.path));
   },
@@ -296,7 +302,7 @@ Page({
       if(asset.id!==this.data.currentId)return;
       if(!metadata.date&&metadata.latitude===undefined){this.setData({error:'未读到拍摄时间或 GPS，可手动填写。'});return;}
       const location=metadata.latitude===undefined?'地点未知':`${metadata.latitude.toFixed(5)}, ${metadata.longitude?.toFixed(5)}`;
-      const reply=await wx.showModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' '),confirmText:'采用'});
+      const reply=await showAppModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' '),confirmText:'采用'});
       if(!reply.confirm||asset.id!==this.data.currentId)return;
       this.setData({observedDate:metadata.date||this.data.observedDate,observedTime:metadata.date?metadata.time||'':this.data.observedTime,
         latitude:metadata.latitude?.toFixed(6)??this.data.latitude,longitude:metadata.longitude?.toFixed(6)??this.data.longitude,error:''});
@@ -378,14 +384,14 @@ Page({
     const subject=this.data.analysis?.subjects.find(item=>item.rank===subjectRank);
     const candidate=subject?.candidates.find(item=>item.rank===rank);
     const asset=this.data.assets.find(item=>item.id===this.data.currentId);
-    if(asset&&candidate){asset.confirmed={rank:subject!.rank,species:candidate.speciesId,name:candidate.name,analysis:this.data.analysis?.analysisId||null};asset.confirmedTargets=[...(asset.confirmedTargets||[]).filter(item=>item.rank!==subjectRank),asset.confirmed];this.setData({birdName:candidate.name});this.retainReviewDraft();if(asset.observationId){try{localRepository().update(asset.observationId,{birdName:candidate.name,targetConfirmations:asset.confirmedTargets});}catch(error){this.setData({error:errorText(error)});}}}
+    if(asset&&candidate){asset.confirmed={rank:subject!.rank,species:candidate.speciesId,name:candidate.name,analysis:this.data.analysis?.analysisId||null};asset.confirmedTargets=[...(asset.confirmedTargets||[]).filter(item=>item.rank!==subjectRank),asset.confirmed];this.setData({activeTargetRank:subjectRank,birdName:targetNames(asset.confirmedTargets,this.data.analysis?.analysisId||null)});this.retainReviewDraft();if(asset.observationId){try{localRepository().update(asset.observationId,{birdName:this.data.birdName,targetConfirmations:asset.confirmedTargets,communityDraft:this.draftObservation()||undefined});}catch(error){this.setData({error:errorText(error)});}}}
   },
-  clearCandidate(){if(!this.data.busy&&!this.data.batching){this.setData({birdName:''});this.retainReviewDraft();}},
+  clearCandidate(){if(this.data.busy||this.data.batching)return;const asset=this.data.assets.find(item=>item.id===this.data.currentId);if(asset){asset.confirmedTargets=(asset.confirmedTargets||[]).filter(item=>item.rank!==this.data.activeTargetRank);if(asset.confirmed?.rank===this.data.activeTargetRank)asset.confirmed=undefined;}this.setData({birdName:targetNames(asset?.confirmedTargets||[],this.data.analysis?.analysisId||null)});this.retainReviewDraft();if(asset?.observationId)try{localRepository().update(asset.observationId,{birdName:this.data.birdName||'待鉴定',targetConfirmations:asset.confirmedTargets,communityDraft:this.draftObservation()||undefined});}catch(error){this.setData({error:errorText(error)});}} ,
   speciesInfo(event:WechatMiniprogram.TouchEvent){const id=event.currentTarget.dataset.id;if(id)hub('species',id);},
   draftObservation():Draft|null{
     const data=this.data,asset=data.assets.find(item=>item.id===data.currentId);
     if(!asset||asset.sample||asset.kind!=='photo')return null;
-    const confirmed=asset.confirmed?.analysis===(data.analysis?.analysisId||null) && asset.confirmed?.name===data.birdName?asset.confirmed:null;
+    const selected=asset.confirmedTargets?.find(item=>item.rank===data.activeTargetRank&&item.analysis===data.analysis?.analysisId);const confirmed=selected||(asset.confirmed?.analysis===(data.analysis?.analysisId||null)&&asset.confirmed?.name===data.birdName?asset.confirmed:null);
     const point=data.latitude!==''&&data.longitude!==''?{latitude:Number(data.latitude),longitude:Number(data.longitude),system:'WGS84' as const}:null;
     const device=asset.source==='camera'?(wx.getDeviceInfo?.()?.model || ''):'';
     return {reference:asset.id,path:asset.path,species:confirmed?.species||null,speciesName:confirmed?.name||'待鉴定',
@@ -446,7 +452,7 @@ Page({
         const score=frame.tracks.filter(track=>track.appearance==='confirmed').reduce((sum,track)=>sum+(track.box.x2-track.box.x1)*(track.box.y2-track.box.y1)+(track.state==='candidate'?.25:0),0);
         this._recovery?.add(frame,score);this.setData({recoveryCount:this._recovery?.list().length||0});
         const viewport=this._viewport||bounds;
-        const tracks=frame.tracks.map(track=>({...track,style:overlay(track.box,frame.width,frame.height,viewport.width,viewport.height)}));
+        const tracks=frame.tracks.map((track,index)=>({...track,style:overlay(track.box,frame.width,frame.height,viewport.width,viewport.height),labelStyle:trackLabel(track.box,frame.width,frame.height,viewport.width,viewport.height,index)}));
         const primary=tracks.find(track=>track.candidates[0]?.scoreType==='dongniao_confidence')??tracks[0];
         this.setData({liveTracks:tracks,liveText:primary?.label||'当前画面未发现鸟类'},()=>this.measureClues());
         if(refresh)return;
@@ -504,16 +510,17 @@ Page({
     }catch{if(generation===this._bufferAnalysisGeneration)this.setData({bufferStatus:'片段分析未完成，本机线索仍可复核'});}
     finally{if(generation===this._bufferAnalysisGeneration)this._bufferJob=null;}
   },
+  frameThumbnail(image:ArrayBuffer){try{const bytes=new Uint8Array(image),kind=bytes[0]===255&&bytes[1]===216?'jpeg':bytes[0]===137&&bytes[1]===80?'png':'';return kind&&image.byteLength<=160*1024?'data:image/'+kind+';base64,'+wx.arrayBufferToBase64(image):'';}catch{return '';}},
+  retainBufferFrames(frames:BufferedFrame[],results:Map<string,RecognitionResult>){
+    const ids:string[]=[];
+    try{for(const frame of frames){let asset=this.data.assets.find(item=>item.frameId===frame.id);if(!asset){const path=storeFrame(frame.image,this.data.assets.map(item=>item.path));asset=this.addEvidence(path,'photo','camera');asset.frameId=frame.id;asset.persisted=true;asset.album='片段副本 · 快门原图另存';asset.analysis=results.get(frame.id);asset.observedDate=beijingDate(new Date(frame.at).toISOString());asset.observedTime=new Date(frame.at+8*3600000).toISOString().slice(11,16);this.setData({persisted:true,analysis:asset.analysis||null,albumStatus:asset.album,observedDate:asset.observedDate,observedTime:asset.observedTime});}ids.push(asset.id);}if(ids.length){this.activateEvidence(ids[0]);this.review();}}
+    catch(error){this.setData({error:errorText(error)});}
+  },
   reviewBuffer(){
     if(this.data.busy||!this._bufferFrames.length)return;
-    const frames=[...this._bufferFrames],results=new Map(this._bufferResults||[]);
-    wx.showActionSheet({itemList:frames.map((frame,index)=>'片段 '+(index+1)+' · '+new Date(frame.at+8*3600000).toISOString().slice(11,19)),success:reply=>{
-      const frame=frames[reply.tapIndex];if(!frame||!this._visible||this._unloaded)return;
-      try{const path=storeFrame(frame.image,this.data.assets.map(asset=>asset.path)),asset=this.addEvidence(path,'photo','camera');
-        asset.persisted=true;asset.album='片段分析副本 · 非原图快门';asset.analysis=results.get(frame.id);asset.observedDate=beijingDate(new Date(frame.at).toISOString());asset.observedTime=new Date(frame.at+8*3600000).toISOString().slice(11,16);
-        this.setData({persisted:true,analysis:asset.analysis||null,albumStatus:asset.album,observedDate:asset.observedDate,observedTime:asset.observedTime});this.review();
-      }catch(error){this.setData({error:errorText(error)});}
-    }});
+    const frames=[...this._bufferFrames].slice(0,3),results=new Map(this._bufferResults||[]);
+    this._buffer?.stop(false);this.stopVision();this.setData({paused:true,cameraReady:false,bufferReady:false});
+    showAppActionSheet({title:'复核片段',content:'这些是取景副本，快门原图另存。可以一并保留，再逐张确认；不会自动写入相册。',itemList:['一起复核 · '+frames.length+' 张',...frames.map((frame,index)=>'片段 '+(index+1)+' · '+new Date(frame.at+8*3600000).toISOString().slice(11,19))],thumbnails:['',...frames.map(frame=>this.frameThumbnail(frame.image))],descriptions:['保留全部线索，进入素材条逐张查看',...frames.map(frame=>frame.width+' × '+frame.height+' · '+(results.has(frame.id)?'已有候选':'尚未识别'))],success:reply=>{if(!this._visible||this._unloaded)return;const chosen=reply.tapIndex===0?frames:frames[reply.tapIndex-1]?[frames[reply.tapIndex-1]]:[];this.retainBufferFrames(chosen,results);}});
   },
   attachFrameLocation(asset:Evidence,frame:LiveFrame|null){
     const context=frame?.context;
@@ -525,7 +532,7 @@ Page({
     const frames=this._recovery?.list()||[];this.setData({recoveryCount:frames.length});
     if(!frames.length){this.setData({error:'最近的分析帧已过期，请保留当前画面或用快门拍摄。'});return;}
     if(frames.length===1){this.retainFrame(frames[0]);return;}
-    wx.showActionSheet({itemList:frames.map((frame,index)=>'分析帧 '+(index+1)+' · '+new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString().slice(11,19)),success:reply=>{const frame=frames[reply.tapIndex];if(frame)this.retainFrame(frame);}});
+    showAppActionSheet({title:'最近的清晰画面',content:'保留一张分析副本，进入素材复核。',thumbnails:frames.map(frame=>this.frameThumbnail(frame.image)),itemList:frames.map((frame,index)=>'分析帧 '+(index+1)+' · '+new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString().slice(11,19)),success:reply=>{const frame=frames[reply.tapIndex];if(frame)this.retainFrame(frame);}});
   },
   keepFrame(){if(this._frame&&this.data.liveActive)this.retainFrame(this._frame);},
   retainFrame(frame:LiveFrame){

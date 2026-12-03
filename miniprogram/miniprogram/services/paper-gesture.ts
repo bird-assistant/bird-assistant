@@ -42,7 +42,7 @@ export function paperSharePose(progress:number,origin:number,width:number,height
   const upper=origin+y-(h*.6*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
   const lower=origin+y+(h*.4*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
   // Arming or a small finger tremor never reveals an opaque fog bank.
-  const reveal=Math.max(0,Math.min(1,(p-.06)/.52)),fog=reveal*reveal*(3-2*reveal);
+  const reveal=Math.max(0,Math.min(1,(p-.06)/.22)),fog=reveal*reveal*(3-2*reveal);
   const concealed=p>=.58&&upper>=top-1e-7&&lower<=bottom+1e-7;
   return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) perspective(880px) rotateX(${p*(departing?60:48)}deg) rotate(${-p*(departing?14:10)}deg) scale(${scale});opacity:${departing||concealed?0:1}`};
 }

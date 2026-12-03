@@ -8,7 +8,7 @@ const model=require('../.test-build/services/journal-model.js');
 function page(t){
  t.mock.timers.enable({apis:['setTimeout','Date']});
  global.wx={canIUse:()=>false,getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),getStorageSync:()=>'',setStorageSync(){},nextTick:f=>f(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};
- let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+ let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(def.data),setData(v,done){Object.assign(this.data,v);done?.();}};
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p._active=true;return p;

@@ -1,3 +1,4 @@
+import {readbackContext} from './canvas-readback';
 import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFailure, startRecognition } from './recognition';
 import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
@@ -20,6 +21,15 @@ export function overlay(box:Box,width:number,height:number,viewWidth:number,view
   const right=Math.min(viewWidth,box.x2*width*scale-dx),bottom=Math.min(viewHeight,box.y2*height*scale-dy);
   if(right<=left || bottom<=top) return 'display:none';
   return `left:${left}px;top:${top}px;width:${right-left}px;height:${bottom-top}px`;
+}
+
+/** Place a readable sibling label outside a small tracking box and inside the camera crop. */
+export function trackLabel(box:Box,width:number,height:number,viewWidth:number,viewHeight:number,index=0):string {
+  const scale=Math.max(viewWidth/width,viewHeight/height),dx=(width*scale-viewWidth)/2,dy=(height*scale-viewHeight)/2;
+  const left=box.x1*width*scale-dx,right=box.x2*width*scale-dx,top=box.y1*height*scale-dy,bottom=box.y2*height*scale-dy;
+  if(right<=0||bottom<=0||left>=viewWidth||top>=viewHeight)return 'display:none';
+  const labelWidth=Math.min(190,viewWidth-24),y=top>=34?top-29:Math.min(viewHeight-30,bottom+5);
+  return `left:${Math.max(12,Math.min(viewWidth-labelWidth-12,left))}px;top:${Math.max(8,y+index%2*3)}px;max-width:${labelWidth}px`;
 }
 
 function readTrack(raw:any):LiveTrack {
@@ -179,7 +189,7 @@ export class LiveVision {
     try{
       if(this.canvas.width!==frame.width)this.canvas.width=frame.width;
       if(this.canvas.height!==frame.height)this.canvas.height=frame.height;
-      const context=this.canvas.getContext('2d'),pixels=context.createImageData(frame.width,frame.height);
+      const context=readbackContext(this.canvas),pixels=context.createImageData(frame.width,frame.height);
       pixels.data.set(new Uint8ClampedArray(frame.data));context.putImageData(pixels,0,0);
       const data=this.canvas.toDataURL('image/jpeg',0.90);
       if(!/^data:image\/(jpeg|png);base64,/.test(data))throw new Error();

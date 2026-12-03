@@ -1,4 +1,5 @@
 import {acceptPickedMedia} from './media-import';
+import {withJournalQuotaRecovery} from './journal-output-storage';
 import {nativeOperation,nativeDeadline} from './native-deadline';
 export class MediaError extends Error {
   constructor(message: string, readonly detail: { errMsg: string; errno?: number }) { super(message); this.name = 'MediaError'; }
@@ -15,13 +16,13 @@ export async function choosePhoto(sourceType: Array<'album' | 'camera'>): Promis
 export function persistImage(tempFilePath: string): Promise<string> {
   // Direct canvas exports already reside in the durable app data directory.
   if(wx.env?.USER_DATA_PATH&&tempFilePath.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))return Promise.resolve(tempFilePath);
-  return nativeDeadline<string>((resolve, reject) => {
+  return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve, reject) => {
     return wx.getFileSystemManager().saveFile({
       tempFilePath,
       success: result => resolve(result.savedFilePath),
-      fail: error => reject(new MediaError('素材未能保存在本机。请检查可用空间后重试，当前输入仍保留。', error))
+      fail: reject
     });
-  },12000,'素材保存超时，请检查可用空间后重试','media-save');
+  },12000,'素材保存超时，请检查可用空间后重试','media-save'),[tempFilePath]).catch(error=>{throw new MediaError('素材未能保存在本机。请检查可用空间后重试，当前输入仍保留。',error as WechatMiniprogram.GeneralCallbackResult);});
 }
 
 export function errorText(error: unknown): string {

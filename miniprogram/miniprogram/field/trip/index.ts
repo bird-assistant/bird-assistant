@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint,departureAccuracy} from '../../services/departure-origin';
 import {nearbyWatch,watchNearby,unwatchNearby,replaceNearbyWatch,nearbyEvidence,departureScene,WatchBird} from '../services/nearby-watch';
@@ -8,7 +9,7 @@ import {api,hub,key,openMap,sessionRevision,sessionState} from '../../services/c
 import {beijingDate,beijingDateTime} from '../../services/observation-context';
 import {presentTrip,TripPlan as Plan} from '../services/trip-plan';
 import {readTripHistory,saveTripHistory,removeTripHistory,tripHistoryOwner,TripConversation,TripConditions} from '../services/trip-history';
-import {adviceParagraphs,adviceSections} from '../services/trip-advice';
+import {adviceParagraphs,adviceSections,adviceHeading} from '../services/trip-advice';
 
 type Tap = WechatMiniprogram.TouchEvent;
 type Input = WechatMiniprogram.CustomEvent<{value:string}>;
@@ -22,9 +23,9 @@ function targetFields(watchBirds:WatchBird[]){
 }
 
 Page({
-  data:{...themeData(),scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{...themeData(),conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
-    sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
+    resultHeading:adviceHeading(undefined),sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
   _pendingId:'',_pendingBody:'',
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
@@ -65,6 +66,7 @@ Page({
     this.updateTargets(watchNearby(bird));
   },
   removeWatch(event:Tap){this.updateTargets(unwatchNearby(String(event.currentTarget.dataset.id)));},
+  compareMap(){const p=this.data.point;navigate({url:'/field/nearby/index'+(p?'?lat='+p.latitude+'&lon='+p.longitude+'&radius='+this.data.radius:'')});},
   watchMap(event:Tap){const row=this.data.evidenceRows.find(bird=>bird.id===event.currentTarget.dataset.bird),place=row?.places.find(item=>item.id===event.currentTarget.dataset.id);if(row&&place)openMap(place.displayLocation,row.id,row.name,1);},
   async loadNearby(){
     const sequence=++this._evidenceSequence,point=this.data.point,radius=this.data.radius,birds=this.data.watchBirds.slice();
@@ -77,11 +79,11 @@ Page({
   changed(){this._evidenceSequence++;this.setData({evidenceBusy:false,evidenceRows:[]});this._conversation=null;this._version++;this._pendingBody='';this._pendingId='';this.setData({answer:null,asked:'',exchanges:[],historyOpen:false,error:'',busy:false});},
   restart(){this.changed();this.setData({historyNotice:'',historySaved:''});},
   async loadHistory(){const version=++this._version,revision=sessionRevision();this.setData({historyLoading:true,error:''});try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const rows=readTripHistory(owner);this.setData({historyRows:rows.map(row=>({id:row.id,question:row.turns[row.turns.length-1]?.question||'观鸟咨询',place:row.conditions.place,updated:beijingDateTime(row.updated),date:row.conditions.date,conditions:row.conditions.hours+'小时 · '+row.conditions.radius+'公里 · '+row.conditions.speciesLabel,excerpt:row.turns[row.turns.length-1]?.plan.brief?.headline||row.turns[row.turns.length-1]?.plan.answer.slice(0,110)||'',turns:row.turns.length}))});}catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录暂时无法读取。'});}finally{if(version===this._version)this.setData({historyLoading:false});}},
-  async removeHistory(event:Tap){const id=String(event.currentTarget.dataset.id);if(!id||!this._owner)return;const owner=this._owner,revision=sessionRevision();const result=await wx.showModal({title:'删除这次咨询记录？',content:'只删除当前账号保存在本机的这段咨询，不影响其他记录。',confirmText:'删除记录'});if(!result.confirm||owner!==this._owner||revision!==sessionRevision())return;try{removeTripHistory(owner,id);void this.loadHistory();}catch(error){this.setData({error:error instanceof Error?error.message:'记录未删除。'});}},
+  async removeHistory(event:Tap){const id=String(event.currentTarget.dataset.id);if(!id||!this._owner)return;const owner=this._owner,revision=sessionRevision();const result=await showAppModal({title:'删除这次咨询记录？',content:'只删除当前账号保存在本机的这段咨询，不影响其他记录。',confirmText:'删除记录'});if(!result.confirm||owner!==this._owner||revision!==sessionRevision())return;try{removeTripHistory(owner,id);void this.loadHistory();}catch(error){this.setData({error:error instanceof Error?error.message:'记录未删除。'});}},
   async openHistory(event:Tap){const version=++this._version,revision=sessionRevision();try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const row=readTripHistory(owner).find(item=>item.id===event.currentTarget.dataset.id);if(!row)return;this._conversation=row;const last=row.turns[row.turns.length-1];this.onLoad({});this._conversation=row;const answer=presentTrip(last.plan),expired=Date.now()-Date.parse(last.saved)>=3600000;
     const stored=row.conditions;
     const selected=replaceNearbyWatch(stored.watchBirds??(stored.species?[{id:stored.species,name:stored.speciesLabel}]:[]));
-    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:approximateRegion(stored.point),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
+    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:approximateRegion(stored.point),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
     wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
   showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)scrollPage({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
@@ -109,6 +111,7 @@ Page({
   },
   allBirds(){this.updateTargets(replaceNearbyWatch([]));},
   input(event:Input){this.setData({question:event.detail.value});},
+  toggleConditions(){this.setData({conditionsOpen:!this.data.conditionsOpen});},
   prompt(event:Tap){this.setData({question:String(event.currentTarget.dataset.text)});},
   async ask(){
     const data={...this.data},baseConversation=this._conversation?JSON.parse(JSON.stringify(this._conversation)) as TripConversation:null;
@@ -135,7 +138,7 @@ Page({
       if(version!==this._version)return;
       this._conversation=conversation;
       const exchanges=data.answer?[...data.exchanges,{turn:data.answer.turn,question:data.asked,answer:data.answer.answer}].slice(-3):[];
-      this._pendingBody='';this.setData({answer,historySaved,historyNotice:expired?'原对话已过期，本次已开启新咨询。':'',sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),sourcesOpen:false,detailOpen:false,answerExpanded:false,tripExpanded:{},asked:question,question:'',exchanges,
+      this._pendingBody='';this.setData({answer,conditionsOpen:false,historySaved,historyNotice:expired?'原对话已过期，本次已开启新咨询。':'',resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),sourcesOpen:false,detailOpen:false,answerExpanded:false,tripExpanded:{},asked:question,question:'',exchanges,
         windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});this.showResults();
     }catch(error){
       if(version!==this._version)return;

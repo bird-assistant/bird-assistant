@@ -1,0 +1,53 @@
+.finder{z-index:30;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:10px 14px 34px;box-sizing:border-box;pointer-events:none;color:var(--ui-ink,#253c34);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px}
+.finder-panel{position:relative;width:100%;max-width:560px;margin:0 auto;padding:10px 12px;background:var(--ui-surface,#fffef9);border:1px solid var(--ui-line,#dce5d7);border-radius:18px;box-sizing:border-box;pointer-events:auto;box-shadow:0 4px 20px #163e2612}
+.finder-top{flex:none;z-index:2}
+.finder-bottom{flex:0 1 auto;min-height:58px;max-height:48%;display:flex;flex-direction:column}
+.finder-heading,.finder-heading-actions,.finder-modes,.finder-result-heading{display:flex;align-items:center;gap:6px}
+.finder-heading,.finder-result-heading{justify-content:space-between}
+.finder-title{display:block;font-size:18px;font-weight:600}
+.finder-small,.finder-note,.finder-footnote,.finder-distance-note{display:block;font-size:10px;line-height:1.6;color:var(--ui-muted,#768576)}
+.finder-close,.finder-mode,.finder-filter,.finder-bird,.finder-add,.finder-refresh,.finder-unwatch,.finder-origin,.finder-choice{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:30px;margin:0;padding:6px 9px;border:0;border-radius:10px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#285b49);font-size:11px;line-height:18px;white-space:nowrap}
+.finder-close::after,.finder-mode::after,.finder-filter::after,.finder-bird::after,.finder-add::after,.finder-refresh::after,.finder-unwatch::after,.finder-origin::after,.finder-choice::after,.finder-area::after,.finder-ai-place::after,.finder-source::after{border:0}
+.finder-close{flex:none;width:30px;height:30px;padding:0;border-radius:50%;font-size:23px;color:var(--ui-accent,#285b49)}
+.finder-filter{height:30px;background:transparent;border:1px solid var(--ui-line,#dce5d7);padding:4px 10px}
+.finder-filter-active{background:var(--ui-soft,#edf3e9)}
+.finder-chevron{width:6px;height:6px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0}
+.finder-chevron-open{transform:rotate(225deg);margin:3px 2px 0 0}
+.finder-modes{margin-top:8px;justify-content:flex-start}
+.finder-mode{flex:none}
+.finder-origin{margin-left:auto;max-width:48%;height:30px;padding:4px 7px;background:transparent;border:1px solid var(--ui-line,#dce5d7)}
+.finder-origin-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finder-location-icon{display:block;flex:none;width:14px;height:14px}
+.ui-dark .finder-location-icon{filter:brightness(0) invert(1);opacity:.8}
+.finder-distance-note{margin-top:5px;font-size:9px}
+.finder-birds{display:block;width:100%;white-space:nowrap;margin-top:6px}
+.finder-bird-row{display:inline-flex;align-items:center;gap:6px}
+.finder-bird-pair{display:flex;align-items:center;background:var(--ui-soft,#edf3e9);border-radius:10px}
+.finder-unwatch{padding:6px;background:transparent}
+.finder-add{background:transparent;border:1px dashed var(--ui-line,#b6c9bc)}
+.finder-search{margin-top:8px;min-width:0}
+.finder-filter-body{position:absolute;top:48px;left:12px;right:12px;z-index:4;max-height:calc(var(--finder-height,600px) - 100px);overflow-y:auto;padding:12px;background:var(--ui-surface,#fffef9);border:1px solid var(--ui-line,#dce5d7);border-radius:14px;box-sizing:border-box;box-shadow:0 7px 24px #153c2726}
+.finder-filter-label{display:block;margin-bottom:6px;font-size:11px;color:var(--ui-muted,#768576)}
+.finder-filter-options{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.finder-filter-options:last-child{margin-bottom:0}
+.finder-choice{flex:none;padding:6px 8px}
+.finder-on{background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff)}
+.finder-filter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;border-top:1px solid var(--ui-line,#e4eade)}
+.finder-result-heading{flex:none;font-size:13px;font-weight:600}
+.finder-refresh{background:transparent}
+.finder-results{display:block;flex:0 1 auto;min-height:0;overflow-y:auto}
+.finder-empty{padding:10px 0;font-size:12px;color:var(--ui-muted,#758575)}
+.finder-area{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 0;background:transparent;border:0;border-bottom:1px solid var(--ui-line,#e1e8dd);border-radius:0;text-align:left;color:var(--ui-ink,#253c34);line-height:1.6}
+.finder-count{flex:none;min-width:38px;padding:6px 4px;border-radius:10px;background:var(--ui-soft,#edf3e9);text-align:center;font-size:17px;font-weight:600}
+.finder-area-copy{flex:1;min-width:0}
+.finder-area-title{display:block;font-size:13px;font-weight:600}
+.finder-selected{background:var(--ui-soft,#edf3e9)}
+.finder-footnote{flex:none;margin-top:6px;font-size:9px}
+.finder-note{padding:7px 0;color:var(--ui-warning,#995644)}
+.finder-ai-summary{display:block;font-size:12px;line-height:1.8;margin:8px 0}
+.finder-advice{padding:10px 0;border-top:1px solid var(--ui-line,#e1e8dd)}
+.finder-ai-place{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;color:var(--ui-accent,#285b49);font-size:13px;font-weight:600;text-align:left}
+.finder-ai-detail{display:block;font-size:11px;line-height:1.8;margin-top:5px}
+.finder-source{display:block;margin:5px 0 0;padding:4px 0;min-height:24px;border:0;background:transparent;text-align:left;color:var(--ui-accent,#285b49);font-size:10px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:430px){.finder-top{position:absolute;top:10px;left:10px;width:44%;padding:9px}.finder-bottom{position:absolute;right:10px;top:10px;bottom:34px;width:48%;max-height:none;padding:9px}.finder-distance-note{display:none}.finder-title{font-size:15px}.finder-mode{font-size:10px;padding:4px}.finder-origin{max-width:35%;padding:4px}.finder-location-icon{display:none}.finder-filter{padding:4px 7px}.finder-filter-body{left:8px;right:8px;top:44px}.finder-results{max-height:none!important}.finder-footnote{font-size:8px}}
+@media(max-height:430px){.finder-top{max-height:calc(var(--finder-height,196px) - 20px);overflow-y:auto}.finder-filter-body{position:relative;top:auto;left:auto;right:auto;margin-top:8px;max-height:none}}

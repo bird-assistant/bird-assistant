@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "source": "blossom-paper-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/blossom-paper-portrait.jpg",
+      "bytes": 165372,
+      "sha256": "f78a3fcbf316eaa40db53309cb62e02c536f4e77604fa1fc3ccd732e1c9ed3b8"
+    },
+    {
+      "source": "thumb-blossom-paper-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/blossom-paper-portrait.jpg",
+      "bytes": 2714,
+      "sha256": "7fd1e120207e4a8349cbd024bbfe3f955a75010a2536f0e66dbda389c494da14"
+    },
+    {
+      "source": "fern-specimen-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/fern-specimen-portrait.jpg",
+      "bytes": 207580,
+      "sha256": "662118e159ca8194e5ee518df6bf05630ce04ce7439a607f9081973781003b99"
+    },
+    {
+      "source": "thumb-fern-specimen-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/fern-specimen-portrait.jpg",
+      "bytes": 2972,
+      "sha256": "7ae6cb840c8e1055e28838774bde8094ea0bf6f6e266d4dc33128e51dd51576a"
+    },
+    {
+      "source": "mandarin-duck.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/mandarin-duck.png",
+      "bytes": 39725,
+      "sha256": "c640f47986494ea56497a2d2c9153f215735276ba1983fd5f2f387452f79a3de"
+    },
+    {
+      "source": "mute-swan.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/mute-swan.png",
+      "bytes": 35241,
+      "sha256": "0d6402a0667c1536ca66cf3e61efedd6c66a9ce76b61e2c87818f491f1bb9292"
+    },
+    {
+      "source": "pine-frost-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/pine-frost-portrait.jpg",
+      "bytes": 153313,
+      "sha256": "4e98fcc3edd9e59d702c6ebd2885b2ff17dc9b391845bb633a726d3dee485672"
+    },
+    {
+      "source": "thumb-pine-frost-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/pine-frost-portrait.jpg",
+      "bytes": 2241,
+      "sha256": "09fe6e1b602de89a23ededc1850f3eae98e790f686bd2e1e7307a94b7cf424b2"
+    },
+    {
+      "source": "lotus-fiber-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/lotus-fiber-portrait.jpg",
+      "bytes": 144836,
+      "sha256": "cfdbb28339eb2a44bbb11ecf6d95ae2e69fb2e49d6152da6752a1c065c630b7a"
+    },
+    {
+      "source": "thumb-lotus-fiber-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/lotus-fiber-portrait.jpg",
+      "bytes": 2152,
+      "sha256": "8f116a362b94c9e6481d183c70ac30371c5575642abcf04f29064d9d75c4c1ba"
+    },
+    {
+      "source": "coastal-tide-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/coastal-tide-portrait.jpg",
+      "bytes": 131268,
+      "sha256": "c381b6fa852cc6bd4eee8bc4ebd9fdfdbe27af786fc265ae9b047efa06660519"
+    },
+    {
+      "source": "thumb-coastal-tide-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/coastal-tide-portrait.jpg",
+      "bytes": 1691,
+      "sha256": "55acd751b267fc5e9d90d175d07c6a6ee39f7aca94cdfba4044110f2e17a0183"
+    },
+    {
+      "source": "midnight-botanical-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/midnight-botanical-portrait.jpg",
+      "bytes": 179408,
+      "sha256": "4c6f13f399d55e0a1b4c7ea7a98055b9f768390496f797eeb7bbb541bd5dd6cb"
+    },
+    {
+      "source": "thumb-midnight-botanical-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/midnight-botanical-portrait.jpg",
+      "bytes": 2666,
+      "sha256": "417c981626c4f838425342c45ea5615cea3fb0628c4882a8915988ed30bb5e71"
+    },
+    {
+      "source": "mountain-mist-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/mountain-mist-portrait.jpg",
+      "bytes": 128363,
+      "sha256": "ffc4e017f9d8ba04f089ad06180d5a71e48914267154193025069a2a99cd843b"
+    },
+    {
+      "source": "thumb-mountain-mist-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/mountain-mist-portrait.jpg",
+      "bytes": 1725,
+      "sha256": "a680203b17a3552f583bd40cbed34eb354850c5e45028eeb9d992871258669d6"
+    },
+    {
+      "source": "bar-headed-goose.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/bar-headed-goose.png",
+      "bytes": 37127,
+      "sha256": "da0c9fd95bdb24ce2913dfdc13c388334934aeaac9901b2ff2e0c06ab9dcbe3b"
+    },
+    {
+      "source": "red-crowned-crane.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/red-crowned-crane.png",
+      "bytes": 39662,
+      "sha256": "8d782525323438b017c337ba3d343d41cbe7d5ff495fe165ca3b751f90d9ae18"
+    },
+    {
+      "source": "little-egret.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/little-egret.png",
+      "bytes": 37417,
+      "sha256": "30b91fff252b055f3ccbf5cf2f8f14ec43fe042ccdc47521f958889cb46443d3"
+    },
+    {
+      "source": "willow-linen-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/willow-linen-portrait.jpg",
+      "bytes": 185046,
+      "sha256": "0cae3c918ff91d90ed621abca079e4f62317c7f0a55c671a392d16a994685e06"
+    },
+    {
+      "source": "thumb-willow-linen-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/willow-linen-portrait.jpg",
+      "bytes": 3171,
+      "sha256": "05ee7eb7cf6e1bca2b5c4703777d1f4fc83b741d6e6d65b2d01b5607cbff9453"
+    },
+    {
+      "source": "ginkgo-vellum-square.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/ginkgo-vellum-square.jpg",
+      "bytes": 138653,
+      "sha256": "a344bcb53858cc9b8a7df5adf3a9eceaac181b6ac01ae9a15740a285dda8a537"
+    },
+    {
+      "source": "thumb-ginkgo-vellum-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/ginkgo-vellum-square.jpg",
+      "bytes": 2771,
+      "sha256": "61cc19f3d6a33f519dc1b0474fd1b6fb12de5e0dd56994f15b628c5e5edb5927"
+    },
+    {
+      "source": "wetland-mist-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/wetland-mist-landscape.jpg",
+      "bytes": 120363,
+      "sha256": "91519484a9de3b831d020635816636235653252526acfe22e5fe3b25fcf707d8"
+    },
+    {
+      "source": "thumb-wetland-mist-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/wetland-mist-landscape.jpg",
+      "bytes": 1395,
+      "sha256": "377ebd7458655a9410db29e091e40bfaf153e77e27cc9e656d9372b288cffafe"
+    },
+    {
+      "source": "willow-linen-square.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/willow-linen-square.jpg",
+      "bytes": 120773,
+      "sha256": "6e4b50f437f521f6c85f3d48d7bd92c08ebe35155d129919fab6a71d9662d9e5"
+    },
+    {
+      "source": "thumb-willow-linen-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/willow-linen-square.jpg",
+      "bytes": 2402,
+      "sha256": "2b7607d458213ea1b478793ac16acdf09af0e48166d6b17f77525889f19e2b31"
+    },
+    {
+      "source": "willow-linen-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/willow-linen-landscape.jpg",
+      "bytes": 163752,
+      "sha256": "1c2750afef5d2c3c6352beb50a29960c4bfe1f6f79a9617c14263d0009cf0f87"
+    },
+    {
+      "source": "thumb-willow-linen-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/willow-linen-landscape.jpg",
+      "bytes": 2048,
+      "sha256": "4342044b5db3a2db9a847eee736c19826575a227d4889d1dcdeed1dbfbea08dd"
+    },
+    {
+      "source": "ginkgo-vellum-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/ginkgo-vellum-portrait.jpg",
+      "bytes": 157013,
+      "sha256": "aaff792a88c23f838515919774d69cc0b4a64da47339b8a78c2aa351d7a7ee3f"
+    },
+    {
+      "source": "thumb-ginkgo-vellum-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/ginkgo-vellum-portrait.jpg",
+      "bytes": 3222,
+      "sha256": "28cd94a123ff9397b5e72871ef50e2058bc6a59c3928036e63c2f453e453aec0"
+    },
+    {
+      "source": "ginkgo-vellum-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/ginkgo-vellum-landscape.jpg",
+      "bytes": 164187,
+      "sha256": "a203d2648f5b155617876991b00fa69d701928162aa70a84fc6516e4b9c37420"
+    },
+    {
+      "source": "thumb-ginkgo-vellum-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/ginkgo-vellum-landscape.jpg",
+      "bytes": 2187,
+      "sha256": "5494282e46ff1902fd7d538a0b105e548b6ac735e38955815f8debead7f61670"
+    },
+    {
+      "source": "wetland-mist-portrait.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/wetland-mist-portrait.jpg",
+      "bytes": 113164,
+      "sha256": "607a15f68c29183a181fcafa73ed90224ab6888186c3d85410d9848483187575"
+    },
+    {
+      "source": "thumb-wetland-mist-portrait.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/wetland-mist-portrait.jpg",
+      "bytes": 2274,
+      "sha256": "1d5f7e205793792449c391e9678ffddb6f9c3c641e8ff6f2661a7af1512cf622"
+    },
+    {
+      "source": "wetland-mist-square.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/wetland-mist-square.jpg",
+      "bytes": 87382,
+      "sha256": "0f215fb7c877b4119099f8314e3dc6f360ece5c79822e4fae06d9e3a037bdcb4"
+    },
+    {
+      "source": "thumb-wetland-mist-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/wetland-mist-square.jpg",
+      "bytes": 1872,
+      "sha256": "48acf3fa2033df4f477675e5e9e55929a83644f8a5725d88ed3b6919925ba93b"
+    },
+    {
+      "source": "blossom-paper-square.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/blossom-paper-square.jpg",
+      "bytes": 105504,
+      "sha256": "8006d62875e4a597a3d6f185b99cc2e7f844d81b7afa15fc90fab7968b78e2f0"
+    },
+    {
+      "source": "thumb-blossom-paper-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/blossom-paper-square.jpg",
+      "bytes": 2027,
+      "sha256": "6f3b32a03cb7fc01ef06169c859f2dac7c3c654fa5b9d1da6e6e14605808835d"
+    },
+    {
+      "source": "blossom-paper-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/blossom-paper-landscape.jpg",
+      "bytes": 136739,
+      "sha256": "c34a9b392bfbfa9fa1ce56bc568120eabb056077d61d97c785b19b9ea670e62e"
+    },
+    {
+      "source": "thumb-blossom-paper-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/blossom-paper-landscape.jpg",
+      "bytes": 1551,
+      "sha256": "f874966dafdbee62d7b4dd59944a39bd206fd354579925bb220cec57071bb6f1"
+    },
+    {
+      "source": "fern-specimen-square.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/fern-specimen-square.jpg",
+      "bytes": 133811,
+      "sha256": "ce0f77a8f9d88be09aeedf96fd8c8a0b57c48244eb819274c0f6731af84fae83"
+    },
+    {
+      "source": "thumb-fern-specimen-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/fern-specimen-square.jpg",
+      "bytes": 2114,
+      "sha256": "39cd9cc702a10af6e2ffe30ee6153082a7fb5dd95ae5ec5de5d08d1d2a93c5d4"
+    },
+    {
+      "source": "fern-specimen-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/fern-specimen-landscape.jpg",
+      "bytes": 172619,
+      "sha256": "bfa2dbf1a9fc0ce244846f1e77758a8f81445c58488c1889ddaa4204284d9625"
+    },
+    {
+      "source": "thumb-fern-specimen-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/fern-specimen-landscape.jpg",
+      "bytes": 1733,
+      "sha256": "cbc942985181982d0b4b6613dd18a473ad0d4cbe0d536f6ba7e075e0862e7cfa"
+    },
+    {
+      "source": "pine-frost-square.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/pine-frost-square.jpg",
+      "bytes": 108193,
+      "sha256": "df0d4d3d49170ee4d5adf85b2e8246da0ff419da9ef570012046926f23a0ae74"
+    },
+    {
+      "source": "thumb-pine-frost-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/pine-frost-square.jpg",
+      "bytes": 1679,
+      "sha256": "235dc303b5d575a7ed1c80d98d8453bfc2405dad09d5904120aadbdcf6ddd3bd"
+    },
+    {
+      "source": "pine-frost-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-a/assets/pine-frost-landscape.jpg",
+      "bytes": 137315,
+      "sha256": "09c0114de93d749b83bac8514fb8659b440f105112576085404c77cf0550659c"
+    },
+    {
+      "source": "thumb-pine-frost-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/pine-frost-landscape.jpg",
+      "bytes": 1420,
+      "sha256": "46ce837c2dddccd34a7f51246e2a1a2b31ea42755083435c58caf9c9054d54aa"
+    },
+    {
+      "source": "lotus-fiber-square.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/lotus-fiber-square.jpg",
+      "bytes": 86490,
+      "sha256": "7115e3087de3ae2e202801feb430e8cc15415b79920f5a3b26add6f14ba2af7d"
+    },
+    {
+      "source": "thumb-lotus-fiber-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/lotus-fiber-square.jpg",
+      "bytes": 1571,
+      "sha256": "471b0b5bf7bdf111b17cdd92c2597660ef0e2c4e04037216180f9964eed9582e"
+    },
+    {
+      "source": "lotus-fiber-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/lotus-fiber-landscape.jpg",
+      "bytes": 117798,
+      "sha256": "bb63c49a960431511faa0e34799e0528164fc0fb71c2f6749066752244f5f2cc"
+    },
+    {
+      "source": "thumb-lotus-fiber-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/lotus-fiber-landscape.jpg",
+      "bytes": 1321,
+      "sha256": "fca8cce44a2b06a6d627a87f3d943041c7e64420fd9c5657f4f21351a97f8ed6"
+    },
+    {
+      "source": "coastal-tide-square.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/coastal-tide-square.jpg",
+      "bytes": 88782,
+      "sha256": "7ef5bfe419d7fe2b8f5751b84eb09ff36fbd1cb3c16e7171af39db1b3841d488"
+    },
+    {
+      "source": "thumb-coastal-tide-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/coastal-tide-square.jpg",
+      "bytes": 1400,
+      "sha256": "8a9f5cfb5f1e3529be5bfb44d82d1dffe30f5f47a9005e6a4ad241f536bf3c66"
+    },
+    {
+      "source": "coastal-tide-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/coastal-tide-landscape.jpg",
+      "bytes": 119980,
+      "sha256": "73de6c009b2c7667528ae34d3ac3d475ccb7a85fbafe2ccb00bf00d060128d53"
+    },
+    {
+      "source": "thumb-coastal-tide-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/coastal-tide-landscape.jpg",
+      "bytes": 1143,
+      "sha256": "69c1bbc282ccb143ef5b7994d3273f963acff110e9cd4242c1ea4aee3e1505b8"
+    },
+    {
+      "source": "midnight-botanical-square.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/midnight-botanical-square.jpg",
+      "bytes": 107686,
+      "sha256": "832d2a99afca7919f6d1f67b0f4230192350e1685f2354b82bf9c284fb06df33"
+    },
+    {
+      "source": "thumb-midnight-botanical-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/midnight-botanical-square.jpg",
+      "bytes": 2130,
+      "sha256": "bcd3febfbe4d416238e968d3c37817a2104a8370b58f4823f8049c4bf710d470"
+    },
+    {
+      "source": "midnight-botanical-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-c/assets/midnight-botanical-landscape.jpg",
+      "bytes": 141832,
+      "sha256": "96239068dcb74f474cf2b3e33c335f887c23851dda1d81f01beba367d2be2fef"
+    },
+    {
+      "source": "thumb-midnight-botanical-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/midnight-botanical-landscape.jpg",
+      "bytes": 1623,
+      "sha256": "9c000dca9df4dc7a03880f793122197a2327f04115ff50826188cff1a02ef3ab"
+    },
+    {
+      "source": "mountain-mist-square.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/mountain-mist-square.jpg",
+      "bytes": 77434,
+      "sha256": "7ed13510089bafd86937f0308f18dc3824f9d3caaf4a245c9418c36decc5951b"
+    },
+    {
+      "source": "thumb-mountain-mist-square.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/mountain-mist-square.jpg",
+      "bytes": 1408,
+      "sha256": "80820bb3b880a11ef0b9e03e566e9d396602c6e043be4dd224171523eec1f300"
+    },
+    {
+      "source": "mountain-mist-landscape.jpg.b64",
+      "path": "miniprogram/paper-art-b/assets/mountain-mist-landscape.jpg",
+      "bytes": 101914,
+      "sha256": "1bffa4ed48f262ab666afa6f9e5c026658a36cd75093a98069e60fa60792ed00"
+    },
+    {
+      "source": "thumb-mountain-mist-landscape.jpg.b64",
+      "path": "miniprogram/journal/assets/papers/mountain-mist-landscape.jpg",
+      "bytes": 1119,
+      "sha256": "d0637dcbda95092e5201b0d9d1f626815b309a4b27530c6fc75ca2ecb5da6f0a"
+    },
+    {
+      "source": "common-kingfisher.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/common-kingfisher.png",
+      "bytes": 42526,
+      "sha256": "3257c2d24553fc3a96d05adf1f58be4899eebad486b0247e9b61666f7f1a7bff"
+    },
+    {
+      "source": "great-spotted-woodpecker.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/great-spotted-woodpecker.png",
+      "bytes": 40828,
+      "sha256": "062345fae4ecb5174feb0075a7627ba83987fb4121e879a5d21b96026e75d8e7"
+    },
+    {
+      "source": "peregrine-falcon.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/peregrine-falcon.png",
+      "bytes": 39241,
+      "sha256": "e3a156fe96c8555fb5795068f3a411f0fa01e74817ad86c630d0bd43598d9a18"
+    },
+    {
+      "source": "common-tern.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/common-tern.png",
+      "bytes": 31853,
+      "sha256": "81b8cc5532126db50f27e5b29f4a6b11492b1eeb6a0154773f70d73bd1b9393e"
+    },
+    {
+      "source": "black-faced-spoonbill.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/black-faced-spoonbill.png",
+      "bytes": 35740,
+      "sha256": "772b5aecf176f53d424804eef7f029c9da9816c7f832845c4472b50995326e80"
+    },
+    {
+      "source": "calendar-snowy-owl.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/snowy-owl.jpg",
+      "bytes": 123204,
+      "sha256": "64ffbbcc59e5ca6744f39fad1ade712644c7ec6fc8b174dab9ef13c85462b7af"
+    },
+    {
+      "source": "calendar-honghu-lotus.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/honghu-lotus.jpg",
+      "bytes": 121693,
+      "sha256": "dc78d9a1a20db25bc6f279a076a0125857c12142189126db3a229c1ccfd1cd53"
+    },
+    {
+      "source": "calendar-mandarin-water.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/mandarin-water.jpg",
+      "bytes": 126456,
+      "sha256": "59ed8b27a4a7c6b8d98c30c959f475765e01918c73a23bdd1be6158cd614527b"
+    },
+    {
+      "source": "calendar-summer-palace.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/summer-palace.jpg",
+      "bytes": 89918,
+      "sha256": "1fa30a808ec465292f30fdf707b80c41b131905ea0964e8d391f0cd4aaa4f195"
+    },
+    {
+      "source": "calendar-common-kingfisher.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/common-kingfisher.jpg",
+      "bytes": 92583,
+      "sha256": "a950916ec6174c909baf3355fd5b6be00ccbb5d5466dae886f6f530a6e7603d8"
+    },
+    {
+      "source": "calendar-white-kingfisher.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/white-kingfisher.jpg",
+      "bytes": 69800,
+      "sha256": "ceac6a7ac84fb5af6dc2598a6bd3e75265d8b421b150db85d5eec56fd8d5a594"
+    },
+    {
+      "source": "companion-warbler.png.b64",
+      "path": "miniprogram/assets/companion/warbler.png",
+      "bytes": 5221,
+      "sha256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed"
+    },
+    {
+      "source": "hyde-park-autumn.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/hyde-park-autumn.jpg",
+      "bytes": 138816,
+      "sha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938"
+    }
+  ]
+}

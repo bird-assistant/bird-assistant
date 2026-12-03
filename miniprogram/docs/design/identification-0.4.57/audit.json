@@ -1,0 +1,1638 @@
+{
+  "version": "0.4.57",
+  "scope": "Source projections only. Illustrative AI-created photos/results; native camera/keyboard/phone acceptance remains pending.",
+  "profiles": [
+    {
+      "id": "narrow",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "fold",
+      "width": 900,
+      "height": 780
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360
+    }
+  ],
+  "checked": 80,
+  "failed": 0,
+  "results": [
+    {
+      "theme": "light",
+      "file": "identifyAudio-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyAudio-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyAudio-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyAudio-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyFragments-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 9.333720038572446
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyFragments-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 9.333720038572446
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyFragments-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 9.333720038572446
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyFragments-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 9.333720038572446
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyImport-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyImport-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyImport-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyImport-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyLive-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyLive-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyLive-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyLive-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "light",
+      "file": "identifyReview-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 33,
+        "y": 187,
+        "width": 384,
+        "height": 227.828125,
+        "top": 187,
+        "right": 417,
+        "bottom": 414.828125,
+        "left": 33
+      }
+    },
+    {
+      "theme": "light",
+      "file": "identifyReview-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 27,
+        "y": 187,
+        "width": 726,
+        "height": 180,
+        "top": 187,
+        "right": 753,
+        "bottom": 367,
+        "left": 27
+      }
+    },
+    {
+      "theme": "light",
+      "file": "identifyReview-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 23,
+        "y": 187,
+        "width": 274,
+        "height": 180,
+        "top": 187,
+        "right": 297,
+        "bottom": 367,
+        "left": 23
+      }
+    },
+    {
+      "theme": "light",
+      "file": "identifyReview-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 7.742395662853878
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 27,
+        "y": 187,
+        "width": 336,
+        "height": 248.3125,
+        "top": 187,
+        "right": 363,
+        "bottom": 435.3125,
+        "left": 27
+      }
+    },
+    {
+      "theme": "light",
+      "file": "identifyUnanalysed-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyUnanalysed-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyUnanalysed-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "identifyUnanalysed-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 8.952375042966525
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanion-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanion-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanion-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanion-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionError-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionError-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionError-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionError-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 9.119126330406937
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 7.733239173884959
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionLeft-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionLeft-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionLeft-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionLeft-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionRight-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionRight-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionRight-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "light",
+      "file": "noteCompanionRight-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyAudio-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyAudio-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyAudio-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyAudio-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyFragments-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 12.834106411428426
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyFragments-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 12.834106411428426
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyFragments-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 12.834106411428426
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyFragments-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".dialog-heading",
+          "ratio": 12.834106411428426
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyImport-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyImport-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyImport-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyImport-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyLive-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyLive-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyLive-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyLive-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [],
+      "zoomWidth": 116
+    },
+    {
+      "theme": "dark",
+      "file": "identifyReview-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 33,
+        "y": 187,
+        "width": 384,
+        "height": 227.828125,
+        "top": 187,
+        "right": 417,
+        "bottom": 414.828125,
+        "left": 33
+      }
+    },
+    {
+      "theme": "dark",
+      "file": "identifyReview-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 27,
+        "y": 187,
+        "width": 726,
+        "height": 180,
+        "top": 187,
+        "right": 753,
+        "bottom": 367,
+        "left": 27
+      }
+    },
+    {
+      "theme": "dark",
+      "file": "identifyReview-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 23,
+        "y": 187,
+        "width": 274,
+        "height": 180,
+        "top": 187,
+        "right": 297,
+        "bottom": 367,
+        "left": 23
+      }
+    },
+    {
+      "theme": "dark",
+      "file": "identifyReview-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        },
+        {
+          "selector": ".target-chip-number",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": [
+        "1黑天鹅",
+        "2鸳鸯"
+      ],
+      "photo": {
+        "x": 27,
+        "y": 187,
+        "width": 336,
+        "height": 248.3125,
+        "top": 187,
+        "right": 363,
+        "bottom": 435.3125,
+        "left": 27
+      }
+    },
+    {
+      "theme": "dark",
+      "file": "identifyUnanalysed-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyUnanalysed-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyUnanalysed-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "identifyUnanalysed-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".media-current-name",
+          "ratio": 14.499109119327391
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanion-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanion-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanion-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanion-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionError-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionError-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionError-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionError-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [
+        {
+          "selector": ".memo-heading",
+          "ratio": 12.834106411428426
+        },
+        {
+          "selector": ".memo-save",
+          "ratio": 9.14782725935982
+        }
+      ],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionLeft-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionLeft-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionLeft-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionLeft-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionRight-fold-900x780.html",
+      "width": 900,
+      "height": 780,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionRight-landscape-780x360.html",
+      "width": 780,
+      "height": 360,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionRight-narrow-320x568.html",
+      "width": 320,
+      "height": 568,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    },
+    {
+      "theme": "dark",
+      "file": "noteCompanionRight-phone-390x844.html",
+      "width": 390,
+      "height": 844,
+      "contrast": [],
+      "contrastFailure": false,
+      "overlayMissing": false,
+      "overflow": false,
+      "noteOutside": false,
+      "dialogOutside": false,
+      "missing": [],
+      "targets": []
+    }
+  ]
+}

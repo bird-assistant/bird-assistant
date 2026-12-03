@@ -36,7 +36,7 @@ export function isSampleObservation(record:Pick<Observation,'sample'|'imagePath'
 }
 export function observationStats(records:Observation[],favorites:string[]) {
   const actual=records.filter(r=>!isSampleObservation(r));
-  const names=new Set(actual.map(r=>r.birdName.trim()).filter(name=>name&&name!=='待鉴定'));
+  const names=new Set(actual.reduce<string[]>((all,r)=>{const targets=Array.isArray(r.targetConfirmations)?r.targetConfirmations.filter(t=>t&&typeof t.name==='string'&&!!r.analysis?.analysisId&&t.analysis===r.analysis.analysisId).map(t=>t.name.trim()):[];return all.concat(targets.length?targets:[r.birdName.trim()]);},[]).filter(name=>name&&name!=='待鉴定'));
   const favoriteIds=new Set(favorites);
   return {observationCount:actual.length,speciesCount:names.size,favoriteCount:actual.filter(r=>favoriteIds.has(r.id)).length};
 }

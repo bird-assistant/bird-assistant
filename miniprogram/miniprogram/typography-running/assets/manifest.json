@@ -1,0 +1,103 @@
+{
+  "coverage": "GB2312 level 1 plus available bird-name glyphs",
+  "fallback": "Uncovered characters use the system font.",
+  "source": "https://github.com/google/fonts/tree/main/ofl/zhimangxing",
+  "sourceSha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
+  "version": 2,
+  "family": "YujiRunning",
+  "compression": "br",
+  "format": "truetype",
+  "glyphs": 4017,
+  "bytes": 1405961,
+  "maxDecodedBytes": 491520,
+  "parts": [
+    {
+      "asset": "yujirunning.part-00.br",
+      "family": "YujiRunningS0",
+      "bytes": 128409,
+      "sha256": "e644fcadecf7bf279bdbe7ad87032cfa31f36f30e5a8485f244ca7d2976df4eb",
+      "decodedBytes": 197760,
+      "decodedSha256": "8c5fcd4e294cc39d9818af7363bb5eb062a53639ee70fefd9a9f17959c2c8490",
+      "glyphs": 512,
+      "first": 32,
+      "last": 21170
+    },
+    {
+      "asset": "yujirunning.part-01.br",
+      "family": "YujiRunningS1",
+      "bytes": 170000,
+      "sha256": "9553f6f78d096163b2531e6c87bcc755d60cc003e4059f4e06bc2a35b973e9ce",
+      "decodedBytes": 260940,
+      "decodedSha256": "c9c22b79a756647ed2b24d414cf435e03ab032993b0d307f7618dd607c1d4e58",
+      "glyphs": 512,
+      "first": 21171,
+      "last": 23478
+    },
+    {
+      "asset": "yujirunning.part-02.br",
+      "family": "YujiRunningS2",
+      "bytes": 180829,
+      "sha256": "51f6146eb686d522c6a218b952f7921297ba43eff0fe71cfdd9fb769839c63ac",
+      "decodedBytes": 279200,
+      "decodedSha256": "19d5017dc9995141735411e756ce722242289a8d87270fe45e0a4b117023564d",
+      "glyphs": 512,
+      "first": 23481,
+      "last": 25513
+    },
+    {
+      "asset": "yujirunning.part-03.br",
+      "family": "YujiRunningS3",
+      "bytes": 189833,
+      "sha256": "906da444650d093cd3d32646953c4b222ca6e795c54a246c74f006c9c889fc12",
+      "decodedBytes": 292600,
+      "decodedSha256": "bdc64f43689b070ea432ca702f86f7ca3a74f806959ff0a4b5131ec3bc849313",
+      "glyphs": 512,
+      "first": 25514,
+      "last": 28046
+    },
+    {
+      "asset": "yujirunning.part-04.br",
+      "family": "YujiRunningS4",
+      "bytes": 192843,
+      "sha256": "aeb7ad42e175dd5497dafe3b31d786cd0bf9527e9a7b36175205b1db51eb2a7c",
+      "decodedBytes": 298344,
+      "decodedSha256": "cdaeb7cec0531d284eaccb9d3d60a0da9f77f7ce3e442d2ddc6b7ce459797b38",
+      "glyphs": 512,
+      "first": 28053,
+      "last": 31174
+    },
+    {
+      "asset": "yujirunning.part-05.br",
+      "family": "YujiRunningS5",
+      "bytes": 200503,
+      "sha256": "0b7eb4c4c7c91d00ae75eb96bdb1806508f9bf7a1b556fcd82bf6a2d697ce07f",
+      "decodedBytes": 310808,
+      "decodedSha256": "77efeb76d0b31a7efaaba3fcf901e0cc67fa249f55b0ad4d632618969c648450",
+      "glyphs": 512,
+      "first": 31177,
+      "last": 34174
+    },
+    {
+      "asset": "yujirunning.part-06.br",
+      "family": "YujiRunningS6",
+      "bytes": 194785,
+      "sha256": "ab553a9dc17c00194be8941e7b7fce71b53b4264d4fce51d25e7819d2e0698b0",
+      "decodedBytes": 301408,
+      "decodedSha256": "5ac2369b4a327e99cbfd9e560e3c0136789da80e006717a28a696a9edc552443",
+      "glyphs": 512,
+      "first": 34180,
+      "last": 38080
+    },
+    {
+      "asset": "yujirunning.part-07.br",
+      "family": "YujiRunningS7",
+      "bytes": 148759,
+      "sha256": "530d62bcc8e7b0d21f66ce935965b1d85cf5d0c2044d0887a3b8fc0016893ef0",
+      "decodedBytes": 228600,
+      "decodedSha256": "9a76f698e2ae94248487fe16a162b4869a39de38dc691ddf018c4c37a13d77c4",
+      "glyphs": 433,
+      "first": 38081,
+      "last": 65509
+    }
+  ]
+}

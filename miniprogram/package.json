@@ -1,6 +1,6 @@
 {
   "name": "bird-assistant-miniprogram",
-  "version": "0.4.47",
+  "version": "0.4.57",
   "private": true,
   "description": "羽迹 Bird Assistant — native WeChat development checkpoint",
   "engines": {
@@ -20,5 +20,10 @@
     "miniprogram-api-typings": "5.2.3",
     "miniprogram-compiler": "0.2.3",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "miniprogram-compiler": {
+      "glob": "15.0.0"
+    }
   }
 }

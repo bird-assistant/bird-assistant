@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {callPrivateVault,cloudVaultReady,mergeCloudPlaces,VaultCopy} from '../../services/cloud-vault';
 import {readSavedPlaces} from '../../services/saved-places';
@@ -17,12 +18,12 @@ Page({
  },
  show(copy:VaultCopy){this._copy=copy;this.setData({known:true,present:copy.present,cloudCount:copy.places.length,when:copy.updatedAt?beijingDateTime(copy.updatedAt):'',names:copy.places.slice(0,5).map(p=>p.name),status:copy.present?'已读取云端副本，可选择合并到本机。':'当前微信账号尚无云端收藏副本。'});},
  async upload(){if(this.data.working||!this._copy||!this.data.known)return;
-  try{const places=readSavedPlaces(),reply=await wx.showModal({title:'更新云端收藏副本？',content:'将用当前 '+places.length+' 个收藏地点更新云端副本。本机内容保留；日后恢复会合并，不替换本机地点。',confirmText:'更新副本'});if(!reply.confirm||!this._alive||!this._copy)return;
+  try{const places=readSavedPlaces(),reply=await showAppModal({title:'更新云端收藏副本？',content:'将用当前 '+places.length+' 个收藏地点更新云端副本。本机内容保留；日后恢复会合并，不替换本机地点。',confirmText:'更新副本'});if(!reply.confirm||!this._alive||!this._copy)return;
    await this.mutate('write',places);
   }catch(e){if(this._alive)this.setData({error:explain(e)});}
  },
  async remove(){if(this.data.working||!this._copy?.present||!this.data.known)return;
-  try{const reply=await wx.showModal({title:'删除云端收藏副本？',content:'只删除当前微信账号的云端收藏副本，本机收藏和完整文件备份保留。',confirmText:'删除副本'});if(reply.confirm&&this._alive&&this._copy)await this.mutate('remove');}
+  try{const reply=await showAppModal({title:'删除云端收藏副本？',content:'只删除当前微信账号的云端收藏副本，本机收藏和完整文件备份保留。',confirmText:'删除副本'});if(reply.confirm&&this._alive&&this._copy)await this.mutate('remove');}
   catch(e){if(this._alive)this.setData({error:explain(e)});}
  },
  async mutate(action:'write'|'remove',places?:VaultCopy['places']){if(!this._copy||this.data.working)return;const generation=++this._generation;this.setData({working:true,error:''});
@@ -31,7 +32,7 @@ Page({
   finally{if(this._alive&&generation===this._generation)this.setData({working:false});}
  },
  async merge(){if(this.data.working||!this._copy?.present)return;const copy=this._copy;
-  try{const reply=await wx.showModal({title:'合并到本机收藏？',content:'保留现有地点，相同坐标沿用本机记录；只添加本机没有的收藏。',confirmText:'合并收藏'});if(!reply.confirm||!this._alive)return;
+  try{const reply=await showAppModal({title:'合并到本机收藏？',content:'保留现有地点，相同坐标沿用本机记录；只添加本机没有的收藏。',confirmText:'合并收藏'});if(!reply.confirm||!this._alive)return;
    const added=mergeCloudPlaces(copy);this.localCount();this.setData({error:'',status:'已添加 '+added+' 个收藏地点，现有地点保留。'});
   }catch(e){if(this._alive)this.setData({error:explain(e)});}
  },

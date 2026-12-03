@@ -55,3 +55,10 @@ test('cleanup preserves Undo-only photos and both complete and recovery forum at
   const draft=drafts.newPostDraft(),{postImage}=require('../.test-build/services/post-media.js');draft.images=[postImage(paths[1])];storage.set(drafts.POST_DRAFTS_KEY,{version:3,items:[draft],lastId:draft.id});storage.set(drafts.POST_RECOVERIES_KEY,{version:3,items:[{...draft,images:[postImage(paths[2])]}]});
   reclaimFrames([]);assert.deepEqual([...files.keys()],paths.slice(0,3));
 });
+
+test('cleanup protects current and Undo-only background originals',()=>{
+ const {files,root,storage}=device(),{makeJournal,snapshot}=require('../.test-build/services/journal-model.js'),{newJournalBackground}=require('../.test-build/services/journal-background.js');
+ const paths=Array.from({length:3},(_,i)=>root+'/vision-172000000002'+i+'.jpg');for(const path of paths)files.set(path,80);
+ const d=makeJournal([],'Backdrop'),prior=structuredClone(d);d.backgroundImage=newJournalBackground(paths[0],1200,900,true);prior.backgroundImage=newJournalBackground(paths[1],900,1200,true);d.editHistory={version:1,past:[snapshot(prior,'')],future:[],selected:''};storage.set(JOURNAL_KEY,[d]);
+ reclaimFrames([]);assert.deepEqual([...files.keys()],paths.slice(0,2));
+});

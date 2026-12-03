@@ -1,0 +1,1 @@
+<view class="ink-layer {{active ? 'ink-active' : ''}}" style="width:{{width * scale}}px;height:{{height * scale}}px"><canvas type="2d" id="ink" class="ink-canvas" style="width:{{width * scale}}px;height:{{height * scale}}px" catchtap="hold" catchtouchstart="start" catchtouchmove="move" catchtouchend="end" catchtouchcancel="cancel"/></view>

@@ -1,7 +1,7 @@
 @import "../../styles/native-fields.wxss";
 @import "../../styles/sheet-grab.wxss";
 .component-button{box-sizing:border-box;min-width:0;margin:0}.component-button::after{border:0}.component-image{display:block}
-:host{display:block}
+.field{display:block}
 .field{position:fixed;z-index:10;left:0;right:0;overflow:hidden;background:var(--ui-surface,#e3eee8);color:var(--ui-ink,#172e28);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;font-size:15px;box-sizing:border-box}
 .map-canvas{position:absolute;left:0;right:0;top:0;overflow:hidden}.native{position:absolute;top:0;left:0;width:100%}
 .map-toolbar{position:absolute;top:16px;left:16px;width:calc(100% - 32px);max-width:560px;z-index:8;box-sizing:border-box;padding:8px;background:var(--ui-surface,#fff);border-radius:20px;box-shadow:0 5px 22px #1b49321c}
@@ -140,3 +140,9 @@
 .ui-dark .search-symbol,.ui-dark .place-icon,.ui-dark .scope-symbol,.ui-dark .preview-locate-icon,.ui-dark .record-locate-icon,.ui-dark .record-fallback-icon,.ui-dark .preview-fallback-icon{filter:brightness(0) invert(1);opacity:.78}.ui-dark .calendar-symbol{border-color:#a6b9ad}
 
 @import "../../styles/dark-controls.wxss";
+
+.map-evidence-entry{flex-direction:column;gap:1px;padding:5px}.evidence-entry-icon{width:18px;height:18px}.evidence-entry-label{font-size:10px;line-height:14px;color:var(--ui-ink,#285b49)}
+
+.finder-obscured{display:none!important}
+
+.finding-mode .map-dock,.finding-mode .map-toolbar,.finding-mode .map-actions,.finding-mode .map-legend,.finding-mode .search-results{display:none}

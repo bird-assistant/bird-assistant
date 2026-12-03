@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const notes=require('../.test-build/services/field-notes.js');
@@ -89,7 +90,7 @@ test('forwarding rechecks public visibility and waits for explicit confirmation 
    let data;if(path.endsWith('/account'))data={id:'mine',profile:{nickname:'Me'}};else if(path.endsWith('/friends'))data={items:[{id:'peer',nickname:'Friend',relationship:'friends'}]};else if(path.endsWith('/groups'))data={items:[]};else if(path.endsWith('/publications/post_123'))data={id:'post_123',visibility,title:'The observation'};else if(path.endsWith('/messages/peer')){sent.push(o.data);data={id:'msg_1'};}else throw Error(path);o.success({statusCode:200,data});},login:o=>o.success({code:'mock'})});
  const api=require('../.test-build/services/community.js');api.setSession(true);const p=page('field/social');p.onLoad({screen:'forward',id:'post_123'});p.onShow();t.after(()=>p.onUnload());await settle();await settle();
  assert.equal(p.data.forwardShare.id,'post_123');assert.equal(sent.length,0);p.chooseForward({currentTarget:{dataset:{kind:'chat',id:'peer'}}});assert.equal(sent.length,0);
- visibility='private';await p.sendForward();assert.equal(sent.length,0);assert.match(p.data.error,/公开/);visibility='public';await p.sendForward();assert.equal(sent.length,1);assert.equal(social.readPublicShare(sent[0].body).id,'post_123');assert.equal(p.data.forwardTarget,null);assert.match(p.data.forwardReceipt,/Friend/);assert.ok(env.values.size);
+ visibility='private';await p.sendForward();assert.equal(sent.length,0);assert.match(p.data.error,/公开/);visibility='public';await p.sendForward();assert.equal(sent.length,1);assert.deepEqual(sent[0].card,{kind:'post',id:'post_123'});assert.equal(sent[0].body,'[讨论帖]');assert.doesNotMatch(sent[0].body,/\{.*id/);assert.equal(p.data.forwardTarget,null);assert.match(p.data.forwardReceipt,/Friend/);assert.ok(env.values.size);
 });
 
 test('reply drafts retain the target, species and idempotency reference per account',()=>{

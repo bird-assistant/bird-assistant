@@ -2,3 +2,4 @@
   <button wx:if="{{back}}" class="component-button back" bindtap="goBack" aria-label="返回"><image class="ui-glyph component-image back-icon" src="/assets/icons/back.png" /></button>
   <image wx:elif="{{!portrait}}" class="component-image brand-mark" src="/assets/brand/{{uiTheme === 'dark' ? 'owl-night' : 'bird-day'}}.png" mode="aspectFit" /><profile-avatar wx:if="{{portrait}}" avatar="{{portrait}}" name="{{title}}" size="28"/><text class="heading {{back ? 'subheading' : ''}}">{{title}}</text>
 </view></view>
+<field-overlay/>

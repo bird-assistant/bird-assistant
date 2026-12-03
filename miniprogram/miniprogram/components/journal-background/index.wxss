@@ -1,0 +1,5 @@
+.background-layers{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.background-image{position:absolute;max-width:none}
+.background-veil,.background-paper{position:absolute;left:0;top:0;width:100%;height:100%}
+.background-darken{background:#000}
+.background-lighten{background:#fff}

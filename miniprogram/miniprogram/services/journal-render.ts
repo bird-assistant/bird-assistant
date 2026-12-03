@@ -1,15 +1,28 @@
+import {journalFontRuns} from './journal-font-catalog';
+import {drawJournalInk} from './journal-ink';
 import {photoAppearance,roundedPhotoPath} from './journal-photo';
 import {photoCrop} from './crop';
 import {loadCanvasImage} from './canvas';
 import {JournalDocument,textLayout} from './journal-model';
 import {paperSource} from './journal-paper';
 import {journalFontFamily} from './journal-appearance';
+import {prepareJournalFonts} from './journal-fonts';
+import {backgroundProjection} from './journal-background';
 
 /** The editor and forum snapshots use the same rendering path. */
-export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument){
+export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object}={}){
+  const fontJob=prepareJournalFonts(d,'native',options.owner);
+  // Shelf photos stay usable while a first-time font subpackage is arriving.
+  const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
+    const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
+  }):await fontJob;
+  if(!fontsReady&&!options.allowFontFallback&&typeof wx.loadFontFace==='function'&&typeof require.async==='function')throw new Error('导出字体暂未载入，请稍后重试；手帐原稿与字体设置仍保留。');
   const ctx=canvas.getContext('2d');
 ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);
-      const texture=paperSource(d.paper);if(texture){const image=await loadCanvasImage(canvas,texture);ctx.drawImage(image,0,0,image.width,image.height,0,0,d.width,d.height);}
+      let background=backgroundProjection(d);
+      if(background){const image=await loadCanvasImage(canvas,background.src);background=backgroundProjection({...d,backgroundImage:{...d.backgroundImage!,iw:image.width,ih:image.height}})!;ctx.drawImage(image,background.sourceX,background.sourceY,background.sourceW,background.sourceH,0,0,d.width,d.height);
+        ctx.save();ctx.fillStyle='#000';ctx.globalAlpha=background.darken;ctx.fillRect(0,0,d.width,d.height);ctx.fillStyle='#fff';ctx.globalAlpha=background.lighten;ctx.fillRect(0,0,d.width,d.height);ctx.restore();}
+      const texture=paperSource(d.paper);if(texture&&(!background||background.textureOpacity)){const image=await loadCanvasImage(canvas,texture);ctx.save();ctx.globalAlpha=background?background.textureOpacity:1;ctx.drawImage(image,0,0,image.width,image.height,0,0,d.width,d.height);ctx.restore();}
       for(const e of d.elements){
         ctx.save();ctx.globalAlpha=e.opacity??1;ctx.translate(e.x+e.w/2,e.y+e.h/2);ctx.rotate(e.rotation*Math.PI/180);
         if(e.type==='photo'){
@@ -23,11 +36,31 @@ ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);
           }
           ctx.drawImage(image,crop.sourceX,crop.sourceY,crop.sourceW,crop.sourceH,-e.w/2,-e.h/2,e.w,e.h);
         }else if(e.type==='text'){
-          ctx.fillStyle=e.color;ctx.textBaseline='top';
-          ctx.textAlign=e.textAlign||'left';
-          for(const row of textLayout(e,d).rows){ctx.font=(row.bold?'600 ':'400 ')+row.size+'px '+journalFontFamily(e.font);ctx.fillText(row.text,e.textAlign==='center'?0:e.textAlign==='right'?e.w/2:-e.w/2,-e.h/2+row.y);}
+          ctx.textBaseline='top';
+          for(const row of textLayout(e,d).rows){
+            const x=row.textAlign==='center'?0:row.textAlign==='right'?e.w/2:-e.w/2,y=-e.h/2+row.y;
+            ctx.save();ctx.translate(x,y);if(row.italic)ctx.transform?.(1,0,-.176327,1,row.size*.12,0);
+            ctx.fillStyle=row.color;ctx.strokeStyle=row.color;ctx.textAlign=row.textAlign;
+            const prefix=(row.bold?'700 ':'400 ')+row.size+'px ',runs=fontsReady?journalFontRuns(row.font,row.text):null;
+            let textWidth:number;
+            if(runs){
+              const measured=runs.map(run=>{ctx.font=prefix+run.family;return {run,width:(ctx.measureText?.(run.text)?.width??Array.from(run.text).length*row.size)};});
+              textWidth=measured.reduce((sum,part)=>sum+part.width,0);let cursor=row.textAlign==='center'?-textWidth/2:row.textAlign==='right'?-textWidth:0;ctx.textAlign='left';
+              for(const part of measured){ctx.font=prefix+part.run.family;if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(part.run.text,cursor,0);}ctx.fillText(part.run.text,cursor,0);cursor+=part.width;}
+            }else{
+              ctx.font=prefix+journalFontFamily(row.font);if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(row.text,0,0);}ctx.fillText(row.text,0,0);textWidth=ctx.measureText?.(row.text)?.width??row.text.length*row.size;
+            }
+            if(row.underline){
+              const width=Math.min(e.w,textWidth);
+              const left=row.textAlign==='center'?-width/2:row.textAlign==='right'?-width:0;
+              ctx.beginPath();ctx.lineWidth=Math.max(.8,row.size*.045);ctx.moveTo(left,row.size*1.13);ctx.lineTo(left+width,row.size*1.13);ctx.stroke();
+            }
+            ctx.restore();
+          }
         }else if(e.type==='tape'){ctx.fillStyle=e.color;ctx.globalAlpha=(e.opacity??1)*.65;ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);}
         else {const image=await loadCanvasImage(canvas,'/assets/decorations/'+e.type+'.png');ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}
         ctx.restore();
       }
+  drawJournalInk(ctx,d.strokes);
+  return {fontsReady,fontJob};
 }

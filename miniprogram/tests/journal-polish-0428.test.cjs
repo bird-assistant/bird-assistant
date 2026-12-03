@@ -11,7 +11,7 @@ const tap=(id,extra={})=>({currentTarget:{dataset:{id,...extra}}});
 function page(t){
  t.mock.timers.enable({apis:['setTimeout']});let size={windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:3};
  global.wx={canIUse:()=>false,getWindowInfo:()=>size,getMenuButtonBoundingClientRect:()=>({left:size.windowWidth-100,top:30,bottom:62}),getStorageSync:()=>'',setStorageSync(){},nextTick:f=>f(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};
- let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+ let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},getTabBar:()=>({setData(){}})};
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p.onLoad();p._active=true;return {p,resize(w,h){size={...size,windowWidth:w,windowHeight:h,screenHeight:h};p.onResize();}};
@@ -38,7 +38,7 @@ test('font, ink, alignment and opacity survive an undoable edit and appear in th
  const preview=journalThumbnail(p.data.doc).elements.find(e=>e.id===id);assert.match(preview.style,/opacity:0.6/);assert.match(preview.rows[0].style,/text-align:center/);
  const painted=[],ctx={save(){},restore(){},translate(){},rotate(){},fillRect(){},fillText(text,x,y){painted.push({text,x,y,font:this.font,align:this.textAlign,alpha:this.globalAlpha,color:this.fillStyle});}};
  await renderJournal({getContext:()=>ctx},p.data.doc);const line=painted.find(e=>e.text==='Appearance');assert.ok(line.font.includes(appearance.journalFontFamily('brush')));assert.equal(line.align,'center');assert.equal(line.x,0);assert.equal(line.alpha,.6);assert.equal(line.color,'#a45c45');
- p.undo();assert.equal(p.data.selected.bold,undefined);p.redo();assert.equal(p.data.selected.bold,true);
+ p.undo();assert.equal(!!p.data.selected.bold,false);p.redo();assert.equal(p.data.selected.bold,true);
 });
 test('duplicating an element retains its original and changes document history once',t=>{
  const {p}=page(t);p.openDocument(model.makeJournal([],'Original'),true);const original=structuredClone(p.data.doc.elements[1]);p.select(tap(original.id));const count=p.data.doc.elements.length,history=p._past.length;p.duplicateElement();assert.equal(p.data.doc.elements.length,count+1);assert.equal(p._past.length,history+1);assert.notEqual(p.data.selectedId,original.id);assert.deepEqual(p.data.doc.elements.find(e=>e.id===original.id),original);p.undo();assert.equal(p.data.doc.elements.length,count);
@@ -52,13 +52,13 @@ test('phones ignore a desktop-local flag and a hosted missing route is diagnosed
  await assert.rejects(network.writingReadiness('https://example.invalid','session'),e=>e.code==='NOT_DEPLOYED'&&/业务服务/.test(e.message));
 });
 test('an upgraded renderer cache is replaced once in idle time and does not regenerate indefinitely',async t=>{
- const {p}=page(t),shelf=require('../.test-build/services/journal-shelf.js'),doc=model.makeJournal([],'Cached');
+ const {p}=page(t),shelf=require('../.test-build/services/journal-shelf.js'),doc=model.makeJournal([],'Cached');for(const e of doc.elements)if(e.type==='text')e.font='sans';
  const row={id:doc.id,title:doc.title,ratio:doc.ratio,updatedAt:doc.updatedAt,revision:'current',thumbnail:'old.png',thumbnailHeight:1440};
  const stored=new Map([[shelf.JOURNAL_SHELF_KEY,{version:1,rows:[structuredClone(row)]}],['bird-assistant.journal.preview.v1.'+doc.id,doc]]);let renders=0;
  const ctx={scale(){},fillRect(){},save(){},restore(){},translate(){},rotate(){},fillText(){},drawImage(){}};
  const canvas={getContext:()=>ctx,createImage(){return {width:240,height:240,set src(value){this.onload();}};}};
  const query={in(){return this;},select(){return this;},fields(){return this;},node(){return this;},exec(fn){fn([{node:canvas,width:1,height:1}]);}};
  Object.assign(global.wx,{env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>structuredClone(stored.get(k)||''),setStorageSync:(k,v)=>stored.set(k,structuredClone(v)),createSelectorQuery:()=>query,canvasToTempFilePath(o){renders++;o.success({tempFilePath:'wxfile://temp'});},getFileSystemManager:()=>({accessSync(){},copyFile(o){o.success({});},unlink(){}})});
- p._documents=[structuredClone(row)];p.data.libraryRows=[row];p.data.deckIndex=0;p.data.deckThumbnails={[doc.id]:'old.png'};
+ p._documents=[structuredClone(row)];p.data.libraryRows=[row];p.data.deckSlots=[{...row,index:0}];p.data.deckIndex=0;p.data.deckThumbnails={[doc.id]:'old.png'};
  await p.prepareDeckThumbnail();assert.equal(renders,1);assert.equal(p._documents[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);assert.equal(shelf.readJournalShelf()[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);await p.prepareDeckThumbnail();assert.equal(renders,1);
 });

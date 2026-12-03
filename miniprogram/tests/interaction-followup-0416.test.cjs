@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
@@ -12,9 +13,9 @@ function environment(extra={}){
     getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{bottom:824}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:270}),getDeviceInfo:()=>({platform:'android'}),getAppBaseInfo:()=>({}),
     getFileSystemManager:()=>({accessSync(){},mkdirSync(){},unlink(){}}),env:{USER_DATA_PATH:'/user'},nextTick:fn=>fn(),pageScrollTo(){},hideKeyboard(){},showToast(){},setNavigationBarTitle(){},canIUse:()=>false,...extra};return values;
 }
-function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
+function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
 function component(path,properties={}){let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/'+path+'/index.js');delete require.cache[file];require(file);const events=[];const defaults=Object.fromEntries(Object.entries(definition.properties||{}).map(([key,value])=>[key,structuredClone(value.value)]));const p={data:{...defaults,...structuredClone(definition.data),...properties},...definition.methods,setData(value,done){Object.assign(this.data,value);done?.();},triggerEvent(name,detail){events.push({name,detail});}};return {p,definition,events};}
-function journal(t,count=1){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});environment();const p=page('pages/journal');p.onLoad();for(let i=0;i<count;i++)storage.saveJournalState(model.makeJournal([],'Journal '+i),storage.editorHistory([],[]));p.onShow();t.after(()=>p.onUnload());return p;}
+function journal(t,count=1){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});environment();const p=page('journal/editor');p.onLoad();for(let i=0;i<count;i++)storage.saveJournalState(model.makeJournal([],'Journal '+i),storage.editorHistory([],[]));p.onShow();t.after(()=>p.onUnload());return p;}
 
 test('calendar month cells handle leap days, Monday columns, month boundaries and constrained dates',()=>{
   const calendar=require('../.test-build/services/calendar.js');
@@ -85,7 +86,7 @@ test('deleting the focused card selects its right neighbour or falls back to the
 });
 
 test('cancellation in each external share destination returns to the sheet and keeps the deck unarmed',async t=>{
-  environment();const p=page('pages/journal');p.onLoad();const doc=model.makeJournal([],'Cancelled');storage.saveJournalState(doc,storage.editorHistory([],[]));
+  environment();const p=page('journal/editor');p.onLoad();const doc=model.makeJournal([],'Cancelled');storage.saveJournalState(doc,storage.editorHistory([],[]));
   const canvas=require('../.test-build/services/canvas.js'),render=require('../.test-build/services/journal-render.js'),drafts=require('../.test-build/services/post-draft.js');t.mock.method(canvas,'getCanvas',async()=>({}));t.mock.method(canvas,'exportCanvas',async()=>'/tmp/page.png');t.mock.method(render,'renderJournal',async()=>{});
   const cancellation=()=>Promise.reject({errMsg:'operation:fail cancel'});global.wx.saveImageToPhotosAlbum=cancellation;global.wx.showShareImageMenu=options=>options.fail({errMsg:'share:fail cancel'});t.mock.method(drafts,'savePostDraft',cancellation);
   for(const destination of [0,1,2]){p.data.paperVisualId=doc.id;p.data.paperPhase='hidden';p.shareJournal(tap('id',doc.id),true);await p.shareJournalImage(doc.id,destination);assert.equal(p.data.shareOpen,true);assert.equal(p.data.paperArmedId,'');assert.equal(p.data.exporting,false);}

@@ -19,7 +19,7 @@ function environment(){
   return {storage,files,deleted,copies,fileSystem};
 }
 function page(name){
-  let definition;global.Page=d=>definition=d;const path=require.resolve('../.test-build/pages/'+name+'/index.js');delete require.cache[path];require(path);
+  let definition;global.Page=d=>definition=d;const path=require.resolve('../.test-build/'+(name==='journal'||name==='journal/editor'?'journal/editor':'pages/'+name)+'/index.js');delete require.cache[path];require(path);
   const patches=[],p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){patches.push(structuredClone(values));for(const[key,value]of Object.entries(values)){const parts=key.replace(/\[(\d+)\]/g,'.$1').split('.');let cursor=this.data;for(const part of parts.slice(0,-1))cursor=cursor[part];cursor[parts.at(-1)]=value;}done?.();}};
   for(const[key,value]of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):structuredClone(value);
   p.onLoad();pages.push(p);return {p,patches};
@@ -130,7 +130,7 @@ test('the journal shelf filters names, ratio and creation/modified dates without
 });
 
 test('opening AI starts with a blank prompt; editing a preview, moving its destination and restoring history do not request another generation',async()=>{
-  environment();let calls=0;ai.installJournalAiTransport({generate:brief=>{calls++;return {result:Promise.resolve(suggestion(brief.requestId)),cancel(){}};}});const {p}=page('journal');p.openDocument(journal.makeJournal(assets(1),'TEST'),false);p.openAi();assert.equal(p.data.prompt,'');p.prompt(input('', 'Make a short plain observation'));await p.prepareAi();const first=p.data.aiSuggestion.requestId;
+  environment();let calls=0;ai.installJournalAiTransport({generate:brief=>{calls++;return {result:Promise.resolve(suggestion(brief.requestId)),cancel(){}};}});const {p}=page('journal/editor');p.openDocument(journal.makeJournal(assets(1),'TEST'),false);p.openAi();assert.equal(p.data.prompt,'');p.prompt(input('', 'Make a short plain observation'));await p.prepareAi();const first=p.data.aiSuggestion.requestId;
   p.editAiSuggestion(input('body','My edited observation.'));p.chooseAiDestination(tap('new'));p.aiChoice(input('placement',0));p.applyAi({currentTarget:{dataset:{design:'no'}}});assert.equal(calls,1);assert.equal(p.data.doc.title,'TEST');assert.ok(p.data.doc.elements.some(e=>e.text==='My edited observation.'));
   p.undo();p.openAi();assert.equal(p.data.prompt,'');p.openAiHistory();assert.equal(p.data.aiHistory.length,1);p.restoreAiHistory(tap(first));assert.equal(calls,1);assert.ok(p.data.aiSuggestion);assert.equal(p.data.doc.title,'TEST');
 });
@@ -148,7 +148,7 @@ test('a failed writing request can be retried without fallback; cancelling a lat
 });
 
 test('repeated failed-image events stop bridge churn, retain original sources and allow an explicit retry',()=>{
-  environment();const {p,patches}=page('journal');p.openDocument(journal.makeJournal(assets(1),'Keep'),false);const photo=p.data.doc.elements.find(e=>e.type==='photo');patches.length=0;p.imageFailed(tap(photo.id));const count=patches.length;assert.ok(count>0);p.imageFailed(tap(photo.id));p.imageFailed(tap(photo.id));assert.equal(patches.length,count);assert.equal(p.data.doc.elements.find(e=>e.id===photo.id).src,photo.src);p.retryPhoto(tap(photo.id));assert.equal(p._failedPhotos.has(photo.id),false);
+  environment();const {p,patches}=page('journal/editor');p.openDocument(journal.makeJournal(assets(1),'Keep'),false);const photo=p.data.doc.elements.find(e=>e.type==='photo');patches.length=0;p.imageFailed(tap(photo.id));const count=patches.length;assert.ok(count>0);p.imageFailed(tap(photo.id));p.imageFailed(tap(photo.id));assert.equal(patches.length,count);assert.equal(p.data.doc.elements.find(e=>e.id===photo.id).src,photo.src);p.retryPhoto(tap(photo.id));assert.equal(p._failedPhotos.has(photo.id),false);
 });
 
 test('forum gallery errors replace only the failed image and do not repeatedly patch the bridge',()=>{

@@ -1,0 +1,1 @@
+Component({properties:{preview:{type:Object,value:null}},methods:{photo(event:WechatMiniprogram.TouchEvent){const src=String(event.currentTarget.dataset.src||'');if(src)this.triggerEvent('photo',{src});}}});

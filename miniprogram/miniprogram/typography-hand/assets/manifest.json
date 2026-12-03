@@ -1,0 +1,103 @@
+{
+  "family": "YujiHand",
+  "bytes": 1759134,
+  "glyphs": 4017,
+  "coverage": "GB2312 level 1 plus bird names",
+  "fallback": "Rare characters use the system font.",
+  "source": "https://github.com/google/fonts/tree/main/ofl/longcang",
+  "sourceSha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+  "compression": "br",
+  "format": "truetype",
+  "version": 2,
+  "maxDecodedBytes": 491520,
+  "parts": [
+    {
+      "asset": "yujihand.part-00.br",
+      "family": "YujiHandS0",
+      "bytes": 151615,
+      "sha256": "e2e90fcf2682ea9503bfb890d93636f913ff181f1f877ea5eba1cffabbb2ead8",
+      "decodedBytes": 230984,
+      "decodedSha256": "f062faca31eb7aedb55b44990759959cba11076ba98ca66c615421a711b06a50",
+      "glyphs": 512,
+      "first": 32,
+      "last": 21170
+    },
+    {
+      "asset": "yujihand.part-01.br",
+      "family": "YujiHandS1",
+      "bytes": 213371,
+      "sha256": "4370f0367b718ae91a5ddfb9303bb5141209a44c1039e60b2089772527d5aa17",
+      "decodedBytes": 328056,
+      "decodedSha256": "f46da2f00f95ad1f939e8f62d734e3e7444b5a3e9ff88a4db1ed0a39afd7b310",
+      "glyphs": 512,
+      "first": 21171,
+      "last": 23478
+    },
+    {
+      "asset": "yujihand.part-02.br",
+      "family": "YujiHandS2",
+      "bytes": 223567,
+      "sha256": "b5ef6e355013a8f222a3d0238482be16fc8b83973d5f7b17c1c9c1c7eb16d31c",
+      "decodedBytes": 342852,
+      "decodedSha256": "3c4e8ed4e4ae3e2383a1ff8afc76de9c3e11bbcce5411ff4164f321981bc9f36",
+      "glyphs": 512,
+      "first": 23481,
+      "last": 25513
+    },
+    {
+      "asset": "yujihand.part-03.br",
+      "family": "YujiHandS3",
+      "bytes": 236407,
+      "sha256": "c68d74253d34330dca3840944ca1c2ddc316c14e9bd719d6c813dad67e3007c8",
+      "decodedBytes": 363776,
+      "decodedSha256": "2214496045468f45b2cad5bee8039de0181093a2e61638f4962bb3ea8fd501e1",
+      "glyphs": 512,
+      "first": 25514,
+      "last": 28046
+    },
+    {
+      "asset": "yujihand.part-04.br",
+      "family": "YujiHandS4",
+      "bytes": 246989,
+      "sha256": "4be1c4c94163d048e6eca5e2920ad78b44f5bf90ddf9cbfdf6a6953cffc72d64",
+      "decodedBytes": 380656,
+      "decodedSha256": "3b3bfb27c91da5ca306e0b31cca96100af8ef2d757c0415c1d5ac7fe026e781d",
+      "glyphs": 512,
+      "first": 28053,
+      "last": 31174
+    },
+    {
+      "asset": "yujihand.part-05.br",
+      "family": "YujiHandS5",
+      "bytes": 251026,
+      "sha256": "474c553eec6af186ab913da7da2cc3121ce0af45d2691729b528567a67292acf",
+      "decodedBytes": 388792,
+      "decodedSha256": "b66c1e012ae209e1f9c75f474908b21b6d4c7bbc0a01e3acc98f53d253dee278",
+      "glyphs": 512,
+      "first": 31177,
+      "last": 34174
+    },
+    {
+      "asset": "yujihand.part-06.br",
+      "family": "YujiHandS6",
+      "bytes": 249680,
+      "sha256": "c3ef6e13ea8710a0855fa7b3339c8e4542e3878e96d02cd2bd1db573c2ef8a20",
+      "decodedBytes": 385684,
+      "decodedSha256": "f1425ca83ffc3ce21a61ba004bfae7a298285957f494d5f293e998496fa4165f",
+      "glyphs": 512,
+      "first": 34180,
+      "last": 38080
+    },
+    {
+      "asset": "yujihand.part-07.br",
+      "family": "YujiHandS7",
+      "bytes": 186479,
+      "sha256": "4f9b3d580f159c7544c8f8c8f7c56c17fe2ab2d47b668821f67ef2054b14459b",
+      "decodedBytes": 286980,
+      "decodedSha256": "7508bd609ba5c657a6b6b76e841ad1b5fa34995f6566fce7309b6fc21abee51b",
+      "glyphs": 433,
+      "first": 38081,
+      "last": 65509
+    }
+  ]
+}

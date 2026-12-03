@@ -78,7 +78,7 @@ test('gallery preview preserves order and per-image parameters and reuses upload
 });
 
 test('a partial journal render keeps completed snapshots and retries only the remaining selection',async t=>{
-  environment();t.mock.method(require('../.test-build/services/canvas-png.js'),'verifyCapture',async()=>{});const p=page();p._journalDocuments=[{id:'one',width:900,height:1200,title:'One'},{id:'two',width:900,height:1200,title:'Two'}];
+  environment();t.mock.method(require('../.test-build/services/canvas-png.js'),'verifyCapture',async()=>{});const p=page();p._journalDocuments=['one','two'].map(id=>({...require('../.test-build/services/journal-model.js').makeJournal([],id),id}));
   p.data.journalPicker=true;p.data.journalChosen=2;p.data.journalChoices=p._journalDocuments.map(item=>({...item,selected:true}));
   const canvas=require('../.test-build/services/canvas.js'),renderer=require('../.test-build/services/journal-render.js');
   t.mock.method(canvas,'getCanvas',async()=>({getContext:()=>({scale(){}})}));let exports=0;t.mock.method(canvas,'exportCanvas',async()=>'/tmp/journal-'+(++exports)+'.png');

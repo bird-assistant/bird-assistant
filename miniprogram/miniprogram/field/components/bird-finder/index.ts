@@ -1,0 +1,56 @@
+import {bindTheme,unbindTheme,themeData} from '../../../services/theme';
+import {layout} from '../../../services/layout';
+import {api} from '../../../services/community';
+import {beijingDate} from '../../../services/observation-context';
+import {chinesePlace,detailedPlace} from '../../../services/place-names';
+import {nearbyWatch,watchNearby,unwatchNearby,WatchBird} from '../../services/nearby-watch';
+import {occurrenceAreas,occurrenceDates,occurrenceCircles,occurrenceMarkers,OccurrenceRow,OccurrenceArea} from '../../services/occurrence-map';
+
+type Tap=WechatMiniprogram.TouchEvent;
+type AdvicePlace={id:string;name:string;city?:string;district?:string;latitude?:number;longitude?:number;reason:string;timing:string;uncertainty:string;sources:Array<{title:string;url:string}>};
+Component({
+ properties:{height:{type:Number,value:600},centerLatitude:Number,centerLongitude:Number,intent:{type:Object,value:{}}},
+ data:{...themeData(),_active:false,_sequence:0,_adviceSequence:0,birds:[] as WatchBird[],only:'',birdIds:[] as string[],searchOpen:false,searchLimit:180,originOpen:false,sheetBottom:98,originOptions:['当前地图中心','我的位置','地图选点'],originDescriptions:['使用地图当前显示的中心，距离从此处计算','定位后，以我的当前位置为检索中心','在地图上手动选择检索中心'],filterOpen:false,mode:'records',ranges:[10,30,50,80],radiusIndex:1,radius:30,periodLabels:['近一周','近一月','近一季','近一年','全部日期'],periodValues:[7,30,90,365,0],periodIndex:2,days:90,origin:{latitude:39.92,longitude:116.4},originLabel:'地图中心',originCoordinates:'',date:beijingDate(),time:new Date(Date.now()+8*3600000).toISOString().slice(11,16),rows:[] as OccurrenceRow[],areas:[] as OccurrenceArea[],busy:false,notice:'',adviceBusy:false,advice:[] as AdvicePlace[],adviceSummary:'',adviceSources:[] as Array<{id:string;title:string;url:string}>,adviceNotice:'',weatherLabel:'',selected:'',recordsHeight:0,listHeight:190},
+ observers:{height(){this.fit();}},
+ lifetimes:{attached(){this.data._active=true;bindTheme(this);const intent=this.data.intent as {originLabel?:string;point?:{latitude:number;longitude:number};bird?:WatchBird};if(intent.bird)watchNearby(intent.bird);const origin=intent.point||{latitude:this.data.centerLatitude,longitude:this.data.centerLongitude};this.setData({birds:nearbyWatch(),birdIds:nearbyWatch().map(bird=>bird.id)});this.fit();this.setOrigin(origin,intent.originLabel||'地图中心');},detached(){this.data._active=false;this.data._sequence++;this.data._adviceSequence++;unbindTheme(this);}},
+ methods:{
+  close(){this.data._sequence++;this.data._adviceSequence++;this.triggerEvent('close');},
+  fit(){const listHeight=Math.min(260,Math.max(80,this.data.height*.30));this.setData({listHeight,recordsHeight:Math.min(listHeight,this.data.areas.length*80),searchLimit:Math.max(54,Math.min(216,this.data.height-360)),sheetBottom:layout().tabHeight+32});},
+  toggleSearch(){this.setData({searchOpen:!this.data.searchOpen,filterOpen:false,originOpen:false});},
+  toggleFilters(){this.setData({filterOpen:!this.data.filterOpen,searchOpen:false,originOpen:false});},
+  addBird(event:WechatMiniprogram.CustomEvent<WatchBird>){const bird=event.detail;if(!bird?.id||!bird.name)return;if(this.data.birds.length>=5&&!this.data.birds.some(row=>row.id===bird.id)){wx.showToast({title:'最多同时找5种鸟',icon:'none'});return;}const birds=watchNearby(bird);this.setData({birds,birdIds:birds.map(row=>row.id),only:'',searchOpen:false});this.invalidateAdvice();void this.load();},
+  removeBird(event:Tap){const birds=unwatchNearby(String(event.currentTarget.dataset.id));this.setData({birds,birdIds:birds.map(row=>row.id),only:''});this.invalidateAdvice();void this.load();},
+  chooseBird(event:Tap){const only=String(event.currentTarget.dataset.id||'');if(only&&!this.data.birds.some(b=>b.id===only))return;this.setData({only});this.invalidateAdvice();},
+  changeRadius(event:WechatMiniprogram.CustomEvent<{value:string}>){const i=Number(event.detail.value);if(!Number.isInteger(i)||i<0||i>=this.data.ranges.length)return;this.setData({radiusIndex:i,radius:this.data.ranges[i]});this.invalidateAdvice();},
+  changePeriod(event:WechatMiniprogram.CustomEvent<{value:string}>){const i=Number(event.detail.value);if(!Number.isInteger(i)||i<0||i>=this.data.periodValues.length)return;this.setData({periodIndex:i,days:this.data.periodValues[i]});this.invalidateAdvice();void this.load();},
+  radiusOption(event:Tap){this.changeRadius({detail:{value:String(event.currentTarget.dataset.value)}} as WechatMiniprogram.CustomEvent<{value:string}>);},
+  periodOption(event:Tap){this.changePeriod({detail:{value:String(event.currentTarget.dataset.value)}} as WechatMiniprogram.CustomEvent<{value:string}>);},
+  changeDate(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({date:event.detail.value});this.invalidateAdvice();},
+  changeTime(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({time:event.detail.value});this.invalidateAdvice();},
+  invalidateAdvice(){this.data._adviceSequence++;this.setData({advice:[],adviceSummary:'',adviceSources:[],adviceNotice:'',weatherLabel:'',adviceBusy:false});this.project();},
+  setOrigin(point:{latitude:number;longitude:number},label:string){if(!Number.isFinite(point.latitude)||Math.abs(point.latitude)>90||!Number.isFinite(point.longitude)||Math.abs(point.longitude)>180)return;this.setData({origin:point,originLabel:label,originCoordinates:point.latitude.toFixed(4)+'，'+point.longitude.toFixed(4)});this.invalidateAdvice();this.triggerEvent('focus',point);void this.load();},
+  chooseOrigin(){this.setData({originOpen:true,filterOpen:false,searchOpen:false});},
+  closeOrigin(){this.setData({originOpen:false});},
+  originChanged(event:WechatMiniprogram.CustomEvent<{value:number}>){const value=event.detail.value;if(!this.data._active||![0,1,2].includes(value))return;this.setData({originOpen:false});if(value===0)this.triggerEvent('originrequest');else this.triggerEvent('chooseorigin',{kind:value===1?'gps':'manual',point:{...this.data.origin}});},
+  async load(){const seq=++this.data._sequence,birds=this.data.birds.slice(),point=this.data.origin,dates=occurrenceDates(this.data.days,beijingDate());this.setData({busy:!!birds.length,notice:'',rows:[],areas:[],selected:''});this.project();if(!birds.length)return;
+   const rows=await Promise.all(birds.map(async bird=>{try{const result=await api('/api/v1/species/'+encodeURIComponent(bird.id)+'/places','GET',{...point,limit:50,sort:'distance',...dates});if(!Array.isArray(result.items))throw new Error('记录响应无效');return {...bird,places:result.items.map((place:any)=>({...place,placeName:detailedPlace(place).name})),limited:Number(result.placeCount)>50,error:''};}catch(error){return {...bird,places:[],limited:false,error:error instanceof Error?error.message:'记录暂未读取'};}}));
+   if(!this.data._active||seq!==this.data._sequence)return;this.setData({rows,busy:false,notice:rows.some(row=>row.error)?'部分记录暂未读取，可刷新重试。':rows.some(row=>row.limited)?'每种鸟先显示最近50个公开区域，结果可能不完整。':''});this.project();
+  },
+  changeMode(event:Tap){const mode=String(event.currentTarget.dataset.mode);if(!['records','ai'].includes(mode))return;this.setData({mode,selected:''});this.project();},
+  project(){const areas=occurrenceAreas(this.data.rows,this.data.radius,this.data.only);this.setData({areas,recordsHeight:Math.min(this.data.listHeight,areas.length*80)});
+   const markers=this.data.mode==='records'?occurrenceMarkers(areas,this.data.selected):this.data.advice.filter(place=>Number.isFinite(place.latitude)&&Number.isFinite(place.longitude)).map((place,i)=>({id:10000+i,latitude:place.latitude,longitude:place.longitude,iconPath:'/assets/icons/map-cluster.png',width:30,height:30,anchor:{x:.5,y:.5},callout:{content:'AI线索',display:'ALWAYS' as const,padding:6,borderRadius:10,color:'#ffffff',bgColor:'#285b49'}}));
+   this.triggerEvent('change',{markers,counts:this.data.mode==='records'?areas.map(area=>area.records):[],circles:this.data.mode==='records'?occurrenceCircles(areas,this.data.selected):[]});
+  },
+  selectArea(event:Tap){const area=this.data.areas.find(row=>row.id===String(event.currentTarget.dataset.id));if(area){this.setData({selected:area.id});this.project();this.triggerEvent('focus',area);}},
+  selectAdvice(event:Tap){const place=this.data.advice.find(row=>row.id===String(event.currentTarget.dataset.id));if(!place)return;if(Number.isFinite(place.latitude)&&Number.isFinite(place.longitude)){this.setData({selected:place.id});this.triggerEvent('focus',place);}else wx.setClipboardData({data:place.name});},
+  selectMarker(marker:number){if(marker>=10000){const place=this.data.advice.filter(p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude))[marker-10000];if(place)this.selectAdvice({currentTarget:{dataset:{id:place.id}}} as unknown as Tap);}else{const area=this.data.areas[marker-5000];if(area)this.selectArea({currentTarget:{dataset:{id:area.id}}} as unknown as Tap);}},
+  copySource(event:Tap){const url=String(event.currentTarget.dataset.url||'');if(/^https?:\/\//.test(url))wx.setClipboardData({data:url});},
+  async askAi(){if(!this.data.birds.length||this.data.adviceBusy)return;const seq=++this.data._adviceSequence;this.setData({adviceBusy:true,adviceNotice:'',advice:[],adviceSources:[],adviceSummary:'',weatherLabel:''});this.project();
+   try{const result=await api('/api/v1/map/find-birds','POST',{version:1,...this.data.origin,date:this.data.date,startHour:Number(this.data.time.slice(0,2)),startMinute:Number(this.data.time.slice(3,5))||0,radius:this.data.radius,speciesIds:this.data.only?[this.data.only]:this.data.birds.map(b=>b.id)});
+    if(!this.data._active||seq!==this.data._adviceSequence)return;if(result.version!==1||!Array.isArray(result.items)||!Array.isArray(result.sources))throw new Error('AI线索暂不能核验');
+    const advice=result.items.slice(0,5).map((place:any)=>({...place,name:chinesePlace([place.city,place.district,place.name].filter(Boolean).join(' · ')),sources:(place.sourceIds||[]).map((id:string)=>result.sources.find((source:any)=>source.id===id)).filter(Boolean)}));
+    this.setData({advice,adviceSources:result.sources,adviceSummary:String(result.summary||''),weatherLabel:result.weather?.available?'已结合所选时段天气预报':'天气预报暂缺，建议保留天气不确定性'});this.project();
+   }catch{if(this.data._active&&seq===this.data._adviceSequence)this.setData({adviceNotice:'AI线索暂未取得，可重试或继续查看公开记录。'});}finally{if(this.data._active&&seq===this.data._adviceSequence)this.setData({adviceBusy:false});}
+  }
+ }
+});

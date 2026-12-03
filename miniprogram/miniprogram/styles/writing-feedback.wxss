@@ -12,3 +12,4 @@
 .sheet-header-fixed .ai-history-entry{flex:none;width:76px;max-width:76px;min-height:32px;padding:5px 0;font-size:11px;white-space:nowrap}.sheet-header-fixed .row>.section-title{width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .writing-history-body .empty{padding:18px 14px;min-height:0;font-size:13px;line-height:1.8;margin:12px 0 0}.writing-history-body>.tiny{margin-top:4px}
+.ai-sheet .writing-request-input,.post-writing-sheet .writing-request-input{height:112px;min-height:112px;max-height:112px}

@@ -1,4 +1,9 @@
 export type TripBrief={headline:string;reasons:string[];watchFor:string[];preparation:string[];uncertainty:string[]};
+/** A model paragraph belongs in body type, never in a giant heading. Preserve it in full. */
+export function adviceHeading(headline:string|undefined){
+  const value=(headline||'').trim();
+  return value&&Array.from(value).length<=42?{title:value,lead:''}:{title:'这次的出行建议',lead:value};
+}
 export function adviceSections(brief:TripBrief|null|undefined){
   if(!brief)return [];
   return [{title:'为什么去',lines:brief.reasons},{title:'可以留意',lines:brief.watchFor},

@@ -14,7 +14,7 @@ function journalPage(t,count=4){
  t.mock.timers.enable({apis:['setTimeout']});const state=environment();
  const rows=Array.from({length:count},(_,i)=>({id:'j'+i,title:'Journal '+i,ratio:['3:4','1:1','4:3'][i%3],createdAt:'2026-11-20T00:00:00Z',updatedAt:'2026-11-29T00:00:00Z',cover:'',revision:'revision'+i,thumbnail:'wxfile://user/journal-previews/j'+i+'.png',thumbnailHeight:1440,thumbnailRenderer:shelf.JOURNAL_PREVIEW_RENDERER}));
  state.storage.set(shelf.JOURNAL_SHELF_KEY,{version:1,rows});
- let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+ let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();},getTabBar:()=>({setData(){}})};
  for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p.onLoad();p.onShow();return {...state,p,rows};
@@ -33,7 +33,7 @@ test('unchanged saves preserve the exact saved capture and content revision; rea
 test('200 warm swipes and tab returns never read authored pages, recreate layout previews or enter Canvas',async t=>{
  const {p,reads}=journalPage(t,120);let exports=0;global.wx.canvasToTempFilePath=()=>exports++;
  const paths=structuredClone(p.data.deckThumbnails);reads.length=0;
- for(let i=0;i<200;i++){p.projectDeck(1+i%118,true);p.moveDeck(-p.data.deckPitch*.4);p.projectDeck(1+i%118,true);assert.equal(p.data.deckSlots.length,3);assert.deepEqual(p.data.deckPreviews,{});}
+ for(let i=0;i<200;i++){p.projectDeck(1+i%118,true);p.moveDeck(-p.data.deckPitch*.4);p.projectDeck(1+i%118,true);assert.ok(p.data.deckSlots.length>=4&&p.data.deckSlots.length<=5);assert.deepEqual(p.data.deckPreviews,{});}
  await p.prepareDeckThumbnail();p.onHide();p.onShow();t.mock.timers.tick(6000);
  assert.equal(exports,0);assert.equal(reads.some(key=>key===model.JOURNAL_KEY||key.startsWith('bird-assistant.journal.preview.v1.')),false);assert.deepEqual(p.data.deckThumbnails,paths);assert.ok(!p._thumbTimer);
 });

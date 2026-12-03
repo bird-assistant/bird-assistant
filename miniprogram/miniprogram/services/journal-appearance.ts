@@ -1,12 +1,17 @@
+import {journalFontStack} from './journal-font-catalog';
 /** Shared font stacks keep editable pages, thumbnails and canvas exports in agreement. */
 export const journalFonts=[
-  {id:'serif',name:'书页宋体',family:'"Songti SC","Noto Serif CJK SC",serif'},
+  {id:'serif',name:'书页宋体',family:journalFontStack('serif')+','+'"Songti SC","Noto Serif CJK SC",serif'},
   {id:'sans',name:'简洁黑体',family:'"PingFang SC","Microsoft YaHei",sans-serif'},
-  {id:'hand',name:'手写楷体',family:'KaiTi,"STKaiti",serif'},
-  {id:'brush',name:'行书笔记',family:'"STXingkai",KaiTi,"STKaiti",serif'},
-  {id:'fangsong',name:'仿宋札记',family:'FangSong,"STFangsong",serif'},
-  {id:'mono',name:'等宽记录',family:'"Courier New",monospace'},
+  {id:'hand',name:'手写笔记',family:journalFontStack('hand')+','+'KaiTi,"STKaiti",serif'},
+  {id:'brush',name:'墨韵手书',family:journalFontStack('brush')+','+'KaiTi,"STKaiti",serif'},
+  {id:'running',name:'志莽行书',family:journalFontStack('running')+',KaiTi,serif'},
+  {id:'cursive',name:'流江毛草',family:journalFontStack('cursive')+',KaiTi,serif'},
+  {id:'fangsong',name:'书页宋体',family:journalFontStack('serif')+',"Songti SC",serif'},
+  {id:'mono',name:'等宽英文',family:'"Courier New",monospace'},
 ];
+/** Legacy IDs remain readable; the picker includes five independently bundled Chinese faces. */
+export const journalSelectableFonts=journalFonts.filter(f=>f.id!=='fangsong');
 export const journalTextColors=['#243d30','#285b49','#52654e','#8b7659','#a45c45','#365c79','#696080','#222222','#767676','#ffffff','#b2944f','#617e80'];
 export const journalDecorations=[
   {id:'leaf',name:'叶子'},{id:'sprig',name:'枝叶'},{id:'fern',name:'蕨叶'},{id:'ginkgo',name:'银杏'},
@@ -16,3 +21,6 @@ export const journalDecorations=[
   {id:'sun',name:'日光'},{id:'moon',name:'月相'},{id:'star',name:'星星'},{id:'waves',name:'水纹'},{id:'compass',name:'方位'},
 ];
 export function journalFontFamily(id:string){return journalFonts.find(f=>f.id===id)?.family||journalFonts[0].family;}
+export function journalLineStyle(row:{y:number;size:number;bold:boolean;italic:boolean;underline:boolean;color:string;font:string;textAlign:string},scale=1){
+  return `top:${row.y*scale}px;width:100%;text-align:${row.textAlign};font-size:${row.size*scale}px;font-weight:${row.bold?700:400};font-family:${journalFontFamily(row.font)};color:${row.color};-webkit-text-stroke:${row.bold?'.025em':'0'} currentColor;text-decoration:${row.underline?'underline':'none'};transform:${row.italic?'skewX(-10deg)':'none'};transform-origin:50% 50%`;
+}

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const ai=require('../.test-build/services/journal-ai.js');
 function page(name){
   let definition;global.wx={getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:290}),getStorageSync:()=>'',nextTick:f=>f(),pageScrollTo:()=>{}};
-  global.Page=d=>definition=d;const file=require.resolve('../.test-build/pages/'+name+'/index.js');delete require.cache[file];require(file);
+  global.Page=d=>definition=d;const file=require.resolve('../.test-build/'+(name==='journal'||name==='journal/editor'?'journal/editor':'pages/'+name)+'/index.js');delete require.cache[file];require(file);
   const p={data:structuredClone(definition.data),setData:v=>Object.assign(p.data,v),getTabBar:()=>({setData(){}})};
   for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
   return p;

@@ -1,3 +1,5 @@
+import {showAppModal} from '../../services/app-dialogs';
+import {journalFirstPage} from '../../services/journal-book';
 import {watchAttention,refreshAttention,acknowledgePosts} from '../../services/notification-badges';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {nativeCallbacks} from '../../services/native-deadline';
@@ -45,7 +47,7 @@ Page({
   _writingContext:'',
   writingContext(){const d=this.data;return JSON.stringify([d.draftId,d.title,d.body,d.attachments.map(p=>[p.id,p.path]),d.writingPurpose,d.writingInstructions,d.writingPhotoIds,d.writingIncludeImage,d.image]);},
   _refreshSeq:0,_feedSeq:0,_visible:true,
-  onLoad(){bindTheme(this,true);attentionSubscriptions.set(this,watchAttention(value=>{const messageAttention=value.messages||value.requests||value.activity;if(this.data.messageAttention!==messageAttention)this.setData({messageAttention});}));resetSheetDrag(this);feedCaches.set(this,new Map());installAdaptiveSheets(this,()=>this.data.writingOpen||this.data.writingHistoryOpen||this.data.journalPicker);this._failedThumbnails=new Set();reactionSets.set(this,new Set());this.resizeFeed();this.refreshDrafts();},
+  onLoad(){bindTheme(this,true);attentionSubscriptions.set(this,watchAttention(value=>{const messageAttention=value.messages||value.requests||value.activity;if(this.data.messageAttention!==messageAttention)this.setData({messageAttention});}));resetSheetDrag(this);feedCaches.set(this,new Map());installAdaptiveSheets(this,()=>this.data.writingOpen||this.data.writingHistoryOpen||this.data.journalPicker,['writingInstructions']);this._failedThumbnails=new Set();reactionSets.set(this,new Set());this.resizeFeed();this.refreshDrafts();},
   resizeFeed(){const box=layout(this.data.view!=='feed'),height=box.height;this.setData({forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.max(66,height-(height<340?80:138)),draftCompact:height<520,draftTiny:height<340});},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){const manualCamera=cleanPhotoDetails(event.detail);this.setData({manualCamera,attachments:this.data.attachments.map(item=>item.id===this.data.activeAttachment?{...item,manualCamera}:item)});this.draftChanged();},
   pulling(event:WechatMiniprogram.CustomEvent<{dy:number}>){const dy=Number(event.detail.dy)||0;this.setData({pullReady:dy>=64,pullProgress:Math.min(1,dy/64)});},
@@ -116,7 +118,7 @@ Page({
       if(image.kind!=='journal'||image.journalRenderer==='bitmap-0439'||!source||this._draftUpgradeTried.has(stamp))continue;
       // Legacy captures have no fingerprint. Rebuild only if the source predates this draft.
       if(image.journalCapturedAt?source.updatedAt!==image.journalCapturedAt:!(Date.parse(source.updatedAt)<=Date.parse(draft.createdAt||'')))continue;
-      this._draftUpgradeTried.add(stamp);const path=await journalBitmap(this,'#post-journal-export',source);
+      this._draftUpgradeTried.add(stamp);const path=await journalBitmap(this,'#post-journal-export',journalFirstPage(source));
       if(this._visible&&this.data.view==='drafts')await replacePostDraftCapture(draft.id!,image.id,image.path,path);
     }}catch{/* Keep the saved snapshot on source/canvas/storage failure. */}finally{this._draftUpgrade=false;if(this._visible&&this.data.view==='drafts'){const drafts=readPostDrafts();this.setData({draftRows:this.data.draftRows.map(row=>({...row,cover:drafts.find(item=>item.id===row.id)?.images.find(image=>image.path)?.path||row.cover}))});}}
   },
@@ -127,7 +129,7 @@ Page({
   draftStep(event:WechatMiniprogram.TouchEvent){const index=this.data.draftIndex+Number(event.currentTarget.dataset.delta);if(index>=0&&index<this.data.draftRows.length)this.setData({draftIndex:index});},
   editDraft(e:WechatMiniprogram.TouchEvent){this.loadDraft(String(e.currentTarget.dataset.id));},
   resumeDraft(){if(this.data.latestDraftId)this.loadDraft(this.data.latestDraftId);},
-  async removeDraft(e:WechatMiniprogram.TouchEvent){const id=String(e.currentTarget.dataset.id);if(!id)return;wx.showModal({title:'删除这份草稿？',content:'只删除本机草稿，设备相册里的原照片会保留。',success:async reply=>{if(!reply.confirm)return;try{await deletePostDraft(id);if(this.data.draftId===id){clearTimeout(this._draftTimer);this._draftDirty=false;this.setData({draftId:'',title:'',body:'',attachments:[],image:'',writingPhotoIds:[],writingIncludeImage:false});}this.refreshDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
+  async removeDraft(e:WechatMiniprogram.TouchEvent){const id=String(e.currentTarget.dataset.id);if(!id)return;showAppModal({title:'删除这份草稿？',content:'只删除本机草稿，设备相册里的原照片会保留。',success:async reply=>{if(!reply.confirm)return;try{await deletePostDraft(id);if(this.data.draftId===id){clearTimeout(this._draftTimer);this._draftDirty=false;this.setData({draftId:'',title:'',body:'',attachments:[],image:'',writingPhotoIds:[],writingIncludeImage:false});}this.refreshDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
   clearWritingBrief(){this._writingJob?.cancel();this._writingJob=null;this._writingContext='';this._writingBrief=null;this.setData({writingBusy:false,writingSuggestion:null,writingSummary:'',writingError:''});},
   change(e:WechatMiniprogram.CustomEvent<{value:string}>){const key=String(e.currentTarget.dataset.key);if(['title','body'].includes(key)){this.setData({[key]:e.detail.value});this.clearWritingBrief();this.draftChanged();}},
   setImages(attachments:PostImage[],active?:string){
@@ -159,7 +161,7 @@ Page({
   attachmentDetails(event:WechatMiniprogram.TouchEvent){this.selectComposeAttachment(String(event.currentTarget.dataset.id));},
   moveAttachment(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.picking)return;const id=String(event.currentTarget.dataset.id),delta=Number(event.currentTarget.dataset.delta),items=this.data.attachments.slice(),index=items.findIndex(item=>item.id===id),to=index+delta;if(![-1,1].includes(delta)||index<0||to<0||to>=items.length)return;const item=items.splice(index,1)[0];items.splice(to,0,item);this.setImages(items,id);},
   removeAttachment(event:WechatMiniprogram.TouchEvent){if(this.data.busy)return;this.setImages(this.data.attachments.filter(item=>item.id!==String(event.currentTarget.dataset.id)));},
-  previewPost(event:WechatMiniprogram.TouchEvent){const post=this.data.remotePosts.find((item:any)=>item.id===String(event.currentTarget.dataset.id));const urls=post?.gallery?.map((item:any)=>item.image).filter(Boolean)||[];const current=urls[Number(event.currentTarget.dataset.index)||0];if(current)previewMedia(urls,current);},
+  previewPost(event:WechatMiniprogram.TouchEvent){const post=this.data.remotePosts.find((item:any)=>item.id===String(event.currentTarget.dataset.id));const urls=post?.gallery?.map((item:any)=>item.image).filter(Boolean)||[];const index=Number(event.currentTarget.dataset.index)||0,current=urls[index];if(post?.gallery?.[index]?.kind==='journal'){wx.navigateTo({url:'/journal/shared/index?publication='+encodeURIComponent(post.id)+'&index='+index});return;}if(current)previewMedia(urls,current);},
   chooseJournals(){if(this.data.busy||this.data.picking)return;try{this._journalDocuments=readJournals();const attached=new Set(this.data.attachments.filter(item=>item.kind==='journal').map(item=>item.journalId));
     this.setData({journalPicker:true,journalChosen:0,journalChoices:this._journalDocuments.filter(item=>!attached.has(item.id)).map(item=>({id:item.id,title:item.title,cover:item.elements.find(e=>e.type==='photo')?.src||'',selected:false})),error:''});
   }catch(error){this.setData({error:errorText(error)});}},
@@ -172,7 +174,7 @@ Page({
   async addJournals(){if(this.data.busy||!this.data.journalChosen)return;const generation=this._composeGeneration;this.setData({busy:true,error:''});
     try{for(const choice of this.data.journalChoices.filter(item=>item.selected)){
       const document=this._journalDocuments.find(item=>item.id===choice.id);if(!document)continue;
-      const path=await journalBitmap(this,'#post-journal-export',document);
+      const path=await journalBitmap(this,'#post-journal-export',journalFirstPage(document));
       if(generation!==this._composeGeneration)return;this.setImages([...this.data.attachments,{...postImage(path,'journal',document.title,document.id),journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}]);this.setData({journalChoices:this.data.journalChoices.map(item=>item.id===choice.id?{...item,selected:false}:item),journalChosen:Math.max(0,this.data.journalChosen-1)});
     }this.setData({journalPicker:false,journalChosen:0});
     }catch(error){if(generation===this._composeGeneration)this.setData({error:errorText(error)});}finally{if(generation===this._composeGeneration)this.setData({busy:false});}

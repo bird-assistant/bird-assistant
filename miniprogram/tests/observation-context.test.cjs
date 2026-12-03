@@ -11,7 +11,7 @@ const event=(key,value)=>({currentTarget:{dataset:{key}},detail:{value}});
 const tap=id=>({currentTarget:{dataset:{id}}});
 function makePage(name,port){
   let definition;global.wx=port;global.Page=value=>{definition=value;};
-  const path=require.resolve('../.test-build/pages/'+name+'/index.js');delete require.cache[path];require(path);
+  const path=require.resolve('../.test-build/'+(name==='journal'||name==='journal/editor'?'journal/editor':'pages/'+name)+'/index.js');delete require.cache[path];require(path);
   const p={data:structuredClone(definition.data),setData(value){Object.assign(this.data,value);}};
   for(const key of Object.keys(definition))if(key!=='data')p[key]=typeof definition[key]==='function'?definition[key].bind(p):structuredClone(definition[key]);
   return p;

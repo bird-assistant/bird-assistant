@@ -232,3 +232,5 @@
 
 .forum-messages{position:relative}
 .forum-message-dot{position:absolute;left:calc(50% + 4px);top:calc(50% - 12px);width:7px;height:7px;border-radius:50%;background:#d7524b;box-shadow:0 0 0 1.5px var(--ui-surface,#fffef9);pointer-events:none}
+
+.forum-messages{overflow:visible}.forum-message-dot{left:auto;right:2px;top:2px;z-index:3;width:8px;height:8px;box-shadow:0 0 0 2px var(--ui-surface,#fff)}

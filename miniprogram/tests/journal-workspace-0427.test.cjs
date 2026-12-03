@@ -8,7 +8,7 @@ const tap=id=>({currentTarget:{dataset:{id}}});
 function page(t){
  t.mock.timers.enable({apis:['setTimeout']});let window={windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:3};const storage=new Map();
  global.wx={canIUse:()=>false,getWindowInfo:()=>window,getMenuButtonBoundingClientRect:()=>({left:window.windowWidth-100,top:30,bottom:62}),getStorageSync:k=>structuredClone(storage.get(k)||''),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),nextTick:f=>f(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};
- let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+ let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},getTabBar:()=>({setData(){}})};
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p.onLoad();p._active=true;return {p,storage,resize(w,h){window={...window,windowWidth:w,windowHeight:h,screenHeight:h};p.onResize();}};
@@ -41,8 +41,8 @@ test('creation preview and ratio changes do not save a journal or alter the chos
  const {p,storage,resize}=page(t);p._catalog=structuredClone(assets);p.data.chosen=1;p.next();const before=structuredClone(p._catalog);assert.equal(p.data.view,'setup');assert.ok(p.data.setupPreview);
  p.setting({currentTarget:{dataset:{key:'ratio',id:'1:1'}}});assert.equal(p.data.setupPreview.width,p.data.setupPreview.height);resize(1180,820);assert.equal(p.data.view,'setup');assert.deepEqual(p._catalog,before);assert.equal(storage.has(model.JOURNAL_KEY),false);p.back();assert.equal(p.data.view,'picker');assert.equal(p.data.chosen,1);
 });
-test('interrupted carousel movement resets its actual paper poses and still mounts only three nodes',t=>{
- const {p}=page(t);p.data.libraryRows=Array.from({length:60},(_,i)=>({id:String(i),title:'Journal '+i,ratio:'3:4'}));p.data.deckIndex=30;p.projectDeck();assert.equal(p.data.deckSlots.length,3);p.moveDeck(-100);assert.match(p.data.deckSlots[1].pose,/rotateY\(/);p.closePaperAction();assert.equal(p.data.deckOffset,0);assert.equal(p.data.deckSlots[1].pose,layout.journalDeckPose(0,0,p.data.deckPitch));assert.equal(p.data.deckCurrent.id,'30');
+test('interrupted carousel movement resets its actual paper poses and still mounts only five nodes',t=>{
+ const {p}=page(t);p.data.libraryRows=Array.from({length:60},(_,i)=>({id:String(i),title:'Journal '+i,ratio:'3:4'}));p.data.deckIndex=30;p.projectDeck();assert.equal(p.data.deckSlots.length,5);p.moveDeck(-100);assert.match(p.data.deckSlots[2].pose,/rotateY\(/);p.closePaperAction();assert.equal(p.data.deckOffset,0);assert.equal(p.data.deckSlots[2].pose,layout.journalDeckPose(0,0,p.data.deckPitch));assert.equal(p.data.deckCurrent.id,'30');
 });
 test('Back closes a child sheet before changing the editor or setup route',t=>{
  const {p}=page(t);p.openDocument(model.makeJournal(assets,'Keep'),false);for(const [key,open]of [['filterOpen',true],['calendarOpen',true],['libraryToolsOpen',true]]){p.data[key]=open;p.back();assert.equal(p.data[key],false);assert.equal(p.data.view,'editor');}p.data.view='setup';p.data.filterOpen=true;p.back();assert.equal(p.data.view,'setup');p.back();assert.equal(p.data.view,'picker');

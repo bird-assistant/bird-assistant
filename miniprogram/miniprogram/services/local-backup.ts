@@ -1,11 +1,13 @@
-import {copy,JournalDocument,readJournals,uid,validJournalCollection} from './journal-model';
+import {copy,JournalDocument,journalMedia,readJournals,uid,validJournalCollection} from './journal-model';
 import {restoreEditorHistory} from './journal-storage';
+import {updateJournalShelf} from './journal-shelf';
+import {notifyJournalChanges} from './journal-events';
 import {readSavedPlaces,SavedPlace,validSavedPlaces} from './saved-places';
 import {checksum,commitProtectedData,protectedDirectory} from './protected-local-data';
 
 const MAGIC='BIRDBK01',CHUNK=256*1024,MAX_MEDIA=64*1024*1024,MAX_METADATA=2*1024*1024;
 type Media={id:string;size:number};
-interface Manifest {kind:'bird-assistant-local-backup';version:1;created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];}
+interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3;created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];}
 export type BackupInfo={places:number;journals:number;photos:number;bytes:number;created:string;};
 type Work={current?:()=>boolean;progress?:(message:string)=>void};
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停，原资料仍保留。');};
@@ -27,7 +29,7 @@ function documents(journal:JournalDocument){
 function remap(journals:JournalDocument[],replace:(src:string)=>string){for(const j of journals)for(const d of documents(j)){
   // Covers and previews are regenerable. Every original photo, including Undo/Redo-only photos, is retained.
   delete (d as JournalDocument&{cover?:string}).cover;
-  for(const element of d.elements)if(element.type==='photo'&&element.src&&!packaged(element.src))element.src=replace(element.src);
+  for(const image of journalMedia(d))if(image.src&&!packaged(image.src))image.src=replace(image.src);
 }}
 function inspect(path:string){
   const fs=fsForBackup(),total=size(fs,path);if(total<16||total>MAX_MEDIA+MAX_METADATA+65536)throw new Error('备份文件大小不符合限制，原资料未更改。');
@@ -37,7 +39,7 @@ function inspect(path:string){
   if(checksum(new Uint8Array(bytes))!==stored)throw new Error('备份目录校验失败，原资料未更改。');
   const text=fs.readFileSync(path,'utf8',12,length);if(typeof text!=='string')throw new Error('备份目录无法读取。');
   let m:Manifest;try{m=JSON.parse(text);}catch{throw new Error('备份目录格式不完整。');}
-  if(m.kind!=='bird-assistant-local-backup'||m.version!==1||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))
+  if(m.kind!=='bird-assistant-local-backup'||![1,2,3].includes(m.version)||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))
     ||!validSavedPlaces({version:1,items:m.places})||!validJournalCollection(m.journals)||!Array.isArray(m.media)||m.media.length>4096
     ||!m.media.every(e=>e&&/^media-[0-9]+$/.test(e.id)&&Number.isSafeInteger(e.size)&&e.size>0&&e.size<=MAX_MEDIA)
     ||new Set(m.media.map(e=>e.id)).size!==m.media.length)throw new Error('备份目录包含无法读取的资料，原资料未更改。');
@@ -58,7 +60,7 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
     if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('一张手帐原照片暂不能读取，未生成不完整备份。请检查原手帐。');}
       if(!bytes)throw new Error('手帐原照片为空，未生成不完整备份。');sources.set(src,{id:'media-'+sources.size,size:bytes});}return token(sources.get(src)!.id);});
   if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('照片总量超过64 MiB，请减少勾选手帐、分批导出。原资料仍保留。');
-  const manifest:Manifest={kind:'bird-assistant-local-backup',version:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values())},text=JSON.stringify(manifest),length=utf8Bytes(text);
+  const manifest:Manifest={kind:'bird-assistant-local-backup',version:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values())},text=JSON.stringify(manifest),length=utf8Bytes(text);
   if(length>MAX_METADATA)throw new Error('所选手帐目录过大，请分批导出。');
   const folder=protectedDirectory()+'/exports',path=folder+'/bird-assistant-'+uid()+'.birdbackup';try{fs.mkdirSync(folder,true);}catch{}
   try{
@@ -89,6 +91,7 @@ export async function restoreLocalBackup(path:string,work:Work={}):Promise<{plac
       const restored={...p,id:places.some(old=>old.id===p.id)?uid():p.id};places.push(restored);addedPlaces++;}
     for(const j of m.journals){if(ids.has(j.id)){const id=uid();for(const doc of documents(j))doc.id=id;j.title+='（恢复副本）';copies++;}ids.add(j.id);journals.push(j);}
     commitProtectedData({places:{version:1,items:places},journals});committed=true;
+    for(const journal of m.journals)updateJournalShelf(journal);notifyJournalChanges();
     return {places:addedPlaces,journals:m.journals.length,copies};
   }finally{if(!committed){for(const file of staged)try{fs.unlinkSync(file);}catch{}if(staged.length)try{fs.rmdirSync(folder);}catch{}}}
 }

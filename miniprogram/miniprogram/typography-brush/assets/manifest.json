@@ -1,0 +1,103 @@
+{
+  "family": "YujiBrush",
+  "bytes": 1943023,
+  "glyphs": 4017,
+  "coverage": "GB2312 level 1 plus bird names",
+  "fallback": "Rare characters use the system font.",
+  "source": "https://github.com/google/fonts/tree/main/ofl/mashanzheng",
+  "sourceSha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+  "compression": "br",
+  "format": "truetype",
+  "version": 2,
+  "maxDecodedBytes": 491520,
+  "parts": [
+    {
+      "asset": "yujibrush.part-00.br",
+      "family": "YujiBrushS0",
+      "bytes": 169854,
+      "sha256": "37e7e3dd9b4ae9f467f98a7d2431cb85e8cfccc681555bd7a93431de5fe2eadf",
+      "decodedBytes": 269568,
+      "decodedSha256": "de2bec92929022abc53a03fd4673162602fa0f49d57c9aae55680290d8179bfd",
+      "glyphs": 512,
+      "first": 32,
+      "last": 21170
+    },
+    {
+      "asset": "yujibrush.part-01.br",
+      "family": "YujiBrushS1",
+      "bytes": 235876,
+      "sha256": "ea1c22e45ca1d2316f054e2428f62fd86b442ab1ef75532d7009f2bf73fdecf2",
+      "decodedBytes": 375760,
+      "decodedSha256": "f428affcf60b8ef4a5af54f6a56d2095e01b2dbc1c2758b65c17d7ddd1fa62ad",
+      "glyphs": 512,
+      "first": 21171,
+      "last": 23478
+    },
+    {
+      "asset": "yujibrush.part-02.br",
+      "family": "YujiBrushS2",
+      "bytes": 250152,
+      "sha256": "0c24c2e12772217213fb6a9f7ba2692017f57ef42b69d0725927692f257c4614",
+      "decodedBytes": 398828,
+      "decodedSha256": "d68a3825c92be3fe755a22323f53c7ceb9ff70f354a185dcc900155be088c220",
+      "glyphs": 512,
+      "first": 23481,
+      "last": 25513
+    },
+    {
+      "asset": "yujibrush.part-03.br",
+      "family": "YujiBrushS3",
+      "bytes": 261779,
+      "sha256": "88e183b84f007e4ce517963c7adf97cd6f6e38a87fcc21affeb7c954778cd7f5",
+      "decodedBytes": 417208,
+      "decodedSha256": "97f02853f01a72341119943610be40d85999a4c875c3a960a9083d9bad63da16",
+      "glyphs": 512,
+      "first": 25514,
+      "last": 28046
+    },
+    {
+      "asset": "yujibrush.part-04.br",
+      "family": "YujiBrushS4",
+      "bytes": 272298,
+      "sha256": "fc4255b2ca764957cd23e115bd900448c59e9ba117c03819d6aee3ae00cd36df",
+      "decodedBytes": 434884,
+      "decodedSha256": "b7d7f45c71458a423146011c653ff4cd4cc1ce34d3663dca7723c58bfca886f1",
+      "glyphs": 512,
+      "first": 28053,
+      "last": 31174
+    },
+    {
+      "asset": "yujibrush.part-05.br",
+      "family": "YujiBrushS5",
+      "bytes": 274153,
+      "sha256": "991714aee09210dd1eea9c07a99a91f4d574338b42ac48fe27e2bc79eb18f880",
+      "decodedBytes": 438532,
+      "decodedSha256": "46d1f888c65c3a63e11e8834652ccf973d9bcf009f2fe1db91f68ff76df30ccf",
+      "glyphs": 512,
+      "first": 31177,
+      "last": 34174
+    },
+    {
+      "asset": "yujibrush.part-06.br",
+      "family": "YujiBrushS6",
+      "bytes": 275747,
+      "sha256": "54dc545a39e8bd66b1f95a1cc2ce1233b803040440675995a9409e24d1951788",
+      "decodedBytes": 440224,
+      "decodedSha256": "dcd7845c85de4902601eb26313c979a57a79417d3a824047b8620a1206a7851b",
+      "glyphs": 512,
+      "first": 34180,
+      "last": 38080
+    },
+    {
+      "asset": "yujibrush.part-07.br",
+      "family": "YujiBrushS7",
+      "bytes": 203164,
+      "sha256": "fc87de45216f29173524fdaff729e55437fb6f08cbe04bb199813bd1c8baeb10",
+      "decodedBytes": 322764,
+      "decodedSha256": "f9062f31bdcd68cd21e2b2df73fec6528c9702afe414d3a67930e3731289c31c",
+      "glyphs": 433,
+      "first": 38081,
+      "last": 65509
+    }
+  ]
+}

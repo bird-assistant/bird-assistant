@@ -1,0 +1,26 @@
+{
+  "version": "0.4.56",
+  "teamBase": "83393225ad940a8b99e722cb92abf98f9ad38f35",
+  "clientFilesMirrored": 818,
+  "sourceChanges": 375,
+  "platform": "Linux",
+  "node": "24.22.3",
+  "clientTests": {
+    "passed": 863,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "nativeCompiler": {
+    "wxml": 52,
+    "wxss": 61
+  },
+  "vaultTests": {
+    "passed": 4,
+    "failed": 0
+  },
+  "dependencyAuditFindings": 0,
+  "backendChanged": false,
+  "nativeUpload": "pending",
+  "nativeAcceptance": "partial; see Chinese handoff"
+}

@@ -9,7 +9,7 @@ const {journalCoverDocument}=require('../.test-build/services/journal-cover.js')
 function fixture(t){
  t.mock.timers.enable({apis:['setTimeout','Date']});const stored=new Map(),patches=[];
  global.wx={canIUse:()=>false,nextTick:f=>f(),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:2}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),getStorageSync:k=>structuredClone(stored.get(k)||''),setStorageSync:(k,v)=>stored.set(k,structuredClone(v)),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};
- let def;global.Page=d=>def=d;const path=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[path];require(path);
+ let def;global.Page=d=>def=d;const path=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[path];require(path);
  const p={data:structuredClone(def.data),setData(v,done){patches.push(structuredClone(v));Object.assign(this.data,v);done?.();},getTabBar:()=>({setData(){}})};
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p._active=true;
@@ -42,18 +42,18 @@ test('square and landscape sharing uses the actual authored page rather than the
 test('a mixed-ratio swipe settles the index, slots and transforms in one bridge update',t=>{
  const {p,patches,documents}=fixture(t);const before=structuredClone(documents),frame=journalDeckLayout(390,400);p.setData(frame);patches.length=0;
  p.slideDeck(1);t.mock.timers.tick(220);const settled=patches.filter(patch=>patch.deckIndex===2);
- assert.equal(settled.length,1);assert.equal(settled[0].deckSettling,false);assert.equal(settled[0].deckOffset,0);assert.equal(settled[0].deckSlots[1].slot,0);
+ assert.equal(settled.length,1);assert.equal(settled[0].deckSettling,false);assert.equal(settled[0].deckOffset,0);assert.equal(settled[0].deckSlots[2].slot,0);
  assert.equal(p.data.deckPaperWidth,frame.deckPaperWidth);assert.equal(p.data.deckPreviewHeight,frame.deckPreviewHeight);assert.deepEqual(documents,before);
 });
 test('each pending neighbor retains its saved path and static placeholder until its matching bitmap loads',t=>{
- const {p}=fixture(t);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,3);
+ const {p}=fixture(t);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,4);
  p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckReady.j1,undefined);
  p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.equal(p.data.deckReady.j1,'cached-j1.png');assert.equal(p.data.deckPreviews.j1,undefined);assert.equal(p.data.deckThumbnails.j0,'cached-j0.png');assert.equal(p.data.deckThumbnails.j2,'cached-j2.png');
  p.thumbnailFailed({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.equal(p.data.deckThumbnails.j1,'cached-j1.png');
 });
 test('a returning mounted neighbor resets decode readiness and keeps a complete cover during loading',t=>{
- const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j0',path:'cached-j0.png'}}});p.projectDeck(2,true);assert.equal(p.data.deckSlots.length,3);p.projectDeck(1,true);
- assert.equal(p.data.deckReady.j0,undefined);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,3);
+ const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j0',path:'cached-j0.png'}}});p.projectDeck(3,true);assert.equal(p.data.deckSlots.length,3);p.projectDeck(1,true);
+ assert.equal(p.data.deckReady.j0,undefined);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,4);
 });
 test('returning from another journal view waits for fresh image-load events even when the same rows return',t=>{
  const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.ok(p.data.deckReady.j1);
@@ -89,7 +89,7 @@ test('upward drag has a hard stop inside the fog for short, ordinary and unfolde
  }
 });
 test('journal header uses a non-scrolling view and fallback removal follows image load rather than a path assignment',()=>{
- const markup=readFileSync('miniprogram/pages/journal/index.wxml','utf8'),css=readFileSync('miniprogram/pages/journal/index.wxss','utf8');
+ const markup=readFileSync('miniprogram/journal/editor/index.wxml','utf8'),css=readFileSync('miniprogram/pages/journal/index.wxss','utf8');
  assert.match(markup,/<view class="library-side">/);assert.doesNotMatch(markup,/<scroll-view[^>]*class="library-side"/);
  assert.match(markup,/bindload="thumbnailLoaded"/);assert.match(markup,/mode="aspectFill" data-id="{{item.id}}" data-path=/);
  assert.doesNotMatch(markup,/<image src="{{part.src}}" style="{{part.imageStyle}}"/,'pending covers must not decode full-size photo originals');

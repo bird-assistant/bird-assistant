@@ -20,4 +20,4 @@
 
 .tab-icon-wrap{position:relative;width:22px;height:22px;flex:none}
 .tab-attention{position:absolute;right:-2px;top:0;width:7px;height:7px;border-radius:50%;background:#d7524b;box-shadow:0 0 0 1.5px var(--ui-surface,#fffef9);pointer-events:none}
-.profile-tab .tab-attention{left:8px;right:auto;top:5px;width:6px;height:6px}
+.profile-tab .tab-attention{left:auto;right:-3px;top:-3px;width:6px;height:6px}

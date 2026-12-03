@@ -11,7 +11,7 @@ function page(extra={},storage=new Map()){
   global.wx={getStorageSync:k=>structuredClone(storage.get(k)||''),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),
     getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{bottom:810}}),
     getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:290}),nextTick:f=>f(),pageScrollTo:()=>{},showToast:()=>{},...extra};
-  global.Page=d=>definition=d;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+  global.Page=d=>definition=d;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
   const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(value){for(const[k,v]of Object.entries(value)){const match=/^renderElements\[(\d+)\]$/.exec(k);if(match)this.data.renderElements[+match[1]]=v;else this.data[k]=v;}}};
   for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
   registerPage(p);p.onLoad();return {p,storage};
@@ -44,8 +44,8 @@ test('an autosave storage failure keeps the previous copy and retries the alread
   const {p}=page({setStorageSync:(k,v)=>{if(k===journal.JOURNAL_KEY&&fail)throw Error('quota');storage.set(k,structuredClone(v));},
     getFileSystemManager:()=>({saveFile:o=>{moves++;o.success({savedFilePath:'wxfile://durable/retry'});}})},storage);
   p.openDocument(journal.makeJournal([{...assets()[0],src:'wxfile://temp',sample:false}],'New'),true);
-  assert.equal(await p.persistDraft(),false);assert.ok(warnings.some(e=>e.message==='quota'));assert.equal(p.data.dirty,true);assert.deepEqual(storage.get(journal.JOURNAL_KEY),[previous]);assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'wxfile://durable/retry');
-  fail=false;assert.equal(await p.persistDraft(),true);assert.equal(moves,1);assert.equal(storage.get(journal.JOURNAL_KEY).length,2);p.onUnload();
+  assert.equal(await p.persistDraft(),true);assert.equal(p.data.saveStatus,'已保留恢复草稿');assert.equal(p.data.dirty,false);assert.equal(require('../.test-build/services/journal-recovery.js').pendingJournalRecovery(p.data.doc.id),true);assert.deepEqual(storage.get(journal.JOURNAL_KEY),[previous]);assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'wxfile://durable/retry');
+  fail=false;await p.save();assert.equal(moves,1);assert.equal(storage.get(journal.JOURNAL_KEY).length,2);p.onUnload();
 });
 test('template previews do not mutate the journal, and paper/ratio choices are saved and undoable',async()=>{
   const {p,storage}=page();p.openDocument(journal.makeJournal([...assets(),{...assets()[0],id:'b'}],'Pair'),true);

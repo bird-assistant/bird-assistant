@@ -9,13 +9,13 @@ export type Attention={posts:boolean;messages:boolean;requests:boolean;activity:
 const empty=():Attention=>({posts:false,messages:false,requests:false,activity:false,checkIn:false,any:false});
 let owner='',revision=-1,epoch=0,at=0,day='',state=empty();
 let directUnread=false,groupUnread=false,friendRequests=false,groupInvites=false;
-let postIds:string[]=[];
+let postIds:string[]=[],pendingActivity:string[]=[];
 let pending:Promise<void>|null=null;
 const listeners=new Set<(value:Attention)=>void>();
 const seenKey=(id:string)=>'bird-assistant.activity-seen.v1.'+id;
 const postsKey=(id:string)=>'bird-assistant.posts-seen.v1.'+id;
 function emit(){state.any=state.messages||state.requests||state.activity||state.checkIn;for(const listener of listeners)listener({...state});}
-function reset(){epoch++;owner='';revision=sessionRevision();pending=null;at=0;day='';postIds=[];directUnread=groupUnread=friendRequests=groupInvites=false;state=empty();emit();}
+function reset(){epoch++;owner='';revision=sessionRevision();pending=null;at=0;day='';postIds=[];pendingActivity=[];directUnread=groupUnread=friendRequests=groupInvites=false;state=empty();emit();}
 export function attentionSnapshot(){if(revision!==sessionRevision()||sessionState()!=='active')return empty();return {...state};}
 export function watchAttention(listener:(value:Attention)=>void){listeners.add(listener);listener(attentionSnapshot());return ()=>listeners.delete(listener);}
 export function invalidateAttention(){at=0;}
@@ -25,7 +25,7 @@ export function acknowledgeActivity(id:string,items:any[],identifications:any[]=
   if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
   const keys=[...new Set([...seen(id),...activityKeys(items,identifications)])].slice(-200);
   try{wx.setStorageSync(seenKey(id),keys);}catch{/* Notification receipts never block reading content. */}
-  state.activity=false;emit();
+  const known=new Set(keys);state.activity=pendingActivity.some(key=>!known.has(key));emit();
 }
 /** Only the successfully displayed latest feed acknowledges posts, never messages. */
 export async function acknowledgePosts(items:any[]){
@@ -38,8 +38,17 @@ export async function acknowledgePosts(items:any[]){
 export function updateCheckInAttention(id:string,value:CheckInSummary){
   if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
   const summary=checkedSummary(value);if(summary.today!==beijingDate())return;
-  day=summary.today;state.checkIn=!summary.checkedIn;emit();
+  day=summary.today;state.checkIn=!summary.checkedIn&&!calendarSeen(id,day);emit();
 }
+
+function calendarSeen(id:string,today:string){try{return wx.getStorageSync('bird-assistant.checkin-seen.v1.'+id)===today;}catch{return false;}}
+export function acknowledgeCalendar(){
+ if(!owner||revision!==sessionRevision()||sessionState()!=='active')return;
+ try{wx.setStorageSync('bird-assistant.checkin-seen.v1.'+owner,beijingDate());}catch{return;}
+ state.checkIn=false;emit();
+}
+/** Every parent dot points to the concrete destination that still has unread work. */
+export function notificationTargets(){if(revision!==sessionRevision()||sessionState()!=='active')return {calendar:false,chat:false,activity:false,publications:false,friends:false,groups:false};return {calendar:state.checkIn,chat:state.messages||state.activity,activity:state.activity,publications:state.activity,friends:friendRequests,groups:groupUnread||groupInvites};}
 
 /** One coalesced read per minute for all tab bars, paused by their page lifetimes. */
 export function refreshAttention():Promise<void>{
@@ -63,10 +72,10 @@ export function refreshAttention():Promise<void>{
       if(rooms){groupUnread=rooms.some(item=>item.state==='joined'&&item.unread>0&&!item.quiet&&!item.muted);groupInvites=rooms.some(item=>item.state==='invited');}
       if(friends)friendRequests=(friends.items||[]).some((item:any)=>item.relationship==='incoming');
       state.messages=directUnread||groupUnread;state.requests=friendRequests||groupInvites;
-      if(activity){const known=new Set(seen(id));state.activity=activityKeys(localActivity(id,activity.items||[]),activity.identifications||[]).some(key=>!known.has(key));}
+      if(activity){const known=new Set(seen(id));pendingActivity=activityKeys(localActivity(id,activity.items||[]),activity.identifications||[]);state.activity=pendingActivity.some(key=>!known.has(key));}
       if(day!==beijingDate()){
         try{const summary=checkedSummary(await api(community+'/checkins'));if(current()&&owner===id)updateCheckInAttention(id,summary);}
-        catch{if(current()&&owner===id){const summary=localCheckInSummary(id);day=summary.today;state.checkIn=!summary.checkedIn;}}
+        catch{if(current()&&owner===id){const summary=localCheckInSummary(id);day=summary.today;state.checkIn=!summary.checkedIn&&!calendarSeen(id,day);}}
       }
       if(current()&&owner===id){at=Date.now();emit();}
     }catch{if(current())at=Date.now();/* Keep known counts during a temporary network outage. */}

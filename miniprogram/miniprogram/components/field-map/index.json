@@ -2,6 +2,10 @@
   "component": true,
   "usingComponents": {
     "choice-sheet": "/components/choice-sheet/index",
-    "map-inspector": "/components/map-inspector/index"
+    "map-inspector": "/components/map-inspector/index",
+    "bird-finder": "/field/components/bird-finder/index"
+  },
+  "componentPlaceholder": {
+    "bird-finder": "view"
   }
 }

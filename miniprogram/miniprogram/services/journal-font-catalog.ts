@@ -1,0 +1,9 @@
+export const journalFontCatalog:Record<string,{root:string;family:string;parts:number;ranges:Array<[number,number]>}>={"serif":{"root":"typography","family":"YujiSong","parts":16,"ranges":[[32,9489],[9490,20241],[20247,21521],[21522,22872],[22874,24429],[24432,25703],[25705,27426],[27427,28905],[28907,30561],[30562,32481],[32482,33596],[33600,35335],[35390,36974],[36980,38675],[38678,65320],[65321,65518]]},"hand":{"root":"typography-hand","family":"YujiHand","parts":8,"ranges":[[32,21170],[21171,23478],[23481,25513],[25514,28046],[28053,31174],[31177,34174],[34180,38080],[38081,65509]]},"brush":{"root":"typography-brush","family":"YujiBrush","parts":8,"ranges":[[32,21170],[21171,23478],[23481,25513],[25514,28046],[28053,31174],[31177,34174],[34180,38080],[38081,65509]]},"running":{"root":"typography-running","family":"YujiRunning","parts":8,"ranges":[[32,21170],[21171,23478],[23481,25513],[25514,28046],[28053,31174],[31177,34174],[34180,38080],[38081,65509]]},"cursive":{"root":"typography-cursive","family":"YujiCursive","parts":8,"ranges":[[32,21170],[21171,23478],[23481,25513],[25514,28046],[28053,31174],[31177,34174],[34180,38080],[38081,65509]]}};
+export const journalFontStack=(key:string)=>{const face=journalFontCatalog[key];return face?Array.from({length:face.parts},(_,i)=>'"'+face.family+'S'+i+'"').join(','):'';};
+/** Explicit runs keep native Canvas glyph selection independent of font-list fallback quirks. */
+export function journalFontRuns(id:string,text:string){
+ const face=journalFontCatalog[id==='fangsong'?'serif':id];if(!face)return null;
+ const runs:Array<{text:string;family:string}>=[];
+ for(const character of text){const code=character.codePointAt(0)!,part=face.ranges.findIndex(range=>code>=range[0]&&code<=range[1]),family='"'+face.family+'S'+Math.max(0,part)+'",serif',last=runs[runs.length-1];if(last?.family===family)last.text+=character;else runs.push({text:character,family});}
+ return runs;
+}

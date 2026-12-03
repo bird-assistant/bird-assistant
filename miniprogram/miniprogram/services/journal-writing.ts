@@ -1,9 +1,11 @@
 import {JournalDocument,JournalElement,journalContent,element,fit,journalFingerprint,reflowJournalPhotos,textLayout} from './journal-model';
+import {applyTextStyle} from './journal-text';
 import {JournalAiInput,JournalAiSuggestion} from './journal-ai';
+import {journalPageId} from './journal-book';
 
 export type WritingDestination='new'|'selected'|'overview';
 export interface JournalWritingContext {
-  docId:string;before:string;target:string;destination:WritingDestination;placement:number;
+  docId:string;pageId?:string;before:string;target:string;destination:WritingDestination;placement:number;
   includeTitle:boolean;includeCaptions:boolean;photoIds:string[];purpose:string;
 }
 export interface JournalWritingOptions {
@@ -23,7 +25,7 @@ export function journalWritingBrief(d:JournalDocument,o:JournalWritingOptions):{
   const instructions=o.prompt.trim()||(photos.length?'根据所选照片写一小段自然、简短的观鸟记录，只描述可见细节。不猜鸟名、时间、地点、天气、心情或经历，不用诗句或比喻。':o.destination==='selected'&&(selected?.title.trim()||selected?.text.trim())?'把所选文字整理得自然、简洁，保留原意、事实与不确定性。':'');
   if(!instructions)throw new Error('请补充写作要求、关联照片，或选择已有文字，再生成建议。');
   let maxChars=o.purpose==='照片手帐'?120:o.destination==='new'?(d.elements.filter(e=>e.type==='photo').length>=3?120:240):o.destination==='overview'?160:Math.max(80,Math.min(400,Math.floor((target!.w*Math.max(target!.h,d.height-target!.y))/(24*24*1.4))));
-  const context:JournalWritingContext={docId:d.id,before:journalFingerprint(d),target:target?.id||'',destination:o.destination,placement:o.placement,includeTitle:o.includeTitle,includeCaptions:o.includeCaptions,photoIds:[...o.photoIds],purpose:o.purpose};
+  const context:JournalWritingContext={docId:d.id,pageId:journalPageId(d),before:journalFingerprint(d),target:target?.id||'',destination:o.destination,placement:o.placement,includeTitle:o.includeTitle,includeCaptions:o.includeCaptions,photoIds:[...o.photoIds],purpose:o.purpose};
   // Supply the model with bounded choices and a layout-derived writing budget.
   // It can choose a style/variant; it cannot invent image paths or edit geometry.
   const layoutPlan={ratio:d.ratio,photos:photos.map(p=>({id:p!.id,shape:p!.iw>p!.ih?'landscape':p!.iw<p!.ih?'portrait':'square'})),captionMaxChars:20,
@@ -32,11 +34,11 @@ export function journalWritingBrief(d:JournalDocument,o:JournalWritingOptions):{
   while(low<=high){const count=Math.floor((low+high)/2);try{applyJournalWriting(d,context,{version:1,requestId:'fit-check',title:'题'.repeat(40),body:'字'.repeat(count),design:{style:'nature',variant:1},captions:o.includeCaptions?photos.map(p=>({id:p!.id,text:'字'.repeat(20)})):[]});best=count;low=count+1;}catch{high=count-1;}}
   if(!best)throw new Error('这一页暂时放不下建议文字，请调整照片或选择其他应用位置后再生成。');
   maxChars=Math.min(maxChars,best);
-  const prompt=JSON.stringify({instructions,contentPurpose:o.purpose,layoutPlan,
+  const prompt=JSON.stringify({instructions,contentPurpose:o.purpose,evidenceMode:photos.length?'selected_images':'text_only',layoutPlan,
     destination:o.destination==='selected'?'改写所选文本框':o.destination==='overview'?'更新页首概述':'新增独立文字框',
     existingText:target?{title:target.title,body:target.text}:null,
     selectedNotes:photos.map(p=>({id:p!.id,text:d.elements.filter(e=>e.photoId===p!.id).map(e=>e.text).join('\n')})),
-    rules:['保留已有事实与不确定性，不补写未知经历。','建议标题用于页面文字，不修改手帐名称。','按用户要求决定重点、语气与信息密度；未提供的事实保持未知。','用布局字数预算写完整短句，逐图说明各不超过20字；概述与图注避免重复。','默认自然日常的中文，不用诗化表达。']});
+    rules:['保留已有事实与不确定性；不补写体色、喙形、经过、时长、鸣叫或观察条件。没有照片时仅整理文字。','建议标题用于页面文字，不修改手帐名称。','按用户要求决定重点、语气与信息密度；未提供的事实保持未知。','用布局字数预算写完整短句，逐图说明各不超过20字；概述与图注避免重复。','默认自然日常的中文，不用诗化表达。']});
   if(prompt.length>2000)throw new Error('原文与写作要求合计过长，请缩短要求或所选文本后再试。');
   const input:JournalAiInput={version:1,requestId:'journal-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),prompt,purpose:o.purpose,maxChars,
     images:photos.map(p=>({id:p!.id,path:p!.src,label:'照片 '+p!.photoNumber}))};
@@ -50,6 +52,7 @@ export function writingDestinationLabel(context:Pick<JournalWritingContext,'dest
 /** Apply to a copy: a stale/invalid plan cannot partially overwrite a document. */
 export function applyJournalWriting(document:JournalDocument,context:JournalWritingContext,suggestion:JournalAiSuggestion,design=false){
   if(context.docId!==document.id||context.before!==journalFingerprint(document))throw new Error('手帐已修改，请重新生成建议，当前内容未覆盖。');
+  if((context.pageId&&context.pageId!==journalPageId(document))||(document.version===2&&!context.pageId))throw new Error('当前页已切换，请回到生成建议的那一页，或重新生成。');
   if(!suggestion.body.trim()||Array.from(suggestion.body).length>600||Array.from(suggestion.title).length>40)throw new Error('请保留有效的建议正文；标题最多40字，正文最多600字。');
   const d=journalContent(document);let target:JournalElement|undefined;
   if(context.destination==='selected'){
@@ -71,7 +74,7 @@ export function applyJournalWriting(document:JournalDocument,context:JournalWrit
       box.text=caption.text;box.title='';box.maxLines=0;box.fontSize=d.elements.filter(e=>e.type==='photo').length>=5?18:20;
     }
   }
-  if(design){d.style=suggestion.design.style;d.variant=suggestion.design.variant;d.background=d.style==='minimal'?'#ffffff':d.style==='magazine'?'#eee8da':'#f5efdf';d.paper=d.style==='nature'?'botanical':d.style==='minimal'?'plain':'fiber';const heading=journalHeading(d);if(heading)heading.font=d.style==='nature'?'brush':d.style==='minimal'?'sans':'serif';}
+  if(design){d.style=suggestion.design.style;d.variant=suggestion.design.variant;d.background=d.style==='minimal'?'#ffffff':d.style==='magazine'?'#eee8da':'#f5efdf';d.paper=d.style==='nature'?'botanical':d.style==='minimal'?'plain':'fiber';const heading=journalHeading(d);if(heading)applyTextStyle(heading,{font:d.style==='nature'?'hand':d.style==='minimal'?'sans':'serif'},'both');}
   const reflow=design||target.flowPosition||target.photoId||context.destination==='overview'||context.includeCaptions;
   if(reflow)reflowJournalPhotos(d);else fit(d);
   // A suggestion never renames the saved journal or changes its source image bytes.

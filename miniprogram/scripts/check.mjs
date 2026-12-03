@@ -4,10 +4,12 @@ import {fileURLToPath} from 'node:url';
 import {assertRuntimeSyntax} from './runtime-syntax.mjs';
 import {assertWxmlSyntax} from './wxml-syntax.mjs';
 import {assertNativeWxss} from './native-wxss.mjs';
+import {verifyJournalFontAssets} from './journal-font-assets.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const json=path=>JSON.parse(readFileSync(resolve(root,path),'utf8'));
 const assert=(condition,message)=>{if(!condition)throw new Error(message);};
+verifyJournalFontAssets(root);
 const app=json('miniprogram/app.json'),template=json('project.config.template.json');
 assert(template.miniprogramRoot==='miniprogram/','One canonical miniprogram root is required.');
 assert(template.appid==='touristappid','The tracked template must not contain another project AppID.');
@@ -25,15 +27,22 @@ for(const route of new Set([...app.pages,...subpages,...templates])){
   const base=resolve(root,'miniprogram',route);
   for(const ext of ['ts','json','wxml','wxss'])assert(existsSync(base+'.'+ext),'Missing '+route+'.'+ext);
   JSON.parse(readFileSync(base+'.json','utf8'));
-  const source=readFileSync(base+'.ts','utf8'),markup=readFileSync(base+'.wxml','utf8');
+  let source=readFileSync(base+'.ts','utf8');const markup=readFileSync(base+'.wxml','utf8');
+  // Journal shelf and editor share registered methods; inspect that actual definition too.
+  const shared=source.match(/import\s*\{journalShelfDefinition\}\s*from\s*['"]([^'"]+)['"]/);
+  if(shared)source+='\n'+readFileSync(resolve(dirname(base),shared[1]+'.ts'),'utf8');
   assertWxmlSyntax(markup,route+'.wxml');
   const handlers=[...markup.matchAll(/\b(?:bind|catch)(?::)?[\w-]+="([A-Za-z_$][\w$]*)"/g)].map(m=>m[1]);
   for(const name of handlers)assert(new RegExp('\\b'+name+'\\s*\\(').test(source),'Missing handler '+name+' in '+route);
   for(const [,asset] of markup.matchAll(/src="(\/assets\/[^"{}]+)"/g))assert(existsSync(resolve(root,'miniprogram','.'+asset)),'Missing image: '+asset);
 }
-for(const path of files(resolve(root,'miniprogram'))){
-  if(path.endsWith('.wxss')&&/^(components|custom-tab-bar)\//.test(relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')))assertNativeWxss(readFileSync(path,'utf8'),path);
+const componentStyles=new Set(files(resolve(root,'miniprogram')).filter(path=>path.endsWith('.json')&&JSON.parse(readFileSync(path,'utf8')).component===true).map(path=>path.slice(0,-5)+'.wxss'));
+const checkedStyles=new Set();
+function checkComponentStyle(path){
+  if(checkedStyles.has(path))return;checkedStyles.add(path);const source=readFileSync(path,'utf8');assertNativeWxss(source,path);
+  for(const [,imported]of source.matchAll(/@import\s+["']([^"']+)["']/g))checkComponentStyle(resolve(imported.startsWith('/')?resolve(root,'miniprogram'):dirname(path),imported.replace(/^\//,'')));
 }
+for(const path of componentStyles)checkComponentStyle(path);
 function files(path){return readdirSync(path).flatMap(name=>{const full=join(path,name);return statSync(full).isDirectory()?files(full):[full];});}
 for(const path of files(resolve(root,'miniprogram'))){
   if(!path.endsWith('.ts'))continue;

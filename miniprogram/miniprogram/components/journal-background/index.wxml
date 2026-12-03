@@ -1,0 +1,6 @@
+<view class="background-layers" aria-hidden="true">
+  <image wx:if="{{layer}}" class="background-image" src="{{layer.src}}" data-src="{{layer.src}}" mode="scaleToFill" style="{{layer.imageStyle}}" binderror="failed"/>
+  <view wx:if="{{layer.darken}}" class="background-veil background-darken" style="opacity:{{layer.darken}}"/>
+  <view wx:if="{{layer.lighten}}" class="background-veil background-lighten" style="opacity:{{layer.lighten}}"/>
+  <image wx:if="{{paper && (!layer || layer.textureOpacity)}}" class="background-paper" src="{{paper}}" data-src="{{paper}}" mode="scaleToFill" style="opacity:{{layer ? layer.textureOpacity : 1}}" binderror="failed"/>
+</view>

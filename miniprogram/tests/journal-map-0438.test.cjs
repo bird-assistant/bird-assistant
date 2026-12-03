@@ -30,17 +30,17 @@ test('actual map viewport controller recovers from a returned null rejection wit
  await p.updateViewport(false);assert.equal(p.data.loading,false);assert.match(p.data.error,/加载失败|读取未完成/);assert.equal(p.data._visible,true);await pause();
 });
 test('canvas export and capture persistence observe native null promises and leave originals intact',async()=>{
- wxState();global.wx.canvasToTempFilePath=()=>Promise.reject(null);await assert.rejects(require('../.test-build/services/canvas.js').exportCanvas({width:1440,height:1920}),/原生接口返回空异常/);
+ wxState();global.wx.canvasToTempFilePath=()=>Promise.reject(null);await assert.rejects(require('../.test-build/services/canvas.js').exportCanvas({width:720,height:960}),/原生接口返回空异常/);
  global.wx.env={USER_DATA_PATH:'wxfile://user'};global.wx.getFileSystemManager=()=>({accessSync(){},copyFile:()=>Promise.reject(null)});await assert.rejects(shelf.persistJournalThumbnail('temp','keep','revision'),/预览保存超时|空异常/);
 });
-test('high density saved covers use a 1440 by 1920 capture, bounded at 2.77 megapixels',()=>{
- assert.deepEqual(workspace.journalThumbnailSize(900,1200,3),{width:1440,height:1920});assert.notEqual(shelf.JOURNAL_PREVIEW_RENDERER,'cover-0436');
- for(const ratio of [.1,.75,1,4/3,10])for(const dpr of [1,2,3,10]){const size=workspace.journalThumbnailSize(1200*ratio,1200,dpr);assert.ok(size.width<=1920&&size.height<=1920);assert.ok(size.width*size.height<=2766720);}
+test('static saved covers use a 720 by 960 capture, bounded below 0.7 megapixels',()=>{
+ assert.deepEqual(workspace.journalThumbnailSize(900,1200,3),{width:720,height:960});assert.notEqual(shelf.JOURNAL_PREVIEW_RENDERER,'cover-0436');
+ for(const ratio of [.1,.75,1,4/3,10])for(const dpr of [1,2,3,10]){const size=workspace.journalThumbnailSize(1200*ratio,1200,dpr);assert.ok(size.width<=960&&size.height<=960);assert.ok(size.width*size.height<=692160);}
 });
 test('stale captures enter the idle queue while still visible; current captures remain warm',t=>{
- t.mock.timers.enable({apis:['setTimeout']});wxState();let definition;global.Page=v=>definition=v;delete require.cache[require.resolve('../.test-build/pages/journal/index.js')];require('../.test-build/pages/journal/index.js');
+ t.mock.timers.enable({apis:['setTimeout']});wxState();let definition;global.Page=v=>definition=v;delete require.cache[require.resolve('../.test-build/journal/editor/index.js')];require('../.test-build/journal/editor/index.js');
  const p={data:structuredClone(definition.data),setData(values){Object.assign(this.data,values);}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):v;
- p._active=true;p._documents=[{id:'j',thumbnailRenderer:'cover-0436'}];Object.assign(p.data,{view:'home',libraryRows:[{id:'j'}],deckThumbnails:{j:'keep-visible.png'}});let renders=0;p.prepareDeckThumbnail=()=>renders++;
+ p._active=true;p._documents=[{id:'j',thumbnailRenderer:'cover-0436'}];Object.assign(p.data,{view:'home',libraryRows:[{id:'j'}],deckSlots:[{id:'j',index:0}],deckThumbnails:{j:'keep-visible.png'}});let renders=0;p.prepareDeckThumbnail=()=>renders++;
  p.scheduleDeckThumbnail();assert.equal(p.data.deckThumbnails.j,'keep-visible.png');t.mock.timers.tick(240);assert.equal(renders,1);
  p._documents[0].thumbnailRenderer=shelf.JOURNAL_PREVIEW_RENDERER;p.scheduleDeckThumbnail();t.mock.timers.tick(2000);assert.equal(renders,1);
 });

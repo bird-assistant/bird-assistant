@@ -15,7 +15,7 @@ function environment(extra={}){
   nextTick:f=>f(),pageScrollTo(){},canIUse:()=>false,createCameraContext:()=>({}),showToast(){},hideKeyboard(){},setNavigationBarTitle(){},...extra};
  return {values,fs,deleted};
 }
-function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);
+function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};
  for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;
 }
@@ -243,7 +243,7 @@ test('thumbnail preparation downsizes only temporary copies and cleans them with
 
 test('paper gestures arm after one second, resist short drags, cancel sideways and act only on deliberate release',t=>{
  t.mock.timers.enable({apis:['Date','setTimeout'],now:0});
- const e=environment(),p=page('pages/journal');p.onLoad();const d=model.makeJournal(assets(1),'Paper');e.values.set(model.JOURNAL_KEY,[d]);p.data.libraryRows=[{id:d.id}];const actions=[];p.shareJournal=()=>actions.push('share');p.deleteJournal=()=>actions.push('confirm-delete');
+ const e=environment(),p=page('journal/editor');p.onLoad();const d=model.makeJournal(assets(1),'Paper');e.values.set(model.JOURNAL_KEY,[d]);p.data.libraryRows=[{id:d.id}];const actions=[];p.shareJournal=()=>actions.push('share');p.deleteJournal=()=>actions.push('confirm-delete');
  p.deckTouchStart(touch(d.id));t.mock.timers.tick(999);assert.equal(p.data.paperArmedId,'');p.deckTouchEnd();assert.deepEqual(actions,[]);
  p.deckTouchStart(touch(d.id));t.mock.timers.tick(1000);assert.equal(p.data.paperArmedId,d.id);p.deckTouchMove(touch(d.id,50,110));p.deckTouchEnd();assert.deepEqual(actions,[]);assert.equal(p.data.paperArmedId,d.id);
  p.deckTouchStart(touch(d.id));p.deckTouchMove(touch(d.id,50,-50));assert.equal(p._paperLatest.action,'share');assert.deepEqual(actions,[]);p.deckTouchEnd();assert.deepEqual(actions,[]);t.mock.timers.tick(360);assert.deepEqual(actions,['share']);p.closePaperAction();
@@ -252,7 +252,7 @@ test('paper gestures arm after one second, resist short drags, cancel sideways a
 });
 
 test('sharing a composed journal creates a local forum draft and never publishes or alters the editable journal',async t=>{
- const e=environment(),p=page('pages/journal');p.onLoad();const d=model.makeJournal(assets(1),'Share me');storage.saveJournalState(d,storage.editorHistory([],[]));const before=JSON.stringify(model.readJournals()[0]);let saved,switched;
+ const e=environment(),p=page('journal/editor');p.onLoad();const d=model.makeJournal(assets(1),'Share me');storage.saveJournalState(d,storage.editorHistory([],[]));const before=JSON.stringify(model.readJournals()[0]);let saved,switched;
  const canvas=require('../.test-build/services/canvas.js'),render=require('../.test-build/services/journal-render.js'),drafts=require('../.test-build/services/post-draft.js'),handoff=require('../.test-build/services/draft-navigation.js');
  t.mock.method(canvas,'getCanvas',async()=>({getContext:()=>({scale(){}})}));t.mock.method(render,'renderJournal',async()=>{});t.mock.method(canvas,'exportCanvas',async()=>'/tmp/finished.png');t.mock.method(drafts,'savePostDraft',async value=>{saved=value;return value;});global.wx.switchTab=o=>switched=o.url;t.mock.method(community,'api',()=>assert.fail('must not publish'));
  await p.shareJournalImage(d.id,1);assert.equal(saved.images[0].kind,'journal');assert.equal(saved.images[0].path,'/tmp/finished.png');assert.equal(saved.body,'');assert.equal(handoff.takePostDraft(),saved.id);assert.equal(switched,'/pages/community/index');assert.equal(JSON.stringify(model.readJournals()[0]),before);p.onUnload();

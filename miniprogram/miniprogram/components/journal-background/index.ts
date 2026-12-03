@@ -1,0 +1,1 @@
+Component({properties:{layer:{type:Object,value:null},paper:{type:String,value:''}},methods:{failed(event:WechatMiniprogram.TouchEvent){this.triggerEvent('backgrounderror',{src:event.currentTarget.dataset.src});}}});

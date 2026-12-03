@@ -18,12 +18,12 @@ function environment(extra={}){
     getDeviceInfo:()=>({platform:'android'}),getAppBaseInfo:()=>({}),nextTick:f=>f(),canIUse:()=>false,pageScrollTo(){},showToast(){},hideKeyboard(){},setNavigationBarTitle(){},...extra};
   community.setDraft(null);return {values,files,fs,removed};
 }
-function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);
+function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);
   const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};
   for(const [key,value]of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):structuredClone(value);return p;
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function journal(t){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});const e=environment(),p=page('pages/journal');p.onLoad();const doc=model.makeJournal([asset],'Gesture');e.values.set(model.JOURNAL_KEY,[doc]);p.data.libraryRows=[{id:doc.id,title:doc.title}];t.after(()=>p.onUnload());return {...e,p,doc};}
+function journal(t){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});const e=environment(),p=page('journal/editor');p.onLoad();const doc=model.makeJournal([asset],'Gesture');e.values.set(model.JOURNAL_KEY,[doc]);p.data.libraryRows=[{id:doc.id,title:doc.title}];t.after(()=>p.onUnload());return {...e,p,doc};}
 
 test('paper physics caps visual travel and requires distance and vertical intent, without a fast-fling shortcut',()=>{
   const {paperDrag}=require('../.test-build/services/paper-gesture.js');
@@ -41,10 +41,10 @@ test('multi-touch and page hiding cancel a pending hold and an already armed dra
   p.deckTouchStart(touch(doc.id));t.mock.timers.tick(1000);assert.equal(p.data.paperArmedId,doc.id);p.deckTouchMove({...touch(doc.id),touches:[{},{}]});assert.equal(p.data.paperArmedId,'');p.deckTouchEnd();
 });
 
-test('only current and adjacent shelf rows are mounted; a normal tap opens, and a deliberate horizontal swipe settles to the next card',t=>{
-  const {p,doc}=journal(t);p.data.libraryRows=Array.from({length:60},(_,i)=>({id:i?String(i):doc.id,title:'Journal '+i}));p.projectDeck();assert.equal(p.data.deckSlots.length,2);
+test('current and two neighbors per side are buffered; a normal tap opens, and a deliberate horizontal swipe settles to the next card',t=>{
+  const {p,doc}=journal(t);p.data.libraryRows=Array.from({length:60},(_,i)=>({id:i?String(i):doc.id,title:'Journal '+i}));p.projectDeck();assert.equal(p.data.deckSlots.length,3);
   let opened=0;p.openDraft=()=>opened++;p.deckTouchStart(touch(doc.id));p.deckTouchEnd();p.deckCard({...tap(doc.id),currentTarget:{dataset:{id:doc.id,index:0}}});assert.equal(opened,1);
-  p.deckTouchStart(touch(doc.id));p.deckTouchMove(touch(doc.id,-30,305));p.deckTouchEnd();assert.equal(p.data.deckIndex,0);assert.equal(p.data.deckSettling,true);t.mock.timers.tick(220);assert.equal(p.data.deckIndex,1);assert.equal(p.data.deckSlots.length,3);assert.deepEqual(p.data.deckSlots.map(row=>row.id),[doc.id,'1','2']);
+  p.deckTouchStart(touch(doc.id));p.deckTouchMove(touch(doc.id,-30,305));p.deckTouchEnd();assert.equal(p.data.deckIndex,0);assert.equal(p.data.deckSettling,true);t.mock.timers.tick(220);assert.equal(p.data.deckIndex,1);assert.equal(p.data.deckSlots.length,4);assert.deepEqual(p.data.deckSlots.map(row=>row.id),[doc.id,'1','2','3']);
 });
 
 test('horizontal cancellation while armed never shares, deletes or advances the deck',t=>{
@@ -58,7 +58,7 @@ test('sharing opens an app sheet with a complete page projection and does not in
 });
 
 test('closing the share sheet during canvas preparation prevents album writes, forum drafts and system sharing',async t=>{
-  environment();const p=page('pages/journal');p.onLoad();const doc=model.makeJournal([asset],'Cancel export');store.saveJournalState(doc,store.editorHistory([],[]));
+  environment();const p=page('journal/editor');p.onLoad();const doc=model.makeJournal([asset],'Cancel export');store.saveJournalState(doc,store.editorHistory([],[]));
   const canvas=require('../.test-build/services/canvas.js'),render=require('../.test-build/services/journal-render.js');let resolveCanvas,rendered=0;
   t.mock.method(canvas,'getCanvas',()=>new Promise(resolve=>resolveCanvas=resolve));t.mock.method(render,'renderJournal',async()=>rendered++);
   global.wx.saveImageToPhotosAlbum=global.wx.showShareImageMenu=()=>assert.fail('external share after closing');
@@ -66,7 +66,7 @@ test('closing the share sheet during canvas preparation prevents album writes, f
 });
 
 test('a missing cached share bitmap falls back to the actual journal composition',()=>{
-  environment();const p=page('pages/journal');const doc=model.makeJournal([asset],'Fallback');store.saveJournalState(doc,store.editorHistory([],[]));p.data.deckThumbnails[doc.id]='/gone.png';p.shareJournal(tap(doc.id));assert.equal(p.data.sharePreview,null);p.sharePreviewFailed();assert.equal(p.data.shareBitmap,'');assert.equal(p.data.sharePreview.id,doc.id);p.onUnload();
+  environment();const p=page('journal/editor');const doc=model.makeJournal([asset],'Fallback');store.saveJournalState(doc,store.editorHistory([],[]));p.data.deckThumbnails[doc.id]='/gone.png';p.shareJournal(tap(doc.id));assert.ok(p.data.sharePreview);p.sharePreviewFailed();assert.equal(p.data.shareBitmap,'');assert.equal(p.data.sharePreview.id,doc.id);p.onUnload();
 });
 
 test('saved locations preserve GCJ-02 coordinates, deduplicate the same place, and never invent a visit',()=>{
@@ -128,13 +128,13 @@ test('a late chat acknowledgment preserves a newer draft; a hidden completion ca
 
 test('the share sheet hides bottom navigation and restores it on closing',()=>{
   environment();const tabs=require('../.test-build/services/tabs.js');assert.equal(tabs.navigationFocused({view:'home',shareOpen:true}),true);assert.equal(tabs.navigationFocused({view:'feed'}),false);
-  const j=page('pages/journal'),doc=model.makeJournal([asset],'Navigation'),bar={};store.saveJournalState(doc,store.editorHistory([],[]));j.getTabBar=()=>({setData:values=>Object.assign(bar,values)});j.shareJournal(tap(doc.id));assert.equal(bar.hidden,true);j.closeShare();assert.equal(bar.hidden,false);j.onUnload();
+  const j=page('journal/editor'),doc=model.makeJournal([asset],'Navigation'),bar={};store.saveJournalState(doc,store.editorHistory([],[]));j.getTabBar=()=>({setData:values=>Object.assign(bar,values)});j.shareJournal(tap(doc.id));assert.equal(bar.hidden,true);j.closeShare();assert.equal(bar.hidden,false);j.onUnload();
 });
 
 test('saving a temporary original while the share sheet is open preserves the preview contract and still exports',async t=>{
-  const e=environment(),p=page('pages/journal'),doc=model.makeJournal([{...asset,src:'/tmp/original.jpg',sample:false,persisted:false}],'Durable share');p.onLoad();p.data.doc=doc;p.data.dirty=true;
+  const e=environment(),p=page('journal/editor'),doc=model.makeJournal([{...asset,src:'/tmp/original.jpg',sample:false,persisted:false}],'Durable share');p.onLoad();p.data.doc=doc;p.data.dirty=true;
   e.fs.saveFile=o=>o.success({savedFilePath:'/user/durable-original.jpg'});
   const canvas=require('../.test-build/services/canvas.js'),render=require('../.test-build/services/journal-render.js');let saved=0;
   t.mock.method(canvas,'getCanvas',async()=>({getContext:()=>({scale(){}})}));t.mock.method(canvas,'exportCanvas',async()=>'/tmp/export.png');t.mock.method(render,'renderJournal',async(_canvas,document)=>assert.equal(document.elements.find(e=>e.type==='photo').src,'/user/durable-original.jpg'));
-  global.wx.saveImageToPhotosAlbum=async()=>saved++;p.shareJournal(tap(doc.id));await p.shareJournalImage(doc.id,0);assert.equal(p.data.shareError,'');assert.equal(saved,1);assert.equal(p.data.shareOpen,true);p.onUnload();
+  global.wx.saveImageToPhotosAlbum=o=>{saved++;o.success({});};p.shareJournal(tap(doc.id));await p.shareJournalImage(doc.id,0);assert.equal(p.data.shareError,'');assert.equal(saved,1);assert.equal(p.data.shareOpen,true);p.onUnload();
 });

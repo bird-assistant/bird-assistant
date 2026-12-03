@@ -1,5 +1,6 @@
 import {personalLayout} from './personal-layout';
 import {beijingDate} from './observation-context';
+import {publicSharePreview} from './social-local';
 
 /** Conversation panes follow the available window, never a guessed physical hinge. */
 export function messagingLayout(width:number,height:number){
@@ -35,7 +36,8 @@ export function conversationTime(value:unknown,today=beijingDate()){
 const labels:Record<string,string>={journal:'手帐',observation:'私人观察',location:'地图位置',post:'讨论帖'};
 export function conversationPreview(item:{body?:string;sender?:string;card?:{kind:string;title?:string};hasDraft?:boolean;excerpt?:string},owner:string,senderName=''){
   if(item.hasDraft)return item.excerpt||'草稿';
-  const text=item.card?'['+(labels[item.card.kind]||'分享')+'] '+(item.card.title||''):item.excerpt||item.body||'';
+  const text=item.card?'['+(labels[item.card.kind]||'分享')+'] '+(item.card.title||''):
+    publicSharePreview(item.body||'')||publicSharePreview(item.excerpt||'')||item.excerpt||item.body||'';
   return (item.sender&&item.sender===owner?'我：':senderName?senderName+'：':'')+text;
 }
 

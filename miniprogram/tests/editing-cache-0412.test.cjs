@@ -16,7 +16,7 @@ function environment(){
   return {store,files,fileSystem,moves,deleted};
 }
 function page(name='journal'){
-  let definition;global.Page=p=>definition=p;const path=require.resolve('../.test-build/pages/'+name+'/index.js');delete require.cache[path];require(path);
+  let definition;global.Page=p=>definition=p;const path=require.resolve('../.test-build/'+(name==='journal'||name==='journal/editor'?'journal/editor':'pages/'+name)+'/index.js');delete require.cache[path];require(path);
   const patches=[],p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){patches.push(structuredClone(values));for(const[key,value]of Object.entries(values)){const parts=key.replace(/\[(\d+)\]/g,'.$1').split('.');let cursor=this.data;for(const part of parts.slice(0,-1))cursor=cursor[part];cursor[parts.at(-1)]=value;}done?.();}};
   // Native Page free data is cloned; JSON round-tripping exposes non-simple defaults.
   for(const[key,value]of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):JSON.parse(JSON.stringify(value));
@@ -64,7 +64,7 @@ test('cached snapshots are nonrecursive, limited and budgeted without deleting a
 });
 
 test('document/history storage failure keeps the prior content and Redo intact',()=>{
-  const e=environment(),d=document(),before=m.snapshot(d,'');d.elements[1].text='Changed';state.saveJournalState(d,state.editorHistory([], [before]));const original=structuredClone(e.store.get(m.JOURNAL_KEY));global.wx.setStorageSync=(key,value)=>{if(key===m.JOURNAL_KEY)throw Error('quota');e.store.set(key,structuredClone(value));};d.elements[1].text='Unsaved';assert.throws(()=>state.saveJournalState(d,state.editorHistory([before],[])),/quota/);assert.deepEqual(e.store.get(m.JOURNAL_KEY),original);assert.equal(state.restoreEditorHistory(m.readJournals()[0]).future.length,1);
+  const e=environment(),d=document(),before=m.snapshot(d,'');d.elements[1].text='Changed';state.saveJournalState(d,state.editorHistory([], [before]));const original=structuredClone(e.store.get(m.JOURNAL_KEY));global.wx.setStorageSync=(key,value)=>{if(key===m.JOURNAL_KEY)throw Error('quota');e.store.set(key,structuredClone(value));};d.elements[1].text='Unsaved';assert.throws(()=>state.saveJournalState(d,state.editorHistory([before],[])),error=>error.cause?.message==='quota');assert.deepEqual(e.store.get(m.JOURNAL_KEY),original);assert.equal(state.restoreEditorHistory(m.readJournals()[0]).future.length,1);
 });
 
 test('malformed cached edits cannot replace the actual document or crash opening a saved journal',()=>{

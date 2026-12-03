@@ -1,13 +1,15 @@
 import {nativeDeadline} from './native-deadline';
-import {JournalDocument,journalContent,journalFingerprint,readJournals,validJournal,uid} from './journal-model';
+import {discardJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
+import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
+import {journalCoverPage,journalPages} from './journal-book';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-0439-bitmap';
+export const JOURNAL_PREVIEW_RENDERER='cover-0453-soft-ink';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
-export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;thumbnailHeight?:number;thumbnailRenderer?:string;}
+export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;thumbnailHeight?:number;thumbnailRenderer?:string;}
 type Shelf={version:1;rows:ShelfRow[]};
 const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.ratio,createdAt:d.createdAt,updatedAt:d.updatedAt,
-  cover:d.elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
+  pageCount:journalPages(d).length,cover:journalCoverPage(d).elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
 
 /** A disposable index, separate from the atomic document + Undo/Redo source. */
 export function readJournalShelf():ShelfRow[]{
@@ -34,9 +36,9 @@ export function removeJournalShelf(id:string){
 export function readJournalPreview(id:string):JournalDocument|null{
   const value=wx.getStorageSync(previewKey(id));return validJournal(value)?value as JournalDocument:null;
 }
-export function saveJournalThumbnail(id:string,revision:string,path:string,height=0){
+export function saveJournalThumbnail(id:string,revision:string,path:string,height=0,renderer=JOURNAL_PREVIEW_RENDERER){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
-  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:JOURNAL_PREVIEW_RENDERER}:item)});return true;
+  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:renderer}:item)});return true;
 }
 export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
@@ -46,17 +48,17 @@ export async function persistJournalThumbnail(temporary:string,id:string,revisio
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
   const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png';
-  await nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save');if(temporary.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))try{fs.unlinkSync(temporary);}catch{}return path;
+  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}discardJournalOutput(temporary);return path;
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */
 export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=640){
-  const document=journalContent(source),temporary:string[]=[];
-  try{for(const image of document.elements.filter(e=>e.type==='photo'&&!e.src.startsWith('/assets/'))){
+  const document=journalCoverPage(source),temporary:string[]=[];
+  try{for(const image of journalMedia(document).filter(e=>!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
     const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>wx.getImageInfo({src:image.src,success:resolve,fail:reject}),8000,'预览素材读取超时','journal-photo-info'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
     const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>wx.compressImage({src:image.src,quality:92,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject}),8000,'预览素材准备超时','journal-photo-copy');
-    if(result.tempFilePath!==image.src){temporary.push(result.tempFilePath);image.src=result.tempFilePath;}
+    if(result.tempFilePath!==image.src){temporary.push(result.tempFilePath);image.src=result.tempFilePath;if(image===document.backgroundImage){document.backgroundImage.iw=Math.max(1,Math.round(info.width*scale));document.backgroundImage.ih=Math.max(1,Math.round(info.height*scale));}}
   }}catch(error){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}throw error;}
   return {document,release(){for(const path of temporary)try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}}};
 }

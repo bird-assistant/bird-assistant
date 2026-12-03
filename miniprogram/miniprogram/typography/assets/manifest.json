@@ -1,0 +1,191 @@
+{
+  "family": "YujiSong",
+  "bytes": 1684645,
+  "glyphs": 7865,
+  "coverage": "GB2312",
+  "fallback": "Rare characters use the system font.",
+  "source": "https://github.com/notofonts/noto-cjk",
+  "sourceSha256": "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d",
+  "compression": "br",
+  "format": "opentype",
+  "version": 2,
+  "maxDecodedBytes": 491520,
+  "parts": [
+    {
+      "asset": "yujisong.part-00.br",
+      "family": "YujiSongS0",
+      "bytes": 37679,
+      "sha256": "76ca0b72220aa133e8f45c66ba82609bd3c535fb591040ae09a7794e50fc8f5c",
+      "decodedBytes": 84092,
+      "decodedSha256": "682ec6770880b7b11042e340971a74ddb83bd13fb19690af79393a752ea4ad66",
+      "glyphs": 512,
+      "first": 32,
+      "last": 9489
+    },
+    {
+      "asset": "yujisong.part-01.br",
+      "family": "YujiSongS1",
+      "bytes": 62457,
+      "sha256": "b06ad3f9c5a4d9535a5718adfb53bc6023163ce7b3135955e9332fb25952fb4b",
+      "decodedBytes": 84604,
+      "decodedSha256": "8501ebd386cdd1f127b1e0621372a5facd1078c3273380623ac5aa9e5d2c6fc2",
+      "glyphs": 512,
+      "first": 9490,
+      "last": 20241
+    },
+    {
+      "asset": "yujisong.part-02.br",
+      "family": "YujiSongS2",
+      "bytes": 97085,
+      "sha256": "fd60346dd2360f2807dd5405fc91787f7e9b40ea1ef88ac8620a0ef4ad1e0952",
+      "decodedBytes": 130340,
+      "decodedSha256": "d03940ac03d3897026f907a81cc42c312de4ec120ea785e291d2741ceb015d96",
+      "glyphs": 512,
+      "first": 20247,
+      "last": 21521
+    },
+    {
+      "asset": "yujisong.part-03.br",
+      "family": "YujiSongS3",
+      "bytes": 108020,
+      "sha256": "9ca35020e0a133aafc750e51738124f90a376de88ed45f5299a41e805d129087",
+      "decodedBytes": 146340,
+      "decodedSha256": "141ea22d848573d5f2ae73f78379bf7340063f68f90a291e850af0131cf329fc",
+      "glyphs": 512,
+      "first": 21522,
+      "last": 22872
+    },
+    {
+      "asset": "yujisong.part-04.br",
+      "family": "YujiSongS4",
+      "bytes": 111500,
+      "sha256": "d27d3cb6c31d05a876891f7506d3214f7ea2c9612a6354c7a9a17e11ee7f6fc1",
+      "decodedBytes": 151220,
+      "decodedSha256": "e5956521d868950419f168a7056c622cd3cc8413d3dcd32c46fa9efe68b5d708",
+      "glyphs": 512,
+      "first": 22874,
+      "last": 24429
+    },
+    {
+      "asset": "yujisong.part-05.br",
+      "family": "YujiSongS5",
+      "bytes": 114768,
+      "sha256": "2275b06f5810ef6a0eb6387f227a6052aa717a0ed851bd0a05a305ee69f02d8b",
+      "decodedBytes": 164996,
+      "decodedSha256": "0224648a177e9096f9336310f83519cc6250a51331da760004842513681d69e7",
+      "glyphs": 512,
+      "first": 24432,
+      "last": 25703
+    },
+    {
+      "asset": "yujisong.part-06.br",
+      "family": "YujiSongS6",
+      "bytes": 117867,
+      "sha256": "5ccc469835a41a6e6c0ee2b4225df53fc2259a3c95f825dc7175d4b811e23de4",
+      "decodedBytes": 161448,
+      "decodedSha256": "79d0b668f6a2a8768ab2be23b234b9c8c050b43ad546901c83d6d169001ea436",
+      "glyphs": 512,
+      "first": 25705,
+      "last": 27426
+    },
+    {
+      "asset": "yujisong.part-07.br",
+      "family": "YujiSongS7",
+      "bytes": 123694,
+      "sha256": "ea3469d6ce74942c99e039e92c1e02ce077eb58fe870348b6bb8fc3038cd934c",
+      "decodedBytes": 173052,
+      "decodedSha256": "1e14541726a01e3aa5debbf475b371f94748c16080f8399a3db10fcab6d0ac09",
+      "glyphs": 512,
+      "first": 27427,
+      "last": 28905
+    },
+    {
+      "asset": "yujisong.part-08.br",
+      "family": "YujiSongS8",
+      "bytes": 120413,
+      "sha256": "a3545e0e762a3b039b74e8342fdca9899f01b7f0e8e27b468cefe011cdedc300",
+      "decodedBytes": 166260,
+      "decodedSha256": "edf51ec2bfd0baaff1173cc46e9ae272f094a99d293547eeed3c12fc1d753523",
+      "glyphs": 512,
+      "first": 28907,
+      "last": 30561
+    },
+    {
+      "asset": "yujisong.part-09.br",
+      "family": "YujiSongS9",
+      "bytes": 128468,
+      "sha256": "452028bd247cd0bd23fed2717038a2736bf5b10d502ec3e5d4b0835f003c321f",
+      "decodedBytes": 175348,
+      "decodedSha256": "9a62b607ca17b34b68971cef38317bc743fb935a975bf32990db8c5abeb3dbe5",
+      "glyphs": 512,
+      "first": 30562,
+      "last": 32481
+    },
+    {
+      "asset": "yujisong.part-10.br",
+      "family": "YujiSongS10",
+      "bytes": 119449,
+      "sha256": "7c8b66842a0f3e8e4564072fa3242f34c8169b80c17c8c1f029b8789ec96b642",
+      "decodedBytes": 165120,
+      "decodedSha256": "273d2046f62aed62dc9430017ba94cce7e92f0a08ad64edf326bba49fc7a7f93",
+      "glyphs": 512,
+      "first": 32482,
+      "last": 33596
+    },
+    {
+      "asset": "yujisong.part-11.br",
+      "family": "YujiSongS11",
+      "bytes": 135516,
+      "sha256": "46dc72844d4df2cf2ac5e9626ad8b40a48cf90105c6f3e989329409dcedb8918",
+      "decodedBytes": 183948,
+      "decodedSha256": "173ac972669a87c863bc4745f72a5ec6c5cc80e20988a4e9d6834d5b7271792b",
+      "glyphs": 512,
+      "first": 33600,
+      "last": 35335
+    },
+    {
+      "asset": "yujisong.part-12.br",
+      "family": "YujiSongS12",
+      "bytes": 121048,
+      "sha256": "6f3ea137c18ca1d6ac7586db867764b1e22edb14fef12c7a80471edfba8ae4a0",
+      "decodedBytes": 168264,
+      "decodedSha256": "65c9862129c842b7d71cd8885d7cc82fb6e334bd83dabaaf5dd4acf24fc2acf4",
+      "glyphs": 512,
+      "first": 35390,
+      "last": 36974
+    },
+    {
+      "asset": "yujisong.part-13.br",
+      "family": "YujiSongS13",
+      "bytes": 125186,
+      "sha256": "b1aeee45a058696655e9363677c74bb20d27162498e25d1ef8baf3be4ac9b72e",
+      "decodedBytes": 177212,
+      "decodedSha256": "04bcf0e78d643d5206d251a1924b461c53fe65bd99b52ad7049b54416f92863a",
+      "glyphs": 512,
+      "first": 36980,
+      "last": 38675
+    },
+    {
+      "asset": "yujisong.part-14.br",
+      "family": "YujiSongS14",
+      "bytes": 141092,
+      "sha256": "6e183640a729a8c7f4a64d51e7ce85e98697563603fa2996c7cee8271ca8db90",
+      "decodedBytes": 195248,
+      "decodedSha256": "7a4e68a53e781b2b9219418e5f46fc1736453be246aba16a08b3f1aedd8ee8c1",
+      "glyphs": 512,
+      "first": 38678,
+      "last": 65320
+    },
+    {
+      "asset": "yujisong.part-15.br",
+      "family": "YujiSongS15",
+      "bytes": 20403,
+      "sha256": "7d9109718c17d286d848abdb5d4191bd2149e033fcd870812a39bb2feffbe5f4",
+      "decodedBytes": 26200,
+      "decodedSha256": "9262ea9c75a57e7449f7785527a8cf8f2f17d998ee394b7a0fe00d1c056e4623",
+      "glyphs": 185,
+      "first": 65321,
+      "last": 65518
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import {backingPng} from './canvas-png';
+import {retainJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
 import {nativeDeadline} from './native-deadline';
 /** Canvas 2D uses decoded images, never page-relative draw commands. */
 export function canvasImagePath(path:string):string {
@@ -14,11 +15,13 @@ export function deadline<T>(operation:Promise<T>,message:string,milliseconds=120
 
 export function getCanvas(page:WechatMiniprogram.Page.TrivialInstance|WechatMiniprogram.Component.TrivialInstance,selector:string,width:number,height:number):Promise<WechatMiniprogram.Canvas> {
   return deadline(new Promise<WechatMiniprogram.Canvas>((resolve,reject)=>{
-    wx.createSelectorQuery().in(page).select(selector).fields({node:true,size:true}).exec(results=>{
+    const query=()=>wx.createSelectorQuery().in(page).select(selector).fields({node:true,size:true}).exec(results=>{
       const canvas=(results[0] as {node?:WechatMiniprogram.Canvas}|undefined)?.node;
       if(!canvas){reject(new Error('画布还未准备好，请重试；当前内容仍保留。'));return;}
       canvas.width=width;canvas.height=height;resolve(canvas);
     });
+    const sizes:Record<string,string>={'#journal-export':'journalExport','#journal-thumbnail-export':'journalThumbnailExport','#book-export':'bookExport','#post-journal-export':'postJournalExport'},key=sizes[selector];
+    if(key&&typeof page.setData==='function'){page.setData({[key+'Width']:width,[key+'Height']:height});if(wx.nextTick)wx.nextTick(query);else query();}else query();
   }),'画布初始化超时，请重试。');
 }
 
@@ -33,8 +36,8 @@ export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):P
 
 export async function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
   try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export',error instanceof Error?error.message:'native export');}
-  return nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
+  return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
-    success:r=>resolve(r.tempFilePath),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);reject(new Error('成品图导出未完成，请重试；当前手帐仍保留。'));}
-  }),12000,'成品图导出超时，请重试；当前手帐仍保留。','journal-export');
+    success:r=>resolve(retainJournalOutput(r.tempFilePath)),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);const failure=new Error('成品图导出未完成，请重试；当前手帐仍保留。') as Error&{errMsg?:string};failure.errMsg=error?.errMsg;reject(failure);}
+  }),12000,'成品图导出超时，请重试；当前手帐仍保留。','journal-export'));
 }

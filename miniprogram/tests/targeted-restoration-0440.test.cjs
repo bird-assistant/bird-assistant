@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');
 function environment(){const saved=new Map();global.wx={canIUse:()=>false,getStorageSync:k=>saved.get(k)||'',setStorageSync:(k,v)=>saved.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),nextTick:fn=>fn(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};return saved;}
-function host(path,component=false){let d;global[component?'Component':'Page']=value=>d=value;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(d.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const[k,v]of Object.entries(component?d.methods:d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return component?p:registerPage(p);}
+function host(path,component=false){let d;global[component?'Component':'Page']=value=>d=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(d.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const[k,v]of Object.entries(component?d.methods:d))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return component?p:registerPage(p);}
 const tap=(key,value)=>({currentTarget:{dataset:{[key]:value}}});
 
 test('restored map preview actually schedules the current region and preserves retry',t=>{
@@ -23,7 +23,7 @@ test('arming and tiny upward motion have no fog; completed paper is hidden insid
  }
 });
 test('button share keeps the deck; swipe share stays hidden across a native return and restores on close',t=>{
- environment();t.mock.timers.enable({apis:['setTimeout']});const p=host('pages/journal'),doc=require('../.test-build/services/journal-model.js').makeJournal([],'Unchanged');p.data.doc=doc;p.data.view='home';p._active=true;
+ environment();t.mock.timers.enable({apis:['setTimeout']});const p=host('journal/editor'),doc=require('../.test-build/services/journal-model.js').makeJournal([],'Unchanged');p.data.doc=doc;p.data.view='home';p._active=true;
  p.shareJournal(tap('id',doc.id));assert.equal(p.data.shareOpen,true);assert.equal(p.data.shareFromGesture,false);assert.equal(p.data.paperVisualId,'');assert.equal(p.data.paperPhase,'');p.closeShare();assert.equal(p.data.paperPhase,'');
  p.shareJournal(tap('id',doc.id),true);assert.equal(p.data.shareFromGesture,true);assert.equal(p.data.paperPhase,'hidden');p.closePaperAction();assert.equal(p.data.paperPhase,'hidden');p.closeShare();assert.equal(p.data.paperPhase,'returning');t.mock.timers.tick(340);assert.equal(p.data.paperPhase,'');assert.equal(p.data.shareFromGesture,false);
 });
@@ -66,4 +66,15 @@ test('late forum acknowledgements cannot clear the next account and an outage re
  let fail=false;const env=attention(t,async path=>{if(path.endsWith('/posts')){if(fail)throw Error('offline');return{items:[{id:'unread'}]};}return responses(path);});
  await env.service.refreshAttention();fail=true;env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().posts,true);
  let release;t.mock.method(require('../.test-build/services/birder-identity.js'),'readIdentity',()=>new Promise(resolve=>release=resolve));const pending=env.service.acknowledgePosts([{id:'unread'}]);env.logout();release({id:'me',profile:{nickname:'me'}});await pending;assert.equal(env.service.attentionSnapshot().posts,false);assert.equal(wx.getStorageSync('bird-assistant.posts-seen.v1.me'),'','a stale receipt is never written');
+});
+
+test('share fog reaches full opacity slightly earlier without changing the hold or concealment geometry',()=>{
+ const {paperSharePose,PAPER_HOLD_MS}=require('../.test-build/services/paper-gesture.js');
+ assert.equal(PAPER_HOLD_MS,1000);
+ for(const height of [120,400,800]){
+  const at=p=>paperSharePose(p,500,280,height,100,280);
+  assert.equal(at(.06).fog,0);assert.ok(at(.25).fog>0&&at(.25).fog<1);
+  assert.ok(at(.27).fog<1);assert.equal(at(.28).fog,1);assert.equal(at(1).fog,1);
+  let prior=0;for(let i=0;i<=100;i++){const pose=at(i/100);assert.ok(pose.fog>=prior);prior=pose.fog;if(pose.style.endsWith('opacity:0'))assert.ok(pose.top>=100-1e-7&&pose.bottom<=280+1e-7);}
+ }
 });

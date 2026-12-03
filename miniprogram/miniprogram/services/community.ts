@@ -63,7 +63,7 @@ export async function api(path:string,method:Method='GET',data?:object):Promise<
   if(!guest)ensureSession();
   for(const refresh of [false,true]){
     const connection=guest?{origin:businessOrigin(),header:{}}:await connectBusiness(refresh);
-    const timeout=path==='/api/v1/map/trip-plan'?60000:15000;
+    const timeout=(path==='/api/v1/map/trip-plan'||path==='/api/v1/map/find-birds')?60000:15000;
     const reply=await nativeDeadline<{statusCode:number;data:any}>((resolve,reject)=>wx.request({url:connection.origin+path,
       method,data,header:connection.header,timeout,success:resolve,fail:()=>reject(new Error('网络连接失败，请重试。'))}),timeout+2000,'网络响应超时，请重试。');
     if(reply.statusCode>=200&&reply.statusCode<300){if(method!=='GET'&&path.startsWith(community+'/account'))invalidateIdentity();return reply.data;}
@@ -159,6 +159,7 @@ export async function privatePhoto(id:string):Promise<ObservationPhoto>{
   return authenticatedPhoto('/api/v2/observations/'+encodeURIComponent(id)+'/photo');
 }
 export function chatPhoto(message:string){return authenticatedPhoto(community+'/chat-media/'+encodeURIComponent(message));}
+export function chatThumbnail(message:string){return authenticatedPhoto(community+'/chat-media/'+encodeURIComponent(message)+'/thumbnail');}
 async function authenticatedPhoto(endpoint:string):Promise<ObservationPhoto>{
   const revision=sessionRevision();
   const checkSession=()=>{ensureSession();if(revision!==sessionRevision())throw new Error('羽迹账号已切换。');};

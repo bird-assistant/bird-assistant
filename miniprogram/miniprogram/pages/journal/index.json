@@ -1,10 +1,9 @@
 {
   "navigationBarTitleText": "手帐",
   "usingComponents": {
+    "journal-background": "/components/journal-background/index",
     "app-header": "/components/app-header/index",
-    "speech-note": "../../components/speech-note/index",
     "choice-sheet": "/components/choice-sheet/index",
-    "date-calendar": "/components/date-calendar/index",
-    "color-picker": "/components/color-picker/index"
+    "date-calendar": "/components/date-calendar/index"
   }
 }

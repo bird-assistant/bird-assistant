@@ -83,7 +83,7 @@ function page(name){
   for(const [key,value] of Object.entries(definition))if(key!=='data')result[key]=typeof value==='function'?value.bind(result):structuredClone(value);
   return result;
 }
-function windowFake(){return {getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),nextTick:f=>f(),pageScrollTo(){},setNavigationBarTitle(){},showToast(){}};}
+function windowFake(){return {getStorageSync:()=>'',setStorageSync(){},removeStorageSync(){},getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),nextTick:f=>f(),pageScrollTo(){},setNavigationBarTitle(){},showToast(){}};}
 test('the pull header appears during the gesture and a hidden stale refresh cannot clear a newer refresh',async t=>{
   global.wx=windowFake();const requests=[];t.mock.method(service,'api',()=>new Promise(resolve=>requests.push(resolve)));
   const p=page('pages/community');p.onLoad();p.pulling({detail:{dy:20}});assert.ok(p.data.pullProgress>0);assert.equal(p.data.pullReady,false);

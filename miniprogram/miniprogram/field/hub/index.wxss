@@ -380,3 +380,21 @@
 
 .record-action-hover{background:transparent}
 .ui-dark .reply-liked{color:#fff!important}
+
+@import "../../services/interaction-0429.wxss";
+.record-like.motion-add .record-action-icon{animation:field-heart-pop .52s ease-out}
+.record-bookmark.motion-add .record-action-icon{animation:field-bookmark-seat .52s ease-out}
+.record-action.motion-release .record-action-icon{animation:field-reaction-release .44s ease-out}
+@keyframes field-reaction-release{0%{transform:scale(1)}35%{transform:scale(.76) rotate(8deg)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.record-action .record-action-icon{animation:none!important}}
+
+/* 0.4.50 — one candidate card, separate guide/adoption tools; reactions stay transparent. */
+.poll-panel .poll-candidate{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:10px 0;border:1px solid var(--ui-line,#dce6df);border-radius:13px;overflow:hidden;background:var(--ui-surface,#fff)}
+.poll-panel .poll-candidate-choice{flex:none;width:100%;margin:0;border:0;border-radius:0;box-shadow:none;min-height:60px;padding:11px 13px;background:transparent;box-sizing:border-box}
+.poll-panel .poll-candidate-selected{background:var(--ui-soft,#eef5ef);box-shadow:inset 3px 0 0 var(--ui-accent,#285b49)}
+.poll-candidate-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:3px 9px 7px;border-top:1px solid var(--ui-line,#e4ece5)}
+.poll-candidate-tools .poll-guide,.poll-candidate-tools .poll-adopt{margin:0;min-height:30px;padding:5px 8px;font-size:11px;line-height:20px;border-radius:8px;background:transparent;color:var(--ui-accent,#285b49)}
+.record-actions .record-action,.record-actions .record-action.is-on,.record-actions .record-action[disabled],.record-actions .record-action.record-action-hover{background:transparent!important;box-shadow:none}
+.record-actions .record-action::after{border:0}
+
+.read-shared-journal{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:var(--ui-soft,#edf3e9);color:var(--ui-accent,#285b49);font-size:13px}.read-shared-journal .ui-glyph{width:16px;height:16px}

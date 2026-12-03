@@ -33,6 +33,19 @@ function fixture(e){
 function externalCopy(e,path){const external='/outside/saved.birdbackup';e.files.set(external,Buffer.from(e.files.get(path)));return external;}
 function wipeMiniProgram(e){e.store.clear();for(const path of e.files.keys())if(path.startsWith('/user/'))e.files.delete(path);e.dirs.clear();e.dirs.add('/user');}
 
+test('a v3 book backup retains inactive and Undo-only page originals, cover choice and exact bytes after a wipe',async()=>{
+ const e=environment(),book=require('../.test-build/services/journal-book.js'),bg=require('../.test-build/services/journal-background.js');
+ for(const name of ['first','second','backdrop','removed-page'])e.files.set('/user/'+name+'.jpg',Buffer.from(name+' ORIGINAL bytes with EXIF\0','binary'));
+ let d=m.makeJournal([{id:'a',src:'/user/first.jpg',label:'First',selected:true,persisted:true,sample:false}],'Multipage original');d.backgroundImage=bg.newJournalBackground('/user/backdrop.jpg',900,1200,true);
+ d=book.addJournalPage(d,true);const second=d.activePageId;d.elements.find(e=>e.type==='photo').src='/user/second.jpg';d=book.setJournalCoverPage(d);const history=book.addJournalPage(d,true);history.elements.find(e=>e.type==='photo').src='/user/removed-page.jpg';
+ state.saveJournalState(d,state.editorHistory([{document:history,selected:''}],[]));const before=structuredClone(m.readJournals()[0]),out=await backup.exportLocalBackup([d.id]);assert.equal(out.info.photos,4);
+ const bytes=e.files.get(out.path),manifest=JSON.parse(bytes.subarray(12,12+bytes.readUInt32LE(8)).toString());assert.equal(manifest.version,3);
+ const shelf=require('../.test-build/services/journal-shelf.js');assert.equal(shelf.readJournalShelf().length,1);await backup.restoreLocalBackup(out.path);assert.equal(shelf.readJournalShelf().length,2);assert.ok(shelf.readJournalShelf().every(row=>row.pageCount===2));
+ const external=externalCopy(e,out.path);wipeMiniProgram(e);await backup.restoreLocalBackup(external);const restored=m.readJournals()[0];assert.equal(restored.pages.length,2);assert.equal(restored.coverPageId,second);assert.equal(restored.editHistory.past[0].document.pages.length,3);
+ for(const old of [before,...before.editHistory.past.map(s=>s.document)])for(const page of book.journalPages(old)){const expected=page.elements.find(e=>e.type==='photo').src.split('/').at(-1).slice(0,-4)+' ORIGINAL bytes with EXIF\0';const target=old===before?restored:restored.editHistory.past[0].document;assert.equal(e.files.get(book.journalPageDocument(target,page.id).elements.find(e=>e.type==='photo').src).toString('binary'),expected);}
+ assert.equal(e.files.get(restored.pages[0].backgroundImage.src).toString('binary'),'backdrop ORIGINAL bytes with EXIF\0');
+});
+
 test('saved-place and journal originals survive KV cache clearing, and explicit deletion remains deleted',()=>{
  const e=environment(),{doc,place}=fixture(e);e.store.clear();assert.equal(places.readSavedPlaces()[0].id,place.id);assert.equal(m.readJournals()[0].title,doc.title);
  places.removeSavedPlace(place.id);e.store.clear();assert.equal(places.readSavedPlaces().length,0);assert.equal(m.readJournals().length,1);
@@ -88,4 +101,25 @@ test('an archive cannot import arbitrary file paths, even with a recomputed meta
 });
 test('missing original photos fail export instead of producing an apparently complete layout-only backup',async()=>{
  const e=environment(),{doc}=fixture(e);e.files.delete('/user/undo-only.jpg');await assert.rejects(backup.exportLocalBackup([doc.id]),/未生成不完整备份/);assert.equal([...e.files.keys()].some(p=>p.includes('/exports/')),false);assert.equal(m.readJournals().length,1);
+});
+
+test('background originals and Undo-only backgrounds round trip with exact bytes; extended archives reject old readers',async()=>{
+ const e=environment(),{doc}=fixture(e),bg=require('../.test-build/services/journal-background.js');
+ const current=Buffer.from('CURRENT BACKGROUND ORIGINAL'),previous=Buffer.from('UNDO BACKGROUND ORIGINAL');e.files.set('/user/background.jpg',current);e.files.set('/user/background-old.jpg',previous);
+ const j=m.readJournals()[0];j.backgroundImage=bg.newJournalBackground('/user/background.jpg',1800,1200,true);j.backgroundImage.cropX=27;j.backgroundImage.darken=.34;
+ j.editHistory.past[0].document.backgroundImage=bg.newJournalBackground('/user/background-old.jpg',900,1200,true);
+ state.saveJournalState(j,j.editHistory);const out=await backup.exportLocalBackup([doc.id]);assert.equal(out.info.photos,4);
+ const bytes=e.files.get(out.path),manifest=JSON.parse(bytes.subarray(12,12+bytes.readUInt32LE(8)).toString());assert.equal(manifest.version,2);assert.match(manifest.journals[0].backgroundImage.src,/^bird-backup:media-/);
+ const external=externalCopy(e,out.path);wipeMiniProgram(e);await backup.restoreLocalBackup(external);const restored=m.readJournals()[0];
+ assert.deepEqual(e.files.get(restored.backgroundImage.src),current);assert.equal(restored.backgroundImage.cropX,27);assert.equal(restored.backgroundImage.darken,.34);
+ assert.deepEqual(e.files.get(restored.editHistory.past[0].document.backgroundImage.src),previous);
+});
+
+test('background references cannot bypass backup media validation with a valid metadata checksum',async()=>{
+ const e=environment(),{doc}=fixture(e),bg=require('../.test-build/services/journal-background.js');e.files.set('/user/background.jpg',Buffer.from('BACKGROUND'));
+ doc.backgroundImage=bg.newJournalBackground('/user/background.jpg',900,1200,true);state.saveJournalState(doc,state.editorHistory([],[]));
+ const out=await backup.exportLocalBackup([doc.id]),original=e.files.get(out.path),length=original.readUInt32LE(8),manifest=JSON.parse(original.subarray(12,12+length).toString());
+ manifest.journals[0].backgroundImage.src='/outside/secret.jpg';const metadata=Buffer.from(JSON.stringify(manifest)),header=Buffer.alloc(12),hash=Buffer.alloc(4);header.write('BIRDBK01');header.writeUInt32LE(metadata.length,8);hash.writeUInt32LE(protectedData.checksum(new Uint8Array(metadata)));
+ e.files.set('/outside/bad-background.birdbackup',Buffer.concat([header,metadata,hash,original.subarray(16+length)]));const before=JSON.stringify(m.readJournals());
+ await assert.rejects(backup.restoreLocalBackup('/outside/bad-background.birdbackup'),/外部路径/);assert.equal(JSON.stringify(m.readJournals()),before);
 });

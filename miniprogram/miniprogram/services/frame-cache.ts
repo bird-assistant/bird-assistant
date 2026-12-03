@@ -1,5 +1,5 @@
 import { getDraft } from './community';
-import { readJournals } from './journal-model';
+import { readJournals,journalMedia } from './journal-model';
 import {restoreEditorHistory} from './journal-storage';
 import {postDraftMediaPaths} from './post-draft';
 import { localRepository } from './repository';
@@ -25,7 +25,7 @@ function collect(activePaths: string[]) {
   for (const journal of readJournals()) {
     const history=restoreEditorHistory(journal);
     for(const document of [journal,...history.past.map(step=>step.document),...history.future.map(step=>step.document)]){
-      for (const element of document.elements) saved.add(element.src);
+      for(const image of journalMedia(document))saved.add(image.src);
     }
   }
   for(const path of postDraftMediaPaths())saved.add(path);

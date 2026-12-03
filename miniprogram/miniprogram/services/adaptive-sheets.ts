@@ -9,8 +9,10 @@ export function sheetBodyHeight(content:number,header:number,viewport:number,top
 }
 export function fitAdaptiveSheets(page:object){schedules.get(page)?.();}
 export function stopAdaptiveSheets(page:object){cleanups.get(page)?.();cleanups.delete(page);schedules.delete(page);}
-export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>true){
+export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>true,stableInputs:readonly string[]=[]){
   if(schedules.has(page)||typeof wx.createSelectorQuery!=='function')return;
+  // Only fixed-height inputs belong here. Auto-height fields still need layout measurements.
+  const stable=new Set(stableInputs);
   const original=page.setData.bind(page);let queued=false,measuring=false,again=false,keyboard=0;
   let initialHeight=typeof wx.getWindowInfo==='function'?wx.getWindowInfo().windowHeight:0;
   const schedule=()=>{
@@ -42,6 +44,9 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
   const keyboardChanged=(event:{height:number})=>{keyboard=Math.max(0,event.height);schedule();};
   wx.onKeyboardHeightChange?.(keyboardChanged);
   cleanups.set(page,()=>wx.offKeyboardHeightChange?.(keyboardChanged));
-  page.setData=(values,done)=>original(values,()=>{done?.();schedule();});
+  page.setData=(values,done)=>{
+    const layoutChanged=Object.keys(values).some(key=>!stable.has(key)&&!Object.is(page.data[key],values[key]));
+    original(values,()=>{done?.();if(layoutChanged)schedule();});
+  };
   schedule();
 }

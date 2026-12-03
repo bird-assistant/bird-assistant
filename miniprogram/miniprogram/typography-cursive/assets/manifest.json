@@ -1,0 +1,103 @@
+{
+  "coverage": "GB2312 level 1 plus available bird-name glyphs",
+  "fallback": "Uncovered characters use the system font.",
+  "source": "https://github.com/google/fonts/tree/main/ofl/liujianmaocao",
+  "sourceSha256": "cab396b91a5b7c0b4005a35891180d06e6751f5ac261fe680aec65c1ae209033",
+  "version": 2,
+  "family": "YujiCursive",
+  "compression": "br",
+  "format": "truetype",
+  "glyphs": 4017,
+  "bytes": 1435164,
+  "maxDecodedBytes": 491520,
+  "parts": [
+    {
+      "asset": "yujicursive.part-00.br",
+      "family": "YujiCursiveS0",
+      "bytes": 137452,
+      "sha256": "a0fb40404bef48a2d774b0a684e5c44288dce598df2f726d5eeada445e48e85d",
+      "decodedBytes": 242924,
+      "decodedSha256": "450979911e4805064612c2de251f63ded520adcc6e186589f29293f27c209e31",
+      "glyphs": 512,
+      "first": 32,
+      "last": 21170
+    },
+    {
+      "asset": "yujicursive.part-01.br",
+      "family": "YujiCursiveS1",
+      "bytes": 175012,
+      "sha256": "7c0036441a8c7eebc716b093779c931f26c39e5ba2cb30df92714d57c2cd3393",
+      "decodedBytes": 321892,
+      "decodedSha256": "b52066eb34969895f47fe0cd711d8a7191835c43ad3225de30405b800a02cee8",
+      "glyphs": 512,
+      "first": 21171,
+      "last": 23478
+    },
+    {
+      "asset": "yujicursive.part-02.br",
+      "family": "YujiCursiveS2",
+      "bytes": 182535,
+      "sha256": "039bc4471aad5d85cd3151319c9463762509627660adbf6a8f23074bd2e0d5b4",
+      "decodedBytes": 334828,
+      "decodedSha256": "fa147d26154f7bbfebeb3fb060c86484938e1899b3536b44f488d9f5811557b0",
+      "glyphs": 512,
+      "first": 23481,
+      "last": 25513
+    },
+    {
+      "asset": "yujicursive.part-03.br",
+      "family": "YujiCursiveS3",
+      "bytes": 189671,
+      "sha256": "7dd0d6d46f8aab2188a4a6447a0a6185ae30aede36d6d173ee552bf0469fbf2d",
+      "decodedBytes": 348176,
+      "decodedSha256": "8d98d8fcb8b4deee3f003d2117880b4b8b8158d1d550757e72aa839550281c53",
+      "glyphs": 512,
+      "first": 25514,
+      "last": 28046
+    },
+    {
+      "asset": "yujicursive.part-04.br",
+      "family": "YujiCursiveS4",
+      "bytes": 198891,
+      "sha256": "0f5755dad8db2feb2b85fc3016b650e50922f72dba86bd437da32865da37b00c",
+      "decodedBytes": 368076,
+      "decodedSha256": "61bea3a8078ec055ed6148ce083fe96aa00d529373ed2caa65b5e55c2f51ea30",
+      "glyphs": 512,
+      "first": 28053,
+      "last": 31174
+    },
+    {
+      "asset": "yujicursive.part-05.br",
+      "family": "YujiCursiveS5",
+      "bytes": 201061,
+      "sha256": "b63e1a20df3e1f2ce13f590bd477cbc5a669ce20646861072ffdce00d922f636",
+      "decodedBytes": 373064,
+      "decodedSha256": "66410d2de114aca78d8fa7f702d68751f1b4a295693790590c4b043d7855e823",
+      "glyphs": 512,
+      "first": 31177,
+      "last": 34174
+    },
+    {
+      "asset": "yujicursive.part-06.br",
+      "family": "YujiCursiveS6",
+      "bytes": 193774,
+      "sha256": "609f2a253469c8773016c9f1b9022737b5a3a02e28bf94f9b5b9bad67dd9448d",
+      "decodedBytes": 358672,
+      "decodedSha256": "0d46316825565125607450f841bd5933837cf4b957be41a77cbe0be16282b68a",
+      "glyphs": 512,
+      "first": 34180,
+      "last": 38080
+    },
+    {
+      "asset": "yujicursive.part-07.br",
+      "family": "YujiCursiveS7",
+      "bytes": 156768,
+      "sha256": "63fb016d422ccdc106da9921fde87d9897689123e91acbe6eb28461a3b9cb0be",
+      "decodedBytes": 282768,
+      "decodedSha256": "2a7181080f3afdf58da6b8fd62f7560bcadc196fe466e7021d7c354d9e1ac591",
+      "glyphs": 433,
+      "first": 38081,
+      "last": 65509
+    }
+  ]
+}

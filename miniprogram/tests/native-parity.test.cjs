@@ -8,14 +8,14 @@ const motion=require('../.test-build/services/map-motion.js');
 function page(name,width=390,height=844,extra={}){
   let definition;const bar={},scroll=[],storage=new Map();
   global.wx={canIUse:()=>false,createCameraContext:()=>({}),getWindowInfo:()=>({windowWidth:width,windowHeight:height,screenHeight:height,statusBarHeight:24,safeArea:{bottom:height-34}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:width-100}),getStorageSync:k=>structuredClone(storage.get(k)||''),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),nextTick:fn=>fn(),pageScrollTo:o=>scroll.push(o),...extra};
-  global.Page=x=>definition=x;const path=require.resolve('../.test-build/pages/'+name+'/index.js');delete require.cache[path];require(path);
+  global.Page=x=>definition=x;const path=require.resolve('../.test-build/'+(name==='journal'||name==='journal/editor'?'journal/editor':'pages/'+name)+'/index.js');delete require.cache[path];require(path);
   const p={data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);},getTabBar:()=>({setData:v=>Object.assign(bar,v)})};
   for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
-  if(name==='journal')registerPage(p);p.onLoad?.();return {p,bar,scroll};
+  if(name==='journal'||name==='journal/editor')registerPage(p);p.onLoad?.();return {p,bar,scroll};
 }
 const tap=id=>({currentTarget:{dataset:{id}}});
 test('font sizing uses integers for live adjustment, typed input, legacy values and related title size',()=>{
-  const {p}=page('journal');p.openDocument(journal.makeJournal([], 'Font'),false);const e=p.data.doc.elements.find(e=>e.title);p.select(tap(e.id));
+  const {p}=page('journal/editor');p.openDocument(journal.makeJournal([], 'Font'),false);const e=p.data.doc.elements.find(e=>e.title);p.select(tap(e.id));
   const change=value=>({currentTarget:{dataset:{key:'fontSize'}},detail:{value}});
   p.adjust(change(25.78));assert.equal(p.data.selected.fontSize,26);assert.ok(Number.isInteger(p.data.selected.titleSize));
   assert.equal(p.numberInput(change('27.5')),'26');assert.equal(p.data.selected.fontSize,26);p.numberInput(change('31'));p.numberCommit(change('31'));assert.equal(p.data.selected.fontSize,31);assert.ok(Number.isInteger(p.data.selected.titleSize));
@@ -37,7 +37,7 @@ test('changing page ratio reflows linked photos and captions while preserving co
   for(const choice of [1,2]){option=choice;p.layoutRatio();p.chooseJournalChoice({detail:{value:choice}});assert.equal(p.data.doc.ratio,['3:4','1:1','4:3'][choice]);const changed=p.data.doc.elements.find(e=>e.id===photo.id);assert.equal(changed.zoom,2.25);assert.equal(changed.cropX,73.5);for(const e of p.data.doc.elements.filter(e=>e.photoId)){const image=p.data.doc.elements.find(a=>a.id===e.photoId);assert.equal(e.x,image.x);assert.equal(e.w,image.w);assert.ok(e.y>=image.y+image.h);assert.ok(e.y+e.h<=p.data.doc.height);}p.undo();assert.deepEqual(p.data.doc,before);}
 });
 test('background selection is separate from elements and paper-color changes undo without deletion',()=>{
-  const {p}=page('journal');p.sample();p.generate();p.select(tap(p.data.doc.elements[1].id));const count=p.data.doc.elements.length,history=p._past.length,color=p.data.doc.background;
+  const {p}=page('journal/editor');p.sample();p.generate();p.select(tap(p.data.doc.elements[1].id));const count=p.data.doc.elements.length,history=p._past.length,color=p.data.doc.background;
   p.background();assert.equal(p.data.selected,null);assert.equal(p.data.selectedName,'背景');assert.equal(p.data.backgroundSelected,true);assert.equal(p._past.length,history);p.remove();assert.equal(p.data.doc.elements.length,count);
   p.backgroundColor({currentTarget:{dataset:{color:'#ffffff'}}});assert.equal(p.data.doc.background,'#ffffff');assert.equal(p._past.length,history+1);p.undo();assert.equal(p.data.doc.background,color);p.select(tap(p.data.doc.elements[0].id));assert.equal(p.data.backgroundSelected,false);
 });
@@ -132,7 +132,7 @@ test('failed journal export always releases loading, keeps the editable document
   broken=false;await p.export();assert.equal(p.data.exporting,false);assert.equal(exported,1);assert.equal(previewed,1);assert.equal(p.data.exportPath,'wxfile://export.png');assert.deepEqual(p.data.doc,before);
 });
 test('journal date filtering preserves selected material, reordering survives setup, and clear is explicit',()=>{
-  const {p}=page('journal');p.sample();p.date({currentTarget:{dataset:{key:'from'}},detail:{value:'2026-10-22'}});assert.equal(p.data.assets.length,0);assert.equal(p.data.chosen,4);p.clearDates();assert.equal(p.data.assets.length,4);
+  const {p}=page('journal/editor');p.sample();p.date({currentTarget:{dataset:{key:'from'}},detail:{value:'2026-10-22'}});assert.equal(p.data.assets.length,0);assert.equal(p.data.chosen,4);p.clearDates();assert.equal(p.data.assets.length,4);
   const first=p.data.picked[0].id;p.reorder({currentTarget:{dataset:{id:first,delta:1}}});assert.equal(p.data.picked[1].id,first);p.next();p.notes();p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');assert.ok(p.data.doc.elements.some(e=>e.type==='text'&&e.text.includes('示例插画')));p.clearSelection();assert.equal(p.data.chosen,0);
 });
 test('composition changes keep captions with photos and undo restores both; resize changes both photo dimensions',()=>{
@@ -144,15 +144,15 @@ test('photo-only AI waits for Generate and includes only explicitly checked phot
   const ai=require('../.test-build/services/journal-ai.js');let sent,calls=0;
   ai.installJournalAiTransport({generate:request=>{calls++;sent=request;return {result:Promise.resolve({version:1,requestId:request.requestId,title:'Observation',body:'Visible details only.',design:{style:'nature',variant:1}}),cancel(){}};}});
   t.after(()=>ai.installJournalAiTransport(null));
-  const {p}=page('journal');p.sample();p.generate();p.openAi();for(const image of p.data.aiPhotos.slice(1))p.aiPhoto(tap(image.id));
+  const {p}=page('journal/editor');p.sample();p.generate();p.openAi();for(const image of p.data.aiPhotos.slice(1))p.aiPhoto(tap(image.id));
   assert.equal(calls,0);await p.prepareAi();assert.equal(calls,1);assert.equal(p.data.aiPhotoCount,1);assert.equal(sent.images.length,1);assert.equal(sent.images[0].id,p.data.aiPhotos[0].id);assert.equal(p.data.prompt,'');assert.equal(p.data.error,'');
 });
 test('a failed autosave retains the current journal instead of replacing it',async t=>{
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
-  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存未完成/);assert.ok(warnings.some(e=>e.message==='quota'));p.onUnload();
+  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存未完成/);assert.ok(warnings.some(e=>e.cause?.message==='quota'));p.onUnload();
 });
 test('canvas and layer selection identify the same element without changing the journal or undo history',()=>{
-  const {p}=page('journal');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');
+  const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');
   const before=structuredClone(p.data.doc);p.select(tap(photo.id));assert.equal(p.data.selectedName,journal.elementLabel(photo,p.data.doc));
   p.openLayers();assert.equal(p.data.layersOpen,true);p.back();assert.equal(p.data.layersOpen,false);assert.equal(p.data.view,'editor');
   const text=p.data.doc.elements.find(e=>e.type==='text');p.openLayers();p.select(tap(text.id));assert.equal(p.data.layersOpen,false);assert.equal(p.data.selected.id,text.id);assert.equal(p.data.selectedName,journal.elementLabel(text,p.data.doc));assert.deepEqual(p.data.doc,before);assert.equal(p._past.length,0);
@@ -161,7 +161,9 @@ test('canvas and layer selection identify the same element without changing the 
 test('autosaved text survives navigation and a fresh page resumes the last opened journal',async()=>{
   const storage=new Map(),extra={getStorageSync:k=>structuredClone(storage.get(k)||''),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),showToast:()=>{}};
   const {p}=page('journal',390,844,extra);p.sample();p.generate();await p.save();const id=p.data.doc.id,text=p.data.doc.elements.find(e=>e.type==='text');p.select(tap(text.id));
-  p.text({currentTarget:{dataset:{key:'text'}},detail:{value:'Automatically durable observation'}});p.back();await new Promise(resolve=>setImmediate(resolve));
+  p.text({currentTarget:{dataset:{key:'text'}},detail:{value:'Automatically durable observation'}});p.back();
+  // Cross the real 700 ms debounce: prior fixtures must be closed before this fresh store exists.
+  await new Promise(resolve=>setTimeout(resolve,750));
   assert.equal(p.data.view,'home');assert.equal(p.data.dirty,false);assert.ok(p._past.length>0);assert.equal(storage.get(journal.JOURNAL_KEY).length,1);
   const fresh=page('journal',390,844,extra).p;fresh.onShow();assert.equal(fresh.data.doc,null);assert.equal(fresh.data.resumeRow.id,id);fresh.resume();assert.equal(fresh.data.doc.elements.find(e=>e.id===text.id).text,'Automatically durable observation');assert.ok(fresh._past.length>0,'saved editing history must survive a fresh page');assert.equal(fresh.data.canUndo,true);assert.equal(fresh.data.dirty,false);
   p.onUnload();fresh.onUnload();
@@ -174,26 +176,26 @@ test('background touch dismisses search and keyboard while marker targets are ou
   assert.equal(found,true);
 });
 test('slider changing previews rounded dimensions immediately and a complete drag is one undo transaction',()=>{
-  const {p}=page('journal');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo'),original=photo.w;p.select(tap(photo.id));const past=p._past.length;
+  const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo'),original=photo.w;p.select(tap(photo.id));const past=p._past.length;
   const event=value=>({currentTarget:{dataset:{key:'w',control:'slider'}},detail:{value}});
   for(const value of [180.12345,250.99999,333.456]){p.previewAdjust(event(value));assert.equal(p.data.selected.w,Number(value.toFixed(2)));assert.equal(p._past.length,past);}
   p.adjust(event(333.456));assert.equal(p._past.length,past+1);p.undo();assert.equal(p.data.selected.w,original);p.redo();assert.equal(p.data.selected.w,333.46);
 });
 test('pixel drafts accept integers, rotations retain precision, and reset is undoable for every element type',()=>{
-  const {p}=page('journal');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));
+  const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));
   const input=(key,value)=>({currentTarget:{dataset:{key}},detail:{value}});
   assert.equal(p.numberInput(input('w','104')),'104');assert.equal(p.data.selected.w,104);assert.equal(p.numberInput(input('w','104.93')),'104');p.numberCommit(input('w','104'));assert.equal(p.data.pixels.w,104);p.lockRatio({currentTarget:{dataset:{id:'free'}}});
   p.numberInput(input('w','9999'));p.numberCommit(input('w','9999'));assert.equal(p.data.selected.w,p.data.maxWidth);
   for(const type of ['photo','text','leaf']){const e=p.data.doc.elements.find(e=>e.type===type);p.select(tap(e.id));p.numberInput(input('rotation','-22.35'));p.numberCommit(input('rotation','-22.35'));assert.equal(p.data.selected.rotation,-22.35);p.resetRotation();assert.equal(p.data.selected.rotation,0);p.undo();assert.equal(p.data.selected.rotation,-22.35);}
 });
 test('dragging and resizing keep editable geometry within two decimals and controls scrolling never reallocates the stage',()=>{
-  const {p}=page('journal');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));const panes=[p.data.stageHeight,p.data.controlsHeight];
+  const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));const panes=[p.data.stageHeight,p.data.controlsHeight];
   p.dragStart({currentTarget:{dataset:{id:photo.id}},touches:[{clientX:40,clientY:30}]});p.dragMove({touches:[{clientX:45.732144,clientY:34.938753}]});p.dragEnd();
   for(const e of p.data.doc.elements)for(const key of ['x','y','w','h','rotation','fontSize','zoom','cropX','cropY'])assert.ok(Math.abs(e[key]*100-Math.round(e[key]*100))<1e-7,key);
   p.onEditorScroll({detail:{scrollTop:300}});assert.deepEqual([p.data.stageHeight,p.data.controlsHeight],panes);
 });
 test('crop preview is temporary, apply records one change, cancel restores the original and undo restores crop',()=>{
-  const {p}=page('journal');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));const before=structuredClone(p.data.doc),past=p._past.length;
+  const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));const before=structuredClone(p.data.doc),past=p._past.length;
   const crop=(key,value)=>({currentTarget:{dataset:{key}},detail:{value}});
   p.openCrop();p.previewCrop(crop('zoom',2));p.previewCrop(crop('cropX',0));p.previewCrop(crop('cropY',100));p.flushPendingPreview();assert.deepEqual(p.data.doc,before);assert.ok(p.data.cropPreview.canPanX&&p.data.cropPreview.canPanY);assert.equal(p.data.renderElements.find(e=>e.id===photo.id).imageX,0);p.cancelCrop();assert.deepEqual(p.data.doc,before);
   p.openCrop();p.previewCrop(crop('zoom',2.34789));p.previewCrop(crop('cropX',81.229));p.applyCrop();assert.equal(p.data.selected.zoom,2.35);assert.equal(p.data.selected.cropX,81.23);assert.equal(p._past.length,past+1);p.undo();assert.deepEqual(p.data.doc,before);
@@ -299,7 +301,7 @@ test('free deformation stretches each image axis, preserves the source and expor
   p.openDocument(journal.readJournals()[0],false);p.select(tap(photo.id));assert.equal(p.data.selected.h,400);assert.equal(p.data.selected.photoFit,'stretch');
 });
 test('crop and deformation remain separate choices; crop cancel and undo restore the stretched image',()=>{
-  const {p}=page('journal');p.sample();p.generate();p.select(tap(p.data.doc.elements.find(e=>e.type==='photo').id));
+  const {p}=page('journal/editor');p.sample();p.generate();p.select(tap(p.data.doc.elements.find(e=>e.type==='photo').id));
   p.lockRatio(tap('free'));const stretched=structuredClone(p.data.doc),past=p._past.length;
   p.openCrop();assert.equal(p.data.cropDraft.photoFit,'cover');p.cancelCrop();assert.deepEqual(p.data.doc,stretched);assert.equal(p._past.length,past);
   p.openCrop();p.applyCrop();assert.equal(p.data.selected.photoFit,'cover');p.undo();assert.deepEqual(p.data.doc,stretched);
@@ -309,7 +311,7 @@ test('crop and deformation remain separate choices; crop cancel and undo restore
 test('legacy free frames retain their crop, while saved stretch zoom and pan stay within the original image',async t=>{
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
   const {photoCrop}=require('../.test-build/services/crop.js');
-  const {p}=page('journal');p.sample();p.generate();const d=structuredClone(p.data.doc),photo=d.elements.find(e=>e.type==='photo');photo.ratioLock='free';delete photo.photoFit;
+  const {p}=page('journal/editor');p.sample();p.generate();const d=structuredClone(p.data.doc),photo=d.elements.find(e=>e.type==='photo');photo.ratioLock='free';delete photo.photoFit;
   wx.setStorageSync(journal.JOURNAL_KEY,[d]);const legacy=journal.readJournals()[0].elements.find(e=>e.id===photo.id);
   assert.deepEqual(photoCrop(legacy),photoCrop({...legacy,photoFit:'cover'}));
   for(const zoom of [1,1.5,3])for(const edge of [0,100]){

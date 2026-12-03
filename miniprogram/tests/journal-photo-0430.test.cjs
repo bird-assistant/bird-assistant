@@ -12,12 +12,12 @@ const tap=(key,value)=>({currentTarget:{dataset:{key,value}}});
 function page(t){
  t.mock.timers.enable({apis:['setTimeout']});
  global.wx={canIUse:()=>false,getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),getStorageSync:()=>'',setStorageSync(){},nextTick:f=>f(),pageScrollTo(){},getFileSystemManager:()=>({unlink(){}})};
- let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/pages/journal/index.js');delete require.cache[file];require(file);
+ let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/journal/editor/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(def.data),setData(v,done){Object.assign(this.data,v);done?.();},getTabBar:()=>({setData(){}})};
  for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
  registerPage(p);p.onLoad();p._active=true;return p;
 }
-const photo=()=>model.makeJournal([{id:'original',src:'wxfile://photo',sample:false,label:'Observation'}],'Original');
+const photo=()=>model.makeJournal([{id:'original',src:'wxfile://photo',sample:false,persisted:true,label:'Observation'}],'Original');
 test('per-photo border, color, shadow and integer corners are undoable and survive a document round trip',t=>{
  const p=page(t),d=photo();p.openDocument(d,true);const id=d.elements.find(e=>e.type==='photo').id;p.data.selectedId=id;p.refresh();
  for(const[key,value]of [['borderWidth','8'],['borderColor','#285b49'],['photoShadow','lift'],['cornerRadius','5']])p.appearance(tap(key,value));

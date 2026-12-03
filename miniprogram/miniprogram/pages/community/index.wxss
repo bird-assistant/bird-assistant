@@ -237,3 +237,6 @@
 
 /* The unread dot belongs to the 22px glyph plane, matching the tab bar. */
 .forum-messages{padding:0}.forum-message-icon{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px}.forum-message-icon .forum-message-dot{left:auto;right:-2px;top:0;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ui-surface,#fff)}
+
+/* Explicit image box survives wrapper changes and native image defaults. */
+.forum-message-icon{flex:none;overflow:visible}.forum-chat-glyph{display:block;flex:none;width:20px;height:20px}.ui-dark .forum-chat-glyph{filter:brightness(0) invert(.9)}

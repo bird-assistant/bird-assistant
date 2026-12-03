@@ -5,17 +5,17 @@ import {beijingDate} from './observation-context';
 import {checkedSummary,CheckInSummary} from './profile-activity';
 import {localActivity,localGroups,localInbox} from './social-local';
 
-export type Attention={posts:boolean;messages:boolean;requests:boolean;activity:boolean;checkIn:boolean;any:boolean};
-const empty=():Attention=>({posts:false,messages:false,requests:false,activity:false,checkIn:false,any:false});
+export type Attention={posts:boolean;messages:boolean;requests:boolean;activity:boolean;checkIn:boolean;badges:boolean;any:boolean};
+const empty=():Attention=>({posts:false,messages:false,requests:false,activity:false,checkIn:false,badges:false,any:false});
 let owner='',revision=-1,epoch=0,at=0,day='',state=empty();
 let directUnread=false,groupUnread=false,friendRequests=false,groupInvites=false;
-let postIds:string[]=[],pendingActivity:string[]=[];
+let postIds:string[]=[],pendingActivity:string[]=[],earnedBadgeIds:string[]=[];
 let pending:Promise<void>|null=null;
 const listeners=new Set<(value:Attention)=>void>();
 const seenKey=(id:string)=>'bird-assistant.activity-seen.v1.'+id;
 const postsKey=(id:string)=>'bird-assistant.posts-seen.v1.'+id;
-function emit(){state.any=state.messages||state.requests||state.activity||state.checkIn;for(const listener of listeners)listener({...state});}
-function reset(){epoch++;owner='';revision=sessionRevision();pending=null;at=0;day='';postIds=[];pendingActivity=[];directUnread=groupUnread=friendRequests=groupInvites=false;state=empty();emit();}
+function emit(){state.any=state.messages||state.requests||state.activity||state.checkIn||state.badges;for(const listener of listeners)listener({...state});}
+function reset(){epoch++;owner='';revision=sessionRevision();pending=null;at=0;day='';postIds=[];pendingActivity=[];earnedBadgeIds=[];directUnread=groupUnread=friendRequests=groupInvites=false;state=empty();emit();}
 export function attentionSnapshot(){if(revision!==sessionRevision()||sessionState()!=='active')return empty();return {...state};}
 export function watchAttention(listener:(value:Attention)=>void){listeners.add(listener);listener(attentionSnapshot());return ()=>listeners.delete(listener);}
 export function invalidateAttention(){at=0;}
@@ -47,8 +47,19 @@ export function acknowledgeCalendar(){
  try{wx.setStorageSync('bird-assistant.checkin-seen.v1.'+owner,beijingDate());}catch{return;}
  state.checkIn=false;emit();
 }
+const badgeKey=(id:string)=>'bird-assistant.badges-seen.v1.'+id;
+export function updateBadgeAttention(id:string,labels:string[]){
+ if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
+ earnedBadgeIds=Array.from(new Set(labels.filter(v=>typeof v==='string'&&!!v)));const known=new Set(seen(id,badgeKey));state.badges=earnedBadgeIds.some(label=>!known.has(label));emit();
+}
+export function acknowledgeCurrentBadges(labels:string[]){acknowledgeBadges(owner,labels);}
+export function acknowledgeBadges(id:string,labels:string[]){
+ if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
+ try{wx.setStorageSync(badgeKey(id),Array.from(new Set([...seen(id,badgeKey),...labels.filter(v=>typeof v==='string')])).slice(-200));}catch{return;}
+ const known=new Set(seen(id,badgeKey));state.badges=earnedBadgeIds.some(label=>!known.has(label));emit();
+}
 /** Every parent dot points to the concrete destination that still has unread work. */
-export function notificationTargets(){if(revision!==sessionRevision()||sessionState()!=='active')return {calendar:false,chat:false,activity:false,publications:false,friends:false,groups:false};return {calendar:state.checkIn,chat:state.messages||state.activity,activity:state.activity,publications:state.activity,friends:friendRequests,groups:groupUnread||groupInvites};}
+export function notificationTargets(){if(revision!==sessionRevision()||sessionState()!=='active')return {calendar:false,chat:false,activity:false,publications:false,friends:false,groups:false,badges:false};return {calendar:state.checkIn,chat:state.messages||state.activity,activity:state.activity,publications:state.activity,friends:friendRequests,groups:groupUnread||groupInvites,badges:state.badges};}
 
 /** One coalesced read per minute for all tab bars, paused by their page lifetimes. */
 export function refreshAttention():Promise<void>{
@@ -61,11 +72,12 @@ export function refreshAttention():Promise<void>{
     try{
       const account=await readIdentity();if(!current())return;
       if(!account?.profile||typeof account.id!=='string'){state=empty();emit();return;}
-      if(owner!==account.id){owner=account.id;state=empty();postIds=[];day='';directUnread=groupUnread=friendRequests=groupInvites=false;emit();}
+      if(owner!==account.id){owner=account.id;state=empty();postIds=[];earnedBadgeIds=[];day='';directUnread=groupUnread=friendRequests=groupInvites=false;emit();}
       const id=owner;
-      const replies=await Promise.all(['/inbox','/groups','/friends','/activity','/posts'].map(path=>api(community+path,'GET',path==='/posts'?{limit:30}:undefined).catch(()=>null)));
+      const replies=await Promise.all(['/inbox','/groups','/friends','/activity','/posts','/me'].map(path=>api(community+path,'GET',path==='/posts'?{limit:30}:undefined).catch(()=>null)));
       if(!current()||owner!==id)return;
       const inbox=replies[0],groups=replies[1],friends=replies[2],activity=replies[3];
+      const badgeRecord=replies[5];if(badgeRecord&&Array.isArray(badgeRecord.badges))updateBadgeAttention(id,badgeRecord.badges);
       const posts=replies[4];if(posts){postIds=(posts.items||[]).map((item:any)=>item?.id).filter((id:unknown):id is string=>typeof id==='string'&&!!id);const known=new Set(seen(id,postsKey));state.posts=postIds.some(key=>!known.has(key));}
       const direct=inbox?localInbox(id,inbox.items||[]):null,rooms=groups?localGroups(id,groups.items||[]):null;
       if(direct)directUnread=direct.some(item=>item.unread>0&&!item.quiet&&!item.muted);

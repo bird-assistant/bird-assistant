@@ -13,7 +13,7 @@ export function observationActivity(records:Array<{observedDate?:string|null;sam
   const counts:Record<string,number>={};for(const item of records){const day=item.observedDate;if(!item.sample&&day&&calendarDate(day)&&day<=today)counts[day]=(counts[day]||0)+1;}
   return {days:Object.keys(counts).sort(),counts,...streakSummary(Object.keys(counts),today)};
 }
-export function observationCells(month:string,counts:Record<string,number>){return calendarCells(month).map(cell=>({...cell,marked:!!counts[cell.value],count:counts[cell.value]||0}));}
+export function observationCells(month:string,counts:Record<string,number>,checkIns:string[]=[]){return calendarCells(month).map(cell=>({...cell,marked:!!counts[cell.value],count:counts[cell.value]||0,checkedIn:checkIns.includes(cell.value)}));}
 export function checkedSummary(value:unknown):CheckInSummary{
   const v=value as CheckInSummary;if(!v||v.version!==1||!calendarDate(v.today)||typeof v.checkedIn!=='boolean'||![v.streak,v.best,v.total].every(n=>Number.isSafeInteger(n)&&n>=0)||v.best<v.streak||v.total<v.best||!Array.isArray(v.days)||v.days.length>31||v.days.some(d=>!calendarDate(d)||d>v.today)||new Set(v.days).size!==v.days.length||v.checkedIn!==v.days.includes(v.today))throw new Error('签到结果暂时无法读取，请稍后重试。');return v;
 }

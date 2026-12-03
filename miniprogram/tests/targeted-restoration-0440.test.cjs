@@ -43,7 +43,7 @@ const responses=(path)=>path.endsWith('/checkins')?Promise.reject(new Error('old
 test('attention reads coalesce, retain muted-conversation preferences and acknowledge only viewed activity',async t=>{
  const calls=[],env=attention(t,async path=>{calls.push(path);if(path.endsWith('/inbox'))return{items:[{peer:'quiet',unread:5}]};if(path.endsWith('/activity'))return{items:[{id:'reply-1'}]};return responses(path);});
  require('../.test-build/services/social-local.js').saveConversationPrefs('me','chat','quiet',{quiet:true});const a=env.service.refreshAttention(),b=env.service.refreshAttention();assert.equal(a,b);await a;
- assert.equal(calls.length,6);assert.equal(env.service.attentionSnapshot().messages,false);assert.equal(env.service.attentionSnapshot().activity,true);assert.equal(env.service.attentionSnapshot().checkIn,true);await env.service.refreshAttention();assert.equal(calls.length,6);
+ assert.equal(calls.length,7);assert.equal(env.service.attentionSnapshot().messages,false);assert.equal(env.service.attentionSnapshot().activity,true);assert.equal(env.service.attentionSnapshot().checkIn,true);await env.service.refreshAttention();assert.equal(calls.length,7);
  env.service.acknowledgeActivity('other',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,true);env.service.acknowledgeActivity('me',[{id:'reply-1'}]);assert.equal(env.service.attentionSnapshot().activity,false);
  env.service.invalidateAttention();await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().activity,false);
 });
@@ -51,7 +51,7 @@ test('a missing groups endpoint cannot hide a new direct message or friend reque
  const env=attention(t,async path=>{if(path.endsWith('/groups'))throw new Error('unavailable');if(path.endsWith('/inbox'))return{items:[{peer:'bird',unread:1}]};if(path.endsWith('/friends'))return{items:[{id:'friend',relationship:'incoming'}]};return responses(path);});await env.service.refreshAttention();assert.equal(env.service.attentionSnapshot().messages,true);assert.equal(env.service.attentionSnapshot().requests,true);
 });
 test('a late attention response from the previous account cannot repopulate the next account dot',async t=>{
- let release;const env=attention(t,path=>path.endsWith('/inbox')?new Promise(resolve=>release=resolve):responses(path));const work=env.service.refreshAttention();await new Promise(setImmediate);env.logout();await env.service.refreshAttention();release({items:[{peer:'secret',unread:20}]});await work;assert.deepEqual(env.service.attentionSnapshot(),{posts:false,messages:false,requests:false,activity:false,checkIn:false,any:false});
+ let release;const env=attention(t,path=>path.endsWith('/inbox')?new Promise(resolve=>release=resolve):responses(path));const work=env.service.refreshAttention();await new Promise(setImmediate);env.logout();await env.service.refreshAttention();release({items:[{peer:'secret',unread:20}]});await work;assert.deepEqual(env.service.attentionSnapshot(),{posts:false,messages:false,requests:false,activity:false,checkIn:false,badges:false,any:false});
 });
 
 test('viewing the latest posts clears only those posts and preserves an unread chat',async t=>{

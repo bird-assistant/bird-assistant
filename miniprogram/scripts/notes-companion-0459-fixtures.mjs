@@ -1,0 +1,16 @@
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+export const notesKinds=['notesOff','notesList','notesSwipe','notesEdit','notesSquare','notesLeft','notesRight','notesOpen','notesDragging','notesMagnet','forumDot','notesShare','notesSaveError','notesProfileCalendar','notesProfileNotifications'];
+export function notesFixture(kind,width,height,defaults,theme){
+ const {workspaceLayout}=require('../.test-build/services/workspace-layout.js'),{floatingNotePlacement,noteBounds}=require('../.test-build/services/floating-note.js');
+ const top=68,view={width,height,top,bottom:90},b=noteBounds(view,false),note={enabled:!['notesOff','notesList','notesSwipe','notesEdit','forumDot'].includes(kind),preferenceError:'',docked:['notesLeft','notesRight'].includes(kind),placement:{x:.55,y:.5},title:'湖边的小发现',titleHint:'',body:'两只黑天鹅慢慢游近，芦苇边又传来几声短促的鸟鸣。\n记下嘴与羽色，回去再核对。',expanded:['notesOpen','notesDragging','notesMagnet','notesSaveError'].includes(kind),side:kind==='notesLeft'?'left':'right',ratio:.48,dirty:false,error:kind==='notesSaveError'?'空间不足，当前文字仍保留。':'',saved:'已保存在随手记'};
+ const p=floatingNotePlacement(view,note),overlay={...theme,visible:true,keyboardOpen:false,dialog:null,note,x:p.x,y:p.y,noteWidth:p.width,noteHeight:p.height,railTop:b.minY,railHeight:b.maxY-b.minY+b.height,railWidth:width,compactX:p.x,compactY:p.y-b.minY,compactDocked:note.docked,dragging:false,panelReset:0,panelBodyHeight:Math.max(0,p.height-112),panelMaxY:noteBounds(view,true).maxY};
+ if(kind==='notesDragging')overlay.x=-p.width*.12;if(kind==='notesMagnet')overlay.x=-p.width*.26;
+ if(kind==='forumDot')return {path:'pages/community/index',tab:true,overlay,data:{...defaults('pages/community/index'),...theme,headerHeight:top,messageAttention:true,draftCount:2,remotePosts:[],loading:false,error:'',feedTab:'all'}};
+ const folders=[{id:'lake',name:'湖边'},{id:'route',name:'路线'}],rows=[{id:'one',title:'湖边的小发现',excerpt:'黑天鹅慢慢游近，芦苇边又传来几声短促的鸟鸣。记下嘴与羽色，回去再核对。',when:'2026-12-04 06:13',tags:['鸟鸣'],pinned:false,linked:'',hasLocation:true,folderName:'湖边',revision:1},{id:'two',title:'林缘的早晨',excerpt:'低枝很热闹。没看清的小鸟，先记成待鉴定。',when:'2026-12-03 16:25',tags:[],pinned:false,linked:'',hasLocation:false,folderName:'路线',revision:1}];
+ const list=['notesList','notesSwipe','notesEdit','notesShare'].includes(kind);
+ const data={...defaults('field/notes/index'),...theme,...workspaceLayout(width,height,top),workspaceTop:top,headerHeight:top,floatingEnabled:note.enabled,floatingError:'',count:list?2:0,rows:list?rows:[],tags:[],folders,trashCount:1,swipeId:kind==='notesSwipe'?'one':'',sharing:false};
+ if(kind==='notesEdit')Object.assign(data,{screen:'edit',note:{id:'one',title:'湖边的小发现',body:note.body,tags:['鸟鸣'],observationId:'private',pinned:false,folderId:'lake',location:{name:'荷清园水岸',latitude:40,longitude:116},createdAt:'2026-12-03T22:13:00Z',updatedAt:'2026-12-03T22:13:00Z',deletedAt:'',revision:1},tagText:'鸟鸣',modifiedLabel:'2026-12-04 06:13',linkedName:'黑天鹅 · 本机观察',saved:'已保存在本机'});
+ if(kind==='notesShare')overlay.dialog={id:1,kind:'sheet',title:'分享这篇随手记',options:['鸟友讨论 · 先检查草稿','发给鸟友或群聊','保存分享图 · 用于微信/朋友圈','复制完整文字'],descriptions:['不带位置或关联观察','选择收件人后确认发送','保存到相册后，从微信或其他应用发送','保留全部文字'],thumbnails:[]};
+ return {path:'field/notes/index',tab:false,overlay,data};
+}

@@ -30,16 +30,16 @@ test('switching off cannot hide unsaved text after a storage failure',()=>{
 });
 test('free placement survives reopening and resizing; collapsing preserves its centre',()=>{
  const {notes}=setup();const view={width:390,height:844,top:88,bottom:90};notes.setFloatingNoteEnabled(true);notes.moveFloatingNote(.5,.48);
- const compact=notes.floatingNotePlacement(view);assert.equal(compact.width,compact.height);assert.equal(compact.width,58);assert.equal(notes.floatingNoteState().docked,false);
+ const compact=notes.floatingNotePlacement(view);assert.equal(compact.width,compact.height);assert.equal(compact.width,48);assert.equal(notes.floatingNoteState().docked,false);
  notes.expandFloatingNote(true);const expanded=notes.floatingNotePlacement(view);notes.expandFloatingNote(false);assert.deepEqual(notes.floatingNotePlacement(view),compact);assert.equal(expanded.x+expanded.width/2,195);
  delete require.cache[servicePath];current=require(servicePath);assert.equal(current.floatingNoteState().docked,false);assert.deepEqual(current.floatingNotePlacement(view),compact);
- const wide=current.floatingNotePlacement({...view,width:900});assert.equal(wide.x+29,450);
+ const wide=current.floatingNotePlacement({...view,width:900});assert.equal(wide.x+24,450);
 });
 test('only the edge zone docks, including fast horizontal movement through the interior',()=>{
  const {notes}=setup(),view={width:390,height:844,top:88,bottom:90};
  assert.equal(notes.dockNote(view,{x:35,y:200},{x:160,y:205},120),'');assert.equal(notes.dockNote(view,{x:200,y:200},{x:80,y:205},120),'');
- assert.equal(notes.dockNote(view,{x:200,y:200},{x:19,y:205},500),'left');assert.equal(notes.dockNote(view,{x:30,y:200},{x:313,y:205},500),'right');
- assert.equal(notes.dockNote(view,{x:30,y:200},{x:311,y:205},500),'');
+ assert.equal(notes.dockNote(view,{x:200,y:200},{x:11,y:205},500),'left');assert.equal(notes.dockNote(view,{x:30,y:200},{x:330,y:205},500),'right');
+ assert.equal(notes.dockNote(view,{x:30,y:200},{x:329,y:205},500),'');
 });
 test('a tap with small finger jitter opens the note and a new tap works immediately after a drag',()=>{
  const {notes,calls}=setup();notes.setFloatingNoteEnabled(true);const p=overlay(calls),x=p.data.x+24,y=p.data.y+25;
@@ -52,13 +52,11 @@ test('120 native drag frames use one visual-state patch, no layout reads and no 
  calls.patches.length=0;calls.windows=0;calls.writes=0;
  for(let i=1;i<=120;i++)p.compactMove({detail:{x:origin.x+i*.4,y:origin.y+i*.3,source:'touch'}});
  assert.equal(calls.patches.length,1);assert.equal(calls.windows,0);assert.equal(calls.writes,0);assert.equal(p.data.compactDocked,false);
- p.dragEnd(touch(start.x+48,start.y+36,true));assert.equal(notes.floatingNoteState().docked,false);assert.equal(calls.writes,1);assert.equal(calls.windows,0);assert.equal(p.data.noteWidth,58);
+ p.dragEnd(touch(start.x+48,start.y+36,true));assert.equal(notes.floatingNoteState().docked,false);assert.equal(calls.writes,1);assert.equal(calls.windows,0);assert.equal(p.data.noteWidth,48);
 });
 test('native property-change echoes do not turn a tap into a drag',()=>{
  const {notes,calls}=setup();notes.setFloatingNoteEnabled(true);const p=overlay(calls),x=p.data.x+25,y=p.data.y+25;p.dragStart(touch(x,y));p.compactMove({detail:{x:0,y:0,source:''}});p.dragEnd(touch(x,y,true));p.expand();assert.equal(notes.floatingNoteState().expanded,true);
 });
-test('expanded dragging coalesces updates and leaving cancels the pending frame',t=>{
- t.mock.timers.enable({apis:['setTimeout']});const {notes,calls}=setup();notes.setFloatingNoteEnabled(true);notes.expandFloatingNote(true);const p=overlay(calls),x=p.data.x+20,y=p.data.y+15;p.dragStart(touch(x,y));calls.patches.length=0;calls.windows=0;
- for(let i=1;i<=60;i++)p.dragMove(touch(x-i,y+i));assert.equal(calls.patches.length,0);assert.equal(calls.windows,0);t.mock.timers.tick(16);assert.equal(calls.patches.length,1);
- p.dragMove(touch(x-80,y+70));definition.pageLifetimes.hide.call(p);const hidden=calls.patches.length;t.mock.timers.tick(100);assert.equal(calls.patches.length,hidden);assert.equal(p.data.visible,false);
+test('leaving clears view-layer drag ownership without a late bridge update',()=>{
+ const {notes,calls}=setup();notes.setFloatingNoteEnabled(true);notes.expandFloatingNote(true);const p=overlay(calls);p.beginPanelDrag();definition.pageLifetimes.hide.call(p);const count=calls.patches.length;assert.equal(p.data.visible,false);assert.equal(calls.patches.length,count);
 });

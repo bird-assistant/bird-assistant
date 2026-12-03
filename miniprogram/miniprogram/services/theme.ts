@@ -22,7 +22,7 @@ export function themeData(){
 function nativeTheme(){
   const theme=themeData().uiTheme,color=theme==='dark'?'#14261e':'#fafbf5';
   // Custom navigation still needs the system status-bar foreground and overscroll surface.
-  try{wx.setNavigationBarColor?.({frontColor:theme==='dark'?'#ffffff':'#000000',backgroundColor:color,fail:()=>{}});}catch{}
+  try{wx.setNavigationBarColor?.({frontColor:theme==='dark'?'#ffffff':'#000000',backgroundColor:color,animation:{duration:650,timingFunc:'easeInOut'},fail:()=>{}});}catch{}
   try{wx.setBackgroundColor?.({backgroundColor:theme==='dark'?'#101e19':'#fafbf5',fail:()=>{}});}catch{}
   try{wx.setBackgroundTextStyle?.({textStyle:theme==='dark'?'light':'dark',fail:()=>{}});}catch{}
 }

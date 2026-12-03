@@ -106,8 +106,32 @@ def test_lookup_timeout_is_logged_before_grounded_finalization(advisor, monkeypa
     assert "PRIVATE_PROVIDER_MESSAGE" not in caplog.text
 
 
-def test_final_timeout_remains_an_error_and_identifies_its_round(advisor, monkeypatch, caplog):
+def test_final_can_use_34_seconds_after_a_fast_lookup(advisor, monkeypatch):
     client, (owner, _), body = advisor
+    clock = [100.0]
+    for module in (trip, trip_harness):
+        monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+
+    def chat(_settings, payload, timeout):
+        if "tools" in payload:
+            clock[0] += 6
+            return {"content": '{"ready":true}'}
+        assert timeout == 42
+        clock[0] += 34
+        return final()
+
+    monkeypatch.setattr(trip_harness, "cloud_chat", chat)
+    response = client.post(ROUTE, headers=owner, json=body)
+    assert response.is_success and response.json()["engine"] == "dashscope"
+
+
+@pytest.mark.parametrize("records", [True, False])
+def test_final_timeout_returns_verified_search_and_logs_round(advisor, monkeypatch, caplog, records):
+    client, (owner, _), body = advisor
+    if records:
+        add_map_record(client, GROSBEAK)
+        body = {**body, "speciesIds": [GROSBEAK]}
+    add_map_record(client, WALLCREEPER, "pending")
     caplog.set_level("INFO", logger="bird_business.trip_diagnostics")
     count = 0
 
@@ -115,16 +139,25 @@ def test_final_timeout_remains_an_error_and_identifies_its_round(advisor, monkey
         nonlocal count
         count += 1
         if count == 1:
-            return {"content": '{"ready":true}'}
+            return {"content": '{"ready":true}', "usage": {"total_tokens": 13}}
         raise ServiceError("TRIP_TIMEOUT", "cloud response timeout", 504)
 
     monkeypatch.setattr(trip_harness, "cloud_chat", chat)
     response = client.post(ROUTE, headers={**owner, "X-Request-ID": "trip-final-001"}, json=body)
-    assert response.status_code == 504
-    assert response.json()["error"]["code"] == "TRIP_TIMEOUT"
+    assert response.status_code == 200
+    plan = response.json()
+    assert plan["engine"] == "public-records" and "规划超时" in plan["brief"]["headline"]
+    assert plan["trace"]["fallbackReason"] == "TRIP_TIMEOUT"
+    assert plan["trace"]["calls"] == 2 and plan["trace"]["tokens"] == 13
+    assert plan["sources"][0]["id"] == "F0" and "红翅旋壁雀" not in response.text
+    if records:
+        assert plan["stops"][0]["birds"][0]["id"] == GROSBEAK and "黑尾蜡嘴雀" in plan["answer"]
+    else:
+        assert not plan["stops"] and not plan["parks"] and "没有检索到公开鸟讯" in plan["answer"]
+    assert client.post(ROUTE, headers=owner, json=body).json() == plan and count == 2
     row = next(row for row in finished_stages(caplog) if row.detail["stage"] == "final")
     assert row.detail["outcome"] == "error" and row.detail["error_code"] == "TRIP_TIMEOUT"
-    assert row.detail["call"] == 2 and row.request_id == response.json()["error"]["request_id"]
+    assert row.detail["call"] == 2 and row.request_id == response.headers["x-request-id"]
 
 
 def test_format_repair_has_a_distinct_timing_stage(advisor, monkeypatch, caplog):
@@ -164,7 +197,9 @@ def test_evidence_exhausting_the_budget_is_distinct_from_a_model_timeout(monkeyp
         pytest.fail("a depleted consultation must not start a provider call")
 
     with pytest.raises(ServiceError) as error:
-        trip_harness.run_harness(None, {}, [], Evidence(), 148, forbidden, request_id="trip-deadline-001")
+        trip_harness.run_harness(
+            None, {}, [], Evidence(), 148, forbidden, trace={}, request_id="trip-deadline-001"
+        )
     assert error.value.code == "TRIP_TIMEOUT"
     rows = finished_stages(caplog)
     assert [row.detail["stage"] for row in rows] == ["initial_evidence", "deadline"]
@@ -455,7 +490,7 @@ def test_wire_protocol_two_tool_rounds_then_json(advisor, monkeypatch):
             sent.append(payload)
             assert request.full_url == trip_harness.ENDPOINT and payload["model"] == "qwen-plus"
             assert request.get_header("Authorization") == "Bearer test-offline"
-            assert 0 < timeout <= 32
+            assert 0 < timeout <= (20 if "tools" in payload else 48)
             if len(sent) < 3:
                 if len(sent) == 2:
                     assert json.loads(payload["messages"][-1]["content"])["area"]
@@ -511,7 +546,8 @@ def test_protected_species_and_empty_weather(advisor, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("status", "code"), [(401, "TRIP_PROVIDER_AUTH"), (429, "TRIP_PROVIDER_BUSY"), (500, "TRIP_PROVIDER")]
+    ("status", "code"),
+    [(401, "TRIP_PROVIDER_AUTH"), (429, "TRIP_PROVIDER_BUSY"), (500, "TRIP_PROVIDER"), (504, "TRIP_TIMEOUT")],
 )
 def test_provider_errors_are_sanitized(status, code, monkeypatch):
     class Upstream:

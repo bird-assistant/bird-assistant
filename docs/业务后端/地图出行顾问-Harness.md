@@ -45,10 +45,12 @@
 | 每个业务进程并发咨询数 | 4 |
 | 滚动一小时受理量 | 每账户 12 次，全站默认 100 次，可用 `BIRD_BUSINESS_TRIP_GLOBAL_HOURLY` 调整 |
 | 单次咨询 | 最多 2 轮工具决策、4 次工具调用、1 次输出修正、4 次模型 API 请求 |
-| 输出与超时 | 每次最多 1600 个输出 token。编排预算 48 秒，单次上游调用最多 32 秒，客户端超时 60 秒 |
+| 输出与超时 | 每次最多 3400 个输出 token。编排预算 48 秒，补查决策每轮最多 20 秒，最终生成和修正共享剩余时间。客户端超时 60 秒 |
 | 可观测性 | `bird_trip_runs_total` 按结果分组，`bird_trip_success_tokens_total` 统计成功轮次的上游用量，实际账单以百炼为准 |
 
-`TRIP_NOT_CONFIGURED` 表示缺少服务端密钥。`TRIP_PROVIDER_AUTH` 表示凭据或模型权限异常。`TRIP_PROVIDER_BUSY` 表示供应商限流。`TRIP_TIMEOUT` 表示响应超时。`TRIP_OUTPUT` 表示格式或依据在修正后仍然无效。应用显示对应错误并保留问题供重试。建议配置百炼工作空间的预算，以覆盖网络中断时供应商已经受理的调用。
+云端规划超时后，服务返回本轮已经检索的公开鸟讯，页面标题标明「规划超时」。没有匹配记录时显示检索范围和空结果。此类响应的 `engine` 为 `public-records`，`trace.fallbackReason` 为 `TRIP_TIMEOUT`，同一请求可以复用结果。
+
+`TRIP_NOT_CONFIGURED` 表示缺少服务端密钥。`TRIP_PROVIDER_AUTH` 表示凭据或模型权限异常。`TRIP_PROVIDER_BUSY` 表示供应商限流。`TRIP_OUTPUT` 表示格式或依据在修正后仍然无效。应用显示对应错误并保留问题供重试。建议配置百炼工作空间的预算，以覆盖网络中断时供应商已经受理的调用。
 
 ## 在课程服务器启用
 

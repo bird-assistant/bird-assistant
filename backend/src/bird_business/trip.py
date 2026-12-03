@@ -222,7 +222,7 @@ def collect(database, body, history, current, start):
     return context, evidence
 
 
-def records_answer(context, evidence):
+def records_answer(context, evidence, *, timed_out=False):
     names = context["focus"]
     scope = f"出发区域{context['radiusKm']}公里内，过去一年"
     destinations = list(evidence.sites)[:3]
@@ -233,9 +233,13 @@ def records_answer(context, evidence):
         detail = f"{site['displayName']}最近一条{bird['name']}记录是{bird['latest']}。"
         uncertainty = "确切位置和当天是否能遇见，仍需现场观察。"
     else:
-        headline = f"{names}暂无附近公开记录" if len(names) <= 70 else "所选鸟种暂无附近公开记录"
-        detail = f"{scope}没有检索到{names}的公开鸟讯。"
-        uncertainty = "当地仍可能有这种鸟。可以扩大搜索范围，或更换出发区域再查。"
+        focus = names if len(names) <= 70 else "所选鸟种"
+        headline = f"{focus}暂无附近公开记录"
+        detail = f"{scope}没有检索到{names + '的' if names else ''}公开鸟讯。"
+        uncertainty = "当地仍可能有鸟活动。可以扩大搜索范围，或更换出发区域再查。"
+    if timed_out:
+        headline = "规划超时 · " + headline
+        detail = "云端规划超时，以下为公开鸟讯检索结果。" + detail
     return Answer(
         answer=detail + uncertainty,
         brief=Brief(
@@ -246,7 +250,7 @@ def records_answer(context, evidence):
             uncertainty=[uncertainty],
         ),
         destinations=destinations,
-        sources=["F0", *destinations, *(guide["id"] for guide in evidence.guides.values())],
+        sources=["F0", *destinations, *(guide["id"] for guide in evidence.guides.values())][:18],
         stages=[],
     )
 
@@ -295,11 +299,20 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
         if context["focus"] and not evidence.sites:
             answer = records_answer(context, evidence)
         else:
-            answer, trace = run_harness(settings, context, history, evidence, deadline, request_id=request_id)
-            if evidence.addresses_targets(answer):
-                engine, model = "dashscope", settings.trip_model
+            try:
+                answer = run_harness(
+                    settings, context, history, evidence, deadline, trace=trace, request_id=request_id
+                )
+            except ServiceError as error:
+                if error.code != "TRIP_TIMEOUT":
+                    raise
+                trace["fallbackReason"] = error.code
+                answer = records_answer(context, evidence, timed_out=True)
             else:
-                answer = records_answer(context, evidence)
+                if evidence.addresses_targets(answer):
+                    engine, model = "dashscope", settings.trip_model
+                else:
+                    answer = records_answer(context, evidence)
         response = {
             **evidence.render(answer),
             "turn": turn,
@@ -320,7 +333,7 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
             db.execute(
                 "UPDATE trip_turns SET history=?,response=? WHERE turn=?", (dump(turns), dump(response), turn)
             )
-        metrics.trip_runs.labels("success").inc()
+        metrics.trip_runs.labels("timeout_records" if "fallbackReason" in trace else "success").inc()
         metrics.trip_tokens.inc(trace["tokens"])
         return response
     except Exception as error:

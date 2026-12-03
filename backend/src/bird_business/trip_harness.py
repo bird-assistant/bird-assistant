@@ -1,7 +1,7 @@
 import json
 from time import monotonic
 from typing import Annotated
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -10,7 +10,7 @@ from bird_business.trip_diagnostics import trip_stage
 from bird_common.errors import ServiceError
 
 ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-VERSION = "trip-cloud-v5"
+VERSION = "trip-cloud-v6"
 SYSTEM = """你是羽迹的中文观鸟出行顾问。直接回答用户的问题，结合时段、同行者、天气和目标鸟种给出备选。
 当本轮 targetCoverage 有目标时，正文和 brief.headline 要点名目标鸟种。只围绕所选鸟种安排观察，
 逐种参考 hasRecords。明确指出缺少公开记录的目标，不以其他鸟种替代。当前目标优先于历史对话。
@@ -118,7 +118,13 @@ def cloud_chat(settings, payload, timeout):
             raise ServiceError("TRIP_PROVIDER_AUTH", "云端模型凭据或模型权限需要检查", 503) from None
         if error.code == 429:
             raise ServiceError("TRIP_PROVIDER_BUSY", "云端模型达到调用限额，请稍后再试", 503) from None
+        if error.code in (408, 504):
+            raise ServiceError("TRIP_TIMEOUT", "云端模型响应超时，请重试", 504) from None
         raise ServiceError("TRIP_PROVIDER", "云端模型请求未成功", 502) from None
+    except URLError as error:
+        if isinstance(error.reason, TimeoutError):
+            raise ServiceError("TRIP_TIMEOUT", "云端模型响应超时，请重试", 504) from None
+        raise ServiceError("TRIP_PROVIDER", "云端模型响应不可用", 502) from None
     except TimeoutError:
         raise ServiceError("TRIP_TIMEOUT", "云端模型响应超时，请重试", 504) from None
     except (OSError, ValueError, TypeError, KeyError, IndexError):
@@ -129,7 +135,7 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def run_harness(settings, context, history, evidence, deadline, chat=None, *, request_id=None):
+def run_harness(settings, context, history, evidence, deadline, chat=None, *, trace, request_id=None):
     chat = chat or cloud_chat
     with trip_stage(request_id, "initial_evidence"):
         initial = evidence.initial()
@@ -137,18 +143,15 @@ def run_harness(settings, context, history, evidence, deadline, chat=None, *, re
         *history,
         {"role": "user", "content": dump({"request": context, "evidence": initial})},
     ]
-    tool_count = 0
-    tokens = 0
     finalizing = False
     final_attempts = 0
-    timed_out_lookup = False
     for step in range(4):
         remaining = deadline - monotonic()
         if remaining < 1:
             with trip_stage(request_id, "deadline", call=step + 1):
                 raise ServiceError("TRIP_TIMEOUT", "出行咨询超时，请重试", 504)
         # Keep time for a grounded final answer after an optional lookup round.
-        allow_tools = step < 2 and tool_count < 4 and not finalizing and remaining >= 27
+        allow_tools = step < 2 and trace["tools"] < 4 and not finalizing and remaining >= 27
         if allow_tools:
             instruction = '如需补查则调用工具。材料齐备时可直接返回最终 JSON，或仅返回 {"ready":true}。'
             options = {"tools": evidence.tools()}
@@ -157,35 +160,39 @@ def run_harness(settings, context, history, evidence, deadline, chat=None, *, re
             instruction = (
                 "现有材料已收齐。只输出最终 JSON 对象，"
                 "包含 answer、destinations、sources、stages、brief、visits 六个字段。"
+                "通常只推荐一个首选地点，各项用短句，多个目标或用户要求比较时才展开备选。"
                 f"destinations 只可选 {list(evidence.sites) + list(evidence.parks)} 中的编号，也可为空数组。"
                 f"sources 只可选 {list(evidence.sources)} 中的编号。用 F0 表示公开检索结果。"
                 f"offsetMinutes 是 0 到 {evidence.hours * 60} 的整数，各阶段时间递增。"
             )
             options = {"response_format": {"type": "json_object"}}
         current_messages = [{"role": "system", "content": SYSTEM + "\n" + instruction}, *messages]
-        budget = min(20, remaining - 19) if allow_tools else min(remaining, 32)
+        budget = min(20, remaining - 19) if allow_tools else remaining
         try:
             phase = "lookup" if allow_tools else "final" if final_attempts == 1 else "repair"
             with trip_stage(request_id, phase, call=step + 1, budget_seconds=budget):
+                trace["calls"] += 1
                 message = chat(settings, {"messages": current_messages, **options}, budget)
         except ServiceError as error:
-            if error.code != "TRIP_TIMEOUT" or not allow_tools or deadline - monotonic() < 8:
+            if error.code != "TRIP_TIMEOUT" or not allow_tools:
+                raise
+            trace["lookupTimedOut"] = True
+            if deadline - monotonic() < 8:
                 raise
             # A timed-out lookup has no assistant/tool message to append. Finalize
             # once using the initial verified evidence; never repeat the slow round.
-            timed_out_lookup = True
             finalizing = True
             continue
         usage = message.get("usage", {})
         if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
-            tokens += max(0, usage["total_tokens"])
+            trace["tokens"] += max(0, usage["total_tokens"])
         calls = message.get("tool_calls")
         if calls:
             if not allow_tools or not isinstance(calls, list):
                 break
             clean_calls = []
             replies = []
-            for call in calls[: 4 - tool_count]:
+            for call in calls[: 4 - trace["tools"]]:
                 try:
                     call_id, func = call["id"], call["function"]
                     name, args = func["name"], func["arguments"]
@@ -208,20 +215,14 @@ def run_harness(settings, context, history, evidence, deadline, chat=None, *, re
                 except (TypeError, KeyError, ValueError):
                     raise ServiceError("TRIP_OUTPUT", "云端模型工具请求格式错误", 502) from None
                 replies.append({"role": "tool", "tool_call_id": call_id, "content": dump(result)})
-            tool_count += len(replies)
+            trace["tools"] += len(replies)
             messages.extend([{"role": "assistant", "content": "", "tool_calls": clean_calls}, *replies])
             continue
         content = message.get("content") if isinstance(message.get("content"), str) else ""
         try:
             answer = Answer.model_validate_json(content)
             evidence.validate(answer)
-            return answer, {
-                "version": VERSION,
-                "calls": step + 1,
-                "tools": tool_count,
-                "tokens": tokens,
-                "lookupTimedOut": timed_out_lookup,
-            }
+            return answer
         except (ValidationError, ValueError, TypeError):
             if final_attempts >= 2:
                 break

@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const community=require('../.test-build/services/community.js');

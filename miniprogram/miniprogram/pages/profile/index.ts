@@ -1,3 +1,4 @@
+import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {fileStorageInfo} from '../../services/file-storage-info';
 import {themeData,bindTheme,unbindTheme,setThemeChoice,ThemeChoice} from '../../services/theme';
 import {watchAttention,notificationTargets,acknowledgeCalendar,updateCheckInAttention} from '../../services/notification-badges';
@@ -62,7 +63,7 @@ function birdTiles(records:RecordView[]) {
     if(record.sample)continue;
     const sightings=new Map<string,string>();
     if(record.communityDraft?.species)sightings.set(record.communityDraft.species,record.communityDraft.speciesName || record.birdName);
-    for(const target of record.targetConfirmations || [])if(target.species)sightings.set(target.species,target.name);
+    for(const target of record.targetConfirmations || [])if(target.species&&(!record.analysis?.analysisId||target.analysis===record.analysis.analysisId))sightings.set(target.species,target.name);
     sightings.forEach((name,id)=>{
       const bird=birds.get(id);
       if(bird)bird.count++;
@@ -103,7 +104,7 @@ Page({
   changeShortcut(event:WechatMiniprogram.TouchEvent){
     const index=Number(event.currentTarget.dataset.index),current=this.data.quickActions;
     const choices=shortcutChoices.filter(item=>!current.some(action=>action.id===item.id));
-    wx.showActionSheet({itemList:choices.map(item=>'替换为'+item.name),success:result=>{
+    showAppActionSheet({itemList:choices.map(item=>'替换为'+item.name),success:result=>{
       if(!choices[result.tapIndex])return;
       const next=current.slice();next[index]=choices[result.tapIndex];
       try{wx.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next});}
@@ -155,7 +156,7 @@ Page({
   onHide(){this._fileStorageToken++;this.setData({fileStorageBusy:false});this._calendarPhotoToken++;this._tripCheck++;if(this.data.tripChecking)this.setData({tripChecking:false,tripStatus:'检查已暂停，可返回后重试。'});this.stopRecordAudio();this._visible=false;this._speechCheck++;if(this.data.speechChecking)this.setData({speechChecking:false,speechStatus:'检查已暂停，可返回后重试。'});this._profileGeneration++;this._writingCheck++;if(this.data.writingChecking)this.setData({writingChecking:false,writingStatus:'检查已暂停，可返回后重新检查。'});},
   onUnload() {this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this);this._tripCheck++; this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._writingCheck++;this._pickToken++; },
   changeCover() {
-    wx.showActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
+    showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];
       if (!option || this.data.view !== 'profile') return;
       try { wx.setStorageSync(coverKey,option.id); this.setData({cover:option.id}); }
@@ -246,7 +247,7 @@ Page({
   },
   deletePlace(e:WechatMiniprogram.TouchEvent){
     const place=this.data.savedPlaces.find(item=>item.id===e.currentTarget.dataset.id);if(!place)return;
-    wx.showModal({title:'移除收藏地点？',content:place.name,confirmText:'移除',success:reply=>{if(!reply.confirm||this.data.view!=='places')return;try{removeSavedPlace(place.id);this.loadPlaces();}catch(error){this.setData({error:errorText(error)});}}});
+    showAppModal({title:'移除收藏地点？',content:place.name,confirmText:'移除',success:reply=>{if(!reply.confirm||this.data.view!=='places')return;try{removeSavedPlace(place.id);this.loadPlaces();}catch(error){this.setData({error:errorText(error)});}}});
   },
   cleanDisplayCache(){try{clearDisplayMediaCache();this.setData({cacheNotice:'头像与封面缓存已清理，下次查看时重新读取。'});this.refreshSettings();}catch(error){this.setData({cacheError:errorText(error)});}},
   chooseAppTheme(event:WechatMiniprogram.TouchEvent){
@@ -269,9 +270,9 @@ Page({
   async dailyCheckIn(){if(this.data.checkInBusy||this.data.checkInLoading||this.data.identity!=='ready'||!this.data.checkInAvailable||this.data.checkIn?.checkedIn)return;const revision=sessionRevision(),generation=this._profileGeneration,owner=this.data.communityMemberId;const current=()=>this._visible&&revision===sessionRevision()&&generation===this._profileGeneration&&owner===this.data.communityMemberId;this.setData({checkInBusy:true,checkInError:''});try{const value=this.data.checkInMode==='local'?localCheckIn(owner):checkedSummary(await api(community+'/checkins','POST',{version:1}));if(current()){this.setData({checkIn:value,checkInReady:true});updateCheckInAttention(owner,value);}}catch(error){if(current())this.setData({checkInError:errorText(error)});}finally{if(current())this.setData({checkInBusy:false});}},
   retryCheckIn(){if(this.data.identity==='ready')void this.loadCheckIn(this.data.communityMemberId);else hub('account');},
   onShareAppMessage(event:{from?:string;target?:{dataset?:{kind?:string}}}){const kind=event?.target?.dataset?.kind;const count=kind==='checkin'?this.data.checkIn?.streak:kind==='observations'?this.data.observationActivity.streak:0;return {title:count?kind==='checkin'?'我已连续签到 '+count+' 天，一起留下观鸟记录':'我已连续观察 '+count+' 天，慢慢记录每一次相遇':'羽迹 · 留下每一次相遇',path:'/pages/profile/index',imageUrl:'/assets/covers/woodland.jpg'};},
-  placeOptions(event:WechatMiniprogram.TouchEvent){if(!this.data.savedPlaces.some(item=>item.id===event.currentTarget.dataset.id))return;wx.showActionSheet({itemList:['在地图查看','移除收藏'],success:value=>{if(this.data.view!=='places')return;if(value.tapIndex===0)this.openPlace(event);else if(value.tapIndex===1)this.deletePlace(event);}});},
+  placeOptions(event:WechatMiniprogram.TouchEvent){if(!this.data.savedPlaces.some(item=>item.id===event.currentTarget.dataset.id))return;showAppActionSheet({itemList:['在地图查看','移除收藏'],success:value=>{if(this.data.view!=='places')return;if(value.tapIndex===0)this.openPlace(event);else if(value.tapIndex===1)this.deletePlace(event);}});},
   calendarImageError(){const current=this.data.calendarSpotlight,fallback=calendarSpotlight(this.data.month,true);if(current.image!==fallback.image)this.setData({calendarSpotlight:fallback});},
-  monthlyPhotoCredit(){const p=this.data.calendarSpotlight;if(!p.source)return;wx.showModal({title:p.title,content:p.caption+'\n摄影：'+p.credit+'\n照片已缩放与裁切显示。许可：'+p.license,confirmText:'复制来源',cancelText:'关闭',success:r=>{if(r.confirm)wx.setClipboardData({data:p.source});}});},
+  monthlyPhotoCredit(){const p=this.data.calendarSpotlight;if(!p.source)return;showAppModal({title:p.title,content:p.caption+'\n摄影：'+p.credit+'\n照片已缩放与裁切显示。许可：'+p.license,confirmText:'复制来源',cancelText:'关闭',success:r=>{if(r.confirm)wx.setClipboardData({data:p.source});}});},
   openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
   async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechChecking:true,speechStatus:'正在检查…'});try{const result=await api('/api/v1/journal/capabilities');if(current())this.setData({speechStatus:result.version===1&&result.asrEnabled?'语音转写已配置，可在会话中录音后转写；实际识别需网络。':'语音转写尚未启用，仍可直接输入文字。'});}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
   cleanGuideCache(){
@@ -280,7 +281,7 @@ Page({
   },
   cleanPreviewCache(){
     if(!this.data.cacheInfo||(!this.data.cacheInfo.files&&!this.data.cacheInfo.entries))return;
-    wx.showModal({title:'清理手帐预览缓存？',content:'只移除可重新生成的缩略图与索引。手帐、撤销历史、帖子草稿、AI建议、观察原图和账号资料保留。',confirmText:'清理预览',success:reply=>{
+    showAppModal({title:'清理手帐预览缓存？',content:'只移除可重新生成的缩略图与索引。手帐、撤销历史、帖子草稿、AI建议、观察原图和账号资料保留。',confirmText:'清理预览',success:reply=>{
       if(!reply.confirm||this.data.view!=='settings')return;
       try{const result=clearPreviewCache();this.setData({cacheNotice:result.failed?'已清理部分预览，有些缓存暂未释放，可稍后重试。':'预览缓存已清理，下次打开手帐时重新生成。'});this.refreshSettings();}
       catch(error){this.setData({cacheError:errorText(error)});}

@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const notes=require('../.test-build/services/field-notes.js');

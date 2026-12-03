@@ -1,3 +1,4 @@
+import {showAppModal} from './app-dialogs';
 export type PickedMedia={path:string;kind:'photo'|'video'|'audio';name?:string;size?:number;duration?:number};
 type Rejection={name:string;reason:string};
 const audioTypes=['mp3','wav','aac','m4a','mp4','ogg'];
@@ -39,7 +40,7 @@ export async function validatePickedMedia(file:PickedMedia):Promise<void>{
 
 export function showImportRejections(rejected:Rejection[]){
   if(!rejected.length)return;
-  wx.showModal({title:'文件未添加',content:rejected.slice(0,6).map(item=>item.name+'：'+item.reason).join('\n')+(rejected.length>6?'\n其余'+(rejected.length-6)+'个文件也未添加。':''),showCancel:false,confirmText:'知道了',success:()=>{},fail:()=>{}});
+  showAppModal({title:'文件未添加',content:rejected.slice(0,6).map(item=>item.name+'：'+item.reason).join('\n')+(rejected.length>6?'\n其余'+(rejected.length-6)+'个文件也未添加。':''),showCancel:false,confirmText:'知道了',success:()=>{},fail:()=>{}});
 }
 
 export async function acceptPickedMedia<T extends PickedMedia>(files:T[],active:()=>boolean=()=>true):Promise<T[]>{

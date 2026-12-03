@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {ProtectedWriteError} from '../../services/protected-local-data';
 import {queueReaderDraft} from '../../services/journal-reader-draft';
 import {JournalStroke,validJournalInk,INK_STROKE_LIMIT} from '../../services/journal-ink';
@@ -234,7 +235,7 @@ async shareJournalImage(id:string,destination:number){
 deleteJournal(e?:Touch,fromGesture=false){
     const id=String(e?.currentTarget?.dataset?.id||this.data.doc?.id||''),doc=this.data.doc?.id===id?this.data.doc:readJournals().find(item=>item.id===id);
     if(!doc||this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}
-    wx.showModal({title:'删除这份手帐？',content:'“'+doc.title+'”及其本机编辑、AI建议记录会删除。原照片和已加入帖子的成品图保留。',confirmText:'删除手帐',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
+    showAppModal({title:'删除这份手帐？',content:'“'+doc.title+'”及其本机编辑、AI建议记录会删除。原照片和已加入帖子的成品图保留。',confirmText:'删除手帐',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
   },
 async confirmDeleteJournal(id:string){
     if(this.data.busy||this.data.exporting||!id)return;this._deletingJournal=id;this.setData({busy:true});
@@ -323,7 +324,7 @@ updateBookTracks(_count:number){
 removePage(e:Touch){
     const d=this.data.doc,id=String(e.currentTarget.dataset.id||'');if(!d||this.data.pageCount<=1||this.data.busy||this.data.exporting||this.data.aiBusy)return;
     const docId=d.id,page=journalPages(d).find(p=>p.id===id);if(!page)return;
-    wx.showModal({title:'删除这一页？',content:'删除后可用撤销恢复，重做也会保留。',confirmText:'删除',confirmColor:'#a14d44',success:reply=>{if(reply.confirm&&this.data.doc?.id===docId&&journalPages(this.data.doc).some(p=>p.id===id))this.applyPageChange('remove',id);}});
+    showAppModal({title:'删除这一页？',content:'删除后可用撤销恢复，重做也会保留。',confirmText:'删除',confirmColor:'#a14d44',success:reply=>{if(reply.confirm&&this.data.doc?.id===docId&&journalPages(this.data.doc).some(p=>p.id===id))this.applyPageChange('remove',id);}});
   },
 async sharePdf(){if(!this.data.shareOpen||this.data.exporting||!this.data.doc)return;if(this.data.dirty&&!await this.persistDraft())return;const id=this.data.shareId;this.closeShare();wx.navigateTo({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},
 switchPage(e:Touch){
@@ -333,7 +334,7 @@ switchPage(e:Touch){
   },
 changePages(e:Touch){
     if(!this.data.doc||this.data.busy||this.data.exporting||this.data.aiBusy)return;const operation=String(e.currentTarget.dataset.operation||'');
-    if(operation==='remove'){const id=journalPageId(this.data.doc);wx.showModal({title:'删除这一页？',content:'这一页会从手帐移除，之后可用撤销恢复。',confirmText:'删除',confirmColor:'#a14d44',success:reply=>{if(reply.confirm&&this.data.doc&&journalPageId(this.data.doc)===id)this.applyPageChange(operation);}});return;}
+    if(operation==='remove'){const id=journalPageId(this.data.doc);showAppModal({title:'删除这一页？',content:'这一页会从手帐移除，之后可用撤销恢复。',confirmText:'删除',confirmColor:'#a14d44',success:reply=>{if(reply.confirm&&this.data.doc&&journalPageId(this.data.doc)===id)this.applyPageChange(operation);}});return;}
     this.applyPageChange(operation);
   },
 applyPageChange(operation:string,pageId?:string){
@@ -671,7 +672,7 @@ async export(){
 saveExport(){if(this.data.exportPath)wx.saveImageToPhotosAlbum({filePath:this.data.exportPath,success:()=>wx.showToast({title:'已保存成品图',icon:'success'}),fail:()=>this.setData({error:'相册保存未完成，成品图仍可预览。'})});},
 toggleEditorFocus(){if(!this.data.journalSplit)return;if(!this.data.doc||this.data.doc.width<=this.data.doc.height){this.toggleOverview();return;}this.finishAdjustment();this.endTextEdit();this.setData({editorFocus:!this.data.editorFocus});this.resizeEditor();},
 toggleOverview(){this.finishAdjustment();this.endTextEdit();clearTimeout(this._inspectorTimer);const overview=!this.data.overview;this.setData({overview,inspectorTab:overview||!this.data.selectedId?'page':'element',inspectorMotionTab:'',inspectorMotionStyle:'',...(overview?{backgroundSelected:false,numberEditing:'',numberDrafts:{}}:{})});this.refresh();},
-confirmUnsavedExit(leave:()=>void){const id=this.data.doc?.id;wx.showModal({title:'这次修改还未保存',content:'可继续编辑并重试保存，或返回上次保存的版本。',confirmText:'继续编辑',cancelText:'返回',success:reply=>{if(!reply.confirm&&this.data.doc?.id===id)leave();}});},
+confirmUnsavedExit(leave:()=>void){const id=this.data.doc?.id;showAppModal({title:'这次修改还未保存',content:'可继续编辑并重试保存，或返回上次保存的版本。',confirmText:'继续编辑',cancelText:'返回',success:reply=>{if(!reply.confirm&&this.data.doc?.id===id)leave();}});},
 back(){if(this.data.backgroundOpen){this.cancelBackground();return;}if(this.data.colorOpen){this.closePalette();return;}if(this.data.busy||this.data.exporting)return;if(this.data.filterOpen){this.closeJournalChoice();return;}if(this.data.calendarOpen){this.closeCalendar();return;}if(this.data.libraryToolsOpen){this.closeLibraryTools();return;}if(this.data.shareOpen){this.closeShare();return;}if(this.data.aiHistoryOpen){this.closeAiHistory();return;}this.finishAdjustment();this.endTextEdit();if(this.data.layersOpen){this.closeLayers();return;}if(this.data.cropOpen){this.cancelCrop();return;}if(this.data.ai){this.closeAi();return;}if(this.data.templateOpen){this.closeTemplates();return;}if(this._workspaceRoute&&['editor','picker'].includes(this.data.view)){const leave=()=>wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});if(this.data.dirty)void this.persistDraft().then(ok=>{if(ok)leave();else this.confirmUnsavedExit(leave);});else leave();return;}if(this.data.view==='editor'&&this.data.editorFocus){this.toggleEditorFocus();return;}if(this.data.view==='editor'&&this.data.dirty){void this.persistDraft().then(ok=>{if(ok){this.setData({view:'home',deckReady:{},headerTitle:'羽迹'});this.loadDrafts();resetPageScroll(this);}});return;}const setup=this.data.view==='setup';this.setData({view:setup?'picker':'home',deckReady:{},headerTitle:setup?'选择素材':'羽迹'});if(setup)this.syncAssets();else this.loadDrafts();resetPageScroll(this);},
 resume(){if(this.data.doc){this.setData({view:'editor',headerTitle:'编辑手帐'});resetPageScroll(this);this.refresh();}else if(this.data.resumeRow){this.openDraft({currentTarget:{dataset:{id:this.data.resumeRow.id}}} as unknown as Touch);}}
 });

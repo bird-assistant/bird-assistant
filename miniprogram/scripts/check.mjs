@@ -21,6 +21,7 @@ for(const entry of app.tabBar.list){
   assert(app.pages.includes(entry.pagePath),'Tab route is not a page: '+entry.pagePath);
   for(const key of ['iconPath','selectedIconPath'])assert(existsSync(resolve(root,'miniprogram',entry[key])),'Missing tab asset: '+entry[key]);
 }
+for(const path of files(resolve(root,'miniprogram')).filter(path=>path.endsWith('.ts')))assert(!/wx\s*\.\s*(?:showModal|showActionSheet)\s*\(/.test(readFileSync(path,'utf8')),'Use the shared themed app dialog: '+relative(root,path));
 const subpages=(app.subpackages||app.subPackages||[]).flatMap(group=>group.pages.map(page=>group.root+'/'+page));
 const templates=files(resolve(root,'miniprogram')).filter(path=>path.endsWith('.wxml')).map(path=>relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/').slice(0,-5));
 for(const route of new Set([...app.pages,...subpages,...templates])){

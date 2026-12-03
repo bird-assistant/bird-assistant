@@ -1,3 +1,4 @@
+import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {elasticTabStyle} from '../../services/elastic-tabs';
@@ -36,7 +37,7 @@ const call = (path:string, method:'GET'|'POST'|'PUT'|'DELETE'='GET', body?:objec
 const encoded = encodeURIComponent;
 const explain = (error:unknown) => error instanceof Error ? error.message : '请求失败，请重试。';
 function confirmAction(content:string){
-  return new Promise<boolean>(resolve=>wx.showModal({title:'确认操作',content,success:value=>resolve(value.confirm),fail:()=>resolve(false)}));
+  return new Promise<boolean>(resolve=>showAppModal({title:'确认操作',content,success:value=>resolve(value.confirm),fail:()=>resolve(false)}));
 }
 function merged(history:ChatLine[], incoming:ChatLine[]) {
   const byId=new Map<string,ChatLine>();
@@ -137,7 +138,7 @@ Page({
   friendTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['accepted','incoming','outgoing'].includes(tab))this.setData({friendTab:tab});},
   copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
   copyHandle(){const handle=this.data.account?.birdNumber;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
-  friendRemark(event:Tap){const id=String(event.currentTarget.dataset.id||this.data.id),friend=this.data.accepted.find(f=>f.id===id);if(!friend)return;const owner=this.data.self,revision=sessionRevision();let previous='';try{previous=conversationPrefs(owner,'chat',id).alias;}catch(error){this.setData({localError:explain(error)});return;}wx.showModal({title:'设置鸟友备注',content:previous,editable:true,placeholderText:'最多40字；留空恢复原昵称',confirmText:'保存',success:value=>{if(!value.confirm||!this._visible||owner!==this.data.self||revision!==sessionRevision())return;try{saveConversationPrefs(owner,'chat',id,{alias:(value.content||'').trim()});this.projectFriends(this.data.friends);this.projectInbox();wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}}});},
+  friendRemark(event:Tap){const id=String(event.currentTarget.dataset.id||this.data.id),friend=this.data.accepted.find(f=>f.id===id);if(!friend)return;const owner=this.data.self,revision=sessionRevision();let previous='';try{previous=conversationPrefs(owner,'chat',id).alias;}catch(error){this.setData({localError:explain(error)});return;}showAppModal({title:'设置鸟友备注',content:previous,editable:true,placeholderText:'最多40字；留空恢复原昵称',confirmText:'保存',success:value=>{if(!value.confirm||!this._visible||owner!==this.data.self||revision!==sessionRevision())return;try{saveConversationPrefs(owner,'chat',id,{alias:(value.content||'').trim()});this.projectFriends(this.data.friends);this.projectInbox();wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}}});},
   friendRequests(){wx.navigateTo({url:'/field/social/index?screen=friends&tab=incoming'});},
   selectMemberTab(event:Tap){
     this.setData({memberTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.member?.showBookmarks ? 'bookmarks' : 'posts'});
@@ -274,7 +275,7 @@ Page({
   filterGroups(){const query=this.data.groupQuery.trim().toLocaleLowerCase();this.setData({shownGroups:this.data.groups.filter(item=>!query||String(item.alias||item.name).toLocaleLowerCase().includes(query))});},
   groupSearch(event:Input){this.setData({groupQuery:event.detail.value});this.filterGroups();},
   openConversation(event:Tap){if(this.data.threadSplit)this.switchThread(event);else hub(event.currentTarget.dataset.kind==='group'?'group':'chat',String(event.currentTarget.dataset.id));},
-  moreConversation(event:Tap){const id=String(event.currentTarget.dataset.id);const item=this.data.inbox.find(item=>item.peer===id);if(!item)return;wx.showActionSheet({itemList:['打开会话',item.hidden?'恢复显示':'隐藏会话'],success:result=>{if(result.tapIndex===0)hub('chat',id);else if(result.tapIndex===1){if(item.hidden)this.restoreConversation(event);else this.hideConversation(event);}}});},
+  moreConversation(event:Tap){const id=String(event.currentTarget.dataset.id);const item=this.data.inbox.find(item=>item.peer===id);if(!item)return;showAppActionSheet({itemList:['打开会话',item.hidden?'恢复显示':'隐藏会话'],success:result=>{if(result.tapIndex===0)hub('chat',id);else if(result.tapIndex===1){if(item.hidden)this.restoreConversation(event);else this.hideConversation(event);}}});},
   voiceHoldStart(event:Tap){if(this._visible&&this.data.threadView&&!this.data.working)this.selectComponent?.('#chat-speech')?.start?.(event);},
   voiceHoldMove(event:Tap){this.selectComponent?.('#chat-speech')?.move?.(event);},
   voiceHoldEnd(){this.selectComponent?.('#chat-speech')?.end?.();},

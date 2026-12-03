@@ -6,7 +6,7 @@ export function prepareBundledArt(root){
   const folder=resolve(root,'design/bundled-art'),manifest=JSON.parse(readFileSync(resolve(folder,'manifest.json'),'utf8'));
   if(manifest.version!==1||!Array.isArray(manifest.assets))throw new Error('Bundled art manifest is invalid.');
   const staged=manifest.assets.map(asset=>{
-    if(!/^[a-z0-9-]+\.(jpg|png)\.b64$/.test(asset.source)||!/^miniprogram\/(?:paper-art-[abc]\/assets|calendar-art\/assets|journal\/assets\/papers|field\/assets\/badges-v2)\/[a-z0-9-]+\.(jpg|png)$/.test(asset.path))throw new Error('Bundled art path is invalid.');
+    if(!/^[a-z0-9-]+\.(jpg|png)\.b64$/.test(asset.source)||!/^miniprogram\/(?:assets\/companion|paper-art-[abc]\/assets|calendar-art\/assets|journal\/assets\/papers|field\/assets\/badges-v2)\/[a-z0-9-]+\.(jpg|png)$/.test(asset.path))throw new Error('Bundled art path is invalid.');
     const bytes=Buffer.from(readFileSync(resolve(folder,asset.source),'utf8').trim(),'base64');
     if(bytes.length!==asset.bytes||createHash('sha256').update(bytes).digest('hex')!==asset.sha256)throw new Error('Bundled art failed its checksum: '+asset.source);
     return {path:resolve(root,asset.path),bytes,sha:asset.sha256};

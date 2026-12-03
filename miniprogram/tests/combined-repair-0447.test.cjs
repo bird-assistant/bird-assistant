@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {EditorViewport}=require('../.test-build/services/editor-viewport.js');
 const {conversationPreview}=require('../.test-build/services/messaging-layout.js');

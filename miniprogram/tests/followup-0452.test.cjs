@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -110,7 +111,7 @@ test('the synchronous close checkpoint preserves a verified recovery when the pr
  const store=new Map(),p=editor({getStorageSync:k=>structuredClone(store.get(k)??''),setStorageSync(k,v){if(k===model.JOURNAL_KEY)throw Error('quota');store.set(k,structuredClone(v));}});p.addText();assert.equal(p.cacheEditorState(),true);assert.equal(p.data.dirty,false);assert.equal(p.data.saveStatus,'已保留恢复草稿');assert.equal(model.readJournals()[0].elements.at(-1).text,'写下这一刻的感想');p.onUnload();
 });
 test('failed protected and recovery writes offer an explicit editor exit without silently discarding changes',async()=>{
- let modal,exits=0;const p=editor({setStorageSync(){throw Error('quota');},showModal:o=>modal=o,navigateBack:()=>exits++});p.addText();const current=structuredClone(p.data.doc);p.back();await tick();assert.equal(exits,0);assert.equal(p.data.dirty,true);assert.equal(modal.confirmText,'继续编辑');modal.success({confirm:true});assert.equal(exits,0);assert.deepEqual(p.data.doc,current);modal.success({confirm:false});assert.equal(exits,1);p.onUnload();
+ let modal,exits=0;const p=editor({setStorageSync(){throw Error('quota');},showModal:o=>modal=o,navigateBack:()=>exits++});p.addText();const current=structuredClone(p.data.doc);p.back();await tick();assert.equal(exits,0);assert.equal(p.data.dirty,true);assert.equal(modal.confirmText,'继续编辑');modal.success({confirm:true});assert.equal(exits,0);assert.deepEqual(p.data.doc,current);const settled=modal;settled.success({confirm:false});assert.equal(exits,0);p.back();await tick();assert.notEqual(modal,settled);modal.success({confirm:false});assert.equal(exits,1);p.onUnload();
 });
 
 test('publication details open journal attachments in the shared reader and ordinary photos retain photo selection',()=>{

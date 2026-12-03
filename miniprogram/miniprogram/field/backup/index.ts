@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {readJournals} from '../../services/journal-model';
 import {readSavedPlaces} from '../../services/saved-places';
@@ -32,7 +33,7 @@ Page({
     }catch(e){if(!this._disposed&&!/cancel/i.test(String((e as {errMsg?:string})?.errMsg||'')))this.setData({error:explain(e),importInfo:null});}finally{if(!this._disposed)this.setData({picking:false});}
   },
   async restore(){if(this.data.working||!this._importPath||!this.data.importInfo)return;
-    try{const reply=await wx.showModal({title:'合并恢复这份备份？',content:'保留现有收藏和手帐。手帐ID冲突时新增恢复副本，不覆盖原件；全部照片校验成功后再保存。',confirmText:'合并恢复'});
+    try{const reply=await showAppModal({title:'合并恢复这份备份？',content:'保留现有收藏和手帐。手帐ID冲突时新增恢复副本，不覆盖原件；全部照片校验成功后再保存。',confirmText:'合并恢复'});
       if(reply.confirm&&!this._disposed)await this.performRestore();
     }catch(e){if(!this._disposed)this.setData({error:explain(e)});}
   },

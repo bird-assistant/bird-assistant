@@ -456,6 +456,18 @@
       "path": "miniprogram/calendar-art/assets/white-kingfisher.jpg",
       "bytes": 69800,
       "sha256": "ceac6a7ac84fb5af6dc2598a6bd3e75265d8b421b150db85d5eec56fd8d5a594"
+    },
+    {
+      "source": "companion-warbler.png.b64",
+      "path": "miniprogram/assets/companion/warbler.png",
+      "bytes": 5221,
+      "sha256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed"
+    },
+    {
+      "source": "hyde-park-autumn.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/hyde-park-autumn.jpg",
+      "bytes": 138816,
+      "sha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938"
     }
   ]
 }

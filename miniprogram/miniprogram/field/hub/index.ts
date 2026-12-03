@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {openFindBirds} from '../../services/find-birds-navigation';
 import {detailedPlace} from '../../services/place-names';
 import {BADGE_ART} from '../services/badge-art';
@@ -368,7 +369,7 @@ Page({
   chooseReplyDraft(event:Tap){
     const previous=this._replyPrevious;if(!previous)return;
     const restore=event.currentTarget.dataset.choice==='previous';
-    wx.showModal({title:restore?'恢复上次的回复草稿？':'使用当前文字替换旧草稿？',content:restore?'将替换当前页面中的回复文字和引用。':'将用当前页面的文字更新这篇帖子的本机回复草稿。',confirmText:restore?'恢复':'替换',success:reply=>{
+    showAppModal({title:restore?'恢复上次的回复草稿？':'使用当前文字替换旧草稿？',content:restore?'将替换当前页面中的回复文字和引用。':'将用当前页面的文字更新这篇帖子的本机回复草稿。',confirmText:restore?'恢复':'替换',success:reply=>{
       if(!reply.confirm||this._replyPrevious!==previous)return;this.setData({replyDraftBlocked:false,replyDraftError:''});this._replyPrevious=null;
       if(restore)this.setData({body:previous.body,replyImages:previous.images||[],replySpecies:previous.species,selectedSpecies:previous.speciesName,replyTarget:previous.parentId?{id:previous.parentId,name:previous.parentName}:null});this.replyEdited();this.storeReplyDraft();
     }});
@@ -543,12 +544,12 @@ Page({
     if(['like','bookmark'].includes(event.currentTarget.dataset.op)){await this.react(event);return;}
     if(this.data.busy||this._closed)return;const revision=sessionRevision(),current=()=>!this._closed&&revision===sessionRevision();const {op,id}=event.currentTarget.dataset;this.setData({busy:true,error:'',notice:''});
     try{
-      if(op==='withdraw'){if(!(await wx.showModal({title:'撤回发布？',content:'此渠道的内容和照片将从公开页面移除。'})).confirm)return;
+      if(op==='withdraw'){if(!(await showAppModal({title:'撤回发布？',content:'此渠道的内容和照片将从公开页面移除。'})).confirm)return;
         await api(community+'/publications/'+id,'DELETE');}
       if(op==='vote'||op==='resolve'){
         const candidate=this.data.record.poll.candidates.find((bird:{id:string})=>bird.id===id);
         if(!candidate)return;
-        if(op==='resolve'&&!(await wx.showModal({title:'采纳'+candidate.name+'？',content:'采纳后结束投票，所有鸟友都能在帖子里看到结果。',confirmText:'采纳'})).confirm)return;
+        if(op==='resolve'&&!(await showAppModal({title:'采纳'+candidate.name+'？',content:'采纳后结束投票，所有鸟友都能在帖子里看到结果。',confirmText:'采纳'})).confirm)return;
         const poll=await api(community+'/publications/'+this.data.id+'/identification/'+op,'PUT',{species:id});
         if(!current())return;
         if(poll?.result)patchForumPost(this.data.id,{poll,speciesTags:[{id:poll.result.id,name:poll.result.name}]});
@@ -572,7 +573,7 @@ Page({
       if(op==='adopt'){await api('/api/v2/observations/'+this.data.record.ownedSighting+'/adopt','POST',{reply:id});this.setData({notice:'已更新私人观察的鸟种。'});}
       if(op==='unbookmark'){await api(community+'/publications/'+id+'/reactions/bookmark','DELETE');}
       if(op==='block'||op==='unblock'){await api(community+'/blocks/'+this.data.id,op==='block'?'PUT':'DELETE');this.setData({notice:op==='block'?'已屏蔽':'已取消屏蔽'});}
-      if(op==='report'){const res=await wx.showModal({title:'举报内容',editable:true,placeholderText:'请填写举报原因'});if(!res.confirm||!res.content)return;
+      if(op==='report'){const res=await showAppModal({title:'举报内容',editable:true,placeholderText:'请填写举报原因'});if(!res.confirm||!res.content)return;
         await api(community+'/reports/'+id,'POST',{reason:res.content});this.setData({notice:'举报已受理'});}
       if(op==='source'&&this.data.record?.sourceUrl)await wx.setClipboardData({data:this.data.record.sourceUrl});
       if(current())await this.load();

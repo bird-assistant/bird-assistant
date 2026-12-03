@@ -1,3 +1,4 @@
+require('./helpers/app-dialog-host.cjs');
 const {test,afterEach}=require('node:test');
 const assert=require('node:assert/strict');
 const m=require('../.test-build/services/journal-model.js');

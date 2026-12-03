@@ -1,3 +1,4 @@
+import {showAppModal} from '../../services/app-dialogs';
 import {journalFirstPage} from '../../services/journal-book';
 import {watchAttention,refreshAttention,acknowledgePosts} from '../../services/notification-badges';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
@@ -128,7 +129,7 @@ Page({
   draftStep(event:WechatMiniprogram.TouchEvent){const index=this.data.draftIndex+Number(event.currentTarget.dataset.delta);if(index>=0&&index<this.data.draftRows.length)this.setData({draftIndex:index});},
   editDraft(e:WechatMiniprogram.TouchEvent){this.loadDraft(String(e.currentTarget.dataset.id));},
   resumeDraft(){if(this.data.latestDraftId)this.loadDraft(this.data.latestDraftId);},
-  async removeDraft(e:WechatMiniprogram.TouchEvent){const id=String(e.currentTarget.dataset.id);if(!id)return;wx.showModal({title:'删除这份草稿？',content:'只删除本机草稿，设备相册里的原照片会保留。',success:async reply=>{if(!reply.confirm)return;try{await deletePostDraft(id);if(this.data.draftId===id){clearTimeout(this._draftTimer);this._draftDirty=false;this.setData({draftId:'',title:'',body:'',attachments:[],image:'',writingPhotoIds:[],writingIncludeImage:false});}this.refreshDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
+  async removeDraft(e:WechatMiniprogram.TouchEvent){const id=String(e.currentTarget.dataset.id);if(!id)return;showAppModal({title:'删除这份草稿？',content:'只删除本机草稿，设备相册里的原照片会保留。',success:async reply=>{if(!reply.confirm)return;try{await deletePostDraft(id);if(this.data.draftId===id){clearTimeout(this._draftTimer);this._draftDirty=false;this.setData({draftId:'',title:'',body:'',attachments:[],image:'',writingPhotoIds:[],writingIncludeImage:false});}this.refreshDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
   clearWritingBrief(){this._writingJob?.cancel();this._writingJob=null;this._writingContext='';this._writingBrief=null;this.setData({writingBusy:false,writingSuggestion:null,writingSummary:'',writingError:''});},
   change(e:WechatMiniprogram.CustomEvent<{value:string}>){const key=String(e.currentTarget.dataset.key);if(['title','body'].includes(key)){this.setData({[key]:e.detail.value});this.clearWritingBrief();this.draftChanged();}},
   setImages(attachments:PostImage[],active?:string){

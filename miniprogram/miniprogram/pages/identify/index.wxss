@@ -237,3 +237,4 @@
 }
 .camera-overlay.ui-dark .shutter>view {background:#f7fff3}
 .camera-overlay.ui-dark .shutter.video-recording>view {background:#f18475}
+@import "../../styles/identify-evidence.wxss";

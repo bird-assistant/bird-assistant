@@ -1,3 +1,4 @@
+import {showAppActionSheet} from '../../services/app-dialogs';
 import {takeFindBirdIntent,FindBirdIntent} from '../../services/find-birds-navigation';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint} from '../../services/departure-origin';
@@ -327,7 +328,7 @@ Component({
       const focus=(place:ReturnType<typeof readSavedPlaces>[number])=>{if(this.data._visible)this.focusMap({...place,scale:this.data._zoom||this.data.scale,label:'收藏 · '+place.name,until:0});};
       if(places.length===1){focus(places[0]);return;}
       const page=places.slice(offset,offset+5),more=offset+5<places.length;
-      nativeEffect(fail=>wx.showActionSheet({itemList:[...page.map(place=>place.name),...(more?['更多收藏地点…']:[])],success:reply=>{if(reply.tapIndex<page.length)focus(page[reply.tapIndex]);else if(more)this.openSavedMarkers(places,offset+5);},fail}),'map-bookmark-menu');
+      nativeEffect(fail=>showAppActionSheet({itemList:[...page.map(place=>place.name),...(more?['更多收藏地点…']:[])],success:reply=>{if(reply.tapIndex<page.length)focus(page[reply.tapIndex]);else if(more)this.openSavedMarkers(places,offset+5);},fail}),'map-bookmark-menu');
     },
     marker(event:WechatMiniprogram.CustomEvent<{markerId:number|string}>){if(this.data.finderOpen){this.selectComponent('#bird-finder')?.selectMarker(Number(event.detail.markerId));return;}
       if(!this.data._visible||!this.data.nativeActive)return;

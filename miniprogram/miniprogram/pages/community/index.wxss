@@ -234,3 +234,6 @@
 .forum-message-dot{position:absolute;left:calc(50% + 4px);top:calc(50% - 12px);width:7px;height:7px;border-radius:50%;background:#d7524b;box-shadow:0 0 0 1.5px var(--ui-surface,#fffef9);pointer-events:none}
 
 .forum-messages{overflow:visible}.forum-message-dot{left:auto;right:2px;top:2px;z-index:3;width:8px;height:8px;box-shadow:0 0 0 2px var(--ui-surface,#fff)}
+
+/* The unread dot belongs to the 22px glyph plane, matching the tab bar. */
+.forum-messages{padding:0}.forum-message-icon{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px}.forum-message-icon .forum-message-dot{left:auto;right:-2px;top:0;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ui-surface,#fff)}

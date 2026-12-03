@@ -1,4 +1,4 @@
-import {expandFloatingNote,subscribeFloatingNote} from '../../services/floating-note';
+import {expandFloatingNote,subscribeFloatingNote,floatingNoteState,setFloatingNoteEnabled} from '../../services/floating-note';
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {blankFieldNote,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
@@ -10,11 +10,11 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(error:unknown)=>error instanceof Error?error.message:'保存未完成，请重试。';
 Page({
-  data:{...themeData(),split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'>&{when:string;excerpt:string;linked:string}>,
+  data:{...themeData(),floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'>&{when:string;excerpt:string;linked:string}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
-  _floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
-  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(this._visible&&this.data.screen==='list')this.reload();});},onShow(){bindTheme(this,true);this._visible=true;if(this.data.screen==='list')this.reload();},
+  _floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
+  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();this.syncFloating();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(!this._visible)return;const current=floatingNoteState();this.syncFloating();if(current.saved!==this._floatingSaved){this._floatingSaved=current.saved;if(this.data.screen==='list'&&current.saved==='已保存在随手记')this.reload();}});},onShow(){bindTheme(this,true);this._visible=true;this.syncFloating();if(this.data.screen==='list')this.reload();},
   onResize(){this.resizeWorkspace();},
   resizeWorkspace(){if(typeof wx.getWindowInfo!=='function')return;const info=wx.getWindowInfo(),header=layout(true).headerHeight;
     this.setData({...workspaceLayout(info.windowWidth,info.windowHeight,header),workspaceTop:header});},
@@ -33,7 +33,9 @@ Page({
   search(event:Input){this.setData({query:event.detail.value});this.reload();},
   tag(event:Tap){const tag=String(event.currentTarget.dataset.tag||'');this.setData({tag:this.data.tag===tag?'':tag});this.reload();},
   toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
-  floatNote(){expandFloatingNote(true);},
+  syncFloating(){const current=floatingNoteState();this.setData({floatingEnabled:current.enabled,floatingError:current.preferenceError});},
+  toggleFloating(){setFloatingNoteEnabled(!floatingNoteState().enabled);this.syncFloating();},
+  floatNote(){if(floatingNoteState().enabled)expandFloatingNote(true);},
   create(){if(!this.flush())return;this.setData({screen:'edit',trash:false,query:'',tag:'',note:blankFieldNote(),dirty:false,tagText:'',saved:'尚未填写',error:'',linkedName:'',linkOpen:false});if(this.data.split)this.reload();},
   open(event:Tap){if(this.data.note?.id===event.currentTarget.dataset.id)return;if(!this.flush())return;try{const note=readFieldNotes().find(n=>n.id===event.currentTarget.dataset.id);if(!note)return;
     this.setData({screen:'edit',note,tagText:note.tags.join('，'),saved:'已保存在本机',dirty:false,error:'',linkOpen:false,

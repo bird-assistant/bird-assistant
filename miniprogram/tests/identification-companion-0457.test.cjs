@@ -44,11 +44,11 @@ test('small tracking-box labels remain readable outside the box and inside the c
  assert.match(style,/max-width:190px/);const left=Number(/left:([\d.]+)/.exec(style)[1]);assert.ok(left>=12&&left+190<=378);
  assert.equal(trackLabel({x1:0,y1:0,x2:.1,y2:.1},1600,900,320,650),'display:none');
 });
-test('floating notes clamp to usable bounds and dock only on an edge or a deliberate horizontal swipe',()=>{
+test('floating notes clamp to usable bounds and dock only near a physical edge',()=>{
  const {placeNote,dockNote}=require('../.test-build/services/floating-note.js');const v={width:390,height:844,top:88,bottom:100};
  const p=placeNote(v,true,-100,1000);assert.equal(p.x,12);assert.ok(p.y+p.height<=744);
  assert.equal(dockNote(v,{x:40,y:150},{x:50,y:300},300),'');assert.equal(dockNote(v,{x:40,y:150},{x:-40,y:155},300),'left');
- assert.equal(dockNote(v,{x:40,y:150},{x:110,y:155},300),'right');
+ assert.equal(dockNote(v,{x:40,y:150},{x:110,y:155},300),'');
 });
 test('a floating-note quota failure keeps the text and permits retry into the existing history',()=>{
  const storage=new Map();let broken=true;global.wx={getStorageSync:k=>storage.get(k),setStorageSync(k,v){if(broken)throw Error('quota');storage.set(k,structuredClone(v));}};

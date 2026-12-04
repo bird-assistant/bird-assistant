@@ -1,4 +1,5 @@
 import {key} from './community';
+import {readProtectedData,commitProtectedData} from './protected-local-data';
 
 export const FIELD_NOTES_KEY='bird-assistant.field-notes.v1';
 export interface FieldNote {
@@ -12,22 +13,22 @@ export function noteTitle(body:string){const first=body.trim().split(/\r?\n/).fi
 const invalid=()=>new Error('本机笔记无法读取，原内容未覆盖。');
 const stamp=(v:unknown):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 function valid(note:any):note is FieldNote {
-  return note&&typeof note.id==='string'&&!!note.id&&typeof note.title==='string'&&note.title.length<=80
+  return note&&typeof note.id==='string'&&!!note.id&&note.id.length<=160&&typeof note.title==='string'&&note.title.length<=80
     &&typeof note.body==='string'&&note.body.length<=5000&&Array.isArray(note.tags)&&note.tags.length<=6
-    &&note.tags.every((t:unknown)=>typeof t==='string'&&t.length<=16)&&typeof note.observationId==='string'
+    &&note.tags.every((t:unknown)=>typeof t==='string'&&t.length<=16)&&typeof note.observationId==='string'&&note.observationId.length<=160
     &&(note.folderId===undefined||typeof note.folderId==='string'&&note.folderId.length<=160)
     &&(note.location===undefined||validNoteLocation(note.location))&&typeof note.pinned==='boolean'&&stamp(note.createdAt)&&stamp(note.updatedAt)
     &&(note.deletedAt===''||stamp(note.deletedAt))&&Number.isSafeInteger(note.revision)&&note.revision>0;
 }
 export function readFieldNotes():FieldNote[]{
-  const value=wx.getStorageSync(FIELD_NOTES_KEY);if(value===''||value==null)return [];
-  if(value.version!==1||!Array.isArray(value.items)||value.items.length>300||!value.items.every(valid)
-    ||new Set(value.items.map((n:FieldNote)=>n.id)).size!==value.items.length)throw invalid();
+  const value=readProtectedData('notes',validFieldNotes) as {version:number;items:FieldNote[]}|null|'';if(value===''||value==null)return [];
+  if(!validFieldNotes(value))throw invalid();
   return value.items.map((n:FieldNote)=>({...n,tags:n.tags.slice(),...(n.location?{location:{...n.location}}:{})}));
 }
+export function validFieldNotes(value:any):value is {version:1;items:FieldNote[]}{return !!value&&value.version===1&&Array.isArray(value.items)&&value.items.length<=300&&value.items.every(valid)&&new Set(value.items.map((n:FieldNote)=>n.id)).size===value.items.length;}
 export function noteTags(text:string){return Array.from(new Set(text.split(/[,，、\n]/).map(t=>t.trim()).filter(Boolean))).slice(0,6).map(t=>t.slice(0,16));}
 export function blankFieldNote():FieldNote {const time=new Date().toISOString();return {id:key(),title:'',body:'',tags:[],observationId:'',pinned:false,createdAt:time,updatedAt:time,deletedAt:'',revision:0};}
-function persist(items:FieldNote[]){wx.setStorageSync(FIELD_NOTES_KEY,{version:1,items});}
+function persist(items:FieldNote[]){commitProtectedData({notes:{version:1,items}});}
 /** Compare the edited note, then merge against a fresh store so another page's notes survive. */
 export function saveFieldNote(id:string,input:NoteInput,expectedRevision:number):FieldNote {
   if(!id||input.title.length>80||input.body.length>5000||input.tags.length>6)throw new Error('笔记超出长度限制。');

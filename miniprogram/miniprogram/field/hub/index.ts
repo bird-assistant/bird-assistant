@@ -4,7 +4,7 @@ import {openFindBirds} from '../../services/find-birds-navigation';
 import {detailedPlace} from '../../services/place-names';
 import {BADGE_ART} from '../services/badge-art';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {libraryIndicator,nextLibraryCover} from '../services/library-motion';
+import {libraryIndicator,nextLibraryCover,activeAtlasOrder,AtlasAnchor} from '../services/library-motion';
 import {speciesUnderlineStyle} from '../services/species-motion';
 import {easeSpeciesScroll,speciesScrollTarget} from '../services/species-motion';
 import {choosePhoto,persistImage} from '../../services/media';
@@ -56,7 +56,7 @@ Page({
   },
   _reactionTimers:{} as Partial<Record<'like'|'bookmark',ReturnType<typeof setTimeout>>>,
   stopReactionMotion(){for(const kind of ['like','bookmark'] as const)clearTimeout(this._reactionTimers[kind]);this._reactionTimers={};this.setData({reactionMotion:{like:'',bookmark:''}});},
-  _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasMeasured:0,_atlasRailTimer:0,_atlasShelfTimer:0,_atlasMeasureSequence:0,
+  _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasRailTimer:0,_atlasShelfTimer:0,_atlasMeasureSequence:0,_atlasAnchors:[] as AtlasAnchor[],_atlasScrollTop:0,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
   data:{...themeData(),atlasCover:'woodland',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
@@ -170,7 +170,7 @@ Page({
   mapChrome(){wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#ffffff',fail:()=>{}});},
   resizeChrome(){const title=this.data.screen==='record'&&this.data.record?(this.data.record.channel==='post'?'帖子详情':'观察详情'):names[this.data.screen]||'羽迹';this.setData({hubTitle:title,...(typeof wx.getWindowInfo==='function'?{hubHeaderHeight:layout(true).headerHeight,atlasRailHeight:Math.max(80,layout(true).height-16)}:{})});},
   chromeBack(){if(this.data.pollOpen){this.closePoll();return;}this.storeReplyDraft();wx.navigateBack({delta:1,fail:()=>wx.switchTab({url:'/pages/community/index'})});},
-  onResize(){this.resizeChrome();this.fitRecordPhoto();fitAdaptiveSheets(this);},
+  onResize(){this.resizeChrome();this.fitRecordPhoto();fitAdaptiveSheets(this);this.measureAtlasOrders();},
   fitRecordPhoto(){const size=this._photoSize;if(!size)return;const available=Math.max(0,Math.min(this.data.mapDetail?680:620,wx.getWindowInfo().windowWidth)-(this.data.mapDetail?40:32));this.setData({photoHeight:Math.max(60,Math.min(420,available*size.height/size.width)),photoWidth:Math.min(available,420*size.width/size.height)});},
   releaseRecordPhoto(){this._recordPhoto?.release?.();this._recordPhoto=undefined;},
   async loadRecordPhoto(){
@@ -210,30 +210,33 @@ Page({
   photoLoaded(event:WechatMiniprogram.CustomEvent<{width:number;height:number}>){
     const {width,height}=event.detail;if(width>0&&height>0){this._photoSize={width,height};this.setData({displayResolution:width+' × '+height+' px'});this.fitRecordPhoto();}
   },
-  settleAtlasMotion(){const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this.setData({atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
+  settleAtlasMotion(){if(this.data.screen!=='library')return;const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this.setData({atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
   randomizeAtlasCover(){this.setData({atlasCover:nextLibraryCover(this.data.atlasCover)});},
   stopAtlasMotion(){clearTimeout(this._atlasRailTimer);clearTimeout(this._atlasShelfTimer);this._atlasMeasureSequence++;},
   animateAtlasOrder(order:string){const to=this.data.atlas.index.findIndex(item=>item.id===order);if(to<0||order===this.data.atlasActive)return;const from=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive));clearTimeout(this._atlasRailTimer);this.setData({atlasActive:order,atlasRailStyle:libraryIndicator(from,to,true)});this._atlasRailTimer=setTimeout(()=>{if(!this._closed&&this.data.atlasActive===order)this.setData({atlasRailStyle:libraryIndicator(to,to,true,true)});},130);},
   selectAtlasOrder(event:Tap){
     const order=String(event.currentTarget.dataset.id);
     if(!this.data.atlas.index.some(item=>item.id===order))return;
-    this.animateAtlasOrder(order);const sequence=++this._atlasMeasureSequence;
-    wx.createSelectorQuery().in(this).select('#atlas-order-'+order).boundingClientRect().selectViewport().scrollOffset().exec(boxes=>{
-      if(sequence!==this._atlasMeasureSequence||this._closed||this.data.screen!=='library'||this.data.atlas.flat||this.data.atlasActive!==order||!boxes[0]||!boxes[1])return;
-      scrollPage({scrollTop:Math.max(0,boxes[1].scrollTop+boxes[0].top-this.data.hubHeaderHeight-10),duration:0});
-    });
+    this.animateAtlasOrder(order);
+    const scroll=()=>{const anchor=this._atlasAnchors.find((item:AtlasAnchor)=>item.id===order);if(anchor&&this.data.atlasActive===order&&!this._closed)scrollPage({scrollTop:Math.max(0,anchor.top-this.data.hubHeaderHeight-10),duration:0});};
+    if(this._atlasAnchors.length)scroll();else this.measureAtlasOrders(scroll);
   },
-  onPageScroll(){
-    if(this.data.screen!=='library'||this.data.atlas.flat||!this.data.atlas.index.length)return;
-    const stamp=Date.now();
-    if(stamp-this._atlasMeasured<100)return;
-    this._atlasMeasured=stamp;const sequence=++this._atlasMeasureSequence;
-    wx.createSelectorQuery().in(this).selectAll('.atlas-order').boundingClientRect(rectangles=>{
-      if(sequence!==this._atlasMeasureSequence||this._closed||this.data.atlas.flat||!Array.isArray(rectangles)||!rectangles.length)return;
-      const above=rectangles.filter(rect=>rect.top<=this.data.hubHeaderHeight+16);
-      const order=(above[above.length-1]||rectangles[0]).id.replace('atlas-order-','');
-      if(order!==this.data.atlasActive)this.animateAtlasOrder(order);
-    }).exec();
+  measureAtlasOrders(ready?:()=>void){
+    this._atlasAnchors=[];const sequence=++this._atlasMeasureSequence;
+    if(this.data.screen!=='library'||this.data.atlas.flat||!this.data.atlas.index.length||this._closed)return;
+    const measure=()=>{if(sequence!==this._atlasMeasureSequence||this._closed)return;
+      wx.createSelectorQuery().in(this).selectAll('.atlas-order').boundingClientRect().selectViewport().scrollOffset().exec(boxes=>{
+        if(sequence!==this._atlasMeasureSequence||this._closed||!Array.isArray(boxes[0])||!boxes[1])return;
+        const top=Number(boxes[1].scrollTop)||0;
+        this._atlasAnchors=boxes[0].map((rect:{id:string;top:number})=>({id:rect.id.replace('atlas-order-',''),top:rect.top+top}));this._atlasScrollTop=top;ready?.();
+      });
+    };if(wx.nextTick)wx.nextTick(measure);else measure();
+  },
+  onPageScroll(event:{scrollTop:number}){
+    if(this.data.screen!=='library'||this.data.atlas.flat)return;
+    this._atlasScrollTop=Number(event?.scrollTop)||0;
+    const order=activeAtlasOrder(this._atlasAnchors,this._atlasScrollTop,this.data.hubHeaderHeight);
+    if(order&&order!==this.data.atlasActive)this.animateAtlasOrder(order);
   },
   selectAtlasFamily(event:Tap){
     const id=String(event.currentTarget.dataset.id);
@@ -255,12 +258,13 @@ Page({
     this._atlasShelfTimer=setTimeout(()=>{if(!this._closed&&this.data.guideShelf===shelf)this.setData({atlasTabStyle:libraryIndicator(to,to,false,true)});},130);
   },
   projectGuide(){
+    clearTimeout(this._atlasRailTimer);this._atlasMeasureSequence++;
     let ids:string[]=[],guideLocalError='';
     try{const shelf=readGuideShelf();ids=(this.data.guideShelf==='recent'?shelf.recent:shelf.saved).map(bird=>bird.id);}
     catch(error){guideLocalError=message(error);}
     const atlas=atlasView(this._atlasBirds,this.data.guideShelf,ids,this.data.keyword,this._atlasFamily,this._atlasLimit);
     const atlasActive=atlas.index.some(item=>item.id===this.data.atlasActive)?this.data.atlasActive:atlas.index[0]?.id || '';
-    this.setData({guideLocalError,atlas,atlasActive,atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)});
+    this.setData({guideLocalError,atlas,atlasActive,atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)},()=>this.measureAtlasOrders());
   },
   bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));this.setData({guideBookmarked:active,guideLocalError:''});}catch(error){this.setData({guideLocalError:message(error)});}},
   projectExternal(){const result=externalExplore(this.data.items,this.data.externalSource,this.data.externalQuery,this.data.externalPhotos);this.setData({externalShown:result.shown,externalSources:result.sources,externalDays:result.days});},

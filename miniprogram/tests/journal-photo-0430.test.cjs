@@ -76,9 +76,9 @@ test('reading photo details leaves the saved document and export fingerprint unc
  await p.loadPhotoMetadata();assert.equal(model.journalFingerprint(p.data.doc),before);assert.equal(p.data.dirty,false);assert.equal(p.data.metadataRows.find(f=>f.key==='iso').value,'640');
  p.imageLoaded({currentTarget:{dataset:{id:image.id}},detail:{width:600,height:450}});assert.equal(model.journalFingerprint(p.data.doc),before);assert.equal(p.data.metadataRows.find(f=>f.key==='resolution').value,'600 × 450 px');
 });
-test('reply trees follow each parent, collapse beyond three visible levels, and handle cycles without dropping replies',()=>{
+test('reply trees follow each parent, start collapsed and cap indentation, and handle cycles without dropping replies',()=>{
  const replies=Array.from({length:9},(_,i)=>({id:'r'+i,parentId:i?'r'+(i-1):'',publicName:'Bird '+i,body:'Reply '+i,created:'2026-11-29T00:0'+i+':00Z'}));
- const groups=forumThreads(replies);assert.equal(groups.length,1);assert.deepEqual(groups[0].children.map(c=>c.depth),[1,2,3,4,5,6,7,8]);assert.equal(groups[0].hiddenCount,6);assert.equal(groups[0].children[2].previewVisible,false);assert.equal(groups[0].children[7].parentId,'r7');assert.equal(groups[0].children[7].indent,2);
+ const groups=forumThreads(replies);assert.equal(groups.length,1);assert.deepEqual(groups[0].children.map(c=>c.depth),[1,2,3,4,5,6,7,8]);assert.equal(groups[0].hiddenCount,8);assert.equal(groups[0].children[2].previewVisible,false);assert.equal(groups[0].children[7].parentId,'r7');assert.equal(groups[0].children[7].indent,2);
  const cycle=forumThreads([{id:'b',parentId:'a'},{id:'a',parentId:'b'},{id:'c',parentId:'b'},{id:'orphan',parentId:'missing'}]);assert.deepEqual(cycle.flatMap(g=>[g.root.id,...g.children.map(c=>c.id)]).sort(),['a','b','c','orphan']);
  const deep=forumThreads(Array.from({length:2000},(_,i)=>({id:String(i),parentId:i?String(i-1):''})));assert.equal(deep[0].children.length,1999);
 });

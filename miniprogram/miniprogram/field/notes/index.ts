@@ -5,7 +5,7 @@ import {nativeDeadline} from '../../services/native-deadline';
 import {openFloatingFieldNote,flushFloatingNote,forgetFloatingNote,refreshFloatingNote,expandFloatingNote,subscribeFloatingNote,floatingNoteState,setFloatingNoteEnabled} from '../../services/floating-note';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {blankFieldNote,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
+import {blankFieldNote,noteExcerpt,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
 import {beijingDateTime} from '../../services/observation-context';
 import {isSampleObservation,localRepository} from '../../services/repository';
 import {workspaceLayout} from '../../services/workspace-layout';
@@ -14,7 +14,7 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(error:unknown)=>error instanceof Error?error.message:'保存未完成，请重试。';
 Page({
-  data:{...themeData(),folders:[] as NoteFolder[],floatingId:'',folder:'',swipeId:'',sharing:false,locationBusy:false,floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'|'revision'>&{when:string;excerpt:string;linked:string;folderName:string;hasLocation:boolean}>,
+  data:{...themeData(),folders:[] as NoteFolder[],floatingId:'',folder:'',noteFolderLabel:'未分类',swipeId:'',sharing:false,locationBusy:false,floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'|'revision'>&{when:string;excerpt:string;linked:string;folderName:string;hasLocation:boolean}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',modifiedLabel:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
   _rowTouch:null as {id:string;x:number;y:number}|null,_locationToken:0,_floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
@@ -29,14 +29,14 @@ Page({
     try{const ignore=()=>{},result=enabled?wx.enableAlertBeforeUnload?.({message:'当前笔记尚未保存，请先重试或另存一份。',fail:ignore}):wx.disableAlertBeforeUnload?.({fail:ignore});(result as unknown as {catch?:(fn:()=>void)=>void}|undefined)?.catch?.(ignore);}catch{/* Unsupported hosts still retain the editor and its explicit save error. */}
   },
   reload(){try{
-    const items=readFieldNotes(),folders=readNoteFolders();this.setData({folders});let observations:Array<{id:string;name:string}>=[];
+    const items=readFieldNotes(),folders=readNoteFolders();this.setData({folders,noteFolderLabel:folders.find(f=>f.id===this.data.note?.folderId)?.name||'未分类'});let observations:Array<{id:string;name:string}>=[];
     try{observations=localRepository().list().filter(n=>!isSampleObservation(n)).map(n=>({id:n.id,name:n.birdName||'未标注鸟名'}));this.setData({observationError:''});}catch{this.setData({observationError:'本机观察列表暂不可用，笔记仍可独立读写。'});}
-    this.setData({observations,rows:findFieldNotes(items,this.data.query,this.data.tag,this.data.trash).filter(n=>!this.data.folder||(this.data.folder==='unfiled'?!folders.some(f=>f.id===n.folderId):n.folderId===this.data.folder)).map(n=>({id:n.id,revision:n.revision,folderName:folders.find(f=>f.id===n.folderId)?.name||'未分类',hasLocation:!!n.location,title:n.title,tags:n.tags,pinned:n.pinned,when:beijingDateTime(n.updatedAt),excerpt:n.body.trim().slice(0,110),linked:observations.find(o=>o.id===n.observationId)?.name||(n.observationId?'关联记录已移除':'')})),
+    this.setData({observations,rows:findFieldNotes(items,this.data.query,this.data.tag,this.data.trash).filter(n=>!this.data.folder||(this.data.folder==='unfiled'?!folders.some(f=>f.id===n.folderId):n.folderId===this.data.folder)).map(n=>({id:n.id,revision:n.revision,folderName:folders.find(f=>f.id===n.folderId)?.name||'未分类',hasLocation:!!n.location,title:n.title,tags:n.tags,pinned:n.pinned,when:beijingDateTime(n.updatedAt),excerpt:noteExcerpt(n.body),linked:observations.find(o=>o.id===n.observationId)?.name||(n.observationId?'关联记录已移除':'')})),
       tags:Array.from(new Set(items.filter(n=>!n.deletedAt).reduce<string[]>((tags,n)=>tags.concat(n.tags),[]))).sort(),count:items.filter(n=>!n.deletedAt).length,trashCount:items.filter(n=>n.deletedAt).length,error:''});
   }catch(error){this.setData({error:explain(error)});}},
   search(event:Input){this.setData({query:event.detail.value});this.reload();},
   tag(event:Tap){const tag=String(event.currentTarget.dataset.tag||'');this.setData({tag:this.data.tag===tag?'':tag});this.reload();},
-  toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,folder:'',swipeId:'',tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
+  toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,folder:'',noteFolderLabel:'未分类',swipeId:'',tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
   syncFloating(){const current=floatingNoteState();this.setData({floatingEnabled:current.enabled,floatingId:current.id,floatingError:current.preferenceError});},
   toggleFloating(){setFloatingNoteEnabled(!floatingNoteState().enabled);this.syncFloating();},
   floatNote(){if(floatingNoteState().enabled)expandFloatingNote(true);},
@@ -55,16 +55,18 @@ Page({
   }});},
   rowStart(event:Tap){const t=event.touches[0];if(t)this._rowTouch={id:String(event.currentTarget.dataset.id),x:t.clientX,y:t.clientY};},
   rowEnd(event:Tap){const t=event.changedTouches[0],start=this._rowTouch;this._rowTouch=null;if(!t||!start)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)this.setData({swipeId:dx<0?start.id:''});},
+  pinRow(event:Tap){void this.handleNoteAction(String(event.currentTarget.dataset.id),'pin');},
   rowOptions(event:Tap){const id=String(event.currentTarget.dataset.id);showAppActionSheet({title:'笔记操作',itemList:this.data.trash?['还原笔记']:['在浮窗继续写','分享笔记','移到文件夹','移入回收站'],success:r=>{void this.handleNoteAction(id,this.data.trash?'trash':['float','share','folder','trash'][r.tapIndex]);}});},
   floatCurrent(){if(!this.flush()||!this.data.note)return;this.useFloating(this.data.note.id);},
   useFloating(id:string){if(!this.flush())return;try{if(!openFloatingFieldNote(id)){this.syncFloating();this.setData({error:floatingNoteState().error||floatingNoteState().preferenceError||'当前笔记尚未保存，请先重试。'});return;}this.syncFloating();this.setData({screen:'list',note:null,dirty:false,swipeId:'',linkOpen:false});this.reload();}catch(error){this.setData({error:explain(error)});}},
   async rowAction(event:Tap){return this.handleNoteAction(String(event.currentTarget.dataset.id),String(event.currentTarget.dataset.action));},
   async handleNoteAction(id:string,action:string){if(!this.flush())return;if(action==='float'){this.useFloating(id);return;}let note:FieldNote|undefined;try{if(!flushFloatingNote()){this.setData({error:floatingNoteState().error});return;}note=readFieldNotes().find(n=>n.id===id);}catch(error){this.setData({error:explain(error)});return;}if(!note)return;
+    if(action==='pin'){try{saveFieldNote(note.id,{...note,pinned:!note.pinned},note.revision);refreshFloatingNote();this.reload();}catch(error){this.setData({error:explain(error)});}return;}
     if(action==='share'){this.shareNote(note);return;}if(action==='folder'){this.moveNote(note);return;}
     if(action==='trash')showAppModal({title:note.deletedAt?'还原这篇笔记？':'移入回收站？',content:'笔记可在回收站还原，关联观察原件保留。',confirmText:note.deletedAt?'还原':'移入',success:r=>{if(!r.confirm)return;try{trashFieldNote(note!.id,note!.revision,!!note!.deletedAt);if(!note!.deletedAt)forgetFloatingNote(note!.id);this.setData({swipeId:''});this.reload();}catch(error){this.setData({error:explain(error)});}}});
   },
   moveNote(note:FieldNote){const folders=readNoteFolders();showAppActionSheet({title:'移到文件夹',itemList:['未分类',...folders.map(f=>f.name),'新建文件夹'],success:r=>{if(r.tapIndex===folders.length+1){this.createFolder(note);return;}try{const saved=saveFieldNote(note.id,{...note,folderId:r.tapIndex===0?'':folders[r.tapIndex-1]?.id||''},note.revision);if(this.data.note?.id===note.id)this.setData({note:saved});this.setData({swipeId:''});this.reload();}catch(error){this.setData({error:explain(error)});}}});},
-  shareNote(note:FieldNote){showAppActionSheet({title:'分享这篇随手记',itemList:['鸟友讨论 · 先检查草稿','发给鸟友或群聊','保存分享图 · 用于微信/朋友圈','复制完整文字'],descriptions:['只带标题、正文与标签，不带位置或关联观察','选择收件人后确认发送','保存到相册后，从微信或其他应用发送','保留全部文字，位置不自动分享'],success:r=>{void this.shareChoice(note,r.tapIndex);}});},
+  shareNote(note:FieldNote){showAppActionSheet({title:'分享这篇随手记',icons:['chat','people','photo','copy'],itemList:['鸟友讨论 · 先检查草稿','发给鸟友或群聊','保存分享图 · 用于微信/朋友圈','复制完整文字'],descriptions:['只带标题、正文与标签，不带位置或关联观察','选择收件人后确认发送','保存到相册后，从微信或其他应用发送','保留全部文字，位置不自动分享'],success:r=>{void this.shareChoice(note,r.tapIndex);}});},
   async shareChoice(note:FieldNote,index:number){try{
     if(index===0){setCompose({title:note.title,body:note.body,photo:''});hub('publish','compose');}
     else if(index===1){queueNoteForward(note);wx.navigateTo({url:'/field/social/index?screen=forward&note=1',fail:()=>{clearNoteForward();this.setData({error:'分享页面暂未打开，笔记仍保留。'});}});}
@@ -74,9 +76,9 @@ Page({
   noteFolder(){if(this.data.note&&!this.data.note.deletedAt&&this.flush())this.moveNote(this.data.note);},
   async chooseLocation(){if(this.data.locationBusy||!this.data.note||this.data.note.deletedAt)return;const token=++this._locationToken,id=this.data.note.id;this.setData({locationBusy:true});try{const picked=await wx.chooseLocation({});if(token!==this._locationToken||this.data.note?.id!==id)return;this.setData({note:{...this.data.note,location:{name:String(picked.name||picked.address||'自选地点').slice(0,120),latitude:picked.latitude,longitude:picked.longitude}},dirty:true});this.flush();}catch(error){if(token===this._locationToken&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点未添加，原笔记仍保留。'});}finally{if(token===this._locationToken)this.setData({locationBusy:false});}},
   clearLocation(){if(!this.data.note||this.data.note.deletedAt)return;const note={...this.data.note};delete note.location;this.setData({note,dirty:true});this.flush();},
-  create(){if(!this.flush())return;this.setData({screen:'edit',trash:false,query:'',tag:'',note:{...blankFieldNote(),folderId:this.data.folder==='unfiled'?'':this.data.folder},dirty:false,modifiedLabel:'',tagText:'',saved:'尚未填写',error:'',linkedName:'',linkOpen:false});if(this.data.split)this.reload();},
+  create(){if(!this.flush())return;this.setData({screen:'edit',trash:false,query:'',tag:'',note:{...blankFieldNote(),folderId:this.data.folder==='unfiled'?'':this.data.folder},dirty:false,noteFolderLabel:this.data.folders.find(f=>f.id===this.data.folder)?.name||'未分类',modifiedLabel:'',tagText:'',saved:'尚未填写',error:'',linkedName:'',linkOpen:false});if(this.data.split)this.reload();},
   open(event:Tap){if(this.data.swipeId){this.setData({swipeId:''});return;}if(this.data.note?.id===event.currentTarget.dataset.id)return;if(!this.flush())return;try{const note=readFieldNotes().find(n=>n.id===event.currentTarget.dataset.id);if(!note)return;
-    this.setData({screen:'edit',note,modifiedLabel:beijingDateTime(note.updatedAt),tagText:note.tags.join('，'),saved:'已保存在本机',dirty:false,error:'',linkOpen:false,
+    this.setData({screen:'edit',note,noteFolderLabel:this.data.folders.find(f=>f.id===note.folderId)?.name||'未分类',modifiedLabel:beijingDateTime(note.updatedAt),tagText:note.tags.join('，'),saved:'已保存在本机',dirty:false,error:'',linkOpen:false,
       linkedName:this.data.observations.find(n=>n.id===note.observationId)?.name||(note.observationId?'关联记录已移除':'')});
   }catch(error){this.setData({error:explain(error)});}},
   input(event:Input){const field=String(event.currentTarget.dataset.field),note=this.data.note;if(!note||note.deletedAt)return;

@@ -1,1 +1,8 @@
-{"navigationBarTitleText":"阅读手帐","usingComponents":{"app-header":"/components/app-header/index","journal-page":"../page-view/index"}}
+{
+  "navigationBarTitleText": "阅读手帐",
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "journal-page": "../page-view/index",
+    "art-icon": "/components/art-icon/index"
+  }
+}

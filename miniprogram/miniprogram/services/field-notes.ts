@@ -7,6 +7,7 @@ export interface FieldNote {
 }
 export type NoteInput=Pick<FieldNote,'title'|'body'|'tags'|'observationId'|'pinned'|'folderId'|'location'>;
 export function validNoteLocation(value:any):boolean{return !!value&&typeof value.name==='string'&&value.name.length<=120&&Number.isFinite(value.latitude)&&Math.abs(value.latitude)<=90&&Number.isFinite(value.longitude)&&Math.abs(value.longitude)<=180;}
+export function noteExcerpt(body:string){const text=body.replace(/\r\n?/g,'\n').trim();return text.length>110?text.slice(0,110)+'…':text;}
 export function noteTitle(body:string){const first=body.trim().split(/\r?\n/).find(line=>line.trim())||'';return Array.from(first.trim()).slice(0,32).join('');}
 const invalid=()=>new Error('本机笔记无法读取，原内容未覆盖。');
 const stamp=(v:unknown):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v));

@@ -33,7 +33,7 @@ export class CameraBuffer {
     if(!(width>1&&height>1)||width*height>2*1024*1024||frame.data.byteLength!==width*height*4)return;
     try{
       const quality=frameQuality(frame.data,width,height);if(quality.score<=0)return;
-      const scale=Math.min(1,640/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+      const scale=Math.min(1,384/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
       this.canvas.width=w;this.canvas.height=h;const ctx=readbackContext(this.canvas),out=ctx.createImageData(w,h),source=new Uint8Array(frame.data);
       if(w===width&&h===height)out.data.set(source);
       else for(let y=0;y<h;y++)for(let x=0;x<w;x++){const src=(Math.floor(y*height/h)*width+Math.floor(x*width/w))*4,dest=(y*w+x)*4;out.data[dest]=source[src];out.data[dest+1]=source[src+1];out.data[dest+2]=source[src+2];out.data[dest+3]=255;}

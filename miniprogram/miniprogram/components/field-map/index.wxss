@@ -146,3 +146,8 @@
 .finder-obscured{display:none!important}
 
 .finding-mode .map-dock,.finding-mode .map-toolbar,.finding-mode .map-actions,.finding-mode .map-legend,.finding-mode .search-results{display:none}
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.calendar-symbol{display:flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border:0;border-radius:0;box-shadow:none;transform:none}.calendar-symbol::before,.calendar-symbol::after{display:none}
+.drawn-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.drawn-chevron::before,.drawn-chevron::after{display:none}
+.drawn-chevron{transform:rotate(-90deg)}

@@ -1,0 +1,14 @@
+{
+  "version": "0.4.61",
+  "node": "v24.22.3",
+  "privateTests": 919,
+  "teamTests": 919,
+  "wxml": 54,
+  "wxss": 64,
+  "nativeCompile": "not performed",
+  "nativePerformance": "not measured",
+  "nativeFreeze": "unresolved",
+  "realModelOutput": "not used in layout fixtures",
+  "experienceUpload": "not performed",
+  "sourceProjection": "Offline static only; browser access to local files unavailable. See README."
+}

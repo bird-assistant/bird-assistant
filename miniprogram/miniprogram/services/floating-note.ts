@@ -2,7 +2,7 @@ import {blankFieldNote,FieldNote,saveFieldNote,noteTitle,readFieldNotes} from '.
 const POSITION='bird-assistant.companion-position.v1';
 const ENABLED='bird-assistant.companion-enabled.v1';
 const SIZE='bird-assistant.companion-size.v1';
-export interface NoteViewport {width:number;height:number;top:number;bottom:number;keyboard?:number;}
+export interface NoteViewport {width:number;height:number;top:number;bottom:number;keyboard?:number;compactBottom?:number;}
 export interface NoteSize {width:number;height:number;}
 let preferredSize:NoteSize|null=null;
 type Side='left'|'right';
@@ -14,7 +14,7 @@ export function noteSizeLimits(view:NoteViewport){
   return {minWidth:Math.min(240,maxWidth),maxWidth,minHeight:Math.min(220,maxHeight),maxHeight};
 }
 export function noteBounds(view:NoteViewport,expanded:boolean,size:NoteSize|null=preferredSize){
-  const bottom=Math.max(view.bottom,view.keyboard||0),available=Math.max(0,view.height-bottom-view.top-28);
+  const bottom=Math.max(expanded?view.bottom:view.compactBottom??view.bottom,view.keyboard||0),available=Math.max(0,view.height-bottom-view.top-28);
   const limits=noteSizeLimits(view),width=expanded?Math.max(limits.minWidth,Math.min(size?.width||304,limits.maxWidth)):48,height=expanded?Math.max(limits.minHeight,Math.min(size?.height||324,available,limits.maxHeight)):48;
   return {width,height,minX:expanded?12:0,maxX:Math.max(0,view.width-width-(expanded?12:0)),minY:view.top+12,maxY:Math.max(view.top+12,view.height-bottom-height-16)};
 }

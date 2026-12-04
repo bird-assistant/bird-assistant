@@ -33,10 +33,10 @@ export function forumThreads(value:any[]):Array<{id:string;root:ReplyView;childr
   const siblings=new Map<string,ReplyView[]>();for(const row of replies.values()){const parent=parents.get(row.id)||'';if(!siblings.has(parent))siblings.set(parent,[]);siblings.get(parent)!.push(row);}
   for(const list of siblings.values())list.sort(compare);
   return (siblings.get('')||[]).map(root=>{
-    const children:ReplyView[]=[],stack=(siblings.get(root.id)||[]).map(row=>({row,depth:1})).reverse();let visible=0;
+    const children:ReplyView[]=[],stack=(siblings.get(root.id)||[]).map(row=>({row,depth:1})).reverse();
     while(stack.length){
       const {row,depth}=stack.pop()!;row.depth=depth;row.indent=Math.min(2,depth-1);row.replyToName=row.replyToName||replies.get(row.parentId)?.publicName||'';
-      row.previewVisible=row.status==='pending'||depth<3&&visible++<6;children.push(row);
+      row.previewVisible=false;children.push(row);
       const next=siblings.get(row.id)||[];for(let i=next.length-1;i>=0;i--)stack.push({row:next[i],depth:depth+1});
     }
     return {id:root.id,root,children,hiddenCount:children.filter(row=>!row.previewVisible).length};

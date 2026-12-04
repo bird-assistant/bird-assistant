@@ -6,3 +6,7 @@
 .ui-dark .photo-editor,.ui-dark.photo-editor{background:#1d3327;border-color:#354c3a}.ui-dark .details-toggle,.ui-dark.details-toggle,.ui-dark .details-title,.ui-dark.details-title,.ui-dark .details-file-title,.ui-dark.details-file-title{color:#dce8d2}.ui-dark .details-note,.ui-dark.details-note,.ui-dark .details-policy,.ui-dark.details-policy,.ui-dark .details-source,.ui-dark.details-source,.ui-dark .details-label,.ui-dark.details-label{color:var(--ui-muted,#adbf9e)}.ui-dark .details-input,.ui-dark.details-input{background:#172b20;border-color:#3a513e;color:#e1ecd7}.ui-dark .details-chevron,.ui-dark.details-chevron{border-color:#9ab88f}
 
 @import "../../styles/dark-controls.wxss";
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.details-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.details-chevron::before,.details-chevron::after{display:none}
+.details-chevron.opened{transform:rotate(180deg)}

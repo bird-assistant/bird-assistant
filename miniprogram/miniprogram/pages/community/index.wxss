@@ -240,3 +240,5 @@
 
 /* Explicit image box survives wrapper changes and native image defaults. */
 .forum-message-icon{flex:none;overflow:visible}.forum-chat-glyph{display:block;flex:none;width:20px;height:20px}.ui-dark .forum-chat-glyph{filter:brightness(0) invert(.9)}
+.forum-tools .new-post .write-symbol{display:flex;width:18px;height:18px;flex:none}.ui-dark .new-post{background:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .new-post .write-symbol,.new-post .write-symbol{filter:none}.write-symbol::before,.write-symbol::after{display:none}

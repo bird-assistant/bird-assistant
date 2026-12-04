@@ -20,5 +20,8 @@ export function notesFixture(kind,width,height,defaults,theme){
  Object.assign(overlay,{panelBodyHeight:Math.max(0,overlay.noteHeight-122),panelTextHeight:Math.max(64,overlay.noteHeight-174),resizeLimits:service.noteResizeLimits({width,height,top:68,bottom:90},overlay.x,overlay.y,overlay.noteWidth),sizeReset:0});
  if(kind==='notesOptions')overlay.dialog={id:1,kind:'sheet',title:'笔记操作',options:['在浮窗继续写','分享笔记','移到文件夹','移入回收站'],descriptions:[],thumbnails:[]};
  if(kind==='notesFolderMenu')overlay.dialog={id:1,kind:'sheet',title:'文件夹管理',options:['新建文件夹','湖边','路线'],descriptions:[],thumbnails:[]};
+ if(kind==='notesEdit')data.noteFolderLabel='湖边';
+ if(data.rows?.length&&kind!=='notesLongList'){data.rows[0].excerpt='两只水鸟慢慢游近。\n\n记下嘴与羽色，回去再核对。';data.rows[0].pinned=true;}
+ if(kind==='notesShare'&&overlay.dialog)overlay.dialog.icons=['chat','people','photo','copy'];
  return fixture;
 }

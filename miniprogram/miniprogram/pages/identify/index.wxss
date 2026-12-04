@@ -238,3 +238,7 @@
 .camera-overlay.ui-dark .shutter>view {background:#f7fff3}
 .camera-overlay.ui-dark .shutter.video-recording>view {background:#f18475}
 @import "../../styles/identify-evidence.wxss";
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.control-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:13px;height:13px;border:0;border-radius:0;box-shadow:none;transform:none}.control-chevron::before,.control-chevron::after{display:none}
+.control-chevron.control-chevron-down{transform:rotate(180deg)}

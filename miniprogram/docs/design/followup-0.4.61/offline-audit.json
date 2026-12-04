@@ -1,0 +1,9248 @@
+{
+  "version": "0.4.61",
+  "renderer": "WeasyPrint static source projection",
+  "nativeAcceptance": "pending",
+  "browserExecution": "not performed; local browser file access restricted",
+  "adaptations": [
+    "Native input values projected as text",
+    "Viewport CSS units and zero safe inset resolved",
+    "Generated raster brightness/invert filters precomputed"
+  ],
+  "limits": [
+    "No browser JavaScript, native components, native line-clamp, gestures, camera or model execution",
+    "Print pagination and font metrics can differ from native and browser rendering"
+  ],
+  "checked": 600,
+  "results": [
+    {
+      "theme": "light",
+      "kind": "accountEdit",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountEdit",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountEdit",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountEdit",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountLogin",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountLogin",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountLogin",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountLogin",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountPrivacy",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountPrivacy",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountPrivacy",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "accountPrivacy",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "birdLibrary",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdLibrary",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdLibrary",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdLibrary",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdSaved",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdSaved",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdSaved",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "birdSaved",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "blocked",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "blocked",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "blocked",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "blocked",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chat",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chat",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chat",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chat",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chatTools",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chatTools",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chatTools",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "chatTools",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "comparisonPage",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "comparisonPage",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "comparisonPage",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "comparisonPage",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "dailyQuiz",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "dailyQuiz",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "dailyQuiz",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "dailyQuiz",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "drafts",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 797.0,
+          "y": 112.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "drafts",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 659.0,
+          "y": 84.18,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "drafts",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 229.0,
+          "y": 100.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "drafts",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 299.0,
+          "y": 100.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "editorPhotoMetadata",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "editorPhotoMetadata",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "editorPhotoMetadata",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "editorPhotoMetadata",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderAI",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderAI",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderAI",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderAI",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderFilters",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderFilters",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderFilters",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderFilters",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderRecords",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderRecords",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderRecords",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "finderRecords",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "forum",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 191.39,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 192.74,
+          "y": 192.39,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 723.0,
+          "y": 124.13,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 543.16,
+          "y": 283.77,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 543.16,
+          "y": 531.98,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forum",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 595.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 688.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 612.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forum",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 145.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 238.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 162.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 120.33,
+          "y": 456.53,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forum",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 215.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 308.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 232.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 154.0,
+          "y": 402.79,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 154.0,
+          "y": 626.04,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forumDot",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 191.39,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 192.74,
+          "y": 192.39,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 575.16,
+          "y": 133.0,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forumDot",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 595.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 688.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forumDot",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 145.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 238.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 151.0,
+          "y": 266.15,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forumDot",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 215.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 308.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 186.0,
+          "y": 266.15,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forward",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 470.41,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 499.41,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 582.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 584.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 611.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 613.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 640.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 642.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 669.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 671.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 698.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 700.67,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forward",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "forward",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 284.0,
+          "y": 481.5,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 284.0,
+          "y": 510.5,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "forward",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 455.58,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 484.58,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 567.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 569.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 596.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 598.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 625.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 627.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 654.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 656.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 683.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 685.85,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "friends",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 802.0,
+          "y": 264.2,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 802.0,
+          "y": 341.2,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "friends",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 734.0,
+          "y": 261.89,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "friends",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 302.0,
+          "y": 377.92,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 302.0,
+          "y": 454.92,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "friends",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 344.0,
+          "y": 278.78,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 344.0,
+          "y": 355.78,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "friendsRequests",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "friendsRequests",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "friendsRequests",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "friendsRequests",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groupSettings",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groupSettings",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groupSettings",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groupSettings",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groups",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groups",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groups",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "groups",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "growth",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "growth",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "growth",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "growth",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyAudio",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyAudio",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyAudio",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 291.0,
+          "y": 452.95,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "identifyAudio",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 361.0,
+          "y": 452.95,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 340.0,
+          "y": 771.63,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "identifyFragments",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyFragments",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyFragments",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyFragments",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyImport",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyImport",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyImport",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyImport",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyLive",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyLive",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyLive",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyLive",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyReview",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyReview",
+      "width": 780,
+      "height": 360,
+      "printPages": 5,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyReview",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 426.16,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 291.0,
+          "y": 463.76,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "identifyReview",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 474.48,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 361.0,
+          "y": 512.08,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "identifyUnanalysed",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyUnanalysed",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "identifyUnanalysed",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 394.25,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "identifyUnanalysed",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 442.57,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "inbox",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inbox",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inbox",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inbox",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inboxActivity",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inboxActivity",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inboxActivity",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "inboxActivity",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "journalReader",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 327.0,
+          "y": 760.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "journalReader",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "journalReader",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 37.0,
+          "y": 548.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "journalReader",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 72.0,
+          "y": 824.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "journalReaderSecond",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 327.0,
+          "y": 760.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "journalReaderSecond",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "journalReaderSecond",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 37.0,
+          "y": 548.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "journalReaderSecond",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 72.0,
+          "y": 824.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryMotion",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryMotion",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryMotion",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryMotion",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryRailMotion",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryRailMotion",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryRailMotion",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "libraryRailMotion",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapIdle",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "mapIdle",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "mapIdle",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "mapIdle",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripAdvice",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 638.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 190.0,
+          "y": 452.4,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 582.5,
+          "y": 454.4,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 518.5,
+          "y": 607.01,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripAdvice",
+      "width": 780,
+      "height": 360,
+      "printPages": 5,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 578.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripAdvice",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 208.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 40.0,
+          "y": 477.12,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 222.5,
+          "y": 479.12,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripAdvice",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 278.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 40.0,
+          "y": 452.4,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 454.4,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 229.0,
+          "y": 607.01,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripSetup",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 170.0,
+          "y": 324.48,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.76,
+          "y": 385.67,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 184.0,
+          "y": 417.79,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.0,
+          "y": 420.29,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 184.0,
+          "y": 435.09,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.0,
+          "y": 437.59,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 170.0,
+          "y": 491.46,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 609.0,
+          "y": 493.46,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 716.0,
+          "y": 593.46,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripSetup",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 110.0,
+          "y": 324.48,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripSetup",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "mapTripSetup",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 20.0,
+          "y": 334.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.76,
+          "y": 406.65,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 438.77,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 441.27,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 456.07,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 458.57,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 20.0,
+          "y": 581.01,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 249.0,
+          "y": 583.01,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 356.0,
+          "y": 751.57,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesDragging",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesDragging",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesDragging",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -35.52,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesDragging",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesEdit",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesEdit",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesEdit",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesEdit",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesFolderMenu",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesFolderMenu",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesFolderMenu",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesFolderMenu",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesKeyboard",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 298.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesKeyboard",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 238.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 96.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesKeyboard",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 270.0,
+          "height": 220.8
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesKeyboard",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 43.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesLarge",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 190.0,
+          "y": 80.0,
+          "width": 494.0,
+          "height": 570.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesLarge",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 130.0,
+          "y": 80.0,
+          "width": 494.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesLarge",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 270.0,
+          "height": 358.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesLarge",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 340.0,
+          "height": 596.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesLeft",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLeft",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLeft",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLeft",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLongList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLongList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLongList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesLongList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesMagnet",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesMagnet",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesMagnet",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -76.96,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesMagnet",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesOff",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOff",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOff",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOff",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOpen",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesOpen",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesOpen",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesOpen",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesOptions",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOptions",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOptions",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesOptions",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileCalendar",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileCalendar",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileCalendar",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 198.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileCalendar",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 233.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileNotifications",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileNotifications",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileNotifications",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 198.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesProfileNotifications",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 233.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesRight",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesRight",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesRight",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesRight",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSaveError",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSaveError",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSaveError",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSaveError",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesShare",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesShare",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesShare",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesShare",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSmall",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 330.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSmall",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 270.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSmall",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 40.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSmall",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 75.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesSquare",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSquare",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSquare",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSquare",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSwipe",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSwipe",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSwipe",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesSwipe",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashEmpty",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashEmpty",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashEmpty",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashEmpty",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesTrashList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "notesUntitled",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesUntitled",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesUntitled",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "notesUntitled",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarOther",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarOther",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarOther",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarOther",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarSigned",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarSigned",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarSigned",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCalendarSigned",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCollection",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCollection",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 735.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 735.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCollection",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalCollection",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalDetail",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalDetail",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalDetail",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalDetail",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalGuest",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalGuest",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalGuest",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 412.73,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalGuest",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 447.73,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalHistory",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 502.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalHistory",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalHistory",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalHistory",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 502.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalHome",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalHome",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalHome",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalHome",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalPlaces",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 820.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 820.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalPlaces",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 700.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 700.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalPlaces",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 311.8,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 240.0,
+          "y": 313.8,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 383.8,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 240.0,
+          "y": 385.8,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalPlaces",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 310.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 310.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalSettings",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 740.02,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalSettings",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 731.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalSettings",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalSettings",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 765.34,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 798.34,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "personalStudio",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalStudio",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalStudio",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "personalStudio",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "singleSighting",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "singleSighting",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "singleSighting",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "singleSighting",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPost",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPost",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPost",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPost",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPostExpanded",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPostExpanded",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPostExpanded",
+      "width": 320,
+      "height": 568,
+      "printPages": 5,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "threadedPostExpanded",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "accountEdit",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountEdit",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountEdit",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountEdit",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountLogin",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountLogin",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountLogin",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountLogin",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountPrivacy",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountPrivacy",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountPrivacy",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "accountPrivacy",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "birdLibrary",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdLibrary",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdLibrary",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdLibrary",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdSaved",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdSaved",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdSaved",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "birdSaved",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "blocked",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "blocked",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "blocked",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "blocked",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chat",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chat",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chat",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chat",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chatTools",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chatTools",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chatTools",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "chatTools",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "comparisonPage",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "comparisonPage",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "comparisonPage",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "comparisonPage",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "dailyQuiz",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "dailyQuiz",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "dailyQuiz",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "dailyQuiz",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "drafts",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 797.0,
+          "y": 112.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "drafts",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 659.0,
+          "y": 84.18,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "drafts",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 229.0,
+          "y": 100.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "drafts",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-accent",
+          "x": 299.0,
+          "y": 100.28,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "editorPhotoMetadata",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "editorPhotoMetadata",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "editorPhotoMetadata",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "editorPhotoMetadata",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderAI",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderAI",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderAI",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderAI",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderFilters",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderFilters",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderFilters",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderFilters",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderRecords",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderRecords",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderRecords",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "finderRecords",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "forum",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 191.39,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 192.74,
+          "y": 192.39,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 723.0,
+          "y": 124.13,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 543.16,
+          "y": 283.77,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 543.16,
+          "y": 531.98,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forum",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 595.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 688.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 612.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forum",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 145.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 238.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 162.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 120.33,
+          "y": 456.53,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forum",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 215.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 308.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 232.0,
+          "y": 250.28,
+          "width": 22.0,
+          "height": 22.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 154.0,
+          "y": 402.79,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 154.0,
+          "y": 626.04,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forumDot",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 191.39,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 192.74,
+          "y": 192.39,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 575.16,
+          "y": 133.0,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forumDot",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 595.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 688.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forumDot",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 145.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 238.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 151.0,
+          "y": 266.15,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forumDot",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 215.0,
+          "y": 108.08,
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "class": "art-frame art-accent",
+          "x": 308.7,
+          "y": 109.08,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 186.0,
+          "y": 266.15,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forward",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 470.41,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 499.41,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 582.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 584.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 611.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 613.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 640.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 642.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 669.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 671.67,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 74.0,
+          "y": 698.67,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 812.0,
+          "y": 700.67,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forward",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "forward",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 284.0,
+          "y": 481.5,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 284.0,
+          "y": 510.5,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "forward",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 455.58,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 484.58,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 567.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 569.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 596.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 598.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 625.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 627.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 654.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 656.85,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 22.0,
+          "y": 683.85,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 354.0,
+          "y": 685.85,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "friends",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 802.0,
+          "y": 264.2,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 802.0,
+          "y": 341.2,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "friends",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 734.0,
+          "y": 261.89,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "friends",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 302.0,
+          "y": 377.92,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 302.0,
+          "y": 454.92,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "friends",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 344.0,
+          "y": 278.78,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 344.0,
+          "y": 355.78,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "friendsRequests",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "friendsRequests",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "friendsRequests",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "friendsRequests",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groupSettings",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groupSettings",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groupSettings",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groupSettings",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groups",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groups",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groups",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "groups",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "growth",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "growth",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "growth",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "growth",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyAudio",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyAudio",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyAudio",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 291.0,
+          "y": 452.95,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyAudio",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 361.0,
+          "y": 452.95,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 340.0,
+          "y": 771.63,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyFragments",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyFragments",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyFragments",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyFragments",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyImport",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyImport",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyImport",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyImport",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyLive",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyLive",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyLive",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyLive",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyReview",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyReview",
+      "width": 780,
+      "height": 360,
+      "printPages": 5,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyReview",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 426.16,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 291.0,
+          "y": 463.76,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyReview",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 474.48,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 361.0,
+          "y": 512.08,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyUnanalysed",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyUnanalysed",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyUnanalysed",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 394.25,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "identifyUnanalysed",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 442.57,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "inbox",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inbox",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inbox",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inbox",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inboxActivity",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inboxActivity",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inboxActivity",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "inboxActivity",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReader",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 327.0,
+          "y": 760.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReader",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReader",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 37.0,
+          "y": 548.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReader",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 72.0,
+          "y": 824.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReaderSecond",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 327.0,
+          "y": 760.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReaderSecond",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReaderSecond",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 37.0,
+          "y": 548.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "journalReaderSecond",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 72.0,
+          "y": 824.4,
+          "width": 15.0,
+          "height": 15.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryMotion",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryMotion",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryMotion",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryMotion",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryRailMotion",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 169.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 160.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 651.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 689.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryRailMotion",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 109.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 100.0,
+          "y": 292.0,
+          "width": 190.67,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryRailMotion",
+      "width": 320,
+      "height": 568,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 90.67,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 211.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 249.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "libraryRailMotion",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 29.0,
+          "y": 238.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "atlas-tab-indicator",
+          "x": 20.0,
+          "y": 292.0,
+          "width": 114.0,
+          "height": 0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 439.52,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 576.42,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 690.31,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 281.0,
+          "y": 804.2,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "atlas-rail-indicator",
+          "x": 319.0,
+          "y": 341.0,
+          "width": 54.0,
+          "height": 38.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapIdle",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "mapIdle",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "mapIdle",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "mapIdle",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripAdvice",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 638.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 190.0,
+          "y": 452.4,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 582.5,
+          "y": 454.4,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 518.5,
+          "y": 607.01,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripAdvice",
+      "width": 780,
+      "height": 360,
+      "printPages": 5,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 578.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripAdvice",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 208.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 40.0,
+          "y": 477.12,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 222.5,
+          "y": 479.12,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripAdvice",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 278.0,
+          "y": 120.78,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 40.0,
+          "y": 452.4,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 454.4,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 229.0,
+          "y": 607.01,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripSetup",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 170.0,
+          "y": 324.48,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.76,
+          "y": 385.67,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 184.0,
+          "y": 417.79,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.0,
+          "y": 420.29,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 184.0,
+          "y": 435.09,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 701.0,
+          "y": 437.59,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 170.0,
+          "y": 491.46,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 609.0,
+          "y": 493.46,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 716.0,
+          "y": 593.46,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripSetup",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 110.0,
+          "y": 324.48,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripSetup",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "mapTripSetup",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 20.0,
+          "y": 334.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.76,
+          "y": 406.65,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 438.77,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 441.27,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 34.0,
+          "y": 456.07,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 458.57,
+          "width": 13.0,
+          "height": 13.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 20.0,
+          "y": 581.01,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 249.0,
+          "y": 583.01,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 356.0,
+          "y": 751.57,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesDragging",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesDragging",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesDragging",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -35.52,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesDragging",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -36.48,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesEdit",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesEdit",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesEdit",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesEdit",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesFolderMenu",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesFolderMenu",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesFolderMenu",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesFolderMenu",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesKeyboard",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 298.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesKeyboard",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 238.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 96.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesKeyboard",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 270.0,
+          "height": 220.8
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesKeyboard",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 43.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLarge",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 190.0,
+          "y": 80.0,
+          "width": 494.0,
+          "height": 570.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLarge",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 130.0,
+          "y": 80.0,
+          "width": 494.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLarge",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 270.0,
+          "height": 358.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLarge",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 80.0,
+          "width": 340.0,
+          "height": 596.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLeft",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLeft",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLeft",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLeft",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLongList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLongList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLongList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesLongList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesMagnet",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesMagnet",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesMagnet",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -76.96,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesMagnet",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": -79.04,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOff",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOff",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOff",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOff",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOpen",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOpen",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOpen",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOpen",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOptions",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOptions",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOptions",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesOptions",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileCalendar",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileCalendar",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileCalendar",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 198.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileCalendar",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 233.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileNotifications",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileNotifications",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileNotifications",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 198.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesProfileNotifications",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 233.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesRight",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesRight",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesRight",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesRight",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSaveError",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSaveError",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSaveError",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSaveError",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesShare",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesShare",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesShare",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesShare",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSmall",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 330.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSmall",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 270.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSmall",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 40.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSmall",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 75.0,
+          "y": 80.0,
+          "width": 214.0,
+          "height": 196.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSquare",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSquare",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSquare",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSquare",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSwipe",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSwipe",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSwipe",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesSwipe",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashEmpty",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashEmpty",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashEmpty",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashEmpty",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashList",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashList",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashList",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesTrashList",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "notesUntitled",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 343.0,
+          "y": 228.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesUntitled",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 277.0,
+          "y": 80.0,
+          "width": 278.0,
+          "height": 150.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesUntitled",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 12.0,
+          "y": 122.0,
+          "width": 270.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "notesUntitled",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "companion companion-open ",
+          "x": 62.5,
+          "y": 260.0,
+          "width": 278.0,
+          "height": 300.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarOther",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarOther",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarOther",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarOther",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarSigned",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarSigned",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarSigned",
+      "width": 320,
+      "height": 568,
+      "printPages": 6,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCalendarSigned",
+      "width": 390,
+      "height": 844,
+      "printPages": 4,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCollection",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCollection",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 735.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 735.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCollection",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalCollection",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalDetail",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalDetail",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalDetail",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalDetail",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalGuest",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalGuest",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalGuest",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 412.73,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalGuest",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 447.73,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHistory",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 855.0,
+          "y": 502.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHistory",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHistory",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 275.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHistory",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 227.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 282.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 337.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 392.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 447.3,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 345.0,
+          "y": 502.3,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHome",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHome",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHome",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 191.5,
+          "y": 471.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalHome",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 226.5,
+          "y": 506.71,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalPlaces",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 820.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 820.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalPlaces",
+      "width": 780,
+      "height": 360,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 700.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 700.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalPlaces",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 311.8,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 240.0,
+          "y": 313.8,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 383.8,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 240.0,
+          "y": 385.8,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalPlaces",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 202.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 310.0,
+          "y": 204.76,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 26.0,
+          "y": 274.76,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 310.0,
+          "y": 276.76,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalSettings",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 851.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 740.02,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalSettings",
+      "width": 780,
+      "height": 360,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 731.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalSettings",
+      "width": 320,
+      "height": 568,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 271.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalSettings",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 310.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 343.97,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 341.0,
+          "y": 468.04,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 765.34,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 42.0,
+          "y": 798.34,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "personalStudio",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalStudio",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalStudio",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "personalStudio",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "singleSighting",
+      "width": 900,
+      "height": 780,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "singleSighting",
+      "width": 780,
+      "height": 360,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "singleSighting",
+      "width": 320,
+      "height": 568,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "singleSighting",
+      "width": 390,
+      "height": 844,
+      "printPages": 1,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPost",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPost",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPost",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPost",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPostExpanded",
+      "width": 900,
+      "height": 780,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPostExpanded",
+      "width": 780,
+      "height": 360,
+      "printPages": 6,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPostExpanded",
+      "width": 320,
+      "height": 568,
+      "printPages": 5,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "threadedPostExpanded",
+      "width": 390,
+      "height": 844,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "origin": "User-attached generated transparent icon family from the interrupted Release Update and Render Check conversation. Reused artwork, no new generation claimed.",
+  "sourceFile": "image(20261204-022822).webp",
+  "sourceSha256": "4c22330cf865ce945e3b07c58f81459f7780f262598056527f9ab5d0422da0df",
+  "transport": "design/bundled-art/field-tools.png.b64",
+  "runtime": "miniprogram/assets/companion/field-tools.png",
+  "sha256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a",
+  "bytes": 22821,
+  "processing": "50% downsample, 96-color transparent PNG transport. No artwork geometry or semantics changed.",
+  "icons": [
+    "pin",
+    "chevron",
+    "forward",
+    "chat",
+    "people",
+    "photo",
+    "copy",
+    "download",
+    "calendar",
+    "filter",
+    "vote",
+    "link",
+    "location",
+    "clock",
+    "search",
+    "camera"
+  ]
+}

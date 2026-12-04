@@ -474,6 +474,12 @@
       "path": "miniprogram/assets/companion/notes-tools.png",
       "bytes": 9769,
       "sha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a"
+    },
+    {
+      "source": "field-tools.png.b64",
+      "path": "miniprogram/assets/companion/field-tools.png",
+      "bytes": 22821,
+      "sha256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a"
     }
   ]
 }

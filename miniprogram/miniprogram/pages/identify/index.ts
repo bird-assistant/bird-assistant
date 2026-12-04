@@ -639,14 +639,14 @@ Page({
   startVideo(){
     if(this._unloaded||!this._visible||this.data.view!=='live'||!this.data.cameraReady||this.data.demo||this.data.recording||this.data.busy||this._recordPending)return;
     this.stopCaptureBuffer();this.stopVision();const generation=this._captureGeneration;this._recordPending=true;this.setData({busy:true});
-    this._camera?.startRecord({timeoutCallback:r=>{
+    this._camera?.startRecord({timeout:10,timeoutCallback:r=>{
       if(generation!==this._captureGeneration||!this._visible||this._unloaded)return;
       this._recordPending=false;clearInterval(this._recordTimer);this.setData({recording:false,busy:false});
       if(r.tempVideoPath){const a=this.addEvidence(r.tempVideoPath,'video','camera');this.saveAlbum(a);}
     },success:()=>{
       if(generation!==this._captureGeneration||!this._visible||this._unloaded){try{this._camera?.stopRecord({success:()=>{},fail:()=>{}});}catch{}return;}
       this._recordPending=false;this.setData({recording:true,busy:false,recordSeconds:0});if(!this._holding){this.stopVideo();return;}
-      this._recordTimer=setInterval(()=>{if(this._visible&&!this._unloaded)this.setData({recordSeconds:this.data.recordSeconds+1});},1000);
+      this._recordTimer=setInterval(()=>{if(this._visible&&!this._unloaded){const seconds=this.data.recordSeconds+1;this.setData({recordSeconds:Math.min(10,seconds)});if(seconds>=10)this.stopVideo();}},1000);
     },fail:e=>{if(generation===this._captureGeneration&&this._visible&&!this._unloaded){this._recordPending=false;this.setData({busy:false,error:errorText(e)});}}});
   },
   stopVideo(){

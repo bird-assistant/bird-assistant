@@ -2,7 +2,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint,departureAccuracy} from '../../services/departure-origin';
 import {nearbyWatch,watchNearby,unwatchNearby,replaceNearbyWatch,nearbyEvidence,departureScene,WatchBird} from '../services/nearby-watch';
-import {approximateRegion} from '../../services/region-label';
+import {departureRegionLabel,chosenPlace} from '../../services/region-label';
 import {readMapView} from '../../services/map-view';
 import {navigate,scrollPage} from '../../services/navigation';
 import {api,hub,key,openMap,sessionRevision,sessionState} from '../../services/community';
@@ -40,7 +40,7 @@ Page({
       const bird={id:options.species,name:decodeURIComponent(options.label||options.species)};
       selected=options.nearby==='1'?watchNearby(bird):replaceNearbyWatch([bird]);
     }
-    this.setData({point,locationAccuracy:null,place:point?(options.place?decodeURIComponent(options.place):'当前地图中心'):'还未选择起点',regionLabel:approximateRegion(point),today,lastDay:beijingDate(new Date(now+6*day).toISOString()),
+    this.setData({point,locationAccuracy:null,place:point?(options.place?decodeURIComponent(options.place):'当前地图中心'):'还未选择起点',regionLabel:departureRegionLabel(point,options.place?decodeURIComponent(options.place):''),today,lastDay:beijingDate(new Date(now+6*day).toISOString()),
       date:nextHour>17?beijingDate(new Date(now+day).toISOString()):today,hour:nextHour>17?7:Math.max(6,nextHour),
       ...targetFields(selected),scene:departureScene(nextHour>17?7:Math.max(6,nextHour)),nearbyOpen:options.nearby==='1'});
     if(this.data.nearbyOpen)void this.loadNearby();
@@ -83,7 +83,7 @@ Page({
   async openHistory(event:Tap){const version=++this._version,revision=sessionRevision();try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const row=readTripHistory(owner).find(item=>item.id===event.currentTarget.dataset.id);if(!row)return;this._conversation=row;const last=row.turns[row.turns.length-1];this.onLoad({});this._conversation=row;const answer=presentTrip(last.plan),expired=Date.now()-Date.parse(last.saved)>=3600000;
     const stored=row.conditions;
     const selected=replaceNearbyWatch(stored.watchBirds??(stored.species?[{id:stored.species,name:stored.speciesLabel}]:[]));
-    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:approximateRegion(stored.point),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
+    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:departureRegionLabel(stored.point,stored.place),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
     wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
   showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)scrollPage({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
@@ -91,11 +91,11 @@ Page({
   setPoint(point:Point,place:string){
     const origin=departurePoint(point);
     if(!origin){this.setData({error:'未取得有效位置，请重新定位或在地图选点。'});return;}
-    this.changed();this.setData({point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:approximateRegion(origin)});if(this.data.nearbyOpen)void this.loadNearby();
+    this.changed();this.setData({point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:departureRegionLabel(origin,place)});if(this.data.nearbyOpen)void this.loadNearby();
   },
   async locate(){try{const point=await wx.getLocation({type:'gcj02'});this.setPoint(point,'我的位置附近');}
     catch{this.setData({error:'未取得定位，可以使用地图中心或手动选点。'});}},
-  pick(){navigate({url:'/field/picker/index',events:{point:(point:Point&{name?:string;address?:string})=>this.setPoint(point,point.address||point.name||'手动选择的区域')}});},
+  pick(){navigate({url:'/field/picker/index',events:{point:(point:Point&{name?:string;address?:string})=>this.setPoint(point,chosenPlace(point))}});},
   openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.setData({filterMaxBody:270,calendarOpen:false,filterOpen:true,filterField:field,filterTitle:'选择出发区域',filterOptions:['使用我的位置','在地图选点'],filterSelected:-1});return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},
   closeCondition(){this.setData({filterOpen:false,calendarOpen:false});},
   chooseCondition(event:WechatMiniprogram.CustomEvent<{value:number}>){if(this.data.filterField==='origin'){this.closeCondition();if(event.detail.value===0)void this.locate();else if(event.detail.value===1)this.pick();return;}this.filters({currentTarget:{dataset:{field:this.data.filterField}},detail:{value:String(event.detail.value)}} as unknown as Input);this.closeCondition();},

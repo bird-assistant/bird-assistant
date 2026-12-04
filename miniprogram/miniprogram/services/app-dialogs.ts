@@ -2,9 +2,9 @@ import {faultSummary} from './diagnostics';
 /** App-owned choices and confirmations are rendered by the visible page, never by a native sheet. */
 export interface AppDialog {
   id:number;kind:'modal'|'sheet';title:string;content:string;options:string[];
-  editable:boolean;value:string;placeholder:string;confirmText:string;cancelText:string;showCancel:boolean;danger:boolean;thumbnails:string[];descriptions:string[];
+  editable:boolean;value:string;placeholder:string;confirmText:string;cancelText:string;showCancel:boolean;danger:boolean;thumbnails:string[];descriptions:string[];icons:string[];
 }
-type SheetOptions=WechatMiniprogram.ShowActionSheetOption&{title?:string;content?:string;thumbnails?:string[];descriptions?:string[]};
+type SheetOptions=WechatMiniprogram.ShowActionSheetOption&{title?:string;content?:string;thumbnails?:string[];descriptions?:string[];icons?:string[]};
 type Host={render:(dialog:AppDialog|null)=>void};
 type Pending={host:Host;dialog:AppDialog;finish:(value:number|string|null,hidden:boolean)=>void};
 let active:Host|undefined,current:Pending|undefined,sequence=0;
@@ -19,7 +19,7 @@ export function bindAppDialogs(render:Host['render']){
 function dialog(kind:AppDialog['kind'],options:WechatMiniprogram.ShowModalOption|SheetOptions):AppDialog{
   const modal=options as WechatMiniprogram.ShowModalOption;
   const sheet=options as SheetOptions;
-  return {id:++sequence,kind,title:modal.title||'请选择',content:modal.content||'',options:[...(sheet.itemList||[])],thumbnails:sheet.thumbnails||[],descriptions:sheet.descriptions||[],editable:!!modal.editable,value:modal.editable?modal.content||'':'',placeholder:modal.placeholderText||'',confirmText:modal.confirmText||'确定',cancelText:modal.cancelText||'取消',showCancel:modal.showCancel!==false,danger:!!modal.confirmColor&&/^#(?:a|b|c|d|e|f)/i.test(modal.confirmColor)};
+  return {id:++sequence,kind,title:modal.title||'请选择',content:modal.content||'',options:[...(sheet.itemList||[])],thumbnails:sheet.thumbnails||[],descriptions:sheet.descriptions||[],icons:sheet.icons||[],editable:!!modal.editable,value:modal.editable?modal.content||'':'',placeholder:modal.placeholderText||'',confirmText:modal.confirmText||'确定',cancelText:modal.cancelText||'取消',showCancel:modal.showCancel!==false,danger:!!modal.confirmColor&&/^#(?:a|b|c|d|e|f)/i.test(modal.confirmColor)};
 }
 function submit(value:AppDialog,finish:Pending['finish']){if(!active){finish(null,true);return;}queue.push({host:active,dialog:value,finish});next();}
 export function showAppModal(options:WechatMiniprogram.ShowModalOption):Promise<WechatMiniprogram.ShowModalSuccessCallbackResult>{

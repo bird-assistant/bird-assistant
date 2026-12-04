@@ -51,3 +51,7 @@
 .finder-source{display:block;margin:5px 0 0;padding:4px 0;min-height:24px;border:0;background:transparent;text-align:left;color:var(--ui-accent,#285b49);font-size:10px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
 @media(max-height:430px){.finder-top{position:absolute;top:10px;left:10px;width:44%;padding:9px}.finder-bottom{position:absolute;right:10px;top:10px;bottom:34px;width:48%;max-height:none;padding:9px}.finder-distance-note{display:none}.finder-title{font-size:15px}.finder-mode{font-size:10px;padding:4px}.finder-origin{max-width:35%;padding:4px}.finder-location-icon{display:none}.finder-filter{padding:4px 7px}.finder-filter-body{left:8px;right:8px;top:44px}.finder-results{max-height:none!important}.finder-footnote{font-size:8px}}
 @media(max-height:430px){.finder-top{max-height:calc(var(--finder-height,196px) - 20px);overflow-y:auto}.finder-filter-body{position:relative;top:auto;left:auto;right:auto;margin-top:8px;max-height:none}}
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.finder-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:13px;height:13px;border:0;border-radius:0;box-shadow:none;transform:none}.finder-chevron::before,.finder-chevron::after{display:none}
+.finder-chevron.finder-chevron-open{transform:rotate(180deg)}

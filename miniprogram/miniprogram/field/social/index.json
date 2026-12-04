@@ -9,6 +9,7 @@
     "profile-avatar": "/components/profile-avatar/index",
     "group-avatar": "/components/group-avatar/index",
     "avatar-crop": "/components/avatar-crop/index",
-    "chat-dictation": "/components/chat-dictation/index"
+    "chat-dictation": "/components/chat-dictation/index",
+    "art-icon": "/components/art-icon/index"
   }
 }

@@ -3,7 +3,8 @@
   "usingComponents": {
     "choice-sheet": "/components/choice-sheet/index",
     "map-inspector": "/components/map-inspector/index",
-    "bird-finder": "/field/components/bird-finder/index"
+    "bird-finder": "/field/components/bird-finder/index",
+    "art-icon": "/components/art-icon/index"
   },
   "componentPlaceholder": {
     "bird-finder": "view"

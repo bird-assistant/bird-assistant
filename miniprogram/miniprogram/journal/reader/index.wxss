@@ -6,3 +6,7 @@
 @media(max-height:480px){.reader-heading{padding:6px 18px}.reader-title{font-size:15px}.reader-kicker{display:none}.reader-navigation{padding:5px 12px;gap:16px}.reader .reader-arrow{flex-basis:32px;width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px;max-height:32px}.reader-footer{padding:2px 16px 5px}.reader-footer button{min-height:34px;padding:7px 3px}.reader-position-note{font-size:9px}}
 
 .reader-chevron{box-sizing:border-box;width:8px;height:8px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg);flex:none;margin-left:-3px}.reader-chevron.reader-arrow-previous{transform:rotate(-135deg);margin-left:3px}.reader .reader-arrow[disabled]{opacity:1;background:var(--ui-soft,#eef2ea);color:#8a9d8c;border:1px solid var(--ui-line,#d7e1d4)}.reader.ui-theme-dark .reader-arrow[disabled]{background:#223b30;color:#a7bda9;border-color:#42594b}.reader.ui-theme-dark .reader-arrow[disabled] .reader-chevron{opacity:1}
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.reader-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:15px;height:15px;border:0;border-radius:0;box-shadow:none;transform:none}.reader-chevron::before,.reader-chevron::after{display:none}
+.reader-chevron{transform:rotate(-90deg)}.reader-chevron.reader-arrow-previous{transform:rotate(90deg)}

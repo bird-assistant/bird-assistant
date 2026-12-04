@@ -3,7 +3,8 @@
   "usingComponents": {
     "app-header": "/components/app-header/index",
     "photo-editor": "/components/photo-editor/index",
-    "speech-note": "../../components/speech-note/index"
+    "speech-note": "../../components/speech-note/index",
+    "art-icon": "/components/art-icon/index"
   },
   "enablePullDownRefresh": false,
   "disableScroll": true

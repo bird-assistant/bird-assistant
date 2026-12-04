@@ -1,1 +1,8 @@
-{"component":true,"usingComponents":{"species-search":"/components/species-search/index","choice-sheet":"/components/choice-sheet/index"}}
+{
+  "component": true,
+  "usingComponents": {
+    "species-search": "/components/species-search/index",
+    "choice-sheet": "/components/choice-sheet/index",
+    "art-icon": "/components/art-icon/index"
+  }
+}

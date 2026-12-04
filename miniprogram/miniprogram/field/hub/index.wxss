@@ -398,3 +398,9 @@
 .record-actions .record-action::after{border:0}
 
 .read-shared-journal{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:var(--ui-soft,#edf3e9);color:var(--ui-accent,#285b49);font-size:13px}.read-shared-journal .ui-glyph{width:16px;height:16px}
+
+.thread-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:8px 10px;margin:12px 0 0;border-radius:10px;background:var(--ui-soft,#edf3ed);color:var(--ui-ink,#285b49);font-size:11px;text-align:left}.thread-toggle>text{flex:1}.thread-toggle-arrow{display:flex;transition:transform .24s}.thread-toggle-arrow.is-open{transform:rotate(180deg)}.discussion-detail .thread-group .thread-children{margin-top:9px}.discussion-detail .reply-photo-remove,.hub .reply-photo-remove{display:flex;align-items:center;justify-content:center;position:absolute;right:-4px;top:-4px;width:20px;height:20px;min-height:20px;padding:0;margin:0;border:1px solid #fff;border-radius:50%;background:#cc443e;color:#fff;line-height:18px;z-index:2}.reply-photo-remove::after{border:0}.thread-group .reply-text{overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){.thread-toggle-arrow{transition:none}}
+
+/* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
+.drawn-next{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.drawn-next::before,.drawn-next::after{display:none}
+.drawn-next{transform:rotate(-90deg)}

@@ -3,6 +3,7 @@
   "usingComponents": {
     "bird-crop": "/components/bird-crop/index",
     "app-header": "/components/app-header/index",
-    "photo-editor": "/components/photo-editor/index"
+    "photo-editor": "/components/photo-editor/index",
+    "art-icon": "/components/art-icon/index"
   }
 }

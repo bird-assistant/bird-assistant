@@ -1,0 +1,214 @@
+{
+  "version": "0.4.61",
+  "renderer": "WeasyPrint static source projection",
+  "nativeAcceptance": "pending",
+  "browserExecution": "not performed; local browser file access restricted",
+  "adaptations": [
+    "Native input values projected as text",
+    "Viewport CSS units and zero safe inset resolved",
+    "Generated raster brightness/invert filters precomputed"
+  ],
+  "limits": [
+    "No browser JavaScript, native components, native line-clamp, gestures, camera or model execution",
+    "Print pagination and font metrics can differ from native and browser rendering"
+  ],
+  "checked": 8,
+  "results": [
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "kind": "replyAttachment",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 900,
+      "height": 780,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 321.67,
+          "y": 375.71,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 65.0,
+          "y": 498.63,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 58.0,
+          "y": 726.96,
+          "width": 16.0,
+          "height": 16.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 828.0,
+          "y": 727.96,
+          "width": 14.0,
+          "height": 14.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 123.0,
+          "y": 783.96,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 513.09,
+          "y": 782.96,
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 780,
+      "height": 360,
+      "printPages": 4,
+      "boxes": []
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 320,
+      "height": 568,
+      "printPages": 3,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 118.33,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "kind": "replyAttachment",
+      "width": 390,
+      "height": 844,
+      "printPages": 2,
+      "boxes": [
+        {
+          "class": "art-frame art-ink",
+          "x": 141.67,
+          "y": 444.64,
+          "width": 18.0,
+          "height": 18.0
+        },
+        {
+          "class": "art-frame art-ink",
+          "x": 35.0,
+          "y": 567.56,
+          "width": 18.0,
+          "height": 18.0
+        }
+      ]
+    }
+  ]
+}

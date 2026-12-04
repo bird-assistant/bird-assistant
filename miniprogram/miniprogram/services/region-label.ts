@@ -5,3 +5,10 @@ export function approximateRegion(point:{latitude:number;longitude:number}|null)
   for(const row of regions){const y=(point.latitude-row.lat)*111,x=(point.longitude-row.lon)*111*Math.cos(point.latitude*Math.PI/180),km=Math.hypot(x,y);if(km<row.radius&&km<distance){distance=km;nearest=row.label;}}
   return nearest;
 }
+
+export function chosenPlace(value:{name?:string;address?:string}){const name=(value.name||'').trim(),address=(value.address||'').trim();return address?(name&&!address.includes(name)?address+' · '+name:address):name||'手动选择的区域';}
+export function departureRegionLabel(point:{latitude:number;longitude:number}|null,selected=''){
+ const place=selected.trim();
+ if(place&&!/^(我的位置附近|还未选择起点|当前地图中心|手动选择的区域)$/.test(place))return /区|县|镇|乡|村|园|湿地|保护地/.test(place)?place:place+' · 区县待确认';
+ const broad=approximateRegion(point);return broad?broad+' · 区县待确认':point?'区县待确认':'';
+}

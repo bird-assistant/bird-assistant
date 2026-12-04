@@ -404,3 +404,20 @@
 /* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
 .drawn-next{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.drawn-next::before,.drawn-next::after{display:none}
 .drawn-next{transform:rotate(-90deg)}
+
+/* Bird-voice control: theme tokens keep it on-surface in light and dark. */
+.species-title-copy{flex:1;min-width:0}
+.species-title-copy .species-name{overflow-wrap:anywhere}
+.species-actions{display:flex;align-items:center;gap:7px;flex:none}
+.species-audio{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;margin:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid var(--ui-line,#dce5d7);background:var(--ui-surface,#fffef7);color:var(--ui-ink,#2d503a);font-size:11px;line-height:20px;box-shadow:none}
+.species-audio::after{border:0}
+.species-audio>.ui-glyph{width:16px;height:16px;flex:none}
+.species-audio.is-playing{background:#305d48;border-color:#305d48;color:var(--ui-on-accent,#fff)}
+.species-audio.is-playing>.ui-glyph{filter:brightness(0) invert(1);opacity:1;animation:species-audio-pulse 1.1s ease-in-out infinite}
+.species-audio.is-empty{background:var(--ui-soft,#eef1e5);border-style:dashed;color:var(--ui-muted,#8a9a8f)}
+.species-audio-credit{display:block;margin:9px 0 0;font-size:10px;line-height:1.6;color:var(--ui-muted,#7d8d81)}
+.ui-dark .species-audio.is-playing{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-accent-ink)}
+.ui-dark .species-audio.is-playing>.ui-glyph{filter:brightness(0);opacity:.9}
+@keyframes species-audio-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.species-audio.is-playing>.ui-glyph{animation:none}}
+@media(max-width:360px){.species-actions{gap:5px}.species-audio{padding:5px 8px;font-size:10px}.species-audio>.ui-glyph{width:14px;height:14px}}

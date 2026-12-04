@@ -27,6 +27,8 @@ import {readReplyDraft,saveReplyDraft,ReplyDraft} from '../../services/reply-dra
 import {AtlasBird,atlasView,orderName,familyName} from '../services/recorded-atlas';
 import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../../services/guide-shelf';
 import {compareBirds} from '../../services/field-guide';
+import {LocalAudioPlayback} from '../../services/audio-playback';
+import {guideAudio,audioCredit} from '../services/guide-audio';
 import {chinesePlace} from '../../services/place-names';
 import {readMapView} from '../../services/map-view';
 import {photoInfo} from '../../services/photo-info';
@@ -57,9 +59,10 @@ Page({
   _reactionTimers:{} as Partial<Record<'like'|'bookmark',ReturnType<typeof setTimeout>>>,
   stopReactionMotion(){for(const kind of ['like','bookmark'] as const)clearTimeout(this._reactionTimers[kind]);this._reactionTimers={};this.setData({reactionMotion:{like:'',bookmark:''}});},
   _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasMeasured:0,_atlasRailTimer:0,_atlasShelfTimer:0,_atlasMeasureSequence:0,
+  _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
-  data:{...themeData(),atlasCover:'woodland',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  data:{...themeData(),atlasCover:'woodland',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -94,13 +97,13 @@ Page({
     if(this.data.screen==='library')this.projectGuide();
     if(this._pollNeedsRefresh){this._pollNeedsRefresh=false;void this.load();}
   },
-  onHide(){this.stopReactionMotion();this.stopSpeciesMotion();
+  onHide(){this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
     this.storeReplyDraft();resetSheetDrag(this);
     this._pollNeedsRefresh=this.data.pollBusy;this._pollGeneration++;
     if(this.data.pollBusy)this.setData({pollBusy:false,pollOpen:false});
     this._mapGeneration++;this.setData({mapOpening:false});
   },
-  onUnload(){this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
+  onUnload(){this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.stopSpeciesAudio();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
   copyCredit(event:Tap){void wx.setClipboardData({data:event.currentTarget.dataset.url});},
   onShareAppMessage(){
     const record=this.data.record;
@@ -143,7 +146,9 @@ Page({
         this.setData({recordGallery,record,photoInfo:photoInfo(Object.keys(result.camera||{}).length?result.camera:record.embeddedCamera,Object.keys(result.camera||{}).length?'照片附带 / 已分享的参数':'从照片文件读取'),manualPhotoInfo:photoInfo(record.manualCamera,'作者填写'),...this.replyView(replies)});if(result.gallery?.length)this.setData({photo:recordGallery[0].image,photoInfo:photoInfo(recordGallery[0].camera),manualPhotoInfo:photoInfo(recordGallery[0].manualCamera,'作者填写')});this.resizeChrome();wx.setNavigationBarTitle({title:result.channel==='post'?'帖子详情':'观察详情'});
       }
       if(screen==='species'){
-        this.setData({'record.orderLabel':orderName(result.order),'record.familyLabel':familyName(result.family),'record.genus':String(result.scientific || '').split(' ')[0]});
+        this.stopSpeciesAudio();
+        const audio=guideAudio(result.id);
+        this.setData({'record.orderLabel':orderName(result.order),'record.familyLabel':familyName(result.family),'record.genus':String(result.scientific || '').split(' ')[0],audioReady:!!audio,audioPlaying:false,audioCredit:audio?audioCredit(audio):'',audioSourceUrl:audio?audio.p:''});
         try{rememberGuide(guideSummary(result));this.setData({guideBookmarked:readGuideShelf().saved.some(b=>b.id===id)});}catch(error){this.setData({guideLocalError:message(error)});}
         await Promise.all([this.loadPlaces(false),this.loadSpeciesPosts(false)]);
       }
@@ -263,6 +268,15 @@ Page({
     this.setData({guideLocalError,atlas,atlasActive,atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)});
   },
   bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));this.setData({guideBookmarked:active,guideLocalError:''});}catch(error){this.setData({guideLocalError:message(error)});}},
+  stopSpeciesAudio(){this._audioPlayer?.stop();this._audioPlayer=null;if(this.data.audioPlaying)this.setData({audioPlaying:false});},
+  toggleSpeciesAudio(){
+    const audio=this.data.screen==='species'?guideAudio(this.data.id):null;
+    if(!audio){wx.showToast({title:'该鸟种暂未收录鸣声',icon:'none'});return;}
+    if(!this._audioPlayer)this._audioPlayer=new LocalAudioPlayback(
+      ()=>{this._audioPlayer=null;this.setData({audioPlaying:false});wx.showToast({title:'鸣声暂时无法播放',icon:'none'});},
+      state=>{if(!this._closed&&this.data.screen==='species')this.setData({audioPlaying:state.playing});});
+    this._audioPlayer.toggle(audio.u);
+  },
   projectExternal(){const result=externalExplore(this.data.items,this.data.externalSource,this.data.externalQuery,this.data.externalPhotos);this.setData({externalShown:result.shown,externalSources:result.sources,externalDays:result.days});},
   exploreSource(event:Tap){this.setData({externalSource:String(event.currentTarget.dataset.source||'')});this.projectExternal();},
   exploreInput(event:Input){this.setData({externalQuery:event.detail.value});this.projectExternal();},
@@ -271,7 +285,7 @@ Page({
   forwardPost(){const record=this.data.record;if(record?.visibility==='public')hub('forward',record.id);},
   field(event:Input){const field=String(event.currentTarget.dataset.field);if(['keyword','title','body','replySpecies'].includes(field))this.setData({[field]:event.detail.value,preview:null});if(field==='body'&&this.data.screen==='record')this.replyEdited();if(field==='keyword'&&this.data.screen==='library'){this._atlasLimit=30;this.projectGuide();}},
   flag(event:Tap){if(this.data.busy)return;const field=event.currentTarget.dataset.field as 'post'|'map'|'anonymous'|'shareDate'|'shareCamera'|'sharePhoto'|'identificationHelp';this.setData({[field]:!this.data[field],preview:null});},
-  go(event:Tap){hub(event.currentTarget.dataset.screen,event.currentTarget.dataset.id||'');},
+  go(event:Tap){const screen=event.currentTarget.dataset.screen;if(this.data.screen==='species'&&screen!=='species')this.stopSpeciesAudio();hub(screen,event.currentTarget.dataset.id||'');},
   sparrowPair(){compareBirds(['avibase-C22FBF8D','avibase-240E3390']);},
   compareSpecies(){compareBirds(this.data.screen==='species'?[this.data.id]:[]);},
   stopSpeciesMotion(){this.stopAtlasMotion();clearTimeout(this._speciesTabTimer);this._speciesScrollSequence++;this._stopSpeciesScroll?.();this._stopSpeciesScroll=null;},

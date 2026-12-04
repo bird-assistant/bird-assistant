@@ -17,6 +17,7 @@ export async function sharedJournalRefs(){return (await sharedJournalCollection(
 export async function collectSharedJournal(ref:Omit<SharedJournalRef,'at'>){
  const scope=await owner(),row={...ref,at:new Date().toISOString()};if(!validRef(row))throw Error('手帐分享信息无效。');
  const ensure=(s:State)=>{if(s.refs.length>=300&&!s.refs.some(r=>sharedJournalKey(r)===sharedJournalKey(row)))throw Error('本机收录已满，请先整理已有收录。');};ensure(read(scope.id));
+ if(scope.revision!==sessionRevision())throw Error('账号已切换，请重新收录。');
  if(ref.source==='publication')await api(community+'/publications/'+encodeURIComponent(ref.id)+'/bookmark','PUT');
  if(scope.revision!==sessionRevision())throw Error('账号已切换，请重新收录。');const state=read(scope.id);ensure(state);
  write(scope.id,{version:2,refs:[row,...state.refs.filter(r=>sharedJournalKey(r)!==sharedJournalKey(row))],hidden:state.hidden.filter(k=>k!==sharedJournalKey(row))});

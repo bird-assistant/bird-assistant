@@ -2,13 +2,13 @@
   "version": "0.4.63",
   "client": {
     "private": {
-      "passed": 971,
+      "passed": 972,
       "wxml": 55,
       "wxss": 65,
       "preflight": "pass"
     },
     "team": {
-      "passed": 973,
+      "passed": 974,
       "wxml": 47,
       "wxss": 57,
       "preflight": "pass"
@@ -47,10 +47,11 @@
     "experienceUpload": "not performed"
   },
   "rawSourceMainBytes": {
-    "private": 2048832,
-    "team": 2058326
+    "private": 2048924,
+    "team": 2058418
   },
   "packageBudgetNote": "Raw source inventory is not native upload-package analysis. Native main size must be checked in DevTools.",
   "integratedTeamMain": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
-  "rawSourceFieldBytes": 2073459
+  "rawSourceFieldBytes": 2073459,
+  "collectionSessionHandoff": "Nested microtask account switch regression: zero bookmark requests after stale identity handoff."
 }

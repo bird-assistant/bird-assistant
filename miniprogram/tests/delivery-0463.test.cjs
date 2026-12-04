@@ -121,3 +121,7 @@ test('recovery opens local observation history even when My was left in settings
  const recovery=host('field/capture-recovery'),profile=host('pages/profile');profile.setData({view:'settings',pageTitle:'设置与缓存'});profile._filteredIds=new Set(['old-filter']);let refreshed=false;profile.refreshSettings=()=>{refreshed=true;};recovery.observations();profile.onShow();assert.equal(profile.data.view,'history');assert.equal(profile._filteredIds,null);assert.equal(refreshed,false);assert.equal(handoff.takeProfileHistory(),false);
  wx.switchTab=o=>o.fail({errMsg:'failed'});recovery.observations();assert.equal(handoff.takeProfileHistory(),false);assert.match(recovery.data.error,/重试/);
 });
+
+test('an account switch between identity resolution and collection continuation sends no bookmark request',async t=>{
+ env();const identity=build('services/birder-identity'),community=build('services/community'),shared=build('services/shared-journals');let revision=1,calls=0;t.mock.method(identity,'readIdentity',()=>{queueMicrotask(()=>queueMicrotask(()=>revision++));return Promise.resolve({id:'a'});});t.mock.method(community,'sessionRevision',()=>revision);t.mock.method(community,'api',async()=>{calls++;return {};});await assert.rejects(shared.collectSharedJournal({source:'publication',id:'p',index:0,title:'one'}),/账号已切换/);assert.equal(calls,0);
+});

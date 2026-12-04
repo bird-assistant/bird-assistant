@@ -1,7 +1,7 @@
 {
   "version": "0.4.63",
-  "privateParent": "819c932e2d23cafba86eae5809772a2f4c698252",
-  "teamParent": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
+  "privateParent": "87481367cd8fa0bef219953061449d1836a316fa",
+  "teamParent": "8f805c8e6a14ee43a0e18c16e5002211fae7ef31",
   "teamMain": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
   "client": [
     {
@@ -20,9 +20,9 @@
     },
     {
       "path": "miniprogram/services/shared-journals.ts",
-      "bytes": 3582,
-      "privateBlob": "0b782c080c2c69ce20405502201926aed30a80a3",
-      "teamBlob": "0b782c080c2c69ce20405502201926aed30a80a3",
+      "bytes": 3674,
+      "privateBlob": "a6a87c4f653b38f8295534c86b72e244ba71cd83",
+      "teamBlob": "a6a87c4f653b38f8295534c86b72e244ba71cd83",
       "identical": true
     },
     {
@@ -237,9 +237,9 @@
     },
     {
       "path": "tests/delivery-0463.test.cjs",
-      "bytes": 22959,
-      "privateBlob": "d2fcccb15c697e77491af39de999f556ca6a2376",
-      "teamBlob": "d2fcccb15c697e77491af39de999f556ca6a2376",
+      "bytes": 23629,
+      "privateBlob": "b76153a78fa8f4ce422f8a37548fc6c982b7584e",
+      "teamBlob": "b76153a78fa8f4ce422f8a37548fc6c982b7584e",
       "identical": true
     },
     {
@@ -401,5 +401,6 @@
     "map-style corrections",
     "font loader fixes"
   ],
-  "variantDifference": "Only app.json differs among these 54 source/test/QA files: private bundled fonts versus preserved team remote-font packaging, plus the recovery route."
+  "variantDifference": "Only app.json differs among these 54 source/test/QA files: private bundled fonts versus preserved team remote-font packaging, plus the recovery route.",
+  "originalPrivateRevisionBase": "819c932e2d23cafba86eae5809772a2f4c698252"
 }

@@ -1,0 +1,19 @@
+// Native view-layer sizing. App Service sees the start and final geometry only.
+function start(event,owner){
+  if(!event.touches||event.touches.length!==1)return false;
+  var d=owner.selectComponent('.memo-resize').getDataset(),t=event.touches[0];
+  owner.getState().sizing={px:t.clientX,py:t.clientY,x:+d.x,y:+d.y,width:+d.width,height:+d.height,right:+d.right,minW:+d.minWidth,maxW:+d.maxWidth,minH:+d.minHeight,maxH:+d.maxHeight,moved:false};
+  owner.callMethod('beginPanelResize',{});return false;
+}
+function dimensions(d,t){var w=Math.max(Math.min(d.minW,d.maxW),Math.min(d.maxW,d.width-(t.clientX-d.px))),h=Math.max(Math.min(d.minH,d.maxH),Math.min(d.maxH,d.height+t.clientY-d.py));return {x:d.right-w,y:d.y,width:w,height:h};}
+function move(event,owner){
+  var d=owner.getState().sizing,t=event.touches&&event.touches[0];if(!d||!t)return false;
+  if(!d.moved&&Math.abs(t.clientX-d.px)+Math.abs(t.clientY-d.py)<6)return false;d.moved=true;
+  var p=dimensions(d,t),panel=owner.selectComponent('.companion-open');panel.addClass('companion-in-motion');panel.setStyle({left:p.x+'px',width:p.width+'px',height:p.height+'px',transition:'none'});
+  owner.selectComponent('.memo-writing').setStyle({height:Math.max(0,p.height-122)+'px'});
+  owner.selectComponent('.memo-input').setStyle({height:Math.max(64,p.height-174)+'px'});return false;
+}
+function end(event,owner){var d=owner.getState().sizing;owner.getState().sizing=null;if(!d)return false;var t=event.changedTouches&&event.changedTouches[0];if(!d.moved||!t){owner.callMethod('cancelPanelResize',{});return false;}owner.callMethod('finishPanelResize',dimensions(d,t));return false;}
+function cancel(event,owner){owner.getState().sizing=null;owner.callMethod('cancelPanelResize',{});return false;}
+function reset(value,old,owner,instance){instance.setStyle({left:'',width:'',height:'',transition:''});instance.removeClass('companion-in-motion');owner.selectComponent('.memo-writing').setStyle({height:''});owner.selectComponent('.memo-input').setStyle({height:''});}
+module.exports={start:start,move:move,end:end,cancel:cancel,reset:reset};

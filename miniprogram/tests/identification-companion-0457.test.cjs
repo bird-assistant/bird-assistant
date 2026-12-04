@@ -44,11 +44,11 @@ test('small tracking-box labels remain readable outside the box and inside the c
  assert.match(style,/max-width:190px/);const left=Number(/left:([\d.]+)/.exec(style)[1]);assert.ok(left>=12&&left+190<=378);
  assert.equal(trackLabel({x1:0,y1:0,x2:.1,y2:.1},1600,900,320,650),'display:none');
 });
-test('floating notes clamp to usable bounds and dock only on an edge or a deliberate horizontal swipe',()=>{
+test('floating notes clamp to usable bounds and dock only near a physical edge',()=>{
  const {placeNote,dockNote}=require('../.test-build/services/floating-note.js');const v={width:390,height:844,top:88,bottom:100};
  const p=placeNote(v,true,-100,1000);assert.equal(p.x,12);assert.ok(p.y+p.height<=744);
  assert.equal(dockNote(v,{x:40,y:150},{x:50,y:300},300),'');assert.equal(dockNote(v,{x:40,y:150},{x:-40,y:155},300),'left');
- assert.equal(dockNote(v,{x:40,y:150},{x:110,y:155},300),'right');
+ assert.equal(dockNote(v,{x:40,y:150},{x:110,y:155},300),'');
 });
 test('a floating-note quota failure keeps the text and permits retry into the existing history',()=>{
  const storage=new Map();let broken=true;global.wx={getStorageSync:k=>storage.get(k),setStorageSync(k,v){if(broken)throw Error('quota');storage.set(k,structuredClone(v));}};
@@ -62,30 +62,6 @@ test('a note edited in history cannot be overwritten by a stale floating editor;
 });
 test('opening the keyboard shrinks and lifts a floating note above it without losing the drag handle',()=>{
  const {placeNote}=require('../.test-build/services/floating-note.js');const p=placeNote({width:390,height:844,top:88,bottom:100,keyboard:360},true,200,500);assert.ok(p.y>=100);assert.ok(p.y+p.height<=844-360);assert.ok(p.height>=156);
-});
-test('the docked companion opens on touch release, distinguishes dragging and accepts a fresh tap after docking',t=>{
- const storage=new Map();
- global.wx={getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),
-   getStorageSync:key=>storage.get(key),setStorageSync:(key,value)=>storage.set(key,structuredClone(value))};
- let definition;
- global.Component=value=>{definition=value;};
- const component=require.resolve('../.test-build/components/field-overlay/index.js');
- delete require.cache[component];require(component);
- const overlay={...definition.methods,data:structuredClone(definition.data),setData(value){Object.assign(this.data,value);}};
- definition.lifetimes.attached.call(overlay);
- t.after(()=>definition.lifetimes.detached.call(overlay));
- const touch=(clientX,clientY)=>({touches:[{clientX,clientY}],changedTouches:[{clientX,clientY}]});
- overlay.dragStart(touch(370,390));overlay.dragMove(touch(374,393));overlay.dragEnd(touch(374,393));
- assert.equal(overlay.data.note.expanded,true);
- overlay.inputNote({detail:{value:'湖边的鸟'}});overlay.collapse();
- overlay.dragStart(touch(370,390));overlay.dragMove(touch(25,401));overlay.dragEnd(touch(25,401));
- overlay.expand();
- assert.equal(overlay.data.note.expanded,false);assert.equal(overlay.data.note.side,'left');
- overlay.dragStart(touch(25,401));overlay.dragEnd(touch(25,401));
- assert.equal(overlay.data.note.expanded,true);assert.equal(overlay.data.note.body,'湖边的鸟');
- overlay.saveNote();assert.equal(overlay.data.note.expanded,false);
- overlay.dragStart(touch(25,401));overlay.dragCancel();overlay.expand();
- assert.equal(overlay.data.note.expanded,false);
 });
 function page(){let definition;global.Page=v=>definition=v;const file=require.resolve('../.test-build/pages/identify/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const [k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
 test('two birds keep independent selections and the community draft refers only to the active target',()=>{

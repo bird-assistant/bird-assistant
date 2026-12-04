@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "method": "Built-in image generation, transparent production artwork. No programmatically drawn icon paths.",
+  "purpose": "One shared raster atlas consumed by art-icon with explicit clipping frames.",
+  "raw_sha256": "44d36766c8266c1141544478c5c5b1f13291fde1c002d528b0d459c1ae92d3f3",
+  "original_dimensions": [
+    1254,
+    1254
+  ],
+  "deployed_path": "miniprogram/assets/companion/notes-tools.png",
+  "deployed_dimensions": [
+    502,
+    502
+  ],
+  "deployment_encoding": "LANCZOS size reduction and 128-color PNG encoding for 14–32px display; artwork geometry unchanged.",
+  "bytes": 9769,
+  "sha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a",
+  "prompt": "Create one transparent 4-column by 3-row production UI atlas, consistent bold rounded forest-green monoline icons with generous padding, no text/tiles/borders/shadows/background. Row 1: trash bin, fountain-pen nib, share up from tray, folder. Row 2: left arrow, plus, minus, bottom-left diagonal resize grip. Row 3: six-dot drag grip, counterclockwise restore/clock, close X, horizontal ellipsis. All artwork centered in equal cells. Exact tool prompt preserved in the generation transcript; this normalized production spec records intended geometry and use."
+}

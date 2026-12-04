@@ -113,7 +113,7 @@ Page({
   },
   monthStep(event:WechatMiniprogram.TouchEvent){
     const month=calendarMonth(this.data.month,Number(event.currentTarget.dataset.delta));
-    this.setData({month,calendarSpotlight:librarySpotlight(month,this._calendarOffset),monthLabel:month.slice(0,7),cells:observationCells(month,this.data.observationActivity.counts)});
+    this.setData({month,calendarSpotlight:librarySpotlight(month,this._calendarOffset),monthLabel:month.slice(0,7),cells:observationCells(month,this.data.observationActivity.counts,this.data.checkIn?.days||[])});
   },
   editCommunity(){if(this.data.identity==='ready')navigate({url:'/field/social/index?screen=account&edit=1'});else this.openStudio();},
   openStudio(){if(this.data.identity==='ready')navigate({url:'/field/studio/index'});else if(this.data.identity==='offline')this.retryIdentity();else hub('account');},
@@ -147,7 +147,7 @@ Page({
       const filteredIds=this._filteredIds;
       const shownRecords=listView==='collection'?records.filter(record=>favorites.includes(record.id)):
         listView==='history' && filteredIds?records.filter(record=>filteredIds.has(record.id)):records;
-      this.setData({name:profile.name,avatar:profile.avatar,cover,records,quickActions:readShortcuts(),observationActivity:activity,cells:observationCells(this.data.month,activity.counts),birdTiles:birdTiles(records),favorites,gallery:galleryItems(records,favorites,this.data.galleryTab),...observationStats(originals,favorites),shownRecords,detail:this.data.detail?records.find(r=>r.id===this.data.detail?.id)||null:null,error:''});
+      this.setData({name:profile.name,avatar:profile.avatar,cover,records,quickActions:readShortcuts(),observationActivity:activity,cells:observationCells(this.data.month,activity.counts,this.data.checkIn?.days||[]),birdTiles:birdTiles(records),favorites,gallery:galleryItems(records,favorites,this.data.galleryTab),...observationStats(originals,favorites),shownRecords,detail:this.data.detail?records.find(r=>r.id===this.data.detail?.id)||null:null,error:''});
       if(this.data.view==='detail' && this.data.detail)void this.loadLocalStatus(this.data.detail);
     } catch (error) { this.setData({ error: errorText(error) }); }
     if(this.data.view==='places')this.loadPlaces();
@@ -172,7 +172,7 @@ Page({
     this.showSelection(this.data.records.filter(record=>!record.sample && (record.communityDraft?.species===id || record.targetConfirmations?.some(target=>target.species===id))), '鸟种观察');
   },
   chooseDay(event:WechatMiniprogram.TouchEvent){
-    const day=String(event.currentTarget.dataset.day);
+    const day=String(event.currentTarget.dataset.day);if(!this.data.observationActivity.counts[day]&&this.data.checkIn?.days.includes(day)){showAppModal({title:day,content:'这一天已签到，暂没有本机观察记录。',showCancel:false});return;}
     this.setData({observationDay:day});
     this.showSelection(this.data.records.filter(record=>!record.sample && record.observedDate===day),day+' 的观察');
   },
@@ -265,9 +265,9 @@ Page({
   async loadCheckIn(owner:string,generation?:number,revision=sessionRevision()){
     const loadGeneration=generation??this._profileGeneration;const current=()=>this._visible&&loadGeneration===this._profileGeneration&&revision===sessionRevision()&&sessionState()==='active';this.setData({checkInLoading:true,checkInError:''});
     try{const caps=await api(community+'/capabilities');if(!current())return;if(caps.dailyCheckIn!==1){this.setData({checkIn:localCheckInSummary(owner),checkInMode:'local',checkInReady:true,checkInAvailable:true});return;}const value=checkedSummary(await api(community+'/checkins'));if(current()&&owner===this.data.communityMemberId)this.setData({checkIn:value,checkInMode:'account',checkInReady:true,checkInAvailable:true});}
-    catch(error){if(current())try{this.setData({checkIn:localCheckInSummary(owner),checkInMode:'local',checkInReady:true,checkInAvailable:true,checkInError:''});}catch{this.setData({checkInReady:false,checkInError:errorText(error)});}}finally{if(current())this.setData({checkInLoading:false});if(current()&&this.data.checkIn)updateCheckInAttention(owner,this.data.checkIn);}
+    catch(error){if(current())try{this.setData({checkIn:localCheckInSummary(owner),checkInMode:'local',checkInReady:true,checkInAvailable:true,checkInError:''});}catch{this.setData({checkInReady:false,checkInError:errorText(error)});}}finally{if(current())this.setData({checkInLoading:false,cells:observationCells(this.data.month,this.data.observationActivity.counts,this.data.checkIn?.days||[])});if(current()&&this.data.checkIn)updateCheckInAttention(owner,this.data.checkIn);}
   },
-  async dailyCheckIn(){if(this.data.checkInBusy||this.data.checkInLoading||this.data.identity!=='ready'||!this.data.checkInAvailable||this.data.checkIn?.checkedIn)return;const revision=sessionRevision(),generation=this._profileGeneration,owner=this.data.communityMemberId;const current=()=>this._visible&&revision===sessionRevision()&&generation===this._profileGeneration&&owner===this.data.communityMemberId;this.setData({checkInBusy:true,checkInError:''});try{const value=this.data.checkInMode==='local'?localCheckIn(owner):checkedSummary(await api(community+'/checkins','POST',{version:1}));if(current()){this.setData({checkIn:value,checkInReady:true});updateCheckInAttention(owner,value);}}catch(error){if(current())this.setData({checkInError:errorText(error)});}finally{if(current())this.setData({checkInBusy:false});}},
+  async dailyCheckIn(){if(this.data.checkInBusy||this.data.checkInLoading||this.data.identity!=='ready'||!this.data.checkInAvailable||this.data.checkIn?.checkedIn)return;const revision=sessionRevision(),generation=this._profileGeneration,owner=this.data.communityMemberId;const current=()=>this._visible&&revision===sessionRevision()&&generation===this._profileGeneration&&owner===this.data.communityMemberId;this.setData({checkInBusy:true,checkInError:''});try{const value=this.data.checkInMode==='local'?localCheckIn(owner):checkedSummary(await api(community+'/checkins','POST',{version:1}));if(current()){this.setData({checkIn:value,checkInReady:true,cells:observationCells(this.data.month,this.data.observationActivity.counts,value.days)});updateCheckInAttention(owner,value);}}catch(error){if(current())this.setData({checkInError:errorText(error)});}finally{if(current())this.setData({checkInBusy:false});}},
   retryCheckIn(){if(this.data.identity==='ready')void this.loadCheckIn(this.data.communityMemberId);else hub('account');},
   onShareAppMessage(event:{from?:string;target?:{dataset?:{kind?:string}}}){const kind=event?.target?.dataset?.kind;const count=kind==='checkin'?this.data.checkIn?.streak:kind==='observations'?this.data.observationActivity.streak:0;return {title:count?kind==='checkin'?'我已连续签到 '+count+' 天，一起留下观鸟记录':'我已连续观察 '+count+' 天，慢慢记录每一次相遇':'羽迹 · 留下每一次相遇',path:'/pages/profile/index',imageUrl:'/assets/covers/woodland.jpg'};},
   placeOptions(event:WechatMiniprogram.TouchEvent){if(!this.data.savedPlaces.some(item=>item.id===event.currentTarget.dataset.id))return;showAppActionSheet({itemList:['在地图查看','移除收藏'],success:value=>{if(this.data.view!=='places')return;if(value.tapIndex===0)this.openPlace(event);else if(value.tapIndex===1)this.deletePlace(event);}});},

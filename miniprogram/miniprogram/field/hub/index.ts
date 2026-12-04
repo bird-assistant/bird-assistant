@@ -1,3 +1,4 @@
+import {acknowledgeCurrentBadges} from '../../services/notification-badges';
 import {showAppModal} from '../../services/app-dialogs';
 import {openFindBirds} from '../../services/find-birds-navigation';
 import {detailedPlace} from '../../services/place-names';
@@ -122,6 +123,7 @@ Page({
     try{
       const readStamp=forumReadStamp();const result=screen==='external'?await api(routes.external,'GET',{limit:40,offset:this.data.externalPage*40}):await api(routes[screen]);if(generation!==this._generation||revision!==sessionRevision())return;
       if(screen==='library'){this._atlasBirds=result.items;this.projectGuide();return;}
+      if(screen==='growth'&&Array.isArray(result.badges))acknowledgeCurrentBadges(result.badges);
       const items=(result.items||result.records||[]).map((row:any)=>({...row,image:imageUrl(row.image),placeName:chinesePlace(row.placeName)}));
       const ownPhoto=screen==='record'&&result.visibility==='private'&&!!result.media;
       const matchingOriginal=ownPhoto&&id===this._sighting&&result.media===this._media&&result.reference===this.data.draft?.reference?this._path:'';

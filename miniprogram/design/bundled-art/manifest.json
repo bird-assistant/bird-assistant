@@ -468,6 +468,12 @@
       "path": "miniprogram/calendar-art/assets/hyde-park-autumn.jpg",
       "bytes": 138816,
       "sha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938"
+    },
+    {
+      "source": "notes-tools.png.b64",
+      "path": "miniprogram/assets/companion/notes-tools.png",
+      "bytes": 9769,
+      "sha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a"
     }
   ]
 }

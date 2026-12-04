@@ -1,0 +1,39 @@
+// View-layer drag: zero per-move App Service calls. A quarter-width crossing arms docking.
+function start(event, owner) {
+  if (!event.touches || event.touches.length !== 1) return false;
+  var d = owner.selectComponent('.memo-drag').getDataset();
+  var state = owner.getState();
+  var t = event.touches[0];
+  state.drag = {px:t.clientX,py:t.clientY,x:+d.x,y:+d.y,width:+d.width,screen:+d.viewWidth,minY:+d.minY,maxY:+d.maxY,left:+d.x,top:+d.y,moved:false};
+  owner.callMethod('beginPanelDrag', {});
+  return false;
+}
+function move(event, owner) {
+  var state=owner.getState(),d=state.drag,t=event.touches[0];
+  if (!d || !t) return false;
+  var dx=t.clientX-d.px,dy=t.clientY-d.py;
+  if (!d.moved && dx*dx+dy*dy < 36) return false;
+  d.moved=true;
+  d.left=Math.max(-d.width*0.36,Math.min(d.screen-d.width*0.64,d.x+dx));
+  d.top=Math.max(d.minY,Math.min(d.maxY,d.y+dy));
+  var panel=owner.selectComponent('.companion-open');
+  panel.setStyle({left:d.left+'px',top:d.top+'px',transition:'none'});
+  panel.addClass('companion-in-motion');
+  if(d.left<=-d.width*0.25 || d.left+d.width>=d.screen+d.width*0.25) panel.addClass('companion-magnet');
+  else panel.removeClass('companion-magnet');
+  return false;
+}
+function end(event, owner) {
+  var state=owner.getState(),d=state.drag;state.drag=null;
+  if(!d)return false;
+  var t=event.changedTouches && event.changedTouches[0];
+  if(d.moved && t){d.left=Math.max(-d.width*0.36,Math.min(d.screen-d.width*0.64,d.x+t.clientX-d.px));d.top=Math.max(d.minY,Math.min(d.maxY,d.y+t.clientY-d.py));}
+  owner.callMethod('finishPanelDrag',{x:d.moved?d.left:d.x,y:d.moved?d.top:d.y});
+  return false;
+}
+function cancel(event, owner) {owner.getState().drag=null;owner.callMethod('cancelPanelDrag',{});return false;}
+function reset(value, old, owner, instance) {
+  instance.setStyle({left:'',top:'',transition:''});
+  instance.removeClass('companion-in-motion');instance.removeClass('companion-magnet');
+}
+module.exports={start:start,move:move,end:end,cancel:cancel,reset:reset};

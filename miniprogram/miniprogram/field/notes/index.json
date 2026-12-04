@@ -1,7 +1,8 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "app-header": "/components/app-header/index"
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index"
   },
   "pageOrientation": "auto"
 }

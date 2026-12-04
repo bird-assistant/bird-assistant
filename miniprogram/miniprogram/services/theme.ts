@@ -6,7 +6,7 @@ let choice:ThemeChoice='system',system:Theme='light',loaded=false,listening=fals
 const hosts=new Map<Host,boolean>();
 // Surface, control and selected colors have separate jobs. Sharing one surface
 // for all three makes a selected segment disappear even when its text is readable.
-const darkTokens='--ui-background:#101e19;--ui-surface:#182923;--ui-raised:#20362b;--ui-soft:#23382e;--ui-glass:rgba(24,41,35,.96);--ui-ink:#e6eee4;--ui-muted:#b2c5b7;--ui-line:#45614e;--ui-control:#2b4636;--ui-control-border:#70977e;--ui-track:#102219;--ui-accent:#b1d8b3;--ui-accent-ink:#132f23;--ui-on-accent:#f4f8f0;--ui-warning:#e7bb9c;';
+const darkTokens='--ui-art-filter:brightness(0) invert(.9);--ui-art-accent-filter:none;--ui-background:#101e19;--ui-surface:#182923;--ui-raised:#20362b;--ui-soft:#23382e;--ui-glass:rgba(24,41,35,.96);--ui-ink:#e6eee4;--ui-muted:#b2c5b7;--ui-line:#45614e;--ui-control:#2b4636;--ui-control-border:#70977e;--ui-track:#102219;--ui-accent:#b1d8b3;--ui-accent-ink:#132f23;--ui-on-accent:#f4f8f0;--ui-warning:#e7bb9c;';
 function systemTheme():Theme{
   try{return (wx.getAppBaseInfo?.().theme||wx.getSystemInfoSync?.().theme)==='dark'?'dark':'light';}catch{return system;}
 }
@@ -22,7 +22,7 @@ export function themeData(){
 function nativeTheme(){
   const theme=themeData().uiTheme,color=theme==='dark'?'#14261e':'#fafbf5';
   // Custom navigation still needs the system status-bar foreground and overscroll surface.
-  try{wx.setNavigationBarColor?.({frontColor:theme==='dark'?'#ffffff':'#000000',backgroundColor:color,fail:()=>{}});}catch{}
+  try{wx.setNavigationBarColor?.({frontColor:theme==='dark'?'#ffffff':'#000000',backgroundColor:color,animation:{duration:650,timingFunc:'easeInOut'},fail:()=>{}});}catch{}
   try{wx.setBackgroundColor?.({backgroundColor:theme==='dark'?'#101e19':'#fafbf5',fail:()=>{}});}catch{}
   try{wx.setBackgroundTextStyle?.({textStyle:theme==='dark'?'light':'dark',fail:()=>{}});}catch{}
 }

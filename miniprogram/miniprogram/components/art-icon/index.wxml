@@ -1,0 +1,1 @@
+<view class="art-frame art-{{tone}}" style="width:{{size}}px;height:{{size}}px" aria-hidden="true"><image class="art-atlas" style="{{frame}}" src="/assets/companion/notes-tools.png" mode="scaleToFill"/></view>

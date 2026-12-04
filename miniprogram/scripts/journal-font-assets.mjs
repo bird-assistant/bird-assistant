@@ -8,9 +8,9 @@ const size=path=>readdirSync(path).reduce((total,name)=>{const file=join(path,na
 export function verifyJournalFontAssets(root){
  const app=JSON.parse(readFileSync(resolve(root,'miniprogram/app.json'),'utf8'));
  return journalFontPackages.map(packageRoot=>{
-  const base=resolve(root,'miniprogram',packageRoot),manifest=JSON.parse(readFileSync(join(base,'assets/manifest.json'),'utf8'));
+  const base=resolve(root,'design/journal-fonts',packageRoot),manifest=JSON.parse(readFileSync(join(base,'assets/manifest.json'),'utf8'));
   const check=(ok,detail)=>{if(!ok)throw new Error('Journal font '+packageRoot+': '+detail);};
-  check(app.subpackages.some(p=>p.root===packageRoot),'subpackage is undeclared');
+  check(!app.subpackages.some(p=>p.root===packageRoot),'server font is still declared as a subpackage');
   check(manifest.version===2&&manifest.compression==='br'&&Array.isArray(manifest.parts)&&manifest.parts.length>0,'bounded font shards required');
   const parts=manifest.parts.map((part,i)=>{
    check(part.asset.endsWith('.br')&&part.family===manifest.family+'S'+i,'font shard name mismatch');

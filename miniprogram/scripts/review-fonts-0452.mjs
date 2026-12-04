@@ -15,7 +15,7 @@ let packaging={scope:'Repository payload integrity; official packer filter repla
 if(process.env.BIRD_CI_SOURCE){
  const official=process.env.BIRD_CI_SOURCE,list=JSON.parse(readFileSync(resolve(official,'dist/utils/white_ext_list.js'),'utf8').match(/exports.MiniProgramWhiteList=(\[[^\]]+\])/)[1]);
  const source=readFileSync(resolve(official,'dist/modules/corecompiler/summer/graph/basegraph.js'),'utf8'),start=source.indexOf('async compileOther('),method=source.slice(start,source.indexOf('async ',start+6));
- const bytes=new Map(allParts.map(part=>[part.path,readFileSync(resolve(root,'miniprogram',part.path))]));bytes.set('typography/assets/discarded.woff2',Buffer.from('omitted'));
+ const bytes=new Map(allParts.map(part=>[part.path,readFileSync(resolve(root,'design/journal-fonts',part.path))]));bytes.set('typography/assets/discarded.woff2',Buffer.from('omitted'));
  const Graph=vm.runInNewContext('(class {'+method+'})',{path_1:{default:require('node:path')},progressRecorder_1:{silentRecorder:{}},packOptionsHelper_1:{default:{isIgnoredByRules:()=>false}},common_1:{compileOther:async(_project,files)=>Object.fromEntries(files.map(file=>[file,bytes.get(file)]))}});
  const graph=new Graph();Object.assign(graph,{root:'',resolver:{allExts:['js','json','wxml','wxss']},project:{getFileList:()=>[...bytes.keys()]},getWhiteListConfig:async()=>new Set(list)});
  const packed=await graph.compileOther([]);if(Object.keys(packed).sort().join('|')!==allParts.map(part=>part.path).sort().join('|'))throw Error('Official filter omitted a font shard');
@@ -29,7 +29,7 @@ try{
  await page.evaluate(sources=>{
   const packages=new Set();window.fontRequests=[];window.fontPackages=[];
   window.wx={getFileSystemManager:()=>({readCompressedFile(o){if(!packages.has(o.filePath.split('/')[0]))return o.fail({errMsg:'subpackage not loaded'});readPackagedFont(o.filePath).then(base64=>o.success({data:Uint8Array.from(atob(base64),c=>c.charCodeAt(0)).buffer}),o.fail);}}),arrayBufferToBase64(bytes){let s='';const a=new Uint8Array(bytes);for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s);},loadFontFace(o){fontRequests.push({family:o.family,scope:o.scopes[0],sourceBytes:o.source.length});new FontFace(o.family,o.source,o.desc).load().then(face=>{document.fonts.add(face);o.success({status:'loaded'});},o.fail);}};
-  const modules={};const req=file=>modules[file.replace('./','')];req.async=async file=>{const name=file.split('/')[1];packages.add(name);fontPackages.push(name);};
+  const modules={'journal-remote-assets':{journalFontFolder:name=>name+'/assets',installJournalFont:async name=>{packages.add(name);fontPackages.push(name);}}};const req=file=>modules[file.replace('./','')];
   for(const key of ['journal-font-catalog','journal-fonts']){const e={};new Function('exports','require','wx',sources[key])(e,req,wx);modules[key]=e;}
   window.journalFonts=modules['journal-fonts'];window.catalog=modules['journal-font-catalog'];
  },sources);

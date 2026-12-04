@@ -16,6 +16,7 @@ from fontTools.ttLib import TTFont
 from journal_font_packages import write_font_package
 
 root = Path(__file__).resolve().parents[1] / 'miniprogram'
+font_root = root.parent / 'design/journal-fonts'
 FACES = {
     'serif': ('YujiSong', 'typography', 'notofonts/noto-cjk'),
     'hand': ('YujiHand', 'typography-hand', 'google/fonts/tree/main/ofl/longcang'),
@@ -58,7 +59,7 @@ for key, source, index in builds:
     selection = subset.Subsetter(options=options)
     selection.populate(unicodes=gb(0xA1, 0xF7) | common | bird_names if key == 'serif' else gb(0xB0, 0xD7) | common | bird_names)
     selection.subset(font)
-    built = write_font_package(font, root / package / 'assets', face, {
+    built = write_font_package(font, font_root / package / 'assets', face, {
         'coverage': 'GB2312' if key == 'serif' else 'GB2312 level 1 plus available bird-name glyphs',
         'fallback': 'Uncovered characters use the system font.',
         'source': 'https://github.com/' + location,
@@ -68,7 +69,7 @@ for key, source, index in builds:
 
 catalog = {}
 for key, (family, package, _) in FACES.items():
-    path = root / package / 'assets/manifest.json'
+    path = font_root / package / 'assets/manifest.json'
     if path.exists():
         manifest = json.loads(path.read_text())
         catalog[key] = {'root': package, 'family': family, 'parts': len(manifest['parts']),

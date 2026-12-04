@@ -24,27 +24,6 @@
       ]
     },
     {
-      "root": "typography",
-      "name": "journal-serif",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "typography-hand",
-      "name": "journal-hand",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "typography-brush",
-      "name": "journal-brush",
-      "pages": [
-        "index"
-      ]
-    },
-    {
       "root": "journal",
       "name": "journal-workbench",
       "pages": [
@@ -52,41 +31,6 @@
         "reader/index",
         "shared/index",
         "collection/index"
-      ]
-    },
-    {
-      "root": "paper-art-a",
-      "name": "paper-art-a",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "paper-art-b",
-      "name": "paper-art-b",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "paper-art-c",
-      "name": "paper-art-c",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "typography-running",
-      "name": "journal-running",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "typography-cursive",
-      "name": "journal-cursive",
-      "pages": [
-        "index"
       ]
     },
     {

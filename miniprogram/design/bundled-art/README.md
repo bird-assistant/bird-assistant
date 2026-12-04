@@ -2,8 +2,10 @@
 
 Delivery copies of the 2 December 2026 reviewed generated masters, recorded in `docs/ART-COLLECTION-2026-12-02.md`. Each paper has its own portrait, square and landscape composition; corners are baked into the paper image. Badge artwork has transparent outer corners and varied bird families.
 
-The repository connector writes UTF-8 text, so delivery bytes use base64 transport here. `npm run setup` checks SHA-256 and byte length before materializing any of the 70 immutable assets. The generated JPEG/PNG directories are ignored by Git and rebuilt offline. Do not edit a generated directory and expect the edit to become versioned artwork.
+The source images use base64 transport. `npm run setup` verifies the SHA-256 and length and prepares the bundled previews, badges and calendar artwork. Edit the source files to update artwork.
 
-Runtime paper originals are split across paper-art-a/b/c. Small previews stay with the editor. A selected preset is copied to an owned immutable local file, which joins the existing journal original-media/backup lifecycle. Badges live in the already-loaded field package and retain the existing achievement identifiers.
+From the repository root, run `python3 miniprogram/scripts/build-journal-server-assets.py /tmp/journal-release` to build and verify 30 paper originals and five licensed font archives. Use `--update-index` when changing sources. Deploy the resulting files to `/srv/bird-journal-assets/v1/` before distributing the matching client. Keep previously published hashes available to installed clients. Caddy serves these public files under `/journal-assets/v1/` on the existing business API download domain.
+
+The editor bundles small paper previews. Downloaded paper originals use the existing `journal-presets-v1` paths referenced by saved documents and backups. Each font archive contains its OpenType shards, manifest and license. The app verifies downloads and caches the extracted face on device for the editor and Canvas exports.
 
 Masters were not downsampled into one generic image and stretched between ratios. Delivery encoding/resizing preserves the separate compositions; app assets intentionally omit the huge review masters.

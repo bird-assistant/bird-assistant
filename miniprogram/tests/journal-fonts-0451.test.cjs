@@ -10,10 +10,10 @@ test('all shipped font shards pass compressed/decoded checksums, table bounds an
  assert.deepEqual(fonts.map(f=>f.family),['YujiSong','YujiHand','YujiBrush','YujiRunning','YujiCursive']);
  for(const font of fonts){assert.ok(font.glyphs>=4000);assert.ok(font.packageBytes<2*1024*1024);for(const part of font.parts)assert.ok(part.decodedBytes<=480*1024);}
 });
-test('all actual packaged faces reach both scopes with exact decoded bytes and bounded bridge calls',async()=>{
+test('each remote face downloads once for both scopes with exact decoded bytes and bounded bridge calls',async()=>{
  const runtime=fontRuntime();let parts=0;
  for(const[key,face]of Object.entries(catalog)){
-  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../miniprogram',face.root,'assets/manifest.json')));parts+=manifest.parts.length;
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../design/journal-fonts',face.root,'assets/manifest.json')));parts+=manifest.parts.length;
   const [web,native]=await Promise.all([runtime.fonts.loadJournalFont(key),runtime.fonts.loadJournalFont(key,'native')]);assert.equal(web,true);assert.equal(native,true);
   for(const registration of runtime.registrations.filter(o=>o.family.startsWith(manifest.family+'S'))){
    const decoded=Buffer.from(registration.source.match(/base64,([^"\)]+)/)[1],'base64'),part=manifest.parts.find(p=>p.family===registration.family);
@@ -26,7 +26,7 @@ test('already-loaded font assets work without another asynchronous package fetch
  const runtime=fontRuntime({loaded:true});assert.equal(await runtime.fonts.loadJournalFont('hand'),true);assert.equal(runtime.packageCalls,0);assert.equal(runtime.reads.length,catalog.hand.parts);assert.match(runtime.registrations[0].source,/data:font\/ttf;base64/);assert.doesNotMatch(runtime.registrations[0].source,/https?:/);
 });
 test('missing packaged bytes never register fake font success and remain retryable',async()=>{
- const runtime=fontRuntime({missing:true});assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(runtime.registrations.length,0);assert.equal(runtime.fonts.journalFontReady('brush'),false);assert.ok(runtime.warnings.some(row=>row[2]==='asset'));assert.equal(runtime.reads.length,6);
+ const runtime=fontRuntime({missing:true});assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(runtime.registrations.length,0);assert.equal(runtime.fonts.journalFontReady('brush'),false);assert.ok(runtime.warnings.some(row=>row[2]==='asset'));assert.equal(runtime.packageCalls,2);assert.equal(runtime.reads.length,2);
 });
 test('a rejected native font cannot prevent deck photos from rendering or alter the authored font',async t=>{
  const fonts=require('../.test-build/services/journal-fonts.js');t.mock.method(fonts,'prepareJournalFonts',async()=>false);

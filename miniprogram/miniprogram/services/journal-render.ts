@@ -12,11 +12,10 @@ import {backgroundProjection} from './journal-background';
 /** The editor and forum snapshots use the same rendering path. */
 export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object}={}){
   const fontJob=prepareJournalFonts(d,'native',options.owner);
-  // Shelf photos stay usable while a first-time font subpackage is arriving.
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
   }):await fontJob;
-  if(!fontsReady&&!options.allowFontFallback&&typeof wx.loadFontFace==='function'&&typeof require.async==='function')throw new Error('导出字体暂未载入，请稍后重试；手帐原稿与字体设置仍保留。');
+  if(!fontsReady&&!options.allowFontFallback&&typeof wx.loadFontFace==='function')throw new Error('导出字体暂未载入，请联网后重试。');
   const ctx=canvas.getContext('2d');
 ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);
       let background=backgroundProjection(d);

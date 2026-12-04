@@ -1,3 +1,4 @@
+import {showAppModal} from '../../../services/app-dialogs';
 import {bindTheme,unbindTheme,themeData} from '../../../services/theme';
 import {layout} from '../../../services/layout';
 import {api,sessionRevision} from '../../../services/community';
@@ -38,6 +39,7 @@ Component({
    const rows=await Promise.all(birds.map(async bird=>{try{const result=await api('/api/v1/species/'+encodeURIComponent(bird.id)+'/places','GET',{...point,limit:50,sort:'distance',...dates});if(!Array.isArray(result.items))throw new Error('记录响应无效');return {...bird,places:result.items.map((place:any)=>({...place,placeName:detailedPlace(place).name})),limited:Number(result.placeCount)>50,error:''};}catch(error){return {...bird,places:[],limited:false,error:error instanceof Error?error.message:'记录暂未读取'};}}));
    if(!this.data._active||seq!==this.data._sequence)return;this.setData({rows,busy:false,notice:rows.some(row=>row.error)?'部分记录暂未读取，可刷新重试。':rows.some(row=>row.limited)?'每种鸟先显示最近50个公开区域，结果可能不完整。':''});this.project();
   },
+  explainMode(){const density=this.data.mode==='density',ai=this.data.mode==='ai';void showAppModal({title:density?'记录分布怎么看':ai?'AI线索与出行顾问':'公开记录怎么看',content:density?'颜色越深，表示当前已加载的公开区域中记录越多。先选鸟种，再调日期和半径。没有颜色可能只是缺记录，不能据此判断没有鸟，也不是遇见概率。':ai?'AI线索结合季节、时段、天气与可核验资料寻找候选区域；出行顾问用于进一步规划行程。请检查来源日期与限制，建议不保证当天遇见。':'数字是公开记录条数，不是鸟的个体数量。点击区域可在地图上查看其公开位置；可按鸟种、日期与半径缩小范围。',showCancel:false,confirmText:'知道了'});},
   changeMode(event:Tap){const mode=String(event.currentTarget.dataset.mode);if(!['records','density','ai'].includes(mode))return;this.setData({mode,selected:''});this.project();},
   project(){const areas=occurrenceAreas(this.data.rows,this.data.radius,this.data.only);this.setData({areas,recordsHeight:Math.min(this.data.listHeight,areas.length*80)});
    const records=this.data.mode!=='ai',density=occurrenceDensity(areas),densityAvailable=typeof wx.canIUse!=='function'||wx.canIUse('map.polygons');

@@ -54,3 +54,87 @@
 .atlas-cover-shuffle{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:6px;margin:0;border-radius:10px;background:#0d291f70;border:1px solid #ffffff42}
 .hub.guide-library .atlas-cover-type{padding-right:54px}
 @media(prefers-reduced-motion:reduce){.atlas-tab-indicator,.atlas-rail-indicator,.hub.guide-library .family-chevron{transition:none}}
+
+/* One native CSS animation; bounded stretch, overshoot and recoil. */
+.atlas-tab-indicator,.atlas-rail-indicator{transition:none;animation-duration:420ms;animation-timing-function:linear;animation-fill-mode:both}
+.atlas-jelly-h-a{animation-name:atlas-jelly-h-a}
+@keyframes atlas-jelly-h-a{
+0.0%{left:var(--j0p);width:var(--j0e);top:var(--j0i);bottom:var(--j0i);border-radius:var(--j0r)}
+6.25%{left:var(--j1p);width:var(--j1e);top:var(--j1i);bottom:var(--j1i);border-radius:var(--j1r)}
+12.5%{left:var(--j2p);width:var(--j2e);top:var(--j2i);bottom:var(--j2i);border-radius:var(--j2r)}
+18.75%{left:var(--j3p);width:var(--j3e);top:var(--j3i);bottom:var(--j3i);border-radius:var(--j3r)}
+25.0%{left:var(--j4p);width:var(--j4e);top:var(--j4i);bottom:var(--j4i);border-radius:var(--j4r)}
+31.25%{left:var(--j5p);width:var(--j5e);top:var(--j5i);bottom:var(--j5i);border-radius:var(--j5r)}
+37.5%{left:var(--j6p);width:var(--j6e);top:var(--j6i);bottom:var(--j6i);border-radius:var(--j6r)}
+43.75%{left:var(--j7p);width:var(--j7e);top:var(--j7i);bottom:var(--j7i);border-radius:var(--j7r)}
+50.0%{left:var(--j8p);width:var(--j8e);top:var(--j8i);bottom:var(--j8i);border-radius:var(--j8r)}
+56.25%{left:var(--j9p);width:var(--j9e);top:var(--j9i);bottom:var(--j9i);border-radius:var(--j9r)}
+62.5%{left:var(--j10p);width:var(--j10e);top:var(--j10i);bottom:var(--j10i);border-radius:var(--j10r)}
+68.75%{left:var(--j11p);width:var(--j11e);top:var(--j11i);bottom:var(--j11i);border-radius:var(--j11r)}
+75.0%{left:var(--j12p);width:var(--j12e);top:var(--j12i);bottom:var(--j12i);border-radius:var(--j12r)}
+81.25%{left:var(--j13p);width:var(--j13e);top:var(--j13i);bottom:var(--j13i);border-radius:var(--j13r)}
+87.5%{left:var(--j14p);width:var(--j14e);top:var(--j14i);bottom:var(--j14i);border-radius:var(--j14r)}
+93.75%{left:var(--j15p);width:var(--j15e);top:var(--j15i);bottom:var(--j15i);border-radius:var(--j15r)}
+100.0%{left:var(--j16p);width:var(--j16e);top:var(--j16i);bottom:var(--j16i);border-radius:var(--j16r)}
+}
+.atlas-jelly-h-b{animation-name:atlas-jelly-h-b}
+@keyframes atlas-jelly-h-b{
+0.0%{left:var(--j0p);width:var(--j0e);top:var(--j0i);bottom:var(--j0i);border-radius:var(--j0r)}
+6.25%{left:var(--j1p);width:var(--j1e);top:var(--j1i);bottom:var(--j1i);border-radius:var(--j1r)}
+12.5%{left:var(--j2p);width:var(--j2e);top:var(--j2i);bottom:var(--j2i);border-radius:var(--j2r)}
+18.75%{left:var(--j3p);width:var(--j3e);top:var(--j3i);bottom:var(--j3i);border-radius:var(--j3r)}
+25.0%{left:var(--j4p);width:var(--j4e);top:var(--j4i);bottom:var(--j4i);border-radius:var(--j4r)}
+31.25%{left:var(--j5p);width:var(--j5e);top:var(--j5i);bottom:var(--j5i);border-radius:var(--j5r)}
+37.5%{left:var(--j6p);width:var(--j6e);top:var(--j6i);bottom:var(--j6i);border-radius:var(--j6r)}
+43.75%{left:var(--j7p);width:var(--j7e);top:var(--j7i);bottom:var(--j7i);border-radius:var(--j7r)}
+50.0%{left:var(--j8p);width:var(--j8e);top:var(--j8i);bottom:var(--j8i);border-radius:var(--j8r)}
+56.25%{left:var(--j9p);width:var(--j9e);top:var(--j9i);bottom:var(--j9i);border-radius:var(--j9r)}
+62.5%{left:var(--j10p);width:var(--j10e);top:var(--j10i);bottom:var(--j10i);border-radius:var(--j10r)}
+68.75%{left:var(--j11p);width:var(--j11e);top:var(--j11i);bottom:var(--j11i);border-radius:var(--j11r)}
+75.0%{left:var(--j12p);width:var(--j12e);top:var(--j12i);bottom:var(--j12i);border-radius:var(--j12r)}
+81.25%{left:var(--j13p);width:var(--j13e);top:var(--j13i);bottom:var(--j13i);border-radius:var(--j13r)}
+87.5%{left:var(--j14p);width:var(--j14e);top:var(--j14i);bottom:var(--j14i);border-radius:var(--j14r)}
+93.75%{left:var(--j15p);width:var(--j15e);top:var(--j15i);bottom:var(--j15i);border-radius:var(--j15r)}
+100.0%{left:var(--j16p);width:var(--j16e);top:var(--j16i);bottom:var(--j16i);border-radius:var(--j16r)}
+}
+.atlas-jelly-v-a{animation-name:atlas-jelly-v-a}
+@keyframes atlas-jelly-v-a{
+0.0%{top:var(--j0p);height:var(--j0e);left:var(--j0i);right:var(--j0i);border-radius:var(--j0r)}
+6.25%{top:var(--j1p);height:var(--j1e);left:var(--j1i);right:var(--j1i);border-radius:var(--j1r)}
+12.5%{top:var(--j2p);height:var(--j2e);left:var(--j2i);right:var(--j2i);border-radius:var(--j2r)}
+18.75%{top:var(--j3p);height:var(--j3e);left:var(--j3i);right:var(--j3i);border-radius:var(--j3r)}
+25.0%{top:var(--j4p);height:var(--j4e);left:var(--j4i);right:var(--j4i);border-radius:var(--j4r)}
+31.25%{top:var(--j5p);height:var(--j5e);left:var(--j5i);right:var(--j5i);border-radius:var(--j5r)}
+37.5%{top:var(--j6p);height:var(--j6e);left:var(--j6i);right:var(--j6i);border-radius:var(--j6r)}
+43.75%{top:var(--j7p);height:var(--j7e);left:var(--j7i);right:var(--j7i);border-radius:var(--j7r)}
+50.0%{top:var(--j8p);height:var(--j8e);left:var(--j8i);right:var(--j8i);border-radius:var(--j8r)}
+56.25%{top:var(--j9p);height:var(--j9e);left:var(--j9i);right:var(--j9i);border-radius:var(--j9r)}
+62.5%{top:var(--j10p);height:var(--j10e);left:var(--j10i);right:var(--j10i);border-radius:var(--j10r)}
+68.75%{top:var(--j11p);height:var(--j11e);left:var(--j11i);right:var(--j11i);border-radius:var(--j11r)}
+75.0%{top:var(--j12p);height:var(--j12e);left:var(--j12i);right:var(--j12i);border-radius:var(--j12r)}
+81.25%{top:var(--j13p);height:var(--j13e);left:var(--j13i);right:var(--j13i);border-radius:var(--j13r)}
+87.5%{top:var(--j14p);height:var(--j14e);left:var(--j14i);right:var(--j14i);border-radius:var(--j14r)}
+93.75%{top:var(--j15p);height:var(--j15e);left:var(--j15i);right:var(--j15i);border-radius:var(--j15r)}
+100.0%{top:var(--j16p);height:var(--j16e);left:var(--j16i);right:var(--j16i);border-radius:var(--j16r)}
+}
+.atlas-jelly-v-b{animation-name:atlas-jelly-v-b}
+@keyframes atlas-jelly-v-b{
+0.0%{top:var(--j0p);height:var(--j0e);left:var(--j0i);right:var(--j0i);border-radius:var(--j0r)}
+6.25%{top:var(--j1p);height:var(--j1e);left:var(--j1i);right:var(--j1i);border-radius:var(--j1r)}
+12.5%{top:var(--j2p);height:var(--j2e);left:var(--j2i);right:var(--j2i);border-radius:var(--j2r)}
+18.75%{top:var(--j3p);height:var(--j3e);left:var(--j3i);right:var(--j3i);border-radius:var(--j3r)}
+25.0%{top:var(--j4p);height:var(--j4e);left:var(--j4i);right:var(--j4i);border-radius:var(--j4r)}
+31.25%{top:var(--j5p);height:var(--j5e);left:var(--j5i);right:var(--j5i);border-radius:var(--j5r)}
+37.5%{top:var(--j6p);height:var(--j6e);left:var(--j6i);right:var(--j6i);border-radius:var(--j6r)}
+43.75%{top:var(--j7p);height:var(--j7e);left:var(--j7i);right:var(--j7i);border-radius:var(--j7r)}
+50.0%{top:var(--j8p);height:var(--j8e);left:var(--j8i);right:var(--j8i);border-radius:var(--j8r)}
+56.25%{top:var(--j9p);height:var(--j9e);left:var(--j9i);right:var(--j9i);border-radius:var(--j9r)}
+62.5%{top:var(--j10p);height:var(--j10e);left:var(--j10i);right:var(--j10i);border-radius:var(--j10r)}
+68.75%{top:var(--j11p);height:var(--j11e);left:var(--j11i);right:var(--j11i);border-radius:var(--j11r)}
+75.0%{top:var(--j12p);height:var(--j12e);left:var(--j12i);right:var(--j12i);border-radius:var(--j12r)}
+81.25%{top:var(--j13p);height:var(--j13e);left:var(--j13i);right:var(--j13i);border-radius:var(--j13r)}
+87.5%{top:var(--j14p);height:var(--j14e);left:var(--j14i);right:var(--j14i);border-radius:var(--j14r)}
+93.75%{top:var(--j15p);height:var(--j15e);left:var(--j15i);right:var(--j15i);border-radius:var(--j15r)}
+100.0%{top:var(--j16p);height:var(--j16e);left:var(--j16i);right:var(--j16i);border-radius:var(--j16r)}
+}
+@media(prefers-reduced-motion:reduce){.atlas-tab-indicator,.atlas-rail-indicator{animation:none!important}}

@@ -1859,3 +1859,41 @@ def test_group_rename_creates_server_authored_notice_once_and_cannot_be_spoofed(
         ).status_code
         == 422
     )
+
+
+def test_bookmark_pages_are_bounded_stable_and_account_scoped(field):
+    client, (author, reader, other), staff, store = field
+    owner = client.get(ROOT + "/me", headers=reader).json()["id"]
+    stranger = client.get(ROOT + "/me", headers=other).json()["id"]
+    with store.transaction() as db:
+        db.executemany(
+            "INSERT INTO publications(id,owner,channel,status,display,species,day,created) "
+            "VALUES(?,'observer','post',?,'{}','','','2026-12-04T08:00:00Z')",
+            [(f"page-{n:03}", "approved") for n in range(137)]
+            + [("page-pending", "pending"), ("page-withdrawn", "withdrawn"), ("other-only", "approved")],
+        )
+        db.executemany(
+            "INSERT INTO reactions(owner,post,kind) VALUES(?,?,'bookmark')",
+            [(owner, f"page-{n:03}") for n in range(137)]
+            + [(owner, "page-pending"), (owner, "page-withdrawn"), (stranger, "other-only")],
+        )
+    ids, offset = [], 0
+    while True:
+        response = client.get(ROOT + "/bookmarks", headers=reader, params={"limit": 20, "offset": offset})
+        assert response.status_code == 200
+        page = response.json()
+        assert page["pagination"] == 1 and page["total"] == 137
+        assert len(page["items"]) <= 20
+        ids.extend(row["id"] for row in page["items"])
+        assert page["nextOffset"] == offset + len(page["items"])
+        if not page["hasMore"]:
+            break
+        offset = page["nextOffset"]
+    assert ids == [f"page-{n:03}" for n in range(136, -1, -1)]
+    assert len(set(ids)) == 137
+    assert len(client.get(ROOT + "/bookmarks", headers=reader).json()["items"]) == 100
+    assert client.get(ROOT + "/bookmarks", headers=other).json()["items"][0]["id"] == "other-only"
+    assert client.get(ROOT + "/bookmarks", headers=reader, params={"offset": 9999}).json()["items"] == []
+    assert client.get(ROOT + "/bookmarks", params={"limit": 20}).status_code == 401
+    for params in ({"limit": 0}, {"limit": 101}, {"offset": -1}, {"offset": 10001}):
+        assert client.get(ROOT + "/bookmarks", headers=reader, params=params).status_code == 422

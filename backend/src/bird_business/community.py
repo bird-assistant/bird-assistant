@@ -1118,18 +1118,30 @@ def react(record: str, kind: Literal["like", "bookmark"], request: Request, data
 
 
 @router.get(ROOT + "/bookmarks")
-def bookmarks(database: DB, owner: Member):
+def bookmarks(
+    database: DB,
+    owner: Member,
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=10000),
+):
     with database.transaction() as db:
+        total = db.execute(
+            "SELECT COUNT(*) FROM publications p JOIN reactions r ON p.id=r.post "
+            "WHERE r.owner=? AND r.kind='bookmark' AND p.status='approved'",
+            (owner,),
+        ).fetchone()[0]
+        rows = db.execute(
+            "SELECT p.* FROM publications p JOIN reactions r "
+            "ON p.id=r.post WHERE r.owner=? AND r.kind='bookmark' AND p.status='approved' "
+            "ORDER BY p.created DESC, p.id DESC LIMIT ? OFFSET ?",
+            (owner, limit, offset),
+        ).fetchall()
         return {
-            "items": [
-                discussion_post(db, row, owner)
-                for row in db.execute(
-                    "SELECT p.* FROM publications p JOIN reactions r "
-                    "ON p.id=r.post WHERE r.owner=? AND r.kind='bookmark' AND p.status='approved' "
-                    "ORDER BY p.created DESC LIMIT 100",
-                    (owner,),
-                )
-            ]
+            "items": [discussion_post(db, row, owner) for row in rows],
+            "pagination": 1,
+            "total": total,
+            "hasMore": offset + len(rows) < total,
+            "nextOffset": offset + len(rows),
         }
 
 

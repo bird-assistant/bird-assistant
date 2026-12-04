@@ -4,7 +4,7 @@ import {openFindBirds} from '../../services/find-birds-navigation';
 import {detailedPlace} from '../../services/place-names';
 import {BADGE_ART} from '../services/badge-art';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {libraryIndicator,nextLibraryCover,activeAtlasOrder,AtlasAnchor} from '../services/library-motion';
+import {libraryIndicator,nextLibraryCover,activeAtlasOrder,AtlasAnchor,libraryJelly,libraryJellyStyle,LibraryJelly,atlasRailScroll} from '../services/library-motion';
 import {speciesUnderlineStyle} from '../services/species-motion';
 import {easeSpeciesScroll,speciesScrollTarget} from '../services/species-motion';
 import {choosePhoto,persistImage} from '../../services/media';
@@ -58,11 +58,12 @@ Page({
   },
   _reactionTimers:{} as Partial<Record<'like'|'bookmark',ReturnType<typeof setTimeout>>>,
   stopReactionMotion(){for(const kind of ['like','bookmark'] as const)clearTimeout(this._reactionTimers[kind]);this._reactionTimers={};this.setData({reactionMotion:{like:'',bookmark:''}});},
+  _atlasJellyRail:null as LibraryJelly|null,_atlasJellyShelf:null as LibraryJelly|null,_atlasRailTop:0,_atlasRailPhase:0,_atlasShelfPhase:0,
   _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasRailTimer:0,_atlasShelfTimer:0,_atlasMeasureSequence:0,_atlasAnchors:[] as AtlasAnchor[],_atlasScrollTop:0,
   _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
-  data:{...themeData(),atlasCover:'woodland',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  data:{...themeData(),atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -215,10 +216,19 @@ Page({
   photoLoaded(event:WechatMiniprogram.CustomEvent<{width:number;height:number}>){
     const {width,height}=event.detail;if(width>0&&height>0){this._photoSize={width,height};this.setData({displayResolution:width+' × '+height+' px'});this.fitRecordPhoto();}
   },
-  settleAtlasMotion(){if(this.data.screen!=='library')return;const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this.setData({atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
+  settleAtlasMotion(){if(this.data.screen!=='library')return;const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this._atlasJellyRail=null;this._atlasJellyShelf=null;this.setData({atlasTabMotion:'',atlasRailMotion:'',atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
   randomizeAtlasCover(){this.setData({atlasCover:nextLibraryCover(this.data.atlasCover)});},
   stopAtlasMotion(){clearTimeout(this._atlasRailTimer);clearTimeout(this._atlasShelfTimer);this._atlasMeasureSequence++;},
-  animateAtlasOrder(order:string){const to=this.data.atlas.index.findIndex(item=>item.id===order);if(to<0||order===this.data.atlasActive)return;const from=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive));clearTimeout(this._atlasRailTimer);this.setData({atlasActive:order,atlasRailStyle:libraryIndicator(from,to,true)});this._atlasRailTimer=setTimeout(()=>{if(!this._closed&&this.data.atlasActive===order)this.setData({atlasRailStyle:libraryIndicator(to,to,true,true)});},130);},
+  animateAtlasOrder(order:string){
+    const to=this.data.atlas.index.findIndex(item=>item.id===order);if(to<0||order===this.data.atlasActive)return;
+    const from=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive));
+    this._atlasJellyRail=libraryJelly(from,to,this.data.atlas.index.length,Date.now(),this._atlasJellyRail);
+    const top=atlasRailScroll(to,this._atlasRailTop,this.data.atlasRailHeight,this.data.atlas.index.length),patch:Record<string,unknown>={};
+    if(top!==this._atlasRailTop){patch.atlasRailTarget='rail-'+order;}
+    this.setData({...patch,atlasActive:order,atlasRailMotion:'atlas-jelly-v-'+(++this._atlasRailPhase%2?'a':'b'),atlasRailStyle:libraryJellyStyle(this._atlasJellyRail,true)});
+  },
+  atlasRailTouched(){if(this.data.atlasRailTarget)this.setData({atlasRailTarget:''});},
+  atlasRailScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this._atlasRailTop=Math.max(0,Number(event.detail.scrollTop)||0);},
   selectAtlasOrder(event:Tap){
     const order=String(event.currentTarget.dataset.id);
     if(!this.data.atlas.index.some(item=>item.id===order))return;
@@ -258,18 +268,19 @@ Page({
   guideShelf(event:Tap){
     const shelf=String(event.currentTarget.dataset.shelf);
     if(!['catalogue','saved','recent'].includes(shelf)||shelf===this.data.guideShelf)return;
-    const shelves=['catalogue','saved','recent'],from=shelves.indexOf(this.data.guideShelf),to=shelves.indexOf(shelf);clearTimeout(this._atlasShelfTimer);
-    this.setData({guideShelf:shelf,atlasTabStyle:libraryIndicator(Math.max(0,from),to)});this._atlasLimit=30;this.projectGuide();
-    this._atlasShelfTimer=setTimeout(()=>{if(!this._closed&&this.data.guideShelf===shelf)this.setData({atlasTabStyle:libraryIndicator(to,to,false,true)});},130);
+    const shelves=['catalogue','saved','recent'],from=shelves.indexOf(this.data.guideShelf),to=shelves.indexOf(shelf);
+    this._atlasJellyShelf=libraryJelly(Math.max(0,from),to,3,Date.now(),this._atlasJellyShelf);this._atlasLimit=30;
+    this.projectGuide(shelf,{atlasTabStyle:libraryJellyStyle(this._atlasJellyShelf),atlasTabMotion:'atlas-jelly-h-'+(++this._atlasShelfPhase%2?'a':'b')});
   },
-  projectGuide(){
-    clearTimeout(this._atlasRailTimer);this._atlasMeasureSequence++;
+  projectGuide(shelf?:string,patch:Record<string,unknown>={}){
+    const guideShelf=shelf||this.data.guideShelf;
+    clearTimeout(this._atlasRailTimer);this._atlasMeasureSequence++;this._atlasJellyRail=null;this._atlasRailTop=0;
     let ids:string[]=[],guideLocalError='';
-    try{const shelf=readGuideShelf();ids=(this.data.guideShelf==='recent'?shelf.recent:shelf.saved).map(bird=>bird.id);}
+    try{const shelf=readGuideShelf();ids=(guideShelf==='recent'?shelf.recent:shelf.saved).map(bird=>bird.id);}
     catch(error){guideLocalError=message(error);}
-    const atlas=atlasView(this._atlasBirds,this.data.guideShelf,ids,this.data.keyword,this._atlasFamily,this._atlasLimit);
+    const atlas=atlasView(this._atlasBirds,guideShelf,ids,this.data.keyword,this._atlasFamily,this._atlasLimit);
     const atlasActive=atlas.index.some(item=>item.id===this.data.atlasActive)?this.data.atlasActive:atlas.index[0]?.id || '';
-    this.setData({guideLocalError,atlas,atlasActive,atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)},()=>this.measureAtlasOrders());
+    this.setData({...patch,guideShelf,guideLocalError,atlas,atlasActive,atlasRailMotion:'',atlasRailTarget:atlasActive?'rail-'+atlasActive:'',atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)},()=>this.measureAtlasOrders());
   },
   bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));this.setData({guideBookmarked:active,guideLocalError:''});}catch(error){this.setData({guideLocalError:message(error)});}},
   stopSpeciesAudio(){this._audioPlayer?.stop();this._audioPlayer=null;if(this.data.audioPlaying)this.setData({audioPlaying:false});},

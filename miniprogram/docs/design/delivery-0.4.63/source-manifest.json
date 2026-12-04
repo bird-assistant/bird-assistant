@@ -1,0 +1,405 @@
+{
+  "version": "0.4.63",
+  "privateParent": "819c932e2d23cafba86eae5809772a2f4c698252",
+  "teamParent": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
+  "teamMain": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
+  "client": [
+    {
+      "path": "miniprogram/app.json",
+      "bytes": 3512,
+      "privateBlob": "318d99bf624367051ea898069efdec98a13e3840",
+      "teamBlob": "c7c9fecc5440bf3f6270deb6f9dd8f625f5bb1be",
+      "identical": false
+    },
+    {
+      "path": "miniprogram/services/build.ts",
+      "bytes": 35,
+      "privateBlob": "daa7af47d6b559e1d2d324cfa329a19a2048630d",
+      "teamBlob": "daa7af47d6b559e1d2d324cfa329a19a2048630d",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/services/shared-journals.ts",
+      "bytes": 3582,
+      "privateBlob": "0b782c080c2c69ce20405502201926aed30a80a3",
+      "teamBlob": "0b782c080c2c69ce20405502201926aed30a80a3",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/services/startup-protection.ts",
+      "bytes": 646,
+      "privateBlob": "f1771a5d1400472a4ccc96bb01869672f100a861",
+      "teamBlob": "f1771a5d1400472a4ccc96bb01869672f100a861",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/services/capture-receipts.ts",
+      "bytes": 11335,
+      "privateBlob": "b7e0dc3d2c99e8ad1efaf4ddf3d20cd3213cf67d",
+      "teamBlob": "b7e0dc3d2c99e8ad1efaf4ddf3d20cd3213cf67d",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/shared/index.ts",
+      "bytes": 5967,
+      "privateBlob": "bdb8fa76ad153c26d980f6fac95795e2e26e0819",
+      "teamBlob": "bdb8fa76ad153c26d980f6fac95795e2e26e0819",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/services/collection.ts",
+      "bytes": 2050,
+      "privateBlob": "229df1e70d0834967f9ead99cb9004edd39e1a9f",
+      "teamBlob": "229df1e70d0834967f9ead99cb9004edd39e1a9f",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/collection/index.wxml",
+      "bytes": 3451,
+      "privateBlob": "6288a4097c2b08913f7681fb4fef88fc554f4904",
+      "teamBlob": "6288a4097c2b08913f7681fb4fef88fc554f4904",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/collection/index.json",
+      "bytes": 126,
+      "privateBlob": "2a7495499f1cc6122834664cfac4b77436aa897c",
+      "teamBlob": "2a7495499f1cc6122834664cfac4b77436aa897c",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/collection/index.ts",
+      "bytes": 6785,
+      "privateBlob": "be2a944673a4dba64e7011747724038c5bff19cc",
+      "teamBlob": "be2a944673a4dba64e7011747724038c5bff19cc",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/journal/collection/index.wxss",
+      "bytes": 3908,
+      "privateBlob": "6068b98be5af20f82c29f60ad2ab64555c3a6278",
+      "teamBlob": "6068b98be5af20f82c29f60ad2ab64555c3a6278",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/identify/index.wxml",
+      "bytes": 38003,
+      "privateBlob": "0e591a36b732d53c7686508b402b49e146510cd8",
+      "teamBlob": "0e591a36b732d53c7686508b402b49e146510cd8",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/identify/index.ts",
+      "bytes": 73591,
+      "privateBlob": "8e1bed139868b9161561ef9ed43b627323b750ad",
+      "teamBlob": "8e1bed139868b9161561ef9ed43b627323b750ad",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/identify/index.wxss",
+      "bytes": 60348,
+      "privateBlob": "d600fab6f47fd609c5c87609730247d674c5440e",
+      "teamBlob": "d600fab6f47fd609c5c87609730247d674c5440e",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/profile/index.wxml",
+      "bytes": 30511,
+      "privateBlob": "fd77fab7d3482b0f8ffa70c6971615c4932feec5",
+      "teamBlob": "fd77fab7d3482b0f8ffa70c6971615c4932feec5",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/profile/index.ts",
+      "bytes": 41960,
+      "privateBlob": "fe9189ddf90d269c65955ad32ed92ff0ab207d48",
+      "teamBlob": "fe9189ddf90d269c65955ad32ed92ff0ab207d48",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/home/index.wxml",
+      "bytes": 6732,
+      "privateBlob": "2b2b27e08556cd09eb3df14ddc21c4fcad5d3066",
+      "teamBlob": "2b2b27e08556cd09eb3df14ddc21c4fcad5d3066",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/pages/home/index.ts",
+      "bytes": 11391,
+      "privateBlob": "03c50a1c9ddd460d00cf880bb89f9a3e846f723d",
+      "teamBlob": "03c50a1c9ddd460d00cf880bb89f9a3e846f723d",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/components/app-header/index.wxml",
+      "bytes": 1196,
+      "privateBlob": "c005ffc031de505575942d69df73ab996d31f26a",
+      "teamBlob": "c005ffc031de505575942d69df73ab996d31f26a",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/components/app-header/index.ts",
+      "bytes": 1074,
+      "privateBlob": "42fdf7e3e4938f358a39ffedee4e2beeda4c8a09",
+      "teamBlob": "42fdf7e3e4938f358a39ffedee4e2beeda4c8a09",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/components/app-header/index.wxss",
+      "bytes": 2637,
+      "privateBlob": "73011e22660326a5a92bfe6106d8e2bce72c656b",
+      "teamBlob": "73011e22660326a5a92bfe6106d8e2bce72c656b",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/styles/guide-library.wxss",
+      "bytes": 15000,
+      "privateBlob": "0a3b48cf5f6e485beb2738edd53f45dcc4d95ae2",
+      "teamBlob": "0a3b48cf5f6e485beb2738edd53f45dcc4d95ae2",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/hub/index.wxml",
+      "bytes": 50962,
+      "privateBlob": "f6e9b0d08329a4ce3cab2fd21bd2827b56a3cd77",
+      "teamBlob": "f6e9b0d08329a4ce3cab2fd21bd2827b56a3cd77",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/hub/index.ts",
+      "bytes": 64525,
+      "privateBlob": "729ffc1d2c09969c2a44712ff6cc602f075b18ad",
+      "teamBlob": "729ffc1d2c09969c2a44712ff6cc602f075b18ad",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/services/library-motion.ts",
+      "bytes": 3636,
+      "privateBlob": "a54ce581169b00efb8455c363a2dbb21cf45172b",
+      "teamBlob": "a54ce581169b00efb8455c363a2dbb21cf45172b",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/capture-recovery/index.wxml",
+      "bytes": 2661,
+      "privateBlob": "5b2f2a304a30699e32f95be7b32c0e69daae6d0b",
+      "teamBlob": "5b2f2a304a30699e32f95be7b32c0e69daae6d0b",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/capture-recovery/index.json",
+      "bytes": 158,
+      "privateBlob": "72db93c440375a8a8df0003d1d77fc3538241466",
+      "teamBlob": "72db93c440375a8a8df0003d1d77fc3538241466",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/capture-recovery/index.ts",
+      "bytes": 3059,
+      "privateBlob": "37a9f319452bf85fffdec8fbd1c8662a605c669b",
+      "teamBlob": "37a9f319452bf85fffdec8fbd1c8662a605c669b",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/capture-recovery/index.wxss",
+      "bytes": 2574,
+      "privateBlob": "811685ee7963c6040934f98accc79107d94baa8a",
+      "teamBlob": "811685ee7963c6040934f98accc79107d94baa8a",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/components/bird-finder/index.wxml",
+      "bytes": 7611,
+      "privateBlob": "9e5d0024e9d2b0c737cd15b422dc6abac5e95f70",
+      "teamBlob": "9e5d0024e9d2b0c737cd15b422dc6abac5e95f70",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/components/bird-finder/index.ts",
+      "bytes": 12563,
+      "privateBlob": "1275b0e878812280e8101d0c02f3c7de1a9f2ee3",
+      "teamBlob": "1275b0e878812280e8101d0c02f3c7de1a9f2ee3",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/components/bird-finder/index.wxss",
+      "bytes": 8276,
+      "privateBlob": "0b58a455e8374ac513a45c04b0e6d1ece2f90b54",
+      "teamBlob": "0b58a455e8374ac513a45c04b0e6d1ece2f90b54",
+      "identical": true
+    },
+    {
+      "path": "tests/followup-0461.test.cjs",
+      "bytes": 6179,
+      "privateBlob": "7a10f0edfddf02dd8fd0479ac514741297bbb9fd",
+      "teamBlob": "7a10f0edfddf02dd8fd0479ac514741297bbb9fd",
+      "identical": true
+    },
+    {
+      "path": "tests/delivery-0463.test.cjs",
+      "bytes": 22959,
+      "privateBlob": "d2fcccb15c697e77491af39de999f556ca6a2376",
+      "teamBlob": "d2fcccb15c697e77491af39de999f556ca6a2376",
+      "identical": true
+    },
+    {
+      "path": "tests/delivery-0462.test.cjs",
+      "bytes": 17851,
+      "privateBlob": "eb166da67acf3dea58bf833c90712d98e5a7fe0f",
+      "teamBlob": "eb166da67acf3dea58bf833c90712d98e5a7fe0f",
+      "identical": true
+    },
+    {
+      "path": "tests/phone-review-0414.test.cjs",
+      "bytes": 32614,
+      "privateBlob": "25908bfde7585753398216879aa7e18f237f63f3",
+      "teamBlob": "25908bfde7585753398216879aa7e18f237f63f3",
+      "identical": true
+    },
+    {
+      "path": "scripts/delivery-0463-profiles.json",
+      "bytes": 943,
+      "privateBlob": "d1e438aa63bb6ec6cc5cdd20f16fce30c1845aaa",
+      "teamBlob": "d1e438aa63bb6ec6cc5cdd20f16fce30c1845aaa",
+      "identical": true
+    },
+    {
+      "path": "scripts/capture-library-0463.mjs",
+      "bytes": 5092,
+      "privateBlob": "fad47aa31e95e545a5542ad94095db5d9a231241",
+      "teamBlob": "fad47aa31e95e545a5542ad94095db5d9a231241",
+      "identical": true
+    },
+    {
+      "path": "scripts/review-phone-layouts.mjs",
+      "bytes": 127936,
+      "privateBlob": "431ba31233f201d0585a89371a70aa365e996d9d",
+      "teamBlob": "431ba31233f201d0585a89371a70aa365e996d9d",
+      "identical": true
+    },
+    {
+      "path": "scripts/delivery-0463-fixtures.mjs",
+      "bytes": 2064,
+      "privateBlob": "0c173aa9b011d80460b84526356a6d294c8deb6b",
+      "teamBlob": "0c173aa9b011d80460b84526356a6d294c8deb6b",
+      "identical": true
+    },
+    {
+      "path": "scripts/review-delivery-0463.mjs",
+      "bytes": 8805,
+      "privateBlob": "c393d9682da7486e9263ad353a95b9cf910e9ce4",
+      "teamBlob": "c393d9682da7486e9263ad353a95b9cf910e9ce4",
+      "identical": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 1107,
+      "privateBlob": "79dc5dce8f842c75212932f0cd81c5fcacdd9767",
+      "teamBlob": "79dc5dce8f842c75212932f0cd81c5fcacdd9767",
+      "identical": true
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 5130,
+      "privateBlob": "c25eca4f06ac5d4433977fb6cf6045bf5c04f567",
+      "teamBlob": "c25eca4f06ac5d4433977fb6cf6045bf5c04f567",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/services/draft-navigation.ts",
+      "bytes": 596,
+      "privateBlob": "2534d251d77db8f2de8e18014e7ee4f291bff5ef",
+      "teamBlob": "2534d251d77db8f2de8e18014e7ee4f291bff5ef",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/components/field-map/index.ts",
+      "bytes": 47803,
+      "privateBlob": "655453b8ce0edf75f297de83cfc2d13b5ed180d2",
+      "teamBlob": "655453b8ce0edf75f297de83cfc2d13b5ed180d2",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/components/field-map/index.wxml",
+      "bytes": 18750,
+      "privateBlob": "5aa25ffcf0ed986a6698b5c27f80befe64c67eb1",
+      "teamBlob": "5aa25ffcf0ed986a6698b5c27f80befe64c67eb1",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/hub/index.wxss",
+      "bytes": 77240,
+      "privateBlob": "15a92348d1456d5d6259c1721f2db0f7644b95f6",
+      "teamBlob": "15a92348d1456d5d6259c1721f2db0f7644b95f6",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/picker/index.ts",
+      "bytes": 2368,
+      "privateBlob": "1863429709d0bd1e62f57f3203b9876cde380c1a",
+      "teamBlob": "1863429709d0bd1e62f57f3203b9876cde380c1a",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/picker/index.wxml",
+      "bytes": 1272,
+      "privateBlob": "14b5b3d828ed989c8087f7ce5180d83f33ae135a",
+      "teamBlob": "14b5b3d828ed989c8087f7ce5180d83f33ae135a",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/services/guide-audio-catalog.ts",
+      "bytes": 234461,
+      "privateBlob": "c3ba1f872ab7723ba5356e071c8fd2626980eb5f",
+      "teamBlob": "c3ba1f872ab7723ba5356e071c8fd2626980eb5f",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/field/services/guide-audio.ts",
+      "bytes": 479,
+      "privateBlob": "4f63c5d8160ee71353253f7fd0d3338314004729",
+      "teamBlob": "4f63c5d8160ee71353253f7fd0d3338314004729",
+      "identical": true
+    },
+    {
+      "path": "miniprogram/services/map-style.ts",
+      "bytes": 123,
+      "privateBlob": "40e73f2a7e59e7506666b28495f106ab6fdc9edf",
+      "teamBlob": "40e73f2a7e59e7506666b28495f106ab6fdc9edf",
+      "identical": true
+    },
+    {
+      "path": "scripts/build-guide-audio.mjs",
+      "bytes": 10153,
+      "privateBlob": "fb718e13dc5cec042401c61188755402dbfb2566",
+      "teamBlob": "fb718e13dc5cec042401c61188755402dbfb2566",
+      "identical": true
+    },
+    {
+      "path": "tests/guide-audio.test.cjs",
+      "bytes": 3666,
+      "privateBlob": "a6687b2aea76e59610f98055f40c3ad9c80e8d58",
+      "teamBlob": "a6687b2aea76e59610f98055f40c3ad9c80e8d58",
+      "identical": true
+    }
+  ],
+  "teamOnlyBackend": [
+    {
+      "path": "backend/src/bird_business/community.py",
+      "bytes": 58850,
+      "blob": "290533003bc676f17d5146b777c34de9adf239bc"
+    },
+    {
+      "path": "backend/tests/test_community.py",
+      "bytes": 93461,
+      "blob": "0aca4bbc5ca44cf75493f8d98fbfeb7fffe64aea"
+    }
+  ],
+  "preservedTeamContributions": [
+    "PR50 merged 0.4.62",
+    "PR51 bird-call catalogue/playback",
+    "map-style corrections",
+    "font loader fixes"
+  ],
+  "variantDifference": "Only app.json differs among these 54 source/test/QA files: private bundled fonts versus preserved team remote-font packaging, plus the recovery route."
+}

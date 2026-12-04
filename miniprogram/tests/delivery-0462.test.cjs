@@ -42,7 +42,7 @@ test('the bird-news preview opens the same observation route after a cancelled d
 });
 test('the library uses fixed-radius edge motion and scrolls 1000 events without querying native layout',t=>{
  environment();t.mock.timers.enable({apis:['setTimeout']});const motion=requireBuild('field/services/library-motion'),p=host('field/hub');p.data.screen='library';p.data.atlas={index:[{id:'a'},{id:'b'},{id:'c'}]};p.data.atlasActive='a';p._atlasAnchors=[{id:'a',top:150},{id:'b',top:650},{id:'c',top:1000}];wx.createSelectorQuery=()=>{throw Error('scroll measured layout');};
- for(let i=0;i<1000;i++)p.onPageScroll({scrollTop:i});assert.equal(p.data.atlasActive,'c');t.mock.timers.tick(150);assert.equal(p.data.atlasRailStyle,'top:78px;height:34px;');assert.doesNotMatch(motion.libraryIndicator(0,2),/scale|transform/);assert.match(motion.libraryIndicator(0,2),/width:calc/);p.stopAtlasMotion();
+ for(let i=0;i<1000;i++)p.onPageScroll({scrollTop:i});assert.equal(p.data.atlasActive,'c');t.mock.timers.tick(150);assert.match(p.data.atlasRailStyle,/^top:78px;height:34px;/);assert.match(p.data.atlasRailMotion,/atlas-jelly-v-/);assert.doesNotMatch(motion.libraryIndicator(0,2),/scale|transform/);assert.match(motion.libraryIndicator(0,2),/width:calc/);p.stopAtlasMotion();
  const source=require('node:fs').readFileSync('miniprogram/field/hub/index.wxml','utf8'),tabs=source.match(/<view class="atlas-tabs">[\s\S]*?<\/view>/)[0],rail=source.match(/<button wx:for="{{atlas.index}}"[^>]*>/)[0];assert.ok(source.includes('atlas-tab-selected')&&source.includes('atlas-order-selected'));assert.doesNotMatch(tabs+rail,/\? 'active'/);
 });
 test('density bins preserve loaded public counts, remain bounded and never create probability values',()=>{

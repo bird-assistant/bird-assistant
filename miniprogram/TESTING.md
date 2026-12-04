@@ -1,3 +1,7 @@
+2026-12-04 · 0.4.61 鸟种鸣声：792/807 种有授权录音（Xeno-canto 587、iNaturalist 194、GBIF 11），其余 15 种显示「暂未收录」。`npm run verify` 923 项通过（新增 4 项），WXML 46 / WXSS 56 编译通过；开发者工具浅色/深色实测播放（iNaturalist 26.6 秒、Xeno-canto 43.8 秒），控制台无错误。数据来源与生产域名见 [GUIDE-AUDIO](docs/GUIDE-AUDIO.md)。
+
+---
+
 2026-11-27 · 0.4.13: `npm run verify` 307通过、零失败／跳过；原生Compile、真机和托管服务待验。见[本轮证据](docs/EXPERIENCE-0.4.13.md)。
 
 ---

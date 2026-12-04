@@ -151,3 +151,5 @@
 .calendar-symbol{display:flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border:0;border-radius:0;box-shadow:none;transform:none}.calendar-symbol::before,.calendar-symbol::after{display:none}
 .drawn-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.drawn-chevron::before,.drawn-chevron::after{display:none}
 .drawn-chevron{transform:rotate(-90deg)}
+
+.filter-sliders{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border:0}.filter-arrow{display:flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;border:0;transform:none}.trip-entry .drawn-chevron,.preview-main .drawn-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;transform:rotate(-90deg)}

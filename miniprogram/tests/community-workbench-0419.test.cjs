@@ -20,7 +20,7 @@ test('note corruption and quota errors preserve original storage and the caller 
  const env=storage();env.values.set(notes.FIELD_NOTES_KEY,{version:1,items:[{id:'broken'}]});
  assert.throws(()=>notes.saveFieldNote('a',input('new'),0),/原内容未覆盖/);assert.equal(env.writes(),0);
  env.values.clear();const saved=notes.saveFieldNote('a',input('saved'),0),before=structuredClone(env.values.get(notes.FIELD_NOTES_KEY)),draft=input('still typed');
- global.wx.setStorageSync=()=>{throw Error('storage quota');};assert.throws(()=>notes.saveFieldNote('a',draft,saved.revision),/quota/);
+ global.wx.setStorageSync=()=>{throw Error('storage quota');};assert.throws(()=>notes.saveFieldNote('a',draft,saved.revision),e=>e.name==='ProtectedWriteError'&&/quota/.test(e.cause?.message));
  assert.deepEqual(env.values.get(notes.FIELD_NOTES_KEY),before);assert.equal(draft.title,'still typed');
 });
 test('notes can be trashed and restored without touching linked observations or photographs',()=>{
@@ -83,7 +83,7 @@ test('note editor flushes pending typing on hide and refuses to navigate away af
  const p=page('field/notes');p.onLoad();p.onShow();p.create();p.input({currentTarget:{dataset:{field:'body'}},detail:{value:'A draft before sleeping'}});p.onHide();
  assert.equal(notes.readFieldNotes()[0].body,'A draft before sleeping');assert.equal(p.data.dirty,false);
  global.wx.setStorageSync=()=>{throw Error('full');};p.input({currentTarget:{dataset:{field:'body'}},detail:{value:'Please keep this newer text'}});p.back();
- assert.equal(p.data.screen,'edit');assert.equal(p.data.note.body,'Please keep this newer text');assert.equal(p.data.dirty,true);assert.match(p.data.error,/full/);p.onUnload();assert.equal(env.values.get(notes.FIELD_NOTES_KEY).items[0].body,'A draft before sleeping');
+ assert.equal(p.data.screen,'edit');assert.equal(p.data.note.body,'Please keep this newer text');assert.equal(p.data.dirty,true);assert.match(p.data.error,/当前内容仍保留/);p.onUnload();assert.equal(env.values.get(notes.FIELD_NOTES_KEY).items[0].body,'A draft before sleeping');
 });
 test('forwarding rechecks public visibility and waits for explicit confirmation before sending',async t=>{
  let visibility='public';const sent=[],env=storage({setNavigationBarTitle(){},showToast(){},request(o){const path=new URL(o.url).pathname;if(path.endsWith('/auth/wechat'))return o.success({statusCode:200,data:{access_token:'test',expires_in:3600}});

@@ -55,3 +55,8 @@
 /* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
 .finder-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:13px;height:13px;border:0;border-radius:0;box-shadow:none;transform:none}.finder-chevron::before,.finder-chevron::after{display:none}
 .finder-chevron.finder-chevron-open{transform:rotate(180deg)}
+
+.finder-modes{flex-wrap:wrap;gap:0}.finder-mode{margin:0 6px 6px 0}.finder-origin{margin-bottom:6px}.density-legend{font-size:10px;line-height:18px;margin-top:6px;color:var(--ui-muted,#68806d)}.density-key-copy{display:block}.density-key-row{display:flex;align-items:center;margin-top:4px}.density-swatch{display:flex;align-items:center;justify-content:center;min-width:34px;height:20px;margin-right:5px;color:#183f2b;border:1px solid #59926c;border-radius:4px}.density-one{background:#c7ddce}.density-two{background:#a3c5ae}.density-three{background:#75a78a}.density-four{background:#397e5d;color:#fff}
+
+/* Stable two-row controls and eighty-pixel rows across native phone renderers. */
+.finder-modes{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0}.finder-mode{flex:1 0 30%;width:0;margin:0 4px 6px 0;padding:6px 3px}.finder-origin{flex:0 0 100%;width:100%;max-width:100%;margin:0 0 6px;padding:4px 9px;justify-content:flex-start}.finder-origin-label{flex:1;text-align:left}.finder-area{height:80px;min-height:80px;box-sizing:border-box}.finder-area-copy{overflow:hidden}.finder-area-title,.finder-area-copy .finder-small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

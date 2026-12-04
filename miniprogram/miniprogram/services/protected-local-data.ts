@@ -1,8 +1,8 @@
 /** Original records live in user files; wx storage is a compatibility mirror, never the only copy. */
-export type ProtectedKind='places'|'journals';
-type Vault={version:1;revision:number;values:Partial<Record<ProtectedKind,unknown>>;checksum:number};
+export type ProtectedKind='places'|'journals'|'notes'|'folders';
+type Vault={version:1;revision:number;values:Partial<Record<ProtectedKind,unknown>>;checksum:number;extras?:Partial<Record<'notes'|'folders',unknown>>;extraChecksum?:number};
 export class ProtectedWriteError extends Error {constructor(public readonly cause:unknown){super('本机资料未能写入保护文件，当前内容仍保留。');this.name='ProtectedWriteError';}}
-const keys:Record<ProtectedKind,string>={places:'bird-assistant.saved-places.v1',journals:'bird-assistant.journals.v1'};
+const keys:Record<ProtectedKind,string>={places:'bird-assistant.saved-places.v1',journals:'bird-assistant.journals.v1',notes:'bird-assistant.field-notes.v1',folders:'bird-assistant.note-folders.v1'};
 export const protectedDirectory=()=>wx.env.USER_DATA_PATH+'/bird-assistant-originals';
 export function checksum(bytes:Uint8Array,initial=2166136261){let hash=initial;for(let i=0;i<bytes.length;i++)hash=Math.imul(hash^bytes[i],16777619)>>>0;return hash;}
 function utf8Length(value:string){let size=0;for(const c of value){const n=c.codePointAt(0)!;size+=n<128?1:n<2048?2:n<65536?3:4;}return size;}
@@ -21,7 +21,8 @@ function latest(fs:WechatMiniprogram.FileSystemManager):Vault|null{
       const raw=fs.readFileSync(path,'utf8');if(typeof raw!=='string')throw new Error('format');const v=JSON.parse(raw);
       if(v.version!==1||!Number.isSafeInteger(v.revision)||v.revision<1||!v.values||Array.isArray(v.values)||typeof v.values!=='object'
         ||Object.keys(v.values).some(key=>key!=='places'&&key!=='journals')||v.checksum!==stringChecksum(JSON.stringify(v.values)))throw new Error('integrity');
-      valid.push(v);
+      if(v.extras!==undefined&&(!v.extras||Array.isArray(v.extras)||typeof v.extras!=='object'||Object.keys(v.extras).some(key=>key!=='notes'&&key!=='folders')||v.extraChecksum!==stringChecksum(JSON.stringify(v.extras))))throw new Error('extras integrity');
+      valid.push({...v,values:{...v.values,...v.extras}});
     }catch{unreadable=true;}
   }
   if(!valid.length&&unreadable)throw new Error('本机保护文件暂不能读取，原内容未覆盖。请保留现有文件以便修复。');
@@ -34,7 +35,11 @@ export function commitProtectedData(patch:Vault['values']){
 }
 function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|null,patch:Vault['values']){
   const values={...previous?.values,...patch},revision=(previous?.revision||0)+1;
-  const vault:Vault={version:1,revision,values,checksum:stringChecksum(JSON.stringify(values))},raw=JSON.stringify(vault);
+  // Keep the legacy values/checksum readable by earlier releases. New collections live
+  // in a separately checked envelope; they still commit in the same atomic snapshot.
+  const legacy={...(Object.prototype.hasOwnProperty.call(values,'places')?{places:values.places}:{}),...(Object.prototype.hasOwnProperty.call(values,'journals')?{journals:values.journals}:{})};
+  const extras={...(Object.prototype.hasOwnProperty.call(values,'notes')?{notes:values.notes}:{}),...(Object.prototype.hasOwnProperty.call(values,'folders')?{folders:values.folders}:{})};
+  const vault:Vault={version:1,revision,values:legacy,checksum:stringChecksum(JSON.stringify(legacy)),...(Object.keys(extras).length?{extras,extraChecksum:stringChecksum(JSON.stringify(extras))}:{})},raw=JSON.stringify(vault);
   if(utf8Length(raw)>4*1024*1024)throw new Error('本机资料过大，请先导出备份后分批整理，当前内容仍保留。');
   try{fs.mkdirSync(protectedDirectory(),true);}catch{/* The write reports a real filesystem failure. */}
   // Alternate complete snapshots. An interrupted write cannot replace the last valid snapshot.
@@ -53,11 +58,11 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
   mirror(values);
 }
 /** One scan/commit for launch migration; domain reads remain synchronous and independently safe. */
-export function migrateProtectedCollections(validators:Record<ProtectedKind,(value:unknown)=>boolean>){
+export function migrateProtectedCollections(validators:Partial<Record<ProtectedKind,(value:unknown)=>boolean>>){
   const fs=fileSystem();if(!fs)return;const previous=latest(fs),patch:Vault['values']={};
   for(const kind of Object.keys(keys) as ProtectedKind[]){
     if(previous&&Object.prototype.hasOwnProperty.call(previous.values,kind))continue;
-    const value=wx.getStorageSync(keys[kind]);if(value!==''&&value!=null&&validators[kind](value))patch[kind]=value;
+    const value=wx.getStorageSync(keys[kind]);if(value!==''&&value!=null&&validators[kind]?.(value))patch[kind]=value;
   }
   if(Object.keys(patch).length)writeSnapshot(fs,previous,patch);
 }

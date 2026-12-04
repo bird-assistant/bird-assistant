@@ -1,4 +1,3 @@
-@import "../styles/guide-library.wxss";
 .featured{display:flex;flex-wrap:wrap;gap:2%;margin:12px 0}
 .bird-poll .discussion-heading{margin-top:0}
 .poll-count,.poll-row text{font-size:13px;color:var(--ui-ink,#536b56);font-variant-numeric:tabular-nums}
@@ -249,7 +248,7 @@
 .atlas-cover>image,.atlas-cover-shade{position:absolute;width:100%;height:100%;inset:0}.atlas-cover-shade{background:linear-gradient(90deg,rgba(21,51,40,.94),rgba(22,48,37,.72) 42%,rgba(18,42,31,.08))}
 .atlas-cover-type{position:relative;padding:21px 20px}.atlas-cover-type>view{font-family:serif;font-size:32px;font-weight:650;letter-spacing:2px;margin:5px 0}.atlas-cover-type>text{font-size:12px;letter-spacing:1px}
 .atlas-find,.atlas-tabs,.atlas-family,.atlas-bird,.atlas-detail-title{display:flex;align-items:center}.atlas-find{padding:0 12px;gap:8px;margin:14px 0 9px;border-radius:12px;border:1px solid var(--ui-line,#d2ddcf);background:var(--ui-surface,#fffef9)}.atlas-find image{width:17px;height:17px}.atlas-find input{flex:1;min-width:0;border:0;background:transparent;padding:0;height:42px}.atlas-find button{padding:4px 10px;background:transparent;margin:0}
-.atlas-tabs{gap:5px;margin-bottom:14px}.atlas-tabs button,.atlas-rail button,.atlas-save,.atlas-next{margin:0;padding:6px 11px;font-size:13px;color:var(--ui-ink,#466452);background:transparent}.atlas-tabs .active,.atlas-rail .active,.atlas-save.marked{color:var(--ui-on-accent,white);background:#305d48;border-radius:9px}
+.atlas-tabs{gap:5px;margin-bottom:14px}.atlas-tabs button,.atlas-rail button,.atlas-save,.atlas-next{margin:0;padding:6px 11px;font-size:13px;color:var(--ui-ink,#466452);background:transparent}.atlas-save.marked{color:var(--ui-on-accent,white);background:#305d48;border-radius:9px}
 .atlas-layout{display:flex;gap:8px;align-items:flex-start}.atlas-main{flex:1;min-width:0}.atlas-order{padding:10px 12px;background:var(--ui-soft,#e9eee0);border-top:2px solid var(--ui-line,#678466);color:var(--ui-ink,#324e3d)}.atlas-order text,.atlas-family text,.atlas-names text,.atlas-detail-title text{display:block}.atlas-order text:first-child{font-family:serif;font-size:21px;font-weight:650}.atlas-order text+text,.atlas-sample,.atlas-family-meta,.atlas-source{font-size:11px;color:var(--ui-ink,#586e60)}
 .atlas-section{background:var(--ui-surface,#fffef9)}.atlas-family,.atlas-bird{width:100%;margin:0;min-width:0;border-radius:0;text-align:left;background:transparent;border-bottom:1px solid var(--ui-line,#dce1d6);justify-content:space-between;line-height:1.4}.atlas-family{padding:12px 9px;gap:6px}.atlas-family>view:first-child,.atlas-names{min-width:0;overflow-wrap:anywhere}.atlas-family-name{font:600 18px serif;color:var(--ui-ink,#254b39)}.atlas-family-meta{flex:none;text-align:right}.atlas-latin{font:italic 13px Georgia,serif;color:var(--ui-ink,#5a6d5e)}.atlas-sample{margin-top:3px}.atlas-rail{position:sticky;top:8px;width:54px;height:55vh;flex:none;background:var(--ui-surface,#eff2e8);border-radius:12px}.atlas-rail button{width:100%;min-height:36px;padding:5px 2px;font-size:11px;line-height:1.25;overflow-wrap:anywhere}
 .atlas-bird{padding:9px 6px;gap:8px}.atlas-thumb{flex:none;display:flex;align-items:center;justify-content:center;width:43px;height:48px;border-radius:8px;background:var(--ui-soft,#e8eee1);overflow:hidden}.atlas-thumb image{width:100%;height:100%}.atlas-thumb .atlas-glyph{width:19px;height:19px;opacity:.6}.atlas-names{flex:1}.atlas-names text:first-child{font:600 17px serif;color:var(--ui-ink,#203e32)}.atlas-names text:nth-child(2){font-size:12px}.atlas-names .atlas-credit,.atlas-count{color:var(--ui-ink,#657667);font-size:10px}.atlas-count{flex:none}.atlas-next{width:100%;margin:4px 0}.atlas-source,.atlas-empty{padding:15px 4px}.atlas-empty{font-size:14px;color:var(--ui-ink,#526956)}
@@ -369,7 +368,7 @@
 .ui-dark .hub .species-tab.is-selected,.ui-dark.hub .species-tab.is-selected {color:var(--ui-accent)}
 .ui-dark .species-tab-indicator {background:var(--ui-accent)}
 .ui-dark .atlas-tabs,.ui-dark .atlas-rail {background:var(--ui-track)}
-.ui-dark .atlas-tabs .active,.ui-dark .atlas-rail .active,.ui-dark .atlas-save.marked {
+.ui-dark .atlas-save.marked {
   background:var(--ui-accent);color:var(--ui-accent-ink);
 }
 .ui-dark .poll-candidate-selected {border-color:var(--ui-accent);box-shadow:inset 0 0 0 1.5px var(--ui-accent)}
@@ -404,3 +403,6 @@
 /* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
 .drawn-next{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;border-radius:0;box-shadow:none;transform:none}.drawn-next::before,.drawn-next::after{display:none}
 .drawn-next{transform:rotate(-90deg)}
+
+/* Keep the catalogue rules after shared hub/history overrides. */
+@import "../styles/guide-library.wxss";

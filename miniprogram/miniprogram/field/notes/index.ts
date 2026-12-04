@@ -42,6 +42,7 @@ Page({
   floatNote(){if(floatingNoteState().enabled)expandFloatingNote(true);},
   selectFolder(event:Tap){if(!this.flush())return;this.setData({folder:String(event.currentTarget.dataset.id||''),swipeId:''});this.reload();},
   addFolder(){this.createFolder();},
+  backup(){if(!this.flush()||!flushFloatingNote())return;wx.navigateTo({url:'/field/backup/index'});},
   folderMenu(){try{const folders=readNoteFolders();showAppActionSheet({title:'文件夹管理',itemList:['新建文件夹',...folders.map(f=>f.name)],success:r=>{if(!r.tapIndex)this.createFolder();else if(folders[r.tapIndex-1])this.editFolder(folders[r.tapIndex-1]);}});}catch(error){this.setData({error:explain(error)});}},
   folderOptions(event:Tap){try{const f=readNoteFolders().find(f=>f.id===String(event.currentTarget.dataset.id));if(f)this.editFolder(f);}catch(error){this.setData({error:explain(error)});}},
   editFolder(folder:NoteFolder){showAppActionSheet({title:folder.name,itemList:['重命名','移除文件夹'],success:r=>{

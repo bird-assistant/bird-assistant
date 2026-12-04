@@ -40,7 +40,7 @@ const avatars = [
 ];
 
 const menuGroups=[
-  {title:'观鸟工具',ids:['notes','places','tripHistory','cloud']},
+  {title:'观鸟工具',ids:['library','notes','places','tripHistory','cloud']},
   {title:'鸟友社区',ids:['publications','saved','friends']},
   {title:'账号与偏好',ids:['account','badges','backup','settings']}
 ];
@@ -48,7 +48,7 @@ const coverKey = 'bird-assistant.profile.cover.v1';
 const coverOptions = [{id:'woodland',name:'林间枝影'},{id:'waterside',name:'水岸鸟踪'}];
 const quickActions = [{id:'journal',name:'手帐',icon:'journal'},{id:'chat',name:'私信',icon:'chat'},{id:'groups',name:'群聊',icon:'user'}];
 const shortcutChoices = [...quickActions,{id:'identify',name:'记观察',icon:'camera'},
-  {id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'}];
+  {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'}];
 const shortcutKey='bird-assistant.profile.shortcuts.v1';
 function readShortcuts(){
   const ids:unknown=wx.getStorageSync(shortcutKey);
@@ -78,7 +78,7 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
     .slice(0,3).map(record => ({id:record.id, name:record.birdName, path:record.imagePath,
       kind:record.mediaKind || 'photo', date:record.observedDate || ''}));
 }
-const menu=[{id:'backup',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
+const menu=[{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
 Page({
   _tripCheck:0,_attentionStop:null as (()=>void)|null,
   openCaptureRecovery(){wx.navigateTo({url:'/field/capture-recovery/index'});},
@@ -230,7 +230,7 @@ Page({
     if(view==='activity'){hub('inbox');return;}
     if(view==='journal'){wx.switchTab({url:'/pages/journal/index'});return;}
     if(view==='tripHistory'){navigate({url:'/field/trip/index?history=1'});return;}
-    const item=this.data.menu.find(m=>m.id===view),destinations:Record<string,string>={friends:'friends',account:'account',groups:'groups',chat:'inbox',badges:'growth',saved:'bookmarks',cloud:'observations',publications:'mine'};
+    const item=this.data.menu.find(m=>m.id===view),destinations:Record<string,string>={library:'library',friends:'friends',account:'account',groups:'groups',chat:'inbox',badges:'growth',saved:'bookmarks',cloud:'observations',publications:'mine'};
     if(destinations[view]){hub(destinations[view]);return;}if(!item)return;
     this._homeScroll=this._scrollTop;this._filteredIds=null;
     this.setData({view,pageTitle:item.name,shownRecords:view==='collection'?this.data.records.filter(r=>this.data.favorites.includes(r.id)):this.data.records,error:''});

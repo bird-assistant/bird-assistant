@@ -13,5 +13,3 @@
 @import "../../styles/dark-controls.wxss";
 
 .brand-theme{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-height:36px;padding:3px;border:0;background:transparent;border-radius:50%}.ui-theme,.header{transition:background-color .65s ease,color .65s ease,border-color .65s ease}@media(prefers-reduced-motion:reduce){.ui-theme,.header{transition:none}}
-
-.header-library .heading{font-size:18px}.library-entry{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;margin:0 0 0 auto;min-height:32px;height:32px;padding:0 8px;border:1px solid var(--ui-line,#dce5d7);border-radius:16px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#285b49);font-size:11px;line-height:18px;white-space:nowrap}.library-book{display:block;flex:none;width:16px;height:16px}.ui-dark .library-book{filter:var(--ui-art-filter,brightness(0) invert(.88))}

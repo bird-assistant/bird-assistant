@@ -1,6 +1,6 @@
 export type ThemeChoice='system'|'light'|'dark';
 type Theme='light'|'dark';
-type Host={setData:(data:Record<string,unknown>)=>void};
+type Host={setData:(data:Record<string,unknown>)=>void;onAppThemeChange?:()=>void};
 const key='bird-assistant.theme.v1';
 let choice:ThemeChoice='system',system:Theme='light',loaded=false,listening=false;
 const hosts=new Map<Host,boolean>();
@@ -26,7 +26,7 @@ function nativeTheme(){
   try{wx.setBackgroundColor?.({backgroundColor:theme==='dark'?'#101e19':'#fafbf5',fail:()=>{}});}catch{}
   try{wx.setBackgroundTextStyle?.({textStyle:theme==='dark'?'light':'dark',fail:()=>{}});}catch{}
 }
-function publish(){const data=themeData();for(const host of hosts.keys())host.setData(data);nativeTheme();}
+function publish(){const data=themeData();for(const host of hosts.keys()){host.setData(data);host.onAppThemeChange?.();}nativeTheme();}
 export function refreshTheme(){
   if(typeof wx==='undefined')return;
   load();const next=systemTheme();if(system!==next){system=next;if(choice==='system')publish();}
@@ -35,7 +35,7 @@ export function refreshTheme(){
   }
 }
 /** Pages and isolated components subscribe once and release themselves on unload/detach. */
-export function bindTheme(host:Host,page=false){refreshTheme();hosts.set(host,page);host.setData(themeData());if(page)nativeTheme();}
+export function bindTheme(host:Host,page=false){refreshTheme();hosts.set(host,page);host.setData(themeData());host.onAppThemeChange?.();if(page)nativeTheme();}
 export function unbindTheme(host:Host){hosts.delete(host);}
 export function setThemeChoice(value:ThemeChoice){
   if(!['system','light','dark'].includes(value))return;

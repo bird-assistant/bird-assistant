@@ -70,8 +70,8 @@ test('the rail reveals only an offscreen order and does no bridge work while a m
 test('one shelf selection sends one data update and the animation has no App Service settle timer',t=>{
  env();t.mock.timers.enable({apis:['setTimeout']});const p=host('field/hub'),calls=[];p.data.screen='library';p.setData=(v,done)=>{calls.push(v);Object.assign(p.data,v);done?.();};p.guideShelf(click('shelf','saved'));assert.equal(calls.length,1);assert.match(p.data.atlasTabMotion,/atlas-jelly-h-/);t.mock.timers.tick(1000);assert.equal(calls.length,1);
 });
-test('Home library entry routes directly to the catalogue without opening messages or account tools',t=>{
- env();const c=build('services/community'),dest=[];t.mock.method(c,'hub',s=>dest.push(s));host('pages/home').openLibrary();assert.deepEqual(dest,['library']);const source=require('node:fs').readFileSync('miniprogram/components/app-header/index.wxml','utf8');assert.match(source,/homeLibrary && !back/);assert.match(source,/打开鸟种资料库/);
+test('the header leaves library navigation to the content tools after the Home entry was rejected',()=>{
+ env();const header=host('components/app-header',true),home=host('pages/home');assert.equal(header.openLibrary,undefined);assert.equal(home.openLibrary,undefined);const source=require('node:fs').readFileSync('miniprogram/components/app-header/index.wxml','utf8');assert.doesNotMatch(source,/homeLibrary|library-entry/);
 });
 test('offline collection projection retains public and private references, deduplicates online rows and hides only the removed page',()=>{
  env();const {projectCollection}=build('journal/services/collection'),{sharedJournalKey}=build('services/shared-journals'),refs=[{source:'publication',id:'p',index:1,title:'本机题目',at:'2026-12-04'},{source:'message',id:'private',index:0,title:'私信手帐',at:'2026-12-03'}];assert.equal(projectCollection(refs,[],[]).length,2);

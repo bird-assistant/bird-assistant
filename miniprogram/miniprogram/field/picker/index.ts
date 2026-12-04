@@ -1,12 +1,14 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {mapStyle} from '../../services/map-style';
+import {mapStyle,resolveMapStyle} from '../../services/map-style';
 import {readMapView} from '../../services/map-view';
 import {layout} from '../../services/layout';
 import {Point} from '../../services/community';
 
 Page({
-  data:{...themeData(),mapStyle,headerHeight:68,availableHeight:600,safeBottom:0,scale:12,latitude:39.92,longitude:116.4,point:null as Point|null,pointLabel:'',markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,error:''},
+  data:{...themeData(),mapStyle,mapStyleEnabled:resolveMapStyle('light').configured||resolveMapStyle('dark').configured,mapLayerStyle:1,mapStyleRejected:false,headerHeight:68,availableHeight:600,safeBottom:0,scale:12,latitude:39.92,longitude:116.4,point:null as Point|null,pointLabel:'',markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,error:''},
   _visible:false,_locate:0,
+  onAppThemeChange(){this.setData({mapLayerStyle:resolveMapStyle(this.data.uiTheme,this.data.mapStyleRejected,this.data.mapStyle).layerStyle});},
+  mapStyleFailed(event:WechatMiniprogram.CustomEvent){if(event.detail?.ability==='layer-style')this.setData({mapStyleRejected:true,mapLayerStyle:1});},
   onLoad(){bindTheme(this,true);const view=readMapView();if(view)this.setData(view);this.resizePicker();},
   onShow(){bindTheme(this,true);this._visible=true;this.resizePicker();},
   onHide(){this._visible=false;this._locate++;},onUnload(){unbindTheme(this);this._visible=false;this._locate++;},

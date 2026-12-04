@@ -1,0 +1,54 @@
+{
+  "version": "0.4.64",
+  "engine": "158.0.8127.0",
+  "native": false,
+  "failed": false,
+  "ratios": [
+    {
+      "theme": "light",
+      "publicCount": 7.827452309355836,
+      "privateCount": 4.514496345325356,
+      "callout": 7.7516509019339495,
+      "palette": {
+        "publicFill": "#285b49",
+        "privateFill": "#467f88",
+        "count": "#ffffff",
+        "outline": "#fffef9",
+        "callout": "#fffef9",
+        "calloutInk": "#285b49",
+        "ripple": "#477e65",
+        "privateRipple": "#467f88",
+        "density": [
+          "#9cc5aa50",
+          "#69a88166",
+          "#397e5d80",
+          "#185a4099"
+        ],
+        "densityStroke": "#2c6c4a66"
+      }
+    },
+    {
+      "theme": "dark",
+      "publicCount": 8.99634941834499,
+      "privateCount": 8.537320918737597,
+      "callout": 10.596854521458914,
+      "palette": {
+        "publicFill": "#abd5bb",
+        "privateFill": "#9ecedb",
+        "count": "#112e25",
+        "outline": "#284e40",
+        "callout": "#20382e",
+        "calloutInk": "#e4eee5",
+        "ripple": "#a7d2b5",
+        "privateRipple": "#9ecedb",
+        "density": [
+          "#a3d6b13d",
+          "#8dcca65c",
+          "#6ebb9180",
+          "#43a877b3"
+        ],
+        "densityStroke": "#b2e2bd99"
+      }
+    }
+  ]
+}

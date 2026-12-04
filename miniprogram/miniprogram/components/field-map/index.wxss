@@ -153,3 +153,5 @@
 .drawn-chevron{transform:rotate(-90deg)}
 
 .filter-sliders{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border:0}.filter-arrow{display:flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;border:0;transform:none}.trip-entry .drawn-chevron,.preview-main .drawn-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:0;transform:rotate(-90deg)}
+
+.ui-dark .public-dot{background:#abd5bb}.ui-dark .private-dot{background:#9ecedb}

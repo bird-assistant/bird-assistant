@@ -31,7 +31,8 @@
         "editor/index",
         "reader/index",
         "shared/index",
-        "collection/index"
+        "collection/index",
+        "received/index"
       ]
     },
     {

@@ -1,13 +1,14 @@
 import {exportCanvas} from './canvas';
+import {mapPalette} from './map-style';
 
 /** Text travels inside the PNG, so native marker-label anchors cannot drift by platform. */
 export function drawClusterIcon(canvas:WechatMiniprogram.Canvas,count:number,variant='public'){
   canvas.width=96;canvas.height=96;const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,96,96);ctx.beginPath();ctx.arc(48,48,44,0,Math.PI*2);
-  ctx.fillStyle=variant==='private'?'#467f88':'#285b49';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#fffef9';ctx.stroke();
+  const palette=mapPalette(variant.endsWith('-dark')?'dark':'light');ctx.fillStyle=variant.startsWith('private')?palette.privateFill:palette.publicFill;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=palette.outline;ctx.stroke();
   const text=String(count);let size=32;ctx.font='600 '+size+'px sans-serif';
   while(size>8&&ctx.measureText(text).width>72){size--;ctx.font='600 '+size+'px sans-serif';}
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,48,49,72);
+  ctx.fillStyle=palette.count;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,48,49,72);
 }
 
 export class MapIconCache {

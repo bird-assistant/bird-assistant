@@ -256,3 +256,6 @@ page{background:var(--ui-surface,#fff)}
 
 /* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
 .checkin-calendar-symbol{display:flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border:0;border-radius:0;box-shadow:none;transform:none}.checkin-calendar-symbol::before,.checkin-calendar-symbol::after{display:none}
+
+/* Reference tools live in the content area, outside the native capsule and tab bar. */
+.group-theme-0 .menu-row-library{grid-column:1/-1;flex-direction:row;align-items:center;min-height:78px;gap:13px}.group-theme-0 .menu-row-library .menu-copy{flex:1;min-width:0}.group-theme-0 .menu-row-library .menu-arrow{position:static;flex:none;opacity:.55}.group-theme-0 .menu-row-library .menu-icon{flex:none}.group-theme-0 .menu-row-library .menu-hint{display:block;white-space:normal}

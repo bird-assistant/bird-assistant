@@ -1,6 +1,5 @@
-<view class="{{uiThemeClass}}" style="{{uiThemeStyle}}height:{{headerHeight}}px"><view class="header {{variant === 'map' ? 'header-map' : ''}} {{homeLibrary && !back ? 'header-library' : ''}}" style="height:{{headerHeight}}px;padding-top:{{status}}px;padding-right:{{right}}px">
+<view class="{{uiThemeClass}}" style="{{uiThemeStyle}}height:{{headerHeight}}px"><view class="header {{variant === 'map' ? 'header-map' : ''}}" style="height:{{headerHeight}}px;padding-top:{{status}}px;padding-right:{{right}}px">
   <button wx:if="{{back}}" class="component-button back" bindtap="goBack" aria-label="返回"><art-icon kind="back" size="22"/></button>
   <button wx:elif="{{!portrait}}" class="component-button brand-theme" bindtap="toggleTheme" hover-class="none" aria-label="{{uiTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}}"><image class="component-image brand-mark" src="/assets/brand/{{uiTheme === 'dark' ? 'owl-night' : 'bird-day'}}.png" mode="aspectFit" /></button><profile-avatar wx:if="{{portrait}}" avatar="{{portrait}}" name="{{title}}" size="28"/><text class="heading {{back ? 'subheading' : ''}}">{{title}}</text>
-  <button wx:if="{{homeLibrary && !back}}" class="component-button library-entry" bindtap="openLibrary" aria-label="打开鸟种资料库"><image class="library-book" src="/assets/icons/journal.png" mode="aspectFit"/><text>鸟种资料库</text></button>
 </view></view>
 <field-overlay/>

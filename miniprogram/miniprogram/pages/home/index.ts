@@ -1,4 +1,3 @@
-import {hub} from '../../services/community';
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
@@ -13,7 +12,6 @@ type Touch = WechatMiniprogram.TouchEvent;
 Page({
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   holdSheet(){},
-  openLibrary(){hub('library');},
   mapOverlayChange(event:WechatMiniprogram.CustomEvent<{open:boolean}>){this.setData({mapOverlay:event.detail.open});syncNavigation(this);},
   openHomeFilter(event:Touch){const field=String(event.currentTarget.dataset.key),options=field==='visibility'?this.data.visibilityOptions:field==='date'?this.data.dateOptions:this.data.speciesOptions;this.setData({filterOpen:true,filterField:field,filterOptions:options,filterSelected:Number((this.data as Record<string,unknown>)[field])});syncNavigation(this);},
   closeHomeFilter(){this.setData({filterOpen:false});syncNavigation(this);},

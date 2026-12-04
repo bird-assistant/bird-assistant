@@ -1,3 +1,4 @@
+import {mapPalette} from '../../services/map-style';
 import {WatchBird} from './nearby-watch';
 import {clusterMarker} from '../../services/map-presentation';
 
@@ -24,12 +25,14 @@ export function occurrenceAreas(rows:OccurrenceRow[],radius:number,only=''):Occu
   return [...areas.values()].map(area=>({...area,birdLabel:area.birds.map(b=>b.name).join('、'),latest:area.latest||'日期未注明',band:area.records>=20?'20条以上':area.records>=5?'5–19条':'1–4条'})).sort((a,b)=>a.km-b.km||b.records-a.records||a.id.localeCompare(b.id));
 }
 /** Same centered count badges as the home map; the callout stays readable before PNG readiness. */
-export function occurrenceMarkers(areas:OccurrenceArea[],selected=''){
-  return areas.map((area,i)=>({...clusterMarker({...area,count:area.records},i),id:5000+i,width:44,height:44,zIndex:area.id===selected?4:3,
-    callout:{content:area.records+' 条',display:'ALWAYS' as const,padding:8,borderRadius:16,fontSize:14,color:'#ffffff',bgColor:'#285b49'}}));
+export function occurrenceMarkers(areas:OccurrenceArea[],selected='',theme='light'){
+  const palette=mapPalette(theme);
+  return areas.map((area,i)=>({...clusterMarker({...area,count:area.records},i,4,theme),id:5000+i,width:44,height:44,zIndex:area.id===selected?4:3,
+    callout:{content:area.records+' 条',display:'ALWAYS' as const,padding:8,borderRadius:16,fontSize:14,color:palette.count,bgColor:palette.publicFill}}));
 }
-export function occurrenceCircles(areas:OccurrenceArea[],selected=''){
-  return areas.map(area=>({latitude:area.latitude,longitude:area.longitude,radius:900,strokeWidth:area.id===selected?2:1,color:area.id===selected?'#285b49bd':'#47846f40',fillColor:area.id===selected?'#285b4924':'#47846f0f'}));
+export function occurrenceCircles(areas:OccurrenceArea[],selected='',theme='light'){
+  const colour=mapPalette(theme).ripple;
+  return areas.map(area=>({latitude:area.latitude,longitude:area.longitude,radius:900,strokeWidth:area.id===selected?2:1,color:colour+(area.id===selected?'BD':'40'),fillColor:colour+(area.id===selected?'24':'0F')}));
 }
 export function occurrenceDates(days:number,today:string){
   if(![0,7,30,90,365].includes(days)||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!Number.isFinite(Date.parse(today)))throw new Error('请选择有效的观察日期范围。');

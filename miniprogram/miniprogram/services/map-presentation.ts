@@ -1,3 +1,4 @@
+import {mapPalette} from './map-style';
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
 export function mapPanes(width:number,height:number){
   const fieldHeight=Math.max(0,Math.floor(height)),wide=width>=680&&fieldHeight>=320,compact=!wide&&fieldHeight<420,tiny=fieldHeight<260,short=fieldHeight<520;
@@ -22,10 +23,11 @@ export function mapCenterOffset(width:number,height:number,top:number,bottom:num
 export function speciesResultsHeight(count:number,more:boolean,available:number,row=44){return Math.min(Math.max(0,available),row*Math.min(3,Math.max(0,count)+(more?1:0)));}
 export function speciesResultsSpace(height:number,toolbar:number,tiny:boolean){return Math.max(0,height-(tiny?54:toolbar+24)-(tiny?32:40)-8);}
 export const INDIVIDUAL_PIN_ZOOM=16;
-export function clusterMarker(group:{latitude:number;longitude:number;count:number},index:number,_zoom=4){
+export function clusterMarker(group:{latitude:number;longitude:number;count:number},index:number,_zoom=4,theme='light'){
+  const palette=mapPalette(theme);
   return {id:index+1,latitude:group.latitude,longitude:group.longitude,
     iconPath:'/assets/icons/map-cluster.png',width:40,height:40,anchor:{x:.5,y:.5},
-    callout:{content:group.count+' 条',display:'BYCLICK' as const,padding:6,borderRadius:10,color:'#285b49',bgColor:'#fffef9'}};
+    callout:{content:group.count+' 条',display:'BYCLICK' as const,padding:6,borderRadius:10,color:palette.calloutInk,bgColor:palette.callout}};
 }
 
 /** Short result drawers use only the space their rows need. */

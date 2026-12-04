@@ -1,0 +1,27 @@
+{
+  "version": "0.4.64",
+  "privateTests": 990,
+  "teamTests": 992,
+  "privateTemplates": {
+    "WXML": 56,
+    "WXSS": 66
+  },
+  "teamTemplates": {
+    "WXML": 48,
+    "WXSS": 58
+  },
+  "privateSourceProjections": 700,
+  "teamAdditionalSourceProjections": 70,
+  "failedFinalAudits": 0,
+  "nativeAcceptance": false,
+  "darkTencentTilesActive": false,
+  "backendChanged": false,
+  "rawBytes": {
+    "privateMain": 2053318,
+    "teamMain": 2062812,
+    "field": 2074868,
+    "privateJournal": 325265,
+    "teamJournal": 326197
+  },
+  "warning": "Raw source inventory is not the native Upload package size."
+}

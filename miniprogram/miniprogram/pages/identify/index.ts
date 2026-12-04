@@ -1,3 +1,5 @@
+import {nativeEffect} from '../../services/native-deadline';
+import {prepareCaptureReceipt,commitCaptureReceipt,acknowledgeCaptureReceipt,reconcileCaptureReceipts,captureRecoveryRows} from '../../services/capture-receipts';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {reviewTargets,targetNames} from '../../services/review-targets';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
@@ -35,7 +37,7 @@ interface Evidence extends ContextInput {frameId?:string;resolution?:string;obse
 type PhotoFeedback = (result:RecognitionResult)=>void;
 
 Page({
-  data:{...themeData(),...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
+  data:{...themeData(),captureRecoveryPending:0,captureRecoveryRestored:0,captureRecoveryError:'',...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
   _quickFallbackTimer:0 as ReturnType<typeof setTimeout>,
   _buffer:null as CameraBuffer|null,_bufferGeneration:0,_bufferFrames:[] as BufferedFrame[],_bufferResults:null as Map<string,RecognitionResult>|null,_bufferJob:null as ReturnType<typeof startRecognition>|null,_bufferAnalysisGeneration:0,_bufferSecond:-1,
   _photoFitGeneration:0,_metadataGeneration:0,_reviewPhotoSize:null as {width:number;height:number}|null,
@@ -85,7 +87,7 @@ Page({
   resizeMedia(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true);this.setData({...mediaReviewLayout(box.width,box.height),mediaHeaderHeight:box.headerHeight});this.fitReviewPhoto();},
   onResize(){if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
 
-  onShow() {bindTheme(this,true); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this.setData({pageVisible:true,today:beijingDate()});selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
+  onShow() {bindTheme(this,true);this.refreshCaptureRecovery(); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this.setData({pageVisible:true,today:beijingDate()});selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
   onHide(){this._recovery?.clear();this.setData({recoveryCount:0});this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._clueStart=null;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({pageVisible:false,cameraReady:false,recording:false,audioRecording:false,paused:true});this.updateZoomView(this.data.zoom);},
   onUnload() {unbindTheme(this);
     if (!this.data.busy) reclaimFrames([]);
@@ -167,6 +169,7 @@ Page({
       const savedDraft=share?{...share,path:imagePath}:null;
       const repository=localRepository(),values={communityDraft:savedDraft||undefined,imagePath,source:draft.source,birdName:draft.birdName,notes:draft.notes,mediaKind:draft.mediaKind,mediaName:selected?.name,sample:!!selected?.sample,analysis:selected?.analysis,targetConfirmations:selected?.confirmedTargets,observedDate:draft.observedDate,observedTime:draft.observedTime,placeName:draft.placeName};
       if(selected?.observationId)repository.update(selected.observationId,values);else repository.save(values);
+      if(selected?.source==='camera')acknowledgeCaptureReceipt(selected.id);
       this._pickToken++;
       this.setData({...(this.data.captureCard?.id===draft.id?{captureCard:null}:{}),savedDraft,busy:false,assets:this.data.assets.filter(a=>a.id!==draft.id),...(this.data.currentId===draft.id?{imagePath:'',birdName:'',notes:'',observedDate:'',observedTime:'',placeName:'',contextOpen:false,persisted:false,currentId:'',albumStatus:''}:{}),view:'review'});this.projectCombined();
       wx.showToast({ title: '已保存在本机', icon: 'success' });
@@ -588,10 +591,8 @@ Page({
   async persistCapture(asset:Evidence,analyze:boolean,feedback?:PhotoFeedback){
     const generation=this._captureAnalysisGeneration;
     try{
-      const path=await persistImage(asset.path);asset.path=path;asset.persisted=true;
-      const point=asset.latitude&&asset.longitude?{latitude:Number(asset.latitude),longitude:Number(asset.longitude),system:'WGS84' as const}:null;
-      const communityDraft:Draft={reference:asset.id,path,species:null,speciesName:'待鉴定',analysis:null,target:null,date:asset.observedDate,time:asset.observedTime,note:'',place:asset.placeName,point,device:wx.getDeviceInfo?.().model||''};
-      const record=localRepository().save({communityDraft,imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',analysis:asset.analysis,observedDate:asset.observedDate,observedTime:asset.observedTime,placeName:asset.placeName});asset.observationId=record.id;
+      const path=await prepareCaptureReceipt(asset.id,asset.path,{name:asset.name,date:asset.observedDate,time:asset.observedTime,place:asset.placeName,...(asset.latitude&&asset.longitude?{latitude:Number(asset.latitude),longitude:Number(asset.longitude)}:{})});asset.path=path;asset.persisted=true;
+      const record=commitCaptureReceipt(asset.id,{imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',mediaName:asset.name,analysis:asset.analysis,observedDate:asset.observedDate,observedTime:asset.observedTime,placeName:asset.placeName});asset.observationId=record.id;
       const needsAnalysis=analyze && !asset.analysis?.subjects.every(subject=>subject.fromLiveReview);
       const title=asset.analysis?captureTitle(asset.analysis):'照片已保存';
       asset.status=asset.analysis?'已存入我的观察 · 点开复核':'已存入我的观察 · 待鉴定';
@@ -603,7 +604,7 @@ Page({
         if(this._captureQueue.length<2){this._captureQueue.push({asset,feedback});void this.analyseCaptureQueue();}
         else this.captureStatus(asset,title,'识别队列已满，照片已保存，可稍后复核');
       }
-    }catch(error){if(!this._unloaded){asset.status='本机保存未完成 · 点开复核后重试';this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
+    }catch(error){if(!this._unloaded){asset.status=asset.persisted?'原照片已保留 · 观察待恢复':'照片待保存 · 点开复核后重试';this.refreshCaptureRecovery(false);this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
   },
   captureStatus(asset:Evidence,title:string,status:string){asset.status=status;if(this._unloaded)return;
     this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path:asset.path,pixels:asset.resolution||'',title,status}}:{})});
@@ -635,6 +636,8 @@ Page({
     finally{if(generation===this._captureAnalysisGeneration){this._captureJob=null;void this.analyseCaptureQueue();}}
   },
   cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.setData({captureCard:{...this.data.captureCard,status:'识别已暂停 · 原图已保留，可继续复核'}});},
+  refreshCaptureRecovery(reconcile=true){try{if(reconcile)reconcileCaptureReceipts();const state=captureRecoveryRows();this.setData({captureRecoveryPending:state.items.length,captureRecoveryRestored:state.recovered,captureRecoveryError:state.error|| (state.damaged?'部分恢复记录暂不可读，原照片仍保留。':'')});}catch{this.setData({captureRecoveryError:'照片恢复暂未读取，原照片未改动。'});}},
+  openCaptureRecovery(){nativeEffect(fail=>wx.navigateTo({url:'/field/capture-recovery/index',fail}),'capture-recovery');},
   reviewCapture(){const card=this.data.captureCard;if(!card)return;this.activateEvidence(card.id);this.review();},
   startVideo(){
     if(this._unloaded||!this._visible||this.data.view!=='live'||!this.data.cameraReady||this.data.demo||this.data.recording||this.data.busy||this._recordPending)return;

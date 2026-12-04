@@ -1,0 +1,119 @@
+{
+  "kind": "Production density help handler and themed dialog source projection",
+  "checked": 14,
+  "failed": 0,
+  "results": [
+    {
+      "theme": "light",
+      "file": "finderDensity-android-412x915.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-iphone-classic-375x667.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-iphone-large-430x932.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-iphone-notch-390x844.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-iphone-se-320x568.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-landscape-780x360.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "file": "finderDensity-tablet-900x780.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-android-412x915.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-iphone-classic-375x667.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-iphone-large-430x932.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-iphone-notch-390x844.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-iphone-se-320x568.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-landscape-780x360.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "file": "finderDensity-tablet-900x780.html",
+      "dialog": true,
+      "title": true,
+      "inside": true,
+      "overflow": false
+    }
+  ]
+}

@@ -1,17 +1,46 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
 import {api,community,imageUrl,sessionRevision} from '../../services/community';
-import {sharedJournalRefs,SharedJournalRef} from '../../services/shared-journals';
+import {sharedJournalCollection,removeSharedJournal,SharedJournalRef} from '../../services/shared-journals';
+import {showAppModal} from '../../services/app-dialogs';
 import {nativeEffect} from '../../services/native-deadline';
+import {projectCollection,bookmarkNextPage,CollectionRow} from '../services/collection';
 Page({
- data:{...themeData(),items:[] as Array<SharedJournalRef&{cover:string;author:string}>,busy:false,error:''},_active:false,_generation:0,
- onShow(){this._active=true;bindTheme(this,true);void this.load();},onHide(){this._active=false;this._generation++;},onUnload(){this._active=false;this._generation++;unbindTheme(this);},
- async load(){const sequence=++this._generation,revision=sessionRevision();this.setData({busy:true,error:''});try{
-  const refs=await sharedJournalRefs();let posts:any[]=[];try{posts=(await api(community+'/bookmarks')).items||[];}catch{if(!refs.length)throw new Error('收录列表暂未读取，请登录后重试。');}
-  if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;
-  const items=refs.filter(ref=>ref.source==='message').map(ref=>({...ref,cover:'',author:'鸟友分享 · 本机收录'}));
-  for(const post of posts)for(let index=0;index<(post.gallery||[]).length;index++){const media=post.gallery[index];if(media.kind==='journal')items.push({source:'publication',id:post.id,index,title:media.label||post.title||'鸟友手帐',at:post.created||'',cover:imageUrl(media.image),author:post.publicName||'鸟友分享'});}
-  this.setData({items});
- }catch(error){if(this._active&&sequence===this._generation)this.setData({error:error instanceof Error?error.message:'收录列表暂未读取。'});}finally{if(this._active&&sequence===this._generation)this.setData({busy:false});}},
- open(event:WechatMiniprogram.TouchEvent){const row=this.data.items[Number(event.currentTarget.dataset.index)];if(!row)return;nativeEffect(fail=>wx.navigateTo({url:'/journal/shared/index?'+(row.source==='message'?'message=':'publication=')+encodeURIComponent(row.id)+'&index='+row.index+'&title='+encodeURIComponent(row.title),fail}),'read-shared-journal');},
- back(){wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});}
+ data:{...themeData(),items:[] as CollectionRow[],busy:false,error:'',notice:'',query:'',filter:'all',total:0,page:1,more:false,remoteMore:false,offline:false},
+ _active:false,_generation:0,_revision:-1,_refs:[] as SharedJournalRef[],_posts:[] as any[],_hidden:[] as string[],_page:0,_wanted:20,_offset:0,_more:false,
+ onShow(){this._active=true;bindTheme(this,true);void this.load();},
+ onHide(){this._active=false;this._generation++;this.setData({items:[],busy:false});},
+ onUnload(){this._active=false;this._generation++;this._refs=[];this._posts=[];this._hidden=[];unbindTheme(this);},
+ project(){const rows=projectCollection(this._refs,this._posts,this._hidden,this.data.query,this.data.filter);this._page=Math.max(0,Math.min(this._page,Math.floor(Math.max(0,rows.length-1)/20)));this.setData({items:rows.slice(this._page*20,this._page*20+20).map(row=>({...row,cover:imageUrl(row.cover)})),total:rows.length,page:this._page+1,more:rows.length>(this._page+1)*20,remoteMore:this._more});},
+ async load(){const sequence=++this._generation,revision=sessionRevision();if(this._revision!==revision)this.setData({query:'',filter:'all'});this._revision=revision;this._page=0;this._wanted=20;this._offset=0;this._more=false;this._refs=[];this._posts=[];this._hidden=[];
+  this.setData({items:[],busy:true,error:'',notice:'',offline:false,total:0,more:false,remoteMore:false});
+  try{const state=await sharedJournalCollection();if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;this._refs=state.refs;this._hidden=state.hidden;this.project();await this.remotePage(sequence,revision);}
+  catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'收录列表暂未读取。'});}
+  finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}
+ },
+ async remotePage(sequence:number,revision:number){
+  try{for(let batch=0;batch<3;batch++){
+   const value=await api(community+'/bookmarks','GET',{limit:20,offset:this._offset});if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;
+   const items=Array.isArray(value.items)?value.items:[],known=new Map(this._posts.map(post=>[post.id,post]));for(const post of items)if(post&&typeof post.id==='string')known.set(post.id,post);this._posts=[...known.values()].slice(0,2000);
+   const next=bookmarkNextPage(value,this._offset);this._more=next.more&&next.next<2000;this._offset=next.next;if(next.more&&!this._more)this.setData({notice:'已达到本次公开收藏读取上限，可先整理已读取内容。'});this.setData({offline:false});this.project();
+   if(!this._more||this.data.total>=this._wanted)break;
+  }}catch{if(this._active&&sequence===this._generation&&revision===sessionRevision()){this.setData({offline:true,notice:'暂未连接公开收藏，已保留本机收录。打开分享页时会重新检查访问权限。'});this.project();}}
+ },
+ async more(){if(this.data.busy)return;const start=(this._page+1)*20,sequence=this._generation,revision=this._revision;
+  if(this.data.total<=start&&this._more){this._wanted=start+20;this.setData({busy:true});await this.remotePage(sequence,revision);}
+  if(this._active&&sequence===this._generation&&revision===sessionRevision()){if(this.data.total>start)this._page++;this.setData({busy:false});this.project();}
+ },
+ previous(){if(this.data.busy||this._page<=0)return;this._page--;this.project();},
+ async remoteMore(){if(this.data.busy||!this._more)return;const sequence=this._generation,revision=this._revision;this.setData({busy:true});try{await this.remotePage(sequence,revision);}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}},
+ search(event:WechatMiniprogram.CustomEvent<{value:string}>){this._page=0;this._wanted=20;this.setData({query:event.detail.value.slice(0,100)});this.project();},
+ filter(event:WechatMiniprogram.TouchEvent){const filter=String(event.currentTarget.dataset.kind);if(!['all','publication','message'].includes(filter))return;this._page=0;this._wanted=20;this.setData({filter});this.project();},
+ open(event:WechatMiniprogram.TouchEvent){if(this._revision!==sessionRevision())return;const row=this.data.items.find(r=>r.key===event.currentTarget.dataset.key);if(!row)return;nativeEffect(fail=>wx.navigateTo({url:'/journal/shared/index?'+(row.source==='message'?'message=':'publication=')+encodeURIComponent(row.id)+'&index='+row.index+'&title='+encodeURIComponent(row.title),fail}),'read-shared-journal');},
+ async remove(event:WechatMiniprogram.TouchEvent){if(this.data.busy)return;const row=this.data.items.find(r=>r.key===event.currentTarget.dataset.key),revision=this._revision,sequence=this._generation;if(!row||revision!==sessionRevision())return;
+  const answer=await showAppModal({title:'移出我的收录？',content:'只整理当前账号的本机收录列表。原帖、原作者内容和讨论页收藏会保留。可回到原分享页再次收录。',confirmText:'移出收录'});
+  if(!answer.confirm||!this._active||sequence!==this._generation||revision!==sessionRevision())return;
+  this.setData({busy:true,error:''});try{await removeSharedJournal(row,revision);if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;
+   const state=await sharedJournalCollection();if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;this._refs=state.refs;this._hidden=state.hidden;this.setData({notice:'已移出本机收录；原帖及讨论页收藏保留。'});this.project();
+  }catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'整理未完成，原列表仍保留。'});}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}
+ },
+ imageFailed(event:WechatMiniprogram.TouchEvent){const index=this.data.items.findIndex(r=>r.key===event.currentTarget.dataset.key);if(index>=0)this.setData({['items['+index+'].cover']:''});},
+ back(){nativeEffect(fail=>wx.navigateBack({fail}),'journal-collection-back',()=>nativeEffect(fail=>wx.switchTab({url:'/pages/journal/index',fail}),'journal-collection-home'));}
 });

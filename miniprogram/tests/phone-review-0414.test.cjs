@@ -8,12 +8,12 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tap=id=>({currentTarget:{dataset:{id}}});
 const touch=(id,x=50,y=200)=>({...tap(id),touches:[{clientX:x,clientY:y}]});
 function environment(extra={}){
- const values=new Map(),deleted=[];
- const fs={accessSync(){},mkdirSync(){},unlink:o=>deleted.push(o.filePath),saveFile:o=>o.success({savedFilePath:o.filePath||'/user/saved.jpg'}),getFileInfo:o=>o.fail?.({})};
+ const values=new Map(),deleted=[],files=new Map([['/temp/original.jpg',Buffer.from('original')],['/tmp/first.jpg',Buffer.from('first original')]]),dirs=new Set(['/user']);
+ const fs={accessSync(p){if(!files.has(p)&&!dirs.has(p))throw Error('ENOENT');},mkdirSync(p){dirs.add(p);},statSync(p){if(!files.has(p))throw Error('ENOENT');return {size:files.get(p).length,isFile:()=>true};},readFileSync(p,encoding){if(!files.has(p))throw Error('ENOENT');return encoding?files.get(p).toString(encoding):Uint8Array.from(files.get(p)).buffer;},writeFileSync(p,v){files.set(p,Buffer.from(v));},renameSync(a,b){files.set(b,files.get(a));files.delete(a);},unlinkSync(p){files.delete(p);},readdirSync(p){const prefix=p+'/';return [...new Set([...files.keys(),...dirs].filter(x=>x.startsWith(prefix)).map(x=>x.slice(prefix.length).split('/')[0]))];},copyFile(o){files.set(o.destPath,Buffer.from(files.get(o.srcPath)));o.success({});},unlink:o=>deleted.push(o.filePath),saveFile:o=>o.success({savedFilePath:o.filePath||'/user/saved.jpg'}),getFileInfo:o=>o.fail?.({})};
  global.wx={getStorageSync:k=>structuredClone(values.get(k)??''),setStorageSync:(k,v)=>values.set(k,structuredClone(v)),removeStorageSync:k=>values.delete(k),env:{USER_DATA_PATH:'/user'},getFileSystemManager:()=>fs,
   getWindowInfo:()=>({windowWidth:412,windowHeight:931,screenHeight:931,statusBarHeight:36,safeArea:{bottom:910}}),getMenuButtonBoundingClientRect:()=>({top:42,bottom:74,left:290}),getDeviceInfo:()=>({platform:'android',model:'Pura 70 Pro+'}),getAppBaseInfo:()=>({version:'8.test',SDKVersion:'3.17.1'}),
   nextTick:f=>f(),pageScrollTo(){},canIUse:()=>false,createCameraContext:()=>({}),showToast(){},hideKeyboard(){},setNavigationBarTitle(){},...extra};
- return {values,fs,deleted};
+ return {values,fs,deleted,files};
 }
 function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};
@@ -70,7 +70,7 @@ test('original capture is durably saved once, stays in the viewfinder, and later
  const e=environment();const p=page('pages/identify');p.onLoad();p.saveAlbum=()=>{};
  const a=p.addEvidence('/temp/original.jpg','photo','camera');a.observedDate='2026-11-27';a.observedTime='12:00';p.data.captureCard={id:a.id,path:a.path,title:'Saving',status:'Saving'};
  await p.persistCapture(a,false);assert.equal(p.data.view,'live');assert.equal(a.persisted,true);assert.ok(a.observationId);assert.equal(e.values.get('bird-assistant.records.v1').records.length,1);
- p.data.birdName='我的判断';p.data.notes='保留原图';p.save();await settle();const records=e.values.get('bird-assistant.records.v1').records;assert.equal(records.length,1);assert.equal(records[0].birdName,'我的判断');assert.equal(records[0].imagePath,'/user/saved.jpg');p.onUnload();
+ p.data.birdName='我的判断';p.data.notes='保留原图';p.save();await settle();const records=e.values.get('bird-assistant.records.v1').records;assert.equal(records.length,1);assert.equal(records[0].birdName,'我的判断');assert.equal(records[0].imagePath,a.path);p.onUnload();
 });
 
 const captureBox={x1:.12,y1:.24,x2:.78,y2:.83};
@@ -186,10 +186,10 @@ test('mixed photo keeps each reviewed bird on its own target even when GPU ranks
 
 test('a delayed original-save acknowledgment cannot replace a newer capture card or restart recognition after hiding',async()=>{
  for(const failed of [false,true]){
- const e=environment();let finish;e.fs.saveFile=o=>finish=o;const p=page('pages/identify');p.onLoad();p.saveAlbum=()=>{};let jobs=0;p.analyseCaptureQueue=()=>jobs++;
+ const e=environment();let finish;e.fs.copyFile=o=>finish=o;const p=page('pages/identify');p.onLoad();p.saveAlbum=()=>{};let jobs=0;p.analyseCaptureQueue=()=>jobs++;
  const a=p.addEvidence('/tmp/first.jpg','photo','camera');p.data.captureCard={id:a.id,path:a.path,title:'Saving',status:'Saving'};const pending=p.persistCapture(a,true);p.onHide();p._visible=true;
  p.data.captureCard={id:'newer',path:'/tmp/newer.jpg',title:'New photo',status:'Saving'};p.data.busy=true;
- if(failed)finish.fail({errMsg:'disk full'});else finish.success({savedFilePath:'/user/first.jpg'});await pending;
+ if(failed)finish.fail({errMsg:'disk full'});else {e.files.set(finish.destPath,Buffer.from(e.files.get(finish.srcPath)));finish.success({});}await pending;
  assert.equal(p.data.captureCard.id,'newer');assert.equal(p.data.busy,true);assert.equal(jobs,0);assert.equal(e.values.get('bird-assistant.records.v1')?.records.length||0,failed?0:1);p.onUnload();
  }
 });

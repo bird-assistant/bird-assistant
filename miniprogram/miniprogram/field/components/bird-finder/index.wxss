@@ -60,3 +60,5 @@
 
 /* Stable two-row controls and eighty-pixel rows across native phone renderers. */
 .finder-modes{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0}.finder-mode{flex:1 0 30%;width:0;margin:0 4px 6px 0;padding:6px 3px}.finder-origin{flex:0 0 100%;width:100%;max-width:100%;margin:0 0 6px;padding:4px 9px;justify-content:flex-start}.finder-origin-label{flex:1;text-align:left}.finder-area{height:80px;min-height:80px;box-sizing:border-box}.finder-area-copy{overflow:hidden}.finder-area-title,.finder-area-copy .finder-small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.finder-result-heading{flex-wrap:wrap;gap:5px}.finder-result-title{flex:1;min-width:0;font-size:12px}.finder-result-heading .finder-mode-help{order:2;flex:none;min-height:26px;margin:0;padding:2px 5px;font-size:10px;line-height:20px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#285b49);border-radius:8px}.finder-result-heading .finder-refresh{order:3}

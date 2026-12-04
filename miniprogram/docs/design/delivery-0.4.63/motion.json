@@ -1,0 +1,10 @@
+{
+  "version": "0.4.63",
+  "kind": "Chromium CSS source replay",
+  "frames": 322,
+  "durationMs": 7000,
+  "durationPerInteractionMs": 420,
+  "appServiceSettleTimers": 0,
+  "nativeFps": "not measured",
+  "catalogue": "held static to keep both tracks visible"
+}

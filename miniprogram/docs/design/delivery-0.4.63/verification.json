@@ -1,0 +1,57 @@
+{
+  "version": "0.4.63",
+  "client": {
+    "private": {
+      "passed": 972,
+      "wxml": 55,
+      "wxss": 65,
+      "preflight": "pass"
+    },
+    "team": {
+      "passed": 974,
+      "wxml": 47,
+      "wxss": 57,
+      "preflight": "pass"
+    }
+  },
+  "backend": {
+    "passed": 593,
+    "skipped": 53,
+    "coveragePercent": 88.08,
+    "requiredCoveragePercent": 80,
+    "ruff": "changed files pass",
+    "source": "PYTHONPATH=src in fresh team worktree",
+    "deployment": "not performed"
+  },
+  "browser": {
+    "engine": "Chromium 158.0.8127.0",
+    "cases": 532,
+    "failed": 0,
+    "states": 38,
+    "profiles": 7,
+    "themes": 2,
+    "finalCollectionRecheck": 56,
+    "additionalHelpDialogCases": 14,
+    "additionalHelpDialogFailures": 0,
+    "additionalAudioCases": 42,
+    "additionalAudioFailures": 0
+  },
+  "native": {
+    "iphone": "pending",
+    "weChatRendering": "pending",
+    "selectorFps": "unmeasured",
+    "freeze": "open",
+    "cameraFilesystemAndRelaunch": "pending",
+    "twoAccountSharing": "pending",
+    "hostedAI": "unverified",
+    "experienceUpload": "not performed"
+  },
+  "rawSourceMainBytes": {
+    "private": 2048924,
+    "team": 2058418
+  },
+  "packageBudgetNote": "Raw source inventory is not native upload-package analysis. Native main size must be checked in DevTools.",
+  "integratedTeamMain": "2a1013fd61fdcd4daf81d3b404a6a309b65c0abd",
+  "rawSourceFieldBytes": 2073459,
+  "collectionSessionHandoff": "Nested microtask account switch regression: zero bookmark requests after stale identity handoff."
+}

@@ -1897,3 +1897,22 @@ def test_bookmark_pages_are_bounded_stable_and_account_scoped(field):
     assert client.get(ROOT + "/bookmarks", params={"limit": 20}).status_code == 401
     for params in ({"limit": 0}, {"limit": 101}, {"offset": -1}, {"offset": 10001}):
         assert client.get(ROOT + "/bookmarks", headers=reader, params=params).status_code == 422
+
+
+def test_badge_rules_explain_real_progress_without_replacing_unknown_earned_dates(field):
+    client, (owner, _reader, _other), _admin, store = field
+    before = client.get(ROOT + "/me", headers=owner).json()
+    assert all(row["description"] and row["earnedAt"] is None for row in before["catalog"])
+    assert all(row["earnedAtSource"] == "unrecorded" for row in before["catalog"])
+    member = before["id"]
+    with store.transaction() as db:
+        db.execute(
+            "INSERT INTO sightings VALUES(?,?,?,?,?)",
+            ("past-observation", member, "past-reference", "{}", "2026-01-02T01:02:00+00:00"),
+        )
+    after = client.get(ROOT + "/me", headers=owner).json()
+    first = next(row for row in after["catalog"] if row["name"] == "初次记录")
+    assert first["earned"] and first["current"] == first["goal"] == 1
+    assert first["earnedAt"] is None and first["earnedAtSource"] == "unrecorded"
+    cumulative = next(row for row in after["catalog"] if row["name"] == "三日不辍")
+    assert "不要求连续" in cumulative["description"]

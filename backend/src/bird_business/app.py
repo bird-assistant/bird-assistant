@@ -17,6 +17,8 @@ from bird_business.config import BusinessSettings, get_settings
 from bird_business.db import ObservationStore
 from bird_business.guide_api import router as guide_router
 from bird_business.metrics import BusinessMetrics
+from bird_business.place_labels import PlaceLabels
+from bird_business.place_labels import router as place_labels_router
 from bird_business.profile_covers import router as profile_cover_router
 from bird_business.social import router as social_router
 from bird_business.social_groups import router as groups_router
@@ -41,6 +43,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         observations = store or ObservationStore(resolved)
         metrics.stored.set(observations.count())
         app.state.settings = resolved
+        app.state.place_labels = PlaceLabels(resolved)
         install_writing(app)
         install_transcription(app)
         app.state.admin_sessions = AdminSessions(resolved.admin_password_sha256)
@@ -89,6 +92,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(guide_router)
     service.include_router(trip_router)
     service.include_router(bird_finder_router)
+    service.include_router(place_labels_router)
     service.include_router(social_router)
     service.include_router(profile_cover_router)
     service.include_router(checkins_router)

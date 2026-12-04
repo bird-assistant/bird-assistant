@@ -1,3 +1,4 @@
+import {badgeDetailData,badgeDetailMethods} from '../../services/badge-detail';
 import {acknowledgeCurrentBadges} from '../../services/notification-badges';
 import {showAppModal} from '../../services/app-dialogs';
 import {openFindBirds} from '../../services/find-birds-navigation';
@@ -41,19 +42,19 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 function replyPhotos(row:any){return {...row,gallery:(row.gallery||[]).map((photo:{image:string})=>({...photo,displayImage:imageUrl(photo.image)||photo.image}))};}
 function message(error:unknown){return error instanceof Error?error.message:'请求失败，请重试。';}
 
-Page({
+Page({...badgeDetailMethods,
   async pinBadge(event:Tap){
     const record=this.data.record, label=String(event.currentTarget.dataset.name);
     if(!record || this.data.busy || !record.badges.includes(label))return;
     const featured:string[]=record.featured;
     const labels=featured.includes(label)?featured.filter(item=>item!==label):[...featured,label];
-    if(labels.length>3){wx.showToast({title:'先收起一枚展示中的徽章',icon:'none'});return;}
+    if(labels.length>3){this.setData({badgeNotice:'主页最多展示三枚，请先移出一枚再添加。'});return;}
     const generation=this._generation,revision=sessionRevision();
     this.setData({busy:true,error:''});
     try{
       const updated=await api(community+'/me/badges','PUT',{labels});
-      if(generation===this._generation && revision===sessionRevision())this.setData({record:updated});
-    }catch{if(generation===this._generation)this.setData({error:'徽章未保存，请重试。'});}
+      if(generation===this._generation && revision===sessionRevision()){this.setData({record:updated,badgeNotice:''});this.refreshBadgeDetail();}
+    }catch{if(generation===this._generation)this.setData({error:'徽章未保存，请重试。',badgeNotice:'徽章未保存，请重试。'});}
     finally{if(generation===this._generation)this.setData({busy:false});}
   },
   _reactionTimers:{} as Partial<Record<'like'|'bookmark',ReturnType<typeof setTimeout>>>,
@@ -63,7 +64,7 @@ Page({
   _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
-  data:{...themeData(),atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  data:{...themeData(),...badgeDetailData,atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyBusyKind:'',hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -98,13 +99,13 @@ Page({
     if(this.data.screen==='library')this.projectGuide();
     if(this._pollNeedsRefresh){this._pollNeedsRefresh=false;void this.load();}
   },
-  onHide(){this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
+  onHide(){this.closeBadgeNow();this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
     this.storeReplyDraft();resetSheetDrag(this);
     this._pollNeedsRefresh=this.data.pollBusy;this._pollGeneration++;
     if(this.data.pollBusy)this.setData({pollBusy:false,pollOpen:false});
     this._mapGeneration++;this.setData({mapOpening:false});
   },
-  onUnload(){this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.stopSpeciesAudio();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
+  onUnload(){this.closeBadgeNow();this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.stopSpeciesAudio();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
   copyCredit(event:Tap){void wx.setClipboardData({data:event.currentTarget.dataset.url});},
   onShareAppMessage(){
     const record=this.data.record;

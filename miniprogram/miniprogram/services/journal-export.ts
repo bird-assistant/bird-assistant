@@ -1,3 +1,4 @@
+import {confirmStaticMedia,hasJournalClips} from './journal-static';
 import {journalExportStamp,journalExportName} from './journal-export-name';
 import {retainJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
 import {JournalDocument,journalContent} from './journal-model';
@@ -13,6 +14,7 @@ export class JournalPngExportError extends Error {
 /** Capture/save/release one page at a time, always in book order, independently of the editor's active page. */
 export async function saveJournalPngs(source:JournalDocument,page:WechatMiniprogram.Page.TrivialInstance,selector:string,work:Work={}){
   const document=journalContent(source),pages=journalPages(document);let saved=0;const stamp=journalExportStamp();
+  if(hasJournalClips(document)&&!await confirmStaticMedia(document))throw Error('已取消静态导出，手帐与素材仍保留。');if(work.current&&!work.current())throw Error('已暂停保存。');
   reclaimJournalOutputs();
   try{
     for(let i=0;i<pages.length;i++){

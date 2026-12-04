@@ -47,6 +47,7 @@ test('watch chips drive the request, reset the parent and restore the targets fr
  watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const requests=[];
  t.mock.method(service,'api',async(url,method,body)=>{
+   if(url.endsWith('/place-label'))return {version:1,available:false,code:'PLACE_NOT_CONFIGURED'};
    if(url.endsWith('/me'))return {id:'owner'};
    if(url.endsWith('/places'))return {items:[]};
    requests.push(body);

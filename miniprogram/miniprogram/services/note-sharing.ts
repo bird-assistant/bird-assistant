@@ -6,6 +6,7 @@ let forward:{title:string;body:string;revision:number}|null=null;
 /** Sharing is an explicit text snapshot; private coordinates and linked observations stay private. */
 export function noteShareText(note:FieldNote){return [note.title||noteTitle(note.body)||'随手记',note.body,note.tags.map(t=>'#'+t).join(' ')].filter(Boolean).join('\n\n');}
 export function queueNoteForward(note:FieldNote){const body=noteShareText(note);if(body.length>2000)throw Error('笔记较长，请分享图片或复制完整文字。');forward={title:note.title||noteTitle(note.body)||'随手记',body,revision:sessionRevision()};}
+export function queueTextForward(title:string,body:string){if(!title.trim()||title.length>120||!body.trim()||body.length>2000)throw Error('分享文字过长或为空，请调整后重试。');forward={title,body,revision:sessionRevision()};}
 export function takeNoteForward(){const value=forward;forward=null;return value?.revision===sessionRevision()?value:null;}
 export function clearNoteForward(){forward=null;}
 function lines(text:string,width:number,measure:(s:string)=>number){const out:string[]=[];for(const para of text.split('\n')){let line='';for(const c of Array.from(para)){if(line&&measure(line+c)>width){out.push(line);line=c;}else line+=c;}out.push(line);}return out;}

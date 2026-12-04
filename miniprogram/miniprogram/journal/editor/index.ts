@@ -1,3 +1,5 @@
+import {confirmStaticMedia,hasJournalClips} from '../../services/journal-static';
+import {mediaEditorData,mediaEditorMethods,editorClipLabel} from '../services/media-editor';
 import {showAppModal} from '../../services/app-dialogs';
 import {ProtectedWriteError} from '../../services/protected-local-data';
 import {queueReaderDraft} from '../../services/journal-reader-draft';
@@ -63,12 +65,12 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 const samples=Array.from({length:4},(_,i)=>({id:'sample-'+i,src:'/assets/samples/field-'+i+'.png',label:['湖边停留','枝头一瞥','待鉴定','林间相遇'][i],notes:'示例插画',sample:true,selected:true,date:'2026-10-21'}));
 function projectElement(e:JournalElement,d:JournalDocument,scale:number) {
   const text=e.type==='text'?textLayout(e,d):null;
-  return {...e,...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,style:journalLineStyle(r,scale),runs:journalDisplayRuns(r.font,r.text)})):[],overflow:!!text?.overflow};
+  return {...e,mediaLabel:editorClipLabel(e),...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,style:journalLineStyle(r,scale),runs:journalDisplayRuns(r.font,r.text)})):[],overflow:!!text?.overflow};
 }
 
 import {journalShelfDefinition} from '../../pages/journal/shelf';
-Page({...journalShelfDefinition,
-data:{...journalShelfDefinition.data,bookPages:[] as Array<{id:string;number:number;active:boolean;cover:boolean}>,pagePosition:0,pageCount:1,pageIsCover:true,pageLimit:JOURNAL_PAGE_LIMIT,backgroundPresets:journalPresetOptions('3:4'),presetMatchInk:true,presetBusy:''},
+Page({...journalShelfDefinition,...mediaEditorMethods,
+data:{...journalShelfDefinition.data,...mediaEditorData,bookPages:[] as Array<{id:string;number:number;active:boolean;cover:boolean}>,pagePosition:0,pageCount:1,pageIsCover:true,pageLimit:JOURNAL_PAGE_LIMIT,backgroundPresets:journalPresetOptions('3:4'),presetMatchInk:true,presetBusy:''},
 _workspaceRoute:false,
 queuePreview(){if(!this._previews)this._previews=previewQueue(()=>this.renderPreview());this._previews.request();},
 flushPendingPreview(){this._previews?.flush();},
@@ -82,7 +84,7 @@ renderPreview(){
     else {patch.selected=original;patch.pixels=pixelValues(original);patch.dirty=true;patch.exportPath='';}
     this.setData(patch);
   },
-onUnload(){releaseJournalFonts(this);this._backgroundPick++;if(this._editorKeyboardListener)wx.offKeyboardHeightChange?.(this._editorKeyboardListener);this._editorKeyboardListener=null;this._editorViewport=null;unbindTheme(this);this.closePalette();clearTimeout(this._inspectorTimer);this.closePaperAction();this._shareGeneration++;clearTimeout(this._thumbTimer);this._thumbGeneration++;stopAdaptiveSheets(this);this._assetPickToken++;this.selectComponent?.('#journal-speech')?.stopWork?.();this._active=false;clearTimeout(this._autosave);this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this._previews?.cancel();this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;},
+onUnload(){this._mediaPick++;this.closeMedia();releaseJournalFonts(this);this._backgroundPick++;if(this._editorKeyboardListener)wx.offKeyboardHeightChange?.(this._editorKeyboardListener);this._editorKeyboardListener=null;this._editorViewport=null;unbindTheme(this);this.closePalette();clearTimeout(this._inspectorTimer);this.closePaperAction();this._shareGeneration++;clearTimeout(this._thumbTimer);this._thumbGeneration++;stopAdaptiveSheets(this);this._assetPickToken++;this.selectComponent?.('#journal-speech')?.stopWork?.();this._active=false;clearTimeout(this._autosave);this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this._previews?.cancel();this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;},
 scheduleSave(){
     this._revision++;clearTimeout(this._autosave);
     this.setData({saveStatus:'更改待保存'});
@@ -186,7 +188,7 @@ resizeEditor(){const box=layout(),window=wx.getWindowInfo(),visible=this._editor
       assetImageHeight:workspace.flowImageHeight,editorHeight:focused.height,editorChromeHeight:focused.height<360?96:128,stageWidth,scale:stageWidth/900});this.refresh();this.projectSetup();if(this.data.backgroundOpen){this._backgroundFrame=null;this.projectBackground();}
   },
 onShow(){bindTheme(this,true);this.setData({writingConnection:writingConnectionName(),writingProbeBusy:false});this._active=true;this.closePaperAction();this.resizeEditor();this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();if(this.data.shareOpen){if(this.data.libraryRows.some(row=>row.id===this.data.shareId)||this.data.doc?.id===this.data.shareId)this.setData({paperVisualId:this.data.shareFromGesture?this.data.shareId:'',paperPhase:this.data.shareFromGesture?'hidden':''});else this.closeShare();}selectTab(this,1);if(this.data.doc&&this.data.view==='editor'){this.refresh();this.prepareTextFonts();}},
-onHide(){this.closePalette();clearTimeout(this._inspectorTimer);this._writingProbe++;this.data.writingProbeBusy=false;resetSheetDrag(this);this.setData({inspectorMotionTab:'',inspectorMotionStyle:'',filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this._shareGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);this._thumbGeneration++;this._active=false;clearTimeout(this._autosave);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({aiBusy:false});this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this.selectComponent?.('#journal-speech')?.stopWork?.();},
+onHide(){this.closeMedia();this.closePalette();clearTimeout(this._inspectorTimer);this._writingProbe++;this.data.writingProbeBusy=false;resetSheetDrag(this);this.setData({inspectorMotionTab:'',inspectorMotionStyle:'',filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this._shareGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);this._thumbGeneration++;this._active=false;clearTimeout(this._autosave);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({aiBusy:false});this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this.selectComponent?.('#journal-speech')?.stopWork?.();},
 chooseJournalChoice(e:WechatMiniprogram.CustomEvent<{value:number}>){const field=this.data.filterField,value=Number(e.detail.value);if(!Number.isInteger(value)||value<0||value>=this.data.filterOptions.length)return;this.closeJournalChoice();
     if(field==='metadataTarget'){const texts=this.data.doc?.elements.filter(e=>e.type==='text')||[],target=value?texts[value-1]:null;this.setData({metadataTarget:target?.id||'',metadataTargetLabel:target?elementLabel(target,this.data.doc!):'新增文字框'});}
     else if(field==='journalMore'){const event={currentTarget:{dataset:{id:this._moreJournalId}}} as unknown as Touch;this._moreJournalId='';if(value===0)void this.shareJournal(event);else if(value===1)this.renameJournal(event);else if(value===2)this.deleteJournal(event);}
@@ -221,6 +223,7 @@ async shareJournalImage(id:string,destination:number){
         const result=await saveJournalPngs(document,this,'#journal-export',{current,progress:(i,total)=>{if(current())this.setData({shareStatus:'正在保存第 '+i+' / '+total+' 页'});}});
         if(current()){this.setData({shareStatus:'已保存全部 '+result.saved+' 页 PNG 到相册。'});wx.showToast({title:'已保存 '+result.saved+' 页',icon:'success'});}return;
       }
+      if(hasJournalClips(document)&&!await confirmStaticMedia(document)||!current())return;
       output=await journalBitmap(this,'#journal-export',journalFirstPage(document));if(!current())return;
       if(destination===1){
         const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title,document.id),journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}];
@@ -671,6 +674,7 @@ async export(){
     this.finishAdjustment();this.endTextEdit();if(!this.data.doc||this.data.busy||this.data.exporting)return;
     const d=copy(this.data.doc);this.setData({exporting:true,error:'',exportPath:''});
     try{
+      if(hasJournalClips(d)&&!await confirmStaticMedia(d))return;
       const canvas=await getCanvas(this,'#journal-export',d.width,d.height);
       await renderJournal(canvas,d,{owner:this});
       const path=await exportCanvas(canvas);if(this.data.doc&&journalFingerprint(this.data.doc)===journalFingerprint(d))this.setData({exportPath:path});else this.setData({error:'已导出开始时的版本；画布已修改，请重新导出当前版本。'});

@@ -1,3 +1,4 @@
+import {confirmStaticMedia,hasJournalClips} from '../services/journal-static';
 import {journalExportStamp,journalExportName} from '../services/journal-export-name';
 import {readBinaryFile} from '../services/binary-file';
 import {jpegDimensions} from '../services/canvas-jpeg';
@@ -11,7 +12,7 @@ const active=(work:Work)=>{if(work.current&&!work.current())throw new Error('整
 export {jpegDimensions} from '../services/canvas-jpeg';
 /** A page is captured, appended and released before decoding the next one. */
 export async function exportJournalPdf(source:JournalDocument,capture:(page:JournalDocument)=>Promise<Capture>,work:Work={},retry=true):Promise<string>{
-  active(work);reclaimJournalOutputs();const document=journalContent(source),pages=journalPages(document),fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';
+  active(work);if(retry&&hasJournalClips(source)&&!await confirmStaticMedia(source))throw Error('已取消静态导出，手帐与素材仍保留。');active(work);reclaimJournalOutputs();const document=journalContent(source),pages=journalPages(document),fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';
   if(typeof fs.appendFileSync!=='function')throw new Error('当前微信不支持整本导出，请更新微信后重试。');
   try{fs.mkdirSync(folder,true);}catch{}
   const path=retainJournalOutput(folder+'/'+journalExportName(document.title,journalExportStamp())),offsets:number[]=[0];let offset=0;

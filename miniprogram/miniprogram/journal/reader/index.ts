@@ -15,14 +15,16 @@ import {errorText} from '../../services/media';
 import {exportJournalPdf} from '../pdf';
 type Preview=ReturnType<typeof journalThumbnail>;
 Page({
-  data:{title:'',items:[] as Array<{id:string;preview:Preview|null}>,current:0,isCover:false,zoomed:false,zoomPreview:null as Preview|null,pageWidth:0,pageHeight:0,readerHeight:600,stageHeight:400,error:'',fontError:'',exporting:false,exportKind:'',exportStatus:'',reducedMotion:false},
+  data:{playingClip:null as import('../../services/journal-model').JournalElement|null,title:'',items:[] as Array<{id:string;preview:Preview|null}>,current:0,isCover:false,zoomed:false,zoomPreview:null as Preview|null,pageWidth:0,pageHeight:0,readerHeight:600,stageHeight:400,error:'',fontError:'',exporting:false,exportKind:'',exportStatus:'',reducedMotion:false},
+ openMedia(event:WechatMiniprogram.CustomEvent<{id:string}>){const d=this._document;if(!d)return;const page=journalPages(d)[this.data.current],e=page?.elements.find(e=>e.id===event.detail.id&&(e.type==='audio'||e.type==='video'));if(e)this.setData({playingClip:e});},
+ closeMedia(){this.selectComponent?.('#journal-media-player')?.stop?.();this.setData({playingClip:null});},
   _draft:false,_document:null as JournalDocument|null,_id:'',_active:false,_generation:0,_fontGeneration:0,_requestedPage:'',_measuring:false,_ready:false,_pendingPdf:false,
   onLoad(options:Record<string,string|undefined>){this._id=String(options.id||'');const draft=takeReaderDraft(this._id);if(draft){this._document=draft;this._draft=true;}this._requestedPage=String(options.page||'');this._pendingPdf=options.export==='pdf';this.resize();},
   onShow(){this._active=true;bindTheme(this,true);this.load();this.runPendingExport();},
   onReady(){this._ready=true;this.runPendingExport();},
   runPendingExport(){if(this._pendingPdf&&this._ready&&this._active&&this._document){this._pendingPdf=false;void this.exportPdf();}},
-  onHide(){this._active=false;this._generation++;this._fontGeneration++;this.setData({exporting:false,exportKind:'',exportStatus:''});},
-  onUnload(){releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
+  onHide(){this.closeMedia();this._active=false;this._generation++;this._fontGeneration++;this.setData({exporting:false,exportKind:'',exportStatus:''});},
+  onUnload(){this.closeMedia();releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
   onResize(){this.resize();this.project();},
   resize(){const info=layout(true),window=wx.getWindowInfo(),safe=Math.max(0,window.screenHeight-(window.safeArea?.bottom||window.screenHeight)),chrome=window.windowHeight<480?124:224;this.setData({readerHeight:Math.max(0,info.height),stageHeight:Math.max(1,info.height-chrome-safe)});},
   measureStage(){if(!this._active||this._measuring||typeof wx.createSelectorQuery!=='function')return;this._measuring=true;wx.nextTick(()=>{
@@ -41,7 +43,7 @@ Page({
   toggleZoom(){this.setData({zoomed:!this.data.zoomed});this.project();},
   photo(event:WechatMiniprogram.CustomEvent<{src:string}>){const d=this._document,src=String(event.detail.src||'');if(!d)return;const page=journalPageDocument(d,this.data.items[this.data.current].id),urls=page.elements.filter(e=>e.type==='photo').map(e=>e.src);if(urls.includes(src))wx.previewImage({urls:Array.from(new Set(urls)),current:src});},
   edit(){if(this.data.exporting||!this._document)return;const pages=getCurrentPages(),previous=pages[pages.length-2];if(previous?.route==='journal/editor/index'){wx.navigateBack();return;}wx.redirectTo({url:'/journal/editor/index?action=open&id='+encodeURIComponent(this._id)});},
-  back(){this._generation++;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});},
+  back(){if(this.data.playingClip){this.closeMedia();return;}this._generation++;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});},
   async exportPng(){if(!this._document||this.data.exporting)return;const generation=++this._generation,current=()=>this._active&&generation===this._generation;this.setData({exporting:true,exportKind:'png',exportStatus:'正在准备',error:''});
     try{const result=await saveJournalPngs(this._document,this,'#book-export',{current,progress:(i,total)=>{if(current())this.setData({exportStatus:'第 '+i+' / '+total+' 页'});}});if(current())wx.showToast({title:'已保存 '+result.saved+' 页',icon:'success'});}
     catch(error){if(current())this.setData({error:errorText(error)});}finally{if(generation===this._generation){this.setData({exporting:false,exportKind:'',exportStatus:''});this.measureStage();}}

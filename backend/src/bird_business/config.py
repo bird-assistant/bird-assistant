@@ -42,6 +42,8 @@ class BusinessSettings(BaseSettings):
     chat_miniprogram_state: Literal["developer", "trial", "formal"] = "formal"
     mobile_signing_key: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     qwen_api_key: SecretStr = SecretStr("")
+    tencent_map_key: SecretStr = SecretStr("")
+    tencent_map_secret: SecretStr = SecretStr("")
     qwen_base_url: str = Field(
         default="https://dashscope.aliyuncs.com/compatible-mode/v1",
         pattern=r"^https://(?:dashscope\.aliyuncs\.com|[a-zA-Z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com)/compatible-mode/v1$",

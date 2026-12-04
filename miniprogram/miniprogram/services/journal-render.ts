@@ -1,3 +1,4 @@
+import {mediaElement,clipLabel} from './journal-media-model';
 import {journalFontRuns} from './journal-font-catalog';
 import {drawJournalInk} from './journal-ink';
 import {photoAppearance,roundedPhotoPath} from './journal-photo';
@@ -34,6 +35,10 @@ ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);
             ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;roundedPhotoPath(ctx,-e.w/2,-e.h/2,e.w,e.h,p.radius);ctx.clip();
           }
           ctx.drawImage(image,crop.sourceX,crop.sourceY,crop.sourceW,crop.sourceH,-e.w/2,-e.h/2,e.w,e.h);
+        }else if(mediaElement(e.type)&&e.media){
+          ctx.fillStyle='#e2ecde';ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);
+          if(e.media.poster){try{const image=await loadCanvasImage(canvas,e.media.poster);ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}catch{/* A missing derived poster never hides the retained clip label. */}}
+          const height=Math.min(e.h,58);ctx.fillStyle='#fffef9';ctx.fillRect(-e.w/2,e.h/2-height,e.w,height);ctx.fillStyle='#214c3b';ctx.font='400 18px sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(clipLabel(e.type,e.media)+' · 静态封面',-e.w/2+12,e.h/2-height/2,Math.max(1,e.w-24));
         }else if(e.type==='text'){
           ctx.textBaseline='top';
           for(const row of textLayout(e,d).rows){

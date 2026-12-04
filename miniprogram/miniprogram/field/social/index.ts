@@ -72,7 +72,7 @@ Page({
     this._openEdit=options.screen==='account' && options.edit==='1';
     const screen=options.screen && screens[options.screen]?options.screen:'account';
     this.setData({screen,id:options.id || '',pageTitle:screens[screen],friendTab:['accepted','incoming','outgoing'].includes(options.tab||'')?options.tab!:'accepted'});
-    if(screen==='forward'&&options.note==='1'){const note=takeNoteForward();if(note)this.setData({forwardText:note.body,forwardTextTitle:note.title});else this.setData({localError:'这次笔记分享已结束，请从随手记重新选择。'});}
+    if(screen==='forward'&&options.note==='1'){const note=takeNoteForward();if(note)this.setData({forwardText:note.body,forwardTextTitle:note.title});else this.setData({localError:'这次文字分享已结束，请返回原内容重新选择。'});}
     wx.setNavigationBarTitle({title:screens[screen]});this.resizeSocial();
   },
   _openEdit:false,

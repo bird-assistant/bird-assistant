@@ -1,3 +1,4 @@
+import {confirmStaticMedia,hasJournalClips} from '../../services/journal-static';
 import {showAppModal} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
 import {nativeOperation} from '../../services/native-deadline';
@@ -361,6 +362,7 @@ noop(){},
         const result=await saveJournalPngs(document,this,'#journal-export',{current,progress:(i,total)=>{if(current())this.setData({shareStatus:'正在保存第 '+i+' / '+total+' 页'});}});
         if(current()){this.setData({shareStatus:'已保存全部 '+result.saved+' 页 PNG 到相册。'});wx.showToast({title:'已保存 '+result.saved+' 页',icon:'success'});}return;
       }
+      if(hasJournalClips(document)&&!await confirmStaticMedia(document)||!current())return;
       output=await journalBitmap(this,'#journal-export',journalFirstPage(document));if(!current())return;
       if(destination===1){
         const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title,document.id),journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}];

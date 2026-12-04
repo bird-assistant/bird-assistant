@@ -29,9 +29,9 @@ for(const route of new Set([...app.pages,...subpages,...templates])){
   for(const ext of ['ts','json','wxml','wxss'])assert(existsSync(base+'.'+ext),'Missing '+route+'.'+ext);
   JSON.parse(readFileSync(base+'.json','utf8'));
   let source=readFileSync(base+'.ts','utf8');const markup=readFileSync(base+'.wxml','utf8');
-  // Journal shelf and editor share registered methods; inspect that actual definition too.
-  const shared=source.match(/import\s*\{journalShelfDefinition\}\s*from\s*['"]([^'"]+)['"]/);
-  if(shared)source+='\n'+readFileSync(resolve(dirname(base),shared[1]+'.ts'),'utf8');
+  // Inspect actual imported method objects spread into the registered Page definition.
+  const spreadImports=[...source.matchAll(/^import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/gm)];
+  for(const match of spreadImports){const names=match[1].split(',').map(s=>s.trim());if(names.some(name=>/^[A-Za-z_$][\w$]*$/.test(name)&&(new RegExp('\\.\\.\\.'+name+'\\s*[,}]').test(source)||new RegExp('Page\\(\\s*'+name+'\\s*\\)').test(source))))source+='\n'+readFileSync(resolve(dirname(base),match[2]+'.ts'),'utf8');}
   assertWxmlSyntax(markup,route+'.wxml');
   const handlers=[...markup.matchAll(/\b(?:bind|catch)(?::)?[\w-]+="([A-Za-z_$][\w$]*)"/g)].map(m=>m[1]);
   for(const name of handlers)assert(new RegExp('\\b'+name+'\\s*\\(').test(source),'Missing handler '+name+' in '+route);

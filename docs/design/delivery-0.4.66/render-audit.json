@@ -1,0 +1,2525 @@
+{
+ "version": "0.4.66",
+ "variant": "team",
+ "engine": "Chromium source projection; native WeChat acceptance remains pending",
+ "browser": "158.0.8127.0",
+ "profiles": [
+  {
+   "id": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "safeBottom": 0,
+   "statusBarHeight": 20
+  },
+  {
+   "id": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "safeBottom": 0,
+   "statusBarHeight": 20
+  },
+  {
+   "id": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "safeBottom": 34,
+   "statusBarHeight": 44
+  },
+  {
+   "id": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "safeBottom": 34,
+   "statusBarHeight": 59
+  },
+  {
+   "id": "android",
+   "width": 412,
+   "height": 915,
+   "safeBottom": 24,
+   "statusBarHeight": 32
+  },
+  {
+   "id": "tablet",
+   "width": 900,
+   "height": 780,
+   "safeBottom": 20,
+   "statusBarHeight": 24
+  },
+  {
+   "id": "landscape",
+   "width": 780,
+   "height": 360,
+   "safeBottom": 21,
+   "statusBarHeight": 0
+  }
+ ],
+ "checkedUnique": 294,
+ "failed": 0,
+ "checks": [
+  "badIcons",
+  "badIndicators",
+  "badNewControls",
+  "capsuleClipped",
+  "clipped",
+  "contentsClipped",
+  "contentsCurrentHidden",
+  "contentsOutside",
+  "finderOverlap",
+  "footerMisaligned",
+  "inaccessibleNewControl",
+  "libraryOutside",
+  "missing",
+  "missingNewState",
+  "modeWrap",
+  "noteOutside",
+  "overflow",
+  "painted",
+  "panelBodyClipped",
+  "panelOutside",
+  "readerClipped",
+  "smallReaderLabels",
+  "switchOutside",
+  "toolbarOverlap",
+  "wrongScreen"
+ ],
+ "runs": [
+  {
+   "pass": "broad source matrix",
+   "checked": 294,
+   "failedAtCapture": 42
+  },
+  {
+   "pass": "all new states after editor-label correction",
+   "checked": 238,
+   "failed": 0
+  },
+  {
+   "pass": "final concise badge copy",
+   "checked": 56,
+   "failed": 0
+  }
+ ],
+ "reviewCorrections": [
+  "Editor media branches were initially shadowed by a preview-only branch. The actual canvas now uses labelled cards; both source variants were rechecked.",
+  "The media inspector says clip settings rather than decoration settings.",
+  "Progress projects native color/width semantics instead of browser defaults, with a dark accent in production.",
+  "Badge entry stays inside the viewport; scrollable lower actions are verified reachable.",
+  "Final badge copy retains useful sharing privacy information without implementation commentary.",
+  "Native media boolean attributes use correct HTML semantics; false autoplay is not emitted as a true HTML boolean. Layout posters do not load invalid fixture originals."
+ ],
+ "animations": [],
+ "limits": "Controlled books, provider/error/playing fixtures; no native WeChat, real camera/model/provider, codec, transfer or FPS claim.",
+ "sourceHashes": {
+  "miniprogram/journal/pdf.ts": "1a81379e21300d87614a6ce86783bca0e57d424f57f538cfb1ac1abefefdf92f",
+  "miniprogram/services/journal-static.ts": "d5b14ca56ecb82045b10ecef863f59c8e4b40827b3bbb07d42bf5419d3336e8c",
+  "miniprogram/services/build.ts": "903337314434381028d7cc3bd3430140867ded2da1252203abb899ae978f851d",
+  "miniprogram/services/local-backup.ts": "62c0787b0151b6ab6ed166e11b1b4eb34c66db340ceff1ffbe2ee09b42fcaf15",
+  "miniprogram/services/journal-export.ts": "fd2edddcf06d6d940375801d2de3d295d90289052c183cb2b38a4b10e1be7bcd",
+  "miniprogram/services/note-sharing.ts": "8fce949cfa68cf4ee73ad1cd6478c318ff22ad79c4df51b378e5114b12a3d6a5",
+  "miniprogram/services/journal-render.ts": "afa18acc156f9ea734a93d3f269e2a6dbd29395bfb50624229680f74fc12cf13",
+  "miniprogram/services/journal-media-model.ts": "b7a34a6a7bd38d4becb32f4b7d30d5b13bbe49d36e1f41a0c115437b6d3cbce1",
+  "miniprogram/services/journal-model.ts": "baff69c06047c7f9ad0e4b398d24e4ba74f373d88f5dafebc2b4e52ad13faa5a",
+  "miniprogram/services/journal-thumbnail.ts": "4ae70e3a93b2123f590bc9a230145880ade4ecefed5210b9c0176d5e903f51f7",
+  "miniprogram/services/badge-detail.ts": "2028a1e072275d3798aa35b9aa4d0dbdad667c79728f81ed9ea8a906bed93988",
+  "miniprogram/journal/editor/index.wxml": "c90c9192e4a27f7c4af01e4beafaf9d9065b385839a79f8965ea4c936f42fe0d",
+  "miniprogram/journal/editor/index.json": "cf7a0dca698331e70633fb8b254a381c16228f90d39a1c8eeca9a699234a29ab",
+  "miniprogram/journal/editor/index.ts": "671ac2eb3fab5adf62f6f567d79c83e3032808b6f927522a6dcbee17402605ce",
+  "miniprogram/journal/editor/index.wxss": "0751a39dab6971ad99c3503e7427a9fe9bafed2b896c4d0fff9f4eb85e0ec846",
+  "miniprogram/journal/reader/index.wxml": "0d4d58fb163784cf95471adb818444da1ca8730b1fc1c0adc8aa6c563be9cc11",
+  "miniprogram/journal/reader/index.json": "c7a4e752a040be3114782a0bb601b9a4847e908d66119ce18be6d176e6a0d06d",
+  "miniprogram/journal/reader/index.ts": "10f7681744c82d53c38cea0d4e8b10b48abda4254d4ce23272553aacc29fa05f",
+  "miniprogram/journal/page-view/index.wxml": "60ba2181ae5ee1a594da081a548bef4c1e73df162a3cadc719042d23c4f3211a",
+  "miniprogram/journal/page-view/index.ts": "e04445f9186637d5614829013d06d0fd4aa32b97ea012d2a6f20d6f4a45da573",
+  "miniprogram/journal/page-view/index.wxss": "b18b7ecc00e7fd9ba5dc190b9e912a8e41e5de2b80dd8b8d8532fc983ee9071a",
+  "miniprogram/journal/received/index.wxml": "510b61df85b39808daa894f32d2c9f0c7a40e345c204819b54e48b64ccd3d88d",
+  "miniprogram/journal/received/index.json": "03886a49d762bbb45bbefc578bf9ed64f70f6d6b7d6ba7473d771451fb477d53",
+  "miniprogram/journal/received/index.ts": "d22e416f07faffd39471b13d41f49c0d09fbac95552edb1fb9703e66649b676e",
+  "miniprogram/journal/services/read-only-file.ts": "2a491afd998cd86f3318e907f1c938f7851b9961fea1976a92d4c239d094d1f2",
+  "miniprogram/journal/services/media-editor.ts": "d274ab770748aca8bc05112781396606ade9ba93a18ae48c39a6f6498fc506dc",
+  "miniprogram/journal/services/media-session.ts": "1593b2982229f0765df1bf4a695410cf8acb34d2f533af31fff2f640ca866b77",
+  "miniprogram/journal/services/media-import.ts": "42609e5c74ea5b27793cfbe8d5399c6ce8ee7a809f91cac13461af54d830ece0",
+  "miniprogram/journal/media-player/index.wxml": "a15f535887325b969223bddc5d7acb9663f0afa446440fd9be47f336bac65697",
+  "miniprogram/journal/media-player/index.json": "37ddbb7816117afbbef99e1a34fe15d7964bdafb4b37e034904b48a340f68529",
+  "miniprogram/journal/media-player/index.ts": "c5eb38d81e42d3a2108670dbf3072de9c32e069e0a5afb3489416897163d1759",
+  "miniprogram/journal/media-player/index.wxss": "d9ecab79a594d5b68a694fb00588afc4e2612c7f4b0ee69ef9b343ea27870877",
+  "miniprogram/pages/journal/index.wxml": "1faebacaea56563395d1d131c5135041ffa981192c3f6835aa6d62d527dabae6",
+  "miniprogram/pages/journal/index.wxss": "a84d71fb74b1bd54ef8b0acf2285154d9b050659bf4c09a0d9dbe5021eb4daea",
+  "miniprogram/pages/journal/shelf.ts": "69380a6a8b79f3cf55dd3133dd28846612f3b6792b9cac57e4ccbe2943c7ec66",
+  "miniprogram/field/social/index.ts": "e73f785e1a88816088ff12a56d010b993cb356625922780bdf9565141539be61",
+  "miniprogram/field/hub/index.wxml": "c86bde9bb9216dcc245fe16900418a7b97237af5424d0db23b64e4b43736d6ec",
+  "miniprogram/field/hub/index.ts": "0c3a6a9521c55b93ebcec27661604cb4337f50d105ccf582c2568c3750e0febe",
+  "miniprogram/field/hub/index.wxss": "6e9853b534c574483abb55617c97225f41ba690aea8d3ae41ed5b390808bc0b5",
+  "miniprogram/field/services/place-label.ts": "b3c740a77e84b43e1b9bcdd4ebf3bef0555c82b5edb5eab9bf1578fd86fcca45",
+  "miniprogram/field/trip/index.wxml": "2a3e4e5961cc8aefeff7ade81daaebbc9a0227e4b73f3b1e8268dfb541b1b6e8",
+  "miniprogram/field/trip/index.ts": "df3e08f1edd704566f254b653aa3584e023c7240fe55c73ed523baf2218d5c1b",
+  "miniprogram/field/trip/index.wxss": "dcf664797697f3fac4621b64dba4b29534d1f2d203309fef5b6f7891d3655c5d",
+  "miniprogram/field/components/bird-finder/index.wxml": "0f2e3d7f7c6c0601f2d31c1d1544a0981e898493358801021f18f55a0f000adc",
+  "miniprogram/field/components/bird-finder/index.ts": "6c9e989f1eede7f77944a3d0ac29da6d548f2ae4d9a54f57ec8cc1c1625ccae2",
+  "miniprogram/field/components/bird-finder/index.wxss": "13a5dd76e11cd4255e38b090b838fb24d85918dfff385d2f9b5dfbc8805d89f6",
+  "scripts/check.mjs": "8f9e3f55bd36c8a6fae175c4ff8e3d4023095abfeec5587e30ced225a5dd3fbe",
+  "tests/local-backup-0420.test.cjs": "561a45e936538f9946e02600ec0ee606b2c7fa9d38e2fdbc74ea823b974a5dd3",
+  "tests/species-trip-0441.test.cjs": "0521cd2ccb6fcd89c1aaa261cf05e1e9fd76eb9adb5b774f97228ba73221134a",
+  "tests/finder-0455.test.cjs": "a356c015766734a4cf292596c900454f1f31703e76e15ac2189f5f03a7584abd",
+  "tests/delivery-0466.test.cjs": "5cb4c9ad74b23c35f93cf64eaffe1614cdc6966d8cfcfcdd7115e05d70f995db",
+  "package.json": "ccd3bd1823d96d300f6f793df9b48cc0d8e483c349c7f09574bea054c42d2e2c",
+  "package-lock.json": "45016c666597a2dd43f34eef9ddfb7f6f6a13a3303b63dec8ec3e7a860683466",
+  "scripts/review-phone-layouts.mjs": "8fef35669ee0f825019991168384f4c097748f3ca2209eece436ad965918b238",
+  "scripts/delivery-0466-fixtures.mjs": "7b1c526680660224e662dc18d7b8bb51d372c325483142344d9f9a5ddb03e5d2",
+  "scripts/review-delivery-0466.mjs": "a40d7b56cda7aab931dc8644ee701060cf5c6b99f824cd6462e9e40760188702"
+ },
+ "cases": [
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeEarned",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeLocked",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareBusy",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "badgeShareError",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorAudio",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorMediaHome",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorPhotoMetadata",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "editorVideo",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationReady",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "finderLocationUnavailable",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalMediaReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "journalReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerAudio",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerError",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerPlaying",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "mediaPlayerVideo",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedMediaReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderFonts",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "receivedReaderLongTitle",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationReady",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "light",
+   "kind": "tripLocationUnavailable",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeEarned",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeLocked",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareBusy",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "badgeShareError",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorAudio",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorMediaHome",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorPhotoMetadata",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "editorVideo",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationReady",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "finderLocationUnavailable",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalMediaReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "journalReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerAudio",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerError",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerPlaying",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "mediaPlayerVideo",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedMediaReader",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderFonts",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "receivedReaderLongTitle",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationReady",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "android",
+   "width": 412,
+   "height": 915,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-classic",
+   "width": 375,
+   "height": 667,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-large",
+   "width": 430,
+   "height": 932,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-notch",
+   "width": 390,
+   "height": 844,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "iphone-se",
+   "width": 320,
+   "height": 568,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "landscape",
+   "width": 780,
+   "height": 360,
+   "passed": true
+  },
+  {
+   "theme": "dark",
+   "kind": "tripLocationUnavailable",
+   "profile": "tablet",
+   "width": 900,
+   "height": 780,
+   "passed": true
+  }
+ ]
+}

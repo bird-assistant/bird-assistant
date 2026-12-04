@@ -623,3 +623,5 @@
 .library-shelf-links{display:flex;align-items:center;justify-content:space-between;padding:3px 0 4px;font-size:11px;color:var(--ui-muted,#758575)}.library-shelf-links button{display:flex;align-items:center;gap:4px;margin:0;padding:4px 0;min-height:25px;background:transparent;border:0;border-radius:0;font-size:11px;color:var(--ui-accent,#285b49)}.library-shelf-links image{width:12px;height:12px}
 
 .journal-studio .gallery-gesture .deck-delete-position{padding-top:14px;box-sizing:border-box}.journal-studio.library-tiny .gallery-gesture .deck-delete-position{padding-top:7px}
+
+.inline-media-cover{position:absolute;inset:0;overflow:hidden;background:#e2ecde;display:flex;align-items:center;justify-content:center;color:#214c3b}.inline-media-cover>image{position:absolute;inset:0;width:100%;height:100%}.inline-media-cover>text{position:relative;background:#fffef9e8;padding:3px 5px;font-size:9px;line-height:14px;border-radius:5px}

@@ -1,1 +1,1 @@
-Component({properties:{preview:{type:Object,value:null}},methods:{photo(event:WechatMiniprogram.TouchEvent){const src=String(event.currentTarget.dataset.src||'');if(src)this.triggerEvent('photo',{src});}}});
+Component({properties:{preview:{type:Object,value:null}},methods:{media(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id||'');if(id)this.triggerEvent('media',{id});},photo(event:WechatMiniprogram.TouchEvent){const src=String(event.currentTarget.dataset.src||'');if(src)this.triggerEvent('photo',{src});}}});

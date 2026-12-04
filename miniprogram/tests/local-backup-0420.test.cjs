@@ -82,7 +82,7 @@ test('restoring into existing data creates a new journal instead of overwriting 
 test('damaged metadata and damaged photo frames cannot change existing records or original photos',async()=>{
  const e=environment(),{doc}=fixture(e),exported=await backup.exportLocalBackup([doc.id]),before=JSON.stringify(m.readJournals()),image=Buffer.from(e.files.get('/user/original.jpg'));
  const bytes=Buffer.from(e.files.get(exported.path));bytes[20]^=1;e.files.set('/outside/bad-metadata.birdbackup',bytes);await assert.rejects(backup.restoreLocalBackup('/outside/bad-metadata.birdbackup'),/目录校验失败/);
- const photo=Buffer.from(e.files.get(exported.path));photo[16+photo.readUInt32LE(8)+2]^=1;e.files.set('/outside/bad-photo.birdbackup',photo);await assert.rejects(backup.restoreLocalBackup('/outside/bad-photo.birdbackup'),/照片校验失败/);
+ const photo=Buffer.from(e.files.get(exported.path));photo[16+photo.readUInt32LE(8)+2]^=1;e.files.set('/outside/bad-photo.birdbackup',photo);await assert.rejects(backup.restoreLocalBackup('/outside/bad-photo.birdbackup'),/(?:照片|素材)校验失败/);
  assert.equal(JSON.stringify(m.readJournals()),before);assert.deepEqual(e.files.get('/user/original.jpg'),image);assert.equal([...e.files.keys()].some(p=>p.includes('/restored-')),false);
 });
 test('cancelled exports/imports remove only their own incomplete files and preserve the current library',async()=>{

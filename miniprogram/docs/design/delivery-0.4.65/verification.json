@@ -1,0 +1,29 @@
+{
+  "version": "0.4.65",
+  "clientDate": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "privateTests": 1008,
+  "teamTests": 1010,
+  "privateTemplates": {
+    "WXML": 56,
+    "WXSS": 66
+  },
+  "teamTemplates": {
+    "WXML": 48,
+    "WXSS": 58
+  },
+  "privateSourceProjections": 854,
+  "teamAdditionalSourceProjections": 294,
+  "finalContentsCasesPerVariant": 84,
+  "failedFinalAudits": 0,
+  "nativeAcceptance": false,
+  "backendChanged": false,
+  "rawBytes": {
+    "privateMain": 2053318,
+    "teamMain": 2062812,
+    "field": 2074868,
+    "privateJournal": 351806,
+    "teamJournal": 352738
+  },
+  "warning": "Raw source inventory is not the native Upload package size. Source projections use controlled book/capsule/keyboard fixtures."
+}

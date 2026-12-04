@@ -1,3 +1,4 @@
+import {removeReadingProgress} from './reading-progress';
 import {copy,journalContent,journalMedia,JournalDocument,validJournal,uid} from '../../services/journal-model';
 import {journalPages} from '../../services/journal-book';
 import {journalFonts,journalDecorations} from '../../services/journal-appearance';
@@ -28,10 +29,10 @@ function clean(source:JournalDocument){
  const elementKeys='id type x y w h rotation color title text fontSize font src photoNumber opacity photoDimensionsKnown borderWidth borderColor cornerRadius photoShadow textAlign bold italic underline titleStyle bodyStyle textStyleLinked photoFit ornamentRatioLocked ornamentOriginalRatio ratioLock lockedRatio photoId titleSize maxLines flowPosition zoom cropX cropY persisted iw ih'.split(' ');
  const colour=(v:unknown)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
  for(const page of pages){
-  if(!colour(page.background)||page.elements.length>300||page.elements.reduce((n,e)=>n+e.text.length+(e.title?.length||0),0)>60000)throw Error('手帐的颜色或单页内容超过文件阅读限制。');elements+=page.elements.length;
+  if(page.id.length>200||!colour(page.background)||page.elements.length>300||page.elements.reduce((n,e)=>n+e.text.length+(e.title?.length||0),0)>60000)throw Error('手帐的颜色或单页内容超过文件阅读限制。');elements+=page.elements.length;
   if(page.backgroundImage){const b=page.backgroundImage;page.backgroundImage={src:b.src,iw:b.iw,ih:b.ih,zoom:b.zoom,cropX:b.cropX,cropY:b.cropY,darken:b.darken,lighten:b.lighten,textureOpacity:b.textureOpacity,persisted:b.persisted};}
   if(page.strokes)page.strokes=page.strokes.map(s=>({id:s.id,tool:s.tool,color:s.color,width:s.width,...(s.softness!==undefined?{softness:s.softness}:{}),points:s.points.map(p=>[p[0],p[1]])}));
-  page.elements=page.elements.map(e=>{if(!allowed.has(e.type)||!colour(e.color)||!fonts.has(e.font)||typeof e.title!=='string'||e.title.length>1000||e.text.length>40000||Math.abs(e.rotation)>3600||Math.abs(e.x)>8000||Math.abs(e.y)>12000||e.w>8000||e.h>12000||e.fontSize<1||e.fontSize>500||e.zoom<.01||e.zoom>100||e.iw<1||e.ih<1||e.iw>100000||e.ih>100000)throw Error('这份手帐含暂不支持的元素或格式。');
+  page.elements=page.elements.map(e=>{if(e.id.length>200||e.photoId!==undefined&&(typeof e.photoId!=='string'||e.photoId.length>200)||!allowed.has(e.type)||!colour(e.color)||!fonts.has(e.font)||typeof e.title!=='string'||e.title.length>1000||e.text.length>40000||Math.abs(e.rotation)>3600||Math.abs(e.x)>8000||Math.abs(e.y)>12000||e.w>8000||e.h>12000||e.fontSize<1||e.fontSize>500||e.zoom<.01||e.zoom>100||e.iw<1||e.ih<1||e.iw>100000||e.ih>100000)throw Error('这份手帐含暂不支持的元素或格式。');
    if(e.titleSize!==undefined&&(!Number.isFinite(e.titleSize)||e.titleSize<1||e.titleSize>500)||e.maxLines!==undefined&&(!Number.isSafeInteger(e.maxLines)||e.maxLines<0||e.maxLines>10000)||e.cropX<0||e.cropX>100||e.cropY<0||e.cropY>100)throw Error('手帐元素尺寸不符合阅读限制。');
    const row:Record<string,unknown>={};for(const key of elementKeys)if((e as unknown as Record<string,unknown>)[key]!==undefined)row[key]=(e as unknown as Record<string,unknown>)[key];if(e.type!=='photo')row.src='';return row as unknown as typeof e;});
  }
@@ -109,4 +110,4 @@ export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=
 
 export function receivedJournalFile(id:string,archived=false){const path=pathFor(id,archived);inspect(path);return path;}
 /** Explicitly confirmed deletion is only available for files already in the local recycle bin. */
-export function deleteReadOnlyJournal(id:string){const path=pathFor(id,true),f=fs();f.unlinkSync(path);remove(f,directory()+'/summaries/'+id+'.json');}
+export function deleteReadOnlyJournal(id:string){const path=pathFor(id,true),f=fs();f.unlinkSync(path);remove(f,directory()+'/summaries/'+id+'.json');removeReadingProgress(id);}

@@ -2,14 +2,14 @@ import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../se
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {bindAppDialogs,AppDialog} from '../../services/app-dialogs';
 import {headerMetrics} from '../../services/layout';
-import {floatingNoteState,floatingNotePlacement,subscribeFloatingNote,expandFloatingNote,editFloatingNote,flushFloatingNote,copyFloatingNote,newFloatingNote,editFloatingTitle,dockFloatingNote,moveFloatingNote,noteBounds,placeNote,dockNote,NoteViewport} from '../../services/floating-note';
+import {floatingNoteState,floatingNotePlacement,subscribeFloatingNote,expandFloatingNote,editFloatingNote,flushFloatingNote,copyFloatingNote,newFloatingNote,editFloatingTitle,dockFloatingNote,moveFloatingNote,noteBounds,placeNote,dockNote,NoteViewport,noteResizeLimits,resizeFloatingNote,NoteSize} from '../../services/floating-note';
 type Point={x:number;y:number};
 type Drag={x:number;y:number;left:number;top:number;at:number;moved:boolean;view:NoteViewport;point:Point};
-type OverlayState={dialogs?:ReturnType<typeof bindAppDialogs>;unsubscribe?:()=>void;keyboard?:(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void;keyboardHeight:number;view?:NoteViewport;suppress:number;drag:Drag|null;settling:boolean;panelDragging:boolean};
+type OverlayState={dialogs?:ReturnType<typeof bindAppDialogs>;unsubscribe?:()=>void;keyboard?:(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void;keyboardHeight:number;view?:NoteViewport;suppress:number;drag:Drag|null;settling:boolean;panelDragging:boolean;panelSizing:boolean};
 const instances=new WeakMap<object,OverlayState>();
-function state(host:object){let value=instances.get(host);if(!value){value={keyboardHeight:0,suppress:0,drag:null,settling:false,panelDragging:false};instances.set(host,value);}return value;}
+function state(host:object){let value=instances.get(host);if(!value){value={keyboardHeight:0,suppress:0,drag:null,settling:false,panelDragging:false,panelSizing:false};instances.set(host,value);}return value;}
 Component({
-  data:{...themeData(),sheetDragStyle:'',visible:false,keyboardOpen:false,dialog:null as AppDialog|null,dialogValue:'',note:floatingNoteState(),x:0,y:280,noteWidth:48,noteHeight:48,panelReset:0,panelBodyHeight:196,railTop:100,railHeight:500,railWidth:390,compactX:0,compactY:180,compactDocked:true,dragging:false},
+  data:{...themeData(),sheetDragStyle:'',visible:false,keyboardOpen:false,dialog:null as AppDialog|null,dialogValue:'',note:floatingNoteState(),x:0,y:280,noteWidth:48,noteHeight:48,panelReset:0,sizeReset:0,panelBodyHeight:202,panelTextHeight:150,railTop:100,railHeight:500,railWidth:390,compactX:0,compactY:180,compactDocked:true,dragging:false},
   lifetimes:{
     attached(){bindTheme(this);state(this).dialogs=bindAppDialogs(dialog=>this.setData({dialog,dialogValue:dialog?.value||'',sheetDragStyle:''}));state(this).unsubscribe=subscribeFloatingNote(()=>{if(this.data.visible)this.sync();});state(this).keyboard=(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>{state(this).keyboardHeight=event.height;state(this).view=undefined;this.setData({keyboardOpen:event.height>0});this.fit();};wx.onKeyboardHeightChange?.(state(this).keyboard!);this.show();},
     detached(){this.stopDrag();state(this).dialogs?.hide();state(this).unsubscribe?.();wx.offKeyboardHeightChange?.(state(this).keyboard!);flushFloatingNote();unbindTheme(this);}
@@ -18,10 +18,10 @@ Component({
   methods:{
     show(){state(this).view=undefined;this.setData({visible:true});state(this).dialogs?.show();this.sync();},
     viewport():NoteViewport{const s=state(this);if(s.view)return s.view;const info=wx.getWindowInfo();let capsule=null;try{capsule=wx.getMenuButtonBoundingClientRect();}catch{}const top=headerMetrics(info.windowWidth,info.statusBarHeight,capsule).headerHeight;return s.view={width:info.windowWidth,height:info.windowHeight,top,bottom:90+(info.safeArea?Math.max(0,info.screenHeight-info.safeArea.bottom):0),keyboard:s.keyboardHeight||0};},
-    geometry(){const view=this.viewport(),note=floatingNoteState(),b=noteBounds(view,false),p=floatingNotePlacement(view,note);return {note,x:p.x,y:p.y,noteWidth:p.width,noteHeight:p.height,railTop:b.minY,railHeight:b.maxY-b.minY+b.height,railWidth:view.width,compactX:p.x,compactY:p.y-b.minY,compactDocked:note.docked,dragging:false,panelBodyHeight:Math.max(0,p.height-112),panelMaxY:noteBounds(view,true).maxY};},
-    sync(){if(!this.data.visible)return;if(state(this).drag||state(this).settling||state(this).panelDragging)this.setData({note:floatingNoteState()});else this.setData(this.geometry());},
+    geometry(){const view=this.viewport(),note=floatingNoteState(),b=noteBounds(view,false),p=floatingNotePlacement(view,note);return {note,x:p.x,y:p.y,noteWidth:p.width,noteHeight:p.height,railTop:b.minY,railHeight:b.maxY-b.minY+b.height,railWidth:view.width,compactX:p.x,compactY:p.y-b.minY,compactDocked:note.docked,dragging:false,panelBodyHeight:Math.max(0,p.height-122),panelTextHeight:Math.max(64,p.height-174),panelMaxY:noteBounds(view,true).maxY,resizeLimits:noteResizeLimits(view,p.x,p.y,p.width)};},
+    sync(){if(!this.data.visible)return;if(state(this).drag||state(this).settling||state(this).panelDragging||state(this).panelSizing)this.setData({note:floatingNoteState()});else this.setData(this.geometry());},
     fit(){this.sync();},
-    stopDrag(){const s=state(this);s.drag=null;s.settling=false;s.panelDragging=false;},
+    stopDrag(){const s=state(this);s.drag=null;s.settling=false;s.panelDragging=false;s.panelSizing=false;},
     sheetStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetEnd(){endSheetDrag(this);},sheetCancel(){resetSheetDrag(this);},
     noop(){},dialogInput(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({dialogValue:event.detail.value});},
     cancelDialog(){if(this.data.dialog)state(this).dialogs?.respond(this.data.dialog.id,null);},
@@ -30,6 +30,9 @@ Component({
     expand(){if(Date.now()<state(this).suppress||!floatingNoteState().enabled)return;expandFloatingNote(true);this.sync();},
     collapse(){expandFloatingNote(false);this.sync();},
     inputTitle(event:WechatMiniprogram.CustomEvent<{value:string}>){editFloatingTitle(event.detail.value);},
+    beginPanelResize(){state(this).panelSizing=true;},
+    finishPanelResize(point:Point&NoteSize){const s=state(this);s.panelSizing=false;s.settling=true;resizeFloatingNote(this.viewport(),point);s.settling=false;this.setData({sizeReset:this.data.sizeReset+1,...this.geometry()});},
+    cancelPanelResize(){state(this).panelSizing=false;this.setData({sizeReset:this.data.sizeReset+1});this.fit();},
     beginPanelDrag(){state(this).panelDragging=true;},
     finishPanelDrag(point:Point){const s=state(this),view=this.viewport(),side=dockNote(view,{x:this.data.x,y:this.data.y},point,0,true);s.panelDragging=false;s.settling=true;if(side){const b=noteBounds(view,false);dockFloatingNote(side,(point.y-b.minY)/Math.max(1,b.maxY-b.minY));}else{const p=placeNote(view,true,point.x,point.y);moveFloatingNote((p.x+p.width/2)/view.width,(p.y+p.height/2)/view.height);}s.settling=false;this.setData({panelReset:this.data.panelReset+1,...this.geometry()});},
     cancelPanelDrag(){state(this).panelDragging=false;this.setData({panelReset:this.data.panelReset+1});this.fit();},

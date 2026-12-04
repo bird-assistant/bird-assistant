@@ -1,14 +1,31 @@
-import {blankFieldNote,FieldNote,saveFieldNote,noteTitle} from './field-notes';
+import {blankFieldNote,FieldNote,saveFieldNote,noteTitle,readFieldNotes} from './field-notes';
 const POSITION='bird-assistant.companion-position.v1';
 const ENABLED='bird-assistant.companion-enabled.v1';
+const SIZE='bird-assistant.companion-size.v1';
 export interface NoteViewport {width:number;height:number;top:number;bottom:number;keyboard?:number;}
+export interface NoteSize {width:number;height:number;}
+let preferredSize:NoteSize|null=null;
 type Side='left'|'right';
 type Point={x:number;y:number};
 const unit=(value:number)=>Math.max(0,Math.min(1,value));
-export function noteBounds(view:NoteViewport,expanded:boolean){
+export function noteSizeLimits(view:NoteViewport){
+  const available=Math.max(0,view.height-Math.max(view.bottom,view.keyboard||0)-view.top-28);
+  const maxWidth=Math.max(0,Math.min(520,view.width-24)),maxHeight=Math.min(620,available);
+  return {minWidth:Math.min(240,maxWidth),maxWidth,minHeight:Math.min(220,maxHeight),maxHeight};
+}
+export function noteBounds(view:NoteViewport,expanded:boolean,size:NoteSize|null=preferredSize){
   const bottom=Math.max(view.bottom,view.keyboard||0),available=Math.max(0,view.height-bottom-view.top-28);
-  const width=expanded?Math.min(304,view.width-24):48,height=expanded?Math.min(324,available):48;
+  const limits=noteSizeLimits(view),width=expanded?Math.max(limits.minWidth,Math.min(size?.width||304,limits.maxWidth)):48,height=expanded?Math.max(limits.minHeight,Math.min(size?.height||324,available,limits.maxHeight)):48;
   return {width,height,minX:expanded?12:0,maxX:Math.max(0,view.width-width-(expanded?12:0)),minY:view.top+12,maxY:Math.max(view.top+12,view.height-bottom-height-16)};
+}
+/** Bottom-left resizing keeps the top-right corner anchored and stays inside usable space. */
+export function noteResizeLimits(view:NoteViewport,x:number,y:number,width:number){
+  const b=noteSizeLimits(view),right=Math.max(12+b.minWidth,Math.min(view.width-12,x+width));
+  return {...b,right,maxWidth:Math.min(b.maxWidth,right-12),maxHeight:Math.max(0,Math.min(b.maxHeight,view.height-Math.max(view.bottom,view.keyboard||0)-y-16))};
+}
+export function resizeNote(view:NoteViewport,start:Point&NoteSize,dx:number,dy:number){
+  const b=noteResizeLimits(view,start.x,start.y,start.width),width=Math.max(Math.min(b.minWidth,b.maxWidth),Math.min(b.maxWidth,start.width-dx)),height=Math.max(Math.min(b.minHeight,b.maxHeight),Math.min(b.maxHeight,start.height+dy));
+  return {x:b.right-width,y:start.y,width,height};
 }
 export function placeNote(view:NoteViewport,expanded:boolean,x:number,y:number){const b=noteBounds(view,expanded);return {x:Math.max(b.minX,Math.min(b.maxX,x)),y:Math.max(b.minY,Math.min(b.maxY,y)),width:b.width,height:b.height};}
 /** Expanded notes dock after a quarter of their width crosses a physical side. */
@@ -29,12 +46,13 @@ export function subscribeFloatingNote(fn:()=>void){listeners.add(fn);return ()=>
 export function floatingNoteState(){
   if(!loaded){loaded=true;
     try{enabled=wx.getStorageSync(ENABLED)===true;}catch{/* An unreadable preference defaults to off. */}
+    try{const size=wx.getStorageSync(SIZE);if(Number.isFinite(size?.width)&&Number.isFinite(size?.height)&&size.width>=240&&size.width<=520&&size.height>=220&&size.height<=620)preferredSize={width:size.width,height:size.height};}catch{/* Optional geometry never blocks the note. */}
     try{const v=wx.getStorageSync(POSITION);if(v&&(v.side==='left'||v.side==='right')&&Number.isFinite(v.ratio)){
       position={side:v.side,ratio:unit(v.ratio)};
       if(v.docked===false&&Number.isFinite(v.placement?.x)&&Number.isFinite(v.placement?.y)){docked=false;placement={x:unit(v.placement.x),y:unit(v.placement.y)};}
     }}catch{/* Geometry must never overwrite note text. */}
   }
-  return {enabled,preferenceError,docked,placement,title:manualTitle?note?.title||'':'',titleHint:noteTitle(note?.body||''),body:note?.body||'',expanded,side:position.side,ratio:position.ratio,dirty,error,saved};
+  return {id:note?.id||'',size:preferredSize?{...preferredSize}:null,enabled,preferenceError,docked,placement,title:manualTitle?note?.title||'':'',titleHint:noteTitle(note?.body||''),body:note?.body||'',expanded,side:position.side,ratio:position.ratio,dirty,error,saved};
 }
 export function floatingNotePlacement(view:NoteViewport,current=floatingNoteState()){
   const b=noteBounds(view,current.expanded);
@@ -46,7 +64,21 @@ export function setFloatingNoteEnabled(value:boolean){
   try{wx.setStorageSync(ENABLED,value);}catch{preferenceError='浮窗设置未保存，请重试。';notify();return false;}
   enabled=value;preferenceError='';if(!value)expanded=false;notify();return true;
 }
-export function expandFloatingNote(value:boolean){floatingNoteState();expanded=value;if(value&&!note)note=blankFieldNote();if(!value)flushFloatingNote();notify();}
+export function refreshFloatingNote(){if(!note?.revision||dirty||error)return;const fresh=readFieldNotes().find(n=>n.id===note!.id&&!n.deletedAt);if(fresh){note=fresh;manualTitle=fresh.title!==noteTitle(fresh.body);}else{note=null;manualTitle=false;saved='';}notify();}
+export function expandFloatingNote(value:boolean){floatingNoteState();if(value){try{refreshFloatingNote();}catch{/* A later save will retain its conflict error. */}}expanded=value;if(value&&!note)note=blankFieldNote();if(!value)flushFloatingNote();notify();}
+export function openFloatingFieldNote(id:string){
+  floatingNoteState();if(!flushFloatingNote())return false;
+  const target=readFieldNotes().find(n=>n.id===id&&!n.deletedAt);if(!target)throw new Error('这篇笔记已移入回收站或不存在，请重新选择。');
+  if(!enabled&&!setFloatingNoteEnabled(true))return false;
+  note=target;manualTitle=target.title!==noteTitle(target.body);dirty=false;error='';saved='已保存在随手记';expanded=true;notify();return true;
+}
+export function forgetFloatingNote(id:string){if(note?.id!==id)return;note=null;dirty=false;error='';saved='';manualTitle=false;expanded=false;if(timer!==undefined)clearTimeout(timer);timer=undefined;notify();}
+export function resizeFloatingNote(view:NoteViewport,point:Point&NoteSize){
+  floatingNoteState();const b=noteSizeLimits(view),width=Math.max(b.minWidth,Math.min(b.maxWidth,point.width)),height=Math.max(b.minHeight,Math.min(b.maxHeight,point.height));
+  preferredSize={width:Math.max(240,width),height:Math.max(220,height)};
+  try{wx.setStorageSync(SIZE,preferredSize);}catch{/* Keep the current window usable when optional geometry cannot persist. */}
+  const p=placeNote(view,true,point.x,point.y);moveFloatingNote((p.x+p.width/2)/view.width,(p.y+p.height/2)/view.height);
+}
 export function editFloatingTitle(title:string){if(!note)note=blankFieldNote();note={...note,title:title.slice(0,80)};manualTitle=!!title.trim();scheduleSave();}
 function scheduleSave(){dirty=true;saved='正在保存…';error='';if(timer!==undefined)clearTimeout(timer);timer=setTimeout(()=>flushFloatingNote(),600);notify();}
 export function editFloatingNote(body:string){if(!note)note=blankFieldNote();note={...note,body:body.slice(0,5000)};scheduleSave();}

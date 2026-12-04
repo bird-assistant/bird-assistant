@@ -1,7 +1,8 @@
 // Local source projection for layout review. This does not emulate native WeChat components.
 // Run npm test first. Output contains original sample illustrations, never chat screenshots.
 import {identificationKinds,identificationFixture} from './identification-0457-fixtures.mjs';
-import {notesKinds,notesFixture} from './notes-companion-0459-fixtures.mjs';
+import {notesKinds as priorNotesKinds,notesFixture as priorNotesFixture} from './notes-companion-0459-fixtures.mjs';
+import {notesKinds as currentNotesKinds,notesFixture as currentNotesFixture} from './notes-workspace-0460-fixtures.mjs';
 import {floatingKinds,floatingFixture} from './floating-note-0458-fixtures.mjs';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
@@ -44,7 +45,9 @@ const initials=require(resolve(root,'.test-build/services/profile-initials.js'))
 const advice=require(resolve(root,'.test-build/field/services/trip-advice.js'));
 const replayStates=process.env.BIRD_REPLAY_STATES?JSON.parse(readFileSync(process.env.BIRD_REPLAY_STATES,'utf8')):null;
 const identification0457=process.argv.includes('--identification-0457');
-const notes0459=process.argv.includes('--notes-0459');
+const notes0460=process.argv.includes('--notes-0460');
+const notes0459=process.argv.includes('--notes-0459')||notes0460;
+const notesKinds=notes0460?currentNotesKinds:priorNotesKinds,notesFixture=notes0460?currentNotesFixture:priorNotesFixture;
 const floating0458=process.argv.includes('--floating-note-0458');
 const finder0455=process.argv.includes('--finder-0455');
 const hotfix0453=process.argv.includes('--hotfix-0453');
@@ -140,6 +143,10 @@ function render(node,data,context){
       values[name]=raw.startsWith('{{')&&raw.endsWith('}}')?expr(raw.slice(2,-2),data):raw===''?true:a[key];
     }
     return '<div class="component-host projection-'+node.tag+'">'+children(template('components/'+node.tag+'/index').children,values,context)+'</div>';
+  }
+  if(node.tag==='art-icon'){
+    const size=Number(a.size)||20,kind=a.kind||'more',tone=a.tone||'ink',frame=require(resolve(root,'.test-build/services/rendered-icons.js')).renderedIconStyle(kind);
+    return '<span class="component-host projection-art-icon" style="display:inline-flex;flex:none;width:'+size+'px;height:'+size+'px">'+children(template('components/art-icon/index').children,{size,kind,tone,frame},context)+'</span>';
   }
   if(node.tag==='group-avatar')return render({tag:'profile-avatar',attrs:{avatar:a.version?journalFixturePhotos[1]:'letter',name:a.name||'',size:a.size||'42'},children:[]},data,context);
   if(node.tag==='avatar-crop'){
@@ -476,7 +483,7 @@ for(const [width,height,profileWindow] of profileSizes)for(const kind of (follow
  }
  if(path==='field/social/index'&&!personalReview){const p=projectPage(path,data,width,height,'resizeSocial');data=p.data;data.headerHeight=data.socialHeaderHeight;}
  if(path==='pages/profile/index'&&!personalReview){const p=projectPage(path,data,width,height,'resizeProfile');data=p.data;data.headerHeight=data.profileHeaderHeight;}
- const cssKey=path+'|'+width;if(!styleCache.has(cssKey))styleCache.set(cssKey,['app.wxss','components/app-header/index.wxss','custom-tab-bar/index.wxss','components/profile-avatar/index.wxss','components/profile-cover/index.wxss','components/profile-works/index.wxss',path+'.wxss','styles/writing-feedback.wxss','components/choice-sheet/index.wxss','components/date-calendar/index.wxss','components/species-search/index.wxss','components/guide-card/index.wxss','components/photo-card/index.wxss','components/photo-editor/index.wxss','components/color-picker/index.wxss','components/speech-note/index.wxss','components/chat-dictation/index.wxss','components/avatar-crop/index.wxss','components/bird-crop/index.wxss','components/map-inspector/index.wxss'].filter(path=>!process.env.BIRD_ISOLATED_COMPONENTS||path!=='app.wxss').map(path=>/^components\/(profile-(avatar|cover|works)|photo-editor|color-picker|speech-note|chat-dictation|avatar-crop|bird-crop)\//.test(path)?componentStyles(path):readStyles(path)).join('\n').replace(/(^|[}\n])\s*page\s*\{/g,'$1body{').replace(/:host/g,'.component-host').replace(/([^{}]+)\{/g,(_m,sel)=>sel.replace(/(?<![.\w-])(page|view|text|image|scroll-view|map|picker|canvas|slider)(?=[\s:>+~,.#\[]|$)/g,tag=>({page:'body',view:'div',text:'span',image:'img','scroll-view':'wx-scroll-view',map:'wx-map',picker:'wx-picker',canvas:'wx-canvas',slider:'wx-slider'})[tag])+'{').replace(/(-?[0-9.]+)rpx/g,(_m,n)=>Number(n)*width/750+'px'));const css=styleCache.get(cssKey)+((identification0457||floating0458||notes0459)?'\n'+componentStyles('components/field-overlay/index.wxss'):'')+(followup0452?'\n'+readStyles('field/components/bird-finder/index.wxss'):'')+(repairReview?'\n'+componentStyles('journal/page-view/index.wxss')+'\n'+componentStyles('components/journal-background/index.wxss'):'');
+ const cssKey=path+'|'+width;if(!styleCache.has(cssKey))styleCache.set(cssKey,['app.wxss','components/app-header/index.wxss','custom-tab-bar/index.wxss','components/profile-avatar/index.wxss','components/art-icon/index.wxss','components/profile-cover/index.wxss','components/profile-works/index.wxss',path+'.wxss','styles/writing-feedback.wxss','components/choice-sheet/index.wxss','components/date-calendar/index.wxss','components/species-search/index.wxss','components/guide-card/index.wxss','components/photo-card/index.wxss','components/photo-editor/index.wxss','components/color-picker/index.wxss','components/speech-note/index.wxss','components/chat-dictation/index.wxss','components/avatar-crop/index.wxss','components/bird-crop/index.wxss','components/map-inspector/index.wxss'].filter(path=>!process.env.BIRD_ISOLATED_COMPONENTS||path!=='app.wxss').map(path=>/^components\/(profile-(avatar|cover|works)|art-icon|photo-editor|color-picker|speech-note|chat-dictation|avatar-crop|bird-crop)\//.test(path)?componentStyles(path):readStyles(path)).join('\n').replace(/(^|[}\n])\s*page\s*\{/g,'$1body{').replace(/:host/g,'.component-host').replace(/([^{}]+)\{/g,(_m,sel)=>sel.replace(/(?<![.\w-])(page|view|text|image|scroll-view|map|picker|canvas|slider)(?=[\s:>+~,.#\[]|$)/g,tag=>({page:'body',view:'div',text:'span',image:'img','scroll-view':'wx-scroll-view',map:'wx-map',picker:'wx-picker',canvas:'wx-canvas',slider:'wx-slider'})[tag])+'{').replace(/(-?[0-9.]+)rpx/g,(_m,n)=>Number(n)*width/750+'px'));const css=styleCache.get(cssKey)+((identification0457||floating0458||notes0459)?'\n'+componentStyles('components/field-overlay/index.wxss'):'')+(followup0452?'\n'+readStyles('field/components/bird-finder/index.wxss'):'')+(repairReview?'\n'+componentStyles('journal/page-view/index.wxss')+'\n'+componentStyles('components/journal-background/index.wxss'):'');
  const header=read(path+'.wxml').includes('<app-header')||path.startsWith('pages/')||['field/social/index','field/notes/index','field/backup/index','field/cloud-vault/index'].includes(path)?'':children(template('components/app-header/index').children,{...projectedTheme(),headerHeight:88,status:24,right:100,portrait:'',variant:mapReview?'map':'',title:context.headerTitle|| (kind==='publish'?'发布观察':kind==='threadedPost'?'帖子详情':kind==='bookmarks'?'我的收藏':['birdLibrary','birdSaved'].includes(kind)?'鸟种资料库':['externalGallery','externalTimeline'].includes(kind)?'外部社区鸟讯':kind==='growth'?'徽章与成长':kind.startsWith('trip')?'观鸟出行顾问':'羽迹'),back:!tab},context);
  if(['journalShare','journalShareSquare','journalShareLandscape','journalShareGesture'].includes(kind)&&data.view==='home')Object.assign(data,{shareId:data.deckCurrent?.id||data.libraryRows?.[data.deckIndex]?.id});
  if(path==='field/notes/index'){const p=projectPage(path,data,width,height,'resizeWorkspace');data=p.data;data.headerHeight=data.workspaceTop;}

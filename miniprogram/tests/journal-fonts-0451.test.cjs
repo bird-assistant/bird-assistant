@@ -20,13 +20,26 @@ test('each remote face downloads once for both scopes with exact decoded bytes a
    assert.equal(decoded.length,part.decodedBytes);assert.equal(crypto.createHash('sha256').update(decoded).digest('hex'),part.decodedSha256);assert.ok(registration.source.length<700000);
   }
  }
- assert.equal(runtime.packageCalls,5);assert.equal(runtime.reads.length,parts+5);assert.equal(runtime.registrations.length,parts*2);assert.equal(runtime.warnings.length,0);
+ assert.equal(runtime.packageCalls,parts);assert.equal(runtime.reads.length,parts);assert.equal(runtime.registrations.length,parts*2);assert.equal(runtime.warnings.length,0);
 });
 test('already-loaded font assets work without another asynchronous package fetch or a remote font URL',async()=>{
  const runtime=fontRuntime({loaded:true});assert.equal(await runtime.fonts.loadJournalFont('hand'),true);assert.equal(runtime.packageCalls,0);assert.equal(runtime.reads.length,catalog.hand.parts);assert.match(runtime.registrations[0].source,/data:font\/ttf;base64/);assert.doesNotMatch(runtime.registrations[0].source,/https?:/);
 });
-test('missing packaged bytes never register fake font success and remain retryable',async()=>{
- const runtime=fontRuntime({missing:true});assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(await runtime.fonts.loadJournalFont('brush'),false);assert.equal(runtime.registrations.length,0);assert.equal(runtime.fonts.journalFontReady('brush'),false);assert.ok(runtime.warnings.some(row=>row[2]==='asset'));assert.equal(runtime.packageCalls,2);assert.equal(runtime.reads.length,2);
+test('offline cold start remains retryable and cannot report a missing face as ready',async()=>{
+ const runtime=fontRuntime({missing:true});
+ for(let attempt=0;attempt<2;attempt++)assert.equal(await runtime.fonts.loadJournalFont('brush'),false);
+ assert.equal(runtime.fonts.journalFontReady('brush'),false);assert.equal(runtime.downloads.length,2);
+});
+test('a fresh offline session reuses all persisted files of a previously loaded face',async()=>{
+ const cold=fontRuntime();assert.equal(await cold.fonts.loadJournalFont('hand'),true);
+ const warm=fontRuntime({missing:true,files:cold.files});assert.equal(await warm.fonts.loadJournalFont('hand'),true);
+ assert.deepEqual(warm.downloads,[]);assert.ok(warm.registrations.every(call=>call.source.includes('data:font/ttf')));
+});
+test('cache quota does not prevent rendering, and a rejected data URL uses the equivalent direct font',async()=>{
+ const runtime=fontRuntime({quota:true,failRegistration:call=>call.source.includes('data:')});
+ assert.equal(await runtime.fonts.loadJournalFont('hand'),true);
+ assert.equal(runtime.files.size,0);
+ assert.deepEqual(runtime.registrations.filter(call=>call.source.startsWith('url("https://')).map(call=>call.source),runtime.downloads.map(url=>`url("${url}")`));
 });
 test('a rejected native font cannot prevent deck photos from rendering or alter the authored font',async t=>{
  const fonts=require('../.test-build/services/journal-fonts.js');t.mock.method(fonts,'prepareJournalFonts',async()=>false);

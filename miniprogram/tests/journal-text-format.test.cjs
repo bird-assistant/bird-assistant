@@ -51,6 +51,6 @@ test('bundled font registration deduplicates aliases, reads the packaged OpenTyp
  const runtime=fontRuntime({failRegistration:()=>fail}),fonts=runtime.fonts;
  const a=fonts.loadJournalFont('serif'),b=fonts.loadJournalFont('fangsong');assert.equal(a,b);assert.equal(await a,false);assert.equal(fonts.journalFontReady('serif'),false);
  fail=false;assert.equal(await fonts.loadJournalFont('serif'),true);assert.equal(fonts.journalFontReady('fangsong'),true);
- assert.equal(runtime.packageCalls,1);const parts=require('../.test-build/services/journal-font-catalog.js').journalFontCatalog.serif.parts;assert.equal(runtime.reads.length,parts+1);assert.equal(runtime.registrations.length,parts+1);
+ const parts=require('../.test-build/services/journal-font-catalog.js').journalFontCatalog.serif.parts;assert.equal(runtime.packageCalls,parts);assert.equal(runtime.reads.length,parts);assert.equal(runtime.registrations.length,parts+2);
  assert.deepEqual(Array.from(runtime.registrations[0].scopes),['webview']);assert.match(runtime.registrations[0].source,/^url\("data:font\/otf;base64,T1RUTw/);
 });

@@ -86,7 +86,7 @@ test('font registration isolates a native failure from the page face and permits
  assert.equal(await fonts.loadJournalFont('brush'),true);assert.equal(await fonts.loadJournalFont('brush','native'),false);
  assert.equal(fonts.journalFontReady('brush'),true);assert.equal(fonts.journalFontReady('brush','native'),false);
  failNative=false;assert.equal(await fonts.loadJournalFont('brush','native'),true);
- const parts=require('../.test-build/services/journal-font-catalog.js').journalFontCatalog.brush.parts;assert.equal(runtime.registrations.filter(o=>o.scopes[0]==='webview').length,parts);assert.equal(runtime.registrations.filter(o=>o.scopes[0]==='native').length,parts+1);assert.equal(runtime.packageCalls,1);assert.equal(runtime.reads.length,parts+1);
+ const parts=require('../.test-build/services/journal-font-catalog.js').journalFontCatalog.brush.parts;assert.equal(runtime.registrations.filter(o=>o.scopes[0]==='webview').length,parts);assert.equal(runtime.registrations.filter(o=>o.scopes[0]==='native').length,parts+2);assert.equal(runtime.packageCalls,parts);assert.equal(runtime.reads.length,parts);
 });
 test('a PDF quota failure reclaims only disposable previews and retries the complete book',async t=>{
  t.mock.method(m,'readJournals',()=>[]);const e=filesystem(),jpeg=require('./helpers/tiny-jpeg.cjs'),preview='/user/journal-previews/disposable.png';e.files.set(preview,Buffer.from('cache'));let attempts=0,captures=0;

@@ -10,7 +10,7 @@ import {journalFirstPage,journalPages} from '../../services/journal-book';
 import {saveJournalPngs} from '../../services/journal-export';
 import {discardJournalOutput,releaseJournalOutput} from '../../services/journal-output-storage';
 import {applyTextStyle,resizeTextStyle,textStyle,textStyleView,textTarget,TextPart} from '../../services/journal-text';
-import {loadJournalFont,prepareJournalFonts,releaseJournalFonts} from '../../services/journal-fonts';
+import {journalFontIssue,journalFontReady,loadJournalFont,releaseJournalFonts} from '../../services/journal-fonts';
 import {EditorViewport} from '../../services/editor-viewport';
 import {bindTheme,unbindTheme} from '../../services/theme';
 import {nativeCallbacks,nativeDeadline} from '../../services/native-deadline';
@@ -24,7 +24,7 @@ import {journalPresetOptions,prepareJournalPreset} from '../../services/journal-
 import {hexColor} from '../../services/color';
 import {elasticTabStyle} from '../../services/elastic-tabs';
 import {inspectWritingConnection,writingConnectionName} from '../../services/writing-network';
-import {journalFonts,journalDecorations,journalFontFamily,journalLineStyle,journalSelectableFonts} from '../../services/journal-appearance';
+import {journalFonts,journalDecorations,journalDisplayRuns,journalFontFamily,journalLineStyle,journalSelectableFonts} from '../../services/journal-appearance';
 import {resetSheetDrag} from '../../services/sheet-gesture';
 import {queuePostDraft} from '../../services/draft-navigation';
 import {newPostDraft,savePostDraft} from '../../services/post-draft';
@@ -63,7 +63,7 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 const samples=Array.from({length:4},(_,i)=>({id:'sample-'+i,src:'/assets/samples/field-'+i+'.png',label:['湖边停留','枝头一瞥','待鉴定','林间相遇'][i],notes:'示例插画',sample:true,selected:true,date:'2026-10-21'}));
 function projectElement(e:JournalElement,d:JournalDocument,scale:number) {
   const text=e.type==='text'?textLayout(e,d):null;
-  return {...e,...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,style:journalLineStyle(r,scale)})):[],overflow:!!text?.overflow};
+  return {...e,...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,style:journalLineStyle(r,scale),runs:journalDisplayRuns(r.font,r.text)})):[],overflow:!!text?.overflow};
 }
 
 import {journalShelfDefinition} from '../../pages/journal/shelf';
@@ -548,12 +548,20 @@ async chooseTextFont(event:Touch){
     if(!journalSelectableFonts.some(f=>f.id===font)||!doc||!id||this.data.fontLoading)return;
     this.setData({fontLoading:font,fontError:''});const ok=await loadJournalFont(font,'webview',this);
     if(!this._active||this.data.doc?.id!==doc||this.data.selectedId!==id||this.data.textPart!==part||this.data.selected?.textStyleLinked!==linked){this.setData({fontLoading:''});return;}
-    this.setData({fontLoading:'',fontError:ok?'':'字体暂未加载，已保留现有字体；可点按重试。'});
+    this.setData({fontLoading:'',fontError:ok?'':journalFontIssue(font,this)});
     if(ok)this.appearance({currentTarget:{dataset:{key,value:font}}} as unknown as Touch);
   },
 prepareTextFonts(){
-    const d=this.data.doc;if(!d)return;const id=d.id;
-    void prepareJournalFonts(d,'webview',this).then(ok=>{if(ok&&this._active&&this.data.doc?.id===id)this.refresh();});
+    const doc=this.data.doc;if(!doc||!this._active)return;
+    const fonts=new Set<string>();
+    for(const element of doc.elements)if(element.type==='text'){
+      fonts.add(textStyle(element,'title').font);
+      fonts.add(textStyle(element,'body').font);
+    }
+    for(const face of journalSelectableFonts)fonts.add(face.id);
+    for(const font of fonts)if(!journalFontReady(font,'webview',this))void loadJournalFont(font,'webview',this).then(ready=>{
+      if(ready&&this._active&&this.data.doc?.id===doc.id)this.refresh();
+    });
   },
 appearance(e:Touch){const d=this.data.doc,a=d?.elements.find(item=>item.id===this.data.selectedId);if(!d||!a)return;const key=String(e.currentTarget.dataset.key),value=String(e.currentTarget.dataset.value);let patch:Partial<JournalElement>|null=null;
     if(a.type==='photo'&&key==='cornerRadius'&&Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=5)patch={cornerRadius:Number(value)};

@@ -1,7 +1,7 @@
 import {JournalDocument,textLayout} from './journal-model';
 import {photoCrop} from './crop';
 import {paperSource} from './journal-paper';
-import {journalFontFamily,journalLineStyle} from './journal-appearance';
+import {journalDisplayRuns,journalFontFamily,journalLineStyle} from './journal-appearance';
 import {photoPresentation} from './journal-photo';
 import {round2} from './numbers';
 import {backgroundProjection} from './journal-background';
@@ -16,6 +16,6 @@ export function journalThumbnail(document:JournalDocument,height=196){
       return {...(e.type==='photo'?photoPresentation(e,document,scale):{}),id:e.id,type:e.type,src:e.type==='photo'?e.src:e.type==='text'||e.type==='tape'?'':'/assets/decorations/'+e.type+'.png',color:e.color,font:e.font,
         style:`left:${e.x*scale}px;top:${e.y*scale}px;width:${e.w*scale}px;height:${e.h*scale}px;transform:rotate(${e.rotation}deg);opacity:${e.opacity??1};font-family:${journalFontFamily(e.font)}`,
         imageStyle:`left:${crop.imageX}px;top:${crop.imageY}px;width:${crop.imageW}px;height:${crop.imageH}px`,
-        rows:e.type==='text'?textLayout(e,document).rows.map(r=>({text:r.text,style:journalLineStyle(r,scale)})):[]};
+        rows:e.type==='text'?textLayout(e,document).rows.map(r=>({text:r.text,runs:journalDisplayRuns(r.font,r.text),style:journalLineStyle(r,scale)})):[]};
     })};
 }

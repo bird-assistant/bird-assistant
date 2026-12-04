@@ -1,4 +1,4 @@
-import {journalFontStack} from './journal-font-catalog';
+import {journalFontRuns,journalFontStack} from './journal-font-catalog';
 /** Shared font stacks keep editable pages, thumbnails and canvas exports in agreement. */
 export const journalFonts=[
   {id:'serif',name:'书页宋体',family:journalFontStack('serif')+','+'"Songti SC","Noto Serif CJK SC",serif'},
@@ -11,7 +11,10 @@ export const journalFonts=[
   {id:'mono',name:'等宽英文',family:'"Courier New",monospace'},
 ];
 /** Legacy IDs remain readable; the picker includes five independently bundled Chinese faces. */
-export const journalSelectableFonts=journalFonts.filter(f=>f.id!=='fangsong');
+export function journalDisplayRuns(id:string,text:string){
+  return journalFontRuns(id,text)??[{text,family:journalFontFamily(id)}];
+}
+export const journalSelectableFonts=journalFonts.filter(f=>f.id!=='fangsong').map(face=>({...face,runs:journalDisplayRuns(face.id,face.name)}));
 export const journalTextColors=['#243d30','#285b49','#52654e','#8b7659','#a45c45','#365c79','#696080','#222222','#767676','#ffffff','#b2944f','#617e80'];
 export const journalDecorations=[
   {id:'leaf',name:'叶子'},{id:'sprig',name:'枝叶'},{id:'fern',name:'蕨叶'},{id:'ginkgo',name:'银杏'},

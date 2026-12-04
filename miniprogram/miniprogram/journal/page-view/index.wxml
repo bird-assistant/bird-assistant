@@ -2,7 +2,7 @@
   <journal-background layer="{{preview.backgroundLayer}}" paper="{{preview.paper}}"/>
   <view wx:for="{{preview.elements}}" wx:key="id" class="reader-element {{item.type === 'photo' ? 'reader-photo' : ''}}" style="{{item.style}};{{item.type === 'photo' ? item.photoStyle : ''}}">
     <view wx:if="{{item.type === 'photo'}}" class="reader-photo-clip" style="{{item.clipStyle}}" data-src="{{item.src}}" bindtap="photo" aria-role="button" aria-label="查看照片原图"><image class="reader-photo-image" src="{{item.src}}" mode="scaleToFill" style="{{item.imageStyle}}"/></view>
-    <block wx:elif="{{item.type === 'text'}}"><text wx:for="{{item.rows}}" wx:for-item="line" wx:for-index="lineIndex" wx:key="lineIndex" class="reader-line" style="{{line.style}}">{{line.text}}</text></block>
+    <block wx:elif="{{item.type === 'text'}}"><text wx:for="{{item.rows}}" wx:for-item="line" wx:for-index="lineIndex" wx:key="lineIndex" class="reader-line" style="{{line.style}}"><text wx:for="{{line.runs}}" wx:for-item="run" wx:key="index" style="font-family:{{run.family}}">{{run.text}}</text></text></block>
     <view wx:elif="{{item.type === 'tape'}}" class="reader-tape" style="background:{{item.color}}"/>
     <image wx:else class="reader-ornament" src="{{item.src}}" mode="scaleToFill"/>
   </view>

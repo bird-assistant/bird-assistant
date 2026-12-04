@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import json
+import subprocess
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
@@ -54,11 +55,18 @@ def main():
         index[name] = [len(data), digest]
         (args.output / (digest + '-' + name)).write_bytes(data)
     content = 'export const journalAssets: Record<string, [number, string]> = ' + json.dumps(index, indent=2, sort_keys=True) + ';\n'
+    content += 'export const journalFontFiles: Record<string, [number, string][]> = {\n'
+    for folder in sorted((root / 'design/journal-fonts').iterdir()):
+        manifest = json.loads((folder / 'assets/manifest.json').read_text())
+        rows = ',\n    '.join(json.dumps([part['decodedBytes'], part['decodedSha256']]) for part in manifest['parts'])
+        content += f'  "{folder.name}": [\n    {rows}\n  ],\n'
+    content += '};\n'
     dest = root / 'miniprogram/services/journal-assets-index.ts'
     if args.update_index:
         dest.write_text(content)
     elif dest.read_text() != content:
         raise SystemExit('Journal asset index differs. Rebuild with --update-index.')
+    subprocess.run(['node', str(root / 'scripts/export-journal-font-files.mjs'), str(args.output)], check=True)
     print(f'{len(index)} verified assets ready in {args.output}')
 
 

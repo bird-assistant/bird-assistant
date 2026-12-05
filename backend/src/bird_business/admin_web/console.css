@@ -23,4 +23,4 @@ article p {margin:8px 0;white-space:pre-wrap} .meta {color:#53675c;font-size:14p
 .inventory-row small {display:block;color:#59695f}.inventory-row strong,.metric strong {font-variant-numeric:tabular-nums}
 #queue-title:empty {display:none}
 
-article audio,article video{display:block;width:100%;max-width:640px;max-height:400px;margin:16px 0;border-radius:12px;background:#17392d}
+article audio,article video{display:block;width:100%;max-width:640px;max-height:400px;margin:16px 0;border-radius:12px;background:transparent}article video{background:#17392d}

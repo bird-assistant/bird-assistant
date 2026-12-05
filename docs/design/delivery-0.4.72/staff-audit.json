@@ -1,0 +1,57 @@
+{
+  "version": "0.4.72",
+  "evidence": "Actual admin HTML/JS/CSS, controlled local TestClient default grouped queue and normalized clips; not a hosted staff action",
+  "passed": true,
+  "cases": [
+    {
+      "width": 390,
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "preload": "none",
+          "paused": true,
+          "width": 330,
+          "bounded": true,
+          "approve": 2
+        },
+        {
+          "controls": true,
+          "preload": "none",
+          "paused": true,
+          "width": 330,
+          "bounded": true,
+          "approve": 2
+        }
+      ],
+      "onlyOnePlays": true,
+      "noMutation": true,
+      "noAutomaticDownload": true
+    },
+    {
+      "width": 1200,
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "preload": "none",
+          "paused": true,
+          "width": 640,
+          "bounded": true,
+          "approve": 2
+        },
+        {
+          "controls": true,
+          "preload": "none",
+          "paused": true,
+          "width": 640,
+          "bounded": true,
+          "approve": 2
+        }
+      ],
+      "onlyOnePlays": true,
+      "noMutation": true,
+      "noAutomaticDownload": true
+    }
+  ]
+}

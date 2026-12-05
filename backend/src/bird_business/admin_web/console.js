@@ -95,6 +95,16 @@ function appendPhotos(container, item) {
   }
 }
 
+function appendClip(container, item) {
+  if (!item.clip) return;
+  const player = document.createElement(item.clip.kind === 'video' ? 'video' : 'audio');
+  player.controls = true; player.preload = 'none';
+  player.src = '/admin/clips/' + encodeURIComponent(item.id);
+  player.setAttribute('aria-label', '审核完整音视频副本');
+  player.addEventListener('play', () => { for (const other of document.querySelectorAll('audio,video')) if (other !== player) other.pause(); });
+  container.append(element('p', (item.clip.kind === 'video' ? '视频' : '声音') + ' · ' + item.clip.duration + ' 秒；请完整查看后再审核。'), player);
+}
+
 function observationCard(item) {
   const node=element('article');
   const channel=item.channels.find(entry=>entry.status==='pending' && entry.photo);
@@ -108,8 +118,9 @@ function observationCard(item) {
     const section=element('section','','review-channel');
     section.append(element('h3',name+' · '+(entry.title||entry.species||'待鉴定')));
     if(entry.body)section.append(element('p',entry.body));
-    section.append(element('p',[entry.author,entry.species,entry.date,entry.photo?'公开照片':'隐藏照片',entry.point?`公开区域 ${entry.point.latitude}, ${entry.point.longitude}`:'隐藏地点'].filter(Boolean).join(' · '),'meta'));
+    section.append(element('p',[entry.author,entry.species,entry.date,entry.clip?'音视频副本':entry.photo?'公开照片':'隐藏照片',entry.point?`公开区域 ${entry.point.latitude}, ${entry.point.longitude}`:'隐藏地点'].filter(Boolean).join(' · '),'meta'));
     if(entry.status==='pending'){
+      appendClip(section,entry);
       const actions=element('div','','actions');
       for(const choice of [['通过','approved'],['退回','rejected']])actions.append(button(choice[0]+name,()=>decide(entry,choice[1],choice[0]+name,'pending'),choice[1]==='approved'?'primary':'danger'));
       section.append(actions);
@@ -130,14 +141,7 @@ function card(item,tab) {
   if (item.date) node.append(element("p","观察日期　"+item.date,"meta"));
   if (item.point) node.append(element("p",`公开区域中心　${item.point.latitude}，${item.point.longitude}`,"meta"));
   if (item.photo) appendPhotos(node, item);
-  if (item.clip && tab !== 'history') {
-    const player = document.createElement(item.clip.kind === 'video' ? 'video' : 'audio');
-    player.controls = true; player.preload = 'none';
-    player.src = '/admin/clips/' + encodeURIComponent(item.id);
-    player.setAttribute('aria-label', '审核完整音视频副本');
-    player.addEventListener('play', () => { for (const other of document.querySelectorAll('audio,video')) if (other !== player) other.pause(); });
-    node.append(element('p', (item.clip.kind === 'video' ? '视频' : '声音') + ' · ' + item.clip.duration + ' 秒；请完整查看后再审核。'), player);
-  }
+  if (tab !== 'history') appendClip(node, item);
   for (const reason of item.reasons || []) node.append(element("p","举报理由　" + reason));
   node.append(element("div",item.id,"record-id"));
   if (tab !== "history") {

@@ -13,3 +13,7 @@
 ![Recovery](clip-recovery.png)
 
 [Render audit](render-audit.json) · [Package review](package-review.json) · [Local contract evidence](post-clips-contract.json)
+
+![默认分组审核](staff-review.png)
+
+[独立管理台源码检查](staff-audit.json)：390／1200 px，默认分组队列媒体控件有界、显式下载／播放、单一播放、无审批请求；不计入 504 个小程序案例。

@@ -77,6 +77,7 @@ def capabilities(request: Request, owner: Member):
         "audioSeconds": 60,
         "maxClips": 1,
         "normalizedCopies": True,
+        "ownerPreview": True,
     }
 
 
@@ -424,6 +425,25 @@ def review(
 ):
     with database.transaction() as db:
         return reply(publication_clip(db, post, staff, True), part, request)
+
+
+@router.get(ROOT + "/clips/{key}/metadata")
+def owner_metadata(key: str, database: DB, owner: Member, response: Response):
+    with database.transaction() as db:
+        row = one(db, "SELECT metadata FROM forum_clips WHERE id=? AND owner=?", key, owner)
+        response.headers.update({"Cache-Control": "private, no-store", "Vary": "Authorization"})
+        return {
+            "id": key,
+            **json.loads(row["metadata"]),
+            "path": ROOT + "/clips/" + key + "/media",
+        }
+
+
+@router.get(ROOT + "/clips/{key}/media")
+def owner_media(key: str, request: Request, database: DB, owner: Member):
+    with database.transaction() as db:
+        row = one(db, "SELECT * FROM forum_clips WHERE id=? AND owner=?", key, owner)
+        return reply(row, None, request)
 
 
 def in_use(db, key, owner):

@@ -285,3 +285,29 @@ def test_capability_refuses_a_runtime_without_the_required_encoders(room, monkey
     monkeypatch.setattr(clips, "encoders_available", lambda *_: False)
     assert client.get(ROOT + "/clips/capabilities", headers=author).json()["enabled"] is False
     assert client.get(ROOT + "/capabilities", headers=author).json()["postClips"] == 0
+
+
+def test_author_can_preview_the_exact_normalized_copy_without_publishing(enabled, audio, monkeypatch):
+    monkeypatch.setattr(clips, "normalize", fake_normalize)
+    client, (author, other, _), _, database = enabled
+    uploaded = upload(enabled, audio).json()
+    key = uploaded["id"]
+    metadata = ROOT + "/clips/" + key + "/metadata"
+    media = ROOT + "/clips/" + key + "/media"
+    assert client.get(metadata).status_code == 401
+    assert client.get(media).status_code == 401
+    assert client.get(metadata, headers=other).status_code == 404
+    assert client.get(media, headers=other).status_code == 404
+    info = client.get(metadata, headers=author)
+    assert info.json() == {**uploaded, "path": media}
+    assert info.headers["cache-control"] == "private, no-store"
+    copy = client.get(media, headers=author)
+    assert copy.content == b"clean-m4a"
+    assert copy.headers["cache-control"] == "private, no-store"
+    assert client.get(media, headers={**author, "Range": "bytes=0-3"}).content == b"clea"
+    client.app.state.settings.post_clips_enabled = False
+    assert client.get(media, headers=author).content == copy.content
+    with database.transaction() as db:
+        assert db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0
+        db.execute("UPDATE forum_clips SET data=? WHERE id=?", (b"corrupted", key))
+    assert client.get(media, headers=author).status_code == 409

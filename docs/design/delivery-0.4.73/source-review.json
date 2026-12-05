@@ -1,0 +1,31 @@
+{
+  "version": "0.4.73",
+  "variant": "team",
+  "sourceSHA256": {
+    "miniprogram/field/components/post-clip-player/index.ts": "4d6b6ce985dcecd1c0e62a9493177f9c9a8dd1b4f389566da25f5aad72e66cd1",
+    "miniprogram/field/components/post-clip-player/index.wxml": "6682a29e115da0c1399b39ccdee1ab8004f88d13dbdc6992b62ec19de4fe1ecd",
+    "miniprogram/field/post-clip/index.ts": "924454cd714327d4421fcb3eb7ce297a10ac608c46757193f1faf124601f39af",
+    "miniprogram/field/post-clip/index.wxml": "0de7f94c2af3478262563ae78d67f7559f843f5ac5345830271c10e1f6f683fb",
+    "miniprogram/field/post-clip/index.wxss": "0024d9ea4cf435928b991a831d6575874047d2d8e63a9efd25945a1bea12d2f0",
+    "miniprogram/field/services/clip-draft-transfer.ts": "f6fa797b9adf1b9ada8bf2944b9847a13f9f1b74d3e61cc7900e11bd7924aaff",
+    "miniprogram/field/services/post-clips.ts": "6289c4b70e29c34094391071960bc0d949a153c35c458692edc2f0b320b46ba7",
+    "miniprogram/services/build.ts": "d7e0880d8a08254c35a86a36a56a6f208a50e28eacfd4617e7a17a6c31933166",
+    "miniprogram/services/speech-capture.ts": "c39b8dac5d958e15447b71dcdc35e056a56765e224173fd537b4d7a38156ec75",
+    "package-lock.json": "88619761e1a3689ccdafb0b937c724b8453a6ac760ee9ee266d1242620aefb36",
+    "package.json": "0d9a9c17505e4bfcff973c68cc0bdb03fd22106edaf087a5cb628099e28a68b6",
+    "scripts/delivery-0473-fixtures.mjs": "2e64842680437747770e9355fec0470d824bc878c3db3594595912f691485c7a",
+    "scripts/review-delivery-0473.mjs": "1dde4d1b6356fc4e2b3ca8da1190329bdb1402a2ce63d4e2974e3819e7d4f737",
+    "scripts/review-phone-layouts.mjs": "24550c412676a68bbf51c481b4b0b60d6042f1eaa16e27c062bc56aa7f8b99d2",
+    "tests/delivery-0473.test.cjs": "abb25e42b182e61cb53a45110f3e00b5792d6b3438dcc93ad2851b235faab380"
+  },
+  "tests": 1163,
+  "newLogicalTests": 27,
+  "backend": {
+    "passed": 699,
+    "skipped": 53,
+    "coverage": 88.09,
+    "ruff": "strict lint/format pass"
+  },
+  "review": "Final renders use these templates/styles/fixtures. Final subsequent TypeScript-only recorder-lease and failed-save visibility fixes pass the full suites and real local contracts. No layout/template changes occurred after the rendered matrix.",
+  "artwork": "Existing approved raster family; recording uses chat icon with explicit text, no invented microphone asset."
+}

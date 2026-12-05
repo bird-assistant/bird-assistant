@@ -78,6 +78,8 @@ def capabilities(request: Request, owner: Member):
         "maxClips": 1,
         "normalizedCopies": True,
         "ownerPreview": True,
+        "mixedPhotos": True,
+        "maxPhotos": 9,
     }
 
 

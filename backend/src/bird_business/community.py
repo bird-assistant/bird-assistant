@@ -333,6 +333,21 @@ def upload(file: UploadFile, database: DB, owner: Member):
     return {"id": photo, "camera": camera}
 
 
+@router.get(ROOT + "/media/{photo}")
+def owner_photo(photo: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        jpeg = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", photo, owner)[0]
+    return Response(
+        jpeg,
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Vary": "Authorization",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @router.post("/api/v2/observations", status_code=201)
 @router.put("/api/v2/observations/by-reference/{reference}")
 def save_sighting(body: Sighting, database: DB, owner: Member, reference: str | None = None):
@@ -554,6 +569,7 @@ def preview(body: Preview, request: Request, database: DB, owner: Member):
         return {
             "id": preview_id,
             "display": {key: {**val, "media": bool(val["media"])} for key, val in displays.items()},
+            **({"photoIds": [image["media"] for image in gallery]} if body.clip and gallery else {}),
         }
 
 

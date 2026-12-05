@@ -118,7 +118,7 @@ function observationCard(item) {
     const section=element('section','','review-channel');
     section.append(element('h3',name+' · '+(entry.title||entry.species||'待鉴定')));
     if(entry.body)section.append(element('p',entry.body));
-    section.append(element('p',[entry.author,entry.species,entry.date,entry.clip?'音视频副本':entry.photo?'公开照片':'隐藏照片',entry.point?`公开区域 ${entry.point.latitude}, ${entry.point.longitude}`:'隐藏地点'].filter(Boolean).join(' · '),'meta'));
+    section.append(element('p',[entry.author,entry.species,entry.date,entry.clip?'音视频副本'+(entry.photo?' + '+entry.photoCount+' 张照片':''):entry.photo?'公开照片':'隐藏照片',entry.point?`公开区域 ${entry.point.latitude}, ${entry.point.longitude}`:'隐藏地点'].filter(Boolean).join(' · '),'meta'));
     if(entry.status==='pending'){
       appendClip(section,entry);
       const actions=element('div','','actions');

@@ -100,13 +100,15 @@ class Preview(Input):
         if self.clip and (
             not self.clip_consent
             or self.channels != {"post"}
-            or self.gallery
             or self.media
             or self.sighting
             or self.external
             or self.book
+            or self.share_camera
+            or self.share_date
+            or any(image.kind != "photo" for image in self.gallery)
         ):
-            raise ValueError("one explicitly consented clip requires a standalone discussion")
+            raise ValueError("one consented clip allows only a standalone discussion and plain photos")
         if self.species_tags and "post" not in self.channels:
             raise ValueError("species tags require a discussion post")
         if self.gallery:

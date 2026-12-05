@@ -1,7 +1,7 @@
 import {api,community,sessionRevision,sessionState} from '../../services/community';
 import {connectBusiness} from '../../services/vision-network';
 import {nativeDeadline,nativeOperation} from '../../services/native-deadline';
-import {protectedDirectory} from '../../services/protected-local-data';
+import {protectedDirectory,checksum} from '../../services/protected-local-data';
 import {audioContainer} from '../../services/media-import';
 import {LocalPostPhoto,validPostPhoto,ORIGINAL_LIMIT} from './post-photos';
 export type ClipKind='audio'|'video';
@@ -16,9 +16,10 @@ function header(path:string){const f=wx.getFileSystemManager(),n=bytes(path),raw
 export function clipReceipt(v:any):ClipReceipt{if(!v||!/^clip_[a-f0-9]{32}$/.test(v.id)||!['audio','video'].includes(v.kind)||!Number.isFinite(v.duration)||v.duration<.25||v.duration>(v.kind==='video'?10.05:60.05)||!Number.isSafeInteger(v.bytes)||v.bytes<16||v.bytes>8*1024*1024||!Number.isSafeInteger(v.width)||!Number.isSafeInteger(v.height)||(v.kind==='video'?(v.width<=0||v.height<=0||v.width>1280||v.height>720):v.width!==0||v.height!==0)||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('媒体服务返回结果不完整，原件仍保留。');return {id:v.id,kind:v.kind,duration:v.duration,bytes:v.bytes,width:v.width,height:v.height,sha256:v.sha256};}
 export async function postClipCapabilities(){const c=await api(community+'/clips/capabilities');if(c?.version!==1||c.maxClips!==1||c.maxBytes!==LIMIT||c.videoSeconds!==10||c.audioSeconds!==60||c.normalizedCopies!==true)throw Error('当前服务尚未支持声音与视频帖，原图文流程仍可使用。');if(c.enabled!==true)throw Error('声音与视频发布尚待服务配置，当前草稿仍保留。');return c;}
 function remove(path:string){if(path)try{wx.getFileSystemManager().unlinkSync(path);}catch{}}
+async function hashClipFile(path:string,size:number,active:()=>boolean){let hash=2166136261;for(let offset=0;offset<size;offset+=262144){current(active);const length=Math.min(262144,size-offset),raw=wx.getFileSystemManager().readFileSync(path,undefined,offset,length);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==length)throw Error('媒体原件未完整读取。');hash=checksum(new Uint8Array(raw),hash);await new Promise<void>(resolve=>setTimeout(resolve,0));}current(active);return hash;}
 export async function copyPostClipFile(source:string,target:string,active:()=>boolean){
- const fs=wx.getFileSystemManager(),size=bytes(source);let waiting=true;
- try{current(active);await nativeDeadline<void>((success,fail)=>fs.copyFile({srcPath:source,destPath:target,success:()=>{if(waiting&&active())success();else{remove(target);fail(stopped());}},fail}),15000,'媒体副本尚未完整保存。','post-clip-copy');current(active);if(bytes(target)!==size)throw Error('媒体保存核验失败。');}catch(e){remove(target);throw e;}finally{waiting=false;}
+ const fs=wx.getFileSystemManager(),size=bytes(source);let exists=false;try{fs.accessSync(target);exists=true;}catch(e){if(!/ENOENT|no such file|not exist/i.test(String((e as {errMsg?:string})?.errMsg||(e as Error)?.message||e)))throw Error('目标文件状态暂不可读。');}if(exists||source===target)throw Error('目标文件已存在，原文件未覆盖。');let waiting=true;
+ try{current(active);const expected=await hashClipFile(source,size,active);await nativeDeadline<void>((success,fail)=>fs.copyFile({srcPath:source,destPath:target,success:()=>{if(waiting&&active())success();else{remove(target);fail(stopped());}},fail}),15000,'媒体副本尚未完整保存。','post-clip-copy');current(active);if(bytes(target)!==size||bytes(source)!==size||await hashClipFile(target,size,active)!==expected||await hashClipFile(source,size,active)!==expected)throw Error('媒体保存核验失败，原文件仍保留。');}catch(e){remove(target);throw e;}finally{waiting=false;}
 }
 export async function preservePostClip(source:string,kind:ClipKind,name:string,active:()=>boolean,durationHint=0,budget=LIMIT):Promise<LocalClip>{
  let duration=0,width=0,height=0,extension=(name||source).split('.').pop()?.toLowerCase()||'';current(active);

@@ -1,0 +1,40 @@
+{
+  "version": "0.4.75",
+  "passed": true,
+  "evidence": "Actual compiled client services, Node filesystem/atomic renames and two independent processes; real FFmpeg WAV/JPEG fixtures; controlled wx adapter",
+  "setup": {
+    "phase": "setup",
+    "ownerOriginalCount": 2,
+    "portableVersion": 2,
+    "durableUnacknowledgedSend": true
+  },
+  "restart": {
+    "phase": "resume",
+    "separateProcess": true,
+    "nativeSendHeldAcrossRestart": true,
+    "explicitAcknowledgementKeepsFile": true,
+    "bothDraftSlotsProtectedBeforeRelease": true,
+    "recycleAndRestoreOriginalBytes": true,
+    "portableBackupBytesUnchanged": true,
+    "purgeOnlyRecycledBackup": true,
+    "externalBackupAndRawOriginalsKept": true,
+    "restoredPortableVersion": 2,
+    "restoredUnsubmitted": true,
+    "noImportedServerIntentOrGrant": true,
+    "originals": [
+      {
+        "kind": "audio",
+        "sha256": "219261b75999763720a0b23b5582d543f34772977b22daf146878dc7ad178bab",
+        "bytes": 16078
+      },
+      {
+        "kind": "photo",
+        "sha256": "462c560a218f6827923bd0d02db8c3bbe0717ea1a8db4ff2e21fd5d8400f3b2e",
+        "bytes": 253
+      }
+    ],
+    "backupBytes": 16821,
+    "backupSHA256": "1311b93076db030c49b67ba81c2b94ac18dc36808c5fc3e4b20b6cfc06c51ec7"
+  },
+  "boundary": "Not WeChat native filesystem/permissions/codec or OS delivery acceptance; no real account, hosted mutation or production deletion"
+}

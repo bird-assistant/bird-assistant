@@ -1,3 +1,4 @@
+import {assertForumFileIdle} from './forum-storage';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
 import {utf8Bytes} from '../../services/local-backup';
 import {uid} from '../../services/journal-model';
@@ -64,4 +65,4 @@ export async function restoreClipTransfer(path:string,owner:string,work:Work,exp
   run(work);if(JSON.stringify(readClipDraft(owner))!==baseline)throw Error('当前草稿已变化，请重新检查备份。');const draft={...blankClipDraft(owner),title:info.title,body:info.body,anonymous:info.anonymous,clip,photos};saveClipDraft(draft);return draft;
  }catch(error){for(const file of outputs)remove(file);throw error;}
 }
-export function removeClipTransfer(path:string){if(!path.startsWith(folder()+'/clip-')||!/^[a-z0-9-]+\.birdclip$/.test(path.slice(folder().length+1)))throw Error('只能移除本次生成的草稿备份文件。');try{fs().unlinkSync(path);}catch{if(exists(path))throw Error('备份文件尚未移除，请重试。');}}
+export function removeClipTransfer(path:string){if(!path.startsWith(folder()+'/clip-')||!/^[a-z0-9-]+\.birdclip$/.test(path.slice(folder().length+1)))throw Error('只能移除本次生成的草稿备份文件。');assertForumFileIdle(path);try{fs().unlinkSync(path);}catch{if(exists(path))throw Error('备份文件尚未移除，请重试。');}}

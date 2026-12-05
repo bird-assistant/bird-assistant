@@ -1,0 +1,159 @@
+{
+  "version": "0.4.75",
+  "variant": "team",
+  "date": "2026-12-06 Asia/Shanghai",
+  "engine": "158.0.8127.0",
+  "newStorageStates": 24,
+  "regressionStates": 12,
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    }
+  ],
+  "uniqueDualThemeCases": 504,
+  "implementedAuditFailures": 0,
+  "roundedPressedCaptures": 6,
+  "manualReview": "All 24 new states in both themes; narrow/landscape, long names, unreadable/protected/send states, confirmations, real decoded controlled-video preview and pressed controls; team journal/received/notes/library regressions inspected.",
+  "clientTests": 1237,
+  "newClientCasesIncludingSubtests": 39,
+  "WXML": 57,
+  "WXSS": 67,
+  "sourcePreflight": "passed",
+  "backend": "Source unchanged from verified 0.4.74; no fresh local backend run claimed. New exact-head CI is linked in PR/publication.",
+  "realFileRestart": "Two independent Node processes, actual local atomic rename/files, FFmpeg WAV/JPEG and compiled services through controlled wx APIs. No native phone or OS delivery claim.",
+  "sourceFiles": [
+    {
+      "path": "miniprogram/services/build.ts",
+      "sha": "bd1f82e8cda24960a439b47a1ec7f911bba2969d",
+      "bytes": 35
+    },
+    {
+      "path": "miniprogram/field/services/forum-storage.ts",
+      "sha": "2d774be84ec77ff930ba77b23f2ef83391584e28",
+      "bytes": 23862
+    },
+    {
+      "path": "miniprogram/field/services/post-clips.ts",
+      "sha": "5b9be1480fe0a30e7996f7e75d845b733e0410d4",
+      "bytes": 14587
+    },
+    {
+      "path": "miniprogram/field/services/clip-draft-transfer.ts",
+      "sha": "4eb0a3c9178149cbb505743d0b9e91065ac5cd2f",
+      "bytes": 13919
+    },
+    {
+      "path": "miniprogram/field/post-clip/index.ts",
+      "sha": "ef21d38288446e191d79d9f41202648e38183148",
+      "bytes": 45935
+    },
+    {
+      "path": "miniprogram/field/post-clip/index.wxml",
+      "sha": "7419ba5458bfacb09905569be1cc63acdd33cc12",
+      "bytes": 23951
+    },
+    {
+      "path": "miniprogram/field/post-clip/index.wxss",
+      "sha": "69c5625963450186539834d682628fc2ff550fad",
+      "bytes": 8070
+    },
+    {
+      "path": "package.json",
+      "sha": "0f2821392538fe256c56eb69bc5e5520c4a736ec",
+      "bytes": 1107
+    },
+    {
+      "path": "package-lock.json",
+      "sha": "d5f5dcebdb5e3b58e9fdc89a5454ea0abc5880a6",
+      "bytes": 5130
+    },
+    {
+      "path": "scripts/delivery-0475-fixtures.mjs",
+      "sha": "876ac5c6fe252283d7673c8da3afbd1ead26f5b0",
+      "bytes": 7051
+    },
+    {
+      "path": "scripts/review-delivery-0475.mjs",
+      "sha": "82fa5002b5310c30a85b18b0a259e1417fc334a9",
+      "bytes": 43842
+    },
+    {
+      "path": "scripts/review-phone-layouts.mjs",
+      "sha": "8adf653183f0e747b3c7cd2f0da125d95e21d727",
+      "bytes": 140633
+    },
+    {
+      "path": "tests/delivery-0472.test.cjs",
+      "sha": "e4f4c9b3111898a8ef2fc63d77aa7c7fc2b8a819",
+      "bytes": 11984
+    },
+    {
+      "path": "tests/delivery-0473.test.cjs",
+      "sha": "2d0e9b1053f05f344de7c87ac8939e2e3e5c9bcd",
+      "bytes": 20168
+    },
+    {
+      "path": "tests/delivery-0475.test.cjs",
+      "sha": "1d8e95578cac97972fd9f7f4be494887f2854c97",
+      "bytes": 24145
+    },
+    {
+      "path": "scripts/review-forum-storage.mjs",
+      "sha": "5f455901b39d44453eb2f2c026f5861ec124704b",
+      "bytes": 8840
+    }
+  ],
+  "controlledVideo": {
+    "kind": "solid green H.264 MP4 without audio",
+    "seconds": 9.6,
+    "purpose": "Decoded UI fixture only; not camera or recognition output",
+    "sha256": "c98998bb4c21984bc695f1a1158dbaedd35cdec8b9e1c6ac2f7fa90dc93fa2ed"
+  },
+  "boundary": "No upstream merge, hosted deploy/activation, production review/backfill, native WeChat file/codec/delivery/layout/FPS/freeze acceptance or experience Upload. Tutorial deferred; no Home/tab library entry."
+}

@@ -1,0 +1,15 @@
+{
+  "version": "0.4.69",
+  "evidence": "Actual local FastAPI responses through production TypeScript metadata/public-list validation; no hosted service or native sharing.",
+  "checks": {
+    "allFourStatesValidated": true,
+    "ownerCanSubmit": true,
+    "pendingCanWithdraw": true,
+    "approvedReadableByUnrelatedAccount": true,
+    "publicListingParsed": true,
+    "copyPermissionUnchanged": true,
+    "pendingUnrelated": 404,
+    "withdrawnUnrelated": 404,
+    "retainedPrivateGrant": 200
+  }
+}

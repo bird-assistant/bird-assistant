@@ -54,7 +54,8 @@ def capabilities(owner: Member):
         "chunkBytes": b.CHUNK,
         "maxBytes": b.MAX_ARCHIVE,
         "ownerBytes": b.OWNER_BYTES,
-        "publicPublishing": False,
+        "publicPublishing": True,
+        "publicReview": 1,
     }
 
 

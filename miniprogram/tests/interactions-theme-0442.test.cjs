@@ -41,7 +41,7 @@ test('native region begin cannot collapse a sheet while its header owns the drag
 test('theme selection persists and system events affect only the System preference',()=>{
  const env=environment('dark','light'),theme=freshTheme(),p={data:{},setData(v){Object.assign(this.data,v);}};theme.bindTheme(p,true);assert.equal(p.data.uiTheme,'dark');assert.equal(env.listeners.length,1);
  env.system('dark');theme.setThemeChoice('light');assert.equal(p.data.uiTheme,'light');env.system('dark');assert.equal(p.data.uiTheme,'light');
- theme.setThemeChoice('system');assert.equal(p.data.uiTheme,'dark');env.system('light');assert.equal(p.data.uiTheme,'light');assert.equal(p.data.uiThemeStyle,'');assert.equal(env.storage.get('bird-assistant.theme.v1'),'system');theme.unbindTheme(p);
+ theme.setThemeChoice('system');assert.equal(p.data.uiTheme,'dark');env.system('light');assert.equal(p.data.uiTheme,'light');assert.match(p.data.uiThemeStyle,/--ui-muted:#5c7163;/);assert.equal(env.storage.get('bird-assistant.theme.v1'),'system');theme.unbindTheme(p);
 });
 test('a failed preference save preserves both theme and preference; detached hosts stop receiving changes',()=>{
  environment('light','light');const theme=freshTheme(),p={patches:0,data:{},setData(v){this.patches++;Object.assign(this.data,v);}};theme.bindTheme(p);wx.setStorageSync=()=>{throw Error('full');};assert.throws(()=>theme.setThemeChoice('dark'),/full/);assert.equal(p.data.uiTheme,'light');assert.equal(theme.themeData().themeChoice,'light');

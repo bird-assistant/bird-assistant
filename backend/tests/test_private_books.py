@@ -111,7 +111,7 @@ def send(client, author, reader_id, book, reference="book-message"):
 def test_private_book_transport_is_authenticated_complete_and_byte_exact(room):
     client, (author, reader, _), _, _store = room
     assert client.get(BOOK + "/capabilities").status_code == 401
-    assert client.get(BOOK + "/capabilities", headers=author).json()["publicPublishing"] is False
+    assert client.get(BOOK + "/capabilities", headers=author).json()["publicPublishing"] is True
     book, result, blob = upload(client, author, archive(size=books.CHUNK + 64))
     assert result.status_code == 200, result.text
     meta = result.json()

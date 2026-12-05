@@ -1,0 +1,35 @@
+{
+  "version": "0.4.70",
+  "evidence": "Actual local backend responses consumed by compiled production TypeScript validators/controllers. Test fixture accounts/books only; no deployed service, real account or native delivery claim.",
+  "checks": {
+    "approvedOwnedBook": true,
+    "attributedPreview": true,
+    "pendingReceipt": true,
+    "ownerScopedReconciliation": true,
+    "liveDiscussionCard": true,
+    "withdrawnMetadataRemoved": true,
+    "idempotentPostPreserved": true
+  },
+  "calls": [
+    {
+      "path": "/api/v1/community/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/v1/community/books/book_61962d6878bd4c9fa528f61d365a5b8b",
+      "method": "GET"
+    },
+    {
+      "path": "/api/v1/community/previews",
+      "method": "POST"
+    },
+    {
+      "path": "/api/v1/community/publications",
+      "method": "POST"
+    },
+    {
+      "path": "/api/v1/community/previews/preview_9953768e733447358700ec7bea99d93f/submission",
+      "method": "GET"
+    }
+  ]
+}

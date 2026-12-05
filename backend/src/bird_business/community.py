@@ -415,6 +415,7 @@ def publication_capabilities():
         "groupRename": 1,
         "replyMedia": 1,
         "postGallery": 1,
+        "bookPosts": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,
     }
@@ -510,6 +511,10 @@ def preview(body: Preview, database: DB, owner: Member):
             }
             for channel in body.channels
         }
+        if body.book:
+            from bird_business.book_discussions import bind
+
+            displays["post"]["book"] = bind(db, body.book, owner)
         if body.identification_help:
             displays["post"]["identificationHelp"] = True
         if body.species_tags:
@@ -525,10 +530,36 @@ def preview(body: Preview, database: DB, owner: Member):
         )
         if gallery:
             displays["post"]["gallery"] = [gallery_metadata(image) for image in gallery]
+        if body.book:
+            from bird_business.book_discussions import card
+
+            displays["post"]["book"] = card(db, displays["post"]["book"], owner)
         return {
             "id": preview_id,
             "display": {key: {**val, "media": bool(val["media"])} for key, val in displays.items()},
         }
+
+
+@router.get(ROOT + "/previews/{record}/submission")
+def preview_submission(record: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        item = one(db, "SELECT * FROM previews WHERE id=? AND owner=?", record, owner)
+        existing = db.execute(
+            "SELECT id,channel,status FROM publications WHERE preview=?", (record,)
+        ).fetchall()
+        if existing:
+            return {"phase": "submitted", "items": [dict(row) for row in existing]}
+        if datetime.now(UTC) - datetime.fromisoformat(item["created"]) > timedelta(minutes=30):
+            return {"phase": "expired", "items": []}
+        reference = json.loads(item["payload"]).get("post", {}).get("book")
+        if reference:
+            from bird_business.book_discussions import recheck
+
+            try:
+                recheck(db, reference, owner)
+            except ServiceError:
+                return {"phase": "unavailable", "items": []}
+        return {"phase": "ready", "items": []}
 
 
 @router.post(ROOT + "/publications", status_code=201)
@@ -544,6 +575,10 @@ def publish(body: Submit, database: DB, owner: Member):
             raise conflict()
         result = []
         for channel, display in json.loads(item["payload"]).items():
+            if display.get("book"):
+                from bird_business.book_discussions import recheck
+
+                recheck(db, display["book"], owner)
             record = uid(channel)
             tags = display.pop("speciesTags", [])
             point = display.get("displayLocation") or {}
@@ -577,6 +612,10 @@ def publish(body: Submit, database: DB, owner: Member):
 def public(row: sqlite3.Row) -> dict:
     info = json.loads(row["display"])
     media = info.pop("media", None)
+    if "book" in info:
+        from bird_business.book_discussions import unavailable
+
+        info["book"] = unavailable(info["book"])
     if info.get("gallery"):
         info["gallery"] = [
             {**gallery_metadata(image), "image": f"{ROOT}/publications/{row['id']}/photos/{index}"}
@@ -705,6 +744,11 @@ def discussion_post(db, row, viewer):
                 (row["id"],),
             )
         ]
+    reference = json.loads(row["display"]).get("book")
+    if reference:
+        from bird_business.book_discussions import card
+
+        item["book"] = card(db, reference, viewer)
     if item.get("identificationHelp"):
         item["poll"] = poll_summary(db, row, viewer)
     return item
@@ -1376,6 +1420,13 @@ def decide_publication(db, record, status, staff, *, pending_only=False):
         (pending_only or status == "approved") and row["status"] != "pending"
     ):
         raise conflict()
+    if table == "publications" and status == "approved":
+        source = one(db, "SELECT owner,display FROM publications WHERE id=?", record)
+        reference = json.loads(source["display"]).get("book")
+        if reference:
+            from bird_business.book_discussions import recheck
+
+            recheck(db, reference, source["owner"])
     db.execute(f"UPDATE {table} SET status=? WHERE id=?", (status, record))
     log_decision(db, record, status, staff)
     return {"id": record, "status": status}

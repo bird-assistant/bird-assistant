@@ -1,3 +1,4 @@
+export function forumBook(value:any){if(!value||!/^book_[0-9a-f]{32}$/.test(value.id))return null;const available=value.available===true&&typeof value.title==='string'&&value.title.length<=1000&&Number.isInteger(value.pages)&&value.pages>0&&value.pages<=32&&typeof value.allowExport==='boolean';return available?{id:value.id,available:true,title:value.title,pages:value.pages,allowExport:value.allowExport,loginRequired:false}:{id:value.id,available:false,loginRequired:value.loginRequired===true,title:value.loginRequired===true?'登录后确认整本访问':'整本已不可公开访问'};}
 import {readPhotoDetails,readEmbeddedPhotoDetails} from './photo-details';
 export function forumTime(value:unknown){
   if(typeof value!=='string'||!value)return '';
@@ -9,7 +10,7 @@ export function forumPost(row:any){
   const reactions=Array.isArray(row.reactions)?row.reactions:[];
   const pollPreview=row.poll?.candidates?.slice(0,3).map((bird:{name:string;votes:number})=>`${bird.name} ${bird.votes}票`).join(' · ') || '';
   const details=readPhotoDetails(row.body),embedded=readEmbeddedPhotoDetails(details.body);
-  return {...row,body:embedded.body,manualCamera:details.camera,embeddedCamera:embedded.camera,publicName:name,initial:Array.from(name)[0],posted:forumTime(row.updatedAt||row.created),
+  return {...row,book:forumBook(row.book),body:embedded.body,manualCamera:details.camera,embeddedCamera:embedded.camera,publicName:name,initial:Array.from(name)[0],posted:forumTime(row.updatedAt||row.created),
     pollPreview,liked:reactions.includes('like'),favorited:row.bookmarked===true||reactions.includes('bookmark'),
     hasLikes:Number.isInteger(row.likes)&&row.likes>=0,hasReplies:Number.isInteger(row.replyCount)&&row.replyCount>=0,
     likes:Number.isInteger(row.likes)?row.likes:0,replyCount:Number.isInteger(row.replyCount)?row.replyCount:0,reacting:false,likePending:false,bookmarkPending:false};

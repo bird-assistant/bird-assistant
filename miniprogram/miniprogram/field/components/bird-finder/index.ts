@@ -1,6 +1,6 @@
 import {askFinder,loadFinderContext,finderAction,refreshFinderDates} from '../../services/finder-controller';
 import {FinderAdvice as AdvicePlace} from '../../../services/finder-evidence';
-import {lookupPlaceLabel} from '../../services/place-label';
+import {lookupPlaceLabel} from '../../../services/place-label';
 import {mapPalette} from '../../../services/map-style';
 import {showAppModal} from '../../../services/app-dialogs';
 import {bindTheme,unbindTheme,themeData} from '../../../services/theme';
@@ -8,7 +8,7 @@ import {layout} from '../../../services/layout';
 import {api,sessionRevision} from '../../../services/community';
 import {beijingDate} from '../../../services/observation-context';
 import {detailedPlace} from '../../../services/place-names';
-import {nearbyWatch,watchNearby,unwatchNearby,WatchBird} from '../../services/nearby-watch';
+import {nearbyWatch,watchNearby,unwatchNearby,WatchBird} from '../../../services/nearby-watch';
 import {occurrenceAreas,occurrenceDates,occurrenceCircles,occurrenceMarkers,OccurrenceRow,OccurrenceArea} from '../../services/occurrence-map';
 import {occurrenceDensity} from '../../services/occurrence-density';
 import {finderFailure} from '../../services/finder-status';

@@ -2,7 +2,7 @@ import {finderPoint,FinderAdvice} from '../../services/finder-evidence';
 import {api,community} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
 import type {TripPlan,TripPoint} from './trip-plan';
-import type {WatchBird} from './nearby-watch';
+import type {WatchBird} from '../../services/nearby-watch';
 
 export type TripConditions={point:TripPoint|null;place:string;date:string;hour:number;hours:number;radius:number;species:string;speciesLabel:string;watchBirds?:WatchBird[];locationAccuracy?:number;requestedPlace?:FinderAdvice};
 export type TripConversation={id:string;updated:string;conditions:TripConditions;turns:{question:string;plan:TripPlan;saved:string}[]};

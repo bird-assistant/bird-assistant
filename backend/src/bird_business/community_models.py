@@ -62,6 +62,7 @@ class GalleryImage(Input):
 
 
 class Preview(Input):
+    book: Key | None = None
     location_precision: Literal["approximate", "selected"] = "approximate"
     identification_help: bool = False
     species_tags: list[Key] = Field(default_factory=list, max_length=5)
@@ -80,6 +81,19 @@ class Preview(Input):
 
     @model_validator(mode="after")
     def validate_content(self):
+        if self.book and (
+            self.channels != {"post"}
+            or self.anonymous
+            or self.sighting
+            or self.external
+            or self.gallery
+            or self.media
+            or self.share_photo
+            or self.identification_help
+        ):
+            raise ValueError(
+                "whole book requires an attributed standalone discussion without photo attachments"
+            )
         if self.species_tags and "post" not in self.channels:
             raise ValueError("species tags require a discussion post")
         if self.gallery:
@@ -91,7 +105,7 @@ class Preview(Input):
                 raise ValueError("too many journal images")
         if self.species and (self.sighting or self.external or self.channels != {"post"}):
             raise ValueError("topic species applies only to standalone discussion posts")
-        if not self.sighting and not self.body:
+        if not self.sighting and not self.body.strip():
             raise ValueError("a sighting or message is required")
         return self
 

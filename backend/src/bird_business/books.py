@@ -56,6 +56,7 @@ def capabilities(owner: Member):
         "ownerBytes": b.OWNER_BYTES,
         "publicPublishing": True,
         "publicReview": 1,
+        "discussionPosts": True,
     }
 
 

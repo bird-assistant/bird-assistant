@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const api=require('../.test-build/services/community.js');
-const watch=require('../.test-build/field/services/nearby-watch.js');
+const watch=require('../.test-build/services/nearby-watch.js');
 function environment(){global.wx={canIUse:()=>false,getStorageSync:()=>'',getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{bottom:810}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:290}),hideKeyboard(){},showToast(){}};watch.replaceNearbyWatch([]);}
 function component(path,extra={}){let definition;global.Component=d=>definition=d;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);const props=Object.fromEntries(Object.entries(definition.properties||{}).map(([key,v])=>[key,v.value??(v===Number?0:v===Boolean?false:v===String?'':undefined)]));const p={data:{...props,...structuredClone(definition.data||{}),...extra},events:[],setData(values){Object.assign(this.data,values);},triggerEvent(name,detail){this.events.push({name,detail});}};for(const [key,fn]of Object.entries(definition.methods))p[key]=fn.bind(p);return {p,definition};}
 const tick=()=>new Promise(setImmediate);

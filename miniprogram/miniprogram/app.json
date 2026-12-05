@@ -33,7 +33,8 @@
         "shared/index",
         "collection/index",
         "received/index",
-        "network/index"
+        "network/index",
+        "discussion/index"
       ]
     },
     {
@@ -41,6 +42,13 @@
       "name": "calendar-art",
       "pages": [
         "index"
+      ]
+    },
+    {
+      "root": "travel",
+      "name": "trip-consultation",
+      "pages": [
+        "trip/index"
       ]
     }
   ],

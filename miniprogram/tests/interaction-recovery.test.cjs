@@ -135,7 +135,7 @@ test('a slow trip-center read cannot navigate after leaving, and a lost callback
   t.mock.timers.enable({apis:['setTimeout']});const callbacks=[],visits=[];
   const {instance,definition}=map(t,{getCenterLocation:o=>callbacks.push(o)});global.wx.navigateTo=o=>visits.push(o.url);
   const first=instance.planTrip();definition.pageLifetimes.hide.call(instance);callbacks[0].success({latitude:40,longitude:116});await first;assert.deepEqual(visits,[]);
-  instance.data._visible=true;const retry=instance.planTrip();t.mock.timers.tick(1800);await retry;assert.deepEqual(visits,['/field/trip/index']);
+  instance.data._visible=true;const retry=instance.planTrip();t.mock.timers.tick(1800);await retry;assert.deepEqual(visits,['/travel/trip/index']);
   callbacks[1].success({latitude:40,longitude:116});await settle();assert.equal(visits.length,1);
 });
 test('zoom and clue controls collapse independently without pausing the camera or removing the shutter',()=>{

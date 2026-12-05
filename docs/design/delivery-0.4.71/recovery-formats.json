@@ -1,0 +1,43 @@
+{
+  "version": "0.4.71",
+  "formats": {
+    "birdbackup": "Existing editable originals, places, notes/folders and original media; unchanged format.",
+    "birdreading": {
+      "magic": "BIRDRL01",
+      "version": 1,
+      "maxBooks": 60,
+      "maxOriginalBytes": 67108864,
+      "maxMetaBytes": 1048576,
+      "checksums": "uint32 little-endian FNV-1a directory and full nested file bytes; accidental corruption checks, not signatures",
+      "restore": "Validate all nested files before first durable import, then additive with truthful partial receipts; preserve existing position and merge valid bookmarks.",
+      "excluded": [
+        "online-only cached files",
+        "credentials",
+        "online grants",
+        "editable originals"
+      ]
+    },
+    "birddraft": {
+      "version": 1,
+      "maxFileBytes": 32768,
+      "maxTitleCodeUnits": 100,
+      "maxBodyCodeUnits": 2000,
+      "fields": [
+        "owner",
+        "book",
+        "title",
+        "body",
+        "created"
+      ],
+      "consent": "Preview only, explicit same owner/book apply; mismatched/pending/receipt text is copy-only.",
+      "excluded": [
+        "preview/submission ID",
+        "receipt",
+        "credentials",
+        "access grants"
+      ]
+    }
+  },
+  "nativeAcceptance": "Not established by source/tests/browser. Actual OS transfer, quota/relaunch/codecs and external save remain device checks.",
+  "temporaryExports": "Only current generated reading file can be explicitly removed; older outputs retained to avoid deleting a live OS transfer source. Repeated exports require quota headroom."
+}

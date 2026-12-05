@@ -34,7 +34,8 @@
         "collection/index",
         "received/index",
         "network/index",
-        "discussion/index"
+        "discussion/index",
+        "library-backup/index"
       ]
     },
     {

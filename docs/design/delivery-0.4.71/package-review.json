@@ -1,0 +1,177 @@
+{
+  "version": "0.4.71",
+  "variant": "team",
+  "preflight": {
+    "version": "0.4.71",
+    "runtimeVersion": "0.4.71",
+    "sourceStatus": "passed",
+    "errors": [],
+    "warnings": [
+      "A real local AppID is required for phone/experience acceptance; setup preserves existing identity."
+    ],
+    "local": {
+      "identity": "tourist",
+      "urlChecksEnabled": true,
+      "minificationEnabled": true,
+      "cloudBackup": "disabled"
+    },
+    "routes": 27,
+    "inventory": {
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "packages": [
+        {
+          "name": "main",
+          "files": 378,
+          "sourceBytes": 2093452,
+          "largest": [
+            {
+              "path": "pages/journal/index.wxss",
+              "bytes": 102972
+            },
+            {
+              "path": "assets/covers/waterside.jpg",
+              "bytes": 75641
+            },
+            {
+              "path": "pages/identify/index.ts",
+              "bytes": 73591
+            },
+            {
+              "path": "pages/identify/index.wxss",
+              "bytes": 60348
+            },
+            {
+              "path": "pages/profile/index.wxss",
+              "bytes": 59741
+            }
+          ]
+        },
+        {
+          "name": "field",
+          "files": 95,
+          "sourceBytes": 1751065,
+          "largest": [
+            {
+              "path": "field/services/guide-audio-catalog.ts",
+              "bytes": 234461
+            },
+            {
+              "path": "field/social/index.wxss",
+              "bytes": 81241
+            },
+            {
+              "path": "field/hub/index.wxss",
+              "bytes": 81027
+            },
+            {
+              "path": "field/social/index.ts",
+              "bytes": 68135
+            },
+            {
+              "path": "field/hub/index.ts",
+              "bytes": 64794
+            }
+          ]
+        },
+        {
+          "name": "journal",
+          "files": 85,
+          "sourceBytes": 508597,
+          "largest": [
+            {
+              "path": "journal/editor/index.ts",
+              "bytes": 95283
+            },
+            {
+              "path": "journal/editor/index.wxml",
+              "bytes": 80749
+            },
+            {
+              "path": "journal/services/read-only-file.ts",
+              "bytes": 20225
+            },
+            {
+              "path": "journal/received/index.ts",
+              "bytes": 19842
+            },
+            {
+              "path": "journal/received/index.wxss",
+              "bytes": 15549
+            }
+          ]
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681,
+          "largest": [
+            {
+              "path": "calendar-art/assets/hyde-park-autumn.jpg",
+              "bytes": 138816
+            },
+            {
+              "path": "calendar-art/assets/mandarin-water.jpg",
+              "bytes": 126456
+            },
+            {
+              "path": "calendar-art/assets/snowy-owl.jpg",
+              "bytes": 123204
+            },
+            {
+              "path": "calendar-art/assets/honghu-lotus.jpg",
+              "bytes": 121693
+            },
+            {
+              "path": "calendar-art/assets/common-kingfisher.jpg",
+              "bytes": 92583
+            }
+          ]
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356141,
+          "largest": [
+            {
+              "path": "travel/assets/trip-dawn.jpg",
+              "bytes": 119682
+            },
+            {
+              "path": "travel/assets/trip-day.jpg",
+              "bytes": 69360
+            },
+            {
+              "path": "travel/assets/trip-dusk.jpg",
+              "bytes": 49869
+            },
+            {
+              "path": "travel/assets/trip-night.jpg",
+              "bytes": 35994
+            },
+            {
+              "path": "travel/trip/index.wxss",
+              "bytes": 28445
+            }
+          ]
+        }
+      ]
+    },
+    "nativeAcceptance": "pending",
+    "nativeGates": [
+      "DevTools full Compile and actual upload-package analysis",
+      "Real AppID binding and legal request/upload/socket domains",
+      "Phone keyboard, microphone, crop/export, share and persistent-draft smoke",
+      "Dual-screen half/half, trifold thirds and resize/background continuity",
+      "Authenticated hosted capabilities and an explicitly chosen end-to-end operation"
+    ]
+  },
+  "newPackage": "journal/library-backup/index is within the existing journal package; no new main page/tab or backend endpoint.",
+  "artwork": "Existing bundled raster check resolves through art-icon; original asset bytes are unchanged. Other controls reuse the generated field/notes atlases. No new artwork.",
+  "checkAsset": {
+    "path": "miniprogram/assets/icons/check.png",
+    "bytes": 363,
+    "sha256": "d4c2b61aaf7afcf22c6053d8bc996810ef177a929ee5f95ef01902a3238db806"
+  },
+  "identityAndFonts": "Local identity/private config excluded from delivery; existing team font/journal variant preserved.",
+  "boundary": "Raw source inventory precedes native compilation/minification/packing and is not actual upload size. Main remains close to 2 MiB; native analysis is still required."
+}

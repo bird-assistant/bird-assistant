@@ -36,6 +36,7 @@ Page({...remoteReaderMethods,
  projectList(){const start=(this.data.page-1)*12,page=start>=this._rows.length&&this.data.page>1?Math.max(1,Math.ceil(this._rows.length/12)):this.data.page;this.setData({page,rows:this._rows.slice((page-1)*12,page*12).map(row=>({...row,dateLabel:beijingDateTime(row.receivedAt||row.created)})),more:page*12<this._rows.length});},
  shelf(event:Touch){if(this.data.busy)return;this.setData({archived:event.currentTarget.dataset.kind==='later',page:1,notice:'',error:''});this.load();},
  listTurn(event:Touch){const delta=Number(event.currentTarget.dataset.delta);if(this.data.busy||![-1,1].includes(delta)||this.data.page+delta<1||delta===1&&!this.data.more)return;this.setData({page:this.data.page+delta});this.projectList();},
+ backup(){if(!this.data.busy)navigate({url:'/journal/library-backup/index'});},
  authorInput(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({authorDraft:event.detail.value.slice(0,80)});},
  work(generation:number){return {current:()=>!this._unloaded&&generation===this._generation,progress:(status:string)=>{if(this._active&&generation===this._generation)this.setData({status});}};},
  async choose(){if(this.data.busy)return;if(typeof wx.chooseMessageFile!=='function'){this.setData({error:'当前微信暂不支持选择手帐文件，请更新后重试。'});return;}const generation=++this._generation;this._native=true;this.setData({busy:true,error:'',status:'选择鸟友发来的 .birdjournal 文件…'});

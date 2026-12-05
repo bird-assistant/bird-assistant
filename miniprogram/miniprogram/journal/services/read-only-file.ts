@@ -57,14 +57,14 @@ function inspect(path:string){
 }
 export function inspectReadOnlyJournal(path:string){const s=inspect(path);return {title:s.m.document.title,author:s.m.author,created:s.m.created,pages:journalPages(s.m.document).length,bytes:s.total};}
 /** Sequential 256 KiB frames bound the JS working set. No base64 image archive is built. */
-async function frames(path:string,work:Work={},destination?:string,extract?:string){
- running(work);const s=inspect(path),{f,m}=s;let position=s.start;const mapping=new Map<string,string>(),staged:string[]=[];
+async function frames(path:string,work:Work={},destination?:string,extract?:string,digest=false){
+ running(work);const s=inspect(path),{f,m}=s;let position=s.start,fileChecksum=digest?checksum(new Uint8Array(exact(f,path,0,s.start))):0;const mapping=new Map<string,string>(),staged:string[]=[];
  try{for(let index=0;index<m.media.length;index++){
   const e=m.media[index],target=extract?extract+'/'+e.id+e.extension:'';if(target){staged.push(target);f.writeFileSync(target,new ArrayBuffer(0));mapping.set(token(e.id),target);}let hash=2166136261;work.progress?.('正在校验素材 '+(index+1)+' / '+m.media.length);
-  for(let offset=0;offset<e.size;offset+=CHUNK){running(work);const b=exact(f,path,position,Math.min(CHUNK,e.size-offset));position+=b.byteLength;hash=checksum(new Uint8Array(b),hash);if(destination)f.appendFileSync(destination,b);if(target)f.appendFileSync(target,b);await tick();}
-  const expected=exact(f,path,position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败，原文件与已有收录未改动。');if(destination)f.appendFileSync(destination,expected);
+  for(let offset=0;offset<e.size;offset+=CHUNK){running(work);const b=exact(f,path,position,Math.min(CHUNK,e.size-offset));position+=b.byteLength;hash=checksum(new Uint8Array(b),hash);if(digest)fileChecksum=checksum(new Uint8Array(b),fileChecksum);if(destination)f.appendFileSync(destination,b);if(target)f.appendFileSync(target,b);await tick();}
+  const expected=exact(f,path,position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败，原文件与已有收录未改动。');if(digest)fileChecksum=checksum(new Uint8Array(expected),fileChecksum);if(destination)f.appendFileSync(destination,expected);
  }
- running(work);return {...s,mapping,staged};}catch(error){for(const p of staged)remove(f,p);throw error;}
+ running(work);return {...s,mapping,staged,fileChecksum};}catch(error){for(const p of staged)remove(f,p);throw error;}
 }
 function mediaSource(path:string){
  if(path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path))return path;
@@ -96,9 +96,9 @@ export function readOnlyJournals(archived=false){
 async function sameFile(f:WechatMiniprogram.FileSystemManager,a:string,b:string,total:number,work:Work){
  for(let offset=0;offset<total;offset+=CHUNK){running(work);const x=new Uint8Array(exact(f,a,offset,Math.min(CHUNK,total-offset))),y=new Uint8Array(exact(f,b,offset,x.length));for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;await tick();}return true;
 }
-export async function importReadOnlyJournal(source:string,work:Work={}){
- running(work);const info=inspect(source),f=info.f,state=readOnlyJournals();for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory(),id='received-'+uid(),pending=dir+'/'+id+'.pending',path=pathFor(id);folder(f,dir);
- try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);await frames(pending,work);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);return {id,...received,archived:false};}catch(error){remove(f,pending);throw error;}
+export async function importReadOnlyJournal(source:string,work:Work={},archived=false){
+ running(work);const info=inspect(source),f=info.f,state=readOnlyJournals(archived);for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id,archived),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory()+(archived?'/later':'');folder(f,dir);let id='',pending='',path='';for(let attempt=0;attempt<20;attempt++){const candidate='received-'+uid(),target=pathFor(candidate,archived),temp=dir+'/'+candidate+'.pending';let occupied=false;for(const name of [target,temp])try{f.accessSync(name);occupied=true;}catch{}if(!occupied){id=candidate;pending=temp;path=target;break;}}if(!id)throw Error('收录编号暂冲突，已有手帐未覆盖，请重试。');
+ try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);await frames(pending,work);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);return {id,...received,archived};}catch(error){remove(f,pending);throw error;}
 }
 export async function openReadOnlyJournal(id:string,archived=false,work:Work={}){
  const path=pathFor(id,archived),f=fs(),cache=directory()+'/views/view-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;try{result=await frames(path,work,undefined,cache);}catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
@@ -119,3 +119,6 @@ export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=
 export function receivedJournalFile(id:string,archived=false){const path=pathFor(id,archived);inspect(path);return path;}
 /** Explicitly confirmed deletion is only available for files already in the local recycle bin. */
 export function deleteReadOnlyJournal(id:string){const path=pathFor(id,true),f=fs();f.unlinkSync(path);remove(f,directory()+'/summaries/'+id+'.json');removeReadingProgress(id);}
+
+/** Full inner-file validation for portable reading backups; normal readers do not compute a second file digest. */
+export async function verifyReadOnlyJournal(path:string,work:Work={}){const r=await frames(path,work,undefined,undefined,true);return {title:r.m.document.title,author:r.m.author,created:r.m.created,pages:journalPages(r.m.document).length,pageIds:journalPages(r.m.document).map(p=>p.id),bytes:r.total,checksum:r.fileChecksum};}

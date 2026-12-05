@@ -1,3 +1,5 @@
+import {askFinder,loadFinderContext,finderAction,refreshFinderDates} from '../../services/finder-controller';
+import {FinderAdvice as AdvicePlace} from '../../../services/finder-evidence';
 import {lookupPlaceLabel} from '../../services/place-label';
 import {mapPalette} from '../../../services/map-style';
 import {showAppModal} from '../../../services/app-dialogs';
@@ -5,24 +7,25 @@ import {bindTheme,unbindTheme,themeData} from '../../../services/theme';
 import {layout} from '../../../services/layout';
 import {api,sessionRevision} from '../../../services/community';
 import {beijingDate} from '../../../services/observation-context';
-import {chinesePlace,detailedPlace} from '../../../services/place-names';
+import {detailedPlace} from '../../../services/place-names';
 import {nearbyWatch,watchNearby,unwatchNearby,WatchBird} from '../../services/nearby-watch';
 import {occurrenceAreas,occurrenceDates,occurrenceCircles,occurrenceMarkers,OccurrenceRow,OccurrenceArea} from '../../services/occurrence-map';
 import {occurrenceDensity} from '../../services/occurrence-density';
 import {finderFailure} from '../../services/finder-status';
 
 type Tap=WechatMiniprogram.TouchEvent;
-type AdvicePlace={id:string;name:string;city?:string;district?:string;latitude?:number;longitude?:number;reason:string;timing:string;uncertainty:string;sources:Array<{title:string;url:string}>};
+
 Component({
  properties:{height:{type:Number,value:600},centerLatitude:Number,centerLongitude:Number,intent:{type:Object,value:{}}},
- data:{...themeData(),areaLabel:'',areaSource:'',areaNotice:'',areaBusy:false,_geoSequence:0,densityFills:mapPalette().density,_active:false,_sequence:0,_adviceSequence:0,birds:[] as WatchBird[],only:'',birdIds:[] as string[],searchOpen:false,searchLimit:180,originOpen:false,sheetBottom:98,originOptions:['当前地图中心','我的位置','地图选点'],originDescriptions:['使用地图当前显示的中心，距离从此处计算','定位后，以我的当前位置为检索中心','在地图上手动选择检索中心'],filterOpen:false,densityKm:2.2,densityAvailable:true,mode:'records',ranges:[10,30,50,80],radiusIndex:1,radius:30,periodLabels:['近一周','近一月','近一季','近一年','全部日期'],periodValues:[7,30,90,365,0],periodIndex:2,days:90,origin:{latitude:39.92,longitude:116.4},originLabel:'地图中心',originCoordinates:'',date:beijingDate(),time:new Date(Date.now()+8*3600000).toISOString().slice(11,16),rows:[] as OccurrenceRow[],areas:[] as OccurrenceArea[],busy:false,notice:'',adviceBusy:false,advice:[] as AdvicePlace[],adviceSummary:'',adviceSources:[] as Array<{id:string;title:string;url:string}>,adviceNotice:'',weatherLabel:'',selected:'',recordsHeight:0,listHeight:190},
+ data:{...themeData(),areaLabel:'',areaSource:'',areaNotice:'',areaBusy:false,_geoSequence:0,densityFills:mapPalette().density,_active:false,_sequence:0,_adviceSequence:0,_contextSequence:0,_sessionRevision:0,knowledge:null as any,contextBusy:false,contextNotice:'',today:'',lastDay:'',generatedLabel:'',birds:[] as WatchBird[],only:'',birdIds:[] as string[],searchOpen:false,searchLimit:180,originOpen:false,sheetBottom:98,originOptions:['当前地图中心','我的位置','地图选点'],originDescriptions:['使用地图当前显示的中心，距离从此处计算','定位后，以我的当前位置为检索中心','在地图上手动选择检索中心'],filterOpen:false,densityKm:2.2,densityAvailable:true,mode:'records',ranges:[10,30,50,80],radiusIndex:1,radius:30,periodLabels:['近一周','近一月','近一季','近一年','全部日期'],periodValues:[7,30,90,365,0],periodIndex:2,days:90,origin:{latitude:39.92,longitude:116.4},originLabel:'地图中心',originCoordinates:'',date:beijingDate(),time:new Date(Date.now()+8*3600000).toISOString().slice(11,16),rows:[] as OccurrenceRow[],areas:[] as OccurrenceArea[],busy:false,notice:'',adviceBusy:false,advice:[] as AdvicePlace[],adviceSummary:'',adviceSources:[] as Array<{id:string;title:string;url:string}>,adviceNotice:'',weatherLabel:'',selected:'',recordsHeight:0,listHeight:190},
  observers:{height(){this.fit();}},
- lifetimes:{attached(){this.data._active=true;bindTheme(this);const intent=this.data.intent as {originLabel?:string;point?:{latitude:number;longitude:number};bird?:WatchBird};if(intent.bird)watchNearby(intent.bird);const origin=intent.point||{latitude:this.data.centerLatitude,longitude:this.data.centerLongitude};this.setData({birds:nearbyWatch(),birdIds:nearbyWatch().map(bird=>bird.id)});this.fit();this.setOrigin(origin,intent.originLabel||'地图中心');},detached(){this.data._geoSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;unbindTheme(this);}},
+ pageLifetimes:{show(){if(this.data._active&&this.data._sessionRevision!==sessionRevision())this.close();else refreshFinderDates(this);}},
+ lifetimes:{attached(){this.data._active=true;this.data._sessionRevision=sessionRevision();refreshFinderDates(this);bindTheme(this);const intent=this.data.intent as {originLabel?:string;point?:{latitude:number;longitude:number};bird?:WatchBird};if(intent.bird)watchNearby(intent.bird);const origin=intent.point||{latitude:this.data.centerLatitude,longitude:this.data.centerLongitude};this.setData({birds:nearbyWatch(),birdIds:nearbyWatch().map(bird=>bird.id)});this.fit();this.setOrigin(origin,intent.originLabel||'地图中心');},detached(){this.data._geoSequence++;this.data._contextSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;unbindTheme(this);}},
  methods:{
-  close(){this.data._geoSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;this.triggerEvent('close');},
+  close(){this.data._geoSequence++;this.data._contextSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;this.triggerEvent('close');},
   fit(){const listHeight=Math.min(260,Math.max(80,this.data.height*.30));this.setData({listHeight,recordsHeight:Math.min(listHeight,this.data.areas.length*80),searchLimit:Math.max(54,Math.min(216,this.data.height-360)),sheetBottom:layout().tabHeight+32});},
   toggleSearch(){this.setData({searchOpen:!this.data.searchOpen,filterOpen:false,originOpen:false});},
-  toggleFilters(){this.setData({filterOpen:!this.data.filterOpen,searchOpen:false,originOpen:false});},
+  toggleFilters(){refreshFinderDates(this);this.setData({filterOpen:!this.data.filterOpen,searchOpen:false,originOpen:false});},
   addBird(event:WechatMiniprogram.CustomEvent<WatchBird>){const bird=event.detail;if(!bird?.id||!bird.name)return;if(this.data.birds.length>=5&&!this.data.birds.some(row=>row.id===bird.id)){wx.showToast({title:'最多同时找5种鸟',icon:'none'});return;}const birds=watchNearby(bird);this.setData({birds,birdIds:birds.map(row=>row.id),only:'',searchOpen:false});this.invalidateAdvice();void this.load();},
   removeBird(event:Tap){const birds=unwatchNearby(String(event.currentTarget.dataset.id));this.setData({birds,birdIds:birds.map(row=>row.id),only:''});this.invalidateAdvice();void this.load();},
   chooseBird(event:Tap){const only=String(event.currentTarget.dataset.id||'');if(only&&!this.data.birds.some(b=>b.id===only))return;this.setData({only});this.invalidateAdvice();},
@@ -30,20 +33,20 @@ Component({
   changePeriod(event:WechatMiniprogram.CustomEvent<{value:string}>){const i=Number(event.detail.value);if(!Number.isInteger(i)||i<0||i>=this.data.periodValues.length)return;this.setData({periodIndex:i,days:this.data.periodValues[i]});this.invalidateAdvice();void this.load();},
   radiusOption(event:Tap){this.changeRadius({detail:{value:String(event.currentTarget.dataset.value)}} as WechatMiniprogram.CustomEvent<{value:string}>);},
   periodOption(event:Tap){this.changePeriod({detail:{value:String(event.currentTarget.dataset.value)}} as WechatMiniprogram.CustomEvent<{value:string}>);},
-  changeDate(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({date:event.detail.value});this.invalidateAdvice();},
+  changeDate(event:WechatMiniprogram.CustomEvent<{value:string}>){refreshFinderDates(this);this.setData({date:event.detail.value});this.invalidateAdvice();},
   changeTime(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({time:event.detail.value});this.invalidateAdvice();},
-  invalidateAdvice(){this.data._adviceSequence++;this.setData({advice:[],adviceSummary:'',adviceSources:[],adviceNotice:'',weatherLabel:'',adviceBusy:false});this.project();},
+  invalidateAdvice(){this.data._adviceSequence++;this.setData({advice:[],adviceSummary:'',adviceSources:[],adviceNotice:'',weatherLabel:'',generatedLabel:'',adviceBusy:false});if(this.data.mode==='ai')void loadFinderContext(this);this.project();},
   async refreshArea(event?:Tap){const sequence=++this.data._geoSequence,revision=sessionRevision(),point={...this.data.origin};if(!this.data._active)return;this.setData({areaBusy:true,areaNotice:''});try{const result=await lookupPlaceLabel(point,!!event?.currentTarget);if(!this.data._active||sequence!==this.data._geoSequence||revision!==sessionRevision())return;if(result)this.setData({areaLabel:result.label,areaSource:result.source});else this.setData({areaNotice:'区县暂未补全'});}catch{if(this.data._active&&sequence===this.data._geoSequence&&revision===sessionRevision())this.setData({areaNotice:'区县暂未取得，可重试'});}finally{if(sequence===this.data._geoSequence)this.setData({areaBusy:false});}},
   setOrigin(point:{latitude:number;longitude:number},label:string){if(!Number.isFinite(point.latitude)||Math.abs(point.latitude)>90||!Number.isFinite(point.longitude)||Math.abs(point.longitude)>180)return;this.data._geoSequence++;this.setData({areaLabel:'',areaSource:'',areaNotice:'',origin:point,originLabel:label,originCoordinates:point.latitude.toFixed(4)+'，'+point.longitude.toFixed(4)});this.invalidateAdvice();this.triggerEvent('focus',point);void this.refreshArea();void this.load();},
   chooseOrigin(){this.setData({originOpen:true,filterOpen:false,searchOpen:false});},
   closeOrigin(){this.setData({originOpen:false});},
   originChanged(event:WechatMiniprogram.CustomEvent<{value:number}>){const value=event.detail.value;if(!this.data._active||![0,1,2].includes(value))return;this.setData({originOpen:false});if(value===0)this.triggerEvent('originrequest');else this.triggerEvent('chooseorigin',{kind:value===1?'gps':'manual',point:{...this.data.origin}});},
-  async load(){const seq=++this.data._sequence,birds=this.data.birds.slice(),point=this.data.origin,dates=occurrenceDates(this.data.days,beijingDate());this.setData({busy:!!birds.length,notice:'',rows:[],areas:[],selected:''});this.project();if(!birds.length)return;
+  async load(){const seq=++this.data._sequence,revision=sessionRevision(),birds=this.data.birds.slice(),point=this.data.origin,dates=occurrenceDates(this.data.days,beijingDate());this.setData({busy:!!birds.length,notice:'',rows:[],areas:[],selected:''});this.project();if(!birds.length)return;
    const rows=await Promise.all(birds.map(async bird=>{try{const result=await api('/api/v1/species/'+encodeURIComponent(bird.id)+'/places','GET',{...point,limit:50,sort:'distance',...dates});if(!Array.isArray(result.items))throw new Error('记录响应无效');return {...bird,places:result.items.map((place:any)=>({...place,placeName:detailedPlace(place).name})),limited:Number(result.placeCount)>50,error:''};}catch(error){return {...bird,places:[],limited:false,error:error instanceof Error?error.message:'记录暂未读取'};}}));
-   if(!this.data._active||seq!==this.data._sequence)return;this.setData({rows,busy:false,notice:rows.some(row=>row.error)?'部分记录暂未读取，可刷新重试。':rows.some(row=>row.limited)?'每种鸟先显示最近50个公开区域，结果可能不完整。':''});this.project();
+   if(!this.data._active||seq!==this.data._sequence||revision!==sessionRevision())return;this.setData({rows,busy:false,notice:rows.some(row=>row.error)?'部分记录暂未读取，可刷新重试。':rows.some(row=>row.limited)?'每种鸟先显示最近50个公开区域，结果可能不完整。':''});this.project();
   },
-  explainMode(){const density=this.data.mode==='density',ai=this.data.mode==='ai';void showAppModal({title:density?'记录分布怎么看':ai?'AI线索与出行顾问':'公开记录怎么看',content:density?'颜色越深，表示当前已加载的公开区域中记录越多。先选鸟种，再调日期和半径。没有颜色可能只是缺记录，不能据此判断没有鸟，也不是遇见概率。':ai?'AI线索结合季节、时段、天气与可核验资料寻找候选区域；出行顾问用于进一步规划行程。请检查来源日期与限制，建议不保证当天遇见。':'数字是公开记录条数，不是鸟的个体数量。点击区域可在地图上查看其公开位置；可按鸟种、日期与半径缩小范围。',showCancel:false,confirmText:'知道了'});},
-  changeMode(event:Tap){const mode=String(event.currentTarget.dataset.mode);if(!['records','density','ai'].includes(mode))return;this.setData({mode,selected:''});this.project();},
+  explainMode(){const density=this.data.mode==='density',ai=this.data.mode==='ai';void showAppModal({title:density?'记录分布怎么看':ai?'AI线索与出行顾问':'公开记录怎么看',content:density?'颜色越深，表示当前已加载的公开区域中记录越多。先选鸟种，再调日期和半径。没有颜色可能只是缺记录，不能据此判断没有鸟，也不是遇见概率。':ai?'AI线索结合季节、时段、天气与可核验资料寻找候选区域；出行顾问用于进一步规划行程。请检查来源日期与限制，建议不保证当天遇见。查询向百炼发送鸟种、条件和大致区域。':'数字是公开记录条数，不是鸟的个体数量。点击区域可在地图上查看其公开位置；可按鸟种、日期与半径缩小范围。',showCancel:false,confirmText:'知道了'});},
+  changeMode(event:Tap){refreshFinderDates(this);const mode=String(event.currentTarget.dataset.mode);if(!['records','density','ai'].includes(mode))return;this.setData({mode,selected:''});if(mode==='ai')void loadFinderContext(this);this.project();},
   onAppThemeChange(){if(this.data._active)this.project();},
   project(){const areas=occurrenceAreas(this.data.rows,this.data.radius,this.data.only);this.setData({areas,recordsHeight:Math.min(this.data.listHeight,areas.length*80)});
    const palette=mapPalette(this.data.uiTheme),records=this.data.mode!=='ai',density=occurrenceDensity(areas,this.data.uiTheme),densityAvailable=typeof wx.canIUse!=='function'||wx.canIUse('map.polygons');
@@ -52,19 +55,10 @@ Component({
    this.triggerEvent('change',{markers,counts:records?areas.map(area=>area.records):[],circles:records&&(this.data.mode!=='density'||!densityAvailable)?occurrenceCircles(areas,this.data.selected,this.data.uiTheme):[],polygons:this.data.mode==='density'&&densityAvailable?density.polygons:[]});
   },
   selectArea(event:Tap){const area=this.data.areas.find(row=>row.id===String(event.currentTarget.dataset.id));if(area){this.setData({selected:area.id});this.project();this.triggerEvent('focus',area);}},
-  selectAdvice(event:Tap){const place=this.data.advice.find(row=>row.id===String(event.currentTarget.dataset.id));if(!place)return;if(Number.isFinite(place.latitude)&&Number.isFinite(place.longitude)){this.setData({selected:place.id});this.triggerEvent('focus',place);}else wx.setClipboardData({data:place.name});},
+  selectAdvice(event:Tap){const place=this.data.advice.find(row=>row.id===String(event.currentTarget.dataset.id));if(!place)return;if(Number.isFinite(place.latitude)&&Number.isFinite(place.longitude)){this.setData({selected:place.id});this.triggerEvent('focus',place);}},
   selectMarker(marker:number){if(marker>=10000){const place=this.data.advice.filter(p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude))[marker-10000];if(place)this.selectAdvice({currentTarget:{dataset:{id:place.id}}} as unknown as Tap);}else{const area=this.data.areas[marker-5000];if(area)this.selectArea({currentTarget:{dataset:{id:area.id}}} as unknown as Tap);}},
   copySource(event:Tap){const url=String(event.currentTarget.dataset.url||'');if(/^https?:\/\//.test(url))wx.setClipboardData({data:url});},
-  async askAi(){if(!this.data.birds.length||this.data.adviceBusy)return;const seq=++this.data._adviceSequence,revision=sessionRevision();this.setData({adviceBusy:true,adviceNotice:'',advice:[],adviceSources:[],adviceSummary:'',weatherLabel:''});this.project();
-   try{const capability=await api('/api/v1/map/find-birds-capabilities');
-    if(!this.data._active||seq!==this.data._adviceSequence||revision!==sessionRevision())return;
-    if(capability.version!==1||typeof capability.configured!=='boolean')throw Object.assign(Error('invalid capabilities'),{code:'FINDER_CAPABILITY'});
-    if(!capability.configured)throw Object.assign(Error('not configured'),{code:'NOT_CONFIGURED'});
-    const result=await api('/api/v1/map/find-birds','POST',{version:1,...this.data.origin,date:this.data.date,startHour:Number(this.data.time.slice(0,2)),startMinute:Number(this.data.time.slice(3,5))||0,radius:this.data.radius,speciesIds:this.data.only?[this.data.only]:this.data.birds.map(b=>b.id)});
-    if(!this.data._active||seq!==this.data._adviceSequence||revision!==sessionRevision())return;if(result.version!==1||!Array.isArray(result.items)||!Array.isArray(result.sources))throw new Error('AI线索暂不能核验');
-    const advice=result.items.slice(0,5).map((place:any)=>({...place,name:chinesePlace([place.city,place.district,place.name].filter(Boolean).join(' · ')),sources:(place.sourceIds||[]).map((id:string)=>result.sources.find((source:any)=>source.id===id)).filter(Boolean)}));
-    this.setData({advice,adviceSources:result.sources,adviceSummary:String(result.summary||''),weatherLabel:result.weather?.available?'已结合所选时段天气预报':'天气预报暂缺，建议保留天气不确定性'});this.project();
-   }catch(error){if(this.data._active&&seq===this.data._adviceSequence&&revision===sessionRevision())this.setData({adviceNotice:finderFailure(error)});}finally{if(this.data._active&&seq===this.data._adviceSequence)this.setData({adviceBusy:false});}
-  }
+  adviceAction(event:WechatMiniprogram.CustomEvent<{action:string;id?:string;url?:string}>){return finderAction(this,event);},
+  askAi(){return askFinder(this,finderFailure);}
  }
 });

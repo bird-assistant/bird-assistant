@@ -3,6 +3,7 @@
   "usingComponents": {
     "species-search": "/components/species-search/index",
     "choice-sheet": "/components/choice-sheet/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "finder-insight": "/components/finder-insight/index"
   }
 }

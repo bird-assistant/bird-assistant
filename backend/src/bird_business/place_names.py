@@ -59,7 +59,7 @@ def chinese_place(value):
 def public_locality(record):
     """Use the source's openly published locality labels without refining coordinates."""
     values = []
-    for field in ("stateProvince", "municipality", "county", "locality"):
+    for field in ("stateProvince", "county", "municipality", "locality"):
         value = record.get(field)
         if not isinstance(value, str) or not value.strip():
             continue

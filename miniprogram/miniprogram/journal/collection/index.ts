@@ -1,6 +1,6 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
 import {api,community,imageUrl,sessionRevision} from '../../services/community';
-import {sharedJournalCollection,removeSharedJournal,SharedJournalRef} from '../../services/shared-journals';
+import {sharedJournalCollection,removeSharedJournal,SharedJournalRef} from '../services/shared-journals';
 import {showAppModal} from '../../services/app-dialogs';
 import {nativeEffect} from '../../services/native-deadline';
 import {projectCollection,bookmarkNextPage,CollectionRow} from '../services/collection';

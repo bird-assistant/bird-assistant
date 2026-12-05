@@ -11,7 +11,7 @@ const asset={id:'a',src:'/assets/samples/field-1.png',label:'Photo',notes:'',sam
 function environment(extra={}){
   const values=new Map(),files=new Map(),removed=[];
   const fs={readdirSync:()=>[...files.keys()].filter(path=>path.startsWith('/user/journal-previews/')).map(path=>path.slice('/user/journal-previews/'.length)),
-    statSync:path=>({size:files.get(path),isFile:()=>true}),unlinkSync:path=>{removed.push(path);files.delete(path);},
+    statSync:path=>{if(!files.has(path))throw Error('ENOENT');return {size:files.get(path),isFile:()=>true};},unlinkSync:path=>{removed.push(path);files.delete(path);},
     accessSync(){},mkdirSync(){},unlink(){},saveFile:o=>o.success({savedFilePath:o.filePath})};
   global.wx={getStorageSync:k=>structuredClone(values.get(k)??''),setStorageSync:(k,v)=>values.set(k,structuredClone(v)),removeStorageSync:k=>values.delete(k),
     getStorageInfoSync:()=>({keys:[...values.keys()],currentSize:20,limitSize:10240}),getFileSystemManager:()=>fs,env:{USER_DATA_PATH:'/user'},

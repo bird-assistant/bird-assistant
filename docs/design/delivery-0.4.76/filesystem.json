@@ -1,0 +1,74 @@
+{
+  "version": "0.4.76",
+  "engine": "Compiled client and real local filesystem through controlled wx; not native WeChat",
+  "files": 8,
+  "bytes": 1709,
+  "groups": [
+    {
+      "id": "originals",
+      "label": "原稿与本机素材",
+      "files": 2,
+      "bytes": 1569,
+      "sizeLabel": "1.5 KiB"
+    },
+    {
+      "id": "reading",
+      "label": "收到的整本与阅读资料",
+      "files": 1,
+      "bytes": 23,
+      "sizeLabel": "23 B"
+    },
+    {
+      "id": "backups",
+      "label": "备份与整本文件",
+      "files": 1,
+      "bytes": 36,
+      "sizeLabel": "36 B"
+    },
+    {
+      "id": "outputs",
+      "label": "成品与画布输出",
+      "files": 1,
+      "bytes": 18,
+      "sizeLabel": "18 B"
+    },
+    {
+      "id": "previews",
+      "label": "手帐缩略图",
+      "files": 2,
+      "bytes": 47,
+      "sizeLabel": "47 B"
+    },
+    {
+      "id": "public",
+      "label": "公开参考与展示缓存",
+      "files": 0,
+      "bytes": 0,
+      "sizeLabel": "0 B"
+    },
+    {
+      "id": "recycle",
+      "label": "讨论素材回收站",
+      "files": 0,
+      "bytes": 0,
+      "sizeLabel": "0 B"
+    },
+    {
+      "id": "other",
+      "label": "其他与未归类文件",
+      "files": 1,
+      "bytes": 16,
+      "sizeLabel": "16 B"
+    }
+  ],
+  "protectedSnapshots": 2,
+  "byteExactRetained": [
+    "journal-previews/old-original.png",
+    "bird-assistant-originals/exports/one.birdbackup",
+    "bird-assistant-originals/received-books-v1/received-one.birdjournal",
+    "unknown.bin"
+  ],
+  "manualPreviewRemoved": 1,
+  "quotaCanvasRemoved": 1,
+  "pendingWriteBlocksCleanup": true
+}

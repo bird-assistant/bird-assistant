@@ -20,7 +20,7 @@ import {JournalBackground,backgroundProjection,newJournalBackground,transformBac
 import {journalMedia} from '../../services/journal-model';
 import {journalBitmap} from '../../services/journal-bitmap';
 import {addJournalPage,removeJournalPage,moveJournalPage,setJournalCoverPage,switchJournalPage,journalPageId,JOURNAL_PAGE_LIMIT} from '../../services/journal-book';
-import {journalPresetOptions,prepareJournalPreset} from '../../services/journal-presets';
+import {journalPresetOptions,prepareJournalPreset} from '../services/journal-presets';
 
 
 import {hexColor} from '../../services/color';

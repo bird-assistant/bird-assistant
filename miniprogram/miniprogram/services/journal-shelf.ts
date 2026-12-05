@@ -1,5 +1,6 @@
 import {nativeDeadline} from './native-deadline';
-import {discardJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
+import {discardJournalOutput,isJournalOutputActive,retainJournalOutput,releaseJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
+import {disposableFileReferences} from './local-file-references';
 import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
 
@@ -42,13 +43,13 @@ export function saveJournalThumbnail(id:string,revision:string,path:string,heigh
 }
 export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
-  if(path&&path.startsWith(prefix)&&!path.slice(prefix.length).includes('/'))try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}
+  if(path&&path.startsWith(prefix)&&/^[^/\\\0]+\.png$/.test(path.slice(prefix.length))&&!isJournalOutputActive(path))try{const references=disposableFileReferences();if(references.has(path))return;references.confirm();wx.getFileSystemManager().unlinkSync(path);}catch{/* An uncertain source reference keeps the derivative. */}
 }
 export async function persistJournalThumbnail(temporary:string,id:string,revision:string){
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
-  const path=folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png';
-  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}discardJournalOutput(temporary);return path;
+  const path=retainJournalOutput(folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png');
+  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}releaseJournalOutput(path);discardJournalOutput(temporary);return path;
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */

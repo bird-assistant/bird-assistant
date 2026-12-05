@@ -1,8 +1,8 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
 import {api,community,imageUrl,chatPhoto,hub,sessionRevision,sessionState} from '../../services/community';
-import {collectSharedJournal,sharedJournalCollection,sharedJournalKey} from '../../services/shared-journals';
+import {collectSharedJournal,sharedJournalCollection,sharedJournalKey} from '../services/shared-journals';
 import {nativeEffect} from '../../services/native-deadline';
-import {journalShareCard,sharedPublicationPages} from '../../services/journal-share-link';
+import {journalShareCard,sharedPublicationPages} from '../services/journal-share-link';
 Page({
  data:{...themeData(),headerHeight:88,title:'鸟友手帐',image:'',author:'',busy:false,collected:false,collecting:false,error:'',source:'publication',pages:[] as Array<{index:number;image:string;label:string}>,current:0,canShare:false,collectedKeys:[] as string[]},
  _id:'',_index:0,_message:'',_active:false,_generation:0,_photo:null as {path:string;release?:()=>void}|null,

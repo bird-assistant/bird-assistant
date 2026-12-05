@@ -1,5 +1,5 @@
-import {api,community,sessionRevision} from './community';
-import {readIdentity} from './birder-identity';
+import {api,community,sessionRevision} from '../../services/community';
+import {readIdentity} from '../../services/birder-identity';
 export type SharedJournalRef={source:'publication'|'message';id:string;index:number;title:string;at:string};
 type State={version:2;refs:SharedJournalRef[];hidden:string[]};
 const storage=(id:string)=>'bird-assistant.shared-journals.v1.'+id;

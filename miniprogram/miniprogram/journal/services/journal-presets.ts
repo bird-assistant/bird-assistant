@@ -1,6 +1,6 @@
 import {journalPresets} from './journal-presets-data';
-import {newJournalBackground} from './journal-background';
-import {downloadJournalPaper} from './journal-remote-assets';
+import {newJournalBackground} from '../../services/journal-background';
+import {downloadJournalPaper} from '../../services/journal-remote-assets';
 const jobs=new Map<string,Promise<ReturnType<typeof newJournalBackground>>>();
 export function journalPresetOptions(ratio:string){const key=(['3:4','1:1','4:3'].includes(ratio)?ratio:'3:4') as '3:4'|'1:1'|'4:3';return journalPresets.map(p=>({...p,variant:p.variants[key],thumb:'/journal/assets/papers/'+p.variants[key].file}));}
 export async function prepareJournalPreset(id:string,ratio:string){

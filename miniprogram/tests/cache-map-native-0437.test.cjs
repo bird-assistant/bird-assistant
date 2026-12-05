@@ -7,7 +7,7 @@ const workspace=require('../.test-build/services/journal-workspace.js');
 const {MapViewportWork}=require('../.test-build/services/map-viewport-work.js');
 function environment(){
  const storage=new Map(),reads=[],removed=[];
- global.wx={canIUse:()=>false,env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>{reads.push(k);return structuredClone(storage.has(k)?storage.get(k):'');},setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),getFileSystemManager:()=>({unlink:o=>removed.push(o.filePath)}),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:3}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),nextTick:f=>f(),pageScrollTo(){}};
+ global.wx={canIUse:()=>false,env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>{reads.push(k);return structuredClone(storage.has(k)?storage.get(k):'');},setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),getStorageInfoSync:()=>({keys:[...storage.keys()]}),getFileSystemManager:()=>({statSync(){throw Error('ENOENT');},unlinkSync:path=>removed.push(path)}),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:3}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),nextTick:f=>f(),pageScrollTo(){}};
  return {storage,reads,removed};
 }
 function journalPage(t,count=4){

@@ -258,7 +258,7 @@ Page({
     try{setThemeChoice(value as ThemeChoice);this.setData({themeError:''});}catch{this.setData({themeError:'外观偏好未能保存，请重试。'});}
   },
   _fileStorageToken:0,
-  async inspectFileStorage(){if(this.data.fileStorageBusy)return;const token=++this._fileStorageToken;this.setData({fileStorageBusy:true,fileStorageError:''});try{const value=await fileStorageInfo();if(this._visible&&token===this._fileStorageToken)this.setData({fileStorage:value});}catch(error){if(this._visible&&token===this._fileStorageToken)this.setData({fileStorageError:errorText(error)});}finally{if(token===this._fileStorageToken)this.setData({fileStorageBusy:false});}},
+  async inspectFileStorage(){if(this.data.fileStorageBusy)return;const token=++this._fileStorageToken,current=()=>this._visible&&this.data.view==='settings'&&token===this._fileStorageToken;this.setData({fileStorageBusy:true,fileStorage:null,fileStorageError:''});try{const value=await fileStorageInfo(current);if(current())this.setData({fileStorage:value});}catch(error){if(current())this.setData({fileStorageError:errorText(error)});}finally{if(token===this._fileStorageToken)this.setData({fileStorageBusy:false});}},
   refreshSettings(){
     this.setData({displayCacheInfo:displayMediaCacheInfo(),writingRoute:writingConnectionName(),localWritingAvailable:wx.getDeviceInfo?.().platform==='devtools',localWritingSelected:usesLocalWriting()});
     try{this.setData({guideCacheInfo:publicGuideCacheInfo(),guideCacheError:''});}catch(error){this.setData({guideCacheInfo:null,guideCacheError:errorText(error)});}

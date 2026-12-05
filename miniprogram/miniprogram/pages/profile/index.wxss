@@ -259,3 +259,8 @@ page{background:var(--ui-surface,#fff)}
 
 /* Reference tools live in the content area, outside the native capsule and tab bar. */
 .group-theme-0 .menu-row-library{grid-column:1/-1;flex-direction:row;align-items:center;min-height:78px;gap:13px}.group-theme-0 .menu-row-library .menu-copy{flex:1;min-width:0}.group-theme-0 .menu-row-library .menu-arrow{position:static;flex:none;opacity:.55}.group-theme-0 .menu-row-library .menu-icon{flex:none}.group-theme-0 .menu-row-library .menu-hint{display:block;white-space:normal}
+
+/* Fixed aggregate storage rows, including narrow windows and long labels. */
+.file-storage-breakdown{padding:14px 16px;background:var(--ui-surface);border-top:1px solid var(--ui-line)}.file-storage-caption{font-size:12px;font-weight:600;line-height:1.6;margin-bottom:8px;color:var(--ui-ink)}.file-storage-group{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ui-line)}.file-storage-group>view{min-width:0;flex:1}.file-storage-group>view>text{display:block;font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:var(--ui-ink)}.file-storage-group>view>text+text{font-size:11px;color:var(--ui-muted)}.file-storage-size{flex:none;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums;color:var(--ui-ink)}.file-storage-note{margin-top:12px;font-size:11px;line-height:1.8;color:var(--ui-ink);overflow-wrap:anywhere}
+
+#file-storage-inspect{border-radius:14px}.settings-storage-pressed{opacity:.76;background:var(--ui-soft)}

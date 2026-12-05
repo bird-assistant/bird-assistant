@@ -1,5 +1,5 @@
-import type {SharedJournalRef} from '../../services/shared-journals';
-import {sharedJournalKey} from '../../services/shared-journals';
+import type {SharedJournalRef} from './shared-journals';
+import {sharedJournalKey} from './shared-journals';
 export type CollectionRow=SharedJournalRef&{key:string;cover:string;author:string;verified:boolean;};
 /** Local references remain visible offline; remote rows are accepted only from approved public posts. */
 export function projectCollection(refs:SharedJournalRef[],posts:any[],hidden:string[],query='',filter='all'){

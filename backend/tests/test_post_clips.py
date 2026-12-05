@@ -27,9 +27,11 @@ def audio():
 
 
 @pytest.fixture
-def enabled(room):
+def enabled(room, monkeypatch):
     client, users, ids, database = room
     client.app.state.settings.post_clips_enabled = True
+    # Policy tests isolate optional codec tools; the real-codec test checks installed binaries separately.
+    monkeypatch.setattr(clips, "enabled", lambda settings: bool(settings.post_clips_enabled))
     return room
 
 

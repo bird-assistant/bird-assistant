@@ -20,7 +20,9 @@ from bird_business.guide_api import router as guide_router
 from bird_business.metrics import BusinessMetrics
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
+from bird_business.post_clips import router as clips_router
 from bird_business.profile_covers import router as profile_cover_router
+from bird_business.public_books import router as public_books_router
 from bird_business.social import router as social_router
 from bird_business.social_groups import router as groups_router
 from bird_business.transcription import install as install_transcription
@@ -90,7 +92,9 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(mobile_router)
     service.include_router(admin_router)
     service.include_router(community_router)
+    service.include_router(clips_router)
     service.include_router(books_router)
+    service.include_router(public_books_router)
     service.include_router(guide_router)
     service.include_router(trip_router)
     service.include_router(bird_finder_router)

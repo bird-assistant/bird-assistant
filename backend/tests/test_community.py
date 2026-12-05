@@ -73,6 +73,8 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
         "groupRename": 1,
         "replyMedia": 1,
         "postGallery": 1,
+        "postClips": 0,
+        "bookPosts": 1,
         "maxImages": 9,
         "maxJournals": 3,
     }
@@ -1316,11 +1318,12 @@ def test_species_tags_validate_catalogue_and_channels(field):
 
 def test_reply_parent_migration_preserves_the_old_database_and_reopens_idempotently(tmp_path):
     import sqlite3
+    from contextlib import closing
 
     from bird_business.community_store import CommunityStore
 
     database = tmp_path / "old.sqlite"
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute(
             "CREATE TABLE replies(id TEXT PRIMARY KEY,post TEXT NOT NULL,owner TEXT NOT NULL,body TEXT,"
             "species TEXT,status TEXT NOT NULL,created TEXT NOT NULL,ref TEXT NOT NULL,UNIQUE(owner,ref))"

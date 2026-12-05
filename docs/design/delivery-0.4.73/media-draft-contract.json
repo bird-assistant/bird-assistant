@@ -1,0 +1,22 @@
+{
+  "version": "0.4.73",
+  "variant": "team",
+  "actualLocalOwnerPreview": true,
+  "receiptAndExactNormalizedBytes": true,
+  "typedPreviewPath": true,
+  "previewBeforePublication": true,
+  "originalWAVBytes": 16044,
+  "portableOriginalByteEquality": true,
+  "portableRawSHA256": "56d4af65701c26df20bd4021eda95b6e830348ce3a746086079fe89285548dc9",
+  "noImportedSubmissionOrGrant": true,
+  "codecTools": "Actual local FFmpeg/FFprobe",
+  "boundary": "Local TestClient and compiled TypeScript with controlled wx filesystem/transport; no actual phone codec/share or hosted activation",
+  "limits": {
+    "recordingMs": 59000,
+    "audioSeconds": 60,
+    "videoSeconds": 10,
+    "originalBytes": 16777216,
+    "metadataBytes": 32768,
+    "copyChunkBytes": 262144
+  }
+}

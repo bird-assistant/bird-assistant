@@ -1,3 +1,5 @@
+import {publicBookCard} from '../services/public-books';
+import {navigate} from '../../services/navigation';
 import {remoteReaderData,remoteReaderMethods} from '../services/remote-reader';
 import {readingContents,readingDocument,readingViewport,readingPageHeight,ContentsRow} from '../services/reading-navigation';
 import {readReadingProgress,saveReadingProgress} from '../services/reading-progress';
@@ -19,6 +21,8 @@ Page({...remoteReaderMethods,
  openMedia(event:WechatMiniprogram.CustomEvent<{id:string}>){const d=this._document;if(!d)return;const page=journalPages(d)[this.data.current],e=page?.elements.find(e=>e.id===event.detail.id&&(e.type==='audio'||e.type==='video'));if(e)this.setData({playingClip:e});},
  closeMedia(){this.selectComponent?.('#journal-media-player')?.stop?.();this.setData({playingClip:null});},
  _active:false,_unloaded:false,_generation:0,_native:false,_shareId:'',_bookId:'',_document:null as JournalDocument|null,_loaded:null as Awaited<ReturnType<typeof openReadOnlyJournal>>|null,_readyPath:'',_rows:[] as ReadOnlyBook[],_fontGeneration:0,_pages:[] as JournalPage[],_measuring:false,_progressWritable:true,_contentsOffset:0,
+ onShareAppMessage():WechatMiniprogram.Page.IAsyncCustomShareContent{return publicBookCard(this.data.remoteMode?this._remoteId:'');},
+ remoteLogin(){navigate({url:'/field/social/index?screen=account'});},
  onLoad(options:Record<string,string|undefined>){if(options.remote){this.resize();this.initRemote(String(options.remote).slice(0,128));return;}this._shareId=String(options.share||'').slice(0,128);this.resize();if(this._shareId)this.setData({view:'send',title:'发送整本手帐文件',authorDraft:localRepository().profile().name||'鸟友'});},
  onShow(){this._active=true;bindTheme(this,true);if(this.data.remoteMode){void this.loadRemote();return;}if(this.data.busy)return;if(this.data.view==='send')this.loadOwn();else if(this.data.view==='read')this.project();else this.load();},
  onHide(){this.pauseRemote();this.closeMedia();this._active=false;this._fontGeneration++;if(!this._native){this._generation++;this.setData({busy:false,status:'',contentsOpen:false,contentsKeyboard:0});}},
@@ -32,6 +36,7 @@ Page({...remoteReaderMethods,
  projectList(){const start=(this.data.page-1)*12,page=start>=this._rows.length&&this.data.page>1?Math.max(1,Math.ceil(this._rows.length/12)):this.data.page;this.setData({page,rows:this._rows.slice((page-1)*12,page*12).map(row=>({...row,dateLabel:beijingDateTime(row.receivedAt||row.created)})),more:page*12<this._rows.length});},
  shelf(event:Touch){if(this.data.busy)return;this.setData({archived:event.currentTarget.dataset.kind==='later',page:1,notice:'',error:''});this.load();},
  listTurn(event:Touch){const delta=Number(event.currentTarget.dataset.delta);if(this.data.busy||![-1,1].includes(delta)||this.data.page+delta<1||delta===1&&!this.data.more)return;this.setData({page:this.data.page+delta});this.projectList();},
+ backup(){if(!this.data.busy)navigate({url:'/journal/library-backup/index'});},
  authorInput(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({authorDraft:event.detail.value.slice(0,80)});},
  work(generation:number){return {current:()=>!this._unloaded&&generation===this._generation,progress:(status:string)=>{if(this._active&&generation===this._generation)this.setData({status});}};},
  async choose(){if(this.data.busy)return;if(typeof wx.chooseMessageFile!=='function'){this.setData({error:'当前微信暂不支持选择手帐文件，请更新后重试。'});return;}const generation=++this._generation;this._native=true;this.setData({busy:true,error:'',status:'选择鸟友发来的 .birdjournal 文件…'});

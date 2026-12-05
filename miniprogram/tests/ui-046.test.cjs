@@ -1,8 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const service=require('../.test-build/services/community.js');
-const history=require('../.test-build/field/services/trip-history.js');
-const {presentTrip}=require('../.test-build/field/services/trip-plan.js');
+const history=require('../.test-build/travel/services/trip-history.js');
+const {presentTrip}=require('../.test-build/travel/services/trip-plan.js');
 const {speciesResultsHeight}=require('../.test-build/services/map-presentation.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tap=(data)=>({currentTarget:{dataset:data}});
@@ -80,18 +80,18 @@ test('consultations are bounded, account-separated, and corrupt history is never
 test('saved consultations reopen after leaving, expired conversations start fresh, and logout blocks late writes',async t=>{
   const stored=storage(),requests=[];let pending,delay=false;
   t.mock.method(service,'api',async(url,_method,body)=>{if(url.endsWith('/me'))return{id:'account-a'};requests.push(body);if(delay)return new Promise(resolve=>pending=resolve);return plan(requests.length);});
-  const p=page('field/trip');p.onLoad({});p.setData(conditions);p.data.question='明天看什么？';await p.ask();assert.match(p.data.historySaved,/已保存/);const key=[...stored.keys()].find(key=>key.includes('trip-history'));assert.ok(key);
+  const p=page('travel/trip');p.onLoad({});p.setData(conditions);p.data.question='明天看什么？';await p.ask();assert.match(p.data.historySaved,/已保存/);const key=[...stored.keys()].find(key=>key.includes('trip-history'));assert.ok(key);
   const first=stored.get(key);first.items[0].turns[0].saved='2026-01-01T00:00:00Z';stored.set(key,first);
-  const next=page('field/trip');await next.openHistory(tap({id:first.items[0].id}));assert.equal(next.data.asked,'明天看什么？');assert.match(next.data.historyNotice,/历史/);next.data.question='换个时间呢？';await next.ask();assert.equal(requests[1].parentTurn,null);assert.equal(stored.get(key).items.length,1);assert.equal(stored.get(key).items[0].turns.length,2);
+  const next=page('travel/trip');await next.openHistory(tap({id:first.items[0].id}));assert.equal(next.data.asked,'明天看什么？');assert.match(next.data.historyNotice,/历史/);next.data.question='换个时间呢？';await next.ask();assert.equal(requests[1].parentTurn,null);assert.equal(stored.get(key).items.length,1);assert.equal(stored.get(key).items[0].turns.length,2);
   delay=true;next.data.question='延迟回答';const late=next.ask();await settle();const before=JSON.stringify(stored.get(key));service.setSession(false);pending(plan(3));await late;assert.equal(JSON.stringify(stored.get(key)),before);service.setSession(true);
 });
 
 test('returning to an open consultation after account switch hides the previous account content',async t=>{
-  storage();const p=page('field/trip');p._owner='old-owner';p.data.answer=plan();p.data.question='私人的追问';p.data.point={latitude:40,longitude:116.3};
+  storage();const p=page('travel/trip');p._owner='old-owner';p.data.answer=plan();p.data.question='私人的追问';p.data.point={latitude:40,longitude:116.3};
   p.onHide();assert.equal(p.data.accountChecking,true);t.mock.method(history,'tripHistoryOwner',async()=> 'different-owner');await p.checkAccount();assert.equal(p.data.answer,null);assert.equal(p.data.question,'');assert.equal(p.data.point,null);assert.equal(p.data.accountChecking,false);
 });
 test('late consultation responses retain their original conditions and cannot enter the new consultation',async t=>{
-  const stored=storage(),p=page('field/trip');let finish;
+  const stored=storage(),p=page('travel/trip');let finish;
   t.mock.method(service,'api',async(url)=>url.endsWith('/me')?{id:'owner'}:new Promise(resolve=>finish=resolve));p.setData(conditions);p.data.question='旧问题';const job=p.ask();await settle();p.changed();p.setData({point:{latitude:31,longitude:121},place:'新的区域'});finish(plan());await job;
   assert.equal(p.data.answer,null);const saved=[...stored.values()].find(value=>value?.items)?.items[0];assert.equal(saved.conditions.place,'当前地图中心');assert.equal(saved.turns[0].question,'旧问题');assert.equal(p._conversation,null);
 });

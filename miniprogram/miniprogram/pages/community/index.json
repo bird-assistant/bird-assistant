@@ -4,7 +4,8 @@
     "app-header": "/components/app-header/index",
     "photo-editor": "/components/photo-editor/index",
     "speech-note": "../../components/speech-note/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "book-link": "/components/book-link/index"
   },
   "enablePullDownRefresh": false,
   "disableScroll": true

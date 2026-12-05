@@ -1,0 +1,15 @@
+{
+  "version": "0.4.68",
+  "mode": "actual backend TestClient → actual TypeScript projection",
+  "controlled": true,
+  "providerCalled": false,
+  "productionDatabaseModified": false,
+  "authRequired": true,
+  "selectedSpecies": "鸳鸯",
+  "actualCatalogueHabitat": "森林",
+  "monthlyBuckets": 12,
+  "publicParkReferences": 5,
+  "locationAndLandscapeSourcesSeparate": true,
+  "originalReferenceDatesRetained": true,
+  "nativeAcceptance": false
+}

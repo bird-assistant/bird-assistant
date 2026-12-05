@@ -1,5 +1,5 @@
 import {mapPalette} from '../../services/map-style';
-import {WatchBird} from './nearby-watch';
+import {WatchBird} from '../../services/nearby-watch';
 import {clusterMarker} from '../../services/map-presentation';
 
 export interface OccurrencePlace {id:string;placeName?:string;km:number;records:number;latest?:string;displayLocation:{latitude:number;longitude:number};}

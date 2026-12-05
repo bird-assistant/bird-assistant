@@ -4,7 +4,7 @@ import {journalPages} from '../../services/journal-book';
 import {JournalDocument,uid} from '../../services/journal-model';
 import {exportReadOnlyJournal} from './read-only-file';
 export const ONLINE_BOOK_ROOT='/api/v1/community/books',ONLINE_CHUNK=256*1024,ONLINE_MAX_BYTES=33*1024*1024+4096;
-export type OnlineBook={id:string;title:string;state:'staging'|'checking'|'ready';bytes:number;checksum:number;allowExport:boolean;owned:boolean;reader:string;ownerName:string;created:string;pages:number;clips:number;chunkBytes:number;chunks:number;nextChunk:number;collected:boolean;available:boolean;sha256?:string};
+export type OnlineBook={public?:boolean;publication?:import('./public-books').Publication;id:string;title:string;state:'staging'|'checking'|'ready';bytes:number;checksum:number;allowExport:boolean;owned:boolean;reader:string;ownerName:string;created:string;pages:number;clips:number;chunkBytes:number;chunks:number;nextChunk:number;collected:boolean;available:boolean;sha256?:string};
 export type BookRow=OnlineBook|{id:string;title:string;available:false;collected:true;collectedAt?:string};
 export type BookWork={current:()=>boolean;progress?:(value:number,message:string)=>void};
 const idValid=(id:string)=>/^book_[0-9a-f]{32}$/.test(id);
@@ -12,9 +12,10 @@ const uint=(n:unknown,max:number)=>typeof n==='number'&&Number.isSafeInteger(n)&
 export function checkedOnlineBook(value:any):OnlineBook{
  if(!value||!idValid(value.id)||!['ready','staging','checking'].includes(value.state)||typeof value.title!=='string'||value.title.length>1000||!uint(value.bytes,ONLINE_MAX_BYTES)||value.bytes<16||!uint(value.checksum,0xffffffff)||typeof value.allowExport!=='boolean'||typeof value.owned!=='boolean'||!/^bird_[0-9a-f]{32}$/.test(value.reader)||typeof value.ownerName!=='string'||value.ownerName.length>100||!Number.isFinite(Date.parse(value.created))||!uint(value.pages,32)||!uint(value.clips,12)||value.chunkBytes!==ONLINE_CHUNK||value.chunks!==Math.ceil(value.bytes/ONLINE_CHUNK)||!uint(value.nextChunk,value.chunks)||typeof value.collected!=='boolean'||value.available!==(value.state==='ready'))throw Error('整本共享信息暂不可读，请刷新后重试。');
  if(value.state==='ready'&&(!value.pages||!/^[a-f0-9]{64}$/.test(value.sha256||'')))throw Error('整本目录尚未就绪。');
+ if(value.public!==undefined&&typeof value.public!=='boolean')throw Error('公开整本状态无效。');
  return value as OnlineBook;
 }
-export async function requireOnlineBooks(){let value:any;try{value=await api(ONLINE_BOOK_ROOT+'/capabilities');}catch(error){if((error as {statusCode?:number}).statusCode!==404)throw error;throw Error('当前服务尚未提供在线整本共享；仍可使用「整本文件」发送与收录。');}if(value?.version!==1||value.privateBooks!==true||value.messageGrants!==true||value.chunkBytes!==ONLINE_CHUNK)throw Error('当前服务尚未提供兼容的在线整本共享；仍可使用「整本文件」。');}
+export async function requireOnlineBooks(){let value:any;try{value=await api(ONLINE_BOOK_ROOT+'/capabilities');}catch(error){if((error as {statusCode?:number}).statusCode!==404)throw error;throw Error('当前服务尚未提供在线整本共享；仍可使用「整本文件」发送与收录。');}if(value?.version!==1||value.privateBooks!==true||value.messageGrants!==true||value.chunkBytes!==ONLINE_CHUNK)throw Error('当前服务尚未提供兼容的在线整本共享；仍可使用「整本文件」。');return value;}
 export async function onlineBook(id:string){if(!idValid(id))throw Error('共享手帐标识无效。');return checkedOnlineBook(await api(ONLINE_BOOK_ROOT+'/'+id));}
 export async function onlineBookList(kind:'owned'|'collected',offset=0){const result=await api(ONLINE_BOOK_ROOT+'/'+kind+'?offset='+offset);if(!Array.isArray(result?.items)||result.items.length>20||typeof result.more!=='boolean')throw Error('整本列表暂不可读。');const items:BookRow[]=result.items.map((value:any)=>{if(kind==='collected'&&value?.available===false){if(!idValid(value.id)||value.collected!==true)throw Error('收录条目无效。');return {id:value.id,title:'共享手帐已不可访问',available:false,collected:true};}return checkedOnlineBook(value);});return {items,more:result.more};}
 export async function collectOnlineBook(id:string,collected:boolean){if(!idValid(id))throw Error('共享手帐标识无效。');const result=await api(ONLINE_BOOK_ROOT+'/'+id+'/collection',collected?'PUT':'DELETE');if(result?.collected!==collected)throw Error('收录状态尚未确认，请刷新。');}

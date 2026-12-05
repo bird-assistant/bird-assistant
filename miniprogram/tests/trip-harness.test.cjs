@@ -13,7 +13,7 @@ test('a trip retry reuses its request id, a followup uses its parent, and new co
     options.success({statusCode:200,data:{turn:'turn'+requests.length,answer:'回答',stops:[],parks:[],
       start:'2026-11-25T07:00:00+08:00',end:'2026-11-25T09:00:00+08:00'}});
   }};
-  require('../.test-build/field/trip/index.js');
+  require('../.test-build/travel/trip/index.js');
   const instance={...config,data:structuredClone(config.data),setData(change){Object.assign(this.data,change);}};
   instance.onLoad({lat:'39.9',lon:'116.4'});
   instance.setData({question:'明早去哪里？'});

@@ -8,7 +8,9 @@
     "photo-editor": "/components/photo-editor/index",
     "photo-card": "/components/photo-card/index",
     "app-header": "/components/app-header/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "book-link": "/components/book-link/index",
+    "post-clip-player": "../components/post-clip-player/index"
   },
   "navigationBarBackgroundColor": "#ffffff",
   "backgroundColor": "#ffffff"

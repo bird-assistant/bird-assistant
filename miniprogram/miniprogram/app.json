@@ -21,7 +21,8 @@
         "backup/index",
         "cloud-vault/index",
         "daily-quiz/index",
-        "capture-recovery/index"
+        "capture-recovery/index",
+        "post-clip/index"
       ]
     },
     {
@@ -33,7 +34,9 @@
         "shared/index",
         "collection/index",
         "received/index",
-        "network/index"
+        "network/index",
+        "discussion/index",
+        "library-backup/index"
       ]
     },
     {
@@ -41,6 +44,13 @@
       "name": "calendar-art",
       "pages": [
         "index"
+      ]
+    },
+    {
+      "root": "travel",
+      "name": "trip-consultation",
+      "pages": [
+        "trip/index"
       ]
     }
   ],

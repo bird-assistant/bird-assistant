@@ -137,7 +137,6 @@ def test_authenticated_finder_combines_targets_weather_time_and_real_search_sour
         qwen_api_key="test-only-secret",
         allow_anonymous=False,
     )
-    monkeypatch.setattr(bird_finder, "taxon", lambda db, code: {"id": code, "name": "鸳鸯"})
     monkeypatch.setattr(
         bird_finder,
         "weather_at",
@@ -148,13 +147,18 @@ def test_authenticated_finder_combines_targets_weather_time_and_real_search_sour
         },
     )
     with TestClient(create_app(settings)) as client:
+        with client.app.state.community.transaction() as db:
+            db.execute(
+                "INSERT INTO taxa VALUES(?,?,?,?,?,?,?)",
+                ("test-duck", "Aix galericulata", "鸳鸯", "Mandarin Duck", "Anatidae", 0, "test"),
+            )
         client.app.state.bird_finder_upstream = lambda configuration, context: (
             calls.append(context) or envelope()
         )
         body = {
             "version": 1,
-            "latitude": 40.0,
-            "longitude": 116.3,
+            "latitude": 40.012345,
+            "longitude": 116.312345,
             "date": datetime.now(BEIJING).date().isoformat(),
             "startHour": 8,
             "startMinute": 30,
@@ -178,6 +182,10 @@ def test_authenticated_finder_combines_targets_weather_time_and_real_search_sour
         assert calls[0]["weather"]["available"] is True
         assert calls[0]["departure"].endswith("08:30:00+08:00")
         assert "historicalPublicRecords" in calls[0]
+        assert calls[0]["origin"] == {"latitude": 40.0, "longitude": 116.3}
+        assert calls[0]["originPrecision"] == "approximately-10km"
+        assert "40.012345" not in json.dumps(calls[0])
+        assert "116.312345" not in json.dumps(calls[0])
         assert "test-only-secret" not in reply.text
         invalid = client.post(
             "/api/v1/map/find-birds", json={**body, "speciesIds": ["test-duck", "test-duck"]}, headers=headers

@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {EditorViewport}=require('../.test-build/services/editor-viewport.js');
 const {conversationPreview}=require('../.test-build/services/messaging-layout.js');
 const {publicShareBody}=require('../.test-build/services/social-local.js');
-const {adviceHeading}=require('../.test-build/field/services/trip-advice.js');
+const {adviceHeading}=require('../.test-build/travel/services/trip-advice.js');
 const community=require('../.test-build/services/community.js');
 const model=require('../.test-build/services/journal-model.js');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');

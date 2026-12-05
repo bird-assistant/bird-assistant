@@ -1,0 +1,21 @@
+// Controlled source states; not service, moderation, native sharing or phone evidence.
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const ts=createRequire(import.meta.url)('typescript');
+function dialogOptions(path,needle,meta,stop=false,reasons=[]){const file=new URL('../miniprogram/'+path,import.meta.url),source=ts.createSourceFile(path,readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true);let arg;function visit(n){if(ts.isCallExpression(n)&&['showAppModal','showAppActionSheet'].includes(n.expression.getText(source))&&n.arguments[0]?.getText(source).includes(needle))arg=n.arguments[0];ts.forEachChild(n,visit);}visit(source);if(!arg)throw Error('Production dialog options not found: '+needle);return Function('meta','stop','page','reasons','return ('+arg.getText(source)+')')(meta,stop,1,reasons);}
+import {delivery067Fixture} from './delivery-0467-fixtures.mjs';
+export const delivery069Kinds=['publicBooks','publicEmpty','publicPending','publicApproved','publicRejected','publicReady','publicReader','publicReaderLong','publicRevoked','publicOlder','publicOwnedLong','publicPressed','publicBusy','publicConsent','publicStopConsent','publicReport'];
+export function delivery069Fixture(kind,defaults,module,width,height,profile,project,metricKind=kind){
+ if(['publicConsent','publicStopConsent','publicReport'].includes(kind)){const report=kind==='publicReport',result=delivery069Fixture(report?'publicReader':'publicApproved',defaults,module,width,height,profile,project,kind),dialogs=module('services/app-dialogs');let dialog;const host=dialogs.bindAppDialogs(value=>{if(value)dialog=value;});host.show();void dialogs[report?'showAppActionSheet':'showAppModal'](dialogOptions(report?'journal/services/remote-reader.ts':'journal/network/index.ts',report?'举报这本公开手帐':'停止这本手帐的公开', {allowExport:false},kind==='publicStopConsent',module('journal/services/public-books').PUBLIC_REPORT_REASONS));host.hide();result.overlay={...defaults('components/field-overlay/index',true),visible:true,dialog,dialogValue:''};return result;}
+ if(kind.startsWith('publicReader')||kind==='publicRevoked'){
+  const result=delivery067Fixture(kind==='publicRevoked'?'remoteRevoked':kind==='publicReaderLong'?'remoteLongTitle':'remoteReader',defaults,module,width,height,profile,project);
+  Object.assign(result.data,{remotePublic:kind!=='publicRevoked',remoteReportable:kind!=='publicRevoked'});if(process.env.BIRD_LAYOUT_STAGE_METRICS&&result.document&&result.data.pages){const metrics=JSON.parse(readFileSync(process.env.BIRD_LAYOUT_STAGE_METRICS,'utf8'))[metricKind+'|'+width+'|'+height];if(metrics){const p=project(result.path,result.data,width,height,'resize');Object.assign(p.data,{stageWidth:metrics.width,stageHeight:metrics.height});p._document=result.document;p._pages=module('services/journal-book').journalPages(result.document);p._bookId='received-controlled-online';p._active=false;p.project(false);result.data=p.data;}}return result;
+ }
+ const ready=kind==='publicReady',result=delivery067Fixture(ready?'networkReady':kind==='publicOlder'?'networkOlder':kind==='publicEmpty'?'networkEmpty':'networkOwned',defaults,module,width,height,profile,project),state=kind==='publicPending'||kind==='publicPressed'?'pending':kind==='publicRejected'||kind==='publicOwnedLong'?'rejected':'approved';
+ Object.assign(result.data,{supportsPublic:kind!=='publicOlder',mode:ready?'publish':['publicBooks','publicEmpty','publicOlder','publicBusy'].includes(kind)?'public':'owned'});
+ const meta={id:'book_'+'a'.repeat(32),title:'荷清园，沿着水岸慢慢走',owned:result.data.mode!=='public',available:true,pages:8,ownerName:'林间拾羽',dateLabel:'2026-12-05 10:13',public:state==='approved',publication:{status:state,revision:'bookreview_'+'b'.repeat(32),submitted:'2026-12-05T02:13Z',reason:state==='rejected'?'请移除书页中能够识别个人的联系方式与拍摄地点，再重新提交。':''}};
+ Object.assign(meta,module('journal/services/public-books').publicBookState(meta));
+ result.data.rows=['publicEmpty','publicOlder','publicBusy'].includes(kind)?[]:kind==='publicOwnedLong'?Array.from({length:20},(_,i)=>({...meta,id:meta.id+i,title:'沿着水岸慢慢走：清晨与傍晚的八页发现和观察手帐 · '+(i+1),publicReason:meta.publicReason.repeat(4)})):[meta];
+ if(ready)result.data.ready=meta;if(kind==='publicBusy')Object.assign(result.data,{loading:true,notice:''});
+ return result;
+}

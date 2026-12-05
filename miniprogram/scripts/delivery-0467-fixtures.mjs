@@ -9,7 +9,7 @@ export function delivery067Fixture(kind,defaults,module,width,height,profile,pro
  if(kind.startsWith('network')){
   const path='journal/network/index',publish=['networkPublish','networkExportAllowed','networkBusy','networkReady'].includes(kind),p=project(path,{...defaults(path),mode:publish?'publish':kind==='networkOwned'?'owned':'collected',available:true,documentTitle:title,documentPages:2,title:publish?'共享整本手帐':'在线整本手帐'},width,height,'resize');
   const row={id,title,available:true,owned:kind==='networkOwned',pages:2,ownerName:'林间拾羽',dateLabel:'2026-12-05 10:13'};
-  if(publish){p.data.allowExport=kind==='networkExportAllowed';if(kind==='networkBusy')Object.assign(p.data,{busy:true,progress:63,status:'正在上传 5 / 8 段'});if(kind==='networkReady')Object.assign(p.data,{ready:row,notice:'在线版本已就绪；选择鸟友并确认发送后才授予访问。'});}
+  if(publish){p.data.allowExport=kind==='networkExportAllowed';if(kind==='networkBusy')Object.assign(p.data,{busy:true,uploading:true,progress:63,status:'正在上传 5 / 8 段'});if(kind==='networkReady')Object.assign(p.data,{ready:row,notice:'在线版本已就绪；选择鸟友并确认发送后才授予访问。'});}
   else if(kind==='networkOlder')Object.assign(p.data,{available:false,error:'当前服务尚未提供在线整本共享；仍可使用「整本文件」发送与收录。'});
   else if(kind==='networkError')p.data.error='网络暂未连接，收录列表尚未读取。请稍后重试，已有文件仍保留。';
   else if(kind==='networkUnavailable')p.data.rows=[{id,title:'共享手帐已不可访问',available:false,collected:true,dateLabel:''}];

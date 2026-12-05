@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {assertRuntimeSyntax} from './runtime-syntax.mjs';
 import {assertWxmlSyntax} from './wxml-syntax.mjs';
 import {assertNativeWxss} from './native-wxss.mjs';
+import {checkPackageBoundaries} from './package-boundaries.mjs';
 import {verifyJournalFontAssets} from './journal-font-assets.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -22,6 +23,8 @@ for(const entry of app.tabBar.list){
   for(const key of ['iconPath','selectedIconPath'])assert(existsSync(resolve(root,'miniprogram',entry[key])),'Missing tab asset: '+entry[key]);
 }
 for(const path of files(resolve(root,'miniprogram')).filter(path=>path.endsWith('.ts')))assert(!/wx\s*\.\s*(?:showModal|showActionSheet)\s*\(/.test(readFileSync(path,'utf8')),'Use the shared themed app dialog: '+relative(root,path));
+const runtimeRoot=resolve(root,'miniprogram');
+checkPackageBoundaries(files(runtimeRoot).map(path=>relative(runtimeRoot,path).replace(/\\/g,'/')),path=>readFileSync(resolve(runtimeRoot,path),'utf8'),(app.subpackages||app.subPackages||[]).map(group=>group.root));
 const subpages=(app.subpackages||app.subPackages||[]).flatMap(group=>group.pages.map(page=>group.root+'/'+page));
 const templates=files(resolve(root,'miniprogram')).filter(path=>path.endsWith('.wxml')).map(path=>relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/').slice(0,-5));
 for(const route of new Set([...app.pages,...subpages,...templates])){
@@ -61,4 +64,4 @@ if(existsSync(resolve(root,'project.config.json'))){
   const local=json('project.config.json');assert(local.miniprogramRoot==='miniprogram/','Local config points at a different root.');
   assert(existsSync(resolve(root,local.miniprogramRoot,'app.json')),'Local config cannot resolve app.json.');
 }
-process.stdout.write('PASS: routes, config, assets, handlers, strict WXML attributes/expressions/tag balance native component class selectors and service boundaries. DevTools compilation still required.\n');
+process.stdout.write('PASS: routes, config, assets, handlers, strict WXML attributes/expressions/tag balance native component class selectors, package resources and service boundaries. DevTools compilation still required.\n');

@@ -229,7 +229,7 @@ Page({
     if(view==='identify'){this.identify();return;}
     if(view==='activity'){hub('inbox');return;}
     if(view==='journal'){wx.switchTab({url:'/pages/journal/index'});return;}
-    if(view==='tripHistory'){navigate({url:'/field/trip/index?history=1'});return;}
+    if(view==='tripHistory'){navigate({url:'/travel/trip/index?history=1'});return;}
     const item=this.data.menu.find(m=>m.id===view),destinations:Record<string,string>={library:'library',friends:'friends',account:'account',groups:'groups',chat:'inbox',badges:'growth',saved:'bookmarks',cloud:'observations',publications:'mine'};
     if(destinations[view]){hub(destinations[view]);return;}if(!item)return;
     this._homeScroll=this._scrollTop;this._filteredIds=null;

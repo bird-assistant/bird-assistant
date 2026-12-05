@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS journal_book_grants(book TEXT NOT NULL,message TEXT N
 CREATE INDEX IF NOT EXISTS journal_book_message ON journal_book_grants(message);
 CREATE TABLE IF NOT EXISTS journal_book_collection(owner TEXT NOT NULL,book TEXT NOT NULL,
  created TEXT NOT NULL,PRIMARY KEY(owner,book));
+CREATE TABLE IF NOT EXISTS journal_book_publications(book TEXT PRIMARY KEY,status TEXT NOT NULL,
+ revision TEXT NOT NULL,submitted TEXT NOT NULL,reviewed TEXT NOT NULL,reason TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS journal_book_public_status ON journal_book_publications(status,submitted,book);
 """
 
 
@@ -75,6 +78,10 @@ def readable(db, book, owner):
         return row
     if blocked(db, row["owner"], owner):
         raise missing()
+    if db.execute(
+        "SELECT 1 FROM journal_book_publications WHERE book=? AND status='approved'", (book,)
+    ).fetchone():
+        return row
     grant = db.execute(
         "SELECT 1 FROM journal_book_grants g JOIN messages m ON m.id=g.message "
         "WHERE g.book=? AND m.sender=? AND m.recipient=? AND NOT EXISTS "
@@ -97,6 +104,10 @@ def readable(db, book, owner):
 
 def summary(db, row, owner):
     details = json.loads(row["metadata"])
+    publication = db.execute(
+        "SELECT status,revision,submitted,reviewed,reason FROM journal_book_publications WHERE book=?",
+        (row["id"],),
+    ).fetchone()
     return {
         **details,
         "id": row["id"],
@@ -119,6 +130,12 @@ def summary(db, row, owner):
             ).fetchone()
         ),
         "available": row["state"] == "ready",
+        "public": bool(publication and publication["status"] == "approved" and row["state"] == "ready"),
+        **(
+            {"publication": dict(publication) if publication else {"status": "private"}}
+            if row["owner"] == owner
+            else {}
+        ),
     }
 
 

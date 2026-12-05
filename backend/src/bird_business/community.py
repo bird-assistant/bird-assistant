@@ -333,6 +333,21 @@ def upload(file: UploadFile, database: DB, owner: Member):
     return {"id": photo, "camera": camera}
 
 
+@router.get(ROOT + "/media/{photo}")
+def owner_photo(photo: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        jpeg = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", photo, owner)[0]
+    return Response(
+        jpeg,
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Vary": "Authorization",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @router.post("/api/v2/observations", status_code=201)
 @router.put("/api/v2/observations/by-reference/{reference}")
 def save_sighting(body: Sighting, database: DB, owner: Member, reference: str | None = None):
@@ -404,7 +419,9 @@ def private_photo(record: str, database: DB, owner: Member):
 
 
 @router.get(ROOT + "/capabilities")
-def publication_capabilities():
+def publication_capabilities(request: Request):
+    from bird_business.post_clips import enabled
+
     return {
         **CHAT_FEATURES,
         "mapSelectedLocation": 1,
@@ -415,9 +432,17 @@ def publication_capabilities():
         "groupRename": 1,
         "replyMedia": 1,
         "postGallery": 1,
+        "postClips": int(enabled(request.app.state.settings)),
+        "bookPosts": 1,
         "maxImages": MAX_POST_IMAGES,
         "maxJournals": MAX_POST_JOURNALS,
     }
+
+
+def clip_features(request):
+    from bird_business.post_clips import enabled
+
+    return {"postClips": enabled(request.app.state.settings)}
 
 
 def gallery_metadata(image):
@@ -425,7 +450,11 @@ def gallery_metadata(image):
 
 
 @router.post(ROOT + "/previews")
-def preview(body: Preview, database: DB, owner: Member):
+def preview(body: Preview, request: Request, database: DB, owner: Member):
+    if body.clip:
+        from bird_business.post_clips import require_enabled
+
+        require_enabled(request.app.state.settings)
     with database.transaction() as db:
         sighting = (
             json.loads(
@@ -510,6 +539,14 @@ def preview(body: Preview, database: DB, owner: Member):
             }
             for channel in body.channels
         }
+        if body.clip:
+            from bird_business.post_clips import bind as bind_clip
+
+            displays["post"]["clip"] = bind_clip(db, body.clip, owner)
+        if body.book:
+            from bird_business.book_discussions import bind
+
+            displays["post"]["book"] = bind(db, body.book, owner)
         if body.identification_help:
             displays["post"]["identificationHelp"] = True
         if body.species_tags:
@@ -525,14 +562,49 @@ def preview(body: Preview, database: DB, owner: Member):
         )
         if gallery:
             displays["post"]["gallery"] = [gallery_metadata(image) for image in gallery]
+        if body.book:
+            from bird_business.book_discussions import card
+
+            displays["post"]["book"] = card(db, displays["post"]["book"], owner)
         return {
             "id": preview_id,
             "display": {key: {**val, "media": bool(val["media"])} for key, val in displays.items()},
+            **({"photoIds": [image["media"] for image in gallery]} if body.clip and gallery else {}),
         }
 
 
+@router.get(ROOT + "/previews/{record}/submission")
+def preview_submission(record: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        item = one(db, "SELECT * FROM previews WHERE id=? AND owner=?", record, owner)
+        existing = db.execute(
+            "SELECT id,channel,status FROM publications WHERE preview=?", (record,)
+        ).fetchall()
+        if existing:
+            return {"phase": "submitted", "items": [dict(row) for row in existing]}
+        if datetime.now(UTC) - datetime.fromisoformat(item["created"]) > timedelta(minutes=30):
+            return {"phase": "expired", "items": []}
+        reference = json.loads(item["payload"]).get("post", {}).get("book")
+        if reference:
+            from bird_business.book_discussions import recheck
+
+            try:
+                recheck(db, reference, owner)
+            except ServiceError:
+                return {"phase": "unavailable", "items": []}
+        clip = json.loads(item["payload"]).get("post", {}).get("clip")
+        if clip:
+            from bird_business.post_clips import recheck as check_clip
+
+            try:
+                check_clip(db, clip, owner)
+            except ServiceError:
+                return {"phase": "unavailable", "items": []}
+        return {"phase": "ready", "items": []}
+
+
 @router.post(ROOT + "/publications", status_code=201)
-def publish(body: Submit, database: DB, owner: Member):
+def publish(body: Submit, request: Request, database: DB, owner: Member):
     with database.transaction() as db:
         item = one(db, "SELECT * FROM previews WHERE id=? AND owner=?", body.preview, owner)
         existing = db.execute(
@@ -544,6 +616,16 @@ def publish(body: Submit, database: DB, owner: Member):
             raise conflict()
         result = []
         for channel, display in json.loads(item["payload"]).items():
+            if display.get("clip"):
+                from bird_business.post_clips import recheck as check_clip
+                from bird_business.post_clips import require_enabled
+
+                require_enabled(request.app.state.settings)
+                check_clip(db, display["clip"], owner)
+            if display.get("book"):
+                from bird_business.book_discussions import recheck
+
+                recheck(db, display["book"], owner)
             record = uid(channel)
             tags = display.pop("speciesTags", [])
             point = display.get("displayLocation") or {}
@@ -577,6 +659,14 @@ def publish(body: Submit, database: DB, owner: Member):
 def public(row: sqlite3.Row) -> dict:
     info = json.loads(row["display"])
     media = info.pop("media", None)
+    if "clip" in info:
+        from bird_business.post_clips import public_metadata
+
+        info["clip"] = public_metadata(info["clip"], row["id"])
+    if "book" in info:
+        from bird_business.book_discussions import unavailable
+
+        info["book"] = unavailable(info["book"])
     if info.get("gallery"):
         info["gallery"] = [
             {**gallery_metadata(image), "image": f"{ROOT}/publications/{row['id']}/photos/{index}"}
@@ -705,6 +795,11 @@ def discussion_post(db, row, viewer):
                 (row["id"],),
             )
         ]
+    reference = json.loads(row["display"]).get("book")
+    if reference:
+        from bird_business.book_discussions import card
+
+        item["book"] = card(db, reference, viewer)
     if item.get("identificationHelp"):
         item["poll"] = poll_summary(db, row, viewer)
     return item
@@ -777,6 +872,7 @@ def detail(
 
 @router.get(ROOT + "/posts")
 def feed(
+    request: Request,
     database: DB,
     owner: Annotated[str | None, Depends(public_reader)],
     species: str = "",
@@ -799,7 +895,7 @@ def feed(
             "items": items,
             "total": total,
             "hasMore": offset + len(items) < total,
-            "features": {"threadedReplies": True, "replyMedia": True},
+            "features": {"threadedReplies": True, "replyMedia": True, **clip_features(request)},
         }
 
 
@@ -815,9 +911,10 @@ def external(database: DB, limit: Limit = 60, offset: Annotated[int, Query(ge=0)
 
 
 @router.get(ROOT + "/mine")
-def mine(database: DB, owner: Member):
+def mine(request: Request, database: DB, owner: Member):
     with database.transaction() as db:
         return {
+            "features": clip_features(request),
             "items": [
                 {**discussion_post(db, row, owner), "ownedSighting": row["sighting"], "reason": row["reason"]}
                 for row in db.execute(
@@ -826,7 +923,7 @@ def mine(database: DB, owner: Member):
                     "ORDER BY p.created DESC LIMIT 100",
                     (owner,),
                 )
-            ]
+            ],
         }
 
 
@@ -1119,6 +1216,7 @@ def react(record: str, kind: Literal["like", "bookmark"], request: Request, data
 
 @router.get(ROOT + "/bookmarks")
 def bookmarks(
+    request: Request,
     database: DB,
     owner: Member,
     limit: int = Query(default=100, ge=1, le=100),
@@ -1137,6 +1235,7 @@ def bookmarks(
             (owner, limit, offset),
         ).fetchall()
         return {
+            "features": clip_features(request),
             "items": [discussion_post(db, row, owner) for row in rows],
             "pagination": 1,
             "total": total,
@@ -1376,6 +1475,18 @@ def decide_publication(db, record, status, staff, *, pending_only=False):
         (pending_only or status == "approved") and row["status"] != "pending"
     ):
         raise conflict()
+    if table == "publications" and status == "approved":
+        source = one(db, "SELECT owner,display FROM publications WHERE id=?", record)
+        clip = json.loads(source["display"]).get("clip")
+        if clip:
+            from bird_business.post_clips import recheck as check_clip
+
+            check_clip(db, clip, source["owner"])
+        reference = json.loads(source["display"]).get("book")
+        if reference:
+            from bird_business.book_discussions import recheck
+
+            recheck(db, reference, source["owner"])
     db.execute(f"UPDATE {table} SET status=? WHERE id=?", (status, record))
     log_decision(db, record, status, staff)
     return {"id": record, "status": status}

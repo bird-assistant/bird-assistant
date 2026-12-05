@@ -1,4 +1,4 @@
-import {api,sessionRevision} from '../../services/community';
+import {api,sessionRevision} from './community';
 export type AdministrativeLabel={label:string;district:string;precision:'province'|'city'|'district';source:string;retrievedAt:string};
 const pending=new Map<string,Promise<AdministrativeLabel|null>>(),cache=new Map<string,{until:number;value:AdministrativeLabel|null}>();
 export function checkedPlaceLabel(value:any):AdministrativeLabel|null{

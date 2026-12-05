@@ -1,0 +1,20 @@
+{
+  "version": "0.4.74",
+  "variant": "team",
+  "actualLocalMixedPreview": true,
+  "orderedSanitizedPhotoCount": 3,
+  "ownerProcessedBytes": true,
+  "originalCount": 4,
+  "originalByteEquality": true,
+  "originalSHA256": [
+    "56d4af65701c26df20bd4021eda95b6e830348ce3a746086079fe89285548dc9",
+    "c3f894d8aaa52780e7fa9ee21a5ffbdf446c94d76d00a0ef7c36e40a999724f2",
+    "cc911ae03f229be0e9f05a876602c290582dc8f8c9a6b454f0eccec58d182c08",
+    "07c35b38a69962ce45523decd5a538e624d2ea24d7adb34982b42ba084ab20c3"
+  ],
+  "portableVersion": 2,
+  "noImportedSubmissionOrGrant": true,
+  "adminCookieMixedReview": true,
+  "codecTools": "Actual local FFmpeg/FFprobe",
+  "boundary": "Real local TestClient/codec data → compiled client with controlled wx filesystem/transport; no actual phone picker/codec/share, hosted activation or native layout acceptance"
+}

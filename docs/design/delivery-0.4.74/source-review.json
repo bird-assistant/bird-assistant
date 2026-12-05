@@ -1,0 +1,38 @@
+{
+  "version": "0.4.74",
+  "variant": "team",
+  "sourceSHA256": {
+    "miniprogram/services/build.ts": "39b39cb25aa105aec90d3f05c2eb69e7f1dea3d131448314b4030f5dd3d03525",
+    "miniprogram/field/services/post-clips.ts": "68cab51bcb79cddc0da11e05e29f23f0c07685234783a64f9b8074b96eee584c",
+    "miniprogram/field/services/post-photos.ts": "f2182f3c94a42f57a51bdf3e726245792b9855944dd967bf4259c9591783a86d",
+    "miniprogram/field/services/clip-draft-transfer.ts": "8460bd0143d3f3914a864173fae70212542130ce6c9ecfffafd4eb094f9c6528",
+    "miniprogram/field/post-clip/index.ts": "52b54b2a1ace2aa9fb3344fd6fb8aabb57638d4938beaa5dc3ecdba95b42de75",
+    "miniprogram/field/post-clip/index.wxml": "b7ac4281d3dc1ba5bf0474ad3243a17d23505db21d8c74da29ce7e13eea9b9d0",
+    "miniprogram/field/post-clip/index.wxss": "aa95814da2be5074052ad49870e35ca1c6791afb8f1daee63e618c312f7316e8",
+    "package.json": "d14f4b6be812c7e0d17a93e4b6a526f1549a7d3b927fb30f9a61e3dd218eb1dc",
+    "package-lock.json": "ffd1e1e64fc0ad1a8b809e398f3917bc51f8486551613acda89ca41fa76e0fd2",
+    "scripts/delivery-0474-fixtures.mjs": "f70c2d81842f0ecb659f653142b9d12c415af930aef598b6e2917fe0e3f75b17",
+    "scripts/review-delivery-0474.mjs": "c6519669b40df43f415351ba4a2ed3321ea5a82db704ca3da5de188e6d385c9f",
+    "scripts/review-phone-layouts.mjs": "b6cee40808d69b6f261726a5f22fb743828e62605f31f194cc05c398f54833f8",
+    "tests/delivery-0474.test.cjs": "31ae8f85b0100d76f43a22af3be18fa0467d60a1f5456570490bff016aeeb912"
+  },
+  "backendSHA256": {
+    "src/bird_business/community.py": "431a67ea25d295b703e89a379d61f929fe371f00d77a2d61ca3e3eab75b0bd5b",
+    "src/bird_business/community_models.py": "b065ed39b6e4faa2b25132e3dc27b0ea0db44baa1495b150302c94159ebbd421",
+    "src/bird_business/post_clips.py": "a8fb0d4cbe7511472e4245aad080ad7be0ccbdb9860e0cb19a2d3c1ca1e7119c",
+    "src/bird_business/admin_web/console.js": "8465527a98d78abb0d01474b9574ae8d16f2629f1f0c14aacc346136a9149322",
+    "tests/test_mixed_post_clips.py": "4e2416bb4f555ba95e701e16a4ff5dc06d961ac971774fe03dc0245c568e7941",
+    "scripts/review_post_clips.mjs": "a8f19454138e87f1debee3b2c0394e6dee86a951d6309e77252a49912b5c455f"
+  },
+  "tests": 1198,
+  "newClientTests": 35,
+  "backend": {
+    "passed": 705,
+    "skipped": 53,
+    "coverage": 88.1,
+    "newCases": 6,
+    "ruff": "strict lint/format pass"
+  },
+  "review": "Runtime sources passed full tests/native compilers before the full matrices. Later edits only corrected fixtures/review diagnostics. Six states were rerendered on all seven profiles/both themes and replace existing entries once.",
+  "artwork": "Only existing approved raster assets. Fixtures include existing bird artwork and a controlled 9.6-second solid-color MP4; no real recording/recognition claim."
+}

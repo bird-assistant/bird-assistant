@@ -11,8 +11,6 @@
 .finder-close{flex:none;width:30px;height:30px;padding:0;border-radius:50%;font-size:23px;color:var(--ui-accent,#285b49)}
 .finder-filter{height:30px;background:transparent;border:1px solid var(--ui-line,#dce5d7);padding:4px 10px}
 .finder-filter-active{background:var(--ui-soft,#edf3e9)}
-.finder-chevron{width:6px;height:6px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0}
-.finder-chevron-open{transform:rotate(225deg);margin:3px 2px 0 0}
 .finder-modes{margin-top:8px;justify-content:flex-start}
 .finder-mode{flex:none}
 .finder-origin{margin-left:auto;max-width:48%;height:30px;padding:4px 7px;background:transparent;border:1px solid var(--ui-line,#dce5d7)}
@@ -44,11 +42,6 @@
 .finder-selected{background:var(--ui-soft,#edf3e9)}
 .finder-footnote{flex:none;margin-top:6px;font-size:9px}
 .finder-note{padding:7px 0;color:var(--ui-warning,#995644)}
-.finder-ai-summary{display:block;font-size:12px;line-height:1.8;margin:8px 0}
-.finder-advice{padding:10px 0;border-top:1px solid var(--ui-line,#e1e8dd)}
-.finder-ai-place{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;color:var(--ui-accent,#285b49);font-size:13px;font-weight:600;text-align:left}
-.finder-ai-detail{display:block;font-size:11px;line-height:1.8;margin-top:5px}
-.finder-source{display:block;margin:5px 0 0;padding:4px 0;min-height:24px;border:0;background:transparent;text-align:left;color:var(--ui-accent,#285b49);font-size:10px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
 @media(max-height:430px){.finder-top{position:absolute;top:10px;left:10px;width:44%;padding:9px}.finder-bottom{position:absolute;right:10px;top:10px;bottom:34px;width:48%;max-height:none;padding:9px}.finder-distance-note{display:none}.finder-title{font-size:15px}.finder-mode{font-size:10px;padding:4px}.finder-origin{max-width:35%;padding:4px}.finder-location-icon{display:none}.finder-filter{padding:4px 7px}.finder-filter-body{left:8px;right:8px;top:44px}.finder-results{max-height:none!important}.finder-footnote{font-size:8px}}
 @media(max-height:430px){.finder-top{max-height:calc(var(--finder-height,196px) - 20px);overflow-y:auto}.finder-filter-body{position:relative;top:auto;left:auto;right:auto;margin-top:8px;max-height:none}}
 

@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const model=require('../.test-build/field/services/occurrence-map.js');
-const watches=require('../.test-build/field/services/nearby-watch.js');
+const watches=require('../.test-build/services/nearby-watch.js');
 const community=require('../.test-build/services/community.js');
 const place=(id,lat,lon,n=2,km=4)=>({id,placeName:id,displayLocation:{latitude:lat,longitude:lon},records:n,km,latest:'2026-12-01'});
 const row=(id,places,error='')=>({id,name:id,places,error,limited:false});

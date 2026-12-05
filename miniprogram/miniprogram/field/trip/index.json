@@ -1,12 +1,1 @@
-{
-  "navigationStyle": "custom",
-  "navigationBarTitleText": "观鸟出行顾问",
-  "usingComponents": {
-    "choice-sheet": "/components/choice-sheet/index",
-    "date-calendar": "/components/date-calendar/index",
-    "app-header": "/components/app-header/index",
-    "species-search": "/components/species-search/index",
-    "art-icon": "/components/art-icon/index"
-  },
-  "navigationBarBackgroundColor": "#ffffff"
-}
+{"usingComponents":{"app-header":"/components/app-header/index"}}

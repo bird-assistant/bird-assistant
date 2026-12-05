@@ -1,0 +1,27 @@
+{
+  "version": "0.4.72",
+  "variant": "team",
+  "kind": "Actual local FastAPI TestClient + system FFmpeg normalized bytes -> compiled TypeScript validators/download adapter",
+  "capabilities": true,
+  "uploadReceipt": true,
+  "publicMetadata": true,
+  "typedDownload": true,
+  "exactNormalizedBytes": true,
+  "nativeTempRemoved": true,
+  "adminCookieReview": true,
+  "bytes": 1183,
+  "duration": 1,
+  "boundary": "Controlled local service and mocked wx filesystem/transport, not hosted configuration or WeChat codec/delivery acceptance",
+  "limits": {
+    "perPost": 1,
+    "videoSeconds": 10,
+    "audioSeconds": 60,
+    "inputBytes": 16777216,
+    "outputBytes": 8388608,
+    "ownerBytes": 67108864,
+    "newPerHour": 10,
+    "parallelNormalizationsPerProcess": 2
+  },
+  "serverCodecVerification": "Real local FFmpeg audio/video/poster/metadata-removal/overlong rejection; explicit runtime encoders readiness guard",
+  "externalSave": "No real WeChat external transfer/codec acceptance; stable audio export source retained."
+}

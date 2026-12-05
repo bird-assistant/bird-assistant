@@ -201,8 +201,8 @@ Component({
         const point=departurePoint(center);
         if(!point)throw new Error('invalid map centre');
         const {latitude,longitude}=point;
-        navigate({url:`/field/trip/index?lat=${latitude}&lon=${longitude}&species=${encodeURIComponent(this.data.species)}&label=${encodeURIComponent(this.data.speciesLabel)}&place=${encodeURIComponent(this.data.focusLabel||'')}`});
-      }catch{if(this.data._visible&&token===this.data._tripSeq)navigate({url:'/field/trip/index'});}finally{clearTimeout(deadline);}
+        navigate({url:`/travel/trip/index?lat=${latitude}&lon=${longitude}&species=${encodeURIComponent(this.data.species)}&label=${encodeURIComponent(this.data.speciesLabel)}&place=${encodeURIComponent(this.data.focusLabel||'')}`});
+      }catch{if(this.data._visible&&token===this.data._tripSeq)navigate({url:'/travel/trip/index'});}finally{clearTimeout(deadline);}
     },
     load(){if(this.data.finderOpen)return Promise.resolve();
       previews.get(this)?.close();

@@ -29,21 +29,21 @@ test('photo flips keep dimensions, advance in one direction, and scrolling does 
  p.touchStart({touches:[{clientX:10,clientY:10}]});p.touchMove({touches:[{clientX:10,clientY:35}]});p.tapCard();assert.equal(p.data.rotation,1080);
 });
 test('nearby watch is bounded, deduplicated, removable and filters actual distances only',()=>{
- const w=require('../.test-build/field/services/nearby-watch.js');for(const bird of w.nearbyWatch())w.unwatchNearby(bird.id);
+ const w=require('../.test-build/services/nearby-watch.js');for(const bird of w.nearbyWatch())w.unwatchNearby(bird.id);
  for(let i=0;i<7;i++)w.watchNearby({id:String(i),name:'bird'+i});assert.equal(w.nearbyWatch().length,5);w.watchNearby({id:'6',name:'bird6'});assert.equal(w.nearbyWatch().length,5);w.unwatchNearby('4');assert.equal(w.nearbyWatch().length,4);
  assert.deepEqual(w.nearbyEvidence([{id:'a',km:29,latest:'2024-02-18'},{id:'b',km:31},{id:'c',km:null}],30).map(p=>p.id),['a']);
  assert.deepEqual([5,9,16,17,19,0].map(w.departureScene),['dawn','day','day','dusk','night','night']);
  for(const bird of w.nearbyWatch())w.unwatchNearby(bird.id);
 });
 test('late nearby results cannot overwrite a changed origin or range, including errors',async t=>{
- environment();const c=require('../.test-build/services/community.js'),pending=[];t.mock.method(c,'api',()=>new Promise((resolve,reject)=>pending.push({resolve,reject})));const {p}=host('field/trip');p.data.point={latitude:40,longitude:116};p.data.watchBirds=[{id:'swan',name:'黑天鹅'}];
+ environment();const c=require('../.test-build/services/community.js'),pending=[];t.mock.method(c,'api',()=>new Promise((resolve,reject)=>pending.push({resolve,reject})));const {p}=host('travel/trip');p.data.point={latitude:40,longitude:116};p.data.watchBirds=[{id:'swan',name:'黑天鹅'}];
  const first=p.loadNearby();p.data.radius=10;const second=p.loadNearby();pending[1].resolve({items:[{id:'new',km:8,latest:'2026-01-01'}]});await second;pending[0].reject(new Error('old request failed'));await first;assert.equal(p.data.evidenceRows[0].places[0].id,'new');assert.equal(p.data.evidenceRows[0].error,'');assert.equal(p.data.evidenceBusy,false);
 });
 
 test('watch chips drive the request, reset the parent and restore the targets from history',async t=>{
  environment();
  const service=require('../.test-build/services/community.js');
- const watches=require('../.test-build/field/services/nearby-watch.js');
+ const watches=require('../.test-build/services/nearby-watch.js');
  watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const requests=[];
  t.mock.method(service,'api',async(url,method,body)=>{
@@ -53,7 +53,7 @@ test('watch chips drive the request, reset the parent and restore the targets fr
    requests.push(body);
    return {turn:'turn'+requests.length,answer:'回答',start:'2026-12-02T07:00:00+08:00',end:'2026-12-02T09:00:00+08:00'};
  });
- const {p}=host('field/trip');p.onLoad({lat:'39.9',lon:'116.4'});
+ const {p}=host('travel/trip');p.onLoad({lat:'39.9',lon:'116.4'});
  await p.ask();
  const grosbeak={id:'avibase-507C9379',name:'黑尾蜡嘴雀'},swan={id:'avibase-46B54DB1',name:'黑天鹅'};
  p.addWatch({detail:grosbeak});assert.equal(p.data.answer,null);

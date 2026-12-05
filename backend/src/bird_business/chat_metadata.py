@@ -66,6 +66,13 @@ def reply_summary(db, message, owner):
     if card:
         display = json.loads(card[0])
         kind, excerpt = display["kind"], display.get("title", "分享内容")
+        if kind == "book":
+            from bird_business.book_storage import card_summary
+
+            summary = card_summary(db, display, owner)
+            if not summary["available"]:
+                return unavailable
+            excerpt = summary["title"]
         if kind in {"post", "publication"}:
             post = db.execute(
                 "SELECT display FROM publications WHERE id=? AND status='approved'", (display["id"],)

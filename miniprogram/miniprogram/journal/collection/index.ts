@@ -42,6 +42,7 @@ Page({
   }catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'整理未完成，原列表仍保留。'});}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}
  },
  imageFailed(event:WechatMiniprogram.TouchEvent){const index=this.data.items.findIndex(r=>r.key===event.currentTarget.dataset.key);if(index>=0)this.setData({['items['+index+'].cover']:''});},
- files(){nativeEffect(fail=>wx.navigateTo({url:'/journal/received/index',fail}),'received-journal-files');},
+online(){wx.navigateTo({url:'/journal/network/index'});},
+  files(){nativeEffect(fail=>wx.navigateTo({url:'/journal/received/index',fail}),'received-journal-files');},
  back(){nativeEffect(fail=>wx.navigateBack({fail}),'journal-collection-back',()=>nativeEffect(fail=>wx.switchTab({url:'/pages/journal/index',fail}),'journal-collection-home'));}
 });

@@ -54,6 +54,7 @@ function failure(status:number,body:any){
     TRIP_EXPIRED:'对话已过期，点击「新咨询」重新提问。',TRIP_IN_PROGRESS:'上次提问仍在处理，请稍后重试。',
     TRIP_QUOTA:'本小时出行咨询额度已用完，请稍后再试。',MAP_LOCATION_RESTRICTED:'地图发布需要有位置、已确认且允许公开位置的鸟种。可单独发布讨论。',
     AVATAR_CHANGED:'群头像已在别处更新，请重新打开裁切后保存。',AVATAR_SQUARE_REQUIRED:'请先把群头像裁切为正方形。',HANDLE_TAKEN:'鸟友号已被使用，请换一个。',INVALID_HANDLE:'鸟友号需为 3–24 位，以英文字母开头，只能用字母和数字，至少含一位数字。',FRIENDS_ONLY:'请先成为好友。',REGISTRATION_REQUIRED:'请先登录羽迹。',
+    BOOK_BUSY:'整本校验正忙，请稍后重试。',BOOK_IN_PROGRESS:'当前版本正在校验，请稍后刷新。',BOOK_QUOTA:'在线共享空间或本小时准备次数已达上限，请稍后重试或整理自己的共享。',BOOK_OWNER_ONLY:'只有作者可以授予新的整本访问权限。',BOOK_FORMAT:'整本文件未通过校验，本机原稿仍保留。',BOOK_CHANGED:'这次共享已结束或内容已变化，请重新准备。',BOOK_INCOMPLETE:'整本文件尚未上传完整，请重试。',BOOK_CHUNK_ORDER:'片段顺序未确认，请重新准备。',BOOK_COLLECTION_FULL:'整本收录已满，请先移出不再需要的引用。',
     UNKNOWN_BIRD_REQUIRED:'请选择未知鸟种的社区讨论帖。',SPECIES_REQUIRED:'请选择名录中的鸟种。',POLL_CLOSED:'楼主已采纳鸟种。请刷新查看结果。',
     INVALID_IMAGE:'请选择 JPEG、PNG 或 WebP 照片。',MESSAGE_UNAVAILABLE:'当前无法向该用户发送消息。'};
   return Object.assign(new Error(reasons[code]||({401:'微信登录已失效。',403:'当前账号没有此权限。',404:'内容已撤回或不可见。',409:'内容已变化，请刷新后重试。',413:'照片超过上传大小限制。',422:'请检查必填项和坐标。',429:'操作频繁，请稍后重试。'} as Record<number,string>)[status]||'业务服务连接失败，请重试。'),{statusCode:status,code:typeof code==='string'?code:'BUSINESS_REQUEST_FAILED'});
@@ -64,7 +65,7 @@ export async function api(path:string,method:Method='GET',data?:object,options:{
   if(!guest)ensureSession();
   for(const refresh of [false,true]){
     const connection=guest?{origin:businessOrigin(),header:{}}:await connectBusiness(refresh);
-    const timeout=(path==='/api/v1/map/trip-plan'||path==='/api/v1/map/find-birds')?60000:15000;
+    const timeout=(path==='/api/v1/map/trip-plan'||path==='/api/v1/map/find-birds'||/^\/api\/v1\/community\/books\/book_[0-9a-f]{32}\/complete$/.test(path))?60000:15000;
     const reply=await nativeDeadline<{statusCode:number;data:any}>((resolve,reject)=>wx.request({url:connection.origin+path,
       method,data,header:connection.header,timeout,success:resolve,fail:()=>reject(new Error('网络连接失败，请重试。'))}),timeout+2000,'网络响应超时，请重试。');
     if(reply.statusCode>=200&&reply.statusCode<300){if(method!=='GET'&&path.startsWith(community+'/account'))invalidateIdentity();return reply.data;}

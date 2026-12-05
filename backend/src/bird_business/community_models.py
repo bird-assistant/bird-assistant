@@ -128,6 +128,11 @@ class ReferenceCard(Input):
     id: Key
 
 
+class BookCard(Input):
+    kind: Literal["book"]
+    id: Key
+
+
 class LocationCard(Input):
     kind: Literal["location"]
     latitude: float = Field(ge=-90, le=90)
@@ -137,7 +142,9 @@ class LocationCard(Input):
 class Message(Input):
     body: Text
     reference: Key
-    card: Annotated[JournalCard | ReferenceCard | LocationCard, Field(discriminator="kind")] | None = None
+    card: (
+        Annotated[JournalCard | ReferenceCard | LocationCard | BookCard, Field(discriminator="kind")] | None
+    ) = None
     replyTo: Key | None = None
 
 

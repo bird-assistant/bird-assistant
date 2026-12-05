@@ -96,7 +96,7 @@ def quiz(db, owner, *, prompt=False, submission=None):
     }
 
 
-def progress(db, owner):
+def progress(db, owner, *, events=True):
     def count(sql):
         return db.execute(sql, (owner,)).fetchone()[0]
 
@@ -158,6 +158,12 @@ def progress(db, owner):
         "识鸟小达人": "累计答对五天的每日问答。",
     }
     badges = [label for label, current, goal in goals if current >= goal]
+    if events:
+        from bird_business.growth_events import dates
+
+        earned_dates = dates(db, owner)
+    else:
+        earned_dates = {}
     pinned = db.execute("SELECT labels FROM bird_badge_pins WHERE owner=?", (owner,)).fetchone()
     featured = [label for label in json.loads(pinned[0]) if label in badges] if pinned else badges[:3]
     return dict(
@@ -184,9 +190,8 @@ def progress(db, owner):
                 goal=goal,
                 pinned=label in featured,
                 description=descriptions[label],
-                # Historical unlock transitions were not stored. Never use lookup time as earned time.
-                earnedAt=None,
-                earnedAtSource="unrecorded",
+                earnedAt=earned_dates.get(label),
+                earnedAtSource="event" if earned_dates.get(label) else "unrecorded",
             )
             for label, current, goal in goals
         ],

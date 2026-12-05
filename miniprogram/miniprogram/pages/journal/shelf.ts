@@ -312,6 +312,7 @@ closePaperAction(){
   },
 closeShare(){this._shareGeneration++;this._shareSnapshot=null;const open=this.data.shareOpen,gesture=this.data.shareFromGesture;if(open)this.setData({shareOpen:false,shareFromGesture:false,sharePreview:null,shareBitmap:'',shareError:'',shareStatus:''});if(gesture||this.data.paperPhase==='hidden')this.returnPaper();syncNavigation(this);},
 sharePreviewFailed(){try{const document=this.data.doc?.id===this.data.shareId?this.data.doc:readJournals().find(item=>item.id===this.data.shareId);this.setData({shareBitmap:'',sharePreview:document?journalThumbnail(journalFirstPage(document),this.data.sharePreviewHeight||128):null});}catch{this.setData({shareBitmap:'',shareError:'预览暂不可读，手帐仍保留。请关闭后重新打开。'});}},
+shareBookOnline(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/network/index?share='+encodeURIComponent(id)});},
 shareBookFile(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/received/index?share='+encodeURIComponent(id)});},
 sharePdf(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},
 chooseShare(e:Touch){const destination=Number(e.currentTarget.dataset.destination);if(this.data.shareOpen&&[0,1,2].includes(destination))void this.shareJournalImage(this.data.shareId,destination);},

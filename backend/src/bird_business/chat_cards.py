@@ -17,7 +17,11 @@ def save_card(db, message, owner, card):
     if not card:
         return
     media = None
-    if card.kind == "journal":
+    if card.kind == "book":
+        from bird_business.book_storage import grant_message
+
+        display = grant_message(db, card.id, message, owner)
+    elif card.kind == "journal":
         media = one(db, "SELECT id FROM photos WHERE id=? AND owner=?", card.media, owner)[0]
         display = {"title": card.title}
     elif card.kind == "location":
@@ -56,6 +60,10 @@ def history_line(db, row, owner=None):
     card = db.execute("SELECT display FROM chat_cards WHERE message=?", (row["id"],)).fetchone()
     if card:
         display = json.loads(card[0])
+        if display["kind"] == "book":
+            from bird_business.book_storage import card_summary
+
+            display = card_summary(db, display, owner)
         if display["kind"] in {"post", "publication"}:
             post = db.execute(
                 "SELECT display,channel FROM publications WHERE id=? AND status='approved'", (display["id"],)

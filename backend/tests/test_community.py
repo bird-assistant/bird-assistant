@@ -1913,6 +1913,7 @@ def test_badge_rules_explain_real_progress_without_replacing_unknown_earned_date
     after = client.get(ROOT + "/me", headers=owner).json()
     first = next(row for row in after["catalog"] if row["name"] == "初次记录")
     assert first["earned"] and first["current"] == first["goal"] == 1
-    assert first["earnedAt"] is None and first["earnedAtSource"] == "unrecorded"
+    assert first["earnedAt"] and first["earnedAtSource"] == "event"
+    assert not first["earnedAt"].startswith("2026-01-02")
     cumulative = next(row for row in after["catalog"] if row["name"] == "三日不辍")
     assert "不要求连续" in cumulative["description"]

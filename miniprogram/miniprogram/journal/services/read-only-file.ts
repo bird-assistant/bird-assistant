@@ -10,7 +10,7 @@ const MAGIC='BIRDRO01',CHUNK=256*1024,MAX_MEDIA=32*1024*1024,MAX_META=1024*1024,
 type Media={id:string;size:number;extension:string};
 type Manifest={kind:'bird-assistant-readonly-journal';version:1|2;created:string;author:string;document:JournalDocument;media:Media[]};
 export type ReadOnlyBook={id:string;title:string;author:string;created:string;pages:number;bytes:number;archived:boolean;receivedAt?:string};
-type Work={current?:()=>boolean;progress?:(text:string)=>void};
+type Work={current?:()=>boolean;progress?:(text:string)=>void;beforeCommit?:()=>Promise<void>};
 const directory=()=>protectedDirectory()+'/received-books-v1';
 const token=(id:string)=>'bird-readonly:'+id;
 const goodId=(id:string)=>/^received-[a-z0-9-]{1,100}$/.test(id);
@@ -81,7 +81,7 @@ export async function exportReadOnlyJournal(source:JournalDocument,author:string
  const dir=protectedDirectory()+'/readonly-exports',id='journal-'+uid(),pending=dir+'/'+id+'.pending',path=dir+'/'+id+'.birdjournal';folder(f,dir);
  try{f.writeFileSync(pending,MAGIC,'utf8');f.appendFileSync(pending,u32(length));f.appendFileSync(pending,text,'utf8');f.appendFileSync(pending,u32(checksum(new Uint8Array(exact(f,pending,12,length)))));
   let i=0;for(const entry of sources){const src=entry[0],e=entry[1];let hash=2166136261;work.progress?.('正在打包素材原件 '+(++i)+' / '+sources.size);for(let position=0;position<e.size;position+=CHUNK){running(work);const b=exact(f,src,position,Math.min(CHUNK,e.size-position));hash=checksum(new Uint8Array(b),hash);f.appendFileSync(pending,b);await tick();}if(size(f,src)!==e.size)throw Error('原照片在打包时发生变化，请重新生成。');f.appendFileSync(pending,u32(hash));}
-  await frames(pending,work);running(work);f.renameSync(pending,path);return {path,...inspectReadOnlyJournal(path)};
+  await frames(pending,work);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);return {path,...inspectReadOnlyJournal(path)};
  }catch(error){remove(f,pending);throw error;}
 }
 type Summary=Omit<ReadOnlyBook,'id'|'archived'>;
@@ -98,13 +98,20 @@ async function sameFile(f:WechatMiniprogram.FileSystemManager,a:string,b:string,
 }
 export async function importReadOnlyJournal(source:string,work:Work={}){
  running(work);const info=inspect(source),f=info.f,state=readOnlyJournals();for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory(),id='received-'+uid(),pending=dir+'/'+id+'.pending',path=pathFor(id);folder(f,dir);
- try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);await frames(pending,work);running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);return {id,...received,archived:false};}catch(error){remove(f,pending);throw error;}
+ try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);await frames(pending,work);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);return {id,...received,archived:false};}catch(error){remove(f,pending);throw error;}
 }
 export async function openReadOnlyJournal(id:string,archived=false,work:Work={}){
  const path=pathFor(id,archived),f=fs(),cache=directory()+'/views/view-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;try{result=await frames(path,work,undefined,cache);}catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
  rememberSummary(id,{title:result.m.document.title,author:result.m.author,created:result.m.created,pages:journalPages(result.m.document).length,bytes:result.total});
  for(const image of journalMedia(result.m.document))image.src=result.mapping.get(image.src)!;
  return {document:result.m.document,author:result.m.author,release(){for(const p of result.staged)remove(f,p);try{f.rmdirSync(cache);}catch{}}};
+}
+/** Online reads extract into a disposable view; no durable received-file copy is created. */
+export async function openTransientReadOnlyJournal(path:string,work:Work={}){
+ const f=fs(),cache=directory()+'/views/online-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;
+ try{result=await frames(path,work,undefined,cache);}catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
+ for(const media of journalMedia(result.m.document))media.src=result.mapping.get(media.src)!;
+ return {document:result.m.document,author:result.m.author,release(){for(const file of result.staged)remove(f,file);try{f.rmdirSync(cache);}catch{}}};
 }
 /** Reversible organization moves only an intact file; existing copies are never overwritten. */
 export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=pathFor(id,restore),to=pathFor(id,!restore);inspect(from);const target=readOnlyJournals(!restore);if(target.items.length+target.damaged>=MAX_BOOKS||target.overflow)throw Error('目标列表已满，请先整理。');try{f.accessSync(to);throw Error('已有同名手帐，原文件未覆盖。');}catch(error){if(error instanceof Error&&error.message==='已有同名手帐，原文件未覆盖。')throw error;}folder(f,restore?directory():directory()+'/later');f.renameSync(from,to);}

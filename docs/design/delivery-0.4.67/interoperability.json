@@ -1,0 +1,19 @@
+{
+  "pages": 2,
+  "clips": 2,
+  "bytes": 433766,
+  "chunks": 2,
+  "sha256": "903ede23dcba3ef2d8c4ab175e928aae2b15d376c2f42b2ddb37f9af25e16b56",
+  "actualClientExportAccepted": true,
+  "registeredMessageGrant": true,
+  "sameAccountSecondTokenCollection": true,
+  "byteExact": true,
+  "withdrawalDeniedFurtherReads": true,
+  "originalMediaBytesExact": true,
+  "trimSettingsExact": true,
+  "offlineReceivedCopies": 0,
+  "nativeCodecPlaybackTested": false,
+  "liveServiceTested": false,
+  "clientModelTransientReopen": true,
+  "transport": "local FastAPI TestClient; actual client archive and full TypeScript reader validation"
+}

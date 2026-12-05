@@ -11,8 +11,8 @@ export function readingContents(pages:JournalPage[],coverId:string,current:numbe
  const needle=cleanText(query).slice(0,60).toLowerCase(),marked=new Set(bookmarks),rows:ContentsRow[]=[];
  for(let index=0;index<pages.length;index++){
   const page=pages[index];if(markedOnly&&!marked.has(page.id))continue;
-  const text=cleanText(page.elements.filter(e=>e.type==='text').map(e=>(e.title||'')+' '+e.text).join(' ')),match=needle?text.toLowerCase().indexOf(needle):-1;if(needle&&match<0)continue;
-  const first=page.elements.find(e=>e.type==='text'&&(e.title||e.text).trim()),title=cleanText(first?.title||first?.text.split('\n')[0]||'').slice(0,50)||(page.id===coverId?'封面':'未题名的书页'),start=Math.max(0,match-14);
+  const text=cleanText(page.elements.filter(e=>e.type==='text'||e.type==='audio'||e.type==='video').map(e=>e.type==='text'?(e.title||'')+' '+e.text:e.media?.title||'').join(' ')),match=needle?text.toLowerCase().indexOf(needle):-1;if(needle&&match<0)continue;
+  const first=page.elements.find(e=>e.type==='text'&&(e.title||e.text).trim()),clip=page.elements.find(e=>(e.type==='audio'||e.type==='video')&&e.media?.title.trim()),title=cleanText(first?.title||first?.text.split('\n')[0]||clip?.media?.title||'').slice(0,50)||(page.id===coverId?'封面':'未题名的书页'),start=Math.max(0,match-14);
   rows.push({id:page.id,index,number:String(index+1).padStart(2,'0'),title,excerpt:needle?(start?'…':'')+text.slice(start,start+90)+(text.length>start+90?'…':''):text.slice(0,90),cover:page.id===coverId,marked:marked.has(page.id),current:index===current});
  }
  const page=Math.max(0,Math.min(Math.floor(offset/8),Math.max(0,Math.ceil(rows.length/8)-1)));

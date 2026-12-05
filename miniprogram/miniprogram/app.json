@@ -32,7 +32,8 @@
         "reader/index",
         "shared/index",
         "collection/index",
-        "received/index"
+        "received/index",
+        "network/index"
       ]
     },
     {

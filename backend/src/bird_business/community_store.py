@@ -180,6 +180,7 @@ def one(db: sqlite3.Connection, sql: str, *args: object) -> sqlite3.Row:
 
 class CommunityStore:
     def __init__(self, database: Path, catalog: Path):
+        self.path = database
         self.catalog_dir = catalog.parent
         self.gallery_dir = database.parent / "guide-gallery"
         with catalog.open(encoding="utf-8-sig", newline="") as source:
@@ -189,6 +190,7 @@ class CommunityStore:
                 if row["enabled"].lower() == "true":
                     self.guide_orders[row["species_id"]] = row.get("order", "")
                     self.ebird_codes[row["species_id"]] = row.get("ebird_code", "")
+        self._growth_ready = False
         self.lock = RLock()
         self.db = sqlite3.connect(str(database), timeout=10, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
@@ -221,10 +223,22 @@ class CommunityStore:
                         ),
                     )
 
+        from bird_business.book_storage import install as install_books
+        from bird_business.growth_events import install
+
+        with self.lock, self.db:
+            install(self.db)
+            install_books(self.db)
+        self._growth_ready = True
+
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
         with self.lock, self.db:
             yield self.db
+            if self._growth_ready:
+                from bird_business.growth_events import flush
+
+                flush(self.db)
 
     def member(self, subject: str) -> str:
         with self.transaction() as db:

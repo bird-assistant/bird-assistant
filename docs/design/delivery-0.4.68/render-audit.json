@@ -10443,6 +10443,11 @@
       "folder": "pressed-review",
       "cases": 14,
       "reason": "Expanded/pressed/source/reference review and distinct trip origin; matching case keys replace prior rows."
+    },
+    {
+      "folder": "reference-review",
+      "cases": 14,
+      "reason": "Expanded/pressed/source/reference review and distinct trip origin; matching case keys replace prior rows."
     }
   ],
   "counting": "Unique theme/kind/profile keys; replacements are not additional cases."

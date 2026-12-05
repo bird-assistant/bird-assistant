@@ -130,6 +130,14 @@ function card(item,tab) {
   if (item.date) node.append(element("p","观察日期　"+item.date,"meta"));
   if (item.point) node.append(element("p",`公开区域中心　${item.point.latitude}，${item.point.longitude}`,"meta"));
   if (item.photo) appendPhotos(node, item);
+  if (item.clip && tab !== 'history') {
+    const player = document.createElement(item.clip.kind === 'video' ? 'video' : 'audio');
+    player.controls = true; player.preload = 'none';
+    player.src = '/admin/clips/' + encodeURIComponent(item.id);
+    player.setAttribute('aria-label', '审核完整音视频副本');
+    player.addEventListener('play', () => { for (const other of document.querySelectorAll('audio,video')) if (other !== player) other.pause(); });
+    node.append(element('p', (item.clip.kind === 'video' ? '视频' : '声音') + ' · ' + item.clip.duration + ' 秒；请完整查看后再审核。'), player);
+  }
   for (const reason of item.reasons || []) node.append(element("p","举报理由　" + reason));
   node.append(element("div",item.id,"record-id"));
   if (tab !== "history") {

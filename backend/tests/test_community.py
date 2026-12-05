@@ -73,6 +73,7 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
         "groupRename": 1,
         "replyMedia": 1,
         "postGallery": 1,
+        "postClips": 0,
         "bookPosts": 1,
         "maxImages": 9,
         "maxJournals": 3,

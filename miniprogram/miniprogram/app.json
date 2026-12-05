@@ -21,7 +21,8 @@
         "backup/index",
         "cloud-vault/index",
         "daily-quiz/index",
-        "capture-recovery/index"
+        "capture-recovery/index",
+        "post-clip/index"
       ]
     },
     {

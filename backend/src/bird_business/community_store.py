@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS bird_quiz(owner TEXT NOT NULL,day TEXT NOT NULL,choic
 CREATE TABLE IF NOT EXISTS bird_badge_pins(owner TEXT PRIMARY KEY,labels TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS taxa(id TEXT PRIMARY KEY, scientific TEXT, name TEXT, english TEXT, family TEXT,
  sensitive INTEGER, version TEXT);
+CREATE TABLE IF NOT EXISTS forum_clips(id TEXT PRIMARY KEY,owner TEXT NOT NULL,kind TEXT NOT NULL,
+ source_sha TEXT NOT NULL,data BLOB NOT NULL,poster BLOB,metadata TEXT NOT NULL,created TEXT NOT NULL,
+ UNIQUE(owner,source_sha,kind));
+CREATE INDEX IF NOT EXISTS forum_clip_owner ON forum_clips(owner,created);
 CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, owner TEXT NOT NULL, jpeg BLOB NOT NULL, camera TEXT,
  created TEXT NOT NULL, UNIQUE(owner,id));
 CREATE TABLE IF NOT EXISTS sightings(id TEXT PRIMARY KEY, owner TEXT NOT NULL, ref TEXT NOT NULL,

@@ -62,6 +62,8 @@ class GalleryImage(Input):
 
 
 class Preview(Input):
+    clip: Key | None = None
+    clip_consent: bool = False
     book: Key | None = None
     location_precision: Literal["approximate", "selected"] = "approximate"
     identification_help: bool = False
@@ -87,6 +89,7 @@ class Preview(Input):
             or self.sighting
             or self.external
             or self.gallery
+            or self.clip
             or self.media
             or self.share_photo
             or self.identification_help
@@ -94,6 +97,16 @@ class Preview(Input):
             raise ValueError(
                 "whole book requires an attributed standalone discussion without photo attachments"
             )
+        if self.clip and (
+            not self.clip_consent
+            or self.channels != {"post"}
+            or self.gallery
+            or self.media
+            or self.sighting
+            or self.external
+            or self.book
+        ):
+            raise ValueError("one explicitly consented clip requires a standalone discussion")
         if self.species_tags and "post" not in self.channels:
             raise ValueError("species tags require a discussion post")
         if self.gallery:

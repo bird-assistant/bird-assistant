@@ -242,3 +242,5 @@
 .forum-message-icon{flex:none;overflow:visible}.forum-chat-glyph{display:block;flex:none;width:20px;height:20px}.ui-dark .forum-chat-glyph{filter:brightness(0) invert(.9)}
 .forum-tools .new-post .write-symbol{display:flex;width:18px;height:18px;flex:none}.ui-dark .new-post{background:var(--ui-accent);color:var(--ui-accent-ink)}
 .ui-dark .new-post .write-symbol,.new-post .write-symbol{filter:none}.write-symbol::before,.write-symbol::after{display:none}
+
+.compose-clip-entry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 8px;box-sizing:border-box;border-radius:12px;font-size:13px;line-height:22px;margin-top:12px}.feed-clip-label{display:block;font-size:12px;line-height:22px;color:var(--ui-muted,#5c7163);margin:8px 0}

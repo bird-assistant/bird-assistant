@@ -134,6 +134,9 @@ def publication_row(row):
         "date": display.get("date"),
         "point": display.get("displayLocation"),
         "photo": bool(display.get("media")),
+        "clip": {k: display["clip"][k] for k in ["kind", "duration", "bytes"]}
+        if display.get("clip")
+        else None,
         "photoCount": len(display.get("gallery", [])) or int(bool(display.get("media"))),
     }
 
@@ -211,6 +214,14 @@ def photo(record: str, database: DB, index: int = 0):
         response = moderation_photo(db, record, index)
         response.headers.update(HEADERS)
         return response
+
+
+@router.get("/clips/{record}", dependencies=[Depends(authenticated)])
+def review_clip(record: str, request: Request, database: DB):
+    from bird_business.post_clips import publication_clip, reply
+
+    with database.transaction() as db:
+        return reply(publication_clip(db, record, STAFF, True), None, request)
 
 
 @router.post("/actions/{kind}/{record}", dependencies=[Depends(authorized_write)])

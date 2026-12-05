@@ -55,6 +55,9 @@ class BusinessSettings(BaseSettings):
         default="qwen3-asr-flash", pattern=r"^(?:|qwen3-asr-flash(?:-\d{4}-\d{2}-\d{2})?)$"
     )
     qwen_asr_daily_requests: int = Field(default=60, ge=1, le=1000)
+    post_clips_enabled: bool = False
+    post_clips_ffmpeg: str = ""
+    post_clips_ffprobe: str = ""
     allow_anonymous: bool = True
     cors_origins: str = ""
 

@@ -1,0 +1,98 @@
+{
+  "version": "0.4.77",
+  "variant": "team",
+  "engine": "Chromium source projection; native WeChat acceptance remains pending",
+  "checked": 238,
+  "uniqueCases": 238,
+  "failed": 0,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    }
+  ],
+  "states": [
+    "aiAreas",
+    "aiAreasFallback",
+    "aiAreasHidden",
+    "aiPlaceAdopted",
+    "aiPlaceConfirm",
+    "aiPlaceError",
+    "aiPlaceLong",
+    "aiPlaceManualConfirm",
+    "aiPlaceMatching",
+    "aiPlacePressed",
+    "aiPlaceUnmapped",
+    "aiWeather",
+    "aiWeatherMissing",
+    "birdLibrary",
+    "finderCandidate",
+    "finderUnmapped",
+    "tripCandidate"
+  ],
+  "rawAuditSHA256": "f402deb471f415a7100a44ccd218d0e40e3009db21ebd3fb1029a5d5b15e3405",
+  "gzipSHA256": "fed97dcdf9fd8aaf714b4449b25aa3a2523f0ec5ec998cb3f078ccc0148a6dd8",
+  "checks": [
+    "source geometry",
+    "native image default dimensions",
+    "artwork boxes",
+    "contrast and clipping",
+    "map/panel overlap",
+    "dialog bounds",
+    "all candidate actions fully revealable in own scroller",
+    "long name narrow and landscape",
+    "pressed controls",
+    "existing finder/trip/library regressions"
+  ],
+  "nativeAcceptance": "pending",
+  "liveProviders": false
+}

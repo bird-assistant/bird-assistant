@@ -39,6 +39,7 @@ class SearchRequest(BaseModel):
     startMinute: int = Field(default=0, ge=0, le=59)
     radius: Literal[10, 30, 50, 80]
     speciesIds: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(min_length=1, max_length=5)
+    forceRefresh: bool = Field(default=False, strict=True)
 
 
 class PlaceAdvice(BaseModel):
@@ -246,6 +247,9 @@ def capabilities(request: Request, response: Response, owner: Member):
         "sourceCitations": True,
         "habitatContext": True,
         "placeActions": True,
+        "placeLookupConfigured": bool(request.app.state.settings.tencent_map_key.get_secret_value()),
+        "candidateAreaLayer": 1,
+        "shortResultCache": 1,
         "model": request.app.state.settings.qwen_text_model,
     }
 
@@ -300,6 +304,11 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
         include_places=False,
     )
     ensure_targets(knowledge["species"])
+    if not body.forceRefresh:
+        cached = request.app.state.finder_results.get(owner, body)
+        if cached:
+            response.headers["Cache-Control"] = "private, no-store"
+            return cached
     if not SLOTS.acquire(blocking=False):
         raise ServiceError("FINDER_BUSY", "找鸟顾问正忙，请稍后重试", 429)
     try:
@@ -336,7 +345,7 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
             upstream(settings, context), candidates, origin, body.radius, set(body.speciesIds)
         )
         response.headers["Cache-Control"] = "no-store"
-        return {
+        reply = {
             "version": 1,
             **result,
             "weather": weather,
@@ -345,6 +354,9 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
             "departure": start.isoformat(),
             "generatedAt": current.isoformat(),
             "evidenceMode": "retrieved-web-sources",
+            "cached": False,
         }
+        request.app.state.finder_results.put(owner, body, reply)
+        return reply
     finally:
         SLOTS.release()

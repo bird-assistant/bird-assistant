@@ -1,0 +1,14 @@
+{
+  "version": "0.4.77",
+  "kind": "actual FastAPI controlled-provider receipts -> compiled client",
+  "liveProviders": false,
+  "checks": [
+    "authenticated source result accepted by compiled client",
+    "unmapped source is not drawn",
+    "owner cached timestamp reused",
+    "unknown hourly rain stays unknown",
+    "geocoder name receipt bound to source candidate",
+    "confirmed point produces bounded native area"
+  ],
+  "status": "passed"
+}

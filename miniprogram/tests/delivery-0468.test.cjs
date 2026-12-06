@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {environment,build,host}=require('./helpers/received-books.cjs');
-const tick=()=>new Promise(setImmediate),evidence=()=>build('services/finder-evidence');
+const tick=()=>new Promise(setImmediate),evidence=()=>({...build('services/finder-evidence'),...build('field/services/finder-evidence-view')});
 const birds=[{id:'duck',name:'鸳鸯'}],point={latitude:40,longitude:116.3};
-function answer(mapped=true){return{version:1,summary:'先核对季节与开放信息。',generatedAt:'2026-12-05T00:30:00Z',weather:{available:false},sources:[{id:'S1',title:'历史自然资料',url:'https://example.org/source',publisher:'公开机构',kindLabel:'公开网页'}],items:[{id:'advice-0',name:'北京海淀区颐和园',speciesIds:['duck'],reason:'来源记载水鸟生境，不保证当天在场。',timing:'留意结冰与天气。',uncertainty:'需要实地观察。',sourceIds:['S1'],...(mapped?{latitude:40.01,longitude:116.29,pointSource:'catalogue'}:{})}]};}
+function answer(mapped=true){return{version:1,origin:point,departure:build('services/observation-context').beijingDate()+'T08:30:00+08:00',summary:'先核对季节与开放信息。',generatedAt:'2026-12-05T00:30:00Z',weather:{available:false},sources:[{id:'S1',title:'历史自然资料',url:'https://example.org/source',publisher:'公开机构',kindLabel:'公开网页'}],items:[{id:'advice-0',name:'北京海淀区颐和园',speciesIds:['duck'],reason:'来源记载水鸟生境，不保证当天在场。',timing:'留意结冰与天气。',uncertainty:'需要实地观察。',sourceIds:['S1'],...(mapped?{latitude:40.01,longitude:116.29,pointSource:'catalogue'}:{})}]};}
 function finder(values={}){let d;global.Component=x=>d=x;const file=require.resolve('../.test-build/field/components/bird-finder/index.js');delete require.cache[file];require(file);const p={data:{...structuredClone(d.data),_active:true,origin:point,birds,time:'08:30',date:build('services/observation-context').beijingDate(),...values},events:[],setData(v){Object.assign(this.data,v);},triggerEvent(name,value){this.events.push({name,value});}};for(const [k,f]of Object.entries(d.methods))p[k]=f.bind(p);return p;}
 const action=(type,id='advice-0')=>({detail:{action:type,id}});
 

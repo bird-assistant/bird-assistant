@@ -191,7 +191,18 @@ Component({
       this.setData({finderMarkers:project(),finderCircles:circles,finderPolygons:polygons});
       if(counts.some(count=>!cache.get(count,variant)))void cache.prepare(counts,variant).then(()=>{if(this.data._visible&&this.data.finderOpen&&version===this.data._finderMarkerSeq)this.setData({finderMarkers:project()});}).catch(()=>{/* The high-contrast native count callout remains available. */});
     },
-    finderFocus(event:WechatMiniprogram.CustomEvent<{latitude:number;longitude:number}>){const point=event.detail;if(Number.isFinite(point.latitude)&&Number.isFinite(point.longitude))this.setData({latitude:point.latitude,longitude:point.longitude});},
+    finderFocus(event:WechatMiniprogram.CustomEvent<{latitude:number;longitude:number;points?:Array<{latitude:number;longitude:number}>}>){
+      const point=departurePoint(event.detail);if(!point||!this.data.finderOpen||!this.data._visible)return;
+      const token=++this.data._finderSeq,points=(event.detail.points||[]).filter(p=>departurePoint(p));this.setData(point);
+      if(points.length<2)return;const finder=this.selectComponent('#bird-finder');if(!finder?.createSelectorQuery)return;
+      finder.createSelectorQuery().select('.finder').boundingClientRect().select('.finder-top').boundingClientRect().select('.finder-bottom').boundingClientRect().exec((rows:any[])=>{
+        if(!this.data._visible||!this.data.finderOpen||token!==this.data._finderSeq||rows.length!==3||rows.some(row=>!row))return;
+        const frame=rows[0],top=rows[1],bottom=rows[2],height=frame.height,width=frame.width,sideBySide=top.right<bottom.left;
+        const padding=sideBySide?[16,Math.max(16,frame.right-bottom.left+8),16,16]:[Math.max(16,top.bottom-frame.top+8),20,Math.max(16,frame.bottom-bottom.top+8),20];
+        if(height-padding[0]-padding[2]<30||width-padding[1]-padding[3]<30)return;
+        nativeEffect(fail=>wx.createMapContext('field-map',this).includePoints?.({points,padding,fail}),'finder-include-points');
+      });
+    },
     async planTrip(){
       const token=++this.data._tripSeq;let deadline=0;
       try{

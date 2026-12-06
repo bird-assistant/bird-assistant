@@ -1,10 +1,10 @@
 import {nativeDeadline} from './native-deadline';
 type Group={id:string;label:string;files:number;bytes:number;sizeLabel:string};
-const categories=[['originals','原稿与本机素材'],['reading','收到的整本与阅读资料'],['backups','备份与整本文件'],['outputs','成品与画布输出'],['previews','手帐缩略图'],['public','公开参考与展示缓存'],['recycle','讨论素材回收站'],['other','其他与未归类文件']];
+const categories=[['originals','原稿与本机素材'],['reading','收到的整本与阅读资料'],['backups','备份与整本文件'],['outputs','成品与画布输出'],['previews','手帐缩略图'],['public','公开参考与展示缓存'],['recycle','素材与整本回收站'],['other','其他与未归类文件']];
 const MAX_FILES=20000;
 function category(path:string,root:string){
  if(!path.startsWith(root+'/'))return 'other';const relative=path.slice(root.length+1),p=relative.replace(/^bird-assistant-originals\//,'');
- if(/^forum-storage\/[^/]+\/recycle\//.test(p))return 'recycle';
+ if(/^(forum-storage\/[^/]+\/recycle|journal-storage-v1\/recycle|received-books-v1\/later|journal-trash-v1)\//.test(p))return 'recycle';
  if(/^(exports|readonly-exports|clip-transfers|book-post-transfer)\//.test(p)||/^reading-backups-v1\/exports\//.test(p))return 'backups';
  if(/^(received-books-v1|online-books|reading-backups-v1)\//.test(p))return 'reading';
  if(/^journal-previews\//.test(relative))return 'previews';

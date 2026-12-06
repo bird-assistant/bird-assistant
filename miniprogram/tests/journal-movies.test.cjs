@@ -18,3 +18,26 @@ test('bad movie chunk cannot leave a successful preview or partial output',async
 test('stale movie download results are rejected when account changes',async t=>{const e=setup();let revision=0;t.mock.method(build('services/community'),'sessionRevision',()=>revision);t.mock.method(build('services/community'),'api',async()=>{revision++;return {};});await assert.rejects(()=>movies().downloadMovie(job(),{current:()=>true}),/已暂停/);assert.equal([...e.files.keys()].some(k=>k.includes('journal-exports')),false);});
 test('movie panel opening is read-only; preparation cannot start without the explicit upload action',async t=>{setup();let definition;global.Component=x=>definition=x;const file=require.resolve('../.test-build/journal/movie-panel/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(value){Object.assign(this.data,value);}};for(const[k,v]of Object.entries(definition.methods))p[k]=v.bind(p);definition.lifetimes.attached.call(p);t.after(()=>definition.lifetimes.detached.call(p));p.data.book=document();let creates=0;t.mock.method(movies(),'movieCapabilities',async()=>({enabled:true,owner:'bird_'+'c'.repeat(32),origin:build('services/vision-network').businessOrigin()}));t.mock.method(movies(),'movieJobs',async()=>[]);t.mock.method(movies(),'reserveMovie',async()=>{creates++;throw Error('controlled failure');});await p.show();assert.equal(creates,0);assert.equal(p.data.opened,true);assert.equal(p.data.pages,1);await p.start();assert.equal(creates,1);assert.match(p.data.error,/controlled failure/);p.close();assert.equal(p.data.opened,false);});
 test('derived MP4 cleanup protects both an active native save lease and referenced originals',()=>{const e=setup(),outputs=build('services/journal-output-storage'),path='/user/journal-exports/yuji-test.mp4';e.files.set(path,Buffer.from('movie'));outputs.retainJournalOutput(path);outputs.retainJournalOutput(path);outputs.discardJournalOutput(path);assert.ok(e.files.has(path));outputs.discardJournalOutput(path);assert.equal(e.files.has(path),false);});
+
+test('a quota retry truncates an interrupted MP4 append to its verified offset before writing again',async t=>{
+ const e=setup(),data=Buffer.from('real mp4 bytes after a partial native append'),hash=build('services/protected-local-data').checksum(data),j=job({bytes:data.length,checksum:hash});
+ wx.getStorageInfoSync=()=>({keys:[...e.store.keys()]});wx.base64ToArrayBuffer=value=>Uint8Array.from(Buffer.from(value,'base64')).buffer;
+ e.files.set('/user/canvas-quota.png',Buffer.from('disposable'));e.files.set('/user/original.mp4',Buffer.from('keep original'));
+ const append=e.f.appendFileSync;let interrupted=false,truncated=0;e.f.appendFileSync=(path,bytes)=>{if(!interrupted){interrupted=true;append(path,Buffer.from(bytes).subarray(0,7));throw Error('ENOSPC');}append(path,bytes);};
+ e.f.truncateSync=({filePath,length})=>{truncated++;e.files.set(filePath,e.files.get(filePath).subarray(0,length));};
+ t.mock.method(build('services/community'),'api',async path=>path.includes('/chunks/')?{id:j.id,position:0,checksum:hash,data:data.toString('base64')}:j);
+ const file=await movies().downloadMovie(j,{current:()=>true});assert.equal(truncated,1);assert.deepEqual(e.files.get(file),data);assert.equal(e.files.get('/user/original.mp4').toString(),'keep original');build('services/journal-output-storage').discardJournalOutput(file);
+});
+test('a partial MP4 write without native truncate support fails rather than duplicating bytes',async t=>{
+ const e=setup(),data=Buffer.from('controlled transport bytes'),hash=build('services/protected-local-data').checksum(data),j=job({bytes:data.length,checksum:hash});
+ wx.getStorageInfoSync=()=>({keys:[...e.store.keys()]});wx.base64ToArrayBuffer=value=>Uint8Array.from(Buffer.from(value,'base64')).buffer;e.files.set('/user/canvas-quota.png',Buffer.from('disposable'));
+ e.f.appendFileSync=(path,bytes)=>{e.files.set(path,Buffer.from(bytes).subarray(0,4));throw Error('ENOSPC');};
+ t.mock.method(build('services/community'),'api',async path=>path.includes('/chunks/')?{id:j.id,position:0,checksum:hash,data:data.toString('base64')}:j);
+ await assert.rejects(()=>movies().downloadMovie(j,{current:()=>true}),/写入中断/);assert.equal([...e.files.keys()].some(k=>k.endsWith('.mp4')&&k.includes('journal-exports')),false);
+});
+test('same-size native disk corruption cannot pass MP4 verification using only network checksums',async t=>{
+ const e=setup(),data=Buffer.from('a checksum-valid network response'),hash=build('services/protected-local-data').checksum(data),j=job({bytes:data.length,checksum:hash});
+ wx.base64ToArrayBuffer=value=>Uint8Array.from(Buffer.from(value,'base64')).buffer;e.f.appendFileSync=(path,bytes)=>e.files.set(path,Buffer.alloc(bytes.byteLength,3));
+ t.mock.method(build('services/community'),'api',async path=>path.includes('/chunks/')?{id:j.id,position:0,checksum:hash,data:data.toString('base64')}:j);
+ await assert.rejects(()=>movies().downloadMovie(j,{current:()=>true}),/落盘校验失败/);assert.equal([...e.files.keys()].some(k=>k.includes('journal-exports')),false);
+});

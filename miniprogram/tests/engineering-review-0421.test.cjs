@@ -1,3 +1,4 @@
+require('./helpers/journal-persistence-seam.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {handleVault}=require('../cloudfunctions/birdPrivateVault/handler.cjs');
 const {documentStore}=require('../cloudfunctions/birdPrivateVault/store.cjs');

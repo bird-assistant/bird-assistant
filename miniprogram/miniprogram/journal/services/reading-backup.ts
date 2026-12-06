@@ -1,3 +1,5 @@
+import {assertJournalFileIdle} from './journal-file-records';
+import {pinJournalFile} from './journal-file-io';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
 import {uid} from '../../services/journal-model';
 import {utf8Bytes} from '../../services/local-backup';
@@ -35,9 +37,11 @@ export function inspectReadingBackup(path:string):ReadingBackupInfo{const r=insp
 export function readingBackupBooks(){const active=readOnlyJournals(),later=readOnlyJournals(true);return {items:active.items.concat(later.items).map(e=>({...e,key:(e.archived?'later':'active')+'|'+e.id})),damaged:active.damaged+later.damaged,overflow:active.overflow||later.overflow};}
 /** Only independent received files travel. Online-only books, credentials and remote grants never enter this archive. */
 export async function exportReadingBackup(keys:string[],includeProgress:boolean,work:Work={}){
+ const holds:Array<()=>void>=[];try{
+
  running(work);const f=fs(),available=readingBackupBooks().items,chosen=new Set(keys);if(!keys.length||keys.length>MAX_BOOKS||chosen.size!==keys.length||keys.some(k=>!available.some(e=>e.key===k)))throw Error('请选择 1—60 本仍在列表中的本机手帐。');
  const items:Entry[]=[],sources:Array<{path:string;checksum:number}>=[];let total=0;
- for(const key of keys){running(work);const row=available.find(e=>e.key===key)!,path=receivedJournalFile(row.id,row.archived);work.progress?.('正在校验整本 '+(items.length+1)+' / '+keys.length);const info=await verifyReadOnlyJournal(path,work);running(work);total+=info.bytes;if(total>MAX_BYTES)throw Error('整本文件合计超过 64 MiB，请减少勾选、分批备份。');
+ for(const key of keys){running(work);const row=available.find(e=>e.key===key)!,path=receivedJournalFile(row.id,row.archived);holds.push(pinJournalFile(path));work.progress?.('正在校验整本 '+(items.length+1)+' / '+keys.length);const info=await verifyReadOnlyJournal(path,work);running(work);total+=info.bytes;if(total>MAX_BYTES)throw Error('整本文件合计超过 64 MiB，请减少勾选、分批备份。');
   const p=includeProgress?readReadingProgress(row.id):null;if(p&&!p.writable)throw Error('一本手帐的阅读进度暂不可读。可取消「包含阅读进度」后备份原文件，旧进度未覆盖。');const progress=p?.value?{page:info.pageIds.includes(p.value.page)?p.value.page:info.pageIds[0],bookmarks:p.value.bookmarks.filter(id=>info.pageIds.includes(id))}:null;
   items.push({id:'copy-'+items.length,title:info.title,author:info.author,pages:info.pages,bytes:info.bytes,archived:row.archived,progress});sources.push({path,checksum:info.checksum});
  }
@@ -46,8 +50,10 @@ export async function exportReadingBackup(keys:string[],includeProgress:boolean,
   for(let i=0;i<sources.length;i++){running(work);work.progress?.('正在备份整本 '+(i+1)+' / '+sources.length);let hash=2166136261;const source=sources[i],entry=items[i];for(let offset=0;offset<entry.bytes;offset+=CHUNK){running(work);const b=exact(f,source.path,offset,Math.min(CHUNK,entry.bytes-offset));hash=checksum(new Uint8Array(b),hash);f.appendFileSync(pending,b);await pause();}if(size(f,source.path)!==entry.bytes||hash!==source.checksum)throw Error('原手帐在备份期间已变化，请重新生成。');f.appendFileSync(pending,u32(hash));}
   running(work);inspect(pending);f.renameSync(pending,path);return {path,info:inspectReadingBackup(path)};
  }catch(error){remove(f,pending);throw error;}
+
+ }finally{for(const release of holds)release();}
 }
-export function discardReadingBackup(path:string){const prefix=directory()+'/exports/';if(!path.startsWith(prefix)||!/^reading-[a-z0-9-]+\.birdreading$/.test(path.slice(prefix.length)))throw Error('只能移除本次生成的临时阅读备份。');const f=fs();if(exists(f,path))f.unlinkSync(path);}
+export function discardReadingBackup(path:string){assertJournalFileIdle(path);const prefix=directory()+'/exports/';if(!path.startsWith(prefix)||!/^reading-[a-z0-9-]+\.birdreading$/.test(path.slice(prefix.length)))throw Error('只能移除本次生成的临时阅读备份。');const f=fs();if(exists(f,path))f.unlinkSync(path);}
 export class ReadingRestoreError extends Error{constructor(message:string,public readonly result:ReadingRestoreResult){super(message);}}
 /** Validate every outer frame and nested book before committing the first received copy. Later disk/cancellation failures are additive and reported explicitly. */
 export async function restoreReadingBackup(path:string,work:Work={}):Promise<ReadingRestoreResult>{

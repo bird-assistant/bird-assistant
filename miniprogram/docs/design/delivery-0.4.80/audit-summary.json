@@ -1,0 +1,87 @@
+{
+  "version": "0.4.80",
+  "engine": "Chromium actual-source projection; controlled original/recycle/recovery and prior playback/job states; native and hosted acceptance separate",
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    }
+  ],
+  "states": [
+    "storageActive",
+    "storageProtected",
+    "storageRecycled",
+    "storageLegacy",
+    "storageOriginals",
+    "storageCollision",
+    "storageEmpty",
+    "storageError",
+    "storageSend",
+    "storageCopy",
+    "storagePressed",
+    "storagePhoto",
+    "mixPlaying",
+    "movieReady",
+    "journalReader",
+    "receivedReader",
+    "journalDeck",
+    "libraryTools"
+  ],
+  "checked": 252,
+  "failed": 0,
+  "variant": "team",
+  "auditSha256": "7018048909a4d70138656ac1fd2d4b3b59e8af70e75a85802d226adc7e9c76ec",
+  "checks": [
+    "panel/body bounds",
+    "44px management controls and back button",
+    "horizontal overflow",
+    "source assets",
+    "actual ancestor-background contrast",
+    "production pressed class"
+  ]
+}

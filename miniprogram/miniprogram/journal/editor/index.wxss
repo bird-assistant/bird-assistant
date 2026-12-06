@@ -29,3 +29,5 @@
 .assistant-mode-tabs{display:flex;gap:8px;margin:4px 0 12px}.assistant-mode{box-sizing:border-box;flex:1;min-height:44px;padding:9px 12px;margin:0;border:0;border-radius:12px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#253c34);font-size:12px;line-height:1.7}.assistant-mode::after{border:0}.assistant-mode-current{background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff)}
 
 .assistant-mode-pressed{opacity:.72}
+
+.library-storage-entry{width:100%;min-height:44px;margin-bottom:12px}

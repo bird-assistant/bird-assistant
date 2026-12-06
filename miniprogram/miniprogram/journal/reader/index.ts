@@ -1,3 +1,4 @@
+import {pinJournalDocument} from '../services/journal-file-io';
 import {bookTracks} from '../services/book-audio';
 import {takeReaderDraft} from '../../services/journal-reader-draft';
 import {bindTheme,unbindTheme} from '../../services/theme';
@@ -21,20 +22,20 @@ Page({
  openPlayback(){(this.selectComponent?.('#journal-book-audio') as any)?.show?.();},
  pageMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stopPage?.();this.setData({playingClip:null});},
  closeMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stop?.();this.setData({playingClip:null});},
-  _draft:false,_document:null as JournalDocument|null,_id:'',_active:false,_generation:0,_fontGeneration:0,_requestedPage:'',_measuring:false,_ready:false,_pendingMovie:false,_pendingPdf:false,
+  _releaseDocument:null as (()=>void)|null,_draft:false,_document:null as JournalDocument|null,_id:'',_active:false,_generation:0,_fontGeneration:0,_requestedPage:'',_measuring:false,_ready:false,_pendingMovie:false,_pendingPdf:false,
   onLoad(options:Record<string,string|undefined>){this._id=String(options.id||'');const draft=takeReaderDraft(this._id);if(draft){this._document=draft;this._draft=true;}this._requestedPage=String(options.page||'');this._pendingPdf=options.export==='pdf';this._pendingMovie=options.export==='movie';this.resize();},
   onShow(){this._active=true;bindTheme(this,true);this.load();this.runPendingExport();},
   onReady(){this._ready=true;this.runPendingExport();},
   runPendingExport(){if(this._pendingMovie&&this._ready&&this._active&&this._document){this._pendingMovie=false;wx.nextTick(()=>this.exportMovie());}if(this._pendingPdf&&this._ready&&this._active&&this._document){this._pendingPdf=false;void this.exportPdf();}},
   onHide(){this.selectComponent?.('#journal-movie-panel')?.suspend?.();this.closeMedia();this._active=false;this._generation++;this._fontGeneration++;this.setData({exporting:false,exportKind:'',exportStatus:''});},
-  onUnload(){this.selectComponent?.('#journal-movie-panel')?.suspend?.();this.closeMedia();releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
+  onUnload(){this._releaseDocument?.();this._releaseDocument=null;this.selectComponent?.('#journal-movie-panel')?.suspend?.();this.closeMedia();releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
   onResize(){this.resize();this.project();},
   resize(){const info=layout(true),window=wx.getWindowInfo(),safe=Math.max(0,window.screenHeight-(window.safeArea?.bottom||window.screenHeight)),chrome=window.windowHeight<480?124:224;this.setData({readerHeight:Math.max(0,info.height),stageHeight:Math.max(1,info.height-chrome-safe)});},
   measureStage(){if(!this._active||this._measuring||typeof wx.createSelectorQuery!=='function')return;this._measuring=true;wx.nextTick(()=>{
     const q=wx.createSelectorQuery().in(this);for(const selector of ['.reader-body','.reader-heading','.reader-error','.reader-navigation','.reader-footer','.reader-font-note'])q.select(selector).boundingClientRect();
     q.exec(rows=>{this._measuring=false;if(!this._active||!rows[0])return;const info=wx.getWindowInfo(),safe=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight)),heights=rows as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>,chrome=heights.slice(1).reduce((sum,r)=>sum+(r?.height||0),0)+(rows[2]?12:0),height=Math.max(1,heights[0]!.height-chrome-safe);if(Math.abs(height-this.data.stageHeight)>.5){this.setData({stageHeight:height});this.project();}});
   });},
-  load(){try{const document=this._draft&&this._document?this._document:readJournals().find(d=>d.id===this._id);if(!document)throw new Error('这份手帐暂不可用，可能已在本机删除。');this._document=journalContent(document);const pages=journalPages(document),current=this._requestedPage?Math.max(0,pages.findIndex(p=>p.id===this._requestedPage)):Math.min(this.data.current,pages.length-1);this._requestedPage='';this.setData({title:document.title,current,error:''});this.project();}catch(error){this._document=null;this.setData({mediaBook:null,mediaPageId:'',mediaCount:0,items:[],zoomPreview:null,error:errorText(error)});}},
+  load(){try{const document=this._draft&&this._document?this._document:readJournals().find(d=>d.id===this._id);if(!document)throw new Error('这份手帐暂不可用，可能已在本机删除。');this._releaseDocument?.();this._document=journalContent(document);this._releaseDocument=pinJournalDocument(this._document);const pages=journalPages(document),current=this._requestedPage?Math.max(0,pages.findIndex(p=>p.id===this._requestedPage)):Math.min(this.data.current,pages.length-1);this._requestedPage='';this.setData({title:document.title,current,error:''});this.project();}catch(error){this._releaseDocument?.();this._releaseDocument=null;this._document=null;this.setData({mediaBook:null,mediaPageId:'',mediaCount:0,items:[],zoomPreview:null,error:errorText(error)});}},
   project(){const d=this._document;if(!d)return;const width=Math.max(20,Math.min(720,layout(true).width-40)),height=Math.max(20,Math.min(this.data.stageHeight-32,width*d.height/d.width)),pages=journalPages(d),current=Math.max(0,Math.min(this.data.current,pages.length-1));
     const items=pages.map((p,i)=>({id:p.id,preview:Math.abs(i-current)<=1?journalThumbnail(journalPageDocument(d,p.id),height):null}));
     const selected=journalPageDocument(d,pages[current].id),zoomHeight=Math.max(height,width*d.height/d.width)*1.8;

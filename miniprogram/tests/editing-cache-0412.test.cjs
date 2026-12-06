@@ -1,3 +1,4 @@
+require('./helpers/journal-persistence-seam.cjs');
 require('./helpers/app-dialog-host.cjs');
 const {test,afterEach}=require('node:test');
 const assert=require('node:assert/strict');
@@ -104,8 +105,8 @@ test('delete requires confirmation, removes only the chosen journal/history and 
   const save=p.persistDraft();const deleting=p.confirmDeleteJournal(id);assert.equal(p.data.busy,true);finish();await Promise.all([save,deleting]);p.onUnload();await settle();assert.equal(p.data.doc,null);assert.equal(m.readJournals().some(item=>item.id===id),false);assert.equal(m.readJournals().find(item=>item.id===other.id).title,'Other');assert.equal(e.files.get('/user/keep.jpg'),'original bytes and EXIF');assert.equal(e.deleted.length,0);
 });
 
-test('deleting one journal removes its AI records while retaining other journals and forum records',async()=>{
-  const e=environment(),{p}=page();const d=open(p),other=document('Keep');await p.save();state.saveJournalState(other,state.editorHistory([],[]));const record=(feature,scope,id)=>records.rememberWriting(feature,scope,{version:1,requestId:id,prompt:'Notes',purpose:'观察正文',maxChars:100,images:[]},{version:1,requestId:id,title:'Title',body:'Notes',design:{style:'nature',variant:1}});record('journal',d.id,'delete-record');record('journal',other.id,'keep-record');record('forum',d.id,'forum-record');await p.confirmDeleteJournal(d.id);assert.equal(records.readWritingHistory('journal',d.id).length,0);assert.equal(records.readWritingHistory('journal',other.id).length,1);assert.equal(records.readWritingHistory('forum',d.id).length,1);assert.ok(e.store.get(m.JOURNAL_KEY).every(item=>item.id!==d.id));
+test('recycling a journal retains its AI records for recovery and leaves other scopes intact',async()=>{
+  const e=environment(),{p}=page();const d=open(p),other=document('Keep');await p.save();state.saveJournalState(other,state.editorHistory([],[]));const record=(feature,scope,id)=>records.rememberWriting(feature,scope,{version:1,requestId:id,prompt:'Notes',purpose:'观察正文',maxChars:100,images:[]},{version:1,requestId:id,title:'Title',body:'Notes',design:{style:'nature',variant:1}});record('journal',d.id,'delete-record');record('journal',other.id,'keep-record');record('forum',d.id,'forum-record');await p.confirmDeleteJournal(d.id);assert.equal(records.readWritingHistory('journal',d.id).length,1);assert.equal(records.readWritingHistory('journal',other.id).length,1);assert.equal(records.readWritingHistory('forum',d.id).length,1);assert.ok(e.store.get(m.JOURNAL_KEY).every(item=>item.id!==d.id));
 });
 
 test('editing a page heading remains independent of the saved name and library renames are reversible after reopening',async()=>{

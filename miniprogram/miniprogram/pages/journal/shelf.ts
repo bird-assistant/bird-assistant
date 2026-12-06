@@ -42,8 +42,8 @@ import {JournalAiSuggestion,startJournalAi} from '../../services/journal-ai';
 
 import {JournalWritingContext,WritingDestination} from '../../services/journal-writing';
 import {journalLibrary} from '../../services/journal-library';
-import {editorHistory,restoreEditorHistory,saveJournalState,deleteJournalState} from '../../services/journal-storage';
-import {readWritingHistory,deleteWritingScope} from '../../services/writing-history';
+import {editorHistory,restoreEditorHistory,saveJournalState} from '../../services/journal-storage';
+import {readWritingHistory} from '../../services/writing-history';
 import {ratioLocks} from '../../services/journal-resize';
 import { papers, paperColors } from '../../services/journal-paper';
 
@@ -191,6 +191,7 @@ thumbnailLoaded(e:Touch){const id=String(e.currentTarget.dataset.id),path=String
 thumbnailFailed(e:Touch){const id=String(e.currentTarget.dataset.id),path=e.currentTarget.dataset.path;if(path&&this.data.deckThumbnails[id]!==path)return;this.setData({previewErrors:{...this.data.previewErrors,[id]:true},deckThumbnails:{...this.data.deckThumbnails,[id]:''}});this.scheduleDeckThumbnail();},
 retryThumbnail(e:Touch){const id=String(e.currentTarget.dataset.id),row=this._documents.find(item=>item.id===id);if(row)row.thumbnailRenderer='';this.setData({previewErrors:{...this.data.previewErrors,[id]:false}});this.projectDeck();},
 librarySearch(e:Input){this.setData({libraryText:e.detail.value});this.filterLibrary();},
+openJournalStorage(){if(this.data.busy||this.data.exporting)return;this.closeLibraryTools();navigate({url:'/journal/storage/index'});},
 openLibraryTools(){this.closePaperAction();this.setData({libraryToolsOpen:true});syncNavigation(this);},
 closeLibraryTools(){this.setData({libraryToolsOpen:false});syncNavigation(this);},
 openJournalChoice(e:Touch){
@@ -319,9 +320,7 @@ chooseShare(e:Touch){const destination=Number(e.currentTarget.dataset.destinatio
 deckImageFailed(e:Touch){const id=String(e.currentTarget.dataset.doc),partId=String(e.currentTarget.dataset.id),preview=this.data.deckPreviews[id],part=preview?.elements.find(e=>e.id===partId);if(!part?.src)return;const key=id+':'+partId;(this._failedCovers||(this._failedCovers=new Map())).set(key,part.src);this.setData({deckPreviews:{...this.data.deckPreviews,[id]:{...preview,elements:preview.elements.map(e=>e.id===partId?{...e,src:''}:e)}}});},
 coverFailed(e:Touch){const id=String(e.currentTarget.dataset.id),row=this.data.libraryRows.find(row=>row.id===id);if(row?.cover&&this._failedCovers?.get(id)!==row.cover){(this._failedCovers||(this._failedCovers=new Map())).set(id,row.cover);this.filterLibrary(false);}},
 deleteJournal(e?:Touch,fromGesture=false){
-    const id=String(e?.currentTarget?.dataset?.id||this.data.doc?.id||''),doc=this.data.doc?.id===id?this.data.doc:readJournals().find(item=>item.id===id);
-    if(!doc||this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}
-    showAppModal({title:'删除这份手帐？',content:'“'+doc.title+'”及其本机编辑、AI建议记录会删除。原照片和已加入帖子的成品图保留。',confirmText:'删除手帐',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
+    const id=String(e?.currentTarget?.dataset?.id||this.data.doc?.id||'');if(!id||this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}this.confirmDeleteJournal(id);
   },
 _inspectorTimer:0 as unknown as ReturnType<typeof setTimeout>,
 openJournalMore(e:Touch){this.closePaperAction();const id=String(e.currentTarget.dataset.id||this.data.doc?.id||this.data.deckCurrent?.id||'');if(!id)return;this._moreJournalId=id;this.setData({filterOpen:true,filterField:'journalMore',filterTitle:'手帐操作',filterOptions:['分享手帐','重命名','删除手帐'],filterSelected:-1});syncNavigation(this);},
@@ -376,7 +375,7 @@ noop(){},
     finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(this._active){this.setData({exporting:false});syncNavigation(this);}else this.data.exporting=false;}
   },
   renameJournal(event?:Touch){const id=String(event?.currentTarget?.dataset?.id||''),doc=readJournals().find(item=>item.id===id);if(!doc||this.data.busy)return;showAppModal({title:'手帐名称',editable:true,content:doc.title,placeholderText:'给这份手帐起个名字',success:reply=>{if(!reply.confirm)return;const name=reply.content?.trim();if(!name||Array.from(name).length>80){wx.showToast({title:'名称需为1–80字',icon:'none'});return;}try{const current=readJournals().find(item=>item.id===id);if(!current)return;const before=snapshot(current,''),history=restoreEditorHistory(current);current.title=name;saveJournalState(current,editorHistory([...history.past,before],[],history.selected));this.loadDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
-  async confirmDeleteJournal(id:string){if(this.data.busy||this.data.exporting||!id)return;this.setData({busy:true});try{const index=this.data.libraryRows.findIndex(row=>row.id===id),arrival=index>=0&&index<this.data.libraryRows.length-1?'right':'left';deleteJournalState(id);let warning='';try{deleteWritingScope('journal',id);}catch{warning='手帐已删除，AI建议记录暂未清理。';}this.loadDrafts();this.setData({deckArrival:arrival});clearTimeout(this._paperFlightTimer);this._paperFlightTimer=setTimeout(()=>{if(this._active)this.setData({deckArrival:''});},360);if(warning)this.setData({error:warning});wx.showToast({title:warning?'手帐已删除，记录清理未完成':'手帐已删除',icon:warning?'none':'success'});}catch(error){this.setData({error:'手帐未删除。'+errorText(error)});this.returnPaper();}finally{this.setData({busy:false});}},
+  confirmDeleteJournal(id:string){if(this.data.busy||this.data.exporting||!id)return;this.returnPaper();navigate({url:'/journal/storage/index?recycle='+encodeURIComponent(id)+'&return=1'});},
   chooseJournalChoice(event:Input){const value=Number(event.detail.value),field=this.data.filterField;this.closeJournalChoice();if(!Number.isInteger(value)||value<0)return;if(field==='journalMore'){const id=this._moreJournalId,tap={currentTarget:{dataset:{id}}} as unknown as Touch;if(value===0)this.shareJournal(tap);else if(value===1)this.renameJournal(tap);else if(value===2)this.deleteJournal(tap);return;}if(field==='libraryOrder'||field==='libraryRatio'){this.setData({[field]:value});this.filterLibrary();}},
   calendarChange(event:WechatMiniprogram.CustomEvent<{from:string;to:string}>){this.setData({libraryFrom:event.detail.from,libraryTo:event.detail.to});this.filterLibrary();this.closeCalendar();},
 

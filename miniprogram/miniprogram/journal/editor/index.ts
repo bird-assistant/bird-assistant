@@ -45,15 +45,17 @@ import { selectTab,syncNavigation } from '../../services/tabs';
 import {layout} from '../../services/layout';
 import {journalWorkspace,journalEditorPanes} from '../../services/journal-workspace';
 import { localRepository, isSampleObservation } from '../../services/repository';
-import { errorText, persistImage } from '../../services/media';
+import { errorText } from '../../services/media';
+import {preserveJournalImage as persistImage} from '../services/journal-originals';
+import {prepareJournalTrash,applyJournalTrash} from '../services/journal-trash';
 import { photoCrop } from '../../services/crop';
 import { previewQueue } from '../../services/journal-preview';
 import {startJournalAi,journalAiAvailable} from '../../services/journal-ai';
 import { teamWritingTransport } from '../../services/writing-network';
 import {journalWritingBrief,applyJournalWriting,journalHeading,writingDestinationLabel,WritingDestination} from '../../services/journal-writing';
 
-import {editorHistory,restoreEditorHistory,saveJournalState,deleteJournalState} from '../../services/journal-storage';
-import {readWritingHistory,rememberWriting,markWritingApplied,deleteWritingRecord,deleteWritingScope,writingInstructions} from '../../services/writing-history';
+import {editorHistory,restoreEditorHistory,saveJournalState} from '../../services/journal-storage';
+import {readWritingHistory,rememberWriting,markWritingApplied,deleteWritingRecord,writingInstructions} from '../../services/writing-history';
 import {ratioLock,setRatioLock,resizePhoto,resizeOrnament,isOrnament,pixelValues,RatioLock} from '../../services/journal-resize';
 import { papers, paperSource } from '../../services/journal-paper';
 import { round2, floor2, numberDraft, parseNumberDraft } from '../../services/numbers';
@@ -241,19 +243,19 @@ async shareJournalImage(id:string,destination:number){
 deleteJournal(e?:Touch,fromGesture=false){
     const id=String(e?.currentTarget?.dataset?.id||this.data.doc?.id||''),doc=this.data.doc?.id===id?this.data.doc:readJournals().find(item=>item.id===id);
     if(!doc||this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}
-    showAppModal({title:'删除这份手帐？',content:'“'+doc.title+'”及其本机编辑、AI建议记录会删除。原照片和已加入帖子的成品图保留。',confirmText:'删除手帐',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
+    showAppModal({title:'删除这份手帐？',content:'“'+doc.title+'”会先移入原稿回收站，保留素材、编辑历史与 AI 建议记录，可随时恢复。其他手帐和已分享的成品保留。',confirmText:'移到回收站',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
   },
 async confirmDeleteJournal(id:string){
     if(this.data.busy||this.data.exporting||!id)return;this._deletingJournal=id;this.setData({busy:true});
     try{
       const index=this.data.libraryRows.findIndex(row=>row.id===id),arrival=index>=0&&index<this.data.libraryRows.length-1?'right':'left';
       const active=this.data.doc?.id===id;if(active){clearTimeout(this._autosave);this.closeAi();this._assetPickToken++;}
+      if(active&&this.data.dirty){this._deletingJournal='';this.finishAdjustment();this.endTextEdit();if(!await this.persistDraft())throw Error('素材与最新编辑尚未保存，原稿未移到回收站。');this._deletingJournal=id;}
       if(this._saveJob)await this._saveJob;
-      deleteJournalState(id);
-      let warning='';try{deleteWritingScope('journal',id);}catch{warning='手帐已删除，AI建议记录暂未清理。';}
+      applyJournalTrash(prepareJournalTrash(id,'recycle'));
       if(this.data.doc?.id===id){this._past=[];this._future=[];this._editBefore=null;this._adjustment=null;this._drag=null;this._catalog=[];this._previews?.cancel();this.setData({doc:null,view:'home',deckReady:{},headerTitle:'羽迹',dirty:false,selectedId:'',selected:null,renderElements:[],labels:[],canUndo:false,canRedo:false,ai:false,aiSuggestion:null,aiHistory:[],aiPhotos:[],prompt:'',templateOptions:[],layersOpen:false,cropOpen:false,cropDraft:null,templateOpen:false,exportPath:'',saveStatus:'',error:''});}
-      this.loadDrafts();this.setData({deckArrival:arrival});clearTimeout(this._paperFlightTimer);this._paperFlightTimer=setTimeout(()=>{if(this._active)this.setData({deckArrival:''});},360);if(warning)this.setData({error:warning});wx.showToast({title:warning?'手帐已删除，记录清理未完成':'手帐已删除',icon:warning?'none':'success'});
-    }catch(error){this.setData({error:'手帐未删除。'+errorText(error)});this.returnPaper();}
+      this.loadDrafts();this.setData({deckArrival:arrival});clearTimeout(this._paperFlightTimer);this._paperFlightTimer=setTimeout(()=>{if(this._active)this.setData({deckArrival:''});},360);this.setData({error:''});wx.showToast({title:'已移到回收站',icon:'success'});
+    }catch(error){this.setData({error:'手帐未移到回收站。'+errorText(error)});this.returnPaper();}
     finally{this._deletingJournal='';this.setData({busy:false});}
   },
 canOpenAnother(then?:()=>void){
@@ -291,6 +293,7 @@ projectSetup(){if(this.data.view!=='setup')return;const document=makeJournal(thi
     const setupStageHeight=split?this.data.flowHeight:Math.min(320,this.data.flowHeight*.4),paneWidth=split?this.data.journalWindowWidth-Math.max(280,this.data.journalWindowWidth/3):this.data.journalWindowWidth;
     const width=Math.max(1,Math.min(paneWidth-48,480)),height=Math.max(1,Math.min(setupStageHeight-(compact?24:80),width*document.height/document.width));this.setData({setupStageHeight,setupCompact:compact,setupPreview:journalThumbnail(document,height)});},
 inspector(e:Touch){this.finishAdjustment();this.endTextEdit();const tabs=['page','element','decor','ink'],tab=String(e.currentTarget.dataset.id),from=tabs.indexOf(this.data.inspectorTab),to=tabs.indexOf(tab);if(to<0||from===to)return;clearTimeout(this._inspectorTimer);this.setData({inspectorTab:tab,inspectorMotionTab:tab,inspectorMotionStyle:elasticTabStyle(from,to,4,false,10),...(tab==='ink'?{selectedId:'',selected:null,backgroundSelected:false,overview:false}:{} )});if(tab==='ink')this.refresh();this._inspectorTimer=setTimeout(()=>{if(this._active&&this.data.inspectorTab===tab)this.setData({inspectorMotionStyle:elasticTabStyle(to,to,4,true,10)});},130);},
+openJournalStorage(){this.closeLibraryTools();wx.navigateTo({url:'/journal/storage/index'});},
 openJournalMore(e:Touch){this.closePaperAction();const id=String(e.currentTarget.dataset.id||this.data.doc?.id||this.data.deckCurrent?.id||'');if(!id)return;this._moreJournalId=id;this.setData({filterOpen:true,filterField:'journalMore',filterTitle:'手帐操作',filterOptions:['分享手帐','重命名','删除手帐',...(this.data.view==='editor'&&this.data.doc?.id===id?['配乐与播放','制作整本视频']:[])],filterSelected:-1});syncNavigation(this);},
 generate(){const doc=makeJournal(this._catalog.filter(a=>a.selected),this.data.title,this.data.ratio,this.data.style,1,this.data.includeNotes);doc.period=this.data.periods[this.data.period];this.openDocument(doc,true);},
 async generateFromPhotos(){

@@ -1,3 +1,4 @@
+require('./helpers/journal-persistence-seam.cjs');
 require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');

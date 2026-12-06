@@ -1,3 +1,4 @@
+require('./helpers/journal-persistence-seam.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');

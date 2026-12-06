@@ -36,7 +36,8 @@
         "received/index",
         "network/index",
         "discussion/index",
-        "library-backup/index"
+        "library-backup/index",
+        "storage/index"
       ]
     },
     {

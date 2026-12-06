@@ -13,3 +13,5 @@
 @import "../../styles/dark-controls.wxss";
 
 .brand-theme{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-height:36px;padding:3px;border:0;background:transparent;border-radius:50%}.ui-theme,.header{transition:background-color .65s ease,color .65s ease,border-color .65s ease}@media(prefers-reduced-motion:reduce){.ui-theme,.header{transition:none}}
+
+.back{width:44px;height:44px;min-width:44px;max-width:44px;padding:11px}

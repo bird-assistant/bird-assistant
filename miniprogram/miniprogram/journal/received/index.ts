@@ -1,3 +1,4 @@
+import {sendJournalFile} from '../services/journal-files';
 import {bookTracks} from '../services/book-audio';
 import {publicBookCard} from '../services/public-books';
 import {navigate} from '../../services/navigation';
@@ -23,11 +24,11 @@ Page({...remoteReaderMethods,
  openPlayback(){(this.selectComponent?.('#journal-book-audio') as any)?.show?.();},
  pageMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stopPage?.();this.setData({playingClip:null});},
  closeMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stop?.();this.setData({playingClip:null});},
- _active:false,_unloaded:false,_generation:0,_native:false,_shareId:'',_bookId:'',_document:null as JournalDocument|null,_loaded:null as Awaited<ReturnType<typeof openReadOnlyJournal>>|null,_readyPath:'',_rows:[] as ReadOnlyBook[],_fontGeneration:0,_pages:[] as JournalPage[],_measuring:false,_progressWritable:true,_contentsOffset:0,
+ _active:false,_unloaded:false,_generation:0,_native:false,_requestedBook:'',_shareId:'',_bookId:'',_document:null as JournalDocument|null,_loaded:null as Awaited<ReturnType<typeof openReadOnlyJournal>>|null,_readyPath:'',_rows:[] as ReadOnlyBook[],_fontGeneration:0,_pages:[] as JournalPage[],_measuring:false,_progressWritable:true,_contentsOffset:0,
  onShareAppMessage():WechatMiniprogram.Page.IAsyncCustomShareContent{return publicBookCard(this.data.remoteMode?this._remoteId:'');},
  remoteLogin(){navigate({url:'/field/social/index?screen=account'});},
- onLoad(options:Record<string,string|undefined>){if(options.remote){this.resize();this.initRemote(String(options.remote).slice(0,128));return;}this._shareId=String(options.share||'').slice(0,128);this.resize();if(this._shareId)this.setData({view:'send',title:'发送整本手帐文件',authorDraft:localRepository().profile().name||'鸟友'});},
- onShow(){this._active=true;bindTheme(this,true);if(this.data.remoteMode){void this.loadRemote();return;}if(this.data.busy)return;if(this.data.view==='send')this.loadOwn();else if(this.data.view==='read')this.project();else this.load();},
+ onLoad(options:Record<string,string|undefined>){if(options.remote){this.resize();this.initRemote(String(options.remote).slice(0,128));return;}this._requestedBook=String(options.open||'').slice(0,128);this._shareId=String(options.share||'').slice(0,128);this.resize();if(this._shareId)this.setData({view:'send',title:'发送整本手帐文件',authorDraft:localRepository().profile().name||'鸟友'});},
+ onShow(){this._active=true;bindTheme(this,true);if(this.data.remoteMode){void this.loadRemote();return;}if(this.data.busy)return;if(this.data.view==='send')this.loadOwn();else if(this.data.view==='read')this.project();else{this.load();if(this._requestedBook){const id=this._requestedBook;this._requestedBook='';if(this._rows.some(r=>r.id===id))void this.openBook(id);}}},
  onHide(){this.pauseRemote();this.closeMedia();this._active=false;this._fontGeneration++;if(!this._native){this._generation++;this.setData({busy:false,status:'',contentsOpen:false,contentsKeyboard:0});}},
  onUnload(){if(this.data.remoteMode)this.releaseRemote();this.closeMedia();this._unloaded=true;this._active=false;this._generation++;this._fontGeneration++;this.release();releaseJournalFonts(this);unbindTheme(this);},
  onResize(){this.resize();if(this.data.view==='read')this.project();},
@@ -89,7 +90,7 @@ Page({...remoteReaderMethods,
  choosePage(event:Touch){const current=this._pages.findIndex(p=>p.id===String(event.currentTarget.dataset.id));if(this.data.view!=='read'||this.data.busy||current<0)return;this.pageMedia();this.setData({current,zoomed:false});this.closeContents();this.savePosition();this.project();},
  photo(event:WechatMiniprogram.CustomEvent<{src:string}>){const src=String(event.detail.src||''),page=this._pages[this.data.current];if(!page)return;const urls=page.elements.filter(e=>e.type==='photo').map(e=>e.src);if(!urls.includes(src))return;this._native=true;nativeEffect(fail=>wx.previewImage({urls:[...new Set(urls)],current:src,fail,complete:()=>{this._native=false;}}),'readonly-photo');},
  noop(){},
- async shareFile(path:string,title:string){if(typeof wx.shareFileMessage!=='function')throw Error('当前微信暂不支持发送手帐文件，请更新后重试；本机文件仍保留。');this._native=true;try{await nativeDeadline<void>((resolve,reject)=>wx.shareFileMessage({filePath:path,fileName:(title||'鸟友手帐').replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,60)+'.birdjournal',success:()=>resolve(),fail:reject}),120000,'文件仍保留，可稍后重试发送。','readonly-share');}finally{this._native=false;}},
+ async shareFile(path:string,title:string){this._native=false;const generation=this._generation;try{await sendJournalFile(path,title,{current:()=>!this._unloaded&&this._active&&generation===this._generation,native:()=>{this._native=true;}});}finally{this._native=false;}},
  async send(){if(this.data.busy||!this._document||this.data.view!=='send')return;if(typeof wx.shareFileMessage!=='function'){this.setData({error:'当前微信暂不支持发送手帐文件，请更新后重试。'});return;}const answer=await showAppModal({title:'发送整本只读手帐？',content:'文件包含全部书页、绘画与照片/音视频原件。原件可能带有拍摄信息；接收者可离线保存，发送后无法撤回其本机副本。可编辑原稿保留在你的手帐中。',confirmText:'生成文件'});if(!answer.confirm||!this._active)return;const generation=++this._generation;this.setData({busy:true,error:'',status:'正在准备这次分享的版本…'});
   try{const result=await exportReadOnlyJournal(this._document,this.data.authorDraft,this.work(generation));this._readyPath=result.path;this.setData({hasReady:true});if(!this._active||generation!==this._generation)return;await this.shareFile(result.path,result.title);if(this._active&&generation===this._generation)this.setData({notice:'文件已准备并交给微信。接收者在「整本文件」中选择导入。'});}
   catch(error){if(this._active&&generation===this._generation)this.setData({error:error instanceof Error?error.message:'文件未发送，可重试；原稿仍保留。'});}

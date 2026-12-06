@@ -1,3 +1,5 @@
+import {pinJournalFile} from './journal-file-io';
+import {assertJournalFileIdle,rememberJournalFile} from './journal-file-records';
 import {mediaElement,cleanJournalClip} from '../../services/journal-media-model';
 import {removeReadingProgress} from './reading-progress';
 import {copy,journalContent,journalMedia,JournalDocument,validJournal,uid} from '../../services/journal-model';
@@ -99,13 +101,13 @@ async function sameFile(f:WechatMiniprogram.FileSystemManager,a:string,b:string,
 }
 export async function importReadOnlyJournal(source:string,work:Work={},archived=false){
  running(work);const info=inspect(source),f=info.f,state=readOnlyJournals(archived);for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id,archived),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory()+(archived?'/later':'');folder(f,dir);let id='',pending='',path='';for(let attempt=0;attempt<20;attempt++){const candidate='received-'+uid(),target=pathFor(candidate,archived),temp=dir+'/'+candidate+'.pending';let occupied=false;for(const name of [target,temp])try{f.accessSync(name);occupied=true;}catch{}if(!occupied){id=candidate;pending=temp;path=target;break;}}if(!id)throw Error('收录编号暂冲突，已有手帐未覆盖，请重试。');
- try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);await frames(pending,work);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);return {id,...received,archived};}catch(error){remove(f,pending);throw error;}
+ try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);const verified=await frames(pending,work,undefined,undefined,true);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);try{rememberJournalFile(path,received.title,received.bytes,verified.fileChecksum);}catch{/* The intact archive remains readable even if its index is unavailable. */}return {id,...received,archived};}catch(error){remove(f,pending);throw error;}
 }
 export async function openReadOnlyJournal(id:string,archived=false,work:Work={}){
- const path=pathFor(id,archived),f=fs(),cache=directory()+'/views/view-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;try{result=await frames(path,work,undefined,cache);}catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
+ const path=pathFor(id,archived),f=fs(),releaseFile=pinJournalFile(path),cache=directory()+'/views/view-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;try{result=await frames(path,work,undefined,cache);}catch(error){releaseFile();try{f.rmdirSync(cache);}catch{}throw error;}
  rememberSummary(id,{title:result.m.document.title,author:result.m.author,created:result.m.created,pages:journalPages(result.m.document).length,bytes:result.total});
  for(const image of journalMedia(result.m.document))image.src=result.mapping.get(image.src)!;
- return {document:result.m.document,author:result.m.author,release(){for(const p of result.staged)remove(f,p);try{f.rmdirSync(cache);}catch{}}};
+ return {document:result.m.document,author:result.m.author,release(){releaseFile();for(const p of result.staged)remove(f,p);try{f.rmdirSync(cache);}catch{}}};
 }
 /** Online reads extract into a disposable view; no durable received-file copy is created. */
 export async function openTransientReadOnlyJournal(path:string,work:Work={}){
@@ -115,11 +117,11 @@ export async function openTransientReadOnlyJournal(path:string,work:Work={}){
  return {document:result.m.document,author:result.m.author,release(){for(const file of result.staged)remove(f,file);try{f.rmdirSync(cache);}catch{}}};
 }
 /** Reversible organization moves only an intact file; existing copies are never overwritten. */
-export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=pathFor(id,restore),to=pathFor(id,!restore);inspect(from);const target=readOnlyJournals(!restore);if(target.items.length+target.damaged>=MAX_BOOKS||target.overflow)throw Error('目标列表已满，请先整理。');try{f.accessSync(to);throw Error('已有同名手帐，原文件未覆盖。');}catch(error){if(error instanceof Error&&error.message==='已有同名手帐，原文件未覆盖。')throw error;}folder(f,restore?directory():directory()+'/later');f.renameSync(from,to);}
+export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=pathFor(id,restore),to=pathFor(id,!restore);assertJournalFileIdle(from);assertJournalFileIdle(to);inspect(from);const target=readOnlyJournals(!restore);if(target.items.length+target.damaged>=MAX_BOOKS||target.overflow)throw Error('目标列表已满，请先整理。');try{f.accessSync(to);throw Error('已有同名手帐，原文件未覆盖。');}catch(error){if(error instanceof Error&&error.message==='已有同名手帐，原文件未覆盖。')throw error;}folder(f,restore?directory():directory()+'/later');f.renameSync(from,to);}
 
 export function receivedJournalFile(id:string,archived=false){const path=pathFor(id,archived);inspect(path);return path;}
 /** Explicitly confirmed deletion is only available for files already in the local recycle bin. */
-export function deleteReadOnlyJournal(id:string){const path=pathFor(id,true),f=fs();f.unlinkSync(path);remove(f,directory()+'/summaries/'+id+'.json');removeReadingProgress(id);}
+export function deleteReadOnlyJournal(id:string){const path=pathFor(id,true),f=fs();assertJournalFileIdle(path);f.unlinkSync(path);remove(f,directory()+'/summaries/'+id+'.json');removeReadingProgress(id);}
 
 /** Full inner-file validation for portable reading backups; normal readers do not compute a second file digest. */
 export async function verifyReadOnlyJournal(path:string,work:Work={}){const r=await frames(path,work,undefined,undefined,true);return {title:r.m.document.title,author:r.m.author,created:r.m.created,pages:journalPages(r.m.document).length,pageIds:journalPages(r.m.document).map(p=>p.id),bytes:r.total,checksum:r.fileChecksum};}

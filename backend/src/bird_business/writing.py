@@ -236,6 +236,7 @@ async def capabilities(
     return {
         "version": 1,
         "writingPolicyVersion": WRITING_POLICY_VERSION,
+        "editorAssistanceVersion": 1 if getattr(request.app.state, "journal_assist_upstream", None) else 0,
         "configured": bool(settings.qwen_api_key.get_secret_value()),
         "textModel": settings.qwen_text_model,
         "imageModel": settings.qwen_model,

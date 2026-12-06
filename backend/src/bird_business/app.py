@@ -20,6 +20,8 @@ from bird_business.finder_cache import FinderResults
 from bird_business.finder_places import FinderPlaces
 from bird_business.finder_places import router as finder_places_router
 from bird_business.guide_api import router as guide_router
+from bird_business.journal_assist import install as install_journal_assist
+from bird_business.journal_assist import router as journal_assist_router
 from bird_business.metrics import BusinessMetrics
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
@@ -53,6 +55,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.finder_places = FinderPlaces(resolved)
         app.state.finder_results = FinderResults()
         install_writing(app)
+        install_journal_assist(app)
         install_transcription(app)
         app.state.admin_sessions = AdminSessions(resolved.admin_password_sha256)
         app.state.store = observations
@@ -110,6 +113,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(checkins_router)
     service.include_router(groups_router)
     service.include_router(writing_router)
+    service.include_router(journal_assist_router)
     service.include_router(transcription_router)
     return service
 

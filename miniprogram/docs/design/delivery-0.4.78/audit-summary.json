@@ -1,0 +1,105 @@
+{
+  "version": "0.4.78",
+  "engine": "Chromium actual-source projection; native/hosted/model acceptance is separate",
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    }
+  ],
+  "states": [
+    "assistScope",
+    "assistBusy",
+    "assistReview",
+    "assistTextReview",
+    "assistAfter",
+    "assistBefore",
+    "assistMedia",
+    "assistPage",
+    "assistNoChange",
+    "assistError",
+    "assistStale",
+    "assistFontError",
+    "assistLong",
+    "assistPressed",
+    "assistKeyboard",
+    "assistOlderService",
+    "assistWriting",
+    "journalReader",
+    "receivedReader",
+    "editorFonts"
+  ],
+  "checked": 280,
+  "failed": 0,
+  "rechecks": {
+    "assistPressed": {
+      "cases": 14,
+      "reason": "Capture the actual primary Apply control with its production hover class."
+    },
+    "assistKeyboard": {
+      "cases": 14,
+      "reason": "Use visibly labelled keyboard footprint and actual reduced viewport for the sheet; no native claim."
+    },
+    "lowHeight": {
+      "cases": 40,
+      "reason": "Rerun all states after shortening instructions for low-height windows."
+    }
+  },
+  "variant": "team",
+  "uniqueCaseCount": 280,
+  "auditSha256": "351d130d92ab046045c016abbe289d90d0f154184abd277885ab26c88004ecbd",
+  "checks": [
+    "sheet bounds and individual control reachability",
+    "44px button height and horizontal bounds",
+    "source assets and text/background contrast",
+    "static preview bounds and read-only media labels",
+    "factual-review/font/overflow apply gates",
+    "old service/network/stale recovery notices",
+    "actual production pressed primary control"
+  ]
+}

@@ -192,6 +192,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.json() == {
         "version": 1,
         "writingPolicyVersion": 2,
+        "editorAssistanceVersion": 1,
         "configured": True,
         "textModel": "qwen-plus",
         "imageModel": "qwen3-vl-plus",

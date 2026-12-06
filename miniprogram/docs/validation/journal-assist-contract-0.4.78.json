@@ -1,0 +1,18 @@
+{
+  "version": "0.4.78",
+  "kind": "Actual authenticated FastAPI controlled-provider receipts -> compiled client -> original storage codec",
+  "liveProviders": false,
+  "nativeWechat": false,
+  "checks": [
+    "authenticated FastAPI capability and no-store response",
+    "metadata-only context omits original paths and text",
+    "actual validated server proposal is accepted by compiled client",
+    "application is a pure copy preserving originals and book identity",
+    "photo frame and media settings match reviewed operations",
+    "actual static preview uses bounded compact media label",
+    "original storage codec and reload retain the edited settings",
+    "unsafe source replacement is rejected by server and compiled client",
+    "unauthenticated requests fail and empty proposals stay empty"
+  ],
+  "status": "passed"
+}

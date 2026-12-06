@@ -1,3 +1,4 @@
+import {journalPanelLayout} from '../services/panel-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalDocument,journalContent} from '../../services/journal-model';
 import {sessionRevision} from '../../services/community';
@@ -19,7 +20,7 @@ Component({
  lifetimes:{attached(){bindTheme(this);const r:Runtime={working:false,active:true,generation:0,revision:sessionRevision(),origin:businessOrigin(),timer:null,path:'',job:null,stop:()=>{try{this.selectComponent?.('#movie-preview');wx.createVideoContext('movie-preview',this).pause();}catch{}}};runtimes.set(this,r);},detached(){this.suspend();runtimes.delete(this);unbindTheme(this);}},
  pageLifetimes:{hide(){this.suspend();},show(){const r=runtimes.get(this);if(r)r.active=true;},resize(){if(this.data.opened)this.fit();}},
  methods:{
-  fit(){const w=wx.getWindowInfo(),top=(w.statusBarHeight||24)+48,panelHeight=Math.max(100,Math.min(720,w.windowHeight-top-12));this.setData({top,panelHeight,bodyHeight:Math.max(44,panelHeight-(w.windowHeight<450?66:90)),compact:w.windowHeight<450});},
+  fit(){this.setData(journalPanelLayout(720,90,64));},
   noop(){},back(){if(!this.data.opened)return false;this.close();return true;},
   suspend(){const r=runtimes.get(this);if(!r)return;r.active=false;r.generation++;if(r.timer)clearTimeout(r.timer);r.timer=null;r.stop();releaseJournalPlayback(r.stop);if(r.path){releaseJournalOutput(r.path);r.path='';}this.setData({opened:false,busy:false,loading:false,preview:'',status:'',progress:0});},
   close(){this.suspend();const r=runtimes.get(this);if(r)r.active=true;},

@@ -4,3 +4,5 @@
 .assistant-pressed{opacity:.72}
 
 @media(max-height:420px){.assistant-instructions{height:60px}}
+
+.assistant-disabled{opacity:.45}.assistant-button,.assistant-option,.assistant-element{transition:background-color .16s ease,border-color .16s ease,opacity .12s ease,transform .12s ease}.assistant-pressed{opacity:.78;transform:scale(.985)}@media(prefers-reduced-motion:reduce){.assistant-button,.assistant-option,.assistant-element{transition:none}.assistant-pressed{transform:none}}

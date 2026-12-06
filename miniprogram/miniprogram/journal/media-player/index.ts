@@ -1,3 +1,4 @@
+import {journalPanelLayout} from '../services/panel-layout';
 import {bookAudioGroup} from '../services/book-audio';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalElement} from '../../services/journal-model';
@@ -8,13 +9,13 @@ type PlaybackState={audio:WechatMiniprogram.InnerAudioContext|null;generation:nu
 const players=new WeakMap<object,PlaybackState>();
 function state(owner:object){let value=players.get(owner);if(!value){value={audio:null,generation:0,session:0,current:0,stop:null,lastTick:0};players.set(owner,value);}return value;}
 Component({
- properties:{clip:{type:Object,value:null},group:{type:String,value:''},trackKey:{type:String,value:''}},
+ properties:{clip:{type:Object,value:null},returnLabel:{type:String,value:'返回手帐'},group:{type:String,value:''},trackKey:{type:String,value:''}},
  data:{...themeData(),ready:false,playing:false,hasPlayed:false,videoSession:0,error:'',position:'0:00',duration:'0:00',range:'',percent:0,panelHeight:540,bodyHeight:440,compact:false,top:88},
  observers:{clip(){this.reset();}},
  lifetimes:{attached(){bindTheme(this);this.reset();},detached(){this.stop();players.delete(this);unbindTheme(this);}},
  pageLifetimes:{hide(){this.stop();},resize(){this.fit();}},
  methods:{
-  fit(){const w=wx.getWindowInfo(),top=(Number.isFinite(w.statusBarHeight)?w.statusBarHeight!:24)+48,panelHeight=Math.max(100,Math.min(600,w.windowHeight-top-12));this.setData({top,panelHeight,bodyHeight:Math.max(44,panelHeight-(w.windowHeight<450?74:94)),compact:w.windowHeight<450});},
+  fit(){this.setData(journalPanelLayout(600,102,78));},
   reset(){this.stop();this.fit();const e=this.data.clip as unknown as JournalElement|null,ready=!!e&&validJournalClip(e.type,e.media),s=state(this);s.current=ready?e!.media!.start:0;s.lastTick=0;this.setData({ready,hasPlayed:false,videoSession:++s.session,error:ready?'':'片段格式暂不可读。',position:'0:00',range:ready?clipDuration(e!.media!.start)+'—'+clipDuration(e!.media!.end):'',duration:ready?clipDuration(e!.media!.end-e!.media!.start):'0:00',percent:0});},
   stop(){const s=state(this),c=(this.data.clip as unknown as JournalElement|null)?.media;if(s.audio&&this.data.playing&&Number.isFinite(s.audio.currentTime)&&c)s.current=Math.max(c.start,Math.min(c.end,s.audio.currentTime));s.generation++;const stop=s.stop;s.stop=null;if(stop){if(this.data.group)bookAudioGroup(this.data.group)?.releaseVideo(stop);else releaseJournalPlayback(stop);}const audio=s.audio;s.audio=null;try{audio?.stop();audio?.destroy();}catch{}try{wx.createVideoContext?.('journal-media-video',this).pause();}catch{}this.setData({playing:false});},
   close(){this.stop();this.triggerEvent('close');},noop(){},

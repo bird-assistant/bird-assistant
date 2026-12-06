@@ -1,3 +1,4 @@
+import {nativeEffect} from '../../services/native-deadline';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {bindAppDialogs,AppDialog} from '../../services/app-dialogs';
@@ -5,27 +6,31 @@ import {headerMetrics} from '../../services/layout';
 import {floatingNoteState,floatingNotePlacement,subscribeFloatingNote,expandFloatingNote,editFloatingNote,flushFloatingNote,copyFloatingNote,newFloatingNote,editFloatingTitle,dockFloatingNote,moveFloatingNote,noteBounds,placeNote,dockNote,NoteViewport,noteResizeLimits,resizeFloatingNote,NoteSize} from '../../services/floating-note';
 type Point={x:number;y:number};
 type Drag={x:number;y:number;left:number;top:number;at:number;moved:boolean;view:NoteViewport;point:Point};
-type OverlayState={dialogs?:ReturnType<typeof bindAppDialogs>;unsubscribe?:()=>void;keyboard?:(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void;keyboardHeight:number;view?:NoteViewport;suppress:number;drag:Drag|null;settling:boolean;panelDragging:boolean;panelSizing:boolean};
+type OverlayState={dialogs?:ReturnType<typeof bindAppDialogs>;unsubscribe?:()=>void;keyboard?:(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void;keyboardHeight:number;measure:number;view?:NoteViewport;suppress:number;drag:Drag|null;settling:boolean;panelDragging:boolean;panelSizing:boolean};
 const instances=new WeakMap<object,OverlayState>();
-function state(host:object){let value=instances.get(host);if(!value){value={keyboardHeight:0,suppress:0,drag:null,settling:false,panelDragging:false,panelSizing:false};instances.set(host,value);}return value;}
+function state(host:object){let value=instances.get(host);if(!value){value={keyboardHeight:0,measure:0,suppress:0,drag:null,settling:false,panelDragging:false,panelSizing:false};instances.set(host,value);}return value;}
 Component({
-  data:{...themeData(),sheetDragStyle:'',visible:false,keyboardOpen:false,dialog:null as AppDialog|null,dialogValue:'',note:floatingNoteState(),x:0,y:280,noteWidth:48,noteHeight:48,panelReset:0,sizeReset:0,panelBodyHeight:202,panelTextHeight:150,railTop:100,railHeight:500,railWidth:390,compactX:0,compactY:180,compactDocked:true,dragging:false},
+  data:{...themeData(),sheetDragStyle:'',visible:false,keyboardOpen:false,dialog:null as AppDialog|null,dialogValue:'',dialogTop:200,dialogBottom:0,dialogSafe:0,dialogMaxHeight:400,dialogBodyHeight:160,dialogCompact:false,dialogKeyboardCompact:false,note:floatingNoteState(),x:0,y:280,noteWidth:48,noteHeight:48,panelReset:0,sizeReset:0,panelBodyHeight:202,panelTextHeight:150,railTop:100,railHeight:500,railWidth:390,compactX:0,compactY:180,compactDocked:true,dragging:false},
   lifetimes:{
-    attached(){bindTheme(this);state(this).dialogs=bindAppDialogs(dialog=>this.setData({dialog,dialogValue:dialog?.value||'',sheetDragStyle:''}));state(this).unsubscribe=subscribeFloatingNote(()=>{if(this.data.visible)this.sync();});state(this).keyboard=(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>{state(this).keyboardHeight=event.height;state(this).view=undefined;this.setData({keyboardOpen:event.height>0});this.fit();};wx.onKeyboardHeightChange?.(state(this).keyboard!);this.show();},
+    attached(){bindTheme(this);state(this).dialogs=bindAppDialogs(dialog=>this.setData({dialog,dialogValue:dialog?.value||'',sheetDragStyle:''},()=>{if(dialog&&!dialog.editable)nativeEffect(fail=>wx.hideKeyboard?.({fail,success:()=>{if(this.data.dialog?.id===dialog.id)this.keyboardChanged(0);}}),'dialog-keyboard');this.fitDialog();}));state(this).unsubscribe=subscribeFloatingNote(()=>{if(this.data.visible)this.sync();});state(this).keyboard=(event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>{this.keyboardChanged(event.height);};wx.onKeyboardHeightChange?.(state(this).keyboard!);this.show();},
     detached(){this.stopDrag();state(this).dialogs?.hide();state(this).unsubscribe?.();wx.offKeyboardHeightChange?.(state(this).keyboard!);flushFloatingNote();unbindTheme(this);}
   },
-  pageLifetimes:{show(){this.show();},hide(){this.stopDrag();state(this).dialogs?.hide();this.setData({visible:false});flushFloatingNote();},resize(){this.stopDrag();state(this).view=undefined;this.fit();}},
+  pageLifetimes:{show(){this.show();},hide(){this.stopDrag();state(this).dialogs?.hide();state(this).keyboardHeight=0;state(this).view=undefined;this.setData({visible:false,keyboardOpen:false});flushFloatingNote();},resize(){this.stopDrag();state(this).view=undefined;this.fit();}},
   methods:{
     show(){state(this).view=undefined;this.setData({visible:true});state(this).dialogs?.show();this.sync();},
     viewport():NoteViewport{const s=state(this);if(s.view)return s.view;const info=wx.getWindowInfo();let capsule=null;try{capsule=wx.getMenuButtonBoundingClientRect();}catch{}const top=headerMetrics(info.windowWidth,info.statusBarHeight,capsule).headerHeight;return s.view={width:info.windowWidth,height:info.windowHeight,top,bottom:90+(info.safeArea?Math.max(0,info.screenHeight-info.safeArea.bottom):0),compactBottom:info.safeArea?Math.max(0,info.screenHeight-info.safeArea.bottom):0,keyboard:s.keyboardHeight||0};},
     geometry(){const view=this.viewport(),note=floatingNoteState(),b=noteBounds(view,false),p=floatingNotePlacement(view,note);return {note,x:p.x,y:p.y,noteWidth:p.width,noteHeight:p.height,railTop:b.minY,railHeight:b.maxY-b.minY+b.height,railWidth:view.width,compactX:p.x,compactY:p.y-b.minY,compactDocked:note.docked,dragging:false,panelBodyHeight:Math.max(0,p.height-122),panelTextHeight:Math.max(64,p.height-174),panelMaxY:noteBounds(view,true).maxY,resizeLimits:noteResizeLimits(view,p.x,p.y,p.width)};},
     sync(){if(!this.data.visible)return;if(state(this).drag||state(this).settling||state(this).panelDragging||state(this).panelSizing)this.setData({note:floatingNoteState()});else this.setData(this.geometry());},
-    fit(){this.sync();},
+    fit(){this.sync();this.fitDialog();},
+    keyboardChanged(height:number){state(this).keyboardHeight=Math.max(0,Number.isFinite(height)?height:0);state(this).view=undefined;this.setData({keyboardOpen:height>0});this.fit();},
+    fitDialog(){const d=this.data.dialog;if(!d)return;const v=this.viewport(),keyboard=v.keyboard||0,safe=v.compactBottom||0,measure=++state(this).measure,tight=d.editable&&keyboard>0&&v.height-v.top-keyboard<180,top=tight?8+(wx.getWindowInfo().statusBarHeight||0):v.top+8,available=Math.max(0,v.height-top-Math.max(keyboard,d.kind==='sheet'?0:safe)-12),compact=available<300;
+      this.setData({dialogTop:top+available/2,dialogBottom:keyboard,dialogSafe:keyboard?0:safe,dialogMaxHeight:available,dialogCompact:compact,dialogKeyboardCompact:tight,dialogBodyHeight:Math.min(160,Math.max(0,available-(tight?68:compact?128:174)))},()=>{const q=this.createSelectorQuery?.();if(!q)return;q.select('.dialog-heading').boundingClientRect();q.select(d.kind==='sheet'?'.dialog-sheet-cancel':'.dialog-actions').boundingClientRect();q.select('.dialog-body-content').boundingClientRect();q.exec((rows:any[])=>{if(this.data.dialog?.id!==d.id||measure!==state(this).measure||!rows[0]||!rows[2])return;const padding=tight?24:d.kind==='sheet'?(compact?56:74)+(keyboard?0:safe):compact?40:74;this.setData({dialogBodyHeight:Math.max(0,Math.min(rows[2].height,available-rows[0].height-(rows[1]?.height||0)-padding))});});});
+    },
     stopDrag(){const s=state(this);s.drag=null;s.settling=false;s.panelDragging=false;s.panelSizing=false;},
     sheetStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetEnd(){endSheetDrag(this);},sheetCancel(){resetSheetDrag(this);},
     noop(){},dialogInput(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({dialogValue:event.detail.value});},
-    cancelDialog(){if(this.data.dialog)state(this).dialogs?.respond(this.data.dialog.id,null);},
-    confirmDialog(){if(this.data.dialog)state(this).dialogs?.respond(this.data.dialog.id,this.data.dialog.editable?this.data.dialogValue:'');},
+    cancelDialog(){const d=this.data.dialog;if(d&&(d.kind==='sheet'||d.showCancel))state(this).dialogs?.respond(d.id,null);},
+    confirmDialog(event?:WechatMiniprogram.CustomEvent<{value:string}>){const d=this.data.dialog;if(d)state(this).dialogs?.respond(d.id,d.editable?(event?.detail?.value??this.data.dialogValue):'');},
     chooseDialog(event:WechatMiniprogram.TouchEvent){const value=Number(event.currentTarget.dataset.index);if(this.data.dialog&&Number.isInteger(value)&&value>=0&&value<this.data.dialog.options.length)state(this).dialogs?.respond(this.data.dialog.id,value);},
     expand(){if(Date.now()<state(this).suppress||!floatingNoteState().enabled)return;expandFloatingNote(true);this.sync();},
     collapse(){expandFloatingNote(false);this.sync();},

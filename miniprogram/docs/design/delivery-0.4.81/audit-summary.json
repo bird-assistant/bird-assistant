@@ -1,0 +1,149 @@
+{
+  "version": "0.4.81",
+  "variant": "team",
+  "engine": "Actual-source controlled projections; keyboard footprints and native media are acceptance boundaries",
+  "normal": {
+    "profiles": [
+      {
+        "id": "iphone-se",
+        "width": 320,
+        "height": 568,
+        "safeBottom": 0,
+        "statusBarHeight": 20
+      },
+      {
+        "id": "iphone-classic",
+        "width": 375,
+        "height": 667,
+        "safeBottom": 0,
+        "statusBarHeight": 20
+      },
+      {
+        "id": "iphone-notch",
+        "width": 390,
+        "height": 844,
+        "safeBottom": 34,
+        "statusBarHeight": 44
+      },
+      {
+        "id": "iphone-large",
+        "width": 430,
+        "height": 932,
+        "safeBottom": 34,
+        "statusBarHeight": 59
+      },
+      {
+        "id": "android",
+        "width": 412,
+        "height": 915,
+        "safeBottom": 24,
+        "statusBarHeight": 32
+      },
+      {
+        "id": "tablet",
+        "width": 900,
+        "height": 780,
+        "safeBottom": 20,
+        "statusBarHeight": 24
+      },
+      {
+        "id": "landscape",
+        "width": 780,
+        "height": 360,
+        "safeBottom": 21,
+        "statusBarHeight": 0
+      },
+      {
+        "id": "split-narrow",
+        "width": 280,
+        "height": 640,
+        "safeBottom": 20,
+        "statusBarHeight": 24
+      },
+      {
+        "id": "short-landscape",
+        "width": 640,
+        "height": 260,
+        "safeBottom": 12,
+        "statusBarHeight": 0
+      }
+    ],
+    "states": [
+      "dialogRecycle",
+      "dialogPurgeLong",
+      "dialogSendLong",
+      "dialogRename",
+      "dialogKeyboard",
+      "dialogOptions",
+      "dialogOptionsLong",
+      "dialogNotice",
+      "dialogPressed",
+      "clipAudio",
+      "clipVideo",
+      "clipError",
+      "mixLong",
+      "mixPressed",
+      "moviePreview",
+      "storageMany",
+      "storagePhotoLong",
+      "storageActive",
+      "storageRecycled",
+      "storageCopy",
+      "storageEmpty",
+      "assistScope",
+      "assistReview",
+      "assistTextReview",
+      "assistKeyboard",
+      "assistError",
+      "movieConsent",
+      "moviePreparing",
+      "movieError",
+      "movieDisabled",
+      "assistPressed",
+      "mixPlaying",
+      "mixMissing",
+      "journalReader",
+      "receivedReader",
+      "libraryTools",
+      "identifyReview",
+      "identifyImport",
+      "notesOpen",
+      "notesKeyboard",
+      "mixedPicker",
+      "mixedKeyboard"
+    ],
+    "checked": 756,
+    "failed": 0,
+    "rechecked": 108,
+    "allFinalCasesUnique": true
+  },
+  "isolated": {
+    "states": [
+      "dialogPurgeLong",
+      "dialogKeyboard",
+      "dialogOptionsLong",
+      "clipAudio",
+      "clipVideo",
+      "mixMissing",
+      "mixPressed",
+      "movieDisabled",
+      "moviePreview"
+    ],
+    "checked": 162,
+    "failed": 0,
+    "rechecked": 36,
+    "allFinalCasesUnique": true
+  },
+  "reducedMotionCases": 18,
+  "completeAuditSha256": "821d8ef459e6667f511b9b5604bd76cc7ffd58586ad276b0b729528d9ffc5845",
+  "checks": [
+    "usable popup/control/scroll bounds",
+    "44px shared close targets",
+    "4.5:1 reviewed normal-text contrast",
+    "actual source artwork",
+    "real pressed transition",
+    "reduced motion",
+    "isolated disabled state",
+    "unique exact state/profile labels"
+  ]
+}

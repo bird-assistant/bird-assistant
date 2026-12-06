@@ -1,3 +1,4 @@
+import {journalPanelLayout} from '../services/panel-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalDocument,JournalElement} from '../../services/journal-model';
 import {JournalPlayback} from '../../services/journal-playback';
@@ -16,7 +17,7 @@ Component({
    const settings=playbackSettings(d),musicKey=settings.soundtrack?trackKey(settings.soundtrack):'',music=bookTracks(d).find(t=>t.key===musicKey&&t.element.type==='audio');
    this.setData({settings,musicKey,musicTitle:music?.element.media?.title||(musicKey?'配乐原片段已移除':'未选择配乐'),musicMissing:!!musicKey&&!music});session.configure(d,this.data.pageId);
   },
-  fit(){const w=wx.getWindowInfo(),top=(w.statusBarHeight||24)+48,panelHeight=Math.max(100,Math.min(680,w.windowHeight-top-12));this.setData({top,panelHeight,bodyHeight:Math.max(44,panelHeight-(w.windowHeight<450?74:94)),compact:w.windowHeight<450});},
+  fit(){this.setData(journalPanelLayout(680,90,64));},
   show(){this.fit();this.setData({opened:true});},
   closePanel(){this.setData({opened:false});},noop(){},
   openMedia(id:string){const d=this.data.book as unknown as JournalDocument|null;if(!d)return;const track=bookTracks(d).find(t=>t.pageId===this.data.pageId&&t.element.id===id);if(!track)return;this.playKey(track.key);},

@@ -40,6 +40,12 @@ jobs:
       - run: python -m pip check
       - run: ruff check src tests scripts
       - run: ruff format --check scripts tests/test_scripts.py
+      - name: Install real media codecs for journal and forum regression checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - run: pytest -W error::DeprecationWarning
       - name: Check CPU smoke and strict GPU refusal
         run: |

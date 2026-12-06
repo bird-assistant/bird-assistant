@@ -22,6 +22,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS journal_books(id TEXT PRIMARY KEY,owner TEXT NOT NULL,reference TEXT NOT NULL,
  fingerprint TEXT NOT NULL,state TEXT NOT NULL,bytes INTEGER NOT NULL,checksum INTEGER NOT NULL,
  allow_export INTEGER NOT NULL,created TEXT NOT NULL,metadata TEXT NOT NULL,UNIQUE(owner,reference));
+CREATE TABLE IF NOT EXISTS journal_movie_inputs(
+ book TEXT PRIMARY KEY,owner TEXT NOT NULL,created TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS journal_books_owner ON journal_books(owner,state,created);
 CREATE TABLE IF NOT EXISTS journal_book_chunks(book TEXT NOT NULL,position INTEGER NOT NULL,
  payload BLOB NOT NULL,PRIMARY KEY(book,position));
@@ -50,7 +52,26 @@ def checksum(data, initial=2166136261):
     return initial
 
 
+def movie_input(db, book):
+    return db.execute("SELECT 1 FROM journal_movie_inputs WHERE book=?", (book,)).fetchone() is not None
+
+
+def require_shareable(db, book):
+    if movie_input(db, book):
+        raise error("MOVIE_INPUT_PRIVATE", "视频导出素材不能共享，请分享原手帐或导出的视频。", 403)
+
+
 def prune(db):
+    expired_inputs = [
+        r[0]
+        for r in db.execute(
+            "SELECT book FROM journal_movie_inputs WHERE julianday(created)<julianday('now','-24 hours')"
+        )
+    ]
+    for book in expired_inputs:
+        db.execute("DELETE FROM journal_book_chunks WHERE book=?", (book,))
+        db.execute("DELETE FROM journal_books WHERE id=?", (book,))
+        db.execute("DELETE FROM journal_movie_inputs WHERE book=?", (book,))
     cutoff = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
     expired = [
         r[0]
@@ -141,6 +162,7 @@ def summary(db, row, owner):
 
 def grant_message(db, book, message, owner):
     row = readable(db, book, owner)
+    require_shareable(db, book)
     # Permission to read is not permission to redistribute a controlled online copy.
     if row["owner"] != owner:
         raise error("BOOK_OWNER_ONLY", "只有作者可以授予新的整本访问权限。", 403)
@@ -223,7 +245,7 @@ def validate(db, row):
         if checksum(raw) != r.u32():
             raise ValueError("metadata checksum")
         m = json.loads(raw, object_pairs_hook=strict_object, parse_constant=invalid_constant)
-        if m.get("kind") != "bird-assistant-readonly-journal" or m.get("version") not in (1, 2):
+        if m.get("kind") != "bird-assistant-readonly-journal" or m.get("version") not in (1, 2, 3):
             raise ValueError("version")
         doc, media = m["document"], m["media"]
         if (
@@ -245,6 +267,39 @@ def validate(db, row):
             pages = [doc]
         else:
             raise ValueError("model version")
+        playback = doc.get("playback")
+        if playback is not None:
+            if (
+                m["version"] != 3
+                or not isinstance(playback, dict)
+                or set(playback) - {"version", "mode", "soundtrack"}
+                or type(playback.get("version")) is not int
+                or playback["version"] != 1
+                or playback.get("mode") not in ("single", "layered")
+            ):
+                raise ValueError("playback settings")
+            music = playback.get("soundtrack")
+            if "soundtrack" in playback and (
+                not isinstance(music, dict)
+                or set(music) != {"pageId", "elementId", "volume", "loop"}
+                or any(
+                    not isinstance(music[k], str) or not 1 <= len(music[k]) <= 200
+                    for k in ("pageId", "elementId")
+                )
+                or type(music["volume"]) not in (int, float)
+                or not 0 <= music["volume"] <= 1
+                or type(music["loop"]) is not bool
+                or not any(
+                    (page.get("id") if doc["version"] == 2 else doc.get("id", "") + "-page")
+                    == music["pageId"]
+                    and any(
+                        e.get("id") == music["elementId"] and e.get("type") == "audio"
+                        for e in page.get("elements", [])
+                    )
+                    for page in pages
+                )
+            ):
+                raise ValueError("soundtrack reference")
         entries, total = {}, 0
         for entry in media:
             ident, extension, size = entry["id"], entry["extension"], entry["size"]
@@ -299,7 +354,7 @@ def validate(db, row):
                     clips += 1
                     clip = item["media"]
                     reference(item["src"])
-                    if m["version"] != 2 or entries[item["src"]]["extension"] != "." + clip["format"]:
+                    if m["version"] < 2 or entries[item["src"]]["extension"] != "." + clip["format"]:
                         raise ValueError("clip format")
                     if clip.get("poster"):
                         reference(clip["poster"])

@@ -22,6 +22,8 @@ from bird_business.finder_places import router as finder_places_router
 from bird_business.guide_api import router as guide_router
 from bird_business.journal_assist import install as install_journal_assist
 from bird_business.journal_assist import router as journal_assist_router
+from bird_business.journal_movies import MovieEngine
+from bird_business.journal_movies import router as movies_router
 from bird_business.metrics import BusinessMetrics
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
@@ -61,6 +63,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.store = observations
         app.state.metrics = metrics
         app.state.community = CommunityStore(resolved.database_path, resolved.catalog_path)
+        app.state.journal_movies = MovieEngine(resolved, app.state.community)
         app.state.auth = MobileAuth(
             resolved,
             (
@@ -83,6 +86,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
                 reminders.stopping.set()
                 reminders.thread.join()
             LOGGER.info("stopping business service")
+            app.state.journal_movies.close()
             observations.close()
             app.state.community.db.close()
 
@@ -101,6 +105,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(admin_router)
     service.include_router(community_router)
     service.include_router(clips_router)
+    service.include_router(movies_router)
     service.include_router(books_router)
     service.include_router(public_books_router)
     service.include_router(guide_router)

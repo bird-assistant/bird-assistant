@@ -8,8 +8,8 @@
     "date-calendar": "/components/date-calendar/index",
     "color-picker": "/components/color-picker/index",
     "journal-ink": "/components/journal-ink/index",
-    "journal-media-player": "../media-player/index",
     "art-icon": "/components/art-icon/index",
-    "journal-assistant": "../assistant/index"
+    "journal-assistant": "../assistant/index",
+    "journal-mixer": "../mixer/index"
   }
 }

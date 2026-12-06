@@ -11,18 +11,18 @@ import {prepareJournalFonts} from './journal-fonts';
 import {backgroundProjection} from './journal-background';
 
 /** The editor and forum snapshots use the same rendering path. */
-export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object}={}){
+export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object;transparent?:boolean}={}){
   const fontJob=prepareJournalFonts(d,'native',options.owner);
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
   }):await fontJob;
   if(!fontsReady&&!options.allowFontFallback&&typeof wx.loadFontFace==='function')throw new Error('导出字体暂未载入，请联网后重试。');
   const ctx=canvas.getContext('2d');
-ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);
-      let background=backgroundProjection(d);
+if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);}
+      let background=options.transparent?null:backgroundProjection(d);
       if(background){const image=await loadCanvasImage(canvas,background.src);background=backgroundProjection({...d,backgroundImage:{...d.backgroundImage!,iw:image.width,ih:image.height}})!;ctx.drawImage(image,background.sourceX,background.sourceY,background.sourceW,background.sourceH,0,0,d.width,d.height);
         ctx.save();ctx.fillStyle='#000';ctx.globalAlpha=background.darken;ctx.fillRect(0,0,d.width,d.height);ctx.fillStyle='#fff';ctx.globalAlpha=background.lighten;ctx.fillRect(0,0,d.width,d.height);ctx.restore();}
-      const texture=paperSource(d.paper);if(texture&&(!background||background.textureOpacity)){const image=await loadCanvasImage(canvas,texture);ctx.save();ctx.globalAlpha=background?background.textureOpacity:1;ctx.drawImage(image,0,0,image.width,image.height,0,0,d.width,d.height);ctx.restore();}
+      const texture=options.transparent?null:paperSource(d.paper);if(texture&&(!background||background.textureOpacity)){const image=await loadCanvasImage(canvas,texture);ctx.save();ctx.globalAlpha=background?background.textureOpacity:1;ctx.drawImage(image,0,0,image.width,image.height,0,0,d.width,d.height);ctx.restore();}
       for(const e of d.elements){
         ctx.save();ctx.globalAlpha=e.opacity??1;ctx.translate(e.x+e.w/2,e.y+e.h/2);ctx.rotate(e.rotation*Math.PI/180);
         if(e.type==='photo'){

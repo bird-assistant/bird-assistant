@@ -1,3 +1,4 @@
+import {JournalPlayback,validJournalPlayback} from './journal-playback';
 import {JournalClip,validJournalClip,mediaElement} from './journal-media-model';
 import {JournalStroke,validJournalInk} from './journal-ink';
 import {textStyle,validTextStyle,JournalTextStyle} from './journal-text';
@@ -10,7 +11,7 @@ import {journalDecorations} from './journal-appearance';
 import {JournalBackground,validJournalBackground} from './journal-background';
 import {JournalPage,JOURNAL_READ_PAGE_LIMIT,journalPages,journalPageDocument,syncJournalPages} from './journal-book';
 export interface JournalElement { media?:JournalClip;id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;photoDimensionsKnown?:boolean;photoMetadata?:JournalPhotoMetadata;borderWidth?:number;borderColor?:string;cornerRadius?:number;photoShadow?:'none'|'soft'|'lift';textAlign?:'left'|'center'|'right';bold?:boolean;italic?:boolean;underline?:boolean;titleStyle?:JournalTextStyle;bodyStyle?:JournalTextStyle;textStyleLinked?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
-export interface JournalDocument { version:1|2;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];strokes?:JournalStroke[];backgroundImage?:JournalBackground;createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory;pages?:JournalPage[];activePageId?:string;coverPageId?:string; }
+export interface JournalDocument { playback?:JournalPlayback;version:1|2;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];strokes?:JournalStroke[];backgroundImage?:JournalBackground;createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory;pages?:JournalPage[];activePageId?:string;coverPageId?:string; }
 export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
 export interface Snapshot { document:JournalDocument;selected:string; }
 export interface JournalEditHistory {version:1;past:Snapshot[];future:Snapshot[];selected:string;}
@@ -227,7 +228,7 @@ const validJournalPage=(d:any)=>d&&typeof d.id==='string'&&typeof d.title==='str
       [e.x,e.y,e.w,e.h,e.rotation,e.fontSize,e.zoom,e.cropX,e.cropY,e.iw,e.ih].every(n=>typeof n==='number'&&Number.isFinite(n))&&e.w>0&&e.h>0)&&
     new Set(d.elements.map((e:any)=>e.id)).size===d.elements.length;
 export function validJournal(d:any):boolean{
-  if(!d||![1,2].includes(d.version)||!validJournalPage(d))return false;
+  if(!d||![1,2].includes(d.version)||!validJournalPage(d)||!validJournalPlayback(d.playback))return false;
   if(d.version===1)return d.pages==null&&d.activePageId==null&&d.coverPageId==null;
   return Array.isArray(d.pages)&&d.pages.length>0&&d.pages.length<=JOURNAL_READ_PAGE_LIMIT&&typeof d.activePageId==='string'&&typeof d.coverPageId==='string'&&
     d.pages.every((page:any)=>page&&typeof page.id==='string'&&page.id.length>0&&typeof page.style==='string'&&Number.isFinite(page.variant)&&validJournalPage({title:d.title,updatedAt:d.updatedAt,width:d.width,height:d.height,...page}))&&

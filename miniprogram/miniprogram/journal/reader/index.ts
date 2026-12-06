@@ -1,3 +1,4 @@
+import {bookTracks} from '../services/book-audio';
 import {takeReaderDraft} from '../../services/journal-reader-draft';
 import {bindTheme,unbindTheme} from '../../services/theme';
 import {layout} from '../../services/layout';
@@ -15,35 +16,38 @@ import {errorText} from '../../services/media';
 import {exportJournalPdf} from '../pdf';
 type Preview=ReturnType<typeof journalThumbnail>;
 Page({
-  data:{playingClip:null as import('../../services/journal-model').JournalElement|null,title:'',items:[] as Array<{id:string;preview:Preview|null}>,current:0,isCover:false,zoomed:false,zoomPreview:null as Preview|null,pageWidth:0,pageHeight:0,readerHeight:600,stageHeight:400,error:'',fontError:'',exporting:false,exportKind:'',exportStatus:'',reducedMotion:false},
- openMedia(event:WechatMiniprogram.CustomEvent<{id:string}>){const d=this._document;if(!d)return;const page=journalPages(d)[this.data.current],e=page?.elements.find(e=>e.id===event.detail.id&&(e.type==='audio'||e.type==='video'));if(e)this.setData({playingClip:e});},
- closeMedia(){this.selectComponent?.('#journal-media-player')?.stop?.();this.setData({playingClip:null});},
-  _draft:false,_document:null as JournalDocument|null,_id:'',_active:false,_generation:0,_fontGeneration:0,_requestedPage:'',_measuring:false,_ready:false,_pendingPdf:false,
-  onLoad(options:Record<string,string|undefined>){this._id=String(options.id||'');const draft=takeReaderDraft(this._id);if(draft){this._document=draft;this._draft=true;}this._requestedPage=String(options.page||'');this._pendingPdf=options.export==='pdf';this.resize();},
+  data:{mediaBook:null as JournalDocument|null,mediaPageId:'',mediaCount:0,playingClip:null as import('../../services/journal-model').JournalElement|null,title:'',items:[] as Array<{id:string;preview:Preview|null}>,current:0,isCover:false,zoomed:false,zoomPreview:null as Preview|null,pageWidth:0,pageHeight:0,readerHeight:600,stageHeight:400,error:'',fontError:'',exporting:false,exportKind:'',exportStatus:'',reducedMotion:false},
+ openMedia(event:WechatMiniprogram.CustomEvent<{id:string}>){const d=this._document;if(!d)return;const track=journalPages(d)[this.data.current]?.elements.find(e=>e.id===event.detail.id&&(e.type==='audio'||e.type==='video'));if(track)(this.selectComponent?.('#journal-book-audio') as any)?.openMedia?.(track.id);},
+ openPlayback(){(this.selectComponent?.('#journal-book-audio') as any)?.show?.();},
+ pageMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stopPage?.();this.setData({playingClip:null});},
+ closeMedia(){(this.selectComponent?.('#journal-book-audio') as any)?.stop?.();this.setData({playingClip:null});},
+  _draft:false,_document:null as JournalDocument|null,_id:'',_active:false,_generation:0,_fontGeneration:0,_requestedPage:'',_measuring:false,_ready:false,_pendingMovie:false,_pendingPdf:false,
+  onLoad(options:Record<string,string|undefined>){this._id=String(options.id||'');const draft=takeReaderDraft(this._id);if(draft){this._document=draft;this._draft=true;}this._requestedPage=String(options.page||'');this._pendingPdf=options.export==='pdf';this._pendingMovie=options.export==='movie';this.resize();},
   onShow(){this._active=true;bindTheme(this,true);this.load();this.runPendingExport();},
   onReady(){this._ready=true;this.runPendingExport();},
-  runPendingExport(){if(this._pendingPdf&&this._ready&&this._active&&this._document){this._pendingPdf=false;void this.exportPdf();}},
-  onHide(){this.closeMedia();this._active=false;this._generation++;this._fontGeneration++;this.setData({exporting:false,exportKind:'',exportStatus:''});},
-  onUnload(){this.closeMedia();releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
+  runPendingExport(){if(this._pendingMovie&&this._ready&&this._active&&this._document){this._pendingMovie=false;wx.nextTick(()=>this.exportMovie());}if(this._pendingPdf&&this._ready&&this._active&&this._document){this._pendingPdf=false;void this.exportPdf();}},
+  onHide(){this.selectComponent?.('#journal-movie-panel')?.suspend?.();this.closeMedia();this._active=false;this._generation++;this._fontGeneration++;this.setData({exporting:false,exportKind:'',exportStatus:''});},
+  onUnload(){this.selectComponent?.('#journal-movie-panel')?.suspend?.();this.closeMedia();releaseJournalFonts(this);this._active=false;this._generation++;this._fontGeneration++;unbindTheme(this);},
   onResize(){this.resize();this.project();},
   resize(){const info=layout(true),window=wx.getWindowInfo(),safe=Math.max(0,window.screenHeight-(window.safeArea?.bottom||window.screenHeight)),chrome=window.windowHeight<480?124:224;this.setData({readerHeight:Math.max(0,info.height),stageHeight:Math.max(1,info.height-chrome-safe)});},
   measureStage(){if(!this._active||this._measuring||typeof wx.createSelectorQuery!=='function')return;this._measuring=true;wx.nextTick(()=>{
     const q=wx.createSelectorQuery().in(this);for(const selector of ['.reader-body','.reader-heading','.reader-error','.reader-navigation','.reader-footer','.reader-font-note'])q.select(selector).boundingClientRect();
     q.exec(rows=>{this._measuring=false;if(!this._active||!rows[0])return;const info=wx.getWindowInfo(),safe=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight)),heights=rows as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>,chrome=heights.slice(1).reduce((sum,r)=>sum+(r?.height||0),0)+(rows[2]?12:0),height=Math.max(1,heights[0]!.height-chrome-safe);if(Math.abs(height-this.data.stageHeight)>.5){this.setData({stageHeight:height});this.project();}});
   });},
-  load(){try{const document=this._draft&&this._document?this._document:readJournals().find(d=>d.id===this._id);if(!document)throw new Error('这份手帐暂不可用，可能已在本机删除。');this._document=journalContent(document);const pages=journalPages(document),current=this._requestedPage?Math.max(0,pages.findIndex(p=>p.id===this._requestedPage)):Math.min(this.data.current,pages.length-1);this._requestedPage='';this.setData({title:document.title,current,error:''});this.project();}catch(error){this._document=null;this.setData({items:[],zoomPreview:null,error:errorText(error)});}},
+  load(){try{const document=this._draft&&this._document?this._document:readJournals().find(d=>d.id===this._id);if(!document)throw new Error('这份手帐暂不可用，可能已在本机删除。');this._document=journalContent(document);const pages=journalPages(document),current=this._requestedPage?Math.max(0,pages.findIndex(p=>p.id===this._requestedPage)):Math.min(this.data.current,pages.length-1);this._requestedPage='';this.setData({title:document.title,current,error:''});this.project();}catch(error){this._document=null;this.setData({mediaBook:null,mediaPageId:'',mediaCount:0,items:[],zoomPreview:null,error:errorText(error)});}},
   project(){const d=this._document;if(!d)return;const width=Math.max(20,Math.min(720,layout(true).width-40)),height=Math.max(20,Math.min(this.data.stageHeight-32,width*d.height/d.width)),pages=journalPages(d),current=Math.max(0,Math.min(this.data.current,pages.length-1));
     const items=pages.map((p,i)=>({id:p.id,preview:Math.abs(i-current)<=1?journalThumbnail(journalPageDocument(d,p.id),height):null}));
     const selected=journalPageDocument(d,pages[current].id),zoomHeight=Math.max(height,width*d.height/d.width)*1.8;
-    this.setData({items,current,isCover:d.version===1||pages[current].id===d.coverPageId,pageHeight:height,pageWidth:d.width*height/d.height,zoomPreview:this.data.zoomed?journalThumbnail(selected,zoomHeight):null});
+    this.setData({mediaBook:d,mediaPageId:pages[current].id,mediaCount:bookTracks(d).length,items,current,isCover:d.version===1||pages[current].id===d.coverPageId,pageHeight:height,pageWidth:d.width*height/d.height,zoomPreview:this.data.zoomed?journalThumbnail(selected,zoomHeight):null});
     this.measureStage();const generation=++this._fontGeneration;void prepareJournalFonts(selected,'webview',this).then(ok=>{if(this._active&&generation===this._fontGeneration){this.setData({fontError:ok?'':'部分字体暂未载入，可稍后重新打开；原稿字体设置仍保留。'});this.measureStage();}});
   },
-  pageChanged(event:WechatMiniprogram.CustomEvent<{current:number}>){const current=event.detail.current;if(!Number.isInteger(current)||current<0||current>=this.data.items.length||current===this.data.current)return;this.closeMedia();this.setData({current});this.project();},
-  turn(event:WechatMiniprogram.TouchEvent){const delta=Number(event.currentTarget.dataset.delta);if(delta!==1&&delta!==-1)return;const current=this.data.current+delta;if(current<0||current>=this.data.items.length||this.data.exporting)return;this.closeMedia();this.setData({current});this.project();},
+  pageChanged(event:WechatMiniprogram.CustomEvent<{current:number}>){const current=event.detail.current;if(!Number.isInteger(current)||current<0||current>=this.data.items.length||current===this.data.current)return;this.pageMedia();this.setData({current});this.project();},
+  turn(event:WechatMiniprogram.TouchEvent){const delta=Number(event.currentTarget.dataset.delta);if(delta!==1&&delta!==-1)return;const current=this.data.current+delta;if(current<0||current>=this.data.items.length||this.data.exporting)return;this.pageMedia();this.setData({current});this.project();},
   toggleZoom(){this.setData({zoomed:!this.data.zoomed});this.project();},
   photo(event:WechatMiniprogram.CustomEvent<{src:string}>){const d=this._document,src=String(event.detail.src||'');if(!d)return;const page=journalPageDocument(d,this.data.items[this.data.current].id),urls=page.elements.filter(e=>e.type==='photo').map(e=>e.src);if(urls.includes(src))wx.previewImage({urls:Array.from(new Set(urls)),current:src});},
   edit(){if(this.data.exporting||!this._document)return;const pages=getCurrentPages(),previous=pages[pages.length-2];if(previous?.route==='journal/editor/index'){wx.navigateBack();return;}wx.redirectTo({url:'/journal/editor/index?action=open&id='+encodeURIComponent(this._id)});},
-  back(){if(this.data.playingClip){this.closeMedia();return;}this._generation++;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});},
+  back(){if((this.selectComponent?.('#journal-movie-panel') as any)?.back?.())return;if((this.selectComponent?.('#journal-book-audio') as any)?.back?.())return;if(this.data.playingClip){this.closeMedia();return;}this._generation++;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/journal/index'})});},
+  exportMovie(){if(!this._document||this.data.exporting)return;this.closeMedia();(this.selectComponent?.('#journal-movie-panel') as any)?.show?.();},
   async exportPng(){if(!this._document||this.data.exporting)return;const generation=++this._generation,current=()=>this._active&&generation===this._generation;this.setData({exporting:true,exportKind:'png',exportStatus:'正在准备',error:''});
     try{const result=await saveJournalPngs(this._document,this,'#book-export',{current,progress:(i,total)=>{if(current())this.setData({exportStatus:'第 '+i+' / '+total+' 页'});}});if(current())wx.showToast({title:'已保存 '+result.saved+' 页',icon:'success'});}
     catch(error){if(current())this.setData({error:errorText(error)});}finally{if(generation===this._generation){this.setData({exporting:false,exportKind:'',exportStatus:''});this.measureStage();}}

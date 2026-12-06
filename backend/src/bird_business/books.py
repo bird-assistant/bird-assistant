@@ -37,6 +37,7 @@ class Start(Input):
     bytes: int = Field(ge=16, le=b.MAX_ARCHIVE)
     checksum: int = Field(ge=0, le=0xFFFFFFFF)
     allowExport: StrictBool = False
+    movieInput: StrictBool = False
 
 
 class Chunk(Input):
@@ -49,6 +50,8 @@ def capabilities(owner: Member):
     return {
         "version": 1,
         "privateBooks": True,
+        "playbackFileVersion": 3,
+        "movieInputs": True,
         "messageGrants": True,
         "collection": True,
         "chunkBytes": b.CHUNK,
@@ -65,7 +68,9 @@ def owned(database: DB, owner: Member, offset: Annotated[int, Query(ge=0, le=100
     with database.transaction() as db:
         b.prune(db)
         rows = db.execute(
-            "SELECT * FROM journal_books WHERE owner=? AND state!='withdrawn' ORDER BY created "
+            "SELECT * FROM journal_books WHERE owner=? AND state!='withdrawn' AND NOT EXISTS "
+            "(SELECT 1 FROM journal_movie_inputs i WHERE i.book=journal_books.id) ORDER BY "
+            "created "
             "DESC,id DESC LIMIT 21 OFFSET ?",
             (owner, offset),
         ).fetchall()
@@ -98,10 +103,22 @@ def collected(database: DB, owner: Member, offset: Annotated[int, Query(ge=0, le
 @router.post("", status_code=201)
 def start(body: Start, database: DB, owner: Member):
     with database.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM profiles WHERE member=?", (owner,)).fetchone():
             raise b.error("REGISTRATION_REQUIRED", "请先完成社区账号资料。", 403)
         b.prune(db)
-        fingerprint = hashlib.sha256(encode(body.model_dump()).encode()).hexdigest()
+        if body.movieInput and (body.allowExport or not body.reference.startswith("movie-input-")):
+            raise b.error("MOVIE_INPUT_INVALID", "导出素材必须为独立的私有临时输入。", 422)
+        if (
+            body.movieInput
+            and not db.execute(
+                "SELECT 1 FROM journal_movie_jobs WHERE owner=? AND input_reference=? AND state='preparing'",
+                (owner, body.reference),
+            ).fetchone()
+        ):
+            raise b.error("MOVIE_INPUT_EXPIRED", "视频准备已结束，请重新开始。", 409)
+        content = body.model_dump() if body.movieInput else body.model_dump(exclude={"movieInput"})
+        fingerprint = hashlib.sha256(encode(content).encode()).hexdigest()
         old = db.execute(
             "SELECT * FROM journal_books WHERE owner=? AND reference=?", (owner, body.reference)
         ).fetchone()
@@ -145,6 +162,8 @@ def start(body: Start, database: DB, owner: Member):
                 encode({"title": "正在准备的手帐", "pages": 0, "clips": 0}),
             ),
         )
+        if body.movieInput:
+            db.execute("INSERT INTO journal_movie_inputs VALUES(?,?,?)", (book, owner, now()))
         return b.summary(db, b.owned(db, book, owner), owner)
 
 
@@ -257,6 +276,7 @@ def get_chunk(book: BookID, position: Position, database: DB, owner: Member):
 def collect(book: BookID, database: DB, owner: Member):
     with database.transaction() as db:
         b.readable(db, book, owner)
+        b.require_shareable(db, book)
         if (
             db.execute("SELECT count(*) FROM journal_book_collection WHERE owner=?", (owner,)).fetchone()[0]
             >= 200

@@ -65,6 +65,7 @@ def public_list(database: DB, reader: Member, offset: Annotated[int, Query(ge=0,
 def submit(book: BookID, body: Consent, database: DB, owner: Member):
     with database.transaction() as db:
         row = b.owned(db, book, owner)
+        b.require_shareable(db, book)
         if row["state"] != "ready":
             raise b.missing()
         if not body.consent or json.loads(row["metadata"])["sha256"] != body.sha256:

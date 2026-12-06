@@ -10,7 +10,7 @@ export function releaseJournalOutput(path:string){const count=active.get(path)||
 export const isJournalOutputActive=(path:string)=>active.has(path);
 function owned(path:string){
   const root=wx.env?.USER_DATA_PATH;if(!root||!path.startsWith(root+'/'))return false;
-  return /^(?:canvas-[\w-]+\.(?:png|jpg)|journal-exports\/(?:bird-book-[\w-]+\.pdf|yuji-[^/\\\0]+\.(?:png|pdf))|journal-previews\/[^/\\\0]+\.png)$/.test(path.slice(root.length+1));
+  return /^(?:canvas-[\w-]+\.(?:png|jpg)|journal-exports\/(?:bird-book-[\w-]+\.pdf|yuji-[^/\\\0]+\.(?:png|pdf|mp4))|journal-previews\/[^/\\\0]+\.png)$/.test(path.slice(root.length+1));
 }
 /** The caller must own this generated file; temporary native captures are also disposable. */
 export function discardJournalOutput(path:string){

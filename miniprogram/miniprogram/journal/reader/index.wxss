@@ -10,3 +10,7 @@
 /* Generated utility artwork; wrappers preserve native hit areas and disclosure states. */
 .reader-chevron{display:flex;align-items:center;justify-content:center;flex:none;width:15px;height:15px;border:0;border-radius:0;box-shadow:none;transform:none}.reader-chevron::before,.reader-chevron::after{display:none}
 .reader-chevron{transform:rotate(-90deg)}.reader-chevron.reader-arrow-previous{transform:rotate(90deg)}
+
+.reader-footer-media{grid-template-columns:repeat(2,minmax(0,1fr))}.reader-footer button{min-height:44px}
+
+.reader-footer-media>button:last-child:nth-child(odd){grid-column:1 / -1}

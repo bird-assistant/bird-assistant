@@ -10,7 +10,7 @@
         <scroll-view wx:else class="reader-zoom" scroll-x scroll-y enhanced show-scrollbar="{{false}}" style="height:{{stageHeight}}px"><view class="reader-zoom-content" style="width:{{zoomPreview.width + 32}}px;height:{{zoomPreview.height + 32}}px"><journal-page preview="{{zoomPreview}}" bindphoto="photo" bindmedia="openMedia"/></view></scroll-view>
       </view>
       <view class="reader-navigation"><button class="reader-arrow" disabled="{{current === 0 || exporting}}" data-delta="-1" bindtap="turn" aria-label="上一页"><view class="reader-chevron reader-arrow-previous"><art-icon kind="chevron" size="15"/></view></button><view class="reader-position"><text class="reader-page-index">{{current + 1}} / {{items.length}}</text><text class="reader-position-note">{{isCover ? '封面' : '内页'}} · {{zoomed ? '拖动查看细节' : '左右翻页 · 点照片看原图'}}</text></view><button class="reader-arrow" disabled="{{current === items.length - 1 || exporting}}" data-delta="1" bindtap="turn" aria-label="下一页"><view class="reader-chevron"><art-icon kind="chevron" size="15"/></view></button></view>
-      <view class="reader-footer"><button class="reader-zoom-action" bindtap="toggleZoom" disabled="{{exporting}}">{{zoomed ? '缩回全页' : '放大阅读'}}</button><button class="reader-png" bindtap="exportPng" loading="{{exporting && exportKind === 'png'}}" disabled="{{exporting}}">{{exporting && exportKind === 'png' ? exportStatus : '整本 PNG'}}</button><button class="reader-export" bindtap="exportPdf" loading="{{exporting && exportKind === 'pdf'}}" disabled="{{exporting}}">{{exporting && exportKind === 'pdf' ? exportStatus : '整本 PDF'}}</button></view>
+      <view class="reader-footer reader-footer-media"><button wx:if="{{mediaCount}}" class="reader-zoom-action" bindtap="openPlayback" disabled="{{exporting}}">配乐与播放</button><button class="reader-zoom-action" bindtap="toggleZoom" disabled="{{exporting}}">{{zoomed ? '缩回全页' : '放大阅读'}}</button><button class="reader-png" bindtap="exportPng" loading="{{exporting && exportKind === 'png'}}" disabled="{{exporting}}">{{exporting && exportKind === 'png' ? exportStatus : '整本 PNG'}}</button><button class="reader-zoom-action" bindtap="exportMovie" disabled="{{exporting}}">整本视频</button><button class="reader-export" bindtap="exportPdf" loading="{{exporting && exportKind === 'pdf'}}" disabled="{{exporting}}">{{exporting && exportKind === 'pdf' ? exportStatus : '整本 PDF'}}</button></view>
 
       <text wx:if="{{fontError}}" class="reader-font-note">{{fontError}}</text>
     </block>
@@ -18,4 +18,6 @@
   <canvas type="2d" id="book-export" class="reader-export-canvas" style="width:{{bookExportWidth || 900}}px;height:{{bookExportHeight || 1200}}px"/>
 </view>
 
-<journal-media-player wx:if="{{playingClip}}" id="journal-media-player" clip="{{playingClip}}" bindclose="closeMedia"/>
+<journal-mixer wx:if="{{mediaBook}}" id="journal-book-audio" book="{{mediaBook}}" page-id="{{mediaPageId}}" editable="{{false}}"/>
+
+<journal-movie-panel wx:if="{{mediaBook}}" id="journal-movie-panel" book="{{mediaBook}}"/>

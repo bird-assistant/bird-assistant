@@ -8,7 +8,7 @@ import {utf8Bytes} from '../../services/local-backup';
 
 const MAGIC='BIRDRO01',CHUNK=256*1024,MAX_MEDIA=32*1024*1024,MAX_META=1024*1024,MAX_BOOKS=60;
 type Media={id:string;size:number;extension:string};
-type Manifest={kind:'bird-assistant-readonly-journal';version:1|2;created:string;author:string;document:JournalDocument;media:Media[]};
+type Manifest={kind:'bird-assistant-readonly-journal';version:1|2|3;created:string;author:string;document:JournalDocument;media:Media[]};
 export type ReadOnlyBook={id:string;title:string;author:string;created:string;pages:number;bytes:number;archived:boolean;receivedAt?:string};
 type Work={current?:()=>boolean;progress?:(text:string)=>void;beforeCommit?:()=>Promise<void>};
 const directory=()=>protectedDirectory()+'/received-books-v1';
@@ -26,6 +26,7 @@ function folder(f:WechatMiniprogram.FileSystemManager,path:string){try{f.mkdirSy
 /** Only public page content is portable. Undo, source paths and extracted metadata are not reader state. */
 function clean(source:JournalDocument){
  const d=journalContent(source);if(!validJournal(d))throw Error('手帐格式暂不能分享，原稿仍保留。');
+ if(d.playback?.soundtrack){const music=d.playback.soundtrack;if(!journalPages(d).some(p=>p.id===music.pageId&&p.elements.some(e=>e.id===music.elementId&&e.type==='audio')))throw Error('配乐原片段已移除，请重新选择或移除配乐设置后分享。');}
  const allowed=new Set(['photo','text','audio','video',...journalDecorations.map(e=>e.id)]),pages=[d,...(d.pages||[])],fonts=new Set(journalFonts.map(f=>f.id));let elements=0;
  const elementKeys='media id type x y w h rotation color title text fontSize font src photoNumber opacity photoDimensionsKnown borderWidth borderColor cornerRadius photoShadow textAlign bold italic underline titleStyle bodyStyle textStyleLinked photoFit ornamentRatioLocked ornamentOriginalRatio ratioLock lockedRatio photoId titleSize maxLines flowPosition zoom cropX cropY persisted iw ih'.split(' ');
  const colour=(v:unknown)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
@@ -40,7 +41,7 @@ function clean(source:JournalDocument){
  if(d.pages)d.pages=d.pages.map(page=>{const result:Record<string,unknown>={};for(const key of ['id','style','background','variant','elements','strokes','headingId','paper','backgroundImage'])if((page as unknown as Record<string,unknown>)[key]!==undefined)result[key]=(page as unknown as Record<string,unknown>)[key];return result as unknown as typeof page;});
  if(d.title.length>1000||d.id.length>200||d.width>4000||d.height>6000||journalPages(d).length>32||elements>1200)throw Error('这份手帐超过整本文件的阅读限制，请保留原稿并分册分享。');
  // Rebuild the top-level envelope: local history and unknown transport fields cannot travel with it.
- const keys=['version','id','title','ratio','style','width','height','background','variant','elements','strokes','backgroundImage','createdAt','updatedAt','headingId','period','paper','pages','activePageId','coverPageId'] as const;
+ const keys=['version','id','title','ratio','style','width','height','background','variant','elements','strokes','backgroundImage','createdAt','updatedAt','headingId','period','paper','pages','activePageId','coverPageId','playback'] as const;
  const out:Record<string,unknown>={};for(const key of keys)if(d[key]!==undefined)out[key]=d[key];return out as unknown as JournalDocument;
 }
 function inspect(path:string){
@@ -49,8 +50,8 @@ function inspect(path:string){
  const length=new DataView(exact(f,path,8,4)).getUint32(0,true);if(!length||length>MAX_META||16+length>total)throw Error('手帐目录不完整。');
  const raw=exact(f,path,12,length),stored=new DataView(exact(f,path,12+length,4)).getUint32(0,true);if(checksum(new Uint8Array(raw))!==stored)throw Error('手帐目录校验失败。');
  let m:Manifest;try{m=JSON.parse(String(f.readFileSync(path,'utf8',12,length)));}catch{throw Error('手帐目录暂不可读。');}
- if(m.kind!=='bird-assistant-readonly-journal'||![1,2].includes(m.version)||typeof m.author!=='string'||m.author.length>80||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))||!validJournal(m.document)||m.document.editHistory||!Array.isArray(m.media)||m.media.length>128||!m.media.every(e=>e&&/^media-[0-9]{1,3}$/.test(e.id)&&Number.isSafeInteger(e.size)&&e.size>0&&e.size<=MAX_MEDIA&&/^\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(e.extension))||new Set(m.media.map(e=>e.id)).size!==m.media.length)throw Error('手帐文件包含不支持的内容。');
- m.document=clean(m.document);const clips=journalPages(m.document).reduce<import('../../services/journal-model').JournalElement[]>((all,p)=>all.concat(p.elements.filter(e=>mediaElement(e.type))),[]);if(clips.length>12||clips.length&&m.version!==2)throw Error('音视频手帐需要新版整本文件。');for(const clip of clips){const entry=m.media.find(e=>token(e.id)===clip.src);if(!entry||entry.extension!=='.'+clip.media!.format)throw Error('音视频素材格式与目录不符。');}const known=new Set(m.media.map(e=>token(e.id))),used=new Set<string>();for(const image of journalMedia(m.document)){if(!known.has(image.src))throw Error('手帐照片引用不完整或包含外部路径。');used.add(image.src);}
+ if(m.kind!=='bird-assistant-readonly-journal'||![1,2,3].includes(m.version)||typeof m.author!=='string'||m.author.length>80||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))||!validJournal(m.document)||m.document.editHistory||!Array.isArray(m.media)||m.media.length>128||!m.media.every(e=>e&&/^media-[0-9]{1,3}$/.test(e.id)&&Number.isSafeInteger(e.size)&&e.size>0&&e.size<=MAX_MEDIA&&/^\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(e.extension))||new Set(m.media.map(e=>e.id)).size!==m.media.length)throw Error('手帐文件包含不支持的内容。');
+ m.document=clean(m.document);if(m.document.playback&&m.version!==3)throw Error('整本配乐需要新版手帐文件。');const clips=journalPages(m.document).reduce<import('../../services/journal-model').JournalElement[]>((all,p)=>all.concat(p.elements.filter(e=>mediaElement(e.type))),[]);if(clips.length>12||clips.length&&m.version<2)throw Error('音视频手帐需要新版整本文件。');for(const clip of clips){const entry=m.media.find(e=>token(e.id)===clip.src);if(!entry||entry.extension!=='.'+clip.media!.format)throw Error('音视频素材格式与目录不符。');}const known=new Set(m.media.map(e=>token(e.id))),used=new Set<string>();for(const image of journalMedia(m.document)){if(!known.has(image.src))throw Error('手帐照片引用不完整或包含外部路径。');used.add(image.src);}
  if(used.size!==known.size)throw Error('手帐文件包含未关联的素材。');
  const mediaBytes=m.media.reduce((sum,e)=>sum+e.size,0);if(mediaBytes>MAX_MEDIA||16+length+mediaBytes+4*m.media.length!==total)throw Error('手帐照片数据不完整。');
  return {f,m,total,start:16+length};
@@ -77,7 +78,7 @@ export async function exportReadOnlyJournal(source:JournalDocument,author:string
   const src=mediaSource(image.src);if(!sources.has(src)){const bytes=size(f,src);if(bytes<1)throw Error('一张原照片暂不可读，未生成不完整手帐。');const suffix=/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[1];const extension=suffix?'.'+suffix.toLowerCase():'.jpg';sources.set(src,{id:'media-'+sources.size,size:bytes,extension});}image.src=token(sources.get(src)!.id);
  }
  if(sources.size>128||[...sources.values()].reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw Error('整本素材超过32 MiB，请分册分享；原稿仍保留。');
- const m:Manifest={kind:'bird-assistant-readonly-journal',version:journalPages(document).some(p=>p.elements.some(e=>mediaElement(e.type)))?2:1,created:new Date().toISOString(),author:String(author||'鸟友').replace(/[\x00-\x1f]/g,' ').slice(0,80),document,media:[...sources.values()]},text=JSON.stringify(m),length=utf8Bytes(text);if(length>MAX_META)throw Error('整本手帐目录超过1 MiB，请分册分享。');
+ const m:Manifest={kind:'bird-assistant-readonly-journal',version:document.playback?3:journalPages(document).some(p=>p.elements.some(e=>mediaElement(e.type)))?2:1,created:new Date().toISOString(),author:String(author||'鸟友').replace(/[\x00-\x1f]/g,' ').slice(0,80),document,media:[...sources.values()]},text=JSON.stringify(m),length=utf8Bytes(text);if(length>MAX_META)throw Error('整本手帐目录超过1 MiB，请分册分享。');
  const dir=protectedDirectory()+'/readonly-exports',id='journal-'+uid(),pending=dir+'/'+id+'.pending',path=dir+'/'+id+'.birdjournal';folder(f,dir);
  try{f.writeFileSync(pending,MAGIC,'utf8');f.appendFileSync(pending,u32(length));f.appendFileSync(pending,text,'utf8');f.appendFileSync(pending,u32(checksum(new Uint8Array(exact(f,pending,12,length)))));
   let i=0;for(const entry of sources){const src=entry[0],e=entry[1];let hash=2166136261;work.progress?.('正在打包素材原件 '+(++i)+' / '+sources.size);for(let position=0;position<e.size;position+=CHUNK){running(work);const b=exact(f,src,position,Math.min(CHUNK,e.size-position));hash=checksum(new Uint8Array(b),hash);f.appendFileSync(pending,b);await tick();}if(size(f,src)!==e.size)throw Error('原照片在打包时发生变化，请重新生成。');f.appendFileSync(pending,u32(hash));}

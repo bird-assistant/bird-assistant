@@ -26,3 +26,5 @@
 .received-backup-entry{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border-radius:12px;margin:12px 0;font-size:14px;line-height:22px}
 
 .received-audio-entry{flex:none;align-self:center;min-height:44px;margin:0;padding:9px 14px;line-height:1.7;border:0;border-radius:12px;font-size:12px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#253c34)}.received-audio-entry::after{border:0}
+
+.received-online.received-online-public>button{flex:1 1 96px;min-width:0;min-height:44px;white-space:normal;padding:10px 8px}.received-online>button{min-height:44px}

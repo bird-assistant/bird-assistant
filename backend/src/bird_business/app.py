@@ -9,6 +9,8 @@ from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
 from bird_business.bird_finder import router as bird_finder_router
+from bird_business.book_web import install_headers as install_book_web_headers
+from bird_business.book_web import router as book_web_router
 from bird_business.books import router as books_router
 from bird_business.chat_push import ChatPush, configured
 from bird_business.checkins import router as checkins_router
@@ -110,6 +112,8 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(clips_router)
     service.include_router(movies_router)
     service.include_router(books_router)
+    service.include_router(book_web_router)
+    install_book_web_headers(service)
     service.include_router(public_books_router)
     service.include_router(guide_router)
     service.include_router(trip_router)

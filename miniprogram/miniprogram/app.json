@@ -40,7 +40,8 @@
         "discussion/index",
         "library-backup/index",
         "storage/index",
-        "repair/index"
+        "repair/index",
+        "web/index"
       ]
     },
     {

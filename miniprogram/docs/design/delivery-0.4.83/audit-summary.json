@@ -1,0 +1,98 @@
+{
+  "version": "0.4.83",
+  "variant": "team",
+  "engine": "Actual mini-program WXML/WXSS/controller projection; real local HTTP/H5 browser with controlled identities/media. Not native/hosted/live-provider evidence.",
+  "miniProgramCases": 432,
+  "newAccessStates": 18,
+  "existingScreenStates": 6,
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    },
+    {
+      "id": "split-narrow",
+      "width": 280,
+      "height": 640,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "short-landscape",
+      "width": 640,
+      "height": 260,
+      "safeBottom": 12,
+      "statusBarHeight": 0
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "finalFailed": 0,
+  "realBrowserCases": 126,
+  "realBrowserOperations": 11,
+  "realBrowserFailed": 0,
+  "nativePageColors": "authored, unchanged by chrome theme",
+  "originalPhaseCounts": {
+    "fullBeforePressedTiming": {
+      "checked": 432,
+      "failed": 18
+    },
+    "pressedFinal": {
+      "checked": 18,
+      "failed": 0
+    }
+  },
+  "reviewNotes": [
+    "Larger list actions and wrapped public-reader actions fix actual runtime geometry.",
+    "Initial default-dialog geometry and animation/pressed timing were projection/audit defects, not separate runtime fixes; actual fitDialog and feedback were exercised before final measurement.",
+    "Real browser runner removes the packaged browser default disable-web-security flag; browser Origin/CSRF behavior is tested with normal same-origin security.",
+    "System-font fallback is explicit. Controlled PNG/WAV/MP4 are fixtures; no native screenshots, live model output or real hosting is claimed."
+  ]
+}

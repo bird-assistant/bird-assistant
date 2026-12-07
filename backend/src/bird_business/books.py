@@ -8,7 +8,7 @@ import sqlite3
 from contextlib import closing
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from bird_business import book_storage as b
@@ -46,7 +46,7 @@ class Chunk(Input):
 
 
 @router.get("/capabilities")
-def capabilities(owner: Member):
+def capabilities(owner: Member, request: Request):
     return {
         "version": 1,
         "privateBooks": True,
@@ -60,6 +60,8 @@ def capabilities(owner: Member):
         "publicPublishing": True,
         "publicReview": 1,
         "discussionPosts": True,
+        "journalWebVersion": 1,
+        "journalWebConfigured": bool(request.app.state.settings.journal_web_origin),
     }
 
 

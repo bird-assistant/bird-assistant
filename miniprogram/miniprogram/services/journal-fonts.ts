@@ -72,7 +72,7 @@ export function loadJournalFont(id:string,scope:FontScope='webview',owner?:objec
    if(!source||!await queuedRegister(state,page,family,source,scope)){
     const file=journalFontFile(face.root,face.family,part);
     if(!await queuedRegister(state,page,family,`url("${file.url}")`,scope)){
-     state.errors.set(jobKey,source?'字体文件已读取，但微信未能显示该字形，请点按重试。':'云端字体未能载入，请确认网络后点按重试。');
+     state.errors.set(jobKey,source?'字体显示失败，请点击重试。':'云端字体未能载入，请确认网络后点按重试。');
      return false;
     }
    }

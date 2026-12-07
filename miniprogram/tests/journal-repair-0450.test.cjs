@@ -78,7 +78,7 @@ test('an undersized native JPEG falls back to a verified full backing bitmap',as
 });
 test('native success and an undersized backing JPEG cannot produce a false successful page export',async()=>{
  filesystem();const jpeg=require('./helpers/tiny-jpeg.cjs');global.wx.getImageInfo=o=>o.success({width:1,height:1});global.wx.canvasToTempFilePath=o=>o.success({tempFilePath:'wxfile://tmp/native.jpg'});global.wx.base64ToArrayBuffer=b64=>Uint8Array.from(Buffer.from(b64,'base64')).buffer;
- await assert.rejects(require('../.test-build/services/canvas-jpeg.js').exportCanvasJpeg({width:20,height:30,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')}),/像素不足/);
+ await assert.rejects(require('../.test-build/services/canvas-jpeg.js').exportCanvasJpeg({width:20,height:30,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')}),/清晰度不足/);
 });
 test('font registration isolates a native failure from the page face and permits a native retry',async()=>{
  const {fontRuntime}=require('./helpers/journal-font-runtime.cjs');let failNative=true;

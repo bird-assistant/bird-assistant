@@ -121,7 +121,7 @@ test('opening the composer resets retained feed scroll and returning restores ma
 });
 test('Canvas packaged image paths stay rooted; a decoded image failure rejects instead of hanging',async t=>{
   t.mock.method(console,'warn',()=>{});assert.equal(canvas.canvasImagePath('assets/samples/field-0.png'),'/assets/samples/field-0.png');assert.equal(canvas.canvasImagePath('./assets/a.png'),'/assets/a.png');assert.equal(canvas.canvasImagePath('wxfile://saved/a.png'),'wxfile://saved/a.png');
-  await assert.rejects(canvas.loadCanvasImage({createImage(){return {set src(v){this.onerror(new Error('missing'));}};}},'/assets/missing.png'),/素材暂时无法读取/);
+  await assert.rejects(canvas.loadCanvasImage({createImage(){return {set src(v){this.onerror(new Error('missing'));}};}},'/assets/missing.png'),/素材读取失败/);
   await assert.rejects(canvas.deadline(new Promise(()=>{}),'timed out',5),/timed out/);
 });
 test('failed journal export always releases loading, keeps the editable document and permits successful retry',async t=>{
@@ -150,7 +150,7 @@ test('photo-only AI waits for Generate and includes only explicitly checked phot
 });
 test('a failed autosave retains the current journal instead of replacing it',async t=>{
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
-  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存未完成/);assert.ok(warnings.some(e=>e.cause?.message==='quota'));p.onUnload();
+  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存失败/);assert.ok(warnings.some(e=>e.cause?.message==='quota'));p.onUnload();
 });
 test('canvas and layer selection identify the same element without changing the journal or undo history',()=>{
   const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');
@@ -246,7 +246,7 @@ test('interrupting a map flight freezes its visible position and cancels deferre
 test('avatar cancellation preserves the draft, selection succeeds, and late callbacks are ignored',()=>{
   const {p}=page('profile');p.edit();p.changeName({detail:{value:'New name'}});const before=structuredClone(p.data);p.avatarError({detail:{errMsg:'chooseAvatar:fail cancel'}});assert.deepEqual(p.data,before);
   p.chooseAvatar({detail:{}});assert.deepEqual(p.data,before);p.chooseAvatar({detail:{avatarUrl:'wxfile://new-avatar.png'}});assert.equal(p.data.draftAvatar,'wxfile://new-avatar.png');assert.equal(p.data.avatarPersisted,false);assert.equal(p.data.draftName,'New name');
-  p.avatarError({detail:{errMsg:'chooseAvatar:fail unavailable'}});assert.match(p.data.error,/可重试/);assert.equal(p.data.draftAvatar,'wxfile://new-avatar.png');p.cancel();p.chooseAvatar({detail:{avatarUrl:'wxfile://late.png'}});assert.notEqual(p.data.draftAvatar,'wxfile://late.png');
+  p.avatarError({detail:{errMsg:'chooseAvatar:fail unavailable'}});assert.match(p.data.error,/请重试/);assert.equal(p.data.draftAvatar,'wxfile://new-avatar.png');p.cancel();p.chooseAvatar({detail:{avatarUrl:'wxfile://late.png'}});assert.notEqual(p.data.draftAvatar,'wxfile://late.png');
 });
 test('runtime syntax guard catches both forms that can introduce the missing DevTools SWC helper',async()=>{
   const {assertRuntimeSyntax}=await import('../scripts/runtime-syntax.mjs');
@@ -320,6 +320,6 @@ test('legacy free frames retain their crop, while saved stretch zoom and pan sta
     assert.ok(sample.sourceX>=0&&sample.sourceY>=0);assert.ok(sample.sourceX+sample.sourceW<=photo.iw+1e-8);assert.ok(sample.sourceY+sample.sourceH<=photo.ih+1e-8);
     assert.ok(Math.abs(sample.sourceW/sample.sourceH-photo.iw/photo.ih)<1e-8);
   }
-  photo.photoFit='contain';wx.setStorageSync(journal.JOURNAL_KEY,[d]);assert.throws(()=>journal.readJournals(),/无法读取/);
-  p.onUnload();await p._saveJob;assert.ok(warnings.some(e=>/已有草稿未覆盖/.test(e.message)));assert.deepEqual(wx.getStorageSync(journal.JOURNAL_KEY),[d]);
+  photo.photoFit='contain';wx.setStorageSync(journal.JOURNAL_KEY,[d]);assert.throws(()=>journal.readJournals(),/读取失败/);
+  p.onUnload();await p._saveJob;assert.ok(warnings.some(e=>/手帐资料读取失败/.test(e.message)));assert.deepEqual(wx.getStorageSync(journal.JOURNAL_KEY),[d]);
 });

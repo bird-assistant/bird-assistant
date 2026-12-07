@@ -13,7 +13,7 @@ function lines(text:string,width:number,measure:(s:string)=>number){const out:st
 export async function noteShareImage(page:WechatMiniprogram.Page.TrivialInstance,note:FieldNote){
  const canvas=await getCanvas(page,'#note-share-canvas',720,100),ctx=canvas.getContext('2d');ctx.font='28px sans-serif';const body=lines(note.body,608,s=>ctx.measureText(s).width);if(body.length>42)throw Error('笔记超过单张分享卡长度，请复制完整文字分享。');
  ctx.font='bold 32px sans-serif';const title=lines(note.title||noteTitle(note.body)||'随手记',608,s=>ctx.measureText(s).width),bodyTop=150+title.length*42;
- const height=Math.max(520,bodyTop+body.length*44+90);canvas.height=height;ctx.fillStyle='#fafbf5';ctx.fillRect(0,0,720,height);ctx.fillStyle='#285b49';ctx.font='22px sans-serif';ctx.fillText('FIELD MEMOS / 羽迹',56,65);ctx.font='bold 32px sans-serif';title.forEach((line,i)=>ctx.fillText(line,56,121+i*42));ctx.font='28px sans-serif';body.forEach((line,i)=>ctx.fillText(line,56,bodyTop+i*44));ctx.fillStyle='#657961';ctx.font='20px sans-serif';ctx.fillText('修改于 '+beijingDateTime(note.updatedAt),56,height-44);return exportCanvas(canvas);
+ const height=Math.max(520,bodyTop+body.length*44+90);canvas.height=height;ctx.fillStyle='#fafbf5';ctx.fillRect(0,0,720,height);ctx.fillStyle='#285b49';ctx.font='22px sans-serif';ctx.fillText('',56,65);ctx.font='bold 32px sans-serif';title.forEach((line,i)=>ctx.fillText(line,56,121+i*42));ctx.font='28px sans-serif';body.forEach((line,i)=>ctx.fillText(line,56,bodyTop+i*44));ctx.fillStyle='#657961';ctx.font='20px sans-serif';ctx.fillText('修改于 '+beijingDateTime(note.updatedAt),56,height-44);return exportCanvas(canvas);
 }
 
 let bookForward:{id:string;title:string;revision:number}|null=null;

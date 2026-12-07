@@ -6,9 +6,9 @@ import {element,JournalElement} from '../../services/journal-model';
 import {JournalClip} from '../../services/journal-media-model';
 
 const LIMIT=24*1024*1024;
-function check(active:()=>boolean){if(!active())throw Error('素材添加已暂停，原稿仍保留。');}
-function stat(path:string){const value=wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats;if(!value.isFile()||!Number.isSafeInteger(value.size)||value.size<4||value.size>LIMIT)throw Error('请选择 24 MiB 以内的完整音视频文件。');return value.size;}
-function header(path:string){const size=stat(path),v=wx.getFileSystemManager().readFileSync(path,undefined,0,Math.min(size,64));if(!(v instanceof ArrayBuffer))throw Error('素材内容暂不可读。');return new Uint8Array(v);}
+function check(active:()=>boolean){if(!active())throw Error('已暂停添加素材。');}
+function stat(path:string){const value=wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats;if(!value.isFile()||!Number.isSafeInteger(value.size)||value.size<4||value.size>LIMIT)throw Error('请选择 24 MB 以内的音视频文件。');return value.size;}
+function header(path:string){const size=stat(path),v=wx.getFileSystemManager().readFileSync(path,undefined,0,Math.min(size,64));if(!(v instanceof ArrayBuffer))throw Error('素材读取失败。');return new Uint8Array(v);}
 export function audioDuration(path:string,active:()=>boolean=()=>true):Promise<number>{
  if(typeof wx.createInnerAudioContext!=='function')return Promise.reject(Error('当前微信暂不支持读取音频，请升级后重试。'));
  return new Promise((resolve,reject)=>{

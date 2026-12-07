@@ -23,5 +23,5 @@ export function presentTrip(raw:TripPlan):TripPlan{
     stages:(raw.stages||[]).map(row=>({...row,action:text(row.action)})),
     stops:(raw.stops||[]).map(row=>({...row,name:chinesePlace(row.name)})),parks:(raw.parks||[]).map(row=>({...row,name:chinesePlace(row.name)})),
     visits:(raw.visits||[]).map(row=>({...row,name:chinesePlace(row.name)})),
-    legacyWarning:!raw.referenceMap&&/\b[AP]\d+\b/.test(raw.answer)?'当前服务尚未返回地点对应坐标，已展开参考名称；请查看下方区域卡。更新服务后可直接点选文中的地点。':''};
+    legacyWarning:!raw.referenceMap&&/\b[AP]\d+\b/.test(raw.answer)?'暂未返回精确坐标，请查看下方区域卡片。':''};
 }

@@ -112,7 +112,7 @@ test('fallback distinguishes an unreadable original, an oversized photo and a ne
   const upload = client({upload:blocked, read:options => options.fail({errMsg:'ENOENT'}), request:assert.fail});
   await assert.rejects(upload('expired.jpg'), /从相册重新选择/);
   const tooLarge = client({upload:blocked, size:25*1024*1024, read:assert.fail, request:assert.fail});
-  await assert.rejects(tooLarge('large.jpg'), /24 MiB/);
+  await assert.rejects(tooLarge('large.jpg'), /24 MB/);
   const timeout = client({upload:blocked, read:options => options.success({data:new ArrayBuffer(6)}),
     request:options => options.fail({errMsg:'request:fail timeout'})});
   await assert.rejects(timeout('slow.jpg'), /上传超时/);

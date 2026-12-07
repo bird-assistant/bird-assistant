@@ -70,7 +70,7 @@ test('document/history storage failure keeps the prior content and Redo intact',
 });
 
 test('malformed cached edits cannot replace the actual document or crash opening a saved journal',()=>{
-  const e=environment(),d=document('Keep words');d.editHistory={version:1,past:[{document:{broken:true},selected:''}],future:[],selected:''};e.store.set(m.JOURNAL_KEY,[d]);const {p}=page();p.openDocument(m.readJournals()[0],false);assert.equal(p.data.doc.title,'Keep words');assert.match(p.data.error,/编辑历史.*不能恢复/);assert.equal(p.data.canUndo,false);assert.deepEqual(e.store.get(m.JOURNAL_KEY),[d]);
+  const e=environment(),d=document('Keep words');d.editHistory={version:1,past:[{document:{broken:true},selected:''}],future:[],selected:''};e.store.set(m.JOURNAL_KEY,[d]);const {p}=page();p.openDocument(m.readJournals()[0],false);assert.equal(p.data.doc.title,'Keep words');assert.match(p.data.error,/编辑历史恢复失败/);assert.equal(p.data.canUndo,false);assert.deepEqual(e.store.get(m.JOURNAL_KEY),[d]);
 });
 
 test('a moved temporary photo updates every journal image consumer, and an Undo-only photo is durable too',async()=>{

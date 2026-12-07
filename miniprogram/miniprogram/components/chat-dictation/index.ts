@@ -20,7 +20,7 @@ Component({
     cancelGesture(){control(this).capture?.release(true);this.stopWork();},
     async transcribe(){const c=control(this);if(!c.active||c.hidden||!this.data.clipPath||this.data.busy)return;const generation=++c.generation,send=c.send,id='dictation-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),job=startTranscription(this.data.clipPath,id);c.job=job;this.setData({busy:true,error:''});
       try{const transcript=await job.result;if(!c.active||c.hidden||generation!==c.generation||!this.data.open)return;this.setData({transcript,proposalId:id,busy:false,error:'内容过长时，可复制转写文字，关闭后整理草稿。'});this.triggerEvent('confirm',{id,text:transcript,send});}
-      catch(error){if(c.active&&!c.hidden&&generation===c.generation)this.setData({error:error instanceof Error?error.message:'转写未完成，原有文字仍保留。'});}
+      catch(error){if(c.active&&!c.hidden&&generation===c.generation)this.setData({error:error instanceof Error?error.message:'转写失败。'});}
       finally{if(c.active&&generation===c.generation){c.job=null;this.setData({busy:false});}}
     },
     retry(){control(this).send=false;if(this.data.transcript){this.triggerEvent('confirm',{id:this.data.proposalId,text:this.data.transcript,send:false});}else void this.transcribe();},

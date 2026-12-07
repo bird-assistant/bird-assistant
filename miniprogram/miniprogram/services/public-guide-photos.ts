@@ -13,7 +13,7 @@ function read():Index {
   if(v.version!==1||!Array.isArray(v.items)||v.items.length>32||!v.items.every((e:any)=>e&&owns(e.path)&&typeof e.url==='string'
     &&/^https?:\/\//.test(e.url)&&typeof e.identity==='string'&&e.identity.length<=4096&&Number.isSafeInteger(e.bytes)&&e.bytes>0&&e.bytes<=PUBLIC_GUIDE_CACHE_LIMIT.item
     &&Number.isFinite(e.saved)&&e.saved>0&&Number.isFinite(e.used)&&e.used>0)||new Set(v.items.map((e:Entry)=>e.url)).size!==v.items.length
-    ||new Set(v.items.map((e:Entry)=>e.path)).size!==v.items.length||v.items.reduce((sum:number,e:Entry)=>sum+e.bytes,0)>PUBLIC_GUIDE_CACHE_LIMIT.bytes)throw new Error('公开图鉴缓存索引无法读取，原件和缓存均未清理。');
+    ||new Set(v.items.map((e:Entry)=>e.path)).size!==v.items.length||v.items.reduce((sum:number,e:Entry)=>sum+e.bytes,0)>PUBLIC_GUIDE_CACHE_LIMIT.bytes)throw new Error('公开图鉴缓存索引读取失败。');
   return {version:1,items:v.items.map((e:Entry)=>({...e}))};
 }
 const exists=(path:string)=>{try{wx.getFileSystemManager().accessSync(path);return true;}catch{return false;}};

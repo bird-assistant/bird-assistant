@@ -16,11 +16,11 @@ export class CameraBuffer {
   start(){
     try{
       this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));
-      const started=this.listener.start({fail:()=>this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。')}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;
-      started?.catch?.(()=>this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。'));
+      const started=this.listener.start({fail:()=>this.fail('当前设备不支持自动抓拍，可正常拍照和导入。')}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;
+      started?.catch?.(()=>this.fail('当前设备不支持自动抓拍，可正常拍照和导入。'));
       if(this.stopped)return;
       this.timer=setInterval(()=>{const now=Date.now(),event=this.policy.tick(now);this.update(event||'tick',this.policy.selected(),this.policy.remaining(now));if(event==='expired')this.stop(false);},250);
-    }catch{this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');}
+    }catch{this.fail('当前设备不支持自动抓拍，可正常拍照和导入。');}
   }
   trigger(){return !this.stopped&&this.policy.trigger(Date.now());}
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
@@ -42,7 +42,7 @@ export class CameraBuffer {
       const image=wx.base64ToArrayBuffer(uri.slice(uri.indexOf(',')+1));
       if(image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,width:w,height:h,image,...quality});
       if(Date.now()-now>100)this.slowUntil=Date.now()+2000;
-    }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
+    }catch{this.fail('自动抓拍暂不可用。');}
   }
   private fail(message:string){if(this.stopped)return;this.stop();this.failed(message);}
   stop(clear=true){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;try{const stopped=this.listener?.stop({fail:()=>{}}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;stopped?.catch?.(()=>{});}catch{}this.listener=undefined;if(clear)this.policy.clear();}

@@ -33,10 +33,10 @@ export class SpeechCapture {
   private finished(value:{tempFilePath:string;duration:number}){
     const accept=!this.cancelled&&!this.closed;this.port.owner=null;this.holding=false;this.update('idle');
     if(!accept)return;
-    if(!value.tempFilePath||!Number.isFinite(value.duration)||value.duration<1000||value.duration>(this.profile==='post'?60050:this.profile==='bird'?60500:30500)){this.error('请录制1–'+(this.profile==='post'?'59':this.profile==='bird'?'60':'30')+'秒的声音；原有文字与录音仍保留。');return;}
+    if(!value.tempFilePath||!Number.isFinite(value.duration)||value.duration<1000||value.duration>(this.profile==='post'?60050:this.profile==='bird'?60500:30500)){this.error(`请录制1–${(this.profile==='post'?'59':this.profile==='bird'?'60':'30')}秒的声音。`);return;}
     this.clip({path:value.tempFilePath,durationMs:value.duration});
   }
-  private interrupted(){if(this.state==='idle')return;this.release(true);if(!this.closed)this.error('录音被系统打断，当前文字与原件保留；请重新开始。');}
-  private failed(){this.port.owner=null;this.holding=false;this.update('idle');if(!this.closed)this.error('录音未完成，请检查麦克风权限；也可直接输入文字。');}
+  private interrupted(){if(this.state==='idle')return;this.release(true);if(!this.closed)this.error('录音被中断，请重新开始。');}
+  private failed(){this.port.owner=null;this.holding=false;this.update('idle');if(!this.closed)this.error('录音失败，请检查麦克风权限。');}
   dispose(){if(this.closed)return;this.closed=true;this.release(true);}
 }

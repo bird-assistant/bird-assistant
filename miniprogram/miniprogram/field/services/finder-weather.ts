@@ -11,5 +11,5 @@ export function finderWeather(raw:any){
   hours.push({id,time:at?beijingDateTime(at):id+' · 日期未标注',temperature:h.temp.toFixed(1)+' °C',wind:h.wind.toFixed(1)+' m/s',rain:number(h.rain,0,2000)?h.rain.toFixed(1)+' mm / 1小时':'1小时降水未提供'});
  }
  const available=raw?.available===true&&hours.length>0;
- return {available,source,updated,hours,sourceUrl:finderUrl(raw?.sourceUrl)?raw.sourceUrl:source.includes('MET Norway')?'https://api.met.no/weatherapi/locationforecast/2.0/documentation':'',caption:available?'检索中心附近的区域预报 · 不是现场实测':'所选时段天气暂缺 · 保留天气不确定性',notice:available&&hours.some(h=>h.rain.includes('未提供'))?'部分时段缺少1小时降水数据，不能据此当作无雨。':''};
+ return {available,source,updated,hours,sourceUrl:finderUrl(raw?.sourceUrl)?raw.sourceUrl:source.includes('MET Norway')?'https://api.met.no/weatherapi/locationforecast/2.0/documentation':'',caption:available?'周边区域天气预报，仅供参考':'所选时段天气暂缺',notice:available&&hours.some(h=>h.rain.includes('未提供'))?'部分时段缺少1小时降水数据，不能据此当作无雨。':''};
 }

@@ -17,6 +17,6 @@ export function postGallery(record:any):Array<{image:string;kind:string;label:st
   return Array.isArray(record.gallery)&&record.gallery.length?record.gallery:record.image?[{image:record.image,kind:'photo',label:'照片'}]:[];
 }
 export function cleanPostImage(item:any):PostImage {
-  if(!item||typeof item.id!=='string'||typeof item.path!=='string'||!['photo','journal'].includes(item.kind)||typeof item.label!=='string')throw new Error('帖子草稿无法读取，原有资料未覆盖。');
+  if(!item||typeof item.id!=='string'||typeof item.path!=='string'||!['photo','journal'].includes(item.kind)||typeof item.label!=='string')throw new Error('帖子草稿读取失败。');
   return {...item,manualCamera:cleanPhotoDetails(item.manualCamera),fileMetadata:cleanLocalMetadata(item.fileMetadata)};
 }

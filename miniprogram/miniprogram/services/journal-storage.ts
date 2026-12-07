@@ -22,7 +22,7 @@ export function restoreEditorHistory(document:JournalDocument):JournalEditHistor
   const state=document.editHistory;
   if(state==null)return editorHistory([],[]);
   const valid=(step:Snapshot)=>step&&typeof step.selected==='string'&&validJournal(step.document)&&step.document.id===document.id&&step.document.editHistory==null;
-  if(state.version!==1||typeof state.selected!=='string'||!Array.isArray(state.past)||!Array.isArray(state.future)||state.past.length+state.future.length>JOURNAL_EDIT_LIMIT||!state.past.every(valid)||!state.future.every(valid))throw new Error('这份手帐的编辑历史暂不能恢复，手帐内容仍保留。');
+  if(state.version!==1||typeof state.selected!=='string'||!Array.isArray(state.past)||!Array.isArray(state.future)||state.past.length+state.future.length>JOURNAL_EDIT_LIMIT||!state.past.every(valid)||!state.future.every(valid))throw new Error('编辑历史恢复失败。');
   return editorHistory(state.past,state.future,state.selected);
 }
 /** One storage commit contains both the saved document and matching Undo/Redo. */

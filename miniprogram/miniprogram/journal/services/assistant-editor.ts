@@ -16,7 +16,7 @@ function set(host:Host,patch:Record<string,unknown>){const delta:Record<string,u
 function active(host:Host,r:Runtime,sequence=r.sequence){return host._active!==false&&host.data.ai&&host.data.aiMode==='adjust'&&r.sequence===sequence&&r.session===sessionRevision();}
 function clearPlan(host:Host){const r=runtime(host);r.sequence++;r.job?.cancel();r.job=null;r.context=null;r.proposal=null;set(host,{busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[],rows:[],chosen:0,reviewed:false,requiresReview:false,ready:false,beforePreview:null,afterPreview:null});}
 export function resetAssistant(host:Host){const r=runtimes.get(host);if(r){r.sequence++;r.job?.cancel();runtimes.delete(host);}if(host.data.aiMode!=='write'||host.data.assistant?.summary||host.data.assistant?.instructions)host.setData({aiMode:'write',assistant:emptyAssistant()});}
-export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;set(host,{busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已停止等待，原稿仍保留。'}:{})});}
+export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;set(host,{busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已取消。'}:{})});}
 export function resumeAssistant(host:Host){const r=runtimes.get(host);if(!r||host.data.aiMode!=='adjust')return;if(r.session!==sessionRevision()){resetAssistant(host);host.setData({ai:false});return;}if(r.context&&r.proposal)void projectAssistant(host);}
 async function projectAssistant(host:Host){
  const r=runtime(host),sequence=++r.sequence,context=r.context,proposal=r.proposal,d=host.data.doc;if(!context||!proposal||!d)return;
@@ -28,7 +28,7 @@ async function projectAssistant(host:Host){
   if(!active(host,r,sequence))return;if(context.before!==journalFingerprint(host.data.doc)||context.pageId!==journalPageId(host.data.doc))throw Error('原稿或当前页已变化，请重新生成。');
   const available=Math.max(110,Math.min(220,(host.data.journalSplit?host.data.inspectorWidth||320:host.data.drawerWidth||350)-42)/(applied.document.width/applied.document.height));
   set(host,{ready:true,loadingFonts:false,notice:'',beforePreview:journalThumbnail(d,available),afterPreview:journalThumbnail(applied.document,available)});
- }catch(error){if(active(host,r,sequence))set(host,{ready:false,loadingFonts:false,afterPreview:null,error:error instanceof Error?error.message:'页面预览未完成，原稿仍保留。'});}
+ }catch(error){if(active(host,r,sequence))set(host,{ready:false,loadingFonts:false,afterPreview:null,error:error instanceof Error?error.message:'页面预览失败。'});}
 }
 export const assistantEditorMethods={
  chooseAiMode(this:Host,event:WechatMiniprogram.TouchEvent){
@@ -54,16 +54,16 @@ export const assistantEditorMethods={
   if(action==='change'){if(!Number.isInteger(index)||!this.data.assistant.rows.some((row:any)=>row.index===index))return;set(this,{rows:this.data.assistant.rows.map((row:any)=>row.index===index?{...row,selected:!row.selected}:row)});await projectAssistant(this);return;}
   if(action==='generate'){
    if(this.data.assistant.busy||this.data.assistant.loadingFonts)return;clearPlan(this);const d=this.data.doc,state=this.data.assistant;
-   try{const context=prepareAssist(d,state.instructions,state.elements.filter((e:any)=>e.selected).map((e:any)=>e.id),state.includeText,state.allowPageLayout),sequence=++r.sequence;r.context=context;r.session=sessionRevision();set(this,{busy:true,notice:'仅发送所选元数据'+(state.includeText?'与明确勾选的文字':'')+'；不发送图片、音视频或整本手帐。'});
+   try{const context=prepareAssist(d,state.instructions,state.elements.filter((e:any)=>e.selected).map((e:any)=>e.id),state.includeText,state.allowPageLayout),sequence=++r.sequence;r.context=context;r.session=sessionRevision();set(this,{busy:true,notice:`仅发送所选样式信息${(state.includeText?'与所选文字':'')}，不发送图片或音视频。`});
     const job=requestAssist(context.brief);r.job=job;
     try{const raw=await job.result;if(!active(this,r,sequence)||r.job!==job)return;const proposal=parseAssist(raw,context.brief);if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('生成期间原稿或当前页已变化，请重新生成。');r.proposal=proposal;r.job=null;set(this,{busy:false,summary:proposal.summary,warnings:proposal.warnings,notice:proposal.changes.length?'':'本次未提出可应用修改，原稿保持。',rows:assistRows(this.data.doc,proposal,proposal.changes.map((_,i)=>i)),chosen:proposal.changes.length});if(proposal.changes.length)await projectAssistant(this);
-    }catch(error){if(active(this,r,sequence))set(this,{busy:false,error:error instanceof Error?error.message:'页面建议未完成，原稿仍保留。'});}finally{if(r.job===job){r.job=null;if(active(this,r,sequence))set(this,{busy:false});else if(r.session!==sessionRevision()&&this._active!==false){resetAssistant(this);this.setData({ai:false});}}}
+    }catch(error){if(active(this,r,sequence))set(this,{busy:false,error:error instanceof Error?error.message:'页面建议生成失败。'});}finally{if(r.job===job){r.job=null;if(active(this,r,sequence))set(this,{busy:false});else if(r.session!==sessionRevision()&&this._active!==false){resetAssistant(this);this.setData({ai:false});}}}
    }catch(error){set(this,{busy:false,error:error instanceof Error?error.message:'请重新选择页面范围。'});}return;
   }
   if(action==='apply'){
    const state=this.data.assistant;if(!r.context||!r.proposal||!state.ready||state.busy||state.loadingFonts)return;if(state.requiresReview&&!state.reviewed){set(this,{error:'请先核对新增文字与观察事实，再应用。'});return;}
    try{this.finishAdjustment();this.endTextEdit();const d=this.data.doc,applied=applyAssist(d,r.context,r.proposal,state.rows.filter((row:any)=>row.selected).map((row:any)=>row.index));if(!applied.changed){set(this,{notice:'当前没有实际更改，原稿保持。'});return;}const before=this.before();this.closeMedia?.();this.setData({doc:applied.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);
-   }catch(error){set(this,{ready:false,error:error instanceof Error?error.message:'页面修改未应用，原稿仍保留。'});}return;
+   }catch(error){set(this,{ready:false,error:error instanceof Error?error.message:'页面修改应用失败。'});}return;
   }
  }
 };

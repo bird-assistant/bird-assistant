@@ -75,7 +75,7 @@ test('cited community experience keeps the original post link and dates when ren
 test('consultations are bounded, account-separated, and corrupt history is never overwritten',()=>{
   const stored=storage();for(let i=0;i<22;i++)history.saveTripHistory('owner-a',{id:'c'+i,updated:new Date().toISOString(),conditions,turns:Array.from({length:8},(_,n)=>({question:'问题'+n,plan:plan(n),saved:new Date().toISOString()}))});
   const rows=history.readTripHistory('owner-a');assert.equal(rows.length,20);assert.equal(rows[0].id,'c21');assert.equal(rows[0].turns.length,6);assert.deepEqual(history.readTripHistory('owner-b'),[]);
-  const key=[...stored.keys()][0];stored.set(key,{version:9,items:[]});assert.throws(()=>history.saveTripHistory('owner-a',rows[0]),/未覆盖/);assert.equal(stored.get(key).version,9);
+  const key=[...stored.keys()][0];stored.set(key,{version:9,items:[]});assert.throws(()=>history.saveTripHistory('owner-a',rows[0]),/读取失败/);assert.equal(stored.get(key).version,9);
 });
 test('saved consultations reopen after leaving, expired conversations start fresh, and logout blocks late writes',async t=>{
   const stored=storage(),requests=[];let pending,delay=false;

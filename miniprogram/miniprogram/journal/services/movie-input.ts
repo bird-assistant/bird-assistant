@@ -32,7 +32,7 @@ export function moviePlan(document:JournalDocument){
 /** Only rendered page layers and needed audio/video are uploaded. Originals are never rewritten. */
 export async function prepareMovieInput(source:JournalDocument,host:WechatMiniprogram.Page.TrivialInstance,work:BookWork){
  const document=journalContent(source),plan=moviePlan(document),files:string[]=[];
- const active=()=>{if(!work.current())throw Error('页面准备已暂停，原稿仍保留。');};
+ const active=()=>{if(!work.current())throw Error('页面准备已暂停。');};
  try{
   const pages=[];
   for(let i=0;i<plan.scenes.length;i++){

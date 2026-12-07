@@ -117,18 +117,18 @@ async persistDraft():Promise<boolean>{
         if(this._savedDocumentId===document.id&&this._savedRevision>revision)return true;
         const saved=saveJournalState(document,history);document.updatedAt=saved.updatedAt;
         if(this.data.doc?.id===document.id){this._savedDocumentId=document.id;this._savedRevision=revision;}
-        if(failed.length)this.setData({error:'手帐已保存，有旧素材无法保留，对应编辑步骤未缓存。'});
+        if(failed.length)this.setData({error:'手帐已保存，部分旧素材未能保留。'});
         if(this.data.doc?.id===document.id&&this._revision===revision){
           this.data.doc.updatedAt=document.updatedAt;
           this.setData({dirty:false,saveStatus:'已自动保存',error:this.data.error.startsWith('自动保存未完成')?'':this.data.error});
         }
         this.loadDrafts();return true;
       }catch(error){
-        if(!(error instanceof ProtectedWriteError)){this.setData({saveStatus:'保存未完成',error:'自动保存未完成，当前编辑仍保留。'+errorText(error)});return false;}
+        if(!(error instanceof ProtectedWriteError)){this.setData({saveStatus:'保存未完成',error:`自动保存失败。${errorText(error)}`});return false;}
         try{const recovered=saveJournalRecovery(document,history);if(this.data.doc?.id===document.id)this.data.doc.updatedAt=recovered.updatedAt;this._savedDocumentId=document.id;this._savedRevision=revision;
-          if(this.data.doc?.id===document.id&&this._revision===revision)this.setData({dirty:false,saveStatus:'已保留恢复草稿',error:'保护文件写入未完成，已核验本机恢复草稿；可继续阅读或返回，稍后保存重试。'});
+          if(this.data.doc?.id===document.id&&this._revision===revision)this.setData({dirty:false,saveStatus:'已保留恢复草稿',error:'保存失败，已暂存恢复草稿，请稍后重试。'});
           updateJournalShelf(recovered);notifyJournalChanges();this.loadDrafts();return true;
-        }catch{this.setData({saveStatus:'保存未完成',error:'自动保存未完成，当前编辑仍保留。'+errorText(error)});return false;}
+        }catch{this.setData({saveStatus:'保存未完成',error:`自动保存失败。${errorText(error)}`});return false;}
       }
     })();
     const ok=await this._saveJob;this._saveJob=null;
@@ -144,7 +144,7 @@ cacheEditorState(){
     const history=this.captureEditorHistory(),documents=[d,...history.past.map(step=>step.document),...history.future.map(step=>step.document)];
     if(documents.some(doc=>journalMedia(doc).some(e=>!e.persisted&&!e.src.startsWith('/assets/'))))return false;
     try{const saved=saveJournalState(d,history);this._savedDocumentId=d.id;this._savedRevision=this._revision;this.data.doc!.updatedAt=saved.updatedAt;this.data.dirty=false;this.data.saveStatus='已自动保存';if(this._active)this.setData({dirty:false,saveStatus:'已自动保存'});return true;}
-    catch(error){if(error instanceof ProtectedWriteError)try{const recovered=saveJournalRecovery(d,history);this._savedDocumentId=d.id;this._savedRevision=this._revision;this.data.doc!.updatedAt=recovered.updatedAt;this.data.dirty=false;this.data.saveStatus='已保留恢复草稿';updateJournalShelf(recovered);notifyJournalChanges();return true;}catch{/* Retain the unsaved state when neither durable route works. */}this.data.saveStatus='保存未完成';this.data.error='自动保存未完成，当前编辑仍保留。'+errorText(error);return false;}
+    catch(error){if(error instanceof ProtectedWriteError)try{const recovered=saveJournalRecovery(d,history);this._savedDocumentId=d.id;this._savedRevision=this._revision;this.data.doc!.updatedAt=recovered.updatedAt;this.data.dirty=false;this.data.saveStatus='已保留恢复草稿';updateJournalShelf(recovered);notifyJournalChanges();return true;}catch{/* Retain the unsaved state when neither durable route works. */}this.data.saveStatus='保存未完成';this.data.error=`自动保存失败。${errorText(error)}`;return false;}
   },
 restoreEditorSession(document:JournalDocument){
     this._past=[];this._future=[];this._savedRevision=-1;this._savedDocumentId=document.id;
@@ -237,13 +237,13 @@ async shareJournalImage(id:string,destination:number){
       }else if(typeof wx.showShareImageMenu==='function')await nativeOperation<void>((resolve,reject)=>wx.showShareImageMenu({path:output,needShowEntrance:false,success:()=>resolve(),fail:reject}),'图片分享未完成，请重试。','journal-image-share');
       else throw new Error('当前微信版本暂不支持图片分享菜单，可先保存到相册。');
       if(current())this.setData({shareStatus:destination===1?'首页已加入帖子草稿，可继续分享。':'已返回，可继续选择分享方式。'});
-    }catch(error){if(current())this.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享未完成，原件仍保留。'});}
+    }catch(error){if(current())this.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享失败。'});}
     finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(this._active){this.setData({exporting:false});syncNavigation(this);}else this.data.exporting=false;}
   },
 deleteJournal(e?:Touch,fromGesture=false){
     const id=String(e?.currentTarget?.dataset?.id||this.data.doc?.id||''),doc=this.data.doc?.id===id?this.data.doc:readJournals().find(item=>item.id===id);
     if(!doc||this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}
-    showAppModal({title:'删除这份手帐？',content:'“'+doc.title+'”会先移入原稿回收站，保留素材、编辑历史与 AI 建议记录，可随时恢复。其他手帐和已分享的成品保留。',confirmText:'移到回收站',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
+    showAppModal({title:'删除这份手帐？',content:`“${doc.title}”将移入回收站，可随时恢复。`,confirmText:'移到回收站',confirmColor:'#a65e40',success:reply=>{if(reply.confirm)void this.confirmDeleteJournal(id);else if(fromGesture)this.returnPaper();},fail:()=>{if(fromGesture)this.returnPaper();}});
   },
 async confirmDeleteJournal(id:string){
     if(this.data.busy||this.data.exporting||!id)return;this._deletingJournal=id;this.setData({busy:true});
@@ -282,8 +282,8 @@ importPhotos(){
       const active=()=>token===this._assetPickToken&&catalog===this._catalog&&this.data.view==='picker';
       try{const files=await acceptPickedMedia(r.tempFilePaths.map(path=>({path,kind:'photo' as const})),active);if(!active()||!files.length)return;
       const metadata=await Promise.all(files.map(file=>readJournalPhotoMetadata(file.path)));if(!active())return;
-      this._catalog.push(...files.map((file,i)=>({id:'album-'+Date.now()+'-'+i,src:file.path,label:'片段 '+(i+1),notes:'',sample:false,selected:true,source:'album',photoMetadata:metadata[i],date:metadata[i].extracted.capturedAt?.slice(0,10)})));this.setData({source:'album',error:''});this.syncAssets();}catch(error){if(active())this.setData({error:'照片导入未完成，已有素材仍保留。'+errorText(error)});}
-    },fail:e=>{if(token===this._assetPickToken&&!/cancel/i.test(e.errMsg))this.setData({error:'照片选择未完成，已有素材保留。'});}},'media-picker');
+      this._catalog.push(...files.map((file,i)=>({id:'album-'+Date.now()+'-'+i,src:file.path,label:'片段 '+(i+1),notes:'',sample:false,selected:true,source:'album',photoMetadata:metadata[i],date:metadata[i].extracted.capturedAt?.slice(0,10)})));this.setData({source:'album',error:''});this.syncAssets();}catch(error){if(active())this.setData({error:`照片导入失败。${errorText(error)}`});}
+    },fail:e=>{if(token===this._assetPickToken&&!/cancel/i.test(e.errMsg))this.setData({error:'照片选择失败。'});}},'media-picker');
   },
 chooseAsset(e:Touch){const a=this._catalog.find(a=>a.id===e.currentTarget.dataset.id);if(a){if(!a.selected&&this.data.chosen>=6){wx.showToast({title:'每页先选最多 6 张，可先取消一张',icon:'none'});return;}a.selected=!a.selected;}this.syncAssets();},
 next(){if(this.data.from&&this.data.to&&this.data.from>this.data.to)return;if(this.data.chosen)this.setData({view:'setup',headerTitle:'风格与比例',assets:this._catalog.filter(a=>a.selected)});this.projectSetup();resetPageScroll(this);},
@@ -299,7 +299,7 @@ generate(){const doc=makeJournal(this._catalog.filter(a=>a.selected),this.data.t
 async generateFromPhotos(){
     const photos=this._catalog.filter(a=>a.selected);
     if(!photos.length||photos.length>4){this.setData({error:'根据照片生成手帐，请先选 1–4 张照片。'});return;}
-    if(photos.some(a=>a.sample)){this.setData({error:'请使用自己的照片生成手帐；示例插画仍可本地排版。'});return;}
+    if(photos.some(a=>a.sample)){this.setData({error:'请使用自己的照片生成手帐。'});return;}
     this.generate();this.openAi();
     this.setData({purpose:3,placement:2,aiDestination:'overview',aiIncludeTitle:true,aiIncludeCaptions:true,aiTargetLabel:'更新页首概述及照片说明 · 手帐名称不变',prompt:''});
   },
@@ -468,9 +468,9 @@ chooseBackground(){
         if(!active())return;if(!Number.isFinite(info.width)||!Number.isFinite(info.height)||info.width<=0||info.height<=0)throw new Error('所选背景图片无法读取。');
         const durable=await persistImage(src);if(!active())return;
         this.editBackground(newJournalBackground(durable,info.width,info.height,true));
-      }catch(error){if(active())this.setData({error:'背景未更换，原内容仍保留。'+errorText(error)});}
+      }catch(error){if(active())this.setData({error:`背景更换失败。${errorText(error)}`});}
       finally{if(token===this._backgroundPick)this.setData({backgroundPicking:false});}
-    },fail:error=>{if(token===this._backgroundPick)this.setData({backgroundPicking:false,...(!/cancel/i.test(error.errMsg)?{error:'背景选择未完成，原内容仍保留。'}:{})});}},'journal-background-picker');
+    },fail:error=>{if(token===this._backgroundPick)this.setData({backgroundPicking:false,...(!/cancel/i.test(error.errMsg)?{error:'背景选择失败。'}:{})});}},'journal-background-picker');
   },
 editBackground(value?:JournalBackground|Touch){
     const doc=this.data.doc;if(!doc)return;const background=value&&'src' in value?value:doc.backgroundImage;if(!background)return;
@@ -507,9 +507,9 @@ async choosePresetBackground(event:Touch){
     this.setData({backgroundPicking:true,presetBusy:preset.id,error:''});
     try{const background=await prepareJournalPreset(preset.id,ratio);if(!this._active||token!==this._backgroundPick||this.data.doc?.id!==id||journalPageId(this.data.doc)!==page||this.data.doc.ratio!==ratio)return;const before=this.before(),doc=this.data.doc;
       doc.backgroundImage={...background,textureOpacity:0};doc.paper='plain';if(this.data.presetMatchInk)for(const e of doc.elements)if(e.type==='text')applyTextStyle(e,{color:preset.ink},'both');this.commit(before);
-    }catch(error){if(this._active&&token===this._backgroundPick)this.setData({error:'纸笺应用未完成，已有背景仍保留。'+errorText(error)});}finally{if(token===this._backgroundPick)this.setData({backgroundPicking:false,presetBusy:''});}
+    }catch(error){if(this._active&&token===this._backgroundPick)this.setData({error:`纸笺应用失败。${errorText(error)}`});}finally{if(token===this._backgroundPick)this.setData({backgroundPicking:false,presetBusy:''});}
   },
-backgroundFailed(event?:WechatMiniprogram.CustomEvent<{src:string}>){const src=event?.detail?.src,active=this.data.backgroundOpen?this.data.backgroundDraft?.src:this.data.doc?.backgroundImage?.src;if(src&&src!==active&&src!==this.data.paperSource)return;this.setData(this.data.backgroundOpen?{backgroundError:'背景暂不能读取，请取消后重新选择。'}:{error:'背景原件暂不能读取，可更换背景；手帐原内容仍保留。'});},
+backgroundFailed(event?:WechatMiniprogram.CustomEvent<{src:string}>){const src=event?.detail?.src,active=this.data.backgroundOpen?this.data.backgroundDraft?.src:this.data.doc?.backgroundImage?.src;if(src&&src!==active&&src!==this.data.paperSource)return;this.setData(this.data.backgroundOpen?{backgroundError:'背景暂不能读取，请取消后重新选择。'}:{error:'背景读取失败，请更换背景。'});},
 toggleOrnamentRatio(){const a=this.data.selected,d=this.data.doc;if(!a||!isOrnament(a)||!d)return;const before=this.before();a.ornamentRatioLocked=!a.ornamentRatioLocked;a.ornamentOriginalRatio=a.ornamentOriginalRatio||1;if(a.ornamentRatioLocked)resizeOrnament(a,'w',a.w,d);this.commit(before);},
 lockRatio(e:Touch){const a=this.data.selected,d=this.data.doc,mode=String(e.currentTarget.dataset.id) as RatioLock;if(!a||a.type!=='photo'||!d||!['current','original','free'].includes(mode))return;const before=this.before();setRatioLock(a,mode,d);this.commit(before);},
 paper(e:Touch){const id=String(e.currentTarget.dataset.id);if(!this.data.doc||!papers.some(p=>p.id===id))return;const before=this.before();this.data.doc.paper=id;this.commit(before);},
@@ -595,7 +595,7 @@ addPhoto(){
       const active=()=>token===this._assetPickToken&&this.data.doc?.id===id&&this.data.view==='editor';
       try{const files=await acceptPickedMedia(r.tempFilePaths.map(path=>({path,kind:'photo' as const})),active);if(!active()||!files.length)return;
       const metadata=await readJournalPhotoMetadata(files[0].path);if(!active())return;
-      const before=this.before(),d=this.data.doc!,number=Math.max(0,...d.elements.map(e=>e.photoNumber))+1,a=element('photo',{x:100,y:d.height*.3,w:360,h:270,src:files[0].path,photoNumber:number,photoMetadata:metadata});d.elements.push(a);this.setData({selectedId:a.id,inspectorTab:'element',overview:false});this.commit(before);}catch(error){if(active())this.setData({error:'照片导入未完成，已有素材仍保留。'+errorText(error)});}
+      const before=this.before(),d=this.data.doc!,number=Math.max(0,...d.elements.map(e=>e.photoNumber))+1,a=element('photo',{x:100,y:d.height*.3,w:360,h:270,src:files[0].path,photoNumber:number,photoMetadata:metadata});d.elements.push(a);this.setData({selectedId:a.id,inspectorTab:'element',overview:false});this.commit(before);}catch(error){if(active())this.setData({error:`照片导入失败。${errorText(error)}`});}
     }},'media-picker');
   },
 imageLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){
@@ -664,7 +664,7 @@ editAiSuggestion(e:Input){const key=String(e.currentTarget.dataset.key);if(this.
 editAiCaption(e:Input){const id=String(e.currentTarget.dataset.id),suggestion=this.data.aiSuggestion;if(!suggestion)return;this.setData({aiSuggestion:{...suggestion,captions:(suggestion.captions||[]).map(p=>p.id===id?{...p,text:e.detail.value}:p)},aiCaptionPreviews:this.data.aiCaptionPreviews.map(p=>p.id===id?{...p,text:e.detail.value}:p),error:''});},
 applyAi(e:Touch){
     const suggestion=this.data.aiSuggestion,context=this._aiContext,d=this.data.doc;if(!suggestion||!context||!d)return;
-    if(this._aiSessionRevision!==sessionRevision()){this._aiContext=null;this.setData({aiSuggestion:null,error:'登录身份已变化，请重新生成建议；原稿仍保留。'});return;}
+    if(this._aiSessionRevision!==sessionRevision()){this._aiContext=null;this.setData({aiSuggestion:null,error:'登录身份已变化，请重新生成。'});return;}
     try{const before=this.before(),applied=applyJournalWriting(d,{...context,destination:this.data.aiDestination,target:this.data.aiDestination==='selected'?this._aiOriginSelection:this.data.aiDestination==='overview'?(journalHeading(d)?.id||''):'',placement:this.data.placement,includeTitle:this.data.aiIncludeTitle,includeCaptions:this.data.aiIncludeCaptions},suggestion,e.currentTarget.dataset.design==='yes');this.setData({doc:applied.document,selectedId:applied.targetId,overview:true,ai:false,aiSuggestion:null,error:''});this._aiContext=null;this.commit(before);try{markWritingApplied('journal',d.id,suggestion.requestId);}catch{}}
     catch(error){this.setData({error:errorText(error)});}
   },
@@ -677,7 +677,7 @@ imageFailed(e:Touch){const id=String(e.currentTarget.dataset.id),photo=this.data
 retryPhoto(e:Touch){this._failedPhotos?.delete(String(e.currentTarget.dataset.id));this.refresh();},
 confirmSpeech(event:WechatMiniprogram.CustomEvent<{text:string;id:string}>){
     if(!this.data.ai||!this._active||event.detail.id===this.data.speechApplied)return;const prompt=[this.data.prompt.trim(),event.detail.text].filter(Boolean).join('\n');
-    if(prompt.length>2000){this.setData({error:'文字要求合计最多2000字，请先缩短输入；转写结果仍保留。'});return;}
+    if(prompt.length>2000){this.setData({error:'文字要求最多2000字，请缩短后重试。'});return;}
     this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({prompt,speechApplied:event.detail.id,aiBusy:false,aiSuggestion:null,error:''});
   },
 async export(){
@@ -688,11 +688,11 @@ async export(){
       const canvas=await getCanvas(this,'#journal-export',d.width,d.height);
       await renderJournal(canvas,d,{owner:this});
       const path=await exportCanvas(canvas);if(this.data.doc&&journalFingerprint(this.data.doc)===journalFingerprint(d))this.setData({exportPath:path});else this.setData({error:'已导出开始时的版本；画布已修改，请重新导出当前版本。'});
-      nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>this.setData({error:'成品图已生成，预览暂未打开；可点击保存到手机相册。'})},'image-preview');
+      nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>this.setData({error:'图片已导出，预览打开失败，请直接保存到相册。'})},'image-preview');
     }catch(error){this.setData({error:errorText(error)});}
     finally {this.setData({exporting:false});}
   },
-saveExport(){if(this.data.exportPath)wx.saveImageToPhotosAlbum({filePath:this.data.exportPath,success:()=>wx.showToast({title:'已保存成品图',icon:'success'}),fail:()=>this.setData({error:'相册保存未完成，成品图仍可预览。'})});},
+saveExport(){if(this.data.exportPath)wx.saveImageToPhotosAlbum({filePath:this.data.exportPath,success:()=>wx.showToast({title:'已保存图片',icon:'success'}),fail:()=>this.setData({error:'相册保存失败。'})});},
 toggleEditorFocus(){if(!this.data.journalSplit)return;if(!this.data.doc||this.data.doc.width<=this.data.doc.height){this.toggleOverview();return;}this.finishAdjustment();this.endTextEdit();this.setData({editorFocus:!this.data.editorFocus});this.resizeEditor();},
 toggleOverview(){this.finishAdjustment();this.endTextEdit();clearTimeout(this._inspectorTimer);const overview=!this.data.overview;this.setData({overview,inspectorTab:overview||!this.data.selectedId?'page':'element',inspectorMotionTab:'',inspectorMotionStyle:'',...(overview?{backgroundSelected:false,numberEditing:'',numberDrafts:{}}:{})});this.refresh();},
 confirmUnsavedExit(leave:()=>void){const id=this.data.doc?.id;showAppModal({title:'这次修改还未保存',content:'可继续编辑并重试保存，或返回上次保存的版本。',confirmText:'继续编辑',cancelText:'返回',success:reply=>{if(!reply.confirm&&this.data.doc?.id===id)leave();}});},

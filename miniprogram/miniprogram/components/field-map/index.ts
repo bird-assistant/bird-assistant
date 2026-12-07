@@ -97,7 +97,7 @@ Component({
     collapseList(){this.data._restoreExpanded=false;this.setData({sheetCollapsed:true});this.centerMap?.();},
     openListPanel(){this.data._restoreExpanded=true;this.setData({sheetCollapsed:false});this.centerMap?.();},
     holdPanel(){},
-    openFilter(event:WechatMiniprogram.TouchEvent){const field=String(event.currentTarget.dataset.field),sets:Record<string,{title:string;options:string[];selected:number;subtitle?:string;descriptions?:string[]}>={scope:{title:'显示哪些观察',options:this.data.scopes,selected:this.data.scope,subtitle:'绿色为公开鸟讯，青蓝为私人观察，金色为收藏地点。收藏显示可独立关闭。',descriptions:['公开鸟讯及自己的观察；收藏按下方开关显示','审核通过的公开地图记录；收藏按下方开关显示','自己的私人观察与本机收藏地点，位置不会公开']},period:{title:'观察日期',options:this.data.periods,selected:this.data.period,subtitle:'按观察日期筛选当前地图区域。'},origin:{title:'记录来源',options:this.data.origins,selected:this.data.origin,subtitle:'分别查看鸟友分享和外部公开鸟讯。',descriptions:['合并显示符合其他筛选条件的记录','来自羽迹用户的观察与公开分享','来自 iNaturalist 等外部来源']}};const set=sets[field];if(!set)return;this.closeSearch();this.setData({filterOpen:true,filterField:field,filterTitle:set.title,filterOptions:set.options,filterSelected:set.selected,filterDescriptions:set.descriptions||[],filterSubtitle:set.subtitle||''});this.triggerEvent('overlaychange',{open:true});},
+    openFilter(event:WechatMiniprogram.TouchEvent){const field=String(event.currentTarget.dataset.field),sets:Record<string,{title:string;options:string[];selected:number;subtitle?:string;descriptions?:string[]}>={scope:{title:'显示哪些观察',options:this.data.scopes,selected:this.data.scope,subtitle:'绿色为公开鸟讯，青蓝为私人观察，金色为收藏地点。收藏显示可独立关闭。',descriptions:['公开鸟讯及自己的观察；收藏按下方开关显示','审核通过的公开地图记录；收藏按下方开关显示','自己的私人观察与收藏地点']},period:{title:'观察日期',options:this.data.periods,selected:this.data.period,subtitle:'按观察日期筛选当前地图区域。'},origin:{title:'记录来源',options:this.data.origins,selected:this.data.origin,subtitle:'分别查看鸟友分享和外部公开鸟讯。',descriptions:['合并显示符合其他筛选条件的记录','来自羽迹用户的观察与公开分享','来自 iNaturalist 等外部来源']}};const set=sets[field];if(!set)return;this.closeSearch();this.setData({filterOpen:true,filterField:field,filterTitle:set.title,filterOptions:set.options,filterSelected:set.selected,filterDescriptions:set.descriptions||[],filterSubtitle:set.subtitle||''});this.triggerEvent('overlaychange',{open:true});},
     closeFilter(){if(!this.data.filterOpen)return;this.setData({filterOpen:false});this.triggerEvent('overlaychange',{open:false});},
     chooseFilter(event:Input){const field=this.data.filterField,value=Number(event.detail.value);if(!['scope','period','origin'].includes(field)||!Number.isInteger(value)||value<0||value>=this.data.filterOptions.length)return;this.closeFilter();this.filter({currentTarget:{dataset:{field}},detail:{value:String(value)}} as unknown as Input);},
     toggleBookmarks(event:WechatMiniprogram.CustomEvent<{value:boolean}>){const visible=typeof event.detail?.value==='boolean'?event.detail.value:!this.data.showBookmarks;saveBookmarksVisible(visible);this.setData({showBookmarks:visible});this.renderClusters(this.data._zoom||this.data.scale);},
@@ -178,11 +178,11 @@ Component({
     finderChooseOrigin(event:WechatMiniprogram.CustomEvent<{kind:string;point:{latitude:number;longitude:number}}>){
       if(!this.data.finderOpen||finderChoices.has(this))return;const choice={};finderChoices.set(this,choice);
       const finish=(point:{latitude:number;longitude:number;name?:string})=>{if(finderChoices.get(this)!==choice||!this.data.finderOpen)return;finderChoices.delete(this);const valid=departurePoint(point);if(!valid)return;const label=event.detail.kind==='gps'?'我的位置':point.name||'手动选点';this.setData({finderIntent:{...this.data.finderIntent,point:valid,originLabel:label},...valid});if(this.data._visible)this.selectComponent('#bird-finder')?.setOrigin(valid,label);};
-      const fail=(error:unknown)=>{if(finderChoices.get(this)!==choice)return;finderChoices.delete(this);if(this.data._visible&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.selectComponent('#bird-finder')?.setData({notice:'检索中心未能取得，原中心保持不变。'});};
+      const fail=(error:unknown)=>{if(finderChoices.get(this)!==choice)return;finderChoices.delete(this);if(this.data._visible&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.selectComponent('#bird-finder')?.setData({notice:'检索中心未能取得。'});};
       // Native location selection legitimately hides the page; the parent retains its result.
       try{if(event.detail.kind==='gps')wx.getLocation({type:'gcj02',success:finish,fail});else if(event.detail.kind==='manual')wx.chooseLocation({...event.detail.point,success:finish,fail});else finderChoices.delete(this);}catch(error){fail(error);}
     },
-    async finderOrigin(){const sequence=++this.data._finderSeq;try{const actual=await nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>wx.createMapContext('field-map',this).getCenterLocation({success:resolve,fail:reject}),1200,'地图中心暂未读取','finder-current-center');const point=departurePoint(actual);if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq&&point){this.setData({finderIntent:{...this.data.finderIntent,point,originLabel:'选定的地图中心'}});this.selectComponent('#bird-finder')?.setOrigin(point,'选定的地图中心');}}catch{if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq)this.selectComponent('#bird-finder')?.setData({notice:'地图中心暂未取得，检索中心保持不变。'});}},
+    async finderOrigin(){const sequence=++this.data._finderSeq;try{const actual=await nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>wx.createMapContext('field-map',this).getCenterLocation({success:resolve,fail:reject}),1200,'地图中心暂未读取','finder-current-center');const point=departurePoint(actual);if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq&&point){this.setData({finderIntent:{...this.data.finderIntent,point,originLabel:'选定的地图中心'}});this.selectComponent('#bird-finder')?.setOrigin(point,'选定的地图中心');}}catch{if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq)this.selectComponent('#bird-finder')?.setData({notice:'地图中心暂未取得。'});}},
     resumeFinder(){const intent=takeFindBirdIntent();if(intent)this.openFinder(intent);},
     finderClose(){finderChoices.delete(this);this.data._finderSeq++;this.data._finderMarkerSeq++;this.setData({finderOpen:false,finderMarkers:[],finderCircles:[],finderPolygons:[]});this.queueLoad(0);},
     finderChange(event:WechatMiniprogram.CustomEvent<{markers:any[];circles:any[];polygons?:any[];counts?:number[]}>){
@@ -222,7 +222,7 @@ Component({
       return this.updateViewport(true);
     },
     updateViewport(force:boolean){
-      return this.readViewport(force).catch(error=>{faultSummary('map-viewport',error);if(this.data._visible)this.setData({loading:false,dirty:true,error:'地图读取未完成，可重试；其他页面仍可使用。'});});
+      return this.readViewport(force).catch(error=>{faultSummary('map-viewport',error);if(this.data._visible)this.setData({loading:false,dirty:true,error:'地图读取失败。'});});
     },
     async readViewport(force:boolean){
       if(!this.data._visible)return;
@@ -242,7 +242,7 @@ Component({
         if(read!==this.data._viewRead||!this.data._visible)return;
         const focus=focuses.get(this);
         if(focus&&viewport[2]&&(Math.abs(viewport[2].latitude-focus.latitude)>.003||Math.abs(viewport[2].longitude-focus.longitude)>.003)){
-          if(Date.now()<focus.until)return;focuses.delete(this);this.setData({error:'地图尚未移动到所选地点，请重新选择或使用定位按钮。'});return;
+          if(Date.now()<focus.until)return;focuses.delete(this);this.setData({error:'地图移动失败。'});return;
         }
         if(focus)focus.until=0;
         const hint=hints.get(this),region=hint?.region||viewport[0],scale=hint?.scale??viewport[1],center=hint?.center||viewport[2];
@@ -391,7 +391,7 @@ Component({
         if(token!==this.data._locationSeq||!this.data._visible)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('invalid native location');
         this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
-      }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用，请检查微信与系统定位授权；仍可手动选区。'});}
+      }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用。'});}
       finally{if(token===this.data._locationSeq&&this.data._visible)this.setData({locating:false});}
     },
     async place(){

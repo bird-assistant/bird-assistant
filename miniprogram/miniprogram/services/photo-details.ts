@@ -25,7 +25,7 @@ export function cleanPhotoDetails(raw:unknown):PhotoDetails{
 function append(body:string,raw:unknown,heading:string){
   const camera=cleanPhotoDetails(raw),lines=PHOTO_FIELDS.filter(field=>camera[field.key]).map(field=>field.label+'：'+camera[field.key]);
   const result=body+(lines.length?heading+lines.join('\n'):'');
-  if(result.length>2000)throw new Error('正文与摄影参数合计超过 2000 字，请精简后重试；草稿仍保留。');
+  if(result.length>2000)throw new Error('正文与摄影参数合计超过 2000 字，请精简后重试。');
   return result;
 }
 export function withPhotoDetails(body:string,raw:unknown){return append(body,raw,marker);}

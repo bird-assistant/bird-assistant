@@ -48,7 +48,7 @@ test('an empty gateway 502 stops before photo upload and preserves the imported 
 
 test('domain rejection and missing local bridge have distinct actionable errors',async()=>{
   const domain=network({reply:options=>options.fail({errMsg:'request:fail url not in domain list'})});
-  await assert.rejects(domain.service.connectVision(),/服务器域名/);
+  await assert.rejects(domain.service.connectVision(),/域名配置/);
   const local=network({local:true,reply:options=>options.fail({errMsg:'request:fail connection refused'})});
   await assert.rejects(local.service.connectVision(),/本机视觉联调/);
 });

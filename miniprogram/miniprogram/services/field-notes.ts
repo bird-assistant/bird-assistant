@@ -10,7 +10,7 @@ export type NoteInput=Pick<FieldNote,'title'|'body'|'tags'|'observationId'|'pinn
 export function validNoteLocation(value:any):boolean{return !!value&&typeof value.name==='string'&&value.name.length<=120&&Number.isFinite(value.latitude)&&Math.abs(value.latitude)<=90&&Number.isFinite(value.longitude)&&Math.abs(value.longitude)<=180;}
 export function noteExcerpt(body:string){const text=body.replace(/\r\n?/g,'\n').trim();return text.length>110?text.slice(0,110)+'…':text;}
 export function noteTitle(body:string){const first=body.trim().split(/\r?\n/).find(line=>line.trim())||'';return Array.from(first.trim()).slice(0,32).join('');}
-const invalid=()=>new Error('本机笔记无法读取，原内容未覆盖。');
+const invalid=()=>new Error('笔记读取失败。');
 const stamp=(v:unknown):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 function valid(note:any):note is FieldNote {
   return note&&typeof note.id==='string'&&!!note.id&&note.id.length<=160&&typeof note.title==='string'&&note.title.length<=80
@@ -38,7 +38,7 @@ export function saveFieldNote(id:string,input:NoteInput,expectedRevision:number)
   if(!previous&&items.length>=300)throw new Error('本机已保存300篇笔记，请先整理笔记。');
   const time=new Date().toISOString(),note:FieldNote={...input,id,title:input.title.trim()||noteTitle(input.body),tags:noteTags(input.tags.join(',')),
     observationId:input.observationId.slice(0,160),...(input.location?{location:{...input.location}}:{}),createdAt:previous?.createdAt||time,updatedAt:time,deletedAt:'',revision:expectedRevision+1};
-  if(!valid(note))throw new Error('笔记格式不完整，当前文字仍保留。');
+  if(!valid(note))throw new Error('笔记格式异常。');
   persist([note,...items.filter(n=>n.id!==id)]);return {...note,tags:note.tags.slice()};
 }
 export function trashFieldNote(id:string,expectedRevision:number,restore=false){

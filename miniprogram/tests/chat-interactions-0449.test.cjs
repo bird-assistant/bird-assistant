@@ -58,7 +58,7 @@ test('a preview completing after hiding is immediately released and failed previ
 test('typed forwards submit a card ID instead of body JSON; unsupported discovery forwarding stays reviewable',async t=>{
  const {p}=page(t);p.data.screen='forward';p.data.forwardShare={kind:'publication',id:'post_1',title:'A discovery'};p.data.forwardTarget={kind:'chat',id:'peer',name:'Bird friend'};p.data.forwardTyped=true;const sent=[];
  t.mock.method(api,'api',async(path,method,body)=>{if(method==='POST'){sent.push(body);return {id:'sent'};}return {id:'post_1',channel:'map',visibility:'public'};});await p.sendForward();assert.deepEqual(sent[0].card,{kind:'publication',id:'post_1'});assert.equal(sent[0].body,'[公开内容]');assert.doesNotMatch(sent[0].body,/\{/);
- p.data.forwardTarget={kind:'chat',id:'peer',name:'Bird friend'};p.data.forwardTyped=false;await p.sendForward();assert.equal(sent.length,1);assert.equal(p.data.forwardShare.id,'post_1');assert.match(p.data.error,/需要更新消息服务/);
+ p.data.forwardTarget={kind:'chat',id:'peer',name:'Bird friend'};p.data.forwardTyped=false;await p.sendForward();assert.equal(sent.length,1);assert.equal(p.data.forwardShare.id,'post_1');assert.match(p.data.error,/暂不支持转发发现卡片/);
 });
 test('message menus remain inside narrow, phone and unfolded windows; malformed reaction counts stay hidden',()=>{
  for(const width of [280,320,360,690,1060])for(const height of [280,480,800])for(const top of [70,140,height-45])for(const own of [false,true])for(const emoji of [false,true]){const p=ui.messagePopover({left:20,right:width-20,top,bottom:top+38},width,height,68,own,emoji);assert.ok(p.left>=12&&p.left+p.width<=width-12);assert.ok(p.top>=76&&p.top+(emoji?96:154)<=height-12);}

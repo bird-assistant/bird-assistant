@@ -7,12 +7,12 @@ export type FileWork={current:()=>boolean;progress?:(text:string)=>void;native?:
 export const fileRoot=()=>protectedDirectory();
 export const fileSystem=()=>wx.getFileSystemManager();
 export const tick=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
-export function fileCurrent(work:FileWork){if(!work.current())throw Error('文件操作已暂停，原件仍保留。');}
+export function fileCurrent(work:FileWork){if(!work.current())throw Error('文件操作已暂停。');}
 const missing=(e:unknown)=>/ENOENT|no such file|not exist/i.test(String((e as {errMsg?:string})?.errMsg||(e as Error)?.message||e));
 export function fileStat(path:string):WechatMiniprogram.Stats|null{
- try{return fileSystem().statSync(path) as WechatMiniprogram.Stats;}catch(error){if(missing(error))return null;throw Error('文件状态暂不可读，未改动文件。');}
+ try{return fileSystem().statSync(path) as WechatMiniprogram.Stats;}catch(error){if(missing(error))return null;throw Error('文件状态读取失败。');}
 }
-export function fileNames(path:string){try{return fileSystem().readdirSync(path);}catch(error){if(missing(error))return[];throw Error('文件目录暂不可读，原件继续保留。');}}
+export function fileNames(path:string){try{return fileSystem().readdirSync(path);}catch(error){if(missing(error))return[];throw Error('文件目录读取失败。');}}
 export function fileDirectory(path:string){try{fileSystem().mkdirSync(path,true);}catch{const s=fileStat(path);if(!s||!s.isDirectory())throw Error('文件目录暂不可写。');}}
 export function removeCreated(path:string){try{fileSystem().unlinkSync(path);}catch{}}
 export function pinJournalFile(path:string){retainJournalOutput(path);let held=true;return()=>{if(held){held=false;releaseJournalOutput(path);}};}
@@ -36,8 +36,8 @@ const copyHash=(raw:string)=>{let h=2166136261;for(let i=0;i<raw.length;i++)h=Ma
 export function pendingJournalCopies(){
  const results:Array<{checkpoint:CopyCheckpoint;marker:string;raw:string;live:boolean}>=[];
  for(const folder of ['journal-images','journal-clips']){
-  const names=fileNames(fileRoot()+'/'+folder).filter(n=>n.endsWith('.copying'));if(names.length>40)throw Error('未完成复制记录过多，原件仍保留。');
-  for(const name of names){const marker=fileRoot()+'/'+folder+'/'+name,stat=fileStat(marker);if(!stat?.isFile()||stat.size>4096)throw Error('复制保留记录暂不可读。');const raw=fileSystem().readFileSync(marker,'utf8');if(typeof raw!=='string')throw Error('复制保留记录暂不可读。');const v=JSON.parse(raw),c=v.value;
+  const names=fileNames(fileRoot()+'/'+folder).filter(n=>n.endsWith('.copying'));if(names.length>40)throw Error('未完成复制记录过多。');
+  for(const name of names){const marker=fileRoot()+'/'+folder+'/'+name,stat=fileStat(marker);if(!stat?.isFile()||stat.size>4096)throw Error('复制记录读取失败。');const raw=fileSystem().readFileSync(marker,'utf8');if(typeof raw!=='string')throw Error('复制记录读取失败。');const v=JSON.parse(raw),c=v.value;
    if(v.checksum!==copyHash(JSON.stringify(c))||c?.version!==1||typeof c.source!=='string'||c.path!==marker.slice(0,-8)||!/^bird-assistant\.journal\.copy\.v1\.[a-z0-9-]+$/.test(c.key)||!Number.isSafeInteger(c.bytes)||c.bytes<1||c.bytes>24*1048576||!Number.isInteger(c.checksum)||c.checksum<0||c.checksum>0xffffffff||!Number.isFinite(Date.parse(c.created)))throw Error('复制保留记录校验失败。');
    results.push({checkpoint:c,marker,raw,live:liveCopies.has(c.path)});
   }
@@ -53,23 +53,23 @@ export function releaseCopyCheckpoint(record:ReturnType<typeof pendingJournalCop
 /** Allocate a new destination and durable reservation; never overwrite an existing file. */
 export async function copyJournalFile(source:string,folder:'journal-images'|'journal-clips',extension:string,work:FileWork){
  fileCurrent(work);if(!/^\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(extension))throw Error('素材格式暂不支持。');
- const bytes=fileStat(source)?.size;if(!bytes||bytes>24*1048576)throw Error('请选择 24 MiB 以内的完整素材。');
+ const bytes=fileStat(source)?.size;if(!bytes||bytes>24*1048576)throw Error('请选择 24 MB 以内的素材。');
  const releaseSource=pinJournalFile(source);let releaseTarget=()=>{},path='',marker='',key='',raw='',started=false,callback=false,abandoned=false,complete=false;
  let released=false;const release=()=>{if(released)return;released=true;releaseSource();releaseTarget();if(path)liveCopies.delete(path);};
  const clean=()=>{if(path)removeCreated(path);if(marker)removeCreated(marker);if(key)try{if(wx.getStorageSync(key)===raw){if(typeof wx.removeStorageSync==='function')wx.removeStorageSync(key);else wx.setStorageSync(key,'');}}catch{}};
  try{
   const expected=await journalFileHash(source,bytes,work),dir=fileRoot()+'/'+folder;fileDirectory(dir);fileCurrent(work);
   for(let i=0;i<20;i++){const id=uid(),candidate=dir+'/'+id+extension,reservation=candidate+'.copying',storage='bird-assistant.journal.copy.v1.'+id;if(fileStat(candidate)||fileStat(reservation)||wx.getStorageSync(storage))continue;path=candidate;marker=reservation;key=storage;break;}
-  if(!path)throw Error('素材编号暂冲突，已有文件未覆盖。');
+  if(!path)throw Error('素材编号冲突。');
   const value:CopyCheckpoint={version:1,source,path,bytes,checksum:expected,created:new Date().toISOString(),key};raw=JSON.stringify({value,checksum:copyHash(JSON.stringify(value))});
   fileSystem().writeFileSync(marker,raw,'utf8');wx.setStorageSync(key,raw);if(fileSystem().readFileSync(marker,'utf8')!==raw||wx.getStorageSync(key)!==raw)throw Error('复制保留记录未能完整写入。');
   releaseTarget=pinJournalFile(path);liveCopies.add(path);
   await nativeDeadline<void>((resolve,reject)=>{started=true;return fileSystem().copyFile({srcPath:source,destPath:path,
    success:()=>{callback=true;if(abandoned||!work.current()){clean();release();reject(Error('素材保存已暂停。'));}else resolve();},
    fail:error=>{callback=true;clean();release();reject(error);}
-  });},15000,'素材复制尚未确认，原件仍保留。','journal-owned-copy');
+  });},15000,'素材复制未确认。','journal-owned-copy');
   fileCurrent(work);const copied=await journalFileHash(path,bytes,work),current=await journalFileHash(source,bytes,work);
-  if(copied!==expected||current!==expected)throw Error('素材复制的字节核验失败，已有原件未改动。');
+  if(copied!==expected||current!==expected)throw Error('素材复制校验失败。');
   fileCurrent(work);removeCreated(marker);if(wx.getStorageSync(key)===raw){if(typeof wx.removeStorageSync==='function')wx.removeStorageSync(key);else wx.setStorageSync(key,'');}complete=true;return {path,bytes,checksum:expected};
  }finally{
   if(!complete){abandoned=true;if(callback||!started)clean();}

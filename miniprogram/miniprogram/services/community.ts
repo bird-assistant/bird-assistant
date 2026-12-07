@@ -49,15 +49,15 @@ function failure(status:number,body:any){
   const code=body?.error?.code;
   const reasons:Record<string,string>={TRIP_TIME:'请选择未来七天内尚未结束的出发时段。',
     TRIP_NOT_CONFIGURED:'云端出行顾问尚待管理员配置 API 密钥。',TRIP_PROVIDER_AUTH:'管理员需要检查云端模型密钥与权限。',
-    TRIP_PROVIDER_BUSY:'云端模型额度或并发已满，请稍后重试。',TRIP_OUTPUT:'本次建议未通过证据校验，请重试。',
+    TRIP_PROVIDER_BUSY:'云端模型额度或并发已满，请稍后重试。',TRIP_OUTPUT:'建议核验未通过，请重试。',
     TRIP_PROVIDER:'云端模型暂时无法回答，请稍后重试。',TRIP_TIMEOUT:'云端响应超时，可以重新提交。',
     TRIP_EXPIRED:'对话已过期，点击「新咨询」重新提问。',TRIP_IN_PROGRESS:'上次提问仍在处理，请稍后重试。',
     TRIP_QUOTA:'本小时出行咨询额度已用完，请稍后再试。',MAP_LOCATION_RESTRICTED:'地图发布需要有位置、已确认且允许公开位置的鸟种。可单独发布讨论。',
     AVATAR_CHANGED:'群头像已在别处更新，请重新打开裁切后保存。',AVATAR_SQUARE_REQUIRED:'请先把群头像裁切为正方形。',HANDLE_TAKEN:'鸟友号已被使用，请换一个。',INVALID_HANDLE:'鸟友号需为 3–24 位，以英文字母开头，只能用字母和数字，至少含一位数字。',FRIENDS_ONLY:'请先成为好友。',REGISTRATION_REQUIRED:'请先登录羽迹。',
-    MOVIE_CONSENT:'请先确认视频制作与上传范围。',MOVIE_UNAVAILABLE:'视频制作服务尚未启用或暂不可用。',MOVIE_QUOTA:'视频导出空间或制作次数已达上限，请先整理最近制作。',MOVIE_BUSY:'制作服务正忙，完整素材已保留，可稍后恢复。',MOVIE_RESTART:'请调整原稿后重新开始制作。',MOVIE_INPUT_EXPIRED:'视频准备已结束，请取消旧记录后重新开始。',MOVIE_NOT_FOUND:'视频制作记录已过期或当前账号不可访问。',MOVIE_NOT_READY:'视频尚未制作完成。',BOOK_BUSY:'整本校验正忙，请稍后重试。',BOOK_IN_PROGRESS:'当前版本正在校验，请稍后刷新。',BOOK_QUOTA:'在线共享空间或本小时准备次数已达上限，请稍后重试或整理自己的共享。',BOOK_OWNER_ONLY:'只有作者可以授予新的整本访问权限。',BOOK_FORMAT:'整本文件未通过校验，本机原稿仍保留。',BOOK_CHANGED:'这次共享已结束或内容已变化，请重新准备。',BOOK_INCOMPLETE:'整本文件尚未上传完整，请重试。',BOOK_CHUNK_ORDER:'片段顺序未确认，请重新准备。',BOOK_COLLECTION_FULL:'整本收录已满，请先移出不再需要的引用。',
+    MOVIE_CONSENT:'请先确认视频制作与上传范围。',MOVIE_UNAVAILABLE:'视频制作服务尚未启用或暂不可用。',MOVIE_QUOTA:'视频导出空间或制作次数已达上限，请先整理最近制作。',MOVIE_BUSY:'制作服务繁忙，请稍后重试。',MOVIE_RESTART:'请调整原稿后重新开始制作。',MOVIE_INPUT_EXPIRED:'视频准备已结束，请取消旧记录后重新开始。',MOVIE_NOT_FOUND:'视频制作记录已过期或当前账号不可访问。',MOVIE_NOT_READY:'视频尚未制作完成。',BOOK_BUSY:'整本校验正忙，请稍后重试。',BOOK_IN_PROGRESS:'当前版本正在校验，请稍后刷新。',BOOK_QUOTA:'在线共享空间或本小时准备次数已达上限，请稍后重试或整理自己的共享。',BOOK_OWNER_ONLY:'只有作者可以授予新的整本访问权限。',BOOK_FORMAT:'整本文件校验失败。',BOOK_CHANGED:'这次共享已结束或内容已变化，请重新准备。',BOOK_INCOMPLETE:'整本文件尚未上传完整，请重试。',BOOK_CHUNK_ORDER:'片段顺序未确认，请重新准备。',BOOK_COLLECTION_FULL:'整本收录已满，请先移出不再需要的引用。',
     UNKNOWN_BIRD_REQUIRED:'请选择未知鸟种的社区讨论帖。',SPECIES_REQUIRED:'请选择名录中的鸟种。',POLL_CLOSED:'楼主已采纳鸟种。请刷新查看结果。',
     INVALID_IMAGE:'请选择 JPEG、PNG 或 WebP 照片。',MESSAGE_UNAVAILABLE:'当前无法向该用户发送消息。'};
-  return Object.assign(new Error(reasons[code]||({401:'微信登录已失效。',403:'当前账号没有此权限。',404:'内容已撤回或不可见。',409:'内容已变化，请刷新后重试。',413:'照片超过上传大小限制。',422:'请检查必填项和坐标。',429:'操作频繁，请稍后重试。'} as Record<number,string>)[status]||'业务服务连接失败，请重试。'),{statusCode:status,code:typeof code==='string'?code:'BUSINESS_REQUEST_FAILED'});
+  return Object.assign(new Error(reasons[code]||({401:'微信登录已失效。',403:'当前账号没有此权限。',404:'内容已撤回或不可见。',409:'内容已变化，请刷新后重试。',413:'照片超过上传大小限制。',422:'请检查必填项和坐标。',429:'操作频繁，请稍后重试。'} as Record<number,string>)[status]||'服务连接失败，请重试。'),{statusCode:status,code:typeof code==='string'?code:'BUSINESS_REQUEST_FAILED'});
 }
 export async function api(path:string,method:Method='GET',data?:object,options:{publicRead?:boolean}={}):Promise<any>{
   const publicRead=options.publicRead===true&&/^\/api\/v1\/community\/publications\/[^/]+$/.test(path);
@@ -82,7 +82,7 @@ async function readOriginal(path: string): Promise<ArrayBuffer> {
   const size = await new Promise<number>((resolve, reject) => files.getFileInfo({
     filePath: path, success: info => resolve(info.size), fail: () => reject(unreadable())
   }));
-  if (size > photoLimit) throw new Error('照片超过 24 MiB，请选择较小的照片。');
+  if (size > photoLimit) throw new Error('照片超过 24 MB，请选择较小照片。');
   if (!size) throw unreadable();
   return new Promise((resolve, reject) => files.readFile({
     filePath: path,
@@ -97,9 +97,9 @@ async function readOriginal(path: string): Promise<ArrayBuffer> {
 function requestPhoto(connection: VisionConnection, endpoint:string, original: ArrayBuffer, fields:Record<string,string>): Promise<UploadReply> {
   return new Promise((resolve, reject) => sendImage(connection, endpoint, 'file', original, fields, resolve, error => {
     const detail = error.errMsg || '';
-    if (/domain list|合法域名/i.test(detail)) reject(new Error('微信拦截了照片请求，请检查业务地址的 request 合法域名。'));
+    if (/domain list|合法域名/i.test(detail)) reject(new Error('照片请求被拦截，请检查网络设置。'));
     else if (/timeout|timed out/i.test(detail)) reject(new Error('照片上传超时，请切换网络后重试。'));
-    else if (/ssl|tls|certificate/i.test(detail)) reject(new Error('照片上传时 HTTPS 证书校验失败。'));
+    else if (/ssl|tls|certificate/i.test(detail)) reject(new Error('照片上传失败。'));
     else reject(new Error('照片上传时网络连接失败，请检查网络后重试。'));
   }));
 }
@@ -116,7 +116,7 @@ async function uploadCommunityImage(path: string, endpoint:string, fields:Record
         reply = await nativeDeadline<UploadReply>((resolve, reject) => wx.uploadFile({
           url: connection.origin + endpoint, name: 'file', filePath: path, formData:fields,
           header: connection.header, timeout: 60000, success: resolve, fail: reject
-        }),70000,'照片上传超时，回复和原图仍保留。','community-photo-upload');
+        }),70000,'照片上传超时。','community-photo-upload');
       } catch (error) {
         const detail = String((error as {errMsg?: string})?.errMsg || '');
         if (/cancel/i.test(detail)) throw new Error('照片上传已取消。');
@@ -135,7 +135,7 @@ async function uploadCommunityImage(path: string, endpoint:string, fields:Record
 }
 export async function uploadPhoto(path: string): Promise<{id: string; camera: Record<string, string>}> {
   const result=await uploadCommunityImage(path,mediaPath,{});
-  if(typeof result?.id!=='string' || !result.id)throw new Error('照片服务返回了无效的上传凭据，请重试。');
+  if(typeof result?.id!=='string' || !result.id)throw new Error('上传凭证无效，请重试。');
   return result;
 }
 export async function saveAlbumCover(path:string,layout:object){

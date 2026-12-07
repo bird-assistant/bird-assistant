@@ -17,7 +17,7 @@ function validConversation(row:TripConversation){
 }
 export function readTripHistory(owner:string):TripConversation[]{
   const stored=wx.getStorageSync(storageKey(owner));if(stored===''||stored==null)return [];
-  if(stored.version!==1||!Array.isArray(stored.items)||stored.items.length>20||!stored.items.every(validConversation))throw new Error('本机咨询记录无法读取，已有内容未覆盖。');
+  if(stored.version!==1||!Array.isArray(stored.items)||stored.items.length>20||!stored.items.every(validConversation))throw new Error('咨询记录读取失败。');
   return JSON.parse(JSON.stringify(stored.items));
 }
 export function saveTripHistory(owner:string,row:TripConversation){

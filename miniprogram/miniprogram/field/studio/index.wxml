@@ -2,7 +2,7 @@
 <app-header variant="map" title="{{preview ? '访客预览' : '布置主页'}}" back bindback="back"/>
 <view class="page studio {{uiThemeClass}}" style="{{uiThemeStyle}}top:{{studioHeaderHeight}}px;height:{{studioPaneHeight}}px"><view wx:if="{{loading}}" class="note">正在读取主页…</view><view wx:if="{{error}}" class="note error">{{error}}<button wx:if="{{!profile}}" bindtap="load">重新读取</button></view>
 <view wx:if="{{profile}}" class="studio-workspace {{personalSplit ? 'studio-split' : ''}}" style="{{personalSplit ? 'grid-template-columns:'+studioPreviewWidth+'px minmax(0,1fr);' : ''}}">
-<scroll-view wx:if="{{personalSplit}}" scroll-y class="studio-preview-pane"><view class="studio-preview-body"><text class="studio-eyebrow">MY FIELD PAGE / 主页预览</text><profile-cover cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" focus="{{layout.focus}}" manual-framing="{{albumPath || layout.coverPhoto || layout.cover ? true : false}}" avatar="{{profile.avatar}}" name="{{profile.nickname}}" level="{{profile.level}}" badges="{{profile.featured}}" subtitle="{{profile.birdNumber ? '@' + profile.birdNumber : ''}}" bio="{{profile.bio}}" theme="{{layout.theme}}" tags="{{layout.tags}}" status="{{layout.status}}"/>
+<scroll-view wx:if="{{personalSplit}}" scroll-y class="studio-preview-pane"><view class="studio-preview-body"><text class="studio-eyebrow">主页预览</text><profile-cover cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" focus="{{layout.focus}}" manual-framing="{{albumPath || layout.coverPhoto || layout.cover ? true : false}}" avatar="{{profile.avatar}}" name="{{profile.nickname}}" level="{{profile.level}}" badges="{{profile.featured}}" subtitle="{{profile.birdNumber ? '@' + profile.birdNumber : ''}}" bio="{{profile.bio}}" theme="{{layout.theme}}" tags="{{layout.tags}}" status="{{layout.status}}"/>
 <profile-works items="{{display.items}}" theme="{{layout.theme}}" preview/>
 </view></scroll-view>
 <scroll-view scroll-y class="studio-control-pane"><view class="studio-control-body"><block wx:if="{{!personalSplit}}"><profile-cover cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" focus="{{layout.focus}}" manual-framing="{{albumPath || layout.coverPhoto || layout.cover ? true : false}}" avatar="{{profile.avatar}}" name="{{profile.nickname}}" level="{{profile.level}}" badges="{{profile.featured}}" subtitle="{{profile.birdNumber ? '@' + profile.birdNumber : ''}}" bio="{{profile.bio}}" theme="{{layout.theme}}" tags="{{layout.tags}}" status="{{layout.status}}"/>
@@ -10,7 +10,7 @@
 </block><block wx:if="{{!preview}}">
   <view class="studio-head">封面照片</view>
   <button class="quiet wide" disabled="{{picking || saving}}" bindtap="chooseAlbum">从手机相册选择照片</button>
-  <view class="muted">保存后，能访问你主页的鸟友可以看到这张封面。</view>
+  <view class="muted">保存后，访问你主页的鸟友可见此封面。</view>
   <view wx:if="{{presets.length}}" class="preset-grid">
     <button wx:for="{{presets}}" wx:key="id" class="preset-tile {{!albumPath && !layout.coverPhoto && !layout.cover && layout.landscape === item.id ? 'preset-active' : ''}}"
       data-field="landscape" data-value="{{item.id}}" bindtap="choose" hover-class="preset-pressed" aria-label="{{item.name}}{{!albumPath && !layout.coverPhoto && !layout.cover && layout.landscape === item.id ? '，已选中' : ''}}">

@@ -36,7 +36,7 @@ test('local writing requires a strict DevTools-only opt-in and never changes pho
 
 test('an unavailable explicit local writing gateway fails locally without a public or provider fallback',async()=>{
   const urls=[];global.wx={getDeviceInfo:()=>({platform:'devtools'}),getStorageSync:()=>true,request:o=>{urls.push(o.url);o.fail({errMsg:'refused'});return{abort(){}};}};
-  await assert.rejects(writing.teamWritingTransport({}).generate(input).result,/本机写作联调未连接/);assert.deepEqual(urls,['http://127.0.0.1:18200/dev/writing/session']);
+  await assert.rejects(writing.teamWritingTransport({}).generate(input).result,/写作联调未连接/);assert.deepEqual(urls,['http://127.0.0.1:18200/dev/writing/session']);
 });
 
 test('local writing uses the production payload and a short session, with no WeChat secret or model key in client requests',async()=>{

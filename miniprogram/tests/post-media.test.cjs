@@ -35,14 +35,14 @@ test('quota failure rolls back new copies, keeps the old full draft and restores
   const e=environment(),old=await drafts.savePostDraft(input([postImage('/tmp/original.jpg')]));
   const a=postImage('/tmp/original.jpg'),b=postImage('/tmp/second.png');b.manualCamera={iso:'1600'};
   let count=0;e.fs.copyFile=options=>{if(++count===2){options.fail({errMsg:'storage limit exceeded'});return;}e.files.set(options.destPath,'partial');options.success();};
-  await assert.rejects(drafts.savePostDraft({...input([a,b]),body:'Latest unsaved observation'}),/文字与参数已保存/);
+  await assert.rejects(drafts.savePostDraft({...input([a,b]),body:'Latest unsaved observation'}),/照片草稿保存失败/);
   assert.deepEqual(e.storage.get(drafts.POST_DRAFT_KEY),old);assert.ok(e.files.has(old.images[0].path));assert.ok(e.files.has('/tmp/original.jpg'));
   const recovered=drafts.readPostDraft();assert.equal(recovered.body,'Latest unsaved observation');assert.equal(recovered.missingMedia,2);assert.ok(recovered.images.every(item=>item.path===''));assert.equal(recovered.images[1].manualCamera.iso,'1600');
   assert.equal([...e.files.values()].filter(v=>v==='partial').length,0);
 });
 test('manifest storage failure rolls back its copied file and never claims success',async()=>{
   const e=environment();global.wx.setStorageSync=(key,value)=>{if(key===drafts.POST_DRAFT_KEY)throw Error('storage quota');e.storage.set(key,structuredClone(value));};
-  await assert.rejects(drafts.savePostDraft(input([postImage('/tmp/original.jpg')])),/未保存/);assert.equal(e.files.size,2);assert.equal(drafts.readPostDraft().body,'Keep the words');
+  await assert.rejects(drafts.savePostDraft(input([postImage('/tmp/original.jpg')])),/保存失败/);assert.equal(e.files.size,2);assert.equal(drafts.readPostDraft().body,'Keep the words');
 });
 test('a complete manifest remains readable if removing its matching recovery key fails',async()=>{
   environment();global.wx.removeStorageSync=()=>{throw Error('locked');};const saved=await drafts.savePostDraft(input([postImage('/tmp/original.jpg')]));

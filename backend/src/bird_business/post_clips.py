@@ -298,6 +298,9 @@ def normalize(settings, data, kind):
 
 @router.post(ROOT + "/clips/{kind}", status_code=201)
 def upload(kind: Literal["audio", "video"], file: UploadFile, request: Request, database: DB, owner: Member):
+    from bird_business.media_studio_store import guard_upload
+
+    guard_upload(request, owner)
     settings = request.app.state.settings
     require_enabled(settings)
     if file.size and file.size > MAX_INPUT:
@@ -449,6 +452,10 @@ def owner_media(key: str, request: Request, database: DB, owner: Member):
 
 
 def in_use(db, key, owner):
+    from bird_business.media_studio_store import clip_in_use
+
+    if clip_in_use(db, key, owner):
+        return True
     if db.execute(
         "SELECT 1 FROM publications WHERE owner=? AND status IN ('pending','approved') "
         "AND json_extract(display,'$.clip.id')=? LIMIT 1",

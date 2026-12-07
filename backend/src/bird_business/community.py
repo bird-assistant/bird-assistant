@@ -323,7 +323,10 @@ def decode_photo(file: UploadFile):
 
 
 @router.post(ROOT + "/media", status_code=201)
-def upload(file: UploadFile, database: DB, owner: Member):
+def upload(file: UploadFile, request: Request, database: DB, owner: Member):
+    from bird_business.media_studio_store import guard_upload
+
+    guard_upload(request, owner)
     data, camera = decode_photo(file)
     photo = identifier(owner, data)
     with database.transaction() as db:
@@ -431,6 +434,7 @@ def publication_capabilities(request: Request):
         "groupEvents": 1,
         "groupRename": 1,
         "replyMedia": 1,
+        "mediaStudio": 1,
         "postGallery": 1,
         "postClips": int(enabled(request.app.state.settings)),
         "bookPosts": 1,
@@ -451,7 +455,11 @@ def gallery_metadata(image):
 
 @router.post(ROOT + "/previews")
 def preview(body: Preview, request: Request, database: DB, owner: Member):
-    if body.clip:
+    if body.media_owner is not None:
+        from bird_business.media_studio_store import expected_owner
+
+        expected_owner(body.media_owner, owner)
+    if body.clip or body.clips:
         from bird_business.post_clips import require_enabled
 
         require_enabled(request.app.state.settings)
@@ -539,10 +547,13 @@ def preview(body: Preview, request: Request, database: DB, owner: Member):
             }
             for channel in body.channels
         }
-        if body.clip:
+        if body.clip or body.clips:
             from bird_business.post_clips import bind as bind_clip
 
-            displays["post"]["clip"] = bind_clip(db, body.clip, owner)
+            if body.clip:
+                displays["post"]["clip"] = bind_clip(db, body.clip, owner)
+            else:
+                displays["post"]["clips"] = [bind_clip(db, clip, owner) for clip in body.clips]
         if body.book:
             from bird_business.book_discussions import bind
 
@@ -569,7 +580,11 @@ def preview(body: Preview, request: Request, database: DB, owner: Member):
         return {
             "id": preview_id,
             "display": {key: {**val, "media": bool(val["media"])} for key, val in displays.items()},
-            **({"photoIds": [image["media"] for image in gallery]} if body.clip and gallery else {}),
+            **(
+                {"photoIds": [image["media"] for image in gallery]}
+                if (body.clip or body.clips) and gallery
+                else {}
+            ),
         }
 
 
@@ -592,8 +607,8 @@ def preview_submission(record: str, database: DB, owner: Member):
                 recheck(db, reference, owner)
             except ServiceError:
                 return {"phase": "unavailable", "items": []}
-        clip = json.loads(item["payload"]).get("post", {}).get("clip")
-        if clip:
+        selected = json.loads(item["payload"]).get("post", {})
+        for clip in ([selected["clip"]] if selected.get("clip") else []) + selected.get("clips", []):
             from bird_business.post_clips import recheck as check_clip
 
             try:
@@ -616,12 +631,12 @@ def publish(body: Submit, request: Request, database: DB, owner: Member):
             raise conflict()
         result = []
         for channel, display in json.loads(item["payload"]).items():
-            if display.get("clip"):
+            for clip in ([display["clip"]] if display.get("clip") else []) + display.get("clips", []):
                 from bird_business.post_clips import recheck as check_clip
                 from bird_business.post_clips import require_enabled
 
                 require_enabled(request.app.state.settings)
-                check_clip(db, display["clip"], owner)
+                check_clip(db, clip, owner)
             if display.get("book"):
                 from bird_business.book_discussions import recheck
 
@@ -663,6 +678,12 @@ def public(row: sqlite3.Row) -> dict:
         from bird_business.post_clips import public_metadata
 
         info["clip"] = public_metadata(info["clip"], row["id"])
+    if "clips" in info:
+        from bird_business.media_studio_store import descriptor
+
+        info["clips"] = [
+            descriptor(value, "posts", row["id"], index) for index, value in enumerate(info["clips"])
+        ]
     if "book" in info:
         from bird_business.book_discussions import unavailable
 
@@ -744,6 +765,17 @@ def discussion_reply(db, row, viewer=None):
         "SELECT position FROM reply_media WHERE reply=? ORDER BY position", (result["id"],)
     ).fetchall()
     result["mediaCount"] = len(attached)
+    from bird_business.media_studio_store import descriptor
+
+    clips = db.execute(
+        "SELECT * FROM reply_clips WHERE reply=? ORDER BY position", (result["id"],)
+    ).fetchall()
+    result["clipCount"] = len(clips)
+    result["clips"] = (
+        [descriptor(json.loads(v["metadata"]), "replies", result["id"], v["position"]) for v in clips]
+        if result.get("status") == "approved"
+        else []
+    )
     result["gallery"] = (
         [
             {
@@ -1085,7 +1117,13 @@ def map_detail(record: str, database: DB, owner: Member):
 
 
 @router.post(ROOT + "/publications/{record}/replies", status_code=201)
-def reply(record: str, body: Reply, database: DB, owner: Member):
+def reply(record: str, body: Reply, request: Request, database: DB, owner: Member):
+    if body.media_owner is not None:
+        from bird_business.media_studio_store import expected_owner
+        from bird_business.post_clips import require_enabled
+
+        expected_owner(body.media_owner, owner)
+        require_enabled(request.app.state.settings)
     with database.transaction() as db:
         if body.identification_vote:
             db.execute("BEGIN IMMEDIATE")
@@ -1101,7 +1139,13 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
                     "SELECT media FROM reply_media WHERE reply=? ORDER BY position", (existing["id"],)
                 )
             ]
-            if previous_media != body.media:
+            previous_clips = [
+                r[0]
+                for r in db.execute(
+                    "SELECT clip FROM reply_clips WHERE reply=? ORDER BY position", (existing["id"],)
+                )
+            ]
+            if previous_media != body.media or previous_clips != body.clips:
                 raise conflict()
             if (existing["post"], existing["body"], existing["species"], existing["parent"]) != (
                 record,
@@ -1115,6 +1159,7 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
                 "status": existing["status"],
                 "parentId": existing["parent"],
                 "mediaCount": len(previous_media),
+                "clipCount": len(previous_clips),
             }
         if body.parentId:
             # A reply cannot attach to another post or disclose an unapproved parent.
@@ -1126,6 +1171,9 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
             )
         for media in body.media:
             one(db, "SELECT id FROM photos WHERE owner=? AND id=?", owner, media)
+        from bird_business.post_clips import bind as bind_clip
+
+        selected_clips = [bind_clip(db, value, owner) for value in body.clips]
         limited(db, "replies", "owner", owner, 40)
         if body.identification_vote:
             vote(db, post, owner, body.species)
@@ -1137,7 +1185,15 @@ def reply(record: str, body: Reply, database: DB, owner: Member):
         )
         for position, media in enumerate(body.media):
             db.execute("INSERT INTO reply_media VALUES(?,?,?)", (key, position, media))
-        return {"id": key, "status": "pending", "parentId": body.parentId, "mediaCount": len(body.media)}
+        for position, clip in enumerate(selected_clips):
+            db.execute("INSERT INTO reply_clips VALUES(?,?,?,?)", (key, position, clip["id"], encode(clip)))
+        return {
+            "id": key,
+            "status": "pending",
+            "parentId": body.parentId,
+            "mediaCount": len(body.media),
+            "clipCount": len(selected_clips),
+        }
 
 
 @router.put(ROOT + "/publications/{record}/replies/{reply_id}/like")
@@ -1477,8 +1533,8 @@ def decide_publication(db, record, status, staff, *, pending_only=False):
         raise conflict()
     if table == "publications" and status == "approved":
         source = one(db, "SELECT owner,display FROM publications WHERE id=?", record)
-        clip = json.loads(source["display"]).get("clip")
-        if clip:
+        display = json.loads(source["display"])
+        for clip in ([display["clip"]] if display.get("clip") else []) + display.get("clips", []):
             from bird_business.post_clips import recheck as check_clip
 
             check_clip(db, clip, source["owner"])
@@ -1487,6 +1543,12 @@ def decide_publication(db, record, status, staff, *, pending_only=False):
             from bird_business.book_discussions import recheck
 
             recheck(db, reference, source["owner"])
+    if table == "replies" and status == "approved":
+        from bird_business.post_clips import recheck as check_clip
+
+        author = one(db, "SELECT owner FROM replies WHERE id=?", record)[0]
+        for clip in db.execute("SELECT metadata FROM reply_clips WHERE reply=?", (record,)):
+            check_clip(db, json.loads(clip[0]), author)
     db.execute(f"UPDATE {table} SET status=? WHERE id=?", (status, record))
     log_decision(db, record, status, staff)
     return {"id": record, "status": status}
@@ -1498,10 +1560,13 @@ def decide_report(db, record, status, staff):
         if record.startswith(("msg_", "gmsg_")):
             chats = "messages" if record.startswith("msg_") else "group_messages"
             db.execute(f"UPDATE {chats} SET body=? WHERE id=?", ("[该消息已被管理员移除]", record))
+            db.execute("DELETE FROM message_attachments WHERE message=?", (record,))
             db.execute("DELETE FROM chat_cards WHERE message=?", (record,))
             db.execute("DELETE FROM chat_replies WHERE message=?", (record,))
             db.execute("DELETE FROM chat_reactions WHERE message=?", (record,))
-            db.execute("DELETE FROM chat_deliveries WHERE message=?", (record,))
+            from bird_business.chat_push import cancel_message
+
+            cancel_message(db, record)
         else:
             db.execute(
                 "UPDATE publications SET status='rejected' WHERE id=? AND status='approved'", (record,)

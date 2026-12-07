@@ -39,6 +39,41 @@ def cancel_waiting(db, owner, kind, target):
             )
 
 
+def cancel_message(db, message):
+    jobs = db.execute("DELETE FROM chat_deliveries WHERE message=? RETURNING *", (message,)).fetchall()
+    for job in jobs:
+        if job["attempt"]:
+            continue
+        if job["pooled"]:
+            db.execute(
+                "UPDATE chat_wechat_permissions SET credits=credits+1 WHERE owner=? AND template=?",
+                (job["owner"], job["template"]),
+            )
+        else:
+            db.execute(
+                "INSERT OR IGNORE INTO chat_subscriptions VALUES(?,?,?,?,?,?)",
+                (
+                    job["owner"],
+                    job["kind"],
+                    job["target"],
+                    job["openid"],
+                    job["template"],
+                    job["environment"],
+                ),
+            )
+
+
+def deliverable(db, message):
+    if db.execute(
+        "SELECT 1 FROM decisions WHERE target=? AND status='report_removed'", (message,)
+    ).fetchone():
+        return False
+    attached = db.execute(
+        "SELECT count(*),coalesce(sum(state='active'),0) FROM message_attachments WHERE message=?", (message,)
+    ).fetchone()
+    return not attached[0] or attached[1] > 0
+
+
 def enqueue_reminders(db, message, kind, sender, destination):
     target = sender if kind == "chat" else destination
     recipients = (
@@ -149,7 +184,8 @@ class ChatPush:
                 return False
             recipient = (job["message"], job["owner"])
             if (
-                job["template"] != self.settings.chat_template_id
+                not deliverable(db, job["message"])
+                or job["template"] != self.settings.chat_template_id
                 or muted(db, job["owner"], job["kind"], job["target"])
                 or blocked(db, job["owner"], job["sender"])
                 or job["kind"] == "group"
@@ -176,9 +212,12 @@ class ChatPush:
         try:
             token = self.access_token()
             with self.database.transaction() as db:
-                if not db.execute(
-                    "SELECT 1 FROM chat_deliveries WHERE message=? AND owner=?", recipient
-                ).fetchone():
+                if (
+                    not deliverable(db, job["message"])
+                    or not db.execute(
+                        "SELECT 1 FROM chat_deliveries WHERE message=? AND owner=?", recipient
+                    ).fetchone()
+                ):
                     return True
             response = wechat_request(
                 "/cgi-bin/message/subscribe/send?" + urlencode({"access_token": token}), payload

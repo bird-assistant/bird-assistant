@@ -75,6 +75,8 @@ Page({...badgeDetailMethods,
   _pollGeneration:0,_pollNeedsRefresh:false,_postsSequence:0,_postsOffset:0,
   _pollGuideOpening:false,
   _photoSize:null as {width:number;height:number}|null,_placesSequence:0,_mapGeneration:0,_cameraDetails:{} as Record<string,string>,_media:'',_sighting:'',_generation:0,_submitKey:'',_replySignature:'',_path:'',_closed:false,_replyOffset:0,_replyLoading:false,_replyRootLimit:REPLY_ROOT_BATCH,
+  studioPost(){wx.navigateTo({url:'/field/media-studio/index?kind=post'});},
+  studioReply(){if(!this.data.id||this.data.busy)return;this.storeReplyDraft();wx.navigateTo({url:'/field/media-studio/index?kind=reply&target='+encodeURIComponent(this.data.id)+(this.data.replyTarget?.id?'&parent='+encodeURIComponent(this.data.replyTarget.id):'')});},
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);this._sessionSeen=sessionRevision();resetSheetDrag(this);
     installAdaptiveSheets(this,()=>this.data.pollOpen);this.setData({pollOpen:options.poll==='1'});this._galleryUploads=new Map();
     const screen=options.screen&&names[options.screen]?options.screen:'feed';

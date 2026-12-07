@@ -137,6 +137,7 @@ def publication_row(row):
         "clip": {k: display["clip"][k] for k in ["kind", "duration", "bytes"]}
         if display.get("clip")
         else None,
+        "clips": [{k: v[k] for k in ("kind", "duration", "bytes")} for v in display.get("clips", [])],
         "photoCount": len(display.get("gallery", [])) or int(bool(display.get("media"))),
     }
 
@@ -188,7 +189,20 @@ def queue(
                 "ORDER BY r.created,r.id LIMIT ? OFFSET ?",
                 (PAGE_SIZE, offset),
             )
-            items = [dict(row) for row in rows]
+            items = []
+            for row in rows:
+                item = dict(row)
+                item["photoCount"] = db.execute(
+                    "SELECT count(*) FROM reply_media WHERE reply=?", (row["id"],)
+                ).fetchone()[0]
+                item["clips"] = [
+                    json.loads(value[0])
+                    for value in db.execute(
+                        "SELECT metadata FROM reply_clips WHERE reply=? ORDER BY position", (row["id"],)
+                    )
+                ]
+                item["clipScope"] = "replies"
+                items.append(item)
         elif tab == "reports":
             items = report_rows(db, offset)
         else:
@@ -205,6 +219,16 @@ def queue(
 @router.get("/photos/{record}", dependencies=[Depends(authenticated)])
 def photo(record: str, database: DB, index: int = 0):
     with database.transaction() as db:
+        if record.startswith("reply_"):
+            value = one(
+                db,
+                "SELECT p.jpeg FROM reply_media m JOIN replies r ON r.id=m.reply "
+                "JOIN photos p ON p.id=m.media AND p.owner=r.owner "
+                "WHERE r.id=? AND r.status='pending' AND m.position=?",
+                record,
+                index,
+            )
+            return Response(value[0], media_type="image/jpeg", headers=HEADERS)
         one(
             db,
             "SELECT id FROM publications WHERE id=? AND (status='pending' OR EXISTS "
@@ -222,6 +246,20 @@ def review_clip(record: str, request: Request, database: DB):
 
     with database.transaction() as db:
         return reply(publication_clip(db, record, STAFF, True), None, request)
+
+
+@router.get("/media-studio/{scope}/{record}/{position}", dependencies=[Depends(authenticated)])
+def review_studio(
+    scope: Literal["posts", "replies"], record: str, position: int, request: Request, database: DB
+):
+    from bird_business.media_studio_store import media
+    from bird_business.post_clips import reply
+
+    with database.transaction() as db:
+        _, value = media(db, scope, record, position, staff=True)
+        response = reply(value, None, request)
+        response.headers.update(HEADERS)
+        return response
 
 
 @router.post("/actions/{kind}/{record}", dependencies=[Depends(authorized_write)])

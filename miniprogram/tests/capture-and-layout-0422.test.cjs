@@ -58,7 +58,7 @@ test('oversized side text refuses atomically and the original authored document 
  const d=journal.makeJournal([{id:'p',src:'original.jpg',label:'Photo',sample:true,selected:true}],'Keep');const e=journal.element('text',{text:'很长的记录'.repeat(800),maxLines:0});d.elements.push(e);const before=JSON.stringify(d);assert.throws(()=>journal.positionJournalText(d,e.id,'left-of-photos'),/放不下/);assert.equal(JSON.stringify(d),before);
 });
 test('editor reserves name row, toolbar and caption across narrow phones and wide windows',()=>{
- assert.equal(EDITOR_CHROME_HEIGHT,128);for(const h of [190,320,480,650,1080])for(const document of [180,900,1600]){const b=editorPanes(h,document);assert.ok(b.stageHeight>=0);assert.ok(b.controlsHeight>=0);assert.ok(b.stageHeight+b.controlsHeight+128<=h+.01);}
+ assert.equal(EDITOR_CHROME_HEIGHT,144);for(const h of [190,320,480,650,1080])for(const document of [180,900,1600]){const b=editorPanes(h,document);assert.ok(b.stageHeight>=0);assert.ok(b.controlsHeight>=0);assert.ok(b.stageHeight+b.controlsHeight+144<=h+.01);}
 });
 test('signed-in My profile uses the server identity and rejects a stale response after logout',async t=>{
  const kv=environment(),community=require('../.test-build/services/community.js');community.setSession(true);let finish;t.mock.method(community,'api',()=>new Promise(resolve=>finish=resolve));const p=page('pages/profile');p.onShow();finish({id:'same-wechat-member',profile:{nickname:'Community Bird',handle:'bird_1',avatar:'finch'}});await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.communityName,'Community Bird');assert.equal(p.data.communityMemberId,'same-wechat-member');

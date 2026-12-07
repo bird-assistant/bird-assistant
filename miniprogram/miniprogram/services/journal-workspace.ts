@@ -10,7 +10,8 @@ export function journalWorkspace(width:number,height:number){
 }
 
 export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
-  const h=Math.max(0,height),chrome=h<360?96:128;
+  const h=Math.max(0,height),chrome=h<360?120:144;
+  if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240)};
   const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(72,(h-chrome)*.34));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
   return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};

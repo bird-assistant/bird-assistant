@@ -44,3 +44,9 @@ button{min-height:44px!important;min-width:44px!important}
 .number-field .number-input{height:44px;line-height:44px}
 
 .book-page-remove{width:44px;height:44px;max-width:none;max-height:none;top:-12px;right:-12px;padding:12px;border:0;background:transparent}.book-remove-symbol{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#b74d46}
+
+input{min-height:44px}
+
+.journal-editor .journal-name-row{height:44px;min-height:44px;padding-top:0}.journal-editor .editor-toolbar{height:60px;min-height:60px}.journal-editor.editor-compact .editor-toolbar{height:52px;min-height:52px}
+
+.journal-editor .native-input{min-height:44px}.journal-editor.editor-compact{display:block;overflow-y:auto;overscroll-behavior:contain}

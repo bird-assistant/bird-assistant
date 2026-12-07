@@ -21,6 +21,6 @@ export function readingContents(pages:JournalPage[],coverId:string,current:numbe
 /** A conservative first frame; one native stage measurement then fits the actual available space. */
 export function readingViewport(width:number,height:number,safeBottom:number){
  const split=width>=680&&height<520||width>=900;
- return {readerSplit:split,readerHeight:Math.max(0,height),stageWidth:Math.max(40,width-32-(split?278:0)),stageHeight:Math.max(40,height-(split?140:310)-Math.max(0,safeBottom))};
+ return {readerSplit:split,readerHeight:Math.max(0,height),stageWidth:Math.max(40,width-32-(split?278:0)),stageHeight:Math.max(!split&&height<560?240:40,height-(split?140:310)-Math.max(0,safeBottom))};
 }
 export function readingPageHeight(width:number,height:number,document:Pick<JournalDocument,'width'|'height'>){return Math.max(1,Math.min(Math.max(1,height-24),Math.max(1,width-24)*document.height/document.width));}

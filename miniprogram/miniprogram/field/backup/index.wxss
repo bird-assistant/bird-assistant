@@ -13,3 +13,5 @@ page{background:var(--ui-surface,#fff)}.local-backup{max-width:760px;background:
 
 /* 0.4.89: measured whole-app visual review. */
 .local-backup .backup-selection-heading>button{min-width:64px;min-height:44px;padding:10px 8px}.local-backup .backup-heading{align-items:flex-start}.local-backup .backup-heading>text{line-height:1.7}.local-backup .backup-card{border-radius:16px}.local-backup .backup-explanation{font-size:13px}
+
+button{min-height:44px!important;min-width:44px!important}

@@ -157,3 +157,5 @@
 .ui-dark .public-dot{background:#abd5bb}.ui-dark .private-dot{background:#9ecedb}
 
 .component-button,.ui-close{min-height:44px!important;min-width:44px!important}
+
+.field-tiny .search-row,.field-tiny .species-input,.field-tiny .bird-input{height:44px;line-height:44px}

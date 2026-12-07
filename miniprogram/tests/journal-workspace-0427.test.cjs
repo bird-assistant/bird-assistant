@@ -19,7 +19,7 @@ test('available-window layout keeps both panes usable and falls back in a short 
   const p=layout.journalWorkspace(w,h);assert.equal(p.journalSplit,w>=700&&h>=380);
   if(p.journalSplit){assert.ok(p.inspectorWidth>=300&&p.inspectorWidth<=560);assert.ok(p.editorPaneWidth>=340);assert.equal(p.editorPaneWidth+p.inspectorWidth,w);}
   if(p.journalTriple)assert.ok(p.editorPaneWidth>=p.inspectorWidth*2-1);
-  for(const ratio of [.75,1,4/3]){const q=layout.journalEditorPanes(h,900/ratio,p.journalSplit);assert.ok(q.stageHeight>=0&&q.controlsHeight>=0);assert.ok(q.stageHeight+(h<360?96:128)<=(p.journalSplit?h:Math.max(h,h<360?96:128))+.01);if(!p.journalSplit)assert.ok(q.stageHeight+q.controlsHeight+(h<360?96:128)<=Math.max(h,h<360?96:128)+.01);else assert.equal(q.controlsHeight,h);}
+  for(const ratio of [.75,1,4/3]){const q=layout.journalEditorPanes(h,900/ratio,p.journalSplit);assert.ok(q.stageHeight>=0&&q.controlsHeight>=0);if(!p.journalSplit&&h<360){assert.ok(q.stageHeight>=120);assert.ok(q.controlsHeight>=120);}else assert.ok(q.stageHeight+(h<360?120:144)<=(p.journalSplit?h:Math.max(h,h<360?120:144))+.01);if(!p.journalSplit&&h>=360)assert.ok(q.stageHeight+q.controlsHeight+144<=h+.01);else if(p.journalSplit)assert.equal(q.controlsHeight,h);else assert.ok(q.stageHeight+q.controlsHeight+120>=360);}
  }
 });
 test('all carousel covers fit the measured gallery in one ratio, independently of authored ratio',()=>{

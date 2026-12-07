@@ -77,3 +77,5 @@
 
 /* 0.4.89: measured whole-app visual review. */
 .credit-link{min-height:44px;min-width:44px;line-height:1.7;padding:8px 0;justify-content:flex-start}
+
+.trait-credit{display:flex;align-items:center;min-height:44px}

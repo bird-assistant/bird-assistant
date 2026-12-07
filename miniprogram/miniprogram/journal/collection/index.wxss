@@ -7,3 +7,6 @@
 .collection-search input{border:0;border-radius:0;background:transparent;padding:0;box-shadow:none;box-sizing:border-box;text-align:left}
 
 .collection-file-entry{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0;padding:13px;border:1px solid var(--ui-line,#dce5d7);border-radius:13px;background:var(--ui-soft,#edf3e9);color:inherit;text-align:left}.collection-file-entry>view{flex:1;min-width:0}.collection-file-entry text{display:block;font-size:13px;line-height:1.7}.collection-file-entry text+text{font-size:10px;color:var(--ui-muted,#758575)}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

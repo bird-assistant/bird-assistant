@@ -2,7 +2,7 @@ import {elasticTabStyle} from '../../services/elastic-tabs';
 /** Animate the two edges, as in the forum. Scaling a rounded box distorts its corners. */
 export function libraryIndicator(from:number,to:number,vertical=false,settled=false){
  const start=settled?to:Math.min(from,to),span=settled?1:Math.abs(to-from)+1;
- return vertical?'top:'+(start*38+2)+'px;height:'+(span*38-4)+'px;':elasticTabStyle(from,to,3,settled);
+ return vertical?'top:'+(start*44+2)+'px;height:'+(span*44-4)+'px;':elasticTabStyle(from,to,3,settled);
 }
 export interface LibraryJelly {from:number;to:number;span:number;count:number;at:number;}
 export const LIBRARY_JELLY_MS=420;
@@ -30,15 +30,15 @@ export function libraryJellyStyle(m:LibraryJelly,vertical=false){
  let style=vertical?libraryIndicator(m.to,m.to,true,true):elasticTabStyle(m.to,m.to,m.count,true);
  for(let i=0;i<=16;i++){
   const frame=jellyFrame(m,i/16),squeeze=Math.max(0,frame.span-1),inset=(vertical?2:4)+Math.min(1.4,squeeze*5);
-  const position=vertical?f(frame.position*38+2)+'px':'calc('+f(frame.position*size)+'% + 4px)';
-  const extent=vertical?f(frame.span*38-4)+'px':'calc('+f(frame.span*size)+'% - 8px)';
+  const position=vertical?f(frame.position*44+2)+'px':'calc('+f(frame.position*size)+'% + 4px)';
+  const extent=vertical?f(frame.span*44-4)+'px':'calc('+f(frame.span*size)+'% - 8px)';
   style+=';--j'+i+'p:'+position+';--j'+i+'e:'+extent+';--j'+i+'i:'+f(inset)+'px;--j'+i+'r:'+f((vertical?9:10)+Math.min(4,squeeze*16))+'px';
  }
  return style;
 }
 /** Preserve a visible selected row; only reveal a row beyond the current rail viewport. */
 export function atlasRailScroll(index:number,current:number,height:number,count:number){
- const max=Math.max(0,count*38-height),top=index*38,bottom=top+38,scroll=clamp(current,0,max);
+ const max=Math.max(0,count*44-height),top=index*44,bottom=top+44,scroll=clamp(current,0,max);
  return top<scroll?clamp(top,0,max):bottom>scroll+height?clamp(bottom-height,0,max):scroll;
 }
 export interface AtlasAnchor {id:string;top:number;}

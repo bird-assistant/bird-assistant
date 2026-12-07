@@ -42,3 +42,6 @@
 .ui-dark .choose-bird {background:var(--ui-accent);color:var(--ui-accent-ink)}
 .ui-dark .bird-detail {background:var(--ui-control);border-color:var(--ui-control-border);color:var(--ui-accent)}
 .ui-dark .remove-bird {color:var(--ui-muted)}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

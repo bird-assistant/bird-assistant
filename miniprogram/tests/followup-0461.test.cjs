@@ -33,7 +33,7 @@ test('selected district and park names survive while broad coordinates never inv
  const selected=chosenPlace({address:'北京市海淀区新建宫门路',name:'颐和园'});assert.equal(selected,'北京市海淀区新建宫门路 · 颐和园');assert.equal(departureRegionLabel(point,selected),selected);assert.match(departureRegionLabel(point,'我的位置附近'),/区县待确认/);assert.doesNotMatch(departureRegionLabel(point,'我的位置附近'),/海淀|颐和园/);
 });
 test('rapid library selections settle on the newest indicator and covers stay inside the bundled catalogue',t=>{
- t.mock.timers.enable({apis:['setTimeout']});const p=page('field/hub');p.data.screen='library';p.data.atlas={index:[{id:'a'},{id:'b'},{id:'c'}]};p.data.atlasActive='a';p.animateAtlasOrder('c');p.animateAtlasOrder('b');t.mock.timers.tick(150);assert.equal(p.data.atlasActive,'b');assert.match(p.data.atlasRailStyle,/^top:40px;height:34px;/);assert.equal(require('../.test-build/field/services/library-motion.js').sampleLibraryJelly(p._atlasJellyRail,Date.now()+1000).position,1);
+ t.mock.timers.enable({apis:['setTimeout']});const p=page('field/hub');p.data.screen='library';p.data.atlas={index:[{id:'a'},{id:'b'},{id:'c'}]};p.data.atlasActive='a';p.animateAtlasOrder('c');p.animateAtlasOrder('b');t.mock.timers.tick(150);assert.equal(p.data.atlasActive,'b');assert.match(p.data.atlasRailStyle,/^top:46px;height:40px;/);assert.equal(require('../.test-build/field/services/library-motion.js').sampleLibraryJelly(p._atlasJellyRail,Date.now()+1000).position,1);
  const {nextLibraryCover}=require('../.test-build/field/services/library-motion.js');for(const value of [0,.5,1])assert.equal(nextLibraryCover('woodland',()=>value),'waterside');p.stopAtlasMotion();
 });
 test('hold recording requests ten seconds and stops once at the limit or on early release',t=>{

@@ -246,3 +246,6 @@
 .capture-recovery-notice{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;text-align:left;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#285b49)}.capture-recovery-notice>view{flex:1;min-width:0}.capture-recovery-notice text{display:block;font-size:12px;line-height:1.6}.capture-recovery-notice text+text{font-size:10px;color:var(--ui-muted,#6f826e)}
 
 .media-aside .media-back-camera{min-height:44px}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

@@ -21,3 +21,9 @@
 .peek-motion{position:absolute;inset:0;pointer-events:none}.peek-motion-on{animation:companion-arrival 1.2s ease-out 1}@keyframes companion-arrival{0%,100%{transform:translateY(0)}45%{transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.peek-motion-on{animation:none}}
 
 .memo-bird{display:block;flex:none;width:28px;height:28px;margin-left:24px;margin-right:auto;pointer-events:none}
+
+.overlay-button{min-height:44px!important;min-width:44px!important}
+
+.companion-peek{min-width:34px!important}.memo-title{min-height:44px}.memo-heading{min-height:44px}
+
+.memo-toolbar,.memo-drag,.memo-actions{height:44px;min-height:44px}.memo-resize{width:44px;height:44px}

@@ -185,3 +185,6 @@ page{background:var(--ui-surface,#fafbf5)}.social{max-width:1000px;padding:20px 
 .social-thread .chat-heading>view{min-height:44px;display:flex;align-items:center}.social-thread .chat-input>textarea{min-height:44px}.social .friend-search>button,.social .search-people>button,.social .search-row>button{min-height:44px}.social .direct-filters>button{min-width:44px}.social-settings .settings-tabs>button,.social-settings .preference-row,.social-settings .alias-editor>button{min-height:44px}.social .section-collapse,.social .section-manage{min-height:44px;min-width:44px}
 
 .social-inbox .message-section-title,.thread-index .message-section-title{height:44px;min-height:44px}.social .friend-search>button{min-height:44px}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

@@ -244,3 +244,6 @@
 .ui-dark .new-post .write-symbol,.new-post .write-symbol{filter:none}.write-symbol::before,.write-symbol::after{display:none}
 
 .compose-clip-entry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 8px;box-sizing:border-box;border-radius:12px;font-size:13px;line-height:22px;margin-top:12px}.feed-clip-label{display:block;font-size:12px;line-height:22px;color:var(--ui-muted,#5c7163);margin:8px 0}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

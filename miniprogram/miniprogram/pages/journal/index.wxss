@@ -629,3 +629,6 @@
 .library-storage-entry{width:100%;min-height:44px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#253c34);font-size:13px;line-height:1.7}
 
 .library-shelf-links{flex-wrap:wrap;gap:6px 12px}.library-shelf-links button{min-height:44px;min-width:44px}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

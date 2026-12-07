@@ -14,3 +14,6 @@ page{background:var(--ui-surface,#fff)}.studio{position:fixed;left:0;right:0;max
 .studio .preset-active { border-color:var(--ui-accent,#285b49); background:var(--ui-soft,#ebf3ed); }
 .preset-active .preset-check { visibility:visible; }
 .preset-pressed { opacity:.85; }
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

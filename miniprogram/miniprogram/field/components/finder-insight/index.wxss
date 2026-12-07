@@ -5,3 +5,5 @@
 .insight-scroll{display:block;width:100%;min-height:0}.insight-place-selected>.insight-disclosure{color:var(--ui-accent,#285b49)}.insight-weather{border-top:1px solid var(--ui-line,#dce5d7);padding-top:4px}.insight-weather-hour{padding:7px 9px;margin:6px 0;border-radius:10px;background:var(--ui-soft,#edf3e9)}.insight-weather-time{display:block;font-size:11px;font-weight:600}.insight-weather-values{display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums}.insight-location-status{margin:8px 0;color:var(--ui-accent,#285b49)}.insight-manual-actions{display:flex;flex-wrap:wrap;gap:8px}.insight-manual-actions>.insight-button{min-height:36px;padding:5px 9px;border-radius:9px;background:var(--ui-soft,#edf3e9)}.insight-mapping-source{padding:8px 0}.insight-disabled{opacity:.55}
 
 .insight-place-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.insight-pressed,.insight-button{min-height:44px!important;min-width:44px!important}

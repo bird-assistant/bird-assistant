@@ -269,3 +269,6 @@ page{background:var(--ui-surface,#fff)}
 
 /* 0.4.89: measured whole-app visual review. */
 .theme-controls>button,.theme-options>button{min-height:44px}.profile .album-link,.personal-page .album-link,.personal-page .add-place{min-height:44px}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

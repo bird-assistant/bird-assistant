@@ -508,6 +508,7 @@ def main():
         KeyError,
         TypeError,
         UnicodeError,
+        ImportError,
         subprocess.SubprocessError,
     ) as error:
         parser.exit(1, f"originals verification failed: {error}\n")

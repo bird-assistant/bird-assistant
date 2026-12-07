@@ -26,6 +26,7 @@ from bird_business.journal_assist import install as install_journal_assist
 from bird_business.journal_assist import router as journal_assist_router
 from bird_business.journal_movies import MovieEngine
 from bird_business.journal_movies import router as movies_router
+from bird_business.journal_sync import router as sync_router
 from bird_business.metrics import BusinessMetrics
 from bird_business.note_answers import install as install_note_answers
 from bird_business.note_answers import router as note_answers_router
@@ -112,6 +113,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(clips_router)
     service.include_router(movies_router)
     service.include_router(books_router)
+    service.include_router(sync_router)
     service.include_router(book_web_router)
     install_book_web_headers(service)
     service.include_router(public_books_router)

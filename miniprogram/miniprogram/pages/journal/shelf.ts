@@ -312,7 +312,7 @@ closePaperAction(){
     this.scheduleDeckThumbnail();
   },
 closeShare(){this._shareGeneration++;this._shareSnapshot=null;const open=this.data.shareOpen,gesture=this.data.shareFromGesture;if(open)this.setData({shareOpen:false,shareFromGesture:false,sharePreview:null,shareBitmap:'',shareError:'',shareStatus:''});if(gesture||this.data.paperPhase==='hidden')this.returnPaper();syncNavigation(this);},
-sharePreviewFailed(){try{const document=this.data.doc?.id===this.data.shareId?this.data.doc:readJournals().find(item=>item.id===this.data.shareId);this.setData({shareBitmap:'',sharePreview:document?journalThumbnail(journalFirstPage(document),this.data.sharePreviewHeight||128):null});}catch{this.setData({shareBitmap:'',shareError:'预览暂不可读，手帐仍保留。请关闭后重新打开。'});}},
+sharePreviewFailed(){try{const document=this.data.doc?.id===this.data.shareId?this.data.doc:readJournals().find(item=>item.id===this.data.shareId);this.setData({shareBitmap:'',sharePreview:document?journalThumbnail(journalFirstPage(document),this.data.sharePreviewHeight||128):null});}catch{this.setData({shareBitmap:'',shareError:'预览读取失败，请关闭后重试。'});}},
 shareBookOnline(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/network/index?share='+encodeURIComponent(id)});},
 shareBookFile(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/received/index?share='+encodeURIComponent(id)});},
 sharePdf(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},
@@ -340,7 +340,7 @@ noop(){},
   openReader(event:Touch){if(this.data.busy||this.data.exporting)return;const id=String(event.currentTarget.dataset.id||'');if(id)navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)});},
   resume(){if(this.data.resumeRow)this.openDraft({currentTarget:{dataset:{id:this.data.resumeRow.id}}} as unknown as Touch);},
   back(){if(this.data.shareOpen)this.closeShare();else if(this.data.libraryToolsOpen)this.closeLibraryTools();else if(this.data.calendarOpen)this.closeCalendar();else this.closeJournalChoice();},
-  backgroundFailed(){this.setData({shareError:'背景预览暂不能读取，原手帐仍保留。'});},
+  backgroundFailed(){this.setData({shareError:'背景预览读取失败。'});},
   shareJournal(event?:Touch,fromGesture=false){
     if(this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}if(!fromGesture)this.closePaperAction();
     const id=String(event?.currentTarget?.dataset?.id||'');if(!id){if(fromGesture)this.returnPaper();return;}
@@ -371,7 +371,7 @@ noop(){},
       }else if(typeof wx.showShareImageMenu==='function')await nativeOperation<void>((resolve,reject)=>wx.showShareImageMenu({path:output,needShowEntrance:false,success:()=>resolve(),fail:reject}),'图片分享未完成，请重试。','journal-image-share');
       else throw new Error('当前微信版本暂不支持图片分享菜单，可先保存到相册。');
       if(current())this.setData({shareStatus:destination===1?'首页已加入帖子草稿，可继续分享。':'已返回，可继续选择分享方式。'});
-    }catch(error){if(current())this.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享未完成，原件仍保留。'});}
+    }catch(error){if(current())this.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享失败。'});}
     finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(this._active){this.setData({exporting:false});syncNavigation(this);}else this.data.exporting=false;}
   },
   renameJournal(event?:Touch){const id=String(event?.currentTarget?.dataset?.id||''),doc=readJournals().find(item=>item.id===id);if(!doc||this.data.busy)return;showAppModal({title:'手帐名称',editable:true,content:doc.title,placeholderText:'给这份手帐起个名字',success:reply=>{if(!reply.confirm)return;const name=reply.content?.trim();if(!name||Array.from(name).length>80){wx.showToast({title:'名称需为1–80字',icon:'none'});return;}try{const current=readJournals().find(item=>item.id===id);if(!current)return;const before=snapshot(current,''),history=restoreEditorHistory(current);current.title=name;saveJournalState(current,editorHistory([...history.past,before],[],history.selected));this.loadDrafts();}catch(error){this.setData({error:errorText(error)});}}});},

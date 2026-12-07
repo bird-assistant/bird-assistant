@@ -139,7 +139,7 @@ Page({
     });
   },
   friendTab(event:Tap){const tab=String(event.currentTarget.dataset.tab);if(['accepted','incoming','outgoing'].includes(tab))this.setData({friendTab:tab});},
-  copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
+  copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
   copyHandle(){const handle=this.data.account?.birdNumber;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
   friendRemark(event:Tap){const id=String(event.currentTarget.dataset.id||this.data.id),friend=this.data.accepted.find(f=>f.id===id);if(!friend)return;const owner=this.data.self,revision=sessionRevision();let previous='';try{previous=conversationPrefs(owner,'chat',id).alias;}catch(error){this.setData({localError:explain(error)});return;}showAppModal({title:'设置鸟友备注',content:previous,editable:true,placeholderText:'最多40字；留空恢复原昵称',confirmText:'保存',success:value=>{if(!value.confirm||!this._visible||owner!==this.data.self||revision!==sessionRevision())return;try{saveConversationPrefs(owner,'chat',id,{alias:(value.content||'').trim()});this.projectFriends(this.data.friends);this.projectInbox();wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}}});},
   friendRequests(){wx.navigateTo({url:'/field/social/index?screen=friends&tab=incoming'});},
@@ -288,7 +288,7 @@ Page({
   voiceVisibility(event:WechatMiniprogram.CustomEvent<{open:boolean}>){if(event.detail.open){if(!this._visible||!this.data.threadView||this.data.working)return;this._speechContext=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();this._speechDraft=this.data.text;this.setData({speechOpen:true,speechApplied:'',cardTools:false,localError:''});}else{this._speechContext='';this.setData({speechOpen:false});}this.fitComposer();},
   voicePreviewReady(){},
   closeSpeech(){this.selectComponent?.('#chat-speech')?.stopWork?.();this._speechContext='';if(this.data.speechOpen){this.setData({speechOpen:false});this.fitComposer();}},
-  confirmChatSpeech(event:WechatMiniprogram.CustomEvent<{id:string;text:string;send?:boolean}>){const expected=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();if(!this._visible||!this.data.speechOpen||sessionState()!=='active'||expected!==this._speechContext||event.detail.id===this.data.speechApplied)return;const addition=event.detail.text?.trim();if(!addition||!event.detail.id)return;const unchanged=this._speechDraft===this.data.text,text=[this.data.text.trim(),addition].filter(Boolean).join('\n');if(text.length>2000){this.setData({localError:'消息最多2000字，转写仍保留；可复制文字后缩短草稿。'});return;}this._reference='';this.setData({text,speechApplied:event.detail.id,composerLines:Math.max(1,text.split('\n').length)});const saved=this.saveDraft();this.fitComposer();this.latestMessages();if(event.detail.send&&unchanged&&saved&&!this.data.pendingCard)void this.send();else if(event.detail.send)this.setData({localError:'文字已加入草稿，请核对后发送。'});},
+  confirmChatSpeech(event:WechatMiniprogram.CustomEvent<{id:string;text:string;send?:boolean}>){const expected=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();if(!this._visible||!this.data.speechOpen||sessionState()!=='active'||expected!==this._speechContext||event.detail.id===this.data.speechApplied)return;const addition=event.detail.text?.trim();if(!addition||!event.detail.id)return;const unchanged=this._speechDraft===this.data.text,text=[this.data.text.trim(),addition].filter(Boolean).join('\n');if(text.length>2000){this.setData({localError:'消息最多2000字，请缩短后发送。'});return;}this._reference='';this.setData({text,speechApplied:event.detail.id,composerLines:Math.max(1,text.split('\n').length)});const saved=this.saveDraft();this.fitComposer();this.latestMessages();if(event.detail.send&&unchanged&&saved&&!this.data.pendingCard)void this.send();else if(event.detail.send)this.setData({localError:'文字已加入草稿，请核对后发送。'});},
   closeMessageMenu(){this._messageMenuGeneration++;clearTimeout(this._tapTimer);this._tapId='';this.setData({messageMenuOpen:false,messageActionId:'',messageMenuError:''});},
   holdMessageMenu(){},
   composerBlur(){this.setData({composerFocus:false});},
@@ -361,7 +361,7 @@ Page({
       if(!share)return;
       const post=await call('/publications/'+encoded(share.id));if(!current())return;if(post.visibility!=='public')throw new Error('内容已撤回或不再公开。');
       if(!this._reference)this._reference=key();const path=target.kind==='group'?'/groups/'+encoded(target.id)+'/messages':'/messages/'+encoded(target.id);
-      if(!this.data.forwardTyped&&post.channel==='map')throw new Error('发现卡片需要更新消息服务后才能转发，原内容仍可查看。');const card={kind:this.data.forwardTyped?'publication':'post',id:share.id};await call(path,'POST',{body:this.data.forwardTyped?'[公开内容]':'[讨论帖]',card,reference:this._reference});if(!current())return;
+      if(!this.data.forwardTyped&&post.channel==='map')throw new Error('暂不支持转发发现卡片。');const card={kind:this.data.forwardTyped?'publication':'post',id:share.id};await call(path,'POST',{body:this.data.forwardTyped?'[公开内容]':'[讨论帖]',card,reference:this._reference});if(!current())return;
       this._reference='';this.setData({forwardReceipt:'已转发给 '+target.name,forwardTarget:null});
     });
   },
@@ -378,7 +378,7 @@ Page({
       this.setData({reminderReady:true,reminderMuted:result.muted,reminderTemplate:result.template,reminderArmed:result.armed,
         reminderAuthorized:result.authorized,reminderCredits:result.credits,reminderHint:result.template?'':'服务尚未配置微信提醒模板'});
       if(result.authorized&&result.template)await this.checkRememberedConsent(result.template,current);
-    }catch{if(current())this.setData({reminderReady:false,reminderHint:'提醒设置读取失败，点此重试'});}
+    }catch{if(current())this.setData({reminderReady:false,reminderHint:'提醒设置读取失败，点击重试'});}
   },
   async checkRememberedConsent(template:string,current:()=>boolean){
     try{
@@ -429,7 +429,7 @@ Page({
       if(!current())return;
       this.setData({reminderAuthorized:saved.authorized,reminderCredits:saved.credits,reminderHint:''});
       if(!rememberedOnly)await this.checkRememberedConsent(template,current);
-    }catch{if(current()){this._rememberedConsent=false;this.setData({reminderHint:'未取得新的提醒授权，可点此重试'});}}
+    }catch{if(current()){this._rememberedConsent=false;this.setData({reminderHint:'未获取提醒授权，点击重试'});}}
     finally{this._requestingConsent=false;}
   },
   viewConversation(){if(this.data.screen==='chat')hub('member',this.data.id);else this.openSettings();},
@@ -501,7 +501,7 @@ Page({
     this.closeCard();this.setData({openedCard:card,openedId:line.id});
     if(card.hasPhoto)await this.readCardPhoto();
   },
-  async send(){const draft=this.data.text,card=this.data.pendingCard,reply=this.data.replyTarget,body=draft.trim()||(card?'['+cardLabels[card.kind]+']':'');if(!body)return;if(reply&&!this.data.chatFeatures.replies){this.setData({error:'当前服务尚未支持引用消息，取消引用后可发送普通消息。'});return;}
+  async send(){const draft=this.data.text,card=this.data.pendingCard,reply=this.data.replyTarget,body=draft.trim()||(card?'['+cardLabels[card.kind]+']':'');if(!body)return;if(reply&&!this.data.chatFeatures.replies){this.setData({error:'暂不支持引用消息，取消引用后可发送普通消息。'});return;}
     if(!this.data.working)void this.grantReminder(true);
     await this.run(async current=>{if(!this._reference)this._reference=key();const reference=this._reference;
       const path=this.data.screen==='group'?'/groups/'+encoded(this.data.id)+'/messages':'/messages/'+encoded(this.data.id);

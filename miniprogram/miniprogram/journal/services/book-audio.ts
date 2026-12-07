@@ -89,7 +89,7 @@ export class BookAudio {
       if(old){old.playing=true;old.timer=setTimeout(()=>{if(!this.current()){this.stopAll();return;}if(this.audio.get(key)!==old)return;this.stopAudio(key);this.notice='片段恢复等待超时，请重试。';this.publish();},10000);old.player.play();this.publish();return;}
       const c=track.element.media!,player=wx.createInnerAudioContext({useWebAudioImplement:false}),entry:Audio={track,player,position:c.start,playing:true,timer:null};this.audio.set(key,entry);
       const active=()=>this.current()&&this.audio.get(key)===entry;
-      const failed=()=>{if(this.audio.get(key)!==entry)return;if(!this.current()){this.notice='';this.stopAll();return;}this.stopAudio(key);this.notice='「'+(c.title||'音频片段')+'」未能播放，其他片段与原件保留。';this.publish();};
+      const failed=()=>{if(this.audio.get(key)!==entry)return;if(!this.current()){this.notice='';this.stopAll();return;}this.stopAudio(key);this.notice=`「${(c.title||'音频片段')}」播放失败。`;this.publish();};
       entry.timer=setTimeout(()=>{if(active())failed();else this.stopAll();},10000);
       player.autoplay=false;player.loop=false;player.volume=this.volume(track);player.startTime=c.start;
       player.onPlay(()=>{if(!active()){if(this.audio.get(key)===entry)this.stopAll();return;}if(entry.timer){clearTimeout(entry.timer);entry.timer=null;}if(!entry.playing){try{player.pause();}catch{}return;}this.publish();});
@@ -103,7 +103,7 @@ export class BookAudio {
       });
       player.onEnded(()=>{if(active())this.ended(key,entry);});
       player.src=track.element.src;player.play();this.publish();
-    }catch(error){this.stopAudio(key);this.notice=error instanceof Error?error.message:'音频暂不能播放，原件保留。';this.publish();}
+    }catch(error){this.stopAudio(key);this.notice=error instanceof Error?error.message:'音频播放失败。';this.publish();}
   }
   private ended(key:string,entry:Audio){
     if(!entry.playing)return;
@@ -114,7 +114,7 @@ export class BookAudio {
     const entry=this.audio.get(key);if(!entry||!Number.isFinite(percent)||percent<0||percent>100)return;
     if(!this.current()){this.stopAll();return;}
     const c=entry.track.element.media!,time=c.start+(c.end-c.start)*percent/100;
-    try{entry.player.seek(time);entry.position=time;this.publish();}catch{this.notice='进度调整未完成，原件仍保留。';this.publish();}
+    try{entry.player.seek(time);entry.position=time;this.publish();}catch{this.notice='进度调整失败。';this.publish();}
   }
   claimVideo(key:string,stop:()=>void){
     if(!this.tracks.some(t=>t.key===key&&t.element.type==='video'))throw Error('当前视频已变化，请重新打开。');

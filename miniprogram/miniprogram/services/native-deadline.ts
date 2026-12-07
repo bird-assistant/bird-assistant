@@ -4,7 +4,7 @@ type NativeThenable={then:(resolve:undefined,reject:(error:unknown)=>void)=>unkn
 function observe(task:unknown,reject:(error:unknown)=>void){
   if(task&&typeof (task as NativeThenable).then==='function')(task as NativeThenable).then(undefined,reject);
 }
-function nativeError(error:unknown,message:string){return error==null?new Error(message.replace(/超时/g,'未完成')+'（原生接口返回空异常）'):error;}
+function nativeError(error:unknown,message:string){return error==null?new Error(`${message.replace(/超时/g,'失败')}`):error;}
 /** User-driven pickers must not time out while the user is choosing. */
 export function nativeOperation<T>(start:(resolve:(value:T)=>void,reject:(error:unknown)=>void)=>unknown,message:string,stage='native-operation'):Promise<T>{
   return new Promise((resolve,reject)=>{

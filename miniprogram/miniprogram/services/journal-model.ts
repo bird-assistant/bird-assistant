@@ -56,7 +56,7 @@ export function makeJournal(assets:JournalAsset[],title:string,ratio='3:4',style
   const width=900,height=ratio==='1:1'?900:ratio==='4:3'?675:1200;
   const createdAt=new Date().toISOString();
   const d:JournalDocument={version:1,id:uid(),title:title||'未命名手帐',ratio,style,width,height,background:style==='minimal'?'#fffef9':style==='magazine'?'#eee8da':'#f5efdf',variant,paper:style==='minimal'?'plain':style==='nature'?'botanical':'fiber',elements:[],createdAt,updatedAt:createdAt};
-  d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
+  d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
   d.headingId=d.elements[1].id;
   assets.forEach((a,i)=>{
     const photo=element('photo',{src:a.src,...(a.photoMetadata?{photoMetadata:copy(a.photoMetadata)}:{}),persisted:!!a.persisted||a.sample,photoNumber:i+1,photoDimensionsKnown:!!(a.width&&a.height),iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
@@ -237,7 +237,7 @@ export function validJournal(d:any):boolean{
 export function validJournalCollection(value:unknown):value is JournalDocument[]{return Array.isArray(value)&&value.every(validJournal)&&new Set(value.map(d=>d.id)).size===value.length;}
 export function readJournals():JournalDocument[] {
   const value:unknown=readProtectedData('journals',validJournalCollection);if(value===''||value==null)return copy(mergeJournalRecoveries([],validJournal));
-  if(!Array.isArray(value)||!value.every(validJournal)||new Set(value.map(d=>d.id)).size!==value.length)throw new Error('手帐资料无法读取，已有草稿未覆盖。');
+  if(!Array.isArray(value)||!value.every(validJournal)||new Set(value.map(d=>d.id)).size!==value.length)throw new Error('手帐资料读取失败。');
   return copy(mergeJournalRecoveries(value as JournalDocument[],validJournal));
 }
 

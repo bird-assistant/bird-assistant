@@ -34,16 +34,16 @@ export function journalFileLedger(){
   const s=fileStat(path);if(!s){snapshots.push(()=>{if(fileStat(path)||fileStat(pending))throw Error('手帐目录已变化。');});continue;}
   try{const record=readFileJSON(path);if(!validLedger(record.value))throw Error('integrity');values.push(record.value);snapshots.push(()=>{if(fileStat(pending)||fileSystem().readFileSync(path,'utf8')!==record.raw)throw Error('手帐目录已变化。');});}catch{damaged=true;}
  }
- values.sort((a,b)=>b.revision-a.revision);return {revision:values[0]?.revision||0,value:values[0]?.value||{version:1 as const,scope:'device-journal' as const,items:[]},damaged,confirm(){if(damaged)throw Error('有手帐目录副本暂不可读，整理已暂停。');for(const check of snapshots)check();}};
+ values.sort((a,b)=>b.revision-a.revision);return {revision:values[0]?.revision||0,value:values[0]?.value||{version:1 as const,scope:'device-journal' as const,items:[]},damaged,confirm(){if(damaged)throw Error('手帐目录读取失败，整理已暂停。');for(const check of snapshots)check();}};
 }
 export function writeFileLedger(value:FileLedger,revision:number){
  const target=fileLedgerHome()+'/index-'+revision%2+'.json',pending=target+'.pending',envelope={revision,value,checksum:textHash(JSON.stringify(value))},raw=JSON.stringify(envelope);
- if(raw.length*3>MAX_INDEX||!validLedger(envelope))throw Error('手帐文件目录已满，原文件仍保留。');fileDirectory(fileLedgerHome());
- try{fileSystem().writeFileSync(pending,raw,'utf8');if(fileSystem().readFileSync(pending,'utf8')!==raw)throw Error('verification');fileSystem().renameSync(pending,target);}catch{throw Error('手帐文件目录尚未完整写入，原件与旧目录保留。');}
+ if(raw.length*3>MAX_INDEX||!validLedger(envelope))throw Error('手帐文件目录已满。');fileDirectory(fileLedgerHome());
+ try{fileSystem().writeFileSync(pending,raw,'utf8');if(fileSystem().readFileSync(pending,'utf8')!==raw)throw Error('verification');fileSystem().renameSync(pending,target);}catch{throw Error('手帐文件目录写入失败。');}
 }
 export function rememberJournalFile(path:string,name:string,bytes:number,checksum:number,origin:JournalFileEntry['origin']='created'){
  const relative=fileRelative(path),kind=journalFileKind(relative);if(!kind)throw Error('这个文件的手帐归属尚未确认，继续保留。');const state=journalFileLedger();state.confirm();const old=state.value.items.find(e=>e.relative===relative);
- if(old){if(old.bytes!==bytes||old.checksum!==checksum||old.gone)throw Error('同名手帐文件已有不同记录，原文件保留。');return old;}
+ if(old){if(old.bytes!==bytes||old.checksum!==checksum||old.gone)throw Error('已有同名手帐文件记录。');return old;}
  const s=fileStat(path);if(!s?.isFile()||s.size!==bytes)throw Error('文件在登记时发生变化。');let id='';for(let n=0;n<20;n++){const candidate=fileNonce();if(!state.value.items.some(e=>e.id===candidate)){id=candidate;break;}}if(!id)throw Error('文件记录编号暂冲突。');
  const entry:JournalFileEntry={id,relative,name:name.slice(0,160),kind,bytes,checksum,created:new Date().toISOString(),origin};state.confirm();writeFileLedger({...state.value,items:[...state.value.items,entry]},state.revision+1);return entry;
 }
@@ -51,7 +51,7 @@ export function journalFilePlacement(entry:JournalFileEntry){const original=orig
 type Marker={version:1;scope:'device-journal';id:string;created:string};
 export function journalSendMarkers(){
  const home=fileLedgerHome()+'/sending',names=fileNames(home);if(names.length>200)throw Error('手帐发送保留记录过多，暂不能整理。');const result:Array<{path:string;value:Marker;raw:string}>=[];
- for(const name of names){if(!/^[a-z0-9-]+\.json$/.test(name))throw Error('手帐发送记录暂不可读，文件继续保留。');const path=home+'/'+name,record=readFileJSON(path,2048),v=record.value;if(!exact(v,['value','checksum'])||!exact(v.value,['version','scope','id','created'])||v.value.version!==1||v.value.scope!=='device-journal'||!/^[a-z0-9-]{5,100}$/.test(v.value.id)||!Number.isFinite(Date.parse(v.value.created))||v.checksum!==textHash(JSON.stringify(v.value)))throw Error('手帐发送记录校验失败，文件继续保留。');result.push({path,value:v.value,raw:record.raw});}return result;
+ for(const name of names){if(!/^[a-z0-9-]+\.json$/.test(name))throw Error('发送记录读取失败。');const path=home+'/'+name,record=readFileJSON(path,2048),v=record.value;if(!exact(v,['value','checksum'])||!exact(v.value,['version','scope','id','created'])||v.value.version!==1||v.value.scope!=='device-journal'||!/^[a-z0-9-]{5,100}$/.test(v.value.id)||!Number.isFinite(Date.parse(v.value.created))||v.checksum!==textHash(JSON.stringify(v.value)))throw Error('发送记录校验失败。');result.push({path,value:v.value,raw:record.raw});}return result;
 }
 export function assertJournalFileIdle(path:string){
  if(journalFileInUse(path))throw Error('文件仍在查看、复制或系统发送中，请先结束后重试。');
@@ -60,7 +60,7 @@ export function assertJournalFileIdle(path:string){
 export function beginJournalFileSend(entry:JournalFileEntry,path:string){
  const state=journalFileLedger();state.confirm();const latest=state.value.items.find(e=>e.id===entry.id);if(!latest||JSON.stringify(latest)!==JSON.stringify(entry)||journalFilePlacement(latest).path!==path)throw Error('手帐文件已变化，请重新打开后发送。');
  const dir=fileLedgerHome()+'/sending';fileDirectory(dir);let marker='';for(let i=0;i<20;i++){const path=dir+'/'+fileNonce()+'.json';if(!fileStat(path)){marker=path;break;}}if(!marker)throw Error('发送保留编号暂冲突。');const value:Marker={version:1,scope:'device-journal',id:entry.id,created:new Date().toISOString()},raw=JSON.stringify({value,checksum:textHash(JSON.stringify(value))});
- fileSystem().writeFileSync(marker,raw,'utf8');if(fileSystem().readFileSync(marker,'utf8')!==raw)throw Error('系统发送保留尚未确认，文件仍保留。');const release=pinJournalFile(path);let held=true;
+ fileSystem().writeFileSync(marker,raw,'utf8');if(fileSystem().readFileSync(marker,'utf8')!==raw)throw Error('系统发送未确认。');const release=pinJournalFile(path);let held=true;
  return()=>{if(!held)return;held=false;release();try{fileSystem().unlinkSync(marker);}catch{/* Keep an uncertain marker across restart. */}};
 }
 export function acknowledgeJournalSend(id:string){const state=journalFileLedger();state.confirm();const entry=state.value.items.find(e=>e.id===id);if(!entry||journalFileInUse(originalFile(entry))||journalFileInUse(recycledFile(entry)))throw Error('系统仍在使用文件，请先结束发送界面。');const markers=journalSendMarkers().filter(m=>m.value.id===id);for(const marker of markers)if(fileSystem().readFileSync(marker.path,'utf8')!==marker.raw)throw Error('发送保留记录已变化。');for(const marker of markers)fileSystem().unlinkSync(marker.path);return markers.length;}

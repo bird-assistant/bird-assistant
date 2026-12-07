@@ -9,6 +9,6 @@ export function validJournalClip(type:string,value:unknown):value is JournalClip
 export function clipDuration(seconds:number){const n=Math.max(0,Math.round(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 export function clipLabel(type:string,clip:JournalClip){return (type==='video'?'视频':'音频')+' · '+clipDuration(clip.end-clip.start);}
 export function cleanJournalClip(type:string,clip:JournalClip):JournalClip{
- if(!validJournalClip(type,clip))throw Error('音视频片段格式无效，原稿仍保留。');
+ if(!validJournalClip(type,clip))throw Error('音视频片段格式无效。');
  return {version:1,duration:clip.duration,start:clip.start,end:clip.end,loop:clip.loop,muted:clip.muted,title:clip.title,format:clip.format,...(clip.poster?{poster:clip.poster,posterPersisted:!!clip.posterPersisted}:{})};
 }

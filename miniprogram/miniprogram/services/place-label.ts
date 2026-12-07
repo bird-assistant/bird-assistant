@@ -3,7 +3,7 @@ export type AdministrativeLabel={label:string;district:string;precision:'provinc
 const pending=new Map<string,Promise<AdministrativeLabel|null>>(),cache=new Map<string,{until:number;value:AdministrativeLabel|null}>();
 export function checkedPlaceLabel(value:any):AdministrativeLabel|null{
  if(value?.available===false&&value.version===1)return null;
- if(value?.version!==1||value.available!==true||value.scope!=='selected-centre'||typeof value.label!=='string'||!value.label||value.label.length>320||/[\x00-\x1f]/.test(value.label)||!['province','city','district'].includes(value.precision)||typeof value.district!=='string'||value.district.length>100||value.precision==='district'&&!value.district||typeof value.source?.provider!=='string'||value.source.provider.length>100||!Number.isFinite(Date.parse(value.source?.retrievedAt)))throw Error('区县结果暂不可读，所选地点仍保留。');
+ if(value?.version!==1||value.available!==true||value.scope!=='selected-centre'||typeof value.label!=='string'||!value.label||value.label.length>320||/[\x00-\x1f]/.test(value.label)||!['province','city','district'].includes(value.precision)||typeof value.district!=='string'||value.district.length>100||value.precision==='district'&&!value.district||typeof value.source?.provider!=='string'||value.source.provider.length>100||!Number.isFinite(Date.parse(value.source?.retrievedAt)))throw Error('区县信息读取失败。');
  return {label:value.label,district:value.district,precision:value.precision,source:value.source.provider,retrievedAt:value.source.retrievedAt};
 }
 /** Administrative labels describe the selected centre. They never assert a park or a bird's exact point. */

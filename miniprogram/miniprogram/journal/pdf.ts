@@ -8,15 +8,15 @@ import {journalPages,journalPageDocument} from '../services/journal-book';
 
 type Capture={path:string;release:()=>void};
 type Work={current?:()=>boolean;progress?:(current:number,total:number)=>void};
-const active=(work:Work)=>{if(work.current&&!work.current())throw new Error('整本导出已暂停，手帐原件仍保留。');};
+const active=(work:Work)=>{if(work.current&&!work.current())throw new Error('整本导出已暂停。');};
 export {jpegDimensions} from '../services/canvas-jpeg';
 /** A page is captured, appended and released before decoding the next one. */
 export async function exportJournalPdf(source:JournalDocument,capture:(page:JournalDocument)=>Promise<Capture>,work:Work={},retry=true):Promise<string>{
-  active(work);if(retry&&hasJournalClips(source)&&!await confirmStaticMedia(source))throw Error('已取消静态导出，手帐与素材仍保留。');active(work);reclaimJournalOutputs();const document=journalContent(source),pages=journalPages(document),fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';
+  active(work);if(retry&&hasJournalClips(source)&&!await confirmStaticMedia(source))throw Error('已取消导出。');active(work);reclaimJournalOutputs();const document=journalContent(source),pages=journalPages(document),fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';
   if(typeof fs.appendFileSync!=='function')throw new Error('当前微信不支持整本导出，请更新微信后重试。');
   try{fs.mkdirSync(folder,true);}catch{}
   const path=retainJournalOutput(folder+'/'+journalExportName(document.title,journalExportStamp())),offsets:number[]=[0];let offset=0;
-  const append=(data:string|ArrayBuffer)=>{fs.appendFileSync(path,data,typeof data==='string'?'binary':undefined);offset+=typeof data==='string'?data.length:data.byteLength;if(offset>64*1024*1024)throw new Error('整本成品超过 64 MiB，请减少大图后重试。手帐原件仍保留。');};
+  const append=(data:string|ArrayBuffer)=>{fs.appendFileSync(path,data,typeof data==='string'?'binary':undefined);offset+=typeof data==='string'?data.length:data.byteLength;if(offset>64*1024*1024)throw new Error('整本文件超过 64 MB，请减少大图后重试。');};
   const object=(id:number,body:string)=>{offsets[id]=offset;append(id+' 0 obj\n'+body+'\nendobj\n');};
   try{
     fs.writeFileSync(path,'%PDF-1.4\n','binary');offset=9;

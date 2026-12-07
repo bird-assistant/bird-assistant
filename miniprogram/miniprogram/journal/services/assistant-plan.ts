@@ -12,7 +12,7 @@ export type AssistChange={kind:string;id?:string;part?:'title'|'body'|'both';sty
 export type AssistBrief={version:1;requestId:string;instructions:string;includeText:boolean;allowPageLayout:boolean;page:{ratio:string;style:string;variant:number;paper:string;background:string};elements:any[]};
 export type AssistProposal={version:1;requestId:string;summary:string;warnings:string[];changes:AssistChange[]};
 export type AssistContext={docId:string;pageId:string;before:string;brief:AssistBrief};
-function fail(message='页面建议格式或范围不符，原稿仍保留。'):never{throw Error(message);}
+function fail(message='页面建议格式异常。'):never{throw Error(message);}
 const object=(v:any)=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(v:any,allowed:string[])=>object(v)&&Object.keys(v).every(k=>allowed.includes(k));
 const number=(v:any,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
@@ -26,7 +26,7 @@ export function prepareAssist(d:JournalDocument,instructions:string,ids:string[]
  if(allowPageLayout&&(ids.length!==eligible.length||!eligible.every(e=>ids.includes(e.id))))fail('整页布局会调整图文位置，请先选择当前页全部可编辑元素。');
  const nodes=elements.map(e=>{const x=e!,role=x.type==='text'?(x.id===d.headingId?'heading':x.photoId?'caption':'text'):x.type;
   if(x.type==='text'&&(x.text.length>2000||x.title.length>200)&&includeText)fail('所选文字较长，请减少文字范围，或关闭发送文字后仅调整样式。');
-  if((x.type==='audio'||x.type==='video')&&!validJournalClip(x.type,x.media))fail('片段设置尚不能核验，原稿仍保留。');
+  if((x.type==='audio'||x.type==='video')&&!validJournalClip(x.type,x.media))fail('片段设置核验失败。');
   return {id:x.id,type:x.type,role,...(x.type==='text'?{titleStyle:textStyle(x,'title'),bodyStyle:textStyle(x,'body'),position:x.flowPosition||'free',...(includeText?{text:x.text,title:x.title}:{})}:{}),...(x.media?{media:{duration:x.media.duration,start:x.media.start,end:x.media.end,loop:x.media.loop,muted:x.media.muted}}:{})};
  });
  if(nodes.reduce((n,e)=>n+('text'in e?String(e.text||'').length+String(e.title||'').length:0),0)>6000)fail('本次文字合计超过6000字，请减少所选范围。');
@@ -62,7 +62,7 @@ export function parseAssist(value:any,brief:AssistBrief):AssistProposal{
 }
 /** Work on a copy and retain book identity, source bytes, other pages and one Undo boundary. */
 export function applyAssist(document:JournalDocument,context:AssistContext,proposal:AssistProposal,indices:number[]){
- if(context.docId!==document.id||context.pageId!==journalPageId(document)||context.before!==journalFingerprint(document))fail('原稿或当前页已变化，请重新生成；当前内容未覆盖。');
+ if(context.docId!==document.id||context.pageId!==journalPageId(document)||context.before!==journalFingerprint(document))fail('原稿已变化，请重新生成。');
  const parsed=parseAssist(proposal,context.brief);if(!indices.length||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||i<0||i>=parsed.changes.length))fail('请至少保留一项有效修改。');
  const selected=parsed.changes.filter((_,i)=>indices.includes(i)),d=journalContent(document),changedText=new Set<string>();let reflow=false;
  for(const c of selected){
@@ -83,7 +83,7 @@ export function applyAssist(document:JournalDocument,context:AssistContext,propo
  // Reject newly covered text/media while retaining intentional overlaps already in the original.
  const old=new Map(document.elements.map(e=>[e.id,e])),content=d.elements.filter(e=>kinds.includes(e.type)),box=(e:JournalElement,doc:JournalDocument)=>({...e,h:e.type==='text'?textLayout(e,doc).height:e.h}),area=(a:JournalElement,b:JournalElement)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
  for(const e of content){const original=old.get(e.id)!;if(e.x===original.x&&e.y===original.y&&e.w===original.w&&box(e,d).h===box(original,document).h)continue;for(const other of content){if(e.id===other.id||e.type==='photo'&&other.type==='photo')continue;if(area(box(e,d),box(other,d))>area(box(original,document),box(old.get(other.id)!,document))+1)fail('建议会遮挡当前页的文字或片段，请取消布局、位置或字号项后重试。');}}
- d.title=document.title;const result=journalContent(d);if(!validJournal(result))fail('建议未通过原稿存储格式检查，当前内容未覆盖。');return {document:result,changed:journalFingerprint(result)!==journalFingerprint(document),textChanged:selected.some(c=>c.kind==='text'),fonts:[...new Set(selected.filter(c=>c.kind==='textStyle'&&c.style.font).map(c=>String(c.style.font)))]};
+ d.title=document.title;const result=journalContent(d);if(!validJournal(result))fail('建议格式检查未通过。');return {document:result,changed:journalFingerprint(result)!==journalFingerprint(document),textChanged:selected.some(c=>c.kind==='text'),fonts:[...new Set(selected.filter(c=>c.kind==='textStyle'&&c.style.font).map(c=>String(c.style.font)))]};
 }
 const fontNames:Record<string,string>={sans:'无衬线',serif:'宋体',hand:'手写',brush:'墨韵',running:'行书',cursive:'草书',fangsong:'仿宋',mono:'等宽'};
 const values:Record<string,string>={title:'标题',body:'正文',both:'标题与正文',font:'字体',fontSize:'字号',color:'颜色',textAlign:'对齐',bold:'加粗',italic:'斜体',underline:'下划线',rotation:'旋转',cornerRadius:'圆角等级',borderWidth:'边框宽度',borderColor:'边框颜色',photoShadow:'阴影',start:'起点',end:'终点',loop:'循环',muted:'静音',style:'风格',variant:'构图',background:'纸色',paper:'纸张'};

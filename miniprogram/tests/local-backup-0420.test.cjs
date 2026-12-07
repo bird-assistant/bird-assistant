@@ -56,7 +56,7 @@ test('legacy KV originals migrate to protected user files before the cache is di
  m.readJournals();places.readSavedPlaces();e.store.clear();assert.equal(m.readJournals()[0].id,doc.id);assert.equal(places.readSavedPlaces().length,0);
 });
 test('a failed snapshot write retains the previous valid vault and never reports a newly saved bookmark',()=>{
- const e=environment(),{place}=fixture(e);e.failDisk();assert.throws(()=>places.savePlace({name:'unsaved',address:'',latitude:41,longitude:117}),/当前内容仍保留/);
+ const e=environment(),{place}=fixture(e);e.failDisk();assert.throws(()=>places.savePlace({name:'unsaved',address:'',latitude:41,longitude:117}),/本地资料保存失败/);
  assert.deepEqual(places.readSavedPlaces().map(p=>p.id),[place.id]);assert.equal(m.readJournals().length,1);
 });
 test('a KV quota failure cannot hide a successfully committed protected original',()=>{
@@ -91,16 +91,16 @@ test('cancelled exports/imports remove only their own incomplete files and prese
  assert.equal(JSON.stringify(m.readJournals()),before);assert.ok(e.files.has('/user/original.jpg'));assert.ok(e.files.has(exported.path));assert.equal([...e.files.keys()].some(p=>p.includes('/restored-')),false);
 });
 test('restore failure at commit keeps existing records and cleans staged image copies',async()=>{
- const e=environment(),{doc}=fixture(e),exported=await backup.exportLocalBackup([doc.id]),before=JSON.stringify(m.readJournals());e.failDisk();await assert.rejects(backup.restoreLocalBackup(exported.path),/保护文件/);
+ const e=environment(),{doc}=fixture(e),exported=await backup.exportLocalBackup([doc.id]),before=JSON.stringify(m.readJournals());e.failDisk();await assert.rejects(backup.restoreLocalBackup(exported.path),/本地资料保存失败/);
  assert.equal(JSON.stringify(m.readJournals()),before);assert.equal([...e.files.keys()].some(p=>p.includes('/restored-')),false);assert.ok(e.files.has('/user/original.jpg'));
 });
 test('an archive cannot import arbitrary file paths, even with a recomputed metadata checksum',async()=>{
  const e=environment(),{doc}=fixture(e),exported=await backup.exportLocalBackup([doc.id]),original=e.files.get(exported.path),length=original.readUInt32LE(8),manifest=JSON.parse(original.subarray(12,12+length).toString());
  manifest.journals[0].elements.find(p=>p.type==='photo').src='/user/original.jpg';const metadata=Buffer.from(JSON.stringify(manifest)),header=Buffer.alloc(12),hash=Buffer.alloc(4);header.write('BIRDBK01');header.writeUInt32LE(metadata.length,8);hash.writeUInt32LE(protectedData.checksum(new Uint8Array(metadata)));
- const malicious=Buffer.concat([header,metadata,hash,original.subarray(16+length)]);e.files.set('/outside/untrusted.birdbackup',malicious);await assert.rejects(backup.restoreLocalBackup('/outside/untrusted.birdbackup'),/外部路径/);assert.equal(m.readJournals().length,1);assert.ok(e.files.has('/user/original.jpg'));
+ const malicious=Buffer.concat([header,metadata,hash,original.subarray(16+length)]);e.files.set('/outside/untrusted.birdbackup',malicious);await assert.rejects(backup.restoreLocalBackup('/outside/untrusted.birdbackup'),/备份素材引用异常/);assert.equal(m.readJournals().length,1);assert.ok(e.files.has('/user/original.jpg'));
 });
 test('missing original photos fail export instead of producing an apparently complete layout-only backup',async()=>{
- const e=environment(),{doc}=fixture(e);e.files.delete('/user/undo-only.jpg');await assert.rejects(backup.exportLocalBackup([doc.id]),/未生成不完整备份/);assert.equal([...e.files.keys()].some(p=>p.includes('/exports/')),false);assert.equal(m.readJournals().length,1);
+ const e=environment(),{doc}=fixture(e);e.files.delete('/user/undo-only.jpg');await assert.rejects(backup.exportLocalBackup([doc.id]),/无法生成备份/);assert.equal([...e.files.keys()].some(p=>p.includes('/exports/')),false);assert.equal(m.readJournals().length,1);
 });
 
 test('background originals and Undo-only backgrounds round trip with exact bytes; extended archives reject old readers',async()=>{
@@ -121,5 +121,5 @@ test('background references cannot bypass backup media validation with a valid m
  const out=await backup.exportLocalBackup([doc.id]),original=e.files.get(out.path),length=original.readUInt32LE(8),manifest=JSON.parse(original.subarray(12,12+length).toString());
  manifest.journals[0].backgroundImage.src='/outside/secret.jpg';const metadata=Buffer.from(JSON.stringify(manifest)),header=Buffer.alloc(12),hash=Buffer.alloc(4);header.write('BIRDBK01');header.writeUInt32LE(metadata.length,8);hash.writeUInt32LE(protectedData.checksum(new Uint8Array(metadata)));
  e.files.set('/outside/bad-background.birdbackup',Buffer.concat([header,metadata,hash,original.subarray(16+length)]));const before=JSON.stringify(m.readJournals());
- await assert.rejects(backup.restoreLocalBackup('/outside/bad-background.birdbackup'),/外部路径/);assert.equal(JSON.stringify(m.readJournals()),before);
+ await assert.rejects(backup.restoreLocalBackup('/outside/bad-background.birdbackup'),/备份素材引用异常/);assert.equal(JSON.stringify(m.readJournals()),before);
 });

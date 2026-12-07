@@ -49,7 +49,7 @@ export async function persistJournalThumbnail(temporary:string,id:string,revisio
   const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
   try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
   const path=retainJournalOutput(folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png');
-  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}releaseJournalOutput(path);discardJournalOutput(temporary);return path;
+  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，请重试。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}releaseJournalOutput(path);discardJournalOutput(temporary);return path;
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */

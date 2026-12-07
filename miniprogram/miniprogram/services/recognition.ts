@@ -31,7 +31,7 @@ export class RecognitionError extends Error {
     super(message);this.name='RecognitionError';
   }
 }
-function invalid():never {throw new RecognitionError('INVALID_RESPONSE','识别结果格式无法读取，原素材仍保留。');}
+function invalid():never {throw new RecognitionError('INVALID_RESPONSE','识别结果解析失败。');}
 function object(value:unknown):Record<string,unknown> {
   if(!value||typeof value!=='object'||Array.isArray(value))return invalid();
   return value as Record<string,unknown>;
@@ -100,7 +100,7 @@ export function parseRecognitionResult(body:string,kind:RecognitionKind,referenc
 
 const ERROR_COPY:Record<string,string>={
   AUDIO_TOO_LONG:'录音过长，请选取不超过 60 秒的片段。',AUDIO_TOO_SHORT:'录音过短，请保留至少 1 秒的声音。',
-  AUDIO_TOO_LARGE:'录音文件过大，请缩短片段后重试。',IMAGE_TOO_LARGE:'图片超过服务限制，请使用较小副本，保留原图。',
+  AUDIO_TOO_LARGE:'录音文件过大，请缩短片段后重试。',IMAGE_TOO_LARGE:'图片过大，请使用较小图片。',
   UNSUPPORTED_AUDIO_FORMAT:'暂不支持此音频格式，可改用 MP3、WAV、AAC 或 M4A。',
   UNSUPPORTED_IMAGE_FORMAT:'暂不支持此图片格式，可改用 JPEG、PNG 或 WebP。',
   AUDIO_CAPACITY_EXCEEDED:'识别服务繁忙，请稍后手动重试。'
@@ -115,11 +115,11 @@ export function recognitionFailure(response:RecognitionResponse):RecognitionErro
   const retryKey=Object.keys(headers).find(key=>key.toLowerCase()==='retry-after');
   const retryRaw=retryKey?headers[retryKey]:'';
   const retry=/^\d{1,5}$/.test(retryRaw)?Number(retryRaw):null;
-  const message=status===401||status===403?'识别授权不可用，请稍后重新进入或联系管理员。':status===502||status===504?'识别服务暂不可用（HTTP '+status+'），原素材仍保留，请稍后手动重试。':status===429||status===503?'识别服务繁忙，请稍后手动重试。':ERROR_COPY[code]||'识别未完成，原素材与笔记仍保留，可稍后重试。';
+  const message=status===401||status===403?'识别授权不可用，请稍后重新进入或联系管理员。':status===502||status===504?`识别服务暂不可用（HTTP ${status}），请稍后重试。`:status===429||status===503?'识别服务繁忙，请稍后手动重试。':ERROR_COPY[code]||'识别失败，请稍后重试。';
   return new RecognitionError(code,message,requestId,retry);
 }
 export function recognitionUpload(input:RecognitionInput):RecognitionUpload {
-  if(input.kind!=='photo'&&input.kind!=='audio')throw new RecognitionError('UNSUPPORTED_KIND','当前只准备单张照片和录音识别，视频可先保存在本机。');
+  if(input.kind!=='photo'&&input.kind!=='audio')throw new RecognitionError('UNSUPPORTED_KIND','目前仅支持照片和录音识别。');
   if(input.sample)throw new RecognitionError('EXAMPLE_MEDIA','示例素材用于界面体验，不作为真实目击上传。');
   if(!input.filePath.trim()||!/^[A-Za-z0-9._:-]{1,128}$/.test(input.reference))throw new RecognitionError('INVALID_INPUT','请选择有效素材后重试。');
   return {path:input.kind==='photo'?'/api/v1/vision/analyses':'/api/v1/audio/analyses',name:input.kind==='photo'?'image':'audio',
@@ -132,7 +132,7 @@ export function startRecognition(transport:RecognitionTransport,input:Recognitio
   let cancel=()=>{};
   const result=new Promise<RecognitionResult>((resolve,reject)=>{
     const fail=(error:RecognitionError)=>{if(settled)return;settled=true;reject(error);};
-    cancel=()=>{if(settled)return;fail(new RecognitionError('CANCELLED','已取消识别，原素材仍保留。'));try{task?.abort();}catch{/* Already settled locally. */}};
+    cancel=()=>{if(settled)return;fail(new RecognitionError('CANCELLED','已取消识别。'));try{task?.abort();}catch{/* Already settled locally. */}};
     try{
       task=transport.upload(recognitionUpload(input),response=>{
         if(settled)return;
@@ -140,9 +140,9 @@ export function startRecognition(transport:RecognitionTransport,input:Recognitio
           if(response.statusCode!==200){fail(recognitionFailure(response));return;}
           const value=parseRecognitionResult(response.data,input.kind,input.kind==='audio'?input.reference:undefined);
           settled=true;resolve(value);
-        }catch{fail(new RecognitionError('INVALID_RESPONSE','识别结果格式无法读取，原素材仍保留。'));}
-      },()=>fail(new RecognitionError('UPLOAD_FAILED','上传未完成，请检查网络后重试，原素材仍保留。')));
-    }catch(error){fail(error instanceof RecognitionError?error:new RecognitionError('UPLOAD_FAILED','上传未完成，原素材仍保留。'));}
+        }catch{fail(new RecognitionError('INVALID_RESPONSE','识别结果解析失败。'));}
+      },()=>fail(new RecognitionError('UPLOAD_FAILED','上传失败，请检查网络后重试。')));
+    }catch(error){fail(error instanceof RecognitionError?error:new RecognitionError('UPLOAD_FAILED','上传失败。'));}
   });
   return {result,cancel:()=>cancel()};
 }

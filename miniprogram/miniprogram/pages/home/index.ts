@@ -65,6 +65,6 @@ Page({
   openRecord(e:Touch){this.setData({detail:mapRecords.find(r=>r.id===e.currentTarget.dataset.id)||null});},closeSheet(){this.resetGesture();this.stopFlight();this.setData({sheet:false,detail:null});syncNavigation(this);},
   back(){if(this.data.sheet&&this.data.detail){this.backToPlace();return;}if(this.data.sheet)this.closeSheet();else this.closeSearch();},
   backToPlace(){this.setData({detail:null});},
-  activity(e:Touch){const kind=e.currentTarget.dataset.kind==='saved'?'saved':'checked',key=this.data.focused||this.data.region;showAppModal({title:kind==='saved'?'公开收藏这个地点？':'公开打卡这个地点？',content:'当前是本机交互演示。正式接入后会公开名称与地点；私人观察和实时位置不会附带公开。',success:r=>{if(!r.confirm)return;try{const all=wx.getStorageSync('bird-assistant.place-demo.v1')||{};all[key]={...all[key],[kind]:!this.data[kind]};wx.setStorageSync('bird-assistant.place-demo.v1',all);this.updateMap();}catch{wx.showToast({title:'保存未完成，请重试',icon:'none'});}}});},
+  activity(e:Touch){const kind=e.currentTarget.dataset.kind==='saved'?'saved':'checked',key=this.data.focused||this.data.region;showAppModal({title:kind==='saved'?'公开收藏这个地点？':'公开打卡这个地点？',content:'当前是本机交互演示。',success:r=>{if(!r.confirm)return;try{const all=wx.getStorageSync('bird-assistant.place-demo.v1')||{};all[key]={...all[key],[kind]:!this.data[kind]};wx.setStorageSync('bird-assistant.place-demo.v1',all);this.updateMap();}catch{wx.showToast({title:'保存未完成，请重试',icon:'none'});}}});},
   noop(){}
 });

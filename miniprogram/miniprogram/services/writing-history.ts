@@ -10,14 +10,14 @@ export interface WritingRecord {
 const MAX_RECORDS=80;
 const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 function clean(value:any):WritingRecord {
-  if(!value||typeof value.id!=='string'||!['journal','forum'].includes(value.feature)||typeof value.scope!=='string'||!value.scope||typeof value.createdAt!=='string'||!Number.isFinite(Date.parse(value.createdAt))||typeof value.prompt!=='string'||value.prompt.length>2000||typeof value.purpose!=='string'||value.purpose.length>64||!Number.isInteger(value.maxChars)||value.maxChars<20||value.maxChars>600||!Array.isArray(value.images)||value.images.length>4||value.images.some((p:any)=>typeof p?.id!=='string'||typeof p.label!=='string'))throw new Error('本机写作记录无法读取，原有记录未覆盖。');
+  if(!value||typeof value.id!=='string'||!['journal','forum'].includes(value.feature)||typeof value.scope!=='string'||!value.scope||typeof value.createdAt!=='string'||!Number.isFinite(Date.parse(value.createdAt))||typeof value.prompt!=='string'||value.prompt.length>2000||typeof value.purpose!=='string'||value.purpose.length>64||!Number.isInteger(value.maxChars)||value.maxChars<20||value.maxChars>600||!Array.isArray(value.images)||value.images.length>4||value.images.some((p:any)=>typeof p?.id!=='string'||typeof p.label!=='string'))throw new Error('写作记录读取失败。');
   const images=value.images.map((p:{id:string;label:string})=>({id:p.id,label:p.label.slice(0,100)}));
   const suggestion=parseJournalSuggestion(value.suggestion,{version:1,requestId:value.id,prompt:value.prompt,purpose:value.purpose,maxChars:value.maxChars,images:images.map((p:{id:string;label:string})=>({...p,path:''}))});
   return {id:value.id,feature:value.feature,scope:value.scope,createdAt:value.createdAt,prompt:value.prompt,purpose:value.purpose,maxChars:value.maxChars,images,suggestion,applied:value.applied===true};
 }
 function all():WritingRecord[]{
   const value=wx.getStorageSync(WRITING_HISTORY_KEY);if(value===''||value==null)return [];
-  if(value.version!==1||!Array.isArray(value.items)||value.items.length>MAX_RECORDS)throw new Error('本机写作记录无法读取，原有记录未覆盖。');
+  if(value.version!==1||!Array.isArray(value.items)||value.items.length>MAX_RECORDS)throw new Error('写作记录读取失败。');
   return value.items.map(clean);
 }
 export function writingInstructions(prompt:string){

@@ -24,9 +24,9 @@ function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,st
       if(res.statusCode===401) cached=undefined;
       reject(recognitionFailure({statusCode:res.statusCode,data:JSON.stringify(res.data),header:res.header}));
     }, fail:error=>reject(new Error(/domain list|不在.*合法域名/i.test(error.errMsg)
-      ? '微信阻止了服务请求，请检查小程序的服务器域名配置。'
+      ? '网络请求被拦截，请检查域名配置。'
       : url.startsWith('http://127.0.0.1:') ? '本机视觉联调未连接，请检查开发隧道是否已启动。'
-      : '视觉服务连接失败，原素材仍保留，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
+      : '视觉服务连接失败，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
 }
 
 async function login(origin:string):Promise<VisionConnection> {

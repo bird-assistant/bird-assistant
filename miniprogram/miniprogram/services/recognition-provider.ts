@@ -14,6 +14,6 @@ export function installRecognitionProvider(value:RecognitionProvider|null) {
 export function recognitionAvailable(kind:RecognitionKind='photo'){return provider!==null&&provider.kinds.includes(kind);}
 export function recognizeWithProvider(input:RecognitionInput):ReturnType<typeof startRecognition> {
   if(!provider)throw new RecognitionError('NOT_CONFIGURED','识别模块尚未安装，素材仍可保留。');
-  if(!provider.kinds.includes(input.kind))throw new RecognitionError('UNSUPPORTED_KIND','已安装的模块暂不支持此类素材，原件仍保留。');
+  if(!provider.kinds.includes(input.kind))throw new RecognitionError('UNSUPPORTED_KIND','暂不支持此类素材。');
   return startRecognition(provider.createTransport(),input);
 }

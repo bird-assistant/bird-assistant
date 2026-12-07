@@ -40,7 +40,7 @@ Page({
     const items=pages.map((p,i)=>({id:p.id,preview:Math.abs(i-current)<=1?journalThumbnail(journalPageDocument(d,p.id),height):null}));
     const selected=journalPageDocument(d,pages[current].id),zoomHeight=Math.max(height,width*d.height/d.width)*1.8;
     this.setData({mediaBook:d,mediaPageId:pages[current].id,mediaCount:bookTracks(d).length,items,current,isCover:d.version===1||pages[current].id===d.coverPageId,pageHeight:height,pageWidth:d.width*height/d.height,zoomPreview:this.data.zoomed?journalThumbnail(selected,zoomHeight):null});
-    this.measureStage();const generation=++this._fontGeneration;void prepareJournalFonts(selected,'webview',this).then(ok=>{if(this._active&&generation===this._fontGeneration){this.setData({fontError:ok?'':'部分字体暂未载入，可稍后重新打开；原稿字体设置仍保留。'});this.measureStage();}});
+    this.measureStage();const generation=++this._fontGeneration;void prepareJournalFonts(selected,'webview',this).then(ok=>{if(this._active&&generation===this._fontGeneration){this.setData({fontError:ok?'':'部分字体加载失败，请稍后重试。'});this.measureStage();}});
   },
   pageChanged(event:WechatMiniprogram.CustomEvent<{current:number}>){const current=event.detail.current;if(!Number.isInteger(current)||current<0||current>=this.data.items.length||current===this.data.current)return;this.pageMedia();this.setData({current});this.project();},
   turn(event:WechatMiniprogram.TouchEvent){const delta=Number(event.currentTarget.dataset.delta);if(delta!==1&&delta!==-1)return;const current=this.data.current+delta;if(current<0||current>=this.data.items.length||this.data.exporting)return;this.pageMedia();this.setData({current});this.project();},

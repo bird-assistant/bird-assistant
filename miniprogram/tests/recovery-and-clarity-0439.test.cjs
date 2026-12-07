@@ -35,8 +35,8 @@ test('a tap on the independent drag grip emits no translation update or dismissa
 test('direct PNG export validates the backing IHDR and native under-sized capture is rejected',async()=>{
  const e=environment(),header=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]).copy(header);header.writeUInt32BE(1440,16);header.writeUInt32BE(1920,20);
  const capture=require('../.test-build/services/canvas-png.js');const path=await capture.backingPng({width:1440,height:1920,toDataURL:()=> 'data:image/png;base64,'+header.toString('base64')});assert.deepEqual(e.files.get(path),header);assert.deepEqual(capture.pngSize(header),{width:1440,height:1920});assert.equal(capture.pngSize(Buffer.from('not an image')),null);
- await assert.rejects(capture.backingPng({width:1,height:1,toDataURL:()=> 'data:image/png;base64,'+header.toString('base64')}),/背板尺寸/);
- wx.getImageInfo=o=>o.success({width:384,height:512});await assert.rejects(capture.verifyCapture(path,1440,1920),/像素不足/);wx.getImageInfo=o=>o.success({width:1440,height:1920});await capture.verifyCapture(path,1440,1920);assert.equal(e.saved.get('bird-assistant.capture-diagnostic.v1').height,1920);
+ await assert.rejects(capture.backingPng({width:1,height:1,toDataURL:()=> 'data:image/png;base64,'+header.toString('base64')}),/画布尺寸/);
+ wx.getImageInfo=o=>o.success({width:384,height:512});await assert.rejects(capture.verifyCapture(path,1440,1920),/预览生成失败/);wx.getImageInfo=o=>o.success({width:1440,height:1920});await capture.verifyCapture(path,1440,1920);assert.equal(e.saved.get('bird-assistant.capture-diagnostic.v1').height,1920);
 });
 
 test('journal bitmap re-renders source elements at native pixel density and releases the backing allocation',async t=>{
@@ -65,7 +65,7 @@ test('local check-in is account-scoped and idempotent across month boundaries wi
 });
 
 test('null rejection from a user picker or live task shutdown is owned without an unhandled rejection',async()=>{
- environment();const {nativeOperation}=require('../.test-build/services/native-deadline.js');await assert.rejects(nativeOperation(()=>Promise.reject(null),'选择未完成'),/空异常/);const {LiveVision}=require('../.test-build/services/vision-live.js'),live=new LiveVision({}, {},()=> 'quick',()=>{},()=>{},()=>{});let closed=0,stopped=0;live.listener={stop:o=>{stopped++;return Promise.reject(null);}};live.socket={close:o=>{closed++;return Promise.reject(null);}};live.stop();live.stop();await tick();assert.equal(closed,1);assert.equal(stopped,1);
+ environment();const {nativeOperation}=require('../.test-build/services/native-deadline.js');await assert.rejects(nativeOperation(()=>Promise.reject(null),'选择未完成'),/选择未完成/);const {LiveVision}=require('../.test-build/services/vision-live.js'),live=new LiveVision({}, {},()=> 'quick',()=>{},()=>{},()=>{});let closed=0,stopped=0;live.listener={stop:o=>{stopped++;return Promise.reject(null);}};live.socket={close:o=>{closed++;return Promise.reject(null);}};live.stop();live.stop();await tick();assert.equal(closed,1);assert.equal(stopped,1);
 });
 
 test('reply draft media survives reload per owner and rejects oversized selections without overwriting',()=>{
@@ -78,12 +78,12 @@ test('photo-only nested reply retries reuse uploaded media and keep the thread a
 });
 
 test('older hosted services retain a photo reply locally instead of discarding it or silently sending text only',async t=>{
- environment();const service=require('../.test-build/services/community.js');service.setSession(true);const {p}=host('field/hub');Object.assign(p.data,{screen:'record',id:'post',self:'me',body:'Words',replyImages:['saved.jpg'],record:{features:{threadedReplies:true}}});t.mock.method(service,'uploadPhoto',()=>assert.fail('unsupported upload'));await p.action(tap('op','reply'));assert.match(p.data.error,/服务需更新/);assert.equal(p.data.body,'Words');assert.deepEqual(p.data.replyImages,['saved.jpg']);
+ environment();const service=require('../.test-build/services/community.js');service.setSession(true);const {p}=host('field/hub');Object.assign(p.data,{screen:'record',id:'post',self:'me',body:'Words',replyImages:['saved.jpg'],record:{features:{threadedReplies:true}}});t.mock.method(service,'uploadPhoto',()=>assert.fail('unsupported upload'));await p.action(tap('op','reply'));assert.match(p.data.error,/暂不支持发送回复照片/);assert.equal(p.data.body,'Words');assert.deepEqual(p.data.replyImages,['saved.jpg']);
 });
 
 
 test('a native picker returning only a null rejection releases the real composer, and async callback errors reach fail',async()=>{
- environment();wx.chooseImage=()=>Promise.reject(null);const {p}=host('pages/community');p.data.body='Keep my words';p.attach();await tick();assert.equal(p.data.picking,false);assert.equal(p.data.body,'Keep my words');assert.match(p.data.error,/图片|未完成/);
+ environment();wx.chooseImage=()=>Promise.reject(null);const {p}=host('pages/community');p.data.body='Keep my words';p.attach();await tick();assert.equal(p.data.picking,false);assert.equal(p.data.body,'Keep my words');assert.match(p.data.error,/照片选择失败/);
  const {nativeCallbacks}=require('../.test-build/services/native-deadline.js');let failed=0;nativeCallbacks(options=>{options.success({});},{success:async()=>{throw null;},fail:()=>failed++},'test-async-picker');await tick();assert.equal(failed,1);
 });
 

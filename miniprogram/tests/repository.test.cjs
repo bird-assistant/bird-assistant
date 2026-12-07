@@ -16,7 +16,7 @@ test('a failed write throws instead of reporting success or changing the previou
 });
 test('unknown or corrupt stored data is retained rather than silently reset and overwritten',()=>{
   for(const value of [{version:99,records:[]},{version:1,records:[{id:'broken'}]},'invalid']){
-    const s=setup();s.data.set(RECORDS_KEY,value);assert.throws(()=>s.repo.save(draft),/无法读取/);assert.deepEqual(s.data.get(RECORDS_KEY),value);
+    const s=setup();s.data.set(RECORDS_KEY,value);assert.throws(()=>s.repo.save(draft),/读取失败|无法读取/);assert.deepEqual(s.data.get(RECORDS_KEY),value);
   }
 });
 test('profile writes are explicit, trim the name and retain the previous profile on failure',()=>{
@@ -24,5 +24,5 @@ test('profile writes are explicit, trim the name and retain the previous profile
   s.repo.saveProfile({name:'  Baguette  ',avatar:'/assets/avatars/leaf.png'});s.fail();assert.throws(()=>s.repo.saveProfile({name:'new',avatar:'new.jpg'}),/quota/);assert.equal(s.repo.profile().name,'Baguette');
 });
 test('corrupt profile data is not overwritten by a seemingly successful edit',()=>{
-  const s=setup();s.data.set(PROFILE_KEY,{version:2,profile:{name:'old'}});assert.throws(()=>s.repo.saveProfile({name:'new',avatar:'new'}),/无法读取/);assert.equal(s.data.get(PROFILE_KEY).version,2);
+  const s=setup();s.data.set(PROFILE_KEY,{version:2,profile:{name:'old'}});assert.throws(()=>s.repo.saveProfile({name:'new',avatar:'new'}),/读取失败/);assert.equal(s.data.get(PROFILE_KEY).version,2);
 });

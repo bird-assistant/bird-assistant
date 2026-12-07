@@ -17,7 +17,7 @@ export function installJournalAiTransport(value:JournalAiTransport|null){transpo
 export function journalAiAvailable(){return transport!==null;}
 export function parseJournalSuggestion(value:unknown,input:JournalAiInput):JournalAiSuggestion {
   const v=value as Partial<JournalAiSuggestion>|null;
-  if(!v||v.version!==1||v.requestId!==input.requestId||typeof v.title!=='string'||Array.from(v.title).length>40||typeof v.body!=='string'||!v.body.trim()||Array.from(v.body).length>input.maxChars||!v.design||!['nature','magazine','minimal'].includes(v.design.style)||!Number.isInteger(v.design.variant)||v.design.variant<1||v.design.variant>3)throw new Error('AI 建议格式不符合约定，原文未修改，可重试。');
+  if(!v||v.version!==1||v.requestId!==input.requestId||typeof v.title!=='string'||Array.from(v.title).length>40||typeof v.body!=='string'||!v.body.trim()||Array.from(v.body).length>input.maxChars||!v.design||!['nature','magazine','minimal'].includes(v.design.style)||!Number.isInteger(v.design.variant)||v.design.variant<1||v.design.variant>3)throw new Error('AI 建议格式异常，请重试。');
   // Whitelist fields: remote output cannot inject paths, geometry or document identity.
   let captions:Array<{id:string;text:string}>|undefined;
   if(v.captions!==undefined){
@@ -28,12 +28,12 @@ export function parseJournalSuggestion(value:unknown,input:JournalAiInput):Journ
 }
 export function startJournalAi(input:JournalAiInput,override?:JournalAiTransport) {
   const selected=override||transport;
-  if(!selected)throw new Error('Qwen 手帐网关尚未配置；尚未发送请求，原文仍保留。');
+  if(!selected)throw new Error('AI 手帐服务暂不可用。');
   if(!input.prompt.trim())throw new Error('请补充写作要求，再生成建议。');
   if(input.images.length>4)throw new Error('已选择 '+input.images.length+' 张照片，每次最多关联 4 张。请取消多余照片后再生成。');
   if(input.prompt.length>2000)throw new Error('写作要求过长，请缩短后再生成。');
   if(new Set(input.images.map(p=>p.id)).size!==input.images.length||!Number.isInteger(input.maxChars)||input.maxChars<20||input.maxChars>600)throw new Error('写作内容或照片选择无效，请重新整理。');
   const source=selected.generate(input);let active=true,rejectJob:(error:Error)=>void=()=>{};
-  const result=new Promise<JournalAiSuggestion>((resolve,reject)=>{rejectJob=reject;source.result.then(value=>{if(!active)return;active=false;try{resolve(parseJournalSuggestion(value,input));}catch(error){reject(error);}},error=>{if(active){active=false;reject(error instanceof JournalAiError?error:new Error('AI 请求未完成，原文与照片仍保留，可重试。'));}});});
-  return {result,cancel(){if(!active)return;active=false;rejectJob(new Error('已取消 AI 请求，原文仍保留。'));try{source.cancel();}catch{/* cancellation already settled locally */}}};
+  const result=new Promise<JournalAiSuggestion>((resolve,reject)=>{rejectJob=reject;source.result.then(value=>{if(!active)return;active=false;try{resolve(parseJournalSuggestion(value,input));}catch(error){reject(error);}},error=>{if(active){active=false;reject(error instanceof JournalAiError?error:new Error('AI 请求失败，请重试。'));}});});
+  return {result,cancel(){if(!active)return;active=false;rejectJob(new Error('已取消 AI 请求。'));try{source.cancel();}catch{/* cancellation already settled locally */}}};
 }

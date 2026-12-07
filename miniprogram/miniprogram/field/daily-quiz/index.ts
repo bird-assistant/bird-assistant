@@ -29,6 +29,6 @@ Page({
     try{
       const result:DailyQuestion=await api(path,'PUT',{day:quiz.day,choice:this.data.selected});
       if(generation===this._generation && revision===sessionRevision())this.setData({quiz:result,selected:result.choice??-1,busy:false});
-    }catch(error){if(generation===this._generation)this.setData({busy:false,error:(error as {statusCode?:number}).statusCode===409?'新的一天开始了，重新加载今日题目。':'提交未确认，请重试。'});}
+    }catch(error){if(generation===this._generation)this.setData({busy:false,error:(error as {statusCode?:number}).statusCode===409?'今日题目已更新，正在重新加载。':'提交未确认，请重试。'});}
   }
 });

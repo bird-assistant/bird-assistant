@@ -39,7 +39,7 @@ export function privateJpegFile(data:ArrayBuffer):ObservationPhoto{
     activePreviews.add(path);
   }catch{
     removePreview(path);
-    throw new Error('微信未能写入照片预览，请检查手机存储空间后重试。');
+    throw new Error('照片预览保存失败，请检查存储空间。');
   }
   const size=bytes.byteLength;
   return {

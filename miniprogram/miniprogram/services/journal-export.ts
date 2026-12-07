@@ -9,12 +9,12 @@ import {discardJournalOutput,reclaimJournalOutputs} from './journal-output-stora
 
 type Work={current?:()=>boolean;progress?:(page:number,total:number)=>void};
 export class JournalPngExportError extends Error {
-  constructor(readonly saved:number,readonly total:number,readonly cause:unknown){super(saved?'已保存 '+saved+' / '+total+' 页；其余页面未保存，手帐原件仍保留。':'相册保存未完成，手帐原件仍保留。');}
+  constructor(readonly saved:number,readonly total:number,readonly cause:unknown){super(saved?`已保存 ${saved} / ${total} 页，其余页面保存失败。`:'相册保存失败。');}
 }
 /** Capture/save/release one page at a time, always in book order, independently of the editor's active page. */
 export async function saveJournalPngs(source:JournalDocument,page:WechatMiniprogram.Page.TrivialInstance,selector:string,work:Work={}){
   const document=journalContent(source),pages=journalPages(document);let saved=0;const stamp=journalExportStamp();
-  if(hasJournalClips(document)&&!await confirmStaticMedia(document))throw Error('已取消静态导出，手帐与素材仍保留。');if(work.current&&!work.current())throw Error('已暂停保存。');
+  if(hasJournalClips(document)&&!await confirmStaticMedia(document))throw Error('已取消导出。');if(work.current&&!work.current())throw Error('已暂停保存。');
   reclaimJournalOutputs();
   try{
     for(let i=0;i<pages.length;i++){

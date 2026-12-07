@@ -12,7 +12,7 @@ type Media={id:string;size:number;extension?:string};
 interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5;created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
 export type BackupInfo={places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
 type Work={current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean};
-const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停，原资料仍保留。');};
+const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
 const packaged=(path:string)=>/^\/assets\/[A-Za-z0-9_./-]+$/.test(path)&&!path.split('/').some(part=>part==='..'||part==='.');
@@ -38,7 +38,7 @@ function inspect(path:string){
   const magic=fs.readFileSync(path,'utf8',0,8);if(magic!==MAGIC)throw new Error('这不是可识别的羽迹备份文件。');
   const length=new DataView(exact(fs,path,8,4)).getUint32(0,true);if(!length||length>MAX_METADATA||16+length>total)throw new Error('备份目录不完整。');
   const bytes=exact(fs,path,12,length),stored=new DataView(exact(fs,path,12+length,4)).getUint32(0,true);
-  if(checksum(new Uint8Array(bytes))!==stored)throw new Error('备份目录校验失败，原资料未更改。');
+  if(checksum(new Uint8Array(bytes))!==stored)throw new Error('备份目录校验失败。');
   const text=fs.readFileSync(path,'utf8',12,length);if(typeof text!=='string')throw new Error('备份目录无法读取。');
   let m:Manifest;try{m=JSON.parse(text);}catch{throw new Error('备份目录格式不完整。');}
   if(m.kind!=='bird-assistant-local-backup'||![1,2,3,4,5].includes(m.version)||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))
@@ -49,7 +49,7 @@ function inspect(path:string){
   if(m.version<5&&m.journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))throw Error('音视频手帐需要新版完整备份文件。');
   if(m.version>=5){const mediaByToken=new Map(m.media.map(e=>[token(e.id),e]));for(const journal of m.journals)for(const doc of documents(journal))for(const page of [doc,...(doc.pages||[])])for(const clip of page.elements.filter(e=>mediaElement(e.type))){const entry=mediaByToken.get(clip.src);if(!entry||entry.extension!=='.'+clip.media!.format)throw Error('备份音视频格式与目录不符，原资料未更改。');}}
   const lookup=new Set(m.media.map(e=>token(e.id))),referenced=new Set<string>();
-  remap(m.journals,src=>{if(!lookup.has(src))throw new Error('备份素材引用不完整或包含外部路径，原资料未更改。');referenced.add(src);return src;});
+  remap(m.journals,src=>{if(!lookup.has(src))throw new Error('备份素材引用异常，恢复失败。');referenced.add(src);return src;});
   if(referenced.size!==m.media.length)throw new Error('备份包含未关联的文件，未导入。');
   const expected=16+length+m.media.reduce((sum,e)=>sum+e.size+4,0);if(expected!==total||m.media.reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('备份素材数据不完整。');
   return {fs,m,total,start:16+length};
@@ -62,9 +62,9 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
   if(selected.size!==ids.length||ids.some(id=>!all.some(j=>j.id===id)))throw new Error('手帐列表已变化，请重新打开备份页。');
   const journals=copy(all.filter(j=>selected.has(j.id))),places=readSavedPlaces(),sources=new Map<string,Media>();
   remap(journals,src=>{if(!localPath(src))throw new Error('手帐含未保存的素材，请先打开并保存这份手帐，再重试备份。');
-    if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('一张手帐素材原件暂不能读取，未生成不完整备份。请检查原手帐。');}
+    if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('有手帐素材读取失败，无法生成备份。');}
       if(!bytes)throw new Error('手帐素材原件为空，未生成不完整备份。');sources.set(src,{id:'media-'+sources.size,size:bytes,extension:/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[0].toLowerCase()||'.jpg'});}return token(sources.get(src)!.id);});
-  if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('素材总量超过64 MiB，请减少勾选手帐、分批导出。原资料仍保留。');
+  if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('素材超过 64 MB，请减少勾选手帐分批导出。');
   const notes=work.includeNotes===false?{notes:[],folders:[]}:notesArchive(),hasNotes=!!(notes.notes.length||notes.folders.length);
   const manifest:Manifest={kind:'bird-assistant-local-backup',version:journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type)))))?5:hasNotes?4:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values()),...((hasNotes||journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))?notes:{})},text=JSON.stringify(manifest),length=utf8Bytes(text);
   if(length>MAX_METADATA)throw new Error('所选手帐目录过大，请分批导出。');
@@ -89,7 +89,7 @@ export async function restoreLocalBackup(path:string,work:Work={}):Promise<{plac
     for(const entry of m.media){
       const target=folder+'/'+entry.id+(entry.extension||'.jpg');staged.push(target);fs.writeFileSync(target,new ArrayBuffer(0));let hash=2166136261;work.progress?.('正在校验并恢复素材 '+(++index)+' / '+m.media.length);
       for(let offset=0;offset<entry.size;offset+=CHUNK){running(work);const bytes=exact(fs,path,position,Math.min(CHUNK,entry.size-offset));position+=bytes.byteLength;hash=checksum(new Uint8Array(bytes),hash);fs.appendFileSync(target,bytes);await pause();}
-      const expected=new DataView(exact(fs,path,position,4)).getUint32(0,true);position+=4;if(hash!==expected)throw new Error('备份素材校验失败，未修改现有收藏或手帐。');mapping.set(token(entry.id),target);
+      const expected=new DataView(exact(fs,path,position,4)).getUint32(0,true);position+=4;if(hash!==expected)throw new Error('备份素材校验失败。');mapping.set(token(entry.id),target);
     }
     running(work);remap(m.journals,src=>{const target=mapping.get(src);if(!target)throw new Error('备份素材缺失。');return target;});
     const places=readSavedPlaces(),journals=readJournals(),ids=new Set(journals.map(j=>j.id));let addedPlaces=0,copies=0;

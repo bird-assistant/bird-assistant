@@ -55,9 +55,9 @@ export function createRepository(port: StoragePort, now: () => string = () => ne
   function list(): Observation[] {
     const stored = port.read(RECORDS_KEY);
     if (stored === '' || stored === undefined || stored === null) return [];
-    if (!isObject(stored) || stored.version !== 1 || !Array.isArray(stored.records)) throw new RepositoryError('本机记录格式无法读取，已有内容未覆盖。');
+    if (!isObject(stored) || stored.version !== 1 || !Array.isArray(stored.records)) throw new RepositoryError('记录读取失败。');
     const valid = stored.records.every((r: unknown) => isObject(r) && typeof r.id === 'string' && typeof r.birdName === 'string' && typeof r.notes === 'string' && typeof r.imagePath === 'string' && typeof r.createdAt === 'string' && (r.source === 'camera' || r.source === 'album') && validStoredContext(r) && r.visibility === 'private' && r.sync === 'local-only');
-    if (!valid) throw new RepositoryError('本机记录包含无法读取的内容，已有资料未覆盖。');
+    if (!valid) throw new RepositoryError('部分记录无法读取。');
     return copy(stored.records as Observation[]);
   }
   function save(draft: Pick<Observation, 'birdName' | 'notes' | 'imagePath' | 'source'> & Partial<Pick<Observation, 'mediaKind' | 'mediaName' | 'sample' | 'analysis' | 'communityDraft' | 'targetConfirmations'>> & Partial<ContextInput>): Observation {
@@ -73,7 +73,7 @@ export function createRepository(port: StoragePort, now: () => string = () => ne
   function profile(): Profile {
     const stored = port.read(PROFILE_KEY);
     if (stored === '' || stored === undefined || stored === null) return { name: '观鸟者', avatar: '/assets/avatars/owl.png' };
-    if (!isObject(stored) || stored.version !== 1 || !isObject(stored.profile) || typeof stored.profile.name !== 'string' || typeof stored.profile.avatar !== 'string') throw new RepositoryError('本机资料无法读取，原资料未覆盖。');
+    if (!isObject(stored) || stored.version !== 1 || !isObject(stored.profile) || typeof stored.profile.name !== 'string' || typeof stored.profile.avatar !== 'string') throw new RepositoryError('资料读取失败。');
     return copy(stored.profile as unknown as Profile);
   }
   function saveProfile(value: Profile): Profile {
@@ -84,7 +84,7 @@ export function createRepository(port: StoragePort, now: () => string = () => ne
     return copy(result);
   }
   function update(recordId:string,draft:Partial<Pick<Observation,'birdName'|'notes'|'analysis'|'communityDraft'|'targetConfirmations'>> & Partial<ContextInput>):Observation {
-    const records=list(),index=records.findIndex(record=>record.id===recordId);if(index<0)throw new RepositoryError('原观察未找到，当前素材仍保留。');
+    const records=list(),index=records.findIndex(record=>record.id===recordId);if(index<0)throw new RepositoryError('未找到原观察记录。');
     const current=records[index],context=observationContext({observedDate:draft.observedDate??current.observedDate??'',observedTime:draft.observedTime??current.observedAt?.slice(11,16)??'',placeName:draft.placeName??current.placeName??''},now());
     const result={...current,...context,updatedAt:now()};
     for(const key of ['birdName','notes','analysis','communityDraft','targetConfirmations'] as const)if(draft[key]!==undefined)Object.assign(result,{[key]:copy(draft[key])});

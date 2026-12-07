@@ -64,7 +64,7 @@ test('a malformed older journal is retained and never overwritten by autosave',a
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
   const malformed=[{version:1,id:'legacy',elements:[]}],storage=new Map([[journal.JOURNAL_KEY,malformed]]);
   const {p}=page({},storage);p.openDocument(journal.makeJournal(assets(),'Keep my edit'),true);
-  assert.equal(await p.persistDraft(),false);assert.deepEqual(storage.get(journal.JOURNAL_KEY),malformed);assert.ok(warnings.some(e=>/已有草稿未覆盖/.test(e.message)));assert.equal(p.data.dirty,true);p.onUnload();
+  assert.equal(await p.persistDraft(),false);assert.deepEqual(storage.get(journal.JOURNAL_KEY),malformed);assert.ok(warnings.some(e=>/手帐资料读取失败/.test(e.message)));assert.equal(p.data.dirty,true);p.onUnload();
 });
 test('mixed portrait and landscape photos fit all ratios and templates without covering headings or captions',()=>{
   const overlap=(a,b)=>a.x<b.x+b.w-.02&&b.x<a.x+a.w-.02&&a.y<b.y+b.h-.02&&b.y<a.y+a.h-.02;

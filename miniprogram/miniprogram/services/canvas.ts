@@ -17,7 +17,7 @@ export function getCanvas(page:WechatMiniprogram.Page.TrivialInstance|WechatMini
   return deadline(new Promise<WechatMiniprogram.Canvas>((resolve,reject)=>{
     const query=()=>wx.createSelectorQuery().in(page).select(selector).fields({node:true,size:true}).exec(results=>{
       const canvas=(results[0] as {node?:WechatMiniprogram.Canvas}|undefined)?.node;
-      if(!canvas){reject(new Error('画布还未准备好，请重试；当前内容仍保留。'));return;}
+      if(!canvas){reject(new Error('画布未就绪，请重试。'));return;}
       canvas.width=width;canvas.height=height;resolve(canvas);
     });
     const sizes:Record<string,string>={'#journal-export':'journalExport','#journal-thumbnail-export':'journalThumbnailExport','#book-export':'bookExport','#post-journal-export':'postJournalExport'},key=sizes[selector];
@@ -29,15 +29,15 @@ export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):P
   return deadline(new Promise<WechatMiniprogram.Image>((resolve,reject)=>{
     const image=canvas.createImage();
     image.onload=()=>resolve(image);
-    image.onerror=error=>{console.warn('[Bird Assistant] canvas image failed',source,error);reject(new Error('有一张素材暂时无法读取，导出未完成；手帐与文字仍保留。'));};
+    image.onerror=error=>{console.warn('[Bird Assistant] canvas image failed',source,error);reject(new Error('有素材读取失败，导出中断。'));};
     image.src=canvasImagePath(source);
-  }),'图片读取超时，导出未完成；手帐仍保留。');
+  }),'图片读取超时，导出失败。');
 }
 
 export async function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
   try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export',error instanceof Error?error.message:'native export');}
   return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
-    success:r=>resolve(retainJournalOutput(r.tempFilePath)),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);const failure=new Error('成品图导出未完成，请重试；当前手帐仍保留。') as Error&{errMsg?:string};failure.errMsg=error?.errMsg;reject(failure);}
-  }),12000,'成品图导出超时，请重试；当前手帐仍保留。','journal-export'));
+    success:r=>resolve(retainJournalOutput(r.tempFilePath)),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);const failure=new Error('图片导出失败，请重试。') as Error&{errMsg?:string};failure.errMsg=error?.errMsg;reject(failure);}
+  }),12000,'图片导出超时，请重试。','journal-export'));
 }

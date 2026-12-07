@@ -1,0 +1,207 @@
+{
+  "basis": "production CSS and model parameters in browser projection; no native gesture, FPS or end-to-end controller bridge claim",
+  "motions": [
+    {
+      "state": "libraryMotion",
+      "axis": "horizontal",
+      "animation": {
+        "name": "atlas-jelly-h-a",
+        "duration": 420
+      },
+      "frames": [
+        {
+          "ms": 0,
+          "left": 20,
+          "top": 304,
+          "width": 111.328125,
+          "height": 36,
+          "radius": "10px",
+          "transform": "none"
+        },
+        {
+          "ms": 70,
+          "left": 190.875,
+          "top": 305.390625,
+          "width": 150.375,
+          "height": 33.21875,
+          "radius": "14px",
+          "transform": "none"
+        },
+        {
+          "ms": 140,
+          "left": 252.546875,
+          "top": 304.296875,
+          "width": 117.4375,
+          "height": 35.40625,
+          "radius": "10.9947px",
+          "transform": "none"
+        },
+        {
+          "ms": 210,
+          "left": 269.8125,
+          "top": 304,
+          "width": 94.625,
+          "height": 36,
+          "radius": "10px",
+          "transform": "none"
+        },
+        {
+          "ms": 280,
+          "left": 258.734375,
+          "top": 304,
+          "width": 106.078125,
+          "height": 36,
+          "radius": "10px",
+          "transform": "none"
+        },
+        {
+          "ms": 420,
+          "left": 258.65625,
+          "top": 304,
+          "width": 111.328125,
+          "height": 36,
+          "radius": "10px",
+          "transform": "none"
+        }
+      ]
+    },
+    {
+      "state": "libraryRailMotion",
+      "axis": "vertical",
+      "animation": {
+        "name": "atlas-jelly-v-a",
+        "duration": 420
+      },
+      "frames": [
+        {
+          "ms": 0,
+          "left": 321,
+          "top": 363,
+          "width": 50,
+          "height": 40,
+          "radius": "9px",
+          "transform": "none"
+        },
+        {
+          "ms": 70,
+          "left": 322.390625,
+          "top": 426,
+          "width": 47.21875,
+          "height": 54.390625,
+          "radius": "13px",
+          "transform": "none"
+        },
+        {
+          "ms": 140,
+          "left": 321.296875,
+          "top": 458.96875,
+          "width": 49.40625,
+          "height": 42.25,
+          "radius": "9.99467px",
+          "transform": "none"
+        },
+        {
+          "ms": 210,
+          "left": 321,
+          "top": 455.109375,
+          "width": 50,
+          "height": 33.828125,
+          "radius": "9px",
+          "transform": "none"
+        },
+        {
+          "ms": 280,
+          "left": 321,
+          "top": 451.015625,
+          "width": 50,
+          "height": 38.0625,
+          "radius": "9px",
+          "transform": "none"
+        },
+        {
+          "ms": 420,
+          "left": 321,
+          "top": 451,
+          "width": 50,
+          "height": 40,
+          "radius": "9px",
+          "transform": "none"
+        }
+      ]
+    }
+  ],
+  "switches": [
+    {
+      "state": "notesList",
+      "on": false,
+      "button": {
+        "left": 311,
+        "right": 359,
+        "top": 246.5,
+        "bottom": 290.5,
+        "width": 48,
+        "height": 44
+      },
+      "track": {
+        "left": 315,
+        "right": 355,
+        "top": 256.5,
+        "bottom": 280.5,
+        "width": 40,
+        "height": 24
+      },
+      "thumb": {
+        "left": 319,
+        "right": 335,
+        "top": 260.5,
+        "bottom": 276.5,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "state": "notesSquare",
+      "on": true,
+      "button": {
+        "left": 311,
+        "right": 359,
+        "top": 246.5,
+        "bottom": 290.5,
+        "width": 48,
+        "height": 44
+      },
+      "track": {
+        "left": 315,
+        "right": 355,
+        "top": 256.5,
+        "bottom": 280.5,
+        "width": 40,
+        "height": 24
+      },
+      "thumb": {
+        "left": 335,
+        "right": 351,
+        "top": 260.5,
+        "bottom": 276.5,
+        "width": 16,
+        "height": 16
+      }
+    }
+  ],
+  "pressed": {
+    "hover": "notes-pressed",
+    "before": "1",
+    "after": "0.72",
+    "handler": "rowOptions"
+  },
+  "reducedMotion": [
+    {
+      "state": "libraryMotion",
+      "animation": "none"
+    },
+    {
+      "state": "libraryRailMotion",
+      "animation": "none"
+    }
+  ]
+}

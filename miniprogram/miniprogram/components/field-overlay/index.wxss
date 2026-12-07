@@ -29,3 +29,5 @@
 .memo-toolbar,.memo-drag,.memo-actions{height:44px;min-height:44px}.memo-resize{width:44px;height:44px}
 
 .memo-short{padding:4px 8px}.memo-short .memo-writing{height:auto!important;margin:0}.memo-short .memo-status{display:none}
+
+.memo-short .memo-title{display:none}.memo-heading{min-width:0;overflow:hidden;text-overflow:ellipsis}

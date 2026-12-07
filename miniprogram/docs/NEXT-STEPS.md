@@ -1,70 +1,53 @@
-# 0.4.88：原件成组备份与联合检查点
+# 0.4.89：全应用视觉与交互源码检查点
 
-新增.birdoriginals流式成组导出、逐项SHA256、独立Python校验／提取及同账号／服务／类型恢复。媒体工作台仅向空草稿恢复为新的讨论草稿，不携带收件人／回复目标／待发送状态；相遇导入为未绑定的历史报告，保留当前草稿与模型原始尺度。重复导入保留之后的编辑／发送状态，可补回缺失的精确原件。原件仍可能携带EXIF，仅发送给可信目的地。
+本轮按要求先完成参考图、实际源码渲染及交互回归，再准备本地验收。覆盖35个可见界面、33个组件；每变体／主题654个完整状态，64状态×10种窗口×双主题及滚动复查，共4368次检查（阶段之间有重复，不是4368个独立产品状态）。源码投影不是真机截图或真实识别结果。
 
-成组备份有跨取消／重启的发送保留；旧相遇原件／报告发送也纳入持久保护，媒体单文件发送复用既有文件目录。迟到回调不再结束新的选择操作。旧备份标签明确只覆盖手帐／笔记／地点；新增真实入口及第30篇任务说明。独立提取须用新目录，先完整校验再写出，不覆盖已有文件。
+已修复笔记开关／置顶／更多按钮、消息区域高度、图鉴44像素行距与高亮／弹性／滚动联动、问答选项、手帐页序按钮与圆形翻页、裁切／调色／元数据／语音／照片等旧模块的触控区。媒体首图及选中图声证据提前展示；云地点副本确认采用单飞、版本／页面生命周期／本机内容复核，后台清空私有名称。短窗编辑器保留120像素画布与检查区并滚动；原稿／收到的阅读器保留240像素书页并滚动。极短浮窗优先显示正文，标题进入头部，原文／标题／自动保存继续保留。
 
-本地私有1510／团队1512测试通过；WCC/WCSC79/89与71/81。真实JPEG／WAV／H264往返5份原件字节一致，8个损坏包在提取前拒绝。45状态×双主题×9窗口＝810源码投影／版本；修复投影路由回退及绑定入口缺失的检查盲点。地图投影不是真实腾讯底图。当前提交三项CI、SHA／模式回读及范围证明以最终规范回执为准。后台运行代码未变，原HTTP同步53／媒体68／图声19、14受控策略、插画校验和CPU依赖继续回归；真实模型质量另验。
+同时修复检查工具的组件样式泄漏、图集裁切、错误重叠宽度、缺失fixture、静态“弹性”样本和文本表达式切分。这些是QA修正，不计为产品功能。实际420ms CSS双轴12采样、开关滑块容纳、按压反馈及减少动态效果均有证据。199个被引用图片URL已解码。原始小目标／重叠标记保留，宽拖动条、按比例书页内容、透视侧封面和分层卡片按钮为明确复核项；不是将原始标记直接写成0。
 
-保留.83整本H5、.84原稿同步、.85媒体消息、.86图声对照、.87外观与日历偏好。继续G实测修复与H真实部署／提供方证据；真机／跨设备／配额／重启／EXIF／另存、审核合并、生产部署和体验Upload未执行。独立成组恢复不代表全量自动云同步或任意损坏目录修复；付费字体权利、管理员范围和票券去向仍待产品决定。
+私有1523／团队1525项完整测试通过，新增13项回归；WCC/WCSC分别79/89及71/81。后台未修改：.88的901／57／87.97%、HTTP53／68／19、14个受控决策及CPU94仅作为相同后台树的既有证据，不冒充.89新跑结果。本次前端／文档范围应核对新PR当前提交的客户端CI；后台工作流路径过滤可能不触发。
 
-[PR57](https://github.com/bird-assistant/bird-assistant/pull/57) · [格式实现](IMPLEMENTATION-0.4.88.md) · [视觉复查](VISUAL-INTERACTION-REVIEW-0.4.88.md) · [图集](design/delivery-0.4.88/README.md) · [完整指标](VERIFICATION-0.4.88.json)。原48项及全部R历史保留；本轮R831–R851，下一项R852。[上一版完整计划](history/NEXT-STEPS-0.4.87.md)。
+团队原始主包2097035/2097152字节，未抬高门禁，开发者工具真实上传体积仍待检查。双方字体、编辑器差异、AppID／私有配置、原媒体、历史和未跟踪复查输出均保留。源码修复／检查与真机、服务启用、模型质量、合并、部署、体验Upload分开记录。
 
-分支：PR承载仍为fix/client-delivery-0.4.82-20261207，别名fix/client-delivery-0.4.88-20261207。第二WIP55de09e1b8898c715c069dcaa067d2253dd09e11为最终祖先，保留.87冻结版本。owned fork main仅README／根docs，67个旧非文档blob保持；不得把旧main当作最新运行版本。队友字体／编辑器／纸张／AppID／本机配置及全部原件保持。
+PR57已于.88合入上游main28fb090aba866d04436de598fde311c7f6f3be43；该树与本轮团队基线相同。不要改写已合并PR的历史。本轮使用新分支fix/client-delivery-0.4.89-20261207和新评审PR，精确提交、CI与范围回读以[主分支回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.89.json)为准。
 
-## 原Windows项目更新命令——仅在明确安排真机检查点时执行
+[源码图集](design/visual-0.4.89/README.md) · [检查数据](VERIFICATION-0.4.89.json)。原48项及全部R历史保留，本轮R852–R873，下项R874。继续真实服务／提供方及Finder-AI余项，真机跨分包字体／地图／相机／音视频／权限／配额／重启／键盘／浮窗与两账号两设备核验仍待进行；付费字体权利、管理员范围和票券去向未明确，不虚构决定。
 
-先独立备份本机手帐与原始媒体，保留AppID／私有配置；有本机改动即停止，不reset／clean。本段命令已准备，不构成已Compile／上传或现在请求本地测试。
+## 原Windows工程命令（仅在选择本地检查点后执行）
+
+以下为现有原工程路径。先核对render-check的手帐／原件已有独立可读备份；保留原AppID／本机数据。尚未请求用户运行，也不代表已经Compile或Upload。
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\Workspace\bird-assistant\bird-assistant\miniprogram'
-    $birdDirty = git status --porcelain
-    if ($LASTEXITCODE -ne 0 -or $birdDirty) { throw 'Stop: preserve local edits before changing branches.' }
-    $birdOrigin = git remote get-url origin
-    if ($LASTEXITCODE -ne 0 -or $birdOrigin -notmatch 'NoctisBaguette/bird-assistant(?:\.git)?$') { throw 'Stop: expected the owned team fork as origin.' }
-    git fetch origin fix/client-delivery-0.4.88-20261207
-    if ($LASTEXITCODE -ne 0) { throw 'Fetch failed.' }
-    git switch --create review-0.4.88 --track origin/fix/client-delivery-0.4.88-20261207
-    if ($LASTEXITCODE -ne 0) { throw 'Branch switch failed; preserve the existing branch.' }
+    Set-Location 'C:\Workspace\bird-assistant\bird-assistant-miniprogram'
+    function Bird-Git {
+        & git @args
+        if ($LASTEXITCODE -ne 0) { throw 'Git failed; keep this checkout and inspect the error.' }
+    }
+    if (@(Bird-Git status --porcelain).Count -gt 0) { throw 'Local edits exist. Keep them; do not reset or clean.' }
+    Bird-Git fetch origin
+    $birdRelease = 'release/experience-0.4.89-20261207'
+    git show-ref --verify --quiet "refs/heads/$birdRelease"
+    if ($LASTEXITCODE -eq 0) {
+        Bird-Git switch $birdRelease
+    } elseif ($LASTEXITCODE -eq 1) {
+        Bird-Git switch --track -c $birdRelease "origin/$birdRelease"
+    } else { throw 'Could not inspect the release branch.' }
+    Bird-Git merge --ff-only "origin/$birdRelease"
     $birdVersion = node -p "require('./package.json').version"
-    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.88') { throw 'Expected 0.4.88.' }
-    node scripts/setup.mjs
-    if ($LASTEXITCODE -ne 0) { throw 'Setup failed.' }
-    npm ci --ignore-scripts
-    if ($LASTEXITCODE -ne 0) { throw 'Dependency setup failed.' }
-    npm run verify
-    if ($LASTEXITCODE -ne 0) { throw 'Verification failed.' }
-    node scripts/release-preflight.mjs
-    if ($LASTEXITCODE -ne 0) { throw 'Preflight failed.' }
-    Write-Host '0.4.88 ready for full Compile and the focused native batch; no Upload inferred.'
+    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.89') { throw 'Expected 0.4.89; stop before setup.' }
+    npm ci
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+    foreach ($birdTask in @('setup', 'verify', 'preflight')) {
+        npm run $birdTask
+        if ($LASTEXITCODE -ne 0) { throw "$birdTask failed; stop here." }
+    }
+    node -e "const c=require('./project.config.json');process.exit(/^wx[0-9a-f]{16}$/.test(c.appid||'')?0:1)"
+    if ($LASTEXITCODE -ne 0) { throw 'Keep the original configuration; a real AppID is required for Upload.' }
+    Write-Host '0.4.89 ready: open the ORIGINAL project, full Compile, then run the focused native checks.' -ForegroundColor Green
 }
 ```
 
-成功条件：版本0.4.88、setup／verify／preflight通过，原AppID仍有效；进入原项目Compile，不直接Upload。真机重点：成组导出→外部保存→独立校验／提取→同账号恢复、重复／取消／重启、跨分包require.async、照片视频解码、大文件配额、迟到选择／发送回调及显式保留核对；再看五Tab、浮窗／日历、图声目标／EXIF、两账号消息／审核／撤回、两设备同步冲突和整本H5权限撤回。所有原件先外存核对后才能清数据。
-
-## 本轮问题记录
-
-- **R831：源码与自动证据。**多份媒体草稿、已选相遇线索／报告的原件成组备份，接入既有工作台与本机备份入口。真机验收单列。
-- **R832：源码与自动证据。**封闭版本元数据不含凭据、发送目的地／回执、推断绑定、定位或拍摄会话；原媒体字节仍可能带EXIF。真机验收单列。
-- **R833：源码与自动证据。**256KiB流式读写、元数据封印及逐原件SHA256；拒绝截断、尾随字节、重复／非原版JSON及等长损坏。真机验收单列。
-- **R834：源码与自动证据。**提交前实时账号核对及账号／服务／类型隔离；账号、服务、生命周期与源变更拦截旧操作。真机验收单列。
-- **R835：源码与自动证据。**复核原生图片／视频信息及项目／大小／时长边界；备份恢复不上传、不推断或自动播放。真机验收单列。
-- **R836：源码与自动证据。**媒体恢复要求当前草稿为空，建立无收件人／回复目标／已准备媒体／预览／待发送状态的新讨论草稿。真机验收单列。
-- **R837：源码与自动证据。**持久导入封印使重复恢复幂等，保留后续编辑／发送状态并补齐缺失的精确副本；保存回执不确定时保留原件。真机验收单列。
-- **R838：源码与自动证据。**相遇导入建立未绑定历史报告，保留原始分数尺度，不覆盖当前草稿或冒充新推断。真机验收单列。
-- **R839：源码与自动证据。**报告索引写入中断后使用相同导入编号重试；20份索引已满时不静默移除旧报告。真机验收单列。
-- **R840：源码与自动证据。**暂存原件复制后独立哈希；部分失败／取消／时限／迟到回调仅清理自有暂存，不删除提交状态不确定的原件。真机验收单列。
-- **R841：源码与自动证据。**成组导出发送保留跨取消和重启有效；缺失系统回调不代表外部送达。真机验收单列。
-- **R842：源码与自动证据。**显式核对仅解除精确自有发送记录；移除备份副本前核对身份，保留草稿、报告与原始媒体。真机验收单列。
-- **R843：源码与自动证据。**旧相遇原件／报告发送新增持久保留，孤立清理与报告移除遵守保留状态，损坏标记时停止清理。真机验收单列。
-- **R844：源码与自动证据。**旧媒体原件发送接入既有保护目录；两工作台迟到原生回调不再清除新选择器或忙碌状态。真机验收单列。
-- **R845：源码与自动证据。**主题确认、停止／重试、后台清空私密展示及取消时保留预览；提交成功后预览刷新失败不误报恢复失败。真机验收单列。
-- **R846：源码与自动证据。**独立Python标准库校验器、可选Pillow／ffprobe解码及仅新目录提取，已有文件不覆盖。真机验收单列。
-- **R847：源码与自动证据。**真实JPEG／WAV／H264往返恢复5份原件字节一致；8个损坏包在提取前失败，已有输出保持。真机验收单列。
-- **R848：源码与自动证据。**源码投影复查校验真实路由与处理函数绑定入口，修复旧路由回退和绑定属性被移除造成的检查盲点。真机验收单列。
-- **R849：源码与自动证据。**30篇任务说明包含成组恢复及真实入口；旧手帐／笔记／地点备份标签明确实际覆盖范围。真机验收单列。
-- **R850：源码与自动证据。**新增40项回归、两变体全量测试／原生编译器／包限制及45状态联合复查；当前提交CI及回读写入最终规范回执。真机验收单列。
-
-- **R851：CI配置修正。**首轮.88后台CI发现独立本地Ruff默认行宽88与后台pyproject的100不同；现显式使用后台锁定配置格式／检查。运行行为不变，最终回执须等修正后当前提交全部CI通过。
+成功条件：0.4.89、setup/verify/preflight通过、原真实AppID保留。随后在原工程完整Compile并检查真实上传分包；下一组为双主题／短窗／键盘、44像素控件、浮窗四分之一越界停靠与左下角缩放、手帐字体／音视频／备份导出、两账号与真实服务权限。仅源码检查不等于这些验收已完成。

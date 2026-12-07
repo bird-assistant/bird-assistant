@@ -131,7 +131,7 @@ const expr=(value,data)=>{try{return Function('data','with(data){return ('+value
 const val=(value,data)=>value.replace(/{{([\s\S]*?)}}/g,(_m,e)=>String(expr(e,data)??''));
 function parse(source){
   const root={tag:'block',attrs:{},children:[]},stack=[root];
-  for(const match of source.matchAll(/<!--[\s\S]*?-->|<\/?[\w-]+\b(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g)){
+  for(const match of source.matchAll(/<!--[\s\S]*?-->|<\/?[\w-]+\b(?:[^>"']|"[^"]*"|'[^']*')*>|{{[\s\S]*?}}|[^<{]+|[{}]/g)){
     const token=match[0];if(token.startsWith('<!--'))continue;
     if(token.startsWith('</')){stack.pop();continue;}
     if(!token.startsWith('<')){stack.at(-1).children.push(token);continue;}
@@ -625,8 +625,8 @@ for(const [width,height,profileWindow] of profileSizes)for(const reviewKind of (
   }
   if(path==='field/hub/index'&&data.screen==='library'){
    const motion=require(resolve(root,'.test-build/field/services/library-motion.js'));data.atlasCover='waterside';const index=Math.max(0,data.atlas.index.findIndex(item=>item.id===data.atlasActive));data.atlasRailStyle=motion.libraryIndicator(index,index,true,true);
-   if(reviewKind==='libraryMotion')Object.assign(data,{guideShelf:'recent',atlasTabStyle:motion.libraryIndicator(0,2)});
-   if(reviewKind==='libraryRailMotion'||reviewKind==='librarySettled')Object.assign(data,{atlasActive:data.atlas.index[Math.min(2,data.atlas.index.length-1)]?.id,atlasRailStyle:motion.libraryIndicator(0,2,true,reviewKind==='librarySettled')});
+   if(reviewKind==='libraryMotion')Object.assign(data,{guideShelf:'recent',atlasTabStyle:delivery0489?motion.libraryJellyStyle(motion.libraryJelly(0,2,3,0)):motion.libraryIndicator(0,2),...(delivery0489?{atlasTabMotion:'atlas-jelly-h-a'}:{})});
+   if(reviewKind==='libraryRailMotion'||reviewKind==='librarySettled')Object.assign(data,{atlasActive:data.atlas.index[Math.min(2,data.atlas.index.length-1)]?.id,atlasRailStyle:delivery0489&&reviewKind==='libraryRailMotion'?motion.libraryJellyStyle(motion.libraryJelly(0,Math.min(2,data.atlas.index.length-1),data.atlas.index.length,0),true):motion.libraryIndicator(0,2,true,reviewKind==='librarySettled'),...(delivery0489&&reviewKind==='libraryRailMotion'?{atlasRailMotion:'atlas-jelly-v-a'}:{})});
   }
   if(path==='travel/trip/index'&&!kind.startsWith('tripLocation')&&!kind.startsWith('tripCandidate'))Object.assign(data,{place:'北京市海淀区 · 颐和园东宫门',regionLabel:'北京市海淀区 · 颐和园东宫门'});
  }

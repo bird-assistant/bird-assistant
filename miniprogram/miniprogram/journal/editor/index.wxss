@@ -32,3 +32,5 @@
 .assistant-mode-pressed{opacity:.72}
 
 .library-storage-entry{width:100%;min-height:44px;margin-bottom:12px}
+
+.journal-share-option.sync-entry .tiny{color:var(--ui-muted,#5c7163)}

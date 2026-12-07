@@ -335,6 +335,7 @@ removePage(e:Touch){
     const docId=d.id,page=journalPages(d).find(p=>p.id===id);if(!page)return;
     showAppModal({title:'删除这一页？',content:'删除后可用撤销恢复，重做也会保留。',confirmText:'删除',confirmColor:'#a14d44',success:reply=>{if(reply.confirm&&this.data.doc?.id===docId&&journalPages(this.data.doc).some(p=>p.id===id))this.applyPageChange('remove',id);}});
   },
+async openJournalSync(){if(!this.data.shareOpen||this.data.exporting||!this.data.doc)return;const id=this.data.shareId;if(this.data.dirty&&!await this.persistDraft())return;if(!this._active||this.data.doc?.id!==id||this.data.shareId!==id)return;this.closeShare();wx.navigateTo({url:'/journal/sync/index?journal='+encodeURIComponent(id)});},
 async shareBookOnline(){if(!this.data.shareOpen||this.data.exporting||!this.data.doc)return;const id=this.data.shareId;if(this.data.dirty&&!await this.persistDraft())return;if(!this._active||this.data.doc?.id!==id)return;this.closeShare();wx.navigateTo({url:'/journal/network/index?share='+encodeURIComponent(id)});},
 async shareBookFile(){if(!this.data.shareOpen||this.data.exporting||!this.data.doc)return;if(this.data.dirty&&!await this.persistDraft())return;const id=this.data.shareId;this.closeShare();wx.navigateTo({url:'/journal/received/index?share='+encodeURIComponent(id)});},
 async sharePdf(){if(!this.data.shareOpen||this.data.exporting||!this.data.doc)return;if(this.data.dirty&&!await this.persistDraft())return;const id=this.data.shareId;this.closeShare();wx.navigateTo({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},

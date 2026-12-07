@@ -239,3 +239,37 @@ def test_wrong_account_cannot_commit_delete_or_abort_and_quota_is_atomic(room, m
     monkeypatch.setattr(s, "OWNER_BYTES", 1)
     assert start(client, author, archive(), reference="quota").status_code == 429
     assert finish(client, author, pending).status_code == 200
+
+
+def test_background_originals_and_pages_remain_editable_in_the_private_archive(room):
+    client, (author, _, _), _, _store = room
+
+    def multipage(meta):
+        document = meta["journals"][0]
+        page = {
+            "id": "page-one",
+            "elements": copy.deepcopy(document["elements"]),
+            "backgroundImage": {"src": "bird-backup:media-0"},
+        }
+        document.update(version=2, pages=[page], backgroundImage={"src": "bird-backup:media-0"})
+
+    pending, blob = stage(client, author, archive(multipage))
+    done = finish(client, author, pending)
+    assert done.status_code == 200, done.text
+    assert done.json()["pages"] == 1
+    assert (
+        base64.b64decode(
+            client.get(ROOT + f"/uploads/{pending['id']}/chunks/0", headers=author).json()["data"]
+        )
+        == blob
+    )
+
+
+@pytest.mark.parametrize("position", [12, -5])
+def test_metadata_and_original_frame_corruption_fail_even_with_matching_transport_sha(room, position):
+    client, (author, _, _), _, _store = room
+    damaged = bytearray(archive())
+    damaged[position] ^= 1
+    pending, _ = stage(client, author, bytes(damaged))
+    assert finish(client, author, pending).status_code == 422
+    assert client.get(ROOT, headers=author).json()["items"] == []

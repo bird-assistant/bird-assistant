@@ -121,6 +121,7 @@ _writingProbe:0,
 _editorViewport:null as EditorViewport|null,
 _editorKeyboardListener:null as ((event:{height:number})=>void)|null,
 _editorInputId:'',
+openJournalSync(){wx.navigateTo({url:'/journal/sync/index'});},
 openJournalCollection(){wx.navigateTo({url:'/journal/collection/index'});},
 loadDrafts(){try{
     this._documents=readJournalShelf();const id=wx.getStorageSync('bird-assistant.journal.last.v1');

@@ -207,10 +207,12 @@ def validate(db, row):
                 ):
                     raise ValueError("page elements")
                 if page.get("backgroundImage"):
-                    source(page["backgroundImage"])
+                    source(page["backgroundImage"]["src"])
                 for element in page["elements"]:
                     if not isinstance(element, dict):
                         raise ValueError("element")
+                    if element.get("media", {}).get("poster"):
+                        source(element["media"]["poster"])
                     if element.get("type") in ("photo", "audio", "video"):
                         source(element.get("src"))
                         if element["type"] in ("audio", "video"):

@@ -41,7 +41,8 @@
         "library-backup/index",
         "storage/index",
         "repair/index",
-        "web/index"
+        "web/index",
+        "sync/index"
       ]
     },
     {

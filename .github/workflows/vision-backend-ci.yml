@@ -47,6 +47,13 @@ jobs:
           ffmpeg -version
           ffprobe -version
       - run: pytest -W error::DeprecationWarning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify real editable-original client and HTTP backend together
+        run: |
+          npm --prefix ../miniprogram ci --ignore-scripts
+          node ../miniprogram/scripts/sync-http-contract.mjs
       - name: Check CPU smoke and strict GPU refusal
         run: |
           python scripts/check_runtime.py --iterations 2 --warmup 1 --batch-sizes 1 8 --output smoke.json

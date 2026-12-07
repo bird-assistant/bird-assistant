@@ -275,6 +275,7 @@ Page({
   retryCheckIn(){if(this.data.identity==='ready')void this.loadCheckIn(this.data.communityMemberId);else hub('account');},
   onShareAppMessage(event:{from?:string;target?:{dataset?:{kind?:string}}}){const kind=event?.target?.dataset?.kind;const count=kind==='checkin'?this.data.checkIn?.streak:kind==='observations'?this.data.observationActivity.streak:0;return {title:count?kind==='checkin'?'我已连续签到 '+count+' 天，一起留下观鸟记录':'我已连续观察 '+count+' 天，慢慢记录每一次相遇':'羽迹 · 留下每一次相遇',path:'/pages/profile/index',imageUrl:'/assets/covers/woodland.jpg'};},
   placeOptions(event:WechatMiniprogram.TouchEvent){if(!this.data.savedPlaces.some(item=>item.id===event.currentTarget.dataset.id))return;showAppActionSheet({itemList:['在地图查看','移除收藏'],success:value=>{if(this.data.view!=='places')return;if(value.tapIndex===0)this.openPlace(event);else if(value.tapIndex===1)this.deletePlace(event);}});},
+  appearanceSettings(){navigate({url:'/personal/appearance/index'});},
   calendarImageError(){const current=this.data.calendarSpotlight,fallback=calendarSpotlight(this.data.month,true);if(current.image!==fallback.image)this.setData({calendarSpotlight:fallback});},
   monthlyPhotoCredit(){const p=this.data.calendarSpotlight;if(!p.source)return;showAppModal({title:p.title,content:p.caption+'\n摄影：'+p.credit+'\n照片已缩放与裁切显示。许可：'+p.license,confirmText:'复制来源',cancelText:'关闭',success:r=>{if(r.confirm)wx.setClipboardData({data:p.source});}});},
   openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},

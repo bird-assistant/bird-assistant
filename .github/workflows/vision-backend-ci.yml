@@ -38,6 +38,8 @@ jobs:
           python scripts/lock_dependencies.py --profile dev --check
       - run: python -m pip install --no-deps --no-build-isolation -e '.[test]'
       - run: python -m pip check
+      - name: Verify companion artwork and unchanged existing pixels
+        run: python ../miniprogram/scripts/verify_appearance_art.py
       - run: ruff check src tests scripts
       - run: ruff format --check scripts tests/test_scripts.py
       - name: Install real media codecs for journal and forum regression checks

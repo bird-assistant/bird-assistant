@@ -18,3 +18,5 @@ page{background:var(--ui-background,#fafbf5)}.notebook{position:fixed;left:0;rig
 .notes-backup-entry{display:flex;align-items:center;width:100%;min-height:42px;padding:8px 10px;margin:0 0 10px;background:var(--ui-soft,#edf3e8);border-radius:12px;font-size:12px}.notes-backup-entry>text{flex:1;min-width:0;text-align:left;margin:0 10px}
 
 .notes-heading>view:first-child{flex:1;min-width:0}.notes-heading-actions{flex:none;min-width:0}.notes-heading .new-note{flex:0 0 82px;width:82px;min-width:0;padding:0 6px}.notes-heading .notes-trash-button{flex:0 0 32px;width:32px;min-width:32px;padding:0}
+
+.notes-appearance-entry{display:flex;justify-content:center;align-items:center;min-height:44px;box-sizing:border-box;margin:0 0 12px;padding:10px 14px;border:1px solid var(--ui-line,#dce5d7);border-radius:14px;background:var(--ui-surface,#fffef9);color:var(--ui-ink,#253c34);font-size:13px;line-height:1.7}.notes-appearance-entry::after{border:0}

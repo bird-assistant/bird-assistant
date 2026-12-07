@@ -1,3 +1,5 @@
+import {appearanceState} from './appearance';
+import {calendarPhotos} from './calendar-photo-catalog';
 import {businessOrigin} from './vision-network';
 import {nativeDeadline} from './native-deadline';
 import {calendarSpotlight} from './calendar-spotlight';
@@ -16,12 +18,12 @@ function checked(value:unknown):Photo[]{
 }
 /** An old backend, offline request or malformed catalogue leaves bundled art available. */
 export function refreshCalendarLibrary(){
- const current=businessOrigin();if(current!==origin){origin=current;photos=[];updated=0;pending=undefined;}
+ if(appearanceState().calendar!=='auto')return Promise.resolve();const current=businessOrigin();if(current!==origin){origin=current;photos=[];updated=0;pending=undefined;}
  if(pending)return pending;if(updated&&Date.now()-updated<5*60000)return Promise.resolve();
- const job=nativeDeadline<unknown>((resolve,reject)=>wx.request({url:current+root,method:'GET',timeout:7000,success:r=>r.statusCode===200?resolve(r.data):reject(new Error('calendar catalogue unavailable')),fail:reject}),8000,'日历影像库暂不可用。').then(value=>{if(origin===current)photos=checked(value);}).catch(()=>{}).finally(()=>{if(origin===current&&pending===job){updated=Date.now();pending=undefined;}});pending=job;return job;
+ const job=nativeDeadline<unknown>((resolve,reject)=>wx.request({url:current+root,method:'GET',timeout:7000,success:r=>r.statusCode===200?resolve(r.data):reject(new Error('calendar catalogue unavailable')),fail:reject}),8000,'日历影像库暂不可用。').then(value=>{if(origin===current&&appearanceState().calendar==='auto')photos=checked(value);}).catch(()=>{}).finally(()=>{if(origin===current&&pending===job){updated=appearanceState().calendar==='auto'?Date.now():0;pending=undefined;}});pending=job;return job;
 }
 export function librarySpotlight(month:string,offset=0){
- const eligible=photos.filter(item=>!item.months.length||item.months.includes(Number(month.slice(5,7))));
+ const look=appearanceState();if(look.calendar==='pinned'){const p=calendarPhotos.find(p=>p.id===look.photo);if(p)return {...p,title:calendarSpotlight(month).title,pinned:true};}if(look.calendar!=='auto')return calendarSpotlight(month,false,offset);const eligible=photos.filter(item=>!item.months.length||item.months.includes(Number(month.slice(5,7))));
  if(!eligible.length)return calendarSpotlight(month,false,offset);
  const seed=Number(month.slice(0,4))*12+Number(month.slice(5,7))-1,index=(seed+offset)%eligible.length,item=eligible[index];
  return {...item,image:businessOrigin()+item.image,title:calendarSpotlight(month).title};

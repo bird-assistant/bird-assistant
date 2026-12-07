@@ -66,6 +66,13 @@
       "pages": [
         "review/index"
       ]
+    },
+    {
+      "root": "personal",
+      "name": "personal-appearance",
+      "pages": [
+        "appearance/index"
+      ]
     }
   ],
   "window": {

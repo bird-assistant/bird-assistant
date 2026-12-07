@@ -27,6 +27,7 @@ from bird_audio.schemas import (
 from bird_audio.service import AnalysisReport, AudioAnalysisService
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
+from bird_common.evidence import bind_bytes, capabilities, validate_selection
 
 ANALYSIS_PATH = "/api/v1/audio/analyses"
 MULTIPART_OVERHEAD_BYTES = 64 * 1024
@@ -280,6 +281,16 @@ def build_analysis_response(
     )
 
 
+@router.get(ANALYSIS_PATH, tags=["audio"])
+def evidence_capabilities(
+    request: Request, response: Response, principal: Annotated[Principal, Depends(require_principal)]
+):
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    return capabilities(
+        principal.subject, "audio", request.app.state.settings.max_audio_bytes, _runtime_status(request).ready
+    )
+
+
 @router.post(
     ANALYSIS_PATH,
     response_model=AudioAnalysisResponse,
@@ -289,8 +300,11 @@ def build_analysis_response(
 )
 async def create_analysis(
     request: Request,
-    _: Annotated[Principal, Depends(require_principal)],
+    principal: Annotated[Principal, Depends(require_principal)],
     audio: Annotated[UploadFile, File(description="Recorded clip: MP3, WAV, AAC or M4A")],
+    response: Response,
+    source_sha256: Annotated[str | None, Form(max_length=64)] = None,
+    principal_sha256: Annotated[str | None, Form(max_length=64)] = None,
     top_k: Annotated[int | None, Form(ge=1, le=50, description="Candidate count")] = None,
     client_reference: Annotated[
         str | None, Form(max_length=128, description="Caller-side id echoed back")
@@ -298,6 +312,19 @@ async def create_analysis(
 ) -> AudioAnalysisResponse:
     settings: AudioSettings = request.app.state.settings
     service: AudioAnalysisService = request.app.state.service
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    # Legacy audio clients already send a reference; require the full binding only when opted in.
+    binding = (
+        validate_selection(principal.subject, client_reference, source_sha256, principal_sha256)
+        if source_sha256 is not None or principal_sha256 is not None
+        else None
+    )
+    if binding:
+        data = await audio.read(settings.max_audio_bytes + 1)
+        if len(data) > settings.max_audio_bytes:
+            raise ServiceError("AUDIO_TOO_LARGE", "audio exceeds upload limit", 413)
+        bind_bytes(binding, data)
+        await audio.seek(0)
     candidate_count = settings.candidate_count if top_k is None else top_k
     if candidate_count > settings.max_candidate_count:
         raise ServiceError(
@@ -312,4 +339,6 @@ async def create_analysis(
         client_reference=client_reference,
         is_cancelled=request.is_disconnected,
     )
-    return build_analysis_response(report, service, settings)
+    result = build_analysis_response(report, service, settings)
+    result.evidence = binding
+    return result

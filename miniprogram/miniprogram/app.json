@@ -59,6 +59,13 @@
       "pages": [
         "trip/index"
       ]
+    },
+    {
+      "root": "encounter",
+      "name": "encounter-evidence",
+      "pages": [
+        "review/index"
+      ]
     }
   ],
   "window": {

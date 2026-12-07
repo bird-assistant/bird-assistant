@@ -18,6 +18,7 @@ from bird_business.community import router as community_router
 from bird_business.community_store import CommunityStore
 from bird_business.config import BusinessSettings, get_settings
 from bird_business.db import ObservationStore
+from bird_business.encounters import router as encounters_router
 from bird_business.finder_cache import FinderResults
 from bird_business.finder_places import FinderPlaces
 from bird_business.finder_places import router as finder_places_router
@@ -116,6 +117,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(books_router)
     service.include_router(sync_router)
     service.include_router(media_studio_router)
+    service.include_router(encounters_router)
     service.include_router(book_web_router)
     install_book_web_headers(service)
     service.include_router(public_books_router)

@@ -340,5 +340,10 @@ async def create_analysis(
         is_cancelled=request.is_disconnected,
     )
     result = build_analysis_response(report, service, settings)
+    catalog = request.app.state.catalog_info
+    if catalog.get("available"):
+        result.model.details.update(
+            {"catalog_source": catalog["source"], "catalog_version": catalog["version"]}
+        )
     result.evidence = binding
     return result

@@ -56,6 +56,7 @@ bird_business = ["admin_web/*.html", "admin_web/*.css", "admin_web/*.js", "prese
 addopts = "-q --cov=bird_vision --cov=bird_business --cov=bird_common --cov-report=term-missing --cov-fail-under=80"
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 110

@@ -1,0 +1,368 @@
+{
+  "version": "0.4.86",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "basis": "compiled production source, real local HTTP/decoding and controlled inference; native and real-provider acceptance pending",
+  "clients": {
+    "private": 1448,
+    "team": 1450,
+    "failures": 0,
+    "skipped": 0
+  },
+  "nativeCompiler": {
+    "private": {
+      "WXML": 77,
+      "WXSS": 87
+    },
+    "team": {
+      "WXML": 69,
+      "WXSS": 79
+    }
+  },
+  "backend": {
+    "passed": 901,
+    "skipped": 57,
+    "coverage": 87.97,
+    "ruff": "passed",
+    "ruffFormat": "passed",
+    "strictDeprecations": "passed",
+    "localPython": "3.12",
+    "lockedCIPython": "3.14.4"
+  },
+  "http": {
+    "requestsPerVariant": 19,
+    "failures": 0,
+    "accounts": 2,
+    "services": [
+      "business",
+      "photo-gateway",
+      "vision",
+      "audio"
+    ],
+    "realDecoding": [
+      "JPEG",
+      "WAV via ffmpeg"
+    ],
+    "inference": "controlled fixture; no external providers",
+    "rawByteExact": true,
+    "differentCompressedPhotoSHA": true,
+    "oldSyncAndMediaContracts": "retained in CI; last verified .85 at 53/68 requests respectively"
+  },
+  "evaluation": {
+    "version": "0.4.86",
+    "basis": "14 controlled decision-policy cases; no live model or field recordings",
+    "cases": 14,
+    "expectedStatusChecks": 14,
+    "statusMismatches": 0,
+    "automaticConfirmations": 0,
+    "nativeScoresChecked": 14,
+    "nativeScoresChanged": 0,
+    "labelledSpeciesCases": 0,
+    "topSpeciesHits": null,
+    "topSpeciesHitRate": null,
+    "realModelAccuracy": "not measured",
+    "latencyThermalBattery": "requires device/provider measurements",
+    "confusion": {
+      "visual-agreement": {
+        "visual-agreement": 1
+      },
+      "cross-modal-overlap": {
+        "cross-modal-overlap": 1
+      },
+      "conflict": {
+        "conflict": 3
+      },
+      "no-evidence": {
+        "no-evidence": 3
+      },
+      "single-modality": {
+        "single-modality": 4
+      },
+      "needs-targets": {
+        "needs-targets": 1
+      },
+      "unlinked": {
+        "unlinked": 1
+      }
+    },
+    "results": [
+      {
+        "id": "agree-two-frames",
+        "status": "visual-agreement",
+        "expectedStatus": "visual-agreement",
+        "topSpecies": "passer",
+        "photos": 2,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": []
+      },
+      {
+        "id": "two-frames-plus-sound",
+        "status": "cross-modal-overlap",
+        "expectedStatus": "cross-modal-overlap",
+        "topSpecies": "passer",
+        "photos": 2,
+        "audio": 1,
+        "duplicates": 0,
+        "flags": []
+      },
+      {
+        "id": "different-visual-leaders",
+        "status": "conflict",
+        "expectedStatus": "conflict",
+        "topSpecies": "parus",
+        "photos": 2,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "visual_top_disagreement"
+        ]
+      },
+      {
+        "id": "unknown-stays-unknown",
+        "status": "no-evidence",
+        "expectedStatus": "no-evidence",
+        "topSpecies": null,
+        "photos": 1,
+        "audio": 1,
+        "duplicates": 0,
+        "flags": []
+      },
+      {
+        "id": "same-original-not-another-vote",
+        "status": "single-modality",
+        "expectedStatus": "single-modality",
+        "topSpecies": "passer",
+        "photos": 1,
+        "audio": 0,
+        "duplicates": 1,
+        "flags": [
+          "duplicate_sources"
+        ]
+      },
+      {
+        "id": "taxonomic-id-collision",
+        "status": "conflict",
+        "expectedStatus": "conflict",
+        "topSpecies": null,
+        "photos": 2,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "taxonomy_conflict",
+          "visual_top_disagreement"
+        ]
+      },
+      {
+        "id": "catalogue-version-difference",
+        "status": "conflict",
+        "expectedStatus": "conflict",
+        "topSpecies": "passer",
+        "photos": 2,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "catalogue_mismatch"
+        ]
+      },
+      {
+        "id": "multiple-birds-await-target",
+        "status": "needs-targets",
+        "expectedStatus": "needs-targets",
+        "topSpecies": "passer",
+        "photos": 2,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "target_selection_required"
+        ]
+      },
+      {
+        "id": "association-consent-missing",
+        "status": "unlinked",
+        "expectedStatus": "unlinked",
+        "topSpecies": null,
+        "photos": 2,
+        "audio": 1,
+        "duplicates": 0,
+        "flags": [
+          "audio_has_no_visual_overlap"
+        ]
+      },
+      {
+        "id": "wrong-account-has-no-evidence",
+        "status": "no-evidence",
+        "expectedStatus": "no-evidence",
+        "topSpecies": null,
+        "photos": 0,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "partial_or_unbound"
+        ]
+      },
+      {
+        "id": "sound-does-not-identify-visible-caller",
+        "status": "single-modality",
+        "expectedStatus": "single-modality",
+        "topSpecies": "passer",
+        "photos": 0,
+        "audio": 1,
+        "duplicates": 0,
+        "flags": []
+      },
+      {
+        "id": "one-modality-fails-independent-photo-survives",
+        "status": "single-modality",
+        "expectedStatus": "single-modality",
+        "topSpecies": "passer",
+        "photos": 1,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "partial_or_unbound"
+        ]
+      },
+      {
+        "id": "unmapped-result-not-guessed",
+        "status": "no-evidence",
+        "expectedStatus": "no-evidence",
+        "topSpecies": null,
+        "photos": 1,
+        "audio": 0,
+        "duplicates": 0,
+        "flags": [
+          "unmapped_taxa"
+        ]
+      },
+      {
+        "id": "replayed-analysis-not-new-frame",
+        "status": "single-modality",
+        "expectedStatus": "single-modality",
+        "topSpecies": "passer",
+        "photos": 1,
+        "audio": 0,
+        "duplicates": 1,
+        "flags": [
+          "duplicate_sources"
+        ]
+      }
+    ]
+  },
+  "visual": {
+    "private": {
+      "cases": 450,
+      "flags": 0,
+      "states": 25,
+      "profiles": 9,
+      "themes": 2
+    },
+    "team": {
+      "cases": 450,
+      "flags": 0,
+      "states": 25,
+      "profiles": 9,
+      "themes": 2
+    }
+  },
+  "packageGateBytes": 2097152,
+  "inventory": {
+    "private": {
+      "version": "0.4.86",
+      "routes": 44,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2085555
+        },
+        {
+          "name": "field",
+          "rawBytes": 2069970
+        },
+        {
+          "name": "typography",
+          "rawBytes": 1705826
+        },
+        {
+          "name": "typography-hand",
+          "rawBytes": 1767061
+        },
+        {
+          "name": "typography-brush",
+          "rawBytes": 1950977
+        },
+        {
+          "name": "journal",
+          "rawBytes": 796082
+        },
+        {
+          "name": "paper-art-a",
+          "rawBytes": 1233977
+        },
+        {
+          "name": "paper-art-b",
+          "rawBytes": 1534258
+        },
+        {
+          "name": "paper-art-c",
+          "rawBytes": 1229046
+        },
+        {
+          "name": "typography-running",
+          "rawBytes": 1413952
+        },
+        {
+          "name": "typography-cursive",
+          "rawBytes": 1443166
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 79008
+        }
+      ],
+      "nativeAcceptance": "pending"
+    },
+    "team": {
+      "version": "0.4.86",
+      "routes": 36,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2096326
+        },
+        {
+          "name": "field",
+          "rawBytes": 2069970
+        },
+        {
+          "name": "journal",
+          "rawBytes": 795728
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 79008
+        }
+      ],
+      "nativeAcceptance": "pending"
+    }
+  },
+  "proxySyntaxCheck": "Caddy/Nginx binaries unavailable locally; actual config validation/reload remains operator acceptance",
+  "nativeAndHosted": "not accepted or deployed",
+  "localUpdateRequested": false
+}

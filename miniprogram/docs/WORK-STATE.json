@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "updatedDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "currentVersion": "0.4.86",
+  "teamPR": "https://github.com/bird-assistant/bird-assistant/pull/57",
+  "carrier": "fix/client-delivery-0.4.82-20261207",
+  "alias": "fix/client-delivery-0.4.86-20261207",
+  "status": "本地自动验证已通过；正式源码发布／回读与当前头CI进行中",
+  "nextBatch": "E其余有明确需求和授权素材的产品工作，然后F联合真机检查",
+  "verification": "VERIFICATION-0.4.86.json",
+  "localUpdateRequested": false,
+  "nextTrackingId": "R813",
+  "open": [
+    "真实服务／模型／代理启用",
+    "真实设备与独立标注质量／延迟／耗电／发热",
+    "团队审核合并",
+    "体验Upload"
+  ]
+}

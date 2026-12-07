@@ -146,6 +146,7 @@ async def test_audio_binding_and_legacy_reference(audio_settings):
         assert r.status_code == 200, r.text
         assert r.json()["evidence"] == {"version": 1, **fields}
         assert r.json()["client_reference"] == fields["client_reference"]
+        assert r.json()["model"]["details"]["catalog_version"] == "v2026"
         r = await c.post(
             AUDIO, headers=headers, files=audio_file(), data={"client_reference": "legacy-" + "x" * 110}
         )

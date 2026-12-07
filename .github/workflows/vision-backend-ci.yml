@@ -5,11 +5,19 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/vision-backend-ci.yml"
+      - "miniprogram/miniprogram/personal/**"
+      - "miniprogram/miniprogram/assets/**"
+      - "miniprogram/scripts/verify_appearance_art.py"
+      - "miniprogram/docs/design/appearance-0.4.87/**"
   push:
     branches: [main]
     paths:
       - "backend/**"
       - ".github/workflows/vision-backend-ci.yml"
+      - "miniprogram/miniprogram/personal/**"
+      - "miniprogram/miniprogram/assets/**"
+      - "miniprogram/scripts/verify_appearance_art.py"
+      - "miniprogram/docs/design/appearance-0.4.87/**"
 
 permissions:
   contents: read

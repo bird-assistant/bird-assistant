@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "walkthrough-overlay": "/components/walkthrough-overlay/index"
   }
 }

@@ -22,7 +22,10 @@
         "cloud-vault/index",
         "daily-quiz/index",
         "capture-recovery/index",
-        "post-clip/index"
+        "post-clip/index",
+        "help/index",
+        "note-ai/index",
+        "media-studio/index"
       ]
     },
     {
@@ -37,7 +40,10 @@
         "network/index",
         "discussion/index",
         "library-backup/index",
-        "storage/index"
+        "storage/index",
+        "repair/index",
+        "web/index",
+        "sync/index"
       ]
     },
     {
@@ -52,6 +58,27 @@
       "name": "trip-consultation",
       "pages": [
         "trip/index"
+      ]
+    },
+    {
+      "root": "encounter",
+      "name": "encounter-evidence",
+      "pages": [
+        "review/index"
+      ]
+    },
+    {
+      "root": "personal",
+      "name": "personal-appearance",
+      "pages": [
+        "appearance/index"
+      ]
+    },
+    {
+      "root": "portable",
+      "name": "portable-originals",
+      "pages": [
+        "transfer/index"
       ]
     }
   ],

@@ -151,7 +151,7 @@ def join_or_leave(
                 (stamp, stamp, room, owner),
             )
         elif action == "disband" and group["owner"] == owner:
-            for table in ("chat_replies", "chat_reactions"):
+            for table in ("chat_replies", "chat_reactions", "message_attachments"):
                 db.execute(
                     f"DELETE FROM {table} WHERE message IN (SELECT id FROM group_messages WHERE room=?)",
                     (room,),

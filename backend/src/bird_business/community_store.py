@@ -228,11 +228,17 @@ class CommunityStore:
                     )
 
         from bird_business.book_storage import install as install_books
+        from bird_business.book_web_access import install as install_web
         from bird_business.growth_events import install
+        from bird_business.journal_sync_store import install as install_sync
+        from bird_business.media_studio_store import install as install_media
 
         with self.lock, self.db:
             install(self.db)
             install_books(self.db)
+            install_web(self.db)
+            install_sync(self.db)
+            install_media(self.db)
         self._growth_ready = True
 
     @contextmanager

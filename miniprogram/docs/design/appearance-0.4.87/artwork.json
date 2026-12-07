@@ -1,0 +1,27 @@
+{
+  "version": "0.4.87",
+  "tool": "built-in image generation",
+  "kind": "original generated companion illustrations; not species-identification evidence",
+  "transparency": true,
+  "preparation": "RGBA resized to160px inside176px transparent technical canvas; source artwork preserved unchanged",
+  "artwork": {
+    "kingfisher": {
+      "sha256": "f31ed4d8510cd50fec4169f5598ff0e330ed1d2fe6ff8d792d676201514a82f6",
+      "bytes": 24283,
+      "source": "exec-a367c392-6a78-4dc0-90a9-521e738933cc.png",
+      "sourceSha256": "daae027d10922b2e737ddaa0e5c2a32cdfaab6ef6b35cd1467ae1d4601bc1b05",
+      "runtimePath": "miniprogram/personal/assets/kingfisher.png"
+    },
+    "longtail": {
+      "sha256": "9e75b172c739e34b7424a3399c5fd9ed8c1545626ee2dc8400db8afa2150a2c6",
+      "bytes": 18563,
+      "source": "exec-c43cf988-8001-4fa6-830c-cd69fb5974e2.png",
+      "sourceSha256": "54eec87a07cb16cc6a509b156c659ed88182b1542843a2eb5bc7e5cc25f169ce",
+      "runtimePath": "miniprogram/personal/assets/longtail.png"
+    }
+  },
+  "reproductionBriefs": {
+    "kingfisher": "One complete compact LEFT-facing common kingfisher, refined naturalist watercolor and gouache for a botanical field journal. Turquoise and teal head and back, warm rust-orange breast, ivory throat, one dark eye, folded wings, short tail. Clear silhouette readable at 43px. Single subject fully within a square transparent canvas with at least 12% margin. Genuine alpha transparency. No perch, ground, shadow, scenery, text, frame, logo or watermark.",
+    "longtail": "One complete LEFT-facing long-tailed tit for the same botanical field-journal family. Rounded ivory-white body, charcoal wing and back, dusty blush flanks, small dark eye, delicate beak, long narrow tail extending diagonally toward the lower right and fully inside the frame. Refined watercolor and gouache, readable at 43px. Square canvas with at least 12% transparent margin. Genuine alpha transparency. No perch, ground, shadow, scenery, text, frame, logo or watermark."
+  }
+}

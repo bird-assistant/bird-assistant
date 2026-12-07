@@ -1,0 +1,111 @@
+{
+  "version": "0.4.84",
+  "engine": "Actual-source controlled projections; Controlled book metadata; production confirmation content. Native keyboard/media acceptance remains open.",
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    },
+    {
+      "id": "split-narrow",
+      "width": 280,
+      "height": 640,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "short-landscape",
+      "width": 640,
+      "height": 260,
+      "safeBottom": 12,
+      "statusBarHeight": 0
+    }
+  ],
+  "states": [
+    "syncPopulated",
+    "syncEmpty",
+    "syncLong",
+    "syncError",
+    "syncOldService",
+    "syncPendingUp",
+    "syncPendingDown",
+    "syncBusy",
+    "syncApplying",
+    "syncSuccess",
+    "syncPressed",
+    "syncUploadConsent",
+    "syncCopyConsent",
+    "syncUpdateConsent",
+    "syncForkConsent",
+    "syncEndConsent",
+    "syncRemoveConsent",
+    "syncDialogPressed",
+    "syncVersions",
+    "syncEditorEntry",
+    "helpSyncArticle",
+    "journalDeck",
+    "libraryTools",
+    "tourJournal",
+    "tourJournalTools",
+    "tourJournalReceived"
+  ],
+  "checked": 468,
+  "failed": 0,
+  "sourceFiles": {
+    "miniprogram/journal/sync/index.ts": "bb691f72ce76b1d6905e8ade7227dd812c27d1962e7fc86b026b098c9de4306d",
+    "miniprogram/journal/sync/index.wxml": "e1a6eccf60a4e6d3f93529f66cf2687194a95cee1bcfd1f797813517924041af",
+    "miniprogram/journal/sync/index.wxss": "d1356c657a1a16c45e22d2805d74ff4f31536ccbc2491773a89d52190297d5db",
+    "miniprogram/journal/services/editable-sync.ts": "87a878472bca990c7c05f06c81c37099cf3fe15650d31204235f9a8e70dab0fb",
+    "miniprogram/journal/services/sync-records.ts": "59096bf19c37e4894583e713759775c5585998f51e88023a39e00298b97d7d38",
+    "scripts/delivery-0484-fixtures.mjs": "b928e8c2d44fd896b25a872d049897a8bb8ab3dedae23cb700599ecb971ec26f",
+    "scripts/review-delivery-0484.mjs": "be950fdc7460f52b00ff8a18835cf99a1a48c7004fa1ec67a8eb5d0ae7082802"
+  },
+  "mainRawBytes": 2094831,
+  "journalRawBytes": 795728,
+  "packageLimitBytes": 2097152
+}

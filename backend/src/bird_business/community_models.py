@@ -63,6 +63,8 @@ class GalleryImage(Input):
 
 class Preview(Input):
     clip: Key | None = None
+    clips: list[Key] = Field(default_factory=list, max_length=3)
+    media_owner: str | None = Field(default=None, pattern=r"^bird_[a-f0-9]{32}$")
     clip_consent: bool = False
     book: Key | None = None
     location_precision: Literal["approximate", "selected"] = "approximate"
@@ -90,6 +92,7 @@ class Preview(Input):
             or self.external
             or self.gallery
             or self.clip
+            or self.clips
             or self.media
             or self.share_photo
             or self.identification_help
@@ -97,7 +100,11 @@ class Preview(Input):
             raise ValueError(
                 "whole book requires an attributed standalone discussion without photo attachments"
             )
-        if self.clip and (
+        if self.clip and self.clips or len(set(self.clips)) != len(self.clips):
+            raise ValueError("clip selections must be distinct and use one contract")
+        if self.clips and (not self.media_owner or len(self.clips) + len(self.gallery) > 3):
+            raise ValueError("multi-clip media must bind the displayed owner")
+        if (self.clip or self.clips) and (
             not self.clip_consent
             or self.channels != {"post"}
             or self.media
@@ -131,6 +138,9 @@ class Submit(Input):
 
 class Reply(Input):
     identification_vote: bool = False
+    clips: list[Key] = Field(default_factory=list, max_length=3)
+    clip_consent: bool = False
+    media_owner: str | None = Field(default=None, pattern=r"^bird_[a-f0-9]{32}$")
     body: str = Field(default="", max_length=2000)
     media: list[Key] = Field(default_factory=list, max_length=3)
     reference: Key
@@ -139,8 +149,15 @@ class Reply(Input):
 
     @model_validator(mode="after")
     def require_reply_content(self):
-        if not self.body.strip() and not self.media:
+        if not self.body.strip() and not self.media and not self.clips:
             raise ValueError("reply needs text or photos")
+        if self.clips and (
+            not self.clip_consent
+            or not self.media_owner
+            or len(set(self.clips)) != len(self.clips)
+            or len(self.media) + len(self.clips) > 3
+        ):
+            raise ValueError("consented reply media must bind one owner and at most three items")
         if len(set(self.media)) != len(self.media):
             raise ValueError("reply photos must be distinct")
         return self
@@ -168,11 +185,31 @@ class LocationCard(Input):
     longitude: float = Field(ge=-180, le=180)
 
 
+class MediaItem(Input):
+    kind: Literal["photo", "audio", "video"]
+    id: Key
+
+
+class MediaCard(Input):
+    kind: Literal["media"]
+    owner: str = Field(pattern=r"^bird_[a-f0-9]{32}$")
+    items: list[MediaItem] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def distinct_items(self):
+        if len({item.id for item in self.items}) != len(self.items):
+            raise ValueError("media items must be distinct")
+        return self
+
+
 class Message(Input):
     body: Text
     reference: Key
     card: (
-        Annotated[JournalCard | ReferenceCard | LocationCard | BookCard, Field(discriminator="kind")] | None
+        Annotated[
+            JournalCard | ReferenceCard | LocationCard | BookCard | MediaCard, Field(discriminator="kind")
+        ]
+        | None
     ) = None
     replyTo: Key | None = None
 

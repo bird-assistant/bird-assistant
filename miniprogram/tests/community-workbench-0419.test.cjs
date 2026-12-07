@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const notes=require('../.test-build/services/field-notes.js');
 const social=require('../.test-build/services/social-local.js');
-const shelf=require('../.test-build/services/guide-shelf.js');
+const shelf=require('../.test-build/field/services/guide-shelf.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function storage(extra={}){const values=new Map();let writes=0;global.wx={getStorageSync:k=>structuredClone(values.get(k)??''),setStorageSync:(k,v)=>{writes++;values.set(k,structuredClone(v));},...extra};return {values,writes:()=>writes};}
 const input=(title,body='A real observation')=>({title,body,tags:['湖边'],observationId:'obs_local',pinned:false});

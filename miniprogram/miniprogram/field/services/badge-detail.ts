@@ -1,10 +1,10 @@
-import {layout} from './layout';
-import {getCanvas,exportCanvas,loadCanvasImage} from './canvas';
-import {beijingDateTime} from './observation-context';
-import {queueTextForward} from './note-sharing';
-import {sessionRevision,setCompose} from './community';
-import {navigate} from './navigation';
-import {nativeDeadline} from './native-deadline';
+import {layout} from '../../services/layout';
+import {getCanvas,exportCanvas,loadCanvasImage} from '../../services/canvas';
+import {beijingDateTime} from '../../services/observation-context';
+import {queueTextForward} from '../../services/note-sharing';
+import {sessionRevision,setCompose} from '../../services/community';
+import {navigate} from '../../services/navigation';
+import {nativeDeadline} from '../../services/native-deadline';
 
 const RULES:Record<string,string>={'初次记录':'保存第一条私人观察。','五步足迹':'累计保留五条私人观察。','观鸟笔记家':'累计保留十条私人观察。','社区贡献者':'至少一份公开贡献通过审核。','热心鸟友':'累计三条回复通过审核。','收藏家':'保留三条社区收藏。','三类辨识':'私人观察中累计记录三种鸟。','社区分享者':'至少一条讨论或回复通过审核。','地图引路人':'至少一条地图鸟讯通过审核。','庭院常青':'成长等级达到 Lv.4。','每日一问':'完成一天的每日问答。','三日不辍':'累计完成三天每日问答；当前不要求连续。','识鸟小达人':'累计答对五天的每日问答。'};
 export type BadgeDetail={name:string;art:string;earned:boolean;pinned:boolean;current:number;goal:number;percent:number;rule:string;earnedLabel:string};

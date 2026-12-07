@@ -1,0 +1,10 @@
+{
+  "version": "0.4.85",
+  "basis": "actual production controllers/templates, controlled fixtures; native rendering pending",
+  "profiles": 9,
+  "states": 27,
+  "cases": 486,
+  "flags": [],
+  "variant": "team",
+  "screenshotsPublished": "selected review boards; raw projections are reproducible with committed scripts"
+}

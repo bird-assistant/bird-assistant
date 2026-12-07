@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -55,6 +57,7 @@ class BusinessSettings(BaseSettings):
         default="qwen3-asr-flash", pattern=r"^(?:|qwen3-asr-flash(?:-\d{4}-\d{2}-\d{2})?)$"
     )
     qwen_asr_daily_requests: int = Field(default=60, ge=1, le=1000)
+    journal_web_origin: str = ""
     journal_movie_enabled: bool = False
     post_clips_enabled: bool = False
     post_clips_ffmpeg: str = ""
@@ -83,6 +86,28 @@ class BusinessSettings(BaseSettings):
             self.qwen_base_url = (
                 f"https://{self.trip_workspace}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
             )
+        if self.journal_web_origin:
+            parsed = urlsplit(self.journal_web_origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.hostname
+                or not re.fullmatch(r"[A-Za-z0-9.-]+", parsed.hostname)
+                or parsed.port is not None
+                and parsed.port < 1
+                or parsed.username
+                or parsed.password
+                or parsed.path not in {"", "/"}
+                or parsed.query
+                or parsed.fragment
+                or self.environment == "production"
+                and parsed.scheme != "https"
+            ):
+                raise ValueError("journal_web_origin must be an absolute origin; production requires HTTPS")
+            port = parsed.port
+            suffix = (
+                "" if port is None or (parsed.scheme, port) in {("https", 443), ("http", 80)} else f":{port}"
+            )
+            self.journal_web_origin = f"{parsed.scheme}://{parsed.hostname.lower()}{suffix}"
         if self.default_page_size > self.max_page_size:
             raise ValueError("default_page_size cannot exceed max_page_size")
         if self.environment == "production":

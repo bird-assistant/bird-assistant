@@ -8,7 +8,7 @@ import {readIdentity} from '../../services/birder-identity';
 import {choosePhoto} from '../../services/media';
 import {layout} from '../../services/layout';
 import {messageClock} from '../../services/personal-layout';
-import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../../services/messaging-layout';
+import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../services/messaging-layout';
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto,chatThumbnail, uploadPhoto, Point} from '../../services/community';
 import {chatReactions,ChatReaction,ChatQuote,QuoteDraft,reactionRows,forwardLabel,forwardIcon,messagePopover} from '../services/chat-ui';
 import type {ObservationPhoto} from '../../services/observation-photo';
@@ -26,8 +26,8 @@ type Tap = WechatMiniprogram.TouchEvent;
 type Input = WechatMiniprogram.CustomEvent<{value:string}>;
 type Card = {id:string; nickname:string; handle:string; birdNumber?:string; avatar:string; bio:string};
 type Friend = Card & {relationship:string};
-type CardKind='observation'|'journal'|'location'|'post'|'publication'|'book';
-const cardLabels={book:'整本手帐',observation:'私人观察',journal:'手帐',location:'地图位置',post:'讨论帖',publication:'公开内容'};
+type CardKind='media'|'observation'|'journal'|'location'|'post'|'publication'|'book';
+const cardLabels={media:'媒体附件',book:'整本手帐',observation:'私人观察',journal:'手帐',location:'地图位置',post:'讨论帖',publication:'公开内容'};
 type DraftCard={kind:CardKind;id?:string;media?:string;title?:string;latitude?:number;longitude?:number};
 type SharedCard=DraftCard & {title:string;note?:string;date?:string;hasPhoto?:boolean;available?:boolean;contentType?:string;canForward?:boolean};
 type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;avatar?:string;system?:string;card?:SharedCard;reply?:ChatQuote;reactions?:ChatReaction[]};
@@ -433,6 +433,8 @@ Page({
     finally{this._requestingConsent=false;}
   },
   viewConversation(){if(this.data.screen==='chat')hub('member',this.data.id);else this.openSettings();},
+  composeMedia(){if(!this.data.threadView||this.data.working)return;this.saveDraft();wx.navigateTo({url:'/field/media-studio/index?kind='+this.data.screen+'&target='+encodeURIComponent(this.data.id)});},
+  sentMedia(){wx.navigateTo({url:'/field/media-studio/index?screen=sent'});},
   tools(){this.closeSpeech();this.setData({cardTools:!this.data.cardTools,pickKind:'',choices:[]});this.fitComposer();},
   stageCard(card:DraftCard|null,title=''){
     this._reference='';this.setData({pendingCard:card,pendingTitle:title,cardTools:false,pickKind:'',choices:[],moreChoices:false});
@@ -493,6 +495,7 @@ Page({
   async openCard(event:Tap){
     const line=this.data.lines.find(row=>row.id===event.currentTarget.dataset.id),card=line?.card;
     if(!line||!card)return;
+    if(card.kind==='media'){if(card.available!==false)wx.navigateTo({url:'/field/media-studio/index?message='+encodeURIComponent(line.id)});return;}
     if(card.kind==='book'){if(card.available!==false&&card.id)wx.navigateTo({url:'/journal/received/index?remote='+encoded(card.id)});else this.setData({error:'这份共享手帐已不可访问。'});return;}
     if(card.kind==='journal'){wx.navigateTo({url:'/journal/shared/index?message='+encodeURIComponent(line.id)+'&title='+encodeURIComponent(card.title||'鸟友手帐')});return;}
     if(card.kind==='publication'&&card.contentType==='journal'&&card.id&&card.available!==false){wx.navigateTo({url:'/journal/shared/index?publication='+encodeURIComponent(card.id)});return;}

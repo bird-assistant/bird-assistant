@@ -1,6 +1,6 @@
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {callPrivateVault,cloudVaultReady,mergeCloudPlaces,VaultCopy} from '../../services/cloud-vault';
+import {callPrivateVault,cloudVaultReady,mergeCloudPlaces,VaultCopy} from '../services/cloud-vault';
 import {readSavedPlaces} from '../../services/saved-places';
 import {uid} from '../../services/journal-model';
 import {beijingDateTime} from '../../services/observation-context';

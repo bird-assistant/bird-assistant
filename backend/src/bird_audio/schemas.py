@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from bird_common.evidence import EvidenceBinding
+
 
 class ErrorBody(BaseModel):
     code: str
@@ -105,6 +107,7 @@ class AudioDiagnosticsResponse(BaseModel):
 
 
 class AudioAnalysisResponse(BaseModel):
+    evidence: EvidenceBinding | None = None
     analysis_id: str
     state: Literal["candidate", "unknown"]
     candidates: list[AudioCandidateResponse] = Field(default_factory=list)

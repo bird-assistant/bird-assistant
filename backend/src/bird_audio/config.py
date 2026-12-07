@@ -65,6 +65,7 @@ class AudioSettings(BaseSettings):
     min_margin: float = Field(default=0.0, ge=0.0, le=1.0)
     include_diagnostics: bool = True
 
+    mobile_signing_key: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     api_keys: str = ""
     allow_anonymous: bool = True
     cors_origins: str = ""

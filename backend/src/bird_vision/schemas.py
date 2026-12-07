@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from bird_common.evidence import EvidenceBinding
+
 
 class ErrorBody(BaseModel):
     code: str
@@ -313,6 +315,7 @@ class PhotoTimingResponse(BaseModel):
 
 
 class PhotoAnalysisResponse(BaseModel):
+    evidence: EvidenceBinding | None = None
     analysis_id: str
     state: Literal["candidate", "unknown"]
     candidates: list[PhotoCandidateResponse] = Field(default_factory=list)

@@ -1,0 +1,72 @@
+{
+  "version": "0.4.88",
+  "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+  "results": [
+    {
+      "scope": "studio",
+      "realOriginals": 3,
+      "bytes": 91867,
+      "metadataSHA256": "790ac45af5a6352035420f8fbe7d51e3b0662749faa0350aca41851d62bacf6e",
+      "byteExact": true,
+      "independentMediaDecode": true,
+      "independentExtraction": true,
+      "existingOutputPreserved": true,
+      "rejectedBeforeExtraction": true,
+      "corruptionsRejected": 4,
+      "files": [
+        {
+          "kind": "photo",
+          "bytes": 677,
+          "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+          "file": "001-photo.jpg"
+        },
+        {
+          "kind": "audio",
+          "bytes": 88278,
+          "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+          "file": "002-audio.wav"
+        },
+        {
+          "kind": "video",
+          "bytes": 1849,
+          "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+          "file": "003-video.mp4"
+        }
+      ],
+      "networkCalls": 0
+    },
+    {
+      "scope": "encounter",
+      "realOriginals": 2,
+      "bytes": 90899,
+      "metadataSHA256": "a5c5d004c3aac52acf1b0323bba59dc7c98e8be5787ca20818a4871231daccbf",
+      "byteExact": true,
+      "independentMediaDecode": true,
+      "independentExtraction": true,
+      "existingOutputPreserved": true,
+      "rejectedBeforeExtraction": true,
+      "corruptionsRejected": 4,
+      "files": [
+        {
+          "kind": "photo",
+          "bytes": 677,
+          "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+          "file": "001-photo.jpg"
+        },
+        {
+          "kind": "audio",
+          "bytes": 88278,
+          "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+          "file": "002-audio.wav"
+        }
+      ],
+      "networkCalls": 0,
+      "existingEncounterDraftPreserved": true
+    }
+  ],
+  "originals": 5,
+  "corruptionCases": 8,
+  "failed": 0,
+  "externalProviders": false,
+  "nativeAcceptance": "pending"
+}

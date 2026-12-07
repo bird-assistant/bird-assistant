@@ -5,11 +5,25 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/vision-backend-ci.yml"
+      - "miniprogram/miniprogram/personal/**"
+      - "miniprogram/miniprogram/assets/**"
+      - "miniprogram/scripts/verify_appearance_art.py"
+      - "miniprogram/miniprogram/portable/**"
+      - "miniprogram/scripts/check_originals_bundle.py"
+      - "miniprogram/scripts/check-originals-roundtrip.mjs"
+      - "miniprogram/docs/design/appearance-0.4.87/**"
   push:
     branches: [main]
     paths:
       - "backend/**"
       - ".github/workflows/vision-backend-ci.yml"
+      - "miniprogram/miniprogram/personal/**"
+      - "miniprogram/miniprogram/assets/**"
+      - "miniprogram/scripts/verify_appearance_art.py"
+      - "miniprogram/miniprogram/portable/**"
+      - "miniprogram/scripts/check_originals_bundle.py"
+      - "miniprogram/scripts/check-originals-roundtrip.mjs"
+      - "miniprogram/docs/design/appearance-0.4.87/**"
 
 permissions:
   contents: read
@@ -38,6 +52,11 @@ jobs:
           python scripts/lock_dependencies.py --profile dev --check
       - run: python -m pip install --no-deps --no-build-isolation -e '.[test]'
       - run: python -m pip check
+      - name: Verify companion artwork and unchanged existing pixels
+        run: |
+          python ../miniprogram/scripts/verify_appearance_art.py
+          ruff check --config pyproject.toml ../miniprogram/scripts/check_originals_bundle.py
+          ruff format --check --config pyproject.toml ../miniprogram/scripts/check_originals_bundle.py
       - run: ruff check src tests scripts
       - run: ruff format --check scripts tests/test_scripts.py
       - name: Install real media codecs for journal and forum regression checks
@@ -47,6 +66,17 @@ jobs:
           ffmpeg -version
           ffprobe -version
       - run: pytest -W error::DeprecationWarning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify real editable-original client and HTTP backend together
+        run: |
+          npm --prefix ../miniprogram ci --ignore-scripts
+          node ../miniprogram/scripts/sync-http-contract.mjs
+          node ../miniprogram/scripts/media-studio-http.mjs
+          node ../miniprogram/scripts/encounter-http.mjs
+          node ../miniprogram/scripts/evaluate-encounters.mjs
+          node ../miniprogram/scripts/check-originals-roundtrip.mjs
       - name: Check CPU smoke and strict GPU refusal
         run: |
           python scripts/check_runtime.py --iterations 2 --warmup 1 --batch-sizes 1 8 --output smoke.json

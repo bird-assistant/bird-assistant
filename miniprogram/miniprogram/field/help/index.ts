@@ -1,0 +1,23 @@
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
+import {layout} from '../../services/layout';
+import {showAppModal} from '../../services/app-dialogs';
+import {flushFloatingNote,expandFloatingNote} from '../../services/floating-note';
+import {TOURS,TourId,startWalkthrough,stopWalkthrough,walkthroughProgress} from '../../services/walkthrough';
+import {USAGE_GUIDE,GUIDE_CATEGORIES,guideSearch,guideArticle,allowedGuideAction,GuideArticle} from '../services/usage-guide';
+Page({
+ data:{...themeData(),height:600,keyboardOpen:false,query:'',category:'全部',categories:GUIDE_CATEGORIES,rows:USAGE_GUIDE,article:null as GuideArticle|null,error:'',busy:false,completed:[] as TourId[],tourRows:[] as Array<{id:TourId;name:string;done:boolean;icon:string}>,scroll:0},
+ _keyboardHeight:0,_keyboard:null as ((event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void)|null,_visible:false,_run:0,_listScroll:0,
+ onLoad(options:Record<string,string|undefined>={}){this._keyboard=event=>{if(!this._visible)return;this._keyboardHeight=Math.max(0,event.height);this.setData({keyboardOpen:event.height>0});this.resize();};wx.onKeyboardHeightChange?.(this._keyboard);this.resize();if(options.topic)this.setData({article:guideArticle(options.topic)});},
+ onShow(){this._visible=true;bindTheme(this,true);this.progress();},onHide(){this._visible=false;this._keyboardHeight=0;this.setData({keyboardOpen:false});this._run++;this.setData({busy:false});},onUnload(){this._visible=false;this._run++;wx.offKeyboardHeightChange?.(this._keyboard!);unbindTheme(this);},onResize(){this.resize();},
+ resize(){const w=wx.getWindowInfo();this.setData({height:Math.max(0,layout(true).height-Math.max(this._keyboardHeight,Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight))))});},
+ progress(){let completed:TourId[]=[];try{completed=walkthroughProgress();this.setData({error:''});}catch(error){this.setData({error:error instanceof Error?error.message:'导览记录暂不可读。'});}this.setData({completed,tourRows:(Object.keys(TOURS) as TourId[]).map(id=>({id,name:TOURS[id].name,done:completed.includes(id),icon:{home:'location',journal:'pen',community:'chat',profile:'people'}[id]}))});},
+ search(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({query:event.detail.value,scroll:0});this.filter();},
+ clear(){this.setData({query:'',category:'全部',scroll:0});this.filter();},
+ category(event:WechatMiniprogram.TouchEvent){const category=String(event.currentTarget.dataset.name);if(!GUIDE_CATEGORIES.includes(category))return;this.setData({category,scroll:0});this.filter();},
+ filter(){this.setData({rows:guideSearch(this.data.query,this.data.category)});},
+ scrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){if(!this.data.article)this._listScroll=event.detail.scrollTop;},
+ open(event:WechatMiniprogram.TouchEvent){const article=guideArticle(String(event.currentTarget.dataset.id));if(article)this.setData({article,scroll:0,error:''});},
+ async action(event:WechatMiniprogram.TouchEvent){const action=this.data.article?.actions[Number(event.currentTarget.dataset.index)];if(!action||!allowedGuideAction(action)||this.data.busy)return;this.setData({busy:true,error:''});const run=++this._run;try{await new Promise<void>((resolve,reject)=>{const options={url:action.url,success:()=>resolve(),fail:reject};if(action.tab)wx.switchTab(options);else wx.navigateTo(options);});}catch{if(this._visible&&run===this._run)this.setData({error:'页面暂未打开，可以从底部栏目或「我的」进入，当前指南仍保留。'});}finally{if(this._visible&&run===this._run)this.setData({busy:false});}},
+ async tour(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id||this.data.article?.tour||'') as TourId;if(!Object.prototype.hasOwnProperty.call(TOURS,id)||this.data.busy)return;const run=++this._run;let session=0;this.setData({busy:true,error:''});try{const answer=await showAppModal({title:'开始「'+TOURS[id].name+'」导览？',content:'将打开实际页面，依次高亮控件并说明用途。可随时结束或重看，不会自动识别、定位、发布、发送或生成 AI 内容。',confirmText:'开始导览'});if(!answer.confirm||!this._visible||run!==this._run)return;if(!flushFloatingNote())throw Error('浮窗文字尚未保存，请先回笔记重试。');expandFloatingNote(false);session=startWalkthrough(id);await new Promise<void>((resolve,reject)=>wx.switchTab({url:'/'+TOURS[id].route,success:()=>resolve(),fail:reject}));}catch(error){if(session)stopWalkthrough(session);if(this._visible&&run===this._run)this.setData({error:error instanceof Error?error.message:'导览页面暂未打开，请重试。'});}finally{if(this._visible&&run===this._run)this.setData({busy:false});}},
+ back(){if(this.data.busy)return;if(this.data.article){this.setData({article:null,scroll:this._listScroll,error:''});return;}wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});}
+});

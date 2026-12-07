@@ -13,9 +13,9 @@ from bird_business.config import BusinessSettings
 ROOT = "http://127.0.0.1:8200/api/v1/community/book-publications"
 
 
-def fetch(path, headers, body=None):
+def fetch(path, headers, body=None, root=ROOT):
     data = json.dumps(body).encode() if body is not None else None
-    with request.urlopen(request.Request(ROOT + path, headers=headers, data=data), timeout=15) as response:
+    with request.urlopen(request.Request(root + path, headers=headers, data=data), timeout=15) as response:
         raw = response.read(400000)
         if len(raw) >= 400000:
             raise ValueError("review response too large")
@@ -45,6 +45,12 @@ def main():
     parser = argparse.ArgumentParser(description="整本手帐公开审核，仅供服务器管理员使用")
     parser.add_argument("operation", choices=["list", "download", "approve", "reject"])
     parser.add_argument("book", nargs="?")
+    parser.add_argument(
+        "--audience",
+        choices=["community", "web"],
+        default="community",
+        help="web 为独立的匿名网页审核，不能复用社区公开同意",
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--revision")
     parser.add_argument("--sha256")
@@ -61,9 +67,16 @@ def main():
         "Authorization": "Bearer " + next(iter(settings.api_key_set)),
         "Content-Type": "application/json",
     }
+    web = args.audience == "web"
+    root = "http://127.0.0.1:8200/api/v1/community/books" if web else ROOT
+    suffix = "/web-review" if web else "/review"
+
+    def get(path):
+        return fetch(path, headers, root=root)
+
     if args.operation in {"approve", "reject"}:
         result = fetch(
-            "/" + args.book + "/review",
+            "/" + args.book + suffix,
             headers,
             {
                 "status": "approved" if args.operation == "approve" else "rejected",
@@ -71,18 +84,24 @@ def main():
                 "sha256": args.sha256,
                 "reason": args.reason,
             },
+            root=root,
         )
     else:
-        result = fetch("/moderation/queue", headers)
+        result = get("/web/moderation/queue" if web else "/moderation/queue")
         if args.operation == "download":
-            candidates = result["items"] + [r["book"] for r in result["reports"]]
-            meta = next((r for r in candidates if r["id"] == args.book), None)
+            if web:
+                meta = get("/" + args.book + "/web-review")
+            else:
+                candidates = result["items"] + [r["book"] for r in result["reports"]]
+                meta = next((r for r in candidates if r["id"] == args.book), None)
             if meta is None:
                 raise ValueError("此版本已不在待审或举报列表，请重新读取")
-            download(meta, args.output, lambda path: fetch(path, headers))
+            download(
+                meta, args.output, lambda path: get(path.replace("/review/", "/web-review/") if web else path)
+            )
             result = {
                 "id": meta["id"],
-                "revision": meta["publication"]["revision"],
+                "revision": meta["webPublication" if web else "publication"]["revision"],
                 "sha256": meta["sha256"],
                 "saved": str(args.output),
                 "next": "在整本文件阅读器中检查全部页面和媒体后，再明确批准或拒绝。",

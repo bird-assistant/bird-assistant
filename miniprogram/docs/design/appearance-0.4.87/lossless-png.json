@@ -1,0 +1,294 @@
+{
+  "version": "0.4.87",
+  "basis": "Pillow PNG lossless recompression; before and after decoded RGBA identical; metadata-bearing files skipped",
+  "files": [
+    {
+      "path": "miniprogram/assets/sharing-cloud.png",
+      "before": 12355,
+      "after": 12213,
+      "shaBefore": "bfa13c91783e4353a47997ad5336765b3520471f651ee3d31779d3ae4de2de36",
+      "shaAfter": "6617e120721b1ff70ee1c143b9a569d8b7550d8b401561b533c1c4a8b2b32903",
+      "decodedRGBA": "14804ad8d983a680235540d40c6aaf767c7b8d42a0da4dda86182dfc85654cdb",
+      "size": [
+        480,
+        272
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/collection-filled.png",
+      "before": 617,
+      "after": 507,
+      "shaBefore": "e28e50d315252597f74509822b79eda0dbbbe2d1bdc6c8712f59f36b81229b2a",
+      "shaAfter": "201f8fbd85ed4c0aef7a0f95396f073bffd47886ed1923d110ec1ed13fa7ba13",
+      "decodedRGBA": "759a0d31ef3b97f70ae84d680535d4edc7c8b139b280a8a4731057c52b1b01f5",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/pen.png",
+      "before": 3440,
+      "after": 2754,
+      "shaBefore": "110f46e591f79164ae818e98aebeb5152c31f7765a9d3e95ef6148a44734864c",
+      "shaAfter": "78da523bf6ffb48568dfeca2b294ff2d133b69c3dd914899126fe4cc63f6adbf",
+      "decodedRGBA": "0e6c4808c23f439a458ebb2032998f7d8855f35878c4b56107d2c53040df4a6c",
+      "size": [
+        90,
+        90
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/share.png",
+      "before": 1327,
+      "after": 1159,
+      "shaBefore": "00079068662365a5a286259df40619486fc9f314e8759687eb923125e68ad65e",
+      "shaAfter": "3a4d3d666781badb02a4e791092979319153927944fe8aa0b53726a05b042763",
+      "decodedRGBA": "b4da8a58618a1902bdc6c157b2641e8a8b6d5b89a39a4ebcb9a35ce64881e6ef",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/map-bookmark-gold.png",
+      "before": 2044,
+      "after": 1900,
+      "shaBefore": "02a8b6872218bfdc0e5c90943fe8f0a75eced088bc3731cb2318d65ae34e53b8",
+      "shaAfter": "168aeeffa9d28debe3b462c63e19000c97cf153b74e4d1262417f22cf2f8e18d",
+      "decodedRGBA": "fbd21b918bdc82f3201b843f2d54d0e7022b5a1585e5ed0b6becfed710352719",
+      "size": [
+        104,
+        128
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/map-bookmark.png",
+      "before": 2141,
+      "after": 2004,
+      "shaBefore": "5a361bc4db1ab75a0305d6d4ebcdf1cc8c9a711a8369ab452e641decbdfff2f8",
+      "shaAfter": "532e373a95c9b3c891f67d30a378ef2aa4627c487ddcf14080d9ea39ed3a240a",
+      "decodedRGBA": "3dd0497782a2f5bd884d540ea71314be4c7977ee37eed082657f268531f6135d",
+      "size": [
+        96,
+        112
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/map-bookmark-badge.png",
+      "before": 2374,
+      "after": 2239,
+      "shaBefore": "88f1ec99bed5db7fd71a000e4e7d33d989a6df4d20f36e904de1b631fe0f19d7",
+      "shaAfter": "fa2fede64cf54ec816ed09c235df0f85692fa459c4fa8b9db699604ad83dd6d5",
+      "decodedRGBA": "c9a5b47286cbdcad161d821ba107176c18ec15a15ad6038315732e6869faf9c4",
+      "size": [
+        128,
+        160
+      ]
+    },
+    {
+      "path": "miniprogram/assets/icons/heart-filled.png",
+      "before": 2100,
+      "after": 1917,
+      "shaBefore": "957d17058aeaa45a8430cc2720761cf4d2fbdbbe75a14f40be297bf2277bc7e3",
+      "shaAfter": "6828ccbc465767ca632bbc4f184ad19be789c7deb7411b851d59a8732d943699",
+      "decodedRGBA": "eb4a5782e07a674e1974461c4425373eb6b5ff4f18031fce365d8f8d6380ea9f",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/sun.png",
+      "before": 6530,
+      "after": 6100,
+      "shaBefore": "324ac8b40b698836eb23c692a452c5c4f484f3f9b168e5650bc6f51298402edd",
+      "shaAfter": "7b2ce6632b65715d6f534bd2a7acb101a1d4e86adeb5ea2bfdf6d62e22c51481",
+      "decodedRGBA": "260629d525f551e991ab3508979929ddbc35f13a79b9037501761a617273de0f",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/stamp.png",
+      "before": 12752,
+      "after": 12137,
+      "shaBefore": "f351048ef0d3d56a077421e8bd96be9fc3322bf8a856f1206a4e9c55750aa539",
+      "shaAfter": "8d27ace7aa5735dd25d652c61256d96641f17b885d15241f9a97368205f4f398",
+      "decodedRGBA": "7a17202fbf84f73aef2674878cc49bde46fc82571827cf29335006cbaf8c0842",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/blossom.png",
+      "before": 11405,
+      "after": 10812,
+      "shaBefore": "695c6b272bd55af75d18445ab9ccdee375dad499a1ef1689b2649d52fd503b41",
+      "shaAfter": "64ae2ba8036fd401001c3740a84ca0faa9f546481704c1021737cc13760ea7d7",
+      "decodedRGBA": "acad0d3c2f34c2ae3839c58a8a1f9cc9abbdbfbecb68679bb4ebfa7ccee30d51",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/frame.png",
+      "before": 2595,
+      "after": 2244,
+      "shaBefore": "eae47ed72de91c786f78a82954416b7b85cb905059ec6c154f498d6c5cc4437b",
+      "shaAfter": "e6a3ff0b1a88db3455ad6df1858f8d7d455d74dd2ed766daee9a6f678de961d1",
+      "decodedRGBA": "a71067083a61be91c828ed4746d9404b4ff88acde072807013a2882f26e682f1",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/postmark.png",
+      "before": 13634,
+      "after": 13161,
+      "shaBefore": "73cd483cf7cc57266f441aecf192f39da478aa7af80f6aac780bbd009cbb4283",
+      "shaAfter": "e9b476644ff70b03ac3be4067ee6c8f58fe5cb230ba5b5b6875fcbb5f15c96a5",
+      "decodedRGBA": "f95c07e8ed5c7aed94601de0bce62df267903723e0b0a1b4e97319e94cccb057",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/butterfly.png",
+      "before": 12230,
+      "after": 11575,
+      "shaBefore": "62bd34b885d101b2c3b4a438e411ce613f6b71718550314d16594955397c4caf",
+      "shaAfter": "805c32ea6bfe328db8f313c4056ba38ba169e1d1320535bd7037d1f2e5dc616b",
+      "decodedRGBA": "2f4b0b3c704e16c5117fa6e2d53579bafa26078468f5835b22dc7dee9425e1de",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/cloudlet.png",
+      "before": 7349,
+      "after": 6957,
+      "shaBefore": "b9938017856c744c8a02d36bee06c016d8b9c436a608b109fb4553fc3a9c4b6e",
+      "shaAfter": "6932cbbbc9ab8ac5b278ba13a2a99573dfae02fa4e797a1b0b129f5bf34d648b",
+      "decodedRGBA": "8c511fc1d50e32479c8ef4da7470de4d5ad8a6a61b0847b484899f297e79477b",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/flower.png",
+      "before": 11112,
+      "after": 10542,
+      "shaBefore": "916e2c0566ec86e0c22171e141ec097a540f0353b62676e909b8e6cbe04ed952",
+      "shaAfter": "d02ee6be5afaeb4817f358eb4ac4b2be2ae7fd36e205937a55061f89a2b5c422",
+      "decodedRGBA": "2d764c0af0b674bd637239c01b68078e4ac9df50b5737ba6aa5a8aebe947ab5b",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/ginkgo.png",
+      "before": 12796,
+      "after": 12228,
+      "shaBefore": "fd8b501a79bd33b1147fb97d1a15901e356ed05abe7cc6772078686d2a50b4d5",
+      "shaAfter": "f0627370984ce035b12051d9f5da6db52e08ddc846bab0d6ad43b26b29b7ff1d",
+      "decodedRGBA": "be9b0a596cdbbecc85baf0cf055d926f0828ea40b060d9b3b9df3c7f2f72b4d5",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/branch.png",
+      "before": 12668,
+      "after": 12098,
+      "shaBefore": "8faf010535923e82239e4ccdbaadebf2ed28236bac195168b6cb5263a81f53c6",
+      "shaAfter": "3d3eea9e63f647047d84eadd762a1469ca80df6eb173eaf541c75205582060b0",
+      "decodedRGBA": "a73fde36d4a19aef37238a97811664c76916fd04043125003d6bdd7c23c04d8e",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/moon.png",
+      "before": 9082,
+      "after": 8562,
+      "shaBefore": "a6016994ae80c9be0980b8708ec60292de689066de0a654cf0784c81035686ba",
+      "shaAfter": "9127e4aef2d9764eba7fa7b67a1303b11824b7df71899c2f9a904baed2017948",
+      "decodedRGBA": "636d51c06c477a83ea0345b6fc2400ff258247a30a20447c5a16ce0fcf6fb761",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/star.png",
+      "before": 6562,
+      "after": 6263,
+      "shaBefore": "3acd96994c108a73291433ed7827e4e35ed67644084f53425c756f44b99b1db3",
+      "shaAfter": "432f683359cdc1d2a2b5ee68f09758aa75ac4c6a3f7d5f0ea7f792d15e0fa7a0",
+      "decodedRGBA": "5aec873dbacbb20ab8efd661ec27b4da30e4cc58cefdedb494863b788b66db67",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/decorations/compass.png",
+      "before": 10197,
+      "after": 9572,
+      "shaBefore": "ffa9d551e452cc913204867dc0484e29517b1cf74cc79cc154b08e5ce0261625",
+      "shaAfter": "20d3e5ab8f2b10fcd8d0d9dd11ba2b88de0cefa8e5ee55d5ecd24c73e418bbcd",
+      "decodedRGBA": "4d22eb54dfd23bee5cb05eb72618fdb332e03060644c76159e4176d56d39e5c1",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "path": "miniprogram/assets/papers/ruled.png",
+      "before": 1251,
+      "after": 1243,
+      "shaBefore": "74a878ff361bb7f8524df56af20502f7baff200e439b9e9645f1283e589ca53f",
+      "shaAfter": "54bef20a475fb91fbb9a3fc733d8425ae6f00c542147c56d23efe988e948cf99",
+      "decodedRGBA": "354b46d94fd0ec8baeed4d82735efd46ae5bfc1c2f779b16a6c72a28cdf91007",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "path": "miniprogram/assets/papers/dots.png",
+      "before": 379,
+      "after": 377,
+      "shaBefore": "a681876761713e515d1acd94d6379facaa285d4e4ab73a2463b5389f22084bdf",
+      "shaAfter": "79e9b349ddc566e97495c29d6ff377fad7f200df10a3150163756e1558788a67",
+      "decodedRGBA": "bbc1aab9a4128460aa36e1cb100ff2bb971185da75ddfdc96440150b87982225",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "path": "miniprogram/assets/papers/parchment.png",
+      "before": 25476,
+      "after": 25312,
+      "shaBefore": "589621713097a4d251288e5cddb0aa6f01c61a6f6a968c8b6e1f05cec268b184",
+      "shaAfter": "7b2d8ddf98ec69d1051c4938a781a2d6459d5158d4d04f5d56ed991ac27afa5a",
+      "decodedRGBA": "bbddde8410a7e8a3e0848eb397e0a2acca2460e05a1b528d449cba3d211d61cd",
+      "size": [
+        900,
+        1200
+      ]
+    }
+  ]
+}

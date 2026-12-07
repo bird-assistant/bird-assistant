@@ -1,0 +1,216 @@
+{
+  "version": "0.4.83",
+  "provenance": "现有项目已审查生成的装饰、纸张与符号；逐字节复用，无新第三方字体或照片。受控测试媒体不作为生产素材。",
+  "files": [
+    {
+      "file": "decorations/blossom.png",
+      "source": "miniprogram/miniprogram/assets/decorations/blossom.png",
+      "sha256": "695c6b272bd55af75d18445ab9ccdee375dad499a1ef1689b2649d52fd503b41",
+      "bytes": 11405
+    },
+    {
+      "file": "decorations/branch.png",
+      "source": "miniprogram/miniprogram/assets/decorations/branch.png",
+      "sha256": "8faf010535923e82239e4ccdbaadebf2ed28236bac195168b6cb5263a81f53c6",
+      "bytes": 12668
+    },
+    {
+      "file": "decorations/butterfly.png",
+      "source": "miniprogram/miniprogram/assets/decorations/butterfly.png",
+      "sha256": "62bd34b885d101b2c3b4a438e411ce613f6b71718550314d16594955397c4caf",
+      "bytes": 12230
+    },
+    {
+      "file": "decorations/cloudlet.png",
+      "source": "miniprogram/miniprogram/assets/decorations/cloudlet.png",
+      "sha256": "b9938017856c744c8a02d36bee06c016d8b9c436a608b109fb4553fc3a9c4b6e",
+      "bytes": 7349
+    },
+    {
+      "file": "decorations/compass.png",
+      "source": "miniprogram/miniprogram/assets/decorations/compass.png",
+      "sha256": "ffa9d551e452cc913204867dc0484e29517b1cf74cc79cc154b08e5ce0261625",
+      "bytes": 10197
+    },
+    {
+      "file": "decorations/feather.png",
+      "source": "miniprogram/miniprogram/assets/decorations/feather.png",
+      "sha256": "1f5bc1df27ba3f3671765bb5e2abf09cf4d3ebffb94924191d736799ae4f353a",
+      "bytes": 4401
+    },
+    {
+      "file": "decorations/fern.png",
+      "source": "miniprogram/miniprogram/assets/decorations/fern.png",
+      "sha256": "d2f49ca799f43f3636e6f80592bbca5ca989035d15dfe4ea68ee90277703d236",
+      "bytes": 4273
+    },
+    {
+      "file": "decorations/flower.png",
+      "source": "miniprogram/miniprogram/assets/decorations/flower.png",
+      "sha256": "916e2c0566ec86e0c22171e141ec097a540f0353b62676e909b8e6cbe04ed952",
+      "bytes": 11112
+    },
+    {
+      "file": "decorations/frame.png",
+      "source": "miniprogram/miniprogram/assets/decorations/frame.png",
+      "sha256": "eae47ed72de91c786f78a82954416b7b85cb905059ec6c154f498d6c5cc4437b",
+      "bytes": 2595
+    },
+    {
+      "file": "decorations/ginkgo.png",
+      "source": "miniprogram/miniprogram/assets/decorations/ginkgo.png",
+      "sha256": "fd8b501a79bd33b1147fb97d1a15901e356ed05abe7cc6772078686d2a50b4d5",
+      "bytes": 12796
+    },
+    {
+      "file": "decorations/grass.png",
+      "source": "miniprogram/miniprogram/assets/decorations/grass.png",
+      "sha256": "eb12627a7466bcea41d69a9c5c003cfde2b74ad8775fc6ae4b08d1e0368c29e7",
+      "bytes": 5285
+    },
+    {
+      "file": "decorations/label.png",
+      "source": "miniprogram/miniprogram/assets/decorations/label.png",
+      "sha256": "06705217d39de1ea6ad8cf8e2071943f2a8ff901b3b4c335c418d8ef7e6a2d0b",
+      "bytes": 1884
+    },
+    {
+      "file": "decorations/leaf.png",
+      "source": "miniprogram/miniprogram/assets/decorations/leaf.png",
+      "sha256": "c0a49f3adfc9d9f1fc7db3ba9be6e65f5f049b6fe68f6bc7aaed8ecc3f62277a",
+      "bytes": 4340
+    },
+    {
+      "file": "decorations/moon.png",
+      "source": "miniprogram/miniprogram/assets/decorations/moon.png",
+      "sha256": "a6016994ae80c9be0980b8708ec60292de689066de0a654cf0784c81035686ba",
+      "bytes": 9082
+    },
+    {
+      "file": "decorations/postmark.png",
+      "source": "miniprogram/miniprogram/assets/decorations/postmark.png",
+      "sha256": "73cd483cf7cc57266f441aecf192f39da478aa7af80f6aac780bbd009cbb4283",
+      "bytes": 13634
+    },
+    {
+      "file": "decorations/sprig.png",
+      "source": "miniprogram/miniprogram/assets/decorations/sprig.png",
+      "sha256": "dc0ce021c9e553401dfb69a22561dc80719f1b7d1f497bbf3ba02126f75c7a05",
+      "bytes": 4615
+    },
+    {
+      "file": "decorations/stamp.png",
+      "source": "miniprogram/miniprogram/assets/decorations/stamp.png",
+      "sha256": "f351048ef0d3d56a077421e8bd96be9fc3322bf8a856f1206a4e9c55750aa539",
+      "bytes": 12752
+    },
+    {
+      "file": "decorations/star.png",
+      "source": "miniprogram/miniprogram/assets/decorations/star.png",
+      "sha256": "3acd96994c108a73291433ed7827e4e35ed67644084f53425c756f44b99b1db3",
+      "bytes": 6562
+    },
+    {
+      "file": "decorations/sun.png",
+      "source": "miniprogram/miniprogram/assets/decorations/sun.png",
+      "sha256": "324ac8b40b698836eb23c692a452c5c4f484f3f9b168e5650bc6f51298402edd",
+      "bytes": 6530
+    },
+    {
+      "file": "decorations/waves.png",
+      "source": "miniprogram/miniprogram/assets/decorations/waves.png",
+      "sha256": "5b5bebbcf2624b65152bbc67a01f3c848bfbf7d7f34b4b8da609c2fbfa29dd4e",
+      "bytes": 2446
+    },
+    {
+      "file": "icons/arrow.png",
+      "source": "miniprogram/miniprogram/assets/icons/arrow.png",
+      "sha256": "699f5df77f20cb70fecdea4f9f9596b25462bd2fe182d0ad16006ddfb1461602",
+      "bytes": 322
+    },
+    {
+      "file": "icons/check.png",
+      "source": "miniprogram/miniprogram/assets/icons/check.png",
+      "sha256": "d4c2b61aaf7afcf22c6053d8bc996810ef177a929ee5f95ef01902a3238db806",
+      "bytes": 363
+    },
+    {
+      "file": "icons/close.png",
+      "source": "miniprogram/miniprogram/assets/icons/close.png",
+      "sha256": "751c1653ba75340b747da6106b7c5138773a73f446ca237c2415ab530220a0c0",
+      "bytes": 437
+    },
+    {
+      "file": "icons/minus.png",
+      "source": "miniprogram/miniprogram/assets/icons/minus.png",
+      "sha256": "7d1bf0dace8657fb07f542335145c6a3937a888b3e1d9ece69cdb71df23d5b13",
+      "bytes": 190
+    },
+    {
+      "file": "icons/plus.png",
+      "source": "miniprogram/miniprogram/assets/icons/plus.png",
+      "sha256": "5425de97402bef9799966e820595be3a753935d61859cf02b13d244bed2df4b0",
+      "bytes": 322
+    },
+    {
+      "file": "icons/search.png",
+      "source": "miniprogram/miniprogram/assets/icons/search.png",
+      "sha256": "0ab6f6c683e86dde480090795ce197874861a52d8fdd00ed3dee50d06e804167",
+      "bytes": 1294
+    },
+    {
+      "file": "papers/botanical.png",
+      "source": "miniprogram/miniprogram/assets/papers/botanical.png",
+      "sha256": "5922e4eb61f3b71efb4f15e9875d14629bc2091df6a0c19cd58887297fab7d02",
+      "bytes": 31568
+    },
+    {
+      "file": "papers/dots.png",
+      "source": "miniprogram/miniprogram/assets/papers/dots.png",
+      "sha256": "a681876761713e515d1acd94d6379facaa285d4e4ab73a2463b5389f22084bdf",
+      "bytes": 379
+    },
+    {
+      "file": "papers/fiber.png",
+      "source": "miniprogram/miniprogram/assets/papers/fiber.png",
+      "sha256": "976112139bea0c55ca22a7adf5565017d6d3e9f13ab36ff9c0f5810dd474c854",
+      "bytes": 26634
+    },
+    {
+      "file": "papers/grid.png",
+      "source": "miniprogram/miniprogram/assets/papers/grid.png",
+      "sha256": "b997accfb87005aafb1795e908703204b425d3e68e1ac4e30205d8e0cc8cf5ea",
+      "bytes": 647
+    },
+    {
+      "file": "papers/linen.png",
+      "source": "miniprogram/miniprogram/assets/papers/linen.png",
+      "sha256": "3a3fc74f0b06f4d11293d1a5aabd8ed26d7932b77bfae7a1ae3372b2ef96af96",
+      "bytes": 720
+    },
+    {
+      "file": "papers/parchment.png",
+      "source": "miniprogram/miniprogram/assets/papers/parchment.png",
+      "sha256": "589621713097a4d251288e5cddb0aa6f01c61a6f6a968c8b6e1f05cec268b184",
+      "bytes": 25476
+    },
+    {
+      "file": "papers/pressed.png",
+      "source": "miniprogram/miniprogram/assets/papers/pressed.png",
+      "sha256": "427eec9a34d422ee2ca52122af42e91c0def06cbbd96bc7100e9270a555917af",
+      "bytes": 30683
+    },
+    {
+      "file": "papers/ruled.png",
+      "source": "miniprogram/miniprogram/assets/papers/ruled.png",
+      "sha256": "74a878ff361bb7f8524df56af20502f7baff200e439b9e9645f1283e589ca53f",
+      "bytes": 1251
+    },
+    {
+      "file": "papers/wash.png",
+      "source": "miniprogram/miniprogram/assets/papers/wash.png",
+      "sha256": "d3d71c06b1e07523c7972a9f56f080aa0b0f816a4ad1e917672514bd1e81a9a3",
+      "bytes": 5782
+    }
+  ]
+}

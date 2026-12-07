@@ -12,15 +12,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, Response, UploadFile
 from fastapi.routing import APIRoute
 from starlette.requests import Request as StarletteRequest
 
 from bird_business.config import BusinessSettings
 from bird_business.dongniao import Dongniao, multipart
 from bird_common.app_factory import build_service_app
+from bird_common.auth import Principal, require_principal
 from bird_common.catalog import load_catalog
 from bird_common.errors import ServiceError
+from bird_common.evidence import bind_bytes, capabilities, validate_selection
 from bird_common.mobile_auth import MobileAuth
 from bird_vision.images import decode_image
 
@@ -219,10 +221,22 @@ def create_app(settings=None, vendor=None) -> FastAPI:
 
     router = APIRouter(route_class=UploadRoute)
 
+    @router.get(PHOTO_PATH)
+    def evidence_capabilities(
+        response: Response, principal: Annotated[Principal, Depends(require_principal)]
+    ):
+        response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+        return capabilities(principal.subject, "photo", ImageLimits.max_image_bytes)
+
     @router.post(PHOTO_PATH)
     async def analyze(
         request: Request,
         image: Annotated[UploadFile, File()],
+        response: Response,
+        principal: Annotated[Principal, Depends(require_principal)],
+        client_reference: Annotated[str | None, Form(max_length=100)] = None,
+        source_sha256: Annotated[str | None, Form(max_length=64)] = None,
+        principal_sha256: Annotated[str | None, Form(max_length=64)] = None,
         live_review_reason: Annotated[LiveReviewReason | None, Form()] = None,
         observation_mode: Annotated[Literal["historical"] | None, Form()] = None,
         captured_at: Annotated[datetime | None, Form()] = None,
@@ -230,6 +244,8 @@ def create_app(settings=None, vendor=None) -> FastAPI:
         latitude: Annotated[float | None, Form(ge=-90, le=90)] = None,
         longitude: Annotated[float | None, Form(ge=-180, le=180)] = None,
     ):
+        response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+        binding = validate_selection(principal.subject, client_reference, source_sha256, principal_sha256)
         if observation_mode and (not captured_at or captured_at.utcoffset() is None):
             raise ServiceError(
                 "CAPTURED_AT_REQUIRED", "historical photo needs capture time with timezone", 422
@@ -242,6 +258,7 @@ def create_app(settings=None, vendor=None) -> FastAPI:
         data = await image.read(ImageLimits.max_image_bytes + 1)
         if len(data) > ImageLimits.max_image_bytes:
             raise ServiceError("IMAGE_TOO_LARGE", "image too large", 413)
+        bind_bytes(binding, data)
         fields = {
             key: str(value)
             for key, value in dict(
@@ -256,9 +273,14 @@ def create_app(settings=None, vendor=None) -> FastAPI:
         headers = {
             key: request.headers[key] for key in ("authorization", "x-api-key") if key in request.headers
         }
-        return await asyncio.to_thread(
+        result = await asyncio.to_thread(
             request.app.state.gateway.analyze, data, mime, fields, headers, live_review_reason
         )
+        result = dict(result)
+        result.pop("evidence", None)
+        if binding:
+            result["evidence"] = binding.model_dump()
+        return result
 
     return build_service_app(
         settings=settings,

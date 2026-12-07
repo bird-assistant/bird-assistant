@@ -11,7 +11,7 @@ const MAGIC='BIRDBK01',CHUNK=256*1024,MAX_MEDIA=64*1024*1024,MAX_METADATA=6*1024
 type Media={id:string;size:number;extension?:string};
 interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5;created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
 export type BackupInfo={places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
-type Work={current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean};
+type Work={current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停，原资料仍保留。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
@@ -60,7 +60,7 @@ export function inspectLocalBackup(path:string):BackupInfo {const v=inspect(path
 export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path:string;info:BackupInfo}>{
   running(work);const fs=fsForBackup(),all=readJournals(),selected=new Set(ids);
   if(selected.size!==ids.length||ids.some(id=>!all.some(j=>j.id===id)))throw new Error('手帐列表已变化，请重新打开备份页。');
-  const journals=copy(all.filter(j=>selected.has(j.id))),places=readSavedPlaces(),sources=new Map<string,Media>();
+  const journals=copy(all.filter(j=>selected.has(j.id))),places=work.includePlaces===false?[]:readSavedPlaces(),sources=new Map<string,Media>();
   remap(journals,src=>{if(!localPath(src))throw new Error('手帐含未保存的素材，请先打开并保存这份手帐，再重试备份。');
     if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('一张手帐素材原件暂不能读取，未生成不完整备份。请检查原手帐。');}
       if(!bytes)throw new Error('手帐素材原件为空，未生成不完整备份。');sources.set(src,{id:'media-'+sources.size,size:bytes,extension:/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[0].toLowerCase()||'.jpg'});}return token(sources.get(src)!.id);});
@@ -92,12 +92,14 @@ export async function restoreLocalBackup(path:string,work:Work={}):Promise<{plac
       const expected=new DataView(exact(fs,path,position,4)).getUint32(0,true);position+=4;if(hash!==expected)throw new Error('备份素材校验失败，未修改现有收藏或手帐。');mapping.set(token(entry.id),target);
     }
     running(work);remap(m.journals,src=>{const target=mapping.get(src);if(!target)throw new Error('备份素材缺失。');return target;});
+    if(work.prepareJournals)await work.prepareJournals(m.journals);running(work);
     const places=readSavedPlaces(),journals=readJournals(),ids=new Set(journals.map(j=>j.id));let addedPlaces=0,copies=0;
     for(const p of m.places){if(places.some(old=>Math.abs(old.latitude-p.latitude)<.00001&&Math.abs(old.longitude-p.longitude)<.00001))continue;
       const restored={...p,id:places.some(old=>old.id===p.id)?uid():p.id};places.push(restored);addedPlaces++;}
-    for(const j of m.journals){if(ids.has(j.id)){const id=uid();for(const doc of documents(j))doc.id=id;j.title+='（恢复副本）';copies++;}ids.add(j.id);journals.push(j);}
+    if(!work.applyJournals)for(const j of m.journals){if(ids.has(j.id)){const id=uid();for(const doc of documents(j))doc.id=id;j.title+='（恢复副本）';copies++;}ids.add(j.id);journals.push(j);}
     const merged=m.version>=4?mergeNotesArchive(notesArchive(),{notes:m.notes!,folders:m.folders!}):null;
-    commitProtectedData({places:{version:1,items:places},journals,...(merged?{notes:{version:1,items:merged.notes},folders:{version:1,items:merged.folders}}:{})});committed=true;
+    const finalJournals=work.applyJournals?work.applyJournals(m.journals,journals):journals;running(work);
+    commitProtectedData({places:{version:1,items:places},journals:finalJournals,...(merged?{notes:{version:1,items:merged.notes},folders:{version:1,items:merged.folders}}:{})});committed=true;
     for(const journal of m.journals)updateJournalShelf(journal);notifyJournalChanges();
     return {places:addedPlaces,journals:m.journals.length,copies,notes:merged?.addedNotes||0,folders:merged?.addedFolders||0,noteCopies:merged?.noteCopies||0};
   }finally{if(!committed){for(const file of staged)try{fs.unlinkSync(file);}catch{}if(staged.length)try{fs.rmdirSync(folder);}catch{}}}

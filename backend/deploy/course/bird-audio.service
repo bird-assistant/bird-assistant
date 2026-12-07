@@ -1,0 +1,20 @@
+[Unit]
+Description=Bird audio recognition service
+After=network-online.target
+
+[Service]
+User=bird-business
+Group=bird-business
+WorkingDirectory=/opt/bird-assistant/audio
+Environment=PYTHONPATH=/opt/bird-assistant/audio/src
+EnvironmentFile=/etc/bird-assistant/audio.env
+ExecStart=/opt/bird-assistant/venv/bin/python -m uvicorn bird_audio.app:create_app --factory --host 127.0.0.1 --port 8220 --no-access-log
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

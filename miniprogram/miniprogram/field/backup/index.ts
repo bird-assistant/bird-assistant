@@ -40,6 +40,7 @@ Page({
     }catch(e){if(generation===this._generation)this.setData({error:explain(e),status:''});}finally{if(generation===this._generation)this.setData({working:false});}
   },
   reading(){if(!this.data.working&&!this.data.picking&&!this.data.sharing)navigate({url:'/journal/library-backup/index'});},
+  originals(e:WechatMiniprogram.TouchEvent){if(!this.data.working&&!this.data.picking&&!this.data.sharing)navigate({url:'/portable/transfer/index?kind='+(e.currentTarget.dataset.kind==='encounter'?'encounter':'studio')});},
   cloud(){wx.navigateTo({url:'/field/cloud-vault/index'});},
   back(){if(this.data.working||this.data.picking||this.data.sharing){this.cancel();return;}wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});}
 });

@@ -4,12 +4,12 @@
   <view class="library-side">
     <view class="library-heading">
       <view class="library-title">我的手帐<text class="library-count-seal">{{libraryTotal}} 份</text></view>
-      <button class="library-mini-filter library-tools-button" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image class="ui-glyph" src="/assets/icons/settings.png"/></button>
-      <button class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70" aria-label="新建手帐">
+      <button id="tour-journal-tools" class="library-mini-filter library-tools-button" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image class="ui-glyph" src="/assets/icons/settings.png"/></button>
+      <button id="tour-journal-new" class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70" aria-label="新建手帐">
         <image class="ui-glyph inline-symbol" src="/assets/icons/plus.png"/><text>新建</text>
       </button>
     </view>
-  <view class="library-shelf-links"><text>我的创作</text><button bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
+  <view class="library-shelf-links"><text>我的创作</text><button class="sync-entry" bindtap="openJournalSync" hover-class="press-feedback">原稿同步 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button><button id="tour-journal-received" bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
   <button wx:if="{{doc || resumeRow}}" class="library-resume" bindtap="resume">继续编辑 <text class="resume-name">{{doc ? doc.title : resumeRow.title}}</text><image class="ui-glyph resume-arrow" src="/assets/icons/arrow.png"/></button>
   <view wx:if="{{libraryFrom && libraryTo && libraryFrom > libraryTo}}" class="notice-error">开始日期不能晚于结束日期。</view>
   </view><view class="library-gallery {{paperArmedId || paperPhase ? 'gallery-gesture' : ''}} {{paperPhase === 'returning' ? 'gallery-returning' : ''}}"><view wx:if="{{libraryRows.length}}" class="deck-position {{paperDragDown ? 'deck-delete-position' : ''}}"><text wx:if="{{homeTiny && !paperArmedId && !paperPhase}}" class="short-journal-title" data-id="{{deckCurrent.id}}" bindlongpress="renameJournal">{{deckCurrent.title}}</text><text wx:else>{{paperDragDown ? (paperDragAction === 'delete' ? '松手，放入回收桶' : '向下送入回收桶') : ''}}</text></view>

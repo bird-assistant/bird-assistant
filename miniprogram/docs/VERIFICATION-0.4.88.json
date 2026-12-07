@@ -1,0 +1,318 @@
+{
+  "version": "0.4.88",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "clients": {
+    "private": 1510,
+    "team": 1512,
+    "newBehaviorTests": 40,
+    "failures": 0,
+    "skipped": 0
+  },
+  "nativeCompiler": {
+    "private": {
+      "WXML": 79,
+      "WXSS": 89
+    },
+    "team": {
+      "WXML": 71,
+      "WXSS": 81
+    }
+  },
+  "visual": {
+    "private": {
+      "states": 45,
+      "themes": 2,
+      "profiles": 9,
+      "cases": 810,
+      "flags": 0,
+      "basis": "actual-source projection; exact route/entry binding audit; native rendering pending"
+    },
+    "team": {
+      "states": 45,
+      "themes": 2,
+      "profiles": 9,
+      "cases": 810,
+      "flags": 0,
+      "basis": "actual-source projection; exact route/entry binding audit; native rendering pending"
+    }
+  },
+  "independentOriginals": {
+    "private": {
+      "version": "0.4.88",
+      "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+      "results": [
+        {
+          "scope": "studio",
+          "realOriginals": 3,
+          "bytes": 91867,
+          "metadataSHA256": "450f8d9911ab824df60f4791082ec54a4738f802bf24862e7ed219741005a4ef",
+          "byteExact": true,
+          "independentMediaDecode": true,
+          "independentExtraction": true,
+          "existingOutputPreserved": true,
+          "rejectedBeforeExtraction": true,
+          "corruptionsRejected": 4,
+          "files": [
+            {
+              "kind": "photo",
+              "bytes": 677,
+              "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+              "file": "001-photo.jpg"
+            },
+            {
+              "kind": "audio",
+              "bytes": 88278,
+              "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+              "file": "002-audio.wav"
+            },
+            {
+              "kind": "video",
+              "bytes": 1849,
+              "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+              "file": "003-video.mp4"
+            }
+          ],
+          "networkCalls": 0
+        },
+        {
+          "scope": "encounter",
+          "realOriginals": 2,
+          "bytes": 90899,
+          "metadataSHA256": "e462a7d890af7a78e8514f61d0f8362cbfb3693f1d75668f8b10d7ac3f871f03",
+          "byteExact": true,
+          "independentMediaDecode": true,
+          "independentExtraction": true,
+          "existingOutputPreserved": true,
+          "rejectedBeforeExtraction": true,
+          "corruptionsRejected": 4,
+          "files": [
+            {
+              "kind": "photo",
+              "bytes": 677,
+              "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+              "file": "001-photo.jpg"
+            },
+            {
+              "kind": "audio",
+              "bytes": 88278,
+              "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+              "file": "002-audio.wav"
+            }
+          ],
+          "networkCalls": 0,
+          "existingEncounterDraftPreserved": true
+        }
+      ],
+      "originals": 5,
+      "corruptionCases": 8,
+      "failed": 0,
+      "externalProviders": false,
+      "nativeAcceptance": "pending"
+    },
+    "team": {
+      "version": "0.4.88",
+      "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+      "results": [
+        {
+          "scope": "studio",
+          "realOriginals": 3,
+          "bytes": 91867,
+          "metadataSHA256": "790ac45af5a6352035420f8fbe7d51e3b0662749faa0350aca41851d62bacf6e",
+          "byteExact": true,
+          "independentMediaDecode": true,
+          "independentExtraction": true,
+          "existingOutputPreserved": true,
+          "rejectedBeforeExtraction": true,
+          "corruptionsRejected": 4,
+          "files": [
+            {
+              "kind": "photo",
+              "bytes": 677,
+              "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+              "file": "001-photo.jpg"
+            },
+            {
+              "kind": "audio",
+              "bytes": 88278,
+              "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+              "file": "002-audio.wav"
+            },
+            {
+              "kind": "video",
+              "bytes": 1849,
+              "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+              "file": "003-video.mp4"
+            }
+          ],
+          "networkCalls": 0
+        },
+        {
+          "scope": "encounter",
+          "realOriginals": 2,
+          "bytes": 90899,
+          "metadataSHA256": "a5c5d004c3aac52acf1b0323bba59dc7c98e8be5787ca20818a4871231daccbf",
+          "byteExact": true,
+          "independentMediaDecode": true,
+          "independentExtraction": true,
+          "existingOutputPreserved": true,
+          "rejectedBeforeExtraction": true,
+          "corruptionsRejected": 4,
+          "files": [
+            {
+              "kind": "photo",
+              "bytes": 677,
+              "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+              "file": "001-photo.jpg"
+            },
+            {
+              "kind": "audio",
+              "bytes": 88278,
+              "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+              "file": "002-audio.wav"
+            }
+          ],
+          "networkCalls": 0,
+          "existingEncounterDraftPreserved": true
+        }
+      ],
+      "originals": 5,
+      "corruptionCases": 8,
+      "failed": 0,
+      "externalProviders": false,
+      "nativeAcceptance": "pending"
+    }
+  },
+  "inventory": {
+    "private": {
+      "routes": 46,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2083824
+        },
+        {
+          "name": "field",
+          "rawBytes": 2075368
+        },
+        {
+          "name": "typography",
+          "rawBytes": 1705826
+        },
+        {
+          "name": "typography-hand",
+          "rawBytes": 1767061
+        },
+        {
+          "name": "typography-brush",
+          "rawBytes": 1950977
+        },
+        {
+          "name": "journal",
+          "rawBytes": 796082
+        },
+        {
+          "name": "paper-art-a",
+          "rawBytes": 1233977
+        },
+        {
+          "name": "paper-art-b",
+          "rawBytes": 1534258
+        },
+        {
+          "name": "paper-art-c",
+          "rawBytes": 1229046
+        },
+        {
+          "name": "typography-running",
+          "rawBytes": 1413952
+        },
+        {
+          "name": "typography-cursive",
+          "rawBytes": 1443166
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 83973
+        },
+        {
+          "name": "personal",
+          "rawBytes": 124827
+        },
+        {
+          "name": "portable",
+          "rawBytes": 58079
+        }
+      ]
+    },
+    "team": {
+      "routes": 38,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2094595
+        },
+        {
+          "name": "field",
+          "rawBytes": 2075368
+        },
+        {
+          "name": "journal",
+          "rawBytes": 795728
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 83973
+        },
+        {
+          "name": "personal",
+          "rawBytes": 124827
+        },
+        {
+          "name": "portable",
+          "rawBytes": 58079
+        }
+      ]
+    }
+  },
+  "packageGate": 2097152,
+  "rawInventoryIsNativeUploadSize": false,
+  "backendRuntime": "unchanged; current-head CI separately recorded in canonical publication receipt",
+  "retainedHTTP": {
+    "sync": 53,
+    "media": 68,
+    "encounter": 19,
+    "controlledPolicyCases": 14
+  },
+  "realProviderAccuracy": "not measured",
+  "nativeAcceptance": "pending",
+  "hosting": "not activated",
+  "merged": false,
+  "experienceUpload": "not performed",
+  "localAcceptanceRequested": false,
+  "nextBatch": "G measured fixes and H hosted/provider receipts; continue independent source work without fabricating access or product decisions",
+  "findings": "R831–R851",
+  "nextFinding": "R852",
+  "firstCIFailure": {
+    "run": 47844889225,
+    "job": 146717936027,
+    "cause": "standalone Ruff default88 vs backend configured100; formatting only",
+    "corrected": "format and lint explicitly use backend pyproject; corrected-head CI required"
+  }
+}

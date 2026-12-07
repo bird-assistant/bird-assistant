@@ -9,6 +9,8 @@ from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
 from bird_business.bird_finder import router as bird_finder_router
+from bird_business.book_web import install_headers as install_book_web_headers
+from bird_business.book_web import router as book_web_router
 from bird_business.books import router as books_router
 from bird_business.chat_push import ChatPush, configured
 from bird_business.checkins import router as checkins_router
@@ -16,6 +18,7 @@ from bird_business.community import router as community_router
 from bird_business.community_store import CommunityStore
 from bird_business.config import BusinessSettings, get_settings
 from bird_business.db import ObservationStore
+from bird_business.encounters import router as encounters_router
 from bird_business.finder_cache import FinderResults
 from bird_business.finder_places import FinderPlaces
 from bird_business.finder_places import router as finder_places_router
@@ -24,7 +27,11 @@ from bird_business.journal_assist import install as install_journal_assist
 from bird_business.journal_assist import router as journal_assist_router
 from bird_business.journal_movies import MovieEngine
 from bird_business.journal_movies import router as movies_router
+from bird_business.journal_sync import router as sync_router
+from bird_business.media_studio import router as media_studio_router
 from bird_business.metrics import BusinessMetrics
+from bird_business.note_answers import install as install_note_answers
+from bird_business.note_answers import router as note_answers_router
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
 from bird_business.post_clips import router as clips_router
@@ -58,6 +65,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.finder_results = FinderResults()
         install_writing(app)
         install_journal_assist(app)
+        install_note_answers(app)
         install_transcription(app)
         app.state.admin_sessions = AdminSessions(resolved.admin_password_sha256)
         app.state.store = observations
@@ -107,6 +115,11 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(clips_router)
     service.include_router(movies_router)
     service.include_router(books_router)
+    service.include_router(sync_router)
+    service.include_router(media_studio_router)
+    service.include_router(encounters_router)
+    service.include_router(book_web_router)
+    install_book_web_headers(service)
     service.include_router(public_books_router)
     service.include_router(guide_router)
     service.include_router(trip_router)
@@ -119,6 +132,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(groups_router)
     service.include_router(writing_router)
     service.include_router(journal_assist_router)
+    service.include_router(note_answers_router)
     service.include_router(transcription_router)
     return service
 

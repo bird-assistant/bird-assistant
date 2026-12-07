@@ -1,4 +1,4 @@
-import {GuideSummary} from '../../services/guide-shelf';
+import {GuideSummary} from './guide-shelf';
 import {picture} from '../../services/field-guide';
 
 export interface AtlasBird extends GuideSummary {

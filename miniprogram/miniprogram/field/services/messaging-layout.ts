@@ -1,6 +1,6 @@
-import {personalLayout} from './personal-layout';
-import {beijingDate} from './observation-context';
-import {publicSharePreview} from './social-local';
+import {personalLayout} from '../../services/personal-layout';
+import {beijingDate} from '../../services/observation-context';
+import {publicSharePreview} from '../../services/social-local';
 
 /** Conversation panes follow the available window, never a guessed physical hinge. */
 export function messagingLayout(width:number,height:number){

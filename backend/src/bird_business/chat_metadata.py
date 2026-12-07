@@ -5,7 +5,13 @@ import json
 from bird_business.community_store import blocked, member_card, missing, now, one
 from bird_common.errors import ServiceError
 
-FEATURES = {"messageReplies": 1, "messageReactions": 1, "chatThumbnails": 1, "typedForwardCards": 2}
+FEATURES = {
+    "conversationMedia": 1,
+    "messageReplies": 1,
+    "messageReactions": 1,
+    "chatThumbnails": 1,
+    "typedForwardCards": 2,
+}
 REACTIONS = ("like", "love", "laugh", "wow", "sad", "bird")
 
 
@@ -66,6 +72,13 @@ def reply_summary(db, message, owner):
     if card:
         display = json.loads(card[0])
         kind, excerpt = display["kind"], display.get("title", "分享内容")
+        if kind == "media":
+            from bird_business.media_studio_store import message_summary
+
+            summary = message_summary(db, link[0], owner)
+            if not summary["available"]:
+                return unavailable
+            excerpt = summary["title"]
         if kind == "book":
             from bird_business.book_storage import card_summary
 

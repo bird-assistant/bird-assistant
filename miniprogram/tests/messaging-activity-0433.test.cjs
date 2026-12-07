@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const community=require('../.test-build/services/community.js');
-const {messagingLayout,conversationTime,conversationPreview}=require('../.test-build/services/messaging-layout.js');
+const {messagingLayout,conversationTime,conversationPreview}=require('../.test-build/field/services/messaging-layout.js');
 const {personalLayout}=require('../.test-build/services/personal-layout.js');
 const activity=require('../.test-build/services/profile-activity.js');
 function page(name){let def;global.Page=v=>def=v;const file=require.resolve('../.test-build/'+name+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(def.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}

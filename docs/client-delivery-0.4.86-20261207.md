@@ -1,0 +1,43 @@
+# 0.4.86：逐帧目标与图声线索对照
+
+本轮新增独立相遇对照分包：最多4张照片与1份录音；逐帧选择多鸟目标，明确确认同一视觉目标／本次相遇；原始模型评分分别展示，重复素材不重复计数，鸟种编号／学名／目录冲突和失败模态保持可见，不自动确认鸟种或鸣叫个体。
+
+业务、照片网关、视觉与声音服务增加可选账号／请求／上传字节绑定；旧客户端继续兼容。声音服务接受同一移动登录会话并提供目录来源。附8220声音服务、精确代理路由与11MiB上传配置；[启用与验收](../backend/deploy/course/ENCOUNTER-EVIDENCE.md)。未执行真实部署或外部模型调用。
+
+本账号原件经过复制与SHA核验；两槽保护草稿、失败重试旧结果保留、仅所选素材的独立报告、JSON／原件分开另存。移出报告保留原件；显式清理必须重查草稿／全部报告（含索引写失败的报告）／观察引用及文件哈希。读取报告需联网核对账号；旧完整备份暂不自动收录这些新文件。保留20份报告／128MiB原件上限，清数据前必须核对外部副本。
+
+当前精确测试、源码视觉、包体与CI由 [验证记录](../miniprogram/docs/VERIFICATION-0.4.86.json) 和发布回执记录。HTTP使用真实JPEG／WAV／ffmpeg及两账号，推理输出为受控样例；14个策略评测不代表真实准确率、延迟、耗电或发热。双主题、九窗口、25状态源码投影与生产弹窗复查仍区别于微信真机。
+
+保留0.4.85多媒体、0.4.84可编辑原稿同步及0.4.83整本网页阅读。PR57原有承载分支继续，新增0.4.86别名。保留队友主线、编辑器、字体、远程纸张、AppID和本机数据。下一批补齐其余伴侣／设置／美术等有明确需求的产品工作，再做完整联合真机检查；目前不要求用户下载小更新。真实服务启用、模型质量、两设备、EXIF方向／框位置、权限／配额／重启、合并及体验Upload均仍待验收。
+
+稍后联合验收时，在团队项目原有小程序目录执行（先独立保存配置与原件，遇本地修改停止）：
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    Set-Location 'C:\Workspace\bird-assistant\bird-assistant\miniprogram'
+    $birdDirty = git status --porcelain
+    if ($LASTEXITCODE -ne 0 -or $birdDirty) { throw 'Stop: preserve local edits before changing branches.' }
+    $birdOrigin = git remote get-url origin
+    if ($LASTEXITCODE -ne 0 -or $birdOrigin -notmatch 'NoctisBaguette/bird-assistant(?:\.git)?$') { throw 'Stop: expected the owned team fork as origin.' }
+    git fetch origin fix/client-delivery-0.4.86-20261207
+    if ($LASTEXITCODE -ne 0) { throw 'Fetch failed.' }
+    git switch --create review-0.4.86 --track origin/fix/client-delivery-0.4.86-20261207
+    if ($LASTEXITCODE -ne 0) { throw 'Branch switch failed; preserve the existing branch.' }
+    $birdVersion = node -p "require('./package.json').version"
+    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.86') { throw 'Expected 0.4.86.' }
+    node scripts/setup.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Setup failed.' }
+    npm ci --ignore-scripts
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency setup failed.' }
+    npm run verify
+    if ($LASTEXITCODE -ne 0) { throw 'Verification failed.' }
+    node scripts/release-preflight.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Preflight failed.' }
+    Write-Host '0.4.86 ready for full Compile and the focused native batch; no Upload inferred.'
+}
+```
+
+成功条件：版本0.4.86、setup/verify/preflight通过后，在原微信项目完整Compile，再按上面的图声／本机文件和前版媒体、双设备同步、网页撤回做联合验收；命令不代表已Compile或Upload。若目录／分支／远端与现有团队工作流不同，先核对，勿重置或覆盖。
+
+历史48项与全部R系列记录保留在原有历史索引中；本轮新增R791–R812，下一项R813。 [上轮完整队列](../miniprogram/docs/history/NEXT-STEPS-0.4.85.md)。

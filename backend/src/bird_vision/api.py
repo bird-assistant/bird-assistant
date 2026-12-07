@@ -26,6 +26,7 @@ from fastapi.routing import APIRoute
 from starlette.exceptions import HTTPException
 from starlette.requests import Request as StarletteRequest
 
+from bird_common.evidence import bind_bytes, capabilities, validate_selection
 from bird_vision.analyses import analyze_photo
 from bird_vision.auth import Principal, require_principal
 from bird_vision.domain import FrameJob, ObservationContext
@@ -188,6 +189,19 @@ async def models(request: Request, _: Annotated[Principal, Depends(require_princ
     ]
 
 
+@router.get("/api/v1/vision/analyses", tags=["photo"])
+def photo_evidence_capabilities(
+    request: Request, response: Response, principal: Annotated[Principal, Depends(require_principal)]
+):
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    return capabilities(
+        principal.subject,
+        "photo",
+        request.app.state.settings.max_image_bytes,
+        request.app.state.detector.ready and request.app.state.species.ready,
+    )
+
+
 @router.post(
     "/api/v1/vision/analyses",
     response_model=PhotoAnalysisResponse,
@@ -202,6 +216,10 @@ async def create_photo_analysis(
     request: Request,
     principal: Annotated[Principal, Depends(require_principal)],
     image: Annotated[UploadFile, File(description="Single still image: JPEG, PNG or WebP")],
+    response: Response,
+    client_reference: Annotated[str | None, Form(max_length=100)] = None,
+    source_sha256: Annotated[str | None, Form(max_length=64)] = None,
+    principal_sha256: Annotated[str | None, Form(max_length=64)] = None,
     observation_mode: Annotated[Literal["historical"] | None, Form()] = None,
     captured_at: Annotated[datetime | None, Form()] = None,
     capture_time_precision: Annotated[Literal["exact", "date", "month", "unknown"], Form()] = "unknown",
@@ -214,6 +232,8 @@ async def create_photo_analysis(
     detections of a single still image once and returns candidates immediately.
     """
     settings = request.app.state.settings
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    binding = validate_selection(principal.subject, client_reference, source_sha256, principal_sha256)
     if observation_mode and (captured_at is None or captured_at.utcoffset() is None):
         raise ServiceError("CAPTURED_AT_REQUIRED", "historical photo requires a timestamp with timezone", 422)
     if (latitude is None) != (longitude is None):
@@ -231,7 +251,10 @@ async def create_photo_analysis(
         if observation_mode and captured_at
         else None
     )
-    data = await image.read()
+    data = await image.read(settings.max_image_bytes + 1)
+    if len(data) > settings.max_image_bytes:
+        raise ServiceError("IMAGE_TOO_LARGE", "image exceeds upload limit", 413)
+    bind_bytes(binding, data)
     decoded, decode_ms = decode_image(data, image.content_type, settings)
     with decoded:
         work = partial(
@@ -253,6 +276,7 @@ async def create_photo_analysis(
             "revision": details.get("resolved_revision") or details.get("artifact_fingerprint_sha256"),
             "catalog_version": (details.get("catalog") or {}).get("version"),
         }
+    result.evidence = binding
     return result
 
 

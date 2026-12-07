@@ -1,7 +1,7 @@
 require('./helpers/app-dialog-host.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {EditorViewport}=require('../.test-build/services/editor-viewport.js');
-const {conversationPreview}=require('../.test-build/services/messaging-layout.js');
+const {conversationPreview}=require('../.test-build/field/services/messaging-layout.js');
 const {publicShareBody}=require('../.test-build/services/social-local.js');
 const {adviceHeading}=require('../.test-build/travel/services/trip-advice.js');
 const community=require('../.test-build/services/community.js');

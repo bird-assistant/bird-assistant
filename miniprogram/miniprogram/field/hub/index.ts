@@ -1,4 +1,4 @@
-import {badgeDetailData,badgeDetailMethods} from '../../services/badge-detail';
+import {badgeDetailData,badgeDetailMethods} from '../services/badge-detail';
 import {acknowledgeCurrentBadges} from '../../services/notification-badges';
 import {showAppModal} from '../../services/app-dialogs';
 import {openFindBirds} from '../../services/find-birds-navigation';
@@ -26,7 +26,7 @@ import {forumPost} from '../../services/forum';
 import {replyWindow,REPLY_ROOT_BATCH,REPLY_CHILD_BATCH} from '../../services/reply-window';
 import {readReplyDraft,saveReplyDraft,ReplyDraft} from '../../services/reply-drafts';
 import {AtlasBird,atlasView,orderName,familyName} from '../services/recorded-atlas';
-import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../../services/guide-shelf';
+import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../services/guide-shelf';
 import {compareBirds} from '../../services/field-guide';
 import {LocalAudioPlayback} from '../../services/audio-playback';
 import {guideAudio,audioCredit} from '../services/guide-audio';
@@ -75,6 +75,8 @@ Page({...badgeDetailMethods,
   _pollGeneration:0,_pollNeedsRefresh:false,_postsSequence:0,_postsOffset:0,
   _pollGuideOpening:false,
   _photoSize:null as {width:number;height:number}|null,_placesSequence:0,_mapGeneration:0,_cameraDetails:{} as Record<string,string>,_media:'',_sighting:'',_generation:0,_submitKey:'',_replySignature:'',_path:'',_closed:false,_replyOffset:0,_replyLoading:false,_replyRootLimit:REPLY_ROOT_BATCH,
+  studioPost(){wx.navigateTo({url:'/field/media-studio/index?kind=post'});},
+  studioReply(){if(!this.data.id||this.data.busy)return;this.storeReplyDraft();wx.navigateTo({url:'/field/media-studio/index?kind=reply&target='+encodeURIComponent(this.data.id)+(this.data.replyTarget?.id?'&parent='+encodeURIComponent(this.data.replyTarget.id):'')});},
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);this._sessionSeen=sessionRevision();resetSheetDrag(this);
     installAdaptiveSheets(this,()=>this.data.pollOpen);this.setData({pollOpen:options.poll==='1'});this._galleryUploads=new Map();
     const screen=options.screen&&names[options.screen]?options.screen:'feed';

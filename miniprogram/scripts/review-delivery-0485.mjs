@@ -1,0 +1,34 @@
+// Actual-source layout projection only; native WeChat controls remain a phone check.
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync,readdirSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {delivery085Kinds} from './delivery-0485-fixtures.mjs';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright'),packed=process.env.BIRD_CHROMIUM_MODULE?(await import(pathToFileURL(process.env.BIRD_CHROMIUM_MODULE).href)).default:null;
+const browser=await chromium.launch({executablePath:packed?await packed.executablePath():undefined,headless:true,args:[...(packed?.args||['--no-sandbox']),'--allow-file-access-from-files']}),out=resolve(root,process.env.BIRD_DELIVERY_OUT||'docs/design/delivery-0.4.85/browser'),temp=mkdtempSync(resolve(tmpdir(),'bird-0485-review-')),profilesFile='scripts/delivery-0481-profiles.json',profiles=JSON.parse(readFileSync(resolve(root,profilesFile),'utf8')).profiles,states=process.env.BIRD_DELIVERY_STATES?.split(',')||delivery085Kinds,results=[];
+mkdirSync(out,{recursive:true});
+try{for(const theme of ['light','dark']){
+ const folder=resolve(temp,theme);execFileSync(process.execPath,[resolve(root,'scripts/review-phone-layouts.mjs'),'--delivery-0485'],{cwd:root,env:{...process.env,BIRD_LAYOUT_OUT:folder,BIRD_LAYOUT_THEME:theme,BIRD_LAYOUT_CAPSULE:'1',BIRD_LAYOUT_PROFILES:profilesFile,BIRD_LAYOUT_STATES:states.join(',')},stdio:'pipe'});
+ const context=await browser.newContext({deviceScaleFactor:2}),files=readdirSync(folder).filter(f=>f.endsWith('.html'));let cursor=0;
+ async function worker(){while(cursor<files.length){const file=files[cursor++],profile=profiles.find(p=>file.endsWith('-'+p.id+'-'+p.width+'x'+p.height+'.html')),kind=file.slice(0,file.indexOf('-'+profile.id+'-')),page=await context.newPage();try{
+  await page.setViewportSize({width:profile.width,height:profile.height});await page.goto(pathToFileURL(resolve(folder,file)).href);await page.evaluate(()=>document.fonts.ready);await page.waitForFunction(()=>[...document.querySelectorAll('.app-dialog')].every(n=>Number(getComputedStyle(n).opacity)>.999));
+  const audit=await page.evaluate(({kind,profile})=>{
+   const errors=[],rect=n=>n.getBoundingClientRect(),visible=n=>rect(n).width>0&&rect(n).height>0,panel=document.querySelector(kind==='studioGuide'?'.help-content':kind==='studioFeed'?'.forum-scroll':kind==='studioThread'?'.social':kind==='studioPublicThread'?'.hub':kind==='studioLegacyEntry'?'.clip-post-content':'.studio-content'),dialog=document.querySelector('.app-dialog'),scroll=document.querySelector('.studio-scroll');
+   if(!panel)errors.push('missing changed screen');if(document.documentElement.scrollWidth>innerWidth+1)errors.push('horizontal page overflow');
+   const checked=[...document.querySelectorAll(kind==='studioThread'?'.chat-tools button':kind==='studioPublicThread'?'.studio-reply-entry,.post-player-action':kind==='studioLegacyEntry'?'.clip-post-wide':'.studio-page button')];
+   for(const n of checked){if(!visible(n))continue;const r=rect(n);if(r.width<43.5||r.height<43.5)errors.push('touch target below 44: '+n.textContent.trim().slice(0,25));if(n.scrollWidth>n.clientWidth+2)errors.push('clipped control: '+n.textContent.trim().slice(0,25));if(r.left<-.5||r.right>innerWidth+.5)errors.push('control outside viewport');}
+   if(dialog){const r=rect(dialog);if(r.left<0||r.right>innerWidth+.5||r.top<-.5||r.bottom>innerHeight+.5)errors.push('dialog outside viewport');const actions=[...dialog.querySelectorAll('button')];for(const n of actions){const r=rect(n);if(r.height<43.5)errors.push('dialog touch target below 44');}}
+   const missing=[...document.querySelectorAll('img')].filter(n=>n.getAttribute('src')&&(!n.complete||!n.naturalWidth));if(missing.length)errors.push('missing artwork');
+   const rgb=s=>{const a=s.match(/[\d.]+/g);return a?a.slice(0,3).map(Number).concat(a.length>3?Number(a[3]):1):[0,0,0,0]},over=(a,b)=>a.slice(0,3).map((v,i)=>v*a[3]+b[i]*(1-a[3])).concat(1),lum=a=>a.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),contrast=[];
+   for(const n of panel?.querySelectorAll('.studio-kicker,.studio-copy,.studio-meta,.studio-status,.studio-footnote,.studio-primary,.studio-quiet')||[]){if(!visible(n)||n.disabled)continue;let bg=[255,255,255,1],chain=[];for(let p=n;p;p=p.parentElement)chain.unshift(p);for(const p of chain)bg=over(rgb(getComputedStyle(p).backgroundColor),bg);const fg=over(rgb(getComputedStyle(n).color),bg),ratio=(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05);if(ratio<4.5)contrast.push({text:n.textContent.slice(0,30),ratio});}if(contrast.length)errors.push('normal text contrast below 4.5:1');
+   return {errors:[...new Set(errors)],controls:checked.length,contrast,scroll:scroll?{height:rect(scroll).height,content:scroll.scrollHeight}:null,missing:missing.map(n=>n.src)};
+  },{kind,profile});
+  if(kind==='studioPressed'){const button=page.locator('.studio-primary').first();audit.press=await button.evaluate(n=>{n.classList.add(n.getAttribute('hover-class'));return true;});await page.waitForTimeout(170);const opacity=await button.evaluate(n=>Number(getComputedStyle(n).opacity));if(opacity>=1)audit.errors.push('missing press feedback');await page.emulateMedia({reducedMotion:'reduce'});const transform=await button.evaluate(n=>getComputedStyle(n).transform);if(transform!=='none')audit.errors.push('reduced motion not honored');}
+  if(['iphone-notch','split-narrow','short-landscape'].includes(profile.id)){await page.screenshot({path:resolve(out,theme+'-'+kind+'-'+profile.width+'.png')});if(await page.locator('.studio-scroll').count()){await page.locator('.studio-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight;});await page.screenshot({path:resolve(out,theme+'-'+kind+'-'+profile.width+'-detail.png')});}}
+  results.push({theme,kind,profile:profile.id,width:profile.width,height:profile.height,...audit});
+ }finally{await page.close();}}}
+ await Promise.all(Array.from({length:6},()=>worker()));await context.close();}
+ writeFileSync(resolve(out,'review-results.json'),JSON.stringify({version:'0.4.85',basis:'actual production controllers/templates, controlled fixtures; native rendering pending',profiles:profiles.length,states:states.length,cases:results.length,flags:results.filter(r=>r.errors.length),results},null,2));console.log(JSON.stringify({cases:results.length,flags:results.filter(r=>r.errors.length).map(({theme,kind,profile,errors})=>({theme,kind,profile,errors}))}));
+}finally{await browser.close();rmSync(temp,{recursive:true,force:true});}

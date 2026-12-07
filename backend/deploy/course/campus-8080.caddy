@@ -16,11 +16,25 @@ api.auroraliu.cn:8080, api.auroraliu.cn {
 		header Cache-Control no-store
 		reverse_proxy 127.0.0.1:8200
 	}
+	handle /reading/* {
+		request_body {
+			max_size 2KiB
+		}
+		reverse_proxy 127.0.0.1:8200
+	}
+	@webBookReview path /api/v1/community/books/web/moderation/* /api/v1/community/books/*/web-review /api/v1/community/books/*/web-review/*
+	handle @webBookReview {
+		respond 404
+	}
 	@media path /api/v1/community/media
 	request_body @media {
 		max_size 25MiB
 	}
-	@other not path /api/v1/community/media
+	@audioUpload path /api/v1/audio/analyses
+	request_body @audioUpload {
+		max_size 11MiB
+	}
+	@other not path /api/v1/community/media /api/v1/audio/analyses
 	request_body @other {
 		max_size 7MB
 	}
@@ -31,6 +45,9 @@ api.auroraliu.cn:8080, api.auroraliu.cn {
 	@business path /api/v1/journal/* /api/v1/vision/auth/wechat /api/v1/observations /api/v1/observations/* /api/v1/community/* /api/v1/species /api/v1/species/* /api/v1/map/* /api/v2/observations /api/v2/observations/*
 	handle @business {
 		reverse_proxy 127.0.0.1:8200
+	}
+	handle /api/v1/audio/analyses {
+		reverse_proxy 127.0.0.1:8220
 	}
 	@ready path /readyz /api/v1/vision/readyz
 	handle @ready {

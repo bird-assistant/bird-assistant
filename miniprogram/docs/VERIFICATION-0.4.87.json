@@ -1,0 +1,167 @@
+{
+  "version": "0.4.87",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "clients": {
+    "private": 1470,
+    "team": 1472,
+    "failures": 0,
+    "skipped": 0,
+    "newBehaviorTests": 22
+  },
+  "nativeCompiler": {
+    "private": {
+      "WXML": 78,
+      "WXSS": 88
+    },
+    "team": {
+      "WXML": 70,
+      "WXSS": 80
+    }
+  },
+  "visual": {
+    "private": {
+      "states": 30,
+      "themes": 2,
+      "profiles": 9,
+      "cases": 540,
+      "flags": 0,
+      "basis": "actual-source projection; not native rendering"
+    },
+    "team": {
+      "states": 30,
+      "themes": 2,
+      "profiles": 9,
+      "cases": 540,
+      "flags": 0,
+      "basis": "actual-source projection; not native rendering"
+    }
+  },
+  "art": {
+    "existingPNGs": 24,
+    "decodedPixelsAlphaDimensionsMetadataUnchanged": true,
+    "bytesSavedPerVariant": 8540,
+    "newTransparentSprites": 2,
+    "nativeCacheBytesVerified": true
+  },
+  "inventory": {
+    "private": {
+      "routes": 45,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2083699
+        },
+        {
+          "name": "field",
+          "rawBytes": 2072172
+        },
+        {
+          "name": "typography",
+          "rawBytes": 1705826
+        },
+        {
+          "name": "typography-hand",
+          "rawBytes": 1767061
+        },
+        {
+          "name": "typography-brush",
+          "rawBytes": 1950977
+        },
+        {
+          "name": "journal",
+          "rawBytes": 796082
+        },
+        {
+          "name": "paper-art-a",
+          "rawBytes": 1233977
+        },
+        {
+          "name": "paper-art-b",
+          "rawBytes": 1534258
+        },
+        {
+          "name": "paper-art-c",
+          "rawBytes": 1229046
+        },
+        {
+          "name": "typography-running",
+          "rawBytes": 1413952
+        },
+        {
+          "name": "typography-cursive",
+          "rawBytes": 1443166
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 79008
+        },
+        {
+          "name": "personal",
+          "rawBytes": 124827
+        }
+      ]
+    },
+    "team": {
+      "routes": 37,
+      "packages": [
+        {
+          "name": "main",
+          "rawBytes": 2094470
+        },
+        {
+          "name": "field",
+          "rawBytes": 2072172
+        },
+        {
+          "name": "journal",
+          "rawBytes": 795728
+        },
+        {
+          "name": "calendar-art",
+          "rawBytes": 762681
+        },
+        {
+          "name": "travel",
+          "rawBytes": 356141
+        },
+        {
+          "name": "encounter",
+          "rawBytes": 79008
+        },
+        {
+          "name": "personal",
+          "rawBytes": 124827
+        }
+      ]
+    }
+  },
+  "packageGate": 2097152,
+  "rawInventoryIsNativeUploadSize": false,
+  "backendRuntime": "unchanged from .86; previous 901 passed/57 skipped/87.97%; current .87 CI recorded only in canonical publication receipt",
+  "retainedContracts": {
+    "syncHTTP": 53,
+    "mediaHTTP": 68,
+    "encounterHTTP": 19,
+    "controlledEvaluationCases": 14,
+    "realProviderAccuracy": "not measured"
+  },
+  "localPython": "3.12",
+  "lockedCIPython": "3.14.4",
+  "nativeAcceptance": "pending",
+  "hosting": "not activated",
+  "merged": false,
+  "experienceUpload": "not performed",
+  "localAcceptanceRequested": false,
+  "nextBatch": "F combined whole-app checkpoint; then measured fixes and real hosting/provider receipts",
+  "findings": "R813–R830",
+  "nextFinding": "R831"
+}

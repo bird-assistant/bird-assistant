@@ -1,3 +1,4 @@
+import {companionImage,prepareCompanion,watchAppearance} from '../../services/appearance';
 import {readNoteFolders,createNoteFolder,renameNoteFolder,removeNoteFolder,NoteFolder} from '../../services/note-folders';
 import {noteShareText,queueNoteForward,clearNoteForward,noteShareImage} from '../../services/note-sharing';
 import {setCompose,hub} from '../../services/community';
@@ -14,17 +15,17 @@ type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(error:unknown)=>error instanceof Error?error.message:'保存未完成，请重试。';
 Page({
-  data:{...themeData(),folders:[] as NoteFolder[],floatingId:'',folder:'',noteFolderLabel:'未分类',swipeId:'',sharing:false,locationBusy:false,floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'|'revision'>&{when:string;excerpt:string;linked:string;folderName:string;hasLocation:boolean}>,
+  data:{...themeData(),folders:[] as NoteFolder[],companionSource:companionImage(),floatingId:'',folder:'',noteFolderLabel:'未分类',swipeId:'',sharing:false,locationBusy:false,floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'|'revision'>&{when:string;excerpt:string;linked:string;folderName:string;hasLocation:boolean}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',modifiedLabel:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
-  _rowTouch:null as {id:string;x:number;y:number}|null,_locationToken:0,_floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
-  onLoad(){bindTheme(this,true);this.resizeWorkspace();this.reload();this.syncFloating();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(!this._visible)return;const current=floatingNoteState();this.syncFloating();if(current.saved!==this._floatingSaved){this._floatingSaved=current.saved;if(this.data.screen==='list'&&current.saved==='已保存在随手记')this.reload();}});},onShow(){bindTheme(this,true);this._visible=true;this.syncFloating();if(this.data.screen==='list')this.reload();},
+  _appearanceStop:null as (()=>void)|null,_rowTouch:null as {id:string;x:number;y:number}|null,_locationToken:0,_floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
+  onLoad(){this._appearanceStop=watchAppearance(()=>{if(this._visible)this.syncFloating();});bindTheme(this,true);this.resizeWorkspace();this.reload();this.syncFloating();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(!this._visible)return;const current=floatingNoteState();this.syncFloating();if(current.saved!==this._floatingSaved){this._floatingSaved=current.saved;if(this.data.screen==='list'&&current.saved==='已保存在随手记')this.reload();}});},onShow(){bindTheme(this,true);this._visible=true;this.syncFloating();void prepareCompanion();if(this.data.screen==='list')this.reload();},
   onResize(){this.resizeWorkspace();},
   resizeWorkspace(){if(typeof wx.getWindowInfo!=='function')return;const info=wx.getWindowInfo(),header=layout(true).headerHeight;
     this.setData({...workspaceLayout(info.windowWidth,info.windowHeight,header),workspaceTop:header});},
   listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.listScroll=event.detail.scrollTop;},
   onHide(){clearTimeout(this._saveTimer);this.flush();this._visible=false;},
-  onUnload(){this._locationToken++;this._floatingUnsubscribe?.();unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
+  onUnload(){this._locationToken++;this._floatingUnsubscribe?.();this._appearanceStop?.();unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
   guardLeaving(enabled:boolean){if(this._leaveGuard===enabled)return;this._leaveGuard=enabled;
     try{const ignore=()=>{},result=enabled?wx.enableAlertBeforeUnload?.({message:'当前笔记尚未保存，请先重试或另存一份。',fail:ignore}):wx.disableAlertBeforeUnload?.({fail:ignore});(result as unknown as {catch?:(fn:()=>void)=>void}|undefined)?.catch?.(ignore);}catch{/* Unsupported hosts still retain the editor and its explicit save error. */}
   },
@@ -37,11 +38,13 @@ Page({
   search(event:Input){this.setData({query:event.detail.value});this.reload();},
   tag(event:Tap){const tag=String(event.currentTarget.dataset.tag||'');this.setData({tag:this.data.tag===tag?'':tag});this.reload();},
   toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,folder:'',noteFolderLabel:'未分类',swipeId:'',tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
-  syncFloating(){const current=floatingNoteState();this.setData({floatingEnabled:current.enabled,floatingId:current.id,floatingError:current.preferenceError});},
+  syncFloating(){const current=floatingNoteState();this.setData({companionSource:companionImage(),floatingEnabled:current.enabled,floatingId:current.id,floatingError:current.preferenceError});},
   toggleFloating(){setFloatingNoteEnabled(!floatingNoteState().enabled);this.syncFloating();},
   floatNote(){if(floatingNoteState().enabled)expandFloatingNote(true);},
   selectFolder(event:Tap){if(!this.flush())return;this.setData({folder:String(event.currentTarget.dataset.id||''),swipeId:''});this.reload();},
   addFolder(){this.createFolder();},
+  companionSettings(){if(!this.flush()||!flushFloatingNote())return;wx.navigateTo({url:'/personal/appearance/index'});},
+  askNotes(){if(!this.flush()||!flushFloatingNote())return;wx.navigateTo({url:'/field/note-ai/index'+(this.data.note?.id?'?note='+encodeURIComponent(this.data.note.id):'')});},
   backup(){if(!this.flush()||!flushFloatingNote())return;wx.navigateTo({url:'/field/backup/index'});},
   folderMenu(){try{const folders=readNoteFolders();showAppActionSheet({title:'文件夹管理',itemList:['新建文件夹',...folders.map(f=>f.name)],success:r=>{if(!r.tapIndex)this.createFolder();else if(folders[r.tapIndex-1])this.editFolder(folders[r.tapIndex-1]);}});}catch(error){this.setData({error:explain(error)});}},
   folderOptions(event:Tap){try{const f=readNoteFolders().find(f=>f.id===String(event.currentTarget.dataset.id));if(f)this.editFolder(f);}catch(error){this.setData({error:explain(error)});}},

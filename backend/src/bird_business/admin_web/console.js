@@ -96,13 +96,15 @@ function appendPhotos(container, item) {
 }
 
 function appendClip(container, item) {
-  if (!item.clip) return;
-  const player = document.createElement(item.clip.kind === 'video' ? 'video' : 'audio');
-  player.controls = true; player.preload = 'none';
-  player.src = '/admin/clips/' + encodeURIComponent(item.id);
-  player.setAttribute('aria-label', '审核完整音视频副本');
-  player.addEventListener('play', () => { for (const other of document.querySelectorAll('audio,video')) if (other !== player) other.pause(); });
-  container.append(element('p', (item.clip.kind === 'video' ? '视频' : '声音') + ' · ' + item.clip.duration + ' 秒；请完整查看后再审核。'), player);
+  const clips = item.clip ? [item.clip] : (item.clips || []);
+  for (const [index, clip] of clips.entries()) {
+    const player = document.createElement(clip.kind === 'video' ? 'video' : 'audio');
+    player.controls = true; player.preload = 'none';
+    player.src = item.clip ? '/admin/clips/' + encodeURIComponent(item.id) : '/admin/media-studio/' + (item.clipScope || 'posts') + '/' + encodeURIComponent(item.id) + '/' + (clip.position ?? index);
+    player.setAttribute('aria-label', `审核第 ${index + 1} 份完整音视频副本`);
+    player.addEventListener('play', () => { for (const other of document.querySelectorAll('audio,video')) if (other !== player) other.pause(); });
+    container.append(element('p', (clip.kind === 'video' ? '视频' : '声音') + ' · ' + clip.duration + ' 秒；请完整查看后再审核。'), player);
+  }
 }
 
 function observationCard(item) {

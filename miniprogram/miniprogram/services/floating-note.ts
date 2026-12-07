@@ -90,3 +90,5 @@ function savePosition(){try{wx.setStorageSync(POSITION,{...position,docked,place
 /** Free placement is the viewport-normalized centre, shared by compact and expanded forms. */
 export function moveFloatingNote(x:number,y:number){floatingNoteState();docked=false;placement={x:unit(x),y:unit(y)};savePosition();notify();}
 export function dockFloatingNote(side:Side,ratio:number){floatingNoteState();position={side,ratio:unit(ratio)};docked=true;expanded=false;placement=null;flushFloatingNote();savePosition();notify();}
+
+export function recoverFloatingNotePosition(){if(!flushFloatingNote())return false;preferredSize=null;position={side:'right',ratio:.5};docked=true;placement=null;expanded=false;try{wx.setStorageSync(POSITION,{...position,docked,placement});wx.removeStorageSync(SIZE);preferenceError='';}catch{preferenceError='本次位置已恢复，重启后的设置尚未确认保存。';notify();return false;}notify();return true;}

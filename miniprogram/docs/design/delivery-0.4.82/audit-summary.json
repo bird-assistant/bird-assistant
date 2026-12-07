@@ -1,0 +1,169 @@
+{
+  "version": "0.4.82",
+  "variant": "team",
+  "engine": "Controlled projections of actual WXML/WXSS, compiled state and production fit functions. Synthetic note answers; not phone screenshots or live model output.",
+  "fullContextCases": 810,
+  "newFeatureCases": 684,
+  "existingScreenCases": 126,
+  "isolatedComponentCases": 216,
+  "finalFailed": 0,
+  "profiles": [
+    {
+      "id": "iphone-se",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-classic",
+      "width": 375,
+      "height": 667,
+      "safeBottom": 0,
+      "statusBarHeight": 20
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 34,
+      "statusBarHeight": 44
+    },
+    {
+      "id": "iphone-large",
+      "width": 430,
+      "height": 932,
+      "safeBottom": 34,
+      "statusBarHeight": 59
+    },
+    {
+      "id": "android",
+      "width": 412,
+      "height": 915,
+      "safeBottom": 24,
+      "statusBarHeight": 32
+    },
+    {
+      "id": "tablet",
+      "width": 900,
+      "height": 780,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "landscape",
+      "width": 780,
+      "height": 360,
+      "safeBottom": 21,
+      "statusBarHeight": 0
+    },
+    {
+      "id": "split-narrow",
+      "width": 280,
+      "height": 640,
+      "safeBottom": 20,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "short-landscape",
+      "width": 640,
+      "height": 260,
+      "safeBottom": 12,
+      "statusBarHeight": 0
+    }
+  ],
+  "states": [
+    "helpHome",
+    "helpSearch",
+    "helpEmpty",
+    "helpArticle",
+    "helpLong",
+    "helpKeyboard",
+    "helpPressed",
+    "helpError",
+    "askEmpty",
+    "askPick",
+    "askPreview",
+    "askBusy",
+    "askAnswer",
+    "askInsufficient",
+    "askError",
+    "askSaved",
+    "askKeyboard",
+    "askPressed",
+    "repairChoices",
+    "repairReview",
+    "repairInterrupted",
+    "repairBusy",
+    "repairError",
+    "repairDone",
+    "repairHealthy",
+    "repairPressed",
+    "tourHome",
+    "tourJournal",
+    "tourCommunity",
+    "tourProfile",
+    "tourMissing",
+    "tourPressed",
+    "tourHomeFilters",
+    "tourJournalTools",
+    "tourJournalReceived",
+    "tourCommunityDrafts",
+    "tourCommunityMessages",
+    "tourProfileShortcuts"
+  ],
+  "regressionStates": [
+    "personalTools",
+    "notesList",
+    "notesOpen",
+    "libraryTools",
+    "identifyReview",
+    "mixedPicker",
+    "dialogPurgeLong"
+  ],
+  "phases": {
+    "final": {
+      "checked": 576,
+      "failed": 0
+    },
+    "answer-recheck": {
+      "checked": 72,
+      "failed": 0
+    },
+    "regression": {
+      "checked": 126,
+      "failed": 0
+    },
+    "regression-recheck": {
+      "checked": 18,
+      "failed": 0
+    },
+    "isolated": {
+      "checked": 108,
+      "failed": 0
+    },
+    "tour-recheck": {
+      "checked": 108,
+      "failed": 0
+    },
+    "tour-complete": {
+      "checked": 216,
+      "failed": 0
+    },
+    "isolated-complete": {
+      "checked": 216,
+      "failed": 0
+    },
+    "isolated-before-arrow": {
+      "checked": 108,
+      "failed": 0
+    }
+  },
+  "provenance": [
+    "Preserve every initial report; only matching theme/state/profile rows are replaced by scoped rechecks.",
+    "Initial private regression personalTools artwork failures came from unavailable old illustrative fixture photos, not user media or missing production art. Replaced with existing packaged licensed covers; same correction verified in team.",
+    "Initial last-action and offscreen-category flags included projection/audit geometry corrections; not all flags were runtime bugs.",
+    "Actual fixes include pale light icons, doubled search borders, compact keyboard results, rounded spotlight and answer arrival/follow-up navigation.",
+    "Native keyboard/map/camera layering, device gestures/FPS/quota/relaunch and live provider quality remain acceptance boundaries."
+  ]
+}

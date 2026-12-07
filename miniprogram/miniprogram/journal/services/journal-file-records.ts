@@ -26,19 +26,20 @@ export function validFileEntry(v:any):v is JournalFileEntry{
  return exact(v,['id','relative','name','kind','bytes','checksum','created','origin',...(v?.gone!==undefined?['gone']:[])])&&/^[a-z0-9-]{5,100}$/.test(v.id)&&journalFileKind(v.relative)===v.kind&&typeof v.name==='string'&&v.name.length<=160&&uint(v.bytes,128*1048576)&&v.bytes>0&&uint(v.checksum,0xffffffff)&&typeof v.created==='string'&&Number.isFinite(Date.parse(v.created))&&['created','adopted'].includes(v.origin)&&(v.gone===undefined||v.gone===true);
 }
 export function readFileJSON(path:string,limit=MAX_INDEX){const s=fileStat(path);if(!s?.isFile()||s.size<2||s.size>limit)throw Error('手帐目录不完整，文件继续保留。');const raw=fileSystem().readFileSync(path,'utf8');if(typeof raw!=='string')throw Error('手帐目录暂不可读。');return {value:JSON.parse(raw),raw};}
-function validLedger(v:any){return exact(v,['revision','value','checksum'])&&uint(v.revision,Number.MAX_SAFE_INTEGER)&&v.revision>0&&exact(v.value,['version','scope','items'])&&v.value.version===1&&v.value.scope==='device-journal'&&Array.isArray(v.value.items)&&v.value.items.length<=MAX_ITEMS&&v.value.items.every(validFileEntry)&&new Set(v.value.items.map((e:JournalFileEntry)=>e.id)).size===v.value.items.length&&new Set(v.value.items.map((e:JournalFileEntry)=>e.relative)).size===v.value.items.length&&v.checksum===textHash(JSON.stringify(v.value));}
+export function validFileLedger(v:any){return exact(v,['revision','value','checksum'])&&uint(v.revision,Number.MAX_SAFE_INTEGER)&&v.revision>0&&exact(v.value,['version','scope','items'])&&v.value.version===1&&v.value.scope==='device-journal'&&Array.isArray(v.value.items)&&v.value.items.length<=MAX_ITEMS&&v.value.items.every(validFileEntry)&&new Set(v.value.items.map((e:JournalFileEntry)=>e.id)).size===v.value.items.length&&new Set(v.value.items.map((e:JournalFileEntry)=>e.relative)).size===v.value.items.length&&v.checksum===textHash(JSON.stringify(v.value));}
 export function journalFileLedger(){
- const values:Array<{revision:number;value:FileLedger}>=[];let damaged=false;const snapshots:Array<()=>void>=[];
+ const values:Array<{revision:number;value:FileLedger}>=[];let damaged=!!fileStat(fileLedgerHome()+'/repair-v1.json')||!!fileStat(fileLedgerHome()+'/repair-v1.json.pending');const snapshots:Array<()=>void>=[];
  for(let i=0;i<2;i++){
   const path=fileLedgerHome()+'/index-'+i+'.json',pending=path+'.pending';if(fileStat(pending))damaged=true;
   const s=fileStat(path);if(!s){snapshots.push(()=>{if(fileStat(path)||fileStat(pending))throw Error('手帐目录已变化。');});continue;}
-  try{const record=readFileJSON(path);if(!validLedger(record.value))throw Error('integrity');values.push(record.value);snapshots.push(()=>{if(fileStat(pending)||fileSystem().readFileSync(path,'utf8')!==record.raw)throw Error('手帐目录已变化。');});}catch{damaged=true;}
+  try{const record=readFileJSON(path);if(!validFileLedger(record.value))throw Error('integrity');values.push(record.value);snapshots.push(()=>{if(fileStat(pending)||fileSystem().readFileSync(path,'utf8')!==record.raw)throw Error('手帐目录已变化。');});}catch{damaged=true;}
  }
  values.sort((a,b)=>b.revision-a.revision);return {revision:values[0]?.revision||0,value:values[0]?.value||{version:1 as const,scope:'device-journal' as const,items:[]},damaged,confirm(){if(damaged)throw Error('有手帐目录副本暂不可读，整理已暂停。');for(const check of snapshots)check();}};
 }
 export function writeFileLedger(value:FileLedger,revision:number){
+ if(fileStat(fileLedgerHome()+'/repair-v1.json')||fileStat(fileLedgerHome()+'/repair-v1.json.pending'))throw Error('目录修复尚未结束，原件仍保留。');
  const target=fileLedgerHome()+'/index-'+revision%2+'.json',pending=target+'.pending',envelope={revision,value,checksum:textHash(JSON.stringify(value))},raw=JSON.stringify(envelope);
- if(raw.length*3>MAX_INDEX||!validLedger(envelope))throw Error('手帐文件目录已满，原文件仍保留。');fileDirectory(fileLedgerHome());
+ if(raw.length*3>MAX_INDEX||!validFileLedger(envelope))throw Error('手帐文件目录已满，原文件仍保留。');fileDirectory(fileLedgerHome());
  try{fileSystem().writeFileSync(pending,raw,'utf8');if(fileSystem().readFileSync(pending,'utf8')!==raw)throw Error('verification');fileSystem().renameSync(pending,target);}catch{throw Error('手帐文件目录尚未完整写入，原件与旧目录保留。');}
 }
 export function rememberJournalFile(path:string,name:string,bytes:number,checksum:number,origin:JournalFileEntry['origin']='created'){

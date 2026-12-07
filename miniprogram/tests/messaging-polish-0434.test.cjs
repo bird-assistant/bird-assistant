@@ -5,7 +5,7 @@ const community=require('../.test-build/services/community.js');
 const network=require('../.test-build/services/vision-network.js');
 const photos=require('../.test-build/services/observation-photo.js');
 const canvas=require('../.test-build/services/canvas.js');
-const {inboxGroupLayout,composerTextHeight}=require('../.test-build/services/messaging-layout.js');
+const {inboxGroupLayout,composerTextHeight}=require('../.test-build/field/services/messaging-layout.js');
 const {calendarSpotlight}=require('../.test-build/services/calendar-spotlight.js');
 const tick=()=>new Promise(r=>setImmediate(r));
 function fake(){const values=new Map();global.wx={getStorageSync:k=>values.get(k),setStorageSync:(k,v)=>values.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:365,windowHeight:814,screenHeight:814}),nextTick:fn=>fn(),showToast(){}};return values;}

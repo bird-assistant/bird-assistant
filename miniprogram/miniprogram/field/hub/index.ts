@@ -1,4 +1,4 @@
-import {badgeDetailData,badgeDetailMethods} from '../../services/badge-detail';
+import {badgeDetailData,badgeDetailMethods} from '../services/badge-detail';
 import {acknowledgeCurrentBadges} from '../../services/notification-badges';
 import {showAppModal} from '../../services/app-dialogs';
 import {openFindBirds} from '../../services/find-birds-navigation';
@@ -26,7 +26,7 @@ import {forumPost} from '../../services/forum';
 import {replyWindow,REPLY_ROOT_BATCH,REPLY_CHILD_BATCH} from '../../services/reply-window';
 import {readReplyDraft,saveReplyDraft,ReplyDraft} from '../../services/reply-drafts';
 import {AtlasBird,atlasView,orderName,familyName} from '../services/recorded-atlas';
-import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../../services/guide-shelf';
+import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../services/guide-shelf';
 import {compareBirds} from '../../services/field-guide';
 import {LocalAudioPlayback} from '../../services/audio-playback';
 import {guideAudio,audioCredit} from '../services/guide-audio';

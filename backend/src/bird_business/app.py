@@ -25,6 +25,8 @@ from bird_business.journal_assist import router as journal_assist_router
 from bird_business.journal_movies import MovieEngine
 from bird_business.journal_movies import router as movies_router
 from bird_business.metrics import BusinessMetrics
+from bird_business.note_answers import install as install_note_answers
+from bird_business.note_answers import router as note_answers_router
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
 from bird_business.post_clips import router as clips_router
@@ -58,6 +60,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.finder_results = FinderResults()
         install_writing(app)
         install_journal_assist(app)
+        install_note_answers(app)
         install_transcription(app)
         app.state.admin_sessions = AdminSessions(resolved.admin_password_sha256)
         app.state.store = observations
@@ -119,6 +122,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(groups_router)
     service.include_router(writing_router)
     service.include_router(journal_assist_router)
+    service.include_router(note_answers_router)
     service.include_router(transcription_router)
     return service
 

@@ -40,7 +40,7 @@ const avatars = [
 ];
 
 const menuGroups=[
-  {title:'观鸟工具',ids:['library','notes','places','tripHistory','cloud']},
+  {title:'观鸟工具',ids:['library','help','notes','places','tripHistory','cloud']},
   {title:'鸟友社区',ids:['publications','saved','friends']},
   {title:'账号与偏好',ids:['account','badges','backup','settings']}
 ];
@@ -78,7 +78,7 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
     .slice(0,3).map(record => ({id:record.id, name:record.birdName, path:record.imagePath,
       kind:record.mediaKind || 'photo', date:record.observedDate || ''}));
 }
-const menu=[{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
+const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
 Page({
   _tripCheck:0,_attentionStop:null as (()=>void)|null,
   openCaptureRecovery(){wx.navigateTo({url:'/field/capture-recovery/index'});},
@@ -224,6 +224,7 @@ Page({
   },
   menu(e:WechatMiniprogram.TouchEvent){this.stopRecordAudio();
     const view=String(e.currentTarget.dataset.id);
+    if(view==='help'){navigate({url:'/field/help/index'});return;}
     if(view==='backup'){navigate({url:'/field/backup/index'});return;}
     if(view==='notes'){navigate({url:'/field/notes/index'});return;}
     if(view==='identify'){this.identify();return;}

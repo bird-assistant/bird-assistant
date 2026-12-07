@@ -8,7 +8,7 @@ import {readIdentity} from '../../services/birder-identity';
 import {choosePhoto} from '../../services/media';
 import {layout} from '../../services/layout';
 import {messageClock} from '../../services/personal-layout';
-import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../../services/messaging-layout';
+import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../services/messaging-layout';
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto,chatThumbnail, uploadPhoto, Point} from '../../services/community';
 import {chatReactions,ChatReaction,ChatQuote,QuoteDraft,reactionRows,forwardLabel,forwardIcon,messagePopover} from '../services/chat-ui';
 import type {ObservationPhoto} from '../../services/observation-photo';

@@ -53,7 +53,7 @@ for(const path of files(resolve(root,'miniprogram'))){
   const source=readFileSync(path,'utf8');
   assertRuntimeSyntax(source,path);
   if(/wx\.cloud\.(?:init|callFunction|database)/.test(source)){
-    assert(relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')==='services/cloud-vault.ts'&&source.includes('if(!cloudVaultReady())'),
+    assert(relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')==='field/services/cloud-vault.ts'&&source.includes('if(!cloudVaultReady())'),
       'Cloud calls must stay inside the explicitly configured private-vault transport: '+path);
   }
   assert(!/wx[0-9a-f]{16}/.test(source),'Unrelated project AppID in runtime source.');

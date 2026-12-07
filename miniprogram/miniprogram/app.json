@@ -22,7 +22,9 @@
         "cloud-vault/index",
         "daily-quiz/index",
         "capture-recovery/index",
-        "post-clip/index"
+        "post-clip/index",
+        "help/index",
+        "note-ai/index"
       ]
     },
     {
@@ -37,7 +39,8 @@
         "network/index",
         "discussion/index",
         "library-backup/index",
-        "storage/index"
+        "storage/index",
+        "repair/index"
       ]
     },
     {

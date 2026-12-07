@@ -1,0 +1,36 @@
+{
+  "version": "0.4.85",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "privateClient": 1428,
+  "teamClient": 1430,
+  "backendPassed": 886,
+  "backendSkipped": 57,
+  "localCoverage": 87.89,
+  "realMediaHTTPPerVariant": 68,
+  "realHTTPFailures": 0,
+  "miniProgramVisualCasesPerVariant": 486,
+  "visualFlags": 0,
+  "staffBrowserCases": 12,
+  "staffBrowserFailures": 0,
+  "nativeCompilerPrivate": [
+    76,
+    86
+  ],
+  "nativeCompilerTeam": [
+    68,
+    78
+  ],
+  "rawMainBytes": [
+    2084213,
+    2094984
+  ],
+  "rawFieldBytes": 2068327,
+  "gateBytes": 2097152,
+  "ruff": "182 files; check/format passed",
+  "nativeAcceptance": "pending",
+  "hostedActivation": "pending",
+  "realProviderPush": "pending; no messages sent",
+  "experienceUpload": "unconfirmed",
+  "teamMerge": "not merged"
+}

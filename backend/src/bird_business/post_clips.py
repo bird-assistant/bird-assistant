@@ -347,8 +347,11 @@ def upload(kind: Literal["audio", "video"], file: UploadFile, request: Request, 
 
 
 def bind(db, key, owner):
-    row = one(db, "SELECT metadata FROM forum_clips WHERE id=? AND owner=?", key, owner)
-    return {"id": key, **json.loads(row["metadata"])}
+    row = one(db, "SELECT metadata,data FROM forum_clips WHERE id=? AND owner=?", key, owner)
+    metadata = json.loads(row["metadata"])
+    if len(row["data"]) != metadata["bytes"] or hashlib.sha256(row["data"]).hexdigest() != metadata["sha256"]:
+        raise error("CLIP_CHANGED", "媒体副本校验失败，请重新准备。", 409)
+    return {"id": key, **metadata}
 
 
 def recheck(db, value, owner):

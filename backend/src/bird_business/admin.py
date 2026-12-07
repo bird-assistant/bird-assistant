@@ -158,7 +158,24 @@ def report_rows(db, offset):
         if record.startswith(("msg_", "gmsg_")):
             table = "messages" if record.startswith("msg_") else "group_messages"
             message = db.execute(f"SELECT body FROM {table} WHERE id=?", (record,)).fetchone()
-            item.update(title="被举报的消息", body=message[0] if message else "原消息已删除")
+            media = db.execute(
+                "SELECT kind,position,metadata FROM message_attachments "
+                "WHERE message=? AND state='active' ORDER BY position",
+                (record,),
+            ).fetchall()
+            photos = sum(row["kind"] == "photo" for row in media)
+            item.update(
+                title="被举报的消息",
+                body=message[0] if message else "原消息已删除",
+                photo=bool(photos),
+                photoCount=photos,
+                clipScope="messages",
+                clips=[
+                    {**json.loads(row["metadata"]), "position": row["position"]}
+                    for row in media
+                    if row["kind"] != "photo"
+                ],
+            )
         reasons = db.execute("SELECT reason FROM reports WHERE target=? ORDER BY created DESC", (record,))
         items.append({**item, **dict(target), "reasons": [row[0] for row in reasons]})
     return items
@@ -201,6 +218,7 @@ def queue(
                         "SELECT metadata FROM reply_clips WHERE reply=? ORDER BY position", (row["id"],)
                     )
                 ]
+                item["photo"] = bool(item["photoCount"])
                 item["clipScope"] = "replies"
                 items.append(item)
         elif tab == "reports":
@@ -219,6 +237,19 @@ def queue(
 @router.get("/photos/{record}", dependencies=[Depends(authenticated)])
 def photo(record: str, database: DB, index: int = 0):
     with database.transaction() as db:
+        if record.startswith(("msg_", "gmsg_")):
+            from bird_business.media_studio_store import media
+
+            one(db, "SELECT 1 FROM reports WHERE target=?", record)
+            position = one(
+                db,
+                "SELECT position FROM message_attachments WHERE message=? "
+                "AND state='active' AND kind='photo' ORDER BY position LIMIT 1 OFFSET ?",
+                record,
+                index,
+            )[0]
+            _, value = media(db, "messages", record, position, staff=True)
+            return Response(value, media_type="image/jpeg", headers=HEADERS)
         if record.startswith("reply_"):
             value = one(
                 db,
@@ -250,7 +281,7 @@ def review_clip(record: str, request: Request, database: DB):
 
 @router.get("/media-studio/{scope}/{record}/{position}", dependencies=[Depends(authenticated)])
 def review_studio(
-    scope: Literal["posts", "replies"], record: str, position: int, request: Request, database: DB
+    scope: Literal["posts", "replies", "messages"], record: str, position: int, request: Request, database: DB
 ):
     from bird_business.media_studio_store import media
     from bird_business.post_clips import reply

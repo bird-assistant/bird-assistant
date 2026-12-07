@@ -137,7 +137,12 @@ def descriptor(value, plural, identifier, position):
 
 def manifest(db, plural, identifier, owner=None, staff=False):
     if plural == "messages":
-        message = message_access(db, identifier, owner, interact=True)
+        if staff:
+            one(db, "SELECT 1 FROM reports WHERE target=?", identifier)
+            table = "messages" if identifier.startswith("msg_") else "group_messages"
+            message = one(db, f"SELECT sender FROM {table} WHERE id=?", identifier)
+        else:
+            message = message_access(db, identifier, owner, interact=True)
         rows = db.execute(
             "SELECT * FROM message_attachments WHERE message=? AND state='active' ORDER BY position",
             (identifier,),

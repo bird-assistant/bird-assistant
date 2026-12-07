@@ -1,0 +1,308 @@
+{
+  "version": "0.4.85",
+  "basis": "Actual production admin HTML/JS/CSS; controlled pending/reported states from local real-HTTP normalized media; backend cookie/report authorization verified separately",
+  "cases": 12,
+  "failed": 0,
+  "results": [
+    {
+      "scheme": "light",
+      "width": 390,
+      "tab": "observation",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "light",
+      "width": 390,
+      "tab": "reply",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "light",
+      "width": 390,
+      "tab": "reports",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "light",
+      "width": 1200,
+      "tab": "observation",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 543.671875
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 543.671875
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "light",
+      "width": 1200,
+      "tab": "reply",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "light",
+      "width": 1200,
+      "tab": "reports",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 390,
+      "tab": "observation",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 390,
+      "tab": "reply",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 390,
+      "tab": "reports",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 330
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 1200,
+      "tab": "observation",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 543.671875
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 543.671875
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 1200,
+      "tab": "reply",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    },
+    {
+      "scheme": "dark",
+      "width": 1200,
+      "tab": "reports",
+      "overflow": false,
+      "players": [
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        },
+        {
+          "controls": true,
+          "paused": true,
+          "preload": "none",
+          "bounded": true,
+          "width": 640
+        }
+      ],
+      "noMutation": true,
+      "noAutomaticDownload": true,
+      "onlyOnePlays": true
+    }
+  ]
+}

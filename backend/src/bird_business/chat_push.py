@@ -214,6 +214,10 @@ class ChatPush:
             with self.database.transaction() as db:
                 if (
                     not deliverable(db, job["message"])
+                    or muted(db, job["owner"], job["kind"], job["target"])
+                    or blocked(db, job["owner"], job["sender"])
+                    or job["kind"] == "group"
+                    and not joined(db, job["target"], job["owner"])
                     or not db.execute(
                         "SELECT 1 FROM chat_deliveries WHERE message=? AND owner=?", recipient
                     ).fetchone()

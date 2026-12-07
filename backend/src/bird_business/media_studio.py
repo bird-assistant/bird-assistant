@@ -3,13 +3,19 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import Path as APIPath
 from pydantic import BaseModel, ConfigDict, Field
 
 from bird_business import media_studio_store as m
 from bird_business.community import DB, Member, public_reader
 from bird_business.community_store import one
 
-router = APIRouter(prefix=m.ROOT, tags=["media-studio"])
+
+def no_store(response: Response):
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+
+
+router = APIRouter(prefix=m.ROOT, tags=["media-studio"], dependencies=[Depends(no_store)])
 PublicOwner = Annotated[str | None, Depends(public_reader)]
 Plural = Literal["messages", "replies", "posts"]
 
@@ -56,6 +62,103 @@ def context(
             "label": m.context(db, kind, target, owner, parent),
             "owner": owner,
         }
+
+
+class Receipt(End):
+    kind: Literal["post", "reply", "chat", "group"]
+    target: str = Field(max_length=128)
+    request: dict
+
+
+@router.post("/receipts")
+def receipt(body: Receipt, database: DB, owner: Member, response: Response):
+    """Owner-only exact-request reconciliation also works after a group leave/block."""
+
+    from bird_business.chat_cards import same_card
+    from bird_business.community import conflict
+    from bird_business.community_models import Message, Reply, Submit
+
+    m.expected_owner(body.owner, owner)
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    model = {"post": Submit, "reply": Reply, "chat": Message, "group": Message}[body.kind]
+    from pydantic import ValidationError
+
+    try:
+        data = model.model_validate(body.request)
+    except ValidationError as exc:
+        raise m.ServiceError("INVALID_RECEIPT", "回执请求格式不可读，原记录保留。", 422) from exc
+    with database.transaction() as db:
+        if body.kind == "post":
+            row = db.execute(
+                "SELECT id,status FROM publications WHERE owner=? AND preview=? AND channel='post'",
+                (owner, data.preview),
+            ).fetchone()
+        elif body.kind == "reply":
+            row = db.execute(
+                "SELECT * FROM replies WHERE owner=? AND ref=?", (owner, data.reference)
+            ).fetchone()
+            if row:
+                photos = [
+                    v[0]
+                    for v in db.execute(
+                        "SELECT media FROM reply_media WHERE reply=? ORDER BY position", (row["id"],)
+                    )
+                ]
+                clips = [
+                    v[0]
+                    for v in db.execute(
+                        "SELECT clip FROM reply_clips WHERE reply=? ORDER BY position", (row["id"],)
+                    )
+                ]
+                if (row["post"], row["body"], row["parent"], photos, clips) != (
+                    body.target,
+                    data.body,
+                    data.parentId,
+                    data.media,
+                    data.clips,
+                ):
+                    raise conflict()
+        else:
+            table = "messages" if body.kind == "chat" else "group_messages"
+            destination = "recipient" if body.kind == "chat" else "room"
+            row = db.execute(
+                f"SELECT * FROM {table} WHERE sender=? AND ref=?", (owner, data.reference)
+            ).fetchone()
+            if row and (
+                row[destination] != body.target
+                or row["body"] != data.body
+                or not same_card(db, row["id"], data.card)
+            ):
+                # A removed message still has an authoritative sender-owned receipt.
+                removed = db.execute(
+                    "SELECT 1 FROM decisions WHERE target=? AND status='report_removed'", (row["id"],)
+                ).fetchone()
+                if not removed or row[destination] != body.target:
+                    raise conflict()
+        return {
+            "found": bool(row),
+            **(
+                {"id": row["id"], "status": row["status"] if body.kind in {"post", "reply"} else "sent"}
+                if row
+                else {}
+            ),
+        }
+
+
+@router.get("/owned/photos/{identifier}")
+def owner_photo(
+    identifier: Annotated[str, APIPath(min_length=1, max_length=128)],
+    request: Request,
+    response: Response,
+    database: DB,
+    owner: Member,
+):
+    from bird_business.community_models import MediaItem
+
+    m.guard_upload(request, owner)
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    with database.transaction() as db:
+        return m.bind(db, MediaItem(kind="photo", id=identifier), owner)
 
 
 @router.get("/sent")

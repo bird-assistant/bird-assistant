@@ -54,6 +54,7 @@ jobs:
         run: |
           npm --prefix ../miniprogram ci --ignore-scripts
           node ../miniprogram/scripts/sync-http-contract.mjs
+          node ../miniprogram/scripts/media-studio-http.mjs
       - name: Check CPU smoke and strict GPU refusal
         run: |
           python scripts/check_runtime.py --iterations 2 --warmup 1 --batch-sizes 1 8 --output smoke.json

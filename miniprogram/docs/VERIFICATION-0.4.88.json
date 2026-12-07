@@ -307,6 +307,12 @@
   "experienceUpload": "not performed",
   "localAcceptanceRequested": false,
   "nextBatch": "G measured fixes and H hosted/provider receipts; continue independent source work without fabricating access or product decisions",
-  "findings": "R831–R850",
-  "nextFinding": "R851"
+  "findings": "R831–R851",
+  "nextFinding": "R852",
+  "firstCIFailure": {
+    "run": 47844889225,
+    "job": 146717936027,
+    "cause": "standalone Ruff default88 vs backend configured100; formatting only",
+    "corrected": "format and lint explicitly use backend pyproject; corrected-head CI required"
+  }
 }

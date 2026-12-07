@@ -55,8 +55,8 @@ jobs:
       - name: Verify companion artwork and unchanged existing pixels
         run: |
           python ../miniprogram/scripts/verify_appearance_art.py
-          ruff check ../miniprogram/scripts/check_originals_bundle.py
-          ruff format --check ../miniprogram/scripts/check_originals_bundle.py
+          ruff check --config pyproject.toml ../miniprogram/scripts/check_originals_bundle.py
+          ruff format --check --config pyproject.toml ../miniprogram/scripts/check_originals_bundle.py
       - run: ruff check src tests scripts
       - run: ruff format --check scripts tests/test_scripts.py
       - name: Install real media codecs for journal and forum regression checks

@@ -8,7 +8,7 @@
 
 保留.83整本H5、.84原稿同步、.85媒体消息、.86图声对照、.87外观与日历偏好。继续G实测修复与H真实部署／提供方证据；真机／跨设备／配额／重启／EXIF／另存、审核合并、生产部署和体验Upload未执行。独立成组恢复不代表全量自动云同步或任意损坏目录修复；付费字体权利、管理员范围和票券去向仍待产品决定。
 
-[PR57](https://github.com/bird-assistant/bird-assistant/pull/57) · [格式实现](IMPLEMENTATION-0.4.88.md) · [视觉复查](VISUAL-INTERACTION-REVIEW-0.4.88.md) · [图集](design/delivery-0.4.88/README.md) · [完整指标](VERIFICATION-0.4.88.json)。原48项及全部R历史保留；本轮R831–R850，下一项R851。[上一版完整计划](history/NEXT-STEPS-0.4.87.md)。
+[PR57](https://github.com/bird-assistant/bird-assistant/pull/57) · [格式实现](IMPLEMENTATION-0.4.88.md) · [视觉复查](VISUAL-INTERACTION-REVIEW-0.4.88.md) · [图集](design/delivery-0.4.88/README.md) · [完整指标](VERIFICATION-0.4.88.json)。原48项及全部R历史保留；本轮R831–R851，下一项R852。[上一版完整计划](history/NEXT-STEPS-0.4.87.md)。
 
 分支：PR承载仍为fix/client-delivery-0.4.82-20261207，别名fix/client-delivery-0.4.88-20261207。第二WIP55de09e1b8898c715c069dcaa067d2253dd09e11为最终祖先，保留.87冻结版本。owned fork main仅README／根docs，67个旧非文档blob保持；不得把旧main当作最新运行版本。队友字体／编辑器／纸张／AppID／本机配置及全部原件保持。
 
@@ -66,3 +66,5 @@
 - **R848：源码与自动证据。**源码投影复查校验真实路由与处理函数绑定入口，修复旧路由回退和绑定属性被移除造成的检查盲点。真机验收单列。
 - **R849：源码与自动证据。**30篇任务说明包含成组恢复及真实入口；旧手帐／笔记／地点备份标签明确实际覆盖范围。真机验收单列。
 - **R850：源码与自动证据。**新增40项回归、两变体全量测试／原生编译器／包限制及45状态联合复查；当前提交CI及回读写入最终规范回执。真机验收单列。
+
+- **R851：CI配置修正。**首轮.88后台CI发现独立本地Ruff默认行宽88与后台pyproject的100不同；现显式使用后台锁定配置格式／检查。运行行为不变，最终回执须等修正后当前提交全部CI通过。

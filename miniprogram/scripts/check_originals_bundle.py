@@ -50,11 +50,7 @@ def text(value, limit):
 
 
 def digest(value):
-    return (
-        isinstance(value, str)
-        and len(value) == 64
-        and all(c in "0123456789abcdef" for c in value)
-    )
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
 def integer(value):
@@ -97,9 +93,7 @@ def reference(value, kind):
     model = value["model"]
     require(
         type(model) is dict
-        and {"name", "backend"}
-        <= set(model)
-        <= {"name", "backend", "revision", "catalogVersion"},
+        and {"name", "backend"} <= set(model) <= {"name", "backend", "revision", "catalogVersion"},
         "bad model fields",
     )
     for key, limit in [
@@ -108,9 +102,7 @@ def reference(value, kind):
         ("revision", 200),
         ("catalogVersion", 200),
     ]:
-        require(
-            key not in model or text(model[key], limit), "bad historical model text"
-        )
+        require(key not in model or text(model[key], limit), "bad historical model text")
 
     def candidates(rows):
         require(type(rows) is list and len(rows) <= 5, "too many historical candidates")
@@ -133,9 +125,7 @@ def reference(value, kind):
                 "bad historical candidate fields",
             )
             require(
-                integer(row["rank"])
-                and 0 < row["rank"] <= 10000
-                and row["rank"] not in ranks,
+                integer(row["rank"]) and 0 < row["rank"] <= 10000 and row["rank"] not in ranks,
                 "bad candidate rank",
             )
             ranks.add(row["rank"])
@@ -144,15 +134,11 @@ def reference(value, kind):
                 "bad species id",
             )
             require(
-                text(row["scientificName"], 200)
-                and text(row["name"], 200)
-                and text(row["scoreText"], 200),
+                text(row["scientificName"], 200) and text(row["name"], 200) and text(row["scoreText"], 200),
                 "bad candidate text",
             )
             require(
-                number(row["score"])
-                and 0 <= row["score"] <= 1
-                and type(row["mapped"]) is bool,
+                number(row["score"]) and 0 <= row["score"] <= 1 and type(row["mapped"]) is bool,
                 "bad native score",
             )
             scales = (
@@ -169,9 +155,7 @@ def reference(value, kind):
     )
     subjects = value["subjects"]
     require(
-        type(subjects) is list
-        and len(subjects) <= 32
-        and (kind != "audio" or not subjects),
+        type(subjects) is list and len(subjects) <= 32 and (kind != "audio" or not subjects),
         "bad historical targets",
     )
     ranks = set()
@@ -181,22 +165,17 @@ def reference(value, kind):
             "bad historical target fields",
         )
         require(
-            integer(subject["rank"])
-            and 0 < subject["rank"] <= 10000
-            and subject["rank"] not in ranks,
+            integer(subject["rank"]) and 0 < subject["rank"] <= 10000 and subject["rank"] not in ranks,
             "bad historical target rank",
         )
         ranks.add(subject["rank"])
         require(
-            subject["state"] in ("candidate", "unknown")
-            and text(subject["reason"], 200),
+            subject["state"] in ("candidate", "unknown") and text(subject["reason"], 200),
             "bad target state",
         )
         box = subject["box"]
         require(fields(box, ["x1", "y1", "x2", "y2"]), "bad target box")
-        require(
-            all(number(v) and 0 <= v <= 1 for v in box.values()), "bad normalized box"
-        )
+        require(all(number(v) and 0 <= v <= 1 for v in box.values()), "bad normalized box")
         require(box["x1"] < box["x2"] and box["y1"] < box["y2"], "empty normalized box")
         candidates(subject["candidates"])
         require(
@@ -211,14 +190,11 @@ def media_check(path, item, scope):
 
         with Image.open(path) as image:
             require(
-                image.width > 0
-                and image.height > 0
-                and image.width * image.height <= 52000000,
+                image.width > 0 and image.height > 0 and image.width * image.height <= 52000000,
                 "decoded image exceeds bounds",
             )
             require(
-                image.format
-                == {"jpg": "JPEG", "png": "PNG", "webp": "WEBP"}[item["extension"]],
+                image.format == {"jpg": "JPEG", "png": "PNG", "webp": "WEBP"}[item["extension"]],
                 "wrong decoded image format",
             )
             image.verify()
@@ -321,14 +297,12 @@ def verify(path: Path, decode_media=False, extract: Path | None = None):
             "bad metadata text",
         )
         require(
-            type(info["anonymous"]) is bool
-            and (info["scope"] != "encounter" or not info["anonymous"]),
+            type(info["anonymous"]) is bool and (info["scope"] != "encounter" or not info["anonymous"]),
             "bad anonymous flag",
         )
         items = info["items"]
         require(
-            type(items) is list
-            and 0 < len(items) <= (3 if info["scope"] == "studio" else 5),
+            type(items) is list and 0 < len(items) <= (3 if info["scope"] == "studio" else 5),
             "item count outside bounds",
         )
         rows = []
@@ -366,14 +340,7 @@ def verify(path: Path, decode_media=False, extract: Path | None = None):
                 integer(count)
                 and 16
                 <= count
-                <= (
-                    24
-                    if kind == "photo"
-                    else 10
-                    if info["scope"] == "encounter"
-                    else 16
-                )
-                * MIB,
+                <= (24 if kind == "photo" else 10 if info["scope"] == "encounter" else 16) * MIB,
                 "original size outside bounds",
             )
             require(
@@ -409,9 +376,7 @@ def verify(path: Path, decode_media=False, extract: Path | None = None):
                     "bad audio measurements",
                 )
                 require(
-                    0 <= item["duration"] <= 60.05
-                    if info["scope"] == "studio"
-                    else item["duration"] == 0,
+                    0 <= item["duration"] <= 60.05 if info["scope"] == "studio" else item["duration"] == 0,
                     "bad recording duration",
                 )
             require(
@@ -435,14 +400,12 @@ def verify(path: Path, decode_media=False, extract: Path | None = None):
             rows.append({"kind": kind, "bytes": count, "sha256": computed.hexdigest()})
         require(not file.read(1), "trailing bytes after declared originals")
         require(
-            sum(r["bytes"] for r in rows)
-            <= (64 if info["scope"] == "studio" else 106) * MIB,
+            sum(r["bytes"] for r in rows) <= (64 if info["scope"] == "studio" else 106) * MIB,
             "combined originals exceed bounds",
         )
         if info["scope"] == "encounter":
             require(
-                sum(r["kind"] == "photo" for r in rows) <= 4
-                and sum(r["kind"] == "audio" for r in rows) <= 1,
+                sum(r["kind"] == "photo" for r in rows) <= 4 and sum(r["kind"] == "audio" for r in rows) <= 1,
                 "encounter exceeds modality bounds",
             )
         result = {
@@ -463,16 +426,13 @@ def verify(path: Path, decode_media=False, extract: Path | None = None):
             for index, item in enumerate(items):
                 filename = f"{index + 1:03d}-{item['kind']}.{item['extension']}"
                 with (
-                    (Path(temporary) / f"{index}.{item['extension']}").open(
-                        "rb"
-                    ) as source,
+                    (Path(temporary) / f"{index}.{item['extension']}").open("rb") as source,
                     (extract / filename).open("xb") as output,
                 ):
                     shutil.copyfileobj(source, output, CHUNK)
                 with (extract / filename).open("rb") as verified:
                     require(
-                        hashlib.file_digest(verified, "sha256").hexdigest()
-                        == item["sha256"],
+                        hashlib.file_digest(verified, "sha256").hexdigest() == item["sha256"],
                         "extracted original SHA256 mismatch",
                     )
                 result["files"][index]["file"] = filename

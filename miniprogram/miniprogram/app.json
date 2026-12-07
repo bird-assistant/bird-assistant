@@ -73,6 +73,13 @@
       "pages": [
         "appearance/index"
       ]
+    },
+    {
+      "root": "portable",
+      "name": "portable-originals",
+      "pages": [
+        "transfer/index"
+      ]
     }
   ],
   "window": {

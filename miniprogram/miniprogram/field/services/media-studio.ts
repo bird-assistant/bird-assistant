@@ -12,7 +12,7 @@ export type StudioContext={kind:StudioKind;target:string;parent:string};
 export type StudioItem=LocalClip|LocalPostPhoto;
 export type StudioMedia={kind:'photo'|'audio'|'video';bytes:number;duration:number;width:number;height:number;sha256:string;scope:StudioScope;target:string;position:number;path:string};
 export type PreparedItem={kind:'photo';id:string}|(ClipReceipt&{kind:'audio'|'video'});
-export type StudioDraft={version:1;owner:string;origin:string;context:StudioContext;title:string;body:string;anonymous:boolean;items:StudioItem[];prepared:PreparedItem[];preview:string;pending:{path:string;body:any}|null;receipt:{id:string;status:string}|null};
+export type StudioDraft={portableImport?:string;version:1;owner:string;origin:string;context:StudioContext;title:string;body:string;anonymous:boolean;items:StudioItem[];prepared:PreparedItem[];preview:string;pending:{path:string;body:any}|null;receipt:{id:string;status:string}|null};
 export const STUDIO=community+'/media-studio';
 const fs=()=>wx.getFileSystemManager(),dir=()=>protectedDirectory()+'/forum-clips',ownerOK=(s:string)=>/^bird_[a-f0-9]{32}$/.test(s),keyOK=(s:unknown)=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(s);
 export const itemKind=(v:StudioItem)=>'kind' in v?v.kind:'photo';
@@ -22,6 +22,7 @@ export function blankStudio(owner:string,context:StudioContext):StudioDraft{retu
 function hashText(s:string){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h;}
 export function cleanStudio(v:any,owner:string):StudioDraft{
  if(!v||v.version!==1||v.owner!==owner||!ownerOK(owner)||typeof v.origin!=='string'||!/^https?:\/\//.test(v.origin)||typeof v.title!=='string'||v.title.length>100||typeof v.body!=='string'||v.body.length>2000||typeof v.anonymous!=='boolean'||!Array.isArray(v.items)||v.items.length>3||!Array.isArray(v.prepared)||v.prepared.length&&v.prepared.length!==v.items.length||typeof v.preview!=='string'||v.preview&&!/^preview_[a-f0-9]{32}$/.test(v.preview))throw Error('媒体草稿校验未通过，保护文件仍保留。');
+ if(v.portableImport!==undefined&&!/^[a-f0-9]{64}$/.test(v.portableImport))throw Error('原件恢复标记不可读。');
  studioContext(v.context);let total=0;const paths=new Set<string>();for(const item of v.items){if(itemKind(item)==='photo'){if(!validPostPhoto(item))throw Error('照片原件记录不可读。');}else if(!['audio','video'].includes(item.kind)||typeof item.path!=='string'||!item.path.startsWith(dir()+'/')||!/^[-a-z0-9]+\.(mp4|m4a|wav|mp3|aac|ogg)$/.test(item.path.slice(dir().length+1))||!Number.isSafeInteger(item.bytes)||item.bytes<16||item.bytes>16*1048576||typeof item.name!=='string'||item.name.length>100||!Number.isFinite(item.duration)||item.duration<0||item.duration>(item.kind==='video'?10.05:60.05)||!Number.isFinite(item.width)||!Number.isFinite(item.height)||item.width<0||item.height<0)throw Error('音视频原件记录不可读。');if(paths.has(item.path))throw Error('原件记录重复。');paths.add(item.path);total+=item.bytes;}
  if(total>64*1048576)throw Error('原件总量超过 64 MiB。');
  v.prepared.forEach((p:any,i:number)=>{if(p.kind!==itemKind(v.items[i])||(p.kind==='photo'?!/^[a-f0-9]{64}$/.test(p.id):!clipReceipt(p)))throw Error('预览记录不可读。');});

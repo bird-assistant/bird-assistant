@@ -1,0 +1,34 @@
+import type {RecognitionResult,RecognitionCandidate} from '../../services/recognition';
+export type BundleScope='studio'|'encounter';
+export type BundleItem={kind:'photo'|'audio'|'video';name:string;extension:string;bytes:number;sha256:string;width:number;height:number;duration:number;capturedAt:string;reference:RecognitionResult|null};
+export type Bundle={kind:'bird-assistant-originals';version:1;scope:BundleScope;owner:string;service:string;created:string;title:string;body:string;anonymous:boolean;items:BundleItem[]};
+export type Work={current:()=>boolean;progress?:(message:string)=>void;beforeCommit?:()=>Promise<void>};
+export const META_LIMIT=524288,CHUNK=262144,STUDIO_LIMIT=64*1048576,ENCOUNTER_LIMIT=106*1048576;
+export const ownerOK=(v:unknown):v is string=>typeof v==='string'&&/^bird_[a-f0-9]{32}$/.test(v);
+export const digestOK=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const text=(v:unknown,n:number):v is string=>typeof v==='string'&&v.length<=n&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v);
+export function keys(v:any,names:string[]){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===names.length&&Object.keys(v).every(k=>names.includes(k));}
+function candidate(v:RecognitionCandidate,kind:string):RecognitionCandidate{
+ if(!v||!Number.isInteger(v.rank)||v.rank<1||v.rank>10000||!(v.speciesId===null||text(v.speciesId,128))||!text(v.scientificName,200)||!text(v.name,200)||!Number.isFinite(v.score)||v.score<0||v.score>1||!['relative_similarity','dongniao_confidence','birdnet_confidence','mock'].includes(v.scoreType)||(v.scoreType!=='mock'&&(kind==='audio'?v.scoreType!=='birdnet_confidence':v.scoreType==='birdnet_confidence'))||typeof v.mapped!=='boolean')throw Error('历史候选记录超出范围。');
+ return {rank:v.rank,speciesId:v.speciesId,scientificName:v.scientificName,name:v.name,score:v.score,scoreType:v.scoreType,scoreText:text(v.scoreText,200)?v.scoreText:String(v.score),mapped:v.mapped};
+}
+/** Explicit fields only: never transfers credentials, proof, GPS, source paths or capture-session identity. */
+export function referenceCopy(v:RecognitionResult|null,kind:string,strict=false):RecognitionResult|null{
+ if(v===null)return null;
+ if(!v||v.kind!==kind||!text(v.analysisId,128)||!v.analysisId||!['candidate','unknown'].includes(v.state)||!text(v.reason,200)||typeof v.example!=='boolean'||!v.model||!text(v.model.name,200)||!text(v.model.backend,100)||v.model.revision!==undefined&&!text(v.model.revision,200)||v.model.catalogVersion!==undefined&&!text(v.model.catalogVersion,200)||!Array.isArray(v.candidates)||v.candidates.length>5||!Array.isArray(v.subjects)||v.subjects.length>32||kind==='audio'&&v.subjects.length)throw Error('历史识别记录不可读。');
+ const candidates=(rows:RecognitionCandidate[])=>{if(!Array.isArray(rows)||rows.length>5||new Set(rows.map(c=>c?.rank)).size!==rows.length)throw Error('历史候选数量或编号无效。');return rows.map(c=>{if(strict&&!keys(c,['rank','speciesId','scientificName','name','score','scoreType','scoreText','mapped']))throw Error('历史候选含未支持字段。');return candidate(c,kind);});};
+ if(strict&&(!keys(v,['analysisId','kind','state','reason','candidates','subjects','model','example'])||!keys(v.model,['name','backend',...(v.model.revision!==undefined?['revision']:[]),...(v.model.catalogVersion!==undefined?['catalogVersion']:[])])))throw Error('历史识别记录包含不支持的权限或上下文字段。');
+ const result:RecognitionResult={analysisId:v.analysisId,kind:v.kind,state:v.state,reason:v.reason,candidates:candidates(v.candidates),subjects:v.subjects.map(s=>{const b=s?.box;if(!s||!Number.isInteger(s.rank)||s.rank<1||s.rank>10000||!['candidate','unknown'].includes(s.state)||!text(s.reason,200)||!b||![b.x1,b.y1,b.x2,b.y2].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||b.x1>=b.x2||b.y1>=b.y2||strict&&(!keys(s,['rank','state','reason','box','candidates'])||!keys(b,['x1','y1','x2','y2'])))throw Error('历史目标记录无效。');const rows=candidates(s.candidates);if(s.state==='candidate'&&!rows.length)throw Error('历史目标缺少候选。');return {rank:s.rank,state:s.state,reason:s.reason,box:{x1:b.x1,y1:b.y1,x2:b.x2,y2:b.y2},candidates:rows};}),model:{name:v.model.name,backend:v.model.backend,...(v.model.revision!==undefined?{revision:v.model.revision}:{}),...(v.model.catalogVersion!==undefined?{catalogVersion:v.model.catalogVersion}:{})},example:v.example};
+ if(new Set(result.subjects.map(s=>s.rank)).size!==result.subjects.length||result.state==='candidate'&&!result.candidates.length)throw Error('历史识别记录不完整。');return result;
+}
+export function checkBundle(v:any):asserts v is Bundle{
+ if(!keys(v,['kind','version','scope','owner','service','created','title','body','anonymous','items'])||v.kind!=='bird-assistant-originals'||v.version!==1||!['studio','encounter'].includes(v.scope)||!ownerOK(v.owner)||!digestOK(v.service)||!text(v.created,100)||!Number.isFinite(Date.parse(v.created))||!text(v.title,100)||!text(v.body,2000)||typeof v.anonymous!=='boolean'||v.scope==='encounter'&&v.anonymous||!Array.isArray(v.items)||!v.items.length||v.items.length>(v.scope==='studio'?3:5))throw Error('原件成组备份目录无效。');
+ let total=0;for(const item of v.items){if(!keys(item,['kind','name','extension','bytes','sha256','width','height','duration','capturedAt','reference'])||!['photo','audio','video'].includes(item.kind)||v.scope==='encounter'&&item.kind==='video'||!text(item.name,v.scope==='studio'?100:120)||!Number.isSafeInteger(item.bytes)||item.bytes<16||!digestOK(item.sha256)||!Number.isSafeInteger(item.width)||!Number.isSafeInteger(item.height)||!Number.isFinite(item.duration)||item.duration<0||!text(item.capturedAt,100)||item.capturedAt!==''&&!Number.isFinite(Date.parse(item.capturedAt)))throw Error('原件条目超出范围。');
+  if(item.kind==='photo'){if(!['jpg','png','webp'].includes(item.extension)||item.bytes>24*1048576||item.width<=0||item.height<=0||item.width*item.height>52000000||item.duration!==0)throw Error('照片条目超出范围。');}
+  else if(item.kind==='video'){if(item.extension!=='mp4'||item.bytes>16*1048576||item.duration<.25||item.duration>10.05||item.width<=0||item.height<=0||item.width*item.height>3840*2160)throw Error('视频条目超出范围。');}
+  else if(!['wav','mp3','m4a','aac','ogg'].includes(item.extension)||item.bytes>(v.scope==='encounter'?10:16)*1048576||v.scope==='encounter'&&item.extension==='ogg'||item.duration>60.05||item.width!==0||item.height!==0)throw Error('录音条目超出范围。');
+  if(v.scope==='studio'&&item.reference!==null)throw Error('媒体工作台备份不包含识别结果。');if(item.reference!==null)referenceCopy(item.reference,item.kind,true);total+=item.bytes;
+ }
+ if(total>(v.scope==='studio'?STUDIO_LIMIT:ENCOUNTER_LIMIT)||v.scope==='encounter'&&(v.items.filter((i:BundleItem)=>i.kind==='photo').length>4||v.items.filter((i:BundleItem)=>i.kind==='audio').length>1))throw Error('备份原件总量超出范围。');
+}
+export function running(work:Work){if(!work.current())throw Error('操作已暂停，原件与现有草稿继续保留。');}

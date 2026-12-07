@@ -34,3 +34,6 @@
 .library-storage-entry{width:100%;min-height:44px;margin-bottom:12px}
 
 .journal-share-option.sync-entry .tiny{color:var(--ui-muted,#5c7163)}
+
+/* 0.4.89: measured whole-app visual review. */
+.journal-editor .tool{min-width:44px;min-height:44px}.editor .text-button,.journal-editor .text-button,.journal-editor .studio-more,.journal-editor .save-small{min-height:44px}.journal-editor .element-actions{flex-wrap:wrap;gap:8px}.journal-editor .danger-text{min-height:44px}

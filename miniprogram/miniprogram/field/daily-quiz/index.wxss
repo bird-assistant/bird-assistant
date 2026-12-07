@@ -6,3 +6,6 @@
 .ui-dark .option.selected,.ui-dark .option.correct {background:var(--ui-control);border-color:var(--ui-accent)}
 .ui-dark .submit {background:var(--ui-accent);color:var(--ui-accent-ink)}
 .ui-dark .result {background:var(--ui-soft);color:var(--ui-ink)}
+
+/* 0.4.89: measured whole-app visual review. */
+.quiz-page{padding:24px 20px calc(32px + env(safe-area-inset-bottom));max-width:620px}.quiz-page>.option{width:100%;min-height:64px;padding:16px;text-align:left;justify-content:flex-start;font-size:16px;border-radius:16px;gap:14px}.quiz-page>.option>text{width:30px;height:30px;line-height:30px}.quiz-page>.option[disabled]{opacity:1}.quiz-page>.submit{width:100%;min-height:48px;font-weight:600}.quiz-page>.result{line-height:1.8}.quiz-page .quiz-title{font-size:24px;margin-top:20px;margin-bottom:24px}

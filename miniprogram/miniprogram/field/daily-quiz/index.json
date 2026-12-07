@@ -1,1 +1,7 @@
-{"navigationStyle":"default","navigationBarTitleText":"每日观鸟问答","navigationBarBackgroundColor":"#fafbf5"}
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "每日观鸟问答",
+  "usingComponents": {
+    "app-header": "/components/app-header/index"
+  }
+}

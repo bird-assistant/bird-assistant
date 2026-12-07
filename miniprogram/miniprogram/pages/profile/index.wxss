@@ -266,3 +266,6 @@ page{background:var(--ui-surface,#fff)}
 #file-storage-inspect{border-radius:14px}.settings-storage-pressed{opacity:.76;background:var(--ui-soft)}
 
 .calendar-photo-toolbar button{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* 0.4.89: measured whole-app visual review. */
+.theme-controls>button,.theme-options>button{min-height:44px}.profile .album-link,.personal-page .album-link,.personal-page .add-place{min-height:44px}

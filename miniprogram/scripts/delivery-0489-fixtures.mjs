@@ -1,0 +1,6 @@
+// Current production Page controllers/templates; controlled display data only.
+export const delivery089Kinds=['pickerEmpty','pickerSelected','pickerError','pickerLong','vaultUnavailable','vaultEmpty','vaultReady','vaultBusy','vaultError','vaultLong'];
+export function delivery089Fixture(kind,defaults,module,width,height,profile,project){
+ if(kind.startsWith('picker')){const path='field/picker/index',p=project(path,{...defaults(path)},width,height,'resizePicker');if(kind!=='pickerEmpty'){p.select(40.0086,116.3273);if(kind==='pickerLong')p.data.pointLabel='北京市海淀区荷清园东侧公共步道与林缘交汇处 · 原始GCJ-02坐标保留';}if(kind==='pickerError')p.data.error='定位权限未获得，可直接在地图上点选；已选地点继续保留。';return {path,data:p.data};}
+ const path='field/cloud-vault/index',data={...defaults(path),ready:kind!=='vaultUnavailable',localCount:6,known:!['vaultUnavailable','vaultEmpty'].includes(kind),present:!['vaultUnavailable','vaultEmpty'].includes(kind),cloudCount:4,when:'2026-12-07 08:30',names:['荷清园水岸','西湖林缘','校园西侧公共步道'],status:''};if(kind==='vaultEmpty')Object.assign(data,{known:true,present:false,cloudCount:0,names:[]});if(kind==='vaultBusy')Object.assign(data,{working:true,status:'正在核对当前微信账号的收藏副本；本机地点继续保留。'});if(kind==='vaultError')data.error='云端读取尚未确认，本机地点与已有文件备份保留；恢复网络后重试。';if(kind==='vaultLong')data.names=Array(5).fill('一条特别长的收藏地点名称，沿着水岸的公共步道与林缘慢慢观察');return {path,data};
+}

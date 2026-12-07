@@ -61,3 +61,6 @@
 .candidate-area-legend{flex:none;padding:7px 0 5px;display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.candidate-area-key{display:flex;align-items:center;gap:4px;min-width:0;flex:1;font-size:10px}.candidate-area-swatch{flex:none;width:13px;height:13px;border-radius:4px}.candidate-area-toggle{flex:none;min-height:30px;margin:0;padding:4px 7px;border:0;border-radius:9px;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#253c34);font-size:10px;line-height:20px}.candidate-area-toggle::after{border:0}.candidate-area-copy{flex:0 0 100%;font-size:9px;line-height:16px;color:var(--ui-muted,#758575)}.candidate-pressed{opacity:.72}
 
 .finder-bottom-ai{max-height:55%}.finder-results-ai{overflow:hidden}.candidate-area-legend{padding:3px 0}.candidate-area-key{font-size:9px}.candidate-area-copy{line-height:15px}.candidate-area-toggle{min-height:26px;padding:3px 6px;line-height:20px}@media(max-height:430px){.finder-bottom-ai{max-height:none}}
+
+/* 0.4.89: measured whole-app visual review. */
+.finder-mode,.finder-bird,.finder-filter,.finder-origin,.finder-refresh,.finder-add,.finder-unwatch,.finder-mode-help,.finder-close{min-height:44px}.finder-close,.finder-unwatch,.finder-mode-help{min-width:44px}.finder-mode{padding:10px 8px}.finder-bird{padding:9px 12px}.finder-origin{height:auto;line-height:1.6}.finder-add{padding:8px 12px}

@@ -67,3 +67,6 @@
 .preset-identity .landscape { height:auto; }
 .preset-identity .landscape::before { content:""; display:block; padding-top:50%; }
 .preset-identity .identity-top { margin-top:-6px; }
+
+/* 0.4.89: measured whole-app visual review. */
+.edit-control{min-height:44px;padding:10px 14px}

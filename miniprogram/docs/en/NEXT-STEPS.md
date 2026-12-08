@@ -1,16 +1,18 @@
-# Continue here — 0.4.92 journal AI with chosen context
+# Continue here — 0.4.93 writing goals and offline layout comparison
 
-Functional batch: the page assistant can now use up to three explicitly selected page excerpts and optional fact notes. A send-review step shows the chosen text and settings before networking. Every contextual proposal includes a checked reason and references back to captured input; edits remain limited to selected elements on the current page and one Undo boundary. The existing journal style is retained. Native rendering/touches/FPS, real model quality, hosted activation, merge and Upload remain separate. Local testing has not been requested.
+Functional source: optional polish/concise/story/bilingual writing goals with checked paragraph limits and typography preservation; explicit send review and source-linked proposals remain. The assistant also compares current-page photo compositions and optional text lanes entirely on the device, with no HTTP, login or provider dependency. Preview and Apply remain separate, with one Undo/Redo batch. Current journal styling and existing media/originals are retained.
 
-[Delivery R901–R914](../DELIVERY-0.4.92.md) · [Design/contract](../JOURNAL-AI-CONTEXT-0.4.92-DESIGN.md) · [Source review](../VISUAL-INTERACTION-REVIEW-0.4.92.md) · [Actual-source gallery](../design/journal-ai-0.4.92/README.md) · [Verification](../VERIFICATION-0.4.92.json) · [Exact source/current CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.92.json) · [Machine state](../WORK-STATE.json) · [Previous plan](../history/NEXT-STEPS-0.4.91.md) · [Original48](../en/BACKLOG.md).
+[Delivery R915–R928](../DELIVERY-0.4.93.md) · [Design/contract](../JOURNAL-GOALS-0.4.93-DESIGN.md) · [Source review](../VISUAL-INTERACTION-REVIEW-0.4.93.md) · [Actual-source gallery](../design/journal-goals-0.4.93/README.md) · [Verification](../VERIFICATION-0.4.93.json) · [Exact source/current CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.93.json) · [Machine state](../WORK-STATE.json) · [Previous plan](../history/NEXT-STEPS-0.4.92.md) · [Original48](../en/BACKLOG.md).
 
-## Checks and source boundaries
+## Checks and delivery boundaries
 
-Final measured checks are in VERIFICATION-0.4.92.json; exact published source and current-head CI belong in the live main receipt. Local full backend: 952 passed/57 skipped, 88.05% coverage, with 32 new context cases. The context HTTP harness passes eight scenarios per variant (8 capability GETs/6 proposal POSTs; two controlled identities). Provider output is synthetic: the client allows only two loopback journal routes, redirects are refused, and the provider HTTP opener is blocked. No real provider quality or account-device acceptance is inferred.
+Final measured results are recorded in VERIFICATION-0.4.93.json, with exact published commits/current-head CI in the live receipt. New focused coverage:27 client regressions and27 backend goal cases. Real loopback HTTP exercises12 scenarios per variant (12 capability GETs/10 proposal POSTs), plus the retained .92 eight-scenario contract. Synthetic books/provider responses are explicit; the client allows only the two loopback journal routes and refuses redirects, and the real provider opener is blocked. The offline comparison also passes with failed online authentication and makes zero requests.
 
-Private candidate `fix/render-quality-investigation`; frozen target `release/experience-0.4.92-20261208`. Team alias `fix/client-delivery-0.4.92-20261208`; the existing PR58 is carried by `fix/client-delivery-0.4.89-20261207`. Source parents at intake: private d222a3059cff1288e2adf378bcd7e19fe9a4ebfa / team 354b9a043f0966d271c53a81caa6a8caa526fded. Upstream main remains 28fb090aba866d04436de598fde311c7f6f3be43 at intake. Inspect live refs before further updates; preserve old frozen/alias branches and never rewrite a merged review.
+Private candidate `fix/render-quality-investigation`; frozen target `release/experience-0.4.93-20261208`. Team alias `fix/client-delivery-0.4.93-20261208`; PR58 uses the existing `fix/client-delivery-0.4.89-20261207` carrier. Source parents at intake: private6180837fc8f74f19c81cf022b55474b20b91c78b / team3f29b44f75620b401e7935a839bd94186bda5acf. Upstream main was28fb090aba866d04436de598fde311c7f6f3be43 at intake. Inspect live refs before further updates and never rewrite a merged review or older frozen release.
 
-Main remains README/root-docs only, with 223 private/67 owned-team non-document blobs retained. Preserve the two editor/font variants, original AppID/config/data, independent portable backups and existing package limits. Most new runtime code stays in the journal subpackage; actual native upload size is still unmeasured. The source-enclosing commit cannot name its own SHA; use the live receipt.
+Main remains README/root-docs only, preserving223 private/67 owned-team non-document blobs. Preserve both font/editor variants, original Windows AppID/config/data, independent portable originals and existing package limits. Source inventories are not actual native upload sizes. Source commits cannot name their own enclosing SHA; use the live main receipt.
+
+Native gestures/keyboard/renderer/FPS, real model quality, hosting, team merge and Upload are separate open evidence. Local testing has not been requested.
 
 ## Completion queue — every row remains in scope
 
@@ -24,23 +26,23 @@ Main remains README/root-docs only, with 223 private/67 owned-team non-document 
 | Forum and messages | **0.4.85 source complete within bounded media scope:** three-item studio; multi-clip posts; moderated clip replies; DM/group attachments; live access, sender withdrawal and lost-response receipts. Existing quote/reaction/group/push paths are reused and guarded. Advanced group roles remain separate. | Real service activation/codecs/domains; two real accounts/devices, moderation, native pick/play/background/permissions, actual subscription entitlement/delivery and advanced group product choices. P03–P04/R103/R370–R371/R434; R771–R790. |
 | Finder and public geography | **0.4.91:** claim-specific citations and missing per-bird coverage, recent30 webpage mode, retrieval/publication separation, conservative duplicate grouping and focused reading are implemented. Coarse candidate areas, weather, geocoding/manual adoption and account caching are retained. **Next: real-provider evidence quality and locality evaluation.** | Provider receipts, sparse/conflicting/outdated data, actual weather/location and dark Tencent tiles with legitimate style entitlement. R466–R468/R491/R557. |
 | Identification | **0.4.86 source-complete bounded encounter review:** four photos/one audio, explicit per-frame targets/association, native-scale corroboration, duplicate/taxonomy guards, bound transports and protected local reports. **Next: independently labelled real-provider/device evaluation.** | Controlled contracts do not prove accuracy, caller identity, calibration or independent evidence. Real accuracy, latency, EXIF direction/box alignment, native quota/pickers/relaunch, thermal/battery and low-end capture remain open. Local reports require an online account scope and separate external backup. S04–S06/R34/R480; R791–R812. |
-| Richer journal AI | **0.4.92:** optional selected-page text references and fact notes, explicit send review, checked per-change reasons/references and current-page-only one-Undo application are implemented. **Continue richer goal/layout assistance and real-provider/native acceptance.** | Real text/vision/ASR quality, mixed English/Chinese, context conflict handling, goal completion/intervention count, native keyboard/Undo/save and quota. Q01–Q04/R44/R480; R901–R914. |
+| Richer journal AI | **0.4.93:** optional polish/concise/story/bilingual goals, checked paragraph budgets/typography, send receipts and offline current-page composition comparison with optional text lanes. Retains .92 chosen context and explained proposals. **Bounded source deliverable implemented.** | Real Qwen meaning/translation/factuality, free-form goal interpretation, context conflicts, fit on real fonts, native keyboard/Undo/save and quota. Q01–Q04/R44/R480; R915–R928. |
 | Journal media | Book soundtrack/concurrent playback and bounded real MP4 compositor/jobs/recovery exist. **Finish hosted/native use and broaden only after measurement.** | Real activation, import/mix/trim-loop/album/background/relaunch, transfer, long/device performance. R409–R410/R681–R690. |
 | Fonts, calendar/admin and ticket | **0.4.87:** free fonts and automatic/bundled-only/pinned calendar preferences exist. **Resolve licensed font choice, selected admin scope and useful ticket destination, then build them.** | Font embedding/redistribution rights, actual files, admin decision and ticket destination. No purchase or entitlement is invented. R459/R478/R479. |
-| Whole-app polish and acceptance | **0.4.91:** Finder reading/filter/source review and24 reproducibly compacted styles with token preservation checks. **0.4.90:** focused interaction/geometry fixes in three screens,28 regressions and3104 source observations. Retains **0.4.89:** all35 visible screen routes/33 components;654 states per theme/variant,10 controlled windows, scroll/pressed/drag/keyboard/source comparisons and coupled layout/consent fixes. This is source verification. | Native rendering/hit testing/FPS, real map/camera/canvas/keyboard/OS pickers and unusual user documents remain open. R852–R873. |
+| Whole-app polish and acceptance | **0.4.93:** assistant goal/layout/help article source review, portrait/square/landscape preview containment and explicit local-state cleanup.  **0.4.91:** Finder reading/filter/source review and24 reproducibly compacted styles with token preservation checks. **0.4.90:** focused interaction/geometry fixes in three screens,28 regressions and3104 source observations. Retains **0.4.89:** all35 visible screen routes/33 components;654 states per theme/variant,10 controlled windows, scroll/pressed/drag/keyboard/source comparisons and coupled layout/consent fixes. This is source verification. | Native rendering/hit testing/FPS, real map/camera/canvas/keyboard/OS pickers and unusual user documents remain open. R852–R873. |
 
 ## Next work order
 
-1. Continue richer journal goal/layout guidance within Q01–Q04/R44, and review the retained media/recovery paths. Evaluate factuality, fit, context conflicts and how much intervention a goal needs; structural citations alone do not verify meaning. The bounded .92 context deliverable is implemented, not all richer AI work.
-2. Activate and verify reviewed business/H5 routes when authorized deployment access is available. Use the retained eight-contract readiness report, then record real H5/sync/media/Finder/journal operations and provider receipts. Context support requires editorContextVersion=1 in addition to editorAssistanceVersion=1; old services receive no context POST and are not silently downgraded.
-3. Retain the chosen original-project native checkpoint: five tabs/both themes, context selection/send review/references/text fact review/Undo/save/short-window keyboard, Finder return/source flow, notes gestures/autosave, media/export/backup and two-account/device access. Do not infer Compile/Upload from prepared commands.
-4. Resolve licensed font rights, administrator scope and useful ticket destination without inventing a purchase, entitlement or product decision. Preserve original48/all R histories and unrelated work. NextR915.
+1. Continue the retained media/recovery work and review gaps beyond the already implemented journal/studio/encounter scopes. Keep original bytes and interrupted-write recovery central. Do not relabel earlier source-complete bounded deliverables as unimplemented.
+2. Record actual business/H5/provider use when authorized deployment access is available. Retain eight-contract readiness checks; journal goals require editorGoalVersion=1, and explicit references also require editorContextVersion=1. Capability compatibility is not generation quality. Evaluate goal completion/intervention count, factuality, context conflicts and translation with real consented samples; broader free-form intent interpretation remains open.
+3. Keep a chosen original-project native checkpoint ready: goals/send/text review, local compositions/body lanes/cancel/Undo/save, square/landscape previews and the updated help article; five tabs/both themes, media/originals/backup, Finder/notes and two-account/device operations. Prepared commands do not imply Compile or Upload.
+4. Resolve licensed font rights, administrator scope and ticket destination without inventing purchases, permissions or product choices. Original48/allR history remains. NextR929.
 
 The original48-hour window and the user's roughly24-hour estimate on7 December are historical; no precise revised deadline/current remaining-time claim is supported.
 
 ## Prepared original-project update — chosen native checkpoint only
 
-Run only at a chosen local checkpoint. Preserve render-check journals/originals in an independently readable portable backup before switching DevTools projects. Keep the existing AppID/config and data.
+Use at a chosen checkpoint. Before changing DevTools projects, independently export/verify render-check journals and originals. Preserve existing AppID/config/data.
 
 ```powershell
 & {
@@ -52,7 +54,7 @@ Run only at a chosen local checkpoint. Preserve render-check journals/originals 
     }
     if (@(Bird-Git status --porcelain).Count -gt 0) { throw 'Local edits exist. Keep them; do not reset or clean.' }
     Bird-Git fetch origin
-    $birdRelease = 'release/experience-0.4.92-20261208'
+    $birdRelease = 'release/experience-0.4.93-20261208'
     git show-ref --verify --quiet "refs/heads/$birdRelease"
     if ($LASTEXITCODE -eq 0) {
         Bird-Git switch $birdRelease
@@ -61,7 +63,7 @@ Run only at a chosen local checkpoint. Preserve render-check journals/originals 
     } else { throw 'Could not inspect the release branch.' }
     Bird-Git merge --ff-only "origin/$birdRelease"
     $birdVersion = node -p "require('./package.json').version"
-    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.92') { throw 'Expected 0.4.92; stop before setup.' }
+    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.93') { throw 'Expected 0.4.93; stop before setup.' }
     npm ci
     if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
     foreach ($birdTask in @('setup', 'verify', 'preflight')) {
@@ -70,8 +72,8 @@ Run only at a chosen local checkpoint. Preserve render-check journals/originals 
     }
     node -e "const c=require('./project.config.json');process.exit(/^wx[0-9a-f]{16}$/.test(c.appid||'')?0:1)"
     if ($LASTEXITCODE -ne 0) { throw 'Keep the original configuration; a real AppID is required for Upload.' }
-    Write-Host '0.4.92 ready: open the ORIGINAL project, full Compile, then run the focused native checks.' -ForegroundColor Green
+    Write-Host '0.4.93 ready: open the ORIGINAL project, full Compile, then run the focused native checks.' -ForegroundColor Green
 }
 ```
 
-Success: version0.4.92, setup/verify/preflight pass and the existing real AppID remains. Then full Compile and actual upload-package analysis in the ORIGINAL project. The next native batch is the focused context/send/review/Undo/keyboard flow, media decode/export/backup, two-account/device access and actual hosting/provider receipts. Prepared commands are not evidence that these actions occurred.
+Success: version0.4.93, setup/verify/preflight pass and the original real AppID remains. Then full Compile and native upload-package analysis in the ORIGINAL project. Next native batch: goals/consent/receipts, local comparisons/body lanes/cancel/Undo/save and square/landscape/short-keyboard layouts, followed by original-media/backup and two-account/device/hosting/provider receipts. These actions have not happened merely because commands are prepared.

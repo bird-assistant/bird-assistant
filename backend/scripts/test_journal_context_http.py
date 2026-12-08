@@ -20,6 +20,7 @@ from bird_business.config import BusinessSettings
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--client-root", type=Path, required=True)
+    parser.add_argument("--goals", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="bird-context-http-") as folder:
         root = Path(folder)
@@ -38,20 +39,35 @@ def main():
             calls.append(brief)
             if brief.instructions == "DELAY_CONTROLLED_REPLY":
                 time.sleep(0.15)
-            target = next(e for e in brief.elements if e.type == "text")
+            target = (
+                next(e for e in brief.elements if e.role == "heading")
+                if brief.goal
+                else next(e for e in brief.elements if e.type == "text")
+            )
             change = (
                 {"kind": "text", "id": target.id, "body": "沿水岸继续记录，鸟种仍待确认。"}
                 if brief.includeText
                 else {"kind": "textStyle", "id": target.id, "part": "title", "style": {"textAlign": "center"}}
             )
             result = {"summary": "受控HTTP建议，非真实AI输出。", "warnings": [], "changes": [change]}
-            if brief.version == 2:
+            if brief.goal:
+                if brief.goal.task == "bilingual":
+                    change["body"] = "鸟种仍待确认。\nSpecies remains unconfirmed."
+                if brief.instructions == "OVERLONG_GOAL_OUTPUT":
+                    change["body"] = "🦉" * 121
+                if brief.instructions == "CHANGED_GOAL_TYPOGRAPHY":
+                    result["changes"] = [
+                        {"kind": "textStyle", "id": target.id, "part": "body", "style": {"fontSize": 16}}
+                    ]
+            if brief.version >= 2:
                 result["explanations"] = [
                     {
                         "index": 0,
                         "reason": "保留本次补充说明中的不确定性。",
                         "sources": ["foreign"]
                         if brief.instructions == "INVALID_REFERENCE_OUTPUT"
+                        else ["goal", "element:" + target.id]
+                        if brief.goal
                         else ["instructions", "notes", "page-1"],
                     }
                 ]
@@ -89,13 +105,20 @@ def main():
                 side_effect=AssertionError("external provider network is forbidden in this test"),
             ):
                 subprocess.run(
-                    ["node", "tests/helpers/journal-context-http-0492.cjs"],
+                    [
+                        "node",
+                        "tests/helpers/journal-goals-http-0493.cjs"
+                        if args.goals
+                        else "tests/helpers/journal-context-http-0492.cjs",
+                    ],
                     cwd=args.client_root,
                     env={**os.environ, "BIRD_CONTEXT_FIXTURE_FILE": str(fixture)},
                     check=True,
                 )
             # An aborted loopback request may be cancelled before the server accepts its bytes.
-            assert len(calls) in {5, 6}, "unexpected provider count or silent retry"
+            assert len(calls) in ({9, 10} if args.goals else {5, 6}), (
+                "unexpected provider count or silent retry"
+            )
             assert sum(b.version == 1 for b in calls) == 1
             print(json.dumps({"controlledProviderCalls": len(calls), "externalProviders": False}))
         finally:

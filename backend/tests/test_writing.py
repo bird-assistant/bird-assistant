@@ -194,6 +194,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
         "writingPolicyVersion": 2,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
+        "editorGoalVersion": 1,
         "notesAssistanceVersion": 1,
         "configured": True,
         "textModel": "qwen-plus",

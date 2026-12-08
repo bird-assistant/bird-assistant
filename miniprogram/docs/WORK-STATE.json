@@ -2,35 +2,35 @@
   "version": 1,
   "updatedDate": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "activeVersion": "0.4.92",
-  "currentPublishedVersion": "0.4.92",
-  "activeBatch": "Chosen journal-context excerpts, ephemeral notes, send review and explained reversible current-page proposals",
-  "activeStatus": "Source checks complete; exact published source/current-head CI recorded in live main receipt",
+  "activeVersion": "0.4.93",
+  "currentPublishedVersion": "0.4.93",
+  "activeBatch": "Optional writing goals and offline current-page compositions",
+  "activeStatus": "Local source verification complete; exact published commits/current-head CI in live receipt",
   "sourceParentsAtIntake": {
-    "private": "d222a3059cff1288e2adf378bcd7e19fe9a4ebfa",
-    "team": "354b9a043f0966d271c53a81caa6a8caa526fded"
+    "private": "6180837fc8f74f19c81cf022b55474b20b91c78b",
+    "team": "3f29b44f75620b401e7935a839bd94186bda5acf"
   },
   "privateCandidate": "fix/render-quality-investigation",
-  "privateFrozen": "release/experience-0.4.92-20261208",
-  "teamVersionAlias": "fix/client-delivery-0.4.92-20261208",
+  "privateFrozen": "release/experience-0.4.93-20261208",
+  "teamVersionAlias": "fix/client-delivery-0.4.93-20261208",
   "teamPR": 58,
   "teamCarrier": "fix/client-delivery-0.4.89-20261207",
   "upstreamMainAtIntake": "28fb090aba866d04436de598fde311c7f6f3be43",
   "runtimeMainPolicy": "README/root-docs only; preserve223 private/67 owned-team non-document blobs",
-  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.92.json",
-  "publicationRecord": "docs/PUBLICATION-0.4.92.json",
-  "progressReport": "docs/DELIVERY-0.4.92.md",
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.93.json",
+  "publicationRecord": "docs/PUBLICATION-0.4.93.json",
+  "progressReport": "docs/client-delivery-0.4.93-20261208.md",
   "lastChecks": {
-    "version": "0.4.92",
+    "version": "0.4.93",
     "date": "2026-12-08",
     "timezone": "Asia/Shanghai",
     "clients": {
-      "private": 1601,
-      "newChecks": 18,
+      "private": 1628,
+      "team": 1630,
+      "newChecks": 27,
       "failed": 0,
       "cancelled": 0,
-      "skipped": 0,
-      "team": 1603
+      "skipped": 0
     },
     "compiler": {
       "private": {
@@ -43,50 +43,86 @@
       }
     },
     "backend": {
-      "passed": 952,
+      "passed": 979,
       "skipped": 57,
-      "coverage": 88.05,
-      "newCases": 32,
-      "fresh": true,
-      "finalPromptFocusedCases": 104
+      "coverage": 88.1,
+      "newGoalCases": 27,
+      "focusedCases": 131,
+      "freshFullRegression": true
     },
     "http": {
       "private": {
-        "version": "0.4.92",
-        "cases": 8,
-        "capabilityGETs": 8,
-        "proposalPOSTs": 6,
-        "accounts": 2,
-        "failures": 0,
-        "actualHTTP": true,
-        "compiledController": true,
-        "oneUndoRedo": true,
-        "readOnlyReferences": true,
-        "oldServiceNoContextSend": true,
-        "externalProviders": false,
-        "provider": "controlled fixture"
+        "context": {
+          "version": "0.4.92",
+          "cases": 8,
+          "capabilityGETs": 8,
+          "proposalPOSTs": 6,
+          "accounts": 2,
+          "failures": 0,
+          "actualHTTP": true,
+          "compiledController": true,
+          "oneUndoRedo": true,
+          "readOnlyReferences": true,
+          "oldServiceNoContextSend": true,
+          "externalProviders": false,
+          "provider": "controlled fixture"
+        },
+        "goals": {
+          "version": "0.4.93",
+          "cases": 12,
+          "capabilityGETs": 12,
+          "proposalPOSTs": 10,
+          "accounts": 2,
+          "failures": 0,
+          "actualHTTP": true,
+          "compiledController": true,
+          "localComparisonNetworkRequests": 0,
+          "oneUndoRedo": true,
+          "externalProviders": false,
+          "provider": "controlled synthetic fixture"
+        }
       },
       "team": {
-        "version": "0.4.92",
-        "cases": 8,
-        "capabilityGETs": 8,
-        "proposalPOSTs": 6,
-        "accounts": 2,
-        "failures": 0,
-        "actualHTTP": true,
-        "compiledController": true,
-        "oneUndoRedo": true,
-        "readOnlyReferences": true,
-        "oldServiceNoContextSend": true,
-        "externalProviders": false,
-        "provider": "controlled fixture"
+        "context": {
+          "version": "0.4.92",
+          "cases": 8,
+          "capabilityGETs": 8,
+          "proposalPOSTs": 6,
+          "accounts": 2,
+          "failures": 0,
+          "actualHTTP": true,
+          "compiledController": true,
+          "oneUndoRedo": true,
+          "readOnlyReferences": true,
+          "oldServiceNoContextSend": true,
+          "externalProviders": false,
+          "provider": "controlled fixture"
+        },
+        "goals": {
+          "version": "0.4.93",
+          "cases": 12,
+          "capabilityGETs": 12,
+          "proposalPOSTs": 10,
+          "accounts": 2,
+          "failures": 0,
+          "actualHTTP": true,
+          "compiledController": true,
+          "localComparisonNetworkRequests": 0,
+          "oneUndoRedo": true,
+          "externalProviders": false,
+          "provider": "controlled synthetic fixture"
+        }
       }
     },
     "visual": {
       "private": {
         "light": {
-          "initialStates": 96,
-          "observations": 704,
+          "initialStates": 126,
+          "observations": 872,
+          "routes": [
+            "journal/editor/index",
+            "field/help/index"
+          ],
           "flags": {
             "small": 0,
             "clipped": 0,
@@ -96,14 +132,18 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 96,
+          "focusedStates": 126,
           "focusedFailures": 0,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
         },
         "dark": {
-          "initialStates": 96,
-          "observations": 704,
+          "initialStates": 126,
+          "observations": 872,
+          "routes": [
+            "journal/editor/index",
+            "field/help/index"
+          ],
           "flags": {
             "small": 0,
             "clipped": 0,
@@ -113,16 +153,20 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 96,
+          "focusedStates": 126,
           "focusedFailures": 0,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
         }
       },
       "team": {
         "light": {
-          "initialStates": 96,
-          "observations": 704,
+          "initialStates": 126,
+          "observations": 872,
+          "routes": [
+            "journal/editor/index",
+            "field/help/index"
+          ],
           "flags": {
             "small": 0,
             "clipped": 0,
@@ -132,14 +176,18 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 96,
+          "focusedStates": 126,
           "focusedFailures": 0,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
         },
         "dark": {
-          "initialStates": 96,
-          "observations": 704,
+          "initialStates": 126,
+          "observations": 872,
+          "routes": [
+            "journal/editor/index",
+            "field/help/index"
+          ],
           "flags": {
             "small": 0,
             "clipped": 0,
@@ -149,10 +197,10 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 96,
+          "focusedStates": 126,
           "focusedFailures": 0,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
         }
       }
     },
@@ -163,12 +211,12 @@
           {
             "name": "main",
             "files": 377,
-            "sourceBytes": 2079156
+            "sourceBytes": 2079265
           },
           {
             "name": "field",
             "files": 132,
-            "sourceBytes": 2090886
+            "sourceBytes": 2091383
           },
           {
             "name": "typography",
@@ -187,8 +235,8 @@
           },
           {
             "name": "journal",
-            "files": 135,
-            "sourceBytes": 812021
+            "files": 137,
+            "sourceBytes": 832884
           },
           {
             "name": "paper-art-a",
@@ -241,7 +289,7 @@
             "sourceBytes": 58079
           }
         ],
-        "mainHeadroom": 17996,
+        "mainHeadroom": 17887,
         "nativeUploadMeasured": false
       },
       "team": {
@@ -250,17 +298,17 @@
           {
             "name": "main",
             "files": 379,
-            "sourceBytes": 2089927
+            "sourceBytes": 2090036
           },
           {
             "name": "field",
             "files": 132,
-            "sourceBytes": 2090886
+            "sourceBytes": 2091383
           },
           {
             "name": "journal",
-            "files": 135,
-            "sourceBytes": 811234
+            "files": 137,
+            "sourceBytes": 832097
           },
           {
             "name": "calendar-art",
@@ -288,7 +336,7 @@
             "sourceBytes": 58079
           }
         ],
-        "mainHeadroom": 7225,
+        "mainHeadroom": 7116,
         "nativeUploadMeasured": false
       }
     },
@@ -300,41 +348,20 @@
       "wechatUpload": false,
       "localTestRequested": false
     },
-    "nextTrackingId": "R915"
+    "nextTrackingId": "R929"
   },
-  "canonicalQueue": "docs/en/NEXT-STEPS.md",
-  "continuity": [
-    "docs/RESUME-HERE.md",
-    "docs/NEXT-STEPS.md",
-    "docs/REMAINING-WORK.md",
-    "docs/history/WORK-STATE-0.4.91.json",
-    "docs/history/NEXT-STEPS-0.4.91.md"
-  ],
-  "userWindow": {
-    "originalHours": 48,
-    "roughly24HoursRemainingEstimateDate": "2026-12-07",
-    "status": "historical estimates; no exact revised deadline known"
-  },
+  "nextTrackingId": "R929",
+  "completedTrackingRange": "R915-R928",
+  "history": "docs/history/WORK-STATE-0.4.92.json",
+  "original48AndAllTrackingRetained": true,
   "localAcceptanceRequested": false,
   "nativeAccepted": false,
   "hostedActivationVerified": false,
   "experienceUploaded": false,
-  "nextTrackingId": "R915",
-  "nextActions": [
-    "Continue richer goal/layout guidance withinQ01-Q04/R44 and retained media/recovery review",
-    "Authorized actual business/H5/provider evidence",
-    "Chosen original-Windows-project native checkpoint",
-    "Resolve font rights, administrator scope and ticket destination without inventing choices"
-  ],
-  "verificationOpen": [
-    "Real model factuality, mixed language, context conflicts and goal completion",
-    "Native keyboard/touches/Undo/save/media/quota/relaunch/FPS",
-    "Authenticated hosted deployment and two-device/account operations",
-    "Team review/merge and WeChat Upload"
-  ],
-  "workingPaths": {
-    "private": "/workspace/scratch/6b6ffa3f8833/bird-assistant-miniprogram",
-    "team": "/workspace/scratch/6b6ffa3f8833/bird-assistant-team-0484"
-  },
-  "workspaceRecovery": "Remote source and exact live receipt are authoritative. Private workspace is a source snapshot, not a Git checkout. Preserve variants, identity/config and independent originals."
+  "next": [
+    "Retained media/recovery work beyond completed bounded scopes",
+    "Authorized hosted/provider receipts and real goal/context/translation evaluation",
+    "Chosen original-project native checkpoint",
+    "Font rights, administrator scope and ticket destination decisions"
+  ]
 }

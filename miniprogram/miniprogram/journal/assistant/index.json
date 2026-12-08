@@ -1,1 +1,1 @@
-{"component":true,"usingComponents":{"journal-page-view":"../page-view/index"}}
+{"component":true,"usingComponents":{"journal-page-view":"../page-view/index","art-icon":"../../components/art-icon/index"}}

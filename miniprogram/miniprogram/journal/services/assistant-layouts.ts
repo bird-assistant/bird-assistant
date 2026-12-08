@@ -4,8 +4,14 @@ import {AssistContext,AssistProposal,assistElements,prepareAssist,applyAssist,as
 
 export type AssistLayoutOption={id:string;label:string;detail:string;valid:boolean;changed:boolean;error:string;duplicate:string;proposal:AssistProposal|null};
 export type AssistLayouts={context:AssistContext;options:AssistLayoutOption[];stories:{id:string;label:string}[]};
-export function emptyLocalLayouts(){return {layoutOpen:false,layoutBusy:false,layoutOptions:[] as any[],layoutStories:[] as any[],layoutStoryId:'',layoutChosen:'current',layoutReady:false,layoutTab:'after',layoutBefore:null as any,layoutAfter:null as any};}
+export function emptyLocalLayouts(){return {layoutOpen:false,layoutBusy:false,layoutOptions:[] as any[],layoutStories:[] as any[],layoutStoryId:'',layoutChosen:'current',layoutReady:false,layoutTab:'after',layoutBefore:null as any,layoutAfter:null as any,layoutSettingsOpen:false,layoutIssuesOpen:false,layoutUnavailable:0,layoutLabel:'当前排版'};}
 export function assistPreviewHeight(document:JournalDocument,width=350){const safeWidth=Number.isFinite(width)?Math.max(144,width):350;return Math.max(56,Math.min(220,(safeWidth-86)/(document.width/document.height)));}
+/** One bounded, local thumbnail on setup; complex ink stays on the editor canvas. */
+export function assistantSetupPreview(document:JournalDocument){
+ if(document.elements.length>24)return null;
+ const preview=journalThumbnail(document,Math.min(128,96/(document.width/document.height)));
+ return JSON.stringify(preview).length<=40000?preview:null;
+}
 /** Current-page-only and entirely local. Never collect context excerpts or call a provider. */
 export function prepareAssistLayouts(document:JournalDocument,storyId=''):AssistLayouts{
  const ids=assistElements(document).map(e=>e.id),photos=document.elements.filter(e=>e.type==='photo');

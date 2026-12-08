@@ -1,4 +1,5 @@
 import {sessionRevision} from '../../services/community';
+import {softHaptic} from '../../services/touch-feedback';
 import {journalFingerprint} from '../../services/journal-model';
 import {journalPageId} from '../../services/journal-book';
 import {journalThumbnail} from '../../services/journal-thumbnail';
@@ -7,13 +8,13 @@ import {AssistContext,AssistProposal,assistElements,prepareAssist,parseAssist,ap
 import {assistReferencePages,REFERENCE_LIMIT} from './assistant-context';
 import {requestAssist} from './assistant-network';
 import {assistGoalChoices,assistLengthChoices} from './assistant-goals';
-import {AssistLayouts,emptyLocalLayouts,prepareAssistLayouts,assistLayoutRows,projectAssistLayout,assistPreviewHeight} from './assistant-layouts';
+import {AssistLayouts,emptyLocalLayouts,prepareAssistLayouts,assistLayoutRows,projectAssistLayout,assistPreviewHeight,assistantSetupPreview} from './assistant-layouts';
 
 type Host=any;
 type Runtime={sequence:number;session:number;context:AssistContext|null;proposal:AssistProposal|null;job:ReturnType<typeof requestAssist>|null;layouts:AssistLayouts|null};
 const runtimes=new WeakMap<object,Runtime>();
 function runtime(host:Host){let r=runtimes.get(host);if(!r){r={sequence:0,session:sessionRevision(),context:null,proposal:null,job:null,layouts:null};runtimes.set(host,r);}return r;}
-export function emptyAssistant(){return {...emptyLocalLayouts(),goalChoices:assistGoalChoices,lengthChoices:assistLengthChoices,goalOpen:false,goalTask:'custom',goalLabel:'自定要求',goalDetail:assistGoalChoices[0].detail,goalLimit:240,keepTypography:true,instructions:'',notes:'',referencePages:[] as any[],referenceSelected:0,referenceOpen:'',sendReview:false,sendExpanded:false,sendRows:[] as any[],sendText:false,sourceIndex:-1,elements:[] as any[],includeText:false,allowPageLayout:false,canLayout:false,total:0,selected:0,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[] as string[],rows:[] as any[],chosen:0,reviewed:false,requiresReview:false,ready:false,previewTab:'after',beforePreview:null as any,afterPreview:null as any};}
+export function emptyAssistant(){return {...emptyLocalLayouts(),setupPreview:null as any,scopeOpen:false,contextOpen:false,examplesOpen:false,goalChoices:assistGoalChoices,lengthChoices:assistLengthChoices,goalOpen:false,goalTask:'custom',goalLabel:'自定要求',goalDetail:assistGoalChoices[0].detail,goalLimit:240,keepTypography:true,instructions:'',notes:'',referencePages:[] as any[],referenceSelected:0,referenceOpen:'',sendReview:false,sendExpanded:false,sendRows:[] as any[],sendText:false,sourceIndex:-1,elements:[] as any[],includeText:false,allowPageLayout:false,canLayout:false,total:0,selected:0,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[] as string[],rows:[] as any[],chosen:0,reviewed:false,requiresReview:false,ready:false,previewTab:'after',beforePreview:null as any,afterPreview:null as any};}
 export const assistantEditorData={aiMode:'write',assistant:emptyAssistant()};
 function set(host:Host,patch:Record<string,unknown>){const delta:Record<string,unknown>={};for(const key of Object.keys(patch))delta['assistant.'+key]=patch[key];host.setData(delta);}
 function previewHeight(host:Host){return assistPreviewHeight(host.data.doc,host.data.journalSplit?host.data.inspectorWidth||320:host.data.drawerWidth||host.data.journalWindowWidth||350);}
@@ -37,7 +38,7 @@ async function projectAssistant(host:Host){
 async function compareLocalLayouts(host:Host,storyId='',replace=false){
  const r=runtime(host);try{if(replace){if(!r.layouts)return;assertAssistOriginal(host.data.doc,r.layouts.context);}clearPlan(host);const sequence=++r.sequence;set(host,{layoutOpen:true,layoutBusy:true,layoutStoryId:storyId});
   await new Promise(resolve=>setTimeout(resolve,0));if(!active(host,r,sequence))return;
-  const plan=prepareAssistLayouts(host.data.doc,storyId);if(!active(host,r,sequence))return;r.layouts=plan;const preview=projectAssistLayout(host.data.doc,plan,'current',previewHeight(host));set(host,{layoutBusy:false,layoutOptions:assistLayoutRows(plan),layoutStories:plan.stories,layoutBefore:preview.before,layoutAfter:preview.after,layoutChosen:'current',layoutReady:false});
+  const plan=prepareAssistLayouts(host.data.doc,storyId);if(!active(host,r,sequence))return;r.layouts=plan;const preview=projectAssistLayout(host.data.doc,plan,'current',previewHeight(host));set(host,{layoutBusy:false,layoutOptions:assistLayoutRows(plan),layoutStories:plan.stories,layoutBefore:preview.before,layoutAfter:preview.after,layoutChosen:'current',layoutReady:false,layoutUnavailable:plan.options.filter(o=>!o.valid).length});
  }catch(error){if(active(host,r))set(host,{layoutBusy:false,layoutReady:false,error:error instanceof Error?error.message:'本机排版对比未完成，原稿仍保留。'});}
 }
 export const assistantEditorMethods={
@@ -46,14 +47,15 @@ export const assistantEditorMethods={
   if(mode==='write'){resetAssistant(this);return;}
   this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this.setData({aiMode:'adjust',aiBusy:false,aiSuggestion:null,error:''});
   const all=assistElements(this.data.doc),preferred=all.find(e=>e.id===this.data.selectedId),visible=all.slice(0,80);if(preferred&&!visible.some(e=>e.id===preferred.id))visible.splice(visible.length-1,1,preferred);
-  this.setData({assistant:{...emptyAssistant(),referencePages:assistReferencePages(this.data.doc),total:all.length,canLayout:all.length<=ASSIST_LIMIT,elements:visible.map((e,i)=>({...e,selected:preferred?e.id===preferred.id:i<ASSIST_LIMIT})),selected:preferred?1:Math.min(ASSIST_LIMIT,all.length),notice:all.length>80?'先列出80项；可在画布选中其他元素，再重新打开助手。':''}});const r=runtime(this);r.session=sessionRevision();
+  this.setData({assistant:{...emptyAssistant(),setupPreview:assistantSetupPreview(this.data.doc),referencePages:assistReferencePages(this.data.doc),total:all.length,canLayout:all.length<=ASSIST_LIMIT,elements:visible.map((e,i)=>({...e,selected:preferred?e.id===preferred.id:i<ASSIST_LIMIT})),selected:preferred?1:Math.min(ASSIST_LIMIT,all.length),notice:all.length>80?'先列出80项；可在画布选中其他元素，再重新打开助手。':''}});const r=runtime(this);r.session=sessionRevision();
  },
  async assistantAction(this:Host,event:WechatMiniprogram.CustomEvent<{action:string;id?:string;index?:number;value?:string}>){
   const {action,id,index,value}=event.detail,r=runtime(this);if(!active(this,r))return;
+  if(['scopeOpen','contextOpen','examplesOpen','layoutSettingsOpen','layoutIssuesOpen'].includes(action)){set(this,{[action]:!this.data.assistant[action]});return;}
   if(action==='cancel'){r.sequence++;r.job?.cancel();r.job=null;set(this,{sendReview:false,busy:false,loadingFonts:false,ready:false,notice:'已停止等待，迟到建议不会采用。'});return;}
   if(action==='goalOpen'){set(this,{goalOpen:!this.data.assistant.goalOpen});return;}
   if(action==='goal'){
-   const choice=assistGoalChoices.find(g=>g.id===id);if(!choice||choice.id===this.data.assistant.goalTask)return;clearPlan(this);set(this,{goalTask:choice.id,goalLabel:choice.label,goalDetail:choice.detail,goalLimit:choice.limit});return;
+   const choice=assistGoalChoices.find(g=>g.id===id);if(!choice||choice.id===this.data.assistant.goalTask)return;clearPlan(this);set(this,{goalTask:choice.id,goalLabel:choice.label,goalDetail:choice.detail,goalLimit:choice.limit});softHaptic();return;
   }
   if(action==='goalLimit'){const limit=Number(value);if(!assistLengthChoices.includes(limit)||limit===this.data.assistant.goalLimit)return;clearPlan(this);set(this,{goalLimit:limit});return;}
   if(action==='typography'){clearPlan(this);set(this,{keepTypography:!this.data.assistant.keepTypography});return;}
@@ -62,11 +64,11 @@ export const assistantEditorMethods={
   if(action==='layoutStory'){if(this.data.assistant.layoutBusy)return;await compareLocalLayouts(this,id||'',true);return;}
   if(action==='layoutTab'){set(this,{layoutTab:value==='before'?'before':'after'});return;}
   if(action==='layoutChoose'){
-   if(!r.layouts||this.data.assistant.layoutBusy)return;try{const result=projectAssistLayout(this.data.doc,r.layouts,String(id),previewHeight(this));set(this,{layoutChosen:id,layoutBefore:result.before,layoutAfter:result.after,layoutReady:result.ready,layoutTab:'after',error:''});}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'此方案不能应用。'});}return;
+   if(!r.layouts||this.data.assistant.layoutBusy)return;const switched=id!==this.data.assistant.layoutChosen;try{const result=projectAssistLayout(this.data.doc,r.layouts,String(id),previewHeight(this));set(this,{layoutChosen:id,layoutLabel:r.layouts.options.find(o=>o.id===id)?.label||'所选构图',layoutBefore:result.before,layoutAfter:result.after,layoutReady:result.ready,layoutTab:'after',error:''});if(switched)softHaptic();}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'此方案不能应用。'});}return;
   }
   if(action==='layoutApply'){
    if(!r.layouts||this.data.assistant.layoutBusy||!this.data.assistant.layoutReady)return;
-   try{this.finishAdjustment();this.endTextEdit();const option=r.layouts.options.find(e=>e.id===this.data.assistant.layoutChosen);if(!option?.valid||!option.changed||option.duplicate||!option.proposal)return;const result=applyAssist(this.data.doc,r.layouts.context,option.proposal,option.proposal.changes.map((_,i)=>i));if(!result.changed)return;const before=this.before();this.closeMedia?.();this.setData({doc:result.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'本机排版未应用，原稿仍保留。'});}return;
+   try{this.finishAdjustment();this.endTextEdit();const option=r.layouts.options.find(e=>e.id===this.data.assistant.layoutChosen);if(!option?.valid||!option.changed||option.duplicate||!option.proposal)return;const result=applyAssist(this.data.doc,r.layouts.context,option.proposal,option.proposal.changes.map((_,i)=>i));if(!result.changed)return;const before=this.before();this.closeMedia?.();this.setData({doc:result.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);softHaptic();}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'本机排版未应用，原稿仍保留。'});}return;
   }
   if(action==='instructions'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}
   if(action==='example'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}

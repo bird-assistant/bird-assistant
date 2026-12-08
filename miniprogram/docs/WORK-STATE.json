@@ -2,35 +2,49 @@
   "version": 1,
   "updatedDate": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "activeVersion": "0.4.93",
-  "currentPublishedVersion": "0.4.93",
-  "activeBatch": "Optional writing goals and offline current-page compositions",
-  "activeStatus": "Local source verification complete; exact published commits/current-head CI in live receipt",
+  "activeVersion": "0.4.94",
+  "currentPublishedVersion": "0.4.94",
+  "activeBatch": "Initial material/density pass across three flows and verified local-original-copy preview",
+  "activeStatus": "Local source checks complete; exact published source/current-head CI in live receipt",
   "sourceParentsAtIntake": {
-    "private": "6180837fc8f74f19c81cf022b55474b20b91c78b",
-    "team": "3f29b44f75620b401e7935a839bd94186bda5acf"
+    "private": "db8fc8db79b792a62d6309199bc8170e674df3d7",
+    "team": "bf9e86153fcc920c3c6917ab3592a808b718772f"
   },
   "privateCandidate": "fix/render-quality-investigation",
-  "privateFrozen": "release/experience-0.4.93-20261208",
-  "teamVersionAlias": "fix/client-delivery-0.4.93-20261208",
+  "privateFrozen": "release/experience-0.4.94-20261208",
+  "teamVersionAlias": "fix/client-delivery-0.4.94-20261208",
   "teamPR": 58,
   "teamCarrier": "fix/client-delivery-0.4.89-20261207",
   "upstreamMainAtIntake": "28fb090aba866d04436de598fde311c7f6f3be43",
   "runtimeMainPolicy": "README/root-docs only; preserve223 private/67 owned-team non-document blobs",
-  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.93.json",
-  "publicationRecord": "docs/PUBLICATION-0.4.93.json",
-  "progressReport": "docs/client-delivery-0.4.93-20261208.md",
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.94.json",
+  "publicationRecord": "docs/PUBLICATION-0.4.94.json",
+  "progressReport": "docs/client-delivery-0.4.94-20261208.md",
+  "nextTrackingId": "R945",
+  "completedTrackingRange": "R929-R944",
+  "history": "docs/history/WORK-STATE-0.4.93.json",
+  "original48AndAllTrackingRetained": true,
+  "localAcceptanceRequested": false,
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "experienceUploaded": false,
+  "next": [
+    "Continue remaining weak-route aesthetics/density and functional gaps",
+    "Broader media/original recovery beyond already completed bounded scopes",
+    "Authorized real-provider/hosting receipts and chosen original-project native checkpoint",
+    "Font rights, administrator scope and ticket destination decisions"
+  ],
   "lastChecks": {
-    "version": "0.4.93",
+    "version": "0.4.94",
     "date": "2026-12-08",
     "timezone": "Asia/Shanghai",
     "clients": {
-      "private": 1628,
-      "team": 1630,
-      "newChecks": 27,
+      "newChecks": 25,
       "failed": 0,
       "cancelled": 0,
-      "skipped": 0
+      "skipped": 0,
+      "private": 1653,
+      "team": 1655
     },
     "compiler": {
       "private": {
@@ -43,15 +57,19 @@
       }
     },
     "backend": {
-      "passed": 979,
-      "skipped": 57,
-      "coverage": 88.1,
-      "newGoalCases": 27,
-      "focusedCases": 131,
-      "freshFullRegression": true
+      "runtimeChanged": false,
+      "lastFullLocal": {
+        "version": "0.4.93",
+        "passed": 979,
+        "skipped": 57,
+        "coverage": 88.1
+      },
+      "currentHeadCI": "See live PUBLICATION-0.4.94.json; do not substitute prior CI."
     },
-    "http": {
+    "retainedHttp": {
       "private": {
+        "executedWithAppVersion": "0.4.94",
+        "note": "Harness version labels identify retained contract families, not this app revision.",
         "context": {
           "version": "0.4.92",
           "cases": 8,
@@ -83,6 +101,8 @@
         }
       },
       "team": {
+        "executedWithAppVersion": "0.4.94",
+        "note": "Harness version labels identify retained contract families, not this app revision.",
         "context": {
           "version": "0.4.92",
           "cases": 8,
@@ -114,14 +134,168 @@
         }
       }
     },
+    "realOriginals": {
+      "private": {
+        "executedWithAppVersion": "0.4.94",
+        "retainedFormatRegression": {
+          "version": "0.4.88",
+          "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+          "results": [
+            {
+              "scope": "studio",
+              "realOriginals": 3,
+              "bytes": 91867,
+              "metadataSHA256": "8ab79bd4e11c0323bc713cd5da558c184210ccf9e754255eda581da5a4d4b695",
+              "byteExact": true,
+              "independentMediaDecode": true,
+              "independentExtraction": true,
+              "existingOutputPreserved": true,
+              "rejectedBeforeExtraction": true,
+              "corruptionsRejected": 4,
+              "files": [
+                {
+                  "kind": "photo",
+                  "bytes": 677,
+                  "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                  "file": "001-photo.jpg"
+                },
+                {
+                  "kind": "audio",
+                  "bytes": 88278,
+                  "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                  "file": "002-audio.wav"
+                },
+                {
+                  "kind": "video",
+                  "bytes": 1849,
+                  "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+                  "file": "003-video.mp4"
+                }
+              ],
+              "networkCalls": 0
+            },
+            {
+              "scope": "encounter",
+              "realOriginals": 2,
+              "bytes": 90899,
+              "metadataSHA256": "862ba52e1dd1874f1364c778eebefaa045c70add990acb8fa7dd41b75e585fca",
+              "byteExact": true,
+              "independentMediaDecode": true,
+              "independentExtraction": true,
+              "existingOutputPreserved": true,
+              "rejectedBeforeExtraction": true,
+              "corruptionsRejected": 4,
+              "files": [
+                {
+                  "kind": "photo",
+                  "bytes": 677,
+                  "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                  "file": "001-photo.jpg"
+                },
+                {
+                  "kind": "audio",
+                  "bytes": 88278,
+                  "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                  "file": "002-audio.wav"
+                }
+              ],
+              "networkCalls": 0,
+              "existingEncounterDraftPreserved": true
+            }
+          ],
+          "originals": 5,
+          "corruptionCases": 8,
+          "failed": 0,
+          "externalProviders": false,
+          "nativeAcceptance": "pending"
+        }
+      },
+      "team": {
+        "executedWithAppVersion": "0.4.94",
+        "retainedFormatRegression": {
+          "version": "0.4.88",
+          "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+          "results": [
+            {
+              "scope": "studio",
+              "realOriginals": 3,
+              "bytes": 91867,
+              "metadataSHA256": "e2bd58299c915bb33651cc5dccd795e7db0623c4fb4184b713f9155bfb30c806",
+              "byteExact": true,
+              "independentMediaDecode": true,
+              "independentExtraction": true,
+              "existingOutputPreserved": true,
+              "rejectedBeforeExtraction": true,
+              "corruptionsRejected": 4,
+              "files": [
+                {
+                  "kind": "photo",
+                  "bytes": 677,
+                  "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                  "file": "001-photo.jpg"
+                },
+                {
+                  "kind": "audio",
+                  "bytes": 88278,
+                  "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                  "file": "002-audio.wav"
+                },
+                {
+                  "kind": "video",
+                  "bytes": 1849,
+                  "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+                  "file": "003-video.mp4"
+                }
+              ],
+              "networkCalls": 0
+            },
+            {
+              "scope": "encounter",
+              "realOriginals": 2,
+              "bytes": 90899,
+              "metadataSHA256": "789f3774620b588255ea53d447d0eae4f448508bb45c01b69c8e829fbdf31cec",
+              "byteExact": true,
+              "independentMediaDecode": true,
+              "independentExtraction": true,
+              "existingOutputPreserved": true,
+              "rejectedBeforeExtraction": true,
+              "corruptionsRejected": 4,
+              "files": [
+                {
+                  "kind": "photo",
+                  "bytes": 677,
+                  "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                  "file": "001-photo.jpg"
+                },
+                {
+                  "kind": "audio",
+                  "bytes": 88278,
+                  "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                  "file": "002-audio.wav"
+                }
+              ],
+              "networkCalls": 0,
+              "existingEncounterDraftPreserved": true
+            }
+          ],
+          "originals": 5,
+          "corruptionCases": 8,
+          "failed": 0,
+          "externalProviders": false,
+          "nativeAcceptance": "pending"
+        }
+      }
+    },
     "visual": {
       "private": {
         "light": {
-          "initialStates": 126,
-          "observations": 872,
+          "initialStates": 210,
+          "observations": 1038,
           "routes": [
             "journal/editor/index",
-            "field/help/index"
+            "portable/transfer/index",
+            "field/help/index",
+            "field/media-studio/index"
           ],
           "flags": {
             "small": 0,
@@ -132,17 +306,20 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 126,
+          "focusedStates": 210,
           "focusedFailures": 0,
+          "reducedMotionCases": 4,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
         },
         "dark": {
-          "initialStates": 126,
-          "observations": 872,
+          "initialStates": 210,
+          "observations": 1038,
           "routes": [
             "journal/editor/index",
-            "field/help/index"
+            "portable/transfer/index",
+            "field/help/index",
+            "field/media-studio/index"
           ],
           "flags": {
             "small": 0,
@@ -153,19 +330,22 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 126,
+          "focusedStates": 210,
           "focusedFailures": 0,
+          "reducedMotionCases": 4,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
         }
       },
       "team": {
         "light": {
-          "initialStates": 126,
-          "observations": 872,
+          "initialStates": 210,
+          "observations": 1038,
           "routes": [
             "journal/editor/index",
-            "field/help/index"
+            "portable/transfer/index",
+            "field/help/index",
+            "field/media-studio/index"
           ],
           "flags": {
             "small": 0,
@@ -176,17 +356,20 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 126,
+          "focusedStates": 210,
           "focusedFailures": 0,
+          "reducedMotionCases": 4,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
         },
         "dark": {
-          "initialStates": 126,
-          "observations": 872,
+          "initialStates": 210,
+          "observations": 1038,
           "routes": [
             "journal/editor/index",
-            "field/help/index"
+            "portable/transfer/index",
+            "field/help/index",
+            "field/media-studio/index"
           ],
           "flags": {
             "small": 0,
@@ -197,10 +380,11 @@
             "fidelity": 0,
             "error": 0
           },
-          "focusedStates": 126,
+          "focusedStates": 210,
           "focusedFailures": 0,
+          "reducedMotionCases": 4,
           "dragTargetMin": 44,
-          "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
         }
       }
     },
@@ -210,13 +394,13 @@
         "packages": [
           {
             "name": "main",
-            "files": 377,
-            "sourceBytes": 2079265
+            "files": 378,
+            "sourceBytes": 2080120
           },
           {
             "name": "field",
             "files": 132,
-            "sourceBytes": 2091383
+            "sourceBytes": 2095379
           },
           {
             "name": "typography",
@@ -236,7 +420,7 @@
           {
             "name": "journal",
             "files": 137,
-            "sourceBytes": 832884
+            "sourceBytes": 841592
           },
           {
             "name": "paper-art-a",
@@ -286,29 +470,31 @@
           {
             "name": "portable",
             "files": 9,
-            "sourceBytes": 58079
+            "sourceBytes": 63653
           }
         ],
-        "mainHeadroom": 17887,
-        "nativeUploadMeasured": false
+        "rawMainHeadroom": 17032,
+        "rawFieldHeadroom": 1773,
+        "nativeUploadMeasured": false,
+        "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
       },
       "team": {
         "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
         "packages": [
           {
             "name": "main",
-            "files": 379,
-            "sourceBytes": 2090036
+            "files": 380,
+            "sourceBytes": 2090891
           },
           {
             "name": "field",
             "files": 132,
-            "sourceBytes": 2091383
+            "sourceBytes": 2095379
           },
           {
             "name": "journal",
             "files": 137,
-            "sourceBytes": 832097
+            "sourceBytes": 840805
           },
           {
             "name": "calendar-art",
@@ -333,35 +519,41 @@
           {
             "name": "portable",
             "files": 9,
-            "sourceBytes": 58079
+            "sourceBytes": 63653
           }
         ],
-        "mainHeadroom": 7116,
-        "nativeUploadMeasured": false
+        "rawMainHeadroom": 6261,
+        "rawFieldHeadroom": 1773,
+        "nativeUploadMeasured": false,
+        "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
+      }
+    },
+    "density": {
+      "basis": "Same controlled concise-goal document and390x844 window; counts include the complete rendered assistant DOM/scroll content, not a readability score or native measurement.",
+      "states": {
+        "before": {
+          "renderedNonWhitespaceCodepoints": 644,
+          "renderedButtons": 25,
+          "assistantHeight": 1786,
+          "sendReviewButtonOffset": 1782
+        },
+        "after": {
+          "renderedNonWhitespaceCodepoints": 386,
+          "renderedButtons": 17,
+          "assistantHeight": 1318,
+          "sendReviewButtonOffset": 1322
+        }
       }
     },
     "acceptance": {
       "native": false,
+      "hapticHardware": false,
       "realProviderQuality": false,
       "hostedActivation": false,
       "merge": false,
       "wechatUpload": false,
       "localTestRequested": false
     },
-    "nextTrackingId": "R929"
-  },
-  "nextTrackingId": "R929",
-  "completedTrackingRange": "R915-R928",
-  "history": "docs/history/WORK-STATE-0.4.92.json",
-  "original48AndAllTrackingRetained": true,
-  "localAcceptanceRequested": false,
-  "nativeAccepted": false,
-  "hostedActivationVerified": false,
-  "experienceUploaded": false,
-  "next": [
-    "Retained media/recovery work beyond completed bounded scopes",
-    "Authorized hosted/provider receipts and real goal/context/translation evaluation",
-    "Chosen original-project native checkpoint",
-    "Font rights, administrator scope and ticket destination decisions"
-  ]
+    "nextTrackingId": "R945"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "basis": "Same controlled concise-goal document and390x844 window; counts include the complete rendered assistant DOM/scroll content, not a readability score or native measurement.",
+  "states": {
+    "before": {
+      "renderedNonWhitespaceCodepoints": 644,
+      "renderedButtons": 25,
+      "assistantHeight": 1786,
+      "sendReviewButtonOffset": 1782
+    },
+    "after": {
+      "renderedNonWhitespaceCodepoints": 386,
+      "renderedButtons": 17,
+      "assistantHeight": 1318,
+      "sendReviewButtonOffset": 1322
+    }
+  }
+}

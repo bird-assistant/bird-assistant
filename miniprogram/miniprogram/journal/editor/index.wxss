@@ -51,3 +51,6 @@ input{min-height:44px}
 .journal-editor .journal-name-row{height:44px;min-height:44px;padding-top:0}.journal-editor .editor-toolbar{height:60px;min-height:60px}.journal-editor.editor-compact .editor-toolbar{height:52px;min-height:52px}
 
 .journal-editor .native-input{min-height:44px}.journal-editor.editor-compact{display:block;overflow-y:auto;overscroll-behavior:contain}
+
+/* The assistant uses the same scoped botanical materials as backup and media. */
+.ai-sheet.sheet-frame{background:var(--ui-wash,linear-gradient(145deg,#f7f8ed,#e9f1e8));box-shadow:0 -8px 28px rgba(20,40,29,.14)}.ai-sheet .sheet-header-fixed{background:var(--ui-frost,rgba(255,255,251,.86))}.assistant-mode-tabs{padding:4px;border-radius:17px;background:var(--ui-tint,rgba(40,91,73,.07))}.assistant-mode-tabs .assistant-mode{border-radius:13px}

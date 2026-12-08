@@ -1,0 +1,522 @@
+{
+  "version": "0.4.94",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "clients": {
+    "newChecks": 25,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "private": 1653,
+    "team": 1655
+  },
+  "compiler": {
+    "private": {
+      "WXML": 79,
+      "WXSS": 89
+    },
+    "team": {
+      "WXML": 71,
+      "WXSS": 81
+    }
+  },
+  "backend": {
+    "runtimeChanged": false,
+    "lastFullLocal": {
+      "version": "0.4.93",
+      "passed": 979,
+      "skipped": 57,
+      "coverage": 88.1
+    },
+    "currentHeadCI": "See live PUBLICATION-0.4.94.json; do not substitute prior CI."
+  },
+  "retainedHttp": {
+    "private": {
+      "executedWithAppVersion": "0.4.94",
+      "note": "Harness version labels identify retained contract families, not this app revision.",
+      "context": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      },
+      "goals": {
+        "version": "0.4.93",
+        "cases": 12,
+        "capabilityGETs": 12,
+        "proposalPOSTs": 10,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "localComparisonNetworkRequests": 0,
+        "oneUndoRedo": true,
+        "externalProviders": false,
+        "provider": "controlled synthetic fixture"
+      }
+    },
+    "team": {
+      "executedWithAppVersion": "0.4.94",
+      "note": "Harness version labels identify retained contract families, not this app revision.",
+      "context": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      },
+      "goals": {
+        "version": "0.4.93",
+        "cases": 12,
+        "capabilityGETs": 12,
+        "proposalPOSTs": 10,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "localComparisonNetworkRequests": 0,
+        "oneUndoRedo": true,
+        "externalProviders": false,
+        "provider": "controlled synthetic fixture"
+      }
+    }
+  },
+  "realOriginals": {
+    "private": {
+      "executedWithAppVersion": "0.4.94",
+      "retainedFormatRegression": {
+        "version": "0.4.88",
+        "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+        "results": [
+          {
+            "scope": "studio",
+            "realOriginals": 3,
+            "bytes": 91867,
+            "metadataSHA256": "8ab79bd4e11c0323bc713cd5da558c184210ccf9e754255eda581da5a4d4b695",
+            "byteExact": true,
+            "independentMediaDecode": true,
+            "independentExtraction": true,
+            "existingOutputPreserved": true,
+            "rejectedBeforeExtraction": true,
+            "corruptionsRejected": 4,
+            "files": [
+              {
+                "kind": "photo",
+                "bytes": 677,
+                "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                "file": "001-photo.jpg"
+              },
+              {
+                "kind": "audio",
+                "bytes": 88278,
+                "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                "file": "002-audio.wav"
+              },
+              {
+                "kind": "video",
+                "bytes": 1849,
+                "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+                "file": "003-video.mp4"
+              }
+            ],
+            "networkCalls": 0
+          },
+          {
+            "scope": "encounter",
+            "realOriginals": 2,
+            "bytes": 90899,
+            "metadataSHA256": "862ba52e1dd1874f1364c778eebefaa045c70add990acb8fa7dd41b75e585fca",
+            "byteExact": true,
+            "independentMediaDecode": true,
+            "independentExtraction": true,
+            "existingOutputPreserved": true,
+            "rejectedBeforeExtraction": true,
+            "corruptionsRejected": 4,
+            "files": [
+              {
+                "kind": "photo",
+                "bytes": 677,
+                "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                "file": "001-photo.jpg"
+              },
+              {
+                "kind": "audio",
+                "bytes": 88278,
+                "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                "file": "002-audio.wav"
+              }
+            ],
+            "networkCalls": 0,
+            "existingEncounterDraftPreserved": true
+          }
+        ],
+        "originals": 5,
+        "corruptionCases": 8,
+        "failed": 0,
+        "externalProviders": false,
+        "nativeAcceptance": "pending"
+      }
+    },
+    "team": {
+      "executedWithAppVersion": "0.4.94",
+      "retainedFormatRegression": {
+        "version": "0.4.88",
+        "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
+        "results": [
+          {
+            "scope": "studio",
+            "realOriginals": 3,
+            "bytes": 91867,
+            "metadataSHA256": "e2bd58299c915bb33651cc5dccd795e7db0623c4fb4184b713f9155bfb30c806",
+            "byteExact": true,
+            "independentMediaDecode": true,
+            "independentExtraction": true,
+            "existingOutputPreserved": true,
+            "rejectedBeforeExtraction": true,
+            "corruptionsRejected": 4,
+            "files": [
+              {
+                "kind": "photo",
+                "bytes": 677,
+                "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                "file": "001-photo.jpg"
+              },
+              {
+                "kind": "audio",
+                "bytes": 88278,
+                "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                "file": "002-audio.wav"
+              },
+              {
+                "kind": "video",
+                "bytes": 1849,
+                "sha256": "b69aa90dd7440ce1f4b7514b16fe3fc12575af5e7e784e853026047aef94c926",
+                "file": "003-video.mp4"
+              }
+            ],
+            "networkCalls": 0
+          },
+          {
+            "scope": "encounter",
+            "realOriginals": 2,
+            "bytes": 90899,
+            "metadataSHA256": "789f3774620b588255ea53d447d0eae4f448508bb45c01b69c8e829fbdf31cec",
+            "byteExact": true,
+            "independentMediaDecode": true,
+            "independentExtraction": true,
+            "existingOutputPreserved": true,
+            "rejectedBeforeExtraction": true,
+            "corruptionsRejected": 4,
+            "files": [
+              {
+                "kind": "photo",
+                "bytes": 677,
+                "sha256": "0b0923459b1d2956a7517bffe4bbd1a13dce5b3e467f6b0f3e98d641a6adb915",
+                "file": "001-photo.jpg"
+              },
+              {
+                "kind": "audio",
+                "bytes": 88278,
+                "sha256": "3feaa4210164fa60cedc193742150d25815d1a3772f4fa9db5ab0a9073b27cc6",
+                "file": "002-audio.wav"
+              }
+            ],
+            "networkCalls": 0,
+            "existingEncounterDraftPreserved": true
+          }
+        ],
+        "originals": 5,
+        "corruptionCases": 8,
+        "failed": 0,
+        "externalProviders": false,
+        "nativeAcceptance": "pending"
+      }
+    }
+  },
+  "visual": {
+    "private": {
+      "light": {
+        "initialStates": 210,
+        "observations": 1038,
+        "routes": [
+          "journal/editor/index",
+          "portable/transfer/index",
+          "field/help/index",
+          "field/media-studio/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 210,
+        "focusedFailures": 0,
+        "reducedMotionCases": 4,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+      },
+      "dark": {
+        "initialStates": 210,
+        "observations": 1038,
+        "routes": [
+          "journal/editor/index",
+          "portable/transfer/index",
+          "field/help/index",
+          "field/media-studio/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 210,
+        "focusedFailures": 0,
+        "reducedMotionCases": 4,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+      }
+    },
+    "team": {
+      "light": {
+        "initialStates": 210,
+        "observations": 1038,
+        "routes": [
+          "journal/editor/index",
+          "portable/transfer/index",
+          "field/help/index",
+          "field/media-studio/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 210,
+        "focusedFailures": 0,
+        "reducedMotionCases": 4,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+      },
+      "dark": {
+        "initialStates": 210,
+        "observations": 1038,
+        "routes": [
+          "journal/editor/index",
+          "portable/transfer/index",
+          "field/help/index",
+          "field/media-studio/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 210,
+        "focusedFailures": 0,
+        "reducedMotionCases": 4,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+      }
+    }
+  },
+  "packages": {
+    "private": {
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "packages": [
+        {
+          "name": "main",
+          "files": 378,
+          "sourceBytes": 2080120
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2095379
+        },
+        {
+          "name": "typography",
+          "files": 23,
+          "sourceBytes": 1705826
+        },
+        {
+          "name": "typography-hand",
+          "files": 15,
+          "sourceBytes": 1767061
+        },
+        {
+          "name": "typography-brush",
+          "files": 15,
+          "sourceBytes": 1950977
+        },
+        {
+          "name": "journal",
+          "files": 137,
+          "sourceBytes": 841592
+        },
+        {
+          "name": "paper-art-a",
+          "files": 14,
+          "sourceBytes": 1233977
+        },
+        {
+          "name": "paper-art-b",
+          "files": 17,
+          "sourceBytes": 1534258
+        },
+        {
+          "name": "paper-art-c",
+          "files": 14,
+          "sourceBytes": 1229046
+        },
+        {
+          "name": "typography-running",
+          "files": 15,
+          "sourceBytes": 1413952
+        },
+        {
+          "name": "typography-cursive",
+          "files": 15,
+          "sourceBytes": 1443166
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 63653
+        }
+      ],
+      "rawMainHeadroom": 17032,
+      "rawFieldHeadroom": 1773,
+      "nativeUploadMeasured": false,
+      "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
+    },
+    "team": {
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "packages": [
+        {
+          "name": "main",
+          "files": 380,
+          "sourceBytes": 2090891
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2095379
+        },
+        {
+          "name": "journal",
+          "files": 137,
+          "sourceBytes": 840805
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 63653
+        }
+      ],
+      "rawMainHeadroom": 6261,
+      "rawFieldHeadroom": 1773,
+      "nativeUploadMeasured": false,
+      "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
+    }
+  },
+  "density": {
+    "basis": "Same controlled concise-goal document and390x844 window; counts include the complete rendered assistant DOM/scroll content, not a readability score or native measurement.",
+    "states": {
+      "before": {
+        "renderedNonWhitespaceCodepoints": 644,
+        "renderedButtons": 25,
+        "assistantHeight": 1786,
+        "sendReviewButtonOffset": 1782
+      },
+      "after": {
+        "renderedNonWhitespaceCodepoints": 386,
+        "renderedButtons": 17,
+        "assistantHeight": 1318,
+        "sendReviewButtonOffset": 1322
+      }
+    }
+  },
+  "acceptance": {
+    "native": false,
+    "hapticHardware": false,
+    "realProviderQuality": false,
+    "hostedActivation": false,
+    "merge": false,
+    "wechatUpload": false,
+    "localTestRequested": false
+  },
+  "nextTrackingId": "R945"
+}

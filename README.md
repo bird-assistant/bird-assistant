@@ -1,11 +1,11 @@
 # bird-assistant
 2026软工项目组！做一个观鸟助手
 
-最新客户端审阅：**0.4.93手帐目标／字数字体约束与本机排版对比**。[当前状态](docs/DEV-STATE.md) · [交付](docs/client-delivery-0.4.93-20261208.md) · [精确源码／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.93.json)。PR58承载源码；主分支只更新README／根docs，保留67个非文档blob。真实模型、托管、真机、合并及Upload分别待验。
+最新客户端审阅：**0.4.94创作／媒体／原件流程分层与本机副本校验**。[当前状态](docs/DEV-STATE.md) · [交付](docs/client-delivery-0.4.94-20261208.md) · [精确源码／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.94.json)。PR58承载源码；main只README／根docs，保留67个非文档blob。其余功能／全应用审美、真机、模型、托管、合并与Upload仍待验。
 
 ## 当前实现
 
-- 原生微信小程序源码检查点：[运行与交接说明](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.91-20261208/miniprogram/README.md) · [验证记录](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.91-20261208/miniprogram/TESTING.md)。0.4.91五Tab候选含整本H5、可编辑同步、媒体、相遇及Finder证据；真实托管／提供方／真机仍待验收。
+- 原生微信小程序源码检查点：[运行与交接说明](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.94-20261208/miniprogram/README.md) · [验证记录](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.94-20261208/miniprogram/TESTING.md)。0.4.94五Tab候选含整本H5、可编辑同步、媒体、相遇及Finder证据；真实托管／提供方／真机仍待验收。
 
 - 第 1 周视觉与音频可行性预研：[即时鸟类识别](docs/即时鸟类识别/识别技术预研-README.md)
 - 可部署视觉后端：[backend](backend/README.md)

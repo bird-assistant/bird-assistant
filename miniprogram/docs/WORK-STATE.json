@@ -2,21 +2,35 @@
   "version": 1,
   "updatedDate": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "activeVersion": "0.4.91",
-  "currentPublishedVersion": "0.4.91",
-  "sourceBranch": "fix/client-delivery-0.4.91-20261208",
-  "reviewCarrier": "fix/client-delivery-0.4.89-20261207",
+  "activeVersion": "0.4.92",
+  "currentPublishedVersion": "0.4.92",
+  "activeBatch": "Chosen journal-context excerpts, ephemeral notes, send review and explained reversible current-page proposals",
+  "activeStatus": "Source checks complete; exact published source/current-head CI recorded in live main receipt",
+  "sourceParentsAtIntake": {
+    "private": "d222a3059cff1288e2adf378bcd7e19fe9a4ebfa",
+    "team": "354b9a043f0966d271c53a81caa6a8caa526fded"
+  },
+  "privateCandidate": "fix/render-quality-investigation",
+  "privateFrozen": "release/experience-0.4.92-20261208",
+  "teamVersionAlias": "fix/client-delivery-0.4.92-20261208",
   "teamPR": 58,
-  "nextTrackingId": "R901",
+  "teamCarrier": "fix/client-delivery-0.4.89-20261207",
+  "upstreamMainAtIntake": "28fb090aba866d04436de598fde311c7f6f3be43",
+  "runtimeMainPolicy": "README/root-docs only; preserve223 private/67 owned-team non-document blobs",
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.92.json",
+  "publicationRecord": "docs/PUBLICATION-0.4.92.json",
+  "progressReport": "docs/DELIVERY-0.4.92.md",
   "lastChecks": {
-    "version": "0.4.91",
+    "version": "0.4.92",
+    "date": "2026-12-08",
+    "timezone": "Asia/Shanghai",
     "clients": {
-      "private": 1583,
-      "team": 1585,
-      "newChecks": 32,
+      "private": 1601,
+      "newChecks": 18,
       "failed": 0,
       "cancelled": 0,
-      "skipped": 0
+      "skipped": 0,
+      "team": 1603
     },
     "compiler": {
       "private": {
@@ -29,32 +43,298 @@
       }
     },
     "backend": {
-      "passed": 920,
+      "passed": 952,
       "skipped": 57,
-      "coverage": 88.01,
-      "newCases": 19,
-      "fresh": true
+      "coverage": 88.05,
+      "newCases": 32,
+      "fresh": true,
+      "finalPromptFocusedCases": 104
     },
-    "details": "docs/VERIFICATION-0.4.91.json",
-    "ci": "Consult the live main receipt for current exact-head CI",
-    "nativeAccepted": false,
-    "hostedActivationVerified": false,
-    "experienceUploaded": false,
-    "localTestRequested": false,
-    "nextTrackingId": "R901"
+    "http": {
+      "private": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      },
+      "team": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      }
+    },
+    "visual": {
+      "private": {
+        "light": {
+          "initialStates": 96,
+          "observations": 704,
+          "flags": {
+            "small": 0,
+            "clipped": 0,
+            "overlap": 0,
+            "icons": 0,
+            "missing": 0,
+            "fidelity": 0,
+            "error": 0
+          },
+          "focusedStates": 96,
+          "focusedFailures": 0,
+          "dragTargetMin": 44,
+          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+        },
+        "dark": {
+          "initialStates": 96,
+          "observations": 704,
+          "flags": {
+            "small": 0,
+            "clipped": 0,
+            "overlap": 0,
+            "icons": 0,
+            "missing": 0,
+            "fidelity": 0,
+            "error": 0
+          },
+          "focusedStates": 96,
+          "focusedFailures": 0,
+          "dragTargetMin": 44,
+          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+        }
+      },
+      "team": {
+        "light": {
+          "initialStates": 96,
+          "observations": 704,
+          "flags": {
+            "small": 0,
+            "clipped": 0,
+            "overlap": 0,
+            "icons": 0,
+            "missing": 0,
+            "fidelity": 0,
+            "error": 0
+          },
+          "focusedStates": 96,
+          "focusedFailures": 0,
+          "dragTargetMin": 44,
+          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+        },
+        "dark": {
+          "initialStates": 96,
+          "observations": 704,
+          "flags": {
+            "small": 0,
+            "clipped": 0,
+            "overlap": 0,
+            "icons": 0,
+            "missing": 0,
+            "fidelity": 0,
+            "error": 0
+          },
+          "focusedStates": 96,
+          "focusedFailures": 0,
+          "dragTargetMin": 44,
+          "feedbackBasis": "instant applied CSS state; animation timing/FPS/touches are unmeasured"
+        }
+      }
+    },
+    "packages": {
+      "private": {
+        "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+        "packages": [
+          {
+            "name": "main",
+            "files": 377,
+            "sourceBytes": 2079156
+          },
+          {
+            "name": "field",
+            "files": 132,
+            "sourceBytes": 2090886
+          },
+          {
+            "name": "typography",
+            "files": 23,
+            "sourceBytes": 1705826
+          },
+          {
+            "name": "typography-hand",
+            "files": 15,
+            "sourceBytes": 1767061
+          },
+          {
+            "name": "typography-brush",
+            "files": 15,
+            "sourceBytes": 1950977
+          },
+          {
+            "name": "journal",
+            "files": 135,
+            "sourceBytes": 812021
+          },
+          {
+            "name": "paper-art-a",
+            "files": 14,
+            "sourceBytes": 1233977
+          },
+          {
+            "name": "paper-art-b",
+            "files": 17,
+            "sourceBytes": 1534258
+          },
+          {
+            "name": "paper-art-c",
+            "files": 14,
+            "sourceBytes": 1229046
+          },
+          {
+            "name": "typography-running",
+            "files": 15,
+            "sourceBytes": 1413952
+          },
+          {
+            "name": "typography-cursive",
+            "files": 15,
+            "sourceBytes": 1443166
+          },
+          {
+            "name": "calendar-art",
+            "files": 12,
+            "sourceBytes": 762681
+          },
+          {
+            "name": "travel",
+            "files": 11,
+            "sourceBytes": 356281
+          },
+          {
+            "name": "encounter",
+            "files": 8,
+            "sourceBytes": 85244
+          },
+          {
+            "name": "personal",
+            "files": 8,
+            "sourceBytes": 124827
+          },
+          {
+            "name": "portable",
+            "files": 9,
+            "sourceBytes": 58079
+          }
+        ],
+        "mainHeadroom": 17996,
+        "nativeUploadMeasured": false
+      },
+      "team": {
+        "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+        "packages": [
+          {
+            "name": "main",
+            "files": 379,
+            "sourceBytes": 2089927
+          },
+          {
+            "name": "field",
+            "files": 132,
+            "sourceBytes": 2090886
+          },
+          {
+            "name": "journal",
+            "files": 135,
+            "sourceBytes": 811234
+          },
+          {
+            "name": "calendar-art",
+            "files": 12,
+            "sourceBytes": 762681
+          },
+          {
+            "name": "travel",
+            "files": 11,
+            "sourceBytes": 356281
+          },
+          {
+            "name": "encounter",
+            "files": 8,
+            "sourceBytes": 85244
+          },
+          {
+            "name": "personal",
+            "files": 8,
+            "sourceBytes": 124827
+          },
+          {
+            "name": "portable",
+            "files": 9,
+            "sourceBytes": 58079
+          }
+        ],
+        "mainHeadroom": 7225,
+        "nativeUploadMeasured": false
+      }
+    },
+    "acceptance": {
+      "native": false,
+      "realProviderQuality": false,
+      "hostedActivation": false,
+      "merge": false,
+      "wechatUpload": false,
+      "localTestRequested": false
+    },
+    "nextTrackingId": "R915"
   },
-  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.91.json",
-  "runtimeMainPolicy": "只更新README／根docs，保留67个非文档blob",
+  "canonicalQueue": "docs/en/NEXT-STEPS.md",
+  "continuity": [
+    "docs/RESUME-HERE.md",
+    "docs/NEXT-STEPS.md",
+    "docs/REMAINING-WORK.md",
+    "docs/history/WORK-STATE-0.4.91.json",
+    "docs/history/NEXT-STEPS-0.4.91.md"
+  ],
+  "userWindow": {
+    "originalHours": 48,
+    "roughly24HoursRemainingEstimateDate": "2026-12-07",
+    "status": "historical estimates; no exact revised deadline known"
+  },
   "localAcceptanceRequested": false,
   "nativeAccepted": false,
   "hostedActivationVerified": false,
   "experienceUploaded": false,
-  "next": [
-    "更丰富手帐AI上下文／提案与媒体／恢复复核",
-    "实际托管和提供方验收",
-    "选择原工程真机检查点",
-    "明确字体权利／管理员／票券范围"
+  "nextTrackingId": "R915",
+  "nextActions": [
+    "Continue richer goal/layout guidance withinQ01-Q04/R44 and retained media/recovery review",
+    "Authorized actual business/H5/provider evidence",
+    "Chosen original-Windows-project native checkpoint",
+    "Resolve font rights, administrator scope and ticket destination without inventing choices"
   ],
-  "previousSource": "2dd43f897386913c9dc1f7eea80895f7456a903d",
-  "history": "NEXT-STEPS和原48／所有R历史保留"
+  "verificationOpen": [
+    "Real model factuality, mixed language, context conflicts and goal completion",
+    "Native keyboard/touches/Undo/save/media/quota/relaunch/FPS",
+    "Authenticated hosted deployment and two-device/account operations",
+    "Team review/merge and WeChat Upload"
+  ],
+  "workingPaths": {
+    "private": "/workspace/scratch/6b6ffa3f8833/bird-assistant-miniprogram",
+    "team": "/workspace/scratch/6b6ffa3f8833/bird-assistant-team-0484"
+  },
+  "workspaceRecovery": "Remote source and exact live receipt are authoritative. Private workspace is a source snapshot, not a Git checkout. Preserve variants, identity/config and independent originals."
 }

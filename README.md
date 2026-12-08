@@ -1,7 +1,7 @@
 # bird-assistant
 2026软工项目组！做一个观鸟助手
 
-最新客户端审阅：**0.4.91 Finder证据／近期网页／专注阅读与服务就绪** — [交付](docs/client-delivery-0.4.91-20261208.md) · [准确源码／CI回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.91.json)。源码不等于部署、真机、合并或Upload。
+最新客户端审阅：**0.4.92手帐上下文／发送核对／逐项建议依据**。[当前状态](docs/DEV-STATE.md) · [交付](docs/client-delivery-0.4.92-20261208.md) · [精确源码／CI](docs/PUBLICATION-0.4.92.json)。PR58承载当前源码；主分支只更新README／根docs，保留67个非文档blob。真实模型、托管、真机、合并及Upload分别待验。
 
 ## 当前实现
 

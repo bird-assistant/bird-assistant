@@ -1,0 +1,8 @@
+// Exact source screenshots in a labelled comparison board; no generated ideal UI.
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const require=createRequire(import.meta.url),{chromium}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright'),packed=process.env.BIRD_CHROMIUM_MODULE?(await import(pathToFileURL(process.env.BIRD_CHROMIUM_MODULE).href)).default:null;
+const folder=resolve('docs/design/journal-ai-0.4.92'),data=name=>'data:image/jpeg;base64,'+readFileSync(resolve(folder,name)).toString('base64');
+const browser=await chromium.launch({executablePath:packed?await packed.executablePath():undefined,args:packed?.args||['--no-sandbox'],headless:true});try{const page=await browser.newPage({viewport:{width:840,height:965},deviceScaleFactor:1});await page.setContent('<style>body{margin:0;background:#eef2eb;color:#253c34;font:15px Arial,sans-serif}h1{font-size:21px;margin:18px 20px 8px}p{font-size:12px;margin:0 20px 16px}main{display:flex;gap:20px;padding:0 20px}section{width:390px}h2{font-size:13px;font-weight:500;height:20px;margin:0 0 8px}img{width:390px;height:844px;display:block;border-radius:18px}</style><h1>Journal assistant · retained source style</h1><p>Actual WXML/WXSS projections, controlled fixtures. Native rendering and real AI remain unverified.</p><main><section><h2>Private0.4.89 source baseline</h2><img src="'+data('style-baseline-0.4.89.jpg')+'"></section><section><h2>0.4.92 source · chosen references</h2><img src="'+data('light-contextReferences.jpg')+'"></section></main>');await page.screenshot({path:resolve(folder,'style-comparison.jpg'),type:'jpeg',quality:85});}finally{await browser.close();}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "updatedDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "activeVersion": "0.4.91",
+  "currentPublishedVersion": "0.4.91",
+  "sourceBranch": "fix/client-delivery-0.4.91-20261208",
+  "reviewCarrier": "fix/client-delivery-0.4.89-20261207",
+  "teamPR": 58,
+  "nextTrackingId": "R901",
+  "lastChecks": {
+    "version": "0.4.91",
+    "clients": {
+      "private": 1583,
+      "team": 1585,
+      "newChecks": 32,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "compiler": {
+      "private": {
+        "WXML": 79,
+        "WXSS": 89
+      },
+      "team": {
+        "WXML": 71,
+        "WXSS": 81
+      }
+    },
+    "backend": {
+      "passed": 920,
+      "skipped": 57,
+      "coverage": 88.01,
+      "newCases": 19,
+      "fresh": true
+    },
+    "details": "docs/VERIFICATION-0.4.91.json",
+    "ci": "Consult the live main receipt for current exact-head CI",
+    "nativeAccepted": false,
+    "hostedActivationVerified": false,
+    "experienceUploaded": false,
+    "localTestRequested": false,
+    "nextTrackingId": "R901"
+  },
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.91.json",
+  "runtimeMainPolicy": "只更新README／根docs，保留67个非文档blob",
+  "localAcceptanceRequested": false,
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "experienceUploaded": false,
+  "next": [
+    "更丰富手帐AI上下文／提案与媒体／恢复复核",
+    "实际托管和提供方验收",
+    "选择原工程真机检查点",
+    "明确字体权利／管理员／票券范围"
+  ],
+  "previousSource": "2dd43f897386913c9dc1f7eea80895f7456a903d",
+  "history": "NEXT-STEPS和原48／所有R历史保留"
+}

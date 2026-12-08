@@ -3,20 +3,21 @@ import {journalFingerprint} from '../../services/journal-model';
 import {journalPageId} from '../../services/journal-book';
 import {journalThumbnail} from '../../services/journal-thumbnail';
 import {loadJournalFont} from '../../services/journal-fonts';
-import {AssistContext,AssistProposal,assistElements,prepareAssist,parseAssist,applyAssist,assistRows,ASSIST_LIMIT} from './assistant-plan';
+import {AssistContext,AssistProposal,assistElements,prepareAssist,parseAssist,applyAssist,assistRows,assistSendRows,ASSIST_LIMIT} from './assistant-plan';
+import {assistReferencePages,REFERENCE_LIMIT} from './assistant-context';
 import {requestAssist} from './assistant-network';
 
 type Host=any;
 type Runtime={sequence:number;session:number;context:AssistContext|null;proposal:AssistProposal|null;job:ReturnType<typeof requestAssist>|null};
 const runtimes=new WeakMap<object,Runtime>();
 function runtime(host:Host){let r=runtimes.get(host);if(!r){r={sequence:0,session:sessionRevision(),context:null,proposal:null,job:null};runtimes.set(host,r);}return r;}
-export function emptyAssistant(){return {instructions:'',elements:[] as any[],includeText:false,allowPageLayout:false,canLayout:false,total:0,selected:0,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[] as string[],rows:[] as any[],chosen:0,reviewed:false,requiresReview:false,ready:false,previewTab:'after',beforePreview:null as any,afterPreview:null as any};}
+export function emptyAssistant(){return {instructions:'',notes:'',referencePages:[] as any[],referenceSelected:0,referenceOpen:'',sendReview:false,sendExpanded:false,sendRows:[] as any[],sendText:false,sourceIndex:-1,elements:[] as any[],includeText:false,allowPageLayout:false,canLayout:false,total:0,selected:0,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[] as string[],rows:[] as any[],chosen:0,reviewed:false,requiresReview:false,ready:false,previewTab:'after',beforePreview:null as any,afterPreview:null as any};}
 export const assistantEditorData={aiMode:'write',assistant:emptyAssistant()};
 function set(host:Host,patch:Record<string,unknown>){const delta:Record<string,unknown>={};for(const key of Object.keys(patch))delta['assistant.'+key]=patch[key];host.setData(delta);}
 function active(host:Host,r:Runtime,sequence=r.sequence){return host._active!==false&&host.data.ai&&host.data.aiMode==='adjust'&&r.sequence===sequence&&r.session===sessionRevision();}
-function clearPlan(host:Host){const r=runtime(host);r.sequence++;r.job?.cancel();r.job=null;r.context=null;r.proposal=null;set(host,{busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[],rows:[],chosen:0,reviewed:false,requiresReview:false,ready:false,beforePreview:null,afterPreview:null});}
+function clearPlan(host:Host){const r=runtime(host);r.sequence++;r.job?.cancel();r.job=null;r.context=null;r.proposal=null;set(host,{sendReview:false,sendExpanded:false,sendRows:[],sourceIndex:-1,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[],rows:[],chosen:0,reviewed:false,requiresReview:false,ready:false,beforePreview:null,afterPreview:null});}
 export function resetAssistant(host:Host){const r=runtimes.get(host);if(r){r.sequence++;r.job?.cancel();runtimes.delete(host);}if(host.data.aiMode!=='write'||host.data.assistant?.summary||host.data.assistant?.instructions)host.setData({aiMode:'write',assistant:emptyAssistant()});}
-export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;set(host,{busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已停止等待，原稿仍保留。'}:{})});}
+export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;set(host,{sendReview:false,busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已停止等待，原稿仍保留。'}:{})});}
 export function resumeAssistant(host:Host){const r=runtimes.get(host);if(!r||host.data.aiMode!=='adjust')return;if(r.session!==sessionRevision()){resetAssistant(host);host.setData({ai:false});return;}if(r.context&&r.proposal)void projectAssistant(host);}
 async function projectAssistant(host:Host){
  const r=runtime(host),sequence=++r.sequence,context=r.context,proposal=r.proposal,d=host.data.doc;if(!context||!proposal||!d)return;
@@ -36,13 +37,23 @@ export const assistantEditorMethods={
   if(mode==='write'){resetAssistant(this);return;}
   this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this.setData({aiMode:'adjust',aiBusy:false,aiSuggestion:null,error:''});
   const all=assistElements(this.data.doc),preferred=all.find(e=>e.id===this.data.selectedId),visible=all.slice(0,80);if(preferred&&!visible.some(e=>e.id===preferred.id))visible.splice(visible.length-1,1,preferred);
-  this.setData({assistant:{...emptyAssistant(),total:all.length,canLayout:all.length<=ASSIST_LIMIT,elements:visible.map((e,i)=>({...e,selected:preferred?e.id===preferred.id:i<ASSIST_LIMIT})),selected:preferred?1:Math.min(ASSIST_LIMIT,all.length),notice:all.length>80?'先列出80项；可在画布选中其他元素，再重新打开助手。':''}});const r=runtime(this);r.session=sessionRevision();
+  this.setData({assistant:{...emptyAssistant(),referencePages:assistReferencePages(this.data.doc),total:all.length,canLayout:all.length<=ASSIST_LIMIT,elements:visible.map((e,i)=>({...e,selected:preferred?e.id===preferred.id:i<ASSIST_LIMIT})),selected:preferred?1:Math.min(ASSIST_LIMIT,all.length),notice:all.length>80?'先列出80项；可在画布选中其他元素，再重新打开助手。':''}});const r=runtime(this);r.session=sessionRevision();
  },
  async assistantAction(this:Host,event:WechatMiniprogram.CustomEvent<{action:string;id?:string;index?:number;value?:string}>){
   const {action,id,index,value}=event.detail,r=runtime(this);if(!active(this,r))return;
-  if(action==='cancel'){r.sequence++;r.job?.cancel();r.job=null;set(this,{busy:false,loadingFonts:false,notice:'已停止等待，迟到建议不会采用。'});return;}
+  if(action==='cancel'){r.sequence++;r.job?.cancel();r.job=null;set(this,{sendReview:false,busy:false,loadingFonts:false,ready:false,notice:'已停止等待，迟到建议不会采用。'});return;}
   if(action==='instructions'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}
   if(action==='example'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}
+  if(action==='notes'){clearPlan(this);set(this,{notes:Array.from(String(value||'')).slice(0,1000).join('')});return;}
+  if(action==='referenceOpen'){if(!this.data.assistant.referencePages.some((p:any)=>p.id===id&&p.available))return;set(this,{referenceOpen:this.data.assistant.referenceOpen===id?'':id});return;}
+  if(action==='reference'){
+   const state=this.data.assistant,target=state.referencePages.find((p:any)=>p.id===id);if(!target?.available)return;
+   if(!target.selected&&state.referenceSelected>=REFERENCE_LIMIT){set(this,{error:'最多选择3页参考文字，请先取消其他参考页。'});return;}
+   clearPlan(this);const pages=state.referencePages.map((p:any)=>p.id===id?{...p,selected:!p.selected}:p);set(this,{referencePages:pages,referenceSelected:pages.filter((p:any)=>p.selected).length});return;
+  }
+  if(action==='sendExpanded'){set(this,{sendExpanded:!this.data.assistant.sendExpanded});return;}
+  if(action==='backToScope'){clearPlan(this);return;}
+  if(action==='source'){if(!Number.isInteger(index)||!this.data.assistant.rows.some((row:any)=>row.index===index&&row.sources.length))return;set(this,{sourceIndex:this.data.assistant.sourceIndex===index?-1:index});return;}
   if(action==='element'||action==='all'){
    clearPlan(this);const state=this.data.assistant,all=action==='all',turnOn=state.selected!==Math.min(ASSIST_LIMIT,state.elements.length);let count=0;
    const elements=state.elements.map((e:any)=>{const selected=all?turnOn&&count++<ASSIST_LIMIT:e.id===id?!e.selected:e.selected;return {...e,selected};});
@@ -54,11 +65,18 @@ export const assistantEditorMethods={
   if(action==='change'){if(!Number.isInteger(index)||!this.data.assistant.rows.some((row:any)=>row.index===index))return;set(this,{rows:this.data.assistant.rows.map((row:any)=>row.index===index?{...row,selected:!row.selected}:row)});await projectAssistant(this);return;}
   if(action==='generate'){
    if(this.data.assistant.busy||this.data.assistant.loadingFonts)return;clearPlan(this);const d=this.data.doc,state=this.data.assistant;
-   try{const context=prepareAssist(d,state.instructions,state.elements.filter((e:any)=>e.selected).map((e:any)=>e.id),state.includeText,state.allowPageLayout),sequence=++r.sequence;r.context=context;r.session=sessionRevision();set(this,{busy:true,notice:'仅发送所选元数据'+(state.includeText?'与明确勾选的文字':'')+'；不发送图片、音视频或整本手帐。'});
+   try{r.context=prepareAssist(d,state.instructions,state.elements.filter((e:any)=>e.selected).map((e:any)=>e.id),state.includeText,state.allowPageLayout,{notes:state.notes,ids:state.referencePages.filter((p:any)=>p.selected).map((p:any)=>p.id)});set(this,{sendReview:true,sendRows:assistSendRows(r.context.brief),sendText:r.context.brief.includeText||!!r.context.brief.context,notice:'尚未发送。请核对本次文字与设置清单。'});
+   }catch(error){set(this,{error:error instanceof Error?error.message:'请重新选择页面范围。'});}return;
+  }
+  if(action==='send'){
+   if(!this.data.assistant.sendReview||this.data.assistant.busy||this.data.assistant.loadingFonts||!r.context)return;
+   const context=r.context;
+   try{if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('原稿、参考页或当前页已变化，请重新核对发送范围。');
+    const sequence=++r.sequence;r.session=sessionRevision();set(this,{sendReview:false,busy:true,notice:'已按确认范围请求建议；不发送图片、音视频、原文件或未选页面。'});
     const job=requestAssist(context.brief);r.job=job;
-    try{const raw=await job.result;if(!active(this,r,sequence)||r.job!==job)return;const proposal=parseAssist(raw,context.brief);if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('生成期间原稿或当前页已变化，请重新生成。');r.proposal=proposal;r.job=null;set(this,{busy:false,summary:proposal.summary,warnings:proposal.warnings,notice:proposal.changes.length?'':'本次未提出可应用修改，原稿保持。',rows:assistRows(this.data.doc,proposal,proposal.changes.map((_,i)=>i)),chosen:proposal.changes.length});if(proposal.changes.length)await projectAssistant(this);
+    try{const raw=await job.result;if(!active(this,r,sequence)||r.job!==job)return;const proposal=parseAssist(raw,context.brief);if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('生成期间原稿或参考页已变化，请重新生成。');r.proposal=proposal;r.job=null;set(this,{busy:false,summary:proposal.summary,warnings:proposal.warnings,notice:proposal.changes.length?'':'本次未提出可应用修改，原稿保持。',rows:assistRows(this.data.doc,proposal,proposal.changes.map((_,i)=>i),context.brief),chosen:proposal.changes.length});if(proposal.changes.length)await projectAssistant(this);
     }catch(error){if(active(this,r,sequence))set(this,{busy:false,error:error instanceof Error?error.message:'页面建议未完成，原稿仍保留。'});}finally{if(r.job===job){r.job=null;if(active(this,r,sequence))set(this,{busy:false});else if(r.session!==sessionRevision()&&this._active!==false){resetAssistant(this);this.setData({ai:false});}}}
-   }catch(error){set(this,{busy:false,error:error instanceof Error?error.message:'请重新选择页面范围。'});}return;
+   }catch(error){set(this,{busy:false,sendReview:false,error:error instanceof Error?error.message:'请重新选择页面范围。'});}return;
   }
   if(action==='apply'){
    const state=this.data.assistant;if(!r.context||!r.proposal||!state.ready||state.busy||state.loadingFonts)return;if(state.requiresReview&&!state.reviewed){set(this,{error:'请先核对新增文字与观察事实，再应用。'});return;}

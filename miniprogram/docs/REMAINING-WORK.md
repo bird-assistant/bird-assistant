@@ -1,3 +1,5 @@
+> **0.4.92：** 手帐已选上下文／补充说明、发送核对与逐项解释的可撤销提案。[当前队列](NEXT-STEPS.md)、[R901–R914](DELIVERY-0.4.92.md)、[验证](VERIFICATION-0.4.92.json)。更丰富目标／排版和真机／模型／托管仍待完成；历史保留，下项R915。
+
 > **0.4.91：**逐条找鸟证据／近期网页／专注阅读与服务就绪、样式包余量。[当前完整队列](NEXT-STEPS.md) · [R887–R900](DELIVERY-0.4.91.md)。历史快照保留，真机／真实服务／模型／合并／Upload分开；下项R901。
 
 > **0.4.90当前交接：** [本轮交付](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.90-20261208/docs/client-delivery-0.4.90-20261208.md) · [主分支精确回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.90.json)。保留现有视觉；1551／1553测试、28新回归、3104次受控源码观察及24组长文件名测量。真机／托管／提供方验收仍待完成，未请求本地测试。下一项R887。以下旧状态保留为历史。

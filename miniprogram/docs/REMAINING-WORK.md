@@ -1,3 +1,5 @@
+> **0.4.90当前交接：** [本轮交付](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.90-20261208/docs/client-delivery-0.4.90-20261208.md) · [主分支精确回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.90.json)。保留现有视觉；1551／1553测试、28新回归、3104次受控源码观察及24组长文件名测量。真机／托管／提供方验收仍待完成，未请求本地测试。下一项R887。以下旧状态保留为历史。
+
 > 0.4.88：成组原件恢复及联合源码检查点已实现，继续G实测修复／H部署与提供方证据；真机和外部送达待验收。当前说明见[NEXT-STEPS](NEXT-STEPS.md)，原48及全部R历史保留，下一项R852。
 
 # 0.4.86：逐帧目标与图声线索对照

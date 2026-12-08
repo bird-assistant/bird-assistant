@@ -1,0 +1,18 @@
+✖ closing incoming-material consent preserves the old encounter and its displayed title (12.482811ms)
+✖ a late image-load callback cannot redisplay a hidden private encounter (4.135328ms)
+✖ image dimensions require a current source and finite positive values (2.51355ms)
+✖ encounter hide resets keyboard geometry before the next native or ordinary return (2.218856ms)
+✖ an old analysis finishing cannot clear a newer analysis cancellation handle (16.103376ms)
+✖ a failed encounter reset write preserves the live and previously saved draft (16.699231ms)
+✖ cancelled encounter and studio native operations release only the page flag and still clear on hide (2.50699ms)
+✖ failed studio reset leaves the original editable draft, saved copy and media intact (4.673798ms)
+✖ a horizontal note swipe retains its revealed actions through the following tap event (7.099877ms)
+✖ hiding notes clears a pending row gesture before later touch events arrive (2.415112ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+Full production-controller regression suite:28 pass after the fixes.

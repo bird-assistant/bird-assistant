@@ -24,4 +24,4 @@ The existing text-model credential/session/quotas/concurrency and no-redirect pr
 
 ## Evidence and remaining acceptance
 
-See VERIFICATION-0.4.92.json and the live publication receipt. The loopback test blocks the real provider opener and refuses non-loopback client routes; generated fixtures are labelled. Real Qwen reasoning/factuality, long/mixed-language text, homophones/ASR, context conflict handling and native save/Undo/keyboard/gestures require independent evidence. No model-quality, hosted activation or native upload acceptance is claimed.
+See [verification](../VERIFICATION-0.4.92.json) and the live publication receipt. The loopback test blocks the real provider opener and refuses non-loopback client routes; generated fixtures are labelled. Real Qwen reasoning/factuality, long/mixed-language text, homophones/ASR, context conflict handling and native save/Undo/keyboard/gestures require independent evidence. No model-quality, hosted activation or native upload acceptance is claimed.

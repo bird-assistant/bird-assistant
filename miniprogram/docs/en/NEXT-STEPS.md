@@ -2,7 +2,7 @@
 
 Functional batch: the page assistant can now use up to three explicitly selected page excerpts and optional fact notes. A send-review step shows the chosen text and settings before networking. Every contextual proposal includes a checked reason and references back to captured input; edits remain limited to selected elements on the current page and one Undo boundary. The existing journal style is retained. Native rendering/touches/FPS, real model quality, hosted activation, merge and Upload remain separate. Local testing has not been requested.
 
-[Delivery R901–R914](DELIVERY-0.4.92.md) · [Design/contract](JOURNAL-AI-CONTEXT-0.4.92-DESIGN.md) · [Source review](VISUAL-INTERACTION-REVIEW-0.4.92.md) · [Actual-source gallery](design/journal-ai-0.4.92/README.md) · [Verification](VERIFICATION-0.4.92.json) · [Exact source/current CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.92.json) · [Machine state](WORK-STATE.json) · [Previous plan](history/NEXT-STEPS-0.4.91.md) · [Original48](en/BACKLOG.md).
+[Delivery R901–R914](../DELIVERY-0.4.92.md) · [Design/contract](../JOURNAL-AI-CONTEXT-0.4.92-DESIGN.md) · [Source review](../VISUAL-INTERACTION-REVIEW-0.4.92.md) · [Actual-source gallery](../design/journal-ai-0.4.92/README.md) · [Verification](../VERIFICATION-0.4.92.json) · [Exact source/current CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.92.json) · [Machine state](../WORK-STATE.json) · [Previous plan](../history/NEXT-STEPS-0.4.91.md) · [Original48](../en/BACKLOG.md).
 
 ## Checks and source boundaries
 

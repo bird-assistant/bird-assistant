@@ -2,32 +2,21 @@
   "version": 1,
   "updatedDate": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "currentVersion": "0.4.90",
-  "teamPR": "https://github.com/bird-assistant/bird-assistant/pull/58",
-  "carrier": "fix/client-delivery-0.4.89-20261207",
-  "alias": "fix/client-delivery-0.4.90-20261208",
-  "status": "源码复查完成；最终源码／当前CI以主分支精确回执为准",
-  "nextBatch": "继续真实服务／提供方与Finder-AI余项；选择检查点后进行原工程真机验收",
-  "verification": "VERIFICATION-0.4.90.json",
+  "activeVersion": "0.4.91",
+  "currentPublishedVersion": "0.4.91",
+  "sourceBranch": "fix/client-delivery-0.4.91-20261208",
+  "reviewCarrier": "fix/client-delivery-0.4.89-20261207",
+  "teamPR": 58,
+  "nextTrackingId": "R901",
   "lastChecks": {
-    "version": "0.4.90",
-    "date": "2026-12-08",
-    "timezone": "Asia/Shanghai",
-    "basis": "Source/controller checks and browser geometry; native rendering, gestures/FPS and real providers remain separate",
+    "version": "0.4.91",
     "clients": {
-      "private": 1551,
-      "team": 1553,
-      "newBehaviorTests": 28,
+      "private": 1583,
+      "team": 1585,
+      "newChecks": 32,
       "failed": 0,
       "cancelled": 0,
       "skipped": 0
-    },
-    "baselineRegressionProof": {
-      "version": "0.4.89",
-      "selected": 10,
-      "failedBefore": 10,
-      "passedAfter": 10,
-      "fullNewSuitePassed": 28
     },
     "compiler": {
       "private": {
@@ -39,311 +28,33 @@
         "WXSS": 81
       }
     },
-    "visual": {
-      "changedScreenRoutes": [
-        "field/notes/index",
-        "field/media-studio/index",
-        "encounter/review/index"
-      ],
-      "states": 43,
-      "windows": 6,
-      "themes": 2,
-      "variants": 2,
-      "initialViews": 1032,
-      "totalChecks": 3104,
-      "scrollAndInitialOverlap": true,
-      "phases": [
-        {
-          "variant": "private",
-          "theme": "light",
-          "cases": 776,
-          "sourceWindows": 258,
-          "rawOverlapFlags": 364,
-          "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
-          "rawOtherFlags": {
-            "small": 0,
-            "clipped": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0
-          },
-          "untriaged": 0,
-          "refresh": [
-            {
-              "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
-              "states": [
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioWithdrawConsent",
-                "studioPrivateConsent",
-                "encounterLinkConsent",
-                "encounterAnalyzeConsent",
-                "encounterOriginalConsent",
-                "encounterJSONConsent",
-                "encounterResetConsent",
-                "encounterBringBackConsent",
-                "encounterRemoveReportConsent",
-                "encounterCleanupConsent"
-              ],
-              "removed": 216,
-              "added": 216
-            },
-            {
-              "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
-              "states": [
-                "studioPost",
-                "studioPrivate",
-                "studioPrepared",
-                "studioBusy",
-                "studioError",
-                "studioLong",
-                "studioKeyboard",
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioPrivateConsent",
-                "studioCancelledReturn"
-              ],
-              "removed": 210,
-              "added": 210
-            }
-          ]
-        },
-        {
-          "variant": "private",
-          "theme": "dark",
-          "cases": 776,
-          "sourceWindows": 258,
-          "rawOverlapFlags": 364,
-          "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
-          "rawOtherFlags": {
-            "small": 0,
-            "clipped": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0
-          },
-          "untriaged": 0,
-          "refresh": [
-            {
-              "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
-              "states": [
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioWithdrawConsent",
-                "studioPrivateConsent",
-                "encounterLinkConsent",
-                "encounterAnalyzeConsent",
-                "encounterOriginalConsent",
-                "encounterJSONConsent",
-                "encounterResetConsent",
-                "encounterBringBackConsent",
-                "encounterRemoveReportConsent",
-                "encounterCleanupConsent"
-              ],
-              "removed": 216,
-              "added": 216
-            },
-            {
-              "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
-              "states": [
-                "studioPost",
-                "studioPrivate",
-                "studioPrepared",
-                "studioBusy",
-                "studioError",
-                "studioLong",
-                "studioKeyboard",
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioPrivateConsent",
-                "studioCancelledReturn"
-              ],
-              "removed": 210,
-              "added": 210
-            }
-          ]
-        },
-        {
-          "variant": "team",
-          "theme": "light",
-          "cases": 776,
-          "sourceWindows": 258,
-          "rawOverlapFlags": 364,
-          "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
-          "rawOtherFlags": {
-            "small": 0,
-            "clipped": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0
-          },
-          "untriaged": 0,
-          "refresh": [
-            {
-              "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
-              "states": [
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioWithdrawConsent",
-                "studioPrivateConsent",
-                "encounterLinkConsent",
-                "encounterAnalyzeConsent",
-                "encounterOriginalConsent",
-                "encounterJSONConsent",
-                "encounterResetConsent",
-                "encounterBringBackConsent",
-                "encounterRemoveReportConsent",
-                "encounterCleanupConsent"
-              ],
-              "removed": 216,
-              "added": 216
-            },
-            {
-              "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
-              "states": [
-                "studioPost",
-                "studioPrivate",
-                "studioPrepared",
-                "studioBusy",
-                "studioError",
-                "studioLong",
-                "studioKeyboard",
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioPrivateConsent",
-                "studioCancelledReturn"
-              ],
-              "removed": 210,
-              "added": 210
-            }
-          ]
-        },
-        {
-          "variant": "team",
-          "theme": "dark",
-          "cases": 776,
-          "sourceWindows": 258,
-          "rawOverlapFlags": 364,
-          "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
-          "rawOtherFlags": {
-            "small": 0,
-            "clipped": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0
-          },
-          "untriaged": 0,
-          "refresh": [
-            {
-              "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
-              "states": [
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioWithdrawConsent",
-                "studioPrivateConsent",
-                "encounterLinkConsent",
-                "encounterAnalyzeConsent",
-                "encounterOriginalConsent",
-                "encounterJSONConsent",
-                "encounterResetConsent",
-                "encounterBringBackConsent",
-                "encounterRemoveReportConsent",
-                "encounterCleanupConsent"
-              ],
-              "removed": 216,
-              "added": 216
-            },
-            {
-              "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
-              "states": [
-                "studioPost",
-                "studioPrivate",
-                "studioPrepared",
-                "studioBusy",
-                "studioError",
-                "studioLong",
-                "studioKeyboard",
-                "studioResetConsent",
-                "studioOriginalConsent",
-                "studioPrivateConsent",
-                "studioCancelledReturn"
-              ],
-              "removed": 210,
-              "added": 210
-            }
-          ]
-        }
-      ],
-      "untriaged": 0,
-      "rawFlagsRetained": true,
-      "tagVisibleHeight": {
-        "before": 28,
-        "after": 44,
-        "button": 44,
-        "railBefore": 28,
-        "railAfter": 48,
-        "sameTextColors": true
-      },
-      "mediaCaption": {
-        "cases": 24,
-        "failures": 0,
-        "completeOriginalNameRetainedInItemRow": true
-      },
-      "priorWholeAppCoverage": "0.4.89 review:35 visible screens/33 components,654 full states per theme per variant; retained evidence, not rerun as the .90 focused set"
+    "backend": {
+      "passed": 920,
+      "skipped": 57,
+      "coverage": 88.01,
+      "newCases": 19,
+      "fresh": true
     },
-    "package": {
-      "main": {
-        "private": 2086264,
-        "team": 2097035
-      },
-      "limit": 2097152,
-      "gateRaised": false,
-      "actualUploadBytes": null
-    },
-    "backend": "Unchanged; .88 backend901/57/87.97%,CPU94 and HTTP53/68/19 retained for the same tree, not new .90 backend jobs",
-    "ci": {
-      "authority": "https://github.com/NoctisBaguette/bird-assistant-miniprogram/blob/main/docs/PUBLICATION-0.4.90.json",
-      "note": "Applicable current PR client CI is recorded after source publication; do not substitute .89 CI"
-    },
+    "details": "docs/VERIFICATION-0.4.91.json",
+    "ci": "Consult the live main receipt for current exact-head CI",
     "nativeAccepted": false,
     "hostedActivationVerified": false,
     "experienceUploaded": false,
     "localTestRequested": false,
-    "findings": "R874–R886",
-    "nextTrackingId": "R887"
+    "nextTrackingId": "R901"
   },
-  "publicationReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.90.json",
-  "sourceCommits": {
-    "team": null,
-    "authority": "主分支精确回执；包围本文件的源码提交在发布后记录"
-  },
-  "localUpdateRequested": false,
-  "nextTrackingId": "R887",
-  "open": [
-    "真机／两账号两设备",
-    "真实托管／模型／通知",
-    "评审与合并",
-    "体验Upload",
-    "字体权利／管理员／票券决定"
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.91.json",
+  "runtimeMainPolicy": "只更新README／根docs，保留67个非文档blob",
+  "localAcceptanceRequested": false,
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "experienceUploaded": false,
+  "next": [
+    "更丰富手帐AI上下文／提案与媒体／恢复复核",
+    "实际托管和提供方验收",
+    "选择原工程真机检查点",
+    "明确字体权利／管理员／票券范围"
   ],
-  "previousState": {
-    "version": 1,
-    "updatedDate": "2026-12-07",
-    "timezone": "Asia/Shanghai",
-    "currentVersion": "0.4.86",
-    "teamPR": "https://github.com/bird-assistant/bird-assistant/pull/57",
-    "carrier": "fix/client-delivery-0.4.82-20261207",
-    "alias": "fix/client-delivery-0.4.86-20261207",
-    "status": "本地自动验证已通过；正式源码发布／回读与当前头CI进行中",
-    "nextBatch": "E其余有明确需求和授权素材的产品工作，然后F联合真机检查",
-    "verification": "VERIFICATION-0.4.86.json",
-    "localUpdateRequested": false,
-    "nextTrackingId": "R813",
-    "open": [
-      "真实服务／模型／代理启用",
-      "真实设备与独立标注质量／延迟／耗电／发热",
-      "团队审核合并",
-      "体验Upload"
-    ]
-  }
+  "previousSource": "2dd43f897386913c9dc1f7eea80895f7456a903d",
+  "history": "NEXT-STEPS和原48／所有R历史保留"
 }

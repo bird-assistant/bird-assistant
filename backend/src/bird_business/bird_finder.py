@@ -40,6 +40,15 @@ class SearchRequest(BaseModel):
     radius: Literal[10, 30, 50, 80]
     speciesIds: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(min_length=1, max_length=5)
     forceRefresh: bool = Field(default=False, strict=True)
+    sourceWindow: Literal["all", "recent30"] = "all"
+
+
+class EvidenceClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    kind: Literal["habitat", "season", "local-record", "access"]
+    text: str = Field(min_length=1, max_length=180)
+    speciesIds: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=5)
+    sourceIndices: list[Annotated[int, Field(ge=1, le=100)]] = Field(min_length=1, max_length=3)
 
 
 class PlaceAdvice(BaseModel):
@@ -53,6 +62,7 @@ class PlaceAdvice(BaseModel):
     timing: Text
     uncertainty: Text
     sourceIndices: list[Annotated[int, Field(ge=1, le=100)]] = Field(min_length=1, max_length=5)
+    evidence: list[EvidenceClaim] = Field(default_factory=list, max_length=3)
 
 
 class SearchAnswer(BaseModel):
@@ -74,6 +84,11 @@ SYSTEM = """你是羽迹的找鸟顾问。必须联网检索所选目标鸟种�
 只返回 JSON：summary 简要建议，items 最多5项，每项 speciesIds 为所支持目标的标识数组，
 name 含可核验的完整地名，candidateId 可为空或本轮公园编号，
 reason 推荐依据，timing 时段与天气调整，uncertainty 资料时间和限制，sourceIndices 为搜索来源的整数索引列表。
+每项可附 evidence，最多3条简短依据（每条尽量80字内）：kind 为 habitat（一般生境）、season（季节）、
+local-record（来源中明确的本地记录）或 access（通行），text 为具体依据与限制，speciesIds 为对应目标鸟，
+sourceIndices 最多3个且必须属于该地点的来源。除 access 外必须明确对应鸟种。没有来源支持的类型留缺，
+一般生境不能标作本地记录；不把网页检索时间或近期网页筛选解释成目击日期。
+sourceWindow 为 recent30 时只整理本次近期网页结果；资料不足时明确写出，不能补造近期记录。
 不在 JSON 中返回 URL 或经纬度；应用根据真实搜索来源和已知公园坐标核验。"""
 
 
@@ -93,11 +108,12 @@ def provider_search(settings, context):
         "parameters": {
             "result_format": "message",
             "enable_thinking": False,
-            "max_tokens": 2600,
+            "max_tokens": 4000,
             "enable_search": True,
             "search_options": {
                 "forced_search": True,
-                "search_strategy": "max",
+                "search_strategy": "turbo" if context.get("sourceWindow") == "recent30" else "max",
+                **({"freshness": 30} if context.get("sourceWindow") == "recent30" else {}),
                 "enable_source": True,
                 "enable_citation": True,
                 "citation_format": "[ref_<number>]",
@@ -128,7 +144,7 @@ def provider_search(settings, context):
         raise ServiceError("FINDER_PROVIDER", "找鸟资料检索暂未完成，请稍后重试", 502) from None
 
 
-def checked_sources(envelope):
+def checked_sources(envelope, retrieved_at=None):
     if not isinstance(envelope, dict):
         raise ServiceError("FINDER_OUTPUT", "找鸟建议暂不能核验，请重试", 502)
     output = envelope.get("output") or {}
@@ -138,6 +154,7 @@ def checked_sources(envelope):
     if not isinstance(info, dict) or not isinstance(info.get("search_results", []), list):
         raise ServiceError("FINDER_NO_SOURCES", "本次未取得可核验的公开网页，可重试", 502)
     result = {}
+    retrieved_at = retrieved_at or datetime.now(BEIJING).isoformat()
     for row in info.get("search_results", [])[:30]:
         if not isinstance(row, dict):
             continue
@@ -162,6 +179,7 @@ def checked_sources(envelope):
             "kind": kind,
             "kindLabel": kind_label,
             "publishedAt": None,
+            "retrievedAt": retrieved_at,
         }
         if index in result and result[index] != item:
             raise ServiceError("FINDER_OUTPUT", "检索来源编号冲突，请重新查询", 502)
@@ -171,8 +189,8 @@ def checked_sources(envelope):
     return result
 
 
-def resolve_answer(envelope, candidates, origin, radius, targets=None):
-    sources = checked_sources(envelope)
+def resolve_answer(envelope, candidates, origin, radius, targets=None, retrieved_at=None):
+    sources = checked_sources(envelope, retrieved_at)
     try:
         choice = envelope["output"]["choices"][0]
         if choice.get("finish_reason") != "stop":
@@ -191,8 +209,29 @@ def resolve_answer(envelope, candidates, origin, radius, targets=None):
             or any(code not in targets for code in item.speciesIds)
         ):
             raise ServiceError("FINDER_OUTPUT", "建议鸟种与本次目标不一致，请重试", 502)
-        if any(index not in sources for index in item.sourceIndices):
+        if len(set(item.sourceIndices)) != len(item.sourceIndices) or any(
+            index not in sources for index in item.sourceIndices
+        ):
             raise ServiceError("FINDER_OUTPUT", "建议引用了本次未取得的来源，请重试", 502)
+        evidence = []
+        for claim_index, claim in enumerate(item.evidence):
+            if (
+                len(set(claim.speciesIds)) != len(claim.speciesIds)
+                or any(code not in item.speciesIds for code in claim.speciesIds)
+                or (claim.kind != "access" and not claim.speciesIds)
+                or len(set(claim.sourceIndices)) != len(claim.sourceIndices)
+                or any(index not in item.sourceIndices for index in claim.sourceIndices)
+            ):
+                raise ServiceError("FINDER_OUTPUT", "逐条依据与本次鸟种或地点来源不一致，请重试", 502)
+            evidence.append(
+                {
+                    "id": f"evidence-{i}-{claim_index}",
+                    "kind": claim.kind,
+                    "text": claim.text,
+                    "speciesIds": claim.speciesIds,
+                    "sourceIds": [sources[index]["id"] for index in claim.sourceIndices],
+                }
+            )
         place = places.get(item.candidateId) if item.candidateId else None
         if item.candidateId and place is None:
             raise ServiceError("FINDER_OUTPUT", "建议地点暂不能核验，请重试", 502)
@@ -227,6 +266,7 @@ def resolve_answer(envelope, candidates, origin, radius, targets=None):
                 "timing": item.timing,
                 "uncertainty": item.uncertainty,
                 "sourceIds": [sources[index]["id"] for index in item.sourceIndices],
+                "evidence": evidence,
                 **(place["point"] if place else {}),
             }
         )
@@ -245,6 +285,8 @@ def capabilities(request: Request, response: Response, owner: Member):
         "configured": bool(request.app.state.settings.qwen_api_key.get_secret_value()),
         "webSearch": True,
         "sourceCitations": True,
+        "sourceFreshness": 1,
+        "evidenceLedger": 1,
         "habitatContext": True,
         "placeActions": True,
         "placeLookupConfigured": bool(request.app.state.settings.tencent_map_key.get_secret_value()),
@@ -333,6 +375,7 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
             "radiusKm": body.radius,
             "departure": start.isoformat(),
             "seasonMonth": start.month,
+            "sourceWindow": body.sourceWindow,
             "weather": weather,
             "historicalPublicRecords": [
                 {key: value for key, value in row.items() if key != "km"} for row in historical
@@ -341,9 +384,9 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
             "searchInstruction": "同时查找自然资料、摄影社区和近期公开报道；每种目标鸟分别核对季节与区域。",
         }
         upstream = getattr(request.app.state, "bird_finder_upstream", provider_search)
-        result = resolve_answer(
-            upstream(settings, context), candidates, origin, body.radius, set(body.speciesIds)
-        )
+        envelope = upstream(settings, context)
+        retrieved_at = datetime.now(BEIJING).isoformat()
+        result = resolve_answer(envelope, candidates, origin, body.radius, set(body.speciesIds), retrieved_at)
         response.headers["Cache-Control"] = "no-store"
         reply = {
             "version": 1,
@@ -352,7 +395,8 @@ def find_birds(body: SearchRequest, request: Request, response: Response, databa
             "knowledge": knowledge,
             "origin": origin,
             "departure": start.isoformat(),
-            "generatedAt": current.isoformat(),
+            "generatedAt": retrieved_at,
+            "sourceWindow": body.sourceWindow,
             "evidenceMode": "retrieved-web-sources",
             "cached": False,
         }

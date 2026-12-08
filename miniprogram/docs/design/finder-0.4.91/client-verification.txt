@@ -1,0 +1,3 @@
+PASS: routes, config, assets, handlers, strict WXML attributes/expressions/tag balance native component class selectors, package resources and service boundaries. DevTools compilation still required.
+PASS: bundled WeChat WCC compiled 71 WXML files; WCSC compiled 81 WXSS files. Full DevTools Compile/device acceptance remains separate.
+PASS: 1585 passed; 0 failed; 0 cancelled; 0 skipped (1585 tests).

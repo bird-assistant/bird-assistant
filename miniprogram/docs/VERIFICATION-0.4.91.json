@@ -1,0 +1,934 @@
+{
+  "version": "0.4.91",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "clients": {
+    "private": 1583,
+    "team": 1585,
+    "newChecks": 32,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "compiler": {
+    "private": {
+      "WXML": 79,
+      "WXSS": 89
+    },
+    "team": {
+      "WXML": 71,
+      "WXSS": 81
+    }
+  },
+  "backend": {
+    "fresh": true,
+    "passed": 920,
+    "skipped": 57,
+    "coveragePercent": 88.01,
+    "newFinderCases": 19,
+    "ruff": "passed",
+    "formatting": "188 files checked",
+    "pipCheck": "passed",
+    "mockCPUSmoke": "passed",
+    "strictGPURefusal": "expected failure",
+    "realCPUCompatibility": "Current PR CI receipt; no fresh local real-model claim"
+  },
+  "http": {
+    "private": {
+      "clientRequests": 8,
+      "capabilityGETs": 16,
+      "accounts": 2,
+      "modernBusinessContracts": 6,
+      "controlledProviderCalls": 3,
+      "externalProviders": false
+    },
+    "team": {
+      "clientRequests": 8,
+      "capabilityGETs": 16,
+      "accounts": 2,
+      "modernBusinessContracts": 6,
+      "controlledProviderCalls": 3,
+      "externalProviders": false
+    }
+  },
+  "publicReadiness": {
+    "checkedAt": "2026-12-08T02:57:47.848Z",
+    "authentication": "not-provided",
+    "scope": "Read-only capability contracts. No inference, media transfer, account change or end-to-end operation.",
+    "status": "acceptance-blocked",
+    "endToEnd": "unverified",
+    "checks": [
+      {
+        "service": "vision",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "writing",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "finder",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "books-h5",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "editable-sync",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "media-studio",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "journal-movies",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "encounter",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      }
+    ]
+  },
+  "visual": {
+    "private": {
+      "states": 14,
+      "profiles": 6,
+      "themes": 2,
+      "initial": 168,
+      "observations": 416,
+      "flags": {
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "error": 0
+      },
+      "feedbackCases": 168,
+      "focusedCases": 48,
+      "minimumFocusedStage": 85,
+      "minimumContrast": 7.7516509019339495,
+      "feedbackFailures": 0,
+      "titleWrapCheck": "passed"
+    },
+    "team": {
+      "states": 14,
+      "profiles": 6,
+      "themes": 2,
+      "initial": 168,
+      "observations": 416,
+      "flags": {
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "error": 0
+      },
+      "feedbackCases": 168,
+      "focusedCases": 48,
+      "minimumFocusedStage": 85,
+      "minimumContrast": 7.7516509019339495,
+      "feedbackFailures": 0,
+      "titleWrapCheck": "passed"
+    }
+  },
+  "styleComparison": {
+    "private": {
+      "states": 52,
+      "profiles": [
+        "iphone-notch",
+        "fold-cover"
+      ],
+      "pairs": 208,
+      "styleMismatches": 0,
+      "pixelEquivalent": 206,
+      "pixelMismatchesRetained": 2,
+      "initialPixelMismatches": 12,
+      "tokenGuardFiles": 24,
+      "savedWXSSBytes": 12900,
+      "noPixelPerfectClaim": true
+    },
+    "team": {
+      "states": 52,
+      "profiles": [
+        "iphone-notch",
+        "fold-cover"
+      ],
+      "pairs": 208,
+      "styleMismatches": 0,
+      "pixelEquivalent": 205,
+      "pixelMismatchesRetained": 3,
+      "initialPixelMismatches": 7,
+      "tokenGuardFiles": 24,
+      "savedWXSSBytes": 12900,
+      "noPixelPerfectClaim": true
+    }
+  },
+  "sourcePackage": {
+    "private": {
+      "status": "passed",
+      "packages": [
+        {
+          "name": "main",
+          "files": 377,
+          "sourceBytes": 2078643,
+          "largest": [
+            {
+              "path": "pages/journal/index.wxss",
+              "bytes": 99394
+            },
+            {
+              "path": "assets/covers/waterside.jpg",
+              "bytes": 75641
+            },
+            {
+              "path": "pages/identify/index.ts",
+              "bytes": 74596
+            },
+            {
+              "path": "pages/identify/index.wxss",
+              "bytes": 59128
+            },
+            {
+              "path": "pages/profile/index.wxss",
+              "bytes": 59061
+            }
+          ]
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2090886,
+          "largest": [
+            {
+              "path": "field/services/guide-audio-catalog.ts",
+              "bytes": 234461
+            },
+            {
+              "path": "field/social/index.wxss",
+              "bytes": 82242
+            },
+            {
+              "path": "field/hub/index.wxss",
+              "bytes": 80259
+            },
+            {
+              "path": "field/social/index.ts",
+              "bytes": 68592
+            },
+            {
+              "path": "field/hub/index.ts",
+              "bytes": 65135
+            }
+          ]
+        },
+        {
+          "name": "typography",
+          "files": 23,
+          "sourceBytes": 1705826,
+          "largest": [
+            {
+              "path": "typography/assets/yujisong.part-14.br",
+              "bytes": 141092
+            },
+            {
+              "path": "typography/assets/yujisong.part-11.br",
+              "bytes": 135516
+            },
+            {
+              "path": "typography/assets/yujisong.part-09.br",
+              "bytes": 128468
+            },
+            {
+              "path": "typography/assets/yujisong.part-13.br",
+              "bytes": 125186
+            },
+            {
+              "path": "typography/assets/yujisong.part-07.br",
+              "bytes": 123694
+            }
+          ]
+        },
+        {
+          "name": "typography-hand",
+          "files": 15,
+          "sourceBytes": 1767061,
+          "largest": [
+            {
+              "path": "typography-hand/assets/yujihand.part-05.br",
+              "bytes": 251026
+            },
+            {
+              "path": "typography-hand/assets/yujihand.part-06.br",
+              "bytes": 249680
+            },
+            {
+              "path": "typography-hand/assets/yujihand.part-04.br",
+              "bytes": 246989
+            },
+            {
+              "path": "typography-hand/assets/yujihand.part-03.br",
+              "bytes": 236407
+            },
+            {
+              "path": "typography-hand/assets/yujihand.part-02.br",
+              "bytes": 223567
+            }
+          ]
+        },
+        {
+          "name": "typography-brush",
+          "files": 15,
+          "sourceBytes": 1950977,
+          "largest": [
+            {
+              "path": "typography-brush/assets/yujibrush.part-06.br",
+              "bytes": 275747
+            },
+            {
+              "path": "typography-brush/assets/yujibrush.part-05.br",
+              "bytes": 274153
+            },
+            {
+              "path": "typography-brush/assets/yujibrush.part-04.br",
+              "bytes": 272298
+            },
+            {
+              "path": "typography-brush/assets/yujibrush.part-03.br",
+              "bytes": 261779
+            },
+            {
+              "path": "typography-brush/assets/yujibrush.part-02.br",
+              "bytes": 250152
+            }
+          ]
+        },
+        {
+          "name": "journal",
+          "files": 134,
+          "sourceBytes": 798674,
+          "largest": [
+            {
+              "path": "journal/editor/index.ts",
+              "bytes": 97071
+            },
+            {
+              "path": "journal/editor/index.wxml",
+              "bytes": 81641
+            },
+            {
+              "path": "journal/services/read-only-file.ts",
+              "bytes": 21097
+            },
+            {
+              "path": "journal/received/index.ts",
+              "bytes": 20581
+            },
+            {
+              "path": "journal/services/journal-files.ts",
+              "bytes": 20264
+            }
+          ]
+        },
+        {
+          "name": "paper-art-a",
+          "files": 14,
+          "sourceBytes": 1233977,
+          "largest": [
+            {
+              "path": "paper-art-a/assets/fern-specimen-portrait.jpg",
+              "bytes": 207580
+            },
+            {
+              "path": "paper-art-a/assets/fern-specimen-landscape.jpg",
+              "bytes": 172619
+            },
+            {
+              "path": "paper-art-a/assets/pine-frost-portrait.jpg",
+              "bytes": 153313
+            },
+            {
+              "path": "paper-art-a/assets/pine-frost-landscape.jpg",
+              "bytes": 137315
+            },
+            {
+              "path": "paper-art-a/assets/fern-specimen-square.jpg",
+              "bytes": 133811
+            }
+          ]
+        },
+        {
+          "name": "paper-art-b",
+          "files": 17,
+          "sourceBytes": 1534258,
+          "largest": [
+            {
+              "path": "paper-art-b/assets/willow-linen-portrait.jpg",
+              "bytes": 185046
+            },
+            {
+              "path": "paper-art-b/assets/blossom-paper-portrait.jpg",
+              "bytes": 165372
+            },
+            {
+              "path": "paper-art-b/assets/willow-linen-landscape.jpg",
+              "bytes": 163752
+            },
+            {
+              "path": "paper-art-b/assets/lotus-fiber-portrait.jpg",
+              "bytes": 144836
+            },
+            {
+              "path": "paper-art-b/assets/blossom-paper-landscape.jpg",
+              "bytes": 136739
+            }
+          ]
+        },
+        {
+          "name": "paper-art-c",
+          "files": 14,
+          "sourceBytes": 1229046,
+          "largest": [
+            {
+              "path": "paper-art-c/assets/midnight-botanical-portrait.jpg",
+              "bytes": 179408
+            },
+            {
+              "path": "paper-art-c/assets/ginkgo-vellum-landscape.jpg",
+              "bytes": 164187
+            },
+            {
+              "path": "paper-art-c/assets/ginkgo-vellum-portrait.jpg",
+              "bytes": 157013
+            },
+            {
+              "path": "paper-art-c/assets/midnight-botanical-landscape.jpg",
+              "bytes": 141832
+            },
+            {
+              "path": "paper-art-c/assets/ginkgo-vellum-square.jpg",
+              "bytes": 138653
+            }
+          ]
+        },
+        {
+          "name": "typography-running",
+          "files": 15,
+          "sourceBytes": 1413952,
+          "largest": [
+            {
+              "path": "typography-running/assets/yujirunning.part-05.br",
+              "bytes": 200503
+            },
+            {
+              "path": "typography-running/assets/yujirunning.part-06.br",
+              "bytes": 194785
+            },
+            {
+              "path": "typography-running/assets/yujirunning.part-04.br",
+              "bytes": 192843
+            },
+            {
+              "path": "typography-running/assets/yujirunning.part-03.br",
+              "bytes": 189833
+            },
+            {
+              "path": "typography-running/assets/yujirunning.part-02.br",
+              "bytes": 180829
+            }
+          ]
+        },
+        {
+          "name": "typography-cursive",
+          "files": 15,
+          "sourceBytes": 1443166,
+          "largest": [
+            {
+              "path": "typography-cursive/assets/yujicursive.part-05.br",
+              "bytes": 201061
+            },
+            {
+              "path": "typography-cursive/assets/yujicursive.part-04.br",
+              "bytes": 198891
+            },
+            {
+              "path": "typography-cursive/assets/yujicursive.part-06.br",
+              "bytes": 193774
+            },
+            {
+              "path": "typography-cursive/assets/yujicursive.part-03.br",
+              "bytes": 189671
+            },
+            {
+              "path": "typography-cursive/assets/yujicursive.part-02.br",
+              "bytes": 182535
+            }
+          ]
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681,
+          "largest": [
+            {
+              "path": "calendar-art/assets/hyde-park-autumn.jpg",
+              "bytes": 138816
+            },
+            {
+              "path": "calendar-art/assets/mandarin-water.jpg",
+              "bytes": 126456
+            },
+            {
+              "path": "calendar-art/assets/snowy-owl.jpg",
+              "bytes": 123204
+            },
+            {
+              "path": "calendar-art/assets/honghu-lotus.jpg",
+              "bytes": 121693
+            },
+            {
+              "path": "calendar-art/assets/common-kingfisher.jpg",
+              "bytes": 92583
+            }
+          ]
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281,
+          "largest": [
+            {
+              "path": "travel/assets/trip-dawn.jpg",
+              "bytes": 119682
+            },
+            {
+              "path": "travel/assets/trip-day.jpg",
+              "bytes": 69360
+            },
+            {
+              "path": "travel/assets/trip-dusk.jpg",
+              "bytes": 49869
+            },
+            {
+              "path": "travel/assets/trip-night.jpg",
+              "bytes": 35994
+            },
+            {
+              "path": "travel/trip/index.wxss",
+              "bytes": 28585
+            }
+          ]
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244,
+          "largest": [
+            {
+              "path": "encounter/review/index.ts",
+              "bytes": 27722
+            },
+            {
+              "path": "encounter/services/files.ts",
+              "bytes": 16561
+            },
+            {
+              "path": "encounter/services/evidence.ts",
+              "bytes": 12855
+            },
+            {
+              "path": "encounter/review/index.wxml",
+              "bytes": 12741
+            },
+            {
+              "path": "encounter/review/index.wxss",
+              "bytes": 6081
+            }
+          ]
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827,
+          "largest": [
+            {
+              "path": "personal/assets/companion-data.ts",
+              "bytes": 57290
+            },
+            {
+              "path": "personal/assets/kingfisher.png",
+              "bytes": 24283
+            },
+            {
+              "path": "personal/assets/longtail.png",
+              "bytes": 18563
+            },
+            {
+              "path": "personal/appearance/index.ts",
+              "bytes": 10799
+            },
+            {
+              "path": "personal/appearance/index.wxml",
+              "bytes": 7229
+            }
+          ]
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 58079,
+          "largest": [
+            {
+              "path": "portable/transfer/index.ts",
+              "bytes": 13663
+            },
+            {
+              "path": "portable/services/bundle.ts",
+              "bytes": 13624
+            },
+            {
+              "path": "portable/services/adapters.ts",
+              "bytes": 9372
+            },
+            {
+              "path": "portable/services/model.ts",
+              "bytes": 7251
+            },
+            {
+              "path": "portable/transfer/index.wxml",
+              "bytes": 6475
+            }
+          ]
+        }
+      ],
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "limit": 2097152,
+      "nativeUploadSize": "unmeasured"
+    },
+    "team": {
+      "status": "passed",
+      "packages": [
+        {
+          "name": "main",
+          "files": 379,
+          "sourceBytes": 2089414,
+          "largest": [
+            {
+              "path": "pages/journal/index.wxss",
+              "bytes": 99394
+            },
+            {
+              "path": "assets/covers/waterside.jpg",
+              "bytes": 75641
+            },
+            {
+              "path": "pages/identify/index.ts",
+              "bytes": 74596
+            },
+            {
+              "path": "pages/identify/index.wxss",
+              "bytes": 59128
+            },
+            {
+              "path": "pages/profile/index.wxss",
+              "bytes": 59061
+            }
+          ]
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2090886,
+          "largest": [
+            {
+              "path": "field/services/guide-audio-catalog.ts",
+              "bytes": 234461
+            },
+            {
+              "path": "field/social/index.wxss",
+              "bytes": 82242
+            },
+            {
+              "path": "field/hub/index.wxss",
+              "bytes": 80259
+            },
+            {
+              "path": "field/social/index.ts",
+              "bytes": 68592
+            },
+            {
+              "path": "field/hub/index.ts",
+              "bytes": 65135
+            }
+          ]
+        },
+        {
+          "name": "journal",
+          "files": 134,
+          "sourceBytes": 797887,
+          "largest": [
+            {
+              "path": "journal/editor/index.ts",
+              "bytes": 97467
+            },
+            {
+              "path": "journal/editor/index.wxml",
+              "bytes": 81641
+            },
+            {
+              "path": "journal/services/read-only-file.ts",
+              "bytes": 21097
+            },
+            {
+              "path": "journal/received/index.ts",
+              "bytes": 20581
+            },
+            {
+              "path": "journal/services/journal-files.ts",
+              "bytes": 20264
+            }
+          ]
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681,
+          "largest": [
+            {
+              "path": "calendar-art/assets/hyde-park-autumn.jpg",
+              "bytes": 138816
+            },
+            {
+              "path": "calendar-art/assets/mandarin-water.jpg",
+              "bytes": 126456
+            },
+            {
+              "path": "calendar-art/assets/snowy-owl.jpg",
+              "bytes": 123204
+            },
+            {
+              "path": "calendar-art/assets/honghu-lotus.jpg",
+              "bytes": 121693
+            },
+            {
+              "path": "calendar-art/assets/common-kingfisher.jpg",
+              "bytes": 92583
+            }
+          ]
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281,
+          "largest": [
+            {
+              "path": "travel/assets/trip-dawn.jpg",
+              "bytes": 119682
+            },
+            {
+              "path": "travel/assets/trip-day.jpg",
+              "bytes": 69360
+            },
+            {
+              "path": "travel/assets/trip-dusk.jpg",
+              "bytes": 49869
+            },
+            {
+              "path": "travel/assets/trip-night.jpg",
+              "bytes": 35994
+            },
+            {
+              "path": "travel/trip/index.wxss",
+              "bytes": 28585
+            }
+          ]
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244,
+          "largest": [
+            {
+              "path": "encounter/review/index.ts",
+              "bytes": 27722
+            },
+            {
+              "path": "encounter/services/files.ts",
+              "bytes": 16561
+            },
+            {
+              "path": "encounter/services/evidence.ts",
+              "bytes": 12855
+            },
+            {
+              "path": "encounter/review/index.wxml",
+              "bytes": 12741
+            },
+            {
+              "path": "encounter/review/index.wxss",
+              "bytes": 6081
+            }
+          ]
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827,
+          "largest": [
+            {
+              "path": "personal/assets/companion-data.ts",
+              "bytes": 57290
+            },
+            {
+              "path": "personal/assets/kingfisher.png",
+              "bytes": 24283
+            },
+            {
+              "path": "personal/assets/longtail.png",
+              "bytes": 18563
+            },
+            {
+              "path": "personal/appearance/index.ts",
+              "bytes": 10799
+            },
+            {
+              "path": "personal/appearance/index.wxml",
+              "bytes": 7229
+            }
+          ]
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 58079,
+          "largest": [
+            {
+              "path": "portable/transfer/index.ts",
+              "bytes": 13663
+            },
+            {
+              "path": "portable/services/bundle.ts",
+              "bytes": 13624
+            },
+            {
+              "path": "portable/services/adapters.ts",
+              "bytes": 9372
+            },
+            {
+              "path": "portable/services/model.ts",
+              "bytes": 7251
+            },
+            {
+              "path": "portable/transfer/index.wxml",
+              "bytes": 6475
+            }
+          ]
+        }
+      ],
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "limit": 2097152,
+      "nativeUploadSize": "unmeasured"
+    }
+  },
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "realProviderQualityVerified": false,
+  "experienceUploaded": false,
+  "localTestRequested": false,
+  "ciAuthority": "Live main PUBLICATION-0.4.91.json",
+  "nextTrackingId": "R901",
+  "productionBlobDigests": {
+    "private": {
+      "field/notes/index.wxss": "b53f2abce6a3cc25bd63e36ca5782adaa85b11d7",
+      "field/cloud-vault/index.wxss": "1ee1120e3ff41dd698bd3266e5b92a4f3d9ec320",
+      "field/daily-quiz/index.wxss": "c3b4c6297c8855898ce33045f29f9113cd0d86a2",
+      "pages/identify/index.wxss": "0e2f39be6e50cdbc4c913753f972a3766b27936d",
+      "field/note-ai/index.wxss": "6cf7939f2f9f912d028f072343e40715dd40bf39",
+      "field/components/finder-insight/index.ts": "e1895199bb824210a1ad23b94cf4447dd4fe81d0",
+      "field/compare/index.wxss": "e9af6c2cd509d3c01788051255797ea64cbca152",
+      "field/hub/index.wxss": "37091aaf565fcefafb51ae50d7690d70d83b84cf",
+      "pages/community/index.wxss": "7306d29d5e918cde3623e004c9b3d6aa284f79a3",
+      "field/trip/index.wxss": "2e544d82126adf6e7e4f1d40bc4cf1da836dfb21",
+      "field/components/bird-finder/index.wxss": "ab7a80b7591c3515c298a8c4f954a598112ab105",
+      "field/nearby/index.wxss": "23906f4f927e8c62dd1c9fe05fa87c63aa8402b3",
+      "services/finder-evidence.ts": "7d8f174ba47abc8a6db6ab557b70161e09e1d62c",
+      "field/services/finder-claims-view.ts": "555b5143fd96e34e4483dc1865b01f95959b3132",
+      "field/media-studio/index.wxss": "a2dbe73b5188430a8ba67f930c3203bbebc609a3",
+      "field/social/index.wxss": "963cf4579ec96f431e298681a4bc0ca76c654109",
+      "pages/profile/index.wxss": "1deed6ab3198c7ac2e8cf2ba09a66992c7ee3bb6",
+      "field/styles/guide-library.wxss": "7e804fb8f634a90549b5d6fdc9a1b63254b9fc06",
+      "field/studio/index.wxss": "a0350bdcae82d0913789fd89b3ec5450661bd68e",
+      "field/post-clip/index.wxss": "e73725a39e6cd93ed97309b49015f1bbffb2911a",
+      "field/components/finder-insight/index.wxml": "8750cd527cd0d5ee4ded8588284c3219d7cf3a19",
+      "pages/journal/index.wxss": "6a7fbea620962eae9c0d87f6e35159281b3bfc91",
+      "field/capture-recovery/index.wxss": "310d6ebb421c47067c2e0758fec7ef5c5649d527",
+      "field/components/bird-finder/index.wxml": "ad2c7a8fcb53ac7714921a5c77356e861e294195",
+      "field/components/bird-finder/index.ts": "cbac37e32c9f7fd96ab79153fb99f23f8df7b62a",
+      "field/components/post-clip-player/index.wxss": "df56a8d448c6d2a2eca2864cfe299978589e57ef",
+      "field/picker/index.wxss": "cd262eae9aa724738986dab9c395d8ba916e0e2f",
+      "field/services/finder-status.ts": "f0c14c5ff8cdd95e4b437b4e372fc770f214823f",
+      "field/services/finder-controller.ts": "310d1a1f516607503bf582efbaf87175735f722e",
+      "field/help/index.wxss": "120f2255bd836092d2b5b19a7c15832541529241",
+      "field/services/finder-evidence-view.ts": "b4c3ca1eefb97a606648a013629134eef952a1f1",
+      "field/components/finder-insight/index.wxss": "2ce5ceb2e434bb8b2ab84e471610e60ed6a7bd2b",
+      "field/backup/index.wxss": "8abccc2fbe531fd38db26e6e209ab433d15c3a87"
+    },
+    "team": {
+      "field/notes/index.wxss": "b53f2abce6a3cc25bd63e36ca5782adaa85b11d7",
+      "field/cloud-vault/index.wxss": "1ee1120e3ff41dd698bd3266e5b92a4f3d9ec320",
+      "field/daily-quiz/index.wxss": "c3b4c6297c8855898ce33045f29f9113cd0d86a2",
+      "pages/identify/index.wxss": "0e2f39be6e50cdbc4c913753f972a3766b27936d",
+      "field/note-ai/index.wxss": "6cf7939f2f9f912d028f072343e40715dd40bf39",
+      "field/components/finder-insight/index.ts": "e1895199bb824210a1ad23b94cf4447dd4fe81d0",
+      "field/compare/index.wxss": "e9af6c2cd509d3c01788051255797ea64cbca152",
+      "field/hub/index.wxss": "37091aaf565fcefafb51ae50d7690d70d83b84cf",
+      "pages/community/index.wxss": "7306d29d5e918cde3623e004c9b3d6aa284f79a3",
+      "field/trip/index.wxss": "2e544d82126adf6e7e4f1d40bc4cf1da836dfb21",
+      "field/components/bird-finder/index.wxss": "ab7a80b7591c3515c298a8c4f954a598112ab105",
+      "field/nearby/index.wxss": "23906f4f927e8c62dd1c9fe05fa87c63aa8402b3",
+      "services/finder-evidence.ts": "7d8f174ba47abc8a6db6ab557b70161e09e1d62c",
+      "field/services/finder-claims-view.ts": "555b5143fd96e34e4483dc1865b01f95959b3132",
+      "field/media-studio/index.wxss": "a2dbe73b5188430a8ba67f930c3203bbebc609a3",
+      "field/social/index.wxss": "963cf4579ec96f431e298681a4bc0ca76c654109",
+      "pages/profile/index.wxss": "1deed6ab3198c7ac2e8cf2ba09a66992c7ee3bb6",
+      "field/styles/guide-library.wxss": "7e804fb8f634a90549b5d6fdc9a1b63254b9fc06",
+      "field/studio/index.wxss": "a0350bdcae82d0913789fd89b3ec5450661bd68e",
+      "field/post-clip/index.wxss": "e73725a39e6cd93ed97309b49015f1bbffb2911a",
+      "field/components/finder-insight/index.wxml": "8750cd527cd0d5ee4ded8588284c3219d7cf3a19",
+      "pages/journal/index.wxss": "6a7fbea620962eae9c0d87f6e35159281b3bfc91",
+      "field/capture-recovery/index.wxss": "310d6ebb421c47067c2e0758fec7ef5c5649d527",
+      "field/components/bird-finder/index.wxml": "ad2c7a8fcb53ac7714921a5c77356e861e294195",
+      "field/components/bird-finder/index.ts": "cbac37e32c9f7fd96ab79153fb99f23f8df7b62a",
+      "field/components/post-clip-player/index.wxss": "df56a8d448c6d2a2eca2864cfe299978589e57ef",
+      "field/picker/index.wxss": "cd262eae9aa724738986dab9c395d8ba916e0e2f",
+      "field/services/finder-status.ts": "f0c14c5ff8cdd95e4b437b4e372fc770f214823f",
+      "field/services/finder-controller.ts": "310d1a1f516607503bf582efbaf87175735f722e",
+      "field/help/index.wxss": "120f2255bd836092d2b5b19a7c15832541529241",
+      "field/services/finder-evidence-view.ts": "b4c3ca1eefb97a606648a013629134eef952a1f1",
+      "field/components/finder-insight/index.wxss": "2ce5ceb2e434bb8b2ab84e471610e60ed6a7bd2b",
+      "field/backup/index.wxss": "8abccc2fbe531fd38db26e6e209ab433d15c3a87"
+    }
+  }
+}

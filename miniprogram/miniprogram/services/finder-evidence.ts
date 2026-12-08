@@ -2,8 +2,8 @@
 import {beijingDate} from './observation-context';
 export type FinderPoint={latitude:number;longitude:number};
 export type FinderBird={id:string;name:string};
-export type FinderSource={id:string;title:string;url:string;publisher:string;kindLabel:string;dateLabel:string};
-export type FinderAdvice={id:string;name:string;latitude?:number;longitude?:number;reason:string;timing:string;uncertainty:string;speciesIds:string[];birdLabel:string;sources:FinderSource[];mapped:boolean;mappingLabel:string;pointSource?:'catalogue'|'geocoded'|'manual';locationSource?:{provider:string;url:string;retrievedAt:string;title:string;areaLabel:string}};
+export type FinderSource={id:string;title:string;url:string;publisher:string;kindLabel:string;dateLabel:string;retrievedLabel?:string;duplicateLabel?:string};
+export type FinderAdvice={id:string;name:string;latitude?:number;longitude?:number;reason:string;timing:string;uncertainty:string;speciesIds:string[];birdLabel:string;sources:FinderSource[];mapped:boolean;mappingLabel:string;evidence?:Array<{id:string;kind:string;kindLabel:string;text:string;birdLabel:string;sources:FinderSource[]}>;coverage?:Array<{id:string;name:string;habitat:string;season:string;localRecord:string}>;sourceCount?:number;pointSource?:'catalogue'|'geocoded'|'manual';locationSource?:{provider:string;url:string;retrievedAt:string;title:string;areaLabel:string}};
 export function finderPoint(p:any):p is FinderPoint{return !!p&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90&&Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180;}
 export function finderUrl(value:any):value is string{if(typeof value!=='string'||value.length>2000||/[\s\\]/.test(value))return false;const host=value.split('/')[2]?.split(':')[0].toLowerCase();if(!host||/^(?:\d+\.){3}\d+$/.test(host)||host.endsWith('.local')||host.endsWith('.localhost'))return false;return /^https?:\/\/(?!localhost(?:[:/]|$))(?![^/]*@)(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::(?:80|443))?(?:[/?#]|$)/i.test(value);}
 export function finderDates(now=Date.now()){const today=beijingDate(new Date(now).toISOString());return {today,lastDay:beijingDate(new Date(now+6*86400000).toISOString())};}

@@ -1,6 +1,6 @@
 {
   "name": "bird-assistant-miniprogram",
-  "version": "0.4.90",
+  "version": "0.4.91",
   "private": true,
   "description": "羽迹 Bird Assistant — native WeChat development checkpoint",
   "engines": {
@@ -12,12 +12,16 @@
     "check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit --module Node16 --moduleResolution Node16",
     "test": "node scripts/test.mjs",
-    "verify": "npm run check && npm run typecheck && npm run compile:templates && npm test",
+    "verify": "npm run styles:check && npm run check && npm run typecheck && npm run compile:templates && npm test",
     "compile:templates": "node scripts/compile-templates.mjs",
     "build:audio": "node scripts/build-guide-audio.mjs",
-    "verify:cloud": "npm --prefix cloudfunctions/birdPrivateVault ci --ignore-scripts && npm --prefix cloudfunctions/birdPrivateVault test && npm --prefix cloudfunctions/birdPrivateVault audit --omit=dev"
+    "verify:cloud": "npm --prefix cloudfunctions/birdPrivateVault ci --ignore-scripts && npm --prefix cloudfunctions/birdPrivateVault test && npm --prefix cloudfunctions/birdPrivateVault audit --omit=dev",
+    "styles:build": "node scripts/compact-styles.mjs",
+    "styles:check": "node scripts/compact-styles.mjs --check",
+    "readiness": "node scripts/service-readiness.mjs"
   },
   "devDependencies": {
+    "clean-css": "5.3.3",
     "miniprogram-api-typings": "5.2.3",
     "miniprogram-compiler": "0.2.3",
     "typescript": "6.0.3"

@@ -2,141 +2,126 @@
   "version": 1,
   "updatedDate": "2026-12-08",
   "timezone": "Asia/Shanghai",
-  "activeVersion": "0.4.94",
-  "currentPublishedVersion": "0.4.94",
-  "activeBatch": "Initial material/density pass across three flows and verified local-original-copy preview",
-  "activeStatus": "Local source checks complete; exact published source/current-head CI in live receipt",
+  "activeVersion": "0.4.95",
+  "currentPublishedVersion": "0.4.95",
+  "activeBatch": "Account-local encounter directory recovery and quieter file management",
+  "activeStatus": "Local checks complete; published source/current CI/new PR are in the live main receipt",
   "sourceParentsAtIntake": {
-    "private": "db8fc8db79b792a62d6309199bc8170e674df3d7",
-    "team": "bf9e86153fcc920c3c6917ab3592a808b718772f"
+    "private": "aad508ffaa41728e1804a6496d7e2995fae76881",
+    "team": "789b806d39dd513116f59e3029e3a364328115d6"
   },
   "privateCandidate": "fix/render-quality-investigation",
-  "privateFrozen": "release/experience-0.4.94-20261208",
-  "teamVersionAlias": "fix/client-delivery-0.4.94-20261208",
-  "teamPR": 58,
-  "teamCarrier": "fix/client-delivery-0.4.89-20261207",
-  "upstreamMainAtIntake": "28fb090aba866d04436de598fde311c7f6f3be43",
-  "runtimeMainPolicy": "README/root-docs only; preserve223 private/67 owned-team non-document blobs",
-  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.94.json",
-  "publicationRecord": "docs/PUBLICATION-0.4.94.json",
-  "progressReport": "docs/client-delivery-0.4.94-20261208.md",
-  "nextTrackingId": "R945",
-  "completedTrackingRange": "R929-R944",
-  "history": "docs/history/WORK-STATE-0.4.93.json",
+  "privateFrozen": "release/experience-0.4.95-20261208",
+  "teamVersionAlias": "fix/client-delivery-0.4.95-20261208",
+  "teamPR": null,
+  "newTeamPRLocation": "See the live PUBLICATION-0.4.95.json receipt",
+  "priorMergedPR": 58,
+  "upstreamMainAtIntake": "789b806d39dd513116f59e3029e3a364328115d6",
+  "runtimeMainPolicy": "Owned private/fork mains are README/root-docs only; preserve223/67 non-document blobs. Upstream contains merged0.4.94.",
+  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.95.json",
+  "publicationRecord": "docs/PUBLICATION-0.4.95.json",
+  "progressReport": "docs/DELIVERY-0.4.95.md",
+  "nextTrackingId": "R961",
+  "completedTrackingRange": "R945-R960",
+  "history": "docs/history/WORK-STATE-0.4.94.json",
   "original48AndAllTrackingRetained": true,
   "localAcceptanceRequested": false,
   "nativeAccepted": false,
   "hostedActivationVerified": false,
   "experienceUploaded": false,
-  "next": [
-    "Continue remaining weak-route aesthetics/density and functional gaps",
-    "Broader media/original recovery beyond already completed bounded scopes",
-    "Authorized real-provider/hosting receipts and chosen original-project native checkpoint",
-    "Font rights, administrator scope and ticket destination decisions"
-  ],
-  "lastChecks": {
-    "version": "0.4.94",
+  "currentRevisionMerged": false,
+  "localChecks": {
+    "version": "0.4.95",
     "date": "2026-12-08",
     "timezone": "Asia/Shanghai",
-    "clients": {
-      "newChecks": 25,
-      "failed": 0,
-      "cancelled": 0,
-      "skipped": 0,
-      "private": 1653,
-      "team": 1655
+    "localClientTests": {
+      "private": 1705,
+      "team": 1707,
+      "newRegressions": 52
     },
-    "compiler": {
+    "templates": {
       "private": {
-        "WXML": 79,
-        "WXSS": 89
+        "wxml": 80,
+        "wxss": 90
       },
       "team": {
-        "WXML": 71,
-        "WXSS": 81
+        "wxml": 72,
+        "wxss": 82
       }
     },
-    "backend": {
-      "runtimeChanged": false,
-      "lastFullLocal": {
-        "version": "0.4.93",
-        "passed": 979,
-        "skipped": 57,
-        "coverage": 88.1
-      },
-      "currentHeadCI": "See live PUBLICATION-0.4.94.json; do not substitute prior CI."
-    },
-    "retainedHttp": {
+    "realRecovery": {
       "private": {
-        "executedWithAppVersion": "0.4.94",
-        "note": "Harness version labels identify retained contract families, not this app revision.",
-        "context": {
-          "version": "0.4.92",
-          "cases": 8,
-          "capabilityGETs": 8,
-          "proposalPOSTs": 6,
-          "accounts": 2,
-          "failures": 0,
-          "actualHTTP": true,
-          "compiledController": true,
-          "oneUndoRedo": true,
-          "readOnlyReferences": true,
-          "oldServiceNoContextSend": true,
-          "externalProviders": false,
-          "provider": "controlled fixture"
+        "version": "0.4.95",
+        "passed": true,
+        "basis": "Compiled production services, real FFmpeg JPEG/WAV bytes and local filesystem, two separate processes with a controlled wx adapter, independent Python validation. Not native WeChat quota/power-loss or OS transfer acceptance.",
+        "setup": {
+          "phase": "setup",
+          "originals": 2,
+          "archivedSlots": 3,
+          "interruptedAfterFirstSlot": true,
+          "originalsUnchanged": true
         },
-        "goals": {
-          "version": "0.4.93",
-          "cases": 12,
-          "capabilityGETs": 12,
-          "proposalPOSTs": 10,
-          "accounts": 2,
-          "failures": 0,
-          "actualHTTP": true,
-          "compiledController": true,
-          "localComparisonNetworkRequests": 0,
-          "oneUndoRedo": true,
+        "restart": {
+          "phase": "resume",
+          "separateProcess": true,
+          "originals": [
+            {
+              "bytes": 253,
+              "sha256": "462c560a218f6827923bd0d02db8c3bbe0717ea1a8db4ff2e21fd5d8400f3b2e"
+            },
+            {
+              "bytes": 16078,
+              "sha256": "219261b75999763720a0b23b5582d543f34772977b22daf146878dc7ad178bab"
+            }
+          ],
+          "archivedSlots": 3,
+          "independentPython": true,
+          "archivedMetadataBytesExact": true,
+          "originalMediaBytesExact": true,
+          "reportBytesExact": true,
+          "twoCheckedDirectorySlots": true,
           "externalProviders": false,
-          "provider": "controlled synthetic fixture"
+          "nativeAcceptance": "pending"
         }
       },
       "team": {
-        "executedWithAppVersion": "0.4.94",
-        "note": "Harness version labels identify retained contract families, not this app revision.",
-        "context": {
-          "version": "0.4.92",
-          "cases": 8,
-          "capabilityGETs": 8,
-          "proposalPOSTs": 6,
-          "accounts": 2,
-          "failures": 0,
-          "actualHTTP": true,
-          "compiledController": true,
-          "oneUndoRedo": true,
-          "readOnlyReferences": true,
-          "oldServiceNoContextSend": true,
-          "externalProviders": false,
-          "provider": "controlled fixture"
+        "version": "0.4.95",
+        "passed": true,
+        "basis": "Compiled production services, real FFmpeg JPEG/WAV bytes and local filesystem, two separate processes with a controlled wx adapter, independent Python validation. Not native WeChat quota/power-loss or OS transfer acceptance.",
+        "setup": {
+          "phase": "setup",
+          "originals": 2,
+          "archivedSlots": 3,
+          "interruptedAfterFirstSlot": true,
+          "originalsUnchanged": true
         },
-        "goals": {
-          "version": "0.4.93",
-          "cases": 12,
-          "capabilityGETs": 12,
-          "proposalPOSTs": 10,
-          "accounts": 2,
-          "failures": 0,
-          "actualHTTP": true,
-          "compiledController": true,
-          "localComparisonNetworkRequests": 0,
-          "oneUndoRedo": true,
+        "restart": {
+          "phase": "resume",
+          "separateProcess": true,
+          "originals": [
+            {
+              "bytes": 253,
+              "sha256": "462c560a218f6827923bd0d02db8c3bbe0717ea1a8db4ff2e21fd5d8400f3b2e"
+            },
+            {
+              "bytes": 16078,
+              "sha256": "219261b75999763720a0b23b5582d543f34772977b22daf146878dc7ad178bab"
+            }
+          ],
+          "archivedSlots": 3,
+          "independentPython": true,
+          "archivedMetadataBytesExact": true,
+          "originalMediaBytesExact": true,
+          "reportBytesExact": true,
+          "twoCheckedDirectorySlots": true,
           "externalProviders": false,
-          "provider": "controlled synthetic fixture"
+          "nativeAcceptance": "pending"
         }
       }
     },
-    "realOriginals": {
+    "retainedOriginals": {
       "private": {
-        "executedWithAppVersion": "0.4.94",
+        "executedWithAppVersion": "0.4.95",
         "retainedFormatRegression": {
           "version": "0.4.88",
           "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
@@ -145,7 +130,7 @@
               "scope": "studio",
               "realOriginals": 3,
               "bytes": 91867,
-              "metadataSHA256": "8ab79bd4e11c0323bc713cd5da558c184210ccf9e754255eda581da5a4d4b695",
+              "metadataSHA256": "5c7d1d0f78baa2cf9bd1f6d6337e580d6a887d472ae44e4c17f4c0c2ffbe89e9",
               "byteExact": true,
               "independentMediaDecode": true,
               "independentExtraction": true,
@@ -178,7 +163,7 @@
               "scope": "encounter",
               "realOriginals": 2,
               "bytes": 90899,
-              "metadataSHA256": "862ba52e1dd1874f1364c778eebefaa045c70add990acb8fa7dd41b75e585fca",
+              "metadataSHA256": "8a4c60a47a7519d366428fe05da8526e8ae5d19fb16dd70c1c6bc274910d7f44",
               "byteExact": true,
               "independentMediaDecode": true,
               "independentExtraction": true,
@@ -211,7 +196,7 @@
         }
       },
       "team": {
-        "executedWithAppVersion": "0.4.94",
+        "executedWithAppVersion": "0.4.95",
         "retainedFormatRegression": {
           "version": "0.4.88",
           "basis": "compiled production export/import with real JPEG/WAV/H264 bytes, Pillow/ffprobe native shims and independent Python parser; not native WeChat",
@@ -220,7 +205,7 @@
               "scope": "studio",
               "realOriginals": 3,
               "bytes": 91867,
-              "metadataSHA256": "e2bd58299c915bb33651cc5dccd795e7db0623c4fb4184b713f9155bfb30c806",
+              "metadataSHA256": "74a5be99325462e18b4220fd86b79d2d4cbe366480a52cb29786208fbf227c5a",
               "byteExact": true,
               "independentMediaDecode": true,
               "independentExtraction": true,
@@ -253,7 +238,7 @@
               "scope": "encounter",
               "realOriginals": 2,
               "bytes": 90899,
-              "metadataSHA256": "789f3774620b588255ea53d447d0eae4f448508bb45c01b69c8e829fbdf31cec",
+              "metadataSHA256": "81a1db0ee58bc9e616dd8e2f6fc3ac0acf4fba2f01cffaf201d37a5d1d5049b7",
               "byteExact": true,
               "independentMediaDecode": true,
               "independentExtraction": true,
@@ -286,274 +271,871 @@
         }
       }
     },
-    "visual": {
+    "realEncounterHTTP": {
       "private": {
-        "light": {
-          "initialStates": 210,
-          "observations": 1038,
-          "routes": [
-            "journal/editor/index",
-            "portable/transfer/index",
-            "field/help/index",
-            "field/media-studio/index"
+        "executedWithAppVersion": "0.4.95",
+        "retainedContract": {
+          "version": "0.4.86",
+          "realHTTPRequests": 19,
+          "failed": 0,
+          "accounts": 2,
+          "decoding": [
+            "JPEG",
+            "WAV through real ffmpeg"
           ],
-          "flags": {
-            "small": 0,
-            "clipped": 0,
-            "overlap": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0,
-            "error": 0
-          },
-          "focusedStates": 210,
-          "focusedFailures": 0,
-          "reducedMotionCases": 4,
-          "dragTargetMin": 44,
-          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
-        },
-        "dark": {
-          "initialStates": 210,
-          "observations": 1038,
-          "routes": [
-            "journal/editor/index",
-            "portable/transfer/index",
-            "field/help/index",
-            "field/media-studio/index"
-          ],
-          "flags": {
-            "small": 0,
-            "clipped": 0,
-            "overlap": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0,
-            "error": 0
-          },
-          "focusedStates": 210,
-          "focusedFailures": 0,
-          "reducedMotionCases": 4,
-          "dragTargetMin": 44,
-          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+          "model": "controlled fixture only",
+          "photoGatewayAndVision": true,
+          "sharedMobileAudioAuth": true,
+          "explicitMultiTarget": true,
+          "distinctScalesPreserved": true,
+          "duplicateExclusion": true,
+          "privateByteExactOriginals": true,
+          "privateReportReopen": true,
+          "mismatchedProofsRejected": 3,
+          "noUploadOnCapabilityAccountMismatch": true,
+          "cancellationAndLateResults": true,
+          "noExternalProviders": true
         }
       },
       "team": {
-        "light": {
-          "initialStates": 210,
-          "observations": 1038,
-          "routes": [
-            "journal/editor/index",
-            "portable/transfer/index",
-            "field/help/index",
-            "field/media-studio/index"
+        "executedWithAppVersion": "0.4.95",
+        "retainedContract": {
+          "version": "0.4.86",
+          "realHTTPRequests": 19,
+          "failed": 0,
+          "accounts": 2,
+          "decoding": [
+            "JPEG",
+            "WAV through real ffmpeg"
           ],
-          "flags": {
-            "small": 0,
-            "clipped": 0,
-            "overlap": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0,
-            "error": 0
-          },
-          "focusedStates": 210,
-          "focusedFailures": 0,
-          "reducedMotionCases": 4,
-          "dragTargetMin": 44,
-          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
-        },
-        "dark": {
-          "initialStates": 210,
-          "observations": 1038,
-          "routes": [
-            "journal/editor/index",
-            "portable/transfer/index",
-            "field/help/index",
-            "field/media-studio/index"
-          ],
-          "flags": {
-            "small": 0,
-            "clipped": 0,
-            "overlap": 0,
-            "icons": 0,
-            "missing": 0,
-            "fidelity": 0,
-            "error": 0
-          },
-          "focusedStates": 210,
-          "focusedFailures": 0,
-          "reducedMotionCases": 4,
-          "dragTargetMin": 44,
-          "feedbackBasis": "instant declared CSS; native haptics/touch/timing/FPS unmeasured"
+          "model": "controlled fixture only",
+          "photoGatewayAndVision": true,
+          "sharedMobileAudioAuth": true,
+          "explicitMultiTarget": true,
+          "distinctScalesPreserved": true,
+          "duplicateExclusion": true,
+          "privateByteExactOriginals": true,
+          "privateReportReopen": true,
+          "mismatchedProofsRejected": 3,
+          "noUploadOnCapabilityAccountMismatch": true,
+          "cancellationAndLateResults": true,
+          "noExternalProviders": true
         }
       }
     },
-    "packages": {
-      "private": {
-        "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
-        "packages": [
-          {
-            "name": "main",
-            "files": 378,
-            "sourceBytes": 2080120
+    "sourceVisual": {
+      "basis": "Production WXML/WXSS, compiled controllers and sizing, controlled contents. Geometry is settled; press feedback is instant declared CSS. Native touch/keyboard/haptics/animation timing/FPS are not measured.",
+      "variants": {
+        "private": {
+          "light": {
+            "initialViews": 168,
+            "geometryObservationsIncludingInitial": 484,
+            "additionalScrollObservations": 316,
+            "focusedChecks": 168,
+            "reducedMotionCases": 3,
+            "flags": {
+              "small": 0,
+              "overlap": 0,
+              "missing": 0,
+              "fidelity": 0,
+              "clipped": 0,
+              "icons": 0,
+              "error": 0
+            },
+            "focusedFailures": 0
           },
-          {
-            "name": "field",
-            "files": 132,
-            "sourceBytes": 2095379
-          },
-          {
-            "name": "typography",
-            "files": 23,
-            "sourceBytes": 1705826
-          },
-          {
-            "name": "typography-hand",
-            "files": 15,
-            "sourceBytes": 1767061
-          },
-          {
-            "name": "typography-brush",
-            "files": 15,
-            "sourceBytes": 1950977
-          },
-          {
-            "name": "journal",
-            "files": 137,
-            "sourceBytes": 841592
-          },
-          {
-            "name": "paper-art-a",
-            "files": 14,
-            "sourceBytes": 1233977
-          },
-          {
-            "name": "paper-art-b",
-            "files": 17,
-            "sourceBytes": 1534258
-          },
-          {
-            "name": "paper-art-c",
-            "files": 14,
-            "sourceBytes": 1229046
-          },
-          {
-            "name": "typography-running",
-            "files": 15,
-            "sourceBytes": 1413952
-          },
-          {
-            "name": "typography-cursive",
-            "files": 15,
-            "sourceBytes": 1443166
-          },
-          {
-            "name": "calendar-art",
-            "files": 12,
-            "sourceBytes": 762681
-          },
-          {
-            "name": "travel",
-            "files": 11,
-            "sourceBytes": 356281
-          },
-          {
-            "name": "encounter",
-            "files": 8,
-            "sourceBytes": 85244
-          },
-          {
-            "name": "personal",
-            "files": 8,
-            "sourceBytes": 124827
-          },
-          {
-            "name": "portable",
-            "files": 9,
-            "sourceBytes": 63653
+          "dark": {
+            "initialViews": 168,
+            "geometryObservationsIncludingInitial": 484,
+            "additionalScrollObservations": 316,
+            "focusedChecks": 168,
+            "reducedMotionCases": 3,
+            "flags": {
+              "small": 0,
+              "overlap": 0,
+              "missing": 0,
+              "fidelity": 0,
+              "clipped": 0,
+              "icons": 0,
+              "error": 0
+            },
+            "focusedFailures": 0
           }
+        },
+        "team": {
+          "light": {
+            "initialViews": 168,
+            "geometryObservationsIncludingInitial": 484,
+            "additionalScrollObservations": 316,
+            "focusedChecks": 168,
+            "reducedMotionCases": 3,
+            "flags": {
+              "small": 0,
+              "overlap": 0,
+              "missing": 0,
+              "fidelity": 0,
+              "clipped": 0,
+              "icons": 0,
+              "error": 0
+            },
+            "focusedFailures": 0
+          },
+          "dark": {
+            "initialViews": 168,
+            "geometryObservationsIncludingInitial": 484,
+            "additionalScrollObservations": 316,
+            "focusedChecks": 168,
+            "reducedMotionCases": 3,
+            "flags": {
+              "small": 0,
+              "overlap": 0,
+              "missing": 0,
+              "fidelity": 0,
+              "clipped": 0,
+              "icons": 0,
+              "error": 0
+            },
+            "focusedFailures": 0
+          }
+        }
+      },
+      "totals": {
+        "initialViews": 672,
+        "geometryObservationsIncludingInitial": 1936,
+        "additionalScrollObservations": 1264,
+        "focusedChecks": 672,
+        "reducedMotionCases": 12
+      },
+      "routes": [
+        "encounter/repair/index",
+        "encounter/review/index",
+        "journal/storage/index",
+        "journal/repair/index"
+      ],
+      "states": 28,
+      "windows": 6
+    },
+    "package": {
+      "private": {
+        "version": "0.4.95",
+        "runtimeVersion": "0.4.95",
+        "sourceStatus": "passed",
+        "errors": [],
+        "warnings": [
+          "A real local AppID is required for phone/experience acceptance; setup preserves existing identity."
         ],
-        "rawMainHeadroom": 17032,
-        "rawFieldHeadroom": 1773,
-        "nativeUploadMeasured": false,
-        "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
+        "local": {
+          "identity": "tourist",
+          "urlChecksEnabled": true,
+          "minificationEnabled": true,
+          "cloudBackup": "disabled"
+        },
+        "routes": 47,
+        "inventory": {
+          "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+          "packages": [
+            {
+              "name": "main",
+              "files": 378,
+              "sourceBytes": 2080144,
+              "largest": [
+                {
+                  "path": "pages/journal/index.wxss",
+                  "bytes": 99394
+                },
+                {
+                  "path": "assets/covers/waterside.jpg",
+                  "bytes": 75641
+                },
+                {
+                  "path": "pages/identify/index.ts",
+                  "bytes": 74596
+                },
+                {
+                  "path": "pages/identify/index.wxss",
+                  "bytes": 59128
+                },
+                {
+                  "path": "pages/profile/index.wxss",
+                  "bytes": 59061
+                }
+              ]
+            },
+            {
+              "name": "field",
+              "files": 132,
+              "sourceBytes": 2095574,
+              "largest": [
+                {
+                  "path": "field/services/guide-audio-catalog.ts",
+                  "bytes": 234461
+                },
+                {
+                  "path": "field/social/index.wxss",
+                  "bytes": 82242
+                },
+                {
+                  "path": "field/hub/index.wxss",
+                  "bytes": 80259
+                },
+                {
+                  "path": "field/social/index.ts",
+                  "bytes": 68592
+                },
+                {
+                  "path": "field/hub/index.ts",
+                  "bytes": 65135
+                }
+              ]
+            },
+            {
+              "name": "typography",
+              "files": 23,
+              "sourceBytes": 1705826,
+              "largest": [
+                {
+                  "path": "typography/assets/yujisong.part-14.br",
+                  "bytes": 141092
+                },
+                {
+                  "path": "typography/assets/yujisong.part-11.br",
+                  "bytes": 135516
+                },
+                {
+                  "path": "typography/assets/yujisong.part-09.br",
+                  "bytes": 128468
+                },
+                {
+                  "path": "typography/assets/yujisong.part-13.br",
+                  "bytes": 125186
+                },
+                {
+                  "path": "typography/assets/yujisong.part-07.br",
+                  "bytes": 123694
+                }
+              ]
+            },
+            {
+              "name": "typography-hand",
+              "files": 15,
+              "sourceBytes": 1767061,
+              "largest": [
+                {
+                  "path": "typography-hand/assets/yujihand.part-05.br",
+                  "bytes": 251026
+                },
+                {
+                  "path": "typography-hand/assets/yujihand.part-06.br",
+                  "bytes": 249680
+                },
+                {
+                  "path": "typography-hand/assets/yujihand.part-04.br",
+                  "bytes": 246989
+                },
+                {
+                  "path": "typography-hand/assets/yujihand.part-03.br",
+                  "bytes": 236407
+                },
+                {
+                  "path": "typography-hand/assets/yujihand.part-02.br",
+                  "bytes": 223567
+                }
+              ]
+            },
+            {
+              "name": "typography-brush",
+              "files": 15,
+              "sourceBytes": 1950977,
+              "largest": [
+                {
+                  "path": "typography-brush/assets/yujibrush.part-06.br",
+                  "bytes": 275747
+                },
+                {
+                  "path": "typography-brush/assets/yujibrush.part-05.br",
+                  "bytes": 274153
+                },
+                {
+                  "path": "typography-brush/assets/yujibrush.part-04.br",
+                  "bytes": 272298
+                },
+                {
+                  "path": "typography-brush/assets/yujibrush.part-03.br",
+                  "bytes": 261779
+                },
+                {
+                  "path": "typography-brush/assets/yujibrush.part-02.br",
+                  "bytes": 250152
+                }
+              ]
+            },
+            {
+              "name": "journal",
+              "files": 137,
+              "sourceBytes": 846287,
+              "largest": [
+                {
+                  "path": "journal/editor/index.ts",
+                  "bytes": 97071
+                },
+                {
+                  "path": "journal/editor/index.wxml",
+                  "bytes": 81716
+                },
+                {
+                  "path": "journal/assistant/index.wxml",
+                  "bytes": 21812
+                },
+                {
+                  "path": "journal/services/read-only-file.ts",
+                  "bytes": 21097
+                },
+                {
+                  "path": "journal/services/assistant-plan.ts",
+                  "bytes": 20959
+                }
+              ]
+            },
+            {
+              "name": "paper-art-a",
+              "files": 14,
+              "sourceBytes": 1233977,
+              "largest": [
+                {
+                  "path": "paper-art-a/assets/fern-specimen-portrait.jpg",
+                  "bytes": 207580
+                },
+                {
+                  "path": "paper-art-a/assets/fern-specimen-landscape.jpg",
+                  "bytes": 172619
+                },
+                {
+                  "path": "paper-art-a/assets/pine-frost-portrait.jpg",
+                  "bytes": 153313
+                },
+                {
+                  "path": "paper-art-a/assets/pine-frost-landscape.jpg",
+                  "bytes": 137315
+                },
+                {
+                  "path": "paper-art-a/assets/fern-specimen-square.jpg",
+                  "bytes": 133811
+                }
+              ]
+            },
+            {
+              "name": "paper-art-b",
+              "files": 17,
+              "sourceBytes": 1534258,
+              "largest": [
+                {
+                  "path": "paper-art-b/assets/willow-linen-portrait.jpg",
+                  "bytes": 185046
+                },
+                {
+                  "path": "paper-art-b/assets/blossom-paper-portrait.jpg",
+                  "bytes": 165372
+                },
+                {
+                  "path": "paper-art-b/assets/willow-linen-landscape.jpg",
+                  "bytes": 163752
+                },
+                {
+                  "path": "paper-art-b/assets/lotus-fiber-portrait.jpg",
+                  "bytes": 144836
+                },
+                {
+                  "path": "paper-art-b/assets/blossom-paper-landscape.jpg",
+                  "bytes": 136739
+                }
+              ]
+            },
+            {
+              "name": "paper-art-c",
+              "files": 14,
+              "sourceBytes": 1229046,
+              "largest": [
+                {
+                  "path": "paper-art-c/assets/midnight-botanical-portrait.jpg",
+                  "bytes": 179408
+                },
+                {
+                  "path": "paper-art-c/assets/ginkgo-vellum-landscape.jpg",
+                  "bytes": 164187
+                },
+                {
+                  "path": "paper-art-c/assets/ginkgo-vellum-portrait.jpg",
+                  "bytes": 157013
+                },
+                {
+                  "path": "paper-art-c/assets/midnight-botanical-landscape.jpg",
+                  "bytes": 141832
+                },
+                {
+                  "path": "paper-art-c/assets/ginkgo-vellum-square.jpg",
+                  "bytes": 138653
+                }
+              ]
+            },
+            {
+              "name": "typography-running",
+              "files": 15,
+              "sourceBytes": 1413952,
+              "largest": [
+                {
+                  "path": "typography-running/assets/yujirunning.part-05.br",
+                  "bytes": 200503
+                },
+                {
+                  "path": "typography-running/assets/yujirunning.part-06.br",
+                  "bytes": 194785
+                },
+                {
+                  "path": "typography-running/assets/yujirunning.part-04.br",
+                  "bytes": 192843
+                },
+                {
+                  "path": "typography-running/assets/yujirunning.part-03.br",
+                  "bytes": 189833
+                },
+                {
+                  "path": "typography-running/assets/yujirunning.part-02.br",
+                  "bytes": 180829
+                }
+              ]
+            },
+            {
+              "name": "typography-cursive",
+              "files": 15,
+              "sourceBytes": 1443166,
+              "largest": [
+                {
+                  "path": "typography-cursive/assets/yujicursive.part-05.br",
+                  "bytes": 201061
+                },
+                {
+                  "path": "typography-cursive/assets/yujicursive.part-04.br",
+                  "bytes": 198891
+                },
+                {
+                  "path": "typography-cursive/assets/yujicursive.part-06.br",
+                  "bytes": 193774
+                },
+                {
+                  "path": "typography-cursive/assets/yujicursive.part-03.br",
+                  "bytes": 189671
+                },
+                {
+                  "path": "typography-cursive/assets/yujicursive.part-02.br",
+                  "bytes": 182535
+                }
+              ]
+            },
+            {
+              "name": "calendar-art",
+              "files": 12,
+              "sourceBytes": 762681,
+              "largest": [
+                {
+                  "path": "calendar-art/assets/hyde-park-autumn.jpg",
+                  "bytes": 138816
+                },
+                {
+                  "path": "calendar-art/assets/mandarin-water.jpg",
+                  "bytes": 126456
+                },
+                {
+                  "path": "calendar-art/assets/snowy-owl.jpg",
+                  "bytes": 123204
+                },
+                {
+                  "path": "calendar-art/assets/honghu-lotus.jpg",
+                  "bytes": 121693
+                },
+                {
+                  "path": "calendar-art/assets/common-kingfisher.jpg",
+                  "bytes": 92583
+                }
+              ]
+            },
+            {
+              "name": "travel",
+              "files": 11,
+              "sourceBytes": 356281,
+              "largest": [
+                {
+                  "path": "travel/assets/trip-dawn.jpg",
+                  "bytes": 119682
+                },
+                {
+                  "path": "travel/assets/trip-day.jpg",
+                  "bytes": 69360
+                },
+                {
+                  "path": "travel/assets/trip-dusk.jpg",
+                  "bytes": 49869
+                },
+                {
+                  "path": "travel/assets/trip-night.jpg",
+                  "bytes": 35994
+                },
+                {
+                  "path": "travel/trip/index.wxss",
+                  "bytes": 28585
+                }
+              ]
+            },
+            {
+              "name": "encounter",
+              "files": 13,
+              "sourceBytes": 127895,
+              "largest": [
+                {
+                  "path": "encounter/review/index.ts",
+                  "bytes": 27932
+                },
+                {
+                  "path": "encounter/services/directory-repair.ts",
+                  "bytes": 19372
+                },
+                {
+                  "path": "encounter/services/files.ts",
+                  "bytes": 18932
+                },
+                {
+                  "path": "encounter/review/index.wxml",
+                  "bytes": 13132
+                },
+                {
+                  "path": "encounter/services/evidence.ts",
+                  "bytes": 12855
+                }
+              ]
+            },
+            {
+              "name": "personal",
+              "files": 8,
+              "sourceBytes": 124827,
+              "largest": [
+                {
+                  "path": "personal/assets/companion-data.ts",
+                  "bytes": 57290
+                },
+                {
+                  "path": "personal/assets/kingfisher.png",
+                  "bytes": 24283
+                },
+                {
+                  "path": "personal/assets/longtail.png",
+                  "bytes": 18563
+                },
+                {
+                  "path": "personal/appearance/index.ts",
+                  "bytes": 10799
+                },
+                {
+                  "path": "personal/appearance/index.wxml",
+                  "bytes": 7229
+                }
+              ]
+            },
+            {
+              "name": "portable",
+              "files": 9,
+              "sourceBytes": 63653,
+              "largest": [
+                {
+                  "path": "portable/transfer/index.ts",
+                  "bytes": 16064
+                },
+                {
+                  "path": "portable/services/bundle.ts",
+                  "bytes": 13624
+                },
+                {
+                  "path": "portable/services/adapters.ts",
+                  "bytes": 9372
+                },
+                {
+                  "path": "portable/transfer/index.wxml",
+                  "bytes": 7951
+                },
+                {
+                  "path": "portable/services/model.ts",
+                  "bytes": 7251
+                }
+              ]
+            }
+          ]
+        },
+        "nativeAcceptance": "pending",
+        "nativeGates": [
+          "DevTools full Compile and actual upload-package analysis",
+          "Real AppID binding and legal request/upload/socket domains",
+          "Phone keyboard, microphone, crop/export, share and persistent-draft smoke",
+          "Dual-screen half/half, trifold thirds and resize/background continuity",
+          "Authenticated hosted capabilities and an explicitly chosen end-to-end operation"
+        ]
       },
       "team": {
-        "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
-        "packages": [
-          {
-            "name": "main",
-            "files": 380,
-            "sourceBytes": 2090891
-          },
-          {
-            "name": "field",
-            "files": 132,
-            "sourceBytes": 2095379
-          },
-          {
-            "name": "journal",
-            "files": 137,
-            "sourceBytes": 840805
-          },
-          {
-            "name": "calendar-art",
-            "files": 12,
-            "sourceBytes": 762681
-          },
-          {
-            "name": "travel",
-            "files": 11,
-            "sourceBytes": 356281
-          },
-          {
-            "name": "encounter",
-            "files": 8,
-            "sourceBytes": 85244
-          },
-          {
-            "name": "personal",
-            "files": 8,
-            "sourceBytes": 124827
-          },
-          {
-            "name": "portable",
-            "files": 9,
-            "sourceBytes": 63653
-          }
+        "version": "0.4.95",
+        "runtimeVersion": "0.4.95",
+        "sourceStatus": "passed",
+        "errors": [],
+        "warnings": [
+          "A real local AppID is required for phone/experience acceptance; setup preserves existing identity."
         ],
-        "rawMainHeadroom": 6261,
-        "rawFieldHeadroom": 1773,
-        "nativeUploadMeasured": false,
-        "note": "Field raw headroom is narrow. Existing gates are not raised; actual native Compile/package analysis remains required."
-      }
-    },
-    "density": {
-      "basis": "Same controlled concise-goal document and390x844 window; counts include the complete rendered assistant DOM/scroll content, not a readability score or native measurement.",
-      "states": {
-        "before": {
-          "renderedNonWhitespaceCodepoints": 644,
-          "renderedButtons": 25,
-          "assistantHeight": 1786,
-          "sendReviewButtonOffset": 1782
+        "local": {
+          "identity": "tourist",
+          "urlChecksEnabled": true,
+          "minificationEnabled": true,
+          "cloudBackup": "disabled"
         },
-        "after": {
-          "renderedNonWhitespaceCodepoints": 386,
-          "renderedButtons": 17,
-          "assistantHeight": 1318,
-          "sendReviewButtonOffset": 1322
-        }
+        "routes": 39,
+        "inventory": {
+          "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+          "packages": [
+            {
+              "name": "main",
+              "files": 380,
+              "sourceBytes": 2090915,
+              "largest": [
+                {
+                  "path": "pages/journal/index.wxss",
+                  "bytes": 99394
+                },
+                {
+                  "path": "assets/covers/waterside.jpg",
+                  "bytes": 75641
+                },
+                {
+                  "path": "pages/identify/index.ts",
+                  "bytes": 74596
+                },
+                {
+                  "path": "pages/identify/index.wxss",
+                  "bytes": 59128
+                },
+                {
+                  "path": "pages/profile/index.wxss",
+                  "bytes": 59061
+                }
+              ]
+            },
+            {
+              "name": "field",
+              "files": 132,
+              "sourceBytes": 2095574,
+              "largest": [
+                {
+                  "path": "field/services/guide-audio-catalog.ts",
+                  "bytes": 234461
+                },
+                {
+                  "path": "field/social/index.wxss",
+                  "bytes": 82242
+                },
+                {
+                  "path": "field/hub/index.wxss",
+                  "bytes": 80259
+                },
+                {
+                  "path": "field/social/index.ts",
+                  "bytes": 68592
+                },
+                {
+                  "path": "field/hub/index.ts",
+                  "bytes": 65135
+                }
+              ]
+            },
+            {
+              "name": "journal",
+              "files": 137,
+              "sourceBytes": 845500,
+              "largest": [
+                {
+                  "path": "journal/editor/index.ts",
+                  "bytes": 97467
+                },
+                {
+                  "path": "journal/editor/index.wxml",
+                  "bytes": 81716
+                },
+                {
+                  "path": "journal/assistant/index.wxml",
+                  "bytes": 21812
+                },
+                {
+                  "path": "journal/services/read-only-file.ts",
+                  "bytes": 21097
+                },
+                {
+                  "path": "journal/services/assistant-plan.ts",
+                  "bytes": 20959
+                }
+              ]
+            },
+            {
+              "name": "calendar-art",
+              "files": 12,
+              "sourceBytes": 762681,
+              "largest": [
+                {
+                  "path": "calendar-art/assets/hyde-park-autumn.jpg",
+                  "bytes": 138816
+                },
+                {
+                  "path": "calendar-art/assets/mandarin-water.jpg",
+                  "bytes": 126456
+                },
+                {
+                  "path": "calendar-art/assets/snowy-owl.jpg",
+                  "bytes": 123204
+                },
+                {
+                  "path": "calendar-art/assets/honghu-lotus.jpg",
+                  "bytes": 121693
+                },
+                {
+                  "path": "calendar-art/assets/common-kingfisher.jpg",
+                  "bytes": 92583
+                }
+              ]
+            },
+            {
+              "name": "travel",
+              "files": 11,
+              "sourceBytes": 356281,
+              "largest": [
+                {
+                  "path": "travel/assets/trip-dawn.jpg",
+                  "bytes": 119682
+                },
+                {
+                  "path": "travel/assets/trip-day.jpg",
+                  "bytes": 69360
+                },
+                {
+                  "path": "travel/assets/trip-dusk.jpg",
+                  "bytes": 49869
+                },
+                {
+                  "path": "travel/assets/trip-night.jpg",
+                  "bytes": 35994
+                },
+                {
+                  "path": "travel/trip/index.wxss",
+                  "bytes": 28585
+                }
+              ]
+            },
+            {
+              "name": "encounter",
+              "files": 13,
+              "sourceBytes": 127895,
+              "largest": [
+                {
+                  "path": "encounter/review/index.ts",
+                  "bytes": 27932
+                },
+                {
+                  "path": "encounter/services/directory-repair.ts",
+                  "bytes": 19372
+                },
+                {
+                  "path": "encounter/services/files.ts",
+                  "bytes": 18932
+                },
+                {
+                  "path": "encounter/review/index.wxml",
+                  "bytes": 13132
+                },
+                {
+                  "path": "encounter/services/evidence.ts",
+                  "bytes": 12855
+                }
+              ]
+            },
+            {
+              "name": "personal",
+              "files": 8,
+              "sourceBytes": 124827,
+              "largest": [
+                {
+                  "path": "personal/assets/companion-data.ts",
+                  "bytes": 57290
+                },
+                {
+                  "path": "personal/assets/kingfisher.png",
+                  "bytes": 24283
+                },
+                {
+                  "path": "personal/assets/longtail.png",
+                  "bytes": 18563
+                },
+                {
+                  "path": "personal/appearance/index.ts",
+                  "bytes": 10799
+                },
+                {
+                  "path": "personal/appearance/index.wxml",
+                  "bytes": 7229
+                }
+              ]
+            },
+            {
+              "name": "portable",
+              "files": 9,
+              "sourceBytes": 63653,
+              "largest": [
+                {
+                  "path": "portable/transfer/index.ts",
+                  "bytes": 16064
+                },
+                {
+                  "path": "portable/services/bundle.ts",
+                  "bytes": 13624
+                },
+                {
+                  "path": "portable/services/adapters.ts",
+                  "bytes": 9372
+                },
+                {
+                  "path": "portable/transfer/index.wxml",
+                  "bytes": 7951
+                },
+                {
+                  "path": "portable/services/model.ts",
+                  "bytes": 7251
+                }
+              ]
+            }
+          ]
+        },
+        "nativeAcceptance": "pending",
+        "nativeGates": [
+          "DevTools full Compile and actual upload-package analysis",
+          "Real AppID binding and legal request/upload/socket domains",
+          "Phone keyboard, microphone, crop/export, share and persistent-draft smoke",
+          "Dual-screen half/half, trifold thirds and resize/background continuity",
+          "Authenticated hosted capabilities and an explicitly chosen end-to-end operation"
+        ]
       }
     },
-    "acceptance": {
-      "native": false,
-      "hapticHardware": false,
-      "realProviderQuality": false,
-      "hostedActivation": false,
-      "merge": false,
-      "wechatUpload": false,
-      "localTestRequested": false
+    "backendRuntimeChanged": false,
+    "currentCI": "Exact source/current-head jobs are recorded after publication in main docs/PUBLICATION-0.4.95.json. Do not reuse prior-head CI.",
+    "nativeAccepted": false,
+    "realProviderQualityAccepted": false,
+    "hostedActivationVerified": false,
+    "localTestRequested": false,
+    "mergedPriorVersion": {
+      "version": "0.4.94",
+      "PR": 58,
+      "upstreamMain": "789b806d39dd513116f59e3029e3a364328115d6"
     },
-    "nextTrackingId": "R945"
-  }
+    "currentRevisionMerged": false,
+    "uploaded": false
+  },
+  "remainingPlan": "docs/NEXT-STEPS.md"
 }

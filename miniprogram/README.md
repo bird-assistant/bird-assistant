@@ -1,5 +1,5 @@
-# 羽迹小程序 — 0.4.94源码检查点
+# 羽迹小程序 —0.4.95源码检查点
 
-手帐助手／媒体工作台／原件备份三条流程先行改善层次和密度，新增本机备份副本逐字节校验与只读预览。不是全应用抛光或其余功能完成。
+新增相遇管理目录／未列出报告恢复、完整旧目录字节保留与中断继续；原件与报告不移动。手帐文件管理按行展开并延续原植物手帐风格。
 
-[交接](docs/NEXT-STEPS.md) · [实际源码图集](docs/design/material-flows-0.4.94/README.md) · [验证](docs/VERIFICATION-0.4.94.json) · [精确源码／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.94.json)。真机、实际触感／键盘／FPS、真实模型、托管、合并与Upload分别待验，尚未请求本地测试。
+[交接](docs/NEXT-STEPS.md) · [实际源码图集](docs/design/recovery-0.4.95/README.md) · [验证](docs/VERIFICATION-0.4.95.json) · [精确源码／CI／新PR](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.95.json)。PR58／0.4.94已合并，本轮使用新审阅分支。其余功能、全应用审美、真机与真实提供方／托管仍待验；未自动部署、Upload或请求本地测试。

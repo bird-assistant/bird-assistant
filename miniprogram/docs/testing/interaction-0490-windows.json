@@ -1,0 +1,53 @@
+{
+  "note": "Source projection windows; native platform, map service, OS pickers and Pura70Pro+ device acceptance remain separate.",
+  "profiles": [
+    {
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "short",
+      "width": 375,
+      "height": 600,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "statusBarHeight": 44,
+      "safeBottom": 34,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "fold-cover",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "split-below",
+      "width": 859,
+      "height": 720,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "split-at",
+      "width": 860,
+      "height": 720,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    }
+  ]
+}

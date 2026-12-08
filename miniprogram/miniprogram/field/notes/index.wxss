@@ -32,3 +32,6 @@ button{min-height:44px!important;min-width:44px!important}
 .notebook .note-row-pin{top:2px;right:48px}.notebook .note-row-more{top:2px;right:4px}
 
 .notes-pressed{opacity:.72}
+
+/* Tag targets share the folder rail height, including their native scroll clip. */
+.notebook .notes-tags{height:48px}.notebook .notes-tags button{height:44px;min-height:44px;padding:10px 8px;line-height:24px;box-sizing:border-box}

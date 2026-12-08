@@ -18,13 +18,13 @@ Page({
   data:{...themeData(),folders:[] as NoteFolder[],companionSource:companionImage(),floatingId:'',folder:'',noteFolderLabel:'未分类',swipeId:'',sharing:false,locationBusy:false,floatingEnabled:false,floatingError:'',split:false,workspaceTop:88,workspaceHeight:600,listScroll:0,observationError:'',screen:'list',query:'',tag:'',trash:false,rows:[] as Array<Pick<FieldNote,'id'|'title'|'tags'|'pinned'|'revision'>&{when:string;excerpt:string;linked:string;folderName:string;hasLocation:boolean}>,
     tags:[] as string[],count:0,trashCount:0,note:null as FieldNote|null,tagText:'',dirty:false,saved:'',modifiedLabel:'',error:'',linkOpen:false,
     observations:[] as Array<{id:string;name:string}>,linkedName:''},
-  _appearanceStop:null as (()=>void)|null,_rowTouch:null as {id:string;x:number;y:number}|null,_locationToken:0,_floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
+  _rowSuppressId:'',_rowSuppressUntil:0,_appearanceStop:null as (()=>void)|null,_rowTouch:null as {id:string;x:number;y:number}|null,_locationToken:0,_floatingSaved:'',_floatingUnsubscribe:null as (()=>void)|null,_saveTimer:0,_visible:false,_leaveGuard:false,
   onLoad(){this._appearanceStop=watchAppearance(()=>{if(this._visible)this.syncFloating();});bindTheme(this,true);this.resizeWorkspace();this.reload();this.syncFloating();this._floatingUnsubscribe=subscribeFloatingNote(()=>{if(!this._visible)return;const current=floatingNoteState();this.syncFloating();if(current.saved!==this._floatingSaved){this._floatingSaved=current.saved;if(this.data.screen==='list'&&current.saved==='已保存在随手记')this.reload();}});},onShow(){bindTheme(this,true);this._visible=true;this.syncFloating();void prepareCompanion();if(this.data.screen==='list')this.reload();},
   onResize(){this.resizeWorkspace();},
   resizeWorkspace(){if(typeof wx.getWindowInfo!=='function')return;const info=wx.getWindowInfo(),header=layout(true).headerHeight;
     this.setData({...workspaceLayout(info.windowWidth,info.windowHeight,header),workspaceTop:header});},
   listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.listScroll=event.detail.scrollTop;},
-  onHide(){clearTimeout(this._saveTimer);this.flush();this._visible=false;},
+  onHide(){this.rowCancel();clearTimeout(this._saveTimer);this.flush();this._visible=false;},
   onUnload(){this._locationToken++;this._floatingUnsubscribe?.();this._appearanceStop?.();unbindTheme(this);clearTimeout(this._saveTimer);this.flush();this.guardLeaving(false);this._visible=false;},
   guardLeaving(enabled:boolean){if(this._leaveGuard===enabled)return;this._leaveGuard=enabled;
     try{const ignore=()=>{},result=enabled?wx.enableAlertBeforeUnload?.({message:'当前笔记尚未保存，请先重试或另存一份。',fail:ignore}):wx.disableAlertBeforeUnload?.({fail:ignore});(result as unknown as {catch?:(fn:()=>void)=>void}|undefined)?.catch?.(ignore);}catch{/* Unsupported hosts still retain the editor and its explicit save error. */}
@@ -57,8 +57,9 @@ Page({
     try{const folder=createNoteFolder(r.content||'');if(note){const saved=saveFieldNote(note.id,{...note,folderId:folder.id},note.revision);if(this.data.note?.id===note.id)this.setData({note:saved});}this.setData({folder:folder.id,swipeId:''});this.reload();}
     catch(error){this.setData({error:explain(error)});}
   }});},
-  rowStart(event:Tap){const t=event.touches[0];if(t)this._rowTouch={id:String(event.currentTarget.dataset.id),x:t.clientX,y:t.clientY};},
-  rowEnd(event:Tap){const t=event.changedTouches[0],start=this._rowTouch;this._rowTouch=null;if(!t||!start)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)this.setData({swipeId:dx<0?start.id:''});},
+  rowStart(event:Tap){this._rowTouch=null;const t=event.touches.length===1?event.touches[0]:null;if(t)this._rowTouch={id:String(event.currentTarget.dataset.id),x:t.clientX,y:t.clientY};},
+  rowCancel(){this._rowTouch=null;},
+  rowEnd(event:Tap){const t=event.changedTouches[0],start=this._rowTouch;this._rowTouch=null;if(!t||!start)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){this._rowSuppressId=start.id;this._rowSuppressUntil=Date.now()+300;this.setData({swipeId:dx<0?start.id:''});}},
   pinRow(event:Tap){void this.handleNoteAction(String(event.currentTarget.dataset.id),'pin');},
   rowOptions(event:Tap){const id=String(event.currentTarget.dataset.id);showAppActionSheet({title:'笔记操作',itemList:this.data.trash?['还原笔记']:['在浮窗继续写','分享笔记','移到文件夹','移入回收站'],success:r=>{void this.handleNoteAction(id,this.data.trash?'trash':['float','share','folder','trash'][r.tapIndex]);}});},
   floatCurrent(){if(!this.flush()||!this.data.note)return;this.useFloating(this.data.note.id);},
@@ -81,7 +82,7 @@ Page({
   async chooseLocation(){if(this.data.locationBusy||!this.data.note||this.data.note.deletedAt)return;const token=++this._locationToken,id=this.data.note.id;this.setData({locationBusy:true});try{const picked=await wx.chooseLocation({});if(token!==this._locationToken||this.data.note?.id!==id)return;this.setData({note:{...this.data.note,location:{name:String(picked.name||picked.address||'自选地点').slice(0,120),latitude:picked.latitude,longitude:picked.longitude}},dirty:true});this.flush();}catch(error){if(token===this._locationToken&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点未添加，原笔记仍保留。'});}finally{if(token===this._locationToken)this.setData({locationBusy:false});}},
   clearLocation(){if(!this.data.note||this.data.note.deletedAt)return;const note={...this.data.note};delete note.location;this.setData({note,dirty:true});this.flush();},
   create(){if(!this.flush())return;this.setData({screen:'edit',trash:false,query:'',tag:'',note:{...blankFieldNote(),folderId:this.data.folder==='unfiled'?'':this.data.folder},dirty:false,noteFolderLabel:this.data.folders.find(f=>f.id===this.data.folder)?.name||'未分类',modifiedLabel:'',tagText:'',saved:'尚未填写',error:'',linkedName:'',linkOpen:false});if(this.data.split)this.reload();},
-  open(event:Tap){if(this.data.swipeId){this.setData({swipeId:''});return;}if(this.data.note?.id===event.currentTarget.dataset.id)return;if(!this.flush())return;try{const note=readFieldNotes().find(n=>n.id===event.currentTarget.dataset.id);if(!note)return;
+  open(event:Tap){if(this._rowSuppressId===event.currentTarget.dataset.id&&Date.now()<this._rowSuppressUntil)return;if(this.data.swipeId){this.setData({swipeId:''});return;}if(this.data.note?.id===event.currentTarget.dataset.id)return;if(!this.flush())return;try{const note=readFieldNotes().find(n=>n.id===event.currentTarget.dataset.id);if(!note)return;
     this.setData({screen:'edit',note,noteFolderLabel:this.data.folders.find(f=>f.id===note.folderId)?.name||'未分类',modifiedLabel:beijingDateTime(note.updatedAt),tagText:note.tags.join('，'),saved:'已保存在本机',dirty:false,error:'',linkOpen:false,
       linkedName:this.data.observations.find(n=>n.id===note.observationId)?.name||(note.observationId?'关联记录已移除':'')});
   }catch(error){this.setData({error:explain(error)});}},

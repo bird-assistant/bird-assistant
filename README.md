@@ -1,17 +1,11 @@
-> 最新源码检查点 **0.4.87**：小鸟与日历外观偏好，保留.86图声／.85多媒体／.84原稿同步／.83整本网页阅读。[团队接续说明](docs/client-delivery-0.4.87-20261207.md)。真机／真实服务／合并／体验上传仍待验收，目前暂缓本地下载。
-
-> 当前源码批次 **0.4.86**：逐帧图声线索对照、素材绑定与本机原件／报告保护。[交付／验证边界](docs/client-delivery-0.4.86-20261207.md)；真实部署、模型质量、真机、合并和Upload分别待验。
-
-> 当前源码批次 **0.4.85**：三份媒体工作台、公开多片段／回复审核、私信群聊附件与撤回回执。 [交付／验证边界](docs/client-delivery-0.4.85-20261207.md)；部署、真机、推送权益、合并、Upload 分别待验。
-
 # bird-assistant
 2026软工项目组！做一个观鸟助手
 
-最新客户端审阅：**0.4.84 可编辑原稿与原媒体私有同步** — [交付与下一步](docs/client-delivery-0.4.84-20261207.md) · [当前开发状态](docs/DEV-STATE.md)。源码审阅不代表已部署或体验上传。
+最新客户端审阅：**0.4.94创作／媒体／原件流程分层与本机副本校验**。[当前状态](docs/DEV-STATE.md) · [交付](docs/client-delivery-0.4.94-20261208.md) · [精确源码／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.94.json)。PR58承载源码；main只README／根docs，保留67个非文档blob。其余功能／全应用审美、真机、模型、托管、合并与Upload仍待验。
 
 ## 当前实现
 
-- 原生微信小程序源码检查点：[运行与交接说明](miniprogram/README.md) · [验证记录](miniprogram/TESTING.md)。0.2.9五Tab客户端可本地评阅；真实识别/地图/账号/云同步仍待接入，与地图PR #17另行整合。
+- 原生微信小程序源码检查点：[运行与交接说明](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.94-20261208/miniprogram/README.md) · [验证记录](https://github.com/NoctisBaguette/bird-assistant/blob/fix/client-delivery-0.4.94-20261208/miniprogram/TESTING.md)。0.4.94五Tab候选含整本H5、可编辑同步、媒体、相遇及Finder证据；真实托管／提供方／真机仍待验收。
 
 - 第 1 周视觉与音频可行性预研：[即时鸟类识别](docs/即时鸟类识别/识别技术预研-README.md)
 - 可部署视觉后端：[backend](backend/README.md)

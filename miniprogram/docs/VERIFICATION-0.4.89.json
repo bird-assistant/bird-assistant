@@ -1,0 +1,881 @@
+{
+  "version": "0.4.89",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "basis": "source checkpoint; see main PUBLICATION-0.4.89.json for exact source commits/current CI",
+  "clients": {
+    "private": 1523,
+    "team": 1525,
+    "newTests": 13,
+    "failures": 0,
+    "skipped": 0
+  },
+  "nativeCompiler": {
+    "private": {
+      "WXML": 79,
+      "WXSS": 89
+    },
+    "team": {
+      "WXML": 71,
+      "WXSS": 81
+    }
+  },
+  "visual": {
+    "version": "0.4.89",
+    "basis": "Production-source browser projections and explicit manual geometry triage; not native rendering, native gesture/FPS, provider accuracy or deployment acceptance",
+    "registeredRoutes": {
+      "private": 46,
+      "team": 38,
+      "visibleScreens": 35,
+      "redirects": 2,
+      "privateAssetLoaders": 9,
+      "teamAssetLoaders": 1
+    },
+    "sourceBodiesExplanation": "35 visible registered screens use the real field-map body for home; the trip-redirect recovery screen adds one body. Asset-only loaders and the nearby redirect have no independent product screen.",
+    "distinctFullStatesPerThemePerVariant": 654,
+    "stress": {
+      "states": 64,
+      "windows": 10,
+      "themes": 2
+    },
+    "scroll": "64 selected states plus middle/end scroll positions in each theme; counts include the initial view and overlap other phases",
+    "phases": [
+      {
+        "name": "private-light",
+        "cases": 654,
+        "sourceBodies": 36,
+        "components": 33,
+        "controls": 5772,
+        "rawSmall": 36,
+        "rawOverlap": 20,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          }
+        ]
+      },
+      {
+        "name": "private-dark",
+        "cases": 654,
+        "sourceBodies": 36,
+        "components": 33,
+        "controls": 5772,
+        "rawSmall": 36,
+        "rawOverlap": 20,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          }
+        ]
+      },
+      {
+        "name": "stress-light",
+        "cases": 640,
+        "sourceBodies": 36,
+        "components": 27,
+        "controls": 8479,
+        "rawSmall": 70,
+        "rawOverlap": 54,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion",
+              "lookFloatLongtailOpen",
+              "notesDragging",
+              "notesKeyboard",
+              "notesLarge",
+              "notesOpen",
+              "notesSmall"
+            ],
+            "removed": 80,
+            "added": 80
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion",
+              "lookFloatLongtailOpen",
+              "notesDragging",
+              "notesKeyboard",
+              "notesLarge",
+              "notesOpen",
+              "notesSmall"
+            ],
+            "removed": 80,
+            "added": 80
+          }
+        ]
+      },
+      {
+        "name": "stress-dark",
+        "cases": 640,
+        "sourceBodies": 36,
+        "components": 27,
+        "controls": 8479,
+        "rawSmall": 70,
+        "rawOverlap": 54,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion",
+              "lookFloatLongtailOpen",
+              "notesDragging",
+              "notesKeyboard",
+              "notesLarge",
+              "notesOpen",
+              "notesSmall"
+            ],
+            "removed": 80,
+            "added": 80
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion",
+              "lookFloatLongtailOpen",
+              "notesDragging",
+              "notesKeyboard",
+              "notesLarge",
+              "notesOpen",
+              "notesSmall"
+            ],
+            "removed": 80,
+            "added": 80
+          }
+        ]
+      },
+      {
+        "name": "scroll-light",
+        "cases": 236,
+        "sourceBodies": 36,
+        "components": 27,
+        "controls": 3234,
+        "rawSmall": 16,
+        "rawOverlap": 40,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 10,
+            "added": 10
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 10,
+            "added": 10
+          }
+        ]
+      },
+      {
+        "name": "scroll-dark",
+        "cases": 236,
+        "sourceBodies": 36,
+        "components": 27,
+        "controls": 3234,
+        "rawSmall": 16,
+        "rawOverlap": 40,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 10,
+            "added": 10
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 10,
+            "added": 10
+          }
+        ]
+      },
+      {
+        "name": "team-light",
+        "cases": 654,
+        "sourceBodies": 36,
+        "components": 33,
+        "controls": 5772,
+        "rawSmall": 36,
+        "rawOverlap": 20,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          }
+        ]
+      },
+      {
+        "name": "team-dark",
+        "cases": 654,
+        "sourceBodies": 36,
+        "components": 33,
+        "controls": 5772,
+        "rawSmall": 36,
+        "rawOverlap": 20,
+        "clipped": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "targetedRefreshes": [
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          },
+          {
+            "reason": "actual production jelly CSS classes and compact-note body visibility; unchanged runtime/layout logic elsewhere",
+            "states": [
+              "libraryMotion",
+              "libraryRailMotion"
+            ],
+            "removed": 2,
+            "added": 2
+          }
+        ]
+      }
+    ],
+    "totalChecks": 4368,
+    "reviewedExceptions": [
+      {
+        "reason": "G1",
+        "description": "Wide sheet drag strip (at least44px wide/12px high), with an independent44px close/cancel action. Native gesture feel remains open.",
+        "count": 236,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "assistBusy",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "assistBefore",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "assistAfter",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "assistError",
+            "path": "journal/editor/index"
+          }
+        ]
+      },
+      {
+        "reason": "O1",
+        "description": "Sibling action above a full-card open target; separate handlers, labelled44px actions and source hit/event-boundary review.",
+        "count": 70,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "collectionLong",
+            "path": "journal/collection/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "collectionLong",
+            "path": "journal/collection/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "collectionSearch",
+            "path": "journal/collection/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "collectionSearch",
+            "path": "journal/collection/index"
+          }
+        ]
+      },
+      {
+        "reason": "O2",
+        "description": "Page deletion above its own page chip; labelled44px action and themed confirmation. Reviewed target overlay, not adjacent-control overlap.",
+        "count": 14,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "editorPages",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "editorPages",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "editorPages",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "editorPages-tablet-large-1032x1376",
+            "path": "journal/editor/index"
+          }
+        ]
+      },
+      {
+        "reason": "G1",
+        "description": "Wide sheet drag strip (at least44px wide/12px high), with an independent44px close/cancel action. Native gesture feel remains open.",
+        "count": 28,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "mapBHome",
+            "path": "components/field-map/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "mapIdle",
+            "path": "components/field-map/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "mapBHome",
+            "path": "components/field-map/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "mapIdle",
+            "path": "components/field-map/index"
+          }
+        ]
+      },
+      {
+        "reason": "O1",
+        "description": "Sibling action above a full-card open target; separate handlers, labelled44px actions and source hit/event-boundary review.",
+        "count": 40,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "notesLongList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesLongList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesSwipe",
+            "path": "field/notes/index"
+          }
+        ]
+      },
+      {
+        "reason": "O1",
+        "description": "Sibling action above a full-card open target; separate handlers, labelled44px actions and source hit/event-boundary review.",
+        "count": 94,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "notesLongList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesLongList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesList",
+            "path": "field/notes/index"
+          }
+        ]
+      },
+      {
+        "reason": "O1",
+        "description": "Sibling action above a full-card open target; separate handlers, labelled44px actions and source hit/event-boundary review.",
+        "count": 46,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "notesList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "notesSwipe",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "notesList",
+            "path": "field/notes/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "notesSwipe",
+            "path": "field/notes/index"
+          }
+        ]
+      },
+      {
+        "reason": "C1",
+        "description": "Authored/scaled journal content or adjustment handle; preserve page geometry.44px zoom, playback or numeric controls provide an alternative.",
+        "count": 24,
+        "examples": [
+          {
+            "phase": "private-light",
+            "state": "receivedMediaReader",
+            "path": "journal/received/index"
+          },
+          {
+            "phase": "private-light",
+            "state": "remoteMedia",
+            "path": "journal/received/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "receivedMediaReader",
+            "path": "journal/received/index"
+          },
+          {
+            "phase": "private-dark",
+            "state": "remoteMedia",
+            "path": "journal/received/index"
+          }
+        ]
+      },
+      {
+        "reason": "C1",
+        "description": "Authored/scaled journal content or adjustment handle; preserve page geometry.44px zoom, playback or numeric controls provide an alternative.",
+        "count": 8,
+        "examples": [
+          {
+            "phase": "stress-light",
+            "state": "editorFonts-fold-cover-327x327",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "editorFonts-narrow-320x568",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "editorFonts-short-375x600",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "editorFonts-tablet-744x1133",
+            "path": "journal/editor/index"
+          }
+        ]
+      },
+      {
+        "reason": "O2",
+        "description": "Page deletion above its own page chip; labelled44px action and themed confirmation. Reviewed target overlay, not adjacent-control overlap.",
+        "count": 2,
+        "examples": [
+          {
+            "phase": "stress-light",
+            "state": "editorPages-fold-inner-440x707",
+            "path": "journal/editor/index"
+          },
+          {
+            "phase": "stress-dark",
+            "state": "editorPages-fold-inner-440x707",
+            "path": "journal/editor/index"
+          }
+        ]
+      },
+      {
+        "reason": "C2",
+        "description": "Perspective carousel side cover; full-size active cover, swipe and navigation remain available.",
+        "count": 20,
+        "examples": [
+          {
+            "phase": "stress-light",
+            "state": "journalDeck-fold-cover-327x327",
+            "path": "pages/journal/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "journalDeck-fold-cover-327x327",
+            "path": "pages/journal/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "journalDeck-fold-cover-327x327",
+            "path": "pages/journal/index"
+          },
+          {
+            "phase": "stress-light",
+            "state": "journalDeck-narrow-320x568",
+            "path": "pages/journal/index"
+          }
+        ]
+      },
+      {
+        "reason": "O3",
+        "description": "Scrolling content beneath the opaque fixed header; hit testing selects the upper header layer.",
+        "count": 2,
+        "examples": [
+          {
+            "phase": "scroll-light",
+            "state": "captureRecovery--scroll-1-end",
+            "path": "field/capture-recovery/index"
+          },
+          {
+            "phase": "scroll-dark",
+            "state": "captureRecovery--scroll-1-end",
+            "path": "field/capture-recovery/index"
+          }
+        ]
+      }
+    ],
+    "untriaged": [],
+    "limits": [
+      "Native map/camera/canvas/keyboard/OS-picker rendering and real hit testing remain open.",
+      "No claim of every possible user document, asynchronous service response or device state.",
+      "Authored canvas geometry and intentional layer relationships are retained; raw flags remain counted.",
+      "The complete suite was followed by targeted rerenders of actual CSS jelly samples and compact-note states."
+    ]
+  },
+  "imageURLsDecoded": 199,
+  "sourcePackage": {
+    "limit": 2097152,
+    "privateMain": 2086264,
+    "teamMain": 2097035,
+    "field": 2085415,
+    "journal": 797887,
+    "nativeUploadSize": "unmeasured"
+  },
+  "feedback": {
+    "basis": "production CSS and model parameters in browser projection; no native gesture, FPS or end-to-end controller bridge claim",
+    "motions": [
+      {
+        "state": "libraryMotion",
+        "axis": "horizontal",
+        "animation": {
+          "name": "atlas-jelly-h-a",
+          "duration": 420
+        },
+        "frames": [
+          {
+            "ms": 0,
+            "left": 20,
+            "top": 304,
+            "width": 111.328125,
+            "height": 36,
+            "radius": "10px",
+            "transform": "none"
+          },
+          {
+            "ms": 70,
+            "left": 190.875,
+            "top": 305.390625,
+            "width": 150.375,
+            "height": 33.21875,
+            "radius": "14px",
+            "transform": "none"
+          },
+          {
+            "ms": 140,
+            "left": 252.546875,
+            "top": 304.296875,
+            "width": 117.4375,
+            "height": 35.40625,
+            "radius": "10.9947px",
+            "transform": "none"
+          },
+          {
+            "ms": 210,
+            "left": 269.8125,
+            "top": 304,
+            "width": 94.625,
+            "height": 36,
+            "radius": "10px",
+            "transform": "none"
+          },
+          {
+            "ms": 280,
+            "left": 258.734375,
+            "top": 304,
+            "width": 106.078125,
+            "height": 36,
+            "radius": "10px",
+            "transform": "none"
+          },
+          {
+            "ms": 420,
+            "left": 258.65625,
+            "top": 304,
+            "width": 111.328125,
+            "height": 36,
+            "radius": "10px",
+            "transform": "none"
+          }
+        ]
+      },
+      {
+        "state": "libraryRailMotion",
+        "axis": "vertical",
+        "animation": {
+          "name": "atlas-jelly-v-a",
+          "duration": 420
+        },
+        "frames": [
+          {
+            "ms": 0,
+            "left": 321,
+            "top": 363,
+            "width": 50,
+            "height": 40,
+            "radius": "9px",
+            "transform": "none"
+          },
+          {
+            "ms": 70,
+            "left": 322.390625,
+            "top": 426,
+            "width": 47.21875,
+            "height": 54.390625,
+            "radius": "13px",
+            "transform": "none"
+          },
+          {
+            "ms": 140,
+            "left": 321.296875,
+            "top": 458.96875,
+            "width": 49.40625,
+            "height": 42.25,
+            "radius": "9.99467px",
+            "transform": "none"
+          },
+          {
+            "ms": 210,
+            "left": 321,
+            "top": 455.109375,
+            "width": 50,
+            "height": 33.828125,
+            "radius": "9px",
+            "transform": "none"
+          },
+          {
+            "ms": 280,
+            "left": 321,
+            "top": 451.015625,
+            "width": 50,
+            "height": 38.0625,
+            "radius": "9px",
+            "transform": "none"
+          },
+          {
+            "ms": 420,
+            "left": 321,
+            "top": 451,
+            "width": 50,
+            "height": 40,
+            "radius": "9px",
+            "transform": "none"
+          }
+        ]
+      }
+    ],
+    "switches": [
+      {
+        "state": "notesList",
+        "on": false,
+        "button": {
+          "left": 311,
+          "right": 359,
+          "top": 246.5,
+          "bottom": 290.5,
+          "width": 48,
+          "height": 44
+        },
+        "track": {
+          "left": 315,
+          "right": 355,
+          "top": 256.5,
+          "bottom": 280.5,
+          "width": 40,
+          "height": 24
+        },
+        "thumb": {
+          "left": 319,
+          "right": 335,
+          "top": 260.5,
+          "bottom": 276.5,
+          "width": 16,
+          "height": 16
+        }
+      },
+      {
+        "state": "notesSquare",
+        "on": true,
+        "button": {
+          "left": 311,
+          "right": 359,
+          "top": 246.5,
+          "bottom": 290.5,
+          "width": 48,
+          "height": 44
+        },
+        "track": {
+          "left": 315,
+          "right": 355,
+          "top": 256.5,
+          "bottom": 280.5,
+          "width": 40,
+          "height": 24
+        },
+        "thumb": {
+          "left": 335,
+          "right": 351,
+          "top": 260.5,
+          "bottom": 276.5,
+          "width": 16,
+          "height": 16
+        }
+      }
+    ],
+    "pressed": {
+      "hover": "notes-pressed",
+      "before": "1",
+      "after": "0.72",
+      "handler": "rowOptions"
+    },
+    "reducedMotion": [
+      {
+        "state": "libraryMotion",
+        "animation": "none"
+      },
+      {
+        "state": "libraryRailMotion",
+        "animation": "none"
+      }
+    ]
+  },
+  "backend": {
+    "changed": false,
+    "evidence": "unchanged backend tree from merged.88;901/57,87.97%,HTTP53/68/19,14 controlled decisions,CPU94 are retained evidence, not fresh.89 backend jobs"
+  },
+  "ci": {
+    "status": "consult live main receipt; frontend-only new PR requires applicable current-head client check",
+    "backendWorkflowPathFilter": "not expected to trigger for this frontend/docs scope"
+  },
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "experienceUploaded": false,
+  "localTestRequested": false,
+  "previousTeamPR": {
+    "number": 57,
+    "merged": true,
+    "mergeCommit": "28fb090aba866d04436de598fde311c7f6f3be43"
+  },
+  "nextTrackingId": "R874"
+}

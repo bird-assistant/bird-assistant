@@ -1,0 +1,330 @@
+{
+  "version": "0.4.93",
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "clients": {
+    "private": 1628,
+    "team": 1630,
+    "newChecks": 27,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "compiler": {
+    "private": {
+      "WXML": 79,
+      "WXSS": 89
+    },
+    "team": {
+      "WXML": 71,
+      "WXSS": 81
+    }
+  },
+  "backend": {
+    "passed": 979,
+    "skipped": 57,
+    "coverage": 88.1,
+    "newGoalCases": 27,
+    "focusedCases": 131,
+    "freshFullRegression": true
+  },
+  "http": {
+    "private": {
+      "context": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      },
+      "goals": {
+        "version": "0.4.93",
+        "cases": 12,
+        "capabilityGETs": 12,
+        "proposalPOSTs": 10,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "localComparisonNetworkRequests": 0,
+        "oneUndoRedo": true,
+        "externalProviders": false,
+        "provider": "controlled synthetic fixture"
+      }
+    },
+    "team": {
+      "context": {
+        "version": "0.4.92",
+        "cases": 8,
+        "capabilityGETs": 8,
+        "proposalPOSTs": 6,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "oneUndoRedo": true,
+        "readOnlyReferences": true,
+        "oldServiceNoContextSend": true,
+        "externalProviders": false,
+        "provider": "controlled fixture"
+      },
+      "goals": {
+        "version": "0.4.93",
+        "cases": 12,
+        "capabilityGETs": 12,
+        "proposalPOSTs": 10,
+        "accounts": 2,
+        "failures": 0,
+        "actualHTTP": true,
+        "compiledController": true,
+        "localComparisonNetworkRequests": 0,
+        "oneUndoRedo": true,
+        "externalProviders": false,
+        "provider": "controlled synthetic fixture"
+      }
+    }
+  },
+  "visual": {
+    "private": {
+      "light": {
+        "initialStates": 126,
+        "observations": 872,
+        "routes": [
+          "journal/editor/index",
+          "field/help/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 126,
+        "focusedFailures": 0,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+      },
+      "dark": {
+        "initialStates": 126,
+        "observations": 872,
+        "routes": [
+          "journal/editor/index",
+          "field/help/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 126,
+        "focusedFailures": 0,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+      }
+    },
+    "team": {
+      "light": {
+        "initialStates": 126,
+        "observations": 872,
+        "routes": [
+          "journal/editor/index",
+          "field/help/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 126,
+        "focusedFailures": 0,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+      },
+      "dark": {
+        "initialStates": 126,
+        "observations": 872,
+        "routes": [
+          "journal/editor/index",
+          "field/help/index"
+        ],
+        "flags": {
+          "small": 0,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "error": 0
+        },
+        "focusedStates": 126,
+        "focusedFailures": 0,
+        "dragTargetMin": 44,
+        "feedbackBasis": "instant applied CSS state; native animation timing/FPS/touches unmeasured"
+      }
+    }
+  },
+  "packages": {
+    "private": {
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "packages": [
+        {
+          "name": "main",
+          "files": 377,
+          "sourceBytes": 2079265
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2091383
+        },
+        {
+          "name": "typography",
+          "files": 23,
+          "sourceBytes": 1705826
+        },
+        {
+          "name": "typography-hand",
+          "files": 15,
+          "sourceBytes": 1767061
+        },
+        {
+          "name": "typography-brush",
+          "files": 15,
+          "sourceBytes": 1950977
+        },
+        {
+          "name": "journal",
+          "files": 137,
+          "sourceBytes": 832884
+        },
+        {
+          "name": "paper-art-a",
+          "files": 14,
+          "sourceBytes": 1233977
+        },
+        {
+          "name": "paper-art-b",
+          "files": 17,
+          "sourceBytes": 1534258
+        },
+        {
+          "name": "paper-art-c",
+          "files": 14,
+          "sourceBytes": 1229046
+        },
+        {
+          "name": "typography-running",
+          "files": 15,
+          "sourceBytes": 1413952
+        },
+        {
+          "name": "typography-cursive",
+          "files": 15,
+          "sourceBytes": 1443166
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 58079
+        }
+      ],
+      "mainHeadroom": 17887,
+      "nativeUploadMeasured": false
+    },
+    "team": {
+      "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+      "packages": [
+        {
+          "name": "main",
+          "files": 379,
+          "sourceBytes": 2090036
+        },
+        {
+          "name": "field",
+          "files": 132,
+          "sourceBytes": 2091383
+        },
+        {
+          "name": "journal",
+          "files": 137,
+          "sourceBytes": 832097
+        },
+        {
+          "name": "calendar-art",
+          "files": 12,
+          "sourceBytes": 762681
+        },
+        {
+          "name": "travel",
+          "files": 11,
+          "sourceBytes": 356281
+        },
+        {
+          "name": "encounter",
+          "files": 8,
+          "sourceBytes": 85244
+        },
+        {
+          "name": "personal",
+          "files": 8,
+          "sourceBytes": 124827
+        },
+        {
+          "name": "portable",
+          "files": 9,
+          "sourceBytes": 58079
+        }
+      ],
+      "mainHeadroom": 7116,
+      "nativeUploadMeasured": false
+    }
+  },
+  "acceptance": {
+    "native": false,
+    "realProviderQuality": false,
+    "hostedActivation": false,
+    "merge": false,
+    "wechatUpload": false,
+    "localTestRequested": false
+  },
+  "nextTrackingId": "R929"
+}

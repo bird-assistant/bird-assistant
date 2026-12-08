@@ -1,0 +1,2 @@
+{"version":"0.4.91","realClientHTTPRequests":8,"readOnlyCapabilityGETs":16,"failed":0,"accounts":2,"windowSeparation":true,"cacheRetainsRetrievalTime":true,"missingLocalRecordsVisible":true,"compatibleModernBusinessContracts":6,"unavailableVisionAndWritingRemainBlocked":true,"model":"controlled fixture only","externalProviders":false}
+{"controlledProviderCalls": 3, "externalProviders": false}

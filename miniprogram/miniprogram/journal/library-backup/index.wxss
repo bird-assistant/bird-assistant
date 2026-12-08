@@ -3,3 +3,6 @@
 .reading-backup-book-title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 .reading-backup-option,.reading-backup-book{justify-content:flex-start}.reading-backup-book{min-height:100px;box-sizing:border-box}
+
+/* Consistent page-owned hit area; native custom components remain isolated. */
+button{min-height:44px!important;min-width:44px!important}

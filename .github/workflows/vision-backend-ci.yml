@@ -75,6 +75,9 @@ jobs:
           node ../miniprogram/scripts/sync-http-contract.mjs
           node ../miniprogram/scripts/media-studio-http.mjs
           node ../miniprogram/scripts/encounter-http.mjs
+          node ../miniprogram/scripts/finder-http.mjs
+          node ../miniprogram/scripts/journal-context-http.mjs
+          node ../miniprogram/scripts/journal-goals-http.mjs
           node ../miniprogram/scripts/evaluate-encounters.mjs
           node ../miniprogram/scripts/check-originals-roundtrip.mjs
       - name: Check CPU smoke and strict GPU refusal

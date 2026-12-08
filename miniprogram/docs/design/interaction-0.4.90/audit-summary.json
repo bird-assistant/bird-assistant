@@ -1,0 +1,227 @@
+{
+  "phases": [
+    {
+      "variant": "private",
+      "theme": "light",
+      "cases": 776,
+      "sourceWindows": 258,
+      "rawOverlapFlags": 364,
+      "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
+      "rawOtherFlags": {
+        "small": 0,
+        "clipped": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0
+      },
+      "untriaged": 0,
+      "refresh": [
+        {
+          "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
+          "states": [
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioWithdrawConsent",
+            "studioPrivateConsent",
+            "encounterLinkConsent",
+            "encounterAnalyzeConsent",
+            "encounterOriginalConsent",
+            "encounterJSONConsent",
+            "encounterResetConsent",
+            "encounterBringBackConsent",
+            "encounterRemoveReportConsent",
+            "encounterCleanupConsent"
+          ],
+          "removed": 216,
+          "added": 216
+        },
+        {
+          "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
+          "states": [
+            "studioPost",
+            "studioPrivate",
+            "studioPrepared",
+            "studioBusy",
+            "studioError",
+            "studioLong",
+            "studioKeyboard",
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioPrivateConsent",
+            "studioCancelledReturn"
+          ],
+          "removed": 210,
+          "added": 210
+        }
+      ]
+    },
+    {
+      "variant": "private",
+      "theme": "dark",
+      "cases": 776,
+      "sourceWindows": 258,
+      "rawOverlapFlags": 364,
+      "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
+      "rawOtherFlags": {
+        "small": 0,
+        "clipped": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0
+      },
+      "untriaged": 0,
+      "refresh": [
+        {
+          "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
+          "states": [
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioWithdrawConsent",
+            "studioPrivateConsent",
+            "encounterLinkConsent",
+            "encounterAnalyzeConsent",
+            "encounterOriginalConsent",
+            "encounterJSONConsent",
+            "encounterResetConsent",
+            "encounterBringBackConsent",
+            "encounterRemoveReportConsent",
+            "encounterCleanupConsent"
+          ],
+          "removed": 216,
+          "added": 216
+        },
+        {
+          "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
+          "states": [
+            "studioPost",
+            "studioPrivate",
+            "studioPrepared",
+            "studioBusy",
+            "studioError",
+            "studioLong",
+            "studioKeyboard",
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioPrivateConsent",
+            "studioCancelledReturn"
+          ],
+          "removed": 210,
+          "added": 210
+        }
+      ]
+    },
+    {
+      "variant": "team",
+      "theme": "light",
+      "cases": 776,
+      "sourceWindows": 258,
+      "rawOverlapFlags": 364,
+      "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
+      "rawOtherFlags": {
+        "small": 0,
+        "clipped": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0
+      },
+      "untriaged": 0,
+      "refresh": [
+        {
+          "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
+          "states": [
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioWithdrawConsent",
+            "studioPrivateConsent",
+            "encounterLinkConsent",
+            "encounterAnalyzeConsent",
+            "encounterOriginalConsent",
+            "encounterJSONConsent",
+            "encounterResetConsent",
+            "encounterBringBackConsent",
+            "encounterRemoveReportConsent",
+            "encounterCleanupConsent"
+          ],
+          "removed": 216,
+          "added": 216
+        },
+        {
+          "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
+          "states": [
+            "studioPost",
+            "studioPrivate",
+            "studioPrepared",
+            "studioBusy",
+            "studioError",
+            "studioLong",
+            "studioKeyboard",
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioPrivateConsent",
+            "studioCancelledReturn"
+          ],
+          "removed": 210,
+          "added": 210
+        }
+      ]
+    },
+    {
+      "variant": "team",
+      "theme": "dark",
+      "cases": 776,
+      "sourceWindows": 258,
+      "rawOverlapFlags": 364,
+      "reviewedOverlapException": "Sibling pin/more above their own full-card open target, with separate handlers and labelled44px controls",
+      "rawOtherFlags": {
+        "small": 0,
+        "clipped": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0
+      },
+      "untriaged": 0,
+      "refresh": [
+        {
+          "reason": "Consent fixtures now reflect the production busy lock behind their themed dialog",
+          "states": [
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioWithdrawConsent",
+            "studioPrivateConsent",
+            "encounterLinkConsent",
+            "encounterAnalyzeConsent",
+            "encounterOriginalConsent",
+            "encounterJSONConsent",
+            "encounterResetConsent",
+            "encounterBringBackConsent",
+            "encounterRemoveReportConsent",
+            "encounterCleanupConsent"
+          ],
+          "removed": 216,
+          "added": 216
+        },
+        {
+          "reason": "Explicit media caption/count classes keep the thumbnail caption to one line and the count intact",
+          "states": [
+            "studioPost",
+            "studioPrivate",
+            "studioPrepared",
+            "studioBusy",
+            "studioError",
+            "studioLong",
+            "studioKeyboard",
+            "studioResetConsent",
+            "studioOriginalConsent",
+            "studioPrivateConsent",
+            "studioCancelledReturn"
+          ],
+          "removed": 210,
+          "added": 210
+        }
+      ]
+    }
+  ],
+  "totalChecks": 3104,
+  "basis": "Source projections; initial and middle/end scrolling observations overlap, not unique product states",
+  "untriaged": 0
+}

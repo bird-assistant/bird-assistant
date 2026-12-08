@@ -1,0 +1,2594 @@
+{
+  "basis": "all unique image URLs present in the654-state light projection of each variant; file/data PNG/JPEG/GIF/WebP decoded with Pillow, SVG XML validated; not native image decoding",
+  "images": 199,
+  "errors": [],
+  "rows": [
+    {
+      "source": "miniprogram/assets/companion/notes-tools.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a",
+      "bytes": 9769,
+      "format": "PNG",
+      "size": [
+        502,
+        502
+      ]
+    },
+    {
+      "source": "miniprogram/assets/companion/field-tools.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a",
+      "bytes": 22821,
+      "format": "PNG",
+      "size": [
+        631,
+        623
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/image.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "316f4ee7e157b8565c53285e5cb3c23c70cd609e3b637849e0c5933b9ce48dcc",
+      "bytes": 615,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/journal.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "1fc82a30891472f894bf4e52aa2719952805fc64624b080f32ca43d997863e2d",
+      "bytes": 674,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/close.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "751c1653ba75340b747da6106b7c5138773a73f446ca237c2415ab530220a0c0",
+      "bytes": 437,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/identification-0.4.57/fixtures/pond.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a2b85457eb3a0c3a76ad24c24c3167be11c47fef0435c30a4cf18b31324ba5d1",
+      "bytes": 206312,
+      "format": "JPEG",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/check.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "d4c2b61aaf7afcf22c6053d8bc996810ef177a929ee5f95ef01902a3238db806",
+      "bytes": 363,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/chat.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "f12a333b9af4e9f968d4dc1ad9d052ae15e8769a8106ece648659ca26c04c855",
+      "bytes": 554,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/camera.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "5d45eb505225a67a9736a20dd4488acd01c4432942865a80bc655abfcb6800bf",
+      "bytes": 1149,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/journal-0.4.27/fixtures/avibase-59353A05.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a05ed5766e3a3c2e00eacaa39daaab7573f16b1b004a92a8afbf5539cb4aa81c",
+      "bytes": 30482,
+      "format": "JPEG",
+      "size": [
+        500,
+        375
+      ]
+    },
+    {
+      "source": "docs/design/journal-0.4.27/fixtures/avibase-E147E79E.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "ad6128d0e1c78dcf05dc1c979f1412d29cfe5bf0502fc80f1fda9bdb5d6ffad4",
+      "bytes": 31456,
+      "format": "JPEG",
+      "size": [
+        500,
+        333
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/undo.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "60d10cf227ac6339ac7f0320af4ce446ed7bb59d2a48bb20ec7ae17410956d4d",
+      "bytes": 1121,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/redo.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "d105d1159106a591826d2e9510c2e06add4efb78c2155e298f8708c84cd0589f",
+      "bytes": 1118,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/papers/botanical.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "5922e4eb61f3b71efb4f15e9875d14629bc2091df6a0c19cd58887297fab7d02",
+      "bytes": 31568,
+      "format": "PNG",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-0.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "94f97c62008fcc7b250f9eb0929ff7a73d79553f9855f7a579eaf87c3ac52636",
+      "bytes": 16431,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-1.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "1ee60c1d6631e68a837cd367761e80561f0b661b6d51376cc92ecdcbd9bb4f09",
+      "bytes": 16368,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/decorations/leaf.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "c0a49f3adfc9d9f1fc7db3ba9be6e65f5f049b6fe68f6bc7aaed8ecc3f62277a",
+      "bytes": 4340,
+      "format": "PNG",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/scan.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "4c8b17af4118ae7822e937214a626dcf75c3e60ce1627b11f3578b04692d146a",
+      "bytes": 717,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/plus.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "5425de97402bef9799966e820595be3a753935d61859cf02b13d244bed2df4b0",
+      "bytes": 322,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/arrow.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "699f5df77f20cb70fecdea4f9f9596b25462bd2fe182d0ad16006ddfb1461602",
+      "bytes": 322,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/willow-linen-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "4342044b5db3a2db9a847eee736c19826575a227d4889d1dcdeed1dbfbea08dd",
+      "bytes": 2048,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/ginkgo-vellum-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "5494282e46ff1902fd7d538a0b105e548b6ac735e38955815f8debead7f61670",
+      "bytes": 2187,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/wetland-mist-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "377ebd7458655a9410db29e091e40bfaf153e77e27cc9e656d9372b288cffafe",
+      "bytes": 1395,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/blossom-paper-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "f874966dafdbee62d7b4dd59944a39bd206fd354579925bb220cec57071bb6f1",
+      "bytes": 1551,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/fern-specimen-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "cbc942985181982d0b4b6613dd18a473ad0d4cbe0d536f6ba7e075e0862e7cfa",
+      "bytes": 1733,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/pine-frost-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "46ce837c2dddccd34a7f51246e2a1a2b31ea42755083435c58caf9c9054d54aa",
+      "bytes": 1420,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/lotus-fiber-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "fca8cce44a2b06a6d627a87f3d943041c7e64420fd9c5657f4f21351a97f8ed6",
+      "bytes": 1321,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/coastal-tide-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "69c1bbc282ccb143ef5b7994d3273f963acff110e9cd4242c1ea4aee3e1505b8",
+      "bytes": 1143,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/midnight-botanical-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "9c000dca9df4dc7a03880f793122197a2327f04115ff50826188cff1a02ef3ab",
+      "bytes": 1623,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/mountain-mist-landscape.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "d0637dcbda95092e5201b0d9d1f626815b309a4b27530c6fc75ca2ecb5da6f0a",
+      "bytes": 1119,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/willow-linen-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "05ee7eb7cf6e1bca2b5c4703777d1f4fc83b741d6e6d65b2d01b5607cbff9453",
+      "bytes": 3171,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/ginkgo-vellum-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "28cd94a123ff9397b5e72871ef50e2058bc6a59c3928036e63c2f453e453aec0",
+      "bytes": 3222,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/wetland-mist-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "1d5f7e205793792449c391e9678ffddb6f9c3c641e8ff6f2661a7af1512cf622",
+      "bytes": 2274,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/blossom-paper-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "7fd1e120207e4a8349cbd024bbfe3f955a75010a2536f0e66dbda389c494da14",
+      "bytes": 2714,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/fern-specimen-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "7ae6cb840c8e1055e28838774bde8094ea0bf6f6e266d4dc33128e51dd51576a",
+      "bytes": 2972,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/pine-frost-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "09fe6e1b602de89a23ededc1850f3eae98e790f686bd2e1e7307a94b7cf424b2",
+      "bytes": 2241,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/lotus-fiber-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "8f116a362b94c9e6481d183c70ac30371c5575642abcf04f29064d9d75c4c1ba",
+      "bytes": 2152,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/coastal-tide-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "55acd751b267fc5e9d90d175d07c6a6ee39f7aca94cdfba4044110f2e17a0183",
+      "bytes": 1691,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/midnight-botanical-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "417c981626c4f838425342c45ea5615cea3fb0628c4882a8915988ed30bb5e71",
+      "bytes": 2666,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/mountain-mist-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a680203b17a3552f583bd40cbed34eb354850c5e45028eeb9d992871258669d6",
+      "bytes": 1725,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/assets/brand/bird-day.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a533f5dd2584bd7ce9705d3a0299d0c870907bbe1c50be5646da54f4bf301baf",
+      "bytes": 8887,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/settings.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "e9e796eb97e8eac7f4b7cfb60a6ff61dc8678d07ac5f0f22f66a42aba22f2daa",
+      "bytes": 981,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-dawn.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "f6e77caea89cfdbb902de1cd3945f8a0ca8c2e60819cfd862a179adcc5626302",
+      "bytes": 119682,
+      "format": "JPEG",
+      "size": [
+        2172,
+        724
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/locate.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "6256ad918064b68b5359e816a5b35106e57659da55fd914016aca2dc7aa2fac1",
+      "bytes": 1162,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/map-bookmark-badge.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "fa2fede64cf54ec816ed09c235df0f85692fa459c4fa8b9db699604ad83dd6d5",
+      "bytes": 2239,
+      "format": "PNG",
+      "size": [
+        128,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/map-bookmark-gold.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "168aeeffa9d28debe3b462c63e19000c97cf153b74e4d1262417f22cf2f8e18d",
+      "bytes": 1900,
+      "format": "PNG",
+      "size": [
+        104,
+        128
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/collection.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "aab8a672f35d5ba4b1357df70191d8436912fc9dc146f53ab53bcb265765558c",
+      "bytes": 617,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/leaf.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "095b2a4f5fc7f99f9bf401837eede4b195ea2eaad182fd4375ecc83c3a2afd91",
+      "bytes": 1690,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/search.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "0ab6f6c683e86dde480090795ce197874861a52d8fdd00ed3dee50d06e804167",
+      "bytes": 1294,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/pin.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "859690e2d4e77a59ed32b6c31d9196f819f50410e1c0581167ad2f210fb31206",
+      "bytes": 2034,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/user.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "55764ce9c60bab32cc89189a64385a9554f64f5768c05a70fa0f8dcfdc3c44aa",
+      "bytes": 1607,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/home.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "6ba69cd0da71d054e6d26429c08a64a0a193f462fd042e685ac92b12df0c8a08",
+      "bytes": 936,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/scan-white.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "400555787c09126d22b494697dcfaf02fd30e0a11280196b64e723930196caf6",
+      "bytes": 603,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/finch.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "c2707d27690ebebef6be44054e8a25762e6e1c81603e1693874cdbab52114742",
+      "bytes": 3152,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/owl.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "b0324d61c1b6234e6279ccd353877a6c7b1bcf7188735aab782c99ed99b93cdd",
+      "bytes": 4355,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/mic.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "ca5a3424445f533400e9c7c55148ee67f0817e9e24970a15ec2c4be1378339bf",
+      "bytes": 1536,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/water.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "2a9a07cda9331de222d03c0fb06fbded5edd07c13fcf8e3c8184743ac1f22b5d",
+      "bytes": 3383,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/mountain.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "2201fbd0316f1eff8a7e8b902e81be8eb80cbc2b3d878c98f68cadc494a9b315",
+      "bytes": 2994,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/leaf.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "d80e046ab6f1694b4e68de5064f71ce3366d7bbabcc6e9c611c6ccae6ec1031f",
+      "bytes": 3439,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/papers/linen.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "3a3fc74f0b06f4d11293d1a5aabd8ed26d7932b77bfae7a1ae3372b2ef96af96",
+      "bytes": 720,
+      "format": "PNG",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/pen.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "78da523bf6ffb48568dfeca2b294ff2d133b69c3dd914899126fe4cc63f6adbf",
+      "bytes": 2754,
+      "format": "PNG",
+      "size": [
+        90,
+        90
+      ]
+    },
+    {
+      "source": "miniprogram/assets/covers/woodland.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "753985746620fd7f146ce7d10b60b1772bed7066631e1e830ea1c6a5dedeab96",
+      "bytes": 31234,
+      "format": "JPEG",
+      "size": [
+        760,
+        410
+      ]
+    },
+    {
+      "source": "miniprogram/assets/covers/waterside.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "1fc417b13c33595815c1d807f7896da7c026e5a3c834a592777ea7f1e5ae43de",
+      "bytes": 75641,
+      "format": "JPEG",
+      "size": [
+        760,
+        410
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/heart.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "2626388b9e621cef88fd9edd40b09cd30d4e776755777ed815e10b344b56371c",
+      "bytes": 1806,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/personal/assets/longtail.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "9e75b172c739e34b7424a3399c5fd9ed8c1545626ee2dc8400db8afa2150a2c6",
+      "bytes": 18563,
+      "format": "PNG",
+      "size": [
+        176,
+        176
+      ]
+    },
+    {
+      "source": "miniprogram/personal/assets/kingfisher.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "f31ed4d8510cd50fec4169f5598ff0e330ed1d2fe6ff8d792d676201514a82f6",
+      "bytes": 24283,
+      "format": "PNG",
+      "size": [
+        176,
+        176
+      ]
+    },
+    {
+      "source": "miniprogram/assets/companion/warbler.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed",
+      "bytes": 5221,
+      "format": "PNG",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "source": "miniprogram/calendar-art/assets/snowy-owl.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "64ffbbcc59e5ca6744f39fad1ade712644c7ec6fc8b174dab9ef13c85462b7af",
+      "bytes": 123204,
+      "format": "JPEG",
+      "size": [
+        960,
+        703
+      ]
+    },
+    {
+      "source": "miniprogram/calendar-art/assets/hyde-park-autumn.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938",
+      "bytes": 138816,
+      "format": "JPEG",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-2.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "02b44547109764c2cf38053984c0d2f53662f7dc9a1f18200eb8cf02e2a46e7d",
+      "bytes": 16171,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-3.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "f5448cff6fe4b8309dd788dc202bfc102468cd12ce035689ede7251fbc69ddb6",
+      "bytes": 16395,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/live-scene.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a2647ca37a0e9da12360f076c7215a756199b692860884927db7eda8c612c516",
+      "bytes": 8226,
+      "format": "PNG",
+      "size": [
+        600,
+        1000
+      ]
+    },
+    {
+      "source": "miniprogram/assets/brand/owl-night.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "35c4c73de5ea9ba6f8eccb42830951b3cbcb4bc04274cfbe10e23dda15410321",
+      "bytes": 8447,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-night.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "3f8b5a7053a7f648f45d4839ea6fdc8386d0b5602aecbc523f5af9ce51e1623a",
+      "bytes": 35994,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-dusk.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "ea93aea98bb17ebad97fa595dfcccd4893a75c054928c5a745d032c1c7abf176",
+      "bytes": 49869,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-day.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "3e755d6e224ef7f11a5c75a0c32572a347e38061a58a35c42b221aae84867f31",
+      "bytes": 69360,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/sound.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "9912a9bbfa92280ebc1eeb7c89b2412c5ba16df5cc8dc73941e9090c6a0e9d14",
+      "bytes": 1109,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/progress.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "c7169ab159c4a715507d8200d5d1e31a126fc012155df97f0881b129c9e11d65",
+      "bytes": 32554,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/mandarin-duck.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "c640f47986494ea56497a2d2c9153f215735276ba1983fd5f2f387452f79a3de",
+      "bytes": 39725,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/bar-headed-goose.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "da0c9fd95bdb24ce2913dfdc13c388334934aeaac9901b2ff2e0c06ab9dcbe3b",
+      "bytes": 37127,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/great-spotted-woodpecker.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "062345fae4ecb5174feb0075a7627ba83987fb4121e879a5d21b96026e75d8e7",
+      "bytes": 40828,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/red-crowned-crane.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "8d782525323438b017c337ba3d343d41cbe7d5ff495fe165ca3b751f90d9ae18",
+      "bytes": 39662,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/common-kingfisher.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "3257c2d24553fc3a96d05adf1f58be4899eebad486b0247e9b61666f7f1a7bff",
+      "bytes": 42526,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/mute-swan.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "0d6402a0667c1536ca66cf3e61efedd6c66a9ce76b61e2c87818f491f1bb9292",
+      "bytes": 35241,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/peregrine-falcon.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "e3a156fe96c8555fb5795068f3a411f0fa01e74817ad86c630d0bd43598d9a18",
+      "bytes": 39241,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/common-tern.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "81b8cc5532126db50f27e5b29f4a6b11492b1eeb6a0154773f70d73bd1b9393e",
+      "bytes": 31853,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/black-faced-spoonbill.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "772b5aecf176f53d424804eef7f029c9da9816c7f832845c4472b50995326e80",
+      "bytes": 35740,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/little-egret.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "30b91fff252b055f3ccbf5cf2f8f14ec43fe042ccdc47521f958889cb46443d3",
+      "bytes": 37417,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/10.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "fb1e76fb31ef4740594c7111f76e5020aa3d70162fe3c3bff0371bbae7e0dc5a",
+      "bytes": 31170,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/11.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "2097cf15fba270b9c2ac0ad4f3dc1ac228447061d4a39750a558dfdf044bb5ea",
+      "bytes": 32249,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/12.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "b5957951a0295c084f217c5eac04786a1bf6b3b6aaa8fb44b3d66be0cd91c9ba",
+      "bytes": 35045,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/clock.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "a8af511d7be953bb061c9391f5707e8cc66968003ef56243ca86d337d191f677",
+      "bytes": 1647,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/decorations/sun.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "7b2ce6632b65715d6f534bd2a7acb101a1d4e86adeb5ea2bfdf6d62e22c51481",
+      "bytes": 6100,
+      "format": "PNG",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/heart-filled.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "6828ccbc465767ca632bbc4f184ad19be789c7deb7411b851d59a8732d943699",
+      "bytes": 1917,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/collection-filled.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "201f8fbd85ed4c0aef7a0f95396f073bffd47886ed1923d110ec1ed13fa7ba13",
+      "bytes": 507,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/video.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "3ccb5667b5a89d15cdc8c84ef615ffb139967ef5982d68738777be05994d75e6",
+      "bytes": 478,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/identification-0.4.57/fixtures/pond-portrait.jpg",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "85f9d7ecba910a8cc42029553057345e28fb4c43cd76596906f1ded8c8d4c858",
+      "bytes": 235950,
+      "format": "JPEG",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/minus.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "7d1bf0dace8657fb07f542335145c6a3937a888b3e1d9ece69cdb71df23d5b13",
+      "bytes": 190,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/chevron.png",
+      "variants": [
+        "private-light"
+      ],
+      "sha256": "522a9b6c4f875d5b968af9a2396aa560da749e882772d2a0241ba694fd084d68",
+      "bytes": 362,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/companion/notes-tools.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a",
+      "bytes": 9769,
+      "format": "PNG",
+      "size": [
+        502,
+        502
+      ]
+    },
+    {
+      "source": "miniprogram/assets/companion/field-tools.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a",
+      "bytes": 22821,
+      "format": "PNG",
+      "size": [
+        631,
+        623
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/image.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "316f4ee7e157b8565c53285e5cb3c23c70cd609e3b637849e0c5933b9ce48dcc",
+      "bytes": 615,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/journal.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "1fc82a30891472f894bf4e52aa2719952805fc64624b080f32ca43d997863e2d",
+      "bytes": 674,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/close.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "751c1653ba75340b747da6106b7c5138773a73f446ca237c2415ab530220a0c0",
+      "bytes": 437,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/identification-0.4.57/fixtures/pond.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a2b85457eb3a0c3a76ad24c24c3167be11c47fef0435c30a4cf18b31324ba5d1",
+      "bytes": 206312,
+      "format": "JPEG",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/check.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "d4c2b61aaf7afcf22c6053d8bc996810ef177a929ee5f95ef01902a3238db806",
+      "bytes": 363,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/chat.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "f12a333b9af4e9f968d4dc1ad9d052ae15e8769a8106ece648659ca26c04c855",
+      "bytes": 554,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/camera.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "5d45eb505225a67a9736a20dd4488acd01c4432942865a80bc655abfcb6800bf",
+      "bytes": 1149,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/journal-0.4.27/fixtures/avibase-59353A05.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a05ed5766e3a3c2e00eacaa39daaab7573f16b1b004a92a8afbf5539cb4aa81c",
+      "bytes": 30482,
+      "format": "JPEG",
+      "size": [
+        500,
+        375
+      ]
+    },
+    {
+      "source": "docs/design/journal-0.4.27/fixtures/avibase-E147E79E.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "ad6128d0e1c78dcf05dc1c979f1412d29cfe5bf0502fc80f1fda9bdb5d6ffad4",
+      "bytes": 31456,
+      "format": "JPEG",
+      "size": [
+        500,
+        333
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/undo.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "60d10cf227ac6339ac7f0320af4ce446ed7bb59d2a48bb20ec7ae17410956d4d",
+      "bytes": 1121,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/redo.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "d105d1159106a591826d2e9510c2e06add4efb78c2155e298f8708c84cd0589f",
+      "bytes": 1118,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/papers/botanical.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "5922e4eb61f3b71efb4f15e9875d14629bc2091df6a0c19cd58887297fab7d02",
+      "bytes": 31568,
+      "format": "PNG",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-0.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "94f97c62008fcc7b250f9eb0929ff7a73d79553f9855f7a579eaf87c3ac52636",
+      "bytes": 16431,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-1.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "1ee60c1d6631e68a837cd367761e80561f0b661b6d51376cc92ecdcbd9bb4f09",
+      "bytes": 16368,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/decorations/leaf.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "c0a49f3adfc9d9f1fc7db3ba9be6e65f5f049b6fe68f6bc7aaed8ecc3f62277a",
+      "bytes": 4340,
+      "format": "PNG",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/scan.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "4c8b17af4118ae7822e937214a626dcf75c3e60ce1627b11f3578b04692d146a",
+      "bytes": 717,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/plus.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "5425de97402bef9799966e820595be3a753935d61859cf02b13d244bed2df4b0",
+      "bytes": 322,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/arrow.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "699f5df77f20cb70fecdea4f9f9596b25462bd2fe182d0ad16006ddfb1461602",
+      "bytes": 322,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/willow-linen-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "4342044b5db3a2db9a847eee736c19826575a227d4889d1dcdeed1dbfbea08dd",
+      "bytes": 2048,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/ginkgo-vellum-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "5494282e46ff1902fd7d538a0b105e548b6ac735e38955815f8debead7f61670",
+      "bytes": 2187,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/wetland-mist-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "377ebd7458655a9410db29e091e40bfaf153e77e27cc9e656d9372b288cffafe",
+      "bytes": 1395,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/blossom-paper-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "f874966dafdbee62d7b4dd59944a39bd206fd354579925bb220cec57071bb6f1",
+      "bytes": 1551,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/fern-specimen-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "cbc942985181982d0b4b6613dd18a473ad0d4cbe0d536f6ba7e075e0862e7cfa",
+      "bytes": 1733,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/pine-frost-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "46ce837c2dddccd34a7f51246e2a1a2b31ea42755083435c58caf9c9054d54aa",
+      "bytes": 1420,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/lotus-fiber-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "fca8cce44a2b06a6d627a87f3d943041c7e64420fd9c5657f4f21351a97f8ed6",
+      "bytes": 1321,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/coastal-tide-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "69c1bbc282ccb143ef5b7994d3273f963acff110e9cd4242c1ea4aee3e1505b8",
+      "bytes": 1143,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/midnight-botanical-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "9c000dca9df4dc7a03880f793122197a2327f04115ff50826188cff1a02ef3ab",
+      "bytes": 1623,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/mountain-mist-landscape.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "d0637dcbda95092e5201b0d9d1f626815b309a4b27530c6fc75ca2ecb5da6f0a",
+      "bytes": 1119,
+      "format": "JPEG",
+      "size": [
+        144,
+        108
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/willow-linen-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "05ee7eb7cf6e1bca2b5c4703777d1f4fc83b741d6e6d65b2d01b5607cbff9453",
+      "bytes": 3171,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/ginkgo-vellum-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "28cd94a123ff9397b5e72871ef50e2058bc6a59c3928036e63c2f453e453aec0",
+      "bytes": 3222,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/wetland-mist-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "1d5f7e205793792449c391e9678ffddb6f9c3c641e8ff6f2661a7af1512cf622",
+      "bytes": 2274,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/blossom-paper-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "7fd1e120207e4a8349cbd024bbfe3f955a75010a2536f0e66dbda389c494da14",
+      "bytes": 2714,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/fern-specimen-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "7ae6cb840c8e1055e28838774bde8094ea0bf6f6e266d4dc33128e51dd51576a",
+      "bytes": 2972,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/pine-frost-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "09fe6e1b602de89a23ededc1850f3eae98e790f686bd2e1e7307a94b7cf424b2",
+      "bytes": 2241,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/lotus-fiber-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "8f116a362b94c9e6481d183c70ac30371c5575642abcf04f29064d9d75c4c1ba",
+      "bytes": 2152,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/coastal-tide-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "55acd751b267fc5e9d90d175d07c6a6ee39f7aca94cdfba4044110f2e17a0183",
+      "bytes": 1691,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/midnight-botanical-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "417c981626c4f838425342c45ea5615cea3fb0628c4882a8915988ed30bb5e71",
+      "bytes": 2666,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/journal/assets/papers/mountain-mist-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a680203b17a3552f583bd40cbed34eb354850c5e45028eeb9d992871258669d6",
+      "bytes": 1725,
+      "format": "JPEG",
+      "size": [
+        144,
+        192
+      ]
+    },
+    {
+      "source": "miniprogram/assets/brand/bird-day.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a533f5dd2584bd7ce9705d3a0299d0c870907bbe1c50be5646da54f4bf301baf",
+      "bytes": 8887,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/settings.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "e9e796eb97e8eac7f4b7cfb60a6ff61dc8678d07ac5f0f22f66a42aba22f2daa",
+      "bytes": 981,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-dawn.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "f6e77caea89cfdbb902de1cd3945f8a0ca8c2e60819cfd862a179adcc5626302",
+      "bytes": 119682,
+      "format": "JPEG",
+      "size": [
+        2172,
+        724
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/locate.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "6256ad918064b68b5359e816a5b35106e57659da55fd914016aca2dc7aa2fac1",
+      "bytes": 1162,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/map-bookmark-badge.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "fa2fede64cf54ec816ed09c235df0f85692fa459c4fa8b9db699604ad83dd6d5",
+      "bytes": 2239,
+      "format": "PNG",
+      "size": [
+        128,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/map-bookmark-gold.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "168aeeffa9d28debe3b462c63e19000c97cf153b74e4d1262417f22cf2f8e18d",
+      "bytes": 1900,
+      "format": "PNG",
+      "size": [
+        104,
+        128
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/collection.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "aab8a672f35d5ba4b1357df70191d8436912fc9dc146f53ab53bcb265765558c",
+      "bytes": 617,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/leaf.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "095b2a4f5fc7f99f9bf401837eede4b195ea2eaad182fd4375ecc83c3a2afd91",
+      "bytes": 1690,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/search.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "0ab6f6c683e86dde480090795ce197874861a52d8fdd00ed3dee50d06e804167",
+      "bytes": 1294,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/pin.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "859690e2d4e77a59ed32b6c31d9196f819f50410e1c0581167ad2f210fb31206",
+      "bytes": 2034,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/user.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "55764ce9c60bab32cc89189a64385a9554f64f5768c05a70fa0f8dcfdc3c44aa",
+      "bytes": 1607,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "/workspace/scratch/6b6ffa3f8833/bird-assistant-team-0484/backend/config/catalog/guide_images/avibase-E1714A09.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "bfa13e7a2db48fffa18be166b48487856835fec3cfe6545a82d28bd4444d7bdc",
+      "bytes": 76901,
+      "format": "JPEG",
+      "size": [
+        375,
+        500
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/home.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "6ba69cd0da71d054e6d26429c08a64a0a193f462fd042e685ac92b12df0c8a08",
+      "bytes": 936,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/scan-white.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "400555787c09126d22b494697dcfaf02fd30e0a11280196b64e723930196caf6",
+      "bytes": 603,
+      "format": "PNG",
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/finch.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "c2707d27690ebebef6be44054e8a25762e6e1c81603e1693874cdbab52114742",
+      "bytes": 3152,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/owl.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "b0324d61c1b6234e6279ccd353877a6c7b1bcf7188735aab782c99ed99b93cdd",
+      "bytes": 4355,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/mic.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "ca5a3424445f533400e9c7c55148ee67f0817e9e24970a15ec2c4be1378339bf",
+      "bytes": 1536,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/water.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "2a9a07cda9331de222d03c0fb06fbded5edd07c13fcf8e3c8184743ac1f22b5d",
+      "bytes": 3383,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/mountain.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "2201fbd0316f1eff8a7e8b902e81be8eb80cbc2b3d878c98f68cadc494a9b315",
+      "bytes": 2994,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/avatars/leaf.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "d80e046ab6f1694b4e68de5064f71ce3366d7bbabcc6e9c611c6ccae6ec1031f",
+      "bytes": 3439,
+      "format": "PNG",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "source": "miniprogram/assets/papers/linen.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "3a3fc74f0b06f4d11293d1a5aabd8ed26d7932b77bfae7a1ae3372b2ef96af96",
+      "bytes": 720,
+      "format": "PNG",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/pen.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "78da523bf6ffb48568dfeca2b294ff2d133b69c3dd914899126fe4cc63f6adbf",
+      "bytes": 2754,
+      "format": "PNG",
+      "size": [
+        90,
+        90
+      ]
+    },
+    {
+      "source": "miniprogram/assets/covers/woodland.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "753985746620fd7f146ce7d10b60b1772bed7066631e1e830ea1c6a5dedeab96",
+      "bytes": 31234,
+      "format": "JPEG",
+      "size": [
+        760,
+        410
+      ]
+    },
+    {
+      "source": "miniprogram/assets/covers/waterside.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "1fc417b13c33595815c1d807f7896da7c026e5a3c834a592777ea7f1e5ae43de",
+      "bytes": 75641,
+      "format": "JPEG",
+      "size": [
+        760,
+        410
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/heart.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "2626388b9e621cef88fd9edd40b09cd30d4e776755777ed815e10b344b56371c",
+      "bytes": 1806,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/personal/assets/longtail.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "9e75b172c739e34b7424a3399c5fd9ed8c1545626ee2dc8400db8afa2150a2c6",
+      "bytes": 18563,
+      "format": "PNG",
+      "size": [
+        176,
+        176
+      ]
+    },
+    {
+      "source": "miniprogram/personal/assets/kingfisher.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "f31ed4d8510cd50fec4169f5598ff0e330ed1d2fe6ff8d792d676201514a82f6",
+      "bytes": 24283,
+      "format": "PNG",
+      "size": [
+        176,
+        176
+      ]
+    },
+    {
+      "source": "miniprogram/assets/companion/warbler.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed",
+      "bytes": 5221,
+      "format": "PNG",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "source": "miniprogram/calendar-art/assets/snowy-owl.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "64ffbbcc59e5ca6744f39fad1ade712644c7ec6fc8b174dab9ef13c85462b7af",
+      "bytes": 123204,
+      "format": "JPEG",
+      "size": [
+        960,
+        703
+      ]
+    },
+    {
+      "source": "miniprogram/calendar-art/assets/hyde-park-autumn.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "077acb78f2aa6dfaf1c37ba51d62d9e146c2a78f8dc520030b0eb0df694e1938",
+      "bytes": 138816,
+      "format": "JPEG",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-2.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "02b44547109764c2cf38053984c0d2f53662f7dc9a1f18200eb8cf02e2a46e7d",
+      "bytes": 16171,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/field-3.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "f5448cff6fe4b8309dd788dc202bfc102468cd12ce035689ede7251fbc69ddb6",
+      "bytes": 16395,
+      "format": "PNG",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "source": "miniprogram/assets/samples/live-scene.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a2647ca37a0e9da12360f076c7215a756199b692860884927db7eda8c612c516",
+      "bytes": 8226,
+      "format": "PNG",
+      "size": [
+        600,
+        1000
+      ]
+    },
+    {
+      "source": "miniprogram/assets/brand/owl-night.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "35c4c73de5ea9ba6f8eccb42830951b3cbcb4bc04274cfbe10e23dda15410321",
+      "bytes": 8447,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-night.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "3f8b5a7053a7f648f45d4839ea6fdc8386d0b5602aecbc523f5af9ce51e1623a",
+      "bytes": 35994,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-dusk.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "ea93aea98bb17ebad97fa595dfcccd4893a75c054928c5a745d032c1c7abf176",
+      "bytes": 49869,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/travel/assets/trip-day.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "3e755d6e224ef7f11a5c75a0c32572a347e38061a58a35c42b221aae84867f31",
+      "bytes": 69360,
+      "format": "JPEG",
+      "size": [
+        900,
+        300
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/sound.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "9912a9bbfa92280ebc1eeb7c89b2412c5ba16df5cc8dc73941e9090c6a0e9d14",
+      "bytes": 1109,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/progress.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "c7169ab159c4a715507d8200d5d1e31a126fc012155df97f0881b129c9e11d65",
+      "bytes": 32554,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/mandarin-duck.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "c640f47986494ea56497a2d2c9153f215735276ba1983fd5f2f387452f79a3de",
+      "bytes": 39725,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/bar-headed-goose.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "da0c9fd95bdb24ce2913dfdc13c388334934aeaac9901b2ff2e0c06ab9dcbe3b",
+      "bytes": 37127,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/great-spotted-woodpecker.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "062345fae4ecb5174feb0075a7627ba83987fb4121e879a5d21b96026e75d8e7",
+      "bytes": 40828,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/red-crowned-crane.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "8d782525323438b017c337ba3d343d41cbe7d5ff495fe165ca3b751f90d9ae18",
+      "bytes": 39662,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/common-kingfisher.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "3257c2d24553fc3a96d05adf1f58be4899eebad486b0247e9b61666f7f1a7bff",
+      "bytes": 42526,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/mute-swan.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "0d6402a0667c1536ca66cf3e61efedd6c66a9ce76b61e2c87818f491f1bb9292",
+      "bytes": 35241,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/peregrine-falcon.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "e3a156fe96c8555fb5795068f3a411f0fa01e74817ad86c630d0bd43598d9a18",
+      "bytes": 39241,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/common-tern.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "81b8cc5532126db50f27e5b29f4a6b11492b1eeb6a0154773f70d73bd1b9393e",
+      "bytes": 31853,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/black-faced-spoonbill.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "772b5aecf176f53d424804eef7f029c9da9816c7f832845c4472b50995326e80",
+      "bytes": 35740,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges-v2/little-egret.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "30b91fff252b055f3ccbf5cf2f8f14ec43fe042ccdc47521f958889cb46443d3",
+      "bytes": 37417,
+      "format": "PNG",
+      "size": [
+        288,
+        360
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/10.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "fb1e76fb31ef4740594c7111f76e5020aa3d70162fe3c3bff0371bbae7e0dc5a",
+      "bytes": 31170,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/11.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "2097cf15fba270b9c2ac0ad4f3dc1ac228447061d4a39750a558dfdf044bb5ea",
+      "bytes": 32249,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/field/assets/badges/12.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "b5957951a0295c084f217c5eac04786a1bf6b3b6aaa8fb44b3d66be0cd91c9ba",
+      "bytes": 35045,
+      "format": "PNG",
+      "size": [
+        320,
+        320
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/clock.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "a8af511d7be953bb061c9391f5707e8cc66968003ef56243ca86d337d191f677",
+      "bytes": 1647,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/decorations/sun.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "7b2ce6632b65715d6f534bd2a7acb101a1d4e86adeb5ea2bfdf6d62e22c51481",
+      "bytes": 6100,
+      "format": "PNG",
+      "size": [
+        240,
+        240
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/heart-filled.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "6828ccbc465767ca632bbc4f184ad19be789c7deb7411b851d59a8732d943699",
+      "bytes": 1917,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/collection-filled.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "201f8fbd85ed4c0aef7a0f95396f073bffd47886ed1923d110ec1ed13fa7ba13",
+      "bytes": 507,
+      "format": "PNG",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/video.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "3ccb5667b5a89d15cdc8c84ef615ffb139967ef5982d68738777be05994d75e6",
+      "bytes": 478,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "docs/design/identification-0.4.57/fixtures/pond-portrait.jpg",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "85f9d7ecba910a8cc42029553057345e28fb4c43cd76596906f1ded8c8d4c858",
+      "bytes": 235950,
+      "format": "JPEG",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/minus.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "7d1bf0dace8657fb07f542335145c6a3937a888b3e1d9ece69cdb71df23d5b13",
+      "bytes": 190,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    },
+    {
+      "source": "miniprogram/assets/icons/chevron.png",
+      "variants": [
+        "team-light"
+      ],
+      "sha256": "522a9b6c4f875d5b968af9a2396aa560da749e882772d2a0241ba694fd084d68",
+      "bytes": 362,
+      "format": "PNG",
+      "size": [
+        72,
+        72
+      ]
+    }
+  ]
+}

@@ -14,3 +14,8 @@
 .reader-footer-media{grid-template-columns:repeat(2,minmax(0,1fr))}.reader-footer button{min-height:44px}
 
 .reader-footer-media>button:last-child:nth-child(odd){grid-column:1 / -1}
+
+/* 0.4.89: measured whole-app visual review. */
+.reader .reader-arrow{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;border-radius:50%;padding:11px}.reader .reader-arrow .reader-chevron{flex:none}
+
+@media(max-height:640px) and (max-width:679px){.reader-body{overflow-y:auto;display:block}.reader-stage{height:240px;min-height:240px;flex:none}}

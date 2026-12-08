@@ -1,0 +1,1 @@
+.trip-bridge{min-height:100vh;background:var(--ui-background,#fafbf5);color:var(--ui-ink,#253c34)}.bridge-body{max-width:520px;margin:24px auto;padding:20px;font-size:14px;line-height:24px}.bridge-body text{display:block}.bridge-body button{min-height:44px;font-size:14px;margin-top:20px;border-radius:12px}

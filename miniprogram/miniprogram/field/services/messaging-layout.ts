@@ -12,8 +12,8 @@ export function messagingLayout(width:number,height:number){
 export function inboxGroupLayout(available:number,count:number,rowHeight=68,compact=false){
   available=Math.max(0,Number.isFinite(available)?available:0);count=Math.max(0,Math.floor(count));
   if(compact){const rows=Math.max(1,Math.floor(available/rowHeight));return {rows,sectionHeight:available,viewportHeight:Math.min(available,rows*rowHeight)};}
-  const heading=35,gap=8;let rows=available>=heading+2*rowHeight+gap+34+rowHeight?2:1;
-  for(const choice of [4,3])if(available>=heading+choice*rowHeight+gap+34+2*rowHeight+36){rows=choice;break;}
+  const heading=44,gap=8;let rows=available>=heading+2*rowHeight+gap+44+rowHeight?2:1;
+  for(const choice of [4,3])if(available>=heading+choice*rowHeight+gap+44+2*rowHeight+36){rows=choice;break;}
   rows=Math.max(1,Math.min(rows,count||1));
   return {rows,sectionHeight:heading+rows*rowHeight,viewportHeight:rows*rowHeight};
 }

@@ -1,0 +1,85 @@
+{
+  "note": "Source projection windows; native platform, map service, OS pickers and Pura70Pro+ device acceptance remain separate.",
+  "profiles": [
+    {
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "short",
+      "width": 375,
+      "height": 600,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "iphone-notch",
+      "width": 390,
+      "height": 844,
+      "statusBarHeight": 44,
+      "safeBottom": 34,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "fold-cover",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "fold-inner",
+      "width": 440,
+      "height": 707,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "landscape",
+      "width": 940,
+      "height": 666,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "tablet",
+      "width": 744,
+      "height": 1133,
+      "statusBarHeight": 24,
+      "safeBottom": 20,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "tablet-large",
+      "width": 1032,
+      "height": 1376,
+      "statusBarHeight": 24,
+      "safeBottom": 20,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "split-below",
+      "width": 859,
+      "height": 720,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    },
+    {
+      "id": "split-at",
+      "width": 860,
+      "height": 720,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "source": "controlled CSS window; not measured Pura 70 Pro+ acceptance"
+    }
+  ]
+}

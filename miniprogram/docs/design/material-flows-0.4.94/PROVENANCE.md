@@ -1,0 +1,5 @@
+# Reference provenance — 0.4.94
+
+The concept.jpg board was generated with the built-in image-generation tool on8 December2026 as a spacing/material guide. It is not an implemented screen, native screenshot, real bird record or model response. Concept wording, extra illustration and symbols are not copied into runtime; production continues to use the existing approved raster family. Actual WXML/WXSS/model previews are labelled separately.
+
+Prompt brief: one landscape board of four Chinese birdwatching mini-program screens—light journal assistant, dark local composition, light grouped-original backup and light media workbench. Retain #285b49 forest green, #fafbf5 ivory, sage and the existing botanical journal identity; dark uses #101e19/#182923 and mint controls. Restrained gradient/translucent surfaces, fine highlights and subtle shadow, short readable Chinese, one main task,44px-equivalent targets. Avoid neon, tech gradients, heavy blur, dense paragraphs and new modules. Show explicit consent, preview/apply and separate preparation/send. The full request is preserved in PROMPT.txt; the paragraph above is an abbreviated brief.

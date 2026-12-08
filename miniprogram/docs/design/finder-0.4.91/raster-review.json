@@ -1,0 +1,39 @@
+{
+  "initialPixelMismatches": 7,
+  "retainedPixelMismatches": 3,
+  "styleMismatches": 0,
+  "toleranceWaiver": false,
+  "retained": [
+    {
+      "case": "editorMediaHome-iphone-notch-390x844.html",
+      "theme": "light",
+      "cssomEqual": true,
+      "geometryEqual": true,
+      "sameSourceRasterVariance": true,
+      "disposition": "Retained non-identical raster; not counted as pixel-equivalent. Parsed rules and measured styles/boxes match; native acceptance remains open.",
+      "before": "raster-1-before.png",
+      "after": "raster-1-after.png"
+    },
+    {
+      "case": "receivedMediaReader-fold-cover-327x327.html",
+      "theme": "dark",
+      "cssomEqual": true,
+      "geometryEqual": true,
+      "sameSourceRasterVariance": false,
+      "disposition": "Retained non-identical raster; not counted as pixel-equivalent. Parsed rules and measured styles/boxes match; native acceptance remains open.",
+      "before": "raster-2-before.png",
+      "after": "raster-2-after.png"
+    },
+    {
+      "case": "receivedMediaReader-iphone-notch-390x844.html",
+      "theme": "dark",
+      "cssomEqual": true,
+      "geometryEqual": true,
+      "sameSourceRasterVariance": true,
+      "disposition": "Retained non-identical raster; not counted as pixel-equivalent. Parsed rules and measured styles/boxes match; native acceptance remains open.",
+      "before": "raster-3-before.png",
+      "after": "raster-3-after.png"
+    }
+  ],
+  "protocol": "Paused animations/shared font URLs/stable captures; exactly one same-source A/A and B/B control repeat after an initial difference. CSSOM comma whitespace outside quotes is normalized. Token/string/order guards cover all24 generated styles. No pixel-perfect claim."
+}

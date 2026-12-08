@@ -64,7 +64,8 @@
       "root": "encounter",
       "name": "encounter-evidence",
       "pages": [
-        "review/index"
+        "review/index",
+        "repair/index"
       ]
     },
     {

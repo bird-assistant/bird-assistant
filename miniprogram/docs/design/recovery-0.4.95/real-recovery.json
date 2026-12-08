@@ -1,0 +1,70 @@
+{
+  "private": {
+    "version": "0.4.95",
+    "passed": true,
+    "basis": "Compiled production services, real FFmpeg JPEG/WAV bytes and local filesystem, two separate processes with a controlled wx adapter, independent Python validation. Not native WeChat quota/power-loss or OS transfer acceptance.",
+    "setup": {
+      "phase": "setup",
+      "originals": 2,
+      "archivedSlots": 3,
+      "interruptedAfterFirstSlot": true,
+      "originalsUnchanged": true
+    },
+    "restart": {
+      "phase": "resume",
+      "separateProcess": true,
+      "originals": [
+        {
+          "bytes": 253,
+          "sha256": "462c560a218f6827923bd0d02db8c3bbe0717ea1a8db4ff2e21fd5d8400f3b2e"
+        },
+        {
+          "bytes": 16078,
+          "sha256": "219261b75999763720a0b23b5582d543f34772977b22daf146878dc7ad178bab"
+        }
+      ],
+      "archivedSlots": 3,
+      "independentPython": true,
+      "archivedMetadataBytesExact": true,
+      "originalMediaBytesExact": true,
+      "reportBytesExact": true,
+      "twoCheckedDirectorySlots": true,
+      "externalProviders": false,
+      "nativeAcceptance": "pending"
+    }
+  },
+  "team": {
+    "version": "0.4.95",
+    "passed": true,
+    "basis": "Compiled production services, real FFmpeg JPEG/WAV bytes and local filesystem, two separate processes with a controlled wx adapter, independent Python validation. Not native WeChat quota/power-loss or OS transfer acceptance.",
+    "setup": {
+      "phase": "setup",
+      "originals": 2,
+      "archivedSlots": 3,
+      "interruptedAfterFirstSlot": true,
+      "originalsUnchanged": true
+    },
+    "restart": {
+      "phase": "resume",
+      "separateProcess": true,
+      "originals": [
+        {
+          "bytes": 253,
+          "sha256": "462c560a218f6827923bd0d02db8c3bbe0717ea1a8db4ff2e21fd5d8400f3b2e"
+        },
+        {
+          "bytes": 16078,
+          "sha256": "219261b75999763720a0b23b5582d543f34772977b22daf146878dc7ad178bab"
+        }
+      ],
+      "archivedSlots": 3,
+      "independentPython": true,
+      "archivedMetadataBytesExact": true,
+      "originalMediaBytesExact": true,
+      "reportBytesExact": true,
+      "twoCheckedDirectorySlots": true,
+      "externalProviders": false,
+      "nativeAcceptance": "pending"
+    }
+  }
+}

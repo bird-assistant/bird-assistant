@@ -1,0 +1,184 @@
+{
+  "executions": 256,
+  "observations": 368,
+  "pressChecks": 1344,
+  "audits": [
+    {
+      "variant": "private",
+      "theme": "light",
+      "engine": "chromium",
+      "engineVersion": "156.0.8078.129",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "private",
+      "theme": "light",
+      "engine": "webkit",
+      "engineVersion": "26.5",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "private",
+      "theme": "dark",
+      "engine": "chromium",
+      "engineVersion": "156.0.8078.129",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "private",
+      "theme": "dark",
+      "engine": "webkit",
+      "engineVersion": "26.5",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "team",
+      "theme": "light",
+      "engine": "chromium",
+      "engineVersion": "156.0.8078.129",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "team",
+      "theme": "light",
+      "engine": "webkit",
+      "engineVersion": "26.5",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "team",
+      "theme": "dark",
+      "engine": "chromium",
+      "engineVersion": "156.0.8078.129",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    },
+    {
+      "variant": "team",
+      "theme": "dark",
+      "engine": "webkit",
+      "engineVersion": "26.5",
+      "playwrightVersion": "1.62.1",
+      "sourceFiles": 32,
+      "observations": 46,
+      "routes": [
+        "pages/identify/index"
+      ],
+      "small": 0,
+      "clipped": 0,
+      "overlap": 2,
+      "icons": 0,
+      "missing": 0,
+      "fidelity": 0,
+      "errors": 0,
+      "pressChecks": 168,
+      "noDeclaredFeedbackChange": 0,
+      "fontScale": 1
+    }
+  ],
+  "scope": "Final caption/contrast, control clipping and camera states; no native acceptance."
+}

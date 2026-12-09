@@ -41,7 +41,7 @@ test('bounded review previews retain the correct letterboxed coordinate plane in
 });
 test('small tracking-box labels remain readable outside the box and inside the cropped viewport',()=>{
  const {trackLabel}=require('../.test-build/services/vision-live.js');const style=trackLabel({x1:.75,y1:.4,x2:.78,y2:.43},1000,1000,390,650);
- assert.match(style,/max-width:190px/);const left=Number(/left:([\d.]+)/.exec(style)[1]);assert.ok(left>=12&&left+190<=378);
+ const left=Number(/left:([\d.]+)/.exec(style)[1]),width=Number(/width:([\d.]+)/.exec(style)[1]);assert.ok(width>=68&&width<=190);assert.ok(left>=12&&left+width<=378);
  assert.equal(trackLabel({x1:0,y1:0,x2:.1,y2:.1},1600,900,320,650),'display:none');
 });
 test('floating notes clamp to usable bounds and dock only near a physical edge',()=>{

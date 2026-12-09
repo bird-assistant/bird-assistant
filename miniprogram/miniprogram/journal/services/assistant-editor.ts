@@ -26,13 +26,13 @@ export function resumeAssistant(host:Host){const r=runtimes.get(host);if(!r||hos
 async function projectAssistant(host:Host){
  const r=runtime(host),sequence=++r.sequence,context=r.context,proposal=r.proposal,d=host.data.doc;if(!context||!proposal||!d)return;
  const chosen=host.data.assistant.rows.filter((row:any)=>row.selected).map((row:any)=>row.index);set(host,{chosen:chosen.length,ready:false,loadingFonts:false,error:'',requiresReview:chosen.some((i:number)=>proposal.changes[i]?.kind==='text'),reviewed:false});
- if(!chosen.length){set(host,{beforePreview:journalThumbnail(d,180),afterPreview:null});return;}
+ if(!chosen.length){set(host,{beforePreview:journalThumbnail(d,180,host),afterPreview:null});return;}
  try{
-  const applied=applyAssist(d,context,proposal,chosen);if(!applied.changed){set(host,{notice:'所选设置与原稿相同，当前没有可应用的更改。',beforePreview:journalThumbnail(d,180),afterPreview:journalThumbnail(applied.document,180)});return;}
+  const applied=applyAssist(d,context,proposal,chosen);if(!applied.changed){set(host,{notice:'所选设置与原稿相同，当前没有可应用的更改。',beforePreview:journalThumbnail(d,180,host),afterPreview:journalThumbnail(applied.document,180,host)});return;}
   if(applied.fonts.length){set(host,{loadingFonts:true});const loaded=await Promise.all(applied.fonts.map(font=>loadJournalFont(font,'webview',host)));if(!active(host,r,sequence))return;if(loaded.some(ok=>!ok))throw Error('建议字体尚未加载，未允许应用；可取消该字体项后重试。');}
   if(!active(host,r,sequence))return;if(context.before!==journalFingerprint(host.data.doc)||context.pageId!==journalPageId(host.data.doc))throw Error('原稿或当前页已变化，请重新生成。');
   const available=previewHeight(host);
-  set(host,{ready:true,loadingFonts:false,notice:'',beforePreview:journalThumbnail(d,available),afterPreview:journalThumbnail(applied.document,available)});
+  set(host,{ready:true,loadingFonts:false,notice:'',beforePreview:journalThumbnail(d,available,host),afterPreview:journalThumbnail(applied.document,available,host)});
  }catch(error){if(active(host,r,sequence))set(host,{ready:false,loadingFonts:false,afterPreview:null,error:error instanceof Error?error.message:'页面预览未完成，原稿仍保留。'});}
 }
 async function compareLocalLayouts(host:Host,storyId='',replace=false){

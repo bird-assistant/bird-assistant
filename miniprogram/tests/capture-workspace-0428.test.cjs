@@ -11,11 +11,11 @@ test('narrow capture overlays the full camera while wide panes partition the win
 });
 test('a resized live view measures the new camera pane after layout and preserves an explicit clue collapse',()=>{
  let window={windowWidth:940,windowHeight:666,screenHeight:666,statusBarHeight:24},definition,host;
- const chain={in(){return this;},select(){return this;},boundingClientRect(fn){fn({width:host.data.cameraPaneWidth,height:host.data.cameraPaneHeight});return this;},exec(){}};
+ const chain={rows:[],in(){this.rows=[];return this;},select(selector){this.selector=selector;return this;},boundingClientRect(fn){const rect=this.selector==='.viewfinder'?{top:0,bottom:host.data.cameraPaneHeight,width:host.data.cameraPaneWidth,height:host.data.cameraPaneHeight}:null;if(fn)fn(rect);this.rows.push(rect);return this;},exec(fn){fn?.(this.rows);}};
  global.wx={canIUse:()=>false,getWindowInfo:()=>window,getMenuButtonBoundingClientRect:()=>({left:840,top:30,bottom:62}),nextTick:f=>f(),createSelectorQuery:()=>chain};
  global.Page=v=>definition=v;const file=require.resolve('../.test-build/pages/identify/index.js');delete require.cache[file];require(file);
  host={data:{...structuredClone(definition.data),liveActive:true},_clueToggled:false,setData(v,done){Object.assign(this.data,v);done?.();},clearTracks(){},updateZoomView(){},measureClues(){}};
  for(const key of ['onResize','measureCameraViewport','autoClueLayout'])host[key]=definition[key].bind(host);
- host.onResize();assert.equal(host.data.captureSplit,true);assert.equal(host.data.clueCollapsed,false);assert.deepEqual(host._viewport,{width:host.data.cameraPaneWidth,height:host.data.cameraPaneHeight});
+ host.onResize();assert.equal(host.data.captureSplit,true);assert.equal(host.data.clueCollapsed,false);assert.deepEqual(host._viewport,{width:host.data.cameraPaneWidth,height:host.data.cameraPaneHeight});assert.equal(host._overlayBounds.bottom,host.data.cameraPaneHeight-8);
  host._clueToggled=true;host.data.clueCollapsed=true;window={...window,windowWidth:1108};host.onResize();assert.equal(host.data.clueCollapsed,true);assert.equal(host._viewport.width,host.data.cameraPaneWidth);
 });

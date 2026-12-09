@@ -14,22 +14,43 @@ export interface LiveTrack {
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
   context:RecognitionResult['frameContext'];revision:string;}
 
-export function overlay(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):string {
-  const scale=Math.max(viewWidth/width,viewHeight/height);
-  const dx=(width*scale-viewWidth)/2,dy=(height*scale-viewHeight)/2;
-  const left=Math.max(0,box.x1*width*scale-dx),top=Math.max(0,box.y1*height*scale-dy);
-  const right=Math.min(viewWidth,box.x2*width*scale-dx),bottom=Math.min(viewHeight,box.y2*height*scale-dy);
-  if(right<=left || bottom<=top) return 'display:none';
-  return `left:${left}px;top:${top}px;width:${right-left}px;height:${bottom-top}px`;
+interface ScreenBox {left:number;top:number;right:number;bottom:number;}
+function screenBox(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):ScreenBox|null{
+ if(![width,height,viewWidth,viewHeight].every(n=>Number.isFinite(n)&&n>0)||![box.x1,box.y1,box.x2,box.y2].every(Number.isFinite))return null;
+ const scale=Math.max(viewWidth/width,viewHeight/height),dx=(width*scale-viewWidth)/2,dy=(height*scale-viewHeight)/2;
+ const left=Math.max(0,box.x1*width*scale-dx),top=Math.max(0,box.y1*height*scale-dy),right=Math.min(viewWidth,box.x2*width*scale-dx),bottom=Math.min(viewHeight,box.y2*height*scale-dy);
+ return right>left&&bottom>top?{left,top,right,bottom}:null;
 }
-
-/** Place a readable sibling label outside a small tracking box and inside the camera crop. */
-export function trackLabel(box:Box,width:number,height:number,viewWidth:number,viewHeight:number,index=0):string {
-  const scale=Math.max(viewWidth/width,viewHeight/height),dx=(width*scale-viewWidth)/2,dy=(height*scale-viewHeight)/2;
-  const left=box.x1*width*scale-dx,right=box.x2*width*scale-dx,top=box.y1*height*scale-dy,bottom=box.y2*height*scale-dy;
-  if(right<=0||bottom<=0||left>=viewWidth||top>=viewHeight)return 'display:none';
-  const labelWidth=Math.min(190,viewWidth-24),y=top>=34?top-29:Math.min(viewHeight-30,bottom+5);
-  return `left:${Math.max(12,Math.min(viewWidth-labelWidth-12,left))}px;top:${Math.max(8,y+index%2*3)}px;max-width:${labelWidth}px`;
+export function overlay(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):string {
+ const rect=screenBox(box,width,height,viewWidth,viewHeight);if(!rect)return 'display:none';
+ return `left:${rect.left}px;top:${rect.top}px;width:${rect.right-rect.left}px;height:${rect.bottom-rect.top}px`;
+}
+/** A label never covers a detected bird. Crowded labels stay in the clue list. */
+export function trackLabel(box:Box,width:number,height:number,viewWidth:number,viewHeight:number,_index=0):string {
+ return trackOverlays([{box,label:'',id:0}],width,height,viewWidth,viewHeight)[0].labelStyle;
+}
+export function trackOverlays<T extends {box:Box;label:string;id:number}>(tracks:T[],width:number,height:number,viewWidth:number,viewHeight:number,bounds={top:0,bottom:viewHeight}){
+ const boxes=tracks.map(track=>screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
+ const intersects=(a:ScreenBox,b:ScreenBox)=>a.left<b.right+gap&&a.right+gap>b.left&&a.top<b.bottom+gap&&a.bottom+gap>b.top;
+ return tracks.map((track,index)=>{
+  const box=boxes[index],text=track.id+' · '+track.label,labelWidth=Math.min(190,viewWidth-24,Math.max(68,Array.from(text).reduce((n,c)=>n+(/[ -~]/.test(c)?6.5:12),18)));
+  let labelStyle='display:none';
+  if(box&&labelWidth>0){
+   const x=Math.max(12,Math.min(viewWidth-labelWidth-12,box.left));
+   const candidates=[{left:x,top:box.top-labelHeight-gap},{left:x,top:box.bottom+gap},{left:box.right+gap,top:box.top},{left:box.left-labelWidth-gap,top:box.top}];
+   for(const candidate of candidates){const rect={...candidate,right:candidate.left+labelWidth,bottom:candidate.top+labelHeight};
+    if(rect.left<8||rect.right>viewWidth-8||rect.top<Math.max(8,bounds.top)||rect.bottom>Math.min(viewHeight-8,bounds.bottom)||boxes.some(other=>other&&intersects(rect,other))||labels.some(other=>intersects(rect,other)))continue;
+    labels.push(rect);labelStyle=`left:${rect.left}px;top:${rect.top}px;width:${labelWidth}px;height:${labelHeight}px`;break;
+   }
+  }
+  return {...track,style:overlay(track.box,width,height,viewWidth,viewHeight),labelStyle,labelText:text};
+ });
+}
+export interface LiveProgress {phase:'camera'|'uploading'|'processing'|'result';received:number;sent:number;accepted:number;returned:number;detected:number;width:number;height:number;revision:string;}
+export function liveProgressText(progress:LiveProgress){
+ if(!progress.sent)return '尚未发送画面';
+ if(!progress.accepted&&!progress.returned)return '正在发送画面';
+ return '云端已收 '+Math.max(progress.accepted,progress.returned)+' 帧 · 已返回 '+progress.returned+' 帧'+(progress.returned?' · '+progress.detected+' 个目标':' · 等待检测');
 }
 
 function readTrack(raw:any):LiveTrack {
@@ -112,9 +133,12 @@ export class LiveVision {
   private stopped=false;
   private ready=false;
   private revision='';
+  private progress:LiveProgress={phase:'camera',received:0,sent:0,accepted:0,returned:0,detected:0,width:0,height:0,revision:''};
+  diagnostics(){return {...this.progress};}
+  private report(phase:LiveProgress['phase']){this.progress.phase=phase;this.progress.revision=this.revision;this.progressChanged(this.diagnostics());}
   constructor(private camera:WechatMiniprogram.CameraContext,private canvas:WechatMiniprogram.Canvas,
     private mode:()=>string,private status:(message:string,keepLastFrame?:boolean)=>void,private result:(frame:LiveFrame,refresh?:boolean)=>void,
-    private failed:(message:string)=>void,private externallyFed=false) {}
+    private failed:(message:string)=>void,private externallyFed=false,private progressChanged:(progress:LiveProgress)=>void=()=>{}) {}
 
   async start(){
     try {
@@ -158,7 +182,7 @@ export class LiveVision {
         const msg=JSON.parse(event.data);
         if(sessions+'/'+msg.session_id!==this.path)return;
         if(msg.type==='vision.session.started'){
-          this.clearFrame();this.ready=true;this.revision=msg.details?.model_revision||'';
+          this.clearFrame();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
           this.status(msg.details?.latitude==null?'正在寻找鸟类 · 未提供定位，候选范围较广':'正在寻找鸟类');
           this.timeout=setTimeout(()=>this.fail('未收到相机画面，可拍照后分析。'),12000);
           if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));const listener=this.listener;nativeEffect(fail=>listener.start({success:()=>{},fail}),'live-frame-start',()=>this.fail('无法读取相机帧，可拍照后分析。'));}
@@ -167,10 +191,10 @@ export class LiveVision {
           const pending=this.pending;this.clearFrame();
           if(msg.type==='vision.frame.dropped'){this.status('已跳过过期帧，等待新画面',true);return;}
           if(msg.type==='vision.frame.error'){this.fail('云端处理此帧失败，可重新开启。');return;}
-          if(msg.type!=='vision.frame.result'||!Array.isArray(msg.tracks)||msg.tracks.length>1000||!(msg.image_width>0&&msg.image_height>0))throw new Error();
+          if(msg.type!=='vision.frame.result'||!Array.isArray(msg.tracks)||msg.tracks.length>1000||![msg.image_width,msg.image_height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384))throw new Error();
           this.retries=0;
           const context=msg.observation_context;
-          const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);
+          const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.report('result');
           const frame={...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
             context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}};
           if(this.reviews)this.reviews.receive(frame);else this.result(frame);
@@ -182,7 +206,10 @@ export class LiveVision {
   photoFeedback(maxAge:number){return this.reviews?.photoFeedback(maxAge);}
   pendingPhotoReview(){return this.reviews?.pendingPhotoReview();}
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
-    if(this.stopped||!this.ready||this.pending||this.upload||Date.now()<this.next||!this.connection)return;
+    if(this.stopped||!this.ready||!this.connection)return;
+    this.progress.received++;
+    if(!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<2||frame.height<2||frame.width*frame.height>8*1024*1024||frame.data.byteLength!==frame.width*frame.height*4){this.fail('相机画面数据不完整，请重启取景或拍原图识别。');return;}
+    if(this.pending||this.upload||Date.now()<this.next)return;
     if(!this.sampling.allow(Date.now(),this.mode(),this.interval,frame.data))return;
     this.next=Date.now()+Math.max(this.interval,250);
     if(this.timeout)clearTimeout(this.timeout);
@@ -195,12 +222,13 @@ export class LiveVision {
       if(!/^data:image\/(jpeg|png);base64,/.test(data))throw new Error();
       const image=wx.base64ToArrayBuffer(data.slice(data.indexOf(',')+1));
       const id='frame-'+(++this.sequence),capturedAt=new Date().toISOString();
-      this.pending={id,capturedAt,image};
+      this.pending={id,capturedAt,image};this.progress.width=frame.width;this.progress.height=frame.height;this.progress.sent++;this.report('uploading');
       this.timeout=setTimeout(()=>this.fail('等待识别结果超时，请重新开启。'),45000);
       this.upload=sendImage(this.connection,this.path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
         this.upload=undefined;
         if(this.stopped)return;
         if(res.statusCode===202){
+          this.progress.accepted++;if(this.pending?.id===id)this.report('processing');
           this.next=Math.max(this.next,Date.now()+this.interval+80);
         }else if(res.statusCode===429){
           const error=recognitionFailure(res);

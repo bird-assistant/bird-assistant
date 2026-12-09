@@ -1,3 +1,7 @@
+# 0.4.98 核心验证
+
+请查团队根目录 `docs/client-delivery-0.4.98-20261209.md`、`docs/VERIFICATION-0.4.98.json` 及视觉证据。字体/识别/AI优先；R1011、R978/R979及真实线上供应商仍开放。本轮不要求用户本机测试。
+
 > **0.4.97当前验证：**私有1,813／团队1,815项客户端测试通过，WCC/WCSC81/93与73/85。[当前验证](../docs/VERIFICATION-0.4.97.json)／[实际源码与参考](../docs/design/recovery-0.4.97/README.md)。下方旧计数保留为历史。真机、真实业务／模型启用仍待验；不表示已请求本地测试。最终提交CI以根docs发布回执为准。
 
 独立目录恢复检查：安装项目依赖后运行`node scripts/check-forum-directory-recovery.mjs`，另需Python、FFmpeg与ffprobe。脚本编译当前服务，运行三个全新进程，并独立核验哈希与媒体解码；使用受控适配器，不代表真机或外部送达验收。原运行／检查命令保留如下。

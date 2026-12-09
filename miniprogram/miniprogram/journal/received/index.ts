@@ -55,13 +55,13 @@ Page({...remoteReaderMethods,
   catch(error){if(this._active&&generation===this._generation)this.setData({error:error instanceof Error?error.message:'手帐暂未打开，原文件仍保留。'});}
   finally{if(!this._unloaded&&generation===this._generation)this.setData({busy:false,status:''});}
  },
- project(measure=true){
+ project(measure=true,loadFonts=true){
   const d=this._document;if(!d||this.data.view!=='read')return;if(!this._pages.length)this._pages=journalPages(d);
-  const current=Math.max(0,Math.min(this.data.current,this._pages.length-1)),page=this._pages[current],height=readingPageHeight(this.data.stageWidth,this.data.stageHeight,d),selected=readingDocument(d,page),preview=journalThumbnail(selected,height);
-  const items=this._pages.map((p,i)=>({id:p.id,preview:Math.abs(i-current)<=1?(i===current?preview:journalThumbnail(readingDocument(d,p),height)):null}));
+  const current=Math.max(0,Math.min(this.data.current,this._pages.length-1)),page=this._pages[current],height=readingPageHeight(this.data.stageWidth,this.data.stageHeight,d),selected=readingDocument(d,page),preview=journalThumbnail(selected,height,this);
+  const items=this._pages.map((p,i)=>({id:p.id,preview:Math.abs(i-current)<=1?(i===current?preview:journalThumbnail(readingDocument(d,p),height,this)):null}));
   const zoomHeight=Math.max(height,Math.max(40,this.data.stageWidth-24)*d.height/d.width)*1.8;
-  this.setData({mediaBook:d,mediaPageId:page.id,mediaCount:bookTracks(d).length,preview,items,current,isCover:d.version===1||page.id===d.coverPageId,bookMarked:this.data.bookmarkIds.includes(page.id),zoomPreview:this.data.zoomed?journalThumbnail(selected,zoomHeight):null});
-  if(measure)this.measureStage();const generation=++this._fontGeneration;void prepareJournalFonts(selected,'webview',this).then(ok=>{if(this._active&&generation===this._fontGeneration){this.setData({fontError:ok?'':'部分字体未载入，正以本机可用字体阅读。'});this.measureStage();}});
+  this.setData({mediaBook:d,mediaPageId:page.id,mediaCount:bookTracks(d).length,preview,items,current,isCover:d.version===1||page.id===d.coverPageId,bookMarked:this.data.bookmarkIds.includes(page.id),zoomPreview:this.data.zoomed?journalThumbnail(selected,zoomHeight,this):null});
+  if(measure)this.measureStage();if(loadFonts){const generation=++this._fontGeneration;void Promise.all(this._pages.filter((_p,i)=>Math.abs(i-current)<=1).map(p=>prepareJournalFonts(readingDocument(d,p),'webview',this))).then(results=>{if(this._active&&generation===this._fontGeneration){const ok=results.every(Boolean);this.setData({fontError:ok?'':'部分字体未载入，正以本机可用字体阅读。'});this.project(true,false);}});}
  },
  measureStage(){
   if(!this._active||this._measuring||typeof wx.createSelectorQuery!=='function'||typeof wx.nextTick!=='function')return;this._measuring=true;const generation=this._generation;

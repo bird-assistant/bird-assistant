@@ -1,0 +1,385 @@
+{
+  "scope": "Actual glyph bytes and current/previous compiled Canvas code, controlled partial readiness. Browser renderers, not native or a full remote font download test.",
+  "reports": [
+    {
+      "variant": "private",
+      "engine": "chromium",
+      "currentSha256": "8fe29dd93102d47406f20d97802d60e6fae33e3925c0bc07287fd87358ea90c9",
+      "beforeSha256": "8848ca5c0a3dd79fc1b454ba14d463fb3f508863548abd50821c4dbbf96646cb",
+      "hashes": [
+        "b158389d6f5a1e54037f6f081f20da620557ac0d46f493d7ba269bd9fdaebd8b",
+        "209925f682823677b0267ff46810426080a7d4b0ef87ee971ca1031bceeb1f76",
+        "69f10175393cbad7d9e1337403c7eca5080954b8f20680ff6cbad27bdfb53210"
+      ],
+      "rows": [
+        {
+          "name": "0.4.97 · Partial font stack (retained source)",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px YujiBrushS0, YujiBrushS1, YujiBrushS2, YujiBrushS3, YujiBrushS4, YujiBrushS5, YujiBrushS6, YujiBrushS7, KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Uniform loading fallback",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Complete selected font",
+          "ready": true,
+          "calls": [
+            {
+              "text": "黑",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "天",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "鹅",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "把",
+              "font": "36px YujiBrushS2, serif"
+            },
+            {
+              "text": "每",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "一",
+              "font": "36px YujiBrushS0, serif"
+            },
+            {
+              "text": "次",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "发",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "现",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "，",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "留",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "在",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "纸",
+              "font": "36px YujiBrushS5, serif"
+            },
+            {
+              "text": "上。",
+              "font": "36px YujiBrushS0, serif"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "private",
+      "engine": "webkit",
+      "currentSha256": "8fe29dd93102d47406f20d97802d60e6fae33e3925c0bc07287fd87358ea90c9",
+      "beforeSha256": "8848ca5c0a3dd79fc1b454ba14d463fb3f508863548abd50821c4dbbf96646cb",
+      "hashes": [
+        "0b36fc47c62560481c692bbff899240a3959befec4d80691e1c48c9f1ec46dea",
+        "163ba1c1fca0798cb47ce9dfd8b7f91853bf2ad9d51aa1f44376daa3c4918f50",
+        "54aa5d5543f0597b70ff755882a5b98d3d2b2e31e4270d765342cde55111558f"
+      ],
+      "rows": [
+        {
+          "name": "0.4.97 · Partial font stack (retained source)",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px YujiBrushS0, YujiBrushS1, YujiBrushS2, YujiBrushS3, YujiBrushS4, YujiBrushS5, YujiBrushS6, YujiBrushS7, KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Uniform loading fallback",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Complete selected font",
+          "ready": true,
+          "calls": [
+            {
+              "text": "黑",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "天",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "鹅",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "把",
+              "font": "36px YujiBrushS2, serif"
+            },
+            {
+              "text": "每",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "一",
+              "font": "36px YujiBrushS0, serif"
+            },
+            {
+              "text": "次",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "发",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "现",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "，",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "留",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "在",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "纸",
+              "font": "36px YujiBrushS5, serif"
+            },
+            {
+              "text": "上。",
+              "font": "36px YujiBrushS0, serif"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "team",
+      "engine": "chromium",
+      "currentSha256": "d2a76a4d091346fa922ec7faeb4e8696cf6c848ede6310540395179723686b3c",
+      "beforeSha256": "c8faecf6159ebe1a990659c33647463857c5d49f356d5cda6495d3fa2faef291",
+      "hashes": [
+        "b158389d6f5a1e54037f6f081f20da620557ac0d46f493d7ba269bd9fdaebd8b",
+        "209925f682823677b0267ff46810426080a7d4b0ef87ee971ca1031bceeb1f76",
+        "69f10175393cbad7d9e1337403c7eca5080954b8f20680ff6cbad27bdfb53210"
+      ],
+      "rows": [
+        {
+          "name": "0.4.97 · Partial font stack (retained source)",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px YujiBrushS0, YujiBrushS1, YujiBrushS2, YujiBrushS3, YujiBrushS4, YujiBrushS5, YujiBrushS6, YujiBrushS7, KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Uniform loading fallback",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Complete selected font",
+          "ready": true,
+          "calls": [
+            {
+              "text": "黑",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "天",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "鹅",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "把",
+              "font": "36px YujiBrushS2, serif"
+            },
+            {
+              "text": "每",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "一",
+              "font": "36px YujiBrushS0, serif"
+            },
+            {
+              "text": "次",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "发",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "现",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "，",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "留",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "在",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "纸",
+              "font": "36px YujiBrushS5, serif"
+            },
+            {
+              "text": "上。",
+              "font": "36px YujiBrushS0, serif"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "team",
+      "engine": "webkit",
+      "currentSha256": "d2a76a4d091346fa922ec7faeb4e8696cf6c848ede6310540395179723686b3c",
+      "beforeSha256": "c8faecf6159ebe1a990659c33647463857c5d49f356d5cda6495d3fa2faef291",
+      "hashes": [
+        "0b36fc47c62560481c692bbff899240a3959befec4d80691e1c48c9f1ec46dea",
+        "163ba1c1fca0798cb47ce9dfd8b7f91853bf2ad9d51aa1f44376daa3c4918f50",
+        "54aa5d5543f0597b70ff755882a5b98d3d2b2e31e4270d765342cde55111558f"
+      ],
+      "rows": [
+        {
+          "name": "0.4.97 · Partial font stack (retained source)",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px YujiBrushS0, YujiBrushS1, YujiBrushS2, YujiBrushS3, YujiBrushS4, YujiBrushS5, YujiBrushS6, YujiBrushS7, KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Uniform loading fallback",
+          "ready": false,
+          "calls": [
+            {
+              "text": "黑天鹅把每一次发现，留在纸上。",
+              "font": "36px KaiTi, STKaiti, serif"
+            }
+          ]
+        },
+        {
+          "name": "0.4.98 · Complete selected font",
+          "ready": true,
+          "calls": [
+            {
+              "text": "黑",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "天",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "鹅",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "把",
+              "font": "36px YujiBrushS2, serif"
+            },
+            {
+              "text": "每",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "一",
+              "font": "36px YujiBrushS0, serif"
+            },
+            {
+              "text": "次",
+              "font": "36px YujiBrushS3, serif"
+            },
+            {
+              "text": "发",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "现",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "，",
+              "font": "36px YujiBrushS7, serif"
+            },
+            {
+              "text": "留",
+              "font": "36px YujiBrushS4, serif"
+            },
+            {
+              "text": "在",
+              "font": "36px YujiBrushS1, serif"
+            },
+            {
+              "text": "纸",
+              "font": "36px YujiBrushS5, serif"
+            },
+            {
+              "text": "上。",
+              "font": "36px YujiBrushS0, serif"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

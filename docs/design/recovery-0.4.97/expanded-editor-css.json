@@ -1,0 +1,847 @@
+{
+  "basis": "Complete expanded editor CSS after normalizing only decoded-font file locations; no style property or selector normalization. Baseline before deliberate target corrections.",
+  "cases": 105,
+  "exact": 105,
+  "results": [
+    {
+      "variant": "team",
+      "file": "assistBefore-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextPressed-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localBusy-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalBilingual-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextDeselected-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorMediaHome-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextNoChange-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localStory-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistGoal-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistSend-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorFocus-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorAudio-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "journalCreateDates-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localSelected-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalPressed-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutOverview-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localSquare-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalSend-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localIssues-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistNoChange-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutUnavailable-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localStale-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorPages-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistError-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalOldService-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistLong-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistStale-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalConcise-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorPalette-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextBusy-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutBusy-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutSquare-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextStale-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistWriting-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistScope-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistBusy-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextSources-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localStart-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextSendExpanded-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "localWide-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextSend-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorLayers-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "syncEditorEntry-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextScope-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextOldService-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorPhotoMetadata-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutWide-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextReferences-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorPaletteGreen-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalBudgetError-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalPicker-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextKeyboard-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalKeyboard-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorInk-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextBefore-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistTextReview-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutStory-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistContext-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutSelected-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorPaletteBlack-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistKeyboard-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutBefore-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextExcerpt-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistPressed-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistOlderService-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistFontError-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistAfter-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistReview-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "goalReview-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutStale-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutPressed-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorVideo-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "layoutNoPhotos-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistPage-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistStart-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextReview-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "assistMedia-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "contextError-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorTemplates-anchor-phone-365x814.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f",
+      "afterSHA256": "63b72a0574c7a9c3f724e1f33702c79a31556b369f51d03867e64d3685d7863f"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-android-360x780.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "d4ec89b4aff6eba5da329aeb48169fe7e48f40043e273176f22d821da3f68b2f",
+      "afterSHA256": "d4ec89b4aff6eba5da329aeb48169fe7e48f40043e273176f22d821da3f68b2f"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-short-375x540.html",
+      "cssBytes": 277403,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "303b098641baaf345a7d21a49a2411735a2c17066f95c9c259b5d3ca50bedd91",
+      "afterSHA256": "303b098641baaf345a7d21a49a2411735a2c17066f95c9c259b5d3ca50bedd91"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-desktop-1024x768.html",
+      "cssBytes": 277410,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "a02b2a8f53ebd5290bab52c27cbb85ebf91aae002ad0aa977d356a36d40ee6fd",
+      "afterSHA256": "a02b2a8f53ebd5290bab52c27cbb85ebf91aae002ad0aa977d356a36d40ee6fd"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-large-notch-430x932.html",
+      "cssBytes": 277437,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "a7e7c6f016bb0911118f2560e5e6d541e57b07d6f11b3d1861a5d139209318ae",
+      "afterSHA256": "a7e7c6f016bb0911118f2560e5e6d541e57b07d6f11b3d1861a5d139209318ae"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-small-320x568.html",
+      "cssBytes": 277406,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "4e02404686989aaef013d180fb842f235f40f55f7f782f33bb1a4561f017c5ab",
+      "afterSHA256": "4e02404686989aaef013d180fb842f235f40f55f7f782f33bb1a4561f017c5ab"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-tablet-split-600x1024.html",
+      "cssBytes": 277438,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "377aa8dc0e73a303beccd9a39046bd4b7e06a6a1f72a831c748e40159c939e89",
+      "afterSHA256": "377aa8dc0e73a303beccd9a39046bd4b7e06a6a1f72a831c748e40159c939e89"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-offset-window-390x600.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "0754dd8d5ea6d5122418f61899b93635fa443a1ebbdb14ccaf35580185a29da2",
+      "afterSHA256": "0754dd8d5ea6d5122418f61899b93635fa443a1ebbdb14ccaf35580185a29da2"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-notch-390x844.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "16744f511c6f51762a49cfc4abc47cd8b09c0c7f64e73fcd16955a8e88c852f8",
+      "afterSHA256": "16744f511c6f51762a49cfc4abc47cd8b09c0c7f64e73fcd16955a8e88c852f8"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-landscape-844x390.html",
+      "cssBytes": 277438,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "f43df8ac3243980f3f51c7a2ea066691581c53e57393383f4e7925903691639a",
+      "afterSHA256": "f43df8ac3243980f3f51c7a2ea066691581c53e57393383f4e7925903691639a"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-android-360x780.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "d4ec89b4aff6eba5da329aeb48169fe7e48f40043e273176f22d821da3f68b2f",
+      "afterSHA256": "d4ec89b4aff6eba5da329aeb48169fe7e48f40043e273176f22d821da3f68b2f"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-short-375x540.html",
+      "cssBytes": 277403,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "303b098641baaf345a7d21a49a2411735a2c17066f95c9c259b5d3ca50bedd91",
+      "afterSHA256": "303b098641baaf345a7d21a49a2411735a2c17066f95c9c259b5d3ca50bedd91"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-large-notch-430x932.html",
+      "cssBytes": 277437,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "a7e7c6f016bb0911118f2560e5e6d541e57b07d6f11b3d1861a5d139209318ae",
+      "afterSHA256": "a7e7c6f016bb0911118f2560e5e6d541e57b07d6f11b3d1861a5d139209318ae"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-home-375x667.html",
+      "cssBytes": 277403,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "47747c92d3ad6b22455beae837db401b53918e5e5db4c48d0b15773538fe42f7",
+      "afterSHA256": "47747c92d3ad6b22455beae837db401b53918e5e5db4c48d0b15773538fe42f7"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-wide-phone-440x707.html",
+      "cssBytes": 277437,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "89d34543be133c94aaad95729d713cd84ad7ed37786d138f171d7e689f4a3936",
+      "afterSHA256": "89d34543be133c94aaad95729d713cd84ad7ed37786d138f171d7e689f4a3936"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-tablet-744x1133.html",
+      "cssBytes": 277440,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "d22190d0774a8c128151a29de2c08602e406f0a13034b08e7e16e7e1dfdc289c",
+      "afterSHA256": "d22190d0774a8c128151a29de2c08602e406f0a13034b08e7e16e7e1dfdc289c"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-two-pane-860x720.html",
+      "cssBytes": 277407,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "f16d6c42272a97f7cd138b9f2755d67a37f934e6224641f2382d1648c761a1e0",
+      "afterSHA256": "f16d6c42272a97f7cd138b9f2755d67a37f934e6224641f2382d1648c761a1e0"
+    },
+    {
+      "variant": "team",
+      "file": "editorCrop-phone-mini-notch-375x812.html",
+      "cssBytes": 277433,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "dff7f09fb38c9b08329de81217c9cb229c6a18e6436a43f18097b57bc75f19a5",
+      "afterSHA256": "dff7f09fb38c9b08329de81217c9cb229c6a18e6436a43f18097b57bc75f19a5"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-home-375x667.html",
+      "cssBytes": 277403,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "47747c92d3ad6b22455beae837db401b53918e5e5db4c48d0b15773538fe42f7",
+      "afterSHA256": "47747c92d3ad6b22455beae837db401b53918e5e5db4c48d0b15773538fe42f7"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-mini-notch-375x812.html",
+      "cssBytes": 277433,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "dff7f09fb38c9b08329de81217c9cb229c6a18e6436a43f18097b57bc75f19a5",
+      "afterSHA256": "dff7f09fb38c9b08329de81217c9cb229c6a18e6436a43f18097b57bc75f19a5"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-notch-390x844.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "16744f511c6f51762a49cfc4abc47cd8b09c0c7f64e73fcd16955a8e88c852f8",
+      "afterSHA256": "16744f511c6f51762a49cfc4abc47cd8b09c0c7f64e73fcd16955a8e88c852f8"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-small-320x568.html",
+      "cssBytes": 277406,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "4e02404686989aaef013d180fb842f235f40f55f7f782f33bb1a4561f017c5ab",
+      "afterSHA256": "4e02404686989aaef013d180fb842f235f40f55f7f782f33bb1a4561f017c5ab"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-fold-cover-327x327.html",
+      "cssBytes": 277407,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "bf0b41faf45b7c3bb22501379b93eeff9f6b423d11fd87bd1d706f4560b7653b",
+      "afterSHA256": "bf0b41faf45b7c3bb22501379b93eeff9f6b423d11fd87bd1d706f4560b7653b"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-phone-landscape-844x390.html",
+      "cssBytes": 277438,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "f43df8ac3243980f3f51c7a2ea066691581c53e57393383f4e7925903691639a",
+      "afterSHA256": "f43df8ac3243980f3f51c7a2ea066691581c53e57393383f4e7925903691639a"
+    },
+    {
+      "variant": "team",
+      "file": "editorFonts-offset-window-390x600.html",
+      "cssBytes": 277436,
+      "allExpandedCSSExactAfterFontPathNormalization": true,
+      "beforeSHA256": "0754dd8d5ea6d5122418f61899b93635fa443a1ebbdb14ccaf35580185a29da2",
+      "afterSHA256": "0754dd8d5ea6d5122418f61899b93635fa443a1ebbdb14ccaf35580185a29da2"
+    }
+  ]
+}

@@ -1,5 +1,11 @@
-# 羽迹小程序 —0.4.95源码检查点
+# 0.4.98 客户端核心稳定核验
 
-新增相遇管理目录／未列出报告恢复、完整旧目录字节保留与中断继续；原件与报告不移动。手帐文件管理按行展开并延续原植物手帐风格。
+源代码修订；合并、部署、真机和真实供应商验收分别管理。已保留小目标漏检、额外检测及超小折叠窗口问题。 [当前交接](../docs/core-readiness-0.4.98.md).
 
-[交接](docs/NEXT-STEPS.md) · [实际源码图集](docs/design/recovery-0.4.95/README.md) · [验证](docs/VERIFICATION-0.4.95.json) · [精确源码／CI／新PR](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.95.json)。PR58／0.4.94已合并，本轮使用新审阅分支。其余功能、全应用审美、真机与真实提供方／托管仍待验；未自动部署、Upload或请求本地测试。
+# 羽迹客户端 0.4.97
+
+素材管理目录恢复、手帐搜索／删页热区和包体余量检查点；保留整本H5、可编辑原稿同步、媒体、相遇、Finder与五Tab。账号／目录保护、旧目录字节归档与中断继续已实现；不等同真机、真实模型、托管部署或送达验收。
+
+[当前交接](../docs/DEV-STATE.md) · [源码／参考图](../docs/design/recovery-0.4.97/README.md) · [验证](../docs/VERIFICATION-0.4.97.json) · [精确发布／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.97.json)。保留本地AppID／私有配置、原件和字体变体。未请求本地测试，未自动合并或Upload。
+
+[安装、运行与检查命令](TESTING.md)。

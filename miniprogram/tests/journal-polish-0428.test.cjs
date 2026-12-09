@@ -37,7 +37,7 @@ test('font, ink, alignment and opacity survive an undoable edit and appear in th
  assert.equal(p.data.selected.font,'brush');assert.equal(p.data.selected.textAlign,'center');assert.equal(p.data.selected.bold,true);assert.equal(p.data.selected.opacity,.6);assert.ok(model.validJournal(p.data.doc));
  const preview=journalThumbnail(p.data.doc).elements.find(e=>e.id===id);assert.match(preview.style,/opacity:0.6/);assert.match(preview.rows[0].style,/text-align:center/);
  const painted=[],ctx={save(){},restore(){},translate(){},rotate(){},fillRect(){},fillText(text,x,y){painted.push({text,x,y,font:this.font,align:this.textAlign,alpha:this.globalAlpha,color:this.fillStyle});}};
- await renderJournal({getContext:()=>ctx},p.data.doc);const line=painted.find(e=>e.text==='Appearance');assert.ok(line.font.includes(appearance.journalFontFamily('brush')));assert.equal(line.align,'center');assert.equal(line.x,0);assert.equal(line.alpha,.6);assert.equal(line.color,'#a45c45');
+ await renderJournal({getContext:()=>ctx},p.data.doc);const line=painted.find(e=>e.text==='Appearance');assert.ok(line.font.includes(appearance.journalFallbackFamily('brush')));assert.equal(line.align,'center');assert.equal(line.x,0);assert.equal(line.alpha,.6);assert.equal(line.color,'#a45c45');
  p.undo();assert.equal(!!p.data.selected.bold,false);p.redo();assert.equal(p.data.selected.bold,true);
 });
 test('duplicating an element retains its original and changes document history once',t=>{

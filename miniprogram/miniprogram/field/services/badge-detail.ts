@@ -1,4 +1,4 @@
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {getCanvas,exportCanvas,loadCanvasImage} from '../../services/canvas';
 import {beijingDateTime} from '../../services/observation-context';
 import {queueTextForward} from '../../services/note-sharing';
@@ -23,7 +23,7 @@ export const badgeDetailData={badgeDetail:null as BadgeDetail|null,badgeClosing:
 export const badgeDetailMethods={
  holdBadge(){},
  _badgeClose:null as ReturnType<typeof setTimeout>|null,_badgeWork:0,
- openBadge(this:Host,event:WechatMiniprogram.TouchEvent){if(this.data.screen!=='growth'||this.data.busy)return;const detail=badgeDetail(this.data.record,String(event.currentTarget.dataset.name),this.data.badgeArt);if(!detail)return;if(this._badgeClose!==null)clearTimeout(this._badgeClose);const w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight)),height=Math.max(120,layout(true).height-safe-24);this.setData({badgeDetail:detail,badgeClosing:false,badgeNotice:'',badgePanelHeight:height,badgeBodyHeight:Math.max(60,height-(w.windowHeight<480?78:90))});},
+ openBadge(this:Host,event:WechatMiniprogram.TouchEvent){if(this.data.screen!=='growth'||this.data.busy)return;const detail=badgeDetail(this.data.record,String(event.currentTarget.dataset.name),this.data.badgeArt);if(!detail)return;if(this._badgeClose!==null)clearTimeout(this._badgeClose);const w=wx.getWindowInfo(),safe=windowSafeInsets(w).bottom,height=Math.max(120,layout(true).height-safe-24);this.setData({badgeDetail:detail,badgeClosing:false,badgeNotice:'',badgePanelHeight:height,badgeBodyHeight:Math.max(60,height-(w.windowHeight<480?78:90))});},
  closeBadge(this:Host){if(this.data.badgeSharing)return;this.setData({badgeClosing:true});if(this._badgeClose!==null)clearTimeout(this._badgeClose);this._badgeClose=setTimeout(()=>this.closeBadgeNow(),140);},
  closeBadgeNow(this:Host){if(this._badgeClose!==null)clearTimeout(this._badgeClose);this._badgeClose=null;this._badgeWork++;this.setData({badgeDetail:null,badgeClosing:false,badgeSharing:false,badgeNotice:''});},
  refreshBadgeDetail(this:Host){if(this.data.badgeDetail)this.setData({badgeDetail:badgeDetail(this.data.record,this.data.badgeDetail.name,this.data.badgeArt)});},

@@ -1,3 +1,4 @@
+import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {layout} from '../../services/layout';
 import {sessionRevision} from '../../services/community';
@@ -6,15 +7,16 @@ import {navigate} from '../../services/navigation';
 import {nativeEffect} from '../../services/native-deadline';
 import {WebBook,validWebBookId,webBook,webCode,sameWebBook,pairWebBook,endWebSessions,publishWebBook,webLabels} from '../services/web-reading';
 Page({
+ ...keyboardLayoutMethods,
  data:{...themeData(),height:640,keyboard:0,compact:false,state:null as WebBook|null,code:'',busy:false,loading:false,error:'',notice:'',publicLabel:'',canStop:false,canSubmit:false},
  _id:'',_active:false,_run:0,_revision:0,
  onLoad(options:Record<string,string|undefined>){this._id=String(options.book||'').slice(0,80);this.resize();},
- onShow(){this._active=true;this._revision=sessionRevision();bindTheme(this,true);this.setData({state:null,code:'',notice:'',keyboard:0});this.resize();void this.load();},
- onHide(){this._active=false;this._run++;this.setData({state:null,code:'',busy:false,loading:false,keyboard:0,error:'',notice:''});},
+ onShow(){this.resize();this._active=true;this._revision=sessionRevision();bindTheme(this,true);this.setData({state:null,code:'',notice:'',keyboard:0});this.resize();void this.load();},
+ onHide(){this.viewportReset();this._active=false;this._run++;this.setData({state:null,code:'',busy:false,loading:false,keyboard:0,error:'',notice:''});},
  onUnload(){this._active=false;this._run++;unbindTheme(this);},onResize(){this.resize();},
- resize(){const box=layout(true),info=wx.getWindowInfo(),safe=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight));this.setData({height:Math.max(0,box.height-safe-this.data.keyboard),compact:box.width<350});},
+ resize(){this.setData({height:keyboardBodyHeight(this,this.data.keyboard),compact:layout(true).width<350});},
  keyboard(event:WechatMiniprogram.CustomEvent<{height:number}>){const h=Number(event.detail.height);this.setData({keyboard:Number.isFinite(h)?Math.max(0,Math.min(h,500)):0});this.resize();},
- blur(){this.setData({keyboard:0});this.resize();},
+ blur(){this.viewportBlur();this.setData({keyboard:0});this.resize();},
  input(event:WechatMiniprogram.CustomEvent<{value:string}>){if(!this.data.busy)this.setData({code:String(event.detail.value||'').slice(0,12),error:''});},
  current(run:number,revision:number){return this._active&&run===this._run&&revision===sessionRevision();},
  project(state:WebBook){this.setData({state,...webLabels(state)});},

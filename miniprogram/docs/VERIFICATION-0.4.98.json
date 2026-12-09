@@ -1,0 +1,1327 @@
+{
+  "version": "0.4.98",
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "local": {
+    "privateTests": 1838,
+    "teamTests": 1840,
+    "newTestsPerVariant": 25,
+    "backend": {
+      "passed": 1033,
+      "skipped": 3,
+      "coveragePercent": 90.57,
+      "scope": "CPU/local, with installed detector dependencies; hosted/provider/native acceptance is separate"
+    },
+    "focusedBackend": 134,
+    "nativeCompilers": {
+      "private": {
+        "WCC": 81,
+        "WCSC": 93
+      },
+      "team": {
+        "WCC": 73,
+        "WCSC": 85
+      }
+    }
+  },
+  "visual": {
+    "basis": "Actual source projection, controlled candidate/readiness fixtures, licensed real photograph; Chromium156/WebKit26.5. No native camera acceptance.",
+    "profiles": {
+      "note": "Source-window scenarios, not native device acceptance. The anchor dimensions come from the existing Pura 80 Pro DevTools profile; Pura 70 Pro+ runtime metrics remain unmeasured. Insets, keyboard heights and split-window screen origins below are explicit stress assumptions. Physical display pixels are not used as logical window sizes.",
+      "reference": {
+        "deviceOfRecord": "HUAWEI Pura 70 Pro+",
+        "measuredRuntime": false,
+        "sourceAnchor": "anchor-phone",
+        "baseline": "365x814"
+      },
+      "profiles": [
+        {
+          "id": "anchor-phone",
+          "name": "Reference phone — existing Pura 80 Pro DevTools window",
+          "width": 365,
+          "height": 814,
+          "statusBarHeight": 24,
+          "safeBottom": 24,
+          "tier": "phone"
+        },
+        {
+          "id": "phone-small",
+          "name": "Small home-button phone window",
+          "width": 320,
+          "height": 568,
+          "statusBarHeight": 20,
+          "safeBottom": 0,
+          "tier": "phone"
+        },
+        {
+          "id": "phone-notch",
+          "name": "Regular notched phone window",
+          "width": 390,
+          "height": 844,
+          "statusBarHeight": 47,
+          "safeBottom": 34,
+          "tier": "phone"
+        },
+        {
+          "id": "phone-large-notch",
+          "name": "Large notched phone window",
+          "width": 430,
+          "height": 932,
+          "statusBarHeight": 59,
+          "safeBottom": 34,
+          "tier": "phone"
+        },
+        {
+          "id": "phone-landscape",
+          "name": "Landscape with side-cutout stress",
+          "width": 844,
+          "height": 390,
+          "statusBarHeight": 0,
+          "safeBottom": 21,
+          "safeLeft": 44,
+          "safeRight": 44,
+          "tier": "phone"
+        },
+        {
+          "id": "fold-cover",
+          "name": "Square cover-window boundary",
+          "width": 327,
+          "height": 327,
+          "statusBarHeight": 24,
+          "safeBottom": 0,
+          "tier": "extended"
+        },
+        {
+          "id": "tablet",
+          "name": "Tablet portrait window",
+          "width": 744,
+          "height": 1133,
+          "statusBarHeight": 24,
+          "safeBottom": 20,
+          "tier": "extended"
+        },
+        {
+          "id": "desktop",
+          "name": "Desktop window",
+          "width": 1024,
+          "height": 768,
+          "statusBarHeight": 0,
+          "safeBottom": 0,
+          "tier": "extended"
+        }
+      ]
+    },
+    "sourceExecutions": 1024,
+    "observations": 1984,
+    "pressChecks": 4064,
+    "audits": [
+      {
+        "variant": "private",
+        "theme": "light",
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "private",
+        "theme": "light",
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "private",
+        "theme": "dark",
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "private",
+        "theme": "dark",
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "team",
+        "theme": "light",
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "team",
+        "theme": "light",
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "team",
+        "theme": "dark",
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      {
+        "variant": "team",
+        "theme": "dark",
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 128,
+        "observations": 248,
+        "routes": [
+          "journal/editor/index",
+          "pages/identify/index",
+          "pages/journal/index",
+          "journal/reader/index"
+        ],
+        "small": 10,
+        "clipped": 0,
+        "overlap": 3,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 508,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      }
+    ],
+    "rawFlagGroups": 104,
+    "dispositions": {
+      "openR1011": "Tiny 327x327 fold-cover camera controls overlap in three states per theme/variant/engine. This is not accepted and is retained.",
+      "authoredContent": "Projected oblique side-deck cards and small authored reader photographs can have sub-44px regions; originals/geometry are retained, page zoom/navigation alternatives remain. Native touch acceptance stays R978."
+    },
+    "additionalHudRecheck": {
+      "executions": 256,
+      "observations": 368,
+      "pressChecks": 1344,
+      "audits": [
+        {
+          "variant": "private",
+          "theme": "light",
+          "engine": "chromium",
+          "engineVersion": "156.0.8078.129",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "private",
+          "theme": "light",
+          "engine": "webkit",
+          "engineVersion": "26.5",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "private",
+          "theme": "dark",
+          "engine": "chromium",
+          "engineVersion": "156.0.8078.129",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "private",
+          "theme": "dark",
+          "engine": "webkit",
+          "engineVersion": "26.5",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "team",
+          "theme": "light",
+          "engine": "chromium",
+          "engineVersion": "156.0.8078.129",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "team",
+          "theme": "light",
+          "engine": "webkit",
+          "engineVersion": "26.5",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "team",
+          "theme": "dark",
+          "engine": "chromium",
+          "engineVersion": "156.0.8078.129",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        },
+        {
+          "variant": "team",
+          "theme": "dark",
+          "engine": "webkit",
+          "engineVersion": "26.5",
+          "playwrightVersion": "1.62.1",
+          "sourceFiles": 32,
+          "observations": 46,
+          "routes": [
+            "pages/identify/index"
+          ],
+          "small": 0,
+          "clipped": 0,
+          "overlap": 2,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0,
+          "errors": 0,
+          "pressChecks": 168,
+          "noDeclaredFeedbackChange": 0,
+          "fontScale": 1
+        }
+      ],
+      "scope": "Final caption/contrast, control clipping and camera states; no native acceptance."
+    },
+    "galleryCapture": {
+      "initialChromiumAttempt": "Protocol capture failure retained in workspace log",
+      "focusedRetry": "Passed: twelve current-source WebKit26.5 captures, both variants; retained initial Chromium failure.",
+      "scope": "No product/source changes for retry"
+    }
+  },
+  "fonts": {
+    "browserNegativeControls": 4,
+    "scope": "Retained .97 compiled Canvas + .98 compiled Canvas and actual font bytes; controlled partial registration in Chromium/WebKit, both variants. Previous mixed output differs from the uniform fallback and complete selected font.",
+    "glyphAudit": "All five decoded faces: common screenshot phrase present, cmap ranges/checksums and unique internal aliases verified. Universal CJK coverage is not claimed."
+  },
+  "replay": {
+    "clientEncodes": 68,
+    "matchingPrivateTeamJPEGs": 34,
+    "liveApiFrames": 102,
+    "cases": 34,
+    "realDetector": "CPU YOLO11n, external weights sha256 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "species": "explicitly disabled",
+    "smallSubjectMisses": [
+      "distant-120-480",
+      "distant-120-720",
+      "distant-220-480",
+      "distant-220-720"
+    ],
+    "extraDetections": [
+      "magpie-480",
+      "mallard-480",
+      "mallard-720",
+      "mallard-rotated-720",
+      "magpie-blurred-720"
+    ],
+    "accuracyClaim": false,
+    "video": "Six timestamped frames from a 3-second controlled photo-pan MP4; not natural bird footage."
+  },
+  "preservation": {
+    "existingRuntimeAssetsUnchanged": {
+      "private": 246,
+      "team": 160
+    },
+    "packageAndLockChange": "Version only; other bytes equal intake after reversing .98 -> .97",
+    "fontVariants": "Private bundled and team remote loading retained",
+    "appIdOrPrivateConfigChanged": false,
+    "originalsChanged": false
+  },
+  "rawSourcePackages": {
+    "private": [
+      {
+        "name": "main",
+        "files": 381,
+        "sourceBytes": 2068611,
+        "largest": [
+          {
+            "path": "assets/covers/waterside.jpg",
+            "bytes": 75641
+          },
+          {
+            "path": "pages/identify/index.ts",
+            "bytes": 75603
+          },
+          {
+            "path": "pages/identify/index.wxss",
+            "bytes": 60760
+          },
+          {
+            "path": "pages/profile/index.wxss",
+            "bytes": 59202
+          },
+          {
+            "path": "components/field-map/index.ts",
+            "bytes": 50192
+          }
+        ]
+      },
+      {
+        "name": "field",
+        "files": 133,
+        "sourceBytes": 2024900,
+        "largest": [
+          {
+            "path": "field/services/guide-audio-catalog.ts",
+            "bytes": 182204
+          },
+          {
+            "path": "field/social/index.wxss",
+            "bytes": 82242
+          },
+          {
+            "path": "field/hub/index.wxss",
+            "bytes": 80338
+          },
+          {
+            "path": "field/social/index.ts",
+            "bytes": 68592
+          },
+          {
+            "path": "field/hub/index.ts",
+            "bytes": 65135
+          }
+        ]
+      },
+      {
+        "name": "typography",
+        "files": 23,
+        "sourceBytes": 1705826,
+        "largest": [
+          {
+            "path": "typography/assets/yujisong.part-14.br",
+            "bytes": 141092
+          },
+          {
+            "path": "typography/assets/yujisong.part-11.br",
+            "bytes": 135516
+          },
+          {
+            "path": "typography/assets/yujisong.part-09.br",
+            "bytes": 128468
+          },
+          {
+            "path": "typography/assets/yujisong.part-13.br",
+            "bytes": 125186
+          },
+          {
+            "path": "typography/assets/yujisong.part-07.br",
+            "bytes": 123694
+          }
+        ]
+      },
+      {
+        "name": "typography-hand",
+        "files": 15,
+        "sourceBytes": 1767061,
+        "largest": [
+          {
+            "path": "typography-hand/assets/yujihand.part-05.br",
+            "bytes": 251026
+          },
+          {
+            "path": "typography-hand/assets/yujihand.part-06.br",
+            "bytes": 249680
+          },
+          {
+            "path": "typography-hand/assets/yujihand.part-04.br",
+            "bytes": 246989
+          },
+          {
+            "path": "typography-hand/assets/yujihand.part-03.br",
+            "bytes": 236407
+          },
+          {
+            "path": "typography-hand/assets/yujihand.part-02.br",
+            "bytes": 223567
+          }
+        ]
+      },
+      {
+        "name": "typography-brush",
+        "files": 15,
+        "sourceBytes": 1950977,
+        "largest": [
+          {
+            "path": "typography-brush/assets/yujibrush.part-06.br",
+            "bytes": 275747
+          },
+          {
+            "path": "typography-brush/assets/yujibrush.part-05.br",
+            "bytes": 274153
+          },
+          {
+            "path": "typography-brush/assets/yujibrush.part-04.br",
+            "bytes": 272298
+          },
+          {
+            "path": "typography-brush/assets/yujibrush.part-03.br",
+            "bytes": 261779
+          },
+          {
+            "path": "typography-brush/assets/yujibrush.part-02.br",
+            "bytes": 250152
+          }
+        ]
+      },
+      {
+        "name": "journal",
+        "files": 138,
+        "sourceBytes": 947953,
+        "largest": [
+          {
+            "path": "journal/editor/base.wxss",
+            "bytes": 99483
+          },
+          {
+            "path": "journal/editor/index.ts",
+            "bytes": 97325
+          },
+          {
+            "path": "journal/editor/index.wxml",
+            "bytes": 82429
+          },
+          {
+            "path": "journal/assistant/index.wxml",
+            "bytes": 21812
+          },
+          {
+            "path": "journal/services/read-only-file.ts",
+            "bytes": 21097
+          }
+        ]
+      },
+      {
+        "name": "paper-art-a",
+        "files": 14,
+        "sourceBytes": 1233977,
+        "largest": [
+          {
+            "path": "paper-art-a/assets/fern-specimen-portrait.jpg",
+            "bytes": 207580
+          },
+          {
+            "path": "paper-art-a/assets/fern-specimen-landscape.jpg",
+            "bytes": 172619
+          },
+          {
+            "path": "paper-art-a/assets/pine-frost-portrait.jpg",
+            "bytes": 153313
+          },
+          {
+            "path": "paper-art-a/assets/pine-frost-landscape.jpg",
+            "bytes": 137315
+          },
+          {
+            "path": "paper-art-a/assets/fern-specimen-square.jpg",
+            "bytes": 133811
+          }
+        ]
+      },
+      {
+        "name": "paper-art-b",
+        "files": 17,
+        "sourceBytes": 1534258,
+        "largest": [
+          {
+            "path": "paper-art-b/assets/willow-linen-portrait.jpg",
+            "bytes": 185046
+          },
+          {
+            "path": "paper-art-b/assets/blossom-paper-portrait.jpg",
+            "bytes": 165372
+          },
+          {
+            "path": "paper-art-b/assets/willow-linen-landscape.jpg",
+            "bytes": 163752
+          },
+          {
+            "path": "paper-art-b/assets/lotus-fiber-portrait.jpg",
+            "bytes": 144836
+          },
+          {
+            "path": "paper-art-b/assets/blossom-paper-landscape.jpg",
+            "bytes": 136739
+          }
+        ]
+      },
+      {
+        "name": "paper-art-c",
+        "files": 14,
+        "sourceBytes": 1229046,
+        "largest": [
+          {
+            "path": "paper-art-c/assets/midnight-botanical-portrait.jpg",
+            "bytes": 179408
+          },
+          {
+            "path": "paper-art-c/assets/ginkgo-vellum-landscape.jpg",
+            "bytes": 164187
+          },
+          {
+            "path": "paper-art-c/assets/ginkgo-vellum-portrait.jpg",
+            "bytes": 157013
+          },
+          {
+            "path": "paper-art-c/assets/midnight-botanical-landscape.jpg",
+            "bytes": 141832
+          },
+          {
+            "path": "paper-art-c/assets/ginkgo-vellum-square.jpg",
+            "bytes": 138653
+          }
+        ]
+      },
+      {
+        "name": "typography-running",
+        "files": 15,
+        "sourceBytes": 1413952,
+        "largest": [
+          {
+            "path": "typography-running/assets/yujirunning.part-05.br",
+            "bytes": 200503
+          },
+          {
+            "path": "typography-running/assets/yujirunning.part-06.br",
+            "bytes": 194785
+          },
+          {
+            "path": "typography-running/assets/yujirunning.part-04.br",
+            "bytes": 192843
+          },
+          {
+            "path": "typography-running/assets/yujirunning.part-03.br",
+            "bytes": 189833
+          },
+          {
+            "path": "typography-running/assets/yujirunning.part-02.br",
+            "bytes": 180829
+          }
+        ]
+      },
+      {
+        "name": "typography-cursive",
+        "files": 15,
+        "sourceBytes": 1443166,
+        "largest": [
+          {
+            "path": "typography-cursive/assets/yujicursive.part-05.br",
+            "bytes": 201061
+          },
+          {
+            "path": "typography-cursive/assets/yujicursive.part-04.br",
+            "bytes": 198891
+          },
+          {
+            "path": "typography-cursive/assets/yujicursive.part-06.br",
+            "bytes": 193774
+          },
+          {
+            "path": "typography-cursive/assets/yujicursive.part-03.br",
+            "bytes": 189671
+          },
+          {
+            "path": "typography-cursive/assets/yujicursive.part-02.br",
+            "bytes": 182535
+          }
+        ]
+      },
+      {
+        "name": "calendar-art",
+        "files": 12,
+        "sourceBytes": 762681,
+        "largest": [
+          {
+            "path": "calendar-art/assets/hyde-park-autumn.jpg",
+            "bytes": 138816
+          },
+          {
+            "path": "calendar-art/assets/mandarin-water.jpg",
+            "bytes": 126456
+          },
+          {
+            "path": "calendar-art/assets/snowy-owl.jpg",
+            "bytes": 123204
+          },
+          {
+            "path": "calendar-art/assets/honghu-lotus.jpg",
+            "bytes": 121693
+          },
+          {
+            "path": "calendar-art/assets/common-kingfisher.jpg",
+            "bytes": 92583
+          }
+        ]
+      },
+      {
+        "name": "travel",
+        "files": 11,
+        "sourceBytes": 356281,
+        "largest": [
+          {
+            "path": "travel/assets/trip-dawn.jpg",
+            "bytes": 119682
+          },
+          {
+            "path": "travel/assets/trip-day.jpg",
+            "bytes": 69360
+          },
+          {
+            "path": "travel/assets/trip-dusk.jpg",
+            "bytes": 49869
+          },
+          {
+            "path": "travel/assets/trip-night.jpg",
+            "bytes": 35994
+          },
+          {
+            "path": "travel/trip/index.wxss",
+            "bytes": 28585
+          }
+        ]
+      },
+      {
+        "name": "encounter",
+        "files": 13,
+        "sourceBytes": 128194,
+        "largest": [
+          {
+            "path": "encounter/review/index.ts",
+            "bytes": 28075
+          },
+          {
+            "path": "encounter/services/directory-repair.ts",
+            "bytes": 19372
+          },
+          {
+            "path": "encounter/services/files.ts",
+            "bytes": 18932
+          },
+          {
+            "path": "encounter/review/index.wxml",
+            "bytes": 13288
+          },
+          {
+            "path": "encounter/services/evidence.ts",
+            "bytes": 12855
+          }
+        ]
+      },
+      {
+        "name": "personal",
+        "files": 8,
+        "sourceBytes": 124827,
+        "largest": [
+          {
+            "path": "personal/assets/companion-data.ts",
+            "bytes": 57290
+          },
+          {
+            "path": "personal/assets/kingfisher.png",
+            "bytes": 24283
+          },
+          {
+            "path": "personal/assets/longtail.png",
+            "bytes": 18563
+          },
+          {
+            "path": "personal/appearance/index.ts",
+            "bytes": 10799
+          },
+          {
+            "path": "personal/appearance/index.wxml",
+            "bytes": 7229
+          }
+        ]
+      },
+      {
+        "name": "portable",
+        "files": 9,
+        "sourceBytes": 63653,
+        "largest": [
+          {
+            "path": "portable/transfer/index.ts",
+            "bytes": 16064
+          },
+          {
+            "path": "portable/services/bundle.ts",
+            "bytes": 13624
+          },
+          {
+            "path": "portable/services/adapters.ts",
+            "bytes": 9372
+          },
+          {
+            "path": "portable/transfer/index.wxml",
+            "bytes": 7951
+          },
+          {
+            "path": "portable/services/model.ts",
+            "bytes": 7251
+          }
+        ]
+      },
+      {
+        "name": "maintenance",
+        "files": 5,
+        "sourceBytes": 37777,
+        "largest": [
+          {
+            "path": "maintenance/services/forum-directory-repair.ts",
+            "bytes": 18171
+          },
+          {
+            "path": "maintenance/forum/index.ts",
+            "bytes": 8036
+          },
+          {
+            "path": "maintenance/forum/index.wxml",
+            "bytes": 5825
+          },
+          {
+            "path": "maintenance/forum/index.wxss",
+            "bytes": 5612
+          },
+          {
+            "path": "maintenance/forum/index.json",
+            "bytes": 133
+          }
+        ]
+      }
+    ],
+    "team": [
+      {
+        "name": "main",
+        "files": 383,
+        "sourceBytes": 2079276,
+        "largest": [
+          {
+            "path": "assets/covers/waterside.jpg",
+            "bytes": 75641
+          },
+          {
+            "path": "pages/identify/index.ts",
+            "bytes": 75603
+          },
+          {
+            "path": "pages/identify/index.wxss",
+            "bytes": 60760
+          },
+          {
+            "path": "pages/profile/index.wxss",
+            "bytes": 59202
+          },
+          {
+            "path": "components/field-map/index.ts",
+            "bytes": 50192
+          }
+        ]
+      },
+      {
+        "name": "field",
+        "files": 133,
+        "sourceBytes": 2024900,
+        "largest": [
+          {
+            "path": "field/services/guide-audio-catalog.ts",
+            "bytes": 182204
+          },
+          {
+            "path": "field/social/index.wxss",
+            "bytes": 82242
+          },
+          {
+            "path": "field/hub/index.wxss",
+            "bytes": 80338
+          },
+          {
+            "path": "field/social/index.ts",
+            "bytes": 68592
+          },
+          {
+            "path": "field/hub/index.ts",
+            "bytes": 65135
+          }
+        ]
+      },
+      {
+        "name": "journal",
+        "files": 138,
+        "sourceBytes": 947011,
+        "largest": [
+          {
+            "path": "journal/editor/base.wxss",
+            "bytes": 99483
+          },
+          {
+            "path": "journal/editor/index.ts",
+            "bytes": 97683
+          },
+          {
+            "path": "journal/editor/index.wxml",
+            "bytes": 82429
+          },
+          {
+            "path": "journal/assistant/index.wxml",
+            "bytes": 21812
+          },
+          {
+            "path": "journal/services/read-only-file.ts",
+            "bytes": 21097
+          }
+        ]
+      },
+      {
+        "name": "calendar-art",
+        "files": 12,
+        "sourceBytes": 762681,
+        "largest": [
+          {
+            "path": "calendar-art/assets/hyde-park-autumn.jpg",
+            "bytes": 138816
+          },
+          {
+            "path": "calendar-art/assets/mandarin-water.jpg",
+            "bytes": 126456
+          },
+          {
+            "path": "calendar-art/assets/snowy-owl.jpg",
+            "bytes": 123204
+          },
+          {
+            "path": "calendar-art/assets/honghu-lotus.jpg",
+            "bytes": 121693
+          },
+          {
+            "path": "calendar-art/assets/common-kingfisher.jpg",
+            "bytes": 92583
+          }
+        ]
+      },
+      {
+        "name": "travel",
+        "files": 11,
+        "sourceBytes": 356281,
+        "largest": [
+          {
+            "path": "travel/assets/trip-dawn.jpg",
+            "bytes": 119682
+          },
+          {
+            "path": "travel/assets/trip-day.jpg",
+            "bytes": 69360
+          },
+          {
+            "path": "travel/assets/trip-dusk.jpg",
+            "bytes": 49869
+          },
+          {
+            "path": "travel/assets/trip-night.jpg",
+            "bytes": 35994
+          },
+          {
+            "path": "travel/trip/index.wxss",
+            "bytes": 28585
+          }
+        ]
+      },
+      {
+        "name": "encounter",
+        "files": 13,
+        "sourceBytes": 128194,
+        "largest": [
+          {
+            "path": "encounter/review/index.ts",
+            "bytes": 28075
+          },
+          {
+            "path": "encounter/services/directory-repair.ts",
+            "bytes": 19372
+          },
+          {
+            "path": "encounter/services/files.ts",
+            "bytes": 18932
+          },
+          {
+            "path": "encounter/review/index.wxml",
+            "bytes": 13288
+          },
+          {
+            "path": "encounter/services/evidence.ts",
+            "bytes": 12855
+          }
+        ]
+      },
+      {
+        "name": "personal",
+        "files": 8,
+        "sourceBytes": 124827,
+        "largest": [
+          {
+            "path": "personal/assets/companion-data.ts",
+            "bytes": 57290
+          },
+          {
+            "path": "personal/assets/kingfisher.png",
+            "bytes": 24283
+          },
+          {
+            "path": "personal/assets/longtail.png",
+            "bytes": 18563
+          },
+          {
+            "path": "personal/appearance/index.ts",
+            "bytes": 10799
+          },
+          {
+            "path": "personal/appearance/index.wxml",
+            "bytes": 7229
+          }
+        ]
+      },
+      {
+        "name": "portable",
+        "files": 9,
+        "sourceBytes": 63653,
+        "largest": [
+          {
+            "path": "portable/transfer/index.ts",
+            "bytes": 16064
+          },
+          {
+            "path": "portable/services/bundle.ts",
+            "bytes": 13624
+          },
+          {
+            "path": "portable/services/adapters.ts",
+            "bytes": 9372
+          },
+          {
+            "path": "portable/transfer/index.wxml",
+            "bytes": 7951
+          },
+          {
+            "path": "portable/services/model.ts",
+            "bytes": 7251
+          }
+        ]
+      },
+      {
+        "name": "maintenance",
+        "files": 5,
+        "sourceBytes": 37777,
+        "largest": [
+          {
+            "path": "maintenance/services/forum-directory-repair.ts",
+            "bytes": 18171
+          },
+          {
+            "path": "maintenance/forum/index.ts",
+            "bytes": 8036
+          },
+          {
+            "path": "maintenance/forum/index.wxml",
+            "bytes": 5825
+          },
+          {
+            "path": "maintenance/forum/index.wxss",
+            "bytes": 5612
+          },
+          {
+            "path": "maintenance/forum/index.json",
+            "bytes": 133
+          }
+        ]
+      }
+    ]
+  },
+  "hostedReadiness": {
+    "checkedAt": "2026-12-09T12:05:18.638Z",
+    "authentication": "not-provided",
+    "scope": "Read-only capability contracts. No inference, media transfer, account change or end-to-end operation.",
+    "status": "acceptance-blocked",
+    "endToEnd": "unverified",
+    "checks": [
+      {
+        "service": "vision",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "writing",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "finder",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "books-h5",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "editable-sync",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "media-studio",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "journal-movies",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "encounter",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      }
+    ]
+  },
+  "remaining": [
+    "R978 native fonts/camera/layering/keyboard/hit testing/performance and provider operations",
+    "R979 actual native package/Upload analysis",
+    "R1011 tiny fold-cover layout",
+    "Teammate original-image/deployed-model comparison and all actual AI provider acceptance"
+  ],
+  "merged": false,
+  "deployed": false,
+  "experienceUploaded": false,
+  "localTestRequested": false
+}

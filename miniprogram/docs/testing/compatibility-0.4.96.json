@@ -1,0 +1,159 @@
+{
+  "note": "Source-window scenarios, not native device acceptance. The anchor dimensions come from the existing Pura 80 Pro DevTools profile; Pura 70 Pro+ runtime metrics remain unmeasured. Insets, keyboard heights and split-window screen origins below are explicit stress assumptions. Physical display pixels are not used as logical window sizes.",
+  "reference": {
+    "deviceOfRecord": "HUAWEI Pura 70 Pro+",
+    "measuredRuntime": false,
+    "sourceAnchor": "anchor-phone",
+    "baseline": "365x814"
+  },
+  "profiles": [
+    {
+      "id": "anchor-phone",
+      "name": "Reference phone — existing Pura 80 Pro DevTools window",
+      "width": 365,
+      "height": 814,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-small",
+      "name": "Small home-button phone window",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 20,
+      "safeBottom": 0,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-home",
+      "name": "Home-button phone window",
+      "width": 375,
+      "height": 667,
+      "statusBarHeight": 20,
+      "safeBottom": 0,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-mini-notch",
+      "name": "Compact notched phone window",
+      "width": 375,
+      "height": 812,
+      "statusBarHeight": 44,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-notch",
+      "name": "Regular notched phone window",
+      "width": 390,
+      "height": 844,
+      "statusBarHeight": 47,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-large-notch",
+      "name": "Large notched phone window",
+      "width": 430,
+      "height": 932,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-android",
+      "name": "Compact Android-shaped window",
+      "width": 360,
+      "height": 780,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-landscape",
+      "name": "Landscape with side-cutout stress",
+      "width": 844,
+      "height": 390,
+      "statusBarHeight": 0,
+      "safeBottom": 21,
+      "safeLeft": 44,
+      "safeRight": 44,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-short",
+      "name": "Short app window",
+      "width": 375,
+      "height": 540,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "tier": "phone"
+    },
+    {
+      "id": "offset-window",
+      "name": "Window ending above the physical home indicator",
+      "width": 390,
+      "height": 600,
+      "screenHeight": 844,
+      "screenTop": 68,
+      "statusBarHeight": 24,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "fold-cover",
+      "name": "Square cover-window boundary",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "tier": "extended"
+    },
+    {
+      "id": "wide-phone",
+      "name": "Wide short phone window",
+      "width": 440,
+      "height": 707,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "extended"
+    },
+    {
+      "id": "tablet",
+      "name": "Tablet portrait window",
+      "width": 744,
+      "height": 1133,
+      "statusBarHeight": 24,
+      "safeBottom": 20,
+      "tier": "extended"
+    },
+    {
+      "id": "tablet-split",
+      "name": "Tablet split window",
+      "width": 600,
+      "height": 1024,
+      "statusBarHeight": 24,
+      "safeBottom": 20,
+      "tier": "extended"
+    },
+    {
+      "id": "two-pane",
+      "name": "Two-pane boundary",
+      "width": 860,
+      "height": 720,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "tier": "extended"
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop window",
+      "width": 1024,
+      "height": 768,
+      "statusBarHeight": 0,
+      "safeBottom": 0,
+      "tier": "extended"
+    }
+  ]
+}

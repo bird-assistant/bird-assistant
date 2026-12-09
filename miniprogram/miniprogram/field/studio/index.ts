@@ -1,5 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {personalLayout} from '../../services/personal-layout';
 import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
 import {choosePhoto} from '../../services/media';
@@ -20,7 +20,7 @@ Page({
     preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
     publicPosts:[] as Work[], publicBookmarks:[] as Work[], previewTab:'posts',bookmarksVisible:false},
   _owner:'',_revision:-1,_load:0,_syncIdentity:false,_rows:[] as number[],_savedCover:'',
-  resizeStudio(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=personalLayout(box.width,box.height),info=wx.getWindowInfo(),safe=Math.max(0,(info.screenHeight||info.windowHeight)-(info.safeArea?.bottom||info.screenHeight||info.windowHeight)),footer=(panes.personalShort?52:62)+safe;this.setData({...panes,studioHeaderHeight:box.headerHeight,studioFooterHeight:footer,studioPaneHeight:Math.max(0,box.height-footer),studioPreviewWidth:Math.round(box.width>=1000?box.width*2/3:box.width/2)});},
+  resizeStudio(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=personalLayout(box.width,box.height),info=wx.getWindowInfo(),safe=windowSafeInsets(info).bottom,footer=(panes.personalShort?52:62)+safe;this.setData({...panes,studioHeaderHeight:box.headerHeight,studioFooterHeight:footer,studioPaneHeight:Math.max(0,box.height-footer),studioPreviewWidth:Math.round(box.width>=1000?box.width*2/3:box.width/2)});},
   onResize(){this.resizeStudio();},
   onShow(){bindTheme(this,true);
     this.resizeStudio();

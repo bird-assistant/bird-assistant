@@ -5,3 +5,6 @@
 .network-row-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.network-row-actions button{width:100%;min-width:0;box-sizing:border-box}.network-row-actions button:last-child:nth-child(odd){grid-column:1/-1}
 
 .network-row-actions button{min-height:44px}
+
+/* Feedback remains visible when the selected/accent fill already matches. */
+.network-content .network-control-pressed{opacity:.76}

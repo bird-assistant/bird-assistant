@@ -1,7 +1,7 @@
 import {journalPanelLayout} from '../services/panel-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {softHaptic} from '../../services/touch-feedback';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {showAppModal} from '../../services/app-dialogs';
 import {errorText} from '../../services/media';
 import {readJournals,JournalElement} from '../../services/journal-model';
@@ -17,7 +17,7 @@ Page({
  _pendingRecycle:'',_returnShelf:false,_active:false,_disposed:false,_generation:0,_offset:0,_native:false,_preview:null as Awaited<ReturnType<typeof managedFilePreview>>|null,
  onLoad(options:Record<string,string|undefined>={}){this._pendingRecycle=String(options.recycle||'');this._returnShelf=options.return==='1';this.resize();},onShow(){this._active=true;bindTheme(this,true);if(this._pendingRecycle){const id=this._pendingRecycle;this._pendingRecycle='';void this.recycleOriginal(id);}else if(!this.data.busy&&!this.data.sharing)void this.refresh();},
  onHide(){this._active=false;this.closePreview();this.setData({manageId:'',detailsOpen:false});if(!this._native)this.cancel();},onUnload(){this._disposed=true;this._active=false;this.cancel();this.closePreview();unbindTheme(this);},onResize(){this.resize();},
- resize(){const l=layout(true),w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight)),panel=journalPanelLayout(900,0,0);this.setData({bodyHeight:Math.max(100,l.height-safe),previewTop:panel.top,previewHeight:panel.panelHeight});},
+ resize(){const l=layout(true),w=wx.getWindowInfo(),safe=windowSafeInsets(w).bottom,panel=journalPanelLayout(900,0,0);this.setData({bodyHeight:Math.max(100,l.height-safe),previewTop:panel.top,previewHeight:panel.panelHeight});},
  async confirm(options:WechatMiniprogram.ShowModalOption){if(this.data.confirming)return {confirm:false,cancel:true,content:'',errMsg:'appModal:busy'};const run=this._generation;this.setData({confirming:true});try{return await showAppModal(options);}finally{if(!this._disposed){this.setData({confirming:false});if(this._active&&run!==this._generation&&!this.data.busy&&!this.data.sharing)void this.refresh();}}},
  work(run:number){return {current:()=>!this._disposed&&this._active&&run===this._generation,progress:(status:string)=>{if(!this._disposed&&run===this._generation)this.setData({status});}};},
  cancel(){this._generation++;this._native=false;if(!this._disposed)this.setData({busy:false,status:'',sharing:false});},

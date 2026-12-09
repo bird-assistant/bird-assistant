@@ -4,7 +4,7 @@ import {disposableFileReferences} from './local-file-references';
 import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-0453-soft-ink';
+export const JOURNAL_PREVIEW_RENDERER='cover-0498-uniform-fonts';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
 export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;thumbnailHeight?:number;thumbnailRenderer?:string;}

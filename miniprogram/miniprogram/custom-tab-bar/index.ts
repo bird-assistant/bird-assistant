@@ -3,11 +3,12 @@ import {refreshAttention,watchAttention} from '../services/notification-badges';
 const attentionWatchers=new WeakMap<object,{dispose:()=>void;timer:ReturnType<typeof setTimeout>|null}>();
 import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
+import {windowSafeInsets} from '../services/layout';
 
 Component({
-  data:{...themeData(), profileAttention:false,forumAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
+  data:{...themeData(), safeBottom:0,safeLeft:0,safeRight:0,profileAttention:false,forumAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
   lifetimes: {
-    attached() {bindTheme(this);
+    attached() {bindTheme(this);this.resizeInsets();
       attentionWatchers.set(this,{dispose:watchAttention(value=>{const forumAttention=value.posts||value.messages||value.requests||value.activity;if(this.data.profileAttention!==value.any||this.data.forumAttention!==forumAttention)this.setData({profileAttention:value.any,forumAttention});}),timer:null});this.resumeAttention();
       const pages = getCurrentPages();
       const current = pages[pages.length - 1];
@@ -19,8 +20,9 @@ Component({
     },
     detached(){unbindTheme(this);this.pauseAttention();attentionWatchers.get(this)?.dispose();attentionWatchers.delete(this);}
   },
-  pageLifetimes:{show(){this.resumeAttention();},hide(){this.pauseAttention();}},
+  pageLifetimes:{show(){this.resizeInsets();this.resumeAttention();},hide(){this.pauseAttention();},resize(){this.resizeInsets();}},
   methods: {
+    resizeInsets(){const safe=windowSafeInsets(wx.getWindowInfo());this.setData({safeBottom:safe.bottom,safeLeft:safe.left,safeRight:safe.right});},
     refreshNotifications(){void refreshAttention();},
     resumeAttention(){this.pauseAttention();this.refreshNotifications();const watch=attentionWatchers.get(this);if(watch)watch.timer=setTimeout(()=>this.resumeAttention(),60000);},
     pauseAttention(){const watch=attentionWatchers.get(this);if(watch?.timer){clearTimeout(watch.timer);watch.timer=null;}},

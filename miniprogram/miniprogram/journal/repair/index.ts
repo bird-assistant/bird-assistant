@@ -1,5 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {showAppModal} from '../../services/app-dialogs';
 import {inspectJournalDirectory,prepareJournalDirectoryRepair,applyJournalDirectoryRepair,directoryRepairArchives,RepairInspection,RepairPlan} from '../services/directory-repair';
 Page({
@@ -7,7 +7,7 @@ Page({
  _visible:false,_generation:0,
  onLoad(){this.resize();},onShow(){this._visible=true;bindTheme(this,true);this.scan();},onResize(){this.resize();},
  onHide(){this._visible=false;this.cancel();},onUnload(){this._visible=false;this.cancel();unbindTheme(this);},
- resize(){const l=layout(true),w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight));this.setData({height:Math.max(0,l.height-safe)});},
+ resize(){const l=layout(true),w=wx.getWindowInfo(),safe=windowSafeInsets(w).bottom;this.setData({height:Math.max(0,l.height-safe)});},
  work(run:number){return {current:()=>this._visible&&run===this._generation,progress:(status:string)=>{if(this._visible&&run===this._generation)this.setData({status});}};},
  cancel(){this._generation++;this.setData({busy:false,status:'',plan:null});},
  scan(){if(this.data.busy||this.data.confirming)return;this._generation++;try{const inspection=inspectJournalDirectory();this.setData({inspection,selected:inspection.options[0]?.key||'',plan:null,error:'',notice:'',archives:directoryRepairArchives()});}catch(error){this.setData({inspection:null,plan:null,error:error instanceof Error?error.message:'目录暂不可读，原件继续保留。'});}},

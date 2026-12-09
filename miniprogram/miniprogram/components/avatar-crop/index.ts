@@ -1,3 +1,4 @@
+import {windowSafeInsets} from '../../services/layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {avatarCrop} from '../../services/crop';
 import {getCanvas,loadCanvasImage,exportCanvas} from '../../services/canvas';
@@ -13,7 +14,7 @@ Component({
   pageLifetimes:{hide(){runtime(this).active=false;runtime(this).generation++;},show(){runtime(this).active=true;if(!this.data.ready)void this.load();},resize(){this.resize();}},
   methods:{
     block(){},
-    resize(){const info=wx.getWindowInfo(),wide=info.windowWidth>=700&&info.windowHeight>=250,safeBottom=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight)),side=Math.max(80,Math.min(wide?400:320,(wide?info.windowWidth/2:info.windowWidth)-48,info.windowHeight-safeBottom-(wide?120:220))),k=side/this.data.side;this.setData({wide,safeBottom,side,x:this.data.x*k,y:this.data.y*k});this.fit();},
+    resize(){const info=wx.getWindowInfo(),wide=info.windowWidth>=700&&info.windowHeight>=250,safeBottom=windowSafeInsets(info).bottom,side=Math.max(80,Math.min(wide?400:320,(wide?info.windowWidth/2:info.windowWidth)-48,info.windowHeight-safeBottom-(wide?120:220))),k=side/this.data.side;this.setData({wide,safeBottom,side,x:this.data.x*k,y:this.data.y*k});this.fit();},
     async load(){const s=runtime(this),token=++s.generation,src=this.data.src;if(!src)return;this.setData({ready:false,loadError:''});try{const info=await wx.getImageInfo({src});if(!s.active||token!==s.generation||src!==this.data.src)return;this.setData({imagePath:info.path,iw:info.width,ih:info.height,ready:true,zoom:1,rotation:0,x:0,y:0});this.fit();}catch{if(s.active&&token===s.generation)this.setData({loadError:'图片无法读取，原群头像仍保留。'});}},
     fit(){const d=this.data,v=avatarCrop(d.iw,d.ih,d.zoom,d.rotation,d.x,d.y,d.side);this.setData({displayW:round2(v.cropDisplayW),displayH:round2(v.cropDisplayH),x:round2(v.cropX),y:round2(v.cropY)});},
     zoomChange(e:WechatMiniprogram.CustomEvent<{value:number}>){if(this.data.busy)return;this.setData({zoom:round2(Math.min(3,Math.max(1,Number(e.detail.value)||1)))});this.fit();},

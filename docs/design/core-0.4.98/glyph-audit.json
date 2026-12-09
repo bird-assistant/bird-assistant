@@ -1,0 +1,285 @@
+{
+  "scope": "Actual decoded OpenType cmap/name tables, manifest hashes/ranges, common screenshot phrase; no claim of universal CJK coverage or native rendering.",
+  "rows": [
+    {
+      "font": "YujiSong",
+      "glyphs": 7865,
+      "missingSampleGlyphs": "",
+      "uniqueInternalNames": true,
+      "shards": [
+        {
+          "family": "YujiSongS0",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS1",
+          "glyphs": 512,
+          "sample": "一上。"
+        },
+        {
+          "family": "YujiSongS2",
+          "glyphs": 512,
+          "sample": "发"
+        },
+        {
+          "family": "YujiSongS3",
+          "glyphs": 512,
+          "sample": "天在"
+        },
+        {
+          "family": "YujiSongS4",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS5",
+          "glyphs": 512,
+          "sample": "把"
+        },
+        {
+          "family": "YujiSongS6",
+          "glyphs": 512,
+          "sample": "次"
+        },
+        {
+          "family": "YujiSongS7",
+          "glyphs": 512,
+          "sample": "每"
+        },
+        {
+          "family": "YujiSongS8",
+          "glyphs": 512,
+          "sample": "现留"
+        },
+        {
+          "family": "YujiSongS9",
+          "glyphs": 512,
+          "sample": "纸"
+        },
+        {
+          "family": "YujiSongS10",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS11",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS12",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS13",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiSongS14",
+          "glyphs": 512,
+          "sample": "黑鹅，"
+        },
+        {
+          "family": "YujiSongS15",
+          "glyphs": 185,
+          "sample": ""
+        }
+      ]
+    },
+    {
+      "font": "YujiHand",
+      "glyphs": 4017,
+      "missingSampleGlyphs": "",
+      "uniqueInternalNames": true,
+      "shards": [
+        {
+          "family": "YujiHandS0",
+          "glyphs": 512,
+          "sample": "一上。"
+        },
+        {
+          "family": "YujiHandS1",
+          "glyphs": 512,
+          "sample": "天发在"
+        },
+        {
+          "family": "YujiHandS2",
+          "glyphs": 512,
+          "sample": "把"
+        },
+        {
+          "family": "YujiHandS3",
+          "glyphs": 512,
+          "sample": "每次"
+        },
+        {
+          "family": "YujiHandS4",
+          "glyphs": 512,
+          "sample": "现留"
+        },
+        {
+          "family": "YujiHandS5",
+          "glyphs": 512,
+          "sample": "纸"
+        },
+        {
+          "family": "YujiHandS6",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiHandS7",
+          "glyphs": 433,
+          "sample": "黑鹅，"
+        }
+      ]
+    },
+    {
+      "font": "YujiBrush",
+      "glyphs": 4017,
+      "missingSampleGlyphs": "",
+      "uniqueInternalNames": true,
+      "shards": [
+        {
+          "family": "YujiBrushS0",
+          "glyphs": 512,
+          "sample": "一上。"
+        },
+        {
+          "family": "YujiBrushS1",
+          "glyphs": 512,
+          "sample": "天发在"
+        },
+        {
+          "family": "YujiBrushS2",
+          "glyphs": 512,
+          "sample": "把"
+        },
+        {
+          "family": "YujiBrushS3",
+          "glyphs": 512,
+          "sample": "每次"
+        },
+        {
+          "family": "YujiBrushS4",
+          "glyphs": 512,
+          "sample": "现留"
+        },
+        {
+          "family": "YujiBrushS5",
+          "glyphs": 512,
+          "sample": "纸"
+        },
+        {
+          "family": "YujiBrushS6",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiBrushS7",
+          "glyphs": 433,
+          "sample": "黑鹅，"
+        }
+      ]
+    },
+    {
+      "font": "YujiRunning",
+      "glyphs": 4017,
+      "missingSampleGlyphs": "",
+      "uniqueInternalNames": true,
+      "shards": [
+        {
+          "family": "YujiRunningS0",
+          "glyphs": 512,
+          "sample": "一上。"
+        },
+        {
+          "family": "YujiRunningS1",
+          "glyphs": 512,
+          "sample": "天发在"
+        },
+        {
+          "family": "YujiRunningS2",
+          "glyphs": 512,
+          "sample": "把"
+        },
+        {
+          "family": "YujiRunningS3",
+          "glyphs": 512,
+          "sample": "每次"
+        },
+        {
+          "family": "YujiRunningS4",
+          "glyphs": 512,
+          "sample": "现留"
+        },
+        {
+          "family": "YujiRunningS5",
+          "glyphs": 512,
+          "sample": "纸"
+        },
+        {
+          "family": "YujiRunningS6",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiRunningS7",
+          "glyphs": 433,
+          "sample": "黑鹅，"
+        }
+      ]
+    },
+    {
+      "font": "YujiCursive",
+      "glyphs": 4017,
+      "missingSampleGlyphs": "",
+      "uniqueInternalNames": true,
+      "shards": [
+        {
+          "family": "YujiCursiveS0",
+          "glyphs": 512,
+          "sample": "一上。"
+        },
+        {
+          "family": "YujiCursiveS1",
+          "glyphs": 512,
+          "sample": "天发在"
+        },
+        {
+          "family": "YujiCursiveS2",
+          "glyphs": 512,
+          "sample": "把"
+        },
+        {
+          "family": "YujiCursiveS3",
+          "glyphs": 512,
+          "sample": "每次"
+        },
+        {
+          "family": "YujiCursiveS4",
+          "glyphs": 512,
+          "sample": "现留"
+        },
+        {
+          "family": "YujiCursiveS5",
+          "glyphs": 512,
+          "sample": "纸"
+        },
+        {
+          "family": "YujiCursiveS6",
+          "glyphs": 512,
+          "sample": ""
+        },
+        {
+          "family": "YujiCursiveS7",
+          "glyphs": 433,
+          "sample": "黑鹅，"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": "0.4.97",
+  "passed": true,
+  "basis": "Actual compiled services, real Node filesystem/renames and FFmpeg JPEG/WAV/H264 bytes; three separate client processes plus independent Python verification.",
+  "phases": [
+    {
+      "phase": "seed",
+      "realOriginals": 3,
+      "backup": 1,
+      "oldSlots": 3,
+      "unacknowledgedNativeSend": true
+    },
+    {
+      "phase": "interrupt",
+      "restartSendHeld": true,
+      "explicitAcknowledgementOnly": true,
+      "firstIndexCommitted": true,
+      "secondIndexInterrupted": true,
+      "allOriginalAndDraftHashesMatch": true
+    },
+    {
+      "phase": "resume",
+      "resumed": true,
+      "allOriginalAndDraftHashesMatch": true,
+      "pendingSubmissionUnchanged": true,
+      "portableBackupReadable": true
+    }
+  ],
+  "independent": {
+    "passed": true,
+    "independentPythonSHA256": true,
+    "independentUTF16Checksum": true,
+    "archivedSlots": 3,
+    "realOriginalsDecoded": 3,
+    "backupAndDraftHashesExact": true
+  },
+  "boundary": "Controlled wx adapter and account, not native WeChat filesystem/codec, real accounts/devices, provider access or external delivery acceptance."
+}

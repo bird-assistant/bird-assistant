@@ -1,7 +1,7 @@
+import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {readIntroductionText,exportIntroductionText,IntroductionText} from '../services/introduction-transfer';
 import {nativeOperation} from '../../services/native-deadline';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
 import {sessionRevision,hub} from '../../services/community';
 import {readIdentity} from '../../services/birder-identity';
 import {showAppModal} from '../../services/app-dialogs';
@@ -11,14 +11,15 @@ import {onlineBook,OnlineBook} from '../services/online-books';
 import {requireBookPosts,prepareBookPost,submitBookPost,bookPostStatus} from '../services/discussion-post';
 import {readBookPostDraft,writeBookPostDraft,emptyBookPostDraft,BookPostDraft,BookPostReceipt} from '../services/discussion-draft';
 Page({
+ ...keyboardLayoutMethods,
  data:{...themeData(),phase:'edit',title:'',body:'',bodyHeight:600,keyboard:0,focusTarget:'',available:false,loading:false,busy:false,error:'',notice:'',draftNotice:'',preview:null as Awaited<ReturnType<typeof prepareBookPost>>|null,book:null as ReturnType<typeof forumBook>,receipt:null as BookPostReceipt|null,pending:false,fileBusy:false,importPreview:null as {title:string;body:string;matches:boolean}|null},
  _fileRun:0,_fileNative:false,_unloaded:false,_textPreview:null as IntroductionText|null,
  _book:'',_owner:'',_revision:-1,_run:0,_active:false,_draft:null as BookPostDraft|null,_meta:null as OnlineBook|null,_writable:false,_timer:0 as unknown as ReturnType<typeof setTimeout>,
  onLoad(options:Record<string,string|undefined>){this._book=String(options.book||'');this.resize();},
- onShow(){this._active=true;bindTheme(this,true);if(!this._fileNative&&!this.data.fileBusy)void this.load();},
- onHide(){clearTimeout(this._timer);this.persist();this._active=false;this._run++;this.setData({busy:false,loading:false,keyboard:0});},
+ onShow(){this.resize();this._active=true;bindTheme(this,true);if(!this._fileNative&&!this.data.fileBusy)void this.load();},
+ onHide(){this.viewportReset();clearTimeout(this._timer);this.persist();this._active=false;this._run++;this.setData({busy:false,loading:false,keyboard:0});},
  onUnload(){this._unloaded=true;this._fileRun++;clearTimeout(this._timer);this.persist();this._active=false;this._run++;unbindTheme(this);},onResize(){this.resize();},
- resize(){const l=layout(true),w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight));this.setData({bodyHeight:Math.max(80,l.height-safe-this.data.keyboard)});},
+ resize(){this.setData({bodyHeight:keyboardBodyHeight(this,this.data.keyboard)});},
  keyboardChanged(event:WechatMiniprogram.CustomEvent<{height:number}>){this.setData({keyboard:Math.max(0,event.detail.height||0),focusTarget:event.detail.height?'discussion-body':''});this.resize();},
  changedAccount(revision:number){if(revision===sessionRevision())return;clearTimeout(this._timer);this._fileRun++;this._fileNative=false;this._textPreview=null;this._revision=-1;this._draft=null;this._meta=null;this._owner='';this._writable=false;this.setData({title:'',body:'',preview:null,book:null,receipt:null,pending:false,phase:'edit',available:false,draftNotice:'',notice:'',fileBusy:false,importPreview:null,error:'账号已变化，请重新确认。'});},
  async load(){if(this.data.fileBusy)return;const run=++this._run,revision=sessionRevision(),current=()=>this._active&&run===this._run&&revision===sessionRevision();if(revision!==this._revision){this._fileRun++;this._fileNative=false;this._textPreview=null;this.setData({fileBusy:false,importPreview:null});this._revision=revision;this._draft=null;this._meta=null;this._owner='';this._writable=false;this.setData({title:'',body:'',preview:null,book:null,receipt:null,phase:'edit',pending:false,draftNotice:'',notice:''});}this.setData({loading:true,error:'',available:false});try{if(!/^book_[0-9a-f]{32}$/.test(this._book))throw Error('整本编号无效，请从在线整本页重新进入。');const owner=await readIdentity();if(!current())return;if(!owner?.id)throw Error('请先登录社区账号。');const retained=!!this._draft&&this._draft.owner===owner.id&&this._draft.book===this._book;this._owner=owner.id;const restored=readBookPostDraft(owner.id,this._book);this._writable=restored.writable;if(!retained)this._draft=restored.value||emptyBookPostDraft(owner.id,this._book);const draft=this._draft!;this.setData({title:draft.title,body:draft.body,pending:draft.pending,receipt:draft.receipt,phase:draft.receipt?'receipt':retained&&this.data.preview?.id===draft.preview?'preview':'edit',draftNotice:retained?this.data.draftNotice:restored.notice||'介绍仅保存在本机，未提交不会发布。'});await requireBookPosts();if(!current())return;const meta=await onlineBook(this._book);if(!current())return;if(!meta.owned||meta.public!==true||!meta.available)throw Error('这本手帐已不处于当前账号的公开状态。已有介绍和提交记录仍保留。');this._meta=meta;if(!draft.title&&!draft.body&&!draft.receipt){draft.title=meta.title.slice(0,100);this.setData({title:draft.title});}this.setData({book:forumBook(meta),available:true});}catch(error){if(current())this.setData({error:error instanceof Error?error.message:'整本介绍暂未读取。'});}finally{if(this._active&&run===this._run){this.setData({loading:false});this.changedAccount(revision);}}},

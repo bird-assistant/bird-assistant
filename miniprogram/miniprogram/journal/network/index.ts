@@ -1,6 +1,6 @@
 import {publicBookList,publicBookState,setPublicBook,publicBookCard} from '../services/public-books';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {sessionRevision} from '../../services/community';
 import {showAppModal} from '../../services/app-dialogs';
 import {readJournals} from '../../services/journal-model';
@@ -16,7 +16,7 @@ Page({
  onShow(){this._active=true;bindTheme(this,true);const revision=sessionRevision();if(revision!==this._revision){this._revision=revision;this._run++;this.setData({rows:[],ready:null,error:'',available:false,page:1,notice:''});}pruneOnlineBookFiles();void this.load();},
  onHide(){this._active=false;this._run++;this.setData({busy:false,uploading:false,loading:false,status:''});},
  onUnload(){this._active=false;this._run++;unbindTheme(this);},onResize(){this.resize();},
- resize(){const l=layout(true),w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight));this.setData({top:l.headerHeight,bodyHeight:Math.max(0,l.height-safe)});},
+ resize(){const l=layout(true),w=wx.getWindowInfo(),safe=windowSafeInsets(w).bottom;this.setData({top:l.headerHeight,bodyHeight:Math.max(0,l.height-safe)});},
  async load(){const token=++this._run,revision=sessionRevision(),current=()=>this._active&&token===this._run&&revision===sessionRevision();this.setData({loading:true,error:''});try{const cap=await requireOnlineBooks();if(!current())return;this.setData({available:true,supportsPublic:cap?.publicPublishing===true&&cap?.publicReview===1,supportsPosts:cap?.discussionPosts===true});if(this.data.mode==='publish'){const doc=readJournals().find(j=>j.id===this.data.shareId);if(!doc)throw Error('这份本机手帐暂不可读，请返回后重试。');this.setData({documentTitle:doc.title||'未命名手帐',documentPages:journalPages(doc).length});if(this.data.ready){const ready=await onlineBook(this.data.ready.id);if(current())this.setData({ready});}return;}const result=this.data.mode==='public'?await publicBookList((this.data.page-1)*20):await onlineBookList(this.data.mode==='owned'?'owned':'collected',(this.data.page-1)*20);if(current())this.setData({rows:result.items.map(r=>({...r,...('owned' in r&&r.owned?publicBookState(r):{}),dateLabel:'created' in r?beijingDateTime(r.created):''})),more:result.more});}catch(error){if(current())this.setData({error:error instanceof Error?error.message:'共享列表暂未读取。'});}finally{if(current())this.setData({loading:false});}},
  mode(event:WechatMiniprogram.TouchEvent){const mode=String(event.currentTarget.dataset.mode);if(this.data.busy||this.data.loading||!['owned','collected','public'].includes(mode)||mode===this.data.mode)return;this.setData({mode,page:1,rows:[],more:false,error:'',notice:''});void this.load();},
  exportPermission(event:WechatMiniprogram.TouchEvent){if(!this.data.busy&&!this.data.ready)this.setData({allowExport:event.currentTarget.dataset.value==='yes'});},

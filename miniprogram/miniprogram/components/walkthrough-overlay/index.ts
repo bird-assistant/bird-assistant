@@ -1,5 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {showAppModal} from '../../services/app-dialogs';
 import {watchWalkthrough,currentWalkthrough,seeWalkthrough,stopWalkthrough,stepWalkthrough,walkthroughGeometry} from '../../services/walkthrough';
 type TourHost={alive:boolean;generation:number;timer:number;unwatch?:()=>void};
@@ -16,7 +16,7 @@ Component({
   refresh(){
    clearTimeout(state(this).timer);const run=++state(this).generation;if(!state(this).alive||this.properties.paused){this.setData({shown:false,ready:false});return;}
    const pages=getCurrentPages(),page=pages[pages.length-1],s=currentWalkthrough(page?.route||'');if(!s){this.setData({shown:false,ready:false});return;}
-   const w=wx.getWindowInfo(),top=layout(true).headerHeight,bottom=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight));
+   const w=wx.getWindowInfo(),top=layout(true).headerHeight,bottom=windowSafeInsets(w).bottom;
    this.setData({shown:true,tourRoute:page.route,session:s.id,index:s.index,total:s.total,title:s.step.title,body:s.step.body,viewWidth:w.windowWidth,viewHeight:w.windowHeight,...walkthroughGeometry(null,w.windowWidth,w.windowHeight,top,bottom)});
    const measure=(attempt:number)=>{
     if(run!==state(this).generation||!state(this).alive||this.properties.paused)return;

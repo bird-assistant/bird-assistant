@@ -1,10 +1,13 @@
-import {checksum,protectedDirectory} from '../../services/protected-local-data';
-import {utf8Bytes} from '../../services/local-backup';
-import type {ClipDraft} from './post-clips';
+import {checksum,protectedDirectory} from './protected-local-data';
+import {utf8Bytes} from './local-backup';
+import {SyncHash} from './media-sha256';
+type DraftSource={owner:string;clip:{path:string;name:string;kind:'audio'|'video';bytes:number;duration:number;width:number;height:number}|null;photos?:Array<{path:string;name:string;bytes:number;width:number;height:number}>};
 
 type Kind='audio'|'video'|'photo'|'backup';
 type Entry={id:string;relative:string;name:string;kind:Kind;bytes:number;created:string;duration:number;width:number;height:number;gone?:true};
 type Ledger={version:1;owner:string;items:Entry[]};
+export type ForumLedger=Ledger;
+export type ForumLedgerEntry=Entry;
 type Work={current:()=>boolean;pinned?:()=>string[];progress?:(text:string)=>void};
 type State='active'|'recycled'|'missing'|'collision'|'changed';
 type Placement={state:State;path:string};
@@ -29,12 +32,13 @@ const original=(e:Entry)=>root()+'/'+e.relative;
 function bin(owner:string,e:Entry){return home()+'/'+owner+'/recycle/'+e.id+'.'+e.relative.split('.').pop();}
 function knownKeys(v:any,keys:string[]){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&Object.keys(v).every(k=>keys.includes(k));}
 function validEntry(v:any):v is Entry{return knownKeys(v,['id','relative','name','kind','bytes','created','duration','width','height',...(v?.gone!==undefined?['gone']:[])])&&(v.gone===undefined||v.gone===true)&&idOK(v.id)&&['audio','video','photo','backup'].includes(v.kind)&&typeof v.relative==='string'&&relativeOK(v.relative,v.kind)&&typeof v.name==='string'&&v.name.length<=100&&Number.isSafeInteger(v.bytes)&&v.bytes>=16&&v.bytes<=(v.kind==='backup'?64*1048576+32824:v.kind==='photo'?24*1048576:16*1048576)&&typeof v.created==='string'&&Number.isFinite(Date.parse(v.created))&&Number.isFinite(v.duration)&&v.duration>=0&&v.duration<=(v.kind==='video'?10.05:60.05)&&Number.isFinite(v.width)&&Number.isFinite(v.height)&&v.width>=0&&v.height>=0;}
-function readJSON(path:string,limit=MAX_META){const s=stat(path);if(!s||!s.isFile()||s.size>limit||s.size<2)throw Error('本机记录不完整，文件继续保留。');const raw=fs().readFileSync(path,'utf8');if(typeof raw!=='string')throw Error('本机记录暂不可读。');return JSON.parse(raw);}
+function readJSON(path:string,limit=MAX_META){const s=stat(path);if(!s||!s.isFile()||s.size>limit||s.size<2)throw Error('本机记录不完整，文件继续保留。');const raw=fs().readFileSync(path,'utf8');if(typeof raw!=='string')throw Error('本机记录暂不可读。');try{return JSON.parse(raw);}catch{throw Error('本机记录校验失败，文件继续保留。');}}
 function checked(v:any,owner:string){return knownKeys(v,['revision','value','checksum'])&&Number.isSafeInteger(v.revision)&&v.revision>0&&v.checksum===hashText(JSON.stringify(v.value))&&knownKeys(v.value,['version','owner','items'])&&v.value.version===1&&v.value.owner===owner&&Array.isArray(v.value.items)&&v.value.items.length<=MAX_ITEMS&&v.value.items.every(validEntry)&&new Set(v.value.items.map((e:Entry)=>e.id)).size===v.value.items.length&&new Set(v.value.items.map((e:Entry)=>e.relative)).size===v.value.items.length;}
 function ledger(owner:string){
  if(!ownerOK(owner))throw Error('请先确认当前社区账号。');const valid:Array<{revision:number;value:Ledger}>=[];let damaged=false;
+ if(stat(home()+'/'+owner+'/directory-repair-v1.json')||stat(home()+'/'+owner+'/directory-repair-v1.json.pending'))damaged=true;
  for(let i=0;i<2;i++){const path=home()+'/'+owner+'/index-'+i+'.json';if(stat(path+'.pending'))damaged=true;if(!stat(path))continue;try{const v=readJSON(path);if(!checked(v,owner))throw Error('integrity');valid.push(v);}catch{damaged=true;}}
- if(!valid.length&&damaged)throw Error('本机素材目录校验失败，原件与旧目录保留。');valid.sort((a,b)=>b.revision-a.revision);
+ if(!valid.length&&damaged)throw Error('本机素材目录校验失败，原件与旧目录保留。');valid.sort((a,b)=>b.revision-a.revision);if(valid.length===2&&valid[0].revision===valid[1].revision&&JSON.stringify(valid[0].value)!==JSON.stringify(valid[1].value))damaged=true;
  return {revision:valid[0]?.revision||0,value:valid[0]?.value||{version:1 as const,owner,items:[]},damaged};
 }
 function writeLedger(value:Ledger,revision:number){
@@ -44,16 +48,32 @@ function writeLedger(value:Ledger,revision:number){
 }
 function foreignOwnership(owner:string){
  const foreign=new Set<string>(),owners=names(home()).filter(ownerOK);if(owners.length>20)throw Error('账号素材目录超过本次检查范围，文件继续保留。');
- for(const other of owners){if(other===owner)continue;const value=ledger(other);if(value.damaged)throw Error('有素材归属记录暂不可读，文件继续保留。');for(const e of value.value.items)foreign.add(e.relative);}
+ const budget={bytes:0};for(const other of owners){if(other===owner)continue;const value=ledger(other);if(value.damaged)throw Error('有素材归属记录暂不可读，文件继续保留。');let archived:Entry[];try{archived=archivedOwnership(other,budget);}catch{throw Error('有旧素材归属副本暂不可读或超出范围，文件继续保留。');}for(const e of [...value.value.items,...archived])foreign.add(e.relative);}
  return foreign;
 }
+/** Old valid ownership claims survive selecting an older directory. Never infer a claim from damaged bytes. */
+function archivedOwnership(owner:string,budget:{bytes:number}):Entry[]{
+ const dir=home()+'/'+owner+'/directory-repairs',groups=names(dir).sort(),items:Entry[]=[];
+ if(groups.length>20||groups.some(n=>!/^repair-[a-z0-9-]{5,100}$/.test(n)))throw Error('旧素材归属副本超出检查范围，文件继续保留。');
+ const slotNames=['index-0.json','index-1.json','index-0.json.pending','index-1.json.pending'];
+ const reserve=(bytes:number)=>{budget.bytes+=bytes;if(!Number.isSafeInteger(bytes)||bytes<0||budget.bytes>8*1048576)throw Error('旧素材归属副本超出本次核对范围。');};
+ for(const id of groups){const complete=dir+'/'+id+'/completed.json',completeStat=stat(complete);if(!completeStat)continue;reserve(completeStat.size);const plan=dir+'/'+id+'/plan.json',planStat=stat(plan);if(!planStat?.isFile()||planStat.size!==completeStat.size)throw Error('旧素材归属修复计划不完整。');reserve(planStat.size);if(fs().readFileSync(plan,'utf8')!==fs().readFileSync(complete,'utf8'))throw Error('旧素材归属修复计划不一致。');const e=readJSON(complete),v=e?.value;
+  if(!knownKeys(e,['value','checksum'])||!knownKeys(v,['version','owner','id','revision','value','before'])||v.version!==1||v.owner!==owner||v.id!==id||!Number.isSafeInteger(v.revision)||v.revision<2||v.revision%2||v.revision>Number.MAX_SAFE_INTEGER-2||e.checksum!==hashText(JSON.stringify(v))||!checked({revision:v.revision,value:v.value,checksum:hashText(JSON.stringify(v.value))},owner)||!Array.isArray(v.before)||v.before.length!==4)throw Error('旧素材归属副本未通过校验，文件继续保留。');
+  items.push(...v.value.items);
+  for(let i=0;i<4;i++){const s=v.before[i];if(!knownKeys(s,['name','present','bytes','sha'])||s.name!==slotNames[i]||typeof s.present!=='boolean'||!Number.isSafeInteger(s.bytes)||s.bytes<0||s.bytes>MAX_META||(s.present?!/^[a-f0-9]{64}$/.test(s.sha):s.bytes!==0||s.sha!==''))throw Error('旧素材归属副本记录暂不可读。');if(!s.present)continue;
+   const p=dir+'/'+id+'/'+s.name+'.bin',f=stat(p);if(!f?.isFile()||f.size!==s.bytes)throw Error('旧素材归属副本不完整，文件继续保留。');reserve(s.bytes);const raw=fs().readFileSync(p);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes)throw Error('旧素材归属字节未完整读取。');const hash=new SyncHash();hash.update(new Uint8Array(raw));if(hash.hex()!==s.sha)throw Error('旧素材归属字节已变化，文件继续保留。');
+   let old;try{old=JSON.parse(String(fs().readFileSync(p,'utf8')));}catch{continue;}if(checked(old,owner))items.push(...old.value.items);
+  }
+ }
+ return items;
+}
 function remember(owner:string,values:Array<Omit<Entry,'id'|'created'>>){
- try{const state=ledger(owner),items=state.value.items.filter(e=>!(e.gone&&!stat(original(e))&&!stat(bin(owner,e))&&!held(owner,e))),foreign=foreignOwnership(owner);let changed=items.length!==state.value.items.length;
+ try{const state=ledger(owner);if(state.damaged)throw Error('素材目录有损坏或未完成记录，请先检查与修复目录；草稿与原件继续保留。');const items=state.value.items.filter(e=>!(e.gone&&!stat(original(e))&&!stat(bin(owner,e))&&!held(owner,e))),foreign=foreignOwnership(owner);let changed=items.length!==state.value.items.length;
   for(const value of values){if(foreign.has(value.relative))throw Error('素材归属尚不能确认，文件继续保留。');const candidate={...value,id:nonce(),created:new Date().toISOString()};if(!validEntry(candidate))throw Error('素材记录暂不能纳入整理。');const s=stat(original(candidate));if(!s?.isFile()||s.size!==candidate.bytes)throw Error('原件已变化，未纳入整理。');const old=items.find(e=>e.relative===value.relative);if(old){if(old.kind!==value.kind||old.bytes!==value.bytes)throw Error('原件记录已变化，文件继续保留。');continue;}if(items.length>=MAX_ITEMS)throw Error('本机素材目录已满，更多文件继续保留。');for(let n=0;n<20&&items.some(e=>e.id===candidate.id);n++)candidate.id=nonce();if(items.some(e=>e.id===candidate.id))throw Error('素材编号暂冲突，原件继续保留。');items.push(candidate);changed=true;}
   if(changed)writeLedger({...state.value,items},state.revision+1);return '';
  }catch(e){return e instanceof Error?e.message:'素材记录尚未更新，原件继续保留。';}
 }
-export function rememberForumDraft(draft:ClipDraft){
+export function rememberForumDraft<T extends DraftSource>(draft:T){
  const values:Array<Omit<Entry,'id'|'created'>>=[],prefix=root()+'/';if(draft.clip){const c=draft.clip;values.push({relative:c.path.startsWith(prefix)?c.path.slice(prefix.length):'',name:c.name,kind:c.kind,bytes:c.bytes,duration:c.duration,width:c.width,height:c.height});}
  for(const p of draft.photos||[])values.push({relative:p.path.startsWith(prefix)?p.path.slice(prefix.length):'',name:p.name,kind:'photo',bytes:p.bytes,duration:0,width:p.width,height:p.height});return values.length?remember(draft.owner,values):'';
 }
@@ -67,12 +87,16 @@ function markers(owner:string){
  const result:Array<{path:string;value:SendMarker}>=[];for(const name of rows){if(!/^[a-z0-9-]+\.json$/.test(name))throw Error('发送保留记录暂不可读。');const path=dir+'/'+name,v=readJSON(path,2048);if(!knownKeys(v,['value','checksum'])||!knownKeys(v.value,['version','owner','id','created'])||v.checksum!==hashText(JSON.stringify(v.value))||v.value.version!==1||v.value.owner!==owner||!idOK(v.value.id)||typeof v.value.created!=='string'||!Number.isFinite(Date.parse(v.value.created)))throw Error('发送保留记录校验失败，文件继续保留。');result.push({path,value:v.value});}return result;
 }
 export function beginForumFileShare(owner:string,path:string){
- const state=ledger(owner),e=state.value.items.find(v=>original(v)===path);if(!e){if(!/^clip-transfers\/clip-[a-z0-9-]+\.birdclip$/.test(path.slice((root()+'/').length))||!path.startsWith(root()+'/')||foreignOwnership(owner).has(path.slice((root()+'/').length)))throw Error('备份归属暂未确认。');return holdForumFile(path);}
+ const state=ledger(owner);if(state.damaged)throw Error('素材目录尚待核对，暂不能开始系统发送。');const e=state.value.items.find(v=>original(v)===path);if(!e){if(!/^clip-transfers\/clip-[a-z0-9-]+\.birdclip$/.test(path.slice((root()+'/').length))||!path.startsWith(root()+'/')||foreignOwnership(owner).has(path.slice((root()+'/').length)))throw Error('备份归属暂未确认。');return holdForumFile(path);}
  if(placement(owner,e).state!=='active')throw Error('文件已整理，请刷新后重试。');const dir=home()+'/'+owner+'/sending';mkdir(dir);let target='';for(let n=0;n<20;n++){const p=dir+'/'+nonce()+'.json';if(!stat(p)){target=p;break;}}if(!target)throw Error('发送保留编号暂冲突。');const value:SendMarker={version:1,owner,id:e.id,created:new Date().toISOString()},raw=JSON.stringify({value,checksum:hashText(JSON.stringify(value))});
  try{fs().writeFileSync(target,raw,'utf8');if(fs().readFileSync(target,'utf8')!==raw)throw Error('verification');}catch{try{fs().unlinkSync(target);}catch{}throw Error('未能保留系统发送所需的文件记录，请腾出少量空间后重试。');}
  const release=holdForumFile(path);let waiting=true;return()=>{if(!waiting)return;waiting=false;release();try{fs().unlinkSync(target);}catch{/* An uncertain marker remains a retention hold after restart. */}};
 }
 export function acknowledgeForumFileSend(owner:string,id:string,work:Work){alive(work);const e=ledger(owner).value.items.find(v=>v.id===id);if(!e||held(owner,e))throw Error('系统仍在使用文件，请等待原发送界面结束。');const found=markers(owner).filter(v=>v.value.id===id);for(const m of found){alive(work);fs().unlinkSync(m.path);}return found.length;}
+/** Independent of a readable index: a restart hold must not deadlock directory repair. */
+export function forumFileSends(owner:string){if(!ownerOK(owner))throw Error('请先确认当前社区账号。');return markers(owner).map(v=>({key:v.path.slice(v.path.lastIndexOf('/')+1),id:v.value.id,created:v.value.created})).sort((a,b)=>a.key.localeCompare(b.key));}
+export function acknowledgeForumSends(owner:string,expected:ReturnType<typeof forumFileSends>,work:Work){alive(work);if(pins.size)throw Error('系统或查看器仍在使用文件，请先结束原界面。');const now=forumFileSends(owner);if(JSON.stringify(now)!==JSON.stringify(expected))throw Error('发送保留记录已变化，请重新核对。');for(const row of now){alive(work);fs().unlinkSync(home()+'/'+owner+'/sending/'+row.key);}return now.length;}
+export const forumRepairSupport={validEnvelope:checked,foreignPaths:foreignOwnership,assertIdle(owner:string){if(pins.size||forumFileSends(owner).length)throw Error('原件或备份仍在使用，或系统发送尚未确认结束，请先核对发送保留。');}};
 export function assertForumFileIdle(path:string){if(pins.has(path))throw Error('文件仍在使用，暂不能移除。');for(const owner of names(home()).filter(ownerOK)){const value=ledger(owner),e=value.value.items.find(v=>original(v)===path||bin(owner,v)===path);if(e&&(value.damaged||markers(owner).some(v=>v.value.id===e.id)))throw Error('系统发送尚未确认，文件继续保留。');}}
 async function references(owner:string,work:Work){
  alive(work);const strings:string[]=[],snapshots:Array<()=>void>=[];let serializedBytes=0;

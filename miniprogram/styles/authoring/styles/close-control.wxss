@@ -1,0 +1,6 @@
+/* One quiet circular treatment for dismissal and remove-X controls. */
+.ui-close.ui-close.ui-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;padding:8px;margin:0;border:0;border-radius:50%;background:var(--ui-soft,#edf3e7);color:var(--ui-ink,#285b49);box-shadow:none;line-height:20px}
+.ui-close.ui-close::after{border:0}.ui-close.ui-close>.ui-glyph{display:block;flex:none;width:18px;height:18px;margin:0;object-fit:contain}
+.ui-dark .ui-close>.ui-glyph,.ui-dark.ui-close>.ui-glyph{filter:brightness(0) invert(1);opacity:.85}
+
+.ui-close.button-hover{opacity:.78;background:var(--ui-soft,#edf3e7)}

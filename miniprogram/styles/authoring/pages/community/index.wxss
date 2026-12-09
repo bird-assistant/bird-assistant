@@ -247,3 +247,6 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+/* Transparent reactions acknowledge the press on their contents. */
+.field-feed .post-action-hover .action-icon,.field-feed .post-action-hover text{opacity:.58}

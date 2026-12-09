@@ -1,0 +1,38 @@
+[
+  {
+    "id": "magpie",
+    "title": "Eurasian_Magpie_Pica_Pica_Brackley_2025_01.jpg",
+    "author": "Julian Herzog",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Eurasian_Magpie_Pica_Pica_Brackley_2025_01.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Eurasian_Magpie_Pica_Pica_Brackley_2025_01.jpg/1280px-Eurasian_Magpie_Pica_Pica_Brackley_2025_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+    "sha256": "bee5cec7193c131227bc9b423ae9a22826c8a89411d5e22d3c0b036c79522133",
+    "bytes": 198402,
+    "changes": "Wikimedia thumbnail resize when available; controlled replay transformations are recorded separately."
+  },
+  {
+    "id": "great-tit",
+    "title": "Parus_major.JPG",
+    "author": "Arnstein Rønning",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Parus_major.JPG",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Parus_major.JPG/1280px-Parus_major.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+    "sha256": "a006d4f92e504d7e53265b6dec78fc458332d25985c83c5175e4e628a995ee93",
+    "bytes": 190481,
+    "changes": "Wikimedia thumbnail resize when available; controlled replay transformations are recorded separately."
+  },
+  {
+    "id": "mallard",
+    "title": "Male_mallard_duck_2.jpg",
+    "author": "Alain Carpentier",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Male_mallard_duck_2.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Male_mallard_duck_2.jpg/1280px-Male_mallard_duck_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+    "sha256": "ed77abd35a2e280f6729efe47bab5a89f18535ee2013d53d6df23d9c3013330f",
+    "bytes": 254981,
+    "changes": "Wikimedia thumbnail resize when available; controlled replay transformations are recorded separately."
+  }
+]

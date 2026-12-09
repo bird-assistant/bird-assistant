@@ -6,7 +6,7 @@ import {photoCrop} from './crop';
 import {loadCanvasImage} from './canvas';
 import {JournalDocument,textLayout} from './journal-model';
 import {paperSource} from './journal-paper';
-import {journalFontFamily} from './journal-appearance';
+import {journalFontFamily,journalFallbackFamily} from './journal-appearance';
 import {prepareJournalFonts} from './journal-fonts';
 import {backgroundProjection} from './journal-background';
 
@@ -52,7 +52,7 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
               textWidth=measured.reduce((sum,part)=>sum+part.width,0);let cursor=row.textAlign==='center'?-textWidth/2:row.textAlign==='right'?-textWidth:0;ctx.textAlign='left';
               for(const part of measured){ctx.font=prefix+part.run.family;if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(part.run.text,cursor,0);}ctx.fillText(part.run.text,cursor,0);cursor+=part.width;}
             }else{
-              ctx.font=prefix+journalFontFamily(row.font);if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(row.text,0,0);}ctx.fillText(row.text,0,0);textWidth=ctx.measureText?.(row.text)?.width??row.text.length*row.size;
+              ctx.font=prefix+(fontsReady?journalFontFamily(row.font):journalFallbackFamily(row.font));if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(row.text,0,0);}ctx.fillText(row.text,0,0);textWidth=ctx.measureText?.(row.text)?.width??row.text.length*row.size;
             }
             if(row.underline){
               const width=Math.min(e.w,textWidth);

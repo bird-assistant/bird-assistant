@@ -1,4 +1,5 @@
 import {journalFontRuns,journalFontStack} from './journal-font-catalog';
+import {journalFontReady} from './journal-fonts';
 /** Shared font stacks keep editable pages, thumbnails and canvas exports in agreement. */
 export const journalFonts=[
   {id:'serif',name:'书页宋体',family:journalFontStack('serif')+','+'"Songti SC","Noto Serif CJK SC",serif'},
@@ -26,4 +27,14 @@ export const journalDecorations=[
 export function journalFontFamily(id:string){return journalFonts.find(f=>f.id===id)?.family||journalFonts[0].family;}
 export function journalLineStyle(row:{y:number;size:number;bold:boolean;italic:boolean;underline:boolean;color:string;font:string;textAlign:string},scale=1){
   return `top:${row.y*scale}px;width:100%;text-align:${row.textAlign};font-size:${row.size*scale}px;font-weight:${row.bold?700:400};font-family:${journalFontFamily(row.font)};color:${row.color};-webkit-text-stroke:${row.bold?'.025em':'0'} currentColor;text-decoration:${row.underline?'underline':'none'};transform:${row.italic?'skewX(-10deg)':'none'};transform-origin:50% 50%`;
+}
+
+/** Never combine partially registered shards with system glyphs during loading. */
+export function journalFallbackFamily(id:string){
+ return id==='sans'?'"PingFang SC","Microsoft YaHei",sans-serif':id==='mono'?'"Courier New",monospace':id==='serif'||id==='fangsong'?'"Songti SC","Noto Serif CJK SC",serif':'KaiTi,"STKaiti",serif';
+}
+/** Explicit WebView runs use the same shard selection as Canvas. */
+export function journalLineView(row:Parameters<typeof journalLineStyle>[0]&{text:string},scale=1,owner?:object){
+ const ready=journalFontReady(row.font,'webview',owner),runs=ready?journalFontRuns(row.font,row.text):null;
+ return {text:row.text,style:journalLineStyle(row,scale),runs:(runs||[{text:row.text,family:ready?journalFontFamily(row.font):journalFallbackFamily(row.font)}]).map(run=>({...run,style:'font-family:'+run.family}))};
 }

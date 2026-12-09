@@ -2,6 +2,7 @@ import CleanCSS from 'clean-css';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {buildJournalShelfStyle} from './journal-style-split.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 // No selector/value/cascade optimization, imports, rebasing or remote fetching.
@@ -48,16 +49,17 @@ export function compactStyle(source){
  return output+'\n';
 }
 export function buildStyles({check=false,project=root}={}){
+ const shelf=buildJournalShelfStyle({project,check,equivalent:(a,b)=>styleTokens(a)===styleTokens(b)});
  const paths=JSON.parse(readFileSync(resolve(project,'styles/manifest.json'),'utf8'));
  if(!Array.isArray(paths)||new Set(paths).size!==paths.length||paths.some(p=>typeof p!=='string'||!p.endsWith('.wxss')||p.includes('..')||p.startsWith('/')))throw Error('Invalid style manifest.');
- let authoringBytes=0,runtimeBytes=0;const stale=[];
+ let authoringBytes=0,runtimeBytes=0;const stale=shelf.stale?['authoring:'+ 'pages/journal/index.wxss']:[];
  for(const path of paths){
   const source=readFileSync(resolve(project,'styles/authoring',path),'utf8'),output=compactStyle(source),target=resolve(project,'miniprogram',path);
   authoringBytes+=Buffer.byteLength(source);runtimeBytes+=Buffer.byteLength(output);
   if(check){if(readFileSync(target,'utf8')!==output)stale.push(path);}
   else writeFileSync(target,output);
  }
- return {files:paths.length,authoringBytes,runtimeBytes,savedBytes:authoringBytes-runtimeBytes,stale};
+ return {files:paths.length,authoringBytes,runtimeBytes,savedBytes:authoringBytes-runtimeBytes,stale,journalShelf:shelf};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);if(args.some(a=>a!=='--check'))throw Error('Usage: node scripts/compact-styles.mjs [--check]');

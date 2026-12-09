@@ -1,15 +1,20 @@
+import {displayReport,DisplayReport} from '../services/display-report';
+import {nativeEffect} from '../../services/native-deadline';
+import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
 import {showAppModal} from '../../services/app-dialogs';
 import {flushFloatingNote,expandFloatingNote} from '../../services/floating-note';
 import {TOURS,TourId,startWalkthrough,stopWalkthrough,walkthroughProgress} from '../../services/walkthrough';
 import {USAGE_GUIDE,GUIDE_CATEGORIES,guideSearch,guideArticle,allowedGuideAction,GuideArticle} from '../services/usage-guide';
 Page({
- data:{...themeData(),height:600,keyboardOpen:false,query:'',category:'全部',categories:GUIDE_CATEGORIES,rows:USAGE_GUIDE,article:null as GuideArticle|null,error:'',busy:false,completed:[] as TourId[],tourRows:[] as Array<{id:TourId;name:string;done:boolean;icon:string}>,scroll:0},
+ ...keyboardLayoutMethods,
+ data:{...themeData(),deviceOpen:false,deviceInfo:null as DisplayReport|null,deviceNotice:'',height:600,keyboardOpen:false,query:'',category:'全部',categories:GUIDE_CATEGORIES,rows:USAGE_GUIDE,article:null as GuideArticle|null,error:'',busy:false,completed:[] as TourId[],tourRows:[] as Array<{id:TourId;name:string;done:boolean;icon:string}>,scroll:0},
  _keyboardHeight:0,_keyboard:null as ((event:WechatMiniprogram.OnKeyboardHeightChangeListenerResult)=>void)|null,_visible:false,_run:0,_listScroll:0,
  onLoad(options:Record<string,string|undefined>={}){this._keyboard=event=>{if(!this._visible)return;this._keyboardHeight=Math.max(0,event.height);this.setData({keyboardOpen:event.height>0});this.resize();};wx.onKeyboardHeightChange?.(this._keyboard);this.resize();if(options.topic)this.setData({article:guideArticle(options.topic)});},
- onShow(){this._visible=true;bindTheme(this,true);this.progress();},onHide(){this._visible=false;this._keyboardHeight=0;this.setData({keyboardOpen:false});this._run++;this.setData({busy:false});},onUnload(){this._visible=false;this._run++;wx.offKeyboardHeightChange?.(this._keyboard!);unbindTheme(this);},onResize(){this.resize();},
- resize(){const w=wx.getWindowInfo();this.setData({height:Math.max(0,layout(true).height-Math.max(this._keyboardHeight,Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight))))});},
+ onShow(){this.resize();this._visible=true;bindTheme(this,true);this.progress();},onHide(){this.viewportReset();this.setData({deviceOpen:false,deviceInfo:null,deviceNotice:''});this._visible=false;this._keyboardHeight=0;this.setData({keyboardOpen:false});this._run++;this.setData({busy:false});},onUnload(){this._visible=false;this._run++;wx.offKeyboardHeightChange?.(this._keyboard!);unbindTheme(this);},onResize(){this.resize();},
+ resize(){this.setData({height:keyboardBodyHeight(this,this._keyboardHeight),...(this.data.deviceOpen?{deviceInfo:displayReport(this.data.uiTheme)}:{})});},
+ device(){if(this.data.busy)return;const open=!this.data.deviceOpen;this.setData({deviceOpen:open,deviceInfo:open?displayReport(this.data.uiTheme):null,deviceNotice:''});},
+ copyDevice(){if(this.data.busy||!this.data.deviceOpen)return;const info=displayReport(this.data.uiTheme),run=this._run;this.setData({deviceInfo:info,deviceNotice:''});const current=()=>this._visible&&run===this._run&&this.data.deviceOpen;nativeEffect(fail=>wx.setClipboardData({data:JSON.stringify(info,null,2),success:()=>{if(current())this.setData({deviceNotice:'已复制设备与显示信息，可连同异常截图反馈。'});},fail}),'display-report-copy',()=>{if(current())this.setData({deviceNotice:'未能复制，当前信息仍保留。请稍后重试。'});});},
  progress(){let completed:TourId[]=[];try{completed=walkthroughProgress();this.setData({error:''});}catch(error){this.setData({error:error instanceof Error?error.message:'导览记录暂不可读。'});}this.setData({completed,tourRows:(Object.keys(TOURS) as TourId[]).map(id=>({id,name:TOURS[id].name,done:completed.includes(id),icon:{home:'location',journal:'pen',community:'chat',profile:'people'}[id]}))});},
  search(event:WechatMiniprogram.CustomEvent<{value:string}>){this.setData({query:event.detail.value,scroll:0});this.filter();},
  clear(){this.setData({query:'',category:'全部',scroll:0});this.filter();},

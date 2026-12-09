@@ -1,0 +1,5192 @@
+{
+  "basis": "Matching previous/current source cases, exact same engine/window, real decoded fonts and images; start/end scrolling. Main light sweep precedes deliberate search/delete target corrections. Dark is focused on main-journal states; the separate full matrix covers editor/recovery and final target changes.",
+  "interpretation": "All recorded node rectangles match. Full expanded editor CSS is byte-identical after only font-file-location normalization in210 paired cases. Same-input controls themselves retain PNG differences. Small raster/shadow/text edge differences are consistent with nondeterministic browser rendering; they are not proof of exact pixel equality or universal native acceptance. The margin serialization cause is an inference, retained explicitly.",
+  "runs": [
+    {
+      "run": "private-golden-light-final",
+      "controlSameHTML": false,
+      "cases": 144,
+      "comparisons": 576,
+      "pngExact": 466,
+      "mismatches": 110,
+      "domExact": 572,
+      "domMismatches": 4,
+      "errors": 0,
+      "rawAttempts": [
+        {
+          "run": "private-golden-light-initial",
+          "errors": 1,
+          "comparisonRowsIncludingErrors": 575
+        },
+        {
+          "run": "private-golden-light-retry",
+          "errors": 0,
+          "comparisons": 2,
+          "onlyFailedCaseEngines": true,
+          "HTMLSHA256Unchanged": true
+        }
+      ],
+      "allNodeRectanglesExact": 576,
+      "computedStyleDispositions": [
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 131.5px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 131.5px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 209px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 209px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        }
+      ],
+      "pixels": [
+        {
+          "file": "assistAfter-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistAfter-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistAfter-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistContext-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 206,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            237,
+            38,
+            328,
+            764
+          ],
+          "beforeFile": "chromium-start-assistContext-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistContext-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistError-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 153,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            269,
+            38,
+            327,
+            727
+          ],
+          "beforeFile": "chromium-start-assistError-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistError-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistError-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 45,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            233,
+            327,
+            296
+          ],
+          "beforeFile": "chromium-end-assistError-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistError-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistGoal-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistGoal-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistGoal-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistMedia-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 12,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 4,
+          "bounds": [
+            280,
+            376,
+            336,
+            399
+          ],
+          "beforeFile": "chromium-start-assistMedia-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistMedia-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistPressed-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 790,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            226,
+            38,
+            316,
+            453
+          ],
+          "beforeFile": "chromium-start-assistPressed-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistPressed-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistScope-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 42,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            318,
+            633,
+            328,
+            640
+          ],
+          "beforeFile": "chromium-start-assistScope-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistScope-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistScope-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 84,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            277,
+            327,
+            346
+          ],
+          "beforeFile": "chromium-end-assistScope-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistScope-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistStart-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistStart-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistWriting-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistWriting-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistWriting-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-contextBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-contextBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBusy-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-contextBusy-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-contextBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextDeselected-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextDeselected-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextDeselected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextDeselected-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-contextDeselected-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-contextDeselected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextKeyboard-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 42,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            497,
+            327,
+            504
+          ],
+          "beforeFile": "chromium-start-contextKeyboard-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextKeyboard-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextOldService-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextOldService-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextOldService-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextReferences-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextReferences-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextReferences-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 12,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 4,
+          "bounds": [
+            280,
+            376,
+            336,
+            399
+          ],
+          "beforeFile": "chromium-start-contextReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextSend-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 45,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            269,
+            38,
+            338,
+            251
+          ],
+          "beforeFile": "chromium-start-contextSend-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextSend-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorCrop-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-editorCrop-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorCrop-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorInk-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 133,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 27,
+          "bounds": [
+            42,
+            284,
+            345,
+            558
+          ],
+          "beforeFile": "chromium-start-editorInk-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorInk-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPages-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 26,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            307,
+            520,
+            345,
+            558
+          ],
+          "beforeFile": "chromium-start-editorPages-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorPages-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPaletteBlack-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 23,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            280,
+            60,
+            345,
+            441
+          ],
+          "beforeFile": "chromium-start-editorPaletteBlack-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorPaletteBlack-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPhotoMetadata-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 35,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            642,
+            347,
+            730
+          ],
+          "beforeFile": "chromium-start-editorPhotoMetadata-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorPhotoMetadata-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            343,
+            745,
+            344,
+            747
+          ],
+          "beforeFile": "chromium-start-goalReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalSend-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalSend-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalSend-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            457,
+            330,
+            469
+          ],
+          "beforeFile": "chromium-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            439,
+            330,
+            451
+          ],
+          "beforeFile": "chromium-end-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1025,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 16,
+          "bounds": [
+            113,
+            38,
+            307,
+            630
+          ],
+          "beforeFile": "chromium-start-layoutBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 560,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            113,
+            233,
+            252,
+            277
+          ],
+          "beforeFile": "chromium-end-layoutBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-layoutBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutNoPhotos-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 48,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            269,
+            38,
+            338,
+            254
+          ],
+          "beforeFile": "chromium-start-layoutNoPhotos-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutNoPhotos-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutPressed-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-layoutPressed-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutPressed-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutSelected-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 65,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 2,
+          "bounds": [
+            187,
+            752,
+            345,
+            810
+          ],
+          "beforeFile": "chromium-start-layoutSelected-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutSelected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 92,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            187,
+            38,
+            345,
+            810
+          ],
+          "beforeFile": "chromium-start-layoutStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-layoutStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-layoutStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutUnavailable-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-layoutUnavailable-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutUnavailable-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localBusy-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-localBusy-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-localBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localSquare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 92,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            187,
+            38,
+            345,
+            810
+          ],
+          "beforeFile": "chromium-start-localSquare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localSquare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localWide-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-localWide-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localWide-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "syncEditorEntry-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 411,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            103,
+            275,
+            330,
+            541
+          ],
+          "beforeFile": "chromium-start-syncEditorEntry-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-syncEditorEntry-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "syncEditorEntry-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 415,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            103,
+            185,
+            330,
+            451
+          ],
+          "beforeFile": "chromium-end-syncEditorEntry-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-syncEditorEntry-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorCrop-phone-large-notch-430x932.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 5,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            410,
+            662,
+            412,
+            665
+          ],
+          "beforeFile": "chromium-end-editorCrop-phone-large-notch-430x932-before.png",
+          "afterFile": "chromium-end-editorCrop-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "editorFonts-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 35,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            326,
+            120,
+            364,
+            321
+          ],
+          "beforeFile": "chromium-start-editorFonts-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-editorFonts-offset-window-390x600-after.png"
+        },
+        {
+          "file": "editorFonts-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 63,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 23,
+          "bounds": [
+            290,
+            56,
+            355,
+            357
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-home-375x667-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-home-375x667-after.png"
+        },
+        {
+          "file": "editorFonts-phone-large-notch-430x932.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 51,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            388,
+            281,
+            412,
+            904
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-large-notch-430x932-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "editorFonts-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 70,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 44,
+          "bounds": [
+            290,
+            60,
+            355,
+            247
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-short-375x540-after.png"
+        },
+        {
+          "file": "editorFonts-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 34,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            256,
+            257,
+            300,
+            295
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-small-320x568-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 36,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            722,
+            359,
+            724,
+            571
+          ],
+          "beforeFile": "chromium-start-editorFonts-tablet-744x1133-before.png",
+          "afterFile": "chromium-start-editorFonts-tablet-744x1133-after.png"
+        },
+        {
+          "file": "editorFonts-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 36,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            838,
+            359,
+            840,
+            571
+          ],
+          "beforeFile": "chromium-start-editorFonts-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-editorFonts-two-pane-860x720-after.png"
+        },
+        {
+          "file": "editorFonts-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 61,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 39,
+          "bounds": [
+            355,
+            60,
+            420,
+            381
+          ],
+          "beforeFile": "chromium-start-editorFonts-wide-phone-440x707-before.png",
+          "afterFile": "chromium-start-editorFonts-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 97,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 67,
+          "bounds": [
+            149,
+            36,
+            247,
+            296
+          ],
+          "beforeFile": "chromium-start-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 68,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 67,
+          "bounds": [
+            149,
+            285,
+            178,
+            296
+          ],
+          "beforeFile": "chromium-end-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-end-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1435,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 33,
+          "bounds": [
+            296,
+            203,
+            451,
+            281
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "journalDeck-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 1439,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 33,
+          "bounds": [
+            296,
+            30,
+            832,
+            281
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1387,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 47,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 1387,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 47,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1224,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            708,
+            134,
+            1006,
+            367
+          ],
+          "beforeFile": "chromium-start-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-start-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 1205,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            729,
+            159,
+            1006,
+            329
+          ],
+          "beforeFile": "chromium-end-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-end-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 230,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            40,
+            167,
+            74,
+            193
+          ],
+          "beforeFile": "chromium-start-journalShare-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalShare-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalShare-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 362,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            89,
+            241,
+            130,
+            272
+          ],
+          "beforeFile": "chromium-start-journalShare-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-journalShare-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalShare-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 635,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            152,
+            170,
+            697,
+            376
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-journalShare-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 660,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            106,
+            279,
+            340,
+            475
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-start-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 661,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            106,
+            243,
+            340,
+            439
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-end-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            347,
+            474,
+            355,
+            486
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-start-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            347,
+            459,
+            355,
+            471
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-end-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 341,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            84,
+            232,
+            340,
+            410
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            332,
+            189,
+            340,
+            201
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-start-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-start-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            557,
+            666,
+            565,
+            678
+          ],
+          "beforeFile": "chromium-start-journalShare-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-start-journalShare-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            557,
+            654,
+            565,
+            666
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 545,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            99,
+            261,
+            405,
+            452
+          ],
+          "beforeFile": "chromium-start-journalShare-wide-phone-440x707-before.png",
+          "afterFile": "chromium-start-journalShare-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 575,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            530,
+            288,
+            825,
+            480
+          ],
+          "beforeFile": "chromium-start-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 546,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            99,
+            153,
+            405,
+            344
+          ],
+          "beforeFile": "chromium-end-journalShare-wide-phone-440x707-before.png",
+          "afterFile": "chromium-end-journalShare-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 575,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            530,
+            189,
+            825,
+            381
+          ],
+          "beforeFile": "chromium-end-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-end-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "assistMedia-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            679,
+            166,
+            685
+          ],
+          "beforeFile": "webkit-start-assistMedia-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistMedia-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistMedia-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "end",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            316,
+            166,
+            322
+          ],
+          "beforeFile": "webkit-end-assistMedia-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-end-assistMedia-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistNoChange-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            709,
+            166,
+            715
+          ],
+          "beforeFile": "webkit-start-assistNoChange-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistNoChange-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistPage-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 137,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 198,
+          "bounds": [
+            130,
+            504,
+            166,
+            685
+          ],
+          "beforeFile": "webkit-start-assistPage-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistPage-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistPage-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "end",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            316,
+            166,
+            322
+          ],
+          "beforeFile": "webkit-end-assistPage-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-end-assistPage-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistTextReview-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 69,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            122,
+            504,
+            159,
+            521
+          ],
+          "beforeFile": "webkit-start-assistTextReview-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistTextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBusy-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 332,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 137,
+          "bounds": [
+            87,
+            226,
+            169,
+            263
+          ],
+          "beforeFile": "webkit-start-contextBusy-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextNoChange-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 49,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 125,
+          "bounds": [
+            157,
+            690,
+            167,
+            696
+          ],
+          "beforeFile": "webkit-start-contextNoChange-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextNoChange-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextPressed-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 90,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 205,
+          "bounds": [
+            143,
+            503,
+            181,
+            638
+          ],
+          "beforeFile": "webkit-start-contextPressed-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextPressed-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextSources-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 90,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 205,
+          "bounds": [
+            143,
+            503,
+            181,
+            638
+          ],
+          "beforeFile": "webkit-start-contextSources-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextSources-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorAudio-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 168,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 169,
+          "bounds": [
+            49,
+            198,
+            135,
+            224
+          ],
+          "beforeFile": "webkit-start-editorAudio-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorAudio-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorFonts-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 206,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            90,
+            226,
+            108,
+            262
+          ],
+          "beforeFile": "webkit-start-editorFonts-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorFonts-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorMediaHome-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 402,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 171,
+          "bounds": [
+            46,
+            196,
+            166,
+            221
+          ],
+          "beforeFile": "webkit-start-editorMediaHome-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorMediaHome-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorMediaHome-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "end",
+          "changedPixels": 26,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 102,
+          "bounds": [
+            58,
+            172,
+            166,
+            174
+          ],
+          "beforeFile": "webkit-end-editorMediaHome-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-end-editorMediaHome-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPages-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 178,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            97,
+            223,
+            113,
+            255
+          ],
+          "beforeFile": "webkit-start-editorPages-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorPages-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPhotoMetadata-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 20,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            72,
+            172,
+            119,
+            191
+          ],
+          "beforeFile": "webkit-start-editorPhotoMetadata-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorPhotoMetadata-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBusy-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 247,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 137,
+          "bounds": [
+            70,
+            226,
+            132,
+            263
+          ],
+          "beforeFile": "webkit-start-layoutBusy-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-layoutBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutSelected-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 73,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            130,
+            491,
+            159,
+            508
+          ],
+          "beforeFile": "webkit-start-layoutSelected-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-layoutSelected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localBusy-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 129,
+          "bounds": [
+            169,
+            254,
+            179,
+            262
+          ],
+          "beforeFile": "webkit-start-localBusy-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-localBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localIssues-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 73,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            130,
+            491,
+            159,
+            508
+          ],
+          "beforeFile": "webkit-start-localIssues-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-localIssues-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localStale-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 59,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 142,
+          "bounds": [
+            113,
+            503,
+            164,
+            639
+          ],
+          "beforeFile": "webkit-start-localStale-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-localStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localStart-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 73,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            130,
+            491,
+            159,
+            508
+          ],
+          "beforeFile": "webkit-start-localStart-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-localStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localStory-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 116,
+          "bounds": [
+            176,
+            503,
+            195,
+            591
+          ],
+          "beforeFile": "webkit-start-localStory-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-localStory-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorFonts-phone-android-360x780.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 204,
+          "totalPixels": 280800,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            89,
+            226,
+            107,
+            259
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-android-360x780-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-android-360x780-after.png"
+        },
+        {
+          "file": "editorFonts-phone-landscape-844x390.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 1044,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            198,
+            162,
+            239,
+            244
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-landscape-844x390-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "editorFonts-phone-large-notch-430x932.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 572,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            57,
+            272,
+            127,
+            314
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-large-notch-430x932-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "editorFonts-phone-mini-notch-375x812.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 219,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            93,
+            248,
+            111,
+            284
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-mini-notch-375x812-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-744x1133.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 1009,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            49,
+            225,
+            642,
+            934
+          ],
+          "beforeFile": "webkit-start-editorFonts-tablet-744x1133-before.png",
+          "afterFile": "webkit-start-editorFonts-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 30,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 205,
+          "bounds": [
+            50,
+            164,
+            56,
+            171
+          ],
+          "beforeFile": "webkit-start-journalShare-phone-home-375x667-before.png",
+          "afterFile": "webkit-start-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 296,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 26,
+          "bounds": [
+            86,
+            236,
+            125,
+            265
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalShare-phone-small-320x568-after.png"
+        }
+      ]
+    },
+    {
+      "run": "private-golden-dark-final",
+      "controlSameHTML": false,
+      "cases": 34,
+      "comparisons": 136,
+      "pngExact": 99,
+      "mismatches": 37,
+      "domExact": 132,
+      "domMismatches": 4,
+      "errors": 0,
+      "rawAttempts": [],
+      "allNodeRectanglesExact": 136,
+      "computedStyleDispositions": [
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 129px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 129px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 209px 5px",
+              "after": "1px 0px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 209px 5px",
+              "after": "1px 0px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        }
+      ],
+      "pixels": [
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 544,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            103,
+            275,
+            155,
+            313
+          ],
+          "beforeFile": "chromium-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 547,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            103,
+            257,
+            155,
+            295
+          ],
+          "beforeFile": "chromium-end-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 427,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 16,
+          "bounds": [
+            79,
+            34,
+            315,
+            246
+          ],
+          "beforeFile": "chromium-start-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 395,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            79,
+            210,
+            149,
+            246
+          ],
+          "beforeFile": "chromium-end-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-end-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 20,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            173,
+            118,
+            370,
+            276
+          ],
+          "beforeFile": "chromium-start-journalDeck-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-journalDeck-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalDeck-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 20,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            173,
+            118,
+            370,
+            276
+          ],
+          "beforeFile": "chromium-end-journalDeck-offset-window-390x600-before.png",
+          "afterFile": "chromium-end-journalDeck-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalDeck-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 716,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            104,
+            364,
+            287,
+            404
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-home-375x667-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalDeck-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 716,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            104,
+            364,
+            287,
+            404
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-home-375x667-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 79,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 38,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 79,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 38,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 63,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 13,
+          "bounds": [
+            112,
+            93,
+            314,
+            973
+          ],
+          "beforeFile": "chromium-start-journalDeck-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-start-journalDeck-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalDeck-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 63,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 13,
+          "bounds": [
+            112,
+            93,
+            314,
+            973
+          ],
+          "beforeFile": "chromium-end-journalDeck-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-end-journalDeck-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 604,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            746,
+            272,
+            989,
+            467
+          ],
+          "beforeFile": "chromium-start-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-start-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 604,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            746,
+            234,
+            989,
+            429
+          ],
+          "beforeFile": "chromium-end-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-end-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 362,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            89,
+            241,
+            130,
+            272
+          ],
+          "beforeFile": "chromium-start-journalShare-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-journalShare-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 521,
+          "totalPixels": 280800,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            102,
+            271,
+            153,
+            309
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-android-360x780-before.png",
+          "afterFile": "chromium-start-journalShare-phone-android-360x780-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            429,
+            340,
+            441
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-start-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 521,
+          "totalPixels": 280800,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            102,
+            224,
+            153,
+            262
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-android-360x780-before.png",
+          "afterFile": "chromium-end-journalShare-phone-android-360x780-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            316,
+            340,
+            328
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-end-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 222,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 10,
+          "bounds": [
+            182,
+            208,
+            209,
+            228
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-journalShare-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 797,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 29,
+          "bounds": [
+            46,
+            207,
+            134,
+            273
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-start-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            463,
+            340,
+            475
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-start-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            427,
+            340,
+            439
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-end-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 801,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 29,
+          "bounds": [
+            46,
+            192,
+            134,
+            258
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-end-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 296,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 26,
+          "bounds": [
+            86,
+            236,
+            125,
+            265
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 284,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            84,
+            232,
+            121,
+            260
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            250,
+            302,
+            538
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-end-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 54,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            242,
+            357,
+            510
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            557,
+            666,
+            565,
+            678
+          ],
+          "beforeFile": "chromium-start-journalShare-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-start-journalShare-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-start-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-start-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 107,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            18,
+            654,
+            565,
+            974
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            817,
+            468,
+            825,
+            480
+          ],
+          "beforeFile": "chromium-start-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 488,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            99,
+            261,
+            147,
+            297
+          ],
+          "beforeFile": "chromium-start-journalShare-wide-phone-440x707-before.png",
+          "afterFile": "chromium-start-journalShare-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            817,
+            369,
+            825,
+            381
+          ],
+          "beforeFile": "chromium-end-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-end-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 489,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            99,
+            153,
+            147,
+            189
+          ],
+          "beforeFile": "chromium-end-journalShare-wide-phone-440x707-before.png",
+          "afterFile": "chromium-end-journalShare-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 54,
+          "bounds": [
+            69,
+            191,
+            70,
+            193
+          ],
+          "beforeFile": "webkit-start-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "webkit-start-journalShare-phone-notch-390x844-after.png"
+        }
+      ]
+    },
+    {
+      "run": "team-golden-light-final",
+      "controlSameHTML": false,
+      "cases": 144,
+      "comparisons": 576,
+      "pngExact": 467,
+      "mismatches": 109,
+      "domExact": 574,
+      "domMismatches": 2,
+      "errors": 0,
+      "rawAttempts": [
+        {
+          "run": "team-golden-light-initial",
+          "errors": 2,
+          "comparisonRowsIncludingErrors": 576
+        },
+        {
+          "run": "team-golden-light-retry",
+          "errors": 0,
+          "comparisons": 4,
+          "onlyFailedCaseEngines": true,
+          "HTMLSHA256Unchanged": true
+        }
+      ],
+      "allNodeRectanglesExact": 576,
+      "computedStyleDispositions": [
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 191px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 191px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        }
+      ],
+      "pixels": [
+        {
+          "file": "assistContext-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistContext-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistContext-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistOlderService-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistOlderService-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistOlderService-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistPressed-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistPressed-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistPressed-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 29,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            344,
+            747
+          ],
+          "beforeFile": "chromium-start-assistReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistScope-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 69,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            269,
+            38,
+            328,
+            640
+          ],
+          "beforeFile": "chromium-start-assistScope-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistScope-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistScope-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 84,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            277,
+            327,
+            346
+          ],
+          "beforeFile": "chromium-end-assistScope-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistScope-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistSend-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistSend-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistSend-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 126,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            596,
+            327,
+            727
+          ],
+          "beforeFile": "chromium-start-assistStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 45,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            233,
+            327,
+            296
+          ],
+          "beforeFile": "chromium-end-assistStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistStart-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 839,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            235,
+            38,
+            327,
+            764
+          ],
+          "beforeFile": "chromium-start-assistStart-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistStart-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 84,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            317,
+            278,
+            327,
+            347
+          ],
+          "beforeFile": "chromium-end-assistStart-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistTextReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistTextReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistTextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistTextReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-assistTextReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistTextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistWriting-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistWriting-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistWriting-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistWriting-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 125,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            20,
+            38,
+            349,
+            600
+          ],
+          "beforeFile": "chromium-end-assistWriting-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-assistWriting-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextBusy-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 48,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            269,
+            38,
+            338,
+            254
+          ],
+          "beforeFile": "chromium-start-contextBusy-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextDeselected-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-contextDeselected-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-contextDeselected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextError-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextError-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextError-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextExcerpt-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 126,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            596,
+            327,
+            727
+          ],
+          "beforeFile": "chromium-start-contextExcerpt-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextExcerpt-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextExcerpt-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 84,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            277,
+            327,
+            346
+          ],
+          "beforeFile": "chromium-end-contextExcerpt-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-contextExcerpt-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextOldService-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextOldService-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextOldService-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextReferences-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextReferences-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextReferences-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextSendExpanded-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-contextSendExpanded-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-contextSendExpanded-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorCrop-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 59,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            557
+          ],
+          "beforeFile": "chromium-end-editorCrop-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-editorCrop-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorInk-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 169,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 27,
+          "bounds": [
+            42,
+            38,
+            357,
+            558
+          ],
+          "beforeFile": "chromium-start-editorInk-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorInk-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorMediaHome-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 25,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            307,
+            520,
+            345,
+            558
+          ],
+          "beforeFile": "chromium-start-editorMediaHome-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorMediaHome-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPaletteBlack-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 19,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            341,
+            58,
+            350,
+            62
+          ],
+          "beforeFile": "chromium-start-editorPaletteBlack-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorPaletteBlack-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPaletteGreen-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 39,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            270,
+            34,
+            350,
+            62
+          ],
+          "beforeFile": "chromium-end-editorPaletteGreen-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-editorPaletteGreen-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorTemplates-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1143,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 34,
+          "bounds": [
+            95,
+            418,
+            151,
+            726
+          ],
+          "beforeFile": "chromium-start-editorTemplates-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorTemplates-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorTemplates-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 1143,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 34,
+          "bounds": [
+            95,
+            370,
+            151,
+            678
+          ],
+          "beforeFile": "chromium-end-editorTemplates-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-editorTemplates-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorVideo-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            280,
+            60,
+            345,
+            441
+          ],
+          "beforeFile": "chromium-start-editorVideo-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-editorVideo-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalBudgetError-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalBudgetError-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalBudgetError-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalKeyboard-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 42,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            317,
+            497,
+            327,
+            504
+          ],
+          "beforeFile": "chromium-start-goalKeyboard-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalKeyboard-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalOldService-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalOldService-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalOldService-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalPicker-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalPicker-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalPicker-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalReview-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalReview-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "goalSend-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-goalSend-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-goalSend-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            457,
+            330,
+            469
+          ],
+          "beforeFile": "chromium-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            439,
+            330,
+            451
+          ],
+          "beforeFile": "chromium-end-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBusy-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 48,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            269,
+            38,
+            338,
+            254
+          ],
+          "beforeFile": "chromium-start-layoutBusy-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutBusy-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutPressed-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 21,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 4,
+          "bounds": [
+            39,
+            365,
+            46,
+            444
+          ],
+          "beforeFile": "chromium-start-layoutPressed-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutPressed-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutSelected-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-layoutSelected-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutSelected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutSquare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 21,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 4,
+          "bounds": [
+            39,
+            365,
+            46,
+            444
+          ],
+          "beforeFile": "chromium-start-layoutSquare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutSquare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 65,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 2,
+          "bounds": [
+            187,
+            752,
+            345,
+            810
+          ],
+          "beforeFile": "chromium-start-layoutStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutUnavailable-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 48,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            39,
+            38,
+            307,
+            444
+          ],
+          "beforeFile": "chromium-start-layoutUnavailable-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutUnavailable-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localIssues-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 65,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            20,
+            752,
+            179,
+            811
+          ],
+          "beforeFile": "chromium-start-localIssues-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localIssues-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localStale-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 65,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 2,
+          "bounds": [
+            187,
+            752,
+            345,
+            810
+          ],
+          "beforeFile": "chromium-start-localStale-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localStale-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localStart-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 21,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 4,
+          "bounds": [
+            39,
+            365,
+            46,
+            444
+          ],
+          "beforeFile": "chromium-start-localStart-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "localWide-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-localWide-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-localWide-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorFonts-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 82,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 34,
+          "bounds": [
+            189,
+            271,
+            655,
+            723
+          ],
+          "beforeFile": "chromium-start-editorFonts-desktop-1024x768-before.png",
+          "afterFile": "chromium-start-editorFonts-desktop-1024x768-after.png"
+        },
+        {
+          "file": "editorFonts-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 35,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            326,
+            120,
+            364,
+            321
+          ],
+          "beforeFile": "chromium-start-editorFonts-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-editorFonts-offset-window-390x600-after.png"
+        },
+        {
+          "file": "editorFonts-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 28,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 44,
+          "bounds": [
+            781,
+            92,
+            824,
+            253
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "editorFonts-phone-large-notch-430x932.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 45,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            388,
+            281,
+            412,
+            904
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-large-notch-430x932-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "editorFonts-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 12,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            353,
+            410,
+            355,
+            442
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "editorFonts-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 36,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            327,
+            260,
+            370,
+            468
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-notch-390x844-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "editorFonts-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 74,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 44,
+          "bounds": [
+            290,
+            60,
+            355,
+            284
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-short-375x540-after.png"
+        },
+        {
+          "file": "editorFonts-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 34,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            256,
+            257,
+            300,
+            295
+          ],
+          "beforeFile": "chromium-start-editorFonts-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-editorFonts-phone-small-320x568-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 64,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 2,
+          "bounds": [
+            306,
+            858,
+            724,
+            1082
+          ],
+          "beforeFile": "chromium-start-editorFonts-tablet-744x1133-before.png",
+          "afterFile": "chromium-start-editorFonts-tablet-744x1133-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 94,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 2,
+          "bounds": [
+            306,
+            199,
+            724,
+            1082
+          ],
+          "beforeFile": "chromium-end-editorFonts-tablet-744x1133-before.png",
+          "afterFile": "chromium-end-editorFonts-tablet-744x1133-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 23,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            512,
+            58,
+            584,
+            62
+          ],
+          "beforeFile": "chromium-end-editorFonts-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-end-editorFonts-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "editorFonts-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 36,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            838,
+            359,
+            840,
+            571
+          ],
+          "beforeFile": "chromium-start-editorFonts-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-editorFonts-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 84,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 67,
+          "bounds": [
+            89,
+            198,
+            178,
+            296
+          ],
+          "beforeFile": "chromium-start-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 84,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 67,
+          "bounds": [
+            89,
+            198,
+            178,
+            296
+          ],
+          "beforeFile": "chromium-end-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-end-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 102,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 66,
+          "bounds": [
+            173,
+            58,
+            357,
+            747
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalDeck-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 102,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 66,
+          "bounds": [
+            173,
+            58,
+            357,
+            747
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 45,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            280,
+            30,
+            357,
+            62
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 45,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 15,
+          "bounds": [
+            280,
+            30,
+            357,
+            62
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 122,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 31,
+          "bounds": [
+            37,
+            26,
+            302,
+            522
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalDeck-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 122,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 31,
+          "bounds": [
+            37,
+            26,
+            302,
+            522
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-small-320x568-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 419,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 21,
+          "bounds": [
+            89,
+            241,
+            355,
+            424
+          ],
+          "beforeFile": "chromium-start-journalShare-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-journalShare-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalShare-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            347,
+            215,
+            355,
+            227
+          ],
+          "beforeFile": "chromium-end-journalShare-offset-window-390x600-before.png",
+          "afterFile": "chromium-end-journalShare-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 578,
+          "totalPixels": 280800,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            102,
+            271,
+            325,
+            464
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-android-360x780-before.png",
+          "afterFile": "chromium-start-journalShare-phone-android-360x780-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            332,
+            429,
+            340,
+            441
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-start-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            332,
+            316,
+            340,
+            328
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-end-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-android-360x780.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 578,
+          "totalPixels": 280800,
+          "maximumChannelDelta": 30,
+          "bounds": [
+            102,
+            224,
+            325,
+            417
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-android-360x780-before.png",
+          "afterFile": "chromium-end-journalShare-phone-android-360x780-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 106,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            337,
+            372,
+            780
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-end-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 353,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 26,
+          "bounds": [
+            86,
+            236,
+            285,
+            427
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 284,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            84,
+            232,
+            121,
+            260
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 49,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            242,
+            357,
+            510
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            277,
+            188,
+            285,
+            200
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-end-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-start-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-start-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-tablet-744x1133.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            701,
+            516,
+            709,
+            528
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-744x1133-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-744x1133-after.png"
+        },
+        {
+          "file": "assistAfter-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            679,
+            166,
+            685
+          ],
+          "beforeFile": "webkit-start-assistAfter-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistAfter-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistMedia-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "end",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            316,
+            166,
+            322
+          ],
+          "beforeFile": "webkit-end-assistMedia-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-end-assistMedia-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistNoChange-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            709,
+            166,
+            715
+          ],
+          "beforeFile": "webkit-start-assistNoChange-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistNoChange-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "assistTextReview-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 66,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 122,
+          "bounds": [
+            154,
+            679,
+            166,
+            685
+          ],
+          "beforeFile": "webkit-start-assistTextReview-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-assistTextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextDeselected-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 49,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 125,
+          "bounds": [
+            157,
+            660,
+            167,
+            666
+          ],
+          "beforeFile": "webkit-start-contextDeselected-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextDeselected-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextError-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 1916,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            20,
+            305,
+            344,
+            435
+          ],
+          "beforeFile": "webkit-start-contextError-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextError-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextNoChange-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 49,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 125,
+          "bounds": [
+            157,
+            690,
+            167,
+            696
+          ],
+          "beforeFile": "webkit-start-contextNoChange-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextNoChange-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextReview-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 49,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 125,
+          "bounds": [
+            157,
+            660,
+            167,
+            666
+          ],
+          "beforeFile": "webkit-start-contextReview-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextReview-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "contextSources-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 49,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 125,
+          "bounds": [
+            157,
+            660,
+            167,
+            666
+          ],
+          "beforeFile": "webkit-start-contextSources-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-contextSources-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorAudio-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 299,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 174,
+          "bounds": [
+            38,
+            198,
+            135,
+            224
+          ],
+          "beforeFile": "webkit-start-editorAudio-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorAudio-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorFonts-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 212,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            50,
+            226,
+            69,
+            244
+          ],
+          "beforeFile": "webkit-start-editorFonts-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorFonts-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorMediaHome-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 141,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 171,
+          "bounds": [
+            46,
+            196,
+            126,
+            220
+          ],
+          "beforeFile": "webkit-start-editorMediaHome-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorMediaHome-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPages-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 442,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            52,
+            222,
+            113,
+            459
+          ],
+          "beforeFile": "webkit-start-editorPages-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorPages-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorPaletteBlack-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 12,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            103,
+            172,
+            119,
+            191
+          ],
+          "beforeFile": "webkit-start-editorPaletteBlack-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-editorPaletteBlack-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutUnavailable-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 11,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 83,
+          "bounds": [
+            208,
+            520,
+            211,
+            525
+          ],
+          "beforeFile": "webkit-start-layoutUnavailable-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-layoutUnavailable-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "syncEditorEntry-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 40,
+          "bounds": [
+            66,
+            187,
+            68,
+            188
+          ],
+          "beforeFile": "webkit-start-syncEditorEntry-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-syncEditorEntry-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "editorFonts-offset-window-390x600.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 238,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            96,
+            231,
+            115,
+            268
+          ],
+          "beforeFile": "webkit-start-editorFonts-offset-window-390x600-before.png",
+          "afterFile": "webkit-start-editorFonts-offset-window-390x600-after.png"
+        },
+        {
+          "file": "editorFonts-phone-home-375x667.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 494,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            51,
+            224,
+            127,
+            260
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-home-375x667-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-home-375x667-after.png"
+        },
+        {
+          "file": "editorFonts-phone-notch-390x844.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 471,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            53,
+            254,
+            115,
+            291
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-notch-390x844-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "editorFonts-phone-short-375x540.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 219,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            93,
+            216,
+            111,
+            252
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-short-375x540-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-short-375x540-after.png"
+        },
+        {
+          "file": "editorFonts-phone-small-320x568.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 321,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            46,
+            214,
+            96,
+            245
+          ],
+          "beforeFile": "webkit-start-editorFonts-phone-small-320x568-before.png",
+          "afterFile": "webkit-start-editorFonts-phone-small-320x568-after.png"
+        },
+        {
+          "file": "editorFonts-tablet-744x1133.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 304,
+          "totalPixels": 842952,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            97,
+            225,
+            642,
+            885
+          ],
+          "beforeFile": "webkit-start-editorFonts-tablet-744x1133-before.png",
+          "afterFile": "webkit-start-editorFonts-tablet-744x1133-after.png"
+        },
+        {
+          "file": "journalShare-fold-cover-327x327.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 1,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 9,
+          "bounds": [
+            48,
+            160,
+            49,
+            161
+          ],
+          "beforeFile": "webkit-start-journalShare-fold-cover-327x327-before.png",
+          "afterFile": "webkit-start-journalShare-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 1,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 36,
+          "bounds": [
+            63,
+            176,
+            64,
+            177
+          ],
+          "beforeFile": "webkit-start-journalShare-phone-home-375x667-before.png",
+          "afterFile": "webkit-start-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 578,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            152,
+            170,
+            209,
+            228
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-journalShare-phone-landscape-844x390-after.png"
+        }
+      ]
+    },
+    {
+      "run": "team-golden-dark-final",
+      "controlSameHTML": false,
+      "cases": 34,
+      "comparisons": 136,
+      "pngExact": 102,
+      "mismatches": 34,
+      "domExact": 132,
+      "domMismatches": 4,
+      "errors": 0,
+      "rawAttempts": [],
+      "allNodeRectanglesExact": 136,
+      "computedStyleDispositions": [
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 131.5px 5px",
+              "after": "1px 0px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 131.5px 5px",
+              "after": "1px 0px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 209px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "end",
+          "allNodeRectanglesExact": true,
+          "changes": [
+            {
+              "class": "deck-dots ",
+              "property": "style.margin",
+              "before": "1px 0px 5px",
+              "after": "1px 209px 5px"
+            }
+          ],
+          "disposition": "Same authored margin:1px auto 5px and exact boxes; differing CSSOM used-margin serialization. Browser-specific cause remains an inference."
+        }
+      ],
+      "pixels": [
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            322,
+            457,
+            330,
+            469
+          ],
+          "beforeFile": "chromium-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            322,
+            439,
+            330,
+            451
+          ],
+          "beforeFile": "chromium-end-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "libraryCalendar-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 16,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            303,
+            118,
+            347,
+            260
+          ],
+          "beforeFile": "chromium-start-libraryCalendar-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-libraryCalendar-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "libraryCalendar-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 16,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            303,
+            118,
+            347,
+            260
+          ],
+          "beforeFile": "chromium-end-libraryCalendar-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-libraryCalendar-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalDeck-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 371,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            164,
+            118,
+            370,
+            312
+          ],
+          "beforeFile": "chromium-start-journalDeck-offset-window-390x600-before.png",
+          "afterFile": "chromium-start-journalDeck-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalDeck-offset-window-390x600.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 371,
+          "totalPixels": 234000,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            164,
+            118,
+            370,
+            312
+          ],
+          "beforeFile": "chromium-end-journalDeck-offset-window-390x600-before.png",
+          "afterFile": "chromium-end-journalDeck-offset-window-390x600-after.png"
+        },
+        {
+          "file": "journalDeck-phone-large-notch-430x932.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 60,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 13,
+          "bounds": [
+            201,
+            857,
+            229,
+            867
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-large-notch-430x932-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "journalDeck-phone-large-notch-430x932.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 60,
+          "totalPixels": 400760,
+          "maximumChannelDelta": 13,
+          "bounds": [
+            201,
+            857,
+            229,
+            867
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-large-notch-430x932-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-large-notch-430x932-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 1382,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 38,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 1382,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 38,
+          "bounds": [
+            30,
+            34,
+            353,
+            468
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalDeck-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 162,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            18,
+            26,
+            300,
+            537
+          ],
+          "beforeFile": "chromium-start-journalDeck-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalDeck-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalDeck-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 162,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            18,
+            26,
+            300,
+            537
+          ],
+          "beforeFile": "chromium-end-journalDeck-phone-small-320x568-before.png",
+          "afterFile": "chromium-end-journalDeck-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalDeck-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 838,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 22,
+          "bounds": [
+            131,
+            376,
+            328,
+            419
+          ],
+          "beforeFile": "chromium-start-journalDeck-wide-phone-440x707-before.png",
+          "afterFile": "chromium-start-journalDeck-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalDeck-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 838,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 22,
+          "bounds": [
+            131,
+            376,
+            328,
+            419
+          ],
+          "beforeFile": "chromium-end-journalDeck-wide-phone-440x707-before.png",
+          "afterFile": "chromium-end-journalDeck-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 541,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            788,
+            272,
+            840,
+            311
+          ],
+          "beforeFile": "chromium-start-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-start-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-desktop-1024x768.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 541,
+          "totalPixels": 786432,
+          "maximumChannelDelta": 19,
+          "bounds": [
+            788,
+            234,
+            840,
+            273
+          ],
+          "beforeFile": "chromium-end-journalShare-desktop-1024x768-before.png",
+          "afterFile": "chromium-end-journalShare-desktop-1024x768-after.png"
+        },
+        {
+          "file": "journalShare-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 372,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 18,
+          "bounds": [
+            40,
+            167,
+            87,
+            215
+          ],
+          "beforeFile": "chromium-start-journalShare-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalShare-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 470,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            95,
+            253,
+            340,
+            441
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-start-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-home-375x667.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 470,
+          "totalPixels": 250125,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            95,
+            140,
+            340,
+            328
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-home-375x667-before.png",
+          "afterFile": "chromium-end-journalShare-phone-home-375x667-after.png"
+        },
+        {
+          "file": "journalShare-phone-landscape-844x390.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 356,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 28,
+          "bounds": [
+            152,
+            170,
+            194,
+            201
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-landscape-844x390-before.png",
+          "afterFile": "chromium-start-journalShare-phone-landscape-844x390-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            463,
+            340,
+            475
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-start-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-mini-notch-375x812.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 304500,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            427,
+            340,
+            439
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-mini-notch-375x812-before.png",
+          "afterFile": "chromium-end-journalShare-phone-mini-notch-375x812-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 731,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            109,
+            287,
+            355,
+            486
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-start-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-notch-390x844.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 731,
+          "totalPixels": 329160,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            109,
+            272,
+            355,
+            471
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-notch-390x844-before.png",
+          "afterFile": "chromium-end-journalShare-phone-notch-390x844-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 341,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 17,
+          "bounds": [
+            84,
+            232,
+            340,
+            410
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-start-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            277,
+            415,
+            285,
+            427
+          ],
+          "beforeFile": "chromium-start-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-start-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-phone-short-375x540.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 202500,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            332,
+            189,
+            340,
+            201
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-short-375x540-before.png",
+          "afterFile": "chromium-end-journalShare-phone-short-375x540-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 12,
+          "bounds": [
+            277,
+            188,
+            285,
+            200
+          ],
+          "beforeFile": "chromium-end-journalShare-phone-small-320x568-before.png",
+          "afterFile": "chromium-end-journalShare-phone-small-320x568-after.png"
+        },
+        {
+          "file": "journalShare-tablet-split-600x1024.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 50,
+          "totalPixels": 614400,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            682,
+            20,
+            974
+          ],
+          "beforeFile": "chromium-end-journalShare-tablet-split-600x1024-before.png",
+          "afterFile": "chromium-end-journalShare-tablet-split-600x1024-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 725,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            183,
+            84,
+            842,
+            717
+          ],
+          "beforeFile": "chromium-start-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 716,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            183,
+            84,
+            842,
+            696
+          ],
+          "beforeFile": "chromium-end-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-end-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-wide-phone-440x707.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 100,
+          "totalPixels": 311080,
+          "maximumChannelDelta": 1,
+          "bounds": [
+            18,
+            240,
+            422,
+            653
+          ],
+          "beforeFile": "chromium-end-journalShare-wide-phone-440x707-before.png",
+          "afterFile": "chromium-end-journalShare-wide-phone-440x707-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 40,
+          "bounds": [
+            66,
+            187,
+            68,
+            188
+          ],
+          "beforeFile": "webkit-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-phone-small-320x568.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 181760,
+          "maximumChannelDelta": 16,
+          "bounds": [
+            58,
+            170,
+            60,
+            171
+          ],
+          "beforeFile": "webkit-start-journalShare-phone-small-320x568-before.png",
+          "afterFile": "webkit-start-journalShare-phone-small-320x568-after.png"
+        }
+      ]
+    },
+    {
+      "run": "self-golden-control",
+      "controlSameHTML": true,
+      "cases": 3,
+      "comparisons": 12,
+      "pngExact": 11,
+      "mismatches": 1,
+      "domExact": 12,
+      "domMismatches": 0,
+      "errors": 0,
+      "rawAttempts": [],
+      "allNodeRectanglesExact": 12,
+      "computedStyleDispositions": [],
+      "pixels": [
+        {
+          "file": "assistAfter-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-assistAfter-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistAfter-anchor-phone-365x814-after.png"
+        }
+      ]
+    },
+    {
+      "run": "self-golden-expanded",
+      "controlSameHTML": true,
+      "cases": 19,
+      "comparisons": 76,
+      "pngExact": 70,
+      "mismatches": 6,
+      "domExact": 76,
+      "domMismatches": 0,
+      "errors": 0,
+      "rawAttempts": [],
+      "allNodeRectanglesExact": 76,
+      "computedStyleDispositions": [],
+      "pixels": [
+        {
+          "file": "assistStart-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 686,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 24,
+          "bounds": [
+            235,
+            357,
+            316,
+            420
+          ],
+          "beforeFile": "chromium-start-assistStart-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-assistStart-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 27,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 7,
+          "bounds": [
+            269,
+            38,
+            307,
+            130
+          ],
+          "beforeFile": "chromium-start-layoutBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-layoutBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "layoutBefore-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 41,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            269,
+            38,
+            349,
+            62
+          ],
+          "beforeFile": "chromium-end-layoutBefore-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-layoutBefore-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 308,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 10,
+          "bounds": [
+            79,
+            34,
+            315,
+            229
+          ],
+          "beforeFile": "chromium-start-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-start-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "journalDeck-fold-cover-327x327.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 277,
+          "totalPixels": 106929,
+          "maximumChannelDelta": 10,
+          "bounds": [
+            79,
+            210,
+            147,
+            229
+          ],
+          "beforeFile": "chromium-end-journalDeck-fold-cover-327x327-before.png",
+          "afterFile": "chromium-end-journalDeck-fold-cover-327x327-after.png"
+        },
+        {
+          "file": "layoutBefore-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 84,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 206,
+          "bounds": [
+            130,
+            491,
+            159,
+            639
+          ],
+          "beforeFile": "webkit-start-layoutBefore-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-layoutBefore-anchor-phone-365x814-after.png"
+        }
+      ]
+    },
+    {
+      "run": "auto-margin-control",
+      "controlSameHTML": true,
+      "cases": 4,
+      "comparisons": 16,
+      "pngExact": 11,
+      "mismatches": 5,
+      "domExact": 16,
+      "domMismatches": 0,
+      "errors": 0,
+      "rawAttempts": [],
+      "allNodeRectanglesExact": 16,
+      "computedStyleDispositions": [],
+      "pixels": [
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            457,
+            330,
+            469
+          ],
+          "beforeFile": "chromium-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-start-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 57,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 14,
+          "bounds": [
+            322,
+            439,
+            330,
+            451
+          ],
+          "beforeFile": "chromium-end-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "chromium-end-journalShare-anchor-phone-365x814-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "start",
+          "changedPixels": 575,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            530,
+            288,
+            825,
+            480
+          ],
+          "beforeFile": "chromium-start-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-start-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-two-pane-860x720.html",
+          "engine": "chromium",
+          "position": "end",
+          "changedPixels": 575,
+          "totalPixels": 619200,
+          "maximumChannelDelta": 20,
+          "bounds": [
+            530,
+            189,
+            825,
+            381
+          ],
+          "beforeFile": "chromium-end-journalShare-two-pane-860x720-before.png",
+          "afterFile": "chromium-end-journalShare-two-pane-860x720-after.png"
+        },
+        {
+          "file": "journalShare-anchor-phone-365x814.html",
+          "engine": "webkit",
+          "position": "start",
+          "changedPixels": 2,
+          "totalPixels": 297110,
+          "maximumChannelDelta": 40,
+          "bounds": [
+            66,
+            187,
+            68,
+            188
+          ],
+          "beforeFile": "webkit-start-journalShare-anchor-phone-365x814-before.png",
+          "afterFile": "webkit-start-journalShare-anchor-phone-365x814-after.png"
+        }
+      ]
+    }
+  ],
+  "unclassified": [],
+  "nativeAccepted": false
+}

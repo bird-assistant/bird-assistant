@@ -11,6 +11,10 @@ on:
       - "miniprogram/miniprogram/portable/**"
       - "miniprogram/miniprogram/encounter/**"
       - "miniprogram/scripts/check-encounter-recovery.mjs"
+      - "miniprogram/miniprogram/maintenance/**"
+      - "miniprogram/miniprogram/services/forum-storage.ts"
+      - "miniprogram/miniprogram/services/media-sha256.ts"
+      - "miniprogram/scripts/check-forum-directory-recovery.mjs"
       - "miniprogram/scripts/check_originals_bundle.py"
       - "miniprogram/scripts/check-originals-roundtrip.mjs"
       - "miniprogram/docs/design/appearance-0.4.87/**"
@@ -25,6 +29,10 @@ on:
       - "miniprogram/miniprogram/portable/**"
       - "miniprogram/miniprogram/encounter/**"
       - "miniprogram/scripts/check-encounter-recovery.mjs"
+      - "miniprogram/miniprogram/maintenance/**"
+      - "miniprogram/miniprogram/services/forum-storage.ts"
+      - "miniprogram/miniprogram/services/media-sha256.ts"
+      - "miniprogram/scripts/check-forum-directory-recovery.mjs"
       - "miniprogram/scripts/check_originals_bundle.py"
       - "miniprogram/scripts/check-originals-roundtrip.mjs"
       - "miniprogram/docs/design/appearance-0.4.87/**"
@@ -85,6 +93,7 @@ jobs:
           node ../miniprogram/scripts/evaluate-encounters.mjs
           node ../miniprogram/scripts/check-originals-roundtrip.mjs
           node ../miniprogram/scripts/check-encounter-recovery.mjs
+          node ../miniprogram/scripts/check-forum-directory-recovery.mjs
       - name: Check CPU smoke and strict GPU refusal
         run: |
           python scripts/check_runtime.py --iterations 2 --warmup 1 --batch-sizes 1 8 --output smoke.json

@@ -1,4 +1,1 @@
-/* Native input owns vertical centering. Padding plus a full-height line doubled the offset. */
-.native-input{padding-top:0!important;padding-bottom:0!important;line-height:normal!important}
-.native-textarea{box-sizing:border-box}
-.native-placeholder{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.native-input{padding-top:0!important;padding-bottom:0!important;line-height:normal!important}.native-textarea{box-sizing:border-box}.native-placeholder{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit}

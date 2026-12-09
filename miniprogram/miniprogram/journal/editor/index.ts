@@ -14,7 +14,7 @@ import {journalFirstPage,journalPages} from '../../services/journal-book';
 import {saveJournalPngs} from '../../services/journal-export';
 import {discardJournalOutput,releaseJournalOutput} from '../../services/journal-output-storage';
 import {applyTextStyle,resizeTextStyle,textStyle,textStyleView,textTarget,TextPart} from '../../services/journal-text';
-import {journalFontIssue,journalFontReady,loadJournalFont,releaseJournalFonts} from '../../services/journal-fonts';
+import {journalFontIssue,journalFontReady,loadJournalFont,prepareJournalFonts,releaseJournalFonts} from '../../services/journal-fonts';
 import {EditorViewport} from '../../services/editor-viewport';
 import {bindTheme,unbindTheme} from '../../services/theme';
 import {nativeCallbacks,nativeDeadline} from '../../services/native-deadline';
@@ -28,7 +28,7 @@ import {journalPresetOptions,prepareJournalPreset} from '../services/journal-pre
 import {hexColor} from '../../services/color';
 import {elasticTabStyle} from '../../services/elastic-tabs';
 import {inspectWritingConnection,writingConnectionName} from '../../services/writing-network';
-import {journalFonts,journalDecorations,journalDisplayRuns,journalFontFamily,journalLineStyle,journalSelectableFonts} from '../../services/journal-appearance';
+import {journalFonts,journalDecorations,journalFontFamily,journalLineView,journalSelectableFonts} from '../../services/journal-appearance';
 import {resetSheetDrag} from '../../services/sheet-gesture';
 import {queuePostDraft} from '../../services/draft-navigation';
 import {newPostDraft,savePostDraft} from '../../services/post-draft';
@@ -67,9 +67,9 @@ const photoMetadataCaches=new WeakMap<object,Map<string,JournalPhotoMetadata>>()
 type Touch=WechatMiniprogram.TouchEvent;
 type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 const samples=Array.from({length:4},(_,i)=>({id:'sample-'+i,src:'/assets/samples/field-'+i+'.png',label:['湖边停留','枝头一瞥','待鉴定','林间相遇'][i],notes:'示例插画',sample:true,selected:true,date:'2026-10-21'}));
-function projectElement(e:JournalElement,d:JournalDocument,scale:number) {
+function projectElement(e:JournalElement,d:JournalDocument,scale:number,owner?:object) {
   const text=e.type==='text'?textLayout(e,d):null;
-  return {...e,mediaLabel:editorClipLabel(e),...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,style:journalLineStyle(r,scale),runs:journalDisplayRuns(r.font,r.text)})):[],overflow:!!text?.overflow};
+  return {...e,mediaLabel:editorClipLabel(e),...journalSelection(e,d,scale),...(e.type==='photo'?photoPresentation(e,d,scale):{}),fontFamily:journalFontFamily(e.font),...photoCrop(e,scale),label:elementLabel(e,d),left:e.x/d.width*100,top:e.y/d.height*100,width:e.w/d.width*100,height:e.h/d.height*100,fontPx:e.fontSize*scale,rows:text?text.rows.map(r=>({...r,size:r.size*scale,y:r.y*scale,...journalLineView(r,scale,owner)})):[],overflow:!!text?.overflow};
 }
 
 import {journalShelfDefinition} from '../../pages/journal/shelf';
@@ -82,7 +82,7 @@ flushPendingPreview(){this._previews?.flush();},
 renderPreview(){
     const d=this.data.doc;if(!d)return;const id=this.data.cropDraft?.id||this.data.selectedId,index=d.elements.findIndex(e=>e.id===id);if(index<0)return;
     const original=d.elements[index],e=this.data.cropDraft?.id===id?this.data.cropDraft:original;
-    fit({...d,elements:[e]});const rendered=projectElement(e,d,this.data.scale);
+    fit({...d,elements:[e]});const rendered=projectElement(e,d,this.data.scale,this);
     this.data.renderElements[index]=rendered;
     const patch:Record<string,unknown>={['renderElements['+index+']']:rendered};
     if(this.data.cropDraft){const scale=Math.min(Math.max(100,this.data.journalSplit?this.data.inspectorWidth-44:this.data.stageWidth-44)/e.w,180/e.h);patch.cropDraft=e;patch.cropPreview={...photoCrop(e,scale),width:round2(e.w*scale),height:round2(e.h*scale)};}
@@ -212,7 +212,7 @@ shareJournal(e?:Touch,fromGesture=false){
       const doc=this.data.doc?.id===id?journalContent(this.data.doc):readJournals().find(item=>item.id===id);if(!doc){this.setData({error:'手帐未找到，请重新打开。'});if(fromGesture)this.returnPaper();return;}
       this._shareGeneration++;this._shareSnapshot=journalContent(doc);this._shareBefore=journalFingerprint(doc);
       const bitmap='',first=journalFirstPage(doc),viewport=wx.getWindowInfo(),ratio=doc.width/doc.height,width=Math.min(160,(viewport.windowWidth-82)*.46,viewport.windowHeight*.23*ratio),height=width/ratio;
-      this.setData({...(this.data.view==='home'?{paperVisualId:fromGesture?id:'',paperPhase:fromGesture?'hidden':''}:{}),shareFromGesture:fromGesture,shareOpen:true,shareId:id,shareTitle:doc.title,shareRatio:doc.ratio,shareBitmap:bitmap,sharePreviewWidth:width,sharePreviewHeight:height,sharePreview:journalThumbnail(first,height),sharePageCount:journalPages(doc).length,shareError:'',shareStatus:''});syncNavigation(this);
+      this.setData({...(this.data.view==='home'?{paperVisualId:fromGesture?id:'',paperPhase:fromGesture?'hidden':''}:{}),shareFromGesture:fromGesture,shareOpen:true,shareId:id,shareTitle:doc.title,shareRatio:doc.ratio,shareBitmap:bitmap,sharePreviewWidth:width,sharePreviewHeight:height,sharePreview:journalThumbnail(first,height,this),sharePageCount:journalPages(doc).length,shareError:'',shareStatus:''});syncNavigation(this);
     }catch(error){this.setData({error:errorText(error)});if(fromGesture)this.returnPaper();}
   },
 async shareJournalImage(id:string,destination:number){
@@ -291,7 +291,7 @@ setting(e:Touch){const key=String(e.currentTarget.dataset.key);if(['ratio','styl
 title(e:Input){this.setData({title:e.detail.value});this.projectSetup();},
 projectSetup(){if(this.data.view!=='setup')return;const document=makeJournal(this._catalog.filter(a=>a.selected),this.data.title||'我的观鸟手帐',this.data.ratio,this.data.style,1,this.data.includeNotes),split=this.data.journalSplit,compact=this.data.flowHeight<400;
     const setupStageHeight=split?this.data.flowHeight:Math.min(320,this.data.flowHeight*.4),paneWidth=split?this.data.journalWindowWidth-Math.max(280,this.data.journalWindowWidth/3):this.data.journalWindowWidth;
-    const width=Math.max(1,Math.min(paneWidth-48,480)),height=Math.max(1,Math.min(setupStageHeight-(compact?24:80),width*document.height/document.width));this.setData({setupStageHeight,setupCompact:compact,setupPreview:journalThumbnail(document,height)});},
+    const width=Math.max(1,Math.min(paneWidth-48,480)),height=Math.max(1,Math.min(setupStageHeight-(compact?24:80),width*document.height/document.width));this.setData({setupStageHeight,setupCompact:compact,setupPreview:journalThumbnail(document,height,this)});void prepareJournalFonts(document,'webview',this).then(ok=>{if(ok&&this._active&&this.data.view==='setup'&&this.data.setupPreview?.id===document.id)this.setData({setupPreview:journalThumbnail(document,height,this)});});},
 inspector(e:Touch){this.finishAdjustment();this.endTextEdit();const tabs=['page','element','decor','ink'],tab=String(e.currentTarget.dataset.id),from=tabs.indexOf(this.data.inspectorTab),to=tabs.indexOf(tab);if(to<0||from===to)return;clearTimeout(this._inspectorTimer);this.setData({inspectorTab:tab,inspectorMotionTab:tab,inspectorMotionStyle:elasticTabStyle(from,to,4,false,10),...(tab==='ink'?{selectedId:'',selected:null,backgroundSelected:false,overview:false}:{} )});if(tab==='ink')this.refresh();this._inspectorTimer=setTimeout(()=>{if(this._active&&this.data.inspectorTab===tab)this.setData({inspectorMotionStyle:elasticTabStyle(to,to,4,true,10)});},130);},
 openJournalStorage(){this.closeLibraryTools();wx.navigateTo({url:'/journal/storage/index'});},
 openJournalMore(e:Touch){this.closePaperAction();const id=String(e.currentTarget.dataset.id||this.data.doc?.id||this.data.deckCurrent?.id||'');if(!id)return;this._moreJournalId=id;this.setData({filterOpen:true,filterField:'journalMore',filterTitle:'手帐操作',filterOptions:['分享手帐','重命名','删除手帐',...(this.data.view==='editor'&&this.data.doc?.id===id?['配乐与播放','制作整本视频']:[])],filterSelected:-1});syncNavigation(this);},
@@ -311,7 +311,7 @@ refresh(){this._previews?.cancel();const d=this.data.doc;if(!d)return;fit(d);con
     this.updateBookTracks(pages.length);this.setData({playbackPageId:this.data.doc?journalPageId(this.data.doc):'',bookPages,pagePosition:bookPages.findIndex(p=>p.active),pageCount:pages.length,pageIsCover:d.version===1||active===d.coverPageId,backgroundPresets:journalPresetOptions(d.ratio)});
     const renderElements=d.elements.map(original=>{
       const e=this.data.cropDraft?.id===original.id?{...original,...this.data.cropDraft}:original;
-      return {...projectElement(e,d,scale),unreadable:this._failedPhotos?.get(e.id)===e.src};
+      return {...projectElement(e,d,scale,this),unreadable:this._failedPhotos?.get(e.id)===e.src};
     });
     const crop=this.data.cropDraft,cropScale=crop?Math.min(Math.max(100,this.data.journalSplit?this.data.inspectorWidth-44:this.data.stageWidth-44)/crop.w,180/crop.h):1;
     const cropPreview=crop?{...photoCrop(crop,cropScale),width:round2(crop.w*cropScale),height:round2(crop.h*cropScale)}:null;

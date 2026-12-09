@@ -117,11 +117,11 @@ test('next live upload waits from acknowledgment and a limited frame preserves t
   let now=10000,request;
   t.mock.method(Date,'now',()=>now);
   global.wx={request:options=>{request=options;return {abort(){}};},base64ToArrayBuffer:()=>new ArrayBuffer(2)};
-  const canvas={width:1,height:1,getContext:()=>({createImageData:()=>({data:new Uint8Array(4)}),putImageData(){}}),toDataURL:()=>'data:image/jpeg;base64,AA=='};
+  const canvas={width:2,height:2,getContext:()=>({createImageData:()=>({data:new Uint8Array(16)}),putImageData(){}}),toDataURL:()=>'data:image/jpeg;base64,AA=='};
   const notices=[];
   const live=new LiveVision({},canvas,()=>'fast',(...args)=>notices.push(args),()=>{},()=>{});
   live.ready=true;live.connection={origin:'https://test.invalid',header:{}};
-  const frame={width:1,height:1,data:new ArrayBuffer(4)};
+  const frame={width:2,height:2,data:new ArrayBuffer(16)};
   try{
     live.frame(frame);now+=180;
     request.success({statusCode:202,data:'',header:{}});

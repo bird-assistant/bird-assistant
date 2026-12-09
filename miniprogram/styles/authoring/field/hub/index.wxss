@@ -437,3 +437,6 @@
 button{min-height:44px!important;min-width:44px!important}
 
 .species-audio-credit{width:100%;padding:10px 0;margin:4px 0 0;text-align:left;white-space:normal;background:transparent;border:0;font-size:11px}
+
+/* Keep reaction backgrounds transparent; feedback belongs to the glyph/copy. */
+.record-action-hover .record-action-icon,.record-action-hover text{opacity:.58}

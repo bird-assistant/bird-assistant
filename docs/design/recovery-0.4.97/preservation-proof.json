@@ -1,0 +1,32 @@
+{
+  "basis": "Compare each variant with its own intake paths/hashes; cross-variant differences are intentional.",
+  "dependenciesAndAssetsUnchanged": {
+    "private": {
+      "comparedAssets": 246,
+      "changedAssets": [],
+      "allExistingAssetsPreserved": true,
+      "packages": {
+        "package.json": "byte-equivalent after only version strings are restored",
+        "package-lock.json": "byte-equivalent after only version strings are restored"
+      }
+    },
+    "team": {
+      "comparedAssets": 160,
+      "changedAssets": [],
+      "allExistingAssetsPreserved": true,
+      "packages": {
+        "package.json": "byte-equivalent after only version strings are restored",
+        "package-lock.json": "byte-equivalent after only version strings are restored"
+      }
+    }
+  },
+  "sharedRecoveryCoreExact": true,
+  "preservedVariantPaths": [
+    "miniprogram/app.json",
+    "miniprogram/journal/editor/index.ts",
+    "miniprogram/journal/page-view/index.wxml",
+    "miniprogram/journal/services/journal-presets.ts",
+    "miniprogram/services/journal-fonts.ts"
+  ],
+  "fullAuthoringOriginalSHA256": "d9dc018f2d1abef5236d7ac24e3e11bc5fcb37de23ee4e7dc1684cde8225658e"
+}

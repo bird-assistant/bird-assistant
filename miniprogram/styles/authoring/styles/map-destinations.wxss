@@ -1,0 +1,77 @@
+.map-destination{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;color:var(--ui-ink,#1e352b);font-size:15px;line-height:1.6;background:var(--ui-surface,#fff)}
+.map-destination .title{font-family:inherit;font-weight:600;letter-spacing:0}
+.map-destination .muted,.map-destination .tiny{color:var(--ui-ink,#67796f);font-size:12px;line-height:1.7}
+.map-destination .note{background:var(--ui-surface,#edf4f1);color:var(--ui-ink,#4e6a5a);border:0;border-radius:14px}
+.map-destination .error{background:var(--ui-surface,#fff1eb);color:var(--ui-warning,#96533e)}
+.observation-kicker{display:block;font-size:12px;line-height:1.5;color:var(--ui-ink,#647c6d);margin-bottom:6px}
+.map-destination .record-link{border:0;min-height:48px;background:var(--ui-surface,#eaf3ee);border-radius:14px;font-size:14px;line-height:1.5;color:var(--ui-ink,#256249);padding:12px 14px}
+.map-destination .record-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+.map-record{max-width:720px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom))}
+.observation-heading{margin-bottom:20px}
+.observation-title{font-size:27px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;margin:4px 0 9px}
+.observation-byline{font-size:13px;color:var(--ui-ink,#61796c)}
+.map-record .record-copy{font-size:15px;line-height:1.85;margin:16px 0;color:var(--ui-ink,#365044)}
+.map-record .record-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--ui-surface,#fff);border:0;border-radius:16px;padding:15px;margin:16px 0;font-size:13px}
+.map-record .context-detail{display:flex;align-items:flex-start;gap:7px;margin:0;line-height:1.7;min-width:0}
+.map-record .context-icon{width:16px;height:17px;flex:none;margin-top:2px}
+.map-record .source-card{border:0;border-top:1px solid var(--ui-line,#e4ece7);background:transparent;border-radius:0;padding:16px 0;margin:18px 0;color:var(--ui-ink,#6b7c72);font-size:12px}
+.map-record .source-links{gap:14px}
+.map-record .reply-link{min-height:36px;font-size:12px}
+.map-record .delete-private{margin-top:26px;min-height:44px;font-size:13px}
+.map-record .record-link{margin:0}
+.map-species{max-width:1000px;padding:26px 20px calc(32px + env(safe-area-inset-bottom));margin:0 auto}
+.map-species .species-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 24px;padding:0;border:0}
+.species-title-copy{flex:1;min-width:0}
+.map-species .species-name{font-family:inherit;font-size:28px;line-height:1.35;font-weight:600;color:var(--ui-ink,#1b3328);margin:0 0 5px;overflow-wrap:anywhere}
+.map-species .species-scientific{font-family:inherit;font-style:italic;display:block;font-size:13px;color:var(--ui-ink,#677e70);line-height:1.5;margin:0 0 5px}
+.map-species .species-family{font-size:12px;color:var(--ui-ink,#6d7f73);display:block}
+.species-save{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:56px;min-height:58px;flex:none;margin:0;padding:8px;border:0;border-radius:16px;background:var(--ui-surface,#e9f3ee);color:var(--ui-ink,#285e47);font-size:11px;line-height:1.5}
+.species-save image{width:21px;height:21px}
+.species-save::after{border:0}
+.map-species .species-tabs{display:flex;gap:0;background:transparent;border:0;border-bottom:1px solid var(--ui-line,#e1eae5);border-radius:0;padding:0;margin:0 0 22px}
+.map-species .species-tab{flex:1;min-width:0;min-height:46px;padding:8px 4px;margin:0;background:transparent;border:0;border-radius:0;color:var(--ui-ink,#6a7d72);font-size:14px;line-height:1.5}
+.map-species .species-tab.is-selected{color:var(--ui-ink,#176749);font-weight:600;background:transparent;box-shadow:inset 0 -3px #19714f}
+.map-species .species-panel{padding:0;background:transparent;border:0;border-radius:0;margin:0}
+.map-species .species-source{display:block;margin-top:8px;color:var(--ui-ink,#75877c);font-size:11px;line-height:1.7}
+.map-species .species-summary{margin:18px 0 0;font-size:13px;color:var(--ui-ink,#647d6e)}
+.map-species .start-discussion{min-height:46px;margin:18px 0 12px;padding:11px 14px;background:var(--ui-surface,#e9f3ee);border:0;color:var(--ui-ink,#245f45);border-radius:14px;font-size:14px;line-height:1.6}
+.map-species .places-intro{font-size:13px;line-height:1.8;color:var(--ui-ink,#6b7f71);margin:0 0 16px}
+.map-species .place-sort{gap:8px;margin:0 0 16px}
+.map-species .place-sort button{padding:10px 13px;min-height:42px;border:0;border-radius:12px;background:var(--ui-surface,#eef3f0);font-size:13px;color:var(--ui-ink,#5a7766)}
+.map-species .place-sort .active{background:var(--ui-soft,#daeee3);color:var(--ui-ink,#176449)}
+.map-species .place-card{min-height:94px;margin:10px 0;padding:16px;background:var(--ui-surface,#fff);border:0;border-radius:18px;box-shadow:0 2px 12px #24443106}
+.map-species .place-name{font-size:16px;color:var(--ui-ink,#223e2f);line-height:1.5}
+.map-species .place-count{font-size:12px;color:var(--ui-ink,#32694c);background:var(--ui-surface,#edf5ef);border-radius:8px;padding:3px 7px}
+.map-species .place-distance,.map-species .place-date{font-size:12px;color:var(--ui-ink,#788b7e);line-height:1.7}
+.map-species .place-pin{background:var(--ui-surface,#eef6f0)}
+.map-species .species-post{padding:18px;background:var(--ui-surface,#fff);border:0;border-radius:16px;margin:12px 0}
+.map-species .species-post-title{font-size:16px;color:var(--ui-ink,#233e30)}
+.map-species .species-post-author{font-size:12px;color:var(--ui-ink,#73877a)}
+.map-species .places-more{min-height:44px;background:var(--ui-surface,#e9f3ee);border:0;border-radius:12px;font-size:13px}
+.map-species .species-empty{padding:32px 16px;font-size:14px;color:var(--ui-ink,#718578);background:var(--ui-surface,#eef4f1);border:0;border-radius:16px}
+
+@media(max-width:350px){.map-record,.map-species{padding-left:16px;padding-right:16px}
+.observation-title,.map-species .species-name{font-size:25px}
+.map-record .record-links,.map-record .record-context{grid-template-columns:minmax(0,1fr)}
+.map-species .species-tab{font-size:13px}
+}
+
+@media(min-width:700px){.map-species{padding:30px 32px 40px}
+.map-species .species-tabs{max-width:520px}
+.map-species .place-card{max-width:660px}
+.map-record{padding-top:30px}
+}
+
+
+.map-record .context-detail>text{flex:1;min-width:0;overflow-wrap:anywhere}
+
+.observation-author{display:flex;align-items:center;gap:11px;margin:0 0 18px}
+.observation-avatar{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:50%;background:var(--ui-surface,#e6f1eb);color:var(--ui-ink,#31654d);font-size:16px;font-weight:600}
+.observation-author-name{display:block;font-size:14px;font-weight:600;color:var(--ui-ink,#263d31)}
+.observation-byline{display:block;font-size:11px;line-height:1.6;color:var(--ui-ink,#7b8981)}
+.map-record .observation-heading{margin:24px 0 18px}.map-record .observation-title{font-size:24px;line-height:1.4;margin:0 0 8px}.map-record .record-copy{margin:8px 0 0;color:var(--ui-ink,#4c5d53)}
+.map-record .record-context{border-top:1px solid var(--ui-line,#e6ece8);border-bottom:1px solid var(--ui-line,#e6ece8);border-radius:0;padding:14px 0;margin:16px 0}
+.map-record .record-links{gap:12px;margin:24px 0}.map-record .record-link{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.map-record .record-link:last-child{background:#10684d;color:var(--ui-on-accent,#fff)}
+.map-species .species-heading{margin:20px 0 18px}.map-species .species-name{font-size:27px}.map-species .species-save{background:transparent;width:52px}
+.map-species{max-width:680px}.map-species .species-tabs{margin-top:8px}

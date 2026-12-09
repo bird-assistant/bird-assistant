@@ -1,0 +1,272 @@
+{
+  "version": "0.4.97",
+  "runtimeVersion": "0.4.97",
+  "sourceStatus": "passed",
+  "errors": [],
+  "warnings": [
+    "A real local AppID is required for phone/experience acceptance; setup preserves existing identity."
+  ],
+  "local": {
+    "identity": "tourist",
+    "urlChecksEnabled": true,
+    "minificationEnabled": true,
+    "cloudBackup": "disabled"
+  },
+  "routes": 40,
+  "inventory": {
+    "measurement": "Raw directory bytes before native TypeScript compilation, minification and packOptions; not upload size.",
+    "packages": [
+      {
+        "name": "main",
+        "files": 383,
+        "sourceBytes": 2073854,
+        "largest": [
+          {
+            "path": "assets/covers/waterside.jpg",
+            "bytes": 75641
+          },
+          {
+            "path": "pages/identify/index.ts",
+            "bytes": 74596
+          },
+          {
+            "path": "pages/profile/index.wxss",
+            "bytes": 59202
+          },
+          {
+            "path": "pages/identify/index.wxss",
+            "bytes": 59128
+          },
+          {
+            "path": "components/field-map/index.ts",
+            "bytes": 50192
+          }
+        ]
+      },
+      {
+        "name": "field",
+        "files": 133,
+        "sourceBytes": 2024900,
+        "largest": [
+          {
+            "path": "field/services/guide-audio-catalog.ts",
+            "bytes": 182204
+          },
+          {
+            "path": "field/social/index.wxss",
+            "bytes": 82242
+          },
+          {
+            "path": "field/hub/index.wxss",
+            "bytes": 80338
+          },
+          {
+            "path": "field/social/index.ts",
+            "bytes": 68592
+          },
+          {
+            "path": "field/hub/index.ts",
+            "bytes": 65135
+          }
+        ]
+      },
+      {
+        "name": "journal",
+        "files": 138,
+        "sourceBytes": 945998,
+        "largest": [
+          {
+            "path": "journal/editor/base.wxss",
+            "bytes": 99394
+          },
+          {
+            "path": "journal/editor/index.ts",
+            "bytes": 97467
+          },
+          {
+            "path": "journal/editor/index.wxml",
+            "bytes": 82078
+          },
+          {
+            "path": "journal/assistant/index.wxml",
+            "bytes": 21812
+          },
+          {
+            "path": "journal/services/read-only-file.ts",
+            "bytes": 21097
+          }
+        ]
+      },
+      {
+        "name": "calendar-art",
+        "files": 12,
+        "sourceBytes": 762681,
+        "largest": [
+          {
+            "path": "calendar-art/assets/hyde-park-autumn.jpg",
+            "bytes": 138816
+          },
+          {
+            "path": "calendar-art/assets/mandarin-water.jpg",
+            "bytes": 126456
+          },
+          {
+            "path": "calendar-art/assets/snowy-owl.jpg",
+            "bytes": 123204
+          },
+          {
+            "path": "calendar-art/assets/honghu-lotus.jpg",
+            "bytes": 121693
+          },
+          {
+            "path": "calendar-art/assets/common-kingfisher.jpg",
+            "bytes": 92583
+          }
+        ]
+      },
+      {
+        "name": "travel",
+        "files": 11,
+        "sourceBytes": 356281,
+        "largest": [
+          {
+            "path": "travel/assets/trip-dawn.jpg",
+            "bytes": 119682
+          },
+          {
+            "path": "travel/assets/trip-day.jpg",
+            "bytes": 69360
+          },
+          {
+            "path": "travel/assets/trip-dusk.jpg",
+            "bytes": 49869
+          },
+          {
+            "path": "travel/assets/trip-night.jpg",
+            "bytes": 35994
+          },
+          {
+            "path": "travel/trip/index.wxss",
+            "bytes": 28585
+          }
+        ]
+      },
+      {
+        "name": "encounter",
+        "files": 13,
+        "sourceBytes": 128194,
+        "largest": [
+          {
+            "path": "encounter/review/index.ts",
+            "bytes": 28075
+          },
+          {
+            "path": "encounter/services/directory-repair.ts",
+            "bytes": 19372
+          },
+          {
+            "path": "encounter/services/files.ts",
+            "bytes": 18932
+          },
+          {
+            "path": "encounter/review/index.wxml",
+            "bytes": 13288
+          },
+          {
+            "path": "encounter/services/evidence.ts",
+            "bytes": 12855
+          }
+        ]
+      },
+      {
+        "name": "personal",
+        "files": 8,
+        "sourceBytes": 124827,
+        "largest": [
+          {
+            "path": "personal/assets/companion-data.ts",
+            "bytes": 57290
+          },
+          {
+            "path": "personal/assets/kingfisher.png",
+            "bytes": 24283
+          },
+          {
+            "path": "personal/assets/longtail.png",
+            "bytes": 18563
+          },
+          {
+            "path": "personal/appearance/index.ts",
+            "bytes": 10799
+          },
+          {
+            "path": "personal/appearance/index.wxml",
+            "bytes": 7229
+          }
+        ]
+      },
+      {
+        "name": "portable",
+        "files": 9,
+        "sourceBytes": 63653,
+        "largest": [
+          {
+            "path": "portable/transfer/index.ts",
+            "bytes": 16064
+          },
+          {
+            "path": "portable/services/bundle.ts",
+            "bytes": 13624
+          },
+          {
+            "path": "portable/services/adapters.ts",
+            "bytes": 9372
+          },
+          {
+            "path": "portable/transfer/index.wxml",
+            "bytes": 7951
+          },
+          {
+            "path": "portable/services/model.ts",
+            "bytes": 7251
+          }
+        ]
+      },
+      {
+        "name": "maintenance",
+        "files": 5,
+        "sourceBytes": 37777,
+        "largest": [
+          {
+            "path": "maintenance/services/forum-directory-repair.ts",
+            "bytes": 18171
+          },
+          {
+            "path": "maintenance/forum/index.ts",
+            "bytes": 8036
+          },
+          {
+            "path": "maintenance/forum/index.wxml",
+            "bytes": 5825
+          },
+          {
+            "path": "maintenance/forum/index.wxss",
+            "bytes": 5612
+          },
+          {
+            "path": "maintenance/forum/index.json",
+            "bytes": 133
+          }
+        ]
+      }
+    ]
+  },
+  "nativeAcceptance": "pending",
+  "nativeGates": [
+    "DevTools full Compile and actual upload-package analysis",
+    "Real AppID binding and legal request/upload/socket domains",
+    "Phone keyboard, microphone, crop/export, share and persistent-draft smoke",
+    "Dual-screen half/half, trifold thirds and resize/background continuity",
+    "Authenticated hosted capabilities and an explicitly chosen end-to-end operation"
+  ]
+}

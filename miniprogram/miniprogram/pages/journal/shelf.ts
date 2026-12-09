@@ -32,7 +32,7 @@ import {journalThumbnail} from '../../services/journal-thumbnail';
 
 import {renderJournal} from '../../services/journal-render';
 import { selectTab,syncNavigation } from '../../services/tabs';
-import { layout, EDITOR_CHROME_HEIGHT } from '../../services/layout';
+import {layout, EDITOR_CHROME_HEIGHT,windowSafeInsets} from '../../services/layout';
 import {journalWorkspace,journalDeckLayout,journalDeckPose,journalDeckDots,journalThumbnailSize} from '../../services/journal-workspace';
 
 import {errorText} from '../../services/media';
@@ -253,7 +253,7 @@ measurePaperTargets(id:string){
           this._paperCloudBottom=core;
           this.setData({paperCloudTop:cloud.top,paperCloudHeight:cloud.height});
           if(!box)return;
-          const window=wx.getWindowInfo(),safe=Math.max(0,(window.screenHeight||window.windowHeight)-(window.safeArea?.bottom||window.screenHeight||window.windowHeight)),origin=box.top+box.height*.6;
+          const window=wx.getWindowInfo(),safe=windowSafeInsets(window).bottom,origin=box.top+box.height*.6;
           this._paperOrigin=origin;this._paperCardHeight=box.height;this._paperCardWidth=box.width;
           this._paperDeleteX=bin?bin.left+bin.width/2-box.left-box.width/2:0;this._paperDeleteY=bin?bin.top+12-origin:window.windowHeight-124-safe-origin;this._paperShareY=core-36-origin;
         });

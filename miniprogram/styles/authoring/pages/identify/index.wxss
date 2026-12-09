@@ -249,3 +249,14 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+/* Camera imagery has no predictable luminance; keep these labels self-contained. */
+.camera-overlay .mode-caption,.camera-overlay .view-tags>text{background:#173b30e8;color:#f5f9ed;opacity:1}
+.camera-overlay .mode-caption{padding:6px 10px;border-radius:10px}
+
+/* Keep native hit regions separate when the preset strip exceeds a narrow panel. */
+.camera-overlay .zoom-presets{height:44px;gap:8px}.camera-overlay .zoom-preset-list{display:block;flex:1;min-width:0;height:44px;white-space:nowrap;overflow:hidden}.camera-overlay .zoom-preset-content{display:inline-flex;align-items:center;gap:8px;min-width:100%;height:44px}.camera-overlay .zoom-presets .zoom-step,.camera-overlay .zoom-presets .zoom-preset{flex:none;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px}.camera-overlay .zoom-body.control-open{max-height:150px}.camera-overlay.camera-tiny .live-bottom>.zoom-control.zoom-control-open{grid-column:1 / -1;width:100%}.camera-overlay .clue-detail-content .recovery-entry{margin:4px 0 8px}.camera-overlay .clue-detail-content .recovery-entry button{min-height:44px;margin:0}
+
+.camera-overlay .zoom-scale{height:48px;min-height:48px}.camera-overlay .zoom-major-label{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;width:44px;height:44px;min-width:44px;line-height:16px}.camera-overlay .clue-body.control-open{max-height:540px}.camera-overlay.camera-tiny .live-bottom-zoom>.clue-panel{grid-column:1 / -1}
+
+.camera-overlay .mode-caption{top:76px;font-size:11px;line-height:18px}.camera-overlay .zoom-chip .zoom-current,.camera-overlay .zoom-chip .zoom-swipe-hint{color:#f2f8e9}.camera-overlay.capture-split .zoom-chip .zoom-current,.camera-overlay.capture-split .zoom-chip .zoom-swipe-hint{color:var(--ui-ink,#3d663d)}

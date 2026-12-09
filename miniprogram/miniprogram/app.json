@@ -81,6 +81,13 @@
       "pages": [
         "transfer/index"
       ]
+    },
+    {
+      "root": "maintenance",
+      "name": "media-maintenance",
+      "pages": [
+        "forum/index"
+      ]
     }
   ],
   "window": {

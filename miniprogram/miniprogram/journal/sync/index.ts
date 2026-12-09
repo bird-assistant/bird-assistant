@@ -1,5 +1,5 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {showAppModal} from '../../services/app-dialogs';
 import {navigate} from '../../services/navigation';
 import {readJournals} from '../../services/journal-model';
@@ -14,7 +14,7 @@ Page({
  onShow(){this._active=true;bindTheme(this,true);void this.load();},
  onHide(){this._active=false;this._run++;this._scope=null;this.setData({busy:false,loading:false,account:'',locals:[],rows:[],versions:[],pending:null,status:'',error:'',notice:''});},
  onUnload(){this._active=false;this._run++;this._scope=null;unbindTheme(this);},onResize(){this.resize();},
- resize(){const box=layout(true),info=wx.getWindowInfo(),safe=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight));this.setData({height:Math.max(0,box.height-safe),compact:box.width<350});},
+ resize(){const box=layout(true),info=wx.getWindowInfo(),safe=windowSafeInsets(info).bottom;this.setData({height:Math.max(0,box.height-safe),compact:box.width<350});},
  work(run:number):SyncWork{return {current:()=>this._active&&run===this._run,progress:status=>{if(this._active&&run===this._run)this.setData({status});}};},
  async load(){if(this.data.busy||!this._active)return;const run=++this._run;this._scope=null;this.setData({loading:true,error:'',account:'',locals:[],rows:[],versions:[],pending:null});try{const scope=await openSync(this.work(run));if(!this._active||run!==this._run)return;this._scope=scope;await this.refresh(scope,this.work(run));}catch(e){if(this._active&&run===this._run)this.setData({error:explain(e)});}finally{if(this._active&&run===this._run)this.setData({loading:false});}},
  async refresh(scope:SyncScope,work:SyncWork){const cloud=await syncList(scope,work);if(!work.current?.())return;const records=readSyncRecords(scope),documents=readJournals(),locals=documents.map(d=>{const link=records.links.find(l=>l.localId===d.id);return {id:d.id,title:d.title,linked:!!link,revision:link?.revision||0};}).sort((a,b)=>a.id===this._selected?-1:b.id===this._selected?1:0),rows=cloud.map(d=>({...d,size:bytes(d.bytes),localId:records.links.find(l=>l.document===d.document&&documents.some(j=>j.id===l.localId))?.localId||''})),p=records.pending;this.setData({account:scope.name,locals,rows,pending:p?{kind:p.kind,title:documents.find(d=>d.id===(p.restoreId||p.localId))?.title||p.remote?.title||'原稿同步任务',size:bytes(p.archive.bytes),localAvailable:documents.some(d=>d.id===(p.restoreId||p.localId))}:null});},

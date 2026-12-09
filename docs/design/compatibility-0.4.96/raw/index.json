@@ -1,0 +1,194 @@
+[
+  {
+    "file": "team-calendar-patch-dark-chromium.json.gz",
+    "uncompressedBytes": 603404,
+    "bytes": 15544,
+    "sha256": "d6c265ff17af3799ede9662ab9768de4eed1275baae7993f6d4ac167c234c9ef",
+    "sourceFiles": 80,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-calendar-patch-dark-webkit.json.gz",
+    "uncompressedBytes": 604667,
+    "bytes": 15505,
+    "sha256": "f7ba7258f847a2270415623ca882cd0f14a670049bcb74d94fe9f62497e15156",
+    "sourceFiles": 80,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-calendar-patch-light-chromium.json.gz",
+    "uncompressedBytes": 603404,
+    "bytes": 15580,
+    "sha256": "1e2d03db28181e5e749d9c59e0a177dcc2c0d119b4655262be32ca1d6f5f6ee9",
+    "sourceFiles": 80,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-calendar-patch-light-webkit.json.gz",
+    "uncompressedBytes": 604667,
+    "bytes": 15744,
+    "sha256": "4b6d32ca5d39767c02d06bb13ea34ddba670a2f193242f6fcac909ea66832c09",
+    "sourceFiles": 80,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-anchor-dark-chromium.json.gz",
+    "uncompressedBytes": 2145698,
+    "bytes": 52513,
+    "sha256": "e491b3d6e1acd5652f0bbdd01bee4c6d2cd2b08e835eb1744ff3530ede863992",
+    "sourceFiles": 802,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-anchor-dark-webkit.json.gz",
+    "uncompressedBytes": 2140786,
+    "bytes": 52542,
+    "sha256": "7c9898b53817d5134b9bd87ebaf8a8be34a00990031970f542d7ea192d718124",
+    "sourceFiles": 802,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-anchor-light-chromium.json.gz",
+    "uncompressedBytes": 2145698,
+    "bytes": 52618,
+    "sha256": "33cd14b386d1d0eef9702a2dac9d9ce7e440516845060397ca16fa8b0078d2d1",
+    "sourceFiles": 802,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-anchor-light-webkit.json.gz",
+    "uncompressedBytes": 2140786,
+    "bytes": 52647,
+    "sha256": "f52141ff02e243ba226ee9f4a2a306abefcd62d05112415f8e9856dc61ae111a",
+    "sourceFiles": 802,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-extended-dark-chromium.json.gz",
+    "uncompressedBytes": 618432,
+    "bytes": 19490,
+    "sha256": "d6f4aa0f67aac0090c04892a6770435453dbb0895ba7907a84628e1eb8baebdb",
+    "sourceFiles": 282,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-extended-dark-webkit.json.gz",
+    "uncompressedBytes": 615871,
+    "bytes": 19401,
+    "sha256": "240d9dc9fcac0587dc40d26e94e1195b4fd3ae59983cb118c98ec6efce3a7c31",
+    "sourceFiles": 282,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-extended-light-chromium.json.gz",
+    "uncompressedBytes": 618432,
+    "bytes": 19461,
+    "sha256": "038ff56647c57f85d5f3295500478bee2e62d2e26dd3a415d6d1495bd69b679c",
+    "sourceFiles": 282,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-extended-light-webkit.json.gz",
+    "uncompressedBytes": 615871,
+    "bytes": 19403,
+    "sha256": "cc2af0eba99c7467242910e6ab90f190e2b08e2273e0d9dfef6064d4631255f8",
+    "sourceFiles": 282,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-phone-dark-chromium.json.gz",
+    "uncompressedBytes": 1881703,
+    "bytes": 45703,
+    "sha256": "2d4667548ca8e5fb5695cd0381184759f96c57085a81029cf6b4776c19ed7171",
+    "sourceFiles": 774,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-phone-dark-webkit.json.gz",
+    "uncompressedBytes": 1876276,
+    "bytes": 45686,
+    "sha256": "b51f290c54653a5cc1919db20eadde78f86ee75f69f0e196464d1334f8c60fa7",
+    "sourceFiles": 774,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-phone-light-chromium.json.gz",
+    "uncompressedBytes": 1881703,
+    "bytes": 45776,
+    "sha256": "afa4330e3737d53e6a615c86a99a2758a4d8accd44cde087e7e310844dbd1c0d",
+    "sourceFiles": 774,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-final-phone-light-webkit.json.gz",
+    "uncompressedBytes": 1876276,
+    "bytes": 45690,
+    "sha256": "03745de1fb42ca9881fc77f78332bb7f1691a7a6118e45dd81981076f465fac7",
+    "sourceFiles": 774,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-font-dark-chromium.json.gz",
+    "uncompressedBytes": 192428,
+    "bytes": 7134,
+    "sha256": "eb9b1ed2721a32b7ee85d0186d0bee5c8d80ee6813c162a9955b61a151cc9ca1",
+    "sourceFiles": 54,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-font-dark-webkit.json.gz",
+    "uncompressedBytes": 191851,
+    "bytes": 7117,
+    "sha256": "f313e99ebeb947532dfafbcc6b81b6adcf491cf658d0f6ff83c0b8c80c402058",
+    "sourceFiles": 54,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-font-light-chromium.json.gz",
+    "uncompressedBytes": 192428,
+    "bytes": 7136,
+    "sha256": "6728f98de881a383a106b111e81a45105983e7a483583a7bfb2f4b73bf722fb6",
+    "sourceFiles": 54,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-font-light-webkit.json.gz",
+    "uncompressedBytes": 191851,
+    "bytes": 7098,
+    "sha256": "f920edd1af84ff01f19ebdb6b50f25847cb2f9405955ece0b36cc8ab617fe2ea",
+    "sourceFiles": 54,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-help-final-dark-chromium.json.gz",
+    "uncompressedBytes": 246027,
+    "bytes": 5555,
+    "sha256": "d397ae55642fe0a3580fb47a3fd16e52abc119ad45874c4792426048757c8c65",
+    "sourceFiles": 96,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-help-final-dark-webkit.json.gz",
+    "uncompressedBytes": 245247,
+    "bytes": 5506,
+    "sha256": "fc1a72f6e55eb17f455dd04a8bd1535a2a2ce9e833458fcebbb2ba5230b3f795",
+    "sourceFiles": 96,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-help-final-light-chromium.json.gz",
+    "uncompressedBytes": 246027,
+    "bytes": 5528,
+    "sha256": "d5337649a77e605d1f828dea98a313f3b1f77546d6ac79a4f435b08eba14e67b",
+    "sourceFiles": 96,
+    "allFilesObserved": true
+  },
+  {
+    "file": "team-help-final-light-webkit.json.gz",
+    "uncompressedBytes": 245247,
+    "bytes": 5488,
+    "sha256": "da643ae61e4481466cd2df6f6d66c08044039cdb40f130290132ca689af8c009",
+    "sourceFiles": 96,
+    "allFilesObserved": true
+  }
+]

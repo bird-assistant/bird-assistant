@@ -169,3 +169,16 @@ test('offline audio generator round-trips Unicode and rejects incomplete attribu
  assert.throws(()=>formatGuideAudio({'avibase-1234ABCD':{...catalog['avibase-1234ABCD'],l:undefined}}),/Unexpected/);
 });
 
+
+
+test('partial safe rectangles accept omitted or explicitly undefined optional edges',()=>{
+ const w={...full(),safeArea:{left:undefined,right:undefined,top:undefined,bottom:810}};
+ assert.deepEqual(windowSafeInsets(w),{left:0,right:0,bottom:34});
+ assert.deepEqual(windowSafeInsets({...w,safeArea:{...w.safeArea,left:NaN}}),{left:0,right:0,bottom:0});
+});
+test('display diagnostics preserve a partial native bottom inset after whitelisting',()=>{
+ const e=environment();e.resize({safeArea:{bottom:810}});
+ const report=H.build('field/services/display-report').displayReport('light');
+ assert.deepEqual(report.insets,{left:0,right:0,bottom:34});
+ assert.equal(report.safeArea.left,null);assert.equal(report.safeArea.bottom,810);assert.equal(e.calls.length,0);
+});

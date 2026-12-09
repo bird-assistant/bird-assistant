@@ -11,7 +11,7 @@ const clamp=(n:number,max:number)=>Math.max(0,Math.min(max,n));
 export function windowSafeInsets(w:WindowGeometry){
   const width=finite(w.windowWidth)?Math.max(0,w.windowWidth):0,height=finite(w.windowHeight)?Math.max(0,w.windowHeight):0;
   const screen=finite(w.screenHeight)&&w.screenHeight>0?w.screenHeight:height;
-  const area=w.safeArea?{left:0,right:width,top:0,...w.safeArea}:null;
+  const area=w.safeArea?{left:w.safeArea.left??0,right:w.safeArea.right??width,top:w.safeArea.top??0,bottom:w.safeArea.bottom}:null;
   if(!area||![area.left,area.right,area.top,area.bottom].every(finite)||area.left<0||area.top<0||area.right<=area.left||area.bottom<=area.top||area.bottom>screen)return {left:0,right:0,bottom:0};
   // Older clients without screenTop retain their physical-screen fallback.
   const edge=finite(w.screenTop)&&w.screenTop>=0?Math.min(screen,w.screenTop+height):screen;

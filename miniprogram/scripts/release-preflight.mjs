@@ -56,11 +56,15 @@ export function inspectProject(root=projectRoot){
     }
   };
   try{walk(client);}catch{errors.push('Cannot inventory mini-program source files.');}
-  const mainSourceBytes=buckets.get('main').sourceBytes;
-  if(mainSourceBytes>2*1024*1024){
-    warnings.push(`Main package source totals ${Math.ceil(mainSourceBytes/1024)} KiB. Check the 2048 KiB limit with a DevTools preview.`);
+  for(const bucket of buckets.values()){
+    if(bucket.sourceBytes>2*1024*1024){
+      const label=bucket.name==='main'?'Main package':`/${bucket.name}/ subpackage`;
+      warnings.push(`${label} source totals ${Math.ceil(bucket.sourceBytes/1024)} KiB. Check the 2048 KiB limit with a DevTools preview.`);
+    }
+    bucket.largest.sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path));
+    bucket.largest=bucket.largest.slice(0,5);
+    packages.push(bucket);
   }
-  for(const bucket of buckets.values()){bucket.largest.sort((a,b)=>b.bytes-a.bytes||a.path.localeCompare(b.path));bucket.largest=bucket.largest.slice(0,5);packages.push(bucket);}
   const routes=(app?.pages?.length||0)+subpackages.reduce((sum,item)=>sum+(item.pages?.length||0),0);
   return {version,runtimeVersion,sourceStatus:errors.length?'blocked':'passed',errors,warnings:[...new Set(warnings)],
     local:{identity,urlChecksEnabled:urlChecks===true,minificationEnabled:minified,cloudBackup},routes,

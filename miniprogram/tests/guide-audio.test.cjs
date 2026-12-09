@@ -1,5 +1,10 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {mkdtempSync,readFileSync,rmSync,writeFileSync}=require('node:fs');
+const {tmpdir}=require('node:os');
+const {join}=require('node:path');
+const ts=require('typescript');
 const {GUIDE_AUDIO}=require('../.test-build/field/services/guide-audio-catalog.js');
 const {guideAudio,audioCredit}=require('../.test-build/field/services/guide-audio.js');
 
@@ -26,6 +31,27 @@ test('every generated voice entry is an attributed https recording',()=>{
   assert.deepEqual(guideAudio(id),audio);
   assert.equal(guideAudio('not-a-species'),null);
   assert.match(audioCredit(audio),/^(Xeno-canto|iNaturalist|GBIF) · /);
+});
+
+test('compact catalogue preserves both URL forms and repeated attribution verbatim',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'bird-guide-audio-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const input=join(dir,'catalogue.json'),output=join(dir,'catalogue.ts');
+  const same={s:'Xeno-canto',c:'录音者 A',l:'CC BY-NC-SA 4.0',m:'audio/mpeg'};
+  const original={
+    'avibase-00112233':{...same,u:'https://xeno-canto.org/sounds/uploaded/A/%E9%B8%9F.mp3?x=2',
+      p:'https://data.biodiversitydata.nl/xeno-canto/recording/100'},
+    'avibase-44556677':{...same,u:'https://example.invalid/sounds/index.mp3',
+      p:'https://example.invalid/observations/200#sound'},
+  };
+  writeFileSync(input,JSON.stringify(original));
+  execFileSync(process.execPath,[join(__dirname,'../scripts/build-guide-audio.mjs'),'--input-json',input,'--out',output]);
+  const {outputText}=ts.transpileModule(readFileSync(output,'utf8'),{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017}
+  });
+  const generated={};
+  new Function('exports',outputText)(generated);
+  assert.deepEqual(generated.GUIDE_AUDIO,original);
 });
 
 test('the species detail plays its catalogue recording and stops it on demand',()=>{

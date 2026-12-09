@@ -1,7 +1,7 @@
+import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {beginForumFileShare} from '../services/forum-storage';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {softHaptic} from '../../services/touch-feedback';
-import {layout} from '../../services/layout';
 import {readIdentity} from '../../services/birder-identity';
 import {sessionRevision} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
@@ -14,13 +14,14 @@ const explain=(e:unknown)=>e instanceof Error?e.message:'媒体操作未完成�
 const scopeLabel=(c:StudioContext)=>c.kind==='post'?'公开讨论':c.kind==='reply'?'公开回复':c.kind==='group'?'群聊附件':'私信附件';
 const amount=(n:number)=>(n/1048576).toFixed(1)+' MiB';
 Page({
+ ...keyboardLayoutMethods,
  data:{...themeData(),height:500,keyboard:0,detailPath:'',screen:'compose',ready:false,busy:false,loading:false,disabled:false,owner:'',ownerLabel:'',title:'',body:'',anonymous:false,contextLabel:'',audience:'',publicAudience:false,items:[] as any[],prepared:false,pending:false,receipt:null as StudioDraft['receipt'],clipsEnabled:false,error:'',notice:'',storageWarning:'',sent:[] as any[],more:false,viewer:[] as StudioMedia[],viewerOwned:false,message:'',photoPaths:{} as Record<string,string>},
  _active:false,_native:false,_generation:0,_revision:-1,_owner:'',_origin:'',_draft:null as StudioDraft|null,_requested:{kind:'post',target:'',parent:''} as StudioContext,_message:'',_screen:'compose',_temp:[] as string[],_timer:0 as unknown as ReturnType<typeof setTimeout>,_offset:0,
  onLoad(options:Record<string,string>){this._screen=options.screen==='sent'?'sent':options.message?'viewer':'compose';this._message=options.message||'';this._requested={kind:(['post','reply','chat','group'].includes(options.kind)?options.kind:'post') as StudioContext['kind'],target:options.target||'',parent:options.parent||''};this.setData({screen:this._screen,message:this._message});this.resize();},
- onShow(){this._active=true;bindTheme(this,true);if(!this._native)void this.load();},
- onHide(){clearTimeout(this._timer);this.persist();this.setData({keyboard:0,detailPath:''});this.resize();this._active=false;if(!this._native){this._generation++;this.clearTemps();this.setData({ready:false,busy:false,loading:false,owner:'',ownerLabel:'',title:'',body:'',contextLabel:'',audience:'',items:[],prepared:false,pending:false,receipt:null,sent:[],viewer:[],viewerOwned:false,photoPaths:{},notice:'',error:'',storageWarning:''});}},
+ onShow(){this.resize();this._active=true;bindTheme(this,true);if(!this._native)void this.load();},
+ onHide(){this.viewportReset();clearTimeout(this._timer);this.persist();this.setData({keyboard:0,detailPath:''});this.resize();this._active=false;if(!this._native){this._generation++;this.clearTemps();this.setData({ready:false,busy:false,loading:false,owner:'',ownerLabel:'',title:'',body:'',contextLabel:'',audience:'',items:[],prepared:false,pending:false,receipt:null,sent:[],viewer:[],viewerOwned:false,photoPaths:{},notice:'',error:'',storageWarning:''});}},
  onUnload(){clearTimeout(this._timer);this.persist();this._active=false;this._generation++;this.clearTemps();unbindTheme(this);},onResize(){this.resize();},
- resize(){this.setData({height:Math.max(70,layout(true).height-this.data.keyboard)});},keyboardChanged(e:WechatMiniprogram.CustomEvent<{height:number}>){this.setData({keyboard:Math.max(0,e.detail.height||0)});this.resize();},
+ resize(){this.setData({height:keyboardBodyHeight(this,this.data.keyboard)});},keyboardChanged(e:WechatMiniprogram.CustomEvent<{height:number}>){this.setData({keyboard:Math.max(0,e.detail.height||0)});this.resize();},
  valid(g?:number){return (g??this._generation)===this._generation&&this._revision===sessionRevision()&&this._origin===businessOrigin()&&(this._active||this._native);},
  clearTemps(){for(const path of this._temp){removeStudioTemp(path);removePreviewPhoto(path);}this._temp=[];},
  persist(){if(!this._draft||!this.valid())return false;try{saveStudio(this._draft);this.setData({storageWarning:''});try{trackStudio(this._draft);}catch{this.setData({storageWarning:'原稿已保存；本机文件清单稍后可重新登记，原件继续保留。'});}return true;}catch(e){this.setData({error:explain(e)});return false;}},

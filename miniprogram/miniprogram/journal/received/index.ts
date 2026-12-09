@@ -6,7 +6,7 @@ import {remoteReaderData,remoteReaderMethods} from '../services/remote-reader';
 import {readingContents,readingDocument,readingViewport,readingPageHeight,ContentsRow} from '../services/reading-navigation';
 import {readReadingProgress,saveReadingProgress} from '../services/reading-progress';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {readJournals,JournalDocument} from '../../services/journal-model';
 import {journalPages,JournalPage} from '../../services/journal-book';
 import {journalThumbnail} from '../../services/journal-thumbnail';
@@ -33,7 +33,7 @@ Page({...remoteReaderMethods,
  onHide(){this.pauseRemote();this.closeMedia();this._active=false;this._fontGeneration++;if(!this._native){this._generation++;this.setData({busy:false,status:'',contentsOpen:false,contentsKeyboard:0});}},
  onUnload(){if(this.data.remoteMode)this.releaseRemote();this.closeMedia();this._unloaded=true;this._active=false;this._generation++;this._fontGeneration++;this.release();releaseJournalFonts(this);unbindTheme(this);},
  onResize(){this.resize();if(this.data.view==='read')this.project();},
- resize(){const box=layout(true),info=wx.getWindowInfo(),safeBottom=Math.max(0,info.screenHeight-(info.safeArea?.bottom||info.screenHeight));this.setData(readingViewport(box.width,box.height,safeBottom));this.resizeContents();},
+ resize(){const box=layout(true),info=wx.getWindowInfo(),safeBottom=windowSafeInsets(info).bottom;this.setData(readingViewport(box.width,box.height,safeBottom));this.resizeContents();},
  resizeContents(){const box=layout(true),height=Math.max(0,Math.min(660,box.height-this.data.contentsKeyboard-12));this.setData({contentsHeight:height,contentsCompact:height<360,contentsTiny:height<210});},
  release(){this.closeMedia();this._loaded?.release();this._loaded=null;this._document=null;this._pages=[];this.setData({mediaBook:null,mediaPageId:'',mediaCount:0,preview:null,items:[],zoomPreview:null});},
  loadOwn(){try{const d=readJournals().find(j=>j.id===this._shareId);if(!d)throw Error('原手帐暂不可读，请返回手帐页重试。');this._document=d;this.setData({title:d.title,pages:journalPages(d).length,error:''});}catch(error){this._document=null;this.setData({pages:0,error:error instanceof Error?error.message:'原手帐暂不可读。'});}},

@@ -54,3 +54,6 @@ input{min-height:44px}
 
 /* The assistant uses the same scoped botanical materials as backup and media. */
 .ai-sheet.sheet-frame{background:var(--ui-wash,linear-gradient(145deg,#f7f8ed,#e9f1e8));box-shadow:0 -8px 28px rgba(20,40,29,.14)}.ai-sheet .sheet-header-fixed{background:var(--ui-frost,rgba(255,255,251,.86))}.assistant-mode-tabs{padding:4px;border-radius:17px;background:var(--ui-tint,rgba(40,91,73,.07))}.assistant-mode-tabs .assistant-mode{border-radius:13px}
+
+/* Screen-sized resize target; the visible marker stays compact as the paper zooms. */
+.width-handle{border:0;background:transparent;box-sizing:border-box}.width-handle-mark{position:absolute;box-sizing:border-box;border-style:solid;border-radius:50%;pointer-events:none}

@@ -1,0 +1,44 @@
+/* Interface controls only. Photo, cover, paper and palette colors stay authored. */
+.ui-theme.ui-dark .primary,.ui-theme.ui-dark.primary,
+.ui-dark .publish-post,.ui-dark .new-post,.ui-dark .compose-top-next,
+.ui-dark .calendar-actions .calendar-apply,.ui-dark .color-apply {
+  background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent);
+}
+.ui-dark .quiet,.ui-dark .small-button,
+.ui-dark .calendar-action,.ui-dark .select-field {
+  background:var(--ui-control);color:var(--ui-ink);
+  box-shadow:inset 0 0 0 1px var(--ui-control-border);
+}
+.ui-dark .text-button {color:var(--ui-accent)}
+.ui-dark .ai-button {
+  background:var(--ui-control);color:var(--ui-accent);
+  box-shadow:inset 0 0 0 1px var(--ui-control-border);
+}
+.ui-dark .segments {background:var(--ui-track)}
+.ui-dark .segments>.on,.ui-dark .segments>.selected {
+  background:var(--ui-accent);color:var(--ui-accent-ink);box-shadow:none;
+}
+.ui-dark .ui-glyph,.ui-dark .inline-symbol,.ui-dark .i {
+  filter:brightness(0) invert(1);opacity:.9;
+}
+.ui-dark .primary .inline-symbol,.ui-dark .primary .i,
+.ui-dark .primary .ui-glyph,.ui-dark .new-post .ui-glyph,
+.ui-dark .compose-top-next .ui-glyph,.ui-dark .calendar-apply .ui-glyph {
+  filter:brightness(0);opacity:.9;
+}
+.ui-dark .chevron {border-color:var(--ui-muted)}
+.ui-dark .native-placeholder {color:var(--ui-muted)}
+.ui-dark .choice-selected {
+  background:var(--ui-control);color:var(--ui-accent);
+  box-shadow:inset 3px 0 0 var(--ui-accent);
+}
+.ui-dark .choice-selected .choice-check {border-color:var(--ui-accent)}
+.ui-dark .calendar-arrow {border-color:var(--ui-accent)}
+.ui-dark .calendar-day .date-start,.ui-dark .calendar-day .date-end,
+.ui-dark .calendar-day .date-one-day {
+  background:var(--ui-accent);color:var(--ui-accent-ink);
+}
+.ui-dark .calendar-endpoint.endpoint-active {
+  border-color:var(--ui-accent);background:var(--ui-control);
+}
+.ui-dark .calendar-endpoint.endpoint-active .endpoint-value {color:var(--ui-accent)}

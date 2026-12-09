@@ -1,4 +1,4 @@
-<view wx:if="{{!hidden}}" class="tab-shell {{selected === 0 ? 'map-tabs' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}">
+<view wx:if="{{!hidden}}" class="tab-shell {{selected === 0 ? 'map-tabs' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}padding-bottom:{{safeBottom}}px;padding-left:{{safeLeft}}px;padding-right:{{safeRight}}px;">
   <view class="tab-row">
     <button wx:for="{{tabs}}" wx:key="route" class="component-button tab {{index === 4 ? 'profile-tab' : ''}} {{selected === index ? 'selected' : ''}} {{index === 2 ? 'central' : ''}} {{pulse === index ? 'tab-pulse' : ''}}" hover-class="tab-pressed" hover-start-time="0" hover-stay-time="70" data-index="{{index}}" bindtap="switchTab" aria-label="{{item.name+(index === 4 && profileAttention || index === 3 && forumAttention ? '，有未读或待处理事项' : '')}}" aria-role="button">
       <view wx:if="{{index === 2}}" class="orb"><image src="/assets/icons/scan-white.png" class="ui-glyph component-image scan-icon" /></view>

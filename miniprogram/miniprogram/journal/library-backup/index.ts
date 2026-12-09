@@ -1,6 +1,6 @@
 import {sendJournalFile} from '../services/journal-files';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
 import {nativeOperation} from '../../services/native-deadline';
 import {showAppModal} from '../../services/app-dialogs';
 import {navigate} from '../../services/navigation';
@@ -14,7 +14,7 @@ Page({
  _active:false,_disposed:false,_native:false,_generation:0,_importPath:'',
  onLoad(){this.resize();},onShow(){this._active=true;bindTheme(this,true);if(!this.data.working&&!this.data.picking&&!this.data.sharing)this.refresh();},
  onHide(){this._active=false;if(!this._native){if(this.data.working||this.data.picking)this.cancel();else this._generation++;}},onUnload(){this._disposed=true;this._active=false;this._generation++;unbindTheme(this);},onResize(){this.resize();},
- resize(){const l=layout(true),w=wx.getWindowInfo(),safe=Math.max(0,w.screenHeight-(w.safeArea?.bottom||w.screenHeight));this.setData({bodyHeight:Math.max(80,l.height-safe)});},
+ resize(){const l=layout(true),w=wx.getWindowInfo(),safe=windowSafeInsets(w).bottom;this.setData({bodyHeight:Math.max(80,l.height-safe)});},
  refresh(){try{const r=readingBackupBooks(),selected=new Map(this.data.rows.map(x=>[x.key,x.chosen])),rows=r.items.map(x=>({...x,chosen:selected.has(x.key)?selected.get(x.key)!:!x.archived}));this.setData({rows,listHeight:Math.min(264,rows.length*100),selected:rows.filter(x=>x.chosen).length,notice:r.damaged||r.overflow?'有文件暂不可读或列表较多，仍保留原文件；仅备份勾选且完整校验通过的手帐。':''});}catch(e){this.setData({error:explain(e)});}},
  choose(event:WechatMiniprogram.TouchEvent){if(this.locked())return;const rows=this.data.rows.map(x=>x.key===event.currentTarget.dataset.key?{...x,chosen:!x.chosen}:x);this.setData({rows,selected:rows.filter(x=>x.chosen).length});},
  all(){if(this.locked())return;const chosen=this.data.selected!==this.data.rows.length;this.setData({rows:this.data.rows.map(x=>({...x,chosen})),selected:chosen?this.data.rows.length:0});},

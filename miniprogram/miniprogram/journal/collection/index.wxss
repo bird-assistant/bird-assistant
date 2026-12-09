@@ -10,3 +10,6 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+/* Keep the full removal target in normal flow, below the reading target. */
+.collection-item{padding-bottom:8px}.collection-remove{position:static;width:auto;min-height:44px;margin:0 0 0 auto;padding:7px;border-radius:11px}

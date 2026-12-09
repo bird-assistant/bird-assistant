@@ -14,6 +14,14 @@ export interface LiveTrack {
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
   context:RecognitionResult['frameContext'];revision:string;}
 
+/** A prediction cannot take the headline from a target detected in the current frame. */
+export function primaryLiveTrack<T extends {appearance:string;candidates:RecognitionCandidate[]}>(tracks:T[]):T|undefined{
+ const visible=tracks.filter(track=>track.appearance!=='lost');
+ return visible.find(track=>track.appearance==='confirmed'&&track.candidates[0]?.scoreType==='dongniao_confidence')
+  ??visible.find(track=>track.appearance==='confirmed'&&track.candidates.length)
+  ??visible.find(track=>track.appearance==='confirmed')??visible[0]??tracks[0];
+}
+
 interface ScreenBox {left:number;top:number;right:number;bottom:number;}
 function screenBox(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):ScreenBox|null{
  if(![width,height,viewWidth,viewHeight].every(n=>Number.isFinite(n)&&n>0)||![box.x1,box.y1,box.x2,box.y2].every(Number.isFinite))return null;
@@ -29,8 +37,13 @@ export function overlay(box:Box,width:number,height:number,viewWidth:number,view
 export function trackLabel(box:Box,width:number,height:number,viewWidth:number,viewHeight:number,_index=0):string {
  return trackOverlays([{box,label:'',id:0}],width,height,viewWidth,viewHeight)[0].labelStyle;
 }
-export function trackOverlays<T extends {box:Box;label:string;id:number}>(tracks:T[],width:number,height:number,viewWidth:number,viewHeight:number,bounds={top:0,bottom:viewHeight}){
- const boxes=tracks.map(track=>screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
+export function trackOverlays<T extends {box:Box;label:string;id:number;appearance?:string}>(tracks:T[],width:number,height:number,viewWidth:number,viewHeight:number,bounds={top:0,bottom:viewHeight}){
+ const duplicatePrediction=(track:T)=>track.appearance==='lost'&&tracks.some(other=>{
+  if(other.appearance==='lost'||other===track)return false;
+  const a=track.box,b=other.box,intersection=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
+  return intersection>=.6*Math.min((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1));
+ });
+ const boxes=tracks.map(track=>duplicatePrediction(track)?null:screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
  const intersects=(a:ScreenBox,b:ScreenBox)=>a.left<b.right+gap&&a.right+gap>b.left&&a.top<b.bottom+gap&&a.bottom+gap>b.top;
  return tracks.map((track,index)=>{
   const box=boxes[index],text=track.id+' · '+track.label,labelWidth=Math.min(190,viewWidth-24,Math.max(68,Array.from(text).reduce((n,c)=>n+(/[ -~]/.test(c)?6.5:12),18)));
@@ -43,7 +56,7 @@ export function trackOverlays<T extends {box:Box;label:string;id:number}>(tracks
     labels.push(rect);labelStyle=`left:${rect.left}px;top:${rect.top}px;width:${labelWidth}px;height:${labelHeight}px`;break;
    }
   }
-  return {...track,style:overlay(track.box,width,height,viewWidth,viewHeight),labelStyle,labelText:text};
+  return {...track,style:box?overlay(track.box,width,height,viewWidth,viewHeight):'display:none',labelStyle,labelText:text};
  });
 }
 export interface LiveProgress {phase:'camera'|'uploading'|'processing'|'result';received:number;sent:number;accepted:number;returned:number;detected:number;width:number;height:number;revision:string;}

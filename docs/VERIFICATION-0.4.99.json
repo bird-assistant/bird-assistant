@@ -1,0 +1,410 @@
+{
+  "version": "0.4.99",
+  "recordedAt": "2026-12-09T23:52:54.937539+08:00",
+  "timezone": "Asia/Shanghai",
+  "clientTests": {
+    "private": 1845,
+    "team": 1848,
+    "failed": 0,
+    "skipped": 0,
+    "newTestsPerVariant": 7
+  },
+  "backend": {
+    "passed": 1038,
+    "skipped": 3,
+    "coveragePercent": 90.64,
+    "device": "cpu",
+    "ultralytics": "8.4.0",
+    "lap": "0.5.13",
+    "deployed": false
+  },
+  "sourceChecks": {
+    "private": "passed",
+    "team": "passed",
+    "runtimeSyntax": "indexed access preserves installed DevTools helper compatibility",
+    "styles": "42 reproducible files per variant"
+  },
+  "templateCompilers": {
+    "private": {
+      "WCC": 81,
+      "WCSC": 93
+    },
+    "team": {
+      "WCC": 73,
+      "WCSC": 85
+    }
+  },
+  "interaction": {
+    "engine": "WebKit",
+    "version": "26.5",
+    "totalStates": 288,
+    "controlsReached": 2736,
+    "native": false,
+    "runs": {
+      "private-light": {
+        "profiles": 6,
+        "states": 72,
+        "controlsReached": 684,
+        "controlTargets": 684,
+        "failures": [],
+        "browserVersion": "26.5"
+      },
+      "private-dark": {
+        "profiles": 6,
+        "states": 72,
+        "controlsReached": 684,
+        "controlTargets": 684,
+        "failures": [],
+        "browserVersion": "26.5"
+      },
+      "team-light": {
+        "profiles": 6,
+        "states": 72,
+        "controlsReached": 684,
+        "controlTargets": 684,
+        "failures": [],
+        "browserVersion": "26.5"
+      },
+      "team-dark": {
+        "profiles": 6,
+        "states": 72,
+        "controlsReached": 684,
+        "controlTargets": 684,
+        "failures": [],
+        "browserVersion": "26.5"
+      }
+    },
+    "profiles": {
+      "note": "Controlled logical windows and inset assumptions, not device measurements or native acceptance",
+      "profiles": [
+        {
+          "id": "phone-small",
+          "width": 320,
+          "height": 568,
+          "statusBarHeight": 20,
+          "safeBottom": 0
+        },
+        {
+          "id": "phone-notch",
+          "width": 390,
+          "height": 844,
+          "statusBarHeight": 47,
+          "safeBottom": 34
+        },
+        {
+          "id": "phone-large-notch",
+          "width": 430,
+          "height": 932,
+          "statusBarHeight": 59,
+          "safeBottom": 34
+        },
+        {
+          "id": "phone-landscape",
+          "width": 844,
+          "height": 390,
+          "statusBarHeight": 0,
+          "safeBottom": 21
+        },
+        {
+          "id": "tablet",
+          "width": 744,
+          "height": 1133,
+          "statusBarHeight": 24,
+          "safeBottom": 20
+        },
+        {
+          "id": "desktop",
+          "width": 1024,
+          "height": 768,
+          "statusBarHeight": 0,
+          "safeBottom": 0
+        }
+      ]
+    },
+    "scope": "Compiled production Page actions through controlled native/query bridge, actual browser DOM and source WXML/WXSS; not native camera/touch/haptics acceptance"
+  },
+  "representativeSweep": {
+    "variant": "private",
+    "totalStates": 120,
+    "uniqueRoutes": 13,
+    "themes": {
+      "light": {
+        "states": 60,
+        "routes": 13,
+        "rawFlags": {
+          "small": 4,
+          "clipped": 0,
+          "overlap": 8,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0
+        }
+      },
+      "dark": {
+        "states": 60,
+        "routes": 13,
+        "rawFlags": {
+          "small": 4,
+          "clipped": 0,
+          "overlap": 8,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0
+        }
+      }
+    },
+    "scope": "30 representative states at two phone windows in two themes; static geometry, not all routes or native acceptance",
+    "dispositions": {
+      "small": "Two deliberately transformed side journal cards at 320px, plus 20px sheet drag strip at each width; center-card and explicit Close alternatives remain. Raw flags retained.",
+      "overlap": "Note-row open surface under pin/more controls: sibling overlay design, title right padding 92px and explicit catchtap pin target. Native event/hit testing remains open."
+    }
+  },
+  "replay": {
+    "clientEncodes": 52,
+    "httpWebSocketFrames": 104,
+    "jpegPairsVerified": 52,
+    "sameWeights": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "species": "disabled",
+    "settings": {
+      "device": "cpu",
+      "detector": "yolo11n",
+      "species": "disabled",
+      "highConfidence": 0.25,
+      "lowConfidence": 0.1,
+      "iou": 0.3
+    },
+    "lostPredictionsBefore": 12,
+    "lostPredictionsAfter": 0,
+    "sequences": [
+      {
+        "sequence": "magpie",
+        "maxSide": 480,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 3,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "magpie",
+        "maxSide": 720,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 0,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "great-tit",
+        "maxSide": 480,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 0,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "great-tit",
+        "maxSide": 720,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 0,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "mallard",
+        "maxSide": 480,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 5,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "mallard",
+        "maxSide": 720,
+        "framesPerRun": 8,
+        "detectedFramesBefore": 8,
+        "detectedFramesAfter": 8,
+        "lostPredictionsBefore": 4,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "blank",
+        "maxSide": 480,
+        "framesPerRun": 2,
+        "detectedFramesBefore": 0,
+        "detectedFramesAfter": 0,
+        "lostPredictionsBefore": 0,
+        "lostPredictionsAfter": 0
+      },
+      {
+        "sequence": "blank",
+        "maxSide": 720,
+        "framesPerRun": 2,
+        "detectedFramesBefore": 0,
+        "detectedFramesAfter": 0,
+        "lostPredictionsBefore": 0,
+        "lostPredictionsAfter": 0
+      }
+    ],
+    "scope": "Three licensed photographs, eight controlled 2px pan frames each plus two blank controls, at 480/720 maximum side. Four-second controlled-pan MP4 is reproducible; this is not natural bird motion, general accuracy or the deployed service."
+  },
+  "patch": {
+    "path": "docs/patches/0.4.99-bytetrack-iou.patch",
+    "applyCheck": "passed against retained before source; applied output byte-equal current tracking.py",
+    "productionApplied": false
+  },
+  "rawSourcePackages": {
+    "private": [
+      {
+        "name": "main",
+        "files": 381,
+        "sourceBytes": 2073746
+      },
+      {
+        "name": "field",
+        "files": 133,
+        "sourceBytes": 2024900
+      },
+      {
+        "name": "typography",
+        "files": 23,
+        "sourceBytes": 1705826
+      },
+      {
+        "name": "typography-hand",
+        "files": 15,
+        "sourceBytes": 1767061
+      },
+      {
+        "name": "typography-brush",
+        "files": 15,
+        "sourceBytes": 1950977
+      },
+      {
+        "name": "journal",
+        "files": 138,
+        "sourceBytes": 947953
+      },
+      {
+        "name": "paper-art-a",
+        "files": 14,
+        "sourceBytes": 1233977
+      },
+      {
+        "name": "paper-art-b",
+        "files": 17,
+        "sourceBytes": 1534258
+      },
+      {
+        "name": "paper-art-c",
+        "files": 14,
+        "sourceBytes": 1229046
+      },
+      {
+        "name": "typography-running",
+        "files": 15,
+        "sourceBytes": 1413952
+      },
+      {
+        "name": "typography-cursive",
+        "files": 15,
+        "sourceBytes": 1443166
+      },
+      {
+        "name": "calendar-art",
+        "files": 12,
+        "sourceBytes": 762681
+      },
+      {
+        "name": "travel",
+        "files": 11,
+        "sourceBytes": 356281
+      },
+      {
+        "name": "encounter",
+        "files": 13,
+        "sourceBytes": 128194
+      },
+      {
+        "name": "personal",
+        "files": 8,
+        "sourceBytes": 124827
+      },
+      {
+        "name": "portable",
+        "files": 9,
+        "sourceBytes": 63653
+      },
+      {
+        "name": "maintenance",
+        "files": 5,
+        "sourceBytes": 37777
+      }
+    ],
+    "team": [
+      {
+        "name": "main",
+        "files": 383,
+        "sourceBytes": 2084411
+      },
+      {
+        "name": "field",
+        "files": 133,
+        "sourceBytes": 1970802
+      },
+      {
+        "name": "journal",
+        "files": 138,
+        "sourceBytes": 947011
+      },
+      {
+        "name": "calendar-art",
+        "files": 12,
+        "sourceBytes": 762681
+      },
+      {
+        "name": "travel",
+        "files": 11,
+        "sourceBytes": 356281
+      },
+      {
+        "name": "encounter",
+        "files": 13,
+        "sourceBytes": 128194
+      },
+      {
+        "name": "personal",
+        "files": 8,
+        "sourceBytes": 124827
+      },
+      {
+        "name": "portable",
+        "files": 9,
+        "sourceBytes": 63653
+      },
+      {
+        "name": "maintenance",
+        "files": 5,
+        "sourceBytes": 37777
+      }
+    ]
+  },
+  "original48AndAllTrackingRetained": true,
+  "nextTrackingId": "R1019",
+  "nativeAccepted": false,
+  "hostedActivationVerified": false,
+  "experienceUploaded": false,
+  "localTestRequested": false,
+  "remaining": [
+    "R978 native acceptance",
+    "R979 actual compiled/upload package analysis",
+    "R1011 tiny fold-cover source layouts",
+    "Teammate exact rolled-back backend commit/model/weights unknown",
+    "Natural bird-motion/low-light/tiny/dense/occluded subject evaluation",
+    "Actual Qwen and deployed vision operations",
+    "Other pages and wider device/interaction review; this batch is not an application-wide sign-off"
+  ]
+}

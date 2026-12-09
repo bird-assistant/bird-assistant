@@ -260,3 +260,25 @@ button{min-height:44px!important;min-width:44px!important}
 .camera-overlay .zoom-scale{height:48px;min-height:48px}.camera-overlay .zoom-major-label{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;width:44px;height:44px;min-width:44px;line-height:16px}.camera-overlay .clue-body.control-open{max-height:540px}.camera-overlay.camera-tiny .live-bottom-zoom>.clue-panel{grid-column:1 / -1}
 
 .camera-overlay .mode-caption{top:76px;font-size:11px;line-height:18px}.camera-overlay .zoom-chip .zoom-current,.camera-overlay .zoom-chip .zoom-swipe-hint{color:#f2f8e9}.camera-overlay.capture-split .zoom-chip .zoom-current,.camera-overlay.capture-split .zoom-chip .zoom-swipe-hint{color:var(--ui-ink,#3d663d)}
+
+/* One natural-height scroll path: recognition and expansion can grow the console. */
+.camera-overlay .capture-tools-content{min-height:0;justify-content:flex-start}
+.camera-overlay .capture-tools-content>.live-bottom,.camera-overlay .capture-tools-content>.mode-advice,.camera-overlay .capture-tools-content>.capture-recovery-notice{flex-shrink:0}
+.camera-overlay .zoom-body.control-open,.camera-overlay .clue-body.control-open{max-height:none;overflow:visible}
+.camera-overlay .clue-detail,.camera-overlay.camera-short .clue-detail{height:auto;max-height:none;overflow:visible}
+.camera-overlay .capture-footer,.camera-overlay.capture-split .capture-footer{padding:0}
+.capture-footer-content{box-sizing:border-box;padding:4px 12px 8px}
+.capture-split .capture-footer-content{padding-top:12px}
+
+/* The bounded viewport owns the complete frame, even when its contents scroll. */
+.camera-overlay .capture-tools-scroll{width:calc(100% - 24px);margin:0 12px;border:1px solid var(--ui-line,#eff3e2b0);border-radius:17px;background:var(--ui-glass,#f1f5e8e8);backdrop-filter:blur(18px)}
+.camera-overlay .capture-tools-content{padding:8px 4px}
+.camera-overlay .clue-panel{background:transparent;border:0;border-radius:0;margin:0;padding:0;box-shadow:none}
+.camera-overlay .clue-tabs .expand-button{display:flex;gap:4px;flex:none;width:auto;min-width:64px;max-width:80px;padding:7px 5px;font-size:11px}
+.camera-overlay .zoom-control{margin:0 4px 5px}
+.camera-overlay.ui-dark .capture-tools-scroll{background:var(--ui-glass);border-color:var(--ui-control-border)}
+.camera-overlay.capture-split .capture-tools-scroll{width:calc(100% - 32px);margin:0 16px}
+.camera-overlay.capture-split .capture-tools-content{padding:8px 4px}
+
+/* Short wide windows retain a reachable help entry alongside the camera. */
+.camera-overlay.camera-short.capture-split .mode-caption{display:block}

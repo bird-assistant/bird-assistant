@@ -5,6 +5,7 @@ import {delivery085Fixture} from './delivery-0485-fixtures.mjs';
 import {delivery082Fixture} from './delivery-0482-fixtures.mjs';
 const require=createRequire(import.meta.url),ts=require('typescript');
 export const delivery097Kinds=['forumRepairStart','forumRepairChosen','forumRepairPending','forumRepairPlan','forumRepairWarning','forumRepairHeld','forumRepairHealthy','forumRepairMissing','forumRepairBusy','forumRepairError','forumRepairLong','forumRepairDone','forumRepairDetails','forumRepairConfirm','mediaDirectoryEntry','studioDirectoryEntry','helpMediaRepair'];
+export const journalGesture097Kinds=['journalArmed','journalDelete','journalUp','journalUpEarly','journalFirst','journalLast','journalEmpty','journalMissingPreview','journalPending','journalShareSquare','journalShareLandscape','journalShareGesture'];
 function confirmation(plan){
  const path='maintenance/forum/index.ts',source=ts.createSourceFile(path,readFileSync(new URL('../miniprogram/'+path,import.meta.url),'utf8'),ts.ScriptTarget.Latest,true);let expression;
  function visit(n){if(ts.isMethodDeclaration(n)&&n.name.getText(source)==='repair'){const find=c=>{if(ts.isCallExpression(c)&&c.expression.getText(source)==='showAppModal')expression=c.arguments[0];ts.forEachChild(c,find);};find(n);}ts.forEachChild(n,visit);}visit(source);
@@ -13,8 +14,8 @@ function confirmation(plan){
 export function delivery097Fixture(kind,defaults,module,width,height,profile,project,personal){
  if(kind==='helpMediaRepair'){const f=delivery082Fixture('helpArticle',defaults,module,width,height,profile,project,personal);f.data.article=structuredClone(module('field/services/usage-guide').guideArticle('repair'));return f;}
  if(kind==='mediaDirectoryEntry'){const f=delivery072Fixture('clipPostAudio',defaults,module,width,height,profile,project,personal);f.data.ready=false;f.data.error='素材目录暂不可读，原件与草稿继续保留。';f.data.storageOpen=true;f.data.storageKnown=false;f.data.storageProblem='目录校验失败，请检查与修复。';return f;}
- if(kind==='studioDirectoryEntry'){const f=delivery085Fixture('studioPost',defaults,module,width,height,profile,project,personal);f.data.ready=false;f.data.error='媒体服务暂不可用，原件与草稿继续保留。';return f;}
- const path='maintenance/forum/index',inspection={options:[{key:'index-0.json',label:'已保存的素材目录',revision:14,items:12,pending:false},{key:'index-1.json.pending',label:'待提交的素材目录',revision:15,items:13,pending:true}],interrupted:false,healthy:false,archives:1,message:'选择一份完整目录，再核对文件。较旧目录可能缺少最近登记；未收录的文件仍留在原处。'},data={...defaults(path),ready:true,account:'当前鸟友号 · a1b2c3',inspection,selected:''};
+ if(kind==='studioDirectoryEntry'){const f=delivery085Fixture('studioPost',defaults,module,width,height,profile,project,personal);f.data.ready=false;f.data.error='媒体服务暂不可用，原件与草稿继续保留。';f.data.storageWarning='原稿已保存；本机文件清单稍后可重新登记，原件继续保留。';return f;}
+ const path='maintenance/forum/index',inspection={options:[{key:'index-0.json',label:'已保存的素材目录',revision:14,items:12,pending:false},{key:'index-1.json.pending',label:'待提交的素材目录',revision:15,items:13,pending:true}],interrupted:false,healthy:false,archives:1,message:'较旧目录可能缺少最近登记，文件继续保留。'},data={...defaults(path),ready:true,account:'当前鸟友号 · a1b2c3',inspection,selected:''};
  const plan={label:'已保存的素材目录 · 版本 14',items:12,originals:8,backups:2,recycled:2,missing:0,changed:0,collisions:0,snapshots:3,resuming:false};
  if(kind==='forumRepairChosen')data.selected='index-0.json';
  if(kind==='forumRepairPending'){inspection.interrupted=true;inspection.options=[{key:'resume',label:'继续上次已确认的修复',revision:16,items:12,pending:true}];inspection.message='上次修复未完成，先重新核对，再继续。';data.selected='resume';}

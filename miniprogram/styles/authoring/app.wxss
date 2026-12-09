@@ -95,3 +95,6 @@ input,textarea{border:1px solid var(--ui-line,#e3ebe1);background:var(--ui-surfa
 /* Theme changes fade only colors; touch transforms keep their own timing. */
 page,.ui-theme,.ui-theme view,.ui-theme text,.ui-theme button,.ui-theme input,.ui-theme textarea{transition:background-color .65s ease,color .65s ease,border-color .65s ease}
 @media(prefers-reduced-motion:reduce){page,.ui-theme,.ui-theme view,.ui-theme text,.ui-theme button,.ui-theme input,.ui-theme textarea{transition:none}}
+
+/* Keep the shelf filter search usable when the window is short. */
+.library-tools-sheet .library-search{height:44px;min-height:44px}

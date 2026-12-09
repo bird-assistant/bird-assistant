@@ -74,7 +74,7 @@ export function inspectForumDirectory(owner:string):ForumRepairInspection{
    const name='directory-repairs/'+id+'/completed.json';read(owner,name);const previous=checkedIntent(owner,decode(owner,name));if(previous.id!==id)continue;verifyPlan(owner,previous);for(const s of previous.before)saved(owner,previous,s);const restored=option('archive:'+id,'已完成修复中的素材目录',previous.revision+1,previous.value);restored.proof=[stamp(read(owner,name)),stamp(read(owner,'directory-repairs/'+id+'/plan.json')),...previous.before.filter(s=>s.present).map(s=>stamp(read(owner,'directory-repairs/'+id+'/'+s.name+'.bin')))];options.push(restored);
   }catch{/* An incomplete archive cannot authorize a repair. */}
  }
- const inspection:ForumRepairInspection={options:options.map(({value,proof,...rest})=>rest),interrupted:!!intent,healthy,archives:completed.length,message:intent?'上次修复未完成，先重新核对，再继续。':healthy?'当前目录可读取，暂时不需要修复。原件与独立备份仍需妥善保留。':options.length?'选择一份完整目录，再核对文件。较旧目录可能缺少最近登记；未收录的文件仍留在原处。':'没有可用于修复的完整候选。不会按文件名猜测原件归属，现有文件继续保留。'};
+ const inspection:ForumRepairInspection={options:options.map(({value,proof,...rest})=>rest),interrupted:!!intent,healthy,archives:completed.length,message:intent?'上次修复未完成，先重新核对，再继续。':healthy?'当前目录可读取，暂时不需要修复。原件与独立备份仍需妥善保留。':options.length?'较旧目录可能缺少最近登记，文件继续保留。':'没有可用于修复的完整候选。不会按文件名猜测原件归属，现有文件继续保留。'};
  inspections.set(inspection,{owner,before,options,intent,fingerprint:fingerprint(owner)});return inspection;
 }
 async function fileState(path:string,work:ForumRepairWork):Promise<FileState>{

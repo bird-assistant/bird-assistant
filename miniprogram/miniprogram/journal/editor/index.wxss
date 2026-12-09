@@ -57,3 +57,6 @@ input{min-height:44px}
 
 /* Screen-sized resize target; the visible marker stays compact as the paper zooms. */
 .width-handle{border:0;background:transparent;box-sizing:border-box}.width-handle-mark{position:absolute;box-sizing:border-box;border-style:solid;border-radius:50%;pointer-events:none}
+
+/* Page selection and removal have independent screen targets. */
+.book-page-item{display:flex;align-items:center;gap:2px}.book-page-remove{position:static;flex:none;transform:none}

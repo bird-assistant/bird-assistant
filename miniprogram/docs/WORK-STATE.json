@@ -1,25 +1,24 @@
 {
-  "version": 1,
-  "updatedDate": "2026-12-09",
-  "timezone": "Asia/Shanghai",
-  "activeVersion": "0.4.97",
-  "activeBatch": "手机窗口、键盘与视觉复核",
-  "teamVersionAlias": "fix/client-delivery-0.4.97-20261209",
-  "teamPR": 60,
-  "sourceParent": "ec0264b6ea2fa4aa24d5e180e0b4875c254bd3dd",
-  "clientTests": 1761,
-  "newRegressions": 54,
+  "version": "0.4.97",
+  "currentStatus": "源码与本地检查完成，精确发布及当前提交CI以根docs回执为准",
+  "tracking": "R981-R998",
   "nextTrackingId": "R999",
-  "original48AndAllTrackingRetained": true,
-  "localAcceptanceRequested": false,
   "nativeAccepted": false,
-  "hostedActivationVerified": false,
   "experienceUploaded": false,
   "currentRevisionMerged": false,
-  "verification": "../../docs/VERIFICATION-0.4.96.json",
-  "exactReceipt": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.96.json",
-  "currentPublishedVersion": "0.4.96",
-  "activeStatus": "实现与客户端检查已完成，完整视图复核及当前提交CI待完成",
-  "workInProgress": "docs/client-wip-0.4.97-20261209.md",
-  "currentTrackingRange": "R981-R998"
+  "localTestRequested": false,
+  "publication": "https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.97.json",
+  "localChecks": {
+    "private": 1813,
+    "team": 1815,
+    "newRegressions": 54,
+    "privateWCCWCSC": [
+      81,
+      93
+    ],
+    "teamWCCWCSC": [
+      73,
+      85
+    ]
+  }
 }

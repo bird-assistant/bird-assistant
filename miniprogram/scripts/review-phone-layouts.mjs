@@ -1,4 +1,4 @@
-import {delivery097Kinds,delivery097Fixture} from './delivery-0497-fixtures.mjs';
+import {delivery097Kinds,delivery097Fixture,journalGesture097Kinds} from './delivery-0497-fixtures.mjs';
 import {delivery096Kinds,delivery096Fixture} from './delivery-0496-fixtures.mjs';
 import {delivery095Kinds,delivery095Fixture} from './delivery-0495-fixtures.mjs';
 import {delivery094Kinds,delivery094Fixture} from './delivery-0494-fixtures.mjs';
@@ -384,7 +384,7 @@ if(delivery0489)followupKinds.push(...delivery089Kinds);
 if(delivery0490)followupKinds.push(...delivery090Kinds);
 if(delivery0491)followupKinds.push(...delivery091Kinds);
 if(delivery0492)followupKinds.push(...delivery092Kinds);
-if(delivery0497)followupKinds.push(...delivery097Kinds);
+if(delivery0497)followupKinds.push(...delivery097Kinds,...journalGesture097Kinds);
 if(delivery0496)followupKinds.push(...delivery096Kinds);
 if(delivery0495)followupKinds.push(...delivery095Kinds);
 if(delivery0494)followupKinds.push(...delivery094Kinds);

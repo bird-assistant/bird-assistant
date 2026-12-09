@@ -36,7 +36,7 @@ Page({
  reselect(){if(this.data.busy||this.data.confirming||!this.valid())return;this._plan=null;this.setData({plan:null,error:'',notice:''});},
  async repair(){
   if(!this._plan||this.data.busy||this.data.confirming||!this.valid())return;const plan=this._plan,g=this._generation;this.setData({confirming:true,error:''});
-  try{const answer=await showAppModal({title:plan.resuming?'继续素材目录修复？':'保留旧目录并修复？',content:plan.label+'，共 '+plan.items+' 项记录。缺失 '+plan.missing+'、大小或类型变化 '+plan.changed+'、重复位置 '+plan.collisions+'；不会补回或删除这些文件。只替换素材管理目录，先保留 '+plan.snapshots+' 份旧目录的完整字节。草稿与发送回执不变，本机副本不等于外部备份。',confirmText:plan.resuming?'继续修复':'保留副本并修复',cancelText:'继续核对'});
+  try{const answer=await showAppModal({title:plan.resuming?'继续素材目录修复？':'保留旧目录并修复？',content:plan.label+'，共 '+plan.items+' 项记录。缺失 '+plan.missing+'、大小或类型变化 '+plan.changed+'、重复位置 '+plan.collisions+'；不会补回或删除这些文件。只替换素材管理目录，先保留 '+plan.snapshots+' 份旧目录的完整字节。草稿与发送回执不变，本机副本不等于外部备份。',confirmText:plan.resuming?'继续修复':'确认修复',cancelText:'继续核对'});
    if(!this.valid(g)){if(this._active&&g===this._generation)this.redact();return;}if(!answer.confirm)return;this.setData({busy:true,progress:'正在保留旧目录并提交修复…'});await this.fresh(g);const notice=await applyForumDirectoryRepair(plan,this.work(g));if(!this.valid(g))return;this._plan=null;this._inspection=null;this.setData({plan:null,inspection:null,selected:'',completed:true,notice});softHaptic();
   }catch(e){if(this.valid(g)){this._plan=null;this.setData({plan:null});}this.fail(e,g);}finally{if(this._active&&!this._disposed&&g===this._generation)this.setData({busy:false,confirming:false,progress:''});}
  },

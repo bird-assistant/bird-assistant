@@ -1,0 +1,914 @@
+{
+  "basis": "Controlled actual-source projections. Canonical 4704-execution sweep followed by 384 focused final target/confirmation executions. Early target findings are retained as superseded, not erased. Native/device acceptance remains open.",
+  "summary": {
+    "sourceFiles": 5088,
+    "observations": 19056,
+    "pressChecks": 14144,
+    "small": 3130,
+    "clipped": 0,
+    "overlap": 48,
+    "icons": 0,
+    "missing": 0,
+    "fidelity": 0,
+    "errors": 0,
+    "noDeclaredFeedbackChange": 0,
+    "reducedMotionObservations": 2528,
+    "geometryObservations": 16528,
+    "scrollObservations": 11440
+  },
+  "runs": [
+    {
+      "path": "team/flows-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "flows",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 272,
+        "observations": 890,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index",
+          "field/post-clip/index",
+          "field/media-studio/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 748,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 272,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 272,
+      "scrollObservations": 346
+    },
+    {
+      "path": "team/flows-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "flows",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 272,
+        "observations": 890,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index",
+          "field/post-clip/index",
+          "field/media-studio/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 748,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 272,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 272,
+      "scrollObservations": 346
+    },
+    {
+      "path": "team/style-anchor-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "style-anchor",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 90,
+        "observations": 538,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 31,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 323,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 90,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 448
+    },
+    {
+      "path": "team/style-anchor-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "style-anchor",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 90,
+        "observations": 538,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 31,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 323,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 90,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 448
+    },
+    {
+      "path": "team/style-other-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "style-other",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 150,
+        "observations": 562,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 286,
+        "clipped": 0,
+        "overlap": 12,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 265,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 150,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 412
+    },
+    {
+      "path": "team/style-other-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "style-other",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 150,
+        "observations": 562,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 286,
+        "clipped": 0,
+        "overlap": 12,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 265,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 150,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 412
+    },
+    {
+      "path": "team/gestures-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "gestures",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 48,
+        "observations": 84,
+        "routes": [
+          "pages/journal/index"
+        ],
+        "small": 53,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 240,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 48,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 36
+    },
+    {
+      "path": "team/gestures-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "gestures",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 48,
+        "observations": 84,
+        "routes": [
+          "pages/journal/index"
+        ],
+        "small": 50,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 240,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 48,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 36
+    },
+    {
+      "path": "team/font-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "font",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 28,
+        "observations": 116,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 61,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 28,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 28,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/font-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "font",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 28,
+        "observations": 116,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 61,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 28,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 28,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/targets-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "targets",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 32,
+        "observations": 100,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 22,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 57,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 32,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 68
+    },
+    {
+      "path": "team/targets-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "targets",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 32,
+        "observations": 100,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 22,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 57,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 32,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 68
+    },
+    {
+      "path": "team/consent-light/chromium/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "consent",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 16,
+        "observations": 92,
+        "routes": [
+          "maintenance/forum/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 74,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 16,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 16,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/consent-light/webkit/audit.json",
+      "variant": "team",
+      "theme": "light",
+      "group": "consent",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 16,
+        "observations": 92,
+        "routes": [
+          "maintenance/forum/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 74,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 16,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 16,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/flows-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "flows",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 272,
+        "observations": 890,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index",
+          "field/post-clip/index",
+          "field/media-studio/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 748,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 272,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 272,
+      "scrollObservations": 346
+    },
+    {
+      "path": "team/flows-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "flows",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 272,
+        "observations": 890,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index",
+          "field/post-clip/index",
+          "field/media-studio/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 748,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 272,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 272,
+      "scrollObservations": 346
+    },
+    {
+      "path": "team/style-anchor-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "style-anchor",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 90,
+        "observations": 538,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 31,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 323,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 90,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 448
+    },
+    {
+      "path": "team/style-anchor-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "style-anchor",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 90,
+        "observations": 538,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 31,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 323,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 90,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 448
+    },
+    {
+      "path": "team/style-other-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "style-other",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 150,
+        "observations": 562,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 286,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 265,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 150,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 412
+    },
+    {
+      "path": "team/style-other-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "style-other",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 150,
+        "observations": 562,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 286,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 265,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 150,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 412
+    },
+    {
+      "path": "team/gestures-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "gestures",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 48,
+        "observations": 84,
+        "routes": [
+          "pages/journal/index"
+        ],
+        "small": 53,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 240,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 48,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 36
+    },
+    {
+      "path": "team/gestures-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "gestures",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 48,
+        "observations": 84,
+        "routes": [
+          "pages/journal/index"
+        ],
+        "small": 50,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 240,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 48,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 36
+    },
+    {
+      "path": "team/font-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "font",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 28,
+        "observations": 116,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 61,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 28,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 28,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/font-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "font",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 28,
+        "observations": 116,
+        "routes": [
+          "maintenance/forum/index",
+          "field/help/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 61,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 28,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 28,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/targets-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "targets",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 32,
+        "observations": 100,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 22,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 57,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 32,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 68
+    },
+    {
+      "path": "team/targets-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "targets",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 32,
+        "observations": 100,
+        "routes": [
+          "journal/editor/index",
+          "pages/journal/index"
+        ],
+        "small": 22,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 57,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1
+      },
+      "distinctFilesObserved": 32,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 0,
+      "scrollObservations": 68
+    },
+    {
+      "path": "team/consent-dark/chromium/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "consent",
+      "summary": {
+        "engine": "chromium",
+        "engineVersion": "156.0.8078.129",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 16,
+        "observations": 92,
+        "routes": [
+          "maintenance/forum/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 74,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 16,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 16,
+      "scrollObservations": 60
+    },
+    {
+      "path": "team/consent-dark/webkit/audit.json",
+      "variant": "team",
+      "theme": "dark",
+      "group": "consent",
+      "summary": {
+        "engine": "webkit",
+        "engineVersion": "26.5",
+        "playwrightVersion": "1.62.1",
+        "sourceFiles": 16,
+        "observations": 92,
+        "routes": [
+          "maintenance/forum/index"
+        ],
+        "small": 0,
+        "clipped": 0,
+        "overlap": 0,
+        "icons": 0,
+        "missing": 0,
+        "fidelity": 0,
+        "errors": 0,
+        "pressChecks": 74,
+        "noDeclaredFeedbackChange": 0,
+        "fontScale": 1.25
+      },
+      "distinctFilesObserved": 16,
+      "allFilesObserved": true,
+      "reducedMotionObservations": 16,
+      "scrollObservations": 60
+    }
+  ],
+  "dispositionCounts": {
+    "small: drag affordance; visible close alternative; native ease remains open": 2880,
+    "overlap: superseded page-delete overlap; final all-window targets check verifies separate controls": 48,
+    "small: scaled paper preview; full-size action alternatives; native gesture ease open": 538,
+    "small: superseded search height; final all-window targets check covers 44px correction": 44
+  },
+  "unclassified": [],
+  "finalTargetChecks": [
+    {
+      "variant": "team",
+      "theme": "light",
+      "sourceViews": 64,
+      "pairedControls": 256,
+      "searches": 32,
+      "failures": 0
+    },
+    {
+      "variant": "team",
+      "theme": "dark",
+      "sourceViews": 64,
+      "pairedControls": 256,
+      "searches": 32,
+      "failures": 0
+    }
+  ]
+}

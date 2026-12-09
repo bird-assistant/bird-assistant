@@ -36,3 +36,9 @@ test('ordinary media-post hiding clears rendered private contents while preservi
 test('native media operations retain in-flight state through hide rather than losing their callbacks',()=>{
  const e=setup(),d=source(e),p=host('field/post-clip');p._active=true;p._native=true;p._owner=OWNER;p._revision=build('services/community').sessionRevision();p._draft=d;p.project();const generation=p._generation;p.onHide();assert.equal(p._generation,generation);assert.equal(p.data.body,d.body);assert.equal(p._native,true);assert.ok(e.files.has(d.clip.path));
 });
+test('media workbench tracking reports a damaged directory instead of claiming the list was updated',()=>{
+ const {e,a}=seed(),studio=build('field/services/media-studio'),draft={...studio.blankStudio(OWNER,{kind:'post',target:'',parent:''}),title:'草稿与目录分开保存',body:'保留原件。',items:[a.clip]};studio.saveStudio(draft);assert.throws(()=>studio.trackStudio(draft),/修复|校验/);assert.equal(studio.readStudio(OWNER).body,draft.body);assert.ok(e.files.has(a.clip.path));
+});
+test('a workbench ledger warning preserves the saved draft and exposes a truthful warning rather than a save failure',()=>{
+ const {e,a}=seed(),studio=build('field/services/media-studio'),p=host('field/media-studio');p._active=true;p._owner=OWNER;p._revision=build('services/community').sessionRevision();p._origin=build('services/vision-network').businessOrigin();p._draft={...studio.blankStudio(OWNER,{kind:'post',target:'',parent:''}),body:'这是已经存下的原稿',items:[a.clip]};assert.equal(p.persist(),true);assert.ok(p.data.storageWarning);assert.equal(p.data.error,'');assert.equal(studio.readStudio(OWNER).body,p._draft.body);assert.ok(e.files.has(a.clip.path));
+});

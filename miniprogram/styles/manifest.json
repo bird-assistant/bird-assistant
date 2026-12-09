@@ -38,5 +38,7 @@
   "components/photo-editor/index.wxss",
   "components/profile-cover/index.wxss",
   "components/species-search/index.wxss",
-  "pages/home/index.wxss"
+  "pages/home/index.wxss",
+  "journal/editor/base.wxss",
+  "maintenance/forum/index.wxss"
 ]

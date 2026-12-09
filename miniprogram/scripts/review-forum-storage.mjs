@@ -19,7 +19,7 @@ function nativeAdapter(root){
 if(phase==='--setup'||phase==='--resume'){
  assert.ok(fixture&&fixture.startsWith(tmpdir()+'/bird-0475-contract-'));
  const root=join(fixture,'user');mkdirSync(root,{recursive:true});nativeAdapter(root);
- const storage=require(resolve(project,'.test-build/field/services/forum-storage.js')),clips=require(resolve(project,'.test-build/field/services/post-clips.js')),photos=require(resolve(project,'.test-build/field/services/post-photos.js')),transfer=require(resolve(project,'.test-build/field/services/clip-draft-transfer.js')),work={current:()=>true};
+ const storage=require(resolve(project,'.test-build/services/forum-storage.js')),clips=require(resolve(project,'.test-build/field/services/post-clips.js')),photos=require(resolve(project,'.test-build/field/services/post-photos.js')),transfer=require(resolve(project,'.test-build/field/services/clip-draft-transfer.js')),work={current:()=>true};
  if(phase==='--setup'){
   const audio=join(fixture,'controlled.wav'),image=join(fixture,'controlled.jpg');
   execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','anullsrc=r=8000:cl=mono','-t','1','-c:a','pcm_s16le',audio]);

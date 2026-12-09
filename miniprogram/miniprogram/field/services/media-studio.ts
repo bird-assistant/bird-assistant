@@ -4,7 +4,7 @@ import {nativeDeadline} from '../../services/native-deadline';
 import {protectedDirectory} from '../../services/protected-local-data';
 import {LocalClip,ClipReceipt,uploadPostClip,clipReceipt} from './post-clips';
 import {LocalPostPhoto,validPostPhoto,uploadPostPhoto,photoExtension} from './post-photos';
-import {rememberForumDraft} from './forum-storage';
+import {rememberForumDraft} from '../../services/forum-storage';
 import {SyncHash} from './studio-hash';
 export type StudioKind='post'|'reply'|'chat'|'group';
 export type StudioScope='messages'|'posts'|'replies';

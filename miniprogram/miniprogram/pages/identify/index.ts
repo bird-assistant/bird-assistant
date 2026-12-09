@@ -27,7 +27,7 @@ import {recognitionAvailable,recognizeWithProvider} from '../../services/recogni
 import {startAudioRecognition} from '../../services/audio-network';
 import { connectVision, photoBytes, photoTransport } from '../../services/vision-network';
 import { FrameCapacityError, reclaimFrames, storeFrame } from '../../services/frame-cache';
-import { LiveVision, LiveFrame, LiveTrack, frozenResult, trackOverlays,liveProgressText } from '../../services/vision-live';
+import { LiveVision, LiveFrame, LiveTrack, frozenResult, trackOverlays,liveProgressText,primaryLiveTrack } from '../../services/vision-live';
 import {mediaReviewLayout,reviewPhotoFit,audioTime,pairedEvidence} from '../../services/media-review';
 import {captureTitle, reconcilePhoto, shutterReview} from '../../services/capture-review';
 import { readPhotoMetadata, historicalFields } from '../../services/photo-context';
@@ -55,7 +55,7 @@ Page({
   _zoomSession:0,
   _live:null as LiveVision|null,
   _liveGeneration:0,
-  _clueMeasureGeneration:0,
+  _clueMeasureGeneration:0,_clueMeasureQueued:0,_clueLayoutSignature:'',
   _frame:null as LiveFrame|null,
   _staleTimer:0 as ReturnType<typeof setTimeout>,
   _viewport:null as {width:number;height:number}|null,
@@ -87,10 +87,10 @@ Page({
   chooseReviewTarget(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;const rank=Number(event.currentTarget.dataset.rank);if(!this.data.analysis?.subjects.some(subject=>subject.rank===rank))return;this.setData({activeTargetRank:rank});this.projectCombined();},
   toggleReviewOptions(){this.setData({reviewOptionsOpen:!this.data.reviewOptionsOpen});},
   resizeMedia(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true);this.setData({...mediaReviewLayout(box.width,box.height),mediaHeaderHeight:box.headerHeight});this.fitReviewPhoto();},
-  onResize(){if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
+  onResize(){this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
 
-  onShow() {bindTheme(this,true);this.refreshCaptureRecovery(); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this.setData({pageVisible:true,today:beijingDate()});selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
-  onHide(){this._recovery?.clear();this.setData({recoveryCount:0});this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._clueStart=null;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({pageVisible:false,cameraReady:false,recording:false,audioRecording:false,paused:true,liveFrameStatus:''});this.updateZoomView(this.data.zoom);},
+  onShow() {bindTheme(this,true);this.refreshCaptureRecovery(); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this._clueLayoutSignature='';this.setData({pageVisible:true,today:beijingDate()},()=>this.measureClues());selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
+  onHide(){this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';this._recovery?.clear();this.setData({recoveryCount:0});this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._clueStart=null;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({pageVisible:false,cameraReady:false,recording:false,audioRecording:false,paused:true,liveFrameStatus:''});this.updateZoomView(this.data.zoom);},
   onUnload() {unbindTheme(this);
     if (!this.data.busy) reclaimFrames([]);
     this._recovery?.clear();this._unloaded=true;this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._audioCapture?.dispose();this._metadataGeneration++;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this._clueMeasureGeneration++;this._pickToken++;this._holding=false;clearTimeout(this._holdTimer);clearInterval(this._recordTimer); },
@@ -174,12 +174,12 @@ Page({
       if(selected?.observationId)repository.update(selected.observationId,values);else repository.save(values);
       if(selected?.source==='camera')acknowledgeCaptureReceipt(selected.id);
       this._pickToken++;
-      this.setData({...(this.data.captureCard?.id===draft.id?{captureCard:null}:{}),savedDraft,busy:false,assets:this.data.assets.filter(a=>a.id!==draft.id),...(this.data.currentId===draft.id?{imagePath:'',birdName:'',notes:'',observedDate:'',observedTime:'',placeName:'',contextOpen:false,persisted:false,currentId:'',albumStatus:''}:{}),view:'review'});this.projectCombined();
+      this.captureData({...(this.data.captureCard?.id===draft.id?{captureCard:null}:{}),savedDraft,busy:false,assets:this.data.assets.filter(a=>a.id!==draft.id),...(this.data.currentId===draft.id?{imagePath:'',birdName:'',notes:'',observedDate:'',observedTime:'',placeName:'',contextOpen:false,persisted:false,currentId:'',albumStatus:''}:{}),view:'review'});this.projectCombined();
       wx.showToast({ title: '已保存在本机', icon: 'success' });
     }).catch(error => this.setData({ busy: false, error: errorText(error) }));
   },
   mode(e:WechatMiniprogram.TouchEvent){const mode=String(e.currentTarget.dataset.id);if(!['quick','wait'].includes(mode)||this.data.busy||this.data.recording||mode===this.data.mode)return;this.stopCaptureBuffer();this.setData({mode,help:false});if(this.data.cameraReady&&!this.data.paused)this.startCaptureBuffer();},
-  help(){this.setData({help:!this.data.help});},
+  help(){this.setData({help:!this.data.help},()=>this.measureClues());},
   resetZoomRequests(){this._zoomSession++;this._zoomPending=null;this._zoomInFlight=false;this._zoomDrag=null;},
   zoomLimit(){return this.data.demo?DEMO_MAX_ZOOM:this.data.maxZoom;},
   updateZoomView(raw:number){
@@ -210,7 +210,7 @@ Page({
       if(Math.abs(dy)>28){this.setData({zoomOpen:dy<0});this._zoomSuppressTap=true;}
     }else if(drag.axis==='horizontal'){this._zoomSuppressTap=true;this.setZoom(zoomFromDrag(drag.zoom,dx,this.zoomLimit()));}
   },
-  zoomEnd(){this._zoomDrag=null;},
+  zoomEnd(){this._zoomDrag=null;this.measureClues();},
   setZoom(raw:number){
     if(!Number.isFinite(raw)||!this.data.zoomEnabled)return;
     const value=cameraZoom(raw,this.zoomLimit());if(value===this.data.zoom)return;
@@ -232,8 +232,8 @@ Page({
   _clueStart:null as {x:number;y:number}|null,_clueSwiped:false,
   toggleClues(){if(this._clueSwiped){this._clueSwiped=false;return;}this._clueToggled=true;this.setData({clueCollapsed:!this.data.clueCollapsed},()=>this.measureClues());},
   clueStart(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0];this._clueSwiped=false;this._clueStart=touch?{x:touch.clientX,y:touch.clientY}:null;},
-  clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;this.setData({clueCollapsed:dy>0});}},
-  clueEnd(){this._clueStart=null;},
+  clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;if(this.data.clueCollapsed!==(dy>0))this.setData({clueCollapsed:dy>0});}},
+  clueEnd(){this._clueStart=null;this.measureClues();},
   focus(e:WechatMiniprogram.TouchEvent){this.setData({focus:String(e.currentTarget.dataset.id)},()=>this.measureClues());},expand(){this._clueToggled=true;this.setData({expanded:!this.data.expanded},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
   import(){this.releaseCapture();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({view:'import',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},importKind(e:WechatMiniprogram.TouchEvent){this.setData({importKind:String(e.currentTarget.dataset.id)});},
   async receiveFiles(files:PickedMedia[],token:number){
@@ -406,7 +406,7 @@ Page({
   },
   shareObservation(){const draft=this.draftObservation();if(draft){setDraft(draft);hub('publish');}},
   shareSaved(){if(this.data.savedDraft){setDraft(this.data.savedDraft);hub('publish');}},
-  toggleZoom(){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.setData({zoomOpen:!this.data.zoomOpen});},
+  toggleZoom(){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.setData({zoomOpen:!this.data.zoomOpen},()=>this.measureClues());},
   compareTarget(event:WechatMiniprogram.TouchEvent){
     const rank=Number(event.currentTarget.dataset.rank), original=this.data.currentId;
     const analysisId=this.data.analysis?.analysisId;
@@ -418,17 +418,27 @@ Page({
       if(candidate)this.selectCandidate(rank,candidate.rank);
     },{src:this.data.imagePath,box:subject.box});
   },
+  captureData(values:WechatMiniprogram.IAnyObject,complete?:()=>void){this.setData(values,()=>{complete?.();this.measureClues();});},
   measureClues(){
-    this.measureCameraViewport();
-    const generation=++this._clueMeasureGeneration;
-    if(!this.data.expanded||this.data.clueCollapsed||!wx.nextTick||!wx.createSelectorQuery)return;
+    if(this._unloaded||!this._visible||this.data.view!=='live'||!wx.nextTick||!wx.createSelectorQuery)return;
+    const d=this.data,signature=JSON.stringify([d.height,d.captureToolsWidth,d.captureScrollable,d.help,d.focus,d.paused,d.cameraError,d.demo,d.recording,String(d.recordSeconds).length,d.clueCollapsed,d.expanded,d.zoomOpen,d.liveActive,d.liveText,d.liveFrameStatus.length,d.bufferStatus,d.bufferCount,d.captureBurst,d.captureCard,d.captureRecoveryPending,d.captureRecoveryRestored,d.captureRecoveryError,d.liveTracks.map(t=>[t.id,t.label,t.scope,t.candidates.map(c=>[c.name,c.scoreText])])]);
+    if(this._clueMeasureQueued||signature===this._clueLayoutSignature)return;
+    const generation=++this._clueMeasureGeneration;this._clueMeasureQueued=generation;
     wx.nextTick(()=>{
-      if(generation!==this._clueMeasureGeneration)return;
-      wx.createSelectorQuery().in(this).select('.clue-detail-content').boundingClientRect(result=>{
-        if(generation===this._clueMeasureGeneration&&result&&!Array.isArray(result)&&this.data.expanded){
-          this.setData({clueHeight:Math.max(1,Math.min(this.data.cameraShort?80:130,Math.ceil(result.height)))});
-        }
-      }).exec();
+      if(this._clueMeasureQueued===generation)this._clueMeasureQueued=0;
+      if(generation!==this._clueMeasureGeneration||!this._visible||this.data.view!=='live')return;
+      const query=wx.createSelectorQuery().in(this);
+      query.select('.capture-tools-content').boundingClientRect();query.select('.capture-footer-content').boundingClientRect();
+      query.exec(parts=>{
+        if(generation!==this._clueMeasureGeneration||!this._visible||this._unloaded||this.data.view!=='live')return;
+        const measured=parts as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>;
+        const tools=measured[0],footer=measured[1];
+        if(!tools||!footer||footer.height<=0)return;
+        this._clueLayoutSignature=signature;
+        const width=this.data.cameraPaneWidth+(this.data.captureSplit?this.data.captureToolsWidth:0),next=captureWorkspace(width,this.data.height,{tools:tools.height+2,footer:footer.height});
+        const patch:Record<string,number|boolean>={};for(const key of Object.keys(next) as Array<keyof typeof next>)if(this.data[key]!==next[key])patch[key]=next[key];
+        if(Object.keys(patch).length)this.setData(patch,()=>{this.measureCameraViewport();if('captureScrollable' in patch)this.measureClues();});else this.measureCameraViewport();
+      });
     });
   },
   clearTracks(){clearTimeout(this._staleTimer);this._frame=null;this.setData({liveTracks:[]},()=>this.measureClues());},
@@ -460,7 +470,7 @@ Page({
         this._recovery?.add(frame,score);this.setData({recoveryCount:this._recovery?.list().length||0});
         const viewport=this._viewport||bounds;
         const tracks=trackOverlays(frame.tracks,frame.width,frame.height,viewport.width,viewport.height,this._overlayBounds||undefined);
-        const primary=tracks.find(track=>track.candidates[0]?.scoreType==='dongniao_confidence')??tracks[0];
+        const primary=primaryLiveTrack(tracks);
         this.setData({liveTracks:tracks,liveText:primary?.label||'暂未检出鸟形，可放大或拍原图'},()=>this.measureClues());
         if(refresh)return;
         clearTimeout(this._staleTimer);
@@ -474,36 +484,36 @@ Page({
     if(!this._camera||!this.data.cameraReady||this.data.paused||this.data.demo||!this._visible||this.data.view!=='live')return;
     if(this._buffer)return;
     if(this.data.mode==='quick'&&!this._quickFallbackTimer)this._quickFallbackTimer=setTimeout(()=>{if(this._visible&&!this._unloaded&&this.data.view==='live'&&this.data.mode==='quick'&&!this.data.paused)this.finishQuickCapture();},60000);
-    if(typeof this._camera.onCameraFrame!=='function'||typeof wx.createSelectorQuery!=='function'){this.setData({bufferStatus:'此设备未提供片段取样，可直接拍原图或导入'});return;}
+    if(typeof this._camera.onCameraFrame!=='function'||typeof wx.createSelectorQuery!=='function'){this.captureData({bufferStatus:'此设备未提供片段取样，可直接拍原图或导入'});return;}
     const generation=++this._bufferGeneration;this._bufferSecond=-1;
     this._bufferFrames=[];this._bufferResults?.clear();
-    this.setData({bufferReady:false,bufferStatus:'正在准备本机片段',bufferCount:0,captureBurst:false,captureRemaining:60});
+    this.captureData({bufferReady:false,bufferStatus:'正在准备本机片段',bufferCount:0,captureBurst:false,captureRemaining:60},()=>this.measureClues());
     wx.createSelectorQuery().in(this).select('#vision-encoder').node().exec(parts=>{
       if(generation!==this._bufferGeneration||!this._camera||this._unloaded||!this._visible||this.data.paused||this.data.view!=='live')return;
-      const canvas=parts[0]?.node;if(!canvas){this.setData({bufferStatus:'片段未就绪，可直接拍原图或导入'});return;}
+      const canvas=parts[0]?.node;if(!canvas){this.captureData({bufferStatus:'片段未就绪，可直接拍原图或导入'});return;}
       this._buffer=new CameraBuffer(this._camera,canvas,this.data.mode==='wait'?'wait':'quick',(kind,frames,remaining)=>{
         if(generation!==this._bufferGeneration||!this._visible||this._unloaded)return;
         if(kind==='burst'||kind==='expired'){
-          this._bufferFrames=frames;this.setData({bufferCount:frames.length,captureBurst:false,bufferStatus:frames.length?'已选出'+frames.length+'张片段线索 · 可复核或丢弃':'本次没有可保留的清晰片段'});
+          this._bufferFrames=frames;this.captureData({bufferCount:frames.length,captureBurst:false,bufferStatus:frames.length?'已选出'+frames.length+'张片段线索 · 可复核或丢弃':'本次没有可保留的清晰片段'});
           if(kind==='burst'&&this.data.liveActive)void this.analyseBufferFrames(frames);
           if(kind==='expired')this.finishQuickCapture(frames);
         }
-        if(remaining!==this._bufferSecond){this._bufferSecond=remaining;this.setData({captureRemaining:remaining,captureBurst:!!this._buffer?.policy.bursting});}
-      },frame=>{if(generation===this._bufferGeneration&&!this._photoPending)this._live?.acceptFrame(frame);},message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.setData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording);
-      this._buffer.start();if(this._buffer)this.setData({bufferReady:true,bufferStatus:this.data.mode==='wait'?'本机保留前5秒稀疏片段 · 按快门后加密取样5秒':''});
+        if(remaining!==this._bufferSecond){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:!!this._buffer?.policy.bursting});}
+      },frame=>{if(generation===this._bufferGeneration&&!this._photoPending)this._live?.acceptFrame(frame);},message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording);
+      this._buffer.start();if(this._buffer)this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?'本机保留前5秒稀疏片段 · 按快门后加密取样5秒':''});
     });
   },
   finishQuickCapture(frames?:BufferedFrame[]){
     clearTimeout(this._quickFallbackTimer);this._quickFallbackTimer=0;
     this._bufferFrames=frames||this._buffer?.policy.finishQuick()||[];this._buffer?.stop(false);this._buffer=null;this._bufferGeneration++;this.stopVision();this.cancelCaptureAnalysis();
-    this.setData({bufferCount:this._bufferFrames.length,bufferStatus:this._bufferFrames.length?'已选出'+this._bufferFrames.length+'张片段线索 · 可复核或丢弃':'快速取景已满60秒 · 原图保留，可恢复取景',captureBurst:false,captureRemaining:0,paused:true,cameraReady:false,bufferReady:false});this.updateZoomView(this.data.zoom);
+    this.captureData({bufferCount:this._bufferFrames.length,bufferStatus:this._bufferFrames.length?'已选出'+this._bufferFrames.length+'张片段线索 · 可复核或丢弃':'快速取景已满60秒 · 原图保留，可恢复取景',captureBurst:false,captureRemaining:0,paused:true,cameraReady:false,bufferReady:false});this.updateZoomView(this.data.zoom);
   },
   stopCaptureBuffer(){
     clearTimeout(this._quickFallbackTimer);this._quickFallbackTimer=0;
     this._bufferGeneration++;this._buffer?.stop();this._buffer=null;this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;
     if(!this._unloaded)this.setData({bufferReady:false,bufferCount:0,captureBurst:false});
   },
-  discardBuffer(){this._buffer?.policy.discardSelected();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;this.setData({bufferCount:0,bufferStatus:'片段线索已丢弃，快门原图保留'});},
+  discardBuffer(){this._buffer?.policy.discardSelected();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;this.captureData({bufferCount:0,bufferStatus:'片段线索已丢弃，快门原图保留'},()=>this.measureClues());},
   async analyseBufferFrames(frames:BufferedFrame[]){
     const generation=++this._bufferAnalysisGeneration;this._bufferJob?.cancel();this._bufferJob=null;this._bufferResults?.clear();
     try{const connection=await connectVision();
@@ -514,8 +524,8 @@ Page({
         const result=await this._bufferJob.result;if(generation!==this._bufferAnalysisGeneration)return;
         this._bufferResults?.set(frame.id,result);
       }
-      if(generation===this._bufferAnalysisGeneration)this.setData({bufferStatus:'已分析'+(this._bufferResults?.size||0)+'/'+frames.length+'张片段 · 与原图分开复核'});
-    }catch{if(generation===this._bufferAnalysisGeneration)this.setData({bufferStatus:'片段分析未完成，本机线索仍可复核'});}
+      if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:'已分析'+(this._bufferResults?.size||0)+'/'+frames.length+'张片段 · 与原图分开复核'});
+    }catch{if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:'片段分析未完成，本机线索仍可复核'});}
     finally{if(generation===this._bufferAnalysisGeneration)this._bufferJob=null;}
   },
   frameThumbnail(image:ArrayBuffer){try{const bytes=new Uint8Array(image),kind=bytes[0]===255&&bytes[1]===216?'jpeg':bytes[0]===137&&bytes[1]===80?'png':'';return kind&&image.byteLength<=160*1024?'data:image/'+kind+';base64,'+wx.arrayBufferToBase64(image):'';}catch{return '';}},
@@ -565,7 +575,7 @@ Page({
     if(this.data.paused||this.data.busy)return;
     if(this.data.demo){this.addSample();wx.showToast({title:'已保留示例，点击复核素材',icon:'none'});return;}
     if(!this.data.cameraReady)return;
-    this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.setData({captureBurst:true,bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
+    this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
     const analyzeOnCapture=this.data.liveActive;
     const maxAge=this.data.mode==='wait'?4500:2800;
     const age=this._frame?Date.now()-Date.parse(this._frame.capturedAt):Infinity;
@@ -588,8 +598,8 @@ Page({
       }
       if(this._frame&&Math.abs(captured.getTime()-Date.parse(this._frame.capturedAt))<5000)this.attachFrameLocation(asset,this._frame);
       asset.observedDate=beijingDate(captured.toISOString());asset.observedTime=new Date(captured.getTime()+8*3600000).toISOString().slice(11,16);
-      this.setData({observedDate:asset.observedDate,observedTime:asset.observedTime,analysis:asset.analysis||null,captureCard:{id:asset.id,path:asset.path,title:asset.analysis?captureTitle(asset.analysis):'正在保存照片',status:'保存到本机后可继续拍摄'}});
-      if(typeof wx.getImageInfo==='function')wx.getImageInfo({src:result.tempImagePath,success:info=>{asset.resolution=info.width+' × '+info.height+' px';if(!this._unloaded&&this.data.captureCard?.id===asset.id)this.setData({captureCard:{...this.data.captureCard,pixels:asset.resolution}});},fail:()=>{}});
+      this.captureData({observedDate:asset.observedDate,observedTime:asset.observedTime,analysis:asset.analysis||null,captureCard:{id:asset.id,path:asset.path,title:asset.analysis?captureTitle(asset.analysis):'正在保存照片',status:'保存到本机后可继续拍摄'}});
+      if(typeof wx.getImageInfo==='function')wx.getImageInfo({src:result.tempImagePath,success:info=>{asset.resolution=info.width+' × '+info.height+' px';if(!this._unloaded&&this.data.captureCard?.id===asset.id)this.captureData({captureCard:{...this.data.captureCard,pixels:asset.resolution}});},fail:()=>{}});
       void this.persistCapture(asset,analyzeOnCapture,feedback);
     },fail:error=>{if(capture===this._captureGeneration&&this._visible&&!this._unloaded){this._photoPending=false;this.setData({busy:false,error:errorText(error)});}}});
   },
@@ -602,17 +612,17 @@ Page({
       const title=asset.analysis?captureTitle(asset.analysis):'照片已保存';
       asset.status=asset.analysis?'已存入我的观察 · 点开复核':'已存入我的观察 · 待鉴定';
       if(!this._unloaded){
-        this.setData({...(this.data.captureCard?.id===asset.id&&!this._photoPending?{busy:false}:{}),assets:this.data.assets,...(this.data.currentId===asset.id?{imagePath:path,persisted:true}:{}),...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path,pixels:asset.resolution||'',title,status:needsAnalysis?'正在等待识别 · 可继续拍摄':asset.status}}:{})});
+        this.captureData({...(this.data.captureCard?.id===asset.id&&!this._photoPending?{busy:false}:{}),assets:this.data.assets,...(this.data.currentId===asset.id?{imagePath:path,persisted:true}:{}),...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path,pixels:asset.resolution||'',title,status:needsAnalysis?'正在等待识别 · 可继续拍摄':asset.status}}:{})});
         this.saveAlbum(asset);
       }
       if(needsAnalysis&&generation===this._captureAnalysisGeneration&&this._visible&&!this._unloaded){
         if(this._captureQueue.length<2){this._captureQueue.push({asset,feedback});void this.analyseCaptureQueue();}
         else this.captureStatus(asset,title,'识别队列已满，照片已保存，可稍后复核');
       }
-    }catch(error){if(!this._unloaded){asset.status=asset.persisted?'原照片已保留 · 观察待恢复':'照片待保存 · 点开复核后重试';this.refreshCaptureRecovery(false);this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
+    }catch(error){if(!this._unloaded){asset.status=asset.persisted?'原照片已保留 · 观察待恢复':'照片待保存 · 点开复核后重试';this.refreshCaptureRecovery(false);this.captureData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
   },
   captureStatus(asset:Evidence,title:string,status:string){asset.status=status;if(this._unloaded)return;
-    this.setData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path:asset.path,pixels:asset.resolution||'',title,status}}:{})});
+    this.captureData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path:asset.path,pixels:asset.resolution||'',title,status}}:{})});
   },
   updatePhotoResult(asset:Evidence,result:RecognitionResult){
     asset.analysis=result;
@@ -640,8 +650,8 @@ Page({
     }catch(error){if(generation===this._captureAnalysisGeneration)this.captureStatus(asset,asset.analysis?captureTitle(asset.analysis):'照片已保存',error instanceof Error?error.message:'识别未完成，可稍后重试');}
     finally{if(generation===this._captureAnalysisGeneration){this._captureJob=null;void this.analyseCaptureQueue();}}
   },
-  cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.setData({captureCard:{...this.data.captureCard,status:'识别已暂停 · 原图已保留，可继续复核'}});},
-  refreshCaptureRecovery(reconcile=true){try{if(reconcile)reconcileCaptureReceipts();const state=captureRecoveryRows();this.setData({captureRecoveryPending:state.items.length,captureRecoveryRestored:state.recovered,captureRecoveryError:state.error|| (state.damaged?'部分恢复记录暂不可读，原照片仍保留。':'')});}catch{this.setData({captureRecoveryError:'照片恢复暂未读取，原照片未改动。'});}},
+  cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.captureData({captureCard:{...this.data.captureCard,status:'识别已暂停 · 原图已保留，可继续复核'}});},
+  refreshCaptureRecovery(reconcile=true){try{if(reconcile)reconcileCaptureReceipts();const state=captureRecoveryRows();this.captureData({captureRecoveryPending:state.items.length,captureRecoveryRestored:state.recovered,captureRecoveryError:state.error|| (state.damaged?'部分恢复记录暂不可读，原照片仍保留。':'')});}catch{this.captureData({captureRecoveryError:'照片恢复暂未读取，原照片未改动。'});}},
   openCaptureRecovery(){nativeEffect(fail=>wx.navigateTo({url:'/field/capture-recovery/index',fail}),'capture-recovery');},
   reviewCapture(){const card=this.data.captureCard;if(!card)return;this.activateEvidence(card.id);this.review();},
   startVideo(){

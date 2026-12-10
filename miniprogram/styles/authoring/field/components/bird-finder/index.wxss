@@ -74,3 +74,6 @@
 .finder-reading .finder-results-ai{flex:1;height:auto!important;max-height:none!important}
 
 @media(max-height:430px) and (max-width:420px){.finder-heading,.finder-heading-actions{gap:2px}.finder-title{font-size:12px;white-space:nowrap;flex:none}.finder-filter{padding:4px 5px;font-size:10px;gap:3px}}
+
+@import "../../../styles/action-controls.wxss";
+.finder-close.action-danger{background:var(--ui-danger-strong,#a94e45)}

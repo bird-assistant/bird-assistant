@@ -35,9 +35,9 @@ test('multi-bird review binds confirmations to both analysis and target, includi
 test('a photo with two confirmed species counts as one observation and two bird species',()=>{
  const {observationStats}=require('../.test-build/services/repository.js');const record={id:'photo',imagePath:'wxfile://pond.jpg',birdName:'黑天鹅、鸳鸯',analysis:result,targetConfirmations:[{rank:1,analysis:'frame-a',name:'黑天鹅'},{rank:2,analysis:'frame-a',name:'鸳鸯'},{rank:3,analysis:'old',name:'树麻雀'}]};assert.deepEqual(observationStats([record],[]),{observationCount:1,speciesCount:2,favoriteCount:0});
 });
-test('bounded review previews retain the correct letterboxed coordinate plane in portrait, landscape and split panes',()=>{
+test('full-image review uses natural proportions without letterbox bands in portrait, landscape and split panes',()=>{
  const {reviewPhotoFit}=require('../.test-build/services/media-review.js');
- for(const [w,h,iw,ih] of [[282,520,900,1600],[354,650,1600,900],[460,720,900,1600]]){const p=reviewPhotoFit(w,h,iw,ih);assert.ok(p.previewHeight<=300);assert.ok(p.reviewPhotoWidth<=w);assert.ok(p.reviewPhotoHeight<=p.previewHeight);assert.ok(Math.abs(p.reviewPhotoWidth/p.reviewPhotoHeight-iw/ih)<1e-8);assert.equal(p.reviewPhotoLeft*2+p.reviewPhotoWidth,w);}
+ for(const [w,h,iw,ih] of [[282,520,900,1600],[354,650,1600,900],[460,720,900,1600]]){const p=reviewPhotoFit(w,h,iw,ih);assert.equal(p.reviewPhotoWidth,w);assert.ok(Math.abs(p.previewHeight-w*ih/iw)<1e-8);assert.equal(p.reviewPhotoHeight,p.previewHeight);assert.equal(p.reviewPhotoTop,0);assert.ok(Math.abs(p.reviewPhotoWidth/p.reviewPhotoHeight-iw/ih)<1e-8);assert.equal(p.reviewPhotoLeft*2+p.reviewPhotoWidth,w);}
 });
 test('small tracking-box labels remain readable outside the box and inside the cropped viewport',()=>{
  const {trackLabel}=require('../.test-build/services/vision-live.js');const style=trackLabel({x1:.75,y1:.4,x2:.78,y2:.43},1000,1000,390,650);

@@ -1,0 +1,355 @@
+{
+  "scope": "Actual-source AI sheet WXML/WXSS with the production moveElasticTab helper and a browser event bridge. Normal/reverse/rapid changes; no native animation performance claim.",
+  "samples": [
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 317,
+        "left": 24,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ],
+    [
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(40, 91, 73)"
+      },
+      {
+        "width": 154.5,
+        "left": 186.5,
+        "color": "rgb(177, 216, 179)"
+      }
+    ]
+  ],
+  "final": [
+    {
+      "indicator": "rgb(40, 91, 73)",
+      "selected": "rgb(255, 255, 255)",
+      "header": "rgb(255, 254, 249)",
+      "body": "rgb(237, 243, 232)",
+      "rect": {
+        "x": 186.5,
+        "y": 242,
+        "width": 154.5,
+        "height": 44,
+        "top": 242,
+        "right": 341,
+        "bottom": 286,
+        "left": 186.5
+      }
+    },
+    {
+      "indicator": "rgb(177, 216, 179)",
+      "selected": "rgb(19, 47, 35)",
+      "header": "rgb(50, 77, 64)",
+      "body": "rgb(33, 56, 45)",
+      "rect": {
+        "x": 186.5,
+        "y": 242,
+        "width": 154.5,
+        "height": 44,
+        "top": 242,
+        "right": 341,
+        "bottom": 286,
+        "left": 186.5
+      }
+    }
+  ],
+  "reduced": [
+    "0s",
+    "0s"
+  ]
+}

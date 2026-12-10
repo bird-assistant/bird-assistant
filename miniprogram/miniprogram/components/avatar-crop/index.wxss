@@ -9,3 +9,5 @@
 @import "../../styles/dark-controls.wxss";
 
 .crop-controls .crop-slider{height:44px}
+
+@import "../../styles/action-controls.wxss";

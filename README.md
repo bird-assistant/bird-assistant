@@ -1,3 +1,7 @@
+# bird-assistant — 0.4.103 素材与交互核验
+
+统一缩略图、原图比例、红色操作、音频进度、透明图标、明暗层级与弹性选项；减少相机重复编码，真机卡顿仍待验收。[交付与测试](docs/client-delivery-0.4.103-20261211.md) · [图集／视频](docs/design/review-0.4.103/README.md) · [下一步](docs/next-steps-0.4.103.md) · [精确发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.103.json)。新分支基于PR66之后的上游084aebe，保留四份新会议纪要与后端有效回滚；未自动合并／部署／Upload。下方保留历史与原项目说明。
+
 # bird-assistant — 0.4.102 视觉与AI会话核验
 
 候选／未知标题、登录与旧401归属、随手问取消／超时及音频就绪模板已修复并核验。[交付与画面判断](docs/client-delivery-0.4.102-20261210.md) · [图集／MP4](docs/design/review-0.4.102/README.md) · [下一步](docs/next-steps-0.4.102.md) · [实时发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.102.json)。客户端1,896／1,899、后端1,041通过；新增336窗口观察／448动作状态／9真实本地录音。真实供应商、真机与视频识别继续开放；保留队友回滚，未合并／部署／Upload。下方保留历史。

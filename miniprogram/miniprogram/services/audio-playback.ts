@@ -13,6 +13,7 @@ export class LocalAudioPlayback {
       this.path=path;
       player.onEnded(()=>{if(this.player===player)this.stop();});
       player.onError(()=>{if(this.player!==player)return;this.stop();this.failed();});
+      player.onCanplay?.(()=>{if(this.player===player)this.publish();});
       player.onTimeUpdate?.(()=>{if(this.player===player)this.publish();});
       player.onPlay?.(()=>{if(this.player===player){this.playing=true;this.publish();}});
       player.onPause?.(()=>{if(this.player===player){this.playing=false;this.publish();}});

@@ -634,3 +634,7 @@
 button{min-height:44px!important;min-width:44px!important}
 
 .text-line>text,.share-text>text>text{display:inline;position:static;white-space:inherit}
+
+/* Generated artwork is a real control with a readable label, not link-like text. */
+.art-action-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:0;padding:8px 10px;border:1px solid var(--ui-sheet-line,#cadac4);border-radius:12px;background:var(--ui-tint,rgba(40,91,73,.07));font-size:11px;line-height:18px}.art-action-button>image{width:24px;height:24px;flex:none}.sheet-header-fixed .ai-history-entry{flex:none}.editor-record-entry{width:100%;margin-top:12px}
+.assistant-mode-tabs.elastic-segments{position:relative;display:flex;padding:4px;gap:0;border-radius:14px;background:var(--ui-track,#dfe9d8)}.assistant-mode-tabs.elastic-segments>.assistant-mode{position:relative;z-index:1;flex:1;min-width:0;min-height:44px;background:transparent;box-shadow:none}.assistant-mode-tabs.elastic-segments>.elastic-indicator{background:var(--ui-accent,#285b49)}.ui-dark .assistant-mode-tabs.elastic-segments>.elastic-indicator{background:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}

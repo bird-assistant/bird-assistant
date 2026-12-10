@@ -1,0 +1,1 @@
+.action-danger{color:var(--ui-danger,#a34e42);background:var(--ui-danger-soft,#faeeea);border:1px solid var(--ui-danger-line,#d7a99e)}.action-danger.overlay-close{background:var(--ui-danger-strong,#a94e45)}.press-feedback{opacity:.8;transform:scale(.97)}@media(prefers-reduced-motion:reduce){.press-feedback{transform:none}}

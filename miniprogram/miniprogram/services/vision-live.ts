@@ -1,4 +1,4 @@
-import {readbackContext} from './canvas-readback';
+import {readbackContext,EncodedCameraFrame} from './canvas-readback';
 import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFailure, startRecognition } from './recognition';
 import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
@@ -216,10 +216,10 @@ export class LiveVision {
       }catch{this.fail('实时结果无法读取，可重新开启或拍照复核。');}
     });
   }
-  acceptFrame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){this.frame(frame);}
+  acceptFrame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){return this.frame(frame);}
   photoFeedback(maxAge:number){return this.reviews?.photoFeedback(maxAge);}
   pendingPhotoReview(){return this.reviews?.pendingPhotoReview();}
-  private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
+  private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult):EncodedCameraFrame|undefined{
     if(this.stopped||!this.ready||!this.connection)return;
     this.progress.received++;
     if(!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<2||frame.height<2||frame.width*frame.height>8*1024*1024||frame.data.byteLength!==frame.width*frame.height*4){this.fail('相机画面数据不完整，请重启取景或拍原图识别。');return;}
@@ -253,6 +253,7 @@ export class LiveVision {
         }else this.fail(recognitionFailure(res).message);
       },()=>{if(this.stopped||generation!==this.uploadGeneration)return;settled=true;this.upload=undefined;if(this.ready)this.fail('画面上传失败，请检查网络后重新开启。');});
       if(!settled&&!this.stopped&&generation===this.uploadGeneration)this.upload=upload;
+      return {image,width:frame.width,height:frame.height};
     }catch{this.fail('此设备无法编码取景画面，可拍照后分析。');}
   }
   private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}

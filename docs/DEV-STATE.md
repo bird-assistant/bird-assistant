@@ -1,3 +1,9 @@
+# 当前0.4.103交接
+
+[修复、测试与画面判断](client-delivery-0.4.103-20261211.md) · [下一步](next-steps-0.4.103.md) · [源码图集／视频](design/review-0.4.103/README.md) · [精确源码／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.103.json)。源码分支`fix/client-delivery-0.4.103-20261211`。PR66已独立合并；新分支父提交084aebe，四份新会议纪要与有效后端回滚均保留。
+
+R1049–R1056为源码修复；R1048相机负载优化但真机卡顿仍开放；R1057为核验。1,913／1,916客户端、6项旧版反证、1,820窗口、528素材手帐与528取景动作。不是各品牌真机／真实供应商／鸟种准确率验收。R1026/R1034/R1035/R1037/R978/R979/R1011继续开放；下一R1058。未自动合并／部署／Upload。
+
 # bird-assistant — 0.4.102 视觉与AI会话核验
 
 候选／未知标题、登录与旧401归属、随手问取消／超时及音频就绪模板已修复并核验。[交付与画面判断](client-delivery-0.4.102-20261210.md) · [图集／MP4](design/review-0.4.102/README.md) · [下一步](next-steps-0.4.102.md) · [实时发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.102.json)。客户端1,896／1,899、后端1,041通过；新增336窗口观察／448动作状态／9真实本地录音。真实供应商、真机与视频识别继续开放；保留队友回滚，未合并／部署／Upload。下方保留历史。

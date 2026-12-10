@@ -1,0 +1,58 @@
+[
+  {
+    "asset": "miniprogram/assets/icons/media-add-04103.png",
+    "generator": "Built-in image generation",
+    "alpha": "Actual transparent RGBA; no background extraction",
+    "export": "64x64 transparent PNG export; initial resampling/quantization followed by pixel-identical palette packing",
+    "masterSha256": "6cb9fd60044388b885b40d4f8aba444f50ba05928da631f9e42ad56273fd4512",
+    "exportSha256": "ca9c2a5b90d4ede4f7dd4fc69bb9779d989a459261c99c44e960f0238f82677e",
+    "bytes": 1236,
+    "masterDelivery": "Offline review bundle artwork/media-add-master.png",
+    "exportAlpha": [
+      0,
+      255
+    ]
+  },
+  {
+    "asset": "miniprogram/assets/icons/ai-history-04103.png",
+    "generator": "Built-in image generation",
+    "alpha": "Actual transparent RGBA; no background extraction",
+    "export": "64x64 transparent PNG export; initial resampling/quantization followed by pixel-identical palette packing",
+    "masterSha256": "f67f1cc676800cf36806a458c4537826cc91a8a1388f1bd9edc742768dd4c775",
+    "exportSha256": "7b08bd2322f442a3393f780cf990eb6201aeea5f93e7322039a87e996f3adf95",
+    "bytes": 1067,
+    "masterDelivery": "Offline review bundle artwork/ai-history-master.png",
+    "exportAlpha": [
+      0,
+      255
+    ]
+  },
+  {
+    "asset": "miniprogram/assets/icons/audio-play-04103.png",
+    "generator": "Built-in image generation",
+    "alpha": "Actual transparent RGBA",
+    "export": "64x64 transparent PNG export; initial resampling/quantization followed by pixel-identical palette packing",
+    "masterSha256": "0e1c1b80d357c04acd8f37af7175905c275160ff85781d6ea3a68cab283cd3b3",
+    "exportSha256": "c23d677445efdb8cf4bf63f2541661370bbc9cc2d36f17952153fcde7b8607ad",
+    "bytes": 458,
+    "masterDelivery": "Offline review bundle artwork/audio-play-master.png",
+    "exportAlpha": [
+      0,
+      255
+    ]
+  },
+  {
+    "asset": "miniprogram/assets/icons/audio-pause-04103.png",
+    "generator": "Built-in image generation",
+    "alpha": "Actual transparent RGBA",
+    "export": "64x64 transparent PNG export; initial resampling/quantization followed by pixel-identical palette packing",
+    "masterSha256": "4ce7349633e29602327457c10620675b90025d05a21fe72516b6e346b98baeb8",
+    "exportSha256": "9837caa95e10b511d2a166377c99a78c2ca6fc22912c6d2d76e6292c03cd12be",
+    "bytes": 481,
+    "masterDelivery": "Offline review bundle artwork/audio-pause-master.png",
+    "exportAlpha": [
+      0,
+      253
+    ]
+  }
+]

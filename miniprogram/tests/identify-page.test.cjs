@@ -67,7 +67,7 @@ test('each review material retains its own name and notes across additions, sele
   p.changeName(value('另一种声音'));p.changeNotes(value('录音的笔记'));
   p.selectEvidence(tap(first.id));assert.equal(p.data.notes,'第一张的笔记');assert.equal(p.data.birdName,'照片里的鸟（待复核）');
   const third=p.addEvidence('wxfile://other.jpg','photo','album');p.removeEvidence(tap(third.id));
-  assert.equal(p.data.birdName,'');assert.equal(p.data.notes,'');assert.equal(p.data.albumStatus,'');
+  assert.equal(p.data.currentId,second.id);assert.equal(p.data.birdName,'另一种声音');assert.equal(p.data.notes,'录音的笔记');assert.equal(p.data.imagePath,second.path);
   p.selectEvidence(tap(first.id));p.save();await flush();
   assert.equal(data.get('bird-assistant.records.v1').records[0].notes,'第一张的笔记');assert.equal(p.data.assets.length,1);
   p.selectEvidence(tap(second.id));assert.equal(p.data.birdName,'另一种声音');assert.equal(p.data.notes,'录音的笔记');

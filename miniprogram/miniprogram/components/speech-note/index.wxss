@@ -6,3 +6,5 @@
 .speech-compact .speech-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.speech-compact .speech-preview>.speech-text{grid-column:1/-1;margin:0}.speech-compact .speech-preview>.speech-input{min-width:0;margin:0}.speech-compact .speech-preview>.speech-button{max-width:90px;white-space:nowrap}
 
 @import "../../styles/dark-controls.wxss";
+
+@import "../../styles/action-controls.wxss";

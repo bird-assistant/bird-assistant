@@ -1,0 +1,7 @@
+{
+  "source": "/tmp/bird-motion-cases/mallard-fly-s5-natural-00000.png",
+  "copy": "/workspace/scratch/23d2d050b9a9/bird-review-04104/source-media/mallard-diagnostic.png",
+  "identicalSHA256": "d6641f7fcb28b419fe4caf11ca006a4bd7220b844b04db7e56ea06a1c75425dd",
+  "sameBytes": true,
+  "reason": "WebKit file-origin policy rejects /tmp from the review page; bytes unchanged"
+}

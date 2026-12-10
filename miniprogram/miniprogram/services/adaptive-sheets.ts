@@ -52,3 +52,6 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
   };
   schedule();
 }
+
+/** Short modal windows use the full screen rather than reserving obscured navigation. */
+export function modalBottomInset(height:number,bottom:number){return Number.isFinite(height)&&height<420?0:Math.max(0,Number.isFinite(bottom)?bottom:0);}

@@ -4,6 +4,8 @@
     "species-search": "/components/species-search/index",
     "choice-sheet": "/components/choice-sheet/index",
     "art-icon": "/components/art-icon/index",
-    "finder-insight": "/field/components/finder-insight/index"
+    "finder-insight": "/field/components/finder-insight/index",
+    "date-calendar": "/components/date-calendar/index",
+    "time-sheet": "/components/time-sheet/index"
   }
 }

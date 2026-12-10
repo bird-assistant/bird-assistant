@@ -3,3 +3,5 @@
 .clip-seek{display:block;width:100%;height:44px;margin:0;padding:0}
 
 .clip-close{box-sizing:border-box;border:0;background:var(--ui-soft,#edf3e9);color:var(--ui-ink,#253c34)}.clip-close::after,.clip-action::after{border:0}.clip-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;white-space:normal;border:0}.clip-panel{animation:clip-in .18s ease-out}.clip-mask{animation:clip-fade .16s ease-out}.clip-close,.clip-action{transition:opacity .12s ease,transform .12s ease}.clip-pressed{opacity:.78;transform:scale(.985)}@keyframes clip-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes clip-fade{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.clip-panel,.clip-mask{animation:none}.clip-close,.clip-action{transition:none}.clip-pressed{transform:none}}
+
+@import "../../styles/close-control.wxss";

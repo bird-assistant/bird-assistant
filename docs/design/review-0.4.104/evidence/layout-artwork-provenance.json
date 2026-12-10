@@ -1,0 +1,147 @@
+{
+  "tool": "built-in image generation",
+  "transparentBackground": true,
+  "prompt": "Use case: ui-mockup. Asset type: one production raster sprite atlas for the Bird Assistant journal editor, on a genuinely transparent background. Create a refined set of EIGHT small consistent deep forest green (#285b49) monoline UI symbols, with softly rounded ends, gentle organic ink character, crisp enough to read at 24\u201332 pixels. One wide atlas in a strict four-column by two-row grid, equal spacious transparent cells, each symbol centered and independent with no touching, no grid outlines. Top row left to right: (1) photograph on the left with three short text lines on its right, (2) photograph on the right with short text lines on its left, (3) short text lines above a photograph, (4) photograph above short text lines. Bottom row left to right: (5) text align left with three uneven lengths, (6) text align center with three uneven lengths, (7) text align right with three uneven lengths, (8) free positioning / move, a small photograph with an elegant four-direction movement cue. A photograph is a tiny rounded rectangular landscape icon with a simple hill and sun. Text is only short ink strokes, not real letters. Match a quiet Chinese nature-journal interface: simple, tasteful, uniform stroke weight and optical size. No typography, no captions, no numbers, no letters, no title, no shadows, no gradients, no texture outside the strokes, no colored tiles, no background, no checkerboard. Preserve true alpha everywhere outside the eight symbols. Output one polished transparent PNG sprite atlas.",
+  "source": "ChatGPT image generation; no external stock or biological-identification claim",
+  "asset": "miniprogram/journal/assets/layout-tools-04104.png",
+  "sha256": "e239c1c0808d1cb900011f1a1d21823fcf2e88b575f5b4fc9a083aadd61e59e9",
+  "bytes": 789674,
+  "width": 1774,
+  "height": 887,
+  "mode": "RGBA",
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "invariants": "Original generated PNG copied unchanged. UI uses clipped sprite frames; no recoloring, resizing or background-removal edit to the asset. Low-alpha residuals outside the framed symbols are not promoted to opaque pixels.",
+  "frames": [
+    {
+      "kind": "left",
+      "visibleBounds": [
+        84,
+        180,
+        392,
+        315
+      ],
+      "crop": [
+        72.0,
+        81.5,
+        332,
+        332
+      ],
+      "style": "width:534.33735%;height:267.16867%;left:-21.68675%;top:-24.54819%;"
+    },
+    {
+      "kind": "right",
+      "visibleBounds": [
+        508,
+        180,
+        819,
+        315
+      ],
+      "crop": [
+        496.0,
+        80.0,
+        335,
+        335
+      ],
+      "style": "width:529.55224%;height:264.77612%;left:-148.05970%;top:-23.88060%;"
+    },
+    {
+      "kind": "above",
+      "visibleBounds": [
+        988,
+        113,
+        1231,
+        378
+      ],
+      "crop": [
+        965.0,
+        101.0,
+        289,
+        289
+      ],
+      "style": "width:613.84083%;height:306.92042%;left:-333.91003%;top:-34.94810%;"
+    },
+    {
+      "kind": "below",
+      "visibleBounds": [
+        1429,
+        110,
+        1673,
+        371
+      ],
+      "crop": [
+        1408.5,
+        98.0,
+        285,
+        285
+      ],
+      "style": "width:622.45614%;height:311.22807%;left:-494.21053%;top:-34.38596%;"
+    },
+    {
+      "kind": "align-left",
+      "visibleBounds": [
+        91,
+        599,
+        352,
+        728
+      ],
+      "crop": [
+        79.0,
+        521.0,
+        285,
+        285
+      ],
+      "style": "width:622.45614%;height:311.22807%;left:-27.71930%;top:-182.80702%;"
+    },
+    {
+      "kind": "align-center",
+      "visibleBounds": [
+        535,
+        599,
+        797,
+        728
+      ],
+      "crop": [
+        523.0,
+        520.5,
+        286,
+        286
+      ],
+      "style": "width:620.27972%;height:310.13986%;left:-182.86713%;top:-181.99301%;"
+    },
+    {
+      "kind": "align-right",
+      "visibleBounds": [
+        985,
+        599,
+        1236,
+        728
+      ],
+      "crop": [
+        973.0,
+        526.0,
+        275,
+        275
+      ],
+      "style": "width:645.09091%;height:322.54545%;left:-353.81818%;top:-191.27273%;"
+    },
+    {
+      "kind": "free",
+      "visibleBounds": [
+        1383,
+        517,
+        1721,
+        803
+      ],
+      "crop": [
+        1371.0,
+        479.0,
+        362,
+        362
+      ],
+      "style": "width:490.05525%;height:245.02762%;left:-378.72928%;top:-132.32044%;"
+    }
+  ]
+}

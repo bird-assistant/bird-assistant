@@ -1,0 +1,6 @@
+@import "../choice-sheet/index.wxss";
+.time-labels,.time-columns{display:flex;gap:12px;min-height:0}.time-labels{flex:none;color:var(--ui-muted,#5c7163);font-size:12px;padding:0 0 6px;text-align:center}.time-label,.time-column{flex:1;min-width:0}.time-columns{flex:0 1 auto}.time-columns .choice-option{justify-content:center;min-height:44px;padding:10px;font-variant-numeric:tabular-nums}.time-confirm{flex:none;min-height:44px;margin:12px 0 0;padding:10px;border:0;border-radius:12px;background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fffef9);font-size:15px;line-height:24px}.time-confirm::after{border:0}.time-pressed{opacity:.72;transform:scale(.98)}@media(prefers-reduced-motion:reduce){.time-pressed{transform:none}}
+/* The same header/body/scrim roles used by the journal assistant. */
+.choice-shade{background:var(--ui-scrim,rgba(26,48,36,.42))}.time-panel{background:var(--ui-sheet-body,#edf3e8)}.time-panel .choice-drag-header{margin:-12px -18px 10px;padding:12px 18px 8px;border-radius:24px 24px 0 0;background:var(--ui-sheet-header,#fffef9);border-bottom:1px solid var(--ui-sheet-line,#cadac4)}
+
+.time-panel{pointer-events:auto}

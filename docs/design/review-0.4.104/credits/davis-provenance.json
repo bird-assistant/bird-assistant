@@ -1,0 +1,2257 @@
+{
+  "dataset": "DAVIS 2017 trainval 480p",
+  "archive": "https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-480p.zip",
+  "archiveRange": "bytes 832701229-832766764/832766765",
+  "sequences": [
+    "blackswan",
+    "flamingo",
+    "mallard-water",
+    "mallard-fly"
+  ],
+  "imagesLicense": "CC BY-NC 4.0 (DAVIS website Dataset metadata)",
+  "authors": "Perazzi et al., CVPR 2016; Pont-Tuset et al., arXiv:1704.00675, 2017",
+  "source": "https://davischallenge.org/davis2017/code.html",
+  "files": [
+    {
+      "path": "JPEGImages/blackswan/00000.jpg",
+      "sha256": "f134391f3c757dd305e79f1fb3a3e6b0ec441013394f2e620d3cfe6b887a02c4"
+    },
+    {
+      "path": "JPEGImages/blackswan/00001.jpg",
+      "sha256": "6cd884dd9a5bc083711fdc8deefbfa7e8f36cfb6832fbd70e41cbfadfb219c0d"
+    },
+    {
+      "path": "JPEGImages/blackswan/00002.jpg",
+      "sha256": "725a8a4175042dbc7d5423cf5fe67a001531548a44ccea5832f191c292ec7eff"
+    },
+    {
+      "path": "JPEGImages/blackswan/00003.jpg",
+      "sha256": "0977844f5af8b00b60baa55e2ac814b517105f3870b39727fb0125fe2ba98dd9"
+    },
+    {
+      "path": "JPEGImages/blackswan/00004.jpg",
+      "sha256": "ebf44b1f86ef8208b2cbb6657bd3ccfab3d90f4403697b292c46aa5385c01076"
+    },
+    {
+      "path": "JPEGImages/blackswan/00005.jpg",
+      "sha256": "1c444f058072ef8a698e46a7bda7968d48226325d5ad0157ca74551edb33fca0"
+    },
+    {
+      "path": "JPEGImages/blackswan/00006.jpg",
+      "sha256": "a5d6cdee16c894cdc0202bb783538efe3dbfe0ced1d5ad1d215ddf571abdd7ee"
+    },
+    {
+      "path": "JPEGImages/blackswan/00007.jpg",
+      "sha256": "674fc72e09dd205ed295a19616c08f4c73f67aeaabd8b34f95114e014a4b99c1"
+    },
+    {
+      "path": "JPEGImages/blackswan/00008.jpg",
+      "sha256": "316dc7179c8dc8c800c3945feee50191c1c440e6ffbf62029dab1ebeb09c7be6"
+    },
+    {
+      "path": "JPEGImages/blackswan/00009.jpg",
+      "sha256": "bef36ec6d7e8205c3e5c2ce30eb31231eeee0c653be8a27d73c195b320912219"
+    },
+    {
+      "path": "JPEGImages/blackswan/00010.jpg",
+      "sha256": "f9191bf19b1c803caf755387852cc3883f32495dab8f232a871019de2d9dfaa3"
+    },
+    {
+      "path": "JPEGImages/blackswan/00011.jpg",
+      "sha256": "82bb0d8faeabb37e945ee0c4983215a55d1715a789b1b64b8fe34c4c72240d96"
+    },
+    {
+      "path": "JPEGImages/blackswan/00012.jpg",
+      "sha256": "5519e6ae768671f9b9b99df8db0b6b989c1faf8a15170a4af7c0feb528c2b206"
+    },
+    {
+      "path": "JPEGImages/blackswan/00013.jpg",
+      "sha256": "1c53d1452643de431652ba46c2b9bafe0e474fa7307875d9ff50f0f4bad4896f"
+    },
+    {
+      "path": "JPEGImages/blackswan/00014.jpg",
+      "sha256": "4eda9417c2bd16a5519a03757687421682aceec93c7d0b1c4321856154075cb1"
+    },
+    {
+      "path": "JPEGImages/blackswan/00015.jpg",
+      "sha256": "f47904d5d43c1ccaa40e475f957a21bb369e0c53f265d8b2c81040b9ebcfba01"
+    },
+    {
+      "path": "JPEGImages/blackswan/00016.jpg",
+      "sha256": "4e8f22604d3fceb251f07ad5a7c43249eee3daeba4ecb1429fd9a2a07a2637ce"
+    },
+    {
+      "path": "JPEGImages/blackswan/00017.jpg",
+      "sha256": "3df441bcd420f3e3962289ed56d17d1e2eaf26f38652aa8ac9343463a068d1b2"
+    },
+    {
+      "path": "JPEGImages/blackswan/00018.jpg",
+      "sha256": "f0c4a418423e00f222c81c1b89a3748d589c729c6838dc5d906acad057e2e595"
+    },
+    {
+      "path": "JPEGImages/blackswan/00019.jpg",
+      "sha256": "f596d9a41662af01511b76818c89d5b8a9f10c33e65a8431df5eaf2937286dda"
+    },
+    {
+      "path": "JPEGImages/blackswan/00020.jpg",
+      "sha256": "58227d78be7958d8f41bbddf83cbe05efcc6287a7a07201916544c987bd49176"
+    },
+    {
+      "path": "JPEGImages/blackswan/00021.jpg",
+      "sha256": "dbc7914cfdf1d69e9d301a02c535ce3708ed027d5b152bebb428cdba9a9db88b"
+    },
+    {
+      "path": "JPEGImages/blackswan/00022.jpg",
+      "sha256": "6c1b340446e23566c3eac711fd3e6b039ac45dbcaead4fedea4dfe3dfa6b66e6"
+    },
+    {
+      "path": "JPEGImages/blackswan/00023.jpg",
+      "sha256": "dc4c6dd389852985cdbca956ce36bd7d987ada18eb9bd2ed0551a875b852f7e8"
+    },
+    {
+      "path": "JPEGImages/blackswan/00024.jpg",
+      "sha256": "8bc6ee28025a1657039afcee74bb4f28ac2a1cfdae30bd206de09f09d68c865e"
+    },
+    {
+      "path": "JPEGImages/blackswan/00025.jpg",
+      "sha256": "c8b2cc99a0459a681f625542d2a2cd0f35bc00f886dcd167cb28445f13c13907"
+    },
+    {
+      "path": "JPEGImages/blackswan/00026.jpg",
+      "sha256": "e36f55efac7c1bc3de0c92de00f76004c19d81f2b5ef4963db1741aa155f68fc"
+    },
+    {
+      "path": "JPEGImages/blackswan/00027.jpg",
+      "sha256": "1033f60cdea0ff6ed196d09e6a9ebd40d0ca9986739695928397b05c61895eee"
+    },
+    {
+      "path": "JPEGImages/blackswan/00028.jpg",
+      "sha256": "9a19e5ef1e51be7b1328d03a54c50e77c3def925250e057df1f8d42b41bb7853"
+    },
+    {
+      "path": "JPEGImages/blackswan/00029.jpg",
+      "sha256": "1f1b1d6bb4547c78c2c4d372e150239e8f3f50488da8fe0a1392c52acec82e58"
+    },
+    {
+      "path": "JPEGImages/blackswan/00030.jpg",
+      "sha256": "0f07e5726382cf1d44573212be93292650e89f3365a7c49267b3e3864b79a686"
+    },
+    {
+      "path": "JPEGImages/blackswan/00031.jpg",
+      "sha256": "17cd1865395422d54b57cf52163a1ff33f3f6168a4233350627e48796871b14d"
+    },
+    {
+      "path": "JPEGImages/blackswan/00032.jpg",
+      "sha256": "4a4c5ddaf6cecd18ede05c8d2c3b945b5843ac21124f7955c866c4ac017e37fd"
+    },
+    {
+      "path": "JPEGImages/blackswan/00033.jpg",
+      "sha256": "856a351109d16fbb38eec6b6ef9dfd37cd7c42d7bc5c818b3953d69be3cda41d"
+    },
+    {
+      "path": "JPEGImages/blackswan/00034.jpg",
+      "sha256": "854db0109f5c56a497ebc843cd817cafeb83596a34c3e615a6698cc628f6ae45"
+    },
+    {
+      "path": "JPEGImages/blackswan/00035.jpg",
+      "sha256": "01c802933151f6dced55e1a5638b8a9b852bd8b71ec8f0564145181ceb025c4b"
+    },
+    {
+      "path": "JPEGImages/blackswan/00036.jpg",
+      "sha256": "e415e05f5d9af62346d766a36ddefe53a138495803d0628a71aef0810a8df8ee"
+    },
+    {
+      "path": "JPEGImages/blackswan/00037.jpg",
+      "sha256": "5e2c3e42a6e6a5673f3720fb788f16e91b606c5705e8a271dbc974d794e322a8"
+    },
+    {
+      "path": "JPEGImages/blackswan/00038.jpg",
+      "sha256": "afc902dc59ff933afc8b8344a800c23ddfa5139b9740b1aaa8e39d15f653c900"
+    },
+    {
+      "path": "JPEGImages/blackswan/00039.jpg",
+      "sha256": "a06477c166a66d887161e13216403ad78f122851bc9e240d4d193d708abb4e60"
+    },
+    {
+      "path": "JPEGImages/blackswan/00040.jpg",
+      "sha256": "ca3fb8647375b6aed42823d5aad00930ea4cff396c512b3987bb9201c8d4cc21"
+    },
+    {
+      "path": "JPEGImages/blackswan/00041.jpg",
+      "sha256": "aa2ed808073717f5a35c19315ec826d179feab93abe0db2be8dde28f519fb974"
+    },
+    {
+      "path": "JPEGImages/blackswan/00042.jpg",
+      "sha256": "32ea488909a8e7c3b305a046c15a60d40f471ddf8ed87fbcb004fdfbf34879bc"
+    },
+    {
+      "path": "JPEGImages/blackswan/00043.jpg",
+      "sha256": "eb80c5f998198326ea79b5e3e5137e794d55ac88a1f179c33a73756917601d27"
+    },
+    {
+      "path": "JPEGImages/blackswan/00044.jpg",
+      "sha256": "a8a269e6fb2aa38569c19fda60f6df531bff06ad70e177b373dff11087a12d7f"
+    },
+    {
+      "path": "JPEGImages/blackswan/00045.jpg",
+      "sha256": "d9d71274e94e1a587402bd5b0e676896f52db53c78920b1ecbca68736bdec021"
+    },
+    {
+      "path": "JPEGImages/blackswan/00046.jpg",
+      "sha256": "35dbd0249b01d37fb2590eee6e143ce5c8b96402b776903989fe462fe49a00e1"
+    },
+    {
+      "path": "JPEGImages/blackswan/00047.jpg",
+      "sha256": "e4d5580efaefa782290b1c59b8679c0aa800b536a1516a9899daef6da25235be"
+    },
+    {
+      "path": "JPEGImages/blackswan/00048.jpg",
+      "sha256": "fe9929815c6470efb58751f1e478a3065c619b8985c054118467868860a02a0e"
+    },
+    {
+      "path": "JPEGImages/blackswan/00049.jpg",
+      "sha256": "8b4242587d32afa96a41cea04fe9d9682d584fb1bc1f912b9898551a0a459829"
+    },
+    {
+      "path": "Annotations/blackswan/00000.png",
+      "sha256": "2c6e31865643a063dfcea4d3b619201528f4fd11544149937bea63b6c113b039"
+    },
+    {
+      "path": "Annotations/blackswan/00001.png",
+      "sha256": "42c52627b14afbd0b1a952dbbe1a7dbf9b1f7cf66bcf72ef9771fe9a100b2c1c"
+    },
+    {
+      "path": "Annotations/blackswan/00002.png",
+      "sha256": "8e3b714f28ab49cb75953bfc5ac810e76392b2d140c3ed4d3e093f8af76d5111"
+    },
+    {
+      "path": "Annotations/blackswan/00003.png",
+      "sha256": "6ea98a7b2ae9c0de1a6f6fd5376c42980ab803c6dd06f4d45865984ff4c29d4e"
+    },
+    {
+      "path": "Annotations/blackswan/00004.png",
+      "sha256": "a22b2cf45b788bdba5717501f438e4db38290854f205e4d3046a0979fbd16b64"
+    },
+    {
+      "path": "Annotations/blackswan/00005.png",
+      "sha256": "9b56731507f57e097bc0f2ac71d620b2b84571715db601ca235105de3b09c516"
+    },
+    {
+      "path": "Annotations/blackswan/00006.png",
+      "sha256": "c7f438b83ec3c4bd1d674899a9f13129306cb85ff13c9939ada98ec2eb1e344d"
+    },
+    {
+      "path": "Annotations/blackswan/00007.png",
+      "sha256": "d59d52290b23f0c333820d7f2069446ceeb85ab551cb064ec0274ef940ca4bd6"
+    },
+    {
+      "path": "Annotations/blackswan/00008.png",
+      "sha256": "c229b15c59857e07cbfea4417610012395a392e278cd911b83e3d4db66bf3828"
+    },
+    {
+      "path": "Annotations/blackswan/00009.png",
+      "sha256": "64c6e075c47cdd08ae8427f5374e2fee56c9c30304807dfcf81bbe6f37971a4f"
+    },
+    {
+      "path": "Annotations/blackswan/00010.png",
+      "sha256": "3c5d9fdd7d106f8e9429e6f44cafdef55843b9b3c3a459031956f560a1a02afd"
+    },
+    {
+      "path": "Annotations/blackswan/00011.png",
+      "sha256": "a50b6b86ebf407c3fcb4b931d0844c48799a8a7885cc41eb74ed66aa3115b126"
+    },
+    {
+      "path": "Annotations/blackswan/00012.png",
+      "sha256": "2b86239ed902d8b59dee56a6a26f4c4f0f86067780306db52f20b61fb5dfe949"
+    },
+    {
+      "path": "Annotations/blackswan/00013.png",
+      "sha256": "a353c73f8454af863c296fcad99c42d008411276721fb7a5fbb90edb11217eb2"
+    },
+    {
+      "path": "Annotations/blackswan/00014.png",
+      "sha256": "7ae4f4a76a2064ba864cab903dd1d9f84bb40d6bdc669c4693ece89fc6aec2e6"
+    },
+    {
+      "path": "Annotations/blackswan/00015.png",
+      "sha256": "f3ef8bdab208cb3386d9d95dcd6e38ac4171c0749f7e71d80a24ca5b4c62bbc0"
+    },
+    {
+      "path": "Annotations/blackswan/00016.png",
+      "sha256": "a7823d048764b6dec3520532c185c2ee75bc54e71578356d1ed9628d59229fa2"
+    },
+    {
+      "path": "Annotations/blackswan/00017.png",
+      "sha256": "7a21f4f90d73dfe3b809bea44d03d9365e22d8d0d5cb55ecde5d614091c247d9"
+    },
+    {
+      "path": "Annotations/blackswan/00018.png",
+      "sha256": "ce2cf323c3edb89c6800afac4f67fd9bff9fc35089119536647ad0d077d6b331"
+    },
+    {
+      "path": "Annotations/blackswan/00019.png",
+      "sha256": "eb3020fbd8d97c5a4d13602b489ba8aafc7c58be9f26558086bf77bd14e0a751"
+    },
+    {
+      "path": "Annotations/blackswan/00020.png",
+      "sha256": "f45944284d981daf571d58d5e8690347fadcb70fabaa64f1fdd52f4a922bf164"
+    },
+    {
+      "path": "Annotations/blackswan/00021.png",
+      "sha256": "5d1e92f6b1434254210c810cd47012ac8ba29b5ba081c920f48c166a3f2588c8"
+    },
+    {
+      "path": "Annotations/blackswan/00022.png",
+      "sha256": "03862328285e732d77e8a61789b48b3f56aea67cdc1fd758f1fd7ac0a01758b9"
+    },
+    {
+      "path": "Annotations/blackswan/00023.png",
+      "sha256": "a3cd1c733c9b95007e7490059d75e69a9b420629012921c051beeeedbbefa0b1"
+    },
+    {
+      "path": "Annotations/blackswan/00024.png",
+      "sha256": "4f57001fbb2d43a5af1a8b8f7d4a40f0fd45113511c59675a08bb56528ccb366"
+    },
+    {
+      "path": "Annotations/blackswan/00025.png",
+      "sha256": "a3b2999e24b38bf32da8f2b1e5263f616f74fb6e8f8f8b36909190f9bd80b08a"
+    },
+    {
+      "path": "Annotations/blackswan/00026.png",
+      "sha256": "c1d9209580072f040e7c408486ccb0b4078f30f559a7a2d97160878fd1a1717b"
+    },
+    {
+      "path": "Annotations/blackswan/00027.png",
+      "sha256": "f57a45fc7220b1bd1ecb03116019dc27b4d1e2f93284630b9da0b3ee22c5f6d4"
+    },
+    {
+      "path": "Annotations/blackswan/00028.png",
+      "sha256": "46720050e61f6c453e548f9a13fb6dceb8c18ba9d97e7f78b1c229bf52226fda"
+    },
+    {
+      "path": "Annotations/blackswan/00029.png",
+      "sha256": "5190569c884f655e6c3cbd63efc47001c6e33cd2748b14c2831cb2f513e7aab6"
+    },
+    {
+      "path": "Annotations/blackswan/00030.png",
+      "sha256": "209dd50540eb73c71b326d02e52ba0447cdc3f22737f9fa9abcc4959c8c5b7f4"
+    },
+    {
+      "path": "Annotations/blackswan/00031.png",
+      "sha256": "aea5bf6e8ddaa7e7a9618ecf860cc5997cf54a760d1ab1da80d823dda8c7a662"
+    },
+    {
+      "path": "Annotations/blackswan/00032.png",
+      "sha256": "7b730708bacdd32d3ea484eaacf73431832c9d0997460a0099e42cde940d7d5d"
+    },
+    {
+      "path": "Annotations/blackswan/00033.png",
+      "sha256": "d53a849c90e857f0f89cb060dd1d68f9b0ef5b449500a0e416428e336b8d3c72"
+    },
+    {
+      "path": "Annotations/blackswan/00034.png",
+      "sha256": "ef68f591ca06e2105d2e3f0adaae3d0c98cf056166ea60a64be52fd9c22b83f0"
+    },
+    {
+      "path": "Annotations/blackswan/00035.png",
+      "sha256": "7e2533af243cab005920581d7aa721c2451bc23573d1b1dd0be702a652013884"
+    },
+    {
+      "path": "Annotations/blackswan/00036.png",
+      "sha256": "d3a2d39e9e4f236598b24cefdaca2371c3d67203bacb0f518b85675985de2ee1"
+    },
+    {
+      "path": "Annotations/blackswan/00037.png",
+      "sha256": "2bca7ed0a789e419b11a445815f4d6c06866300eb925c1da0566ca7f04e40be7"
+    },
+    {
+      "path": "Annotations/blackswan/00038.png",
+      "sha256": "563309fdb223177a1a198f7331d4dcb30215c50e20b9dfc9fb0f3906cdd1310d"
+    },
+    {
+      "path": "Annotations/blackswan/00039.png",
+      "sha256": "894275b85429435f6b42b8e245574abd10aa3bb2fa6cb0b6c9f15734cfd80fec"
+    },
+    {
+      "path": "Annotations/blackswan/00040.png",
+      "sha256": "163f2426437972a55dd53022fcedbffb98b8267c1e4f631d83f1093953d5e0ce"
+    },
+    {
+      "path": "Annotations/blackswan/00041.png",
+      "sha256": "81e25dbefbab8f87ce67bba98f91332efc5262150623733036152a5072891bb2"
+    },
+    {
+      "path": "Annotations/blackswan/00042.png",
+      "sha256": "3ce1b1945a13fe5060b8d144173d555da901cdf1434c33953ba87c104a45524e"
+    },
+    {
+      "path": "Annotations/blackswan/00043.png",
+      "sha256": "7aaae0e6696c072c34dc081d26af3fff09cfc2a3df330cd1835051ce47a2c39a"
+    },
+    {
+      "path": "Annotations/blackswan/00044.png",
+      "sha256": "68fc58a699452e8c3b112f10190c05380e968dc200a27fe8726575fade3aa300"
+    },
+    {
+      "path": "Annotations/blackswan/00045.png",
+      "sha256": "ed0629d6b86b3899eff02602b46c9a4b0400bba7a79839b687e95c8d19ed5feb"
+    },
+    {
+      "path": "Annotations/blackswan/00046.png",
+      "sha256": "4944f57866dc850ae8f8be92deb930d6e48b8f25d9b949a70341106216a27dec"
+    },
+    {
+      "path": "Annotations/blackswan/00047.png",
+      "sha256": "378a0713dfa9367f72c06658fdf0c987bc3046acaed3105cfa274e7e4162ee35"
+    },
+    {
+      "path": "Annotations/blackswan/00048.png",
+      "sha256": "a9e98f40e62b21e8f52504aa9f5cb71ca7864c7cc02239c644471ef81d6a7051"
+    },
+    {
+      "path": "Annotations/blackswan/00049.png",
+      "sha256": "d13b2fafd468b94340635f75e17f36cd1eb49f6f02fb64ce128b104d6a0e5d1b"
+    },
+    {
+      "path": "JPEGImages/flamingo/00000.jpg",
+      "sha256": "b6d3ad8a748548191265cc5a93e6aac892f9c6eee2ac65b1fec1f06cb25d0555"
+    },
+    {
+      "path": "JPEGImages/flamingo/00001.jpg",
+      "sha256": "a23451b81eb3b37f4ac55b7df2017893f8df06b42c9f40f5cf06235c112ea6d5"
+    },
+    {
+      "path": "JPEGImages/flamingo/00002.jpg",
+      "sha256": "ebb021e00bf40b17eb218d406e2648e4cdac86c86a1f583db157c4acc41bcac6"
+    },
+    {
+      "path": "JPEGImages/flamingo/00003.jpg",
+      "sha256": "e58dd91723284881fd831330565e96c10ba7acb26929c1b82facc9ae5d9af54c"
+    },
+    {
+      "path": "JPEGImages/flamingo/00004.jpg",
+      "sha256": "9b72abeeb86305df08152f40b0a4d739491206483c8ef0c42ef1c090bd6e8112"
+    },
+    {
+      "path": "JPEGImages/flamingo/00005.jpg",
+      "sha256": "416e6f41bf5ecccdd1ca5af54457bc541e2f9454c9589bc3308631394da7a8b7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00006.jpg",
+      "sha256": "fd235ea721f9c0bc8393dd7864feb3903531961dbb514db03ca0b50edacaa302"
+    },
+    {
+      "path": "JPEGImages/flamingo/00007.jpg",
+      "sha256": "198bf54d4266a875cc7405bed59fc74743e240f418cd4874edff0f69d9bf23d7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00008.jpg",
+      "sha256": "2ee861b9f94d87d6ca26370a450d0f53f85d2572074fdf2b3c5c2c70b40a4c1d"
+    },
+    {
+      "path": "JPEGImages/flamingo/00009.jpg",
+      "sha256": "5d65c288ad340517c91bfc15127f88f6843f9b66fe8e6c8cf2cfa08eabfd5199"
+    },
+    {
+      "path": "JPEGImages/flamingo/00010.jpg",
+      "sha256": "b01df4585cbca4f8bec9da88e851c4d29155fcca76f37feab328e61def029878"
+    },
+    {
+      "path": "JPEGImages/flamingo/00011.jpg",
+      "sha256": "e43014bf98c29bfe63b67e7c097acbc24f8450c549ecb3512da7cb2110f6efed"
+    },
+    {
+      "path": "JPEGImages/flamingo/00012.jpg",
+      "sha256": "3f397dc82d741d2e96805554471af573ffea3f8f580dc225c4c5d686d8cf1f42"
+    },
+    {
+      "path": "JPEGImages/flamingo/00013.jpg",
+      "sha256": "a84c0f789cfd6f102025d5a89c63c96172d957a26ffef38531caa470a571255b"
+    },
+    {
+      "path": "JPEGImages/flamingo/00014.jpg",
+      "sha256": "22e48443db6c94e5e7ba2329bf816a6d64b25d982aeb63bb3346837e1fee2cef"
+    },
+    {
+      "path": "JPEGImages/flamingo/00015.jpg",
+      "sha256": "8585bc605131e66a0252247c2b7f8bd53c4c6584b49e6714db44f2572c281da7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00016.jpg",
+      "sha256": "d1c4c4ef78b470a024295812878d9340112d2046769791555ac2cb341479c561"
+    },
+    {
+      "path": "JPEGImages/flamingo/00017.jpg",
+      "sha256": "723a62bceb0974bdbef38f1f26c5c28adb13e8f8f82a2d11e4bc8af54b12bf6d"
+    },
+    {
+      "path": "JPEGImages/flamingo/00018.jpg",
+      "sha256": "5856066fe58cf57993efbb9c069ef7c42fbe9aa36cb336f2e9bc2eb4c300bfc6"
+    },
+    {
+      "path": "JPEGImages/flamingo/00019.jpg",
+      "sha256": "61d0efbbfe906f21130fb6061c36c008a6f1d92c2b01b9ab8d52c4c1cf481e7c"
+    },
+    {
+      "path": "JPEGImages/flamingo/00020.jpg",
+      "sha256": "628125c87eb0863e48485684a1fb1b981f6d84be3b685fc59cdd42ef106ed906"
+    },
+    {
+      "path": "JPEGImages/flamingo/00021.jpg",
+      "sha256": "312279524d2d07f799997defb8f24cc11b2469997b2762813682d8bcf9112a2e"
+    },
+    {
+      "path": "JPEGImages/flamingo/00022.jpg",
+      "sha256": "442f5cafb616373b701fb87fa4b3facc99df43914eec0d816a16cacba5b5fe3f"
+    },
+    {
+      "path": "JPEGImages/flamingo/00023.jpg",
+      "sha256": "224393becc023acab60017e79af89d387d4a580fbc8624f34046259f5a02dfa0"
+    },
+    {
+      "path": "JPEGImages/flamingo/00024.jpg",
+      "sha256": "811a6a25c4a24672e3fd18f7d5a0698d30e867b92c95593d63862f117aed8be3"
+    },
+    {
+      "path": "JPEGImages/flamingo/00025.jpg",
+      "sha256": "743bfdf3c8a9b6188ca9c44c2ce7da355ecba0d5227fb9023731805abe39952f"
+    },
+    {
+      "path": "JPEGImages/flamingo/00026.jpg",
+      "sha256": "f61338937500fe3b6c7b9561647fde5155b49a4de240fe3f853de2b15d435ff3"
+    },
+    {
+      "path": "JPEGImages/flamingo/00027.jpg",
+      "sha256": "0f0365a4862ee8863c2b241f02bd4fbe9994431d0561589bc116d09a80858c82"
+    },
+    {
+      "path": "JPEGImages/flamingo/00028.jpg",
+      "sha256": "ce59a90fe78a7c54b1062fae32f3d4421d78a2cace2d8bf69d383d83b450eec7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00029.jpg",
+      "sha256": "b8f69b78cf8c3562ab6e6ce8df3f7a27c5dcbfb172b63b0ad435a8e862a30377"
+    },
+    {
+      "path": "JPEGImages/flamingo/00030.jpg",
+      "sha256": "ee868391da9f15d516427ca97f91287fb358a304e57758775a67f93723357346"
+    },
+    {
+      "path": "JPEGImages/flamingo/00031.jpg",
+      "sha256": "b20dd482e2e1e874b19d0f092d1f8dd9389b7b843b43fea1303a2cb48ed86135"
+    },
+    {
+      "path": "JPEGImages/flamingo/00032.jpg",
+      "sha256": "1eead79df4362e9a8cd6bd47f0820a866e56e45e99aeb6cd50edc47a28d54d66"
+    },
+    {
+      "path": "JPEGImages/flamingo/00033.jpg",
+      "sha256": "cc6091d93134ce89d154c6ba228b7e3bc30a905418d9b8c5730e4d90ab436926"
+    },
+    {
+      "path": "JPEGImages/flamingo/00034.jpg",
+      "sha256": "58e1b7937a69d696bed500cab429ff25da197eb956725679d0ce99573056a66a"
+    },
+    {
+      "path": "JPEGImages/flamingo/00035.jpg",
+      "sha256": "d129004b645c9632a189ab0ef7bfe3db080c384b1c3df2c0eb60bd745ba94811"
+    },
+    {
+      "path": "JPEGImages/flamingo/00036.jpg",
+      "sha256": "78522d8b7dd93efc7369f0bf6c96f057849bf4fad89f2ca144542eeddc10d510"
+    },
+    {
+      "path": "JPEGImages/flamingo/00037.jpg",
+      "sha256": "725454c3c540ca99a9a5347fad3778223a24dae0e56e12006f386a1774ec7367"
+    },
+    {
+      "path": "JPEGImages/flamingo/00038.jpg",
+      "sha256": "69381642419b29ca0082b3d9657c6a5d65f168caddcc194f6ebd2849cd88d81c"
+    },
+    {
+      "path": "JPEGImages/flamingo/00039.jpg",
+      "sha256": "9d11bda88765f7e0694ebef8b954713ecc4003445fca68745081d2ae73f2cdc5"
+    },
+    {
+      "path": "JPEGImages/flamingo/00040.jpg",
+      "sha256": "38bb7f36aeaf4aa5489039d0145e115101b78ea06d8e13c83fe92f71aa676cd5"
+    },
+    {
+      "path": "JPEGImages/flamingo/00041.jpg",
+      "sha256": "7df1384a3aef17135424b9f43bc93a463c39af305da98a02e2395bad82c4344a"
+    },
+    {
+      "path": "JPEGImages/flamingo/00042.jpg",
+      "sha256": "a3a937293a21b8f27753ea7139d541360e6a53883408517855dcebe15106940d"
+    },
+    {
+      "path": "JPEGImages/flamingo/00043.jpg",
+      "sha256": "cfd4e2b255c50850e210e807d59ede9627faa9ea8d793d0a937ce7ceb8faaf3a"
+    },
+    {
+      "path": "JPEGImages/flamingo/00044.jpg",
+      "sha256": "2dd2f2f7097f12151a29289af3b7f3fdffe619141a039cbf357f1c5224f65995"
+    },
+    {
+      "path": "JPEGImages/flamingo/00045.jpg",
+      "sha256": "0cbab414e75224b763d9688d6704181a1768030c266229f764f3d973dfeeb0f7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00046.jpg",
+      "sha256": "f151415a3150bd2c13ea5ebb4769d7fe6643a92a3dc261512525055b5f18741e"
+    },
+    {
+      "path": "JPEGImages/flamingo/00047.jpg",
+      "sha256": "ce80db34d9fc315d21ee497320b2a7dcd6a5d88d34e41504a9adc17960c1bf6d"
+    },
+    {
+      "path": "JPEGImages/flamingo/00048.jpg",
+      "sha256": "6971d61c0bbf4419db782b6116e945b0c92a906bc438f86c54e067de1c3b1c2f"
+    },
+    {
+      "path": "JPEGImages/flamingo/00049.jpg",
+      "sha256": "a8156b80af1513eec64b625c6ca4223ea172b3210b84cb98451f1071c4898834"
+    },
+    {
+      "path": "JPEGImages/flamingo/00050.jpg",
+      "sha256": "94296c78b8cdcb80514213984ce4b93c63d74577b418bc95f71b34105055ef24"
+    },
+    {
+      "path": "JPEGImages/flamingo/00051.jpg",
+      "sha256": "37577f14e202fa9ab7a6de33b15752e3680cfed7bcd440494a3fa6a0dfc8dfd1"
+    },
+    {
+      "path": "JPEGImages/flamingo/00052.jpg",
+      "sha256": "ebbd093f6360d34ebcf72228f22b986002fe10ba60da6cc6f94a9c2cc36a9e5f"
+    },
+    {
+      "path": "JPEGImages/flamingo/00053.jpg",
+      "sha256": "9ee2ac612015358fd7921fe09c6877f0abdb1c0156aa0c9ddb5adcbe90ce6cc2"
+    },
+    {
+      "path": "JPEGImages/flamingo/00054.jpg",
+      "sha256": "6c97d80aab77fb2af02b394a38679b00719606b40223a947540a67c1d45ffb33"
+    },
+    {
+      "path": "JPEGImages/flamingo/00055.jpg",
+      "sha256": "9bcf3308978cf2a69172008273b9aed74a6d76a9dbc1eea162d356bb91daf978"
+    },
+    {
+      "path": "JPEGImages/flamingo/00056.jpg",
+      "sha256": "dc3c8c386434bf2dc2848d829f745fbc8d27b63a3cbc623697c2c42d7d65ec59"
+    },
+    {
+      "path": "JPEGImages/flamingo/00057.jpg",
+      "sha256": "f995521f748279e4842c0a45dedeb5efad261f248597bf159b6db383f0ba3675"
+    },
+    {
+      "path": "JPEGImages/flamingo/00058.jpg",
+      "sha256": "4edd0d0d0810eafb207b732ddb1ff1505a81dd8efc12c9ba59cb0a86359a0e2b"
+    },
+    {
+      "path": "JPEGImages/flamingo/00059.jpg",
+      "sha256": "fa245da7ee900367ae91b8a54d0c4743d5f2bfccb3a9b985888c0c33d0aac448"
+    },
+    {
+      "path": "JPEGImages/flamingo/00060.jpg",
+      "sha256": "b6b8227c9b4ca62a41d3e2a6eb813533b5ac232d252113cdf77bccfcdd797c34"
+    },
+    {
+      "path": "JPEGImages/flamingo/00061.jpg",
+      "sha256": "a3c618706eb6558806595888170f28cfcf8575aa5f590ff2e86343685fd47e48"
+    },
+    {
+      "path": "JPEGImages/flamingo/00062.jpg",
+      "sha256": "fb190cd1b75532a08b30c3b3011893a727870e68d9b2f79bbe4eec06c490ce57"
+    },
+    {
+      "path": "JPEGImages/flamingo/00063.jpg",
+      "sha256": "82deb792610a360257120bc3b241d8cab2ad65c49e58d3cbf1aed1efa9750b51"
+    },
+    {
+      "path": "JPEGImages/flamingo/00064.jpg",
+      "sha256": "87a71ff92fbf97eed369ad6290ccbb9670b95e7f58447273a20c7a40e0c2314d"
+    },
+    {
+      "path": "JPEGImages/flamingo/00065.jpg",
+      "sha256": "335a13c3ec16cafcb3065a5abea889e999622e35079fbc9e26e58619e3fa6a07"
+    },
+    {
+      "path": "JPEGImages/flamingo/00066.jpg",
+      "sha256": "afee5465042ac12918e03af7ad54748cf1ad20fc04ff915034514cd252654b09"
+    },
+    {
+      "path": "JPEGImages/flamingo/00067.jpg",
+      "sha256": "8cc1dba0b62637931b6ff9472925a64297276c4119d02816d165ffc01ac99308"
+    },
+    {
+      "path": "JPEGImages/flamingo/00068.jpg",
+      "sha256": "7f33af355206661c6b232dd199c35c063162d4e8b2f2b87d4027a82d5c73fbcf"
+    },
+    {
+      "path": "JPEGImages/flamingo/00069.jpg",
+      "sha256": "f73f5f4e58603ae9de7e62e55d9e307b48a8e651fc570a74554fbbcbe485dc3a"
+    },
+    {
+      "path": "JPEGImages/flamingo/00070.jpg",
+      "sha256": "33b4fd0c8fe633f3bb2e3150a394d820ed730c3cf9a70d38833c9f3777d40df7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00071.jpg",
+      "sha256": "7e7bd027aba8371fbd63ad48533c48af3e1c6de75428e165b7c722cc44e861b1"
+    },
+    {
+      "path": "JPEGImages/flamingo/00072.jpg",
+      "sha256": "0378e46a2ee2d290d494a0f38a64b04239e8c313958801bb7c5bb0c554fe678f"
+    },
+    {
+      "path": "JPEGImages/flamingo/00073.jpg",
+      "sha256": "b94dc7e88a051f516448214f50f7fe863fcf70e7849a754edc42017b0be8bd4e"
+    },
+    {
+      "path": "JPEGImages/flamingo/00074.jpg",
+      "sha256": "8d38c802a90b30fc12ff43a369ebc81f078296cc7988548a2680290cbfb049b7"
+    },
+    {
+      "path": "JPEGImages/flamingo/00075.jpg",
+      "sha256": "75b4689e35a3975d7574d6a0e242c1d00c30b620626a7ab45355e45441adfb9c"
+    },
+    {
+      "path": "JPEGImages/flamingo/00076.jpg",
+      "sha256": "026ea905403c1e7bf71d7eb98c165985f10962512c50caa0753571a378094b1b"
+    },
+    {
+      "path": "JPEGImages/flamingo/00077.jpg",
+      "sha256": "5d1ed4e745affb47ec72eaa9aac6fd15216404c33b0d4788f77916231b41cc26"
+    },
+    {
+      "path": "JPEGImages/flamingo/00078.jpg",
+      "sha256": "a35b18f278c37043730e51318e67c27b9ef5481f3c9f063f96678e58f5a31055"
+    },
+    {
+      "path": "JPEGImages/flamingo/00079.jpg",
+      "sha256": "02d4e0a96fdc6cb91e1b2963c74924f4e400f4045794c969004fdd4f01e3e0a4"
+    },
+    {
+      "path": "Annotations/flamingo/00000.png",
+      "sha256": "094485814db524eac0bc00ff52a8ba2ec0739ad2337016ce73e62449b510f28f"
+    },
+    {
+      "path": "Annotations/flamingo/00001.png",
+      "sha256": "d64069dd9a4bb70d1ba97d7ecb403614f47e2178f9855c630098af305a7dbeca"
+    },
+    {
+      "path": "Annotations/flamingo/00002.png",
+      "sha256": "50757b04911ad6d300af4d344800f43237b6c8d36a7416629397dde46717095b"
+    },
+    {
+      "path": "Annotations/flamingo/00003.png",
+      "sha256": "763604b61622ec571f426e9a306024024230cf65db9928f4365bd1c2689d723a"
+    },
+    {
+      "path": "Annotations/flamingo/00004.png",
+      "sha256": "ab3d8004b4cb8866d0051007a8b1cd7a76a9b8d8c332463efd4ebb6cc9d65391"
+    },
+    {
+      "path": "Annotations/flamingo/00005.png",
+      "sha256": "de3040781fb0a756e6189248864a46a2345a1da7e4902689801d48ff23266745"
+    },
+    {
+      "path": "Annotations/flamingo/00006.png",
+      "sha256": "8042a4f83dcc854d7fe70b20313dd896510c30f6da13fac4aa2b00b9bd922e4b"
+    },
+    {
+      "path": "Annotations/flamingo/00007.png",
+      "sha256": "301d3cd3cabe753e3c271781b84facff91552649034b727af8d0cf9b1306037f"
+    },
+    {
+      "path": "Annotations/flamingo/00008.png",
+      "sha256": "5465da107bee81d3e01d1b6ab1fa39617aa9d7f63407c2a8b6f863ca892f4d2f"
+    },
+    {
+      "path": "Annotations/flamingo/00009.png",
+      "sha256": "30c87a7732a6b8b4ff29bf3d02b773022515820385351d0b7a476f9836a94e0c"
+    },
+    {
+      "path": "Annotations/flamingo/00010.png",
+      "sha256": "6bc8f8af3ba75c4f4ef34305562d73d4fd12831044e3d4bb35ccf857d74d96f9"
+    },
+    {
+      "path": "Annotations/flamingo/00011.png",
+      "sha256": "f2347b8f55d8813b72960cd6c3cec35855f1559cf32dbd639ab31a3452b8e21f"
+    },
+    {
+      "path": "Annotations/flamingo/00012.png",
+      "sha256": "564381b55c76533a0356d605661037fef282e6be3690a448c8ec8ac6456b0eb0"
+    },
+    {
+      "path": "Annotations/flamingo/00013.png",
+      "sha256": "7f3adfaf55dba7d6ecf59daa4865a70b1b03d8e610b8bb44efce308da1a71e97"
+    },
+    {
+      "path": "Annotations/flamingo/00014.png",
+      "sha256": "5c8d9a1a728d1af84f3a2300de2965527b8bbe6fe406a1566572457369d1cbea"
+    },
+    {
+      "path": "Annotations/flamingo/00015.png",
+      "sha256": "34d477c3be06a7bbfe0c6edb759aa9d63f9358bc3353e2f17b193fba10cb424d"
+    },
+    {
+      "path": "Annotations/flamingo/00016.png",
+      "sha256": "52616968b35620f562fbab1b3e73a4b966cb71e1b755b55595a6687e06505d98"
+    },
+    {
+      "path": "Annotations/flamingo/00017.png",
+      "sha256": "140fb22a6f8cf67e78f79f85f9fbb68d2bd49eb65189bf2191055a89e73f4bbc"
+    },
+    {
+      "path": "Annotations/flamingo/00018.png",
+      "sha256": "c1337e9e85e91a7d37095cd4b7e263cf33aa91fd31a66a72341c8d35bff1f1c6"
+    },
+    {
+      "path": "Annotations/flamingo/00019.png",
+      "sha256": "9ed76a79b9a4936c13505268ae47dd530a76ebdd92dd005c8a29fe492072e03b"
+    },
+    {
+      "path": "Annotations/flamingo/00020.png",
+      "sha256": "7ed1ab14b8ab440e9f4e5133cfc501d55af81015667e62cca06271ba58472313"
+    },
+    {
+      "path": "Annotations/flamingo/00021.png",
+      "sha256": "89f55ddff8accd1d33777771607156899ef16d6806a9105a8abd2ad5c3c0a1b9"
+    },
+    {
+      "path": "Annotations/flamingo/00022.png",
+      "sha256": "52398d725fef1c909bfc11970c84222d51761ea70596fe60023ee50cc5731584"
+    },
+    {
+      "path": "Annotations/flamingo/00023.png",
+      "sha256": "60e23efef01e595d6bfd6f445dbf7adebef9ebb8af07b3d65e9facc7770a5c5a"
+    },
+    {
+      "path": "Annotations/flamingo/00024.png",
+      "sha256": "828b17896d413b0f10f86a7e14c428958a234b24b9c47c4298ba1b12eea553f1"
+    },
+    {
+      "path": "Annotations/flamingo/00025.png",
+      "sha256": "2fd4d0cc0c94a12331197ef922a92a9959f6f3a20944c2e93502bc59bc9a9d49"
+    },
+    {
+      "path": "Annotations/flamingo/00026.png",
+      "sha256": "125a8c906ef5e6438b970afc3756ea4c91a912ab597f9f7860954e266d369869"
+    },
+    {
+      "path": "Annotations/flamingo/00027.png",
+      "sha256": "1ca5f13be1d3e0c747c0be81f3df3aec2ee66882ea82a35a3c3b80450ac8fbb0"
+    },
+    {
+      "path": "Annotations/flamingo/00028.png",
+      "sha256": "a766a265f485f75dafa7823e974650f3745ff9093f11e3faa57fd06f075298b4"
+    },
+    {
+      "path": "Annotations/flamingo/00029.png",
+      "sha256": "8588cc11b63f8d8d5a70a02ebf581c3f691de3d64a42f371ef5ab69210bb0447"
+    },
+    {
+      "path": "Annotations/flamingo/00030.png",
+      "sha256": "5e47fbc4ab20246275c8ce5c21d133ca48f657d2e57bcd252693099700ac02b5"
+    },
+    {
+      "path": "Annotations/flamingo/00031.png",
+      "sha256": "de0ea678f347adb3c6e3a1727600410897f06fbca8e42afe86dd7f7ec878f006"
+    },
+    {
+      "path": "Annotations/flamingo/00032.png",
+      "sha256": "0d3e88416f578cd933448d2e9ec4e015351234e7b541765cd7fc30b10dc090a2"
+    },
+    {
+      "path": "Annotations/flamingo/00033.png",
+      "sha256": "ba70ebdd0042c842b4b3e65aefcc46e6bd5fb6b56b8fbcfbd95e23d899adac44"
+    },
+    {
+      "path": "Annotations/flamingo/00034.png",
+      "sha256": "747d90f04d929eb8b14200e6eb296674a680deaa52bfc9100ab49fc2e7919775"
+    },
+    {
+      "path": "Annotations/flamingo/00035.png",
+      "sha256": "2a0fc6adc2c7202e2e34022857b183c5551d22b09e09611be8c02770027b8470"
+    },
+    {
+      "path": "Annotations/flamingo/00036.png",
+      "sha256": "9b2133062db5b7575d88f93a556c30856e7491079dbb5ea5a9e591eef6f77815"
+    },
+    {
+      "path": "Annotations/flamingo/00037.png",
+      "sha256": "74b6c9220a6ee9634c5d463f626b2992f5735449719a7697ffe68bcadbac4bee"
+    },
+    {
+      "path": "Annotations/flamingo/00038.png",
+      "sha256": "6f22d2f75961833a3f9360b673c39a33e2615978978f071ad360409ce5d0a934"
+    },
+    {
+      "path": "Annotations/flamingo/00039.png",
+      "sha256": "229bbde8cbb8a5c576efb0105d681a90b4574b17159bffd5d3e838417d4326e5"
+    },
+    {
+      "path": "Annotations/flamingo/00040.png",
+      "sha256": "e0e05067be5d699d7b2a2f427c88f73e7df408fb46289f115c667699064f35de"
+    },
+    {
+      "path": "Annotations/flamingo/00041.png",
+      "sha256": "10f0b2bf351a2cb729321e5982956fce4e43064afadc7d1f085f5e8444ed15c0"
+    },
+    {
+      "path": "Annotations/flamingo/00042.png",
+      "sha256": "851add6f74895aaf30df1370579f69463c1ea76f3e8aa382cb422819e4d4bc00"
+    },
+    {
+      "path": "Annotations/flamingo/00043.png",
+      "sha256": "44b25ee9186dbcc8bc8704d8a20746a2601ec85b0265f3bde8ff2a0c2858ff02"
+    },
+    {
+      "path": "Annotations/flamingo/00044.png",
+      "sha256": "b0a35e654e2e8c4ac186d6aeb5cc259b2e625589fdc0b801fbadb74b7b9f4a23"
+    },
+    {
+      "path": "Annotations/flamingo/00045.png",
+      "sha256": "3b0cac57aa92c0d84ae17a0a4da6aeebd21f2983e973b5cc2250388a8cb8e0ed"
+    },
+    {
+      "path": "Annotations/flamingo/00046.png",
+      "sha256": "19700670585717d9ee47414eaab71b7d6d5a3a53e88c923fd226a61ccdb189c2"
+    },
+    {
+      "path": "Annotations/flamingo/00047.png",
+      "sha256": "0241c3e59483950624ab795234debc1681702ed37cb3757d61bbd1f468ba3761"
+    },
+    {
+      "path": "Annotations/flamingo/00048.png",
+      "sha256": "adf14f2f102ace0f6965abecfbe0f9884fdf2efd8d4e5f1c2003405b0d185b3a"
+    },
+    {
+      "path": "Annotations/flamingo/00049.png",
+      "sha256": "ce84a49956c04b680795a6ab7b413696242a283c5da6a8db1d62be9abe0aedaf"
+    },
+    {
+      "path": "Annotations/flamingo/00050.png",
+      "sha256": "a670ba8f07f85704e912e64e97835a16c07f6b132a64d627ac95ecbd209da9ea"
+    },
+    {
+      "path": "Annotations/flamingo/00051.png",
+      "sha256": "fbd4ea8de57676698a59c3bd8c3f193202a45ec3940f92b0e718700c156f68cf"
+    },
+    {
+      "path": "Annotations/flamingo/00052.png",
+      "sha256": "ae38019c962c1b9e23bd9155b80655988157a7be017561875ad9053e2b5cf9e3"
+    },
+    {
+      "path": "Annotations/flamingo/00053.png",
+      "sha256": "77f3fe5bdc4d8273e255454a53a922cb8d92b9b08d02acecbe247842e9ef9ed1"
+    },
+    {
+      "path": "Annotations/flamingo/00054.png",
+      "sha256": "89af262521ea52851dac23628be8e03520e1f9ff2d41c597f854528784bd8a23"
+    },
+    {
+      "path": "Annotations/flamingo/00055.png",
+      "sha256": "4ae43b62cf216355a037c2ff0ce0986a20dbe2da3ad037090afd7d98510bd51d"
+    },
+    {
+      "path": "Annotations/flamingo/00056.png",
+      "sha256": "9f3a6725b99005d07db3f2cd9d819a7b6604ce47981e3684c74ceffd4353c68c"
+    },
+    {
+      "path": "Annotations/flamingo/00057.png",
+      "sha256": "5cf0ed307e1dd908c1ec0c164291a211449c873473ee311b30653f0723331607"
+    },
+    {
+      "path": "Annotations/flamingo/00058.png",
+      "sha256": "fc536a98299a484b1d32cc6febfdf2777c32c4eccd32a98e10c6ed7d73797c50"
+    },
+    {
+      "path": "Annotations/flamingo/00059.png",
+      "sha256": "698c079a8783067d76e18efac8a33ab1fab03c98d6f32977700af071c76bf940"
+    },
+    {
+      "path": "Annotations/flamingo/00060.png",
+      "sha256": "485a3af36167387dc8a0e9d2689ba573450807464c7c2aeb6b38635cec234f30"
+    },
+    {
+      "path": "Annotations/flamingo/00061.png",
+      "sha256": "79e4d26f06060f6653cd3e8643e198a0038a854a81ca9d12ba58e5a897d97c28"
+    },
+    {
+      "path": "Annotations/flamingo/00062.png",
+      "sha256": "7e00a55595cf9a4218b9d570ae0aaf09d8eefe5da76368a2aa68026c5abf7fd7"
+    },
+    {
+      "path": "Annotations/flamingo/00063.png",
+      "sha256": "30ea050075ae8e03434072654b532c27435a0c390416cd103c39bcbc3dd4f6ca"
+    },
+    {
+      "path": "Annotations/flamingo/00064.png",
+      "sha256": "c5156738e318c1e7e58eefef1308d349910c81a049f0efb99cca15015317a3aa"
+    },
+    {
+      "path": "Annotations/flamingo/00065.png",
+      "sha256": "1ed4b6c4c2a920f63eaa7bb419c3dbf4c189d16f7ca33000ffca846e1a2f65a9"
+    },
+    {
+      "path": "Annotations/flamingo/00066.png",
+      "sha256": "2662a8ad6a9317c11a5d5d6faae18289b2b49c15076d1b4dd5d693c6cb44c2a8"
+    },
+    {
+      "path": "Annotations/flamingo/00067.png",
+      "sha256": "2f3846ed55375db59d7fc148aee0dac45eca2c4c04007063a89b5688a7acb7fd"
+    },
+    {
+      "path": "Annotations/flamingo/00068.png",
+      "sha256": "569b86d1a7960b00232423700791e3b805f7c2e37e618ff2aa76ae90380666a4"
+    },
+    {
+      "path": "Annotations/flamingo/00069.png",
+      "sha256": "50da742b10cbca8c4b516213019616ae154250e4577ee0a528d50aff81e44cef"
+    },
+    {
+      "path": "Annotations/flamingo/00070.png",
+      "sha256": "47c8e3fe5c6c2a177668da1ec1e5098a3104bceb8c8c623ce066b4f096c21f34"
+    },
+    {
+      "path": "Annotations/flamingo/00071.png",
+      "sha256": "0ba0040547dec0cfd1e532b1e3d8a92e7d4c825904734fe843e0b33816e1c0cc"
+    },
+    {
+      "path": "Annotations/flamingo/00072.png",
+      "sha256": "91fcf995163a72b9a4821bd991465c53efc6d8784eff098d55ed88f07222d388"
+    },
+    {
+      "path": "Annotations/flamingo/00073.png",
+      "sha256": "892782d22be39483532910279726cabd70ea88e1b8126503cd9358682d8175f5"
+    },
+    {
+      "path": "Annotations/flamingo/00074.png",
+      "sha256": "e8fcf35a1871520f33c0975bcdac0b011771519e38972b531a9730b96a5d3e72"
+    },
+    {
+      "path": "Annotations/flamingo/00075.png",
+      "sha256": "f9a8b09cfb746af2ce5101ad92675886e71990f261c110da4d3e8d81e6011345"
+    },
+    {
+      "path": "Annotations/flamingo/00076.png",
+      "sha256": "ef44104d59936dc3ac366e2362c0c51f548badf2435fa6423e3be61de567f7ca"
+    },
+    {
+      "path": "Annotations/flamingo/00077.png",
+      "sha256": "351a9f3715443ed7c26219ddc9fca655c901c36e45629d35eb0fb8a9119ce1ae"
+    },
+    {
+      "path": "Annotations/flamingo/00078.png",
+      "sha256": "e3fea07e50e05960f497eb48a29b9a73f60e211b649440d8d64ca42ac6995d7b"
+    },
+    {
+      "path": "Annotations/flamingo/00079.png",
+      "sha256": "33d096db8a625f364f3ee3f5274e7e7ebeab8f010837ff099bdfcb4af6ff2567"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00000.jpg",
+      "sha256": "7b54cefeff6e511e778795ca556e5d3df8c76666f868e0b28d4bbf26ecb8ce91"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00001.jpg",
+      "sha256": "7e2c168b92973163c64a6babf3d6dba327f83f3bb54efb3e493fd5f0d6fbd5d8"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00002.jpg",
+      "sha256": "7bd0027e3bc864bf8633a59e8a2207d1ddffe26f9f87b21bb599853daa4880f1"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00003.jpg",
+      "sha256": "6977e06cb77801a81890381e0f109546e802ec9f274b83b10d0234c3621eba3c"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00004.jpg",
+      "sha256": "d1b085d765aabe31b63d15f2465711b3b72699e44ae5d16de48f31e072cf30f6"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00005.jpg",
+      "sha256": "8eaa93fba62722ac7b5c413602761e54fdaba618714dd74b6cc10f2ec4e3d1cc"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00006.jpg",
+      "sha256": "83d55070af369fdfb881b68ee0584749167ebb1143074d442b93c1db6c95f62b"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00007.jpg",
+      "sha256": "0be99b0f12f18a5f109550ecf4a7dfd1a5bb8874ab3d1c18c3476558207370d3"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00008.jpg",
+      "sha256": "1bf57be9531a1f2853c4e6b44ba2c57a16b291b053ae90c90d08a9b766135e09"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00009.jpg",
+      "sha256": "07e27c7764335f05998829d952e2d221f4638d3ef03e9a63a8485dd0bc08422f"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00010.jpg",
+      "sha256": "b9ce7e67a3b9a80f58563ef70bb7c9a48b02190d056a7982737c06ed91748a78"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00011.jpg",
+      "sha256": "4d5c3c34ce00d90b4fdb137ba07e01fd4dfe221b41b9c063fca9304f90bc0717"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00012.jpg",
+      "sha256": "0319ead470c5e5d1040286da54bc3e9985ad8decb241da1a8f005e446ba09390"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00013.jpg",
+      "sha256": "5bc41f8e3b63218f4a4e0a566e8dbc7750efe1ed9068b23a17154b7a7103e165"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00014.jpg",
+      "sha256": "aacaef28cc662ba7e263bd723874e8d6f549517f40a855030ba99fe00bb240e1"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00015.jpg",
+      "sha256": "00a7ce5f883a6da74728963bed98e3ddc1539cb79352fa1060adb8932746c0be"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00016.jpg",
+      "sha256": "bfed702c60956a327b4b3affd0a273e0d4e8c6e0d5d97c458882eaa9de855c86"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00017.jpg",
+      "sha256": "a1ccc82e205272cfcf91eb62220615b39c6ad8e9873ff1fd7347363de95fb626"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00018.jpg",
+      "sha256": "14d1d06142749afa2f497e465f60152d8b916dd2cdedacf56d5be503ffb2bf59"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00019.jpg",
+      "sha256": "339d62aaf5554d9e918aec0a7ed128564658ba36daf68414c27352c7619ea357"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00020.jpg",
+      "sha256": "6ec2e300608b4b3089e72f37600b86543cb557b8cc97710344f9a08622e99b41"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00021.jpg",
+      "sha256": "0bd57eddedce72e469e9c747d0906edb904b6de72dfbe1ccf65f50f30598c718"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00022.jpg",
+      "sha256": "3806863d48c14451adb9bc78b542b17c2535f30260ab1b18fc655c5d08eff7af"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00023.jpg",
+      "sha256": "a0dee79b5889ef3dd8b382a66ec8a85810847519f748788ffff0f8c4a845b160"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00024.jpg",
+      "sha256": "264b935e14bfd26ba4b04863e529b3c524c6b681d1676a18c1fe5e158712689b"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00025.jpg",
+      "sha256": "6fa8fab34dd92fe22dc1c4f0e42c4e10025ef730d60020242df008da191aa1d4"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00026.jpg",
+      "sha256": "dc4a2801f3aee0b3daf0406b1c6cf3d4434c4ead8805a63cbd4a9e6853082093"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00027.jpg",
+      "sha256": "d80f29147e4380c9f42a5e7f4241c8a358bf3d1e8a5a7fa674efd1aead37531a"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00028.jpg",
+      "sha256": "29852c45661eb7ba70ef3d37fa642ab4df7400dd14f11001ff238f483600bc6c"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00029.jpg",
+      "sha256": "448b9b25ead882946c204bf3565c3bc9a97eb99dc90dc2fc27e661a260e957c8"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00030.jpg",
+      "sha256": "d75369d2b997a4545f43a53901c7b1950c21459e47e6fc0d9280fb977965a1dc"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00031.jpg",
+      "sha256": "8e0118616a6128663bba28ce6592c68d5bc0a9fc3f986193ed5458b19143067a"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00032.jpg",
+      "sha256": "ea4ed7eb4988be070b170d195a7a9d2de4e0f7235a4aaf4f3d03e4c1ae8027dd"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00033.jpg",
+      "sha256": "4dbdcc6ad4881e008b1f29a4358fa45b6a0a0437ae1b4cbbe1859ed1ad7c8760"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00034.jpg",
+      "sha256": "3e407c3faa97ff8b7b5d55a9c78f09e301a270882e66ef71b05258661e533990"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00035.jpg",
+      "sha256": "515cc24308148a84ff1534d78751398fdad3178277c0bf862a53bdc7bf3b44fe"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00036.jpg",
+      "sha256": "293516e95c0c5eb5b3e0ae1392528292589ca4ceae3e4a6208280a9dc39bac86"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00037.jpg",
+      "sha256": "c7709e5908ce36698bb2e81d8efe84f1426161abddd891c8806696ddc4d24717"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00038.jpg",
+      "sha256": "fc3275b71ecf0a2549836ca14e4860444d93194ee345ea3ee5d96a4f69c42c2d"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00039.jpg",
+      "sha256": "3176dfc81fff13a41092608206f7d55fb2258a02e1f6cbd5c8108974bed68e68"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00040.jpg",
+      "sha256": "7984f07985876edf90ff12c6f57f999739d743176fb789f5e838fd29de01a436"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00041.jpg",
+      "sha256": "87250ec41c481aca675376d05753f72dd31f891c74091301fbbe4a9929f4a07e"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00042.jpg",
+      "sha256": "fc7d7e87e6b56a3a79cf000b5ac32faf7a391924566b5ece5224816ced964a30"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00043.jpg",
+      "sha256": "9108d79e6090b41c134a2fff2990b74e6b272288cab8e631ec3b4e290d3550e6"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00044.jpg",
+      "sha256": "21d08517bb457f02b4c786e22b67a9ed0a1522ede36d0dcbc2cbc841bb966cc9"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00045.jpg",
+      "sha256": "b61a97b874c35aaad30cfd1b1ccf6d78920db86f2f39db77ae7942cc18f99f10"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00046.jpg",
+      "sha256": "de793f67fc29bec8c92f9816a0dce066e5f66aa20d04e93944ea7c49bbb94e5c"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00047.jpg",
+      "sha256": "1555df945082dbf71f0c56a260a14d109a6b4ae4e5d91748500a3e33a730ba66"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00048.jpg",
+      "sha256": "33806dd5e5db1314df9340054d01729f2d685a7b40afb866b5baa64e07197961"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00049.jpg",
+      "sha256": "a4dbc0ef026d0082cd5cff357c71929362b5398c62c93b3e699e563954fb2570"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00050.jpg",
+      "sha256": "e27d66f633ad0e7223f53019662168ce36177cfa7f61cc6535215b99d9f37d3b"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00051.jpg",
+      "sha256": "3f9f5fa6217079be72139a940ddfad61519ec0cb6fb11438114df56fb7ec27c1"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00052.jpg",
+      "sha256": "53b4d9de910cfc911e70596ab7f022d614f496457db340b375cc3b79fb87e705"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00053.jpg",
+      "sha256": "90642e633120224beae50a9b14e0d4ba893488be537139e376bbfdef8c184e29"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00054.jpg",
+      "sha256": "58956e3ff033d4e052e25cdc9b83dd5aa482e556953e5c6f3c8c059c1724e423"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00055.jpg",
+      "sha256": "0ab66f4cb7288ca224c2cb15856a24a278a8a52153a56a598c1e7c4ceeb64554"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00056.jpg",
+      "sha256": "237e1cd5eca695aea9b5c740bb1ca66656b0c014a0ce1aec6cf9f522ab35b692"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00057.jpg",
+      "sha256": "d952706800511c39ab95daa3a82563d6cb7852e0d467c4231ae9197c40631f1b"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00058.jpg",
+      "sha256": "6d4b9a6e322041c20912d774512b460704d06e478079d5ea09d656b26e1a56c0"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00059.jpg",
+      "sha256": "d7cb135ec046ff3bbffa3ff42b563b391e8c96e68ac566d40dede06adf853507"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00060.jpg",
+      "sha256": "f315de911fa6b267b8c06e36f44d1d91f099aaeadbe3d449e4d2d7ef06c5d402"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00061.jpg",
+      "sha256": "c602935afb3b3175e42ac4a36d73b4052e1b734ab4393927046531eb56f7215f"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00062.jpg",
+      "sha256": "886cae79989accfd9fde66ef1f77c17a136621dcd32b28726d31ef3c2cfb2d56"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00063.jpg",
+      "sha256": "618c28db6d504a756fd8edc4b60aabfe537e896a7e039ea499364e9da09232cc"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00064.jpg",
+      "sha256": "5edc9c583eac6ef65082165df2ee08e355e88a46737e01a0e6d0fd38a7644dc1"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00065.jpg",
+      "sha256": "9c670f15232672d4708389a24a39d78c21bed61a1367032854502a165ec48552"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00066.jpg",
+      "sha256": "e742682b3e6d5b507bd6cc5fde16a8f0d37fcbeec65164898990b0e7b1900833"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00067.jpg",
+      "sha256": "f3a40d7435d74d82f1e2b8792a990aaeb9034ff481d5823c4a9d4c3dd2fc0848"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00068.jpg",
+      "sha256": "b6b739ef9abe871b27aff27aa63138fdd62f0ce5fe7b6b34e450a7eb8489d842"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00069.jpg",
+      "sha256": "8848aa44c09e19d355846330986e16a3228a24f676b780a36757547ac608ce67"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00070.jpg",
+      "sha256": "9e41991d5aba1bb60cc49462d4953a6bad6813dbcfef6574583b4265e0db694d"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00071.jpg",
+      "sha256": "5e533fd0749b6d40227d4bed446d4edfa053fa68bf7ab449501734e5a40375b2"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00072.jpg",
+      "sha256": "27b677834122cee3e80b4db85bf66e1de43809e3c8129ffa1364bc6262599e6e"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00073.jpg",
+      "sha256": "326eae9ca73f5a9babae3883b0175178c17fefe68fa6b2aee237c4c79eb8bcb3"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00074.jpg",
+      "sha256": "ded115b719a958f50146b4a889db1c6aea9f824ca9d297a728887c037879b8c3"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00075.jpg",
+      "sha256": "605fca6df415623b88d458b686c75c82d62f5dbac0d650efdf0e1207143beb6f"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00076.jpg",
+      "sha256": "e42afc27d739e277dd82c2f99ba0825a59f577fa48571b5e8e756ef9595af5fe"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00077.jpg",
+      "sha256": "edb9b1d96a6962337a85d47cfe964ac3af6433474dd014ad03e0283e68941f71"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00078.jpg",
+      "sha256": "1d2dee7252b1112bbf0c80896b50487b2fd7748d27f60b741523fee25fc6ed10"
+    },
+    {
+      "path": "JPEGImages/mallard-water/00079.jpg",
+      "sha256": "39c14a4a97de741bfbe95f1acd8f98ea8dac54ef07c69722679776712333df13"
+    },
+    {
+      "path": "Annotations/mallard-water/00000.png",
+      "sha256": "96557bd938a7d3ce38ba41c5351c9dcbfbdebbfa8307bc5e60e1775bfe1bd3d5"
+    },
+    {
+      "path": "Annotations/mallard-water/00001.png",
+      "sha256": "091a409dc721618e84f41ada150218601e4904b3b2efb39bc0ed2772e6d42923"
+    },
+    {
+      "path": "Annotations/mallard-water/00002.png",
+      "sha256": "b664d919baa1eedb95c020f4e07d562d45276bc85761a93bfb3333a3e9767f49"
+    },
+    {
+      "path": "Annotations/mallard-water/00003.png",
+      "sha256": "b1d3011fec0aa958b9da4470bcb73d503a812e77e2fb932974a30633fdbf9d01"
+    },
+    {
+      "path": "Annotations/mallard-water/00004.png",
+      "sha256": "c1629ad4e79fcefc70d3ff5507ecbb483cd2615afe5423aabaa57ea32a206e2c"
+    },
+    {
+      "path": "Annotations/mallard-water/00005.png",
+      "sha256": "472764f34afa599d7a2ca6447a20883c30cdfb3b92529fa00968158153f1611c"
+    },
+    {
+      "path": "Annotations/mallard-water/00006.png",
+      "sha256": "e2ce25012dd5b20c8056a47aa09511a79c7d1dee6ec3862fe0a12a7188b4bbdb"
+    },
+    {
+      "path": "Annotations/mallard-water/00007.png",
+      "sha256": "665cf0b573ae654f007acb11f0b84aa5e1b06e1b30ebb0143b8a1d19121140bf"
+    },
+    {
+      "path": "Annotations/mallard-water/00008.png",
+      "sha256": "b2e36ce4f020a5ac422da298b4f3ad563f4b035fc3bf722e6ee67ddd67f81d68"
+    },
+    {
+      "path": "Annotations/mallard-water/00009.png",
+      "sha256": "d8236d0a025f23d523a274448717435826998a2a7f99293718dd3c87b7ae27a4"
+    },
+    {
+      "path": "Annotations/mallard-water/00010.png",
+      "sha256": "78091d16d2cc317a5254646d15fb08e8f85b0c0ce162e1923fc3c271b55dbf89"
+    },
+    {
+      "path": "Annotations/mallard-water/00011.png",
+      "sha256": "f5c7f58829556c0bd7a2cc39b8c53ea7ff4049b3a8ed7cc9eef8370cbcbb0662"
+    },
+    {
+      "path": "Annotations/mallard-water/00012.png",
+      "sha256": "deab10343bcd92c3783d6cc083bb2e9d8d03c6113d611aaf09b3b799d402ac8b"
+    },
+    {
+      "path": "Annotations/mallard-water/00013.png",
+      "sha256": "fa2bec6e65b431b0091ef3f459cf19be126ce05a4ad9a23e56e13086fafbffe1"
+    },
+    {
+      "path": "Annotations/mallard-water/00014.png",
+      "sha256": "ca7d3f7625c5e68f31bf9cee6fea9d8d5ae91c9520e54f3c831243a9dd2161be"
+    },
+    {
+      "path": "Annotations/mallard-water/00015.png",
+      "sha256": "564b0bfb89724f9dd2101a1963f782911184ecccd06130c8b3d4757a9951afd8"
+    },
+    {
+      "path": "Annotations/mallard-water/00016.png",
+      "sha256": "e4fbbb9e839b0adad469ec55e24119ce059bd3c18abad2f9a9389dc5d1519e05"
+    },
+    {
+      "path": "Annotations/mallard-water/00017.png",
+      "sha256": "f3239a06e431f8710ec0735043ec6bed88d62103ad25125f5207c12240dd186d"
+    },
+    {
+      "path": "Annotations/mallard-water/00018.png",
+      "sha256": "0dbb6c4817d1c0233c7dbbe676e7f2bd13e5385aaa5eeed51ccee022a09c4771"
+    },
+    {
+      "path": "Annotations/mallard-water/00019.png",
+      "sha256": "339875cd7b34d5d359b525985d13f8bdf3a7fa49191137725d3a64bfccc48c36"
+    },
+    {
+      "path": "Annotations/mallard-water/00020.png",
+      "sha256": "ab0df8dc6b85f51663125232e8c760deac2147793ee372c4b582051c286f44a9"
+    },
+    {
+      "path": "Annotations/mallard-water/00021.png",
+      "sha256": "e54d7fabfaf5867456b904c9a35e2ca4a0fa9b6ec76944e9a0813119f77968f2"
+    },
+    {
+      "path": "Annotations/mallard-water/00022.png",
+      "sha256": "5a1407dc9d133d3ddf0f0fff9710e17664a19d2c0f7b1af7610f9844b2f9e195"
+    },
+    {
+      "path": "Annotations/mallard-water/00023.png",
+      "sha256": "3ca61ad5085dd1e2bb14bf5b987e51416e652e13ac2fba7cdaa3521b00874d6e"
+    },
+    {
+      "path": "Annotations/mallard-water/00024.png",
+      "sha256": "68e2c3bbe748ed3e66ee32002cd4f7f0c95c1261a80a84f8a350b439576a610f"
+    },
+    {
+      "path": "Annotations/mallard-water/00025.png",
+      "sha256": "13c16738963bd8ac2d7b54d1fe9db356fdc983705205522be51b373011b6eaff"
+    },
+    {
+      "path": "Annotations/mallard-water/00026.png",
+      "sha256": "033320d92ed8ea7d1fd605c778c0975db4f0a91c4288dc2befc9793cdee3db94"
+    },
+    {
+      "path": "Annotations/mallard-water/00027.png",
+      "sha256": "350db49837391c9430c9b2d82bd7f13649184a305557b4b7418d10da9d29ebcb"
+    },
+    {
+      "path": "Annotations/mallard-water/00028.png",
+      "sha256": "73418bbbbaa626014def06c1179aec0a24fb0ef703d13a9ba0beb3e9fd996552"
+    },
+    {
+      "path": "Annotations/mallard-water/00029.png",
+      "sha256": "cf2acafbd89f994e90fc4f51377002e0b8f30e25cc7d4fef54afd680c6f40da2"
+    },
+    {
+      "path": "Annotations/mallard-water/00030.png",
+      "sha256": "be8df15b4ad7af04802ce7865a3ae229f2e01fa37fd3855dfa360591ec477478"
+    },
+    {
+      "path": "Annotations/mallard-water/00031.png",
+      "sha256": "fa646ca3f881ea9252f78a1d3b91ad654581ef61567d5efc1a7c9d30a602178e"
+    },
+    {
+      "path": "Annotations/mallard-water/00032.png",
+      "sha256": "0a7b4ef02ce6e587d47859e0ca0b785f636bf8fdc06cc71ca0fd2ad0e5f820f6"
+    },
+    {
+      "path": "Annotations/mallard-water/00033.png",
+      "sha256": "826bc269a0f4c306105fa0c79393e60e0810859f1cbcbd1ad4e3a6e9cd19738c"
+    },
+    {
+      "path": "Annotations/mallard-water/00034.png",
+      "sha256": "ae476d8a1b230a7a85b0fdaeb3d7d494ac6e5ce551dbe46d0a027c6917d26bdf"
+    },
+    {
+      "path": "Annotations/mallard-water/00035.png",
+      "sha256": "ddc810d10f350cd6a8c4c0867e183edaec2484b03b54c3cb1fa0c6a48263acbb"
+    },
+    {
+      "path": "Annotations/mallard-water/00036.png",
+      "sha256": "569e907af239bb9abd807c6c5cc7b21bb892d9f9e535c4f5c7836890d66ecc18"
+    },
+    {
+      "path": "Annotations/mallard-water/00037.png",
+      "sha256": "ddb30afef3b2a0c0b0526e5a128ac6e7b3224a7a07a8297068843a53daf4b0a8"
+    },
+    {
+      "path": "Annotations/mallard-water/00038.png",
+      "sha256": "86e985d3952caeba4164eff9f9810ffe6ce56a919d84afcfe5fa5d9c1c75b4a7"
+    },
+    {
+      "path": "Annotations/mallard-water/00039.png",
+      "sha256": "362ac2ed4dabc0aae2614ca27982de3b1ed68683226b99866eec7d9524872226"
+    },
+    {
+      "path": "Annotations/mallard-water/00040.png",
+      "sha256": "def8c2767fe25165cd1bfb55795cce1855da8787d252b22347d5071974303487"
+    },
+    {
+      "path": "Annotations/mallard-water/00041.png",
+      "sha256": "e0af88c073d6b1c867408b138c56a994e74362a54a2743337038b25832e7d55e"
+    },
+    {
+      "path": "Annotations/mallard-water/00042.png",
+      "sha256": "a97e8b394a1e463022f73a495823f645792966ec10ae3e2398084b1d1e6c5edd"
+    },
+    {
+      "path": "Annotations/mallard-water/00043.png",
+      "sha256": "66441d80a6ab09d797cca31b982dc604ee96a8c07fbef77be879aaa7455e546e"
+    },
+    {
+      "path": "Annotations/mallard-water/00044.png",
+      "sha256": "960c85e8764abdec9cc6028fc8fa6d293d00ad286ec1ce1ea0cd39f84b57bcbc"
+    },
+    {
+      "path": "Annotations/mallard-water/00045.png",
+      "sha256": "6a013e46d39c72039ebb5eef51cec8f795563bfd4de5532f7adde1298e4c5901"
+    },
+    {
+      "path": "Annotations/mallard-water/00046.png",
+      "sha256": "ebe2a598ec00bd1a41bd55e5ca21cd7ed62da6f7dd66fb3367a0e5fce8714e10"
+    },
+    {
+      "path": "Annotations/mallard-water/00047.png",
+      "sha256": "cc9af613a5527c5f736670059fead5d0bbb6193b445b228cd0be2543e6d33695"
+    },
+    {
+      "path": "Annotations/mallard-water/00048.png",
+      "sha256": "40a91547542532606e5827e988fdc95afdcf4ef310e83d97bf96d09f3708509d"
+    },
+    {
+      "path": "Annotations/mallard-water/00049.png",
+      "sha256": "378c5c0c5292e08c0c58a835a2569a5c4915bf74543212fcb1ff5c281889ae3b"
+    },
+    {
+      "path": "Annotations/mallard-water/00050.png",
+      "sha256": "2f0295458681292229f4b1a1dff2cf742c6aa9b44083e36994cdd3151bc88b14"
+    },
+    {
+      "path": "Annotations/mallard-water/00051.png",
+      "sha256": "2e322961b9dc218cd136ebef9093b59df881c0bbf5e36d6e7552aa82ba8d3d75"
+    },
+    {
+      "path": "Annotations/mallard-water/00052.png",
+      "sha256": "30be18429bb219f9c8a3729c8f780fea0bb6a8086d81873275f214ff61dcf49a"
+    },
+    {
+      "path": "Annotations/mallard-water/00053.png",
+      "sha256": "e4933c42f3ef1ace37331b27bf5e3c2b8e859dcf42e990042f27e6a3b1f912cb"
+    },
+    {
+      "path": "Annotations/mallard-water/00054.png",
+      "sha256": "f0ce84a2c5ec525852a93d30fcfc94b1519d4e04dc14f9afdabba2c318366e43"
+    },
+    {
+      "path": "Annotations/mallard-water/00055.png",
+      "sha256": "647e25be6f725fd7d1e66c86ca44eaae7b0f269cb1c7c8284fd561729ac3b95c"
+    },
+    {
+      "path": "Annotations/mallard-water/00056.png",
+      "sha256": "00e9b861645eb5a9801baf2b1d49c13259802714e60500a7c75f100c5eac11dd"
+    },
+    {
+      "path": "Annotations/mallard-water/00057.png",
+      "sha256": "0ebb62bca321c8bc9523c56499b7729bf8b350655401e3a4cb6299f585ded826"
+    },
+    {
+      "path": "Annotations/mallard-water/00058.png",
+      "sha256": "bce4892c971db35fa692c4bb11e559e150cd62d2e3a0cabe4afeb4f0d0b6503d"
+    },
+    {
+      "path": "Annotations/mallard-water/00059.png",
+      "sha256": "cdac4f2424b5615730038b37d2f3dc1b281c06b9abcb084fd2542c5f54a5e583"
+    },
+    {
+      "path": "Annotations/mallard-water/00060.png",
+      "sha256": "96968efa2f5a81864350a95789f4cb4416b59f423ad58e0e6124794c8ed75034"
+    },
+    {
+      "path": "Annotations/mallard-water/00061.png",
+      "sha256": "8f55f6daf66e53f215fd57999ea81952d0ffce963eaed1e8228d7b7e256f5552"
+    },
+    {
+      "path": "Annotations/mallard-water/00062.png",
+      "sha256": "0d8b1e4e0e5341350a69d176dc9bf37e393c26972790edf8d67d56ad49b1e1fb"
+    },
+    {
+      "path": "Annotations/mallard-water/00063.png",
+      "sha256": "9c305c06e86a758e7d16490190bfe78a1080e16ce7b21d2b52dbe71efa3e2627"
+    },
+    {
+      "path": "Annotations/mallard-water/00064.png",
+      "sha256": "640bf66edf578d22ac43a99170cd595aa452a6b3a65d4e105d55cdc2305a6f39"
+    },
+    {
+      "path": "Annotations/mallard-water/00065.png",
+      "sha256": "5cba9d6ee781fd7b2d007d8f1b88810d948453192ad6b1dc063fd120c08497b1"
+    },
+    {
+      "path": "Annotations/mallard-water/00066.png",
+      "sha256": "17080fb1085eecb1758079d356682ea03956c9d3b48f3368853ea4509af39a56"
+    },
+    {
+      "path": "Annotations/mallard-water/00067.png",
+      "sha256": "3b0f6007765650ff1e995bfdb74f0a9e1a41e7543540eb91e6574d0756692467"
+    },
+    {
+      "path": "Annotations/mallard-water/00068.png",
+      "sha256": "ca3d2e947f2ec13da63a47ed145c0beaa176370c024ced8e83c84c53b7795d70"
+    },
+    {
+      "path": "Annotations/mallard-water/00069.png",
+      "sha256": "9abec3175b0b5d8f580b9dc85aaa3fb98f650dee4e8f9eb49984bb49c3ea146b"
+    },
+    {
+      "path": "Annotations/mallard-water/00070.png",
+      "sha256": "e9408817c269a38c0b7c27000444b1a9011c6102b88e8b0553aa12bfe00440bf"
+    },
+    {
+      "path": "Annotations/mallard-water/00071.png",
+      "sha256": "43826d22623ce7ea4c454e607c81a15deed4ff1dc878f114ccde034c062ede50"
+    },
+    {
+      "path": "Annotations/mallard-water/00072.png",
+      "sha256": "2337858d9e7ab9cf573f6a147c7bd7bd66db1a8d354f1e2d127dcb5342908e20"
+    },
+    {
+      "path": "Annotations/mallard-water/00073.png",
+      "sha256": "78aad67b0879ece7118504cd2bcb4e6d94fe0692126b588bbfab92f0962cd61f"
+    },
+    {
+      "path": "Annotations/mallard-water/00074.png",
+      "sha256": "0e4a42aa2dddd7e80d7812753048d0acf9e6bcef732e8894d578c50f2428f513"
+    },
+    {
+      "path": "Annotations/mallard-water/00075.png",
+      "sha256": "9be15e3479318eb3ee15ee76b99d1d321a93979fd14fbfb13e4f8aecb3798b4f"
+    },
+    {
+      "path": "Annotations/mallard-water/00076.png",
+      "sha256": "ba513cfbfd566c811b6c1d65522c66da0fbddc9187352a0d22ec8546dfbfe801"
+    },
+    {
+      "path": "Annotations/mallard-water/00077.png",
+      "sha256": "26b3c92e9794024f828a22717cf6ef905d3c3868613c387d7d10597840bf9ca0"
+    },
+    {
+      "path": "Annotations/mallard-water/00078.png",
+      "sha256": "fcd4be28d323406a7fef6087f895456a6e515e0123466194f71c98e8daceb281"
+    },
+    {
+      "path": "Annotations/mallard-water/00079.png",
+      "sha256": "83a1a589371c7e62be0be9efc5d8774184f5f12e9e72fdfdee87b62690f3f99b"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00000.jpg",
+      "sha256": "b7b437979eb73a5d48b21ab817a7576c665a892831c2f93c9f55108e20179714"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00001.jpg",
+      "sha256": "6019b9301698b7f7c20283019626ecae4124b563720f74a2cbdcc47892d9447b"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00002.jpg",
+      "sha256": "087ec9086eaa75dc492763421df6036ac5587c3defc9e89032e6be85543ce086"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00003.jpg",
+      "sha256": "ef40a5bca7c0d30c717d87dd261442d6131ed35e3abe9bd0566bd0ca43dd9694"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00004.jpg",
+      "sha256": "a48d9632e6999687425aa55361cb028d112a906c15676cdc9c0f170f3b9593da"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00005.jpg",
+      "sha256": "f84b4bfcc0b143bb628ee3d9306fc2ed81e710d22b0a1e81012b54ff733ea135"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00006.jpg",
+      "sha256": "9d8e3b802b022dac48963ad1311431a4711622c40778561d985e1367aa34a8be"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00007.jpg",
+      "sha256": "0436972c2afd64b93058885f360eb1061264b68b51ff62475d5a4d351b2eddd9"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00008.jpg",
+      "sha256": "06678ce7332013ed0a398dffbb3e8b0491af11e1affe09f97d28c90a986d8bb2"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00009.jpg",
+      "sha256": "3b54a5020e44393c8a9f84c6ee2ad2de5cfb5d696f94005a60f59c6fe70212b8"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00010.jpg",
+      "sha256": "703c2fa3f40725c04b12e06a40779f7436c9703ff54c4449c9c262ef5efa0f90"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00011.jpg",
+      "sha256": "6218b9de114f358260854eee46538549dd518567a8c9fc0667116fe084a7d6c5"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00012.jpg",
+      "sha256": "5e4402ba84ee1a9bcc76617ce9eb21314a16e82c73e9399081179651fd182ab3"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00013.jpg",
+      "sha256": "901c3ef54c577b759f3e96450f8bc28f735e3770ba712405a489399a36e61403"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00014.jpg",
+      "sha256": "cd384a89275d1af5af7d5e8154ccff3074c0ee4d2b9b4459ac78fd15239f0a66"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00015.jpg",
+      "sha256": "b2b8014a840ec48cae6fe7178ca1c57356a4d7f8ac254bfb11bf78f6a0650b74"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00016.jpg",
+      "sha256": "9f05b3a83fba753e150f1cccb87e29da0eed7232024fc4429c1e700b34b6f2dc"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00017.jpg",
+      "sha256": "424e6ca86a713662afae1d213c87bb0158fc56f22f5d9afce0a1b934194fb5b1"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00018.jpg",
+      "sha256": "2b5f52e06dc1e104eb36884698c9440b074de714b119a35f19f1d7a5a55c94cd"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00019.jpg",
+      "sha256": "a50ee1d16ed182a89c49b6ac94286f9ffff327136bfcacf02152805f2085204e"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00020.jpg",
+      "sha256": "24dfd9694db204d0b5f4042a30f841761801bc6fa784a9ca22ec5e25465d8653"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00021.jpg",
+      "sha256": "79292b90d8bc7a6f2318a83c39341bf8cc677bcd1e4dcaa5c7e2d83d525d3a9f"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00022.jpg",
+      "sha256": "a829e8ef9cae04fc78d2f0a30cb86d14efe899abca31d2404cfa8b1ed45f106a"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00023.jpg",
+      "sha256": "b54d34d591cfb81c4b8205175da0843320703ae4d00be80b9891ebf5729a4cd8"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00024.jpg",
+      "sha256": "acbb199620e93607028c4f3fd2f7609b703ddc4267f84baccec960818eb23bf7"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00025.jpg",
+      "sha256": "13da2e37c1ad3d32ce08249d5bd9537a23986483475df1e72d5c608d830f7a8f"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00026.jpg",
+      "sha256": "cb872327d210c2562ebd11d8c8fea84354bc9444263189dd6be3db3ffe1cd547"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00027.jpg",
+      "sha256": "f4f27c94a60b257277745d62c63ed22fbb636f6b665c4956329a5ac377fcfea1"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00028.jpg",
+      "sha256": "a50556937b8e14b5b0a04aa3bbdf854e0c0f27c4d93e757ffcaa7e99cdaef909"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00029.jpg",
+      "sha256": "7b471721b39951798181f97d7fd44ce5ccb24b1c5c2e8aee923f984b03082c9b"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00030.jpg",
+      "sha256": "d4ed7a11accbd600b81c70391640722a6fba19b542077f2e88f55f06becb9065"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00031.jpg",
+      "sha256": "f63cf751a3a301686e8bbaa5ef6c9ccb6e5e6f461a238ed4c8e41a8e17c177d4"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00032.jpg",
+      "sha256": "f96db30027b4599894e5fe53e92edabca466b3666c58b47921ae072628b07328"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00033.jpg",
+      "sha256": "d874b96932f9b2d533a83e150be22f4135f54ceec83d2cca48065b8c65755daa"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00034.jpg",
+      "sha256": "acffbb279dfcff39313b1a92672c007b9bf7e4868ec638753317ebadfaf840f5"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00035.jpg",
+      "sha256": "08e45a43fa73f0295d0c02370d5a562e6eaf511766910e704e3e9c30cbc863ca"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00036.jpg",
+      "sha256": "26736dffa326a1216ecb540515c4cc1a7933f4d0a234efe787f654349a23ab4e"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00037.jpg",
+      "sha256": "f7cb688c452329bfaa3f7f529cd30771e84e6bfeb6f2793cc06a0f11a5fda4c9"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00038.jpg",
+      "sha256": "1adffe99c397d6aa035a9745facd983eba0ac2e517c6280683a1058d0684db8f"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00039.jpg",
+      "sha256": "52730567eaeccbf3d02147eb93bdd634dafa9b19b03a0a75f0af01f1cd6356d9"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00040.jpg",
+      "sha256": "6d564553708a4478b7e3120a151e6166725341dbd66593ff08be09a600f28b2a"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00041.jpg",
+      "sha256": "c542c04d3a86262fcdfe7f17283289edbf37c5706053e2d9864baecef0e1bbe7"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00042.jpg",
+      "sha256": "833af31dade32b04cdfc8eca67b1adb6bbbdde4c996635f2628781aea2748381"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00043.jpg",
+      "sha256": "5b4d0b7445a2b23f9484b2dc6cd45c93d9d142e17effa46084c67ea4168fe9d5"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00044.jpg",
+      "sha256": "b8afb98a9e162a5b20cd80cff7d2569533663e41823aba18c2c39bc467daef91"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00045.jpg",
+      "sha256": "53f3a9907586ded81d863630454cde3de1cf3925c16f418944f62418356c561d"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00046.jpg",
+      "sha256": "05a3773b2075771608bc25da1719e1277284ef8f55b577a2c6cc77b491af15e6"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00047.jpg",
+      "sha256": "28d7e9cf55456693c2ff80fb4e3f5a170604cbfaa4512222ecd3712ae3330dfb"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00048.jpg",
+      "sha256": "6b6624751fe77d798670fa38c667a7435dee63123fd95a2acba84728c935831a"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00049.jpg",
+      "sha256": "ae14e9a6871159c392edb7e98f2cecefbf1fc67e376086e46e6be58e0c1fcf23"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00050.jpg",
+      "sha256": "80b8140e8b931d872e8a033752c4ae23f3dfff554d12d84b9f656d622aa24a55"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00051.jpg",
+      "sha256": "baadc9659acc8399bfafe33a18e6327d90c01a45c0f2fa9af02ad3b9dfdc14bb"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00052.jpg",
+      "sha256": "52e5bd7fde89149965cab58ce953135dda911b4ad647006d0e331d3ed827af0a"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00053.jpg",
+      "sha256": "18eb6124e316d3a51b99b942f2372a94eb24a3ce14a560525b07a999994d80de"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00054.jpg",
+      "sha256": "5567e94add4de7a9a17c9ab7186937a6548187ab373ef94c074331de72500cde"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00055.jpg",
+      "sha256": "2bf18b6f4b38bd6a53560ba9207ad0a8809fc59a831832ea4722d7c415c80321"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00056.jpg",
+      "sha256": "ba9e18658d6f22122150ee2c5d47e5c98ecbb9f402cbd88fbdf936a64fb4754b"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00057.jpg",
+      "sha256": "2086579b7a8f3797f75020fdcca833fa46c11cdd0b1cfa665a525e5a286a1610"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00058.jpg",
+      "sha256": "d43045229ca88c94bc24bd7133236e31aea1c87bfacd4b7414d037d66c916001"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00059.jpg",
+      "sha256": "2ee017ab3a24abc97260b656133ade17fbf48db57cabd6070df08f5a31b7679c"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00060.jpg",
+      "sha256": "066f976f8cd92f5fa17a27f1b04aa00034013fde91b487192a40dbae53d66fd0"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00061.jpg",
+      "sha256": "a722fd870c5b8278d305fa0cbe8f3a989a55125f4eea6707a6a2e741e36f4bbc"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00062.jpg",
+      "sha256": "7f7332b2b38def36c5f1a04b33cf70169a19e2270af9f0e64f1574b0481cddfe"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00063.jpg",
+      "sha256": "e6a88e5bb2ca1de461ada7694c82b1063a21d86c40a6491ca7c87cd0f98da47c"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00064.jpg",
+      "sha256": "1fb1ece4fa242c9dc8338ce8420f1ff59b69eb08c19f0c2d0720a2c2d6ac15a7"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00065.jpg",
+      "sha256": "6c0c09435f740190361edf30d512250fe00fed75aaa39c1634a0aef33e0e73df"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00066.jpg",
+      "sha256": "979b84bd4504a36b58b4036b97762af5cd460a33ab6395f58e7a324f726eca59"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00067.jpg",
+      "sha256": "c171d29648a7e74df3f179ce7219a2f35b6a27c8afdf02641ea9a12be659b68f"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00068.jpg",
+      "sha256": "c8f313738cb8aeb8d6a6ae04426bbe51a02d9ecbadea7e991b8f70235f84b45e"
+    },
+    {
+      "path": "JPEGImages/mallard-fly/00069.jpg",
+      "sha256": "5d46b7873b6f52482dfe285d9cdb7e87cba186db5b53635b445d9cc7c0f271a4"
+    },
+    {
+      "path": "Annotations/mallard-fly/00000.png",
+      "sha256": "e29cd67e45a540b4fdbb0b347db91ef131fcdb66934f223dcb0e8100868ac7f6"
+    },
+    {
+      "path": "Annotations/mallard-fly/00001.png",
+      "sha256": "3f772e7ace7f0af1bcd9be6a21e1b7fc57cd5df3d237e43bef683c1c7c34fd2f"
+    },
+    {
+      "path": "Annotations/mallard-fly/00002.png",
+      "sha256": "37ee6e8882d8c8f69e0016f3e1d6b30fcf927199773fbed6ef036f2e942c8925"
+    },
+    {
+      "path": "Annotations/mallard-fly/00003.png",
+      "sha256": "33f60a2b6db203ad3b653440b36292f9af1c2ace5035d8a5b6368a2d9bd2f818"
+    },
+    {
+      "path": "Annotations/mallard-fly/00004.png",
+      "sha256": "e4a775010982a78898942af3edb6c5dc87ef5a1291897d8a267edd97d7be4466"
+    },
+    {
+      "path": "Annotations/mallard-fly/00005.png",
+      "sha256": "9f03403aba823616a99402cb746b8016cba2ad04bf8e471d7cf6a2e8959276ae"
+    },
+    {
+      "path": "Annotations/mallard-fly/00006.png",
+      "sha256": "c8da58b8b61c652306462956a8a0937a515cef2474292964c68a4d35c5ad2705"
+    },
+    {
+      "path": "Annotations/mallard-fly/00007.png",
+      "sha256": "378d9898d00903c3a75627d9922274c7fc2d449f2b7a3777d704d60da783a99b"
+    },
+    {
+      "path": "Annotations/mallard-fly/00008.png",
+      "sha256": "812451ad1711fc1c81e2c5b150cd4c9a310ac42f9157ed0b5a954e1f017e03a6"
+    },
+    {
+      "path": "Annotations/mallard-fly/00009.png",
+      "sha256": "086b0cb28f9bf6f614ca41d4923322f6830d8d41e2598c843f9ed8f35e869e3e"
+    },
+    {
+      "path": "Annotations/mallard-fly/00010.png",
+      "sha256": "075afed83f3f843d09d44f11ea39391400f22cf3a69bc914b2b409d04c287b19"
+    },
+    {
+      "path": "Annotations/mallard-fly/00011.png",
+      "sha256": "5b6a0219f1c2b5e1cb7acd2076b964f137eb7be6fc94bde96e32c63b735a21f0"
+    },
+    {
+      "path": "Annotations/mallard-fly/00012.png",
+      "sha256": "60e1f1853a1273fa30bc00f91aa3cf1a3eaf60900abb360416c1402f9aae7cd5"
+    },
+    {
+      "path": "Annotations/mallard-fly/00013.png",
+      "sha256": "e2fdacf0c3d21ff41a01993f9a1e4dbb0ff921984b8a6a1052e0a1e1aaad677f"
+    },
+    {
+      "path": "Annotations/mallard-fly/00014.png",
+      "sha256": "c93c734fc077505dd818caeed9f896e98bc282836cff97953878de183237ca75"
+    },
+    {
+      "path": "Annotations/mallard-fly/00015.png",
+      "sha256": "a0cf5c6e63ddfaae8f0e6b16919798fab431e03ef017a0253fdfef39a778374e"
+    },
+    {
+      "path": "Annotations/mallard-fly/00016.png",
+      "sha256": "4ecc18bd774c95454ec21f6c5f42a296232d0b69402f3e465942931850b767a7"
+    },
+    {
+      "path": "Annotations/mallard-fly/00017.png",
+      "sha256": "44f810162c5c1d91ac5e043708d3e9c269b4d90019a51f4dec74bbb3367044eb"
+    },
+    {
+      "path": "Annotations/mallard-fly/00018.png",
+      "sha256": "4d4196ae558f0c492a82b4baad9acce1f497fb1527ce5f7426a659cd37c2105c"
+    },
+    {
+      "path": "Annotations/mallard-fly/00019.png",
+      "sha256": "2892fdc6b19f55f10769e407da13a1a73aa29edebb6ee0b9f80c49fa8b2a7291"
+    },
+    {
+      "path": "Annotations/mallard-fly/00020.png",
+      "sha256": "464135440606b7b7f55771bdbdc3cc5db6d89af626f353ec5e52e516a0231b1d"
+    },
+    {
+      "path": "Annotations/mallard-fly/00021.png",
+      "sha256": "c8388e9f15a58449cb6c7d590136f7da61b4ae74d05567fabb4672ae1b8c6b62"
+    },
+    {
+      "path": "Annotations/mallard-fly/00022.png",
+      "sha256": "f30ba194b61f10f05685688fd43755adb37d018d3846d79e87428c57f07771f9"
+    },
+    {
+      "path": "Annotations/mallard-fly/00023.png",
+      "sha256": "6deb3cab6c2e98c3924cfe2108c9cefe0a6db480e58f6746a7c6f16ef35c7972"
+    },
+    {
+      "path": "Annotations/mallard-fly/00024.png",
+      "sha256": "99fcdef9517d8c066c5fcc0929b77d761eb7bbc080abb27c3ad45e95d896defe"
+    },
+    {
+      "path": "Annotations/mallard-fly/00025.png",
+      "sha256": "f7cb562d898513422c281f90e00a947fb0bb4af45d8a2bf5f0e66f16a5a38b13"
+    },
+    {
+      "path": "Annotations/mallard-fly/00026.png",
+      "sha256": "04a4eb5579c75eda7b3a7d8233ea914321a09ab7a369ab7f45aca622d5fd4a93"
+    },
+    {
+      "path": "Annotations/mallard-fly/00027.png",
+      "sha256": "cd77ae3af5752beffc1f2b89385c06f683f3b586656cf0b81aad87a6d59e66a0"
+    },
+    {
+      "path": "Annotations/mallard-fly/00028.png",
+      "sha256": "3c1d945a24a27aca5bc5530b7bbda82e48d32d7e26a82f46b74053d7c26a7bf6"
+    },
+    {
+      "path": "Annotations/mallard-fly/00029.png",
+      "sha256": "5e7e883d73c7d411f767c40396b7169f76c674689078d21ec3ff7910a546c933"
+    },
+    {
+      "path": "Annotations/mallard-fly/00030.png",
+      "sha256": "ead9e573079391b1a9c428c89c237c4561d58e9ffccc47bc58bfbc1d196949fa"
+    },
+    {
+      "path": "Annotations/mallard-fly/00031.png",
+      "sha256": "9923dec96adbd0ef39563058aaccc4edbfbf61bc62d78e41cd92953c68ac5f0e"
+    },
+    {
+      "path": "Annotations/mallard-fly/00032.png",
+      "sha256": "c2626835c8238166844895b84ecaae239e8faf82ab643c4076bce45eb563ffb1"
+    },
+    {
+      "path": "Annotations/mallard-fly/00033.png",
+      "sha256": "29f23b380a773c1e19bce06200398dcd9127ba4d4bb800047ac01ce9f0afa7f4"
+    },
+    {
+      "path": "Annotations/mallard-fly/00034.png",
+      "sha256": "9e542e5d3da301b82c2bdfafbec0840c79faa3c1f2c5b8a3119f0b5ce399e930"
+    },
+    {
+      "path": "Annotations/mallard-fly/00035.png",
+      "sha256": "3616870871365bb2e4eb233d6628f8409a251f6891206af31b3ab506ee5993f0"
+    },
+    {
+      "path": "Annotations/mallard-fly/00036.png",
+      "sha256": "947ceda02c46f31e922aa9217c63315df87c76d68196b48de93f8ed1cbd68e03"
+    },
+    {
+      "path": "Annotations/mallard-fly/00037.png",
+      "sha256": "afc71105cf1134df7bb5e157d325abfe9980f4eebdfc76566f95dfcf853134cc"
+    },
+    {
+      "path": "Annotations/mallard-fly/00038.png",
+      "sha256": "69e2d3179a1bd0246a2a3956ad339b2eba786b75e91e027bb4ad1dd59fb660d2"
+    },
+    {
+      "path": "Annotations/mallard-fly/00039.png",
+      "sha256": "f8567dafa7b51db470cf34dd3b1f4d0e2bdb2067b987847c9eb792c14f031afb"
+    },
+    {
+      "path": "Annotations/mallard-fly/00040.png",
+      "sha256": "f61cf9763e2f2f9d11e92fc7322661850ce720bf70f369cf98a2ade2ed979d17"
+    },
+    {
+      "path": "Annotations/mallard-fly/00041.png",
+      "sha256": "29339d6744a43f9d4597d3e7228bcb9923694201cdc5b5c3d53419faa082c640"
+    },
+    {
+      "path": "Annotations/mallard-fly/00042.png",
+      "sha256": "ab5a58dfae3b172e3af78770bbf8f675e375f8db2d21150e93b67399c9b016a5"
+    },
+    {
+      "path": "Annotations/mallard-fly/00043.png",
+      "sha256": "071d05bc2be8d4d91bbd1a6774cc359d1520aafa9241f3b7e2269c3979466178"
+    },
+    {
+      "path": "Annotations/mallard-fly/00044.png",
+      "sha256": "8ed15f844ed2f75043df3cd5b4d92395c933edf265014cb6937700eea593e08a"
+    },
+    {
+      "path": "Annotations/mallard-fly/00045.png",
+      "sha256": "58eed1de86edfbb121d507a71eb6f36046653390595684e58f7bf715c95dde0b"
+    },
+    {
+      "path": "Annotations/mallard-fly/00046.png",
+      "sha256": "7d7839b365f9669bf2d795a24990253085bab0d205842bea1eb9f2a2c7655a91"
+    },
+    {
+      "path": "Annotations/mallard-fly/00047.png",
+      "sha256": "18a71d3f751854c4c70e026dbe5cb6a9eda88e30bd393953589aea0a1c154743"
+    },
+    {
+      "path": "Annotations/mallard-fly/00048.png",
+      "sha256": "4edba618ec02d4f476bf78b33e6abf85a5b8a963d6fc210dcbfd5b8e2f2147e4"
+    },
+    {
+      "path": "Annotations/mallard-fly/00049.png",
+      "sha256": "471e70235ad8e399f243af759996887be6c5295fd311dc7810e36e83b1ae1e8f"
+    },
+    {
+      "path": "Annotations/mallard-fly/00050.png",
+      "sha256": "a45b6007af5b6b27fab16c34eb3d95da21854bd6a33bd39d0d27b48af71f2e11"
+    },
+    {
+      "path": "Annotations/mallard-fly/00051.png",
+      "sha256": "264327df0f723e8a6e15385bd489e7bae2ca4af7e73c6fd6440566aa617ab478"
+    },
+    {
+      "path": "Annotations/mallard-fly/00052.png",
+      "sha256": "03c22e2cca85298b850427e56873714a351959ca9af714e06cc29d479aeae657"
+    },
+    {
+      "path": "Annotations/mallard-fly/00053.png",
+      "sha256": "4356278ef9204ad7672826c4568993b5d7786da506fb4305d2e78810259c372d"
+    },
+    {
+      "path": "Annotations/mallard-fly/00054.png",
+      "sha256": "5e72ae86af74bb98420a111a652b4271c8df6fc74c0e0d12e06eec7491fa84d5"
+    },
+    {
+      "path": "Annotations/mallard-fly/00055.png",
+      "sha256": "7cac4c45985543c8be5d9de06e7f01eccaa922b3236c8fc33ede168d4a65c207"
+    },
+    {
+      "path": "Annotations/mallard-fly/00056.png",
+      "sha256": "649bf1e2e80c910a7d40d843748f62021bfe9a944c57ad3e61320cb55cef2ffe"
+    },
+    {
+      "path": "Annotations/mallard-fly/00057.png",
+      "sha256": "70d771706a9149772bc7f297c685ba3b272ed2ac2ec9b5c05238ad253e7c6c2a"
+    },
+    {
+      "path": "Annotations/mallard-fly/00058.png",
+      "sha256": "5e622b956ae206496b3f4e8d290ce0b1efe395954b12271728e6d0e45c1cd793"
+    },
+    {
+      "path": "Annotations/mallard-fly/00059.png",
+      "sha256": "0ff44155202868160d1ca3794ff758e4128316a9427c1470f8cdd7b63da31125"
+    },
+    {
+      "path": "Annotations/mallard-fly/00060.png",
+      "sha256": "80cdb0e575539f79aee25ae17b4d67c8ef9cf078d8cddf18974c46a4e96564a2"
+    },
+    {
+      "path": "Annotations/mallard-fly/00061.png",
+      "sha256": "9bb904daafae5cbfe348f4e7f8c01e66cb1c117534702938c1614b5364a0c547"
+    },
+    {
+      "path": "Annotations/mallard-fly/00062.png",
+      "sha256": "b844a6fa5ed487a4872b7d5c0a2594e0ccdb626264a47f956a298a525c309a1f"
+    },
+    {
+      "path": "Annotations/mallard-fly/00063.png",
+      "sha256": "daf05f21f211bbb31aa39c59e3880968806c35c09c1f91dab45626dae15f75d9"
+    },
+    {
+      "path": "Annotations/mallard-fly/00064.png",
+      "sha256": "e45bee7b12d8411ebaa71109f7edd796e7083af472ca64fb004c46a5ad44be87"
+    },
+    {
+      "path": "Annotations/mallard-fly/00065.png",
+      "sha256": "1c9bb70b98e0360abfdc80f76e3b6361de964aa93d7dbfcf0aec636d3b6e5726"
+    },
+    {
+      "path": "Annotations/mallard-fly/00066.png",
+      "sha256": "03c673a074bf40c5674c0b98bdb1a7120bbc9e058c55f76ef42669e81defa588"
+    },
+    {
+      "path": "Annotations/mallard-fly/00067.png",
+      "sha256": "93b5844b30b01fefdb2d5f1c850039f82ce629179c6cc8dee1b9b6842d1ac8a8"
+    },
+    {
+      "path": "Annotations/mallard-fly/00068.png",
+      "sha256": "2cc0c136978ddbab0b0c8e7647b9f30edbe705c7c73adb4600ce4d1726ac0b1c"
+    },
+    {
+      "path": "Annotations/mallard-fly/00069.png",
+      "sha256": "f1698778d4b6486f64d588aa8c16f270d32928fe2d53b7d59931eb572b24b376"
+    }
+  ],
+  "scope": "Selected natural footage and provided object masks; not an exhaustive bird detector benchmark"
+}

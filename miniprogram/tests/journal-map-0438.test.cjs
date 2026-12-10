@@ -47,7 +47,7 @@ test('stale captures enter the idle queue while still visible; current captures 
 });
 test('finite dot roles interpolate in either direction, including both endpoint transitions and tiny libraries',()=>{
  for(const count of [1,2,3,4,100])for(let index=0;index<count;index++){
-  const dots=workspace.journalDeckDots(index,count),active=dots.find(dot=>dot.index===index);assert.equal(dots.filter(dot=>dot.visible).length,3);assert.match(active.dotStyle,/scale\(1.5\)/);assert.match(active.style,new RegExp('translateX\\('+(count===1?0:index===0?-22:index===count-1?22:0)+'px\\)'));
+  const dots=workspace.journalDeckDots(index,count),active=dots.find(dot=>dot.index===index);assert.equal(dots.filter(dot=>dot.visible).length,3);assert.match(active.dotStyle,/scale\(1.5\)/);assert.match(active.style,new RegExp('translateX\\('+(count===1?0:index===0?-44:index===count-1?44:0)+'px\\)'));
   for(const step of [-1,1]){if(index+step<0||index+step>=count)continue;const end=workspace.journalDeckDots(index,count,-step*100,100),next=workspace.journalDeckDots(index+step,count);for(const dot of end.filter(dot=>dot.visible)){const target=next.find(item=>item.index===dot.index);assert.equal(dot.style,target.style);assert.equal(dot.dotStyle,target.dotStyle);}}
  }
 });

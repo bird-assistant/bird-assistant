@@ -1,0 +1,8 @@
+{
+  "baselineSHA": "657b82c0249dba18522c89623e6195b10fab052b",
+  "baselineFile": "miniprogram/miniprogram/pages/identify/index.ts",
+  "method": "Isolated current test dependencies with only the identification Page module compiled from the exact .103 team commit; run selected unchanged .104 tests. Current module is never replaced in either live checkout.",
+  "pattern": "stale material|late EXIF|EXIF confirmation|invalid future EXIF|current EXIF",
+  "expectedExitNonzero": true,
+  "exitCode": 1
+}

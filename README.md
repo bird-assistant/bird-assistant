@@ -1,3 +1,9 @@
+# 0.4.104源码与复核检查点
+
+独立找出并修复11处额外产品问题；团队1,932项客户端测试通过。[交付](docs/client-delivery-0.4.104-20261211.md) · [截图／视频](docs/design/review-0.4.104/README.md) · [下一步](docs/next-steps-0.4.104.md)。真机移动相机、逐设备兼容及真实部署／识别质量仍开放。无自动合并、部署或Upload。
+
+---
+
 # bird-assistant — 0.4.103 素材与交互核验
 
 统一缩略图、原图比例、红色操作、音频进度、透明图标、明暗层级与弹性选项；减少相机重复编码，真机卡顿仍待验收。[交付与测试](docs/client-delivery-0.4.103-20261211.md) · [图集／视频](docs/design/review-0.4.103/README.md) · [下一步](docs/next-steps-0.4.103.md) · [精确发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.103.json)。新分支基于PR66之后的上游084aebe，保留四份新会议纪要与后端有效回滚；未自动合并／部署／Upload。下方保留历史与原项目说明。

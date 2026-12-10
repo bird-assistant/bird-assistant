@@ -77,10 +77,10 @@
       <view wx:if="{{contextOpen}}" class="context-fields">
         <block wx:if="{{mediaKind === 'photo' && !isSample}}"><button class="text-button" bindtap="usePhotoMetadata">读取照片拍摄信息</button><text class="tiny">可填写拍摄点 WGS84 坐标。留空也能识别，候选范围会更广。</text><input placeholder-class="native-placeholder" class="native-input" value="{{latitude}}" data-key="latitude" bindinput="changeCoordinate" placeholder="纬度" /><input placeholder-class="native-placeholder" class="native-input" value="{{longitude}}" data-key="longitude" bindinput="changeCoordinate" placeholder="经度" /></block>
         <view class="context-pickers">
-          <view><text class="context-label">观察日期</text><picker mode="date" value="{{observedDate || today}}" end="{{today}}" disabled="{{busy || batching}}" data-key="observedDate" bindchange="changeContext"><view class="context-field">{{observedDate || '日期未知 · 选择'}}</view></picker></view>
-          <view><text class="context-label">时刻（可选）</text><picker mode="time" value="{{observedTime || '12:00'}}" disabled="{{busy || !observedDate}}" data-key="observedTime" bindchange="changeContext"><view class="context-field {{observedDate ? '' : 'context-disabled'}}">{{observedTime || '时刻未知'}}</view></picker></view>
+          <view><text class="context-label">观察日期</text><button class="context-field context-choice" disabled="{{busy || batching}}" data-key="date" bindtap="openContextPicker" hover-class="press-feedback">{{observedDate || '日期未知 · 选择'}}</button></view>
+          <view><text class="context-label">时刻（可选）</text><button class="context-field context-choice {{observedDate ? '' : 'context-disabled'}}" disabled="{{busy || batching || !observedDate}}" data-key="time" bindtap="openContextPicker" hover-class="press-feedback">{{observedTime || '时刻未知 · 选择'}}</button></view>
         </view>
-        <view wx:if="{{observedDate}}" class="context-clear"><button wx:if="{{observedTime}}" class="text-button" bindtap="clearObservedTime" disabled="{{busy || batching}}">仅保留日期</button><button class="text-button" bindtap="clearObservedDate" disabled="{{busy || batching}}">清除观察时间</button></view>
+        <view wx:if="{{observedDate}}" class="context-clear"><button wx:if="{{observedTime}}" class="text-button" bindtap="clearObservedTime" disabled="{{busy || batching}}">仅保留日期</button><button class="action-danger text-button" bindtap="clearObservedDate" disabled="{{busy || batching}}">清除观察时间</button></view>
         <text class="label">观察地点</text><input placeholder-class="native-placeholder" class="native-input" value="{{placeName}}" data-key="placeName" bindinput="changeContext" maxlength="80" disabled="{{busy || batching}}" placeholder="公园或区域名称（可留空）" />
         <view class="tiny context-help">时间按北京时间填写；不确定可留空。保存时间不会代替观察时间。</view>
       </view>
@@ -92,3 +92,6 @@
   </view></scroll-view>
 </view>
 <view wx:if="{{error && view === 'live'}}" class="recognition-error {{uiThemeClass}}" style="{{uiThemeStyle}}">{{error}}</view>
+
+<date-calendar title="选择观察日期" open="{{contextCalendarOpen}}" single from="{{observedDate}}" max="{{today}}" bindchange="contextDateChosen" bindclose="closeContextPickers"/>
+<time-sheet open="{{contextTimeOpen}}" value="{{observedTime || '12:00'}}" max="{{contextTimeMax}}" bindchange="contextTimeChosen" bindclose="closeContextPickers"/>

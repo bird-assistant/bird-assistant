@@ -4,6 +4,8 @@
     "bird-crop": "/components/bird-crop/index",
     "app-header": "/components/app-header/index",
     "photo-editor": "/components/photo-editor/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "date-calendar": "/components/date-calendar/index",
+    "time-sheet": "/components/time-sheet/index"
   }
 }

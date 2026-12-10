@@ -1,0 +1,200 @@
+{
+  "scope": "39条产品路由的源码明暗主题／初始与滚动末尾复核；非真机验收",
+  "rows": [
+    {
+      "route": "field/social/index",
+      "state": "accountLogin",
+      "screenshots": "../screenshots/routes/01.jpg"
+    },
+    {
+      "route": "components/field-map/index",
+      "state": "mapIdle",
+      "screenshots": "../screenshots/routes/02.jpg"
+    },
+    {
+      "route": "field/note-ai/index",
+      "state": "askAnswer",
+      "screenshots": "../screenshots/routes/03.jpg"
+    },
+    {
+      "route": "journal/editor/index",
+      "state": "editorPortrait",
+      "screenshots": "../screenshots/routes/04.jpg"
+    },
+    {
+      "route": "portable/transfer/index",
+      "state": "originalsPreview",
+      "screenshots": "../screenshots/routes/05.jpg"
+    },
+    {
+      "route": "field/backup/index",
+      "state": "backupReady",
+      "screenshots": "../screenshots/routes/06.jpg"
+    },
+    {
+      "route": "field/hub/index",
+      "state": "birdLibrary",
+      "screenshots": "../screenshots/routes/07.jpg"
+    },
+    {
+      "route": "journal/discussion/index",
+      "state": "bookDiscussionPreview",
+      "screenshots": "../screenshots/routes/08.jpg"
+    },
+    {
+      "route": "field/capture-recovery/index",
+      "state": "captureRecovery",
+      "screenshots": "../screenshots/routes/09.jpg"
+    },
+    {
+      "route": "journal/storage/index",
+      "state": "shelfPreview",
+      "screenshots": "../screenshots/routes/10.jpg"
+    },
+    {
+      "route": "field/post-clip/index",
+      "state": "clipPostAudio",
+      "screenshots": "../screenshots/routes/11.jpg"
+    },
+    {
+      "route": "journal/collection/index",
+      "state": "collectionLong",
+      "screenshots": "../screenshots/routes/12.jpg"
+    },
+    {
+      "route": "field/compare/index",
+      "state": "comparisonPage",
+      "screenshots": "../screenshots/routes/13.jpg"
+    },
+    {
+      "route": "field/help/index",
+      "state": "compatDevice",
+      "screenshots": "../screenshots/routes/14.jpg"
+    },
+    {
+      "route": "encounter/review/index",
+      "state": "encounterTargets",
+      "screenshots": "../screenshots/routes/15.jpg"
+    },
+    {
+      "route": "field/nearby/index",
+      "state": "compatNearbyError",
+      "screenshots": "../screenshots/routes/16.jpg"
+    },
+    {
+      "route": "field/media-studio/index",
+      "state": "studioPost",
+      "screenshots": "../screenshots/routes/17.jpg"
+    },
+    {
+      "route": "journal/web/index",
+      "state": "webOwner",
+      "screenshots": "../screenshots/routes/18.jpg"
+    },
+    {
+      "route": "pages/community/index",
+      "state": "composePhotos",
+      "screenshots": "../screenshots/routes/19.jpg"
+    },
+    {
+      "route": "field/daily-quiz/index",
+      "state": "dailyQuiz",
+      "screenshots": "../screenshots/routes/20.jpg"
+    },
+    {
+      "route": "pages/profile/index",
+      "state": "personalSettings",
+      "screenshots": "../screenshots/routes/21.jpg"
+    },
+    {
+      "route": "pages/identify/index",
+      "state": "identifyPhotoDetails",
+      "screenshots": "../screenshots/routes/22.jpg"
+    },
+    {
+      "route": "maintenance/forum/index",
+      "state": "forumRepairPlan",
+      "screenshots": "../screenshots/routes/23.jpg"
+    },
+    {
+      "route": "pages/journal/index",
+      "state": "journalDeck",
+      "screenshots": "../screenshots/routes/24.jpg"
+    },
+    {
+      "route": "journal/reader/index",
+      "state": "journalReader",
+      "screenshots": "../screenshots/routes/25.jpg"
+    },
+    {
+      "route": "journal/repair/index",
+      "state": "repairReview",
+      "screenshots": "../screenshots/routes/26.jpg"
+    },
+    {
+      "route": "field/trip/index",
+      "state": "legacyTripFailure",
+      "screenshots": "../screenshots/routes/27.jpg"
+    },
+    {
+      "route": "personal/appearance/index",
+      "state": "lookExpanded",
+      "screenshots": "../screenshots/routes/28.jpg"
+    },
+    {
+      "route": "field/notes/index",
+      "state": "notesOpen",
+      "screenshots": "../screenshots/routes/29.jpg"
+    },
+    {
+      "route": "travel/trip/index",
+      "state": "mapTripAdvice",
+      "screenshots": "../screenshots/routes/30.jpg"
+    },
+    {
+      "route": "journal/network/index",
+      "state": "networkReady",
+      "screenshots": "../screenshots/routes/31.jpg"
+    },
+    {
+      "route": "field/studio/index",
+      "state": "personalStudio",
+      "screenshots": "../screenshots/routes/32.jpg"
+    },
+    {
+      "route": "field/picker/index",
+      "state": "pickerSelected",
+      "screenshots": "../screenshots/routes/33.jpg"
+    },
+    {
+      "route": "journal/received/index",
+      "state": "receivedReader",
+      "screenshots": "../screenshots/routes/34.jpg"
+    },
+    {
+      "route": "journal/library-backup/index",
+      "state": "readingBackupReady",
+      "screenshots": "../screenshots/routes/35.jpg"
+    },
+    {
+      "route": "encounter/repair/index",
+      "state": "recoverPlan",
+      "screenshots": "../screenshots/routes/36.jpg"
+    },
+    {
+      "route": "journal/shared/index",
+      "state": "sharedJournal",
+      "screenshots": "../screenshots/routes/37.jpg"
+    },
+    {
+      "route": "journal/sync/index",
+      "state": "syncPopulated",
+      "screenshots": "../screenshots/routes/38.jpg"
+    },
+    {
+      "route": "field/cloud-vault/index",
+      "state": "vaultReady",
+      "screenshots": "../screenshots/routes/39.jpg"
+    }
+  ]
+}

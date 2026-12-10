@@ -20,3 +20,6 @@ export function cleanPostImage(item:any):PostImage {
   if(!item||typeof item.id!=='string'||typeof item.path!=='string'||!['photo','journal'].includes(item.kind)||typeof item.label!=='string')throw new Error('帖子草稿无法读取，原有资料未覆盖。');
   return {...item,manualCamera:cleanPhotoDetails(item.manualCamera),fileMetadata:cleanLocalMetadata(item.fileMetadata)};
 }
+
+/** Full-photo stages use the decoded original ratio; a thumbnail frame is separate. */
+export function composePhotoHeight(width:number,height:number,imageWidth:number){return Number.isFinite(width)&&width>0&&Number.isFinite(height)&&height>0&&Number.isFinite(imageWidth)&&imageWidth>0?Math.round(width*height/imageWidth*100)/100:null;}

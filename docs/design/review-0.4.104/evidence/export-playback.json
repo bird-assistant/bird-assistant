@@ -1,0 +1,80 @@
+{
+  "engine": "WebKit26",
+  "scope": "Actual final review movie decoder/play/near-end seek validation. No native acceptance.",
+  "rows": [
+    {
+      "file": "source-interactions.mp4",
+      "begin": {
+        "time": 0.22211861,
+        "width": 850,
+        "height": 1080,
+        "ready": 4,
+        "error": null
+      },
+      "end": {
+        "time": 67.268097607,
+        "ready": 4,
+        "error": null
+      },
+      "duration": 67.467,
+      "decoded": 19,
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "profile": "High",
+            "width": 850,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "level": 32,
+            "r_frame_rate": "30/1",
+            "avg_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "67.466667"
+        }
+      },
+      "fastStart": true
+    },
+    {
+      "file": "journal-control-motion.mp4",
+      "begin": {
+        "time": 0.217303569,
+        "width": 850,
+        "height": 1080,
+        "ready": 4,
+        "error": null
+      },
+      "end": {
+        "time": 9.001081233,
+        "ready": 4,
+        "error": null
+      },
+      "duration": 9.2,
+      "decoded": 17,
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "profile": "High",
+            "width": 850,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "level": 32,
+            "r_frame_rate": "30/1",
+            "avg_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "9.200000"
+        }
+      },
+      "fastStart": true
+    }
+  ]
+}

@@ -2,7 +2,8 @@
 import {createRequire} from 'node:module';
 import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {settleProjection} from './projection-ready-04104.mjs';
 import {assertProjectionStyleIsolation} from './projection-style-scope.mjs';
 import {inspectProjection} from './projection-audit-0489.mjs';
 const require=createRequire(import.meta.url);
@@ -34,11 +35,12 @@ try{
    const visibleHeight=Math.min(height,Number(html.match(/name="bird-visible-height" content="(\d+)"/)?.[1])||height);
    const row={file,width,height,visibleHeight,route:html.match(/name="bird-source-route" content="([^"]+)"/)?.[1]};
    try{
-    await page.setViewportSize({width,height});await page.setContent(embedded(html));
-    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming().iterations))a.finish();window.scrollTo(0,0);});
+    await page.setViewportSize({width,height});await page.goto(pathToFileURL(resolve(input,file)).href);row.fontReadiness=await page.evaluate(settleProjection);
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming().iterations))a.finish();window.scrollTo(0,0);if(typeof scrollNativeTargets==='function')scrollNativeTargets();});
     if(await page.locator('video').count()){
      row.videoPlayback=await page.evaluate(async()=>{const v=document.querySelector('video');v.muted=true;let failure;v.play().catch(e=>failure=String(e));for(let i=0;i<100&&(!v.videoWidth||v.currentTime<.08)&&!failure;i++)await new Promise(r=>setTimeout(r,30));v.pause();return {ready:v.readyState,advanced:v.currentTime>.08,time:v.currentTime,width:v.videoWidth,height:v.videoHeight,duration:Number.isFinite(v.duration)?v.duration:null,error:failure||v.error?.message||null,cornerRadius:getComputedStyle(v).borderTopLeftRadius};});
     }
+    row.nativeScrollTargets=await page.evaluate(()=>[...document.querySelectorAll('wx-scroll-view[scroll-into-view]')].map(n=>({target:n.getAttribute('scroll-into-view'),top:n.scrollTop})));
     row.initial=await page.evaluate(inspectProjection,{visibleHeight});
     row.mediaControlIssues=await page.evaluate(()=>{
      const issues=[],overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1;
@@ -63,6 +65,7 @@ try{
      for(const p of players){if(p.value===0&&Math.abs(p.zeroOffset)>1)problems.push('zero thumb not at start');if(Math.abs(p.verticalOffset)>1)problems.push('rail and play not centered');}
      return {cards,photo:photo&&rect(photo),natural:img&&{width:img.naturalWidth,height:img.naturalHeight},legend:legend&&rect(legend),video:video&&rect(video),players,problems:[...new Set(problems)]};
     });
+    row.paperFidelity=await page.evaluate(()=>{const nodes=[...document.querySelectorAll('.projection-journal-page *')],brokenAttributes=[],colorMismatches=[];for(const n of nodes){for(const a of n.getAttributeNames())if(!/^(class|style|src|alt|id|aria-.*|data-.*)$/.test(a))brokenAttributes.push(a);if(n.style.color&&getComputedStyle(n).color!==n.style.color)colorMismatches.push({text:n.textContent?.trim().slice(0,50),declared:n.style.color,computed:getComputedStyle(n).color});}return{nodes:nodes.length,brokenAttributes:[...new Set(brokenAttributes)],colorMismatches};});
     row.unloaded=await page.locator('img').evaluateAll(nodes=>nodes.filter(img=>!img.complete||!img.naturalWidth).map(img=>({className:img.className,source:img.getAttribute('src')?.slice(0,100)})));
     const originalScroll=await page.evaluate(()=>[document.scrollingElement,...document.querySelectorAll('*')].map((n,index)=>({index,top:n?.scrollTop||0,left:n?.scrollLeft||0})));
     // Scroll each enabled source control into its own scroll path, then test its centre.
@@ -81,7 +84,8 @@ try{
     },visibleHeight);
     await page.evaluate(saved=>{const nodes=[document.scrollingElement,...document.querySelectorAll('*')];for(const q of saved){const n=nodes[q.index];if(n){n.scrollTop=q.top;n.scrollLeft=q.left;}}},originalScroll);
     row.scrollStateRestored=await page.evaluate(saved=>{const nodes=[document.scrollingElement,...document.querySelectorAll('*')];return saved.every(q=>{const n=nodes[q.index];return !n||Math.abs((n.scrollTop||0)-q.top)<=1&&Math.abs((n.scrollLeft||0)-q.left)<=1;});},originalScroll);
-    if(process.env.BIRD_REVIEW_CAPTURE==='1'&&(/anchor-phone|phone-landscape|compact-cover/.test(file))){row.screenshot=file.replace(/\.html$/,'.jpg');await page.screenshot({path:resolve(out,row.screenshot),type:'jpeg',quality:84});}
+    row.nativeScrollTargetsAfterHitTest=await page.evaluate(()=>[...document.querySelectorAll('wx-scroll-view[scroll-into-view]')].map(n=>({target:n.getAttribute('scroll-into-view'),top:n.scrollTop})));
+    if(process.env.BIRD_REVIEW_CAPTURE==='1'&&(process.env.BIRD_REVIEW_CAPTURE_ALL==='1'||/anchor-phone|phone-landscape|compact-cover/.test(file))){row.screenshot=file.replace(/\.html$/,'.jpg');await page.screenshot({path:resolve(out,row.screenshot),type:'jpeg',quality:84});}
     if(process.env.BIRD_REVIEW_SCROLL_CAPTURE==='1'){
      row.scrolled=await page.evaluate(()=>{
       const candidates=[document.scrollingElement,...document.querySelectorAll('wx-scroll-view,.sheet-scroll')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return n.scrollHeight>n.clientHeight+10&&r.height>100&&r.width>80&&r.bottom>0&&r.top<innerHeight&&(n===document.scrollingElement||/auto|scroll/.test(s.overflowY));});
@@ -97,7 +101,7 @@ try{
  }
  await Promise.all(Array.from({length:Number(process.env.BIRD_REVIEW_WORKERS)||1},worker));
 }finally{
- const summary={styleIsolation:'selector boundaries; page/nested-component computed-color probe passed',engine:'webkit',version:browser.version(),sourceFiles:files.length,observations:rows.length,routes:[...new Set(rows.map(r=>r.route))],errors:rows.filter(r=>r.error).length,unloaded:rows.reduce((n,r)=>n+(r.unloaded?.length||0),0),mediaControlFailures:rows.filter(r=>r.mediaControlIssues?.length).length,mediaLayoutFailures:rows.filter(r=>r.mediaLayout?.problems?.length).length,controls:rows.reduce((n,r)=>n+(r.reachability?.length||0),0),unreachable:rows.reduce((n,r)=>n+(r.reachability?.filter(x=>!x.reachable).length||0),0)};
+ const summary={styleIsolation:'selector boundaries; page/nested-component computed-color probe passed',engine:'webkit',version:browser.version(),sourceFiles:files.length,observations:rows.length,routes:[...new Set(rows.map(r=>r.route))],errors:rows.filter(r=>r.error).length,fontFailures:rows.reduce((n,r)=>n+(r.fontReadiness?.failed?.length||0),0),unloaded:rows.reduce((n,r)=>n+(r.unloaded?.length||0),0),mediaControlFailures:rows.filter(r=>r.mediaControlIssues?.length).length,mediaLayoutFailures:rows.filter(r=>r.mediaLayout?.problems?.length).length,controls:rows.reduce((n,r)=>n+(r.reachability?.length||0),0),unreachable:rows.reduce((n,r)=>n+(r.reachability?.filter(x=>!x.reachable).length||0),0)};
  writeFileSync(resolve(out,'audit.json'),JSON.stringify({scope:'Controlled production-source projection. Per-control scrolling and DOM hit testing; flags require review of intentional overlays and native-only elements. No physical-device or provider acceptance.',summary,rows},null,2));
  console.log(JSON.stringify(summary));await browser.close();
 }

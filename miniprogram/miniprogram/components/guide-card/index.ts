@@ -61,6 +61,6 @@ Component({
       const urls=this.data.gallery.map((item,index)=>index===this.data.photoIndex?current:item.url);
       previewMedia(urls.length?urls:[current],current);
     },
-    copySource(event:WechatMiniprogram.TouchEvent){const url=String(event.currentTarget.dataset.url||'');if(url)wx.setClipboardData({data:url});}
+    copySource(event:WechatMiniprogram.TouchEvent){const url=String(event.currentTarget.dataset.url||'');if(/^https?:\/\//i.test(url))wx.setClipboardData({data:url});else wx.showToast({title:'暂时没有可复制的来源链接',icon:'none'});}
   }
 });

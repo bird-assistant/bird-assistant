@@ -77,3 +77,5 @@
 
 @import "../../../styles/action-controls.wxss";
 .finder-close.action-danger{background:var(--ui-danger-strong,#a94e45)}
+
+.finder-picker.finder-filter-row{width:100%;min-height:44px;margin:0;text-align:left;color:var(--ui-ink)}.finder-picker.finder-filter-row::after{border:0}

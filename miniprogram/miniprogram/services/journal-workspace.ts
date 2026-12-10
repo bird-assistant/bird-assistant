@@ -43,6 +43,7 @@ export function journalDeckPose(slot:number,offset:number,pitch:number){
 }
 
 /** A finite three-position window. Only interior transitions travel the window itself. */
+export const JOURNAL_DOT_PITCH=44;
 export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
   const total=Math.max(0,Math.floor(count)),current=Math.max(0,Math.min(total-1,index));
   const position=Math.max(0,Math.min(total-1,current-Math.max(-1,Math.min(1,offset/Math.max(1,pitch)))));
@@ -56,7 +57,7 @@ export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
     const opacity=total>=3?Math.max(0,Math.min(1,2-amount)):amount<=1?1:0;
     const from=[159,180,168],to=[63,150,110],color=from.map((value,i)=>Math.round(value+(to[i]-value)*focus));
     return {id:'dot'+item,index:item,available,visible:opacity>.5,
-      style:`transform:translateX(${distance*22}px);opacity:${opacity}`,
+      style:`transform:translateX(${distance*JOURNAL_DOT_PITCH}px);opacity:${opacity}`,
       dotStyle:`transform:scale(${scale});background:rgb(${color.join(',')})`};
   });
 }

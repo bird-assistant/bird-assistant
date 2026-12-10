@@ -1,4 +1,5 @@
 import {showAppModal} from './app-dialogs';
+import {nativeDeadline} from './native-deadline';
 export type PickedMedia={path:string;kind:'photo'|'video'|'audio';name?:string;size?:number;duration?:number};
 type Rejection={name:string;reason:string};
 const audioTypes=['mp3','wav','aac','m4a','mp4','ogg'];
@@ -20,20 +21,20 @@ export async function validatePickedMedia(file:PickedMedia):Promise<void>{
   if(!file.path)throw new Error('没有读取到文件。');
   if(file.kind==='photo'){
     if(typeof wx.getImageInfo!=='function')throw new Error('当前版本无法验证图片，请升级微信后重试。');
-    await new Promise<void>((resolve,reject)=>wx.getImageInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&info.width>0&&info.height>0?resolve():reject(new Error('图片内容无效。')),fail:()=>reject(new Error('不是可读取的照片，请选择受支持的图片。'))}));
+    await nativeDeadline<void>((resolve,reject)=>wx.getImageInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&info.width>0&&info.height>0?resolve():reject(new Error('图片内容无效。')),fail:()=>reject(new Error('不是可读取的照片，请选择受支持的图片。'))}),8000,'照片验证超时，请重新选择；已有素材仍保留。','media-image-validation');
     return;
   }
   if(file.kind==='video'){
     if(typeof wx.getVideoInfo!=='function')throw new Error('当前版本无法验证视频，请升级微信后重试。');
-    await new Promise<void>((resolve,reject)=>wx.getVideoInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&Number.isFinite(info.duration)&&info.width>0&&info.height>0&&info.duration>0?resolve():reject(new Error('视频内容无效。')),fail:()=>reject(new Error('不是可读取的视频。'))}));
+    await nativeDeadline<void>((resolve,reject)=>wx.getVideoInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&Number.isFinite(info.duration)&&info.width>0&&info.height>0&&info.duration>0?resolve():reject(new Error('视频内容无效。')),fail:()=>reject(new Error('不是可读取的视频。'))}),8000,'视频验证超时，请重新选择；已有素材仍保留。','media-video-validation');
     return;
   }
   const extension=(file.name||file.path).split('.').pop()?.toLowerCase()||'';
   if(!audioTypes.includes(extension))throw new Error('请选择MP3、WAV、AAC、M4A/MP4或OGG音频。');
   const fs=wx.getFileSystemManager();
-  const size=await new Promise<number>((resolve,reject)=>fs.getFileInfo({filePath:file.path,success:info=>resolve(info.size),fail:()=>reject(new Error('文件无法读取，请重新选择。'))}));
+  const size=await nativeDeadline<number>((resolve,reject)=>fs.getFileInfo({filePath:file.path,success:info=>resolve(info.size),fail:()=>reject(new Error('文件无法读取，请重新选择。'))}),8000,'音频文件验证超时，请重新选择。','media-audio-info');
   if(!Number.isFinite(size)||size<4)throw new Error('文件为空或内容不完整。');
-  const header=await new Promise<Uint8Array>((resolve,reject)=>fs.readFile({filePath:file.path,position:0,length:Math.min(64,size),success:r=>typeof r.data==='string'?reject(new Error('文件内容无法验证。')):resolve(new Uint8Array(r.data)),fail:()=>reject(new Error('文件无法读取。'))}));
+  const header=await nativeDeadline<Uint8Array>((resolve,reject)=>fs.readFile({filePath:file.path,position:0,length:Math.min(64,size),success:r=>typeof r.data==='string'?reject(new Error('文件内容无法验证。')):resolve(new Uint8Array(r.data)),fail:()=>reject(new Error('文件无法读取。'))}),8000,'音频内容验证超时，请重新选择。','media-audio-header');
   const container=audioContainer(header),expected=extension==='m4a'?'mp4':extension;
   if(!container||container!==expected)throw new Error('实际内容与音频格式不符，请选择有效音频文件。');
 }

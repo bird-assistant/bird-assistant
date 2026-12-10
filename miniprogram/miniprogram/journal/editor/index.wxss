@@ -60,3 +60,8 @@ input{min-height:44px}
 
 /* Page selection and removal have independent screen targets. */
 .book-page-item{display:flex;align-items:center;gap:2px}.book-page-remove{position:static;flex:none;transform:none}
+
+/* 0.4.101: AI preview fields explicitly inherit the sheet theme on every renderer. */
+.ai-sheet .native-input,.ai-sheet .native-textarea{display:block;box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid var(--ui-control-border,var(--ui-line,#c7d7c5));border-radius:12px;background:var(--ui-field,var(--ui-surface,#fffef9));color:var(--ui-ink,#284b3b);font-size:14px;line-height:1.7}
+.ai-sheet .native-input{height:46px;padding-top:0;padding-bottom:0;line-height:46px}
+.ai-sheet .native-textarea{min-height:96px;margin-top:10px}

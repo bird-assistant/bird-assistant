@@ -1,3 +1,15 @@
+# bird-assistant — 0.4.102 视觉与AI会话核验
+
+候选／未知标题、登录与旧401归属、随手问取消／超时及音频就绪模板已修复并核验。[交付与画面判断](client-delivery-0.4.102-20261210.md) · [图集／MP4](design/review-0.4.102/README.md) · [下一步](next-steps-0.4.102.md) · [实时发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.102.json)。客户端1,896／1,899、后端1,041通过；新增336窗口观察／448动作状态／9真实本地录音。真实供应商、真机与视频识别继续开放；保留队友回滚，未合并／部署／Upload。下方保留历史。
+
+# 0.4.101 全流程源码核验检查点
+
+[本轮修复／测试及边界](client-delivery-0.4.101-20261210.md) · [图集／MP4](design/review-0.4.101/README.md) · [下一步](next-steps-0.4.101.md) · [精确发布回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.101.json)。源码测试与本地真实模型证据完成；真机、真实Qwen、视频识别及有效后端部署核对仍开放。保留队友工作回滚与全部原队列；未自动合并、部署或Upload。
+
+# 0.4.100 当前交接
+
+识别优先：重连上传归属、空／丢失搜索节奏、真实未确认目标的暂定显示。R1019–R1025 为源码／证据交付；R1026身份与检测／关联缺口开放。[本轮交付](client-delivery-0.4.100-20261210.md) · [下一步](next-steps-0.4.100.md) · [精确发布回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.100.json)。保留工作回滚和上游鸟声／压缩。未自动合并／部署／Upload，暂不要求本机测试。旧版本交接保留在下方。
+
 # 0.4.98 当前交接
 
 [本轮交付与验证边界](client-delivery-0.4.98-20261209.md) · [核心目标/评分/展示主线](core-readiness-0.4.98.md)。R1011、R978/R979与真实线上AI仍开放。暂不要求本机测试；合并/部署/Upload未执行。

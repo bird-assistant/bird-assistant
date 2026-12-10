@@ -12,8 +12,8 @@ const casesFile=resolve(arg('--cases')),out=resolve(arg('--out'));mkdirSync(out,
 const cases=JSON.parse(readFileSync(casesFile,'utf8')).cases,graph={},edges={};
 function visit(file){const key=relative(resolve(root,'.test-build'),file).replaceAll('\\','/');if(graph[key])return key;graph[key]=readFileSync(file,'utf8');edges[key]={};for(const match of graph[key].matchAll(/require\(["']([^"']+)["']\)/g)){if(!match[1].startsWith('.'))throw Error('Unexpected external runtime import '+match[1]);const child=resolve(dirname(file),match[1]+(match[1].endsWith('.js')?'':'.js'));edges[key][match[1]]=visit(child);}return key;}
 const entry=visit(resolve(root,'.test-build/services/vision-live.js'));
-const {chromium}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright');
-const browser=await chromium.launch({headless:true,executablePath:process.env.BIRD_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});const rows=[];
+const engines=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BIRD_REPLAY_ENGINE||'chromium';
+const browser=await engines[engine].launch({headless:true,executablePath:engine==='chromium'?process.env.BIRD_CHROMIUM_EXECUTABLE:undefined,args:engine==='chromium'?['--no-sandbox']:[]});const rows=[];
 try{const page=await browser.newPage();await page.setContent('<meta charset="utf-8"><canvas></canvas>');
  await page.evaluate(({graph,edges,entry})=>{const cache={};window.wx={getStorageSync:()=>'',base64ToArrayBuffer:s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer};window.loadReplay=key=>{if(cache[key])return cache[key].exports;const module={exports:{}};cache[key]=module;const req=name=>loadReplay(edges[key][name]);new Function('exports','require','module',graph[key])(module.exports,req,module);return module.exports;};window.replay=loadReplay(entry);},{graph,edges,entry});
  for(const item of cases)for(const maxSide of [480,720]){
@@ -27,4 +27,4 @@ try{const page=await browser.newPage();await page.setContent('<meta charset="utf
   const id=item.id+'-'+maxSide,body=Buffer.from(row.body,'base64');delete row.body;writeFileSync(resolve(out,id+'.multipart'),body);rows.push({...item,id,body:id+'.multipart',bodyBytes:body.length,bodySha256:createHash('sha256').update(body).digest('hex'),...row});
  }
 }finally{await browser.close();}
-writeFileSync(resolve(out,'manifest.json'),JSON.stringify({version:'0.4.98',scope:'Compiled production encoder and multipart transport through Chromium Canvas. Real licensed photo pixels; controlled transformations. No native/hosted-provider acceptance.',source:entry,sourceSha256:createHash('sha256').update(graph[entry]).digest('hex'),rows},null,2)+'\n');console.log(JSON.stringify({frames:rows.length,allSent:rows.every(r=>r.progress.accepted===1),maxEncodeMs:Math.max(...rows.map(r=>r.encodeMs))}));
+writeFileSync(resolve(out,'manifest.json'),JSON.stringify({version:require(resolve(root,'package.json')).version,engine,scope:'Compiled production encoder and multipart transport through browser Canvas. Real licensed photo pixels; controlled transformations. No native/hosted-provider acceptance.',source:entry,sourceSha256:createHash('sha256').update(graph[entry]).digest('hex'),rows},null,2)+'\n');console.log(JSON.stringify({frames:rows.length,allSent:rows.every(r=>r.progress.accepted===1),maxEncodeMs:Math.max(...rows.map(r=>r.encodeMs))}));

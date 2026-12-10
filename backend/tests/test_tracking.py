@@ -356,3 +356,47 @@ def test_auto_yolo_selects_bytetrack_factory(monkeypatch) -> None:
 
     assert isinstance(tracker, FakeAdapter)
     assert tracker.kwargs["low_confidence"] == 0.1
+
+
+@pytest.mark.parametrize("score,step", [(0.26, 0), (0.26, 1), (0.30, 1), (0.40, 3)])
+def test_real_bytetrack_keeps_present_modest_confidence_bird(score: float, step: int) -> None:
+    pytest.importorskip("ultralytics")
+    pytest.importorskip("lap")
+    adapter = ByteTrackAdapter(
+        iou_threshold=0.3, max_missed_frames=5, high_confidence=0.25, low_confidence=0.1, frame_rate=5
+    )
+    now = datetime.now(UTC)
+    identity = None
+    for index in range(8):
+        x = 20 + step * index
+        tracks = adapter.update(
+            (RawDetection(Box(x, 20, x + 80, 100), score),), now + timedelta(seconds=index)
+        )
+        assert len(tracks) == 1
+        track = tracks[0]
+        identity = track.track_id if identity is None else identity
+        assert track.track_id == identity
+        assert track.missed_frames == 0
+        assert track.hits == index + 1
+        assert track.detection_score == score
+
+
+def test_real_bytetrack_preserves_true_misses_recovery_and_expiry() -> None:
+    pytest.importorskip("ultralytics")
+    pytest.importorskip("lap")
+    adapter = ByteTrackAdapter(
+        iou_threshold=0.3, max_missed_frames=2, high_confidence=0.25, low_confidence=0.1, frame_rate=5
+    )
+    now = datetime.now(UTC)
+    bird = RawDetection(Box(20, 20, 100, 100), 0.26)
+    for index in range(3):
+        track = adapter.update((bird,), now + timedelta(seconds=index))[0]
+    identity = track.track_id
+    missing = adapter.update((), now + timedelta(seconds=3))
+    assert len(missing) == 1 and missing[0].missed_frames == 1
+    recovered = adapter.update((bird,), now + timedelta(seconds=4))
+    assert len(recovered) == 1 and recovered[0].track_id == identity and recovered[0].missed_frames == 0
+    for index in range(5, 8):
+        remaining = adapter.update((), now + timedelta(seconds=index))
+    assert remaining == []
+    assert adapter.update((RawDetection(Box(20, 20, 100, 100), 0.09),), now + timedelta(seconds=8)) == []

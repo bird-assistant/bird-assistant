@@ -1,0 +1,129 @@
+{
+  "note": "Controlled logical app windows, not physical phone measurements or per-brand native acceptance. Model cohort separately documented.",
+  "profiles": [
+    {
+      "id": "anchor-phone",
+      "name": "Reference phone \u2014 existing Pura 80 Pro DevTools window",
+      "width": 365,
+      "height": 814,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-home",
+      "name": "Home-button phone window",
+      "width": 375,
+      "height": 667,
+      "statusBarHeight": 20,
+      "safeBottom": 0,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-notch",
+      "name": "Regular notched phone window",
+      "width": 390,
+      "height": 844,
+      "statusBarHeight": 47,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-large-notch",
+      "name": "Large notched phone window",
+      "width": 430,
+      "height": 932,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-android",
+      "name": "Compact Android-shaped window",
+      "width": 360,
+      "height": 780,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-landscape",
+      "name": "Landscape with side-cutout stress",
+      "width": 844,
+      "height": 390,
+      "statusBarHeight": 0,
+      "safeBottom": 21,
+      "safeLeft": 44,
+      "safeRight": 44,
+      "tier": "phone"
+    },
+    {
+      "id": "phone-short",
+      "name": "Short app window",
+      "width": 375,
+      "height": 540,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "tier": "phone"
+    },
+    {
+      "id": "offset-window",
+      "name": "Window ending above the physical home indicator",
+      "width": 390,
+      "height": 600,
+      "screenHeight": 844,
+      "screenTop": 68,
+      "statusBarHeight": 24,
+      "safeBottom": 34,
+      "tier": "phone"
+    },
+    {
+      "id": "android-wide",
+      "name": "Wide Android window stress",
+      "width": 412,
+      "height": 915,
+      "statusBarHeight": 28,
+      "safeBottom": 24
+    },
+    {
+      "id": "fold-outer",
+      "name": "Narrow fold outer window stress",
+      "width": 320,
+      "height": 780,
+      "statusBarHeight": 28,
+      "safeBottom": 24
+    },
+    {
+      "id": "fold-inner",
+      "name": "Unfolded window stress",
+      "width": 717,
+      "height": 781,
+      "statusBarHeight": 28,
+      "safeBottom": 24
+    },
+    {
+      "id": "wide-fold",
+      "name": "Wide fold inner stress",
+      "width": 940,
+      "height": 666,
+      "statusBarHeight": 28,
+      "safeBottom": 24
+    },
+    {
+      "id": "compact-cover",
+      "name": "Small square cover boundary (app availability unverified)",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 20,
+      "safeBottom": 0
+    },
+    {
+      "id": "split-320",
+      "name": "Narrow split app window",
+      "width": 320,
+      "height": 640,
+      "statusBarHeight": 24,
+      "safeBottom": 0
+    }
+  ]
+}

@@ -13,7 +13,7 @@ export function identificationFixture(kind,width,height,defaults,theme){
  const confirmations=[{rank:1,analysis:analysis.analysisId,name:'黑天鹅',species:'black-swan'}];
  const assets=[{id:'photo',path:pond,kind:'photo',source:'camera',included:true,selected:true,name:'湖边相遇.jpg',status:'待复核',birdName:'黑天鹅',sample:false,analysis,confirmedTargets:confirmations}];
  let data={...defaults('pages/identify/index'),...theme,headerHeight:top,height:bodyHeight,...captureWorkspace(width,bodyHeight),...mediaReviewLayout(width,height-top),mediaHeaderHeight:top,...reviewPhotoFit(width-54,height-top,1536,1024),reviewImageReady:true};
- let path='pages/identify/index',tab=false,cameraPhoto='',overlayState={...theme,visible:true,keyboardOpen:false,dialog:null,note:{enabled:true,docked:true,body:'',expanded:false,side:'right',ratio:.5,dirty:false,error:'',saved:''},x:width-46,y:Math.round(height*.46),noteWidth:46,noteHeight:58};
+ let path='pages/identify/index',tab=false,cameraPhoto='',overlayState={birdSource:'/assets/companion/warbler.png',birdMotion:false,...theme,visible:true,keyboardOpen:false,dialog:null,note:{enabled:true,docked:true,body:'',expanded:false,side:'right',ratio:.5,dirty:false,error:'',saved:''},x:width-46,y:Math.round(height*.46),noteWidth:46,noteHeight:58};
  if(kind.startsWith('noteCompanion')){
   path='field/notes/index';const {workspaceLayout}=require('../.test-build/services/workspace-layout.js'),{placeNote}=require('../.test-build/services/floating-note.js');
   const rows=[{id:'one',title:'湖边又见到了黑天鹅',excerpt:'安静地等了一会儿，两只水鸟慢慢游近。先记下颈部、嘴与羽色，回去再仔细核对。',when:'2026-12-03 07:40',tags:['湖边','想再去'],linked:'荷清园附近',pinned:true},{id:'two',title:'听见一声很短的鸟鸣',excerpt:'林缘的低枝很热闹。没有看清的，先记成待鉴定。',when:'2026-12-02 16:25',tags:['鸟鸣'],linked:'',pinned:false}];

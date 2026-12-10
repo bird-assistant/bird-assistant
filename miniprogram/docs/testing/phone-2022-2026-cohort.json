@@ -1,0 +1,194 @@
+{
+  "asOf": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "launchYears": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "cutoff": "2026-12-10",
+  "scope": "Target policy for common Asian/Chinese phone families, including mainland and regional variants introduced during the window. This is not an exhaustive SKU census or a claim that each physical model was tested. Earlier devices may appear only as stress/legacy profiles.",
+  "metricRule": "Manufacturer hardware pixels, browser CSS viewports, HarmonyOS vp and actual WeChat window/safe-area metrics are different. Never derive WeChat insets or CSS dimensions by dividing display pixels. Use runtime window and safe-area data.",
+  "nativeAccepted": false,
+  "nativeDevicesMeasured": 0,
+  "deviceOfRecord": {
+    "model": "Huawei Pura 70 Pro+",
+    "baseLibrary": "3.17.1",
+    "source": "User-provided device/base-library information",
+    "runtimeWindowMeasuredHere": false
+  },
+  "brands": [
+    {
+      "brand": "Apple",
+      "families": [
+        "SE (3rd generation)",
+        "iPhone 14/15/16/17 families",
+        "Air, 17e, 18 Pro/Pro Max and Duo where released by the cutoff"
+      ],
+      "manufacturerReference": "https://support.apple.com/en-us/108044",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Huawei",
+      "families": [
+        "Mate, P/Pura, nova, Enjoy",
+        "Pocket, Mate X/XT and Pura X folding families"
+      ],
+      "manufacturerReference": "https://consumer.huawei.com/cn/phones/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Xiaomi",
+      "families": [
+        "12S and later numbered/Ultra/T families",
+        "MIX Fold/Flip families"
+      ],
+      "manufacturerReference": "https://www.mi.com/global/event/2026/hyperos-2026/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Redmi",
+      "families": [
+        "K, Note, numbered, A and Turbo families; apply launch-year filter"
+      ],
+      "manufacturerReference": "https://www.mi.com/global/product-list/phone/redmi/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "vivo",
+      "families": [
+        "X, S, V, Y and X Fold/Flip families"
+      ],
+      "manufacturerReference": "https://www.vivo.com.cn/originos",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "OPPO",
+      "families": [
+        "Find X, Find N, Reno, K and A families"
+      ],
+      "manufacturerReference": "https://www.oppo.com/cn/smartphones/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "OnePlus",
+      "families": [
+        "10 Pro and later numbered, Ace, Nord and foldable families"
+      ],
+      "manufacturerReference": "https://www.oneplus.com/us/press/press-release/the-oneplus-10-pro-5g-launches-in-india-europe-and-north-america",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Honor",
+      "families": [
+        "Magic numbered/V/V Flip, numbered, X and Play families"
+      ],
+      "manufacturerReference": "https://www.honor.com/cn/phones/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Samsung",
+      "families": [
+        "Galaxy S22 onward; A/M/F and Z Fold/Flip released in the window"
+      ],
+      "manufacturerReference": "https://news.samsung.com/us/samsung-unveils-galaxy-s26-series-most-intuitive-galaxy-ai-phone-yet/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "iQOO",
+      "families": [
+        "Numbered flagship, Neo and Z families"
+      ],
+      "manufacturerReference": "https://www.vivo.com.cn/vivo/param/iqoo16",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "realme",
+      "families": [
+        "GT, numbered and C families"
+      ],
+      "manufacturerReference": "https://www.realme.com/cn/newsroom/GT2-Pro",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "POCO",
+      "families": [
+        "F, X, M and C families in the Asian market"
+      ],
+      "manufacturerReference": "https://www.mi.com/global/event/2026/hyperos-2026/",
+      "coverage": "Targeted by shared window/capability cases; per-model native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Google Pixel",
+      "families": [
+        "Pixel slabs and foldables"
+      ],
+      "manufacturerReference": "https://store.google.com/sg/category/phones?hl=en-GB",
+      "coverage": "Additional Asian-market target family; shared logical-window/capability evidence only, native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "ASUS / ROG",
+      "families": [
+        "Zenfone and ROG Phone families"
+      ],
+      "manufacturerReference": "https://rog.asus.com/phones-group/allmodels/",
+      "coverage": "Additional Asian-market target family; shared logical-window/capability evidence only, native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Sony",
+      "families": [
+        "Xperia 1, 5 and 10 families"
+      ],
+      "manufacturerReference": "https://www.sony.com.sg/smartphones",
+      "coverage": "Additional Asian-market target family; shared logical-window/capability evidence only, native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    },
+    {
+      "brand": "Motorola",
+      "families": [
+        "Edge, moto g and razr families"
+      ],
+      "manufacturerReference": "https://www.motorola.com/us/en/smartphones",
+      "coverage": "Additional Asian-market target family; shared logical-window/capability evidence only, native acceptance pending",
+      "runtimeMetrics": "unmeasured"
+    }
+  ],
+  "representativeSelection": "For each brand, prioritize an available 2022/23 lower-memory handset, a common recent slab, and each distinct fold/flip/OS branch used by the team. Regional firmware and WeChat versions remain separate acceptance variables.",
+  "functionalChecks": [
+    "Launch/navigation, labels/fonts and both themes",
+    "Measured top/bottom/side safe areas and capsule",
+    "Landscape, split app window, fold/unfold and keyboard transitions",
+    "Camera creation/frame callback/zoom limitations and permission denial",
+    "Quick/wait sampling, upload interruptions and background return",
+    "Microphone ownership/interruption, audio container and playback",
+    "Original photo import, EXIF orientation, bounded compression and picker errors",
+    "Journal text/photo selection, preview/apply/undo and stale request rejection",
+    "Export/share/storage persistence and actual compiled package analysis"
+  ],
+  "evidenceFiles": [
+    "compatibility-0.4.101-profiles.json",
+    "media-journal-0.4.101-profiles.json"
+  ],
+  "open": [
+    "Native per-model evidence; no physical phones were exercised in this environment",
+    "R1011 tiny cover-window clipping/app-availability boundaries",
+    "R978 native acceptance; R979 actual DevTools compiled/upload package analysis",
+    "Hosted routes, species accuracy and real microphone/camera behavior are separate gates"
+  ]
+}

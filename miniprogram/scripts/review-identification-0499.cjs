@@ -21,6 +21,7 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
 (async()=>{
  const browser=await playwright[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[],executablePath:engine==='chromium'?process.env.BIRD_CHROMIUM_EXECUTABLE:undefined});
  report.browserVersion=browser.version();
+ const {assertProjectionStyleIsolation}=await import('./projection-style-scope.mjs');const probe=await browser.newPage();await assertProjectionStyleIsolation(probe);await probe.close();report.styleIsolation='selector boundaries; page/nested-component computed-color probe passed';
  try{for(const profile of profiles){
   const dir=path.join(out,profile.id);fs.mkdirSync(dir,{recursive:true});const page=await browser.newPage({viewport:{width:profile.width,height:profile.height},deviceScaleFactor:1});
   H.setup();const ticks=[],pending=[];let p,dirty=false,profileNow={...profile};
@@ -69,6 +70,9 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
   await click('.mode-caption');await render('help-open');await click('.advice-actions button:last-child');await render('help-closed');
   await click('.clue-tabs button[data-id="audio"]');await render('audio');await click('.clue-tabs button[data-id="visual"]');await render('visual');
   await click('.vision-toggle');await render('stopped');
+  await click('.live-mode button[data-id="wait"]');if(p.data.mode!=='wait')throw Error('Wait mode action did not apply');await render('wait-mode');
+  await click('.mode-caption');await render('wait-help');await click('.advice-actions button:last-child');await render('wait-help-closed');
+  await click('.live-mode button[data-id="quick"]');if(p.data.mode!=='quick')throw Error('Quick mode action did not apply');await render('quick-restored');
   if(process.env.BIRD_CAPTURE_LIFECYCLE==='1'){
    p.captureData({captureRecoveryPending:3,captureRecoveryError:'原照片保留；恢复目录暂未读取，请检查后再试。',expanded:true,clueCollapsed:false});await render('recovery-notice');
    p.captureData({bufferCount:3,captureBurst:true,captureRemaining:5,bufferStatus:'已保留快门前线索 · 正在取样后5秒'});await render('buffer-growth');

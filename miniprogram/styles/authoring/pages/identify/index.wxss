@@ -282,3 +282,16 @@ button{min-height:44px!important;min-width:44px!important}
 
 /* Short wide windows retain a reachable help entry alongside the camera. */
 .camera-overlay.camera-short.capture-split .mode-caption{display:block}
+
+/* 0.4.101: keep independent 44px media actions below the thumbnail after results grow. */
+.media-import .import-evidence-strip,.media-review .review-evidence-strip{height:186px}
+.media-review .review-evidence-strip .evidence-item,.media-review.has-results .review-evidence-strip .evidence-item{width:106px;border-width:2px}
+.media-import .evidence-item>button:first-child>image,.media-review .evidence-item>button:first-child>image{width:94px;border-radius:6px}
+.media-import .evidence-name,.media-review .evidence-name{max-width:94px}
+.media-review.has-results .media-icon-box{width:94px;height:52px}
+.media-review.has-results .review-evidence-strip{height:172px}
+.evidence-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px}
+.media-import .evidence-controls .evidence-remove,.media-review .evidence-controls .evidence-remove,.media-review .evidence-controls .review-check{position:static;flex:none;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:13px;border-radius:10px}
+.media-import .evidence-controls .evidence-remove,.media-review .evidence-controls .evidence-remove{margin-left:auto;background:var(--ui-surface);border-color:var(--ui-line)}
+.media-import .evidence-controls .evidence-remove>image,.media-review .evidence-controls .evidence-remove>image{width:16px;height:16px;min-width:16px;border-radius:0}
+.media-import .evidence-controls .evidence-view{flex:1;width:0;min-width:0;min-height:44px;margin:0;padding:4px 0;white-space:normal;line-height:16px;border-radius:10px}

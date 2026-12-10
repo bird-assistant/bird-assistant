@@ -1,0 +1,84 @@
+// Inspect production WXML/WXSS projections. This does not emulate native WeChat.
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {assertProjectionStyleIsolation} from './projection-style-scope.mjs';
+import {inspectProjection} from './projection-audit-0489.mjs';
+const require=createRequire(import.meta.url);
+const {webkit}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright');
+const input=resolve(process.env.BIRD_REVIEW_HTML),out=resolve(process.env.BIRD_REVIEW_OUT);
+mkdirSync(out,{recursive:true});
+const mimes={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
+const assets=new Map();
+function embedded(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=>{
+  const file=fileURLToPath(url),mime=mimes[extname(file).toLowerCase()];if(!mime)return url;
+  if(!assets.has(file))assets.set(file,'data:'+mime+';base64,'+readFileSync(file).toString('base64'));
+  return assets.get(file);
+});}
+const browser=await webkit.launch({headless:true}),rows=[];
+const styleProbe=await browser.newPage();await assertProjectionStyleIsolation(styleProbe);await styleProbe.close();
+const allFiles=readdirSync(input).filter(f=>f.endsWith('.html')).sort();
+const start=Number(process.env.BIRD_REVIEW_START||0),limit=Number(process.env.BIRD_REVIEW_LIMIT||allFiles.length);
+const files=allFiles.slice(start,start+limit);let cursor=0,completed=0;
+try{
+ async function worker(){
+  let page,used=0;
+  try{while(cursor<files.length){
+   const file=files[cursor++];
+   if(!page||used>=20){if(page)await page.close();page=await browser.newPage({deviceScaleFactor:1});await page.route(/^https?:/,route=>route.abort());used=0;}
+   used++;
+   const html=readFileSync(resolve(input,file),'utf8');
+   const size=html.match(/name="bird-projection-window" content="(\d+)x(\d+)"/);
+   const width=Number(size?.[1]),height=Number(size?.[2]);
+   const visibleHeight=Math.min(height,Number(html.match(/name="bird-visible-height" content="(\d+)"/)?.[1])||height);
+   const row={file,width,height,visibleHeight,route:html.match(/name="bird-source-route" content="([^"]+)"/)?.[1]};
+   try{
+    await page.setViewportSize({width,height});await page.setContent(embedded(html));
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming().iterations))a.finish();});
+    row.initial=await page.evaluate(inspectProjection,{visibleHeight});
+    row.mediaControlIssues=await page.evaluate(()=>{
+     const issues=[],overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1;
+     for(const card of document.querySelectorAll('.evidence-item')){
+      const box=card.getBoundingClientRect(),buttons=[...card.querySelectorAll('.review-check,.evidence-remove')];
+      for(let i=0;i<buttons.length;i++)for(let j=i+1;j<buttons.length;j++)if(overlap(buttons[i].getBoundingClientRect(),buttons[j].getBoundingClientRect()))issues.push('selection and removal touch areas overlap');
+      for(const button of buttons){const r=button.getBoundingClientRect();if(r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1)issues.push('media action extends outside its card');if(r.width<43.5||r.height<43.5)issues.push('media action below 44px');}
+      const image=card.querySelector(':scope>button:first-child>img');if(image){const r=image.getBoundingClientRect(),p=image.parentElement.getBoundingClientRect();if(r.left<p.left-1||r.right>p.right+1)issues.push('thumbnail exceeds preview width');}
+      const scroll=card.closest('wx-scroll-view');if(scroll&&box.height>scroll.clientHeight+1)issues.push('card taller than horizontal scroll viewport');
+     }
+     return [...new Set(issues)];
+    });
+    row.unloaded=await page.locator('img').evaluateAll(nodes=>nodes.filter(img=>!img.complete||!img.naturalWidth).map(img=>({className:img.className,source:img.getAttribute('src')?.slice(0,100)})));
+    // Scroll each enabled source control into its own scroll path, then test its centre.
+    // Offscreen/overlaid controls are retained as findings, not silently excluded.
+    row.reachability=await page.evaluate(visibleHeight=>{
+     const nodes=[...document.querySelectorAll('button,input,textarea')].filter(n=>!n.disabled&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0&&!n.closest('.projection-page-view[aria-role="img"]'));
+     return nodes.map(n=>{
+      n.scrollIntoView({block:'nearest',inline:'nearest'});const r=n.getBoundingClientRect();
+      let left=0,right=innerWidth,top=0,bottom=visibleHeight;
+      for(let p=n.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),q=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(s.overflowY)){top=Math.max(top,q.top);bottom=Math.min(bottom,q.bottom);}if(/auto|scroll|hidden|clip/.test(s.overflowX)){left=Math.max(left,q.left);right=Math.min(right,q.right);}}
+      const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,hit=x>=left&&x<=right&&y>=top&&y<=bottom?document.elementFromPoint(x,y):null;
+      return {label:(n.getAttribute('aria-label')||n.innerText||n.getAttribute('placeholder')||'').trim().slice(0,70),className:n.className,reachable:!!hit&&(n===hit||n.contains(hit)),fullyVisible:r.left>=left-1&&r.right<=right+1&&r.top>=top-1&&r.bottom<=bottom+1};
+     });
+    },visibleHeight);
+    await page.evaluate(()=>{for(const n of [document.scrollingElement,...document.querySelectorAll('wx-scroll-view')])if(n){n.scrollTop=0;n.scrollLeft=0;}});
+    if(process.env.BIRD_REVIEW_CAPTURE==='1'&&(/anchor-phone|phone-landscape|compact-cover/.test(file))){row.screenshot=file.replace(/\.html$/,'.jpg');await page.screenshot({path:resolve(out,row.screenshot),type:'jpeg',quality:84});}
+    if(process.env.BIRD_REVIEW_SCROLL_CAPTURE==='1'){
+     row.scrolled=await page.evaluate(()=>{
+      const candidates=[document.scrollingElement,...document.querySelectorAll('wx-scroll-view,.sheet-scroll')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return n.scrollHeight>n.clientHeight+10&&r.height>100&&r.width>80&&r.bottom>0&&r.top<innerHeight&&(n===document.scrollingElement||/auto|scroll/.test(s.overflowY));});
+      const leaves=candidates.filter(n=>!candidates.some(other=>other!==n&&n.contains(other)));for(const n of leaves)n.scrollTop=n.scrollHeight-n.clientHeight;
+      return leaves.map(n=>({className:n.className,scrollTop:n.scrollTop,scrollHeight:n.scrollHeight,clientHeight:n.clientHeight}));
+     });
+     await page.screenshot({path:resolve(out,file.replace(/\.html$/,'--scroll-end.jpg')),type:'jpeg',quality:88});
+     row.scrollEnd=await page.evaluate(inspectProjection,{visibleHeight});
+    }
+   }catch(error){row.error=String(error.stack||error);await page.close().catch(()=>{});page=null;}
+   rows.push(row);completed++;if(completed%80===0){writeFileSync(resolve(out,'partial.json'),JSON.stringify(rows));console.log(JSON.stringify({completed,total:files.length}));}
+  }}finally{await page?.close();}
+ }
+ await Promise.all(Array.from({length:Number(process.env.BIRD_REVIEW_WORKERS)||1},worker));
+}finally{
+ const summary={styleIsolation:'selector boundaries; page/nested-component computed-color probe passed',engine:'webkit',version:browser.version(),sourceFiles:files.length,observations:rows.length,routes:[...new Set(rows.map(r=>r.route))],errors:rows.filter(r=>r.error).length,unloaded:rows.reduce((n,r)=>n+(r.unloaded?.length||0),0),mediaControlFailures:rows.filter(r=>r.mediaControlIssues?.length).length,controls:rows.reduce((n,r)=>n+(r.reachability?.length||0),0),unreachable:rows.reduce((n,r)=>n+(r.reachability?.filter(x=>!x.reachable).length||0),0)};
+ writeFileSync(resolve(out,'audit.json'),JSON.stringify({scope:'Controlled production-source projection. Per-control scrolling and DOM hit testing; flags require review of intentional overlays and native-only elements. No physical-device or provider acceptance.',summary,rows},null,2));
+ console.log(JSON.stringify(summary));await browser.close();
+}

@@ -1,3 +1,7 @@
+# bird-assistant — 0.4.101 全流程源码核验
+
+修复导入／取消归属、缩略图独立操作与手帐AI主题。[交付结果](docs/client-delivery-0.4.101-20261210.md) · [当前交接](docs/DEV-STATE.md) · [源码截图／MP4](docs/design/review-0.4.101/README.md) · [实时源码／PR／CI回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.101.json)。保留队友有效后端回滚；真机／真实供应商／视频识别仍开放，未自动合并、部署或Upload。原项目说明和协作约定保留在下方。
+
 # bird-assistant — 0.4.100 识别检查点
 
 修复上传重连与空／丢失搜索节奏，将真实未确认当前目标明确显示为暂定目标。身份连续性、鸟种和真实漏检不作完成声明。[当前交接](docs/DEV-STATE.md) · [交付](docs/client-delivery-0.4.100-20261210.md) · [实际源码／模型回放](docs/design/identification-0.4.100/README.md) · [精确发布／CI／PR](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.100.json)。

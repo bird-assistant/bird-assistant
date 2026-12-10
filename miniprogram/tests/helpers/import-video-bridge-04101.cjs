@@ -1,0 +1,11 @@
+// Production picker/validator/Page over real ffprobe metadata; native WeChat is not emulated.
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const H=require('./originals.cjs'),file=process.argv[2],output=process.argv[3];
+const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),before=hash();
+const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',file],{encoding:'utf8'})),video=probe.streams.find(s=>s.codec_type==='video');
+execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-i',file,'-f','null','-']);
+H.setup();wx.getWindowInfo=()=>({windowWidth:390,windowHeight:844,statusBarHeight:24});wx.getMenuButtonBoundingClientRect=()=>({top:30,bottom:62});
+wx.getVideoInfo=o=>o.success({width:video.width,height:video.height,duration:Number(probe.format.duration)});
+let definition;global.Page=value=>definition=value;require('../../.test-build/pages/identify/index.js');
+const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);
+(async()=>{p.data.view='import';p.data.picking=true;p._pickToken=1;await p.receiveFiles([{path:file,kind:'video',name:'诊断短片.mp4',size:fs.statSync(file).size,duration:Number(probe.format.duration)}],1);assert.equal(p.data.picking,false);assert.equal(p.data.assets.length,1);assert.equal(p.data.assets[0].kind,'video');assert.equal(p.data.assets[0].selected,false);p.continueReview();await p.analyse();assert.equal(p.data.analysis,null);assert.match(p.data.error,/视频.*私人保留/);p.onUnload();assert.equal(hash(),before);fs.writeFileSync(output,JSON.stringify({scope:'Real MP4 fully decoded by FFmpeg. Production media validator/Page via ffprobe-backed getVideoInfo; no native phone/player claim.',codec:video.codec_name,width:video.width,height:video.height,duration:Number(probe.format.duration),bytes:fs.statSync(file).size,sha256:before,preserved:true,privateReview:true,videoIdentificationImplemented:false},null,2));console.log('Real clip validated and retained; video identification remains unsupported.');})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -52,7 +52,7 @@ export async function connectVision():Promise<VisionConnection> {
 }
 
 let businessLogin:Promise<VisionConnection>|undefined;
-export function forgetConnection(){cached=undefined;}
+export function forgetConnection(expected?:VisionConnection){if(!expected||cached?.connection===expected)cached=undefined;}
 export async function connectBusiness(refresh=false):Promise<VisionConnection>{
   const origin=businessOrigin();
   if(!refresh && cached?.connection.origin===origin && Date.now()<cached.expires)return cached.connection;
@@ -86,24 +86,38 @@ export function sendImage(connection:VisionConnection,path:string,field:'frame'|
   if(field==='image')Object.assign(header,{'X-Bird-Photo-Review':'1'});
   return wx.request({url:connection.origin+path,method:'POST',header,
     data:body.buffer,timeout:field==='file'?60000:45000,dataType:'text',success:res=>{
-      if(res.statusCode===401) cached=undefined;
+      if(res.statusCode===401 && cached?.connection===connection) cached=undefined;
       success({statusCode:res.statusCode,data:String(res.data),header:res.header});
     },fail});
 }
 
+function photoPromise<T>(task:unknown,resolve:(value:T)=>void,reject:(error:unknown)=>void){
+  const promise=task as Promise<T>|undefined;
+  if(promise&&typeof promise.then==='function')promise.then(resolve,reject);
+  return task;
+}
 export async function photoBytes(path:string):Promise<ArrayBuffer> {
-  const info=await wx.getImageInfo({src:path});
+  const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>{
+    const task=wx.getImageInfo({src:path,success:resolve,fail:reject});
+    return photoPromise(task,resolve,reject);
+  },8000,'照片读取超时，原图仍保留，请重试。','recognition-photo-info');
+  if(!Number.isFinite(info.width)||!Number.isFinite(info.height)||info.width<=0||info.height<=0)throw new Error('照片尺寸无效，请重新选择；原图仍保留。');
   const scale=Math.min(1,Math.sqrt(3840*2160/(info.width*info.height)));
   for(const quality of [92,75]){
-    const compressed=await wx.compressImage({src:path,quality,
+    let abandoned=false;
+    const compressed=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>{
+      const completed=(value:WechatMiniprogram.CompressImageSuccessCallbackResult)=>{if(abandoned){if(value.tempFilePath&&value.tempFilePath!==path)try{wx.getFileSystemManager().unlinkSync(value.tempFilePath);}catch{}return;}resolve(value);};
+      const task=wx.compressImage({src:path,quality,
       compressedWidth:Math.max(1,Math.floor(info.width*scale)),
-      compressedHeight:Math.max(1,Math.floor(info.height*scale))});
+      compressedHeight:Math.max(1,Math.floor(info.height*scale)),success:completed,fail:reject});
+      return photoPromise(task,completed,reject);
+    },12000,'照片分析副本生成超时，原图仍保留，请重试。','recognition-photo-compress').catch(error=>{abandoned=true;throw error;});
     const files=wx.getFileSystemManager();
     try {
-      const image=await new Promise<ArrayBuffer>((resolve,reject)=>files.readFile({
+      const image=await nativeDeadline<ArrayBuffer>((resolve,reject)=>files.readFile({
         filePath:compressed.tempFilePath,
         success:res=>typeof res.data==='string'?reject(new Error('图片读取失败，请重新选择。')):resolve(res.data),
-        fail:()=>reject(new Error('图片读取失败，请重新选择。'))}));
+        fail:()=>reject(new Error('图片读取失败，请重新选择。'))}),8000,'照片分析副本读取超时，原图仍保留，请重试。','recognition-photo-bytes');
       if(image.byteLength<=6*1024*1024)return image;
     } finally {
       if(compressed.tempFilePath && compressed.tempFilePath!==path){

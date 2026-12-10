@@ -1,0 +1,308 @@
+{
+  "version": "0.4.101",
+  "recordedAt": "2026-12-10T17:41:21.676412+08:00",
+  "timezone": "Asia/Shanghai",
+  "sourceParents": {
+    "team": "0a59578ae5db3af832486d07e9fcbc87279f1a52",
+    "upstream": "6d12a1fc8d7412d83a28c5a0c0fa5207628c933c"
+  },
+  "clientTests": {
+    "private": 1881,
+    "team": 1884,
+    "newRegressionCases": 27,
+    "failed": 0,
+    "skipped": 0
+  },
+  "templates": {
+    "private": {
+      "WCC": 81,
+      "WCSC": 93
+    },
+    "team": {
+      "WCC": 73,
+      "WCSC": 85
+    }
+  },
+  "backend": {
+    "passed": 1041,
+    "skipped": 3,
+    "coveragePercent": 90.63,
+    "durationSeconds": 216.31,
+    "ruffFiles": 198,
+    "warning": "Torch sparse-cache validation UserWarning; not a deprecation"
+  },
+  "negativeControl": {
+    "source": "0a59578ae5db3af832486d07e9fcbc87279f1a52",
+    "tests": 27,
+    "passed": 5,
+    "failed": 22,
+    "currentPassed": 27,
+    "mediaGeometryBefore": [
+      "selection/removal overlap",
+      "thumbnail exceeds frame",
+      "card taller than horizontal scroll viewport"
+    ],
+    "mediaGeometryAfter": []
+  },
+  "liveSourceActions": {
+    "team-light": {
+      "states": 132,
+      "controlsReached": 1242,
+      "targets": 1242,
+      "failures": 0,
+      "styleIsolation": "selector boundaries; page/nested-component computed-color probe passed"
+    },
+    "team-dark": {
+      "states": 132,
+      "controlsReached": 1242,
+      "targets": 1242,
+      "failures": 0,
+      "styleIsolation": "selector boundaries; page/nested-component computed-color probe passed"
+    },
+    "private-light": {
+      "states": 132,
+      "controlsReached": 1242,
+      "targets": 1242,
+      "failures": 0,
+      "styleIsolation": "selector boundaries; page/nested-component computed-color probe passed"
+    },
+    "private-dark": {
+      "states": 132,
+      "controlsReached": 1242,
+      "targets": 1242,
+      "failures": 0,
+      "styleIsolation": "selector boundaries; page/nested-component computed-color probe passed"
+    }
+  },
+  "mediaJournalSourceActions": {
+    "team-light": {
+      "states": 108,
+      "controlsInspected": 5137,
+      "mediaGeometryFailures": 0,
+      "imageLoadFailures": 0,
+      "backgroundOrOtherUnreachableFlags": 1245,
+      "styleIsolation": "Page and nested-component computed-color probe passed"
+    },
+    "team-dark": {
+      "states": 108,
+      "controlsInspected": 5137,
+      "mediaGeometryFailures": 0,
+      "imageLoadFailures": 0,
+      "backgroundOrOtherUnreachableFlags": 1245,
+      "styleIsolation": "Page and nested-component computed-color probe passed"
+    },
+    "private-light": {
+      "states": 108,
+      "controlsInspected": 5137,
+      "mediaGeometryFailures": 0,
+      "imageLoadFailures": 0,
+      "backgroundOrOtherUnreachableFlags": 1245,
+      "styleIsolation": "Page and nested-component computed-color probe passed"
+    },
+    "private-dark": {
+      "states": 108,
+      "controlsInspected": 5137,
+      "mediaGeometryFailures": 0,
+      "imageLoadFailures": 0,
+      "backgroundOrOtherUnreachableFlags": 1245,
+      "styleIsolation": "Page and nested-component computed-color probe passed"
+    }
+  },
+  "sourceWindows": {
+    "light": {
+      "states": 910,
+      "changedRouteRechecked": 910,
+      "allRoutesStyleIsolationRechecked": true,
+      "smallTargetFlags": 137,
+      "smallTargetClasses": [
+        "sheet-grab",
+        "sheet-grab preview-grab"
+      ],
+      "initialOverlapFlags": 0,
+      "horizontalTextClippingFlags": 0,
+      "fidelityFlags": 0,
+      "imageLoadFailures": 0,
+      "mediaGeometryFailures": 0,
+      "controlsInspected": 38966,
+      "backgroundOrOtherUnreachableFlags": 22365,
+      "note": "Short drag-handle targets remain flagged. Per-control hit-test flags also include intentionally covered/background controls and tiny windows; they are not silently converted into passes."
+    },
+    "dark": {
+      "states": 910,
+      "changedRouteRechecked": 910,
+      "allRoutesStyleIsolationRechecked": true,
+      "smallTargetFlags": 137,
+      "smallTargetClasses": [
+        "sheet-grab",
+        "sheet-grab preview-grab"
+      ],
+      "initialOverlapFlags": 0,
+      "horizontalTextClippingFlags": 0,
+      "fidelityFlags": 0,
+      "imageLoadFailures": 0,
+      "mediaGeometryFailures": 0,
+      "controlsInspected": 38966,
+      "backgroundOrOtherUnreachableFlags": 22365,
+      "note": "Short drag-handle targets remain flagged. Per-control hit-test flags also include intentionally covered/background controls and tiny windows; they are not silently converted into passes."
+    }
+  },
+  "compatibility": {
+    "targetBrandFamilies": 16,
+    "launchYears": "2022–2026 through 2026-12-10",
+    "controlledWindowProfiles": 14,
+    "nativeDevicesExercised": 0,
+    "physicalModelInventoryExhaustive": false,
+    "Pura70ProPlusWindowMeasured": false
+  },
+  "photo": {
+    "realLocalCpuHttpAndCompiledParser": 17,
+    "naturalBirdImages": 4,
+    "syntheticOrExifVariants": 12,
+    "syntheticBlankControls": 1,
+    "foregroundMatchesAtIoU0_30": 16,
+    "foregroundInstances": 16,
+    "blankDetections": 0,
+    "speciesBackend": "disabled",
+    "generalAccuracyClaim": false,
+    "detectorWeightSha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+  },
+  "audio": {
+    "realLocalCpuHttpAndCompiledParser": 42,
+    "originalBirdRecordings": 5,
+    "birdInputs": 30,
+    "correctTopCandidate": 23,
+    "wrongTopCandidate": 1,
+    "unknownBirdInputs": 6,
+    "negativeInputs": 12,
+    "negativeCandidates": 0,
+    "formats": [
+      "MP3",
+      "WAV",
+      "AAC",
+      "M4A"
+    ],
+    "noise": "Synthetic pink noise; wrong cuckoo→Flammulated Owl case at -20.4059 dB SNR and BirdNET score 0.835222. This is an extreme synthetic stress case, not a field error-rate estimate.",
+    "modelSha256": "55f3e4055b1a13bfa9a2452731d0d34f6a02d6b775a334362665892794165e4c",
+    "labelsSha256": "b50b77b7c3dfe40cd637e8cccdca0173a0a4ddee8867b830ff3c1a566f477f16",
+    "generalAccuracyClaim": false
+  },
+  "video": {
+    "scope": "Real MP4 fully decoded by FFmpeg. Production media validator/Page via ffprobe-backed getVideoInfo; no native phone/player claim.",
+    "codec": "h264",
+    "width": 854,
+    "height": 480,
+    "duration": 5.833333,
+    "bytes": 1382915,
+    "sha256": "64d6325054bf1fbafde2871d572415b52f1a5f6239fc5669bbff2f3f434e4587",
+    "preserved": true,
+    "privateReview": true,
+    "videoIdentificationImplemented": false
+  },
+  "journalHttp": {
+    "contextCases": 8,
+    "goalsCases": 12,
+    "accounts": 2,
+    "externalProviders": false,
+    "sourceController": true,
+    "loopbackHttp": true
+  },
+  "finderHttp": {
+    "clientRequests": 8,
+    "capabilityGETs": 16,
+    "accounts": 2,
+    "failed": 0,
+    "externalProviders": false
+  },
+  "retainedMotionEvidence": {
+    "version": "0.4.100",
+    "realCpuHttpWebSocketFrames": 222,
+    "notRerunOrCountedAsNew04101": true,
+    "open": "R1026"
+  },
+  "hostedReadOnly": {
+    "authenticated": false,
+    "readOnly": true,
+    "rows": [
+      {
+        "route": "/readyz",
+        "status": 503,
+        "body": "upstream connect error or disconnect/reset before headers. reset reason: connection timeout"
+      },
+      {
+        "route": "/api/v1/vision/analyses",
+        "status": 405,
+        "body": "{\"detail\":\"Method Not Allowed\"}"
+      },
+      {
+        "route": "/api/v1/audio/readyz",
+        "status": 404,
+        "body": ""
+      },
+      {
+        "route": "/api/v1/journal/capabilities",
+        "status": 503,
+        "body": "upstream connect error or disconnect/reset before headers. reset reason: connection timeout"
+      }
+    ]
+  },
+  "sourceFileSha256": {
+    "team/miniprogram/pages/identify/index.ts": "a855764b9fb673b77344096cea1d01e0c71f2459174a7e53e89767d60c35b18e",
+    "team/miniprogram/pages/identify/index.wxml": "872f649781fdc7d98ea25a21935932815c589cd3497263ddaa86a7bf64d1f818",
+    "team/miniprogram/pages/identify/index.wxss": "b42ec221a8459ee4c905eda610716f083d5e349b12862f2e30dbc569b1d915d0",
+    "team/miniprogram/services/audio-network.ts": "8352d9f780157c3290491e0fa29cbdb5312ce4d1e33c080306bcd17914eb2e18",
+    "team/miniprogram/services/media-import.ts": "f8679ec95c653a10f8126fbfd096c603f3a2557ce8b9295fd145261bbbcea92b",
+    "team/miniprogram/services/recognition.ts": "0c6bce892b439fa9c99da9bc87de691c677445c96321ab4bb8f6cf1948f8e6c5",
+    "team/miniprogram/services/vision-network.ts": "4cafd1041a73a421d92f077dc2508a1266cac4e223b1445c429882f238e06917",
+    "team/miniprogram/journal/editor/index.wxss": "ab1bebc52be8fd77dac17d6c115e8412e24389ac60489c96c9db5f7348f4de6b",
+    "team/scripts/review-phone-layouts.mjs": "f019dc845e72d7e8a7ae219abf1c7ee0bd3d2e7370f6d2134ecfdee5e2eb2309",
+    "team/scripts/review-round-04101.mjs": "102371d2db3258817c5cda7c90ce73fe7cc5c0646736b0a0992ac7fd4236f92b",
+    "team/scripts/replay-media-journal-04101.cjs": "f6f22964b86e09e4877ee6e98120e865bbcd748869796da33d8bf8710b3af31e",
+    "team/miniprogram/services/transcription-network.ts": "b87e87ed90b7db2fe7e379cafb05c09fcf0696cb1937e9166dc3b533277054c4",
+    "team/scripts/projection-style-scope.mjs": "b390e696556a6a703a8dad64a855852d40a03974c779de388a560040e9dc0297",
+    "team/scripts/review-identification-0499.cjs": "81c62636e4de3db3c46622e7e4adde74c1d931e4cd3d05f607651cc719cc2539",
+    "team/tests/transcription-timeouts-04101.test.cjs": "1f0a47403ac0de8143757aa33ec1f5bd792bfdde7a97605c905b54e41b567940"
+  },
+  "scopeCompleted": [
+    "R1027",
+    "R1028",
+    "R1029",
+    "R1030",
+    "R1031 (source matrix only)",
+    "R1032 (local diagnostic evidence only)",
+    "R1033 (controlled AI evidence only)",
+    "R1036",
+    "R1038",
+    "R1039 (render-harness correction and complete rerun)",
+    "R1040 (bounded speech transcription and session ownership)"
+  ],
+  "remaining": [
+    "R1026 tracking identity/detector/association gaps",
+    "R1034 noisy-audio species error and field accuracy",
+    "R1035 hosted routes and exact deployed rollback SHA/model/weights",
+    "R1037 imported-video identification is not implemented",
+    "R978 native acceptance",
+    "R979 actual DevTools compiled/upload package analysis",
+    "R1011 tiny cover windows and original48/all R histories"
+  ],
+  "nextTrackingId": "R1041",
+  "nativeAccepted": false,
+  "hostedQwenQualityAccepted": false,
+  "experienceUploaded": false,
+  "agentDeployedBackend": false,
+  "agentMergedUpstream": false,
+  "deadlines": {
+    "developmentReady": "2026-12-11",
+    "competitionSubmission": "2026-12-13",
+    "timezone": "Asia/Shanghai",
+    "cutoffHours": "unknown"
+  },
+  "renderHarness": {
+    "issue": "R1039",
+    "oldScopeSyntax": "WebKit 26 parsed @scope but did not apply its declarations",
+    "correction": "Selector boundaries emulate page/custom-component style isolation, with nested-component computed-color probes before every visual browser run",
+    "allCurrentVisualEvidenceRegenerated": true,
+    "supersededRunsCountedAsPasses": false,
+    "nativeEmulation": false
+  },
+  "aiCoverageInventory": "AI-COVERAGE-0.4.101.md"
+}

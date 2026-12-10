@@ -3,33 +3,33 @@
   "captures": [
     {
       "path": "dark-identifyTarget.webp",
-      "bytes": 210600,
-      "sha256": "f8d8dd34f4f14f6568adb107f25ce2e1a9286027412fc49f1fd55c1c1c51fb95"
+      "bytes": 37182,
+      "sha256": "8e14ebfbfa785df0f6a5ef811fe6ff0913d9e1095bff93720a0e438ed6c2000e"
     },
     {
       "path": "light-editorCaption.webp",
-      "bytes": 28310,
-      "sha256": "5ff2fdb8f62c0f33ebf1d007443f72dbe5ae34ec5dae4943166d15de84bc1853"
+      "bytes": 18676,
+      "sha256": "c6e875edba1defb055d18dcc2b069912b05a74281e4ca34f742488791a0afe6b"
     },
     {
       "path": "light-identifyTarget.webp",
-      "bytes": 218442,
-      "sha256": "1bbe36aa7cb95cba22d2401426b5f597e7387e6ef72a1c8fffe75317e267520f"
+      "bytes": 37042,
+      "sha256": "c413167a6132b16a68266fbce3ee9d5b9ba1869e678edb2945495183a1d486fd"
     },
     {
       "path": "light-identifyZoomOpen.webp",
-      "bytes": 233560,
-      "sha256": "16d125fa8932dd185b7432e99465441e6aa90aed688c40aa37a064962255356d"
+      "bytes": 39820,
+      "sha256": "1fd5c742f00f0154166ba48d67e31fbbd2a28f260c419989966c98b0970a3cbb"
     },
     {
       "path": "light-journalReader.webp",
-      "bytes": 36238,
-      "sha256": "b0562f4d9fc53e853c6177f1adc651aff23897e4c337052106d70a97b54ba707"
+      "bytes": 14842,
+      "sha256": "48fce86911cda5f3f1b6aa598d517b71ed57d83ed61417e77f0d6ab46054a519"
     },
     {
       "path": "light-journalSetup.webp",
-      "bytes": 31242,
-      "sha256": "22f024af62bbdec6773b2ebc5b9c262f0394f4a686a6ce354feb84b879aa29d0"
+      "bytes": 14864,
+      "sha256": "f2df9739d62df221e118eb7409d248e726997dc4f9e78d82ad10c4e3210de167"
     }
   ],
   "initialFailureRetained": true,

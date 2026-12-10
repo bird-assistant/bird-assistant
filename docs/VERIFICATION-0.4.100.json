@@ -1,0 +1,377 @@
+{
+  "version": "0.4.100",
+  "recordedAt": "2026-12-10T15:21:10.854899+08:00",
+  "timezone": "Asia/Shanghai",
+  "sourceParents": {
+    "team": "b315538b3772052760f307dfd704c88d608273fa",
+    "upstream": "6d12a1fc8d7412d83a28c5a0c0fa5207628c933c"
+  },
+  "clientTests": {
+    "private": 1854,
+    "team": 1857,
+    "failed": 0,
+    "skipped": 0,
+    "newTestsPerVariant": 9
+  },
+  "backend": {
+    "passed": 1041,
+    "skipped": 3,
+    "coveragePercent": 90.63,
+    "ultralytics": "8.4.0",
+    "torch": "2.15.0+cpu",
+    "python": "3.12.16",
+    "warning": "Torch sparse-cache validation UserWarning; not a deprecation"
+  },
+  "negativeControls": {
+    "client": {
+      "tests": 9,
+      "passed": 4,
+      "failed": 5,
+      "source": "b315538b3772052760f307dfd704c88d608273fa"
+    },
+    "backend": {
+      "tests": 3,
+      "passed": 1,
+      "failed": 2,
+      "source": "b315538b3772052760f307dfd704c88d608273fa"
+    }
+  },
+  "templates": {
+    "private": {
+      "WCC": 81,
+      "WCSC": 93
+    },
+    "team": {
+      "WCC": 73,
+      "WCSC": 85
+    }
+  },
+  "motion": {
+    "clientEncodes": 222,
+    "realCpuHttpWebSocketFrames": 222,
+    "naturalFrames": 162,
+    "syntheticFrames": 60,
+    "foregroundBoxIoUGate": 0.3,
+    "naturalForegroundInstances": 162,
+    "rawDetectionMatched": 160,
+    "retainedCurrentBoxMatched": 144,
+    "currentBoxMatched": 158,
+    "retainedForegroundIdChanges": 3,
+    "currentForegroundIdChanges": 15,
+    "species": "disabled",
+    "weightsSha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "summary": {
+      "blackswan": {
+        "foregroundObjects": 30,
+        "rawLowMatched": 30,
+        "rawHighMatched": 30,
+        "beforeMatched": 30,
+        "afterMatched": 30,
+        "beforeLost": 0,
+        "afterLost": 0,
+        "beforeIdChanges": 0,
+        "afterIdChanges": 0
+      },
+      "synthetic": {
+        "foregroundObjects": 56,
+        "rawLowMatched": 49,
+        "rawHighMatched": 46,
+        "beforeMatched": 47,
+        "afterMatched": 47,
+        "beforeLost": 18,
+        "afterLost": 18,
+        "beforeIdChanges": 0,
+        "afterIdChanges": 0
+      },
+      "flamingo": {
+        "foregroundObjects": 46,
+        "rawLowMatched": 46,
+        "rawHighMatched": 46,
+        "beforeMatched": 46,
+        "afterMatched": 46,
+        "beforeLost": 86,
+        "afterLost": 86,
+        "beforeIdChanges": 0,
+        "afterIdChanges": 0
+      },
+      "mallard-water": {
+        "foregroundObjects": 46,
+        "rawLowMatched": 46,
+        "rawHighMatched": 46,
+        "beforeMatched": 43,
+        "afterMatched": 45,
+        "beforeLost": 6,
+        "afterLost": 6,
+        "beforeIdChanges": 1,
+        "afterIdChanges": 2
+      },
+      "mallard-fly": {
+        "foregroundObjects": 40,
+        "rawLowMatched": 38,
+        "rawHighMatched": 37,
+        "beforeMatched": 25,
+        "afterMatched": 37,
+        "beforeLost": 24,
+        "afterLost": 24,
+        "beforeIdChanges": 2,
+        "afterIdChanges": 13
+      }
+    },
+    "encoderPairs": {
+      "pairs": 222,
+      "equal": true,
+      "finalSourceSha256": "c7029be23d3a6424ec7e5d530cb6666010a0b119b23d0c234e47d02041a08785",
+      "version": "0.4.100"
+    },
+    "scope": "DAVIS foreground masks are not exhaustive labels for background birds; natural frame stride 5/12, original timestamps unknown. Dimming, quarter-size inset and two missing frames are synthetic controls. No official DAVIS score or general accuracy claim."
+  },
+  "readOnlyHostedProbe": {
+    "recordedAt": "2026-12-10T07:02:48.732243+00:00",
+    "readOnly": true,
+    "rows": [
+      {
+        "route": "/healthz",
+        "error": "URLError: <urlopen error timed out>"
+      },
+      {
+        "route": "/readyz",
+        "status": 200,
+        "body": "{\"status\":\"ready\",\"models\":[{\"name\":\"yolo-bird-detector\",\"backend\":\"ultralytics-yolo\",\"device\":\"cuda:0\",\"ready\":true,\"details\":{}},{\"name\":\"bioclip-2-zero-shot\",\"backend\":\"open-clip\",\"device\":\"cuda:0\",\"ready\":true,\"details\":{}},{\"name\":\"inference-runtime\",\"backend\":\"session-manager\",\"device\":\"cuda:0\",\"ready\":true,\"details\":{\"last_error\":null}}]}"
+      }
+    ]
+  },
+  "patchChecks": [
+    {
+      "patch": "0.4.100-current-detections.patch",
+      "applyCheck": true,
+      "resultByteEqual": true,
+      "productionApplied": false
+    },
+    {
+      "patch": "0.4.100-iou-and-current-detections.patch",
+      "applyCheck": true,
+      "resultByteEqual": true,
+      "productionApplied": false
+    }
+  ],
+  "original48AndAllTrackingRetained": true,
+  "nextTrackingId": "R1027",
+  "openFinding": "R1026",
+  "nativeAccepted": false,
+  "hostedFunctionalAcceptance": false,
+  "experienceUploaded": false,
+  "localTestRequested": false,
+  "deployedByAgent": false,
+  "deadlines": {
+    "developmentReady": "2026-12-11",
+    "competitionSubmission": "2026-12-13",
+    "timezone": "Asia/Shanghai",
+    "cutoffHours": "unknown"
+  },
+  "interaction": {
+    "states": 432,
+    "controlsReached": 4056,
+    "runs": {
+      "team-light": {
+        "states": 108,
+        "profiles": 6,
+        "controlsReached": 1014,
+        "targets": 1014,
+        "failures": [],
+        "browserVersion": "26.0"
+      },
+      "team-dark": {
+        "states": 108,
+        "profiles": 6,
+        "controlsReached": 1014,
+        "targets": 1014,
+        "failures": [],
+        "browserVersion": "26.0"
+      },
+      "private-light": {
+        "states": 108,
+        "profiles": 6,
+        "controlsReached": 1014,
+        "targets": 1014,
+        "failures": [],
+        "browserVersion": "26.0"
+      },
+      "private-dark": {
+        "states": 108,
+        "profiles": 6,
+        "controlsReached": 1014,
+        "targets": 1014,
+        "failures": [],
+        "browserVersion": "26.0"
+      }
+    },
+    "assetAudit": "Exact source file assets embedded; every img must decode; no missing images in final runs",
+    "scope": "Compiled Page actions and WXML/WXSS with controlled native/query bridges; not native touch/camera acceptance",
+    "supersededLocalRuns": [
+      "Local-file image URLs blocked by WebKit; replaced with source embedding and strict load audit",
+      "One overloaded parallel browser crash; final four runs completed successfully"
+    ]
+  },
+  "preservedUpstreamAudioCompression": [
+    {
+      "path": "miniprogram/miniprogram/field/services/guide-audio-catalog.ts",
+      "sha": "38508fee668b1531e723cf7df2c222b93575cb91"
+    },
+    {
+      "path": "miniprogram/scripts/build-guide-audio.mjs",
+      "sha": "c1b654ead06d53d4ab3d7987600c175bb3faed9f"
+    },
+    {
+      "path": "miniprogram/scripts/guide-audio-format.mjs",
+      "sha": "f8667c3fb1a02d869c7013e7bd9187e00b1a94ba"
+    },
+    {
+      "path": "miniprogram/scripts/release-preflight.mjs",
+      "sha": "2f5e3e382ed8e45887e054b122a2cb5b0858b5ce"
+    },
+    {
+      "path": "miniprogram/tests/guide-audio.test.cjs",
+      "sha": "d977cd0e10a184b6e305078a3885f938b3324f05"
+    },
+    {
+      "path": "miniprogram/tests/release-preflight.test.cjs",
+      "sha": "f7b9ab5111c018db03175f6b77ad4b3f0e167875"
+    }
+  ],
+  "rawSourcePackages": {
+    "private": [
+      {
+        "name": "main",
+        "sourceBytes": 2074197,
+        "files": 381
+      },
+      {
+        "name": "field",
+        "sourceBytes": 2024900,
+        "files": 133
+      },
+      {
+        "name": "typography",
+        "sourceBytes": 1705826,
+        "files": 23
+      },
+      {
+        "name": "typography-hand",
+        "sourceBytes": 1767061,
+        "files": 15
+      },
+      {
+        "name": "typography-brush",
+        "sourceBytes": 1950977,
+        "files": 15
+      },
+      {
+        "name": "journal",
+        "sourceBytes": 947953,
+        "files": 138
+      },
+      {
+        "name": "paper-art-a",
+        "sourceBytes": 1233977,
+        "files": 14
+      },
+      {
+        "name": "paper-art-b",
+        "sourceBytes": 1534258,
+        "files": 17
+      },
+      {
+        "name": "paper-art-c",
+        "sourceBytes": 1229046,
+        "files": 14
+      },
+      {
+        "name": "typography-running",
+        "sourceBytes": 1413952,
+        "files": 15
+      },
+      {
+        "name": "typography-cursive",
+        "sourceBytes": 1443166,
+        "files": 15
+      },
+      {
+        "name": "calendar-art",
+        "sourceBytes": 762681,
+        "files": 12
+      },
+      {
+        "name": "travel",
+        "sourceBytes": 356281,
+        "files": 11
+      },
+      {
+        "name": "encounter",
+        "sourceBytes": 128194,
+        "files": 13
+      },
+      {
+        "name": "personal",
+        "sourceBytes": 124827,
+        "files": 8
+      },
+      {
+        "name": "portable",
+        "sourceBytes": 63653,
+        "files": 9
+      },
+      {
+        "name": "maintenance",
+        "sourceBytes": 37777,
+        "files": 5
+      }
+    ],
+    "team": [
+      {
+        "name": "main",
+        "sourceBytes": 2084862,
+        "files": 383
+      },
+      {
+        "name": "field",
+        "sourceBytes": 1970802,
+        "files": 133
+      },
+      {
+        "name": "journal",
+        "sourceBytes": 947011,
+        "files": 138
+      },
+      {
+        "name": "calendar-art",
+        "sourceBytes": 762681,
+        "files": 12
+      },
+      {
+        "name": "travel",
+        "sourceBytes": 356281,
+        "files": 11
+      },
+      {
+        "name": "encounter",
+        "sourceBytes": 128194,
+        "files": 13
+      },
+      {
+        "name": "personal",
+        "sourceBytes": 124827,
+        "files": 8
+      },
+      {
+        "name": "portable",
+        "sourceBytes": 63653,
+        "files": 9
+      },
+      {
+        "name": "maintenance",
+        "sourceBytes": 37777,
+        "files": 5
+      }
+    ]
+  }
+}

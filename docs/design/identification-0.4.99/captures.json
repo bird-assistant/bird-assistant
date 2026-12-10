@@ -1,0 +1,48 @@
+{
+  "version": "0.4.99",
+  "scope": "Actual-source WebKit 26.5 projection with controlled Page actions; candidate labels are fixtures, not model output",
+  "captures": [
+    {
+      "file": "light-expanded.webp",
+      "sourceRun": "private-light",
+      "profile": "phone-notch",
+      "stage": "01-open",
+      "sha256": "014e7037fb601331ecaf518afe58b8ec0f3cba5a0bfcb076379ae57621542f66"
+    },
+    {
+      "file": "light-details.webp",
+      "sourceRun": "private-light",
+      "profile": "phone-notch",
+      "stage": "02-details",
+      "sha256": "f8e9042418bb0ed438fb6a026785adc1ac0509978c875a87acc5c6bf5b19fe4d"
+    },
+    {
+      "file": "light-long-targets.webp",
+      "sourceRun": "private-light",
+      "profile": "phone-notch",
+      "stage": "03-more-targets",
+      "sha256": "43f3dcff1b9d53e3ca4f61bb80e7feaad01191d010047bf50868a9dcefc190fb"
+    },
+    {
+      "file": "dark-details.webp",
+      "sourceRun": "private-dark",
+      "profile": "phone-notch",
+      "stage": "02-details",
+      "sha256": "d361746b70c259d8977773a909c854aeb2dfb1c921e31e455f9fb7652d04fdfc"
+    },
+    {
+      "file": "dark-long-targets.webp",
+      "sourceRun": "private-dark",
+      "profile": "phone-notch",
+      "stage": "03-more-targets",
+      "sha256": "402167800dc5755cdcf734a9d9381d5b17b175bce6a8b06b61bca4d7ae8219ed"
+    },
+    {
+      "file": "light-landscape-help.webp",
+      "sourceRun": "private-light",
+      "profile": "phone-landscape",
+      "stage": "07-help-open",
+      "sha256": "89d8964ee688e565a43573e9bcb2dee7dcce3e49a1e9dec19913f39e4bc377b7"
+    }
+  ]
+}

@@ -196,4 +196,4 @@ jobs:
           print(f"CPU compatibility passed: torch={torch.__version__}, torchvision={torchvision.__version__}")
           PY
       - name: Test local OpenCLIP checkpoint, species, and tracking
-        run: pytest -o addopts=-q tests/test_models.py tests/test_species.py tests/test_tracking.py -rs
+        run: pytest -o addopts=-q tests/test_models.py tests/test_species.py tests/test_tracking.py tests/test_tracking_current_detections.py -rs

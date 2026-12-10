@@ -1,0 +1,15 @@
+--- a/backend/src/bird_vision/tracking.py
++++ b/backend/src/bird_vision/tracking.py
+@@ -280,7 +280,11 @@
+             new_track_thresh=high_confidence,
+             track_buffer=max(0, track_buffer),
+             match_thresh=max(0.0, min(1.0, 1.0 - iou_threshold)),
+-            fuse_score=True,
++            # match_thresh is derived from the configured geometric IoU gate.
++            # Score fusion would require IoU * confidence >= that gate, so a
++            # valid .26 detection could never match even its identical box.
++            # Confidence still controls the high/low/new-track stages above.
++            fuse_score=False,
+         )
+         # Ultralytics versions through 8.4 use one process-global ID counter
+         # and reset it in every BYTETracker constructor. Preserve a process

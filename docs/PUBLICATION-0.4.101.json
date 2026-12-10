@@ -1,0 +1,141 @@
+{
+  "version": "0.4.101",
+  "recordedAt": "2026-12-10T17:56:10.031282+08:00",
+  "timezone": "Asia/Shanghai",
+  "status": "0.4.101源码已发布；团队PR #65开启，三项精确提交CI全部通过；真机／真实供应商／视频识别仍开放",
+  "source": {
+    "repository": "NoctisBaguette/bird-assistant",
+    "branch": "fix/client-delivery-0.4.101-20261210",
+    "sha": "d2a2ad7da41f45b0487cf051e134a5b1486d145d",
+    "tree": "67c459809a8d0f7744be385f055d5595e4c1660e",
+    "parent": "0a59578ae5db3af832486d07e9fcbc87279f1a52",
+    "treeProof": {
+      "key": "team",
+      "repo": "NoctisBaguette/bird-assistant",
+      "base": "70fe408aa6cffe5207a337665a21d41e22309778",
+      "tree": "67c459809a8d0f7744be385f055d5595e4c1660e",
+      "baseLeaves": 3369,
+      "newLeaves": 3428,
+      "scopedChanges": 78,
+      "untouchedLeavesVerified": 3350
+    }
+  },
+  "upstreamPR": {
+    "number": 65,
+    "url": "https://github.com/bird-assistant/bird-assistant/pull/65",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "headSHA": "d2a2ad7da41f45b0487cf051e134a5b1486d145d",
+    "baseSHA": "6d12a1fc8d7412d83a28c5a0c0fa5207628c933c"
+  },
+  "ci": {
+    "allJobsPassed": true,
+    "headSHA": "d2a2ad7da41f45b0487cf051e134a5b1486d145d",
+    "checkedAt": "2026-12-10T17:56:10.031282+08:00",
+    "jobs": [
+      {
+        "id": 149054800529,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success",
+        "runId": 48518508562
+      },
+      {
+        "id": 149054800888,
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success",
+        "runId": 48518508635
+      },
+      {
+        "id": 149054801567,
+        "name": "Real dependency compatibility (CPU only)",
+        "status": "completed",
+        "conclusion": "success",
+        "runId": 48518508635
+      }
+    ],
+    "workflowRuns": [
+      {
+        "id": 48518508562,
+        "name": "native-client-ci",
+        "conclusion": "success"
+      },
+      {
+        "id": 48518508635,
+        "name": "vision-backend-ci",
+        "conclusion": "success"
+      }
+    ],
+    "note": "These statuses belong to 0.4.101 head d2a2ad7; 0.4.100 CI is not reused"
+  },
+  "localChecks": {
+    "privateClientPassed": 1881,
+    "teamClientPassed": 1884,
+    "backendPassed": 1041,
+    "backendOptionalSkips": 3,
+    "backendCoveragePercent": 90.63,
+    "newFaultRegressions": 27,
+    "old04100Failures": 22,
+    "sourceWindows": 1820,
+    "captureActionStates": 528,
+    "importJournalActionStates": 432,
+    "realLocalPhotoInputs": 17,
+    "realLocalAudioInputs": 42,
+    "originalBirdRecordings": 5,
+    "controlledProviderJournalAndFinder": true
+  },
+  "boundaries": {
+    "nativeDevicesExercised": 0,
+    "targetBrandFamilies": 16,
+    "controlledWindowProfiles": 14,
+    "nativeAccepted": false,
+    "hostedQwenQualityAccepted": false,
+    "speciesClassifierForPhotoDiagnostic": "disabled",
+    "audioKnownSevereSyntheticNoiseError": true,
+    "importedVideoIdentificationImplemented": false,
+    "backendDeployedByAgent": false,
+    "upstreamMergedByAgent": false,
+    "weChatUploadByAgent": false
+  },
+  "upstreamAudioCompressionFiles": {
+    "referenceSHA": "6d12a1fc8d7412d83a28c5a0c0fa5207628c933c",
+    "byteIdentical": true,
+    "gitBlobSHA": {
+      "miniprogram/miniprogram/field/services/guide-audio-catalog.ts": "38508fee668b1531e723cf7df2c222b93575cb91",
+      "miniprogram/scripts/build-guide-audio.mjs": "c1b654ead06d53d4ab3d7987600c175bb3faed9f",
+      "miniprogram/scripts/guide-audio-format.mjs": "f8667c3fb1a02d869c7013e7bd9187e00b1a94ba",
+      "miniprogram/scripts/release-preflight.mjs": "2f5e3e382ed8e45887e054b122a2cb5b0858b5ce",
+      "miniprogram/tests/guide-audio.test.cjs": "d977cd0e10a184b6e305078a3885f938b3324f05",
+      "miniprogram/tests/release-preflight.test.cjs": "f7b9ab5111c018db03175f6b77ad4b3f0e167875"
+    }
+  },
+  "mainPolicy": {
+    "documentationOnly": true,
+    "allowed": [
+      "README.md",
+      "docs/**"
+    ],
+    "parentSHA": "f4effa5a089637191fa814593861e6ffeb2be01c",
+    "parentTree": "37af168ff5b54840ab53087ebccb16561053f249"
+  },
+  "report": "docs/client-delivery-0.4.101-20261210.md",
+  "verification": "docs/VERIFICATION-0.4.101.json",
+  "open": [
+    "R1026",
+    "R1034",
+    "R1035",
+    "R1037",
+    "R978",
+    "R979",
+    "R1011"
+  ],
+  "nextTrackingId": "R1041",
+  "deadlines": {
+    "developmentReady": "2026-12-11",
+    "competitionSubmission": "2026-12-13",
+    "timezone": "Asia/Shanghai",
+    "cutoffHours": "unknown"
+  }
+}

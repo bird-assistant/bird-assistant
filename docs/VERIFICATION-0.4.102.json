@@ -1,0 +1,370 @@
+{
+  "version": "0.4.102",
+  "recordedAt": "2026-12-10T20:23:39.448307+08:00",
+  "timezone": "Asia/Shanghai",
+  "scope": "Source projections and actual Page/controller actions; local real models explicitly distinguished from controlled providers; no native acceptance",
+  "clients": {
+    "private": {
+      "passed": 1896,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "wcc": 81,
+      "wcsc": 93
+    },
+    "team": {
+      "passed": 1899,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "wcc": 73,
+      "wcsc": 85
+    }
+  },
+  "newRegressions": {
+    "currentPassed": 15,
+    "retained04101Passed": 3,
+    "retained04101Failed": 12,
+    "retained04101Cancelled": 0,
+    "method": "Identical new tests; old five runtime modules restored in isolated compiled tree"
+  },
+  "backend": {
+    "passed": 1041,
+    "optionalSkips": 3,
+    "coveragePercent": 90.63,
+    "warnings": 1,
+    "warning": "Torch sparse-cache UserWarning",
+    "ruffFormatFiles": 199
+  },
+  "visual": {
+    "newTargetedObservations": 336,
+    "states": 12,
+    "profiles": 14,
+    "themes": 2,
+    "engine": "WebKit 26.0",
+    "exactScrollRestored": true,
+    "perTheme": {
+      "light": {
+        "observations": 168,
+        "errors": 0,
+        "imagesFailed": 0,
+        "mediaGeometryFailures": 0,
+        "scrollRestoreFailures": 0,
+        "initialFlags": {
+          "small": 28,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0
+        }
+      },
+      "dark": {
+        "observations": 168,
+        "errors": 0,
+        "imagesFailed": 0,
+        "mediaGeometryFailures": 0,
+        "scrollRestoreFailures": 0,
+        "initialFlags": {
+          "small": 28,
+          "clipped": 0,
+          "overlap": 0,
+          "icons": 0,
+          "missing": 0,
+          "fidelity": 0
+        }
+      }
+    },
+    "actionStates": 448,
+    "stages": 28,
+    "actionProfiles": 4,
+    "variants": 2,
+    "actionCounts": {
+      "team-light": 112,
+      "team-dark": 112,
+      "private-light": 112,
+      "private-dark": 112
+    },
+    "retained04101NotRecounted": true,
+    "backgroundCoveredFlagsRetained": true
+  },
+  "audio": {
+    "newRecordings": 9,
+    "focalSpecies": 6,
+    "httpParserSuccess": 9,
+    "expectedTop": 6,
+    "unknown": 3,
+    "wrongTop": 0,
+    "normalization": false,
+    "maxSeconds": 12,
+    "format": "mono 48k PCM WAV",
+    "sourceLabelledNotExhaustivelyAnnotated": true,
+    "independentSessionsNotEstablished": true,
+    "thresholdTuned": false,
+    "rows": [
+      {
+        "id": "F01_1",
+        "focalSpecies": "Passer montanus",
+        "httpStatus": 200,
+        "state": "unknown",
+        "topScientific": null,
+        "topScore": null
+      },
+      {
+        "id": "F01_2",
+        "focalSpecies": "Passer montanus",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Passer montanus",
+        "topScore": 0.782334
+      },
+      {
+        "id": "F04_1",
+        "focalSpecies": "Pycnonotus sinensis",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Pycnonotus sinensis",
+        "topScore": 0.568969
+      },
+      {
+        "id": "F04_2",
+        "focalSpecies": "Pycnonotus sinensis",
+        "httpStatus": 200,
+        "state": "unknown",
+        "topScientific": null,
+        "topScore": null
+      },
+      {
+        "id": "F10_1",
+        "focalSpecies": "Copsychus saularis",
+        "httpStatus": 200,
+        "state": "unknown",
+        "topScientific": null,
+        "topScore": null
+      },
+      {
+        "id": "F11_1",
+        "focalSpecies": "Egretta garzetta",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Egretta garzetta",
+        "topScore": 0.790333
+      },
+      {
+        "id": "F12_1",
+        "focalSpecies": "Anas platyrhynchos",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Anas platyrhynchos",
+        "topScore": 0.993435
+      },
+      {
+        "id": "F12_2",
+        "focalSpecies": "Anas platyrhynchos",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Anas platyrhynchos",
+        "topScore": 0.924376
+      },
+      {
+        "id": "F15_1",
+        "focalSpecies": "Alcedo atthis",
+        "httpStatus": 200,
+        "state": "candidate",
+        "topScientific": "Alcedo atthis",
+        "topScore": 0.972102
+      }
+    ],
+    "retainedSevereWindErrorOpen": "R1034"
+  },
+  "proxy": {
+    "realLocalNginx": "1.30.9",
+    "before": {
+      "scope": "Real local Nginx with controlled audio upstream; no hosted/model acceptance",
+      "templateSha256": "1c27dcb1bbfda2040f0f852076f1488c9cf3282549f1cd3c5a94feda276bf381",
+      "rows": [
+        {
+          "upstreamReady": true,
+          "status": 404,
+          "body": null
+        },
+        {
+          "upstreamReady": false,
+          "status": 404,
+          "body": null
+        }
+      ],
+      "upstreamPaths": [],
+      "passed": false
+    },
+    "after": {
+      "scope": "Real local Nginx with controlled audio upstream; no hosted/model acceptance",
+      "templateSha256": "645b4aeb51352b7a9bc1ad2e3ff91a4d9c996849d4f4270d6eeeff6a54c12964",
+      "rows": [
+        {
+          "upstreamReady": true,
+          "status": 200,
+          "body": {
+            "status": "ready",
+            "models": [
+              {
+                "name": "controlled-audio",
+                "ready": true
+              }
+            ]
+          }
+        },
+        {
+          "upstreamReady": false,
+          "status": 503,
+          "body": {
+            "status": "not_ready",
+            "models": [
+              {
+                "name": "controlled-audio",
+                "ready": false
+              }
+            ]
+          }
+        }
+      ],
+      "upstreamPaths": [
+        "/readyz",
+        "/readyz"
+      ],
+      "passed": true
+    },
+    "deployed": false
+  },
+  "hostedReadOnly": {
+    "recordedAt": "2026-12-10T19:40:56.176823+08:00",
+    "readOnly": true,
+    "authenticated": false,
+    "rows": [
+      {
+        "route": "/api/v1/vision/readyz",
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "status": "ready",
+          "models": [
+            {
+              "name": "yolo-bird-detector",
+              "backend": "ultralytics-yolo",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {}
+            },
+            {
+              "name": "bioclip-2-zero-shot",
+              "backend": "open-clip",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {}
+            },
+            {
+              "name": "inference-runtime",
+              "backend": "session-manager",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {
+                "last_error": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "route": "/readyz",
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "status": "ready",
+          "models": [
+            {
+              "name": "yolo-bird-detector",
+              "backend": "ultralytics-yolo",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {}
+            },
+            {
+              "name": "bioclip-2-zero-shot",
+              "backend": "open-clip",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {}
+            },
+            {
+              "name": "inference-runtime",
+              "backend": "session-manager",
+              "device": "cuda:0",
+              "ready": true,
+              "details": {
+                "last_error": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "route": "/healthz",
+        "status": 404,
+        "contentType": "",
+        "body": ""
+      },
+      {
+        "route": "/api/v1/audio/readyz",
+        "status": 404,
+        "contentType": "",
+        "body": ""
+      },
+      {
+        "route": "/api/v1/journal/capabilities",
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": {
+            "code": "AUTH_REQUIRED",
+            "message": "missing API credential",
+            "request_id": "90530851-217b-4005-befe-dd4ebfe8ba12",
+            "details": null
+          }
+        }
+      },
+      {
+        "route": "/openapi.json",
+        "status": 404,
+        "contentType": "",
+        "body": ""
+      }
+    ]
+  },
+  "device": {
+    "physicalDevicesExercised": 0,
+    "targetBrandFamilies": 16,
+    "controlledLogicalProfiles": 14,
+    "nativeAccepted": false,
+    "cohort": "testing/phone-2022-2026-cohort.json"
+  },
+  "open": [
+    "R1026",
+    "R1034",
+    "R1035",
+    "R1037",
+    "R978",
+    "R979",
+    "R1011"
+  ],
+  "nextTrackingId": "R1048",
+  "boundaries": {
+    "hostedQwenQualityAccepted": false,
+    "realASRAccepted": false,
+    "newPhotoSpeciesQualityRun": false,
+    "importedVideoIdentificationImplemented": false,
+    "backendDeployed": false,
+    "upstreamMerged": false,
+    "weChatUpload": false
+  },
+  "publication": "Live MAIN docs/PUBLICATION-0.4.102.json records exact source heads/PR/CI after source publication; do not reuse .101 CI"
+}

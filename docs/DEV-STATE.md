@@ -1,3 +1,7 @@
+# bird-assistant — 0.4.102 视觉与AI会话核验
+
+候选／未知标题、登录与旧401归属、随手问取消／超时及音频就绪模板已修复并核验。[交付与画面判断](client-delivery-0.4.102-20261210.md) · [图集／MP4](design/review-0.4.102/README.md) · [下一步](next-steps-0.4.102.md) · [实时发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.102.json)。客户端1,896／1,899、后端1,041通过；新增336窗口观察／448动作状态／9真实本地录音。真实供应商、真机与视频识别继续开放；保留队友回滚，未合并／部署／Upload。下方保留历史。
+
 # 0.4.101 全流程源码核验检查点
 
 [本轮修复／测试及边界](client-delivery-0.4.101-20261210.md) · [图集／MP4](design/review-0.4.101/README.md) · [下一步](next-steps-0.4.101.md) · [精确发布回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.101.json)。源码测试与本地真实模型证据完成；真机、真实Qwen、视频识别及有效后端部署核对仍开放。保留队友工作回滚与全部原队列；未自动合并、部署或Upload。

@@ -25,7 +25,7 @@ function page(route,profile){
  const index=[];
  for(const profile of profiles){const frames=[];const snapshot=(name,route,p,extra={})=>{frames.push({name,path:route,data:structuredClone(p.data),tab:false,...extra});};
   const identify='pages/identify/index',p=page(identify,profile);p.import();snapshot('import-empty',identify,p);
-  const photo1=p.addEvidence(image,'photo','album',false,{name:'湖边的原始照片_'.repeat(10)+'.jpg'});p.addEvidence(image,'photo','album',false,{name:'另一张照片.jpg'});const sound=p.addEvidence(models?.audio.path||'recording.mp3','audio','album',false,{name:models?'BirdNET诊断录音.m4a':'林间录音.mp3'});const video=p.addEvidence('clip.mp4','video','album',false,{name:'短视频.mp4',duration:4});snapshot('mixed-materials',identify,p);
+  const photo1=p.addEvidence(image,'photo','album',false,{name:'湖边的原始照片_'.repeat(10)+'.jpg'});p.addEvidence(image,'photo','album',false,{name:'另一张照片.jpg'});const sound=p.addEvidence(models?.audio.path||'recording.mp3','audio','album',false,{name:models?'BirdNET诊断录音'+path.extname(models.audio.path):'林间录音.mp3'});const video=p.addEvidence('clip.mp4','video','album',false,{name:'短视频.mp4',duration:4});snapshot('mixed-materials',identify,p);
   p.importMode(tap('both'));p.continueReview();p.activateEvidence(photo1.id);snapshot('review-awaiting',identify,p);
   p.updatePhotoResult(photo1,recognition.native('photo1','photo',[{...recognition.candidate(),name:'待核对的鸟类候选',speciesId:'controlled-ui-only',scientificName:'Controlled UI only'}]));p.projectCombined();snapshot('photo-candidates',identify,p);
   if(models){p.updatePhotoResult(photo1,models.photo.result);p.reviewImageLoaded({detail:{width:models.photo.raw.image.width,height:models.photo.raw.image.height}});snapshot('photo-real-cpu-detection',identify,p);}
@@ -33,6 +33,7 @@ function page(route,profile){
   p.toggleContext();p.toggleMetadata();snapshot('review-context-metadata',identify,p);
   p.importMode(tap('audio'));p.activateEvidence(sound.id);sound.analysis=models?.audio.result||recognition.native('sound','audio');p.activateEvidence(sound.id);snapshot(models?'audio-real-cpu-candidates':'audio-candidates',identify,p);
   if(models){const noisy=p.addEvidence(models.noisyAudio.path,'audio','album',false,{name:'合成风噪 · 已知误判诊断.wav'});noisy.analysis=models.noisyAudio.result;p.activateEvidence(noisy.id);snapshot('audio-real-cpu-wrong-noise-candidate',identify,p);p.removeEvidence(tap(noisy.id));p.activateEvidence(sound.id);}
+  if(models?.unknownAudio){const unknown=p.addEvidence(models.unknownAudio.path,'audio','album',false,{name:'未得到候选的实录诊断.wav'});unknown.analysis=models.unknownAudio.result;p.activateEvidence(unknown.id);snapshot('audio-real-cpu-unknown',identify,p);p.removeEvidence(tap(unknown.id));p.activateEvidence(sound.id);}
   p.importMode(tap('both'));p.activateEvidence(photo1.id);snapshot('paired-results',identify,p);
   p.activateEvidence(video.id);snapshot('video-private-only',identify,p);
   p.activateEvidence(photo1.id);p.removeEvidence(tap(photo1.id));assert.notEqual(p.data.currentId,photo1.id);assert.equal(p.data.analysis,null);snapshot('remove-selected-photo',identify,p);

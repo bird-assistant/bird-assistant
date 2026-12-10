@@ -35,7 +35,7 @@ try{
    const row={file,width,height,visibleHeight,route:html.match(/name="bird-source-route" content="([^"]+)"/)?.[1]};
    try{
     await page.setViewportSize({width,height});await page.setContent(embedded(html));
-    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming().iterations))a.finish();});
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming().iterations))a.finish();window.scrollTo(0,0);});
     row.initial=await page.evaluate(inspectProjection,{visibleHeight});
     row.mediaControlIssues=await page.evaluate(()=>{
      const issues=[],overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1;
@@ -49,6 +49,7 @@ try{
      return [...new Set(issues)];
     });
     row.unloaded=await page.locator('img').evaluateAll(nodes=>nodes.filter(img=>!img.complete||!img.naturalWidth).map(img=>({className:img.className,source:img.getAttribute('src')?.slice(0,100)})));
+    const originalScroll=await page.evaluate(()=>[document.scrollingElement,...document.querySelectorAll('*')].map((n,index)=>({index,top:n?.scrollTop||0,left:n?.scrollLeft||0})));
     // Scroll each enabled source control into its own scroll path, then test its centre.
     // Offscreen/overlaid controls are retained as findings, not silently excluded.
     row.reachability=await page.evaluate(visibleHeight=>{
@@ -61,7 +62,8 @@ try{
       return {label:(n.getAttribute('aria-label')||n.innerText||n.getAttribute('placeholder')||'').trim().slice(0,70),className:n.className,reachable:!!hit&&(n===hit||n.contains(hit)),fullyVisible:r.left>=left-1&&r.right<=right+1&&r.top>=top-1&&r.bottom<=bottom+1};
      });
     },visibleHeight);
-    await page.evaluate(()=>{for(const n of [document.scrollingElement,...document.querySelectorAll('wx-scroll-view')])if(n){n.scrollTop=0;n.scrollLeft=0;}});
+    await page.evaluate(saved=>{const nodes=[document.scrollingElement,...document.querySelectorAll('*')];for(const q of saved){const n=nodes[q.index];if(n){n.scrollTop=q.top;n.scrollLeft=q.left;}}},originalScroll);
+    row.scrollStateRestored=await page.evaluate(saved=>{const nodes=[document.scrollingElement,...document.querySelectorAll('*')];return saved.every(q=>{const n=nodes[q.index];return !n||Math.abs((n.scrollTop||0)-q.top)<=1&&Math.abs((n.scrollLeft||0)-q.left)<=1;});},originalScroll);
     if(process.env.BIRD_REVIEW_CAPTURE==='1'&&(/anchor-phone|phone-landscape|compact-cover/.test(file))){row.screenshot=file.replace(/\.html$/,'.jpg');await page.screenshot({path:resolve(out,row.screenshot),type:'jpeg',quality:84});}
     if(process.env.BIRD_REVIEW_SCROLL_CAPTURE==='1'){
      row.scrolled=await page.evaluate(()=>{

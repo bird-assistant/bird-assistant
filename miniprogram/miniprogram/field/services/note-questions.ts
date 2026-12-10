@@ -1,7 +1,8 @@
 import {FieldNote,readFieldNotes} from '../../services/field-notes';
 import {sessionRevision} from '../../services/community';
 import {openWritingSession} from '../../services/writing-network';
-import {forgetConnection} from '../../services/vision-network';
+import {forgetBusinessSession} from '../../services/vision-network';
+import {nativeDeadline} from '../../services/native-deadline';
 export type NoteSource={id:string;title:string;text:string};
 export type NoteQuestionRequest={version:1;requestId:string;question:string;sources:NoteSource[]};
 export type NoteAnswer={version:1;requestId:string;answer:string;citations:Array<{sourceId:string;quote:string}>;insufficient:boolean;warnings:string[]};
@@ -29,12 +30,13 @@ export function checkedNoteAnswer(value:unknown,context:NoteQuestionContext):Not
 const messages:Record<string,string>={NOT_CONFIGURED:'随手问服务尚未配置，原笔记仍保留。',AUTH_REQUIRED:'登录已过期，请到「我的」确认账号后重试。',AUTH_INVALID:'登录已过期，请到「我的」确认账号后重试。',RATE_LIMITED:'写作服务正忙或额度已用完，请稍后重试。',TIMEOUT:'答案等待超时，原笔记仍保留；请确认后再重试。',INVALID_OUTPUT:'答案或引用未通过检查，原笔记未修改。',PROVIDER_AUTH:'模型授权暂不可用，请维护者检查服务配置。',MODEL_UNAVAILABLE:'当前文字模型尚未启用。'};
 /** No excerpt is sent before the caller obtains explicit consent and calls this method. */
 export function startNoteQuestion(context:NoteQuestionContext){
- let cancelled=false,task:WechatMiniprogram.RequestTask|undefined;
+ let cancelled=false,task:WechatMiniprogram.RequestTask|undefined,rejectCancel:(error:Error)=>void=()=>{},rejectRequest:(error:Error)=>void=()=>{};
+ const cancellation=new Promise<never>((_resolve,reject)=>{rejectCancel=reject;});
  const result=(async()=>{if(!noteQuestionCurrent(context))throw Error('账号或所选笔记已变化，请重新检查。');const session=await openWritingSession();if(cancelled)throw Error('本次等待已取消。');if(!noteQuestionCurrent(context))throw Error('账号或所选笔记已变化，请重新检查。');if(session.capabilities.notesAssistanceVersion!==1)throw Error('当前服务还没有启用随手问，请维护者更新业务服务；原笔记仍保留。');
-  const raw=await new Promise<unknown>((resolve,reject)=>{task=wx.request({url:session.origin+'/api/v1/journal/note-answers',method:'POST',timeout:25000,header:{Authorization:'Bearer '+session.token},data:context.request,
-   success:r=>{if(cancelled){reject(Error('本次等待已取消。'));return;}if(r.statusCode===200){resolve(r.data);return;}if(r.statusCode===401&&context.account===sessionRevision())forgetConnection();const code=String((r.data as {error?:{code?:string}})?.error?.code||'');reject(Error(r.statusCode===404?'随手问接口尚未部署，原笔记仍保留。':messages[code]||'随手问暂未完成，原笔记仍保留。'));},fail:()=>reject(Error(cancelled?'本次等待已取消。':'连接未完成，请检查网络与服务状态；原笔记仍保留。'))});});
+  const raw=await nativeDeadline<unknown>((resolve,reject)=>{rejectRequest=reject;return task=wx.request({url:session.origin+'/api/v1/journal/note-answers',method:'POST',timeout:25000,header:{Authorization:'Bearer '+session.token},data:context.request,
+   success:r=>{if(cancelled){reject(Error('本次等待已取消。'));return;}if(r.statusCode===200){resolve(r.data);return;}if(r.statusCode===401&&context.account===sessionRevision())forgetBusinessSession(session.origin,session.token);const code=String((r.data as {error?:{code?:string}})?.error?.code||'');reject(Error(r.statusCode===404?'随手问接口尚未部署，原笔记仍保留。':messages[code]||'随手问暂未完成，原笔记仍保留。'));},fail:()=>reject(Error(cancelled?'本次等待已取消。':'连接未完成，请检查网络与服务状态；原笔记仍保留。'))});},28000,'随手问响应超时，原笔记仍保留，请重试。','notes-question');
   if(cancelled)throw Error('本次等待已取消。');if(!noteQuestionCurrent(context))throw Error('账号或原文已经变化，旧答案已停止采用，请重新检查。');return checkedNoteAnswer(raw,context);
- })();return {result,cancel(){cancelled=true;task?.abort();}};
+ })();return {result:Promise.race([result,cancellation]),cancel(){if(cancelled)return;cancelled=true;const error=Error('本次等待已取消，原笔记仍保留。');rejectCancel(error);rejectRequest(error);try{task?.abort();}catch{}}};
 }
 export function noteAnswerText(answer:NoteAnswer,context:NoteQuestionContext){
  const refs=answer.citations.map(c=>{const s=context.request.sources.find(s=>s.id===c.sourceId)!;return '「'+s.title+'」\n'+c.quote;});

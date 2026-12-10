@@ -5,8 +5,9 @@ export const VISION_ORIGIN = 'https://api.auroraliu.cn:8080';
 export const LOCAL_VISION_SETTING = 'bird-assistant.vision.devtools-local.v1';
 const LOOPBACK = 'http://127.0.0.1:18000';
 export interface VisionConnection {origin:string; header:Record<string,string>;}
-let cached: {connection:VisionConnection; expires:number}|undefined;
-let authenticating:Promise<VisionConnection>|undefined;
+const cached=new Map<string,{connection:VisionConnection;expires:number}>();
+const authenticating=new Map<string,Promise<VisionConnection>>();
+let authenticationEpoch=0;
 
 function endpoint():string {
   const override = wx.getExtConfigSync?.()?.visionOrigin;
@@ -17,11 +18,11 @@ function endpoint():string {
   throw new Error('请配置小程序的 HTTPS 视觉服务地址。');
 }
 
-function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,string>, data?:object):Promise<any> {
+function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,string>, data?:object,connection?:VisionConnection):Promise<any> {
   return nativeDeadline((resolve,reject)=>wx.request({url,method,header,data,timeout:15000,
     success:res=>{
       if(res.statusCode>=200 && res.statusCode<300) return resolve(res.data);
-      if(res.statusCode===401) cached=undefined;
+      if(res.statusCode===401&&connection)forgetConnection(connection);
       reject(recognitionFailure({statusCode:res.statusCode,data:JSON.stringify(res.data),header:res.header}));
     }, fail:error=>reject(new Error(/domain list|不在.*合法域名/i.test(error.errMsg)
       ? '微信阻止了服务请求，请检查小程序的服务器域名配置。'
@@ -29,7 +30,7 @@ function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,st
       : '视觉服务连接失败，原素材仍保留，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
 }
 
-async function login(origin:string):Promise<VisionConnection> {
+async function login(origin:string):Promise<{connection:VisionConnection;expires:number}> {
   let reply;
   if(origin===LOOPBACK){
     reply=await requestJson('http://127.0.0.1:18001/login','POST',{'X-Bird-DevTools':'vision'});
@@ -40,25 +41,34 @@ async function login(origin:string):Promise<VisionConnection> {
   }
   if(typeof reply?.access_token!=='string'||!Number.isFinite(reply.expires_in)||reply.expires_in<=0) throw new Error('视觉服务授权失败。');
   const connection={origin,header:{Authorization:'Bearer '+reply.access_token}};
-  cached={connection,expires:Date.now()+(reply.expires_in-30)*1000};
-  return connection;
+  return {connection,expires:Date.now()+(reply.expires_in-30)*1000};
 }
 
-export async function connectVision():Promise<VisionConnection> {
-  const origin=endpoint();
-  if(cached && cached.connection.origin===origin && Date.now()<cached.expires) return cached.connection;
-  if(!authenticating) authenticating=login(origin).finally(()=>{authenticating=undefined;});
-  return authenticating;
+function connect(origin:string,refresh=false):Promise<VisionConnection>{
+  const saved=cached.get(origin);
+  if(!refresh&&saved&&Date.now()<saved.expires)return Promise.resolve(saved.connection);
+  if(refresh)cached.delete(origin);
+  const existing=authenticating.get(origin);if(existing)return existing;
+  const epoch=authenticationEpoch;
+  const pending=login(origin).then(value=>{
+    if(epoch!==authenticationEpoch)throw new Error('登录状态已变化，请重新开始；原素材仍保留。');
+    cached.set(origin,value);
+    // Only developer configuration can select another origin; keep the memory cache bounded.
+    while(cached.size>4)cached.delete(cached.keys().next().value!);
+    return value.connection;
+  }).finally(()=>{if(authenticating.get(origin)===pending)authenticating.delete(origin);});
+  authenticating.set(origin,pending);return pending;
 }
-
-let businessLogin:Promise<VisionConnection>|undefined;
-export function forgetConnection(expected?:VisionConnection){if(!expected||cached?.connection===expected)cached=undefined;}
-export async function connectBusiness(refresh=false):Promise<VisionConnection>{
-  const origin=businessOrigin();
-  if(!refresh && cached?.connection.origin===origin && Date.now()<cached.expires)return cached.connection;
-  if(!businessLogin)businessLogin=login(origin).finally(()=>{businessLogin=undefined;});
-  return businessLogin;
+export async function connectVision():Promise<VisionConnection>{return connect(endpoint());}
+export function forgetConnection(expected?:VisionConnection){
+  if(!expected){cached.clear();authenticating.clear();authenticationEpoch++;return;}
+  if(cached.get(expected.origin)?.connection===expected)cached.delete(expected.origin);
 }
+/** A reply owns only the session it actually sent, including during a refresh. */
+export function forgetBusinessSession(origin:string,token:string){
+  if(cached.get(origin)?.connection.header.Authorization==='Bearer '+token)cached.delete(origin);
+}
+export async function connectBusiness(refresh=false):Promise<VisionConnection>{return connect(businessOrigin(),refresh);}
 
 export function businessOrigin():string{
   const origin=wx.getExtConfigSync?.()?.visionOrigin || VISION_ORIGIN;
@@ -67,7 +77,7 @@ export function businessOrigin():string{
 }
 
 export function sessionRequest(connection:VisionConnection,path:string,method:'POST'|'DELETE',data?:object){
-  return requestJson(connection.origin+path,method,connection.header,data);
+  return requestJson(connection.origin+path,method,connection.header,data,connection);
 }
 
 function ascii(value:string):Uint8Array {return Uint8Array.from(value,letter=>letter.charCodeAt(0));}
@@ -86,7 +96,7 @@ export function sendImage(connection:VisionConnection,path:string,field:'frame'|
   if(field==='image')Object.assign(header,{'X-Bird-Photo-Review':'1'});
   return wx.request({url:connection.origin+path,method:'POST',header,
     data:body.buffer,timeout:field==='file'?60000:45000,dataType:'text',success:res=>{
-      if(res.statusCode===401 && cached?.connection===connection) cached=undefined;
+      if(res.statusCode===401)forgetConnection(connection);
       success({statusCode:res.statusCode,data:String(res.data),header:res.header});
     },fail});
 }

@@ -128,18 +128,19 @@ export function recognitionUpload(input:RecognitionInput):RecognitionUpload {
 
 /** One explicit attempt; no automatic retries. Cancel settles locally and ignores late native callbacks. */
 export function startRecognition(transport:RecognitionTransport,input:RecognitionInput):{result:Promise<RecognitionResult>;cancel():void} {
-  let task:{abort():void}|undefined,settled=false;
+  let task:{abort():void}|undefined,settled=false,timer:ReturnType<typeof setTimeout>;
   let cancel=()=>{};
   const result=new Promise<RecognitionResult>((resolve,reject)=>{
-    const fail=(error:RecognitionError)=>{if(settled)return;settled=true;reject(error);};
+    const fail=(error:RecognitionError)=>{if(settled)return;settled=true;clearTimeout(timer);reject(error);};
     cancel=()=>{if(settled)return;fail(new RecognitionError('CANCELLED','已取消识别，原素材仍保留。'));try{task?.abort();}catch{/* Already settled locally. */}};
+    timer=setTimeout(()=>{fail(new RecognitionError('TIMEOUT','识别响应超时，原素材与此前结果仍保留，可重试。'));try{task?.abort();}catch{/* A suspended bridge may already be detached. */}},input.kind==='audio'?65000:50000);
     try{
       task=transport.upload(recognitionUpload(input),response=>{
         if(settled)return;
         try{
           if(response.statusCode!==200){fail(recognitionFailure(response));return;}
           const value=parseRecognitionResult(response.data,input.kind,input.kind==='audio'?input.reference:undefined);
-          settled=true;resolve(value);
+          settled=true;clearTimeout(timer);resolve(value);
         }catch{fail(new RecognitionError('INVALID_RESPONSE','识别结果格式无法读取，原素材仍保留。'));}
       },()=>fail(new RecognitionError('UPLOAD_FAILED','上传未完成，请检查网络后重试，原素材仍保留。')));
     }catch(error){fail(error instanceof RecognitionError?error:new RecognitionError('UPLOAD_FAILED','上传未完成，原素材仍保留。'));}

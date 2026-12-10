@@ -77,10 +77,9 @@ test('fallback photo cancellation preserves the selected material and its notes'
 
 test('late visual measurements cannot stretch the current audio explanation or update an unloaded page',()=>{
   const measured=[];
-  global.wx={nextTick:fn=>fn(),createSelectorQuery:()=>({in(){return this;},select(){return this;},boundingClientRect(fn){measured.push(fn);return this;},exec(){}})};
-  const p=page();p.data.expanded=true;p.data.clueCollapsed=false;p.measureClues();
-  p.focus(tap('audio'));measured[1]({height:52});measured[0]({height:200});assert.equal(p.data.clueHeight,52);
-  p.measureClues();measured[2]({height:200});assert.equal(p.data.clueHeight,130);
-  p.data.cameraShort=true;p.measureClues();measured[3]({height:200});assert.equal(p.data.clueHeight,80);
-  p.onUnload();measured[4]({height:10});assert.equal(p.data.clueHeight,80);
+  global.wx={nextTick:fn=>fn(),createSelectorQuery:()=>({in(){return this;},select(){return this;},boundingClientRect(){return this;},exec(fn){measured.push(fn);}})};
+  const p=page();Object.assign(p.data,{height:650,cameraPaneWidth:390,captureToolsWidth:390,expanded:true,clueCollapsed:false});p.measureClues();
+  p.focus(tap('audio'));measured[1]([{height:152},{height:104}]);measured[0]([{height:400},{height:104}]);assert.equal(p.data.captureToolsHeight,154);
+  p.data.help=true;p.measureClues();const late=measured[2],before=p.data.capturePanelHeight;
+  p.onUnload();late([{height:300},{height:104}]);assert.equal(p.data.capturePanelHeight,before);
 });

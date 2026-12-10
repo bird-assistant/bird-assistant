@@ -1,0 +1,33 @@
+{
+  "version": "0.4.101",
+  "scope": "Inventory of AI surfaces and selected exact names from the full local client suite. This is not a provider-quality result or an exhaustive listing of suite cases. New speech deadline tests are additionally indexed in the final complete suite.",
+  "selectedExistingTests": {
+    "notes_qa": [
+      "note questions send only selected title/body excerpts and never locations, linked observations or other notes",
+      "note citations reject invented quotes, unknown sources, duplicated sources and uncited assertions",
+      "a completed note answer becomes the visible destination and follow-up returns to the question"
+    ],
+    "forum_writing": [
+      "forum writing preparation keeps the draft unchanged and associates only an explicitly selected photo",
+      "forum writing validation rejects empty or impossible polish requests and draft settings survive saving",
+      "a failed writing request can be retried without fallback; cancelling a later completion preserves the composer marker"
+    ],
+    "speech": [
+      "configured writing without ASR is not treated as a working chat transcription service",
+      "transcription sends only explicit local audio and session auth and accepts the matching transcript",
+      "speech preview requires explicit confirmation, keeps user edits, acknowledges one application and ignores late hidden results",
+      "detaching the speech component cancels its job and prevents late bridge writes",
+      "journal and forum append only confirmed speech once, keep prior text, and reject late or overflowing applications"
+    ],
+    "journal_assistant": [
+      "assistant context shares only selected metadata, with separate text and whole-page consent",
+      "assistant source changes before Apply are rejected without adding Undo history"
+    ],
+    "finder": [
+      "changing finder inputs while readiness is pending prevents the stale model request",
+      "finder validates citations, point provenance and supported targets before drawing anything"
+    ]
+  },
+  "providerQualityAccepted": false,
+  "physicalDevicesExercised": 0
+}

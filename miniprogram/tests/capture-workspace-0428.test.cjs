@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {captureWorkspace}=require('../.test-build/services/capture-workspace.js');
 test('narrow capture overlays the full camera while wide panes partition the window and reserve the shutter',()=>{
  for(const w of [280,327,390,700,759,760,940,1000,1108,1440,1920])for(const h of [150,260,299,300,379,380,580,900]){
-  const p=captureWorkspace(w,h);assert.equal(p.captureSplit,w>=760&&h>=300);assert.ok(p.captureToolsHeight>=0);assert.equal(p.captureToolsHeight+p.captureFooterHeight,p.capturePanelHeight);
+  const p=captureWorkspace(w,h);assert.equal(p.captureSplit,w>=760&&h>=180);assert.ok(p.captureToolsHeight>=0);assert.equal(p.captureToolsHeight+p.captureFooterHeight,p.capturePanelHeight);
   if(p.captureSplit){assert.equal(p.cameraPaneWidth+p.captureToolsWidth,w);assert.equal(p.cameraPaneHeight,h);assert.equal(p.capturePanelHeight,h);assert.ok(p.captureToolsWidth>=300);}
   else{assert.equal(p.cameraPaneWidth,w);assert.equal(p.cameraPaneHeight,h);assert.ok(p.capturePanelHeight<=h);assert.equal(p.captureToolsWidth,w);}
   assert.ok(p.captureFooterHeight>=64);assert.ok(p.captureFooterHeight<=p.capturePanelHeight);assert.ok(p.zoomWidth<=p.captureToolsWidth);

@@ -14,6 +14,14 @@ export interface LiveTrack {
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
   context:RecognitionResult['frameContext'];revision:string;}
 
+/** A prediction cannot take the headline from a target detected in the current frame. */
+export function primaryLiveTrack<T extends {appearance:string;candidates:RecognitionCandidate[]}>(tracks:T[]):T|undefined{
+ const visible=tracks.filter(track=>track.appearance!=='lost');
+ return visible.find(track=>track.appearance==='confirmed'&&track.candidates[0]?.scoreType==='dongniao_confidence')
+  ??visible.find(track=>track.appearance==='confirmed'&&track.candidates.length)
+  ??visible.find(track=>track.appearance==='confirmed')??visible[0]??tracks[0];
+}
+
 interface ScreenBox {left:number;top:number;right:number;bottom:number;}
 function screenBox(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):ScreenBox|null{
  if(![width,height,viewWidth,viewHeight].every(n=>Number.isFinite(n)&&n>0)||![box.x1,box.y1,box.x2,box.y2].every(Number.isFinite))return null;
@@ -29,8 +37,13 @@ export function overlay(box:Box,width:number,height:number,viewWidth:number,view
 export function trackLabel(box:Box,width:number,height:number,viewWidth:number,viewHeight:number,_index=0):string {
  return trackOverlays([{box,label:'',id:0}],width,height,viewWidth,viewHeight)[0].labelStyle;
 }
-export function trackOverlays<T extends {box:Box;label:string;id:number}>(tracks:T[],width:number,height:number,viewWidth:number,viewHeight:number,bounds={top:0,bottom:viewHeight}){
- const boxes=tracks.map(track=>screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
+export function trackOverlays<T extends {box:Box;label:string;id:number;appearance?:string}>(tracks:T[],width:number,height:number,viewWidth:number,viewHeight:number,bounds={top:0,bottom:viewHeight}){
+ const duplicatePrediction=(track:T)=>track.appearance==='lost'&&tracks.some(other=>{
+  if(other.appearance==='lost'||other===track)return false;
+  const a=track.box,b=other.box,intersection=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
+  return intersection>=.6*Math.min((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1));
+ });
+ const boxes=tracks.map(track=>duplicatePrediction(track)?null:screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
  const intersects=(a:ScreenBox,b:ScreenBox)=>a.left<b.right+gap&&a.right+gap>b.left&&a.top<b.bottom+gap&&a.bottom+gap>b.top;
  return tracks.map((track,index)=>{
   const box=boxes[index],text=track.id+' · '+track.label,labelWidth=Math.min(190,viewWidth-24,Math.max(68,Array.from(text).reduce((n,c)=>n+(/[ -~]/.test(c)?6.5:12),18)));
@@ -43,7 +56,7 @@ export function trackOverlays<T extends {box:Box;label:string;id:number}>(tracks
     labels.push(rect);labelStyle=`left:${rect.left}px;top:${rect.top}px;width:${labelWidth}px;height:${labelHeight}px`;break;
    }
   }
-  return {...track,style:overlay(track.box,width,height,viewWidth,viewHeight),labelStyle,labelText:text};
+  return {...track,style:box?overlay(track.box,width,height,viewWidth,viewHeight):'display:none',labelStyle,labelText:text};
  });
 }
 export interface LiveProgress {phase:'camera'|'uploading'|'processing'|'result';received:number;sent:number;accepted:number;returned:number;detected:number;width:number;height:number;revision:string;}
@@ -123,6 +136,7 @@ export class LiveVision {
   private socket?:WechatMiniprogram.SocketTask;
   private listener?:WechatMiniprogram.CameraFrameListener;
   private upload?:WechatMiniprogram.RequestTask;
+  private uploadGeneration=0;
   private pending?:{id:string;capturedAt:string;image:ArrayBuffer};
   private timeout?:ReturnType<typeof setTimeout>;
   private reconnect?:ReturnType<typeof setTimeout>;
@@ -168,7 +182,7 @@ export class LiveVision {
     const socket=this.socket;if(!socket||this.stopped)return;
     const disconnected=()=>{
       if(this.stopped||this.socket!==socket)return;
-      this.socket=undefined;this.ready=false;this.clearFrame();this.reviews?.clear();nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-reconnect-close');
+      this.socket=undefined;this.ready=false;this.clearFrame();this.cancelUpload();this.reviews?.clear();nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-reconnect-close');
       if(++this.retries>3){this.fail('实时连接已断开，可重新开启。');return;}
       this.status('连接中断，正在恢复取景识别');
       this.reconnect=setTimeout(()=>this.listen(),500*this.retries);
@@ -182,7 +196,7 @@ export class LiveVision {
         const msg=JSON.parse(event.data);
         if(sessions+'/'+msg.session_id!==this.path)return;
         if(msg.type==='vision.session.started'){
-          this.clearFrame();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
+          this.clearFrame();this.sampling=new LiveSampling();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
           this.status(msg.details?.latitude==null?'正在寻找鸟类 · 未提供定位，候选范围较广':'正在寻找鸟类');
           this.timeout=setTimeout(()=>this.fail('未收到相机画面，可拍照后分析。'),12000);
           if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));const listener=this.listener;nativeEffect(fail=>listener.start({success:()=>{},fail}),'live-frame-start',()=>this.fail('无法读取相机帧，可拍照后分析。'));}
@@ -224,9 +238,10 @@ export class LiveVision {
       const id='frame-'+(++this.sequence),capturedAt=new Date().toISOString();
       this.pending={id,capturedAt,image};this.progress.width=frame.width;this.progress.height=frame.height;this.progress.sent++;this.report('uploading');
       this.timeout=setTimeout(()=>this.fail('等待识别结果超时，请重新开启。'),45000);
-      this.upload=sendImage(this.connection,this.path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
-        this.upload=undefined;
-        if(this.stopped)return;
+      const generation=++this.uploadGeneration;let settled=false;
+      const upload=sendImage(this.connection,this.path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
+        if(this.stopped||generation!==this.uploadGeneration)return;
+        settled=true;this.upload=undefined;
         if(res.statusCode===202){
           this.progress.accepted++;if(this.pending?.id===id)this.report('processing');
           this.next=Math.max(this.next,Date.now()+this.interval+80);
@@ -236,16 +251,20 @@ export class LiveVision {
           this.next=Date.now()+Math.max(this.interval+80,(error.retryAfterSeconds??1)*1000);
           this.status('实时服务繁忙，仍可按快门拍照',true);
         }else this.fail(recognitionFailure(res).message);
-      },()=>{this.upload=undefined;if(this.ready)this.fail('画面上传失败，请检查网络后重新开启。');});
+      },()=>{if(this.stopped||generation!==this.uploadGeneration)return;settled=true;this.upload=undefined;if(this.ready)this.fail('画面上传失败，请检查网络后重新开启。');});
+      if(!settled&&!this.stopped&&generation===this.uploadGeneration)this.upload=upload;
     }catch{this.fail('此设备无法编码取景画面，可拍照后分析。');}
   }
   private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}
+  private cancelUpload(){
+    this.uploadGeneration++;const upload=this.upload;this.upload=undefined;
+    if(upload)nativeEffect(()=>upload.abort(),'live-upload-abort');
+  }
   private release(){if(this.connection&&this.path){void sessionRequest(this.connection,this.path,'DELETE').catch(()=>{});this.path='';}}
   stop(){
     this.stopped=true;this.ready=false;this.clearFrame();this.reviews?.clear();if(this.reconnect)clearTimeout(this.reconnect);
-    const listener=this.listener,socket=this.socket,upload=this.upload;this.listener=undefined;this.socket=undefined;this.upload=undefined;
+    const listener=this.listener,socket=this.socket;this.listener=undefined;this.socket=undefined;this.cancelUpload();
     if(listener)nativeEffect(fail=>listener.stop({success:()=>{},fail}),'live-frame-stop');
-    if(upload)nativeEffect(()=>upload.abort(),'live-upload-abort');
     if(socket)nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-socket-close');this.release();
   }
 }

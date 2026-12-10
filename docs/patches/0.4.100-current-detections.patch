@@ -1,0 +1,85 @@
+--- a/backend/src/bird_vision/tracking.py
++++ b/backend/src/bird_vision/tracking.py
+@@ -269,6 +269,7 @@
+         self.low_confidence = low_confidence
+         self.max_missed_frames = max_missed_frames
+         self._tracks: dict[int, Track] = {}
++        self._provisional_ids: set[int] = set()
+         self._id_counter = _load_bytetrack_id_counter()
+         supports_frame_rate = "frame_rate" in inspect.signature(BYTETracker).parameters
+         track_buffer = (
+@@ -325,6 +326,17 @@
+                     int(getattr(self._id_counter, "_count", 0)), _BYTETRACK_ID_HIGH_WATER
+                 )
+             output = self._backend.update(results)
++            # BYTETracker omits newly initialized, unconfirmed tracks after its
++            # first frame. At sparse camera cadence a moving bird can therefore
++            # be detected in every frame while only an old lost track is exposed.
++            # Surface current high-confidence inputs as tentative Track objects;
++            # their hit count still controls confirmation in VisionPipeline.
++            provisional_rows = [
++                np.asarray(track.result, dtype=float)
++                for track in getattr(self._backend, "tracked_stracks", ())
++                if not getattr(track, "is_activated", True)
++                and getattr(track, "frame_id", None) == getattr(self._backend, "frame_id", -1)
++            ]
+             if self._id_counter is not None:
+                 _BYTETRACK_ID_HIGH_WATER = max(
+                     _BYTETRACK_ID_HIGH_WATER,
+@@ -338,8 +350,9 @@
+ 
+         visible: list[Track] = []
+         active_ids: set[int] = set()
++        provisional_ids: set[int] = set()
+         used_detection_indexes: set[int] = set()
+-        for row in rows:
++        for row, provisional in [(row, False) for row in rows] + [(row, True) for row in provisional_rows]:
+             if len(row) < 5:
+                 continue
+             track_id = int(round(float(row[4])))
+@@ -355,6 +368,8 @@
+                 int(round(float(row[6]))) if len(row) > 6 else None,
+             )
+             detection = detections[detection_index] if detection_index is not None else None
++            if provisional and (detection is None or detection.score < self.high_confidence):
++                continue
+             if detection is None:
+                 score = float(row[5]) if len(row) > 5 else self.high_confidence
+                 class_id = int(round(float(row[6]))) if len(row) > 6 else 14
+@@ -398,10 +413,16 @@
+                 track.hits += 1
+                 track.missed_frames = 0
+             active_ids.add(track_id)
++            if provisional:
++                provisional_ids.add(track_id)
+             visible.append(track)
+ 
+         for track_id, track in self._tracks.items():
+             if track_id not in active_ids:
++                if track_id in self._provisional_ids:
++                    # A one-frame unconfirmed detection is present-only. Do not
++                    # accumulate speculative trails for sparse moving inputs.
++                    continue
+                 track.missed_frames += 1
+                 track.predicted_box = _shift(
+                     track.box,
+@@ -411,6 +432,11 @@
+                 visible.append(track)
+             else:
+                 track.predicted_box = None
++        for track_id in self._provisional_ids - active_ids:
++            track = self._tracks.pop(track_id, None)
++            if track is not None:
++                track.release_best_crop()
++        self._provisional_ids = provisional_ids
+         self._expire_tracks()
+         return sorted(
+             (track for track in visible if track.track_id in self._tracks),
+@@ -436,6 +462,7 @@
+         for track in self._tracks.values():
+             track.release_best_crop()
+         self._tracks.clear()
++        self._provisional_ids.clear()
+         reset = getattr(self._backend, "reset", None)
+         if reset is not None:
+             global _BYTETRACK_ID_HIGH_WATER

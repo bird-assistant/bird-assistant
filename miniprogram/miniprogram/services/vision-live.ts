@@ -136,6 +136,7 @@ export class LiveVision {
   private socket?:WechatMiniprogram.SocketTask;
   private listener?:WechatMiniprogram.CameraFrameListener;
   private upload?:WechatMiniprogram.RequestTask;
+  private uploadGeneration=0;
   private pending?:{id:string;capturedAt:string;image:ArrayBuffer};
   private timeout?:ReturnType<typeof setTimeout>;
   private reconnect?:ReturnType<typeof setTimeout>;
@@ -181,7 +182,7 @@ export class LiveVision {
     const socket=this.socket;if(!socket||this.stopped)return;
     const disconnected=()=>{
       if(this.stopped||this.socket!==socket)return;
-      this.socket=undefined;this.ready=false;this.clearFrame();this.reviews?.clear();nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-reconnect-close');
+      this.socket=undefined;this.ready=false;this.clearFrame();this.cancelUpload();this.reviews?.clear();nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-reconnect-close');
       if(++this.retries>3){this.fail('实时连接已断开，可重新开启。');return;}
       this.status('连接中断，正在恢复取景识别');
       this.reconnect=setTimeout(()=>this.listen(),500*this.retries);
@@ -195,7 +196,7 @@ export class LiveVision {
         const msg=JSON.parse(event.data);
         if(sessions+'/'+msg.session_id!==this.path)return;
         if(msg.type==='vision.session.started'){
-          this.clearFrame();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
+          this.clearFrame();this.sampling=new LiveSampling();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
           this.status(msg.details?.latitude==null?'正在寻找鸟类 · 未提供定位，候选范围较广':'正在寻找鸟类');
           this.timeout=setTimeout(()=>this.fail('未收到相机画面，可拍照后分析。'),12000);
           if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));const listener=this.listener;nativeEffect(fail=>listener.start({success:()=>{},fail}),'live-frame-start',()=>this.fail('无法读取相机帧，可拍照后分析。'));}
@@ -237,9 +238,10 @@ export class LiveVision {
       const id='frame-'+(++this.sequence),capturedAt=new Date().toISOString();
       this.pending={id,capturedAt,image};this.progress.width=frame.width;this.progress.height=frame.height;this.progress.sent++;this.report('uploading');
       this.timeout=setTimeout(()=>this.fail('等待识别结果超时，请重新开启。'),45000);
-      this.upload=sendImage(this.connection,this.path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
-        this.upload=undefined;
-        if(this.stopped)return;
+      const generation=++this.uploadGeneration;let settled=false;
+      const upload=sendImage(this.connection,this.path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
+        if(this.stopped||generation!==this.uploadGeneration)return;
+        settled=true;this.upload=undefined;
         if(res.statusCode===202){
           this.progress.accepted++;if(this.pending?.id===id)this.report('processing');
           this.next=Math.max(this.next,Date.now()+this.interval+80);
@@ -249,16 +251,20 @@ export class LiveVision {
           this.next=Date.now()+Math.max(this.interval+80,(error.retryAfterSeconds??1)*1000);
           this.status('实时服务繁忙，仍可按快门拍照',true);
         }else this.fail(recognitionFailure(res).message);
-      },()=>{this.upload=undefined;if(this.ready)this.fail('画面上传失败，请检查网络后重新开启。');});
+      },()=>{if(this.stopped||generation!==this.uploadGeneration)return;settled=true;this.upload=undefined;if(this.ready)this.fail('画面上传失败，请检查网络后重新开启。');});
+      if(!settled&&!this.stopped&&generation===this.uploadGeneration)this.upload=upload;
     }catch{this.fail('此设备无法编码取景画面，可拍照后分析。');}
   }
   private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}
+  private cancelUpload(){
+    this.uploadGeneration++;const upload=this.upload;this.upload=undefined;
+    if(upload)nativeEffect(()=>upload.abort(),'live-upload-abort');
+  }
   private release(){if(this.connection&&this.path){void sessionRequest(this.connection,this.path,'DELETE').catch(()=>{});this.path='';}}
   stop(){
     this.stopped=true;this.ready=false;this.clearFrame();this.reviews?.clear();if(this.reconnect)clearTimeout(this.reconnect);
-    const listener=this.listener,socket=this.socket,upload=this.upload;this.listener=undefined;this.socket=undefined;this.upload=undefined;
+    const listener=this.listener,socket=this.socket;this.listener=undefined;this.socket=undefined;this.cancelUpload();
     if(listener)nativeEffect(fail=>listener.stop({success:()=>{},fail}),'live-frame-stop');
-    if(upload)nativeEffect(()=>upload.abort(),'live-upload-abort');
     if(socket)nativeEffect(fail=>socket.close({success:()=>{},fail}),'live-socket-close');this.release();
   }
 }

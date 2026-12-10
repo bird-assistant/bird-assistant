@@ -149,7 +149,7 @@
     "R979",
     "R1011"
   ],
-  "nextTrackingId": "R1074",
+  "nextTrackingId": "R1075",
   "mergedByAgent": false,
   "deployedByAgent": false,
   "wechatUploaded": false,
@@ -169,5 +169,38 @@
       "basis": "All30 hits landed on storage-preview-mask or its preview image while the original-image viewer was open. Source WXML places its catchtap mask and fixed viewer above the underlying page. The active red close button is reachable; underlying navigation/file rows are intentionally covered."
     },
     "scope": "39 product-route representative states x2 themes; nearest/center scrolling, hidden/observed overlay coverage separated. Not all845 retained fixture kinds individually adjudicated."
+  },
+  "appearanceFollowup": {
+    "initialFailure": {
+      "run": 48667659802,
+      "job": 149585012256,
+      "stage": "pre-test frontend artwork hash verification; backend tests not reached"
+    },
+    "historicalAudit": "docs/design/appearance-0.4.87/lossless-png.json unchanged",
+    "repackedPNGs": 14,
+    "legacyPNGs": 24,
+    "uniquePNGsVerified": 34,
+    "legacyCompanionSpritesExact": 2,
+    "localVariants": "both pass",
+    "tamperCases": [
+      {
+        "case": "Unchanged current files",
+        "expected": "pass",
+        "exit": 0
+      },
+      {
+        "case": "File byte tamper with original expected hashes",
+        "expected": "reject",
+        "exit": 1
+      },
+      {
+        "case": "Pixel tamper even after resigning new byte hash/length",
+        "expected": "reject unchanged decodedRGBA fingerprint",
+        "exit": 1,
+        "failure": "decoded RGBA changed"
+      }
+    ],
+    "runtimeChange": "none; follow-up is verifier/docs/metadata only",
+    "finalFreeze": "release/experience-0.4.104-20261211-verified"
   }
 }

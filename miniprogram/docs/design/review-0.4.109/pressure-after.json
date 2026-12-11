@@ -1,0 +1,52 @@
+{
+  "dateDrag": {
+    "moves": 20000,
+    "bridgePatches": 2,
+    "serializedBytes": 5709,
+    "from": "2026-12-01",
+    "to": "2026-12-14"
+  },
+  "scope": "Production shared handlers under virtual 8ms input/native query; operation/bridge counts, not phone FPS/physical touch.",
+  "rows": [
+    {
+      "run": 0,
+      "inputMoves": 10000,
+      "bridgePatches": 2501,
+      "serializedBytes": 408946,
+      "finalS": 70,
+      "finalV": 75.55555555555556
+    },
+    {
+      "run": 1,
+      "inputMoves": 10000,
+      "bridgePatches": 2501,
+      "serializedBytes": 408946,
+      "finalS": 70,
+      "finalV": 75.55555555555556
+    },
+    {
+      "run": 2,
+      "inputMoves": 10000,
+      "bridgePatches": 2501,
+      "serializedBytes": 408946,
+      "finalS": 70,
+      "finalV": 75.55555555555556
+    },
+    {
+      "run": 3,
+      "inputMoves": 10000,
+      "bridgePatches": 2501,
+      "serializedBytes": 408946,
+      "finalS": 70,
+      "finalV": 75.55555555555556
+    }
+  ],
+  "choices": {
+    "openCycles": 1000,
+    "expectedCurrentSelections": 1000,
+    "actualSelections": 1000
+  },
+  "colourMoves": 40000,
+  "bridgePatches": 10004,
+  "serializedBytes": 1635784
+}

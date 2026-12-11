@@ -57,3 +57,7 @@
 .search-compact .search-panel-inline{margin-top:6px;border-radius:11px}
 .search-compact .search-heading{height:32px;font-size:11px}
 .search-compact .search-close{width:30px;height:30px;min-width:30px;min-height:30px}
+
+/* Both normal and compact layouts contain the shared 44px close controls. */
+.search-field,.search-compact .search-field{height:46px;min-height:46px}
+.search-heading,.search-compact .search-heading{height:44px;min-height:44px}

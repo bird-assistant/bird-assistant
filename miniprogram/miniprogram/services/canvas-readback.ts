@@ -3,6 +3,7 @@ import {jpegDimensions} from './jpeg-dimensions';
 export interface EncodedCameraFrame {image:ArrayBuffer;width:number;height:number;prepareMs?:number;encodeMs?:number;native?:boolean;}
 export type CameraEncoding=EncodedCameraFrame|Promise<EncodedCameraFrame>;
 const encoding=new WeakSet<object>();
+const prepared=new WeakMap<object,{width:number;height:number;context:WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D;pixels:WechatMiniprogram.ImageData}>();
 export const cameraEncoding=(canvas:object)=>encoding.has(canvas);
 /** Native Canvas may ignore the readback hint. */
 export function readbackContext(canvas:WechatMiniprogram.Canvas){try{return (canvas.getContext as (kind:'2d',options?:{willReadFrequently:boolean})=>WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D).call(canvas,'2d',{willReadFrequently:true});}catch{return canvas.getContext('2d');}}
@@ -23,8 +24,9 @@ export function encodeCameraFrame(canvas:WechatMiniprogram.Canvas,frame:WechatMi
  if(encoding.has(canvas)||!current())return;encoding.add(canvas);const started=Date.now();
  try{
   const scale=maxSide?Math.min(1,maxSide/Math.max(frame.width,frame.height)):1,width=Math.max(1,Math.round(frame.width*scale)),height=Math.max(1,Math.round(frame.height*scale));
-  if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
-  const context=readbackContext(canvas),pixels=context.createImageData(width,height),source=new Uint8Array(frame.data);
+  const resized=canvas.width!==width||canvas.height!==height;if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  let cache=prepared.get(canvas);if(!cache||resized||cache.width!==width||cache.height!==height){const context=readbackContext(canvas);cache={width,height,context,pixels:context.createImageData(width,height)};prepared.set(canvas,cache);}
+  const {context,pixels}=cache,source=new Uint8Array(frame.data);
   if(width===frame.width&&height===frame.height)pixels.data.set(source);
   else for(let y=0;y<height;y++)for(let x=0;x<width;x++){const from=(Math.floor(y*frame.height/height)*frame.width+Math.floor(x*frame.width/width))*4,to=(y*width+x)*4;pixels.data[to]=source[from];pixels.data[to+1]=source[from+1];pixels.data[to+2]=source[from+2];pixels.data[to+3]=255;}
   context.putImageData(pixels,0,0);

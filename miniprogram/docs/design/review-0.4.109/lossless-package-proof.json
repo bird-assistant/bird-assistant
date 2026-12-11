@@ -1,0 +1,116 @@
+{
+  "files": [
+    {
+      "path": "assets/papers/fiber.png",
+      "before": 26284,
+      "after": 23849,
+      "saved": 2435,
+      "beforeSHA256": "9ec7f829d07517e168ad096e067f40229d99b812ccc0c89fd308d7b0be254357",
+      "afterSHA256": "05f6c025586b05286d5dc36467dc3c0e991b73ed0fccf720a77550384f0a0b12",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/papers/parchment.png",
+      "before": 25312,
+      "after": 22761,
+      "saved": 2551,
+      "beforeSHA256": "7b2d8ddf98ec69d1051c4938a781a2d6459d5158d4d04f5d56ed991ac27afa5a",
+      "afterSHA256": "efdebcba8a9b71c7de6df8f2d0b30c7fe634afc46d2abee95e80872d45f56e9d",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/map-preview.png",
+      "before": 20798,
+      "after": 19119,
+      "saved": 1679,
+      "beforeSHA256": "e6edbd12037fc53738641556fdbccc9289ad8e7aadc185aa72839e0da1fadfb7",
+      "afterSHA256": "08ea0fb20f826faaacff2b938b306df8db48f0f153f2884b3d8932b404594c18",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/cloud-scroll-left.png",
+      "before": 20493,
+      "after": 19779,
+      "saved": 714,
+      "beforeSHA256": "7bff1e9a89b702250666a977b789c2639507ed29bd3ab16fcf12db51222c8309",
+      "afterSHA256": "0e6a4dabee7c34bf59675419102121fe3e08b54b893e07996e1be42bab150e01",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/sharing-cloud.png",
+      "before": 12213,
+      "after": 11720,
+      "saved": 493,
+      "beforeSHA256": "6617e120721b1ff70ee1c143b9a569d8b7550d8b401561b533c1c4a8b2b32903",
+      "afterSHA256": "c4c6b5268730fa3211360e6a3b985136f7e015d5e423f839193f18a1cdabaa3b",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/samples/field-0.png",
+      "before": 16431,
+      "after": 15331,
+      "saved": 1100,
+      "beforeSHA256": "94f97c62008fcc7b250f9eb0929ff7a73d79553f9855f7a579eaf87c3ac52636",
+      "afterSHA256": "167f856c518def3bd9cb2e0be1a88e4b7d7370ce8ca672bf7bec8675df4cf470",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/samples/field-1.png",
+      "before": 16368,
+      "after": 15337,
+      "saved": 1031,
+      "beforeSHA256": "1ee60c1d6631e68a837cd367761e80561f0b661b6d51376cc92ecdcbd9bb4f09",
+      "afterSHA256": "6115e618a08a9513c975cbad951219aadf4c9c2c46368edf07d27f457453b4e3",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/samples/field-2.png",
+      "before": 16171,
+      "after": 15013,
+      "saved": 1158,
+      "beforeSHA256": "02b44547109764c2cf38053984c0d2f53662f7dc9a1f18200eb8cf02e2a46e7d",
+      "afterSHA256": "a8537a496bbddb9228479b3713cb39833631f8fb8dee900f34546dc0babb3219",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/samples/field-3.png",
+      "before": 16395,
+      "after": 15338,
+      "saved": 1057,
+      "beforeSHA256": "f5448cff6fe4b8309dd788dc202bfc102468cd12ce035689ede7251fbc69ddb6",
+      "afterSHA256": "d00974cd8b694e7b25d5dfbc474b7160e965463c9f8d87784ded4482d59d31be",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/samples/live-scene.png",
+      "before": 8226,
+      "after": 7572,
+      "saved": 654,
+      "beforeSHA256": "a2647ca37a0e9da12360f076c7215a756199b692860884927db7eda8c612c516",
+      "afterSHA256": "ad907b6692586b7f35558235e6dcfb1ca2473a30c5f2a5bdd0f46ac033290a67",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    }
+  ],
+  "saved": 12872,
+  "method": "Recompress only PNG IDAT via libdeflate12; preserve exact PNG rows and non-IDAT chunks; verify decoded RGBA"
+}

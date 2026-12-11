@@ -26,3 +26,6 @@
 @import "../../styles/dark-controls.wxss";
 
 .choice-panel,.choice-shade{pointer-events:auto}
+
+/* Long option names and descriptions retain their content inside the row. */
+.choice-label,.choice-description,.choice-toggle-label{overflow-wrap:anywhere;word-break:break-all}

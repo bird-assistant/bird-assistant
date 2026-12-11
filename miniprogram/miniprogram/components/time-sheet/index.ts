@@ -1,3 +1,4 @@
+import {renewSheet,sheetAction,sheetVisibility} from '../../services/sheet-interaction';
 import {modalBottomInset} from '../../services/adaptive-sheets';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
@@ -9,14 +10,14 @@ export function timeSheetState(value:string,height:number,bottom=0,max='23:59'){
 }
 Component({
  properties:{open:Boolean,value:String,max:{type:String,value:'23:59'},bottomOffset:{type:Number,value:0}},
- data:{...themeData(),...timeSheetState('12:00',650),sheetDragStyle:'',hours:Array.from({length:24},(_,n)=>String(n).padStart(2,'0')),minutes:Array.from({length:60},(_,n)=>String(n).padStart(2,'0'))},
- observers:{'open, value, max':function(open:boolean,value:string,max:string){if(open){resetSheetDrag(this);this.setData(timeSheetState(value,wx.getWindowInfo().windowHeight,this.data.bottomOffset,max));}},bottomOffset(){if(this.data.open)this.setData({bodyHeight:timeSheetState('',wx.getWindowInfo().windowHeight,this.data.bottomOffset).bodyHeight,sheetBottom:modalBottomInset(wx.getWindowInfo().windowHeight,this.data.bottomOffset)});}},
- lifetimes:{attached(){bindTheme(this);},detached(){unbindTheme(this);}},
- pageLifetimes:{resize(){this.setData({bodyHeight:timeSheetState('',wx.getWindowInfo().windowHeight,this.data.bottomOffset).bodyHeight,sheetBottom:modalBottomInset(wx.getWindowInfo().windowHeight,this.data.bottomOffset),hourTarget:'hour-'+this.data.hour,minuteTarget:'minute-'+this.data.minute});}},
+ data:{...themeData(),interactionSession:0,...timeSheetState('12:00',650),sheetDragStyle:'',hours:Array.from({length:24},(_,n)=>String(n).padStart(2,'0')),minutes:Array.from({length:60},(_,n)=>String(n).padStart(2,'0'))},
+ observers:{'open, value, max':function(open:boolean,value:string,max:string){renewSheet(this);resetSheetDrag(this);if(open){this.setData(timeSheetState(value,wx.getWindowInfo().windowHeight,this.data.bottomOffset,max));}},bottomOffset(){if(this.data.open)this.setData({bodyHeight:timeSheetState('',wx.getWindowInfo().windowHeight,this.data.bottomOffset).bodyHeight,sheetBottom:modalBottomInset(wx.getWindowInfo().windowHeight,this.data.bottomOffset)});}},
+ lifetimes:{attached(){bindTheme(this);},detached(){sheetVisibility(this,false,true);resetSheetDrag(this);unbindTheme(this);}},
+ pageLifetimes:{hide(){sheetVisibility(this,false);resetSheetDrag(this);},show(){sheetVisibility(this,true);},resize(){resetSheetDrag(this);this.setData({bodyHeight:timeSheetState('',wx.getWindowInfo().windowHeight,this.data.bottomOffset).bodyHeight,sheetBottom:modalBottomInset(wx.getWindowInfo().windowHeight,this.data.bottomOffset),hourTarget:'hour-'+this.data.hour,minuteTarget:'minute-'+this.data.minute});}},
  methods:{
-  noop(){},close(){this.triggerEvent('close');},
-  choose(event:WechatMiniprogram.TouchEvent){if(!this.data.open)return;const {field,value}=event.currentTarget.dataset;if((field!=='hour'&&field!=='minute')||!/^\d{2}$/.test(String(value))||Number(value)>(field==='hour'?Number(this.data.limitHour):this.data.hour===this.data.limitHour?Number(this.data.limitMinute):59))return;this.setData({[field]:String(value),...(field==='hour'&&value===this.data.limitHour&&this.data.minute>this.data.limitMinute?{minute:this.data.limitMinute}:{})});},
-  apply(){if(!this.data.open)return;this.triggerEvent('change',{value:this.data.hour+':'+this.data.minute});},
-  sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);}
+  noop(){},close(event?:WechatMiniprogram.TouchEvent){if(sheetAction(this,event))this.triggerEvent('close');},
+  choose(event:WechatMiniprogram.TouchEvent){if(!sheetAction(this,event))return;const {field,value}=event.currentTarget.dataset;if((field!=='hour'&&field!=='minute')||!/^\d{2}$/.test(String(value))||Number(value)>(field==='hour'?Number(this.data.limitHour):this.data.hour===this.data.limitHour?Number(this.data.limitMinute):59))return;this.setData({[field]:String(value),...(field==='hour'&&value===this.data.limitHour&&this.data.minute>this.data.limitMinute?{minute:this.data.limitMinute}:{})});},
+  apply(event?:WechatMiniprogram.TouchEvent){if(!sheetAction(this,event))return;this.triggerEvent('change',{value:this.data.hour+':'+this.data.minute});},
+  sheetDragStart(event:WechatMiniprogram.TouchEvent){if(sheetAction(this,event))beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){if(sheetAction(this,event))moveSheetDrag(this,event);},sheetDragEnd(event?:WechatMiniprogram.TouchEvent){if(sheetAction(this,event))endSheetDrag(this);},sheetDragCancel(event?:WechatMiniprogram.TouchEvent){if(sheetAction(this,event))resetSheetDrag(this);}
  }
 });

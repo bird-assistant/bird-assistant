@@ -1,4 +1,4 @@
-import {readbackContext,EncodedCameraFrame} from './canvas-readback';
+import {encodeCameraFrame,cameraEncoding,EncodedCameraFrame} from './canvas-readback';
 import {BufferedFrame,CAPTURE_LIMITS,CaptureMode,CaptureWindow,frameQuality} from './capture-window';
 
 /** One native listener shared by sparse local replay and optional online detection. */
@@ -10,9 +10,11 @@ export class CameraBuffer {
   private sequence=0;
   private slowUntil=0;
   private lastEncoded=-Infinity;
+  private lastArrival=0;
+  private stats={received:0,blocked:0,samples:0,native:0,fallback:0,maxPrepareMs:0,maxEncodeMs:0,maxCallbackMs:0,maxGapMs:0};
   constructor(private camera:WechatMiniprogram.CameraContext,private canvas:WechatMiniprogram.Canvas,mode:CaptureMode,
     private update:(kind:'tick'|'burst'|'expired',frames:BufferedFrame[],remaining:number)=>void,
-    private raw:(frame:WechatMiniprogram.OnCameraFrameCallbackResult)=>EncodedCameraFrame|void,private failed:(message:string)=>void,private blocked:()=>boolean=()=>false){this.policy=new CaptureWindow(mode,Date.now());}
+    private raw:(frame:WechatMiniprogram.OnCameraFrameCallbackResult)=>EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>|void,private failed:(message:string)=>void,private blocked:()=>boolean=()=>false){this.policy=new CaptureWindow(mode,Date.now());}
   start(){
     try{
       this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));
@@ -24,29 +26,23 @@ export class CameraBuffer {
   }
   trigger(){return !this.stopped&&this.policy.trigger(Date.now());}
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
-    if(this.stopped||this.blocked())return;
+    if(this.stopped)return;const started=Date.now();if(this.stats.received)this.stats.maxGapMs=Math.max(this.stats.maxGapMs,started-this.lastArrival);this.lastArrival=started;this.stats.received++;try{this.consume(frame);}finally{this.stats.maxCallbackMs=Math.max(this.stats.maxCallbackMs,Date.now()-started);}
+  }
+  private consume(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
+    if(this.blocked()){this.stats.blocked++;return;}
     // Online transport applies its own backpressure, independent of local replay retention.
     const now=Date.now(),shared=this.raw(frame);
-    if(!this.policy.due(now)||now<this.slowUntil&&now-this.lastEncoded<1000)return;
+    if(!this.policy.due(now)||!shared&&cameraEncoding(this.canvas)||now<this.slowUntil&&now-this.lastEncoded<1000)return;
     this.policy.markSample(now);this.lastEncoded=now;
     const width=Math.floor(frame.width),height=Math.floor(frame.height);
     if(!(width>1&&height>1)||width*height>2*1024*1024||frame.data.byteLength!==width*height*4)return;
     try{
       const quality=frameQuality(frame.data,width,height);if(quality.score<=0)return;
-      // The online encoder already produced this exact frame. Never compress it twice
-      // in one camera callback; oversized copies can use a later local-only sample.
-      if(shared){if(shared.width===width&&shared.height===height&&shared.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...shared,...quality});return;}
-      const scale=Math.min(1,384/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
-      this.canvas.width=w;this.canvas.height=h;const ctx=readbackContext(this.canvas),out=ctx.createImageData(w,h),source=new Uint8Array(frame.data);
-      if(w===width&&h===height)out.data.set(source);
-      else for(let y=0;y<h;y++)for(let x=0;x<w;x++){const src=(Math.floor(y*height/h)*width+Math.floor(x*width/w))*4,dest=(y*w+x)*4;out.data[dest]=source[src];out.data[dest+1]=source[src+1];out.data[dest+2]=source[src+2];out.data[dest+3]=255;}
-      ctx.putImageData(out,0,0);const uri=this.canvas.toDataURL('image/jpeg',.72);
-      if(!/^data:image\/(jpeg|png);base64,/.test(uri))throw new Error('encoding');
-      const image=wx.base64ToArrayBuffer(uri.slice(uri.indexOf(',')+1));
-      if(image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,width:w,height:h,image,...quality});
-      if(Date.now()-now>100)this.slowUntil=Date.now()+2000;
+      const accept=(value:EncodedCameraFrame|undefined)=>{if(this.stopped||!value)return;this.stats.samples++;if(value.native===true)this.stats.native++;if(value.native===false)this.stats.fallback++;this.stats.maxPrepareMs=Math.max(this.stats.maxPrepareMs,value.prepareMs||0);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,value.encodeMs||0);if(value.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...value,...quality});if(!shared&&(value.prepareMs??value.encodeMs??0)>100)this.slowUntil=Date.now()+2000;};
+      if(shared){if(shared instanceof Promise)void shared.then(value=>{if(value?.width===width&&value.height===height)accept(value);},()=>{});else if(shared.width===width&&shared.height===height)accept(shared);return;}
+      const encoded=encodeCameraFrame(this.canvas,frame,.72,384,()=>!this.stopped);if(encoded instanceof Promise)void encoded.then(accept,()=>{if(!this.stopped)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else accept(encoded);
     }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
   }
   private fail(message:string){if(this.stopped)return;this.stop();this.failed(message);}
-  stop(clear=true){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;try{const stopped=this.listener?.stop({fail:()=>{}}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;stopped?.catch?.(()=>{});}catch{}this.listener=undefined;if(clear)this.policy.clear();}
+  stop(clear=true){if(!this.stopped&&this.stats.received)try{wx.setStorageSync?.('bird-assistant.camera-buffer-diagnostic.v1',{at:new Date().toISOString(),mode:this.policy.mode,...this.stats});}catch{}this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;try{const stopped=this.listener?.stop({fail:()=>{}}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;stopped?.catch?.(()=>{});}catch{}this.listener=undefined;if(clear)this.policy.clear();}
 }

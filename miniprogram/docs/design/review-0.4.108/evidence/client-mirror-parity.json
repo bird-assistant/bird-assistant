@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "path": "scripts/camera-surface-04108.mjs",
+      "sha256": "bcefc5f3ecc0c5c13278b44f88813308ccc3b84b160cc00eeaee90f9435b4955"
+    },
+    {
+      "path": "scripts/review-identification-0499.cjs",
+      "sha256": "17627d66b2e559d6d118b20b9e1072b51575255de56a09fdd634b2c53c6eb9cc"
+    },
+    {
+      "path": "scripts/camera-workload-04108.mjs",
+      "sha256": "37c445c263b0f70302331d5da3a3f64a84493ee6acd3ed0c242030ab28c28063"
+    },
+    {
+      "path": "scripts/repack-png-idat.py",
+      "sha256": "4bca0fb4b9773109bfdc772667e8a27d47fd7a84ec4508a5017a3dbd780b0ae5"
+    },
+    {
+      "path": "scripts/camera-pressure-04108.cjs",
+      "sha256": "45a2a179c9c9dbf073ab1d6ebc34174f8f4913a014100fee7e8d3bc0793211f6"
+    },
+    {
+      "path": "tests/camera-async-04108.test.cjs",
+      "sha256": "55cb968901b5dbe44793e56163a3bf7ca1d6087583777e6e2284c044d3ded92f"
+    },
+    {
+      "path": "miniprogram/services/canvas-jpeg.ts",
+      "sha256": "2f0a241a34699ec230aaa83dcbf64e4abc5141bfdea5800e0fe9165bfe91dee4"
+    },
+    {
+      "path": "miniprogram/services/build.ts",
+      "sha256": "6dabae845064126fe52bd1e748bab54b75d20f94a29854c1c3bf7a67ff67b64b"
+    },
+    {
+      "path": "miniprogram/services/camera-buffer.ts",
+      "sha256": "b7a9eb64945395ca5bfc1e9c0bc8b37f8891deca834030390c28d431be76e447"
+    },
+    {
+      "path": "miniprogram/services/jpeg-dimensions.ts",
+      "sha256": "00d814b12cddc5b9205919d4aba25934abafda193ab1a3c211c5a294ad878b6f"
+    },
+    {
+      "path": "miniprogram/services/canvas-readback.ts",
+      "sha256": "81f51eef13d5595815c9ec7054482791b1d0e3926444b046f02ebcba0937b5a0"
+    },
+    {
+      "path": "miniprogram/services/diagnostics.ts",
+      "sha256": "83bd6f5a97d9837a69b2a60d1c19e928e6fb65397926f2ad4af8c8c7f29d9937"
+    },
+    {
+      "path": "miniprogram/services/vision-live.ts",
+      "sha256": "3928dbb1f0b1b603bf92e195845330ed503c71b7455fdcb4fff2c34f535a1b9f"
+    },
+    {
+      "path": "miniprogram/pages/identify/index.wxss",
+      "sha256": "b85a7483d1bd1519cd8d4b161de7356eda7d524102e3dd95df714759e33400a9"
+    },
+    {
+      "path": "miniprogram/assets/papers/botanical.png",
+      "sha256": "b4a5d36280b6f0e823791ea9228dc9fffa522b8df993999c6492518d6c4a7d84"
+    },
+    {
+      "path": "miniprogram/assets/papers/pressed.png",
+      "sha256": "b84df59a9b8a6eac534210171172f4a51c7b539d9ebe61068b71957eab1a599c"
+    },
+    {
+      "path": "styles/authoring/pages/identify/index.wxss",
+      "sha256": "7cb99d357f869e76aa79cfbe75fab39cefaad39fc3eb0f4190fe611b34863895"
+    }
+  ],
+  "equal": true,
+  "packageVersions": {
+    "private": "0.4.108",
+    "team": "0.4.108"
+  }
+}

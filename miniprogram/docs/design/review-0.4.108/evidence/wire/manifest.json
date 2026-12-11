@@ -1,0 +1,171 @@
+{
+  "scope": "Compiled production frame/multipart path, real WebKit Canvas JPEG and local HTTP; native wx API adapted to Canvas.toBlob plus asynchronous file callbacks. No phone FPS/native encoder/GPU/thermal/provider latency acceptance.",
+  "beforeAfterByteEqualPairs": 15,
+  "rows": [
+    {
+      "id": "frame-01",
+      "maxSide": 480,
+      "name": "wire-16.jpg",
+      "width": 480,
+      "height": 270,
+      "bytes": 16098,
+      "sha256": "37e9b049b320817c1ad92fc6b66f6a5afbcfd974b99410ab77a347e45f1ec143",
+      "bodySha256": "40e51a83ec4815a559a727aa3089936db421fa9faa2a29df001264402ebb4382",
+      "contentType": "multipart/form-data; boundary=BirdFormrg26tes3ao1796994305758"
+    },
+    {
+      "id": "frame-01",
+      "maxSide": 720,
+      "name": "wire-17.jpg",
+      "width": 720,
+      "height": 405,
+      "bytes": 28100,
+      "sha256": "e6c08407c4ac69fca840407807131b8048a8d4d8fb999e6520dca22da312976e",
+      "bodySha256": "30648a454d48d0a19008c534f3c486116d4dcda5cb3ca08befd30b9b26715b01",
+      "contentType": "multipart/form-data; boundary=BirdFormc3wpd9di5oj1796994305774"
+    },
+    {
+      "id": "frame-01",
+      "maxSide": 1280,
+      "name": "wire-18.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 52438,
+      "sha256": "b2f146d9879c493decd9a2879ff5caf9159e8be333a54f0e5c57051e00eb9acc",
+      "bodySha256": "1f5486acfa75b2e38cf73c5e7592e018243a54216e0adc629445e395bf39c9a9",
+      "contentType": "multipart/form-data; boundary=BirdFormekocgs9umw1796994305809"
+    },
+    {
+      "id": "frame-02",
+      "maxSide": 480,
+      "name": "wire-19.jpg",
+      "width": 480,
+      "height": 270,
+      "bytes": 15767,
+      "sha256": "c3f3711ae6dfdaf7da8abb681e869b98e1ad7f22edd3dcd5209e0ab8b6f8ad75",
+      "bodySha256": "d71a7e825830e3ca600bc1f509be55170a3ccc7cf783b14c2e6c3d03f5225133",
+      "contentType": "multipart/form-data; boundary=BirdForm0c1fm94w0s71796994305820"
+    },
+    {
+      "id": "frame-02",
+      "maxSide": 720,
+      "name": "wire-20.jpg",
+      "width": 720,
+      "height": 405,
+      "bytes": 28097,
+      "sha256": "37b68bf0d8d77b843f4e2a035e67341c8929d025d211f351a799b49ececc6772",
+      "bodySha256": "22d4ce68df513cfaf58703c2933dfdf3fce50c6340e8c507808fcb888262c380",
+      "contentType": "multipart/form-data; boundary=BirdFormycp00o6pe3s1796994305830"
+    },
+    {
+      "id": "frame-02",
+      "maxSide": 1280,
+      "name": "wire-21.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 52364,
+      "sha256": "79269f81e9e2190d4c9d8ba0084e0208254fed86fd8759167a30ed0a150dd84f",
+      "bodySha256": "ab4e6a2b1421e3ae51c1a82dffb5f2baa60357065b1ebcb374c42f549c68ccc2",
+      "contentType": "multipart/form-data; boundary=BirdFormyv3ijmh3xc1796994305872"
+    },
+    {
+      "id": "frame-03",
+      "maxSide": 480,
+      "name": "wire-22.jpg",
+      "width": 480,
+      "height": 270,
+      "bytes": 17275,
+      "sha256": "827f01a3ebc79d8ab49fae2f5e8523322a4398efd1553848fe306c28a488398d",
+      "bodySha256": "735d2bc771db7d18377b7704d51a31b7d02cc0f8cee395527914c203917f32d1",
+      "contentType": "multipart/form-data; boundary=BirdFormjcjbx87wahj1796994305883"
+    },
+    {
+      "id": "frame-03",
+      "maxSide": 720,
+      "name": "wire-23.jpg",
+      "width": 720,
+      "height": 405,
+      "bytes": 30619,
+      "sha256": "cb7c25bebc5cfaf66efab37dbbcb4028b8696b1d1ab2b04bb029cbfceda69852",
+      "bodySha256": "42770234ad00d855346d9abf6abd1661284c61b944315cf880ba9f74d2bb34c6",
+      "contentType": "multipart/form-data; boundary=BirdFormxmmndwn3lxq1796994305893"
+    },
+    {
+      "id": "frame-03",
+      "maxSide": 1280,
+      "name": "wire-24.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 55742,
+      "sha256": "de8a6a493762b766fd49f642c410b8f6dec3795e4953ca8f9e721d5d71281743",
+      "bodySha256": "795d3c46eeb901dd06f2a6249a34d1af50383502777f4e7ba9a72ba2e9ecce52",
+      "contentType": "multipart/form-data; boundary=BirdForm9idp2vhkt1o1796994305928"
+    },
+    {
+      "id": "frame-04",
+      "maxSide": 480,
+      "name": "wire-25.jpg",
+      "width": 480,
+      "height": 270,
+      "bytes": 17035,
+      "sha256": "614c0074a82b7575f564a0b9b695ffdcd34f7a4c817cd946decde971d9d63d6c",
+      "bodySha256": "2747fb4f63146d6218b23ae3d4c1eeed192a2fc2fbe15ef270f6dba2e6573a9a",
+      "contentType": "multipart/form-data; boundary=BirdFormg4syu1un8fv1796994305943"
+    },
+    {
+      "id": "frame-04",
+      "maxSide": 720,
+      "name": "wire-26.jpg",
+      "width": 720,
+      "height": 405,
+      "bytes": 30339,
+      "sha256": "a1cd9f7f1e17006d462428a3e92352ec17a26c2f64205e09a4ac1f5555162273",
+      "bodySha256": "acf7d276aefbdfee39810f41e9252bac597eae93949d72b9afe31cc2526e731d",
+      "contentType": "multipart/form-data; boundary=BirdForm967eq9ges8g1796994305954"
+    },
+    {
+      "id": "frame-04",
+      "maxSide": 1280,
+      "name": "wire-27.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 55396,
+      "sha256": "3952826602b75076015c45e687d710f52e597e6a4023d4a537156cbb8bad04df",
+      "bodySha256": "fb308beac2fdb7e3f6830ee42479ef5642bf23407fbb17ffff26e191ff568496",
+      "contentType": "multipart/form-data; boundary=BirdForm0mnluezta8r1796994306008"
+    },
+    {
+      "id": "licensed-mallard",
+      "maxSide": 480,
+      "name": "wire-28.jpg",
+      "width": 480,
+      "height": 270,
+      "bytes": 60396,
+      "sha256": "57e536b6584f4d68925289001cd1358a02d2a2064539b6464d5d5976f4c7f2c6",
+      "bodySha256": "632cdf5e90417ea8eb371e471698ce73973c48820ff37b00b503ea0a5b4fbaf3",
+      "contentType": "multipart/form-data; boundary=BirdFormfkh47xbzg71796994306042"
+    },
+    {
+      "id": "licensed-mallard",
+      "maxSide": 720,
+      "name": "wire-29.jpg",
+      "width": 720,
+      "height": 405,
+      "bytes": 113336,
+      "sha256": "4aac75504ef92adb37389aafa6be9198db608523c273841f7cbccded1177d92a",
+      "bodySha256": "a9533054bba4506356d390e4e1122d6eae2964806b27778d3c841ca92dc1d3b7",
+      "contentType": "multipart/form-data; boundary=BirdFormsa52w9ddc4g1796994306116"
+    },
+    {
+      "id": "licensed-mallard",
+      "maxSide": 1280,
+      "name": "wire-30.jpg",
+      "width": 1280,
+      "height": 719,
+      "bytes": 255315,
+      "sha256": "ed6d392956395da31e9414d2403fefcf07cc87350a39901a34fb02b7f955d74e",
+      "bodySha256": "fbfe648ff4a07404184e97577c6474b069b79658ef1510cad456f119085b2bef",
+      "contentType": "multipart/form-data; boundary=BirdFormmvqbkzzwyrm1796994306218"
+    }
+  ]
+}

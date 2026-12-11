@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "path": "assets/papers/botanical.png",
+      "before": 31568,
+      "after": 28537,
+      "saved": 3031,
+      "beforeSHA256": "5922e4eb61f3b71efb4f15e9875d14629bc2091df6a0c19cd58887297fab7d02",
+      "afterSHA256": "b4a5d36280b6f0e823791ea9228dc9fffa522b8df993999c6492518d6c4a7d84",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    },
+    {
+      "path": "assets/papers/pressed.png",
+      "before": 30683,
+      "after": 27763,
+      "saved": 2920,
+      "beforeSHA256": "427eec9a34d422ee2ca52122af42e91c0def06cbbd96bc7100e9270a555917af",
+      "afterSHA256": "b84df59a9b8a6eac534210171172f4a51c7b539d9ebe61068b71957eab1a599c",
+      "RGBAEqual": true,
+      "rawRowsEqual": true,
+      "ancillaryChunksPreserved": true
+    }
+  ],
+  "saved": 5951,
+  "method": "Recompress IDAT with libdeflate12; preserve exact uncompressed PNG rows and every ancillary chunk; verify decoded RGBA equality"
+}

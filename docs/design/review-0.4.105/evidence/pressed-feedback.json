@@ -1,0 +1,89 @@
+{
+  "scope": "Four source native-hover-class adaptations for retry and delete in both themes. Production hover CSS and center hit are inspected; actual native touch hardware is not exercised.",
+  "rows": [
+    {
+      "theme": "light",
+      "index": 2,
+      "selector": ".review-photo-error>button",
+      "nativeHoverClass": "press-feedback",
+      "initial": {
+        "width": 100.015625,
+        "height": 44,
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgb(237, 244, 236)",
+        "color": "rgb(40, 91, 73)"
+      },
+      "pressed": {
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+        "opacity": "0.84",
+        "background": "rgb(237, 244, 236)",
+        "color": "rgb(40, 91, 73)"
+      },
+      "centerHit": true
+    },
+    {
+      "theme": "light",
+      "index": 9,
+      "selector": ".writing-history-card .action-danger",
+      "nativeHoverClass": "press-feedback",
+      "initial": {
+        "width": 140.5,
+        "height": 44,
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgb(250, 238, 234)",
+        "color": "rgb(163, 78, 66)"
+      },
+      "pressed": {
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+        "opacity": "0.84",
+        "background": "rgb(250, 238, 234)",
+        "color": "rgb(163, 78, 66)"
+      },
+      "centerHit": true
+    },
+    {
+      "theme": "dark",
+      "index": 2,
+      "selector": ".review-photo-error>button",
+      "nativeHoverClass": "press-feedback",
+      "initial": {
+        "width": 100.015625,
+        "height": 44,
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgb(35, 56, 46)",
+        "color": "rgb(230, 238, 228)"
+      },
+      "pressed": {
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+        "opacity": "0.84",
+        "background": "rgb(35, 56, 46)",
+        "color": "rgb(230, 238, 228)"
+      },
+      "centerHit": true
+    },
+    {
+      "theme": "dark",
+      "index": 9,
+      "selector": ".writing-history-card .action-danger",
+      "nativeHoverClass": "press-feedback",
+      "initial": {
+        "width": 140.5,
+        "height": 44,
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgb(73, 45, 40)",
+        "color": "rgb(242, 176, 160)"
+      },
+      "pressed": {
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+        "opacity": "0.84",
+        "background": "rgb(73, 45, 40)",
+        "color": "rgb(242, 176, 160)"
+      },
+      "centerHit": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "scope": "8 pending-load source projections. Before reproduces the prior WXML height binding with the retained controller height; after is current natural flow. Native image-event timing is controlled; not a phone rendering claim.",
+  "observations": 8,
+  "failures": 0,
+  "rows": [
+    {
+      "theme": "light",
+      "profile": "anchor-phone",
+      "priorHeight": 518.3333333333334,
+      "before": {
+        "frameHeight": 518.328125,
+        "imageHeight": 184.90625,
+        "gap": 333.421875
+      },
+      "after": {
+        "frameHeight": 184.90625,
+        "imageHeight": 184.90625,
+        "frameWidth": 329,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "light",
+      "profile": "phone-landscape",
+      "priorHeight": 1316.6666666666667,
+      "before": {
+        "frameHeight": 1316.65625,
+        "imageHeight": 454.140625,
+        "gap": 862.515625
+      },
+      "after": {
+        "frameHeight": 454.140625,
+        "imageHeight": 454.140625,
+        "frameWidth": 808,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "light",
+      "profile": "compact-cover",
+      "priorHeight": 455,
+      "before": {
+        "frameHeight": 455,
+        "imageHeight": 168.046875,
+        "gap": 286.953125
+      },
+      "after": {
+        "frameHeight": 168.046875,
+        "imageHeight": 168.046875,
+        "frameWidth": 299,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "light",
+      "profile": "wide-fold",
+      "priorHeight": 673.3333333333334,
+      "before": {
+        "frameHeight": 673.328125,
+        "imageHeight": 237.1875,
+        "gap": 436.140625
+      },
+      "after": {
+        "frameHeight": 237.1875,
+        "imageHeight": 237.1875,
+        "frameWidth": 422,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "dark",
+      "profile": "anchor-phone",
+      "priorHeight": 518.3333333333334,
+      "before": {
+        "frameHeight": 518.328125,
+        "imageHeight": 184.90625,
+        "gap": 333.421875
+      },
+      "after": {
+        "frameHeight": 184.90625,
+        "imageHeight": 184.90625,
+        "frameWidth": 329,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-landscape",
+      "priorHeight": 1316.6666666666667,
+      "before": {
+        "frameHeight": 1316.65625,
+        "imageHeight": 454.140625,
+        "gap": 862.515625
+      },
+      "after": {
+        "frameHeight": 454.140625,
+        "imageHeight": 454.140625,
+        "frameWidth": 808,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "dark",
+      "profile": "compact-cover",
+      "priorHeight": 455,
+      "before": {
+        "frameHeight": 455,
+        "imageHeight": 168.046875,
+        "gap": 286.953125
+      },
+      "after": {
+        "frameHeight": 168.046875,
+        "imageHeight": 168.046875,
+        "frameWidth": 299,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    },
+    {
+      "theme": "dark",
+      "profile": "wide-fold",
+      "priorHeight": 673.3333333333334,
+      "before": {
+        "frameHeight": 673.328125,
+        "imageHeight": 237.1875,
+        "gap": 436.140625
+      },
+      "after": {
+        "frameHeight": 237.1875,
+        "imageHeight": 237.1875,
+        "frameWidth": 422,
+        "naturalWidth": 854,
+        "naturalHeight": 480,
+        "borderRadius": "16px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "fontFailures": []
+    }
+  ]
+}

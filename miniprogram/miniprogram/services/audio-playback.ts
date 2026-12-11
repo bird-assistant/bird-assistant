@@ -5,8 +5,8 @@ export class LocalAudioPlayback {
   private path='';
   private playing=false;
   private stopOwned=()=>this.stop();
-  constructor(private failed:()=>void,private changed?:(state:{playing:boolean;current:number;duration:number})=>void){}
-  private publish(){const player=this.player;this.changed?.({playing:this.playing,current:Math.max(0,Number(player?.currentTime)||0),duration:Math.max(0,Number(player?.duration)||0)});}
+  constructor(private failed:()=>void,private changed?:(state:{playing:boolean;current:number;duration:number;seekable:boolean})=>void){}
+  private publish(){const player=this.player,finite=(n:unknown)=>Number.isFinite(Number(n))?Math.max(0,Number(n)):0,duration=finite(player?.duration);this.changed?.({playing:this.playing,current:finite(player?.currentTime),duration,seekable:!!player&&duration>0});}
   play(path:string){
     this.stop();if(!path)return;
     try{claimJournalPlayback(this.stopOwned);const player=wx.createInnerAudioContext();this.player=player;player.src=path;

@@ -1,0 +1,142 @@
+{
+  "revision": "0.4.105",
+  "scope": "Root agent visually read all21 anchor contacts in both themes at initial/scroll end. Changed photo states were reread after natural-frame correction; keyboard before/after figure also inspected. Automated profiles are separate.",
+  "records": [
+    {
+      "index": 0,
+      "state": "photo-current-natural",
+      "judgement": "Full original stays natural and rounded; real retained detector boxes align and identifiers remain outside the image.",
+      "contact": "contacts-final/00.jpg"
+    },
+    {
+      "index": 1,
+      "state": "photo-portrait-after-stale-load",
+      "judgement": "The portrait illustration keeps its full ratio after a stale landscape load is rejected. It is a layout input, not an accuracy example.",
+      "contact": "contacts-final/01.jpg"
+    },
+    {
+      "index": 2,
+      "state": "photo-failed-retry",
+      "judgement": "Failed-photo message and retry form an explicit bounded placeholder; audio remains independently available.",
+      "contact": "contacts-final/02.jpg"
+    },
+    {
+      "index": 3,
+      "state": "photo-retry-recovered",
+      "judgement": "Reloaded portrait returns to natural flow without retaining the error placeholder height.",
+      "contact": "contacts-final/03.jpg"
+    },
+    {
+      "index": 4,
+      "state": "audio-duration-before-play",
+      "judgement": "Known file duration is visible at zero elapsed time; progress remains disabled until native playback metadata is ready.",
+      "contact": "contacts-final/04.jpg"
+    },
+    {
+      "index": 5,
+      "state": "audio-playing-progress",
+      "judgement": "Play/pause, progress and stop share a common row; native callback progress updates the rail without shifting neighbouring controls.",
+      "contact": "contacts-final/05.jpg"
+    },
+    {
+      "index": 6,
+      "state": "audio-scrub-preview",
+      "judgement": "Drag preview stays inside the actual rail and does not overwrite the playing session before commit.",
+      "contact": "contacts-final/06.jpg"
+    },
+    {
+      "index": 7,
+      "state": "audio-stop-retains-duration",
+      "judgement": "Stopping returns elapsed time/thumb to zero while retaining the known12-second file length.",
+      "contact": "contacts-final/07.jpg"
+    },
+    {
+      "index": 8,
+      "state": "paired-audio-after-removal",
+      "judgement": "After paired-audio removal, the landscape and outside target legend remain natural; the remaining recording has its own length. Earlier pending-frame blank gap is superseded.",
+      "contact": "contacts-final/08.jpg"
+    },
+    {
+      "index": 9,
+      "state": "journal-history-current",
+      "judgement": "Long journal history scrolls inside a distinct header/body/scrim, with clear44px load/delete actions in both themes.",
+      "contact": "contacts-final/09.jpg"
+    },
+    {
+      "index": 10,
+      "state": "journal-new-document-no-old-overlay",
+      "judgement": "Opening another journal removes the old history overlay and cached rows; the new paper remains independently editable.",
+      "contact": "contacts-final/10.jpg"
+    },
+    {
+      "index": 11,
+      "state": "journal-history-preview-only",
+      "judgement": "Restored history stays an editable preview. Application options and apply controls remain reachable by the sheet scroll path.",
+      "contact": "contacts-final/11.jpg"
+    },
+    {
+      "index": 12,
+      "state": "journal-history-applied",
+      "judgement": "Applying the controlled text is one undoable edit. Overview intentionally shows the whole page at reduced scale.",
+      "contact": "contacts-final/12.jpg"
+    },
+    {
+      "index": 13,
+      "state": "journal-history-undo",
+      "judgement": "Undo restores the earlier paper/photo layout; no history overlay returns.",
+      "contact": "contacts-final/13.jpg"
+    },
+    {
+      "index": 14,
+      "state": "journal-history-redo",
+      "judgement": "Redo restores the same applied text and keeps the saved journal name.",
+      "contact": "contacts-final/14.jpg"
+    },
+    {
+      "index": 15,
+      "state": "journal-deleted-history-empty",
+      "judgement": "The empty history state is explicit; the old applied text remains on the paper rather than disappearing with its history record.",
+      "contact": "contacts-final/15.jpg"
+    },
+    {
+      "index": 16,
+      "state": "forum-generation-pending",
+      "judgement": "Pending forum generation keeps original text under the scrim. Closing cancels locally without waiting for a native acknowledgement.",
+      "contact": "contacts-final/16.jpg"
+    },
+    {
+      "index": 17,
+      "state": "forum-generation-preview",
+      "judgement": "Current forum suggestion is editable; apply and return actions remain separate and reachable at scroll end.",
+      "contact": "contacts-final/17.jpg"
+    },
+    {
+      "index": 18,
+      "state": "forum-old-session-result-rejected",
+      "judgement": "Old-session reply is rejected with a visible explanation. The original draft remains behind the sheet.",
+      "contact": "contacts-final/18.jpg"
+    },
+    {
+      "index": 19,
+      "state": "forum-history-current-preview",
+      "judgement": "History restore changes the preview and writing options without making another model request or overwriting the post body.",
+      "contact": "contacts-final/19.jpg"
+    },
+    {
+      "index": 20,
+      "state": "forum-deleted-history-empty",
+      "judgement": "Deleted forum history shows an empty state; this is separate from the retained draft and from the currently edited preview.",
+      "contact": "contacts-final/20.jpg"
+    }
+  ],
+  "limits": [
+    "Keyboard footprint positioning is adapted; the measured production height service is what is compared.",
+    "Square-cover/platform availability and physical phones remain open.",
+    "Photo result is retained CPU evidence; AI text is controlled."
+  ],
+  "pressedReview": {
+    "states": 4,
+    "themes": 2,
+    "judgement": "Retry has a visible pressed response without changing its resting target. History delete remains visibly red and distinct from load; complete44px resting box. Native hover class adapted; not touch latency or physical accessibility acceptance."
+  }
+}

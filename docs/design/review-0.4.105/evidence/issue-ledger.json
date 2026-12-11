@@ -1,0 +1,87 @@
+{
+  "revision": "0.4.105",
+  "updatedAt": "2026-12-11T10:37:11.175906+08:00",
+  "findings": [
+    {
+      "id": "R1075",
+      "kind": "Product",
+      "finding": "Photo load/error ownership, retry and natural frame height",
+      "resolution": "Key original-image nodes by asset identity; reject mismatched id/path and hidden events. Provide retry without discarding analysis. Let the image establish its frame height, including while dimensions are pending.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1076",
+      "kind": "Product",
+      "finding": "Audio duration, readiness and queued interactions",
+      "resolution": "Keep known duration across stop/end; reset elapsed position. A different paired recording gets its own duration. Seek only when native metadata is ready, reject stale scrubs/hidden playback, and share one player template.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1077",
+      "kind": "Product",
+      "finding": "Journal history scope and overlay lifecycle",
+      "resolution": "Opening another journal clears cached history and its overlay. Restoration rereads the current durable scope and checks the open view/session before changing preview authorization.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1078",
+      "kind": "Product",
+      "finding": "Forum AI request and history ownership",
+      "resolution": "Closed-writer taps send no generation. A changed session/context cannot expose an old reply as an applicable suggestion. Give an explicit explanation and reread durable draft-scoped history.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1079",
+      "kind": "Product",
+      "finding": "Camera admission timestamps and diagnostic visibility",
+      "resolution": "Timestamp before pixel copy/JPEG rather than after blocking work. Local replay uses the same admission time. Capture numeric encoding counters on stop only; no per-frame storage writes, image bytes or credentials.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1080",
+      "kind": "Product",
+      "finding": "Keyboard rotation and shared sheet sizing",
+      "resolution": "Reuse the existing EditorViewport tracker for overlaid versus resized keyboards, rotation and screen-origin geometry. Header/body measurements remain bounded without subtracting a resized keyboard twice.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "R1081",
+      "kind": "Delivery",
+      "finding": "Source budget with unchanged formatting semantics",
+      "resolution": "Shared audio markup removes duplication. Whitespace compaction in two already-edited source files is checked against byte-identical emitted JavaScript at that formatting step; intended functional changes remain separately tested.",
+      "status": "Implemented and locally verified"
+    },
+    {
+      "id": "H1082",
+      "kind": "Harness",
+      "finding": "Exact contact/movie source selection",
+      "resolution": "A broad .jpg glob also matched scroll-end captures. Final contacts and the movie now use exact audit filenames with SHA256 mappings; the earlier contact assembly is superseded.",
+      "status": "Corrected in final evidence"
+    },
+    {
+      "id": "H1083",
+      "kind": "Harness",
+      "finding": "Native image callback fidelity and frame containment",
+      "resolution": "Deliver the current image-load event after returning from audio. Retain pending-load traces separately and check image frame height as well as the image ratio. Earlier missing-callback screenshots are superseded.",
+      "status": "Corrected in final evidence"
+    },
+    {
+      "id": "H1084",
+      "kind": "Harness",
+      "finding": "Compile/render build-directory ownership",
+      "resolution": "A refresh overlapped npm test cleanup of .test-build. Final rendering runs after compilation; unchanged journal/forum HTML is retained only after exact SHA256 comparison. Document the shared-build exclusion.",
+      "status": "Corrected in final evidence"
+    }
+  ],
+  "open": [
+    "R1048",
+    "R1026",
+    "R1034",
+    "R1035",
+    "R1037",
+    "R978",
+    "R979",
+    "R1011"
+  ],
+  "nextTrackingId": "R1085"
+}

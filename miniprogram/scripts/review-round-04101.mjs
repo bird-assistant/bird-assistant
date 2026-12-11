@@ -61,6 +61,7 @@ try{
      const problems=[];for(const item of cards){if(Math.abs(item.card.width-112)>1||Math.abs(item.card.height-184)>1)problems.push('attachment card size');if(Math.abs(item.thumb.width-96)>1||Math.abs(item.thumb.height-64)>1)problems.push('attachment thumb ratio');}
      if(photo&&players.some(p=>!p.paired))problems.push('photo has an unrelated primary audio player');
      if(img&&Math.abs(rect(img).height-rect(img).width*img.naturalHeight/img.naturalWidth)>1)problems.push('whole photo ratio');
+     if(photo&&img&&Math.abs(rect(photo).height-rect(img).height)>1)problems.push('whole photo frame retains an unrelated height');
      if(photo&&legend&&rect(legend).y<rect(photo).y+rect(photo).height-1)problems.push('target label covers photo');
      for(const p of players){if(p.value===0&&Math.abs(p.zeroOffset)>1)problems.push('zero thumb not at start');if(Math.abs(p.verticalOffset)>1)problems.push('rail and play not centered');}
      return {cards,photo:photo&&rect(photo),natural:img&&{width:img.naturalWidth,height:img.naturalHeight},legend:legend&&rect(legend),video:video&&rect(video),players,problems:[...new Set(problems)]};

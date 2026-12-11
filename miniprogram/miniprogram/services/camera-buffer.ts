@@ -26,8 +26,8 @@ export class CameraBuffer {
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
     if(this.stopped||this.blocked())return;
     // Online transport applies its own backpressure, independent of local replay retention.
-    const shared=this.raw(frame);
-    const now=Date.now();if(!this.policy.due(now)||now<this.slowUntil&&now-this.lastEncoded<1000)return;
+    const now=Date.now(),shared=this.raw(frame);
+    if(!this.policy.due(now)||now<this.slowUntil&&now-this.lastEncoded<1000)return;
     this.policy.markSample(now);this.lastEncoded=now;
     const width=Math.floor(frame.width),height=Math.floor(frame.height);
     if(!(width>1&&height>1)||width*height>2*1024*1024||frame.data.byteLength!==width*height*4)return;

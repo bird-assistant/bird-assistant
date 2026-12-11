@@ -1,0 +1,24 @@
+{
+  "baseline": "0.4.104 exact source",
+  "groups": [
+    {
+      "file": "baseline-negative-tests.log",
+      "tests": 14,
+      "pass": 2,
+      "fail": 12
+    },
+    {
+      "file": "baseline-camera-tests.log",
+      "tests": 4,
+      "pass": 1,
+      "fail": 3
+    },
+    {
+      "file": "baseline-sheet-tests.log",
+      "tests": 3,
+      "pass": 2,
+      "fail": 1
+    }
+  ],
+  "scope": "18 baseline checks before any fixes and3 rotation checks before the shared viewport change. Includes missing capabilities and positive controls, not21 distinct defects."
+}

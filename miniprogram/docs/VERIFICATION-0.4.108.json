@@ -1,0 +1,149 @@
+{
+  "version": "0.4.108",
+  "scope": "Live camera source work/lifecycle/visual review; native smoothness remains OPEN",
+  "private": {
+    "tests": 2049,
+    "failed": 0,
+    "wxmlCompiled": 82,
+    "wxssCompiled": 95,
+    "preflight": {
+      "mainBytes": 2085341,
+      "mainFiles": 391,
+      "limit": 2097152,
+      "nativeUploadSize": "OPEN"
+    }
+  },
+  "team": {
+    "tests": 2052,
+    "failed": 0,
+    "wxmlCompiled": 74,
+    "wxssCompiled": 87,
+    "preflight": {
+      "mainBytes": 2096006,
+      "mainFiles": 393,
+      "limit": 2097152,
+      "nativeUploadSize": "OPEN"
+    }
+  },
+  "newAssertions": 20,
+  "exactBeforeFailedAssertions": 19,
+  "exactBeforePassedAssertions": 1,
+  "distinctBugsNotInferredFromAssertionCount": true,
+  "browserReplay": {
+    "scope": "Compiled production frame/multipart path, real WebKit Canvas JPEG and local HTTP; native wx API adapted to Canvas.toBlob plus asynchronous file callbacks. No phone FPS/native encoder/GPU/thermal/provider latency acceptance.",
+    "engine": "WebKit 26.0",
+    "requests": 30,
+    "before": {
+      "frames": 15,
+      "callbackP50": 9,
+      "callbackP95": 45.99999999999994,
+      "wallP50": 23,
+      "syncCalls": 15,
+      "nativeExports": 0,
+      "remainingTempFiles": 0
+    },
+    "after": {
+      "frames": 15,
+      "callbackP50": 2,
+      "callbackP95": 34,
+      "wallP50": 12,
+      "syncCalls": 0,
+      "nativeExports": 15,
+      "remainingTempFiles": 0
+    },
+    "byteEqualPairs": 15
+  },
+  "hostPressure": {
+    "scope": "Production camera controller stress in Node with fake wx frame/file/network callbacks. No phone FPS/thermal/native view acceptance.",
+    "cycles": 100,
+    "incomingCallbacks": 30000,
+    "nativeExports": 100,
+    "uploads": 50,
+    "temporaryFileCleanups": 100,
+    "remainingTemporaryFiles": 0,
+    "maxSimultaneousExports": 1,
+    "synchronousEncodes": 0
+  },
+  "localDetector": {
+    "scope": "Exact client JPEGs, actual FastAPI live API/WebSocket and CPU YOLO detector; species explicitly disabled. Small diagnostic set, not general accuracy or native acceptance.",
+    "version": "0.4.98",
+    "weightsSha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "weightsSource": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n.pt",
+    "settings": {
+      "device": "cpu",
+      "detector": "yolo11n",
+      "imageSize": 640,
+      "confidence": 0.25,
+      "trackingLow": 0.1,
+      "species": "disabled",
+      "highResolution": false
+    },
+    "cases": 15,
+    "frames": 45
+  },
+  "localDetectorVersionNote": "0.4.98 is retained legacy backend harness metadata; client source is0.4.108; backend unchanged",
+  "sourceUI": {
+    "states": 132,
+    "themes": 2,
+    "logicalWindows": 3,
+    "controlledNativeBridge": true,
+    "nativeAcceptance": false
+  },
+  "decodedMovingSourceSurfaces": {
+    "views": 18,
+    "failures": 0,
+    "blurredPanels": 0,
+    "shutterHintOrbOverlaps": 0,
+    "beforeSpacingOverlaps": 12,
+    "beforeDarkSplitZoomContrast": 1.0450548141594995,
+    "afterDarkSplitZoomContrast": [
+      12.834106411428426,
+      12.834106411428426,
+      12.834106411428426
+    ]
+  },
+  "losslessPacking": {
+    "files": [
+      {
+        "path": "assets/papers/botanical.png",
+        "before": 31568,
+        "after": 28537,
+        "saved": 3031,
+        "beforeSHA256": "5922e4eb61f3b71efb4f15e9875d14629bc2091df6a0c19cd58887297fab7d02",
+        "afterSHA256": "b4a5d36280b6f0e823791ea9228dc9fffa522b8df993999c6492518d6c4a7d84",
+        "RGBAEqual": true,
+        "rawRowsEqual": true,
+        "ancillaryChunksPreserved": true
+      },
+      {
+        "path": "assets/papers/pressed.png",
+        "before": 30683,
+        "after": 27763,
+        "saved": 2920,
+        "beforeSHA256": "427eec9a34d422ee2ca52122af42e91c0def06cbbd96bc7100e9270a555917af",
+        "afterSHA256": "b84df59a9b8a6eac534210171172f4a51c7b539d9ebe61068b71957eab1a599c",
+        "RGBAEqual": true,
+        "rawRowsEqual": true,
+        "ancillaryChunksPreserved": true
+      }
+    ],
+    "saved": 5951,
+    "method": "Recompress IDAT with libdeflate12; preserve exact uncompressed PNG rows and every ancillary chunk; verify decoded RGBA equality"
+  },
+  "unchangedContracts": [
+    "online original callback dimensions and JPEG quality0.90",
+    "local-only replay384px and0.72",
+    "original-photo shutter",
+    "backend/detector thresholds/weights",
+    "AppID/private config/original media"
+  ],
+  "open": [
+    "R1048 native live-preview FPS/cadence/heat",
+    "R1095/R1106 all-app visual/interaction review",
+    "real provider/hosted/deployment acceptance",
+    "imported-video identification",
+    "physical media/keyboard/drag/export",
+    "compiled native upload size"
+  ],
+  "nextUnusedId": "R1114"
+}

@@ -1,0 +1,167 @@
+{
+  "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result.",
+  "files": [
+    {
+      "path": "screenshots/light-anchor-phone-00-collapsed.jpg",
+      "sha256": "22bf433528b9bd601edfa6a18b493e7122e16bdd66ff1919011c0c3451ed67fb",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-anchor-phone-01-open.jpg",
+      "sha256": "626e120d08fa4b995cee2814d0d5c5c5065245b26c2330df9148540092c78b0b",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-anchor-phone-02-details.jpg",
+      "sha256": "8dff1f82499010031d19bfd6f41f1da0de4fd5e501a9211f87fc9029bcb24d3a",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-short-phone-00-collapsed.jpg",
+      "sha256": "59364f163f7461f1fc19939b6f4ae4d48e95a907e5022ff3465173f6b6f08e79",
+      "width": 375,
+      "height": 600,
+      "theme": "light",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-short-phone-01-open.jpg",
+      "sha256": "938aa045301e02a20a973a83bc9b315e243d693e03e2203729eea3a02954c3c8",
+      "width": 375,
+      "height": 600,
+      "theme": "light",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-short-phone-02-details.jpg",
+      "sha256": "81c1424e4b55f2656fc75e05362b898199848c0a7a746388af04219bcb268cd0",
+      "width": 375,
+      "height": 600,
+      "theme": "light",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-phone-landscape-00-collapsed.jpg",
+      "sha256": "82200137336a81ac8067a97037a3c1d2de1935457b634c89fa033d55011aa11f",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-phone-landscape-01-open.jpg",
+      "sha256": "5888c18b6578251765e569da69818fc003ef056ff166dffc414def6b1e04e8ab",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/light-phone-landscape-02-details.jpg",
+      "sha256": "ced35260ef3cefc9c6a6df0e320039a74e999a4415a3cd54a631533a480b480b",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-anchor-phone-00-collapsed.jpg",
+      "sha256": "02484f6cf55fa240087a648f7878073a184d92e0a90bd229fdbc97213aef9d68",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-anchor-phone-01-open.jpg",
+      "sha256": "6c3bd1f0f34dfe9ed0e5f32372390ca1bdfd00de0c267dbd6be12b86367d23f6",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-anchor-phone-02-details.jpg",
+      "sha256": "a63d3a99ef4dee78da4867278ba1bc120f20a5defcb7f0d0b62a818c252129ad",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "profile": "anchor-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-short-phone-00-collapsed.jpg",
+      "sha256": "6355e2bb211bd58a307313736861ff54e063a71513a05ae43f942b19acc81566",
+      "width": 375,
+      "height": 600,
+      "theme": "dark",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-short-phone-01-open.jpg",
+      "sha256": "6445e0c4ade66b3a0fe129c820521acb791aca1a21239e85cfa1b8a28e9f7bef",
+      "width": 375,
+      "height": 600,
+      "theme": "dark",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-short-phone-02-details.jpg",
+      "sha256": "414339cb6677fcd4200ad36e385cc168f9a924c3cc83eaf6468e68cbd8902026",
+      "width": 375,
+      "height": 600,
+      "theme": "dark",
+      "profile": "short-phone",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-phone-landscape-00-collapsed.jpg",
+      "sha256": "0522693ecb00eba6d40cb8bdbb1c2f9e5f50e35c1ac110d33459b6ab33be4348",
+      "width": 844,
+      "height": 390,
+      "theme": "dark",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-phone-landscape-01-open.jpg",
+      "sha256": "a5139b5ac216e2c9e14860a763c64ba98394e44543dfdc9f3a6a90ca663a1f35",
+      "width": 844,
+      "height": 390,
+      "theme": "dark",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    },
+    {
+      "path": "screenshots/dark-phone-landscape-02-details.jpg",
+      "sha256": "c0bf504baa7182cbee62d7141f35829caab7d34a9b5c3c2c456824daa5acfede",
+      "width": 844,
+      "height": 390,
+      "theme": "dark",
+      "profile": "phone-landscape",
+      "scope": "Production UI/styles with a decoded H.264 diagnostic feed in WebKit; not native camera rendering or a phone FPS result."
+    }
+  ]
+}

@@ -1,55 +1,55 @@
-# 0.4.107：按功能区推进交互审查
+# 0.4.108：优先处理实时取景卡顿
 
-本轮修复媒体播放器、两种媒体草稿、原件恢复入口、随手记拖动/缩放和主题弹窗的已复现问题。全应用审查仍在继续，不代表全部交互或真机验收通过。
+同学反馈已明确为**相机实时取景卡顿**。本轮先处理这条路径；全应用其余页面、子页、拖动、滑块、滚动及条件面板的分区审查继续开放。源码修复和桌面证据不等于真机流畅验收。
 
-- 清点40条注册路由、74个模板、1,836个交互定义、2,132个事件绑定；包含条件子页、重复列表、原生滚动/媒体控件及组件返回/关闭等事件。数量是待审队列，不是通过数。
-- 播放器拒绝旧音频/视频事件、后台或卸载后的播放；同步播放失败、停止抛错时仍释放上下文。视频节点按会话更新，真机需继续观察恢复播放及闪烁。
-- 媒体工作台及旧媒体帖按素材路径校验移动/移除，连续点击不会删到下一份附件；后台表单、存储恢复、随手记等入口不再接收排队操作。原件保留。
-- 工作台卡片明确留白，长文件名保留末尾及扩展名；音频/播放/暂停复用已交付的透明栅格图标。
-- 第二根手指、视图重置、后台中断会取消随手记拖动/缩放；旧弹窗按钮或输入不能作用到下一弹窗。
-- 新增64条断言，修复前分阶段复现47条失败断言（不等于47个独立缺陷）；私有2,029条/团队2,032条测试通过。模板编译私有82/95、团队74/87通过。
-- 真实本地HTTP/SQLite与生产客户端完成116次请求、三个测试账号、48并发公开附件清单读取；覆盖帖子/回复/私信/群聊、回执丢失重试、离群/屏蔽/撤回及原件逐字节核验。自制JPEG、6秒立体声WAV、4秒运动H.264/AAC用于流程及完整解码，未调用外部模型，不作为识鸟精度证据。
-- 1,000次输入的数据量2,326,500→17,893字节，附件重绘1,000→0；1,000次播放切换的2,000个虚拟上下文全部释放。600,000次WXS移动事件仅1,200次起止桥接调用，逐帧桥接为零。以上为宿主/虚拟环境证据，不是微信真机FPS或温升验收。
-- 22状态×3逻辑窗口×2主题共132份当前源码投影；每个窗口单独执行生产控制器的布局方法，初版默认高度问题记为H1105，不冒充产品修复。
+| 编号 | 本轮变化 | 验收边界 |
+| --- | --- | --- |
+| R1107 | 具备接口的设备改用原生异步JPEG导出/二进制读取；本地片段共用同一次编码，一次只处理一个任务，不排队保留RGBA帧 | 源码/测试/适配器通过；微信真机待验 |
+| R1108 | 收到匹配帧的明确WebSocket最终结果后，结束旧HTTP上传占位，忽略其迟到回调 | 回执缺失回归通过；部署网络待验 |
+| R1109 | 关闭/后台时忽略迟到编码；导出/读取有期限，重复/迟到文件回执清理；停止时记录数值诊断 | 不存画面或凭据，不逐帧写存储；原生资源待验 |
+| R1110 | 移除取景线索面板残留的18px背景模糊 |18份解码运动视频源码视图通过；原生合成待验 |
+| R1111 | 两张纸张PNG仅重压IDAT流，节省5,951字节，像素/扫描行/附加块不变 |源码各包低于2MiB；实际Upload体积待验 |
+| R1113 | 横屏暗色缩放文字与浅底对比过低，改为暗色主题表面及边线 | 修复前后实测对比，真机可读性待验 |
+| R1112 | 竖屏快门提示与抬高的识别Tab圆钮重叠，增加28px底部留白 | 修复前12处文字交叠；修复后18视图为零，真机待验 |
 
-[交互定义及状态数据](testing/interaction-review-0.4.107.csv) · [精确检查](VERIFICATION-0.4.107.json) · [源码截图](design/review-0.4.107/README.md) · [源码/PR/CI回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.107.json)。
+在线画面尺寸和JPEG质量.90、本地片段384px/.72策略、原图快门保持原有参数。原生接口出错会明确提示；仅接口不可用时保留同步兼容路径，并在诊断中区分。未修改检测阈值、权重、后端或其他成员功能。
 
-后续顺序：完成共享控件/随手记 → 手帐编辑/阅读/导出 → 讨论/消息/群聊 → 地图/资料库/行程 → 识别 → 个人页/备份/同步/维护。每区分别审视觉、正常/边界、失败/中断、压力、性能、真机，不用通过测试总数替代交互质量判断。R1095/R1106及既有真机、部署、模型、导入视频识别任务继续开放。原48项及所有历史编号保留，下一编号R1107。
+新增20条回归通过；精确保留的旧模块在其中19条失败（不是19个独立缺陷）。完整测试私有2,049/团队2,052；WCC/WCSC私有82/95、团队74/87通过。受控宿主100次启停、30,000次输入回调，最多一个导出任务；100份临时文件全部清理，原生接口路径无同步编码。
 
-已通过自有fork将源码交付现有PR67，未合并、未部署、未上传体验版。上游PR标题更新曾被自动审批拒绝，本轮不重试；以本交付页和提交SHA为准。保留AppID、本机原件及其他成员代码。
+真实WebKit Canvas及本地HTTP发送30次上传；4张自制运动视频解码帧和1张有署名的DAVIS野鸭诊断图，各测480/720/1280px。原生接口由Canvas.toBlob及异步文件回调适配，15组新旧JPEG在该浏览器内逐字节相同。回调中位9→2ms，p95约46→34ms；1280px仍有22ms中位开销。样本较小、运行于桌面，不能当成微信真机FPS、温升或型号兼容验收。未改动的后端用15份实际上传JPEG跑45帧FastAPI/WebSocket CPU YOLO，鸟种识别关闭；只证明解码/API兼容，不证明野外准确率或已部署延迟。报告内0.4.98是旧评测脚本元数据，本轮客户端是0.4.108。
 
-## 原工程检查点（仅在选定本地验收时执行，不会Upload）
+132份生产Page动作/源码状态，另有18份真实H.264解码运动画面视图；覆盖明暗、正常/短屏/横屏及面板、缩放、快速/等候、恢复和后台变化。最初动作检查漏掉了Tab遮挡，独立截图审查后新增实际文字Range与圆钮相交检查。不要把状态数量当成整个识别区或全应用审美合格。
+
+后续顺序：拿现有队友视频对照取景卡顿 → 剩余共享弹窗/选择器/随手记 → 手帐 → 讨论/消息/群聊 → 地图/资料库/行程 → 剩余识别/音频/复核 → 个人/备份/同步/维护。每区分别记录视觉、正常/边界、失败/中断、压力、性能及真机证据。R1048仍为PARTIAL/真机开放；R1095/R1106、原48项及全部历史编号保留。下一R1114。
+
+[精确检查](VERIFICATION-0.4.108.json) · [源码视图及证据](design/review-0.4.108/README.md) · [交付回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.108.json)。团队PR67已由团队合并，本轮从其合并提交829013e建立独立跟进分支`fix/client-delivery-0.4.108-20261211`；新PR和CI见回执。未执行本轮合并、部署或体验版Upload。
+
+## 已准备的源码检查命令
+
+在已有团队仓库内执行；遇本机修改停止，保留AppID、私有配置、原件和备份。不会Upload。
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    Set-Location 'C:\Workspace\bird-assistant\bird-assistant-miniprogram'
-    function Bird-Git {
-        & git @args
-        if ($LASTEXITCODE -ne 0) { throw 'Git failed; keep this checkout and inspect the error.' }
-    }
-    if (@(Bird-Git status --porcelain).Count -gt 0) { throw 'Local edits exist. Keep them; do not reset or clean.' }
-    Bird-Git fetch origin
-    $birdRelease = 'release/experience-0.4.107-20261211-verified'
-    git show-ref --verify --quiet "refs/heads/$birdRelease"
-    if ($LASTEXITCODE -eq 0) {
-        Bird-Git switch $birdRelease
-    } elseif ($LASTEXITCODE -eq 1) {
-        Bird-Git switch --track -c $birdRelease "origin/$birdRelease"
-    } else { throw 'Could not inspect the release branch.' }
-    Bird-Git merge --ff-only "origin/$birdRelease"
+    $birdRoot = git rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0) { throw '请先进入现有团队仓库。' }
+    Set-Location $birdRoot
+    if (@(git status --porcelain).Count -gt 0) { throw '存在本机修改；请保留，不要reset或clean。' }
+    git fetch https://github.com/NoctisBaguette/bird-assistant.git fix/client-delivery-0.4.108-20261211
+    if ($LASTEXITCODE -ne 0) { throw '获取源码失败。' }
+    git switch --detach FETCH_HEAD
+    if ($LASTEXITCODE -ne 0) { throw '切换源码失败。' }
+    Set-Location (Join-Path $birdRoot 'miniprogram')
     $birdVersion = node -p "require('./package.json').version"
-    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.107') { throw 'Expected 0.4.107; stop before setup.' }
+    if ($LASTEXITCODE -ne 0 -or $birdVersion -ne '0.4.108') { throw '版本应为0.4.108。' }
     npm ci
-    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
-    foreach ($birdTask in @('setup', 'verify', 'preflight')) {
+    if ($LASTEXITCODE -ne 0) { throw '依赖安装失败。' }
+    foreach ($birdTask in @('setup','verify','preflight')) {
         npm run $birdTask
-        if ($LASTEXITCODE -ne 0) { throw "$birdTask failed; stop here." }
+        if ($LASTEXITCODE -ne 0) { throw "$birdTask 失败。" }
     }
-    node -e "const c=require('./project.config.json');process.exit(/^wx[0-9a-f]{16}$/.test(c.appid||'')?0:1)"
-    if ($LASTEXITCODE -ne 0) { throw 'Keep the original configuration; a real AppID is required for Upload.' }
-    Write-Host '0.4.107 source checkpoint: full Compile and selected native checks remain; no Upload performed.' -ForegroundColor Green
+    Write-Host '0.4.108源码检查完成；保留原AppID/原件，尚未Compile真机验收或Upload。'
 }
 ```
 
-成功条件：版本0.4.107，setup/verify/preflight通过，原AppID保留。下一真机批次：快速播放切换/滑动进度、选择/分享中断、两种草稿重复移除/排序、恢复页键盘及滚动、随手记第二指/取消/缩放/后台、连续主题弹窗、亮暗色及按压。
+成功条件：0.4.108、setup/verify/preflight通过且原件/本机配置保留。下一组真机观察只聚焦：现有视频对应的取景停顿，画面识别开关、本地片段、面板开合、缩放、快门，编码/上传期间关闭/后台/重开，以及明暗/短屏/横屏间距。记录冻结SHA、手机/系统/微信/基础库和停止时诊断；不要宣称全应用或FPS验收已完成。

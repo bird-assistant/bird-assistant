@@ -34,6 +34,7 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
   p._visible=true;p.onResize();Object.assign(p.data,require(path.join(root,'.test-build/services/theme.js')).themeData());
   p._camera={setZoom(o){o.success?.({zoom:o.zoom});}};Object.assign(p.data,{cameraReady:true,bufferReady:true,paused:false,demo:false,liveActive:true,liveFrameStatus:'云端已收3帧 · 已返回3帧 · 1个目标',liveText:'候选 · 欧亚喜鹊',clueCollapsed:true,expanded:false,zoomEnabled:true,maxZoom:5,zoomText:'1.0',zoomRange:'1.0–5.0×',zoomShortcuts:require(path.join(root,'.test-build/services/camera-zoom.js')).zoomShortcuts(5)});
   if(recordedFrame){const vision=require(path.join(root,'.test-build/services/vision-live.js'));p._frame=recordedFrame;Object.assign(p.data,{liveTracks:vision.trackOverlays(recordedFrame.tracks,recordedFrame.width,recordedFrame.height,p.data.cameraPaneWidth,p.data.cameraPaneHeight),liveText:vision.primaryLiveTrack(recordedFrame.tracks)?.label||'暂未检出鸟形',liveFrameStatus:'本地CPU回放 · 真实检测结果 · 鸟种分类关闭'});}
+  if(process.env.BIRD_CAMERA_SURFACE_FIXTURE==='1')Object.assign(p.data,{liveTracks:[],liveText:'受控运动画面 · 未运行鸟种识别',liveFrameStatus:'仅用于界面和编码检查'});
   const rows=[];let serial=0;
   async function render(stage){
    const state=path.join(dir,'state.json'),profileFile=path.join(dir,'profile.json');fs.writeFileSync(profileFile,JSON.stringify({profiles:[profileNow]}));
@@ -55,7 +56,7 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
     if(visible)reached++;else issues.push('unreachable '+await button.textContent());
    }
    await page.locator('.capture-tools-scroll').evaluate(el=>el.scrollTop=0);
-   const filename=String(serial++).padStart(2,'0')+'-'+stage+'.png';await page.screenshot({path:path.join(dir,filename)});
+   const filename=String(serial++).padStart(2,'0')+'-'+stage+'.png';if(process.env.BIRD_CAPTURE_KEEP_HTML==='1')fs.copyFileSync(path.join(dir,'html',`identifyTarget-${profileNow.id}-${profileNow.width}x${profileNow.height}.html`),path.join(dir,filename.replace('.png','.html')));await page.screenshot({path:path.join(dir,filename)});
    rows.push({stage,geometry,selectedContrast,targets:count,reached,data:{panel:p.data.capturePanelHeight,tools:p.data.captureToolsHeight,footer:p.data.captureFooterHeight,overflow:p.data.captureScrollable,expanded:p.data.expanded,collapsed:p.data.clueCollapsed,zoomOpen:p.data.zoomOpen,focus:p.data.focus},issues});
    if(issues.length&&profile.id!=='fold-cover')report.failures.push({profile:profile.id,stage,issues});
   }

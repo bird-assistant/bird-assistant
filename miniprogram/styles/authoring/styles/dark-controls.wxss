@@ -42,3 +42,5 @@
   border-color:var(--ui-accent);background:var(--ui-control);
 }
 .ui-dark .calendar-endpoint.endpoint-active .endpoint-value {color:var(--ui-accent)}
+
+.action-danger.action-danger.action-danger,.danger.danger.danger{color:var(--ui-danger,#a34e42);background:var(--ui-danger-soft,#faeeea);border:1px solid var(--ui-danger-line,#d7a99e)}

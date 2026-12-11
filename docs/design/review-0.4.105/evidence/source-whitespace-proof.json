@@ -1,0 +1,14 @@
+[
+  {
+    "path": "miniprogram/pages/identify/index.ts",
+    "before": 83990,
+    "after": 81298,
+    "compiledJSByteIdentical": true
+  },
+  {
+    "path": "miniprogram/services/vision-live.ts",
+    "before": 20982,
+    "after": 20022,
+    "compiledJSByteIdentical": true
+  }
+]

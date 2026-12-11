@@ -24,3 +24,5 @@
 @import "../../styles/close-control.wxss";
 
 @import "../../styles/dark-controls.wxss";
+
+.choice-panel,.choice-shade{pointer-events:auto}

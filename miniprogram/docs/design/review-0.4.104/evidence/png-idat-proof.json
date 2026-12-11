@@ -1,0 +1,233 @@
+{
+  "scope": "Lossless PNG IDAT deflate repacking only; all uncompressed scanlines, PNG filters, palette, dimensions and non-IDAT chunks unchanged. No quantization, recoloring, resizing or redrawing.",
+  "files": 14,
+  "saved": 5468,
+  "rows": [
+    {
+      "path": "cloud-scroll-right.png",
+      "before": 8660,
+      "after": 7952,
+      "saved": 708,
+      "originalSHA256": "739f38cc3ff84b592492628c9d704a3b625939628aea24e59f7f0e3a60576339",
+      "repackedSHA256": "0d8bf6938778a45a7189299bcbeb29f8a19f5b740ff95f10c10e803bb811d446",
+      "uncompressedIDATSHA256": "f193ae7e29ad10a15f6807ef7d47e43eebfb4923df3feac60662bc01b0810170",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "493094b9849982816e4a94bec9acf35df826eef341f3c80423911903e1f4985d",
+      "size": [
+        660,
+        315
+      ],
+      "nonIDATChunksSHA256": "530b0d724567cd25eff525d2974b1ccb792d844c5f4ce8fd8e974be4da628bd2"
+    },
+    {
+      "path": "avatars/leaf.png",
+      "before": 3439,
+      "after": 2935,
+      "saved": 504,
+      "originalSHA256": "d80e046ab6f1694b4e68de5064f71ce3366d7bbabcc6e9c611c6ccae6ec1031f",
+      "repackedSHA256": "850e9c438d51cbacceda203e08cc4cf268f47518269cd7ea1c38e63980b8abd4",
+      "uncompressedIDATSHA256": "5e13d934f65d6d1d60b84314d685b011bf49b5a900edfaa96b3ca3a605d65db3",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "cba8272a1e7a8b75f2b52917786fbac23fe3cdfc03ca88fff482622d096a5ff2",
+      "size": [
+        160,
+        160
+      ],
+      "nonIDATChunksSHA256": "fbc75fea9828a4beb58c98b92e71a8e25c3c13949934adf59f2002bab45c2a90"
+    },
+    {
+      "path": "avatars/water.png",
+      "before": 3383,
+      "after": 2899,
+      "saved": 484,
+      "originalSHA256": "2a9a07cda9331de222d03c0fb06fbded5edd07c13fcf8e3c8184743ac1f22b5d",
+      "repackedSHA256": "4a49393b53305b3ee4b53b8ef1368d1fbaed760b2ded13e4cf8234b207f09ced",
+      "uncompressedIDATSHA256": "9df8517eabb8ff8e2162991bef0b8160e924bc118e94775fa518a83e77516120",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "3eb0c67f61e760dad309234967ae58a3ed7c93ff32e40eaa8444261984704ae9",
+      "size": [
+        160,
+        160
+      ],
+      "nonIDATChunksSHA256": "fbc75fea9828a4beb58c98b92e71a8e25c3c13949934adf59f2002bab45c2a90"
+    },
+    {
+      "path": "avatars/finch.png",
+      "before": 3152,
+      "after": 2687,
+      "saved": 465,
+      "originalSHA256": "c2707d27690ebebef6be44054e8a25762e6e1c81603e1693874cdbab52114742",
+      "repackedSHA256": "569f39c4e000e92fb417c1c29be4693c8c97f55a9ee7e0c3954420390c064055",
+      "uncompressedIDATSHA256": "12f5e8fb9bf5d7019da74329f41cc349cd84a7d874d7b89e05d1f5fbddb956cc",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "64c7fd4b1b1406f0db7d06c8db466e3c160eed96c05fecf99fed4f54ab9f241f",
+      "size": [
+        160,
+        160
+      ],
+      "nonIDATChunksSHA256": "fbc75fea9828a4beb58c98b92e71a8e25c3c13949934adf59f2002bab45c2a90"
+    },
+    {
+      "path": "cloud-scroll-left.png",
+      "before": 20946,
+      "after": 20493,
+      "saved": 453,
+      "originalSHA256": "bf771ea2da2e87fd38ec7d740d885f52fc34635c30f1836ccc1f1ad4ea5b06e7",
+      "repackedSHA256": "7bff1e9a89b702250666a977b789c2639507ed29bd3ab16fcf12db51222c8309",
+      "uncompressedIDATSHA256": "4670cd1455457c80bebfa4416c2db08c79a5c82bbe4fd7d891b98d5b5c7ed203",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "5acf599b9a8687cc582a26a29cb223de3764cc41add35cb12e429b390553669b",
+      "size": [
+        660,
+        315
+      ],
+      "nonIDATChunksSHA256": "5ea4c2898b27627a8d7931b841922e4a9406b9e23f4c617abfa7face41a81e88"
+    },
+    {
+      "path": "avatars/owl.png",
+      "before": 4355,
+      "after": 3925,
+      "saved": 430,
+      "originalSHA256": "b0324d61c1b6234e6279ccd353877a6c7b1bcf7188735aab782c99ed99b93cdd",
+      "repackedSHA256": "f89368755bd9886a2ffcea01bdd0db9e33537f3f20205da02e09400d2bd2e98b",
+      "uncompressedIDATSHA256": "cb4a6f9304d487ad55326f15b60d888c73dc2c6ee036bf5ead2f23e2c7f59927",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "2dc39bd2c891463bcf355abcf8b363c5cbc0c6678a091479c8ee79974cce233d",
+      "size": [
+        160,
+        160
+      ],
+      "nonIDATChunksSHA256": "fbc75fea9828a4beb58c98b92e71a8e25c3c13949934adf59f2002bab45c2a90"
+    },
+    {
+      "path": "avatars/mountain.png",
+      "before": 2994,
+      "after": 2573,
+      "saved": 421,
+      "originalSHA256": "2201fbd0316f1eff8a7e8b902e81be8eb80cbc2b3d878c98f68cadc494a9b315",
+      "repackedSHA256": "046a3785f57e66e96f80f5b5612e9b71c36b205f607b8f6113f6c58666ff7f8d",
+      "uncompressedIDATSHA256": "7cd28992ec7a63135741981197040b6a35750b9095d4aa931ec2e3199677b207",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "08e6d05a3f36c75c8d7993b27459dd88af5f3069ba58ba51d324274bb0f6f812",
+      "size": [
+        160,
+        160
+      ],
+      "nonIDATChunksSHA256": "fbc75fea9828a4beb58c98b92e71a8e25c3c13949934adf59f2002bab45c2a90"
+    },
+    {
+      "path": "papers/fiber.png",
+      "before": 26634,
+      "after": 26284,
+      "saved": 350,
+      "originalSHA256": "976112139bea0c55ca22a7adf5565017d6d3e9f13ab36ff9c0f5810dd474c854",
+      "repackedSHA256": "9ec7f829d07517e168ad096e067f40229d99b812ccc0c89fd308d7b0be254357",
+      "uncompressedIDATSHA256": "f710ef789775a52dd4fb217770602838690fdc23535339c7e81762e9ae94a13b",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "029f49fac6fbbcaa5c26ae624ca1ed9090a99234df6f1c2d6b6fcb082c96777f",
+      "size": [
+        900,
+        1200
+      ],
+      "nonIDATChunksSHA256": "c4923c60122b0d09aa59c3ccb727753159b45b858ebc66e94fc7013d0fe2c835"
+    },
+    {
+      "path": "decorations/sprig.png",
+      "before": 4615,
+      "after": 4271,
+      "saved": 344,
+      "originalSHA256": "dc0ce021c9e553401dfb69a22561dc80719f1b7d1f497bbf3ba02126f75c7a05",
+      "repackedSHA256": "b9140e13789d3ccf5831d4e8bd2d86e543d8162044d63cfd962cd120c863c513",
+      "uncompressedIDATSHA256": "31f1a3c2021e03d7aa2915abf3a9c4ba60f0054f7c4aa0de0d977ccd7fa17bb8",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "6e1d1bfb951e3a8554ac397bb2edd31476b0feb6da4a1c158ed29baef3cba8e8",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "6e8ddaf52e30843cc00be1aea1bbc1acfa7cbea34b529ab9403ac59c6fdbe321"
+    },
+    {
+      "path": "decorations/ginkgo.png",
+      "before": 12228,
+      "after": 11887,
+      "saved": 341,
+      "originalSHA256": "f0627370984ce035b12051d9f5da6db52e08ddc846bab0d6ad43b26b29b7ff1d",
+      "repackedSHA256": "c5fb93d4d6ac5a0c7cc7affcc56afa707824166695cca36d3739208540ba889c",
+      "uncompressedIDATSHA256": "d1a198403ee254dd377db90523b00271801f73bcf3aef6d60edf7de6439adcb6",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "be9b0a596cdbbecc85baf0cf055d926f0828ea40b060d9b3b9df3c7f2f72b4d5",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "91f07204b2773dbc549f6fc00123e1dccbda40b77659123a4586b8d7bddfdcf4"
+    },
+    {
+      "path": "decorations/grass.png",
+      "before": 5285,
+      "after": 4973,
+      "saved": 312,
+      "originalSHA256": "eb12627a7466bcea41d69a9c5c003cfde2b74ad8775fc6ae4b08d1e0368c29e7",
+      "repackedSHA256": "01fe4b19a3b31191b03af7db7a067069a35e7fab19366336ebafd0ce77118b04",
+      "uncompressedIDATSHA256": "67da368c9116358c192bca7536ee78048082813e2fe283441939d705c36bdd6d",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "cae81aae4f07e39c19236c5aac4d146c2758f96b78609a3c7071b3f181d90fab",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "1a18e1619c6075fb9b39f4756df0d0c8b5dd6996aee77c8486c05bdd509b1577"
+    },
+    {
+      "path": "decorations/moon.png",
+      "before": 8562,
+      "after": 8279,
+      "saved": 283,
+      "originalSHA256": "9127e4aef2d9764eba7fa7b67a1303b11824b7df71899c2f9a904baed2017948",
+      "repackedSHA256": "66b666c565ed26cad6e1fcba0c6c2d79c63420b3ac59c960d9ba561dafe4ce89",
+      "uncompressedIDATSHA256": "a3a9801e47bc0d93543248de0051eec5312f9a2f5acd09afca916dafccf28ecd",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "636d51c06c477a83ea0345b6fc2400ff258247a30a20447c5a16ce0fcf6fb761",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "91f07204b2773dbc549f6fc00123e1dccbda40b77659123a4586b8d7bddfdcf4"
+    },
+    {
+      "path": "decorations/flower.png",
+      "before": 10542,
+      "after": 10299,
+      "saved": 243,
+      "originalSHA256": "d02ee6be5afaeb4817f358eb4ac4b2be2ae7fd36e205937a55061f89a2b5c422",
+      "repackedSHA256": "a94192e7aab49bcfbc37790e229b488cc97e7d3c3a528e02fd2848b79eae4af7",
+      "uncompressedIDATSHA256": "8b6f9c1f55976e28aff806e59ff32e2f33cc66c62644f6cf8bf9abb754a5e14c",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "2d764c0af0b674bd637239c01b68078e4ac9df50b5737ba6aa5a8aebe947ab5b",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "91f07204b2773dbc549f6fc00123e1dccbda40b77659123a4586b8d7bddfdcf4"
+    },
+    {
+      "path": "decorations/blossom.png",
+      "before": 10812,
+      "after": 10682,
+      "saved": 130,
+      "originalSHA256": "64ae2ba8036fd401001c3740a84ca0faa9f546481704c1021737cc13760ea7d7",
+      "repackedSHA256": "29504255cb1729bde179d3edf9d0d7a476de6677e5edfcc546c15206f5b2c311",
+      "uncompressedIDATSHA256": "42519158f252add352188ceeb69d8d5e2cb6d095da32d1d1459e44e7e1af0855",
+      "metadata": "All non-IDAT chunks preserved in original order, byte-for-byte",
+      "decodedRGBA": "acad0d3c2f34c2ae3839c58a8a1f9cc9abbdbfbecb68679bb4ebfa7ccee30d51",
+      "size": [
+        240,
+        240
+      ],
+      "nonIDATChunksSHA256": "91f07204b2773dbc549f6fc00123e1dccbda40b77659123a4586b8d7bddfdcf4"
+    }
+  ],
+  "verificationVersion": "0.4.104",
+  "legacyAudit": "docs/design/appearance-0.4.87/lossless-png.json"
+}

@@ -1,3 +1,4 @@
+import {elasticTabStyle,moveElasticTab,clearElasticTabs} from '../../services/elastic-tabs';
 import {sessionRevision} from '../../services/community';
 import {softHaptic} from '../../services/touch-feedback';
 import {journalFingerprint} from '../../services/journal-model';
@@ -15,12 +16,12 @@ type Runtime={sequence:number;session:number;context:AssistContext|null;proposal
 const runtimes=new WeakMap<object,Runtime>();
 function runtime(host:Host){let r=runtimes.get(host);if(!r){r={sequence:0,session:sessionRevision(),context:null,proposal:null,job:null,layouts:null};runtimes.set(host,r);}return r;}
 export function emptyAssistant(){return {...emptyLocalLayouts(),setupPreview:null as any,scopeOpen:false,contextOpen:false,examplesOpen:false,goalChoices:assistGoalChoices,lengthChoices:assistLengthChoices,goalOpen:false,goalTask:'custom',goalLabel:'自定要求',goalDetail:assistGoalChoices[0].detail,goalLimit:240,keepTypography:true,instructions:'',notes:'',referencePages:[] as any[],referenceSelected:0,referenceOpen:'',sendReview:false,sendExpanded:false,sendRows:[] as any[],sendText:false,sourceIndex:-1,elements:[] as any[],includeText:false,allowPageLayout:false,canLayout:false,total:0,selected:0,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[] as string[],rows:[] as any[],chosen:0,reviewed:false,requiresReview:false,ready:false,previewTab:'after',beforePreview:null as any,afterPreview:null as any};}
-export const assistantEditorData={aiMode:'write',assistant:emptyAssistant()};
+export const assistantEditorData={aiModeIndicatorStyle:elasticTabStyle(0,0,2,true),aiMode:'write',assistant:emptyAssistant()};
 function set(host:Host,patch:Record<string,unknown>){const delta:Record<string,unknown>={};for(const key of Object.keys(patch))delta['assistant.'+key]=patch[key];host.setData(delta);}
 function previewHeight(host:Host){return assistPreviewHeight(host.data.doc,host.data.journalSplit?host.data.inspectorWidth||320:host.data.drawerWidth||host.data.journalWindowWidth||350);}
 function active(host:Host,r:Runtime,sequence=r.sequence){return host._active!==false&&host.data.ai&&host.data.aiMode==='adjust'&&r.sequence===sequence&&r.session===sessionRevision();}
 function clearPlan(host:Host){const r=runtime(host);r.sequence++;r.job?.cancel();r.job=null;r.context=null;r.proposal=null;r.layouts=null;set(host,{...emptyLocalLayouts(),sendReview:false,sendExpanded:false,sendRows:[],sourceIndex:-1,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[],rows:[],chosen:0,reviewed:false,requiresReview:false,ready:false,beforePreview:null,afterPreview:null});}
-export function resetAssistant(host:Host){const r=runtimes.get(host);if(r){r.sequence++;r.job?.cancel();runtimes.delete(host);}if(host.data.aiMode!=='write'||host.data.assistant?.summary||host.data.assistant?.instructions||host.data.assistant?.notes||host.data.assistant?.layoutOpen||host.data.assistant?.elements?.length||host.data.assistant?.goalTask&&host.data.assistant.goalTask!=='custom')host.setData({aiMode:'write',assistant:emptyAssistant()});}
+export function resetAssistant(host:Host){clearElasticTabs(host,'aiModeIndicatorStyle');const r=runtimes.get(host);if(r){r.sequence++;r.job?.cancel();runtimes.delete(host);}if(host.data.aiMode!=='write'||host.data.assistant?.summary||host.data.assistant?.instructions||host.data.assistant?.notes||host.data.assistant?.layoutOpen||host.data.assistant?.elements?.length||host.data.assistant?.goalTask&&host.data.assistant.goalTask!=='custom')host.setData({aiModeIndicatorStyle:elasticTabStyle(0,0,2,true),aiMode:'write',assistant:emptyAssistant()});}
 export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;r.layouts=null;set(host,{...emptyLocalLayouts(),sendReview:false,busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已停止等待，原稿仍保留。'}:{})});}
 export function resumeAssistant(host:Host){const r=runtimes.get(host);if(!r||host.data.aiMode!=='adjust')return;if(r.session!==sessionRevision()){resetAssistant(host);host.setData({ai:false});return;}if(r.context&&r.proposal)void projectAssistant(host);}
 async function projectAssistant(host:Host){
@@ -44,7 +45,8 @@ async function compareLocalLayouts(host:Host,storyId='',replace=false){
 export const assistantEditorMethods={
  chooseAiMode(this:Host,event:WechatMiniprogram.TouchEvent){
   const mode=String(event.currentTarget.dataset.mode);if(!['write','adjust'].includes(mode)||mode===this.data.aiMode||!this.data.doc)return;
-  if(mode==='write'){resetAssistant(this);return;}
+  if(mode==='write'){resetAssistant(this);moveElasticTab(this,'aiModeIndicatorStyle',1,0,2);return;}
+  moveElasticTab(this,'aiModeIndicatorStyle',0,1,2);
   this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this.setData({aiMode:'adjust',aiBusy:false,aiSuggestion:null,error:''});
   const all=assistElements(this.data.doc),preferred=all.find(e=>e.id===this.data.selectedId),visible=all.slice(0,80);if(preferred&&!visible.some(e=>e.id===preferred.id))visible.splice(visible.length-1,1,preferred);
   this.setData({assistant:{...emptyAssistant(),setupPreview:assistantSetupPreview(this.data.doc),referencePages:assistReferencePages(this.data.doc),total:all.length,canLayout:all.length<=ASSIST_LIMIT,elements:visible.map((e,i)=>({...e,selected:preferred?e.id===preferred.id:i<ASSIST_LIMIT})),selected:preferred?1:Math.min(ASSIST_LIMIT,all.length),notice:all.length>80?'先列出80项；可在画布选中其他元素，再重新打开助手。':''}});const r=runtime(this);r.session=sessionRevision();

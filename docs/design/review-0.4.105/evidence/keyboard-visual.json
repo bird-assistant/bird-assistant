@@ -1,0 +1,137 @@
+{
+  "scope": "Actual production sheet-height service with source WXML/WXSS, measured DOM body/header and controlled 814→327 window/280→124 keyboard bridge. Native automatic keyboard offset is adapted by positioning the sheet above a labelled footprint. This does not certify OS keyboard behavior.",
+  "rows": [
+    {
+      "theme": "light",
+      "variant": "0.4.104",
+      "sheet": {
+        "left": 0,
+        "top": -68,
+        "right": 327,
+        "bottom": 203,
+        "width": 327,
+        "height": 271
+      },
+      "header": {
+        "left": 0,
+        "top": -67,
+        "right": 327,
+        "bottom": 36,
+        "width": 327,
+        "height": 103
+      },
+      "close": {
+        "left": 265,
+        "top": -17,
+        "right": 309,
+        "bottom": 27,
+        "width": 44,
+        "height": 44
+      },
+      "bodyHeight": 196,
+      "visibleBottom": 203,
+      "headerInside": false,
+      "closeHit": true,
+      "screenshot": "keyboard-light-0.4.104.png"
+    },
+    {
+      "theme": "light",
+      "variant": "0.4.105",
+      "sheet": {
+        "left": 0,
+        "top": 27,
+        "right": 327,
+        "bottom": 203,
+        "width": 327,
+        "height": 176
+      },
+      "header": {
+        "left": 0,
+        "top": 28,
+        "right": 327,
+        "bottom": 131,
+        "width": 327,
+        "height": 103
+      },
+      "close": {
+        "left": 265,
+        "top": 78,
+        "right": 309,
+        "bottom": 122,
+        "width": 44,
+        "height": 44
+      },
+      "bodyHeight": 72,
+      "visibleBottom": 203,
+      "headerInside": true,
+      "closeHit": true,
+      "screenshot": "keyboard-light-0.4.105.png"
+    },
+    {
+      "theme": "dark",
+      "variant": "0.4.104",
+      "sheet": {
+        "left": 0,
+        "top": -68,
+        "right": 327,
+        "bottom": 203,
+        "width": 327,
+        "height": 271
+      },
+      "header": {
+        "left": 0,
+        "top": -67,
+        "right": 327,
+        "bottom": 36,
+        "width": 327,
+        "height": 103
+      },
+      "close": {
+        "left": 265,
+        "top": -17,
+        "right": 309,
+        "bottom": 27,
+        "width": 44,
+        "height": 44
+      },
+      "bodyHeight": 196,
+      "visibleBottom": 203,
+      "headerInside": false,
+      "closeHit": true,
+      "screenshot": "keyboard-dark-0.4.104.png"
+    },
+    {
+      "theme": "dark",
+      "variant": "0.4.105",
+      "sheet": {
+        "left": 0,
+        "top": 27,
+        "right": 327,
+        "bottom": 203,
+        "width": 327,
+        "height": 176
+      },
+      "header": {
+        "left": 0,
+        "top": 28,
+        "right": 327,
+        "bottom": 131,
+        "width": 327,
+        "height": 103
+      },
+      "close": {
+        "left": 265,
+        "top": 78,
+        "right": 309,
+        "bottom": 122,
+        "width": 44,
+        "height": 44
+      },
+      "bodyHeight": 72,
+      "visibleBottom": 203,
+      "headerInside": true,
+      "closeHit": true,
+      "screenshot": "keyboard-dark-0.4.105.png"
+    }
+  ]
+}

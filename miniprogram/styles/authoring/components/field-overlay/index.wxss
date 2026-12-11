@@ -31,3 +31,5 @@
 .memo-short{padding:4px 8px}.memo-short .memo-writing{height:auto!important;margin:0}.memo-short .memo-status{display:none}
 
 .memo-short .memo-title{display:none}.memo-heading{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+@import "../../styles/action-controls.wxss";

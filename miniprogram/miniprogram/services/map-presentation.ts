@@ -3,7 +3,7 @@ import {mapPalette} from './map-style';
 export function mapPanes(width:number,height:number){
   const fieldHeight=Math.max(0,Math.floor(height)),wide=width>=680&&fieldHeight>=320,compact=!wide&&fieldHeight<420,tiny=fieldHeight<260,short=fieldHeight<520;
   const toolbarHeight=tiny?52:compact?60:104,mapHeight=fieldHeight;
-  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):156),creditReserve=0;
+  const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):186),creditReserve=0;
   // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
   const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
   const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;

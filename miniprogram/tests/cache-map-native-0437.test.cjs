@@ -50,7 +50,7 @@ test('cold captures queue in idle time, while a warm library never queues resolu
 test('three dots travel between interior journals, while the first and last focus their endpoint',()=>{
  for(const index of [0,1,7]){const dots=workspace.journalDeckDots(index,8);assert.equal(dots.filter(dot=>dot.visible).length,3);}
  const active=index=>workspace.journalDeckDots(index,8).find(dot=>dot.index===index);
- assert.match(active(0).style,/translateX\(-22px\)/);assert.match(active(7).style,/translateX\(22px\)/);assert.match(active(3).style,/translateX\(0px\)/);
+ assert.match(active(0).style,/translateX\(-44px\)/);assert.match(active(7).style,/translateX\(44px\)/);assert.match(active(3).style,/translateX\(0px\)/);
  for(const index of [0,3,6]){const end=workspace.journalDeckDots(index,8,-100,100),next=workspace.journalDeckDots(index+1,8);for(const item of end.filter(dot=>dot.visible)){const target=next.find(dot=>dot.index===item.index);assert.equal(item.style,target.style);assert.equal(item.dotStyle,target.dotStyle);}}
  assert.match(active(0).dotStyle,/scale\(1.5\)/);assert.deepEqual(workspace.journalDeckDots(3,8,-10000,100),workspace.journalDeckDots(3,8,-100,100));
 });

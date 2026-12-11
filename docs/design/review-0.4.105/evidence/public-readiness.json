@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-11T02:29:05.556Z",
+  "authentication": "not-provided",
+  "scope": "Read-only capability contracts. No inference, media transfer, account change or end-to-end operation.",
+  "status": "acceptance-blocked",
+  "endToEnd": "unverified",
+  "checks": [
+    {
+      "service": "vision",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "writing",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "finder",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "books-h5",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "editable-sync",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "media-studio",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "journal-movies",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    },
+    {
+      "service": "encounter",
+      "http": null,
+      "status": "unreachable-or-redirected",
+      "missing": []
+    }
+  ]
+}

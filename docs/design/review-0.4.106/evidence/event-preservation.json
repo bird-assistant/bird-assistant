@@ -1,0 +1,56 @@
+[
+  {
+    "path": "miniprogram/components/field-map/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 63,
+    "afterCount": 63
+  },
+  {
+    "path": "miniprogram/components/map-inspector/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 11,
+    "afterCount": 11
+  },
+  {
+    "path": "miniprogram/field/components/bird-finder/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 23,
+    "afterCount": 23
+  },
+  {
+    "path": "miniprogram/field/hub/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 141,
+    "afterCount": 141
+  },
+  {
+    "path": "miniprogram/field/social/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 137,
+    "afterCount": 137
+  },
+  {
+    "path": "miniprogram/field/studio/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 19,
+    "afterCount": 19
+  },
+  {
+    "path": "miniprogram/pages/community/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 70,
+    "afterCount": 70
+  },
+  {
+    "path": "miniprogram/pages/profile/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 64,
+    "afterCount": 64
+  },
+  {
+    "path": "miniprogram/travel/trip/index.wxml",
+    "eventHandlersEqual": true,
+    "beforeCount": 47,
+    "afterCount": 47
+  }
+]

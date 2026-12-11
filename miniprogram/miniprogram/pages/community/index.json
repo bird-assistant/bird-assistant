@@ -5,7 +5,8 @@
     "photo-editor": "/components/photo-editor/index",
     "speech-note": "../../components/speech-note/index",
     "art-icon": "/components/art-icon/index",
-    "book-link": "/components/book-link/index"
+    "book-link": "/components/book-link/index",
+    "choice-sheet": "/components/choice-sheet/index"
   },
   "enablePullDownRefresh": false,
   "disableScroll": true

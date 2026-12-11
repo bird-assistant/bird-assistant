@@ -1,0 +1,21 @@
+{
+  "scope": "Isolated temporary copies only; the historical .87 audit, live assets and pixel expectations were never modified. New compressed byte hashes do not weaken pixel identity verification.",
+  "cases": [
+    {
+      "case": "Unchanged current files",
+      "expected": "pass",
+      "exit": 0
+    },
+    {
+      "case": "File byte tamper with original expected hashes",
+      "expected": "reject",
+      "exit": 1
+    },
+    {
+      "case": "Pixel tamper even after resigning new byte hash/length",
+      "expected": "reject unchanged decodedRGBA fingerprint",
+      "exit": 1,
+      "failure": "decoded RGBA changed"
+    }
+  ]
+}

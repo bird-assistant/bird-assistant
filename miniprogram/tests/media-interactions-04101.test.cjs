@@ -17,9 +17,9 @@ test('removing the only imported photo removes its candidates and expanded conte
  assert.equal(p.data.reviewSubjects.length,1);p.removeEvidence(tap(a.id));
  assert.equal(p.data.assets.length,0);assert.equal(p.data.analysis,null);assert.equal(p.data.activeSubject,null);assert.deepEqual(p.data.reviewSubjects,[]);assert.equal(p.data.contextOpen,false);assert.equal(p.data.writingOpen,false);
 });
-test('removing the active photo clears review while preserving another audio draft',()=>{
+test('removing the active photo advances to the remaining audio without inheriting the old photo result',()=>{
  const p=page(),photo=p.addEvidence('first.jpg','photo','album'),audio=p.addEvidence('song.wav','audio','album');p.changeNotes({detail:{value:'声音来自另一段录音'}});p.activateEvidence(photo.id);photo.analysis=structuredClone(analysis);p.activateEvidence(photo.id);
- p.removeEvidence(tap(photo.id));assert.equal(p.data.currentId,'');assert.equal(p.data.imagePath,'');assert.equal(p.data.notes,'');assert.equal(p.data.analysis,null);assert.deepEqual(p.data.reviewSubjects,[]);p.selectEvidence(tap(audio.id));assert.equal(p.data.mediaKind,'audio');assert.equal(p.data.imagePath,'song.wav');assert.equal(p.data.notes,'声音来自另一段录音');
+ p.removeEvidence(tap(photo.id));assert.equal(p.data.currentId,audio.id);assert.equal(p.data.imagePath,audio.path);assert.equal(p.data.notes,'声音来自另一段录音');assert.equal(p.data.analysis,null);assert.deepEqual(p.data.reviewSubjects,[]);p.selectEvidence(tap(audio.id));assert.equal(p.data.mediaKind,'audio');assert.equal(p.data.imagePath,'song.wav');assert.equal(p.data.notes,'声音来自另一段录音');
 });
 test('removing a background material preserves the selected photo and unsaved note',()=>{
  const p=page(),old=p.addEvidence('old.jpg','photo','album'),current=p.addEvidence('current.jpg','photo','album');p.changeNotes({detail:{value:'保留我写的文字'}});p.removeEvidence(tap(old.id));assert.equal(p.data.currentId,current.id);assert.equal(p.data.notes,'保留我写的文字');assert.equal(p.data.assets[0].notes,'保留我写的文字');

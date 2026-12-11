@@ -44,7 +44,7 @@ test('located coordinates occupy the midpoint between search and lower overlays 
  const unfolded=map(t,940,666);unfolded.p.centerMap();const wideOffset=unfolded.offsets.at(-1);assert.deepEqual(wideOffset,mapCenterOffset(940,unfolded.p.data.fieldHeight,16+unfolded.p.data.toolbarHeight,unfolded.p.data.dockHeight));unfolded.p.collapsePreview();assert.ok(unfolded.offsets.at(-1)[1]>wideOffset[1]);
 });
 test('phone restores the photo preview, observation list and trip entry',async t=>{
- const {p}=map(t);assert.equal(p.data.dockHeight,156);
+ const {p}=map(t);assert.equal(p.data.dockHeight,186);
  const template=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
  assert.match(template,/class="[^"]*preview-photo"/);assert.match(template,/bindtap="locatePreview"/);assert.match(template,/bindtap="planTrip"/);assert.ok(!template.includes('regional-records'));
  const requests=[];t.mock.method(api,'api',async (path,method,query)=>{requests.push(query);return {items:[],total:0,sort:'recent'};});

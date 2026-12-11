@@ -1,0 +1,434 @@
+{
+  "scope": "逐路由初始画面独立判断，并保留重点变化页面/滚动末尾复核；不代表全部路由、状态和窗口已通过审美或真机验收",
+  "rows": [
+    {
+      "route": "field/social/index",
+      "state": "accountLogin",
+      "screenshots": "../routes/01.jpg",
+      "judgement": "登录与主要操作分开；真实鉴权另验",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "components/field-map/index",
+      "state": "mapIdle",
+      "screenshots": "../routes/01.jpg",
+      "judgement": "地图搜索与底面板分开；底图为标注示意",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/note-ai/index",
+      "state": "askAnswer",
+      "screenshots": "../routes/01.jpg",
+      "judgement": "回答与引文分组；内容为受控示例",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/editor/index",
+      "state": "editorPortrait",
+      "screenshots": "../routes/02.jpg",
+      "judgement": "纸张与工具栏分离，控件可读",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "portable/transfer/index",
+      "state": "originalsPreview",
+      "screenshots": "../routes/02.jpg",
+      "judgement": "备份步骤与文件分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/backup/index",
+      "state": "backupReady",
+      "screenshots": "../routes/02.jpg",
+      "judgement": "说明较密但可读，原生文件选择另验",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/hub/index",
+      "state": "birdLibrary",
+      "screenshots": "../routes/03.jpg",
+      "judgement": "分类导航与鸟种项分离",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/discussion/index",
+      "state": "bookDiscussionPreview",
+      "screenshots": "../routes/03.jpg",
+      "judgement": "预览、提交、复制、文件操作分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/capture-recovery/index",
+      "state": "captureRecovery",
+      "screenshots": "../routes/03.jpg",
+      "judgement": "恢复状态、错误与单项操作区分",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/storage/index",
+      "state": "shelfPreview",
+      "screenshots": "../routes/04.jpg",
+      "judgement": "R1094收拢原件预览空白，已按生产加载回调重读",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/post-clip/index",
+      "state": "clipPostAudio",
+      "screenshots": "../routes/04.jpg",
+      "judgement": "媒体操作分组，解码与服务质量另验",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/collection/index",
+      "state": "collectionLong",
+      "screenshots": "../routes/04.jpg",
+      "judgement": "收录项与移除操作分离",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/compare/index",
+      "state": "comparisonPage",
+      "screenshots": "../routes/05.jpg",
+      "judgement": "并排鸟种与缺图状态区分",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/help/index",
+      "state": "compatDevice",
+      "screenshots": "../routes/05.jpg",
+      "judgement": "帮助、搜索、设备信息分离",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "encounter/review/index",
+      "state": "encounterTargets",
+      "screenshots": "../routes/05.jpg",
+      "judgement": "完整原图与目标选择分离",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/nearby/index",
+      "state": "compatNearbyError",
+      "screenshots": "../routes/06.jpg",
+      "judgement": "旧找鸟入口明确跳转及重试",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/media-studio/index",
+      "state": "studioPost",
+      "screenshots": "../routes/06.jpg",
+      "judgement": "原件、服务副本、发送步骤区分",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/web/index",
+      "state": "webOwner",
+      "screenshots": "../routes/06.jpg",
+      "judgement": "网址、验证码与操作分块，托管另验",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "pages/community/index",
+      "state": "composePhotos",
+      "screenshots": "../routes/07.jpg",
+      "judgement": "照片选择、移除、排序分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/daily-quiz/index",
+      "state": "dailyQuiz",
+      "screenshots": "../routes/07.jpg",
+      "judgement": "问答选项状态与提交分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "pages/profile/index",
+      "state": "personalSettings",
+      "screenshots": "../routes/07.jpg",
+      "judgement": "偏好卡片与服务检查分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "pages/identify/index",
+      "state": "identifyPhotoDetails",
+      "screenshots": "../routes/08.jpg",
+      "judgement": "照片目标与素材操作分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "maintenance/forum/index",
+      "state": "forumRepairPlan",
+      "screenshots": "../routes/08.jpg",
+      "judgement": "修复预览、数量、确认分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "pages/journal/index",
+      "state": "journalDeck",
+      "screenshots": "../routes/08.jpg",
+      "judgement": "书架保留封面构图与操作行",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/reader/index",
+      "state": "journalReader",
+      "screenshots": "../routes/09.jpg",
+      "judgement": "R1094提高深色编辑图标对比",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/repair/index",
+      "state": "repairReview",
+      "screenshots": "../routes/09.jpg",
+      "judgement": "目录修复的选择与确认分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/trip/index",
+      "state": "legacyTripFailure",
+      "screenshots": "../routes/09.jpg",
+      "judgement": "旧出行页给出失败重试",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "personal/appearance/index",
+      "state": "lookExpanded",
+      "screenshots": "../routes/10.jpg",
+      "judgement": "R1089对齐外观选项并明确选中",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/notes/index",
+      "state": "notesOpen",
+      "screenshots": "../routes/10.jpg",
+      "judgement": "浮窗有意覆盖背景，原生拖动待验",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "travel/trip/index",
+      "state": "mapTripAdvice",
+      "screenshots": "../routes/10.jpg",
+      "judgement": "出行条件、结果与区域操作分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/network/index",
+      "state": "networkReady",
+      "screenshots": "../routes/11.jpg",
+      "judgement": "分享权限与目标选择分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/studio/index",
+      "state": "personalStudio",
+      "screenshots": "../routes/11.jpg",
+      "judgement": "R1088区分当前状态与作品操作",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/picker/index",
+      "state": "pickerSelected",
+      "screenshots": "../routes/11.jpg",
+      "judgement": "地点确认/取消可达；地图为示意",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/received/index",
+      "state": "receivedReader",
+      "screenshots": "../routes/12.jpg",
+      "judgement": "只读纸张与阅读导航分离",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/library-backup/index",
+      "state": "readingBackupReady",
+      "screenshots": "../routes/12.jpg",
+      "judgement": "阅读备份包含项明确",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "encounter/repair/index",
+      "state": "recoverPlan",
+      "screenshots": "../routes/12.jpg",
+      "judgement": "恢复数量与确认分开",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/shared/index",
+      "state": "sharedJournal",
+      "screenshots": "../routes/13.jpg",
+      "judgement": "共享纸张与收录/打开操作分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "journal/sync/index",
+      "state": "syncPopulated",
+      "screenshots": "../routes/13.jpg",
+      "judgement": "本地/云端原稿分组",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    },
+    {
+      "route": "field/cloud-vault/index",
+      "state": "vaultReady",
+      "screenshots": "../routes/13.jpg",
+      "judgement": "云端读取、更新、合并、删除区分",
+      "themesRead": [
+        "light",
+        "dark"
+      ],
+      "basis": "初始明暗源码画面及重点滚动末尾复核，非真机全量验收"
+    }
+  ]
+}

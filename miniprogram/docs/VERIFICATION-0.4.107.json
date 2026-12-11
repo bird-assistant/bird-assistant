@@ -1,0 +1,522 @@
+{
+  "version": "0.4.107",
+  "scope": "source fixes and lab evidence; whole-app/native acceptance remains open",
+  "private": {
+    "tests": 2029,
+    "failed": 0,
+    "wxmlCompiled": 82,
+    "wxssCompiled": 95
+  },
+  "team": {
+    "tests": 2032,
+    "failed": 0,
+    "wxmlCompiled": 74,
+    "wxssCompiled": 87
+  },
+  "newAssertions": 64,
+  "beforeFixFailedAssertions": 47,
+  "distinctBugsNotInferredFromAssertionCount": true,
+  "inventory": {
+    "registeredRoutes": 48,
+    "templates": 82,
+    "interactiveControls": 1836,
+    "asyncOnlyNodes": 31,
+    "eventBindings": 2132,
+    "areas": {
+      "01-media": {
+        "controls": 128,
+        "files": 5
+      },
+      "02-shared-notes": {
+        "controls": 192,
+        "files": 24
+      },
+      "03-journal": {
+        "controls": 581,
+        "files": 16
+      },
+      "04-community": {
+        "controls": 331,
+        "files": 3
+      },
+      "05-discovery": {
+        "controls": 275,
+        "files": 12
+      },
+      "06-recognition": {
+        "controls": 138,
+        "files": 2
+      },
+      "07-account-storage": {
+        "controls": 191,
+        "files": 9
+      }
+    }
+  },
+  "http": {
+    "version": "0.4.107",
+    "fixture": "0.4.107 mixed synthetic diagnostic media",
+    "elapsedMs": 2973.275041,
+    "phases": [
+      {
+        "name": "48 parallel public manifest reads",
+        "ms": 185.70250899999974,
+        "requests": 48
+      }
+    ],
+    "decodes": [
+      {
+        "kind": "audio",
+        "bytes": 74532,
+        "sha256": "6bc28f0ca96cae88599939d2c1bc7455e315320a8877744783822f79e6d902c2",
+        "streams": [
+          {
+            "codec": "aac",
+            "type": "audio",
+            "duration": "6.000000"
+          }
+        ],
+        "fullDecodeMs": 140.22997399999986
+      },
+      {
+        "kind": "video",
+        "bytes": 661700,
+        "sha256": "8c45d6b2308ba8ca425c7c3eda99649bd61d9127421a41f2442754eeb760d6ec",
+        "streams": [
+          {
+            "codec": "h264",
+            "type": "video",
+            "width": 1280,
+            "height": 720,
+            "duration": "4.000000"
+          },
+          {
+            "codec": "aac",
+            "type": "audio",
+            "duration": "4.010000"
+          }
+        ],
+        "fullDecodeMs": 272.81787499999996
+      },
+      {
+        "kind": "audio",
+        "bytes": 74532,
+        "sha256": "6bc28f0ca96cae88599939d2c1bc7455e315320a8877744783822f79e6d902c2",
+        "streams": [
+          {
+            "codec": "aac",
+            "type": "audio",
+            "duration": "6.000000"
+          }
+        ],
+        "fullDecodeMs": 126.19597299999987
+      },
+      {
+        "kind": "video",
+        "bytes": 661700,
+        "sha256": "8c45d6b2308ba8ca425c7c3eda99649bd61d9127421a41f2442754eeb760d6ec",
+        "streams": [
+          {
+            "codec": "h264",
+            "type": "video",
+            "width": 1280,
+            "height": 720,
+            "duration": "4.000000"
+          },
+          {
+            "codec": "aac",
+            "type": "audio",
+            "duration": "4.010000"
+          }
+        ],
+        "fullDecodeMs": 287.9797159999998
+      }
+    ],
+    "realHTTPRequests": 116,
+    "failed": 0,
+    "accounts": 3,
+    "orderedOriginals": 3,
+    "decodable": [
+      "JPEG",
+      "WAV",
+      "MP4",
+      "normalized AAC",
+      "normalized H264"
+    ],
+    "lostPostAcknowledgement": true,
+    "lostGroupAcknowledgementAfterLeave": true,
+    "moderatedMultiClipPost": true,
+    "moderatedReplyClips": true,
+    "conversationIsolation": true,
+    "senderWithdrawalAfterLeaveOrBlock": true,
+    "accountRefreshGuard": true,
+    "byteExactLocalOriginals": true,
+    "noProviderMessages": true
+  },
+  "pressure": {
+    "before": {
+      "kind": "Node production-controller workload; virtual wx bridge/audio contexts",
+      "build": "0.4.106 baseline",
+      "typing": [
+        {
+          "edits": 1000,
+          "bridgePatches": 2001,
+          "fullAttachmentRepaints": 1000,
+          "serializedPatchBytes": 2326500,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.015633999999977277,
+          "p95Ms": 0.07259899999999675,
+          "maxMs": 3.4981799999999907
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 2001,
+          "fullAttachmentRepaints": 1000,
+          "serializedPatchBytes": 2326500,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.014421999999967738,
+          "p95Ms": 0.06390599999997448,
+          "maxMs": 2.967462000000012
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 2001,
+          "fullAttachmentRepaints": 1000,
+          "serializedPatchBytes": 2326500,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.013108999999985826,
+          "p95Ms": 0.030044999999972788,
+          "maxMs": 4.750694000000067
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 2001,
+          "fullAttachmentRepaints": 1000,
+          "serializedPatchBytes": 2326500,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.018517999999971835,
+          "p95Ms": 0.062093000000004395,
+          "maxMs": 1.8262770000000046
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 2001,
+          "fullAttachmentRepaints": 1000,
+          "serializedPatchBytes": 2326500,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.01318000000014763,
+          "p95Ms": 0.028583000000026004,
+          "maxMs": 0.4230359999999109
+        }
+      ],
+      "playback": {
+        "cycles": 1000,
+        "createdContexts": 2000,
+        "destroyedContexts": 2000,
+        "remainingContexts": 0,
+        "staleCallbackPatches": 3000,
+        "p50Ms": 0.027540999999928317,
+        "p95Ms": 0.08566900000005262,
+        "maxMs": 7.231453999999985
+      },
+      "limits": "Host timings and virtual bridge bytes only. No phone, native FPS, thermal, microphone or provider accuracy claim."
+    },
+    "after": {
+      "kind": "Node production-controller workload; virtual wx bridge/audio contexts",
+      "build": "0.4.107 candidate",
+      "typing": [
+        {
+          "edits": 1000,
+          "bridgePatches": 1001,
+          "fullAttachmentRepaints": 0,
+          "serializedPatchBytes": 17893,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.005749000000008664,
+          "p95Ms": 0.0184070000000105,
+          "maxMs": 1.065883999999997
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 1001,
+          "fullAttachmentRepaints": 0,
+          "serializedPatchBytes": 17893,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.012498999999991156,
+          "p95Ms": 0.096225000000004,
+          "maxMs": 2.884280999999987
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 1001,
+          "fullAttachmentRepaints": 0,
+          "serializedPatchBytes": 17893,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.003916000000003805,
+          "p95Ms": 0.013861000000019885,
+          "maxMs": 0.9898699999999963
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 1001,
+          "fullAttachmentRepaints": 0,
+          "serializedPatchBytes": 17893,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.0037149999999428474,
+          "p95Ms": 0.013169999999945503,
+          "maxMs": 1.657104000000004
+        },
+        {
+          "edits": 1000,
+          "bridgePatches": 1001,
+          "fullAttachmentRepaints": 0,
+          "serializedPatchBytes": 17893,
+          "duringInputWrites": 0,
+          "afterDebounceWrites": 1,
+          "p50Ms": 0.003754999999955544,
+          "p95Ms": 0.005407999999988533,
+          "maxMs": 1.7047359999999117
+        }
+      ],
+      "playback": {
+        "cycles": 1000,
+        "createdContexts": 2000,
+        "destroyedContexts": 2000,
+        "remainingContexts": 0,
+        "staleCallbackPatches": 0,
+        "p50Ms": 0.02659999999991669,
+        "p95Ms": 0.08927399999993213,
+        "maxMs": 5.451373999999987
+      },
+      "limits": "Host timings and virtual bridge bytes only. No phone, native FPS, thermal, microphone or provider accuracy claim."
+    },
+    "shared": {
+      "scope": "Production WXS in VM; no real view thread, compositor or phone FPS measured",
+      "rows": [
+        {
+          "kind": "drag",
+          "width": 320,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 100100,
+          "elapsedMs": 73.86085700000001,
+          "perMoveBridgeCalls": 0
+        },
+        {
+          "kind": "drag",
+          "width": 390,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 100100,
+          "elapsedMs": 52.24083199999998,
+          "perMoveBridgeCalls": 0
+        },
+        {
+          "kind": "drag",
+          "width": 744,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 100100,
+          "elapsedMs": 53.47367800000001,
+          "perMoveBridgeCalls": 0
+        },
+        {
+          "kind": "resize",
+          "width": 320,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 300300,
+          "elapsedMs": 104.72033499999998,
+          "perMoveBridgeCalls": 0
+        },
+        {
+          "kind": "resize",
+          "width": 390,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 300300,
+          "elapsedMs": 107.03957400000002,
+          "perMoveBridgeCalls": 0
+        },
+        {
+          "kind": "resize",
+          "width": 744,
+          "gestures": 100,
+          "moveEvents": 100000,
+          "bridgeCalls": 200,
+          "viewLayerStyleWrites": 300300,
+          "elapsedMs": 105.276321,
+          "perMoveBridgeCalls": 0
+        }
+      ],
+      "moveEvents": 600000,
+      "bridgeCalls": 1200
+    }
+  },
+  "visual": {
+    "states": 22,
+    "logicalWindows": 3,
+    "themes": 2,
+    "views": 132,
+    "templates": [
+      "field/media-studio/index",
+      "journal/media-player/index",
+      "field/components/post-clip-player/index",
+      "components/field-overlay/index"
+    ],
+    "scope": "source projection; per-window production resize/fit captures; final receipts attached",
+    "focused": {
+      "light": {
+        "views": 66,
+        "failures": 0,
+        "playback": {
+          "video": {
+            "duration": 4,
+            "currentTime": 2.185152744,
+            "width": 640,
+            "height": 360,
+            "readyState": 4,
+            "quality": {},
+            "paused": false
+          },
+          "audio": {
+            "duration": 6,
+            "currentTime": 1.200385272,
+            "readyState": 4,
+            "paused": false
+          }
+        }
+      },
+      "dark": {
+        "views": 66,
+        "failures": 0,
+        "playback": {
+          "video": {
+            "duration": 4,
+            "currentTime": 2.185344397,
+            "width": 640,
+            "height": 360,
+            "readyState": 4,
+            "quality": {},
+            "paused": false
+          },
+          "audio": {
+            "duration": 6,
+            "currentTime": 1.200113216,
+            "readyState": 4,
+            "paused": false
+          }
+        }
+      }
+    },
+    "generic": {
+      "views": 66,
+      "controlProbes": 636,
+      "errors": 0,
+      "fontFailures": 0,
+      "unloaded": 0,
+      "unreachable": 15,
+      "unreachableReviewed": "15 synthetic background header Back controls under modal/player scrims; no foreground control flagged"
+    }
+  },
+  "nativePhones": 0,
+  "externalProviderCalls": 0,
+  "merge": false,
+  "deployment": false,
+  "experienceUpload": false,
+  "rawSourceMainBytes": {
+    "private": 2085260,
+    "team": 2095925,
+    "limit": 2097152,
+    "compiledUploadSize": "not measured"
+  },
+  "inventoryVariants": {
+    "private": {
+      "registeredRoutes": 48,
+      "templates": 82,
+      "interactiveControls": 1836,
+      "asyncOnlyNodes": 31,
+      "eventBindings": 2132,
+      "areas": {
+        "01-media": {
+          "controls": 128,
+          "files": 5
+        },
+        "02-shared-notes": {
+          "controls": 192,
+          "files": 24
+        },
+        "03-journal": {
+          "controls": 581,
+          "files": 16
+        },
+        "04-community": {
+          "controls": 331,
+          "files": 3
+        },
+        "05-discovery": {
+          "controls": 275,
+          "files": 12
+        },
+        "06-recognition": {
+          "controls": 138,
+          "files": 2
+        },
+        "07-account-storage": {
+          "controls": 191,
+          "files": 9
+        }
+      }
+    },
+    "team": {
+      "registeredRoutes": 40,
+      "templates": 74,
+      "interactiveControls": 1836,
+      "asyncOnlyNodes": 31,
+      "eventBindings": 2132,
+      "areas": {
+        "01-media": {
+          "controls": 128,
+          "files": 5
+        },
+        "02-shared-notes": {
+          "controls": 192,
+          "files": 24
+        },
+        "03-journal": {
+          "controls": 581,
+          "files": 16
+        },
+        "04-community": {
+          "controls": 331,
+          "files": 3
+        },
+        "05-discovery": {
+          "controls": 275,
+          "files": 12
+        },
+        "06-recognition": {
+          "controls": 138,
+          "files": 2
+        },
+        "07-account-storage": {
+          "controls": 191,
+          "files": 9
+        }
+      }
+    }
+  }
+}

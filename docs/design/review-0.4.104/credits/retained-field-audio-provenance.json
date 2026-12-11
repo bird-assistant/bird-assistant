@@ -1,0 +1,404 @@
+{
+  "scope": "Source-labelled focal species; not exhaustively human-annotated. Distinct files can share sessions/authors. Untuned diagnostic set, no field error-rate estimate. Original audio is not redistributed.",
+  "groups": [
+    {
+      "species": "Passer montanus",
+      "records": [
+        {
+          "id": "F01_1",
+          "expectedScientific": "Passer montanus",
+          "page": "https://commons.wikimedia.org/wiki/File:Passer_montanus.ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Passer_montanus.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Passer montanus.ogg",
+          "artist": "Vladimir Yu. Arkhipov, Arkhivov",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "description": "Calls of several tree sparrows, Moscow region, Russia",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_1.ogg",
+          "sourceSha256": "eb776d11526454947d8a392a5b09f2da657b9c0bd5c6e4297e72016ff191a403",
+          "sourceBytes": 289857,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_1.wav",
+          "duration": 11.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "cc8558d9b016d40316b10a6d9d21b94f8cb735436c799bf1c3c87b676abfc13c"
+        },
+        {
+          "id": "F01_2",
+          "expectedScientific": "Passer montanus",
+          "page": "https://commons.wikimedia.org/wiki/File:Passer_montanus_-_Eurasian_Tree_Sparrow_XC347806.mp3",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Passer_montanus_-_Eurasian_Tree_Sparrow_XC347806.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Passer montanus - Eurasian Tree Sparrow XC347806.mp3",
+          "artist": "Derek Paulo",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "description": ":bird-seen:no\nplayback-used:no\nCommon name: Eurasian Tree Sparrow\nType: call\nGenus: Passer\nSpecies: montanus\nLocation: CPAC, Murcia, Negros Occidental, Western Visayas\nCountry: Philippines\nElevation: 220 m",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_2.mp3",
+          "sourceSha256": "574b11d07b078e4bc1c7f122eb28abe35c633e02d18c7cd3c828acbd7b7a89b7",
+          "sourceBytes": 520144,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_2.wav",
+          "duration": 12.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "8145d1147c55fa7f13444a600bc4c8d977f30aa3e58636b825d4a901a41b67d5"
+        }
+      ]
+    },
+    {
+      "species": "Pica pica",
+      "records": []
+    },
+    {
+      "species": "Parus minor",
+      "records": []
+    },
+    {
+      "species": "Pycnonotus sinensis",
+      "records": [
+        {
+          "id": "F04_1",
+          "expectedScientific": "Pycnonotus sinensis",
+          "page": "https://commons.wikimedia.org/wiki/File:Pycnonotus_sinensis_-_Light-vented_Bulbul_XC258975.mp3",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Pycnonotus_sinensis_-_Light-vented_Bulbul_XC258975.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Pycnonotus sinensis - Light-vented Bulbul XC258975.mp3",
+          "artist": "Joseph Tang",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "description": ":Perching on treetop (4m); Habitat: Urban Park; Photograph taken: yes - link: http://1drv.ms/1HQQrpt ;\nbird-seen:yes\nplayback-used:no\nCommon name: Light-vented Bulbul\nType: call, male\nGenus: Pycnonotus\nSpecies: sinensis\nLocation: Olympic Park, Beijing\nCountry: China\nElevation: 40 m",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_1.mp3",
+          "sourceSha256": "f7cdd204ae19e06e89fa37e9f66501b6e695aa3ac52d81e4f964db06008faa5b",
+          "sourceBytes": 49223,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_1.wav",
+          "duration": 2.76,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "889bd53e3be47c0c281809134da485bef1112f48fac760df3cd8c008558b15b5"
+        },
+        {
+          "id": "F04_2",
+          "expectedScientific": "Pycnonotus sinensis",
+          "page": "https://commons.wikimedia.org/wiki/File:Pycnonotus_sinensis_call.ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Pycnonotus_sinensis_call.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Pycnonotus sinensis call.ogg",
+          "artist": "The Nature Box",
+          "license": "CC0",
+          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "description": "Light-vented bulbul (Pycnonotus sinensis) call. Recorded in Kaohsiung, Taiwan on 18 January 2024.",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_2.ogg",
+          "sourceSha256": "efee3841ce4b904cab43f1cf5acd000e160b0de9b3a530ed373d54570f7a4824",
+          "sourceBytes": 178150,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_2.wav",
+          "duration": 9.671125,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "7805843a613c7bedd189bcc9d39e4df587c642abf55dd0d2e0eeb68328281d25"
+        }
+      ]
+    },
+    {
+      "species": "Garrulax canorus",
+      "records": []
+    },
+    {
+      "species": "Streptopelia chinensis",
+      "records": []
+    },
+    {
+      "species": "Spodiopsar cineraceus",
+      "records": []
+    },
+    {
+      "species": "Zosterops simplex",
+      "records": []
+    },
+    {
+      "species": "Acridotheres cristatellus",
+      "records": []
+    },
+    {
+      "species": "Copsychus saularis",
+      "records": [
+        {
+          "id": "F10_1",
+          "expectedScientific": "Copsychus saularis",
+          "page": "https://commons.wikimedia.org/wiki/File:Copsychus_saularis_-_Oriental_Magpie-Robin_XC126472.ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Copsychus_saularis_-_Oriental_Magpie-Robin_XC126472.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Copsychus saularis - Oriental Magpie-Robin XC126472.ogg",
+          "artist": "Sudipto Roy",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "description": ":No high-res version available. Bird singing from a perch.\nbird-seen:yes\nplayback-used:no\nCommon name: Oriental Magpie-Robin\nType: song\nGenus: Copsychus\nSpecies: saularis\nLocation: Calcutta, Tollygunge\nElevation: 10 m",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F10_1.ogg",
+          "sourceSha256": "e34ecc6da7c1f6707251bc32a0336de5651e26e88848ba436fac8afb493d5184",
+          "sourceBytes": 4746998,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F10_1.wav",
+          "duration": 11.997083,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "b4a66594dadf8086d583387a48f2328b70813deba045f816ee18d6563808f740"
+        }
+      ]
+    },
+    {
+      "species": "Egretta garzetta",
+      "records": [
+        {
+          "id": "F11_1",
+          "expectedScientific": "Egretta garzetta",
+          "page": "https://commons.wikimedia.org/wiki/File:Egretta_garzetta_-_Little_Egret_XC432219.mp3",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Egretta_garzetta_-_Little_Egret_XC432219.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Egretta garzetta - Little Egret XC432219.mp3",
+          "artist": "Joost van Bruggen",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "description": ":bird-seen:no\nplayback-used:no\nCommon name: Little Egret\nType: flight call\nGenus: Egretta\nSpecies: garzetta\nLocation: Área Metropolitana de Sevilla (near  Isla Mayor), Sevilla, Andalucía\nCountry: Spain\nElevation: 0 m",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F11_1.mp3",
+          "sourceSha256": "1fd1efc713fc8d262f4fc1c73cffc1112fa9f4554f69ff9bcd3debbdee56f5c8",
+          "sourceBytes": 640232,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F11_1.wav",
+          "duration": 12.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "2dc3ed89788a5634e86ba5a9a0a560cef9400bca0cf395d51af8094d1df04c54"
+        }
+      ]
+    },
+    {
+      "species": "Anas platyrhynchos",
+      "records": [
+        {
+          "id": "F12_1",
+          "expectedScientific": "Anas platyrhynchos",
+          "page": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC112828.ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Anas_platyrhynchos_-_Mallard_-_XC112828.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Anas platyrhynchos - Mallard - XC112828.ogg",
+          "artist": "Jonathon Jongsma",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "description": "Species Mallard (Anas platyrhynchos)\nRecordist Jonathon Jongsma\nBird seen yes\nPlayback used no\nLocation Powderhorn Park, Minneapolis, MN\nElevation 260 m\nCountry United States",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_1.ogg",
+          "sourceSha256": "8e67444536642af9a3764e37d0248f678a3ca761b6ddf767c815f173c2c2db0e",
+          "sourceBytes": 334538,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_1.wav",
+          "duration": 12.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "0835757c44b2181081e5478e28ab44570c4cc5fc805fa2ced8c6632e2b4f7692"
+        },
+        {
+          "id": "F12_2",
+          "expectedScientific": "Anas platyrhynchos",
+          "page": "https://commons.wikimedia.org/wiki/File:Mallard_(Anas_platyrhynchos)_(W1CDR0001518_BD17).ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Mallard_%28Anas_platyrhynchos%29_%28W1CDR0001518_BD17%29.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Mallard (Anas platyrhynchos) (W1CDR0001518 BD17).ogg",
+          "artist": "",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "description": "The calls of a female Mallard, recorded at Rye Grove, Surrey, England",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_2.ogg",
+          "sourceSha256": "3b42a00d8c7a40bae6428300b6dfda4224712cfaac710eeb53a6f90cc0c82bbc",
+          "sourceBytes": 934313,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_2.wav",
+          "duration": 12.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "8827a786dd8815039d717a0ad5af946ea21e1f451c39f1aa6efc0ab130fce8d3"
+        }
+      ]
+    },
+    {
+      "species": "Corvus corone",
+      "error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "records": []
+    },
+    {
+      "species": "Hirundo rustica",
+      "error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "records": []
+    },
+    {
+      "species": "Alcedo atthis",
+      "records": [
+        {
+          "id": "F15_1",
+          "expectedScientific": "Alcedo atthis",
+          "page": "https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-_Common_Kingfisher_XC476785.mp3",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Alcedo_atthis_-_Common_Kingfisher_XC476785.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "title": "File:Alcedo atthis - Common Kingfisher XC476785.mp3",
+          "artist": "Marie-Lan Taÿ Pamart",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "description": ":Kingfisher calling in flight whilst crossing a lake (and passing the recorder), a former gravel pit reconverted as a nature reserve.\nBackground noises: unidentified immature Larus sp. (magna), commercial plane\nDistance: ~30m at closest\nEquipment: Tascam DR-100mkIII + Sennheiser ME-66/K6 + Rycote Windjammer\nEdits: -12dB high-pass filter at 4500Hz\nbird-seen:yes\nplayback-used:no\nCommon name: Common Kingfisher\nType: flight call\nGenus: Alcedo\nSpecies: atthis\nLocation: Trilbardou, Seine-et-Marne, Île-de-France\nCountry: France\nElevation: 40 m",
+          "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F15_1.mp3",
+          "sourceSha256": "1e377783b56fc93433e178a1ead2a2b3157fee42111a028e30a2ff46cc0193ba",
+          "sourceBytes": 723155,
+          "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F15_1.wav",
+          "duration": 12.0,
+          "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+          "sha256": "5515cd403a38a5f0384e76fee1d3060d819ad5833bfbdcb7097810747c9385cc"
+        }
+      ]
+    },
+    {
+      "species": "Alauda arvensis",
+      "error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "records": []
+    }
+  ],
+  "records": [
+    {
+      "id": "F01_1",
+      "expectedScientific": "Passer montanus",
+      "page": "https://commons.wikimedia.org/wiki/File:Passer_montanus.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Passer_montanus.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Passer montanus.ogg",
+      "artist": "Vladimir Yu. Arkhipov, Arkhivov",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "description": "Calls of several tree sparrows, Moscow region, Russia",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_1.ogg",
+      "sourceSha256": "eb776d11526454947d8a392a5b09f2da657b9c0bd5c6e4297e72016ff191a403",
+      "sourceBytes": 289857,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_1.wav",
+      "duration": 11.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "cc8558d9b016d40316b10a6d9d21b94f8cb735436c799bf1c3c87b676abfc13c"
+    },
+    {
+      "id": "F01_2",
+      "expectedScientific": "Passer montanus",
+      "page": "https://commons.wikimedia.org/wiki/File:Passer_montanus_-_Eurasian_Tree_Sparrow_XC347806.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Passer_montanus_-_Eurasian_Tree_Sparrow_XC347806.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Passer montanus - Eurasian Tree Sparrow XC347806.mp3",
+      "artist": "Derek Paulo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": ":bird-seen:no\nplayback-used:no\nCommon name: Eurasian Tree Sparrow\nType: call\nGenus: Passer\nSpecies: montanus\nLocation: CPAC, Murcia, Negros Occidental, Western Visayas\nCountry: Philippines\nElevation: 220 m",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_2.mp3",
+      "sourceSha256": "574b11d07b078e4bc1c7f122eb28abe35c633e02d18c7cd3c828acbd7b7a89b7",
+      "sourceBytes": 520144,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F01_2.wav",
+      "duration": 12.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "8145d1147c55fa7f13444a600bc4c8d977f30aa3e58636b825d4a901a41b67d5"
+    },
+    {
+      "id": "F04_1",
+      "expectedScientific": "Pycnonotus sinensis",
+      "page": "https://commons.wikimedia.org/wiki/File:Pycnonotus_sinensis_-_Light-vented_Bulbul_XC258975.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Pycnonotus_sinensis_-_Light-vented_Bulbul_XC258975.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Pycnonotus sinensis - Light-vented Bulbul XC258975.mp3",
+      "artist": "Joseph Tang",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": ":Perching on treetop (4m); Habitat: Urban Park; Photograph taken: yes - link: http://1drv.ms/1HQQrpt ;\nbird-seen:yes\nplayback-used:no\nCommon name: Light-vented Bulbul\nType: call, male\nGenus: Pycnonotus\nSpecies: sinensis\nLocation: Olympic Park, Beijing\nCountry: China\nElevation: 40 m",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_1.mp3",
+      "sourceSha256": "f7cdd204ae19e06e89fa37e9f66501b6e695aa3ac52d81e4f964db06008faa5b",
+      "sourceBytes": 49223,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_1.wav",
+      "duration": 2.76,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "889bd53e3be47c0c281809134da485bef1112f48fac760df3cd8c008558b15b5"
+    },
+    {
+      "id": "F04_2",
+      "expectedScientific": "Pycnonotus sinensis",
+      "page": "https://commons.wikimedia.org/wiki/File:Pycnonotus_sinensis_call.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Pycnonotus_sinensis_call.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Pycnonotus sinensis call.ogg",
+      "artist": "The Nature Box",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "description": "Light-vented bulbul (Pycnonotus sinensis) call. Recorded in Kaohsiung, Taiwan on 18 January 2024.",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_2.ogg",
+      "sourceSha256": "efee3841ce4b904cab43f1cf5acd000e160b0de9b3a530ed373d54570f7a4824",
+      "sourceBytes": 178150,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F04_2.wav",
+      "duration": 9.671125,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "7805843a613c7bedd189bcc9d39e4df587c642abf55dd0d2e0eeb68328281d25"
+    },
+    {
+      "id": "F10_1",
+      "expectedScientific": "Copsychus saularis",
+      "page": "https://commons.wikimedia.org/wiki/File:Copsychus_saularis_-_Oriental_Magpie-Robin_XC126472.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Copsychus_saularis_-_Oriental_Magpie-Robin_XC126472.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Copsychus saularis - Oriental Magpie-Robin XC126472.ogg",
+      "artist": "Sudipto Roy",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "description": ":No high-res version available. Bird singing from a perch.\nbird-seen:yes\nplayback-used:no\nCommon name: Oriental Magpie-Robin\nType: song\nGenus: Copsychus\nSpecies: saularis\nLocation: Calcutta, Tollygunge\nElevation: 10 m",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F10_1.ogg",
+      "sourceSha256": "e34ecc6da7c1f6707251bc32a0336de5651e26e88848ba436fac8afb493d5184",
+      "sourceBytes": 4746998,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F10_1.wav",
+      "duration": 11.997083,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "b4a66594dadf8086d583387a48f2328b70813deba045f816ee18d6563808f740"
+    },
+    {
+      "id": "F11_1",
+      "expectedScientific": "Egretta garzetta",
+      "page": "https://commons.wikimedia.org/wiki/File:Egretta_garzetta_-_Little_Egret_XC432219.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Egretta_garzetta_-_Little_Egret_XC432219.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Egretta garzetta - Little Egret XC432219.mp3",
+      "artist": "Joost van Bruggen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": ":bird-seen:no\nplayback-used:no\nCommon name: Little Egret\nType: flight call\nGenus: Egretta\nSpecies: garzetta\nLocation: Área Metropolitana de Sevilla (near  Isla Mayor), Sevilla, Andalucía\nCountry: Spain\nElevation: 0 m",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F11_1.mp3",
+      "sourceSha256": "1fd1efc713fc8d262f4fc1c73cffc1112fa9f4554f69ff9bcd3debbdee56f5c8",
+      "sourceBytes": 640232,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F11_1.wav",
+      "duration": 12.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "2dc3ed89788a5634e86ba5a9a0a560cef9400bca0cf395d51af8094d1df04c54"
+    },
+    {
+      "id": "F12_1",
+      "expectedScientific": "Anas platyrhynchos",
+      "page": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC112828.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Anas_platyrhynchos_-_Mallard_-_XC112828.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Anas platyrhynchos - Mallard - XC112828.ogg",
+      "artist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "description": "Species Mallard (Anas platyrhynchos)\nRecordist Jonathon Jongsma\nBird seen yes\nPlayback used no\nLocation Powderhorn Park, Minneapolis, MN\nElevation 260 m\nCountry United States",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_1.ogg",
+      "sourceSha256": "8e67444536642af9a3764e37d0248f678a3ca761b6ddf767c815f173c2c2db0e",
+      "sourceBytes": 334538,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_1.wav",
+      "duration": 12.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "0835757c44b2181081e5478e28ab44570c4cc5fc805fa2ced8c6632e2b4f7692"
+    },
+    {
+      "id": "F12_2",
+      "expectedScientific": "Anas platyrhynchos",
+      "page": "https://commons.wikimedia.org/wiki/File:Mallard_(Anas_platyrhynchos)_(W1CDR0001518_BD17).ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Mallard_%28Anas_platyrhynchos%29_%28W1CDR0001518_BD17%29.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Mallard (Anas platyrhynchos) (W1CDR0001518 BD17).ogg",
+      "artist": "",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": "The calls of a female Mallard, recorded at Rye Grove, Surrey, England",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_2.ogg",
+      "sourceSha256": "3b42a00d8c7a40bae6428300b6dfda4224712cfaac710eeb53a6f90cc0c82bbc",
+      "sourceBytes": 934313,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F12_2.wav",
+      "duration": 12.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "8827a786dd8815039d717a0ad5af946ea21e1f451c39f1aa6efc0ab130fce8d3"
+    },
+    {
+      "id": "F15_1",
+      "expectedScientific": "Alcedo atthis",
+      "page": "https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-_Common_Kingfisher_XC476785.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Alcedo_atthis_-_Common_Kingfisher_XC476785.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "File:Alcedo atthis - Common Kingfisher XC476785.mp3",
+      "artist": "Marie-Lan Taÿ Pamart",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": ":Kingfisher calling in flight whilst crossing a lake (and passing the recorder), a former gravel pit reconverted as a nature reserve.\nBackground noises: unidentified immature Larus sp. (magna), commercial plane\nDistance: ~30m at closest\nEquipment: Tascam DR-100mkIII + Sennheiser ME-66/K6 + Rycote Windjammer\nEdits: -12dB high-pass filter at 4500Hz\nbird-seen:yes\nplayback-used:no\nCommon name: Common Kingfisher\nType: flight call\nGenus: Alcedo\nSpecies: atthis\nLocation: Trilbardou, Seine-et-Marne, Île-de-France\nCountry: France\nElevation: 40 m",
+      "sourceFile": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F15_1.mp3",
+      "sourceSha256": "1e377783b56fc93433e178a1ead2a2b3157fee42111a028e30a2ff46cc0193ba",
+      "sourceBytes": 723155,
+      "path": "/workspace/scratch/23d2d050b9a9/bird-review-04102/field-audio/F15_1.wav",
+      "duration": 12.0,
+      "derivation": "First up to 12 seconds; mono 48kHz PCM WAV; no normalization/noise alteration",
+      "sha256": "5515cd403a38a5f0384e76fee1d3060d819ad5833bfbdcb7097810747c9385cc"
+    }
+  ]
+}

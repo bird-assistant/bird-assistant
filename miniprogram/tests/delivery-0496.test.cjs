@@ -127,7 +127,7 @@ const dialog={id:1,kind:'modal',title:'保留这次输入',content:'',options:[]
 for(const order of ['resize-first','keyboard-first'])test('shared dialog and floating-note bounds agree across keyboard modes ('+order+')',()=>{
  const snapshots=[];
  for(const mode of ['overlay','resize']){
-  const e=environment(),{p,def}=host('components/field-overlay',true);p.data.dialog=structuredClone(dialog);p.viewport();p.viewportFocus();
+  const e=environment(),{p,def}=host('components/field-overlay',true);p.show();p.data.dialog=structuredClone(dialog);p.viewport();p.viewportFocus();
   if(mode==='resize'&&order==='resize-first'){e.resize({windowHeight:544});def.pageLifetimes.resize.call(p);}
   p.keyboardChanged(300);
   if(mode==='resize'){e.resize({windowHeight:544});def.pageLifetimes.resize.call(p);}

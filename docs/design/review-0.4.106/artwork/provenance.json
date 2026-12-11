@@ -1,0 +1,16 @@
+{
+  "source": "Built-in image generation, 11 December 2026",
+  "sourceSHA256": "cc5bc181b20067d2f193f6d1293e0136ef1e5aa851246c9a94949d0d31af30ec",
+  "runtimePath": "miniprogram/field/assets/send-04106.png",
+  "runtimeSHA256": "4317297e3b057bd38ccd7b6ce9d0e152179afe831d053347ecd419310c5a73d1",
+  "originalSize": [
+    1285,
+    1224
+  ],
+  "productionSize": [
+    88,
+    88
+  ],
+  "processing": "Alpha-bound crop, proportional Lanczos downsample, transparent 88px frame; no paths redrawn",
+  "prompt": "One transparent forest-green #285b49 outline paper airplane, pointing upper right, legible at 18\u201322px. Rounded ends, even stroke; no enclosing shape, text, gradients or shadow."
+}

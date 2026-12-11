@@ -1,3 +1,4 @@
+import {EditorViewport} from './editor-viewport';
 /** Measure the content, then give the native scroll-view a bounded pixel height. */
 type SheetPage={data:Record<string,unknown>;setData:(values:Record<string,unknown>,done?:()=>void)=>void};
 type Measured={height:number;dataset?:{sheetId?:string}};
@@ -16,7 +17,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
   // Only fixed-height inputs belong here. Auto-height fields still need layout measurements.
   const stable=new Set(stableInputs);
   const original=page.setData.bind(page);let queued=false,measuring=false,again=false,keyboard=0;
-  let initialHeight=typeof wx.getWindowInfo==='function'?wx.getWindowInfo().windowHeight:0;
+  const viewport=new EditorViewport();if(typeof wx.getWindowInfo==='function')viewport.measure(wx.getWindowInfo());
   const schedule=()=>{
     if(!schedules.has(page)||!visible())return;
     if(measuring){again=true;return;}if(queued)return;queued=true;
@@ -28,13 +29,13 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
       query.selectAll('.sheet-header-fixed').fields({size:true,dataset:true});
       query.exec((rows:Measured[][])=>{
         measuring=false;if(!schedules.has(page)||!visible())return;const bodies=rows?.[0]||[],headers=rows?.[1]||[];
-        const window=wx.getWindowInfo();if(!keyboard)initialHeight=window.windowHeight;const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;
+        const window=wx.getWindowInfo();const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;
         for(const body of bodies){const id=body.dataset?.sheetId;if(!id)continue;
           const header=headers.find(item=>item.dataset?.sheetId===id)?.height||72;
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
-          const viewport=Math.min(window.windowHeight,(initialHeight||window.windowHeight)-keyboard);
-          const height=id==='journal0'?assistantSheetHeight(body.height,header,viewport,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,viewport,window.statusBarHeight||0,id==='journalShare'?.94:id==='socialSettings'?(viewport<420?.8:.62):.84,id==='journalShare'?16:56);
+          const visibleHeight=viewport.keyboardChanged(keyboard,window);
+          const height=id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journalShare'?.94:id==='socialSettings'?(visibleHeight<420?.8:.62):.84,id==='journalShare'?16:56);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }
         const finish=()=>{if(again){again=false;schedule();}};
@@ -52,3 +53,6 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
   };
   schedule();
 }
+
+/** Short modal windows use the full screen rather than reserving obscured navigation. */
+export function modalBottomInset(height:number,bottom:number){return Number.isFinite(height)&&height<420?0:Math.max(0,Number.isFinite(bottom)?bottom:0);}

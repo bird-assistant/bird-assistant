@@ -3,9 +3,54 @@
 import base64
 import hashlib
 import json
+import struct
+import zlib
 from pathlib import Path
 
 from PIL import Image
+
+
+def repacked_pngs(root):
+    """Keep the historical pixel audit immutable and verify the later IDAT-only packing."""
+    proof = json.loads(
+        (root / "docs/design/review-0.4.104/evidence/png-idat-proof.json").read_text()
+    )
+    rows = {}
+    for row in proof["rows"]:
+        name = "miniprogram/assets/" + row["path"]
+        assert name not in rows
+        rows[name] = row
+        path = root / name
+        raw = path.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == row["repackedSHA256"], path
+        image = Image.open(path)
+        assert list(image.size) == row["size"], path
+        assert (
+            hashlib.sha256(image.convert("RGBA").tobytes()).hexdigest()
+            == row["decodedRGBA"]
+        ), (path, "decoded RGBA changed")
+        assert len(raw) == row["after"] < row["before"], path
+        assert raw[:8] == b"\x89PNG\r\n\x1a\n", path
+        position, compressed, other = 8, b"", b""
+        while position < len(raw):
+            length = struct.unpack(">I", raw[position : position + 4])[0]
+            end = position + length + 12
+            assert end <= len(raw), path
+            if raw[position + 4 : position + 8] == b"IDAT":
+                compressed += raw[position + 8 : position + 8 + length]
+            else:
+                other += raw[position:end]
+            position = end
+        assert (
+            hashlib.sha256(zlib.decompress(compressed)).hexdigest()
+            == row["uncompressedIDATSHA256"]
+        ), (path, "PNG scanlines or filters changed")
+        assert hashlib.sha256(other).hexdigest() == row["nonIDATChunksSHA256"], (
+            path,
+            "non-IDAT metadata changed",
+        )
+    assert len(rows) == proof["files"]
+    return rows
 
 
 def main():
@@ -13,19 +58,33 @@ def main():
     audit = json.loads(
         (root / "docs/design/appearance-0.4.87/lossless-png.json").read_text()
     )
+    repacked = repacked_pngs(root)
     saved = 0
+    legacy_paths = set()
     for row in audit["files"]:
         path = root / row["path"]
         raw = path.read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == row["shaAfter"], path
+        legacy_paths.add(row["path"])
+        followup = repacked.get(row["path"])
+        if followup:
+            assert followup["originalSHA256"] == row["shaAfter"], path
+            assert followup["before"] == row["after"], path
+        expected_hash = followup["repackedSHA256"] if followup else row["shaAfter"]
+        expected_bytes = followup["after"] if followup else row["after"]
+        assert hashlib.sha256(raw).hexdigest() == expected_hash, path
         image = Image.open(path)
         assert list(image.size) == row["size"], path
         assert (
             hashlib.sha256(image.convert("RGBA").tobytes()).hexdigest()
             == row["decodedRGBA"]
         ), path
-        assert len(raw) == row["after"] < row["before"], path
-        saved += row["before"] - row["after"]
+        assert len(raw) == expected_bytes < row["before"], path
+        saved += row["before"] - expected_bytes
+    saved += sum(
+        row["before"] - row["after"]
+        for name, row in repacked.items()
+        if name not in legacy_paths
+    )
     metadata = json.loads(
         (root / "docs/design/appearance-0.4.87/artwork.json").read_text()
     )
@@ -51,7 +110,9 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.87",
+                "version": "0.4.104",
+                "legacyAuditVersion": "0.4.87",
+                "repackedPNGs": len(repacked),
                 "existingPNGs": len(audit["files"]),
                 "decodedPixelsUnchanged": True,
                 "bytesSaved": saved,

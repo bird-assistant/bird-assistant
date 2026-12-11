@@ -1,0 +1,5734 @@
+{
+  "observations": 28,
+  "failures": [],
+  "rows": [
+    {
+      "theme": "light",
+      "profile": "anchor-phone",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 116.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 160.5,
+            "bottom": 573,
+            "left": 116.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 160.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 204.5,
+            "bottom": 573,
+            "left": 160.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 204.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 248.5,
+            "bottom": 573,
+            "left": 204.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 116.5,
+        "y": 529,
+        "width": 132,
+        "height": 44,
+        "top": 529,
+        "right": 248.5,
+        "bottom": 573,
+        "left": 116.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "phone-home",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 121.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 165.5,
+            "bottom": 450,
+            "left": 121.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 165.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 209.5,
+            "bottom": 450,
+            "left": 165.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 209.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 253.5,
+            "bottom": 450,
+            "left": 209.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 121.5,
+        "y": 406,
+        "width": 132,
+        "height": 44,
+        "top": 406,
+        "right": 253.5,
+        "bottom": 450,
+        "left": 121.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "phone-notch",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 129,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 173,
+            "bottom": 593,
+            "left": 129
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 173,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 217,
+            "bottom": 593,
+            "left": 173
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 217,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 261,
+            "bottom": 593,
+            "left": 217
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 129,
+        "y": 549,
+        "width": 132,
+        "height": 44,
+        "top": 549,
+        "right": 261,
+        "bottom": 593,
+        "left": 129
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "phone-large-notch",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 149,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 193,
+            "bottom": 681,
+            "left": 149
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 193,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 237,
+            "bottom": 681,
+            "left": 193
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 237,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 281,
+            "bottom": 681,
+            "left": 237
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 149,
+        "y": 637,
+        "width": 132,
+        "height": 44,
+        "top": 637,
+        "right": 281,
+        "bottom": 681,
+        "left": 149
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "phone-android",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 114,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 158,
+            "bottom": 539,
+            "left": 114
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 158,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 202,
+            "bottom": 539,
+            "left": 158
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 202,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 246,
+            "bottom": 539,
+            "left": 202
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 114,
+        "y": 495,
+        "width": 132,
+        "height": 44,
+        "top": 495,
+        "right": 246,
+        "bottom": 539,
+        "left": 114
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "phone-landscape",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [],
+      "dotScope": "No carousel dots in the short/tiny list layout",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ],
+      "dateColor": null
+    },
+    {
+      "theme": "light",
+      "profile": "phone-short",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 121.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 165.5,
+            "bottom": 371,
+            "left": 121.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 165.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 209.5,
+            "bottom": 371,
+            "left": 165.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 209.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 253.5,
+            "bottom": 371,
+            "left": 209.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 121.5,
+        "y": 327,
+        "width": 132,
+        "height": 44,
+        "top": 327,
+        "right": 253.5,
+        "bottom": 371,
+        "left": 121.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "offset-window",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 129,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 173,
+            "bottom": 349,
+            "left": 129
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 173,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 217,
+            "bottom": 349,
+            "left": 173
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 217,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 261,
+            "bottom": 349,
+            "left": 217
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 129,
+        "y": 305,
+        "width": 132,
+        "height": 44,
+        "top": 305,
+        "right": 261,
+        "bottom": 349,
+        "left": 129
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "android-wide",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 140,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 184,
+            "bottom": 674,
+            "left": 140
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 184,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 228,
+            "bottom": 674,
+            "left": 184
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 228,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 272,
+            "bottom": 674,
+            "left": 228
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 140,
+        "y": 630,
+        "width": 132,
+        "height": 44,
+        "top": 630,
+        "right": 272,
+        "bottom": 674,
+        "left": 140
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "fold-outer",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 94,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 138,
+            "bottom": 539,
+            "left": 94
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 138,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 182,
+            "bottom": 539,
+            "left": 138
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 182,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 226,
+            "bottom": 539,
+            "left": 182
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 94,
+        "y": 495,
+        "width": 132,
+        "height": 44,
+        "top": 495,
+        "right": 226,
+        "bottom": 539,
+        "left": 94
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "fold-inner",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 422.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 466.5,
+            "bottom": 522,
+            "left": 422.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 466.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 510.5,
+            "bottom": 522,
+            "left": 466.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 510.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 554.5,
+            "bottom": 522,
+            "left": 510.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 422.5,
+        "y": 478,
+        "width": 132,
+        "height": 44,
+        "top": 478,
+        "right": 554.5,
+        "bottom": 522,
+        "left": 422.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "wide-fold",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 554.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 598.390625,
+            "bottom": 407,
+            "left": 554.390625
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 598.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 642.390625,
+            "bottom": 407,
+            "left": 598.390625
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 642.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 686.390625,
+            "bottom": 407,
+            "left": 642.390625
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 554.390625,
+        "y": 363,
+        "width": 132,
+        "height": 44,
+        "top": 363,
+        "right": 686.390625,
+        "bottom": 407,
+        "left": 554.390625
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "profile": "compact-cover",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [],
+      "dotScope": "No carousel dots in the short/tiny list layout",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ],
+      "dateColor": null
+    },
+    {
+      "theme": "light",
+      "profile": "split-320",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 94,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 138,
+            "bottom": 423,
+            "left": 94
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 138,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 182,
+            "bottom": 423,
+            "left": 138
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 182,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 226,
+            "bottom": 423,
+            "left": 182
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 94,
+        "y": 379,
+        "width": 132,
+        "height": 44,
+        "top": 379,
+        "right": 226,
+        "bottom": 423,
+        "left": 94
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "anchor-phone",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 116.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 160.5,
+            "bottom": 573,
+            "left": 116.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 160.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 204.5,
+            "bottom": 573,
+            "left": 160.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 204.5,
+            "y": 529,
+            "width": 44,
+            "height": 44,
+            "top": 529,
+            "right": 248.5,
+            "bottom": 573,
+            "left": 204.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 116.5,
+        "y": 529,
+        "width": 132,
+        "height": 44,
+        "top": 529,
+        "right": 248.5,
+        "bottom": 573,
+        "left": 116.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-home",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 121.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 165.5,
+            "bottom": 450,
+            "left": 121.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 165.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 209.5,
+            "bottom": 450,
+            "left": 165.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 209.5,
+            "y": 406,
+            "width": 44,
+            "height": 44,
+            "top": 406,
+            "right": 253.5,
+            "bottom": 450,
+            "left": 209.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 121.5,
+        "y": 406,
+        "width": 132,
+        "height": 44,
+        "top": 406,
+        "right": 253.5,
+        "bottom": 450,
+        "left": 121.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-notch",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 129,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 173,
+            "bottom": 593,
+            "left": 129
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 173,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 217,
+            "bottom": 593,
+            "left": 173
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 217,
+            "y": 549,
+            "width": 44,
+            "height": 44,
+            "top": 549,
+            "right": 261,
+            "bottom": 593,
+            "left": 217
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 129,
+        "y": 549,
+        "width": 132,
+        "height": 44,
+        "top": 549,
+        "right": 261,
+        "bottom": 593,
+        "left": 129
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-large-notch",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 149,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 193,
+            "bottom": 681,
+            "left": 149
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 193,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 237,
+            "bottom": 681,
+            "left": 193
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 237,
+            "y": 637,
+            "width": 44,
+            "height": 44,
+            "top": 637,
+            "right": 281,
+            "bottom": 681,
+            "left": 237
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 149,
+        "y": 637,
+        "width": 132,
+        "height": 44,
+        "top": 637,
+        "right": 281,
+        "bottom": 681,
+        "left": 149
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-android",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 114,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 158,
+            "bottom": 539,
+            "left": 114
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 158,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 202,
+            "bottom": 539,
+            "left": 158
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 202,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 246,
+            "bottom": 539,
+            "left": 202
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 114,
+        "y": 495,
+        "width": 132,
+        "height": 44,
+        "top": 495,
+        "right": 246,
+        "bottom": 539,
+        "left": 114
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-landscape",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [],
+      "dotScope": "No carousel dots in the short/tiny list layout",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ],
+      "dateColor": null
+    },
+    {
+      "theme": "dark",
+      "profile": "phone-short",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 121.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 165.5,
+            "bottom": 371,
+            "left": 121.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 165.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 209.5,
+            "bottom": 371,
+            "left": 165.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 209.5,
+            "y": 327,
+            "width": 44,
+            "height": 44,
+            "top": 327,
+            "right": 253.5,
+            "bottom": 371,
+            "left": 209.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 121.5,
+        "y": 327,
+        "width": 132,
+        "height": 44,
+        "top": 327,
+        "right": 253.5,
+        "bottom": 371,
+        "left": 121.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "offset-window",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 129,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 173,
+            "bottom": 349,
+            "left": 129
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 173,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 217,
+            "bottom": 349,
+            "left": 173
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 217,
+            "y": 305,
+            "width": 44,
+            "height": 44,
+            "top": 305,
+            "right": 261,
+            "bottom": 349,
+            "left": 217
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 129,
+        "y": 305,
+        "width": 132,
+        "height": 44,
+        "top": 305,
+        "right": 261,
+        "bottom": 349,
+        "left": 129
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "android-wide",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 140,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 184,
+            "bottom": 674,
+            "left": 140
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 184,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 228,
+            "bottom": 674,
+            "left": 184
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 228,
+            "y": 630,
+            "width": 44,
+            "height": 44,
+            "top": 630,
+            "right": 272,
+            "bottom": 674,
+            "left": 228
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 140,
+        "y": 630,
+        "width": 132,
+        "height": 44,
+        "top": 630,
+        "right": 272,
+        "bottom": 674,
+        "left": 140
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "fold-outer",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 94,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 138,
+            "bottom": 539,
+            "left": 94
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 138,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 182,
+            "bottom": 539,
+            "left": 138
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 182,
+            "y": 495,
+            "width": 44,
+            "height": 44,
+            "top": 495,
+            "right": 226,
+            "bottom": 539,
+            "left": 182
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 94,
+        "y": 495,
+        "width": 132,
+        "height": 44,
+        "top": 495,
+        "right": 226,
+        "bottom": 539,
+        "left": 94
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "fold-inner",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 422.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 466.5,
+            "bottom": 522,
+            "left": 422.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 466.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 510.5,
+            "bottom": 522,
+            "left": 466.5
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 510.5,
+            "y": 478,
+            "width": 44,
+            "height": 44,
+            "top": 478,
+            "right": 554.5,
+            "bottom": 522,
+            "left": 510.5
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 422.5,
+        "y": 478,
+        "width": 132,
+        "height": 44,
+        "top": 478,
+        "right": 554.5,
+        "bottom": 522,
+        "left": 422.5
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "wide-fold",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 554.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 598.390625,
+            "bottom": 407,
+            "left": 554.390625
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 598.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 642.390625,
+            "bottom": 407,
+            "left": 598.390625
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 642.390625,
+            "y": 363,
+            "width": 44,
+            "height": 44,
+            "top": 363,
+            "right": 686.390625,
+            "bottom": 407,
+            "left": 642.390625
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 554.390625,
+        "y": 363,
+        "width": 132,
+        "height": 44,
+        "top": 363,
+        "right": 686.390625,
+        "bottom": 407,
+        "left": 554.390625
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "profile": "compact-cover",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [],
+      "dotScope": "No carousel dots in the short/tiny list layout",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ],
+      "dateColor": null
+    },
+    {
+      "theme": "dark",
+      "profile": "split-320",
+      "fonts": {
+        "defined": 48,
+        "requested": 32,
+        "loaded": 32,
+        "failed": []
+      },
+      "errors": [],
+      "dots": [
+        {
+          "box": {
+            "x": 94,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 138,
+            "bottom": 423,
+            "left": 94
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 138,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 182,
+            "bottom": 423,
+            "left": 138
+          },
+          "hit": true,
+          "within": true
+        },
+        {
+          "box": {
+            "x": 182,
+            "y": 379,
+            "width": 44,
+            "height": 44,
+            "top": 379,
+            "right": 226,
+            "bottom": 423,
+            "left": 182
+          },
+          "hit": true,
+          "within": true
+        }
+      ],
+      "strip": {
+        "x": 94,
+        "y": 379,
+        "width": 132,
+        "height": 44,
+        "top": 379,
+        "right": 226,
+        "bottom": 423,
+        "left": 94
+      },
+      "dateColor": "rgb(211, 227, 212)",
+      "colors": [
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(122, 135, 108)",
+          "actual": "rgb(122, 135, 108)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(40, 91, 73)",
+          "actual": "rgb(40, 91, 73)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(82, 101, 78)",
+          "actual": "rgb(82, 101, 78)"
+        },
+        {
+          "declared": "rgb(131, 151, 113)",
+          "actual": "rgb(131, 151, 113)"
+        }
+      ]
+    }
+  ]
+}

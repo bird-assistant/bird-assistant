@@ -1,0 +1,40 @@
+{
+  "version": "0.4.103",
+  "scope": "Offline review viewer in WebKit, not native mini-program acceptance",
+  "engine": "26.0",
+  "galleryItems": 66,
+  "passingNamedCases": 3829,
+  "filteredAudioStages": 6,
+  "filenameSearch": "6 matching cases (first 120 shown)",
+  "darkThemeFilter": true,
+  "variantFilter": true,
+  "playback": [
+    {
+      "duration": 52.8,
+      "time": 0.125634487,
+      "ready": 3,
+      "width": 850,
+      "height": 1080,
+      "error": null
+    },
+    {
+      "duration": 4.834,
+      "time": 0.091786389,
+      "ready": 3,
+      "width": 850,
+      "height": 1080,
+      "error": null
+    }
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "missingGalleryImages": [],
+  "exportRepair": {
+    "originalH264Level": 60,
+    "finalH264Level": 32,
+    "finalFrameRate": "30/1",
+    "change": "Resample recorded timestamps to a 30 fps review export and H.264 High level 3.2. Production runtime unchanged; this is not a native 30 FPS claim.",
+    "originalSHA256": "7d53e16c7828b4e69624e190a18bed07259215e5329ebdc4f7d21ec0037b6d61",
+    "finalSHA256": "022362c1251ae938e3654e737c273a44fb3af79392427fadff8699c5d887c171"
+  }
+}

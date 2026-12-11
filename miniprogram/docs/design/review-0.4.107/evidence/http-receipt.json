@@ -1,0 +1,100 @@
+{
+  "version": "0.4.107",
+  "fixture": "0.4.107 mixed synthetic diagnostic media",
+  "elapsedMs": 2973.275041,
+  "phases": [
+    {
+      "name": "48 parallel public manifest reads",
+      "ms": 185.70250899999974,
+      "requests": 48
+    }
+  ],
+  "decodes": [
+    {
+      "kind": "audio",
+      "bytes": 74532,
+      "sha256": "6bc28f0ca96cae88599939d2c1bc7455e315320a8877744783822f79e6d902c2",
+      "streams": [
+        {
+          "codec": "aac",
+          "type": "audio",
+          "duration": "6.000000"
+        }
+      ],
+      "fullDecodeMs": 140.22997399999986
+    },
+    {
+      "kind": "video",
+      "bytes": 661700,
+      "sha256": "8c45d6b2308ba8ca425c7c3eda99649bd61d9127421a41f2442754eeb760d6ec",
+      "streams": [
+        {
+          "codec": "h264",
+          "type": "video",
+          "width": 1280,
+          "height": 720,
+          "duration": "4.000000"
+        },
+        {
+          "codec": "aac",
+          "type": "audio",
+          "duration": "4.010000"
+        }
+      ],
+      "fullDecodeMs": 272.81787499999996
+    },
+    {
+      "kind": "audio",
+      "bytes": 74532,
+      "sha256": "6bc28f0ca96cae88599939d2c1bc7455e315320a8877744783822f79e6d902c2",
+      "streams": [
+        {
+          "codec": "aac",
+          "type": "audio",
+          "duration": "6.000000"
+        }
+      ],
+      "fullDecodeMs": 126.19597299999987
+    },
+    {
+      "kind": "video",
+      "bytes": 661700,
+      "sha256": "8c45d6b2308ba8ca425c7c3eda99649bd61d9127421a41f2442754eeb760d6ec",
+      "streams": [
+        {
+          "codec": "h264",
+          "type": "video",
+          "width": 1280,
+          "height": 720,
+          "duration": "4.000000"
+        },
+        {
+          "codec": "aac",
+          "type": "audio",
+          "duration": "4.010000"
+        }
+      ],
+      "fullDecodeMs": 287.9797159999998
+    }
+  ],
+  "realHTTPRequests": 116,
+  "failed": 0,
+  "accounts": 3,
+  "orderedOriginals": 3,
+  "decodable": [
+    "JPEG",
+    "WAV",
+    "MP4",
+    "normalized AAC",
+    "normalized H264"
+  ],
+  "lostPostAcknowledgement": true,
+  "lostGroupAcknowledgementAfterLeave": true,
+  "moderatedMultiClipPost": true,
+  "moderatedReplyClips": true,
+  "conversationIsolation": true,
+  "senderWithdrawalAfterLeaveOrBlock": true,
+  "accountRefreshGuard": true,
+  "byteExactLocalOriginals": true,
+  "noProviderMessages": true
+}

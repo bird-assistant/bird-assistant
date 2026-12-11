@@ -1,0 +1,62 @@
+{
+  "profiles": [
+    {
+      "id": "anchor-phone",
+      "name": "Reference logical window (365 x 814)",
+      "width": 365,
+      "height": 814,
+      "statusBarHeight": 24,
+      "safeBottom": 24,
+      "tier": "phone"
+    },
+    {
+      "id": "compact-cover",
+      "name": "Small square cover boundary (app availability unverified)",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 20,
+      "safeBottom": 0
+    },
+    {
+      "id": "phone-landscape",
+      "name": "Landscape with side-cutout stress",
+      "width": 844,
+      "height": 390,
+      "statusBarHeight": 0,
+      "safeBottom": 21,
+      "safeLeft": 44,
+      "safeRight": 44,
+      "tier": "phone"
+    }
+  ],
+  "states": [
+    "chat",
+    "chatTools",
+    "chatLongInput",
+    "chatMultiLine",
+    "chatVoiceError",
+    "group",
+    "groupInvite",
+    "groups",
+    "personalStudio",
+    "personalHome",
+    "personalCalendarSigned",
+    "personalCalendarOther",
+    "personalSettings",
+    "forum",
+    "composePhotos",
+    "birdLibrary",
+    "mapBirdAudioReady",
+    "threadedPostExpanded",
+    "mapBHome",
+    "mapBInspectorBird",
+    "mapBInspectorRecord",
+    "finderAllFilters",
+    "mapTripAdvice",
+    "mapTripSetup",
+    "lookDefault",
+    "lookExpanded",
+    "lookLongtail"
+  ],
+  "scope": "Current source projection; logical windows, not physical devices"
+}

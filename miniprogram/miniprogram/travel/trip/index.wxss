@@ -196,3 +196,8 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+.trip .stop-actions .stop-navigate{background:var(--ui-accent,#176749);color:var(--ui-accent-ink,#fff)}
+
+/* 0.4.106: coherent action roles and content spacing. */
+.trip-collapse-conditions,.nearby-refresh{gap:7px}

@@ -45,6 +45,7 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
     if(!dirty&&!ticks.length&&!pending.length)break;if(pass===4)throw Error('Layout failed to settle: '+stage);
    }
    const geometry=await page.evaluate(()=>{const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight};};return {screen:rect('.live-screen'),console:rect('.capture-console'),tools:rect('.capture-tools-scroll'),content:rect('.capture-tools-content'),footer:rect('.capture-footer'),footerContent:rect('.capture-footer-content'),mode:rect('.live-mode'),caption:rect('.mode-caption'),shutter:rect('.shutter'),toggle:rect('.vision-toggle'),nestedDetailScrolls:document.querySelectorAll('wx-scroll-view.clue-detail').length};});
+   const selectedContrast=await page.evaluate(()=>{const a=document.querySelector('.live-mode button.on'),b=document.querySelector('.live-mode .elastic-indicator');return a&&b?{foreground:getComputedStyle(a).color,background:getComputedStyle(b).backgroundColor}:null;});
    const missingImages=await page.locator('img').evaluateAll(nodes=>nodes.filter(img=>!img.complete||img.naturalWidth===0).map(img=>({className:img.className,src:img.getAttribute('src')?.slice(0,120)})));
    const issues=[];if(missingImages.length)issues.push('unloaded source images: '+JSON.stringify(missingImages));if(geometry.nestedDetailScrolls)issues.push('nested detail scroll');if(geometry.footerContent&&geometry.footer&&geometry.footerContent.height>geometry.footer.height+1)issues.push('footer content clipped');if(geometry.console&&geometry.screen&&geometry.console.bottom>geometry.screen.bottom+1)issues.push('console outside screen');
    const targets=page.locator('.capture-console button:visible');const count=await targets.count();let reached=0;
@@ -55,11 +56,17 @@ function embedAssets(html){return html.replace(/file:\/\/\/[^"'()<>\r\n]+/g,url=
    }
    await page.locator('.capture-tools-scroll').evaluate(el=>el.scrollTop=0);
    const filename=String(serial++).padStart(2,'0')+'-'+stage+'.png';await page.screenshot({path:path.join(dir,filename)});
-   rows.push({stage,geometry,targets:count,reached,data:{panel:p.data.capturePanelHeight,tools:p.data.captureToolsHeight,footer:p.data.captureFooterHeight,overflow:p.data.captureScrollable,expanded:p.data.expanded,collapsed:p.data.clueCollapsed,zoomOpen:p.data.zoomOpen,focus:p.data.focus},issues});
+   rows.push({stage,geometry,selectedContrast,targets:count,reached,data:{panel:p.data.capturePanelHeight,tools:p.data.captureToolsHeight,footer:p.data.captureFooterHeight,overflow:p.data.captureScrollable,expanded:p.data.expanded,collapsed:p.data.clueCollapsed,zoomOpen:p.data.zoomOpen,focus:p.data.focus},issues});
    if(issues.length&&profile.id!=='fold-cover')report.failures.push({profile:profile.id,stage,issues});
   }
   async function click(selector){const node=page.locator(selector).first();const action=await node.evaluate(el=>({handler:el.getAttribute('data-wx-catchtap')||el.getAttribute('data-wx-bindtap'),dataset:{...el.dataset}}));if(!action.handler||typeof p[action.handler]!=='function')throw Error('Missing production action '+selector);await node.click();p[action.handler]({currentTarget:{dataset:action.dataset}});}
-  await render('collapsed');await click('.clue-handle');await render('open');await click('.expand-button');await render('details');
+  await render('collapsed');
+  if(process.env.BIRD_CAPTURE_TAB_ONLY==='1'){
+   await click('.live-mode button[data-id="wait"]');await new Promise(r=>setTimeout(r,160));await render('wait-mode');
+   await click('.live-mode button[data-id="quick"]');await new Promise(r=>setTimeout(r,160));await render('quick-restored');
+   report.profiles.push({id:profile.id,rows});fs.writeFileSync(path.join(dir,'audit.json'),JSON.stringify(rows,null,2));p.onUnload();await page.close();continue;
+  }
+  await click('.clue-handle');await render('open');await click('.expand-button');await render('details');
   if(process.env.BIRD_CAPTURE_MODEL_ONLY==='1'){
    report.profiles.push({id:profile.id,rows});fs.writeFileSync(path.join(dir,'audit.json'),JSON.stringify(rows,null,2));p.onUnload();await page.close();console.log(profile.id,rows.length,'recorded-model source states');continue;
   }

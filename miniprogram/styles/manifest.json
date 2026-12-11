@@ -40,5 +40,6 @@
   "components/species-search/index.wxss",
   "pages/home/index.wxss",
   "journal/editor/base.wxss",
-  "maintenance/forum/index.wxss"
+  "maintenance/forum/index.wxss",
+  "components/time-sheet/index.wxss"
 ]

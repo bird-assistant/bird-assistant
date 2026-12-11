@@ -1,0 +1,42 @@
+[
+  {
+    "file": "screenshots/workbench.jpg",
+    "sourceCapture": "final-light/focused/actionReplay0-anchor-390x844.jpg",
+    "sha256": "7c143ad1829441313ddf6bb98499df14675dbfdb3bd76612b51b9c00c9bf4733"
+  },
+  {
+    "file": "screenshots/workbench-actions.jpg",
+    "sourceCapture": "final-light/focused/actionReplay3-anchor-390x844--scroll-end.jpg",
+    "sha256": "0d0a185624a427f2e893d4ec1b7ec3a1b836b9c47fcadf18271d910af535b077"
+  },
+  {
+    "file": "screenshots/workbench-actions-dark.jpg",
+    "sourceCapture": "final-dark/focused/actionReplay3-anchor-390x844--scroll-end.jpg",
+    "sha256": "fa091a51d24da8359dd7ea5148bab9532d434785a4815e1ceeba2100e7348935"
+  },
+  {
+    "file": "screenshots/journal-audio-dark.jpg",
+    "sourceCapture": "final-dark/focused/actionReplay13-anchor-390x844.jpg",
+    "sha256": "530d7b34788d183bf167e30e8af60bac7e2773c53180300a28c7a33356986652"
+  },
+  {
+    "file": "screenshots/journal-video.jpg",
+    "sourceCapture": "final-light/focused/actionReplay15-anchor-390x844.jpg",
+    "sha256": "aaba8d86815cc3d3a93461b74f2547b44f1d12651a6bbdbc2cc603fc5b10b038"
+  },
+  {
+    "file": "screenshots/real-video-frame.jpg",
+    "sourceCapture": "final-light/focused/real-video-frame.jpg",
+    "sha256": "5548da818056519368e015a4768310816343fdfa1d0c98c6179d8ec467cf1958"
+  },
+  {
+    "file": "screenshots/notes-expanded.jpg",
+    "sourceCapture": "final-light/focused/actionReplay18-anchor-390x844.jpg",
+    "sha256": "534e93207884dbe84a002ba789a29ae86ba5edd5ce45faa97cc18e0239be616c"
+  },
+  {
+    "file": "screenshots/dialog-dark.jpg",
+    "sourceCapture": "final-dark/focused/actionReplay21-anchor-390x844.jpg",
+    "sha256": "ee2521a19d8563c6781dc07e2d58329b63067e2afa836c9f653379f115dd90ce"
+  }
+]

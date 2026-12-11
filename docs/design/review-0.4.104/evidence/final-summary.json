@@ -1,0 +1,206 @@
+{
+  "revision": "0.4.104",
+  "updatedAt": "2026-12-11T06:40:56.642281+08:00",
+  "timezone": "Asia/Shanghai",
+  "scope": "Independent source/UI review, actual production-controller actions with controlled native/storage bridges. Not native hardware, deployment/provider or new field-accuracy acceptance.",
+  "local": {
+    "private": {
+      "testsPassed": 1929,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "wxml": 82,
+      "wxss": 95,
+      "rawMainBytes": 2085958,
+      "rawMainHeadroom": 11194,
+      "preflight": "pass; native/phone gates pending"
+    },
+    "team": {
+      "testsPassed": 1932,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "wxml": 74,
+      "wxss": 87,
+      "rawMainBytes": 2096623,
+      "rawMainHeadroom": 529,
+      "preflight": "pass; native/phone gates pending"
+    }
+  },
+  "whole": {
+    "observations": 1690,
+    "errors": [],
+    "unloaded": 0,
+    "fontFailures": 0,
+    "fontReadinessMissing": 0,
+    "rawUnreachable": 13108,
+    "mediaControlFailures": 0,
+    "mediaLayoutFailures": 0,
+    "paperFidelityFailures": 0
+  },
+  "actions": {
+    "observations": 504,
+    "errors": [],
+    "unloaded": 0,
+    "fontFailures": 0,
+    "fontReadinessMissing": 0,
+    "rawUnreachable": 5120,
+    "mediaControlFailures": 0,
+    "mediaLayoutFailures": 0,
+    "paperFidelityFailures": 0
+  },
+  "journal": {
+    "observations": 56,
+    "errors": [],
+    "unloaded": 0,
+    "fontFailures": 0,
+    "fontReadinessMissing": 0,
+    "rawUnreachable": 0,
+    "mediaControlFailures": 0,
+    "mediaLayoutFailures": 0,
+    "paperFidelityFailures": 0
+  },
+  "provenance": {
+    "observations": 16,
+    "errors": [],
+    "unloaded": 0,
+    "fontFailures": 0,
+    "fontReadinessMissing": 0,
+    "rawUnreachable": 0,
+    "mediaControlFailures": 0,
+    "mediaLayoutFailures": 0,
+    "paperFidelityFailures": 0
+  },
+  "strict": {
+    "observations": 280,
+    "failures": 0,
+    "coveredBackground": "Map dock intentionally excluded while active Finder modal covers it; active modal and visible dock states are checked separately"
+  },
+  "paperShelf": {
+    "observations": 28,
+    "failures": 0,
+    "scope": "Actual model ink/font attribute fidelity and visible44px dot hit areas; dots intentionally absent in2 short/tiny layouts"
+  },
+  "routeCoverage": {
+    "declared": 48,
+    "rendered": 39,
+    "notRendered": [
+      "typography/index",
+      "typography-hand/index",
+      "typography-brush/index",
+      "paper-art-a/index",
+      "paper-art-b/index",
+      "paper-art-c/index",
+      "typography-running/index",
+      "typography-cursive/index",
+      "calendar-art/index"
+    ],
+    "normalization": "components/field-map/index is rendered as the registered home page content",
+    "notRenderedReason": "Nine font/art resource bootstrap routes; compiled with native templates, not treated as product screens. Font-backed product panels were rendered with all requested shipped fonts loaded."
+  },
+  "newRegressionTests": 16,
+  "negativeControls": {
+    "baseline": "657b82c0249dba18522c89623e6195b10fab052b",
+    "newNegativeCasesFailOld": 4,
+    "positiveAdoptionControlPassesOld": 1,
+    "currentAllFivePass": true
+  },
+  "artwork": {
+    "kind": "Generated transparent raster atlas;8 layout/alignment symbols",
+    "runtime": "/journal/assets/layout-tools-04104.png",
+    "bytes": 789674,
+    "buttonFrameSizes": [
+      22,
+      28
+    ]
+  },
+  "motion": {
+    "samples": 59,
+    "reducedMotion": [
+      "0s",
+      "0s"
+    ],
+    "scope": "Production elastic helper/source CSS plus actual browser clicks; Page document/undo/hide separately tested"
+  },
+  "movies": [
+    {
+      "file": "source-interactions.mp4",
+      "duration": 67.467,
+      "decoded": 19,
+      "fastStart": true
+    },
+    {
+      "file": "journal-control-motion.mp4",
+      "duration": 9.2,
+      "decoded": 17,
+      "fastStart": true
+    }
+  ],
+  "protectedTeammateFiles": 10,
+  "retainedRealEvidence": "Prior .101/.102 CPU photo/audio and .103150-callback encoding study retained; no new .104 accuracy or native FPS claim",
+  "nativeDevicesMeasuredThisRound": 0,
+  "logicalProfiles": 14,
+  "brandPolicy": "16 retained target brands; not exhaustive2022\u20132026 SKU census or per-model acceptance",
+  "open": [
+    "R1048",
+    "R1026",
+    "R1034",
+    "R1035",
+    "R1037",
+    "R978",
+    "R979",
+    "R1011"
+  ],
+  "nextTrackingId": "R1075",
+  "mergedByAgent": false,
+  "deployedByAgent": false,
+  "wechatUploaded": false,
+  "localCheckRequested": false,
+  "publicationReceipt": "https://github.com/NoctisBaguette/bird-assistant-miniprogram/blob/main/docs/PUBLICATION-0.4.104.json",
+  "representativeControls": {
+    "observations": 78,
+    "controls": 1160,
+    "unresolvedActive": 0,
+    "statusCounts": {
+      "reachable": 1114,
+      "covered-by-active-original-preview": 30,
+      "covered-by-active-overlay": 16
+    },
+    "adjudication": {
+      "coveredOriginalPreview": 30,
+      "basis": "All30 hits landed on storage-preview-mask or its preview image while the original-image viewer was open. Source WXML places its catchtap mask and fixed viewer above the underlying page. The active red close button is reachable; underlying navigation/file rows are intentionally covered."
+    },
+    "scope": "39 product-route representative states x2 themes; nearest/center scrolling, hidden/observed overlay coverage separated. Not all845 retained fixture kinds individually adjudicated."
+  },
+  "appearanceFollowup": {
+    "initialFailure": {
+      "run": 48667659802,
+      "job": 149585012256,
+      "stage": "pre-test frontend artwork hash verification; backend tests not reached"
+    },
+    "historicalAudit": "docs/design/appearance-0.4.87/lossless-png.json unchanged",
+    "repackedPNGs": 14,
+    "legacyPNGs": 24,
+    "uniquePNGsVerified": 34,
+    "legacyCompanionSpritesExact": 2,
+    "localVariants": "both pass",
+    "tamperCases": [
+      {
+        "case": "Unchanged current files",
+        "expected": "pass",
+        "exit": 0
+      },
+      {
+        "case": "File byte tamper with original expected hashes",
+        "expected": "reject",
+        "exit": 1
+      },
+      {
+        "case": "Pixel tamper even after resigning new byte hash/length",
+        "expected": "reject unchanged decodedRGBA fingerprint",
+        "exit": 1,
+        "failure": "decoded RGBA changed"
+      }
+    ],
+    "runtimeChange": "none; follow-up is verifier/docs/metadata only",
+    "finalFreeze": "release/experience-0.4.104-20261211-verified"
+  }
+}

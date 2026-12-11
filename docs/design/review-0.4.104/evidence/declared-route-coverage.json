@@ -1,0 +1,17 @@
+{
+  "declared": 48,
+  "rendered": 39,
+  "notRendered": [
+    "typography/index",
+    "typography-hand/index",
+    "typography-brush/index",
+    "paper-art-a/index",
+    "paper-art-b/index",
+    "paper-art-c/index",
+    "typography-running/index",
+    "typography-cursive/index",
+    "calendar-art/index"
+  ],
+  "normalization": "components/field-map/index is rendered as the registered home page content",
+  "notRenderedReason": "Nine font/art resource bootstrap routes; compiled with native templates, not treated as product screens. Font-backed product panels were rendered with all requested shipped fonts loaded."
+}

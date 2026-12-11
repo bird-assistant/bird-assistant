@@ -1,3 +1,25 @@
+# 0.4.106源码视觉复核
+
+跨页面操作含义、符号、选中态与原件预览修复；团队1,968项客户端测试通过。R1095和真机/实际部署验收仍开放。[本轮交付](docs/client-delivery-0.4.106-20261211.md) · [后续](docs/next-steps-0.4.106.md)。本说明不提升MAIN运行版本。
+
+---
+
+# 0.4.105：素材与AI生命周期复核
+
+6组额外源码修复；团队1,962项客户端测试通过。[交付与边界](docs/client-delivery-0.4.105-20261211.md) · [截图／视频](docs/design/review-0.4.105/README.md) · [下一步](docs/next-steps-0.4.105.md)。真机移动相机与真实部署／供应商、逐设备及导入视频识别仍开放。
+
+---
+
+# 0.4.104源码与复核检查点
+
+独立找出并修复11处额外产品问题；团队1,932项客户端测试通过。[交付](docs/client-delivery-0.4.104-20261211.md) · [截图／视频](docs/design/review-0.4.104/README.md) · [下一步](docs/next-steps-0.4.104.md)。真机移动相机、逐设备兼容及真实部署／识别质量仍开放。无自动合并、部署或Upload。
+
+---
+
+# bird-assistant — 0.4.103 素材与交互核验
+
+统一缩略图、原图比例、红色操作、音频进度、透明图标、明暗层级与弹性选项；减少相机重复编码，真机卡顿仍待验收。[交付与测试](docs/client-delivery-0.4.103-20261211.md) · [图集／视频](docs/design/review-0.4.103/README.md) · [下一步](docs/next-steps-0.4.103.md) · [精确发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.103.json)。新分支基于PR66之后的上游084aebe，保留四份新会议纪要与后端有效回滚；未自动合并／部署／Upload。下方保留历史与原项目说明。
+
 # bird-assistant — 0.4.102 视觉与AI会话核验
 
 候选／未知标题、登录与旧401归属、随手问取消／超时及音频就绪模板已修复并核验。[交付与画面判断](docs/client-delivery-0.4.102-20261210.md) · [图集／MP4](docs/design/review-0.4.102/README.md) · [下一步](docs/next-steps-0.4.102.md) · [实时发布／PR／CI](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.102.json)。客户端1,896／1,899、后端1,041通过；新增336窗口观察／448动作状态／9真实本地录音。真实供应商、真机与视频识别继续开放；保留队友回滚，未合并／部署／Upload。下方保留历史。

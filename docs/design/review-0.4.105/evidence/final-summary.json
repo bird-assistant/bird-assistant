@@ -1,0 +1,211 @@
+{
+  "revision": "0.4.105",
+  "updatedAt": "2026-12-11T10:52:19.601831+08:00",
+  "timezone": "Asia/Shanghai",
+  "scope": "Changed-content and lifecycle follow-through after the0.4.104 independent39-route review. Controlled native/storage/AI bridges; no new physical device or provider accuracy acceptance.",
+  "newRegressionTests": 30,
+  "local": {
+    "private": {
+      "testsPassed": 1959,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "wxml": 82,
+      "wxss": 95,
+      "rawMainBytes": 2085674,
+      "rawMainHeadroom": 11478
+    },
+    "team": {
+      "testsPassed": 1962,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "wxml": 74,
+      "wxss": 87,
+      "rawMainBytes": 2096339,
+      "rawMainHeadroom": 813
+    }
+  },
+  "render": {
+    "observations": 588,
+    "errors": [],
+    "unloaded": 0,
+    "fontFailures": 0,
+    "mediaControlFailures": 0,
+    "mediaLayoutFailures": 0,
+    "rawUnreachable": 6620
+  },
+  "strict": {
+    "observations": 588,
+    "controls": 16900,
+    "focusedControls": 1092,
+    "failures": [],
+    "finalSourceRefresh": {
+      "recheckedIdentifyStates": 252,
+      "retainedUnchangedJournalForumStates": 336,
+      "exactHTMLProof": "final-render-retention-proof.json"
+    }
+  },
+  "pendingPhoto": {
+    "observations": 8,
+    "failures": 0,
+    "scope": "Natural frame height before native image dimensions arrive; old binding replay kept separately"
+  },
+  "keyboard": {
+    "controllerCases": 3,
+    "sourceVisualCases": 4,
+    "scope": "Production height service; native keyboard offset adapted, not OS acceptance"
+  },
+  "camera": {
+    "inputSizes": 4,
+    "timedSamples": 96,
+    "detectorPayloadsUnchanged": true,
+    "encodeCountUnchanged": true,
+    "synchronousEncodingRemains": true,
+    "nativeFPSMeasured": false
+  },
+  "baselineControls": {
+    "baseline": "0.4.104 exact source",
+    "groups": [
+      {
+        "file": "baseline-negative-tests.log",
+        "tests": 14,
+        "pass": 2,
+        "fail": 12
+      },
+      {
+        "file": "baseline-camera-tests.log",
+        "tests": 4,
+        "pass": 1,
+        "fail": 3
+      },
+      {
+        "file": "baseline-sheet-tests.log",
+        "tests": 3,
+        "pass": 2,
+        "fail": 1
+      }
+    ],
+    "scope": "18 baseline checks before any fixes and3 rotation checks before the shared viewport change. Includes missing capabilities and positive controls, not21 distinct defects."
+  },
+  "publicReadiness": {
+    "checkedAt": "2026-12-11T02:29:05.556Z",
+    "authentication": "not-provided",
+    "scope": "Read-only capability contracts. No inference, media transfer, account change or end-to-end operation.",
+    "status": "acceptance-blocked",
+    "endToEnd": "unverified",
+    "checks": [
+      {
+        "service": "vision",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "writing",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "finder",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "books-h5",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "editable-sync",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "media-studio",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "journal-movies",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      },
+      {
+        "service": "encounter",
+        "http": null,
+        "status": "unreachable-or-redirected",
+        "missing": []
+      }
+    ]
+  },
+  "physicalDevicesMeasured": 0,
+  "retainedBrandPolicy": 16,
+  "logicalProfiles": 14,
+  "retainedWholeAppReview": "0.4.104:39 product routes read; not counted as new0.4.105 observations",
+  "open": [
+    "R1048",
+    "R1026",
+    "R1034",
+    "R1035",
+    "R1037",
+    "R978",
+    "R979",
+    "R1011"
+  ],
+  "nextTrackingId": "R1085",
+  "mergePerformed": false,
+  "deploymentPerformed": false,
+  "wechatUploadPerformed": false,
+  "movie": {
+    "file": "source-interactions.mp4",
+    "begin": {
+      "time": 0.220524165,
+      "width": 850,
+      "height": 1080,
+      "ready": 4,
+      "error": null
+    },
+    "end": {
+      "time": 72.601573744,
+      "ready": 4,
+      "error": null
+    },
+    "duration": 72.8,
+    "decoded": 18,
+    "ffprobe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "profile": "High",
+          "width": 850,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "level": 32,
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "72.800000"
+      }
+    },
+    "fastStart": true
+  },
+  "manualReview": {
+    "states": 21,
+    "themes": 2,
+    "positions": [
+      "initial",
+      "scroll-end"
+    ],
+    "scope": "Root agent visually read all21 anchor contacts in both themes at initial/scroll end. Changed photo states were reread after natural-frame correction; keyboard before/after figure also inspected. Automated profiles are separate.",
+    "additional": "Four pressed-state source captures visually read in both themes; retry feedback remains visible, history delete is red with a complete hit box. Hover class adapted, not native touch timing."
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "scope": "0.4.109 IDAT-only follow-up; preserve historical manifests and chain exact bytes, scanlines, pixels and ancillary chunks.",
+  "verificationVersion": "0.4.109",
+  "files": 10,
+  "saved": 12872,
+  "rows": [
+    {
+      "path": "papers/fiber.png",
+      "before": 26284,
+      "after": 23849,
+      "saved": 2435,
+      "originalSHA256": "9ec7f829d07517e168ad096e067f40229d99b812ccc0c89fd308d7b0be254357",
+      "repackedSHA256": "05f6c025586b05286d5dc36467dc3c0e991b73ed0fccf720a77550384f0a0b12",
+      "uncompressedIDATSHA256": "f710ef789775a52dd4fb217770602838690fdc23535339c7e81762e9ae94a13b",
+      "nonIDATChunksSHA256": "c4923c60122b0d09aa59c3ccb727753159b45b858ebc66e94fc7013d0fe2c835",
+      "decodedRGBA": "029f49fac6fbbcaa5c26ae624ca1ed9090a99234df6f1c2d6b6fcb082c96777f",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "path": "papers/parchment.png",
+      "before": 25312,
+      "after": 22761,
+      "saved": 2551,
+      "originalSHA256": "7b2d8ddf98ec69d1051c4938a781a2d6459d5158d4d04f5d56ed991ac27afa5a",
+      "repackedSHA256": "efdebcba8a9b71c7de6df8f2d0b30c7fe634afc46d2abee95e80872d45f56e9d",
+      "uncompressedIDATSHA256": "4544e1f8e9029528ae74da1f64deff893666b607cae61f5f05fcfa166be97aed",
+      "nonIDATChunksSHA256": "986f8dd1c4c9ae10291aa8cf78786984d67dcca358331317e3b657ed454480cb",
+      "decodedRGBA": "bbddde8410a7e8a3e0848eb397e0a2acca2460e05a1b528d449cba3d211d61cd",
+      "size": [
+        900,
+        1200
+      ]
+    },
+    {
+      "path": "map-preview.png",
+      "before": 20798,
+      "after": 19119,
+      "saved": 1679,
+      "originalSHA256": "e6edbd12037fc53738641556fdbccc9289ad8e7aadc185aa72839e0da1fadfb7",
+      "repackedSHA256": "08ea0fb20f826faaacff2b938b306df8db48f0f153f2884b3d8932b404594c18",
+      "uncompressedIDATSHA256": "8cfe20929e14d93711af2b92725a9863f749783c9cf862b473bc669fbc1f002d",
+      "nonIDATChunksSHA256": "83cf1e001f900c867428fa29f02f57a44172dff8bf0703392bba6123071f72da",
+      "decodedRGBA": "3f6e575b0c7218cdcb59a098d76e8e582e350802147ebe1458777ed08f08ddc7",
+      "size": [
+        800,
+        1280
+      ]
+    },
+    {
+      "path": "cloud-scroll-left.png",
+      "before": 20493,
+      "after": 19779,
+      "saved": 714,
+      "originalSHA256": "7bff1e9a89b702250666a977b789c2639507ed29bd3ab16fcf12db51222c8309",
+      "repackedSHA256": "0e6a4dabee7c34bf59675419102121fe3e08b54b893e07996e1be42bab150e01",
+      "uncompressedIDATSHA256": "4670cd1455457c80bebfa4416c2db08c79a5c82bbe4fd7d891b98d5b5c7ed203",
+      "nonIDATChunksSHA256": "5ea4c2898b27627a8d7931b841922e4a9406b9e23f4c617abfa7face41a81e88",
+      "decodedRGBA": "5acf599b9a8687cc582a26a29cb223de3764cc41add35cb12e429b390553669b",
+      "size": [
+        660,
+        315
+      ]
+    },
+    {
+      "path": "sharing-cloud.png",
+      "before": 12213,
+      "after": 11720,
+      "saved": 493,
+      "originalSHA256": "6617e120721b1ff70ee1c143b9a569d8b7550d8b401561b533c1c4a8b2b32903",
+      "repackedSHA256": "c4c6b5268730fa3211360e6a3b985136f7e015d5e423f839193f18a1cdabaa3b",
+      "uncompressedIDATSHA256": "dbea12c0b6552eaa784c3dfa1e0025e2d5f477b070a256eee1c7ae29e79d6b9c",
+      "nonIDATChunksSHA256": "37e34f25ab39ba36e2442c467ce5cc94fe0f8b3132d8bbd61693ce237b391c39",
+      "decodedRGBA": "14804ad8d983a680235540d40c6aaf767c7b8d42a0da4dda86182dfc85654cdb",
+      "size": [
+        480,
+        272
+      ]
+    },
+    {
+      "path": "samples/field-0.png",
+      "before": 16431,
+      "after": 15331,
+      "saved": 1100,
+      "originalSHA256": "94f97c62008fcc7b250f9eb0929ff7a73d79553f9855f7a579eaf87c3ac52636",
+      "repackedSHA256": "167f856c518def3bd9cb2e0be1a88e4b7d7370ce8ca672bf7bec8675df4cf470",
+      "uncompressedIDATSHA256": "91643ea8e71438561edde2c59887df3aaadae6d219ebd3c34dbae2f903f7b733",
+      "nonIDATChunksSHA256": "4b61055509a6f16a2f5c724f5eff7d0f4fe4a2f27a3bdadcc921abeb3d526242",
+      "decodedRGBA": "669d396195fc533fe2b4c5c045ca79690e9c673cd4edaf154eb15b2749f5d516",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "path": "samples/field-1.png",
+      "before": 16368,
+      "after": 15337,
+      "saved": 1031,
+      "originalSHA256": "1ee60c1d6631e68a837cd367761e80561f0b661b6d51376cc92ecdcbd9bb4f09",
+      "repackedSHA256": "6115e618a08a9513c975cbad951219aadf4c9c2c46368edf07d27f457453b4e3",
+      "uncompressedIDATSHA256": "ac3513745ac6a7aa440772b8bc9f9c9076f769ab2ec5cd5b44762b6814b4ac98",
+      "nonIDATChunksSHA256": "f1cbeebd59bc58ae4155b02f427e2432044c8fa5ecd4d3bc46b4e0816574e117",
+      "decodedRGBA": "9507e10e80a994d3fd065b54d439f9a62d99566cd15dfc0dfa1d4c7722d27315",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "path": "samples/field-2.png",
+      "before": 16171,
+      "after": 15013,
+      "saved": 1158,
+      "originalSHA256": "02b44547109764c2cf38053984c0d2f53662f7dc9a1f18200eb8cf02e2a46e7d",
+      "repackedSHA256": "a8537a496bbddb9228479b3713cb39833631f8fb8dee900f34546dc0babb3219",
+      "uncompressedIDATSHA256": "50592f0a33092ddfca88c893bf22e5c488a5ae4532295fe64736a0753c7a8b0b",
+      "nonIDATChunksSHA256": "4b155edda0e1cd04ec04ec6c9faa4a98a152e99e20bef768d64dcf06bc86b5ba",
+      "decodedRGBA": "874a5b8c4acda50e0cbe7c6a53800dcb9eea5a7c07156c48d97c08301a4db3ef",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "path": "samples/field-3.png",
+      "before": 16395,
+      "after": 15338,
+      "saved": 1057,
+      "originalSHA256": "f5448cff6fe4b8309dd788dc202bfc102468cd12ce035689ede7251fbc69ddb6",
+      "repackedSHA256": "d00974cd8b694e7b25d5dfbc474b7160e965463c9f8d87784ded4482d59d31be",
+      "uncompressedIDATSHA256": "cf0814c46c6d9df22ff053b1816a3f84f4950e7b6acd82826d5d033ce2c9d63b",
+      "nonIDATChunksSHA256": "a05a2f08758a74d5ddb49ffff445307a1132b6c390d488ce7ea9d31bcd321219",
+      "decodedRGBA": "f64442c95a760d5d94965c59767a1c942c71e671eceb94d243723d38ca2272b0",
+      "size": [
+        900,
+        675
+      ]
+    },
+    {
+      "path": "samples/live-scene.png",
+      "before": 8226,
+      "after": 7572,
+      "saved": 654,
+      "originalSHA256": "a2647ca37a0e9da12360f076c7215a756199b692860884927db7eda8c612c516",
+      "repackedSHA256": "ad907b6692586b7f35558235e6dcfb1ca2473a30c5f2a5bdd0f46ac033290a67",
+      "uncompressedIDATSHA256": "17220178931ba87fb41b4e57b8bf75081075f1b7a8ab0dc8d446d2400aadca1f",
+      "nonIDATChunksSHA256": "7ec9e9bc309ad3584cf07077f2c1838923b2731779f079ee2a6ff847561b9029",
+      "decodedRGBA": "2c1c9d679c334bcd2335e7e425ea1e45efd5a96418fbfd32aa03381e6e058d83",
+      "size": [
+        600,
+        1000
+      ]
+    }
+  ]
+}

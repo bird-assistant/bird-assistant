@@ -248,5 +248,18 @@
     "R1037 imported-video identification",
     "R978/R979/R1011 physical input/background/export and compiled Upload size"
   ],
-  "nextUnusedId": "R1125"
+  "nextUnusedId": "R1125",
+  "assetIntegrityCI": {
+    "firstFailure": "Missing current PNG byte hashes in repacking manifest",
+    "correction": "Chained new proof; historical pixel/scanline/ancillary assertions unchanged",
+    "negativeChecks": {
+      "currentProductionVerifierPass": true,
+      "pixelMutationRejected": true,
+      "pixelMutationWithForgedNewByteHashRejected": true,
+      "historicalManifestsChanged": false,
+      "unchangedPNGProofsChained": true,
+      "scope": "Actual production verifier in a temporary copied asset tree; source runtime files untouched."
+    },
+    "finalCI": "See exact publication receipt"
+  }
 }

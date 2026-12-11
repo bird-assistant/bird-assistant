@@ -1,0 +1,32 @@
+[
+  {
+    "path": "miniprogram/assets/companion/field-tools.png",
+    "before": 22821,
+    "after": 20189,
+    "saved": 2632,
+    "RGBAEqual": true,
+    "decodedSHA256": "b946e615bcff4fa09d4b34fcac442014d897c22d3f91a249b6e32ad842c49f9b",
+    "sourceSHA256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a",
+    "finalSHA256": "6af6e69f232e6a1d8fa65e2331a1d1a80dfdd86a2a773db2a65c981b22804bbd"
+  },
+  {
+    "path": "miniprogram/assets/companion/notes-tools.png",
+    "before": 9769,
+    "after": 8382,
+    "saved": 1387,
+    "RGBAEqual": true,
+    "decodedSHA256": "52487c0b2cd7beb282bd6b0a9b8cbe2349a05a37e72b0460fe0a4ebfd097925e",
+    "sourceSHA256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a",
+    "finalSHA256": "8437d82e2fb0a80495f690dffaadf7ad351ac1f34a7942fbb5a983033629ec64"
+  },
+  {
+    "path": "miniprogram/assets/companion/warbler.png",
+    "before": 5221,
+    "after": 4797,
+    "saved": 424,
+    "RGBAEqual": true,
+    "decodedSHA256": "5238bb1622fa4bc04a406b59964e6e431500376713d907265306b468e5527fa5",
+    "sourceSHA256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed",
+    "finalSHA256": "3a7c239017f657666dcd19cc3f0219d5d39bf16b02de062788cd050423f6de48"
+  }
+]

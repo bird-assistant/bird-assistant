@@ -4,3 +4,8 @@
 @import "../../styles/dark-controls.wxss";
 
 .inspector-control{min-height:44px;min-width:44px}
+
+/* 0.4.106: coherent action roles and content spacing. */
+.inspector-link{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--ui-soft,#edf3e9);border:1px solid var(--ui-line,#d8e3d2)}.inspector-tabs{gap:8px}.inspector-tab{border-radius:10px}.inspector-tabs .selected{background:var(--ui-soft,#edf3e9)}.inspector-place{text-align:left}.inspector-place-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:6px}.inspector-place-copy{min-width:0;flex:1}.inspector-place-action{display:flex;align-items:center;gap:5px;flex:none;font-size:12px}
+
+.inspector-link-copy{min-width:0;overflow-wrap:anywhere}.inspector-pressed{opacity:.78;transform:scale(.98)}@media(prefers-reduced-motion:reduce){.inspector-pressed{transform:none}}

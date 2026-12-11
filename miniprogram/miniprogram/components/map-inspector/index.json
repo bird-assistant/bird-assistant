@@ -1,1 +1,8 @@
-{"component":true,"usingComponents":{"guide-card":"/components/guide-card/index","photo-card":"/components/photo-card/index"}}
+{
+  "component": true,
+  "usingComponents": {
+    "guide-card": "/components/guide-card/index",
+    "photo-card": "/components/photo-card/index",
+    "art-icon": "/components/art-icon/index"
+  }
+}

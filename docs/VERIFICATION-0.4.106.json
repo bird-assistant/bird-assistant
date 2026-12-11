@@ -1,0 +1,67 @@
+{
+  "version": "0.4.106",
+  "date": "2026-12-11T15:03:18.746938+08:00",
+  "clientTests": {
+    "private": 1965,
+    "team": 1968,
+    "newStorageCases": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "templates": {
+    "private": {
+      "WCC": 82,
+      "WCSC": 95
+    },
+    "team": {
+      "WCC": 74,
+      "WCSC": 87
+    }
+  },
+  "sourceProjection": {
+    "states": 60,
+    "routes": 39,
+    "profiles": [
+      [
+        365,
+        814
+      ],
+      [
+        327,
+        327
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "observations": 360,
+    "controls": 6082,
+    "unreachableUntriaged": 972,
+    "errors": 0,
+    "fontFailures": 0,
+    "unloaded": 0,
+    "focusedGeometryAndLongContentFailures": 0,
+    "scope": "Logical source projections, not a physical-device measurement; generic reachability includes intentionally covered background controls"
+  },
+  "nativeDevicesMeasured": 0,
+  "deploymentPerformed": false,
+  "wechatUploadPerformed": false,
+  "mergePerformed": false,
+  "packageRaw": {
+    "private": {
+      "main": 2083283,
+      "limit": 2097152,
+      "remaining": 13869
+    },
+    "team": {
+      "main": 2093948,
+      "limit": 2097152,
+      "remaining": 3204
+    }
+  }
+}

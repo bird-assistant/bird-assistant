@@ -11,22 +11,56 @@ export class CameraBuffer {
   private slowUntil=0;
   private lastEncoded=-Infinity;
   private lastArrival=0;
-  private stats={received:0,blocked:0,samples:0,native:0,fallback:0,maxPrepareMs:0,maxEncodeMs:0,maxCallbackMs:0,maxGapMs:0};
+  private listening=false;private stoppingListener=false;private nextReadAt=0;private listenerEpoch=0;
+  private pumpTimer?:ReturnType<typeof setTimeout>;private listenerDeadline?:ReturnType<typeof setTimeout>;
+  private stats={received:0,blocked:0,samples:0,native:0,fallback:0,nativeStarts:0,nativeStops:0,lateCallbacks:0,maxPrepareMs:0,maxEncodeMs:0,maxCallbackMs:0,maxGapMs:0};
   constructor(private camera:WechatMiniprogram.CameraContext,private canvas:WechatMiniprogram.Canvas,mode:CaptureMode,
     private update:(kind:'tick'|'burst'|'expired',frames:BufferedFrame[],remaining:number)=>void,
-    private raw:(frame:WechatMiniprogram.OnCameraFrameCallbackResult)=>EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>|void,private failed:(message:string)=>void,private blocked:()=>boolean=()=>false){this.policy=new CaptureWindow(mode,Date.now());}
+    private raw:(frame:WechatMiniprogram.OnCameraFrameCallbackResult)=>EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>|void,private failed:(message:string)=>void,private blocked:()=>boolean=()=>false,
+    private sampling:{paced?:boolean;online?:()=>boolean}={}){this.policy=new CaptureWindow(mode,Date.now());}
   start(){
+    if(this.stopped||this.listener)return;
     try{
       this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));
-      const started=this.listener.start({fail:()=>this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。')}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;
-      started?.catch?.(()=>this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。'));
+      this.listen();
       if(this.stopped)return;
       this.timer=setInterval(()=>{const now=Date.now(),event=this.policy.tick(now);this.update(event||'tick',this.policy.selected(),this.policy.remaining(now));if(event==='expired')this.stop(false);},250);
     }catch{this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');}
   }
-  trigger(){return !this.stopped&&this.policy.trigger(Date.now());}
+  trigger(){const accepted=!this.stopped&&this.policy.trigger(Date.now());if(accepted&&this.policy.bursting)this.wake();return accepted;}
+  /** The production Page opts into native pacing; continuous hosts remain supported. */
+  wake(){if(this.stopped||!this.sampling.paced)return;this.nextReadAt=Date.now();if(!this.listening&&!this.stoppingListener)this.scheduleRead();}
+  private scheduleRead(){
+    if(this.stopped||!this.sampling.paced)return;
+    if(this.pumpTimer)clearTimeout(this.pumpTimer);
+    this.pumpTimer=setTimeout(()=>{this.pumpTimer=undefined;this.listen();},Math.max(0,this.nextReadAt-Date.now()));
+  }
+  private listen(){
+    if(this.stopped||!this.listener||this.listening||this.stoppingListener)return;
+    if(this.sampling.paced&&this.blocked()){this.nextReadAt=Date.now()+250;this.scheduleRead();return;}
+    this.listening=true;this.stats.nativeStarts++;const epoch=++this.listenerEpoch;
+    const failed=()=>{if(epoch===this.listenerEpoch&&this.listening&&!this.stoppingListener)this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');};
+    try{
+      if(this.sampling.paced)this.listenerDeadline=setTimeout(()=>this.fail('相机片段暂未返回；原图快门和相册导入仍可使用。'),4000);
+      const started=this.listener.start({fail:failed}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;
+      started?.catch?.(failed);
+    }catch{failed();}
+  }
+  private restListener(at:number){
+    this.listening=false;this.stoppingListener=true;this.listenerEpoch++;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);
+    const local=this.policy.bursting?200:this.policy.mode==='wait'?500:1000;
+    this.nextReadAt=at+(this.sampling.online?.()?Math.min(local,250):local);
+    let settled=false;const done=()=>{if(settled)return;settled=true;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);this.listenerDeadline=undefined;this.stoppingListener=false;if(!this.stopped)this.scheduleRead();};
+    const failed=()=>{if(settled||this.stopped)return;settled=true;this.stoppingListener=false;this.listening=true;this.fail('片段取样暂不可用；原图快门和相册导入仍可使用。');};
+    this.listenerDeadline=setTimeout(failed,4000);this.stats.nativeStops++;
+    try{const result=this.listener?.stop({success:done,fail:failed}) as unknown as {then?:(ok:()=>void,fail:()=>void)=>unknown}|undefined;result?.then?.(done,failed);}catch{failed();}
+  }
   private frame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
-    if(this.stopped)return;const started=Date.now();if(this.stats.received)this.stats.maxGapMs=Math.max(this.stats.maxGapMs,started-this.lastArrival);this.lastArrival=started;this.stats.received++;try{this.consume(frame);}finally{this.stats.maxCallbackMs=Math.max(this.stats.maxCallbackMs,Date.now()-started);}
+    if(this.stopped)return;const started=Date.now();this.stats.received++;
+    if(this.sampling.paced&&(!this.listening||this.stoppingListener)){this.stats.lateCallbacks++;return;}
+    if(this.lastArrival)this.stats.maxGapMs=Math.max(this.stats.maxGapMs,started-this.lastArrival);this.lastArrival=started;
+    if(this.sampling.paced)this.restListener(started);
+    if(!this.stopped)try{this.consume(frame);}finally{this.stats.maxCallbackMs=Math.max(this.stats.maxCallbackMs,Date.now()-started);}
   }
   private consume(frame:WechatMiniprogram.OnCameraFrameCallbackResult){
     if(this.blocked()){this.stats.blocked++;return;}
@@ -44,5 +78,12 @@ export class CameraBuffer {
     }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
   }
   private fail(message:string){if(this.stopped)return;this.stop();this.failed(message);}
-  stop(clear=true){if(!this.stopped&&this.stats.received)try{wx.setStorageSync?.('bird-assistant.camera-buffer-diagnostic.v1',{at:new Date().toISOString(),mode:this.policy.mode,...this.stats});}catch{}this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;try{const stopped=this.listener?.stop({fail:()=>{}}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;stopped?.catch?.(()=>{});}catch{}this.listener=undefined;if(clear)this.policy.clear();}
+  stop(clear=true){
+    const active=!this.stopped;this.stopped=true;this.listenerEpoch++;if(this.timer)clearInterval(this.timer);this.timer=undefined;
+    if(this.pumpTimer)clearTimeout(this.pumpTimer);if(this.listenerDeadline)clearTimeout(this.listenerDeadline);this.pumpTimer=undefined;this.listenerDeadline=undefined;
+    if(active&&this.listener&&(!this.sampling.paced||this.listening)&&!this.stoppingListener)try{this.stats.nativeStops++;const stopped=this.listener.stop({fail:()=>{}}) as unknown as {catch?:(failed:()=>void)=>unknown}|undefined;stopped?.catch?.(()=>{});}catch{}
+    this.listener=undefined;this.listening=false;
+    if(active&&this.stats.received)try{wx.setStorageSync?.('bird-assistant.camera-buffer-diagnostic.v1',{at:new Date().toISOString(),mode:this.policy.mode,paced:!!this.sampling.paced,...this.stats});}catch{}
+    if(clear)this.policy.clear();
+  }
 }

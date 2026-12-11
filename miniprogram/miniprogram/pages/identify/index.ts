@@ -472,6 +472,7 @@ if(!this.data.cameraReady||this.data.paused||this.data.demo||!this._camera)retur
 if(!this.data.bufferReady){this.startCaptureBuffer();this.setData({liveText:'请等片段就绪后开启识别；也可直接拍原图'});return;}
 const generation=++this._liveGeneration;
 this.setData({liveActive:true,liveText:'正在连接视觉模型',liveFrameStatus:'尚未发送画面',error:''});
+this._buffer?.wake();
 const query=wx.createSelectorQuery().in(this);
 query.select('#vision-encoder').node();query.select('.viewfinder').boundingClientRect();
 query.exec(parts=>{
@@ -518,7 +519,7 @@ if(kind==='burst'&&this.data.liveActive)void this.analyseBufferFrames(frames);
 if(kind==='expired')this.finishQuickCapture(frames);
 }
 if(remaining!==this._bufferSecond){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:!!this._buffer?.policy.bursting});}
-},frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording);
+},frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording,{paced:true,online:()=>this.data.liveActive});
 this._buffer.start();if(this._buffer)this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?'本机保留前5秒稀疏片段 · 按快门后加密取样5秒':''});
 });
 },

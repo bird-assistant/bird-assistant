@@ -32,3 +32,27 @@ jobs:
       - run: npm run setup
       - run: npm run verify
       - run: npm run verify:cloud
+
+  windows-verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: miniprogram
+    steps:
+      - name: Use CRLF for Windows source checkout
+        working-directory: .
+        shell: pwsh
+        run: git config --global core.autocrlf true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: miniprogram/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: npm run verify
+      - run: npm run preflight

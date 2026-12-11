@@ -1,6 +1,6 @@
 // View-layer drag: zero per-move App Service calls. A quarter-width crossing arms docking.
 function start(event, owner) {
-  if (!event.touches || event.touches.length !== 1) return false;
+  if (!event.touches || event.touches.length !== 1) return cancel(event, owner);
   var d = owner.selectComponent('.memo-drag').getDataset();
   var state = owner.getState();
   var t = event.touches[0];
@@ -9,6 +9,7 @@ function start(event, owner) {
   return false;
 }
 function move(event, owner) {
+  if(!event.touches||event.touches.length!==1)return cancel(event,owner);
   var state=owner.getState(),d=state.drag,t=event.touches[0];
   if (!d || !t) return false;
   var dx=t.clientX-d.px,dy=t.clientY-d.py;
@@ -31,8 +32,9 @@ function end(event, owner) {
   owner.callMethod('finishPanelDrag',{x:d.moved?d.left:d.x,y:d.moved?d.top:d.y});
   return false;
 }
-function cancel(event, owner) {owner.getState().drag=null;owner.callMethod('cancelPanelDrag',{});return false;}
+function cancel(event, owner) {if(!owner.getState().drag)return false;owner.getState().drag=null;owner.callMethod('cancelPanelDrag',{});return false;}
 function reset(value, old, owner, instance) {
+  owner.getState().drag=null;
   instance.setStyle({left:'',top:'',transition:''});
   instance.removeClass('companion-in-motion');instance.removeClass('companion-magnet');
 }

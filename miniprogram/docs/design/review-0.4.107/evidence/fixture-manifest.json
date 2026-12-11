@@ -1,0 +1,40 @@
+{
+  "kind": "synthetic diagnostic media",
+  "purpose": "real encoding, decoding, mixed attachments, copy verification; no model accuracy claim",
+  "metadata": {
+    "photo": {
+      "width": 640,
+      "height": 400
+    },
+    "audio": {
+      "duration": 6
+    },
+    "video": {
+      "width": 640,
+      "height": 360,
+      "duration": 4
+    }
+  },
+  "files": [
+    {
+      "name": "photo.jpg",
+      "bytes": 21576,
+      "sha256": "897a884a46c64f958ca977b669c99f8a4a3a1237ce6af8578f89657c58218e33"
+    },
+    {
+      "name": "undo.jpg",
+      "bytes": 21477,
+      "sha256": "d2e8716cf7e4897e52c54da9302f218f08869fc58ade6ec450a8b0c82e070a0a"
+    },
+    {
+      "name": "audio.wav",
+      "bytes": 1152078,
+      "sha256": "f6b68bc8872dfb25b851cdf1399c449c6e396d568858f6d3fe3e146bcbadcca4"
+    },
+    {
+      "name": "video.mp4",
+      "bytes": 420486,
+      "sha256": "a5ddc9ab678e3ebe95e0fc610e3cae54bdb973a4072b4029c9c53d71ae0d4216"
+    }
+  ]
+}

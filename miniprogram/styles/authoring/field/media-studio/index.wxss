@@ -8,3 +8,7 @@
 .studio-intro-compact{padding:4px 2px;background:transparent;border:0;box-shadow:none;gap:7px}.studio-audience{gap:6px;border-left-width:1px}.studio-audience .studio-destination{margin:4px 0}.studio-heading-row .studio-meta{margin-left:auto;flex:none}.studio-step-current{background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff);box-shadow:0 3px 9px rgba(37,60,52,.12)}
 
 .studio-directory-repair{width:100%;margin:14px 0 4px;min-height:46px}
+
+.studio-filename{display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap;overflow:hidden}.studio-filename-start{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.studio-filename-end{flex:none;white-space:nowrap}.studio-media-symbol{display:block;flex:none;width:19px;height:19px}.ui-dark .studio-media-symbol{filter:brightness(0) invert(.88)}
+
+.studio-compose{display:flex;flex-direction:column;gap:16px;min-width:0}.studio-compose .studio-lead-photo{margin:0}

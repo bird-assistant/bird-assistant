@@ -1,3 +1,9 @@
+# 0.4.107：媒体与共享控件交互审查
+
+[当前计划](docs/NEXT-STEPS.md) · [本轮交付](docs/DELIVERY-0.4.107.md) · [源码截图](docs/design/review-0.4.107/README.md) · [准确源码/CI回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.107.json)。新增64条断言，团队2,032条测试通过。全应用、真机和部署验收仍有开放项；main只更新文档。
+
+---
+
 # 0.4.106客户端源码检查点
 
 跨页面操作含义、图标、选中态与原件预览已修复。客户端1,968项测试通过；真机、上传包和真实服务验收仍开放。[本轮交付](../docs/client-delivery-0.4.106-20261211.md) · [后续命令](../docs/next-steps-0.4.106.md)。

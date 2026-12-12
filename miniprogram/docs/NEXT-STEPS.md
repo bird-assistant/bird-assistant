@@ -1,3 +1,3 @@
-# 0.4.110当前交接
+# 当前交接 — 0.4.111
 
-[说明和命令](DELIVERY-0.4.110.md) · [确切回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.110.json)。取景真机及全应用其余审查开放；下一R1129。
+[说明](DELIVERY-0.4.111.md) · [当前计划及命令](../../docs/NEXT-STEPS.md) · [确切回执](../../docs/PUBLICATION-0.4.111.json)。R1129修复setup回写旧PNG；下一R1130。

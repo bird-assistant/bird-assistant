@@ -1,0 +1,73 @@
+{
+  "version": "0.4.111",
+  "finding": "R1129",
+  "cause": "Historical bundled companion encodings overwrite the smaller tracked delivered PNGs during setup.",
+  "localRegression": {
+    "tests": 6,
+    "passed": 6,
+    "preserved04110Control": {
+      "failed": 4,
+      "passed": 2,
+      "meaning": "Assertions/cases, not four independent defects"
+    }
+  },
+  "pixelProof": [
+    {
+      "source": "delivery-companion-warbler.png.b64",
+      "path": "miniprogram/assets/companion/warbler.png",
+      "bytes": 4797,
+      "sha256": "3a7c239017f657666dcd19cc3f0219d5d39bf16b02de062788cd050423f6de48",
+      "legacyBytes": 5221,
+      "legacySha256": "e6a713acd823a2ddbfb93fc13e043edbb6c7645af929e9a65d24cd98b07ef2ed",
+      "dimensions": [
+        128,
+        128
+      ],
+      "decodedRGBAEqual": true,
+      "decodedRGBASha256": "5238bb1622fa4bc04a406b59964e6e431500376713d907265306b468e5527fa5",
+      "colorProfileEqual": true,
+      "deliveredPNGUnchangedFrom04110": true,
+      "legacyPNGEncodingEqual": false
+    },
+    {
+      "source": "delivery-notes-tools.png.b64",
+      "path": "miniprogram/assets/companion/notes-tools.png",
+      "bytes": 8382,
+      "sha256": "8437d82e2fb0a80495f690dffaadf7ad351ac1f34a7942fbb5a983033629ec64",
+      "legacyBytes": 9769,
+      "legacySha256": "22928351341707664e70bb1ddc397a61edef91bcab93666eea14e7c1951b721a",
+      "dimensions": [
+        502,
+        502
+      ],
+      "decodedRGBAEqual": true,
+      "decodedRGBASha256": "52487c0b2cd7beb282bd6b0a9b8cbe2349a05a37e72b0460fe0a4ebfd097925e",
+      "colorProfileEqual": true,
+      "deliveredPNGUnchangedFrom04110": true,
+      "legacyPNGEncodingEqual": false
+    },
+    {
+      "source": "delivery-field-tools.png.b64",
+      "path": "miniprogram/assets/companion/field-tools.png",
+      "bytes": 20189,
+      "sha256": "6af6e69f232e6a1d8fa65e2331a1d1a80dfdd86a2a773db2a65c981b22804bbd",
+      "legacyBytes": 22821,
+      "legacySha256": "33ac051c9acf64e43430fe48b5b5d5a1ccb9a75987fdc83c0de724a22441e08a",
+      "dimensions": [
+        631,
+        623
+      ],
+      "decodedRGBAEqual": true,
+      "decodedRGBASha256": "b946e615bcff4fa09d4b34fcac442014d897c22d3f91a249b6e32ad842c49f9b",
+      "colorProfileEqual": true,
+      "deliveredPNGUnchangedFrom04110": true,
+      "legacyPNGEncodingEqual": false
+    }
+  ],
+  "legacyManifestAndBase64Unchanged": true,
+  "deliveredPNGsUnchanged": true,
+  "versionOnlyRuntimeChange": true,
+  "ci": "确切源码的Linux/Windows结果见主分支docs/PUBLICATION-0.4.111.json",
+  "nativeCameraAcceptance": "OPEN；相机逻辑与0.4.110相同",
+  "nextUnusedId": "R1130"
+}

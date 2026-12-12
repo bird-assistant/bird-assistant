@@ -88,7 +88,13 @@ test('optional page-scroll restoration handles both a synchronous bridge failure
 });
 test('every isolated component passes the same selector gate that catches the reported guide and palette warnings',async()=>{
  const {assertNativeWxss}=await import('../scripts/native-wxss.mjs');
- for(const dir of readdirSync('miniprogram/components'))assert.doesNotThrow(()=>assertNativeWxss(readFileSync('miniprogram/components/'+dir+'/index.wxss','utf8'),dir));
+ for(const file of readdirSync('miniprogram',{recursive:true})){
+  if(!file.endsWith('.json'))continue;
+  const config=JSON.parse(readFileSync('miniprogram/'+file,'utf8'));
+  if(config.component!==true)continue;
+  const style='miniprogram/'+file.slice(0,-5)+'.wxss';
+  assert.doesNotThrow(()=>assertNativeWxss(readFileSync(style,'utf8'),style));
+ }
  for(const selector of ['.photo-choice image','.color-values input','.x[disabled]','#id'])assert.throws(()=>assertNativeWxss(selector+'{color:red}'),/Unsupported native component selector/);
  assert.doesNotThrow(()=>assertNativeWxss(':host{display:block}.x:not(.active)::after{border:0}@keyframes spin{from{opacity:0}to{opacity:1}}'));
 });

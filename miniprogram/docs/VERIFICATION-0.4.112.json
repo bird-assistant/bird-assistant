@@ -1,0 +1,357 @@
+{
+  "version": "0.4.112",
+  "baseCommit": "305250380541e303c55d97b6a6dbb9448f1a2704",
+  "proposal": "36f11e30f3de8eeaa706c6d17d7fb1236687085e",
+  "helperControlBlob": "77572c978c027ffd922ee713adbe343ed825bb1a",
+  "codeOnlyTree": "9944adcc9b2f398b57fa2f0bc237030691759644",
+  "setupRewrittenOnRepeat": 0,
+  "tests": {
+    "passed": 2145,
+    "failed": 0,
+    "skipped": 0,
+    "templateFiles": 74,
+    "styleFiles": 87,
+    "focused": 29,
+    "ownershipControls": {
+      "passed": 2,
+      "failed": 5,
+      "integratedPassed": 7
+    },
+    "lifecycleBefore": {
+      "failed": 11,
+      "passed": 1
+    },
+    "lifecycleAfter": {
+      "failed": 0,
+      "passed": 12
+    }
+  },
+  "backend": {
+    "localPython": "3.12.16",
+    "passed": 990,
+    "skipped": 67,
+    "coveragePercent": 87.12,
+    "ruff": true,
+    "format": true,
+    "compatibilityCI": "see publication receipt"
+  },
+  "rawBytes": {
+    "limit": 2097152,
+    "mainBeforeMove": 2116656,
+    "measurement": "第一列为源文件，第二列为文本换用 CRLF 的估算值。开发者工具实际包体待验。",
+    "packages": {
+      "main": [
+        2069879,
+        2080390
+      ],
+      "calendar-art": [
+        762681,
+        762686
+      ],
+      "journal": [
+        1760963,
+        1764767
+      ],
+      "personal": [
+        125639,
+        125711
+      ],
+      "travel": [
+        356695,
+        357215
+      ],
+      "portable": [
+        63681,
+        63910
+      ],
+      "field": [
+        2016107,
+        2020512
+      ],
+      "encounter": [
+        127843,
+        128238
+      ],
+      "maintenance": [
+        37791,
+        37992
+      ]
+    }
+  },
+  "unchangedMoves": [
+    [
+      "miniprogram/miniprogram/components/journal-ink/index.ts",
+      "miniprogram/miniprogram/journal/journal-ink/index.ts",
+      "7e50be64739a88f6e7849621d2d8780c834f0e15"
+    ],
+    [
+      "miniprogram/miniprogram/components/journal-ink/index.wxml",
+      "miniprogram/miniprogram/journal/journal-ink/index.wxml",
+      "680bc096c36c4fa5917f470121bcee22c6466212"
+    ],
+    [
+      "miniprogram/miniprogram/components/journal-ink/index.wxss",
+      "miniprogram/miniprogram/journal/journal-ink/index.wxss",
+      "c48f8d293d1156ceced53c505f1f5e2a6d75b041"
+    ],
+    [
+      "miniprogram/miniprogram/components/journal-ink/index.json",
+      "miniprogram/miniprogram/journal/journal-ink/index.json",
+      "d80dd20a6bff3a1e4094d2712d37b3f370dfc189"
+    ],
+    [
+      "miniprogram/miniprogram/components/color-picker/index.ts",
+      "miniprogram/miniprogram/journal/color-picker/index.ts",
+      "2cf73dafa0c9c0413959c361bec441f3f17f41fa"
+    ],
+    [
+      "miniprogram/miniprogram/components/color-picker/index.wxml",
+      "miniprogram/miniprogram/journal/color-picker/index.wxml",
+      "f7478e3c1d6eb20aa2d80313da3ee4b96b3aeea8"
+    ],
+    [
+      "miniprogram/miniprogram/components/color-picker/index.wxss",
+      "miniprogram/miniprogram/journal/color-picker/index.wxss",
+      "603c2bb95db194e47ed2e538ed9f2d4ace73b088"
+    ],
+    [
+      "miniprogram/miniprogram/components/color-picker/index.json",
+      "miniprogram/miniprogram/journal/color-picker/index.json",
+      "d80dd20a6bff3a1e4094d2712d37b3f370dfc189"
+    ],
+    [
+      "miniprogram/miniprogram/components/chat-dictation/index.ts",
+      "miniprogram/miniprogram/field/chat-dictation/index.ts",
+      "3c7bd3b0e26ab233ac446c6fd06028ab47e14e13"
+    ],
+    [
+      "miniprogram/miniprogram/components/chat-dictation/index.wxml",
+      "miniprogram/miniprogram/field/chat-dictation/index.wxml",
+      "42efc84d0b4d3207dfc5ce8548a0205f2f0cdc7e"
+    ],
+    [
+      "miniprogram/miniprogram/components/chat-dictation/index.wxss",
+      "miniprogram/miniprogram/field/chat-dictation/index.wxss",
+      "d765205c5358620931204fc38b737eb8d2fe9947"
+    ],
+    [
+      "miniprogram/miniprogram/components/chat-dictation/index.json",
+      "miniprogram/miniprogram/field/chat-dictation/index.json",
+      "1081ff5719b6a686e076a9a86788e4b489a3c274"
+    ],
+    [
+      "miniprogram/miniprogram/components/avatar-crop/index.ts",
+      "miniprogram/miniprogram/field/avatar-crop/index.ts",
+      "52ce721c98437950838248296b595598da5a3c7b"
+    ],
+    [
+      "miniprogram/miniprogram/components/avatar-crop/index.wxml",
+      "miniprogram/miniprogram/field/avatar-crop/index.wxml",
+      "face355a152a6367b2c77f901c32a6701cdd039f"
+    ],
+    [
+      "miniprogram/miniprogram/components/avatar-crop/index.wxss",
+      "miniprogram/miniprogram/field/avatar-crop/index.wxss",
+      "8e09590f39ea368a4dbc61e5fa0c1c0e185bff0b"
+    ],
+    [
+      "miniprogram/miniprogram/components/avatar-crop/index.json",
+      "miniprogram/miniprogram/field/avatar-crop/index.json",
+      "d80dd20a6bff3a1e4094d2712d37b3f370dfc189"
+    ],
+    [
+      "miniprogram/miniprogram/components/group-avatar/index.ts",
+      "miniprogram/miniprogram/field/group-avatar/index.ts",
+      "75f5360dfce568d2bd4cd576987835fed5cf1fd4"
+    ],
+    [
+      "miniprogram/miniprogram/components/group-avatar/index.wxml",
+      "miniprogram/miniprogram/field/group-avatar/index.wxml",
+      "424b3a2d3b1e62de77bf763069da816f45d7751f"
+    ],
+    [
+      "miniprogram/miniprogram/components/group-avatar/index.wxss",
+      "miniprogram/miniprogram/field/group-avatar/index.wxss",
+      "27e9c12a6de82058663ed71dc95076880b9da8b9"
+    ],
+    [
+      "miniprogram/miniprogram/components/group-avatar/index.json",
+      "miniprogram/miniprogram/field/group-avatar/index.json",
+      "245d07e6ce05bbc68db940be4f58033011875bab"
+    ]
+  ],
+  "pump": {
+    "scope": "受控 30 Hz 供帧的回调计数。真机帧率和温升待测。",
+    "rows": [
+      {
+        "mode": "quick",
+        "offeredNativeFrameOpportunities": 150,
+        "nativeCallbacks": 5,
+        "nativeStarts": 5,
+        "nativeStops": 5,
+        "canvasUploads": 5,
+        "retainedBytesAfterStop": 0,
+        "activeAfterStop": false,
+        "errors": [],
+        "diagnostic": {
+          "at": "1970-01-01T00:00:15.000Z",
+          "mode": "quick",
+          "paced": true,
+          "received": 5,
+          "blocked": 0,
+          "samples": 5,
+          "worker": 0,
+          "native": 0,
+          "fallback": 5,
+          "nativeStarts": 5,
+          "nativeStops": 5,
+          "lateCallbacks": 0,
+          "maxPrepareMs": 0,
+          "maxEncodeMs": 0,
+          "maxCallbackMs": 0,
+          "maxGapMs": 1000.0000000000182
+        }
+      },
+      {
+        "mode": "wait",
+        "offeredNativeFrameOpportunities": 150,
+        "nativeCallbacks": 10,
+        "nativeStarts": 10,
+        "nativeStops": 10,
+        "canvasUploads": 10,
+        "retainedBytesAfterStop": 0,
+        "activeAfterStop": false,
+        "errors": [],
+        "diagnostic": {
+          "at": "1970-01-01T00:00:15.000Z",
+          "mode": "wait",
+          "paced": true,
+          "received": 10,
+          "blocked": 0,
+          "samples": 10,
+          "worker": 0,
+          "native": 0,
+          "fallback": 10,
+          "nativeStarts": 10,
+          "nativeStops": 10,
+          "lateCallbacks": 0,
+          "maxPrepareMs": 0,
+          "maxEncodeMs": 0,
+          "maxCallbackMs": 0,
+          "maxGapMs": 500.0000000000091
+        }
+      },
+      {
+        "mode": "burst",
+        "offeredNativeFrameOpportunities": 150,
+        "nativeCallbacks": 25,
+        "nativeStarts": 25,
+        "nativeStops": 25,
+        "canvasUploads": 25,
+        "retainedBytesAfterStop": 0,
+        "activeAfterStop": false,
+        "errors": [],
+        "diagnostic": {
+          "at": "1970-01-01T00:00:15.000Z",
+          "mode": "wait",
+          "paced": true,
+          "received": 25,
+          "blocked": 0,
+          "samples": 25,
+          "worker": 0,
+          "native": 0,
+          "fallback": 25,
+          "nativeStarts": 25,
+          "nativeStops": 25,
+          "lateCallbacks": 0,
+          "maxPrepareMs": 0,
+          "maxEncodeMs": 0,
+          "maxCallbackMs": 0,
+          "maxGapMs": 200.00000000000364
+        }
+      },
+      {
+        "mode": "online",
+        "offeredNativeFrameOpportunities": 150,
+        "nativeCallbacks": 19,
+        "nativeStarts": 19,
+        "nativeStops": 19,
+        "canvasUploads": 5,
+        "retainedBytesAfterStop": 0,
+        "activeAfterStop": false,
+        "errors": [],
+        "diagnostic": {
+          "at": "1970-01-01T00:00:15.000Z",
+          "mode": "quick",
+          "paced": true,
+          "received": 19,
+          "blocked": 0,
+          "samples": 5,
+          "worker": 0,
+          "native": 0,
+          "fallback": 5,
+          "nativeStarts": 19,
+          "nativeStops": 19,
+          "lateCallbacks": 0,
+          "maxPrepareMs": 0,
+          "maxEncodeMs": 0,
+          "maxCallbackMs": 0,
+          "maxGapMs": 266.6666666666715
+        }
+      },
+      {
+        "mode": "recording",
+        "offeredNativeFrameOpportunities": 150,
+        "nativeCallbacks": 0,
+        "nativeStarts": 0,
+        "nativeStops": 0,
+        "canvasUploads": 0,
+        "retainedBytesAfterStop": 0,
+        "activeAfterStop": false,
+        "errors": [],
+        "diagnostic": {}
+      }
+    ],
+    "lifecycle": {
+      "cycles": 100,
+      "offeredNativeFrameOpportunities": 6000,
+      "nativeCallbacks": 300,
+      "nativeStarts": 300,
+      "nativeStops": 300,
+      "retainedBytesAfterStop": 0,
+      "activeListenersAfterStop": 0
+    }
+  },
+  "worker": {
+    "scope": "Node Worker 实测传输及交付编码器。桌面计时和事件循环采样。",
+    "frames": 8,
+    "quality": 0.9,
+    "cases": [
+      [
+        640,
+        480
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        720,
+        1280
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "byteIdenticalPairs": 8,
+    "inlineMs": 235,
+    "inlineHeartbeatTicks": 0,
+    "workerMs": 360,
+    "workerHeartbeatTicks": 159,
+    "maxInFlight": 1,
+    "peakInputBytes": 8294400
+  },
+  "nativeAcceptance": "OPEN",
+  "deployment": "OPEN"
+}

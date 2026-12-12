@@ -1,9 +1,13 @@
 import {nativeDeadline,nativeEffect} from './native-deadline';
 import {jpegDimensions} from './jpeg-dimensions';
-export interface EncodedCameraFrame {image:ArrayBuffer;width:number;height:number;prepareMs?:number;encodeMs?:number;native?:boolean;}
+import {encodeFrameWithWorker,terminateJpegWorker,warmJpegWorker} from './jpeg-worker';
+export interface EncodedCameraFrame {image:ArrayBuffer;width:number;height:number;prepareMs?:number;encodeMs?:number;native?:boolean;encoder?:string;}
 export type CameraEncoding=EncodedCameraFrame|Promise<EncodedCameraFrame>;
 const encoding=new WeakSet<object>();
+let encoderEpoch=0;
 const prepared=new WeakMap<object,{width:number;height:number;context:WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D;pixels:WechatMiniprogram.ImageData}>();
+export const warmCameraEncoder=()=>warmJpegWorker();
+export const releaseCameraEncoder=()=>{encoderEpoch++;terminateJpegWorker();};
 export const cameraEncoding=(canvas:object)=>encoding.has(canvas);
 /** Native Canvas may ignore the readback hint. */
 export function readbackContext(canvas:WechatMiniprogram.Canvas){try{return (canvas.getContext as (kind:'2d',options?:{willReadFrequently:boolean})=>WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D).call(canvas,'2d',{willReadFrequently:true});}catch{return canvas.getContext('2d');}}
@@ -19,19 +23,29 @@ async function nativeFrame(canvas:WechatMiniprogram.Canvas,width:number,height:n
   return image;
  }finally{accepting=false;discard(path);}
 }
-/** One canvas owner, no queue. Native JPEG export yields instead of blocking a frame callback. */
-export function encodeCameraFrame(canvas:WechatMiniprogram.Canvas,frame:WechatMiniprogram.OnCameraFrameCallbackResult,quality:number,maxSide=0,current:()=>boolean=()=>true):CameraEncoding|undefined{
- if(encoding.has(canvas)||!current())return;encoding.add(canvas);const started=Date.now();
- try{
-  const scale=maxSide?Math.min(1,maxSide/Math.max(frame.width,frame.height)):1,width=Math.max(1,Math.round(frame.width*scale)),height=Math.max(1,Math.round(frame.height*scale));
+function encodeWithCanvas(canvas:WechatMiniprogram.Canvas,frame:WechatMiniprogram.OnCameraFrameCallbackResult,width:number,height:number,quality:number,started:number,current:()=>boolean):CameraEncoding{
   const resized=canvas.width!==width||canvas.height!==height;if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
   let cache=prepared.get(canvas);if(!cache||resized||cache.width!==width||cache.height!==height){const context=readbackContext(canvas);cache={width,height,context,pixels:context.createImageData(width,height)};prepared.set(canvas,cache);}
   const {context,pixels}=cache,source=new Uint8Array(frame.data);
   if(width===frame.width&&height===frame.height)pixels.data.set(source);
   else for(let y=0;y<height;y++)for(let x=0;x<width;x++){const from=(Math.floor(y*frame.height/height)*frame.width+Math.floor(x*frame.width/width))*4,to=(y*width+x)*4;pixels.data[to]=source[from];pixels.data[to+1]=source[from+1];pixels.data[to+2]=source[from+2];pixels.data[to+3]=255;}
   context.putImageData(pixels,0,0);
-  if(typeof wx.canvasToTempFilePath==='function'&&typeof wx.getFileSystemManager==='function'&&typeof wx.getFileSystemManager().readFile==='function'){const task=nativeFrame(canvas,width,height,quality,current),prepareMs=Math.max(0,Date.now()-started);return task.then(image=>({image,width,height,prepareMs,encodeMs:Math.max(0,Date.now()-started),native:true})).finally(()=>encoding.delete(canvas));}
+  if(typeof wx.canvasToTempFilePath==='function'&&typeof wx.getFileSystemManager==='function'&&typeof wx.getFileSystemManager().readFile==='function'){const task=nativeFrame(canvas,width,height,quality,current),prepareMs=Math.max(0,Date.now()-started);return task.then(image=>({image,width,height,prepareMs,encodeMs:Math.max(0,Date.now()-started),native:true,encoder:'native-async'})).finally(()=>encoding.delete(canvas));}
   const data=canvas.toDataURL('image/jpeg',quality);if(!/^data:image\/(jpeg|png);base64,/.test(data))throw Error('取景编码不可用');
-  const image=wx.base64ToArrayBuffer(data.slice(data.indexOf(',')+1));encoding.delete(canvas);return {image,width,height,prepareMs:Math.max(0,Date.now()-started),encodeMs:Math.max(0,Date.now()-started),native:false};
+  const image=wx.base64ToArrayBuffer(data.slice(data.indexOf(',')+1));encoding.delete(canvas);return {image,width,height,prepareMs:Math.max(0,Date.now()-started),encodeMs:Math.max(0,Date.now()-started),native:false,encoder:'sync-fallback'};
+
+}
+/** One owner/no queue; background JPEG preserves requested dimensions and quality. */
+export function encodeCameraFrame(canvas:WechatMiniprogram.Canvas,frame:WechatMiniprogram.OnCameraFrameCallbackResult,quality:number,maxSide=0,current:()=>boolean=()=>true):CameraEncoding|undefined{
+ if(encoding.has(canvas)||!current())return;encoding.add(canvas);const started=Date.now();
+ try{
+  const scale=maxSide?Math.min(1,maxSide/Math.max(frame.width,frame.height)):1,width=Math.max(1,Math.round(frame.width*scale)),height=Math.max(1,Math.round(frame.height*scale));
+  const epoch=encoderEpoch,valid=()=>epoch===encoderEpoch&&current();
+  const workerTask=encodeFrameWithWorker(frame,width,height,quality,valid),prepareMs=Math.max(0,Date.now()-started);
+  if(workerTask)return workerTask.then(image=>{encoding.delete(canvas);if(!valid())throw Error('取景已停止');return {image,width,height,prepareMs,encodeMs:Math.max(0,Date.now()-started),native:true,encoder:'worker-jpeg'};},err=>{
+   if(!valid()){encoding.delete(canvas);throw err;}
+   try{return encodeWithCanvas(canvas,frame,width,height,quality,started,valid);}catch(error){encoding.delete(canvas);throw error;}
+  });
+  return encodeWithCanvas(canvas,frame,width,height,quality,started,valid);
  }catch(error){encoding.delete(canvas);throw error;}
 }

@@ -8,6 +8,7 @@ import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {nativeCallbacks} from '../../services/native-deadline';
 import {captureWorkspace} from '../../services/capture-workspace';
 import {CameraBuffer} from '../../services/camera-buffer';
+import {releaseCameraEncoder} from '../../services/canvas-readback';
 import {BufferedFrame} from '../../services/capture-window';
 import {takeObservationReview} from '../../services/draft-navigation';
 import {RecoveryFrames} from '../../services/live-sampling';
@@ -38,6 +39,9 @@ import { Draft, hub, setDraft } from '../../services/community';
 interface Evidence extends ContextInput {frameId?:string;resolution?:string;observationId?:string;confirmedTargets?:Array<{rank:number;species:string|null;name:string;analysis:string|null}>;included:boolean;fileMetadata?:LocalPhotoMetadata;selected:boolean;name:string;nameStart:string;nameEnd:string;duration?:number;sizeLabel:string;status:string;id:string;path:string;kind:'photo'|'video'|'audio';source:'album'|'camera';sample:boolean;persisted:boolean;album:string;birdName:string;notes:string;latitude?:string;longitude?:string;analysis?:RecognitionResult;confirmed?:{rank:number;species:string|null;name:string;analysis:string|null};}
 type PhotoFeedback = (result:RecognitionResult)=>void;
 
+function visibleProgress(page:{_liveFrameStatus:string;data:{liveFrameStatus:string}},visible:boolean){
+return visible&&page._liveFrameStatus!==page.data.liveFrameStatus?{liveFrameStatus:page._liveFrameStatus}:{};
+}
 Page({
 data:{contextCalendarOpen:false,contextTimeOpen:false,contextTimeMax:'23:59',modeIndicatorStyle:elasticTabStyle(0,0,2,true),sourceIndicatorStyle:elasticTabStyle(0,0,2,true),scopeIndicatorStyle:elasticTabStyle(0,0,3,true),...themeData(),captureRecoveryPending:0,captureRecoveryRestored:0,captureRecoveryError:'',...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageFailed:false,reviewAudioSeekable:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,liveText:'实时识别未开启',liveFrameStatus:'',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
 _quickFallbackTimer:0 as ReturnType<typeof setTimeout>,
@@ -59,6 +63,8 @@ _live:null as LiveVision|null,
 _liveGeneration:0,
 _clueMeasureGeneration:0,_clueMeasureQueued:0,_clueLayoutSignature:'',
 _frame:null as LiveFrame|null,
+_liveTracksKey:'',
+_liveFrameStatus:'',
 _staleTimer:0 as ReturnType<typeof setTimeout>,
 _viewport:null as {width:number;height:number}|null,
 _batchGeneration:0,
@@ -81,9 +87,9 @@ reclaimFrames([]);
 this._recovery=new RecoveryFrames<LiveFrame>();this._bufferResults=new Map();
 const box=layout();let zoomProfile='default';try{zoomProfile=cameraZoomProfile(wx.getDeviceInfo?.());}catch{/* Some simulator versions do not expose device info. */}this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380,zoomProfile});this._camera=wx.createCameraContext();this.updateZoomView(1);this.resizeMedia();},
 _clueToggled:false,
-autoClueLayout(split:boolean){return this._clueToggled?{}:{clueCollapsed:!split,expanded:split};},
+autoClueLayout(split:boolean){return this._clueToggled?{}:{clueCollapsed:!split,expanded:split,...visibleProgress(this,split)};},
 _overlayBounds:null as {top:number;bottom:number}|null,
-measureCameraViewport(){if(!this.data.liveActive||!wx.nextTick||!wx.createSelectorQuery)return;const generation=this._liveGeneration;wx.nextTick(()=>{const q=wx.createSelectorQuery().in(this);for(const selector of ['.viewfinder','.live-mode','.mode-caption','.live-bottom'])q.select(selector).boundingClientRect();q.exec(parts=>{if(generation!==this._liveGeneration||!this.data.liveActive)return;const rows=parts as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>,view=rows[0],mode=rows[1],caption=rows[2],bottom=rows[3];if(!view||!view.width)return;this._viewport={width:view.width,height:view.height};this._overlayBounds={top:Math.max(8,(mode?.bottom||view.top)-view.top+8,(caption?.bottom||view.top)-view.top+8),bottom:this.data.captureSplit?view.height-8:Math.min(view.height-8,(bottom?.top||view.bottom)-view.top-8)};if(this._frame){const frame=this._frame;this.setData({liveTracks:trackOverlays(frame.tracks,frame.width,frame.height,view.width,view.height,this._overlayBounds)});}});});},
+measureCameraViewport(){if(!this.data.liveActive||!wx.nextTick||!wx.createSelectorQuery)return;const generation=this._liveGeneration;wx.nextTick(()=>{const q=wx.createSelectorQuery().in(this);for(const selector of ['.viewfinder','.live-mode','.mode-caption','.live-bottom'])q.select(selector).boundingClientRect();q.exec(parts=>{if(generation!==this._liveGeneration||!this.data.liveActive)return;const rows=parts as Array<WechatMiniprogram.BoundingClientRectCallbackResult|null>,view=rows[0],mode=rows[1],caption=rows[2],bottom=rows[3];if(!view||!view.width)return;const prevV=this._viewport,prevB=this._overlayBounds,nextB={top:Math.max(8,(mode?.bottom||view.top)-view.top+8,(caption?.bottom||view.top)-view.top+8),bottom:this.data.captureSplit?view.height-8:Math.min(view.height-8,(bottom?.top||view.bottom)-view.top-8)};this._viewport={width:view.width,height:view.height};this._overlayBounds=nextB;const changed=!prevV||!prevB||Math.abs(prevV.width-view.width)>=1||Math.abs(prevV.height-view.height)>=1||Math.abs(prevB.top-nextB.top)>=1||Math.abs(prevB.bottom-nextB.bottom)>=1;if(changed&&this._frame){const frame=this._frame;this._liveTracksKey='';this.setData({liveTracks:trackOverlays(frame.tracks,frame.width,frame.height,view.width,view.height,nextB)});}});});},
 toggleWriting(){this.setData({writingOpen:!this.data.writingOpen});},
 toggleMetadata(){this.setData({metadataOpen:!this.data.metadataOpen});},
 chooseReviewTarget(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;const rank=Number(event.currentTarget.dataset.rank);if(!this.data.analysis?.subjects.some(subject=>subject.rank===rank))return;this.setData({activeTargetRank:rank});this.projectCombined();},
@@ -246,11 +252,11 @@ if(this._zoomPending!==null)this.flushZoom();else{this.updateZoomView(this._zoom
 }});
 },
 _clueStart:null as {x:number;y:number}|null,_clueSwiped:false,
-toggleClues(){if(this._clueSwiped){this._clueSwiped=false;return;}this._clueToggled=true;this.setData({clueCollapsed:!this.data.clueCollapsed},()=>this.measureClues());},
+toggleClues(){if(this._clueSwiped){this._clueSwiped=false;return;}this._clueToggled=true;this.setData({clueCollapsed:!this.data.clueCollapsed,...visibleProgress(this,this.data.clueCollapsed&&this.data.expanded)},()=>this.measureClues());},
 clueStart(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0];this._clueSwiped=false;this._clueStart=touch?{x:touch.clientX,y:touch.clientY}:null;},
-clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;if(this.data.clueCollapsed!==(dy>0))this.setData({clueCollapsed:dy>0});}},
+clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;if(this.data.clueCollapsed!==(dy>0))this.setData({clueCollapsed:dy>0,...visibleProgress(this,dy<0&&this.data.expanded)});}},
 clueEnd(){this._clueStart=null;this.measureClues();},
-focus(e:WechatMiniprogram.TouchEvent){this.setData({focus:String(e.currentTarget.dataset.id)},()=>this.measureClues());},expand(){this._clueToggled=true;this.setData({expanded:!this.data.expanded},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
+focus(e:WechatMiniprogram.TouchEvent){this.setData({focus:String(e.currentTarget.dataset.id)},()=>this.measureClues());},expand(){this._clueToggled=true;const expanded=!this.data.expanded;this.setData({expanded,...visibleProgress(this,expanded&&!this.data.clueCollapsed)},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
 import(){this.releaseCapture();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({view:'import',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},importKind(e:WechatMiniprogram.TouchEvent){moveElasticTab(this,'sourceIndicatorStyle',this.data.importKind==='audio'?1:0,e.currentTarget.dataset.id==='audio'?1:0,2);this.setData({importKind:String(e.currentTarget.dataset.id)});},
 async receiveFiles(files:PickedMedia[],token:number){
 try{const accepted=await acceptPickedMedia(files,()=>token===this._pickToken&&!this._unloaded);
@@ -460,17 +466,18 @@ if(Object.keys(patch).length)this.setData(patch,()=>{this.measureCameraViewport(
 });
 });
 },
-clearTracks(){clearTimeout(this._staleTimer);this._frame=null;this.setData({liveTracks:[]},()=>this.measureClues());},
+clearTracks(){clearTimeout(this._staleTimer);this._frame=null;this._liveTracksKey='';if(this.data.liveTracks.length)this.setData({liveTracks:[]},()=>this.measureClues());},
 stopVision(){
 this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;
-this._liveGeneration++;this._live?.stop();this._live=null;this.clearTracks();
-this.setData({liveActive:false,liveText:'实时识别未开启'});
+this._liveGeneration++;this._live?.stop();this._live=null;if(!this._buffer)releaseCameraEncoder();this.clearTracks();
+this._liveFrameStatus='';this.setData({liveActive:false,liveText:'实时识别未开启',liveFrameStatus:''});
 },
 toggleVision(){
 if(this.data.liveActive){this.stopVision();return;}
 if(!this.data.cameraReady||this.data.paused||this.data.demo||!this._camera)return;
 if(!this.data.bufferReady){this.startCaptureBuffer();this.setData({liveText:'请等片段就绪后开启识别；也可直接拍原图'});return;}
 const generation=++this._liveGeneration;
+this._liveFrameStatus='尚未发送画面';
 this.setData({liveActive:true,liveText:'正在连接视觉模型',liveFrameStatus:'尚未发送画面',error:''});
 this._buffer?.wake();
 const query=wx.createSelectorQuery().in(this);
@@ -481,8 +488,8 @@ const canvas=parts[0]?.node,bounds=parts[1];
 if(!canvas||!bounds?.width){this.stopVision();this.setData({liveText:'画面未就绪，请重试或拍照分析'});return;}
 this._viewport={width:bounds.width,height:bounds.height};
 this._live=new LiveVision(this._camera,canvas,()=>this.data.captureBurst?'burst':this.data.mode,(message,keepLastFrame)=>{
-if(keepLastFrame && this._frame?.tracks.length){this.setData({liveText:message});return;}
-this.clearTracks();this.setData({liveText:message});
+if(keepLastFrame && this._frame?.tracks.length){if(message!==this.data.liveText)this.setData({liveText:message});return;}
+this.clearTracks();if(message!==this.data.liveText)this.setData({liveText:message});
 },(frame,refresh)=>{
 if(generation!==this._liveGeneration || (refresh && this._frame?.id!==frame.id))return;
 this._frame=frame;
@@ -490,12 +497,18 @@ const score=frame.tracks.filter(track=>track.appearance==='confirmed').reduce((s
 this._recovery?.add(frame,score);
 const viewport=this._viewport||bounds;
 const tracks=trackOverlays(frame.tracks,frame.width,frame.height,viewport.width,viewport.height,this._overlayBounds||undefined);
-const primary=primaryLiveTrack(tracks);
-this.setData({recoveryCount:this._recovery?.list().length||0,liveTracks:tracks,liveText:primary?.label||'暂未检出鸟形，可放大或拍原图'},()=>this.measureClues());
+const primary=primaryLiveTrack(tracks),nextText=primary?.label||'暂未检出鸟形，可放大或拍原图',nextRecovery=this._recovery?.list().length||0;
+const tracksKey=tracks.map(t=>`${t.id}|${t.appearance}|${t.style}|${t.labelStyle}|${t.label}|${t.labelText}|${t.state}|${t.scope}|${t.candidates.map(c=>c.name+c.scoreText).join(',')}`).join(';');
+const patch:Record<string,unknown>={};
+if(nextRecovery!==this.data.recoveryCount)patch.recoveryCount=nextRecovery;
+if(tracks.length!==this.data.liveTracks.length||tracksKey!==this._liveTracksKey){this._liveTracksKey=tracksKey;patch.liveTracks=tracks;}
+if(nextText!==this.data.liveText)patch.liveText=nextText;
+if(Object.keys(patch).length)this.setData(patch,!this.data.clueCollapsed&&this.data.expanded?()=>this.measureClues():undefined);
 if(refresh)return;
 clearTimeout(this._staleTimer);
 this._staleTimer=setTimeout(()=>{this.clearTracks();this.setData({liveText:'等待新画面'});},this.data.mode==='wait'?4500:2800);
-},message=>{this.stopVision();this.setData({liveText:message});},!!this._buffer,progress=>{if(generation===this._liveGeneration&&this._visible){const text=liveProgressText(progress);if(text!==this.data.liveFrameStatus)this.setData({liveFrameStatus:text});}});
+},message=>{this.stopVision();this.setData({liveText:message});},!!this._buffer,progress=>{if(generation===this._liveGeneration&&this._visible){const text=liveProgressText(progress);this._liveFrameStatus=text;if(this.data.expanded&&!this.data.clueCollapsed&&text!==this.data.liveFrameStatus)this.setData({liveFrameStatus:text});}});
+this._live.setWake(()=>this._buffer?.wake());
 this.measureCameraViewport();
 void this._live.start();
 });
@@ -518,8 +531,9 @@ this._bufferFrames=frames;this.captureData({bufferCount:frames.length,captureBur
 if(kind==='burst'&&this.data.liveActive)void this.analyseBufferFrames(frames);
 if(kind==='expired')this.finishQuickCapture(frames);
 }
-if(remaining!==this._bufferSecond){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:!!this._buffer?.policy.bursting});}
-},frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording,{paced:true,online:()=>this.data.liveActive});
+const bursting=!!this._buffer?.policy.bursting;
+if(bursting!==this.data.captureBurst||(bursting&&remaining!==this._bufferSecond)){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:bursting});}
+},frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording,{paced:true,online:()=>this.data.liveActive,onlineDelay:()=>this.data.liveActive&&this._live?this._live.nextSampleDelay():null});
 this._buffer.start();if(this._buffer)this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?'本机保留前5秒稀疏片段 · 按快门后加密取样5秒':''});
 });
 },
@@ -530,7 +544,7 @@ this.captureData({bufferCount:this._bufferFrames.length,bufferStatus:this._buffe
 },
 stopCaptureBuffer(){
 clearTimeout(this._quickFallbackTimer);this._quickFallbackTimer=0;
-this._bufferGeneration++;this._buffer?.stop();this._buffer=null;this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;
+this._bufferGeneration++;this._buffer?.stop();this._buffer=null;if(!this._live)releaseCameraEncoder();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;
 if(!this._unloaded)this.setData({bufferReady:false,bufferCount:0,captureBurst:false});
 },
 discardBuffer(){this._buffer?.policy.discardSelected();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;this.captureData({bufferCount:0,bufferStatus:'片段线索已丢弃，快门原图保留'},()=>this.measureClues());},
@@ -595,7 +609,7 @@ if(this._suppressTap){this._suppressTap=false;return;}
 if(this.data.paused||this.data.busy)return;
 if(this.data.demo){this.addSample();wx.showToast({title:'已保留示例，点击复核素材',icon:'none'});return;}
 if(!this.data.cameraReady)return;
-this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
+this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,captureRemaining:this._buffer.policy.remaining(Date.now()),bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
 const analyzeOnCapture=this.data.liveActive;
 const maxAge=this.data.mode==='wait'?4500:2800;
 const age=this._frame?Date.now()-Date.parse(this._frame.capturedAt):Infinity;

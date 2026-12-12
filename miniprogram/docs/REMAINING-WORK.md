@@ -1,3 +1,7 @@
+# 当前交接 — 0.4.112
+
+[本轮说明](DELIVERY-0.4.112.md) · [精确提交、CI 和更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)。R1130–R1133 涵盖取景编码、状态修复、后端小目标及分包。原生验收、体验版、部署及剩余全应用审查开放。下一编号 **R1134**。
+
 # 0.4.111：setup保留交付PNG
 
 R1129对齐bundle准备与现有交付PNG字节，保留历史来源。[说明](DELIVERY-0.4.111.md) · [计划](NEXT-STEPS.md)。真机/完整Compile/Upload及全应用门槛开放；原48项和以下历史不变。下一R1130。

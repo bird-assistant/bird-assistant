@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from bird_common.catalog import Taxon, load_catalog
 from bird_common.catalog import sha256_file as _sha256
@@ -503,6 +503,7 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
             "taxa_sha256": taxa_hash,
             "prompt_version": PROMPT_VERSION,
             "precision": self._resolved_precision,
+            "tta_enabled": self._use_tta(),
             "taxon_count": len(self._active_taxa),
         }
         precisions = [self._resolved_precision]
@@ -795,6 +796,56 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
             fallback_reason=fallback_reason or ("region_code_missing" if context is not None else None),
         )
 
+    def _use_tta(self) -> bool:
+        mode = self.settings.species_tta_mode
+        if mode == "on":
+            return True
+        if mode == "off":
+            return False
+        return self.device.startswith("cuda")
+
+    def _encode_image_views(self, chunk: list[Image.Image]) -> Any:
+        use_tta = self._use_tta()
+        views: list[Image.Image] = []
+        owned_views: list[Image.Image] = []
+        counts: list[int] = []
+        try:
+            for image in chunk:
+                image_views = [image]
+                if use_tta:
+                    flipped = ImageOps.mirror(image)
+                    owned_views.append(flipped)
+                    image_views.append(flipped)
+                    if min(image.size) < 128 and min(image.size) >= 16:
+                        margin_x = max(1, int(round(image.width * 0.08)))
+                        margin_y = max(1, int(round(image.height * 0.08)))
+                        if image.width - 2 * margin_x >= 8 and image.height - 2 * margin_y >= 8:
+                            tight = image.crop(
+                                (margin_x, margin_y, image.width - margin_x, image.height - margin_y)
+                            )
+                            owned_views.append(tight)
+                            image_views.append(tight)
+                views.extend(image_views)
+                counts.append(len(image_views))
+            batch = self._torch.stack([self._preprocess(view) for view in views]).to(self.device)
+        finally:
+            for owned in owned_views:
+                owned.close()
+
+        view_features = self._model.encode_image(batch)
+        view_features = view_features / view_features.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+        if not use_tta or all(count == 1 for count in counts):
+            return view_features.to(self._text_features.dtype)
+
+        pooled = []
+        offset = 0
+        for count in counts:
+            segment = view_features[offset : offset + count].float().mean(dim=0, keepdim=True)
+            segment = segment / segment.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            pooled.append(segment)
+            offset += count
+        return self._torch.cat(pooled, dim=0).to(self._text_features.dtype)
+
     def classify(
         self,
         images: list[Image.Image],
@@ -812,10 +863,7 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
         with self._torch.inference_mode(), self._autocast_context():
             for start in range(0, len(images), batch_size):
                 chunk = images[start : start + batch_size]
-                batch = self._torch.stack([self._preprocess(image) for image in chunk]).to(self.device)
-                image_features = self._model.encode_image(batch)
-                image_features = image_features / image_features.norm(dim=-1, keepdim=True)
-                image_features = image_features.to(self._text_features.dtype)
+                image_features = self._encode_image_views(chunk)
                 global_similarities = image_features @ self._text_features.T
                 selected_similarities = global_similarities.index_select(1, selection_tensor)
                 for row_number in range(len(chunk)):
@@ -926,6 +974,7 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
             "resolved_revision": self._resolved_revision,
             "artifact_fingerprint_sha256": self._model_fingerprint,
             "precision": self._resolved_precision,
+            "tta_enabled": self._use_tta(),
             "text_feature_cache": {
                 "path": str(self._text_cache_path) if self._text_cache_path else None,
                 "hit": self._text_cache_hit,

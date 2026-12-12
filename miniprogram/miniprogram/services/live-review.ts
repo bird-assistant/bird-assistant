@@ -21,13 +21,14 @@ export class LiveReview {
     const current=new Map<number,Target>();
     for(const track of frame.tracks){
       if(track.appearance==='confirmed')current.set(track.id,this.targets.get(track.id)??{after:0,pending:false});
+      else if(track.appearance==='lost'){const prior=this.targets.get(track.id);if(prior)current.set(track.id,prior);}
     }
     this.targets=current;
     const now=Date.now();
     if(!this.job && now>=this.next){
       const eligible=frame.tracks.filter(track=>{
         const target=current.get(track.id);
-        return track.reviewReason && target && !target.candidates && now>=target.after;
+        return track.appearance==='confirmed' && track.reviewReason && target && !target.candidates && now>=target.after;
       });
       if(eligible.length){
         this.next=now+5000;
@@ -62,7 +63,11 @@ export class LiveReview {
   }
 
   pendingPhotoReview(){
-    const targets=Array.from(this.targets,entry=>({id:entry[0],target:entry[1]})).filter(entry=>!entry.target.candidates);
+    const targets:Array<{id:number;target:Target}>=[];
+    for(const {id,appearance} of this.frame?.tracks??[]){
+      const target=this.targets.get(id);
+      if(appearance==='confirmed' && target && !target.candidates)targets.push({id,target});
+    }
     if(!targets.length)return;
     return new Promise<Map<number,RecognitionCandidate[]>>(resolve=>{
       const finish=(found:Map<number,RecognitionCandidate[]>)=>{
@@ -111,7 +116,7 @@ export class LiveReview {
       const target=this.targets.get(track.id), candidates=target?.candidates;
       if(candidates){
         const top=candidates[0];
-        return {...track,state:'candidate',model:'懂鸟',scope:'',catalogVersion:'',candidates,label:`${top.name} · ${top.scoreText}`};
+        return {...track,state:'candidate',model:'懂鸟',scope:'',catalogVersion:'',candidates,label:track.appearance==='lost'?`${top.name}（预测）`:`${top.name} · ${top.scoreText}`};
       }
       if(target?.pending)return {...track,label:'懂鸟辨认中'};
       return track;

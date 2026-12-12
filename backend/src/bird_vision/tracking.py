@@ -262,14 +262,17 @@ class ByteTrackAdapter:
         max_missed_frames: int,
         high_confidence: float,
         low_confidence: float,
+        center_distance_threshold: float = 1.5,
         frame_rate: float = 30.0,
     ) -> None:
         BYTETracker = _load_bytetrack_backend()
         self.high_confidence = high_confidence
         self.low_confidence = low_confidence
         self.max_missed_frames = max_missed_frames
+        self.center_distance_threshold = center_distance_threshold
         self._tracks: dict[int, Track] = {}
         self._provisional_ids: set[int] = set()
+        self._id_aliases: dict[int, int] = {}
         self._id_counter = _load_bytetrack_id_counter()
         supports_frame_rate = "frame_rate" in inspect.signature(BYTETracker).parameters
         track_buffer = (
@@ -352,10 +355,39 @@ class ByteTrackAdapter:
         active_ids: set[int] = set()
         provisional_ids: set[int] = set()
         used_detection_indexes: set[int] = set()
-        for row, provisional in [(row, False) for row in rows] + [(row, True) for row in provisional_rows]:
+
+        def _update_existing_track(
+            track: Track,
+            box: Box,
+            score: float,
+            class_id: int,
+            class_name: str,
+        ) -> None:
+            previous_center = _center(track.box)
+            current_center = _center(box)
+            frame_gap = track.missed_frames + 1
+            dx = (current_center[0] - previous_center[0]) / frame_gap
+            dy = (current_center[1] - previous_center[1]) / frame_gap
+            if track.hits == 1:
+                track.velocity_x = dx
+                track.velocity_y = dy
+            else:
+                track.velocity_x = 0.65 * track.velocity_x + 0.35 * dx
+                track.velocity_y = 0.65 * track.velocity_y + 0.35 * dy
+            track.box = box
+            track.predicted_box = None
+            track.detection_score = score
+            track.last_seen_at = observed_at
+            track.detection_class_id = class_id
+            track.detection_class_name = class_name
+            track.hits += 1
+            track.missed_frames = 0
+
+        for row in rows:
             if len(row) < 5:
                 continue
-            track_id = int(round(float(row[4])))
+            raw_track_id = int(round(float(row[4])))
+            track_id = self._resolve_alias(raw_track_id)
             if track_id in active_ids:
                 continue
             box = Box(*(float(value) for value in row[:4]))
@@ -368,8 +400,6 @@ class ByteTrackAdapter:
                 int(round(float(row[6]))) if len(row) > 6 else None,
             )
             detection = detections[detection_index] if detection_index is not None else None
-            if provisional and (detection is None or detection.score < self.high_confidence):
-                continue
             if detection is None:
                 score = float(row[5]) if len(row) > 5 else self.high_confidence
                 class_id = int(round(float(row[6]))) if len(row) > 6 else 14
@@ -393,28 +423,98 @@ class ByteTrackAdapter:
                 )
                 self._tracks[track_id] = track
             else:
-                previous_center = _center(track.box)
-                current_center = _center(box)
-                frame_gap = track.missed_frames + 1
-                dx = (current_center[0] - previous_center[0]) / frame_gap
-                dy = (current_center[1] - previous_center[1]) / frame_gap
-                if track.hits == 1:
-                    track.velocity_x = dx
-                    track.velocity_y = dy
-                else:
-                    track.velocity_x = 0.65 * track.velocity_x + 0.35 * dx
-                    track.velocity_y = 0.65 * track.velocity_y + 0.35 * dy
-                track.box = box
-                track.predicted_box = None
-                track.detection_score = score
-                track.last_seen_at = observed_at
-                track.detection_class_id = class_id
-                track.detection_class_name = class_name
-                track.hits += 1
-                track.missed_frames = 0
+                _update_existing_track(track, box, score, class_id, class_name)
             active_ids.add(track_id)
-            if provisional:
-                provisional_ids.add(track_id)
+            visible.append(track)
+
+        # Sparse camera cadence can move a small bird past ByteTrack's IoU gate
+        # between frames, producing a provisional track while leaving the prior
+        # track missed. Re-associate close, size-compatible provisional matches.
+        pending_provisional: list[tuple[int, Box, float, int, str]] = []
+        for row in provisional_rows:
+            if len(row) < 5:
+                continue
+            raw_track_id = int(round(float(row[4])))
+            track_id = self._resolve_alias(raw_track_id)
+            if track_id in active_ids:
+                continue
+            box = Box(*(float(value) for value in row[:4]))
+            detection_index = self._match_detection(
+                box,
+                eligible,
+                used_detection_indexes,
+                int(round(float(row[6]))) if len(row) > 6 else None,
+            )
+            detection = detections[detection_index] if detection_index is not None else None
+            if detection is None or detection.score < self.high_confidence:
+                continue
+            used_detection_indexes.add(detection_index)
+            pending_provisional.append(
+                (raw_track_id, box, detection.score, detection.class_id, detection.class_name)
+            )
+
+        reassociated_provisional: set[int] = set()
+        if pending_provisional:
+            pairs: list[tuple[float, int, int]] = []
+            for track_id, track in self._tracks.items():
+                if track_id in active_ids or track_id in self._provisional_ids:
+                    continue
+                predicted = _shift(
+                    track.box,
+                    track.velocity_x * (track.missed_frames + 1),
+                    track.velocity_y * (track.missed_frames + 1),
+                )
+                predicted_center = _center(predicted)
+                scale = max(1.0, (predicted.width**2 + predicted.height**2) ** 0.5)
+                predicted_area = max(1.0, predicted.area)
+                for prov_index, (_, box, _, class_id, _) in enumerate(pending_provisional):
+                    if class_id != track.detection_class_id:
+                        continue
+                    area_ratio = box.area / predicted_area
+                    if area_ratio < 0.35 or area_ratio > 2.85:
+                        continue
+                    det_center = _center(box)
+                    distance = (
+                        (predicted_center[0] - det_center[0]) ** 2
+                        + (predicted_center[1] - det_center[1]) ** 2
+                    ) ** 0.5 / scale
+                    if distance <= self.center_distance_threshold:
+                        pairs.append((distance, track_id, prov_index))
+            pairs.sort(key=lambda item: (item[0], item[1], item[2]))
+            for _, track_id, prov_index in pairs:
+                if track_id in active_ids or prov_index in reassociated_provisional:
+                    continue
+                raw_track_id, box, score, class_id, class_name = pending_provisional[prov_index]
+                track = self._tracks[track_id]
+                _update_existing_track(track, box, score, class_id, class_name)
+                if raw_track_id != track_id:
+                    self._id_aliases[raw_track_id] = track_id
+                active_ids.add(track_id)
+                reassociated_provisional.add(prov_index)
+                visible.append(track)
+
+        for prov_index, (raw_track_id, box, score, class_id, class_name) in enumerate(pending_provisional):
+            if prov_index in reassociated_provisional:
+                continue
+            track_id = self._resolve_alias(raw_track_id)
+            if track_id in active_ids:
+                continue
+            track = self._tracks.get(track_id)
+            if track is None:
+                track = Track(
+                    track_id=track_id,
+                    box=box,
+                    detection_score=score,
+                    first_seen_at=observed_at,
+                    last_seen_at=observed_at,
+                    detection_class_id=class_id,
+                    detection_class_name=class_name,
+                )
+                self._tracks[track_id] = track
+            else:
+                _update_existing_track(track, box, score, class_id, class_name)
+            active_ids.add(track_id)
+            provisional_ids.add(track_id)
             visible.append(track)
 
         for track_id, track in self._tracks.items():
@@ -458,11 +558,21 @@ class ByteTrackAdapter:
         best_iou, _, _, best_index = max(candidates, default=(0.0, 0.0, 0, None))
         return best_index if best_iou > 0.0 else None
 
+    def _resolve_alias(self, raw_track_id: int) -> int:
+        mapped = self._id_aliases.get(raw_track_id)
+        if mapped is None:
+            return raw_track_id
+        if mapped in self._tracks:
+            return mapped
+        self._id_aliases.pop(raw_track_id, None)
+        return raw_track_id
+
     def clear(self) -> None:
         for track in self._tracks.values():
             track.release_best_crop()
         self._tracks.clear()
         self._provisional_ids.clear()
+        self._id_aliases.clear()
         reset = getattr(self._backend, "reset", None)
         if reset is not None:
             global _BYTETRACK_ID_HIGH_WATER
@@ -480,6 +590,13 @@ class ByteTrackAdapter:
         for track_id in expired:
             self._tracks[track_id].release_best_crop()
             del self._tracks[track_id]
+        if expired and self._id_aliases:
+            expired_set = set(expired)
+            self._id_aliases = {
+                raw_id: canonical_id
+                for raw_id, canonical_id in self._id_aliases.items()
+                if canonical_id not in expired_set
+            }
 
 
 def build_tracker(settings: Any) -> TrackManager:
@@ -505,6 +622,7 @@ def build_tracker(settings: Any) -> TrackManager:
             max_missed_frames=settings.track_max_missed_frames,
             high_confidence=settings.track_high_confidence,
             low_confidence=settings.track_low_confidence,
+            center_distance_threshold=getattr(settings, "track_center_distance_threshold", 1.5),
             frame_rate=getattr(settings, "max_frame_rate", 30.0),
         )
     raise ValueError(f"unsupported tracker backend: {backend}")

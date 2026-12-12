@@ -1,4 +1,4 @@
-import {encodeCameraFrame,cameraEncoding,EncodedCameraFrame} from './canvas-readback';
+import {encodeCameraFrame,cameraEncoding,EncodedCameraFrame,warmCameraEncoder} from './canvas-readback';
 import {BufferedFrame,CAPTURE_LIMITS,CaptureMode,CaptureWindow,frameQuality} from './capture-window';
 
 /** One native listener shared by sparse local replay and optional online detection. */
@@ -13,14 +13,15 @@ export class CameraBuffer {
   private lastArrival=0;
   private listening=false;private stoppingListener=false;private nextReadAt=0;private listenerEpoch=0;
   private pumpTimer?:ReturnType<typeof setTimeout>;private listenerDeadline?:ReturnType<typeof setTimeout>;
-  private stats={received:0,blocked:0,samples:0,native:0,fallback:0,nativeStarts:0,nativeStops:0,lateCallbacks:0,maxPrepareMs:0,maxEncodeMs:0,maxCallbackMs:0,maxGapMs:0};
+  private stats={received:0,blocked:0,samples:0,worker:0,native:0,fallback:0,nativeStarts:0,nativeStops:0,lateCallbacks:0,maxPrepareMs:0,maxEncodeMs:0,maxCallbackMs:0,maxGapMs:0};
   constructor(private camera:WechatMiniprogram.CameraContext,private canvas:WechatMiniprogram.Canvas,mode:CaptureMode,
     private update:(kind:'tick'|'burst'|'expired',frames:BufferedFrame[],remaining:number)=>void,
     private raw:(frame:WechatMiniprogram.OnCameraFrameCallbackResult)=>EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>|void,private failed:(message:string)=>void,private blocked:()=>boolean=()=>false,
-    private sampling:{paced?:boolean;online?:()=>boolean}={}){this.policy=new CaptureWindow(mode,Date.now());}
+    private sampling:{paced?:boolean;online?:()=>boolean;onlineDelay?:()=>number|null}={}){this.policy=new CaptureWindow(mode,Date.now());}
   start(){
     if(this.stopped||this.listener)return;
     try{
+      warmCameraEncoder();
       this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));
       this.listen();
       if(this.stopped)return;
@@ -49,7 +50,8 @@ export class CameraBuffer {
   private restListener(at:number){
     this.listening=false;this.stoppingListener=true;this.listenerEpoch++;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);
     const local=this.policy.bursting?200:this.policy.mode==='wait'?500:1000;
-    this.nextReadAt=at+(this.sampling.online?.()?Math.min(local,250):local);
+    const online=this.sampling.onlineDelay?.(),delay=this.sampling.online?.()?(online==null?250:Number.isFinite(online)?Math.max(250,online):Infinity):Infinity;
+    this.nextReadAt=at+Math.min(local,delay);
     let settled=false;const done=()=>{if(settled)return;settled=true;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);this.listenerDeadline=undefined;this.stoppingListener=false;if(!this.stopped)this.scheduleRead();};
     const failed=()=>{if(settled||this.stopped)return;settled=true;this.stoppingListener=false;this.listening=true;this.fail('片段取样暂不可用；原图快门和相册导入仍可使用。');};
     this.listenerDeadline=setTimeout(failed,4000);this.stats.nativeStops++;
@@ -72,7 +74,7 @@ export class CameraBuffer {
     if(!(width>1&&height>1)||width*height>2*1024*1024||frame.data.byteLength!==width*height*4)return;
     try{
       const quality=frameQuality(frame.data,width,height);if(quality.score<=0)return;
-      const accept=(value:EncodedCameraFrame|undefined)=>{if(this.stopped||!value)return;this.stats.samples++;if(value.native===true)this.stats.native++;if(value.native===false)this.stats.fallback++;this.stats.maxPrepareMs=Math.max(this.stats.maxPrepareMs,value.prepareMs||0);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,value.encodeMs||0);if(value.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...value,...quality});if(!shared&&(value.prepareMs??value.encodeMs??0)>100)this.slowUntil=Date.now()+2000;};
+      const accept=(value:EncodedCameraFrame|undefined)=>{if(this.stopped||!value)return;this.stats.samples++;if(value.encoder==='worker-jpeg')this.stats.worker++;else if(value.native===true)this.stats.native++;if(value.native===false)this.stats.fallback++;this.stats.maxPrepareMs=Math.max(this.stats.maxPrepareMs,value.prepareMs||0);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,value.encodeMs||0);if(value.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...value,...quality});if(!shared&&(value.prepareMs??value.encodeMs??0)>100)this.slowUntil=Date.now()+2000;};
       if(shared){if(shared instanceof Promise)void shared.then(value=>{if(value?.width===width&&value.height===height)accept(value);},()=>{});else if(shared.width===width&&shared.height===height)accept(shared);return;}
       const encoded=encodeCameraFrame(this.canvas,frame,.72,384,()=>!this.stopped);if(encoded instanceof Promise)void encoded.then(accept,()=>{if(!this.stopped)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else accept(encoded);
     }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}

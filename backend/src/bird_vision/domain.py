@@ -130,12 +130,14 @@ class Track:
     detection_class_id: int = 14
     detection_class_name: str = "bird"
     best_quality: float = 0.0
+    best_detection_score: float = 0.0
     last_classified_quality: float = 0.0
     last_classified_monotonic: float | None = None
     species_candidates: tuple[SpeciesCandidate, ...] = field(default_factory=tuple)
     species_model: str | None = None
     species_prediction: SpeciesPrediction | None = None
     species_history: list[SpeciesPrediction] = field(default_factory=list)
+    species_qualities: list[float] = field(default_factory=list)
     species_stability: Literal["stable", "held", "switch_pending"] = "stable"
     pending_species_id: str | None = None
     pending_species_hits: int = 0

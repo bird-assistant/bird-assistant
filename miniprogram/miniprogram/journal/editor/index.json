@@ -6,8 +6,8 @@
     "speech-note": "../../components/speech-note/index",
     "choice-sheet": "/components/choice-sheet/index",
     "date-calendar": "/components/date-calendar/index",
-    "color-picker": "/components/color-picker/index",
-    "journal-ink": "/components/journal-ink/index",
+    "color-picker": "/journal/color-picker/index",
+    "journal-ink": "/journal/journal-ink/index",
     "art-icon": "/components/art-icon/index",
     "journal-assistant": "../assistant/index",
     "journal-mixer": "../mixer/index"

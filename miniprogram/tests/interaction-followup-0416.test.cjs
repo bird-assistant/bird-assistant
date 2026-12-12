@@ -134,5 +134,5 @@ test('an older deployed vote service returning 405 keeps the existing ballot and
 });
 
 test('new native component styles avoid unsupported attribute and element selectors',()=>{
-  for(const name of ['field-map','choice-sheet','date-calendar','species-search','avatar-crop','chat-dictation']){const css=readFileSync('miniprogram/components/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
+  for(const name of ['field-map','choice-sheet','date-calendar','species-search','avatar-crop','chat-dictation']){const css=readFileSync('miniprogram/'+(['avatar-crop','chat-dictation'].includes(name)?'field':'components')+'/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
 });

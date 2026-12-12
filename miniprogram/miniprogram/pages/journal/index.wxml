@@ -7,7 +7,8 @@
     <view wx:for="{{paperBirds}}" wx:key="id" class="cloud-bird cloud-bird-{{item.id}}" style="{{item.style}}"/>
     <view class="cloud-whisper" style="opacity:{{paperFog > 0.5 ? paperFog * 2 - 1 : 0}}"><image src="/assets/sharing-whisper.png" mode="aspectFit" aria-label="让这一页，乘风去见鸟友"/></view>
   </view>
-  <view class="library-side {{paperFog >= 0.5 ? 'library-mist' : ''}}">
+  <view class="library-side">
+    <view aria-hidden="true" class="library-mist" style="opacity:{{paperFog || 0}}"/>
     <view style="opacity:{{paperFog < 0.5 ? 1 - paperFog * 2 : 0}}" class="library-heading {{paperFog >= 0.5 ? 'shelf-under-cloud' : ''}}">
       <view wx:if="{{undoJournalKey && !shareOpen && !libraryToolsOpen}}" class="shelf-undo" aria-live="polite">
   <text>手帐已删除</text><button catchtap="undoJournal" data-id="{{undoJournalKey}}">恢复</button>
@@ -18,7 +19,7 @@
         <image class="ui-glyph inline-symbol" src="/assets/icons/plus.png"/><text>新建</text>
       </button>
     </view>
-  <view class="library-shelf-links {{paperFog > 0 ? 'shelf-under-cloud' : ''}}"><button wx:if="{{resumeRow}}" class="library-resume" bindtap="resume" aria-label="继续编辑{{resumeRow.title}}"><image class="ui-glyph" src="/assets/icons/pen.png"/>继续编辑</button><text wx:else>我的创作</text><button class="sync-entry" bindtap="openJournalSync" hover-class="press-feedback">原稿同步 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button><button id="tour-journal-received" bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
+  <view class="library-shelf-links {{paperFog >= 0.5 ? 'shelf-under-cloud' : ''}}" style="opacity:{{paperFog < 0.5 ? 1 - paperFog * 2 : 0}}"><button wx:if="{{resumeRow}}" class="library-resume" bindtap="resume" aria-label="继续编辑{{resumeRow.title}}"><image class="ui-glyph" src="/assets/icons/pen.png"/>继续编辑</button><text wx:else>我的创作</text><button class="sync-entry" bindtap="openJournalSync" hover-class="press-feedback">原稿同步 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button><button id="tour-journal-received" bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
   <view wx:if="{{libraryFrom && libraryTo && libraryFrom > libraryTo}}" class="notice-error">开始日期不能晚于结束日期。</view>
   </view><view class="library-gallery {{paperArmedId || paperPhase ? 'gallery-gesture' : ''}} {{paperPhase === 'returning' ? 'gallery-returning' : ''}}"><view wx:if="{{libraryRows.length}}" class="deck-position {{paperDragDown ? 'deck-delete-position' : ''}}"><text wx:if="{{homeTiny && !paperArmedId && !paperPhase}}" class="short-journal-title" data-id="{{deckCurrent.id}}" bindlongpress="renameJournal">{{deckCurrent.title}}</text><text wx:else>{{paperDragDown ? (paperDragAction === 'delete' ? '松手，放入回收桶' : '向下送入回收桶') : ''}}</text></view>
   <view wx:if="{{paperArmedId || paperPhase === 'depart-share' || paperPhase === 'depart-delete'}}" class="paper-dismiss" catchtap="cancelPaper"/>

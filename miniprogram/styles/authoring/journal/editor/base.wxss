@@ -53,7 +53,8 @@
  .journal-studio:not(.library-tiny) .gallery-caption .deck-dots{margin:-6px auto -4px;z-index:6}
  .journal-studio:not(.library-tiny) .journal-deck-frame{margin-top:16px}
 }
-.journal-studio .library-side.library-mist{background:radial-gradient(ellipse at 50% 188%,#406653 0,#243f34 72%,#172e27 100%)}
+.journal-studio .library-side{position:relative}
+.journal-studio .library-mist{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,var(--ui-surface,#fff) 44%,transparent 94%),radial-gradient(ellipse at 50% 188%,#406653 0,#243f34 72%,#172e27 100%)}
 .journal-studio .deck-item.deck-orbit{animation:deck-orbit .34s linear both}
 .journal-studio .deck-orbit .deck-shade{animation:deck-light .34s ease-in-out both}
 @keyframes deck-light{0%{opacity:var(--from-shade)}}

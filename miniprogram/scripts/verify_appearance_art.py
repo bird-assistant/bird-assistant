@@ -12,14 +12,37 @@ from PIL import Image
 
 def repacked_pngs(root):
     """Keep the historical pixel audit immutable and verify the later IDAT-only packing."""
-    proof = json.loads(
-        (root / "docs/design/review-0.4.104/evidence/png-idat-proof.json").read_text()
-    )
+    proofs = [
+        json.loads((root / name).read_text())
+        for name in [
+            "docs/design/review-0.4.104/evidence/png-idat-proof.json",
+            "docs/design/review-0.4.109/png-idat-proof.json",
+        ]
+    ]
     rows = {}
-    for row in proof["rows"]:
-        name = "miniprogram/assets/" + row["path"]
-        assert name not in rows
-        rows[name] = row
+    for proof in proofs:
+        names = set()
+        for current in proof["rows"]:
+            name = "miniprogram/assets/" + current["path"]
+            assert name not in names
+            names.add(name)
+            previous = rows.get(name)
+            if previous:
+                assert current["originalSHA256"] == previous["repackedSHA256"], name
+                assert current["before"] == previous["after"], name
+                for key in [
+                    "decodedRGBA", "size", "uncompressedIDATSHA256",
+                    "nonIDATChunksSHA256",
+                ]:
+                    assert current[key] == previous[key], (name, key)
+                current = {
+                    **current,
+                    "originalSHA256": previous["originalSHA256"],
+                    "before": previous["before"],
+                }
+            rows[name] = current
+        assert len(names) == proof["files"]
+    for name, row in rows.items():
         path = root / name
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["repackedSHA256"], path
@@ -49,7 +72,6 @@ def repacked_pngs(root):
             path,
             "non-IDAT metadata changed",
         )
-    assert len(rows) == proof["files"]
     return rows
 
 
@@ -110,7 +132,7 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.104",
+                "version": "0.4.109",
                 "legacyAuditVersion": "0.4.87",
                 "repackedPNGs": len(repacked),
                 "existingPNGs": len(audit["files"]),

@@ -4,6 +4,7 @@
     "app-header": "/components/app-header/index",
     "art-icon": "/components/art-icon/index",
     "journal-page": "../page-view/index",
-    "journal-mixer": "../mixer/index"
+    "journal-mixer": "../mixer/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

@@ -9,7 +9,7 @@ import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {blankFieldNote,noteExcerpt,FieldNote,findFieldNotes,noteTags,readFieldNotes,saveFieldNote,trashFieldNote} from '../../services/field-notes';
 import {beijingDateTime} from '../../services/observation-context';
 import {isSampleObservation,localRepository} from '../../services/repository';
-import {workspaceLayout} from '../../services/workspace-layout';
+import {workspaceLayout} from '../services/workspace-layout';
 import {layout} from '../../services/layout';
 type Input=WechatMiniprogram.CustomEvent<{value:string}>;
 type Tap=WechatMiniprogram.TouchEvent;

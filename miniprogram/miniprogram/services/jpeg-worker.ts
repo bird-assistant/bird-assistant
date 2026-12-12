@@ -13,7 +13,7 @@ export function isIosCameraHost():boolean{
  try{const p=wx.getDeviceInfo?.()?.platform??wx.getSystemInfoSync?.()?.platform;return typeof p==='string'&&p.toLowerCase()==='ios';}catch{return false;}
 }
 function downscaleRgba(frame:WechatMiniprogram.OnCameraFrameCallbackResult,w:number,h:number):ArrayBuffer{
- if(w===frame.width&&h===frame.height)return frame.data;
+ if(w===frame.width&&h===frame.height)return frame.data.slice(0);
  const buf=new ArrayBuffer(w*h*4),dst=new Uint8Array(buf),src=new Uint8Array(frame.data);
  if(le&&!((src.byteOffset|dst.byteOffset|src.byteLength|dst.byteLength)&3)){
   const key=frame.width+'->'+w;let xm=xMaps.get(key);
@@ -31,6 +31,12 @@ function asArrayBuffer(v:unknown):ArrayBuffer|null{
  if(ArrayBuffer.isView(v))return v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength) as ArrayBuffer;
  return null;
 }
+function validJpeg(raw:unknown,w:number,h:number):ArrayBuffer{
+ const jpeg=asArrayBuffer(raw);if(!jpeg||!jpeg.byteLength)throw Error('worker-encode-failed');
+ const bytes=new Uint8Array(jpeg),sz=jpegDimensions(bytes,true);
+ if(sz.width!==w||sz.height!==h||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)throw Error('取景画面尺寸不一致');
+ return jpeg;
+}
 function postMsg(h:WorkerHandle,msg:object,tr?:ArrayBuffer[]){
  const post=h.postMessage as (m:object,t?:ArrayBuffer[])=>void;
  if(tr)try{post.call(h,msg,tr);return;}catch{}
@@ -45,15 +51,18 @@ function ensureWorker():WorkerHandle|null{
  let h:WorkerHandle;
  if(isIosCameraHost()){try{h=create(WORKER_PATH,{useExperimentalWorker:true});}catch{try{h=create(WORKER_PATH);}catch{disabled=true;return null;}}}
  else{try{h=create(WORKER_PATH);}catch{disabled=true;return null;}}
- if(!h||typeof h.postMessage!=='function'||typeof h.onMessage!=='function'){disabled=true;return null;}
- h.onMessage((raw:unknown)=>{
-  const m=raw as WorkerMsg|null;
-  if(!m||m.id!==pendingId||!pending)return;
-  const j=pending;pending=null;pendingId=0;clearTimeout(j.timer);
-  if(m.ok){errs=0;j.resolve(m);}else{errs++;j.reject(Error(m.error||'worker-encode-failed'));if(errs>=2)dropWorker(true);}
- });
- h.onProcessKilled?.(()=>{if(worker===h){worker=null;try{h.terminate();}catch{}rejectPending('worker-killed');}});
- h.onError?.(()=>{if(worker===h){errs++;dropWorker(errs>=2);}});
+ if(!h||typeof h.postMessage!=='function'||typeof h.onMessage!=='function'){try{h?.terminate?.();}catch{}disabled=true;return null;}
+ try{
+  h.onMessage((raw:unknown)=>{
+   if(worker!==h)return;
+   const m=raw as WorkerMsg|null;
+   if(!m||m.id!==pendingId||!pending)return;
+   const j=pending;pending=null;pendingId=0;clearTimeout(j.timer);
+   if(m.ok===true)j.resolve(m);else{errs++;j.reject(Error(m.error||'worker-encode-failed'));if(errs>=2)dropWorker(true);}
+  });
+  h.onProcessKilled?.(()=>{if(worker===h){worker=null;errs++;if(errs>=2)disabled=true;try{h.terminate();}catch{}rejectPending('worker-killed');}});
+  h.onError?.(()=>{if(worker===h){errs++;dropWorker(errs>=2);}});
+ }catch{disabled=true;try{h.terminate();}catch{}return null;}
  return worker=h;
 }
 export function warmJpegWorker(){ensureWorker();}
@@ -69,8 +78,8 @@ export function encodeFrameWithWorker(frame:WechatMiniprogram.OnCameraFrameCallb
   pendingId=id;
   pending={resolve:m=>{
    if(!current()){reject(Error('取景已停止'));return;}
-   const jpeg=asArrayBuffer(m.jpeg);if(!jpeg||!jpeg.byteLength){reject(Error('worker-encode-failed'));return;}
-   try{const sz=jpegDimensions(new Uint8Array(jpeg),true);if(sz.width!==w||sz.height!==h){reject(Error('取景画面尺寸不一致'));return;}resolve(jpeg);}catch(e){reject(e instanceof Error?e:Error('取景画面尺寸不一致'));}
+   try{const jpeg=validJpeg(m.jpeg,w,h);errs=0;resolve(jpeg);}
+   catch{reject(Error('worker-encode-failed'));if(++errs>=2)dropWorker(true);}
   },reject,timer};
   try{postMsg(handle,{type:'encode',id,rgba,width:w,height:h,quality},[rgba]);}
   catch{try{const cp=rgba.slice(0);postMsg(handle,{type:'encode',id,rgba:cp,width:w,height:h,quality},[cp]);}catch{errs++;dropWorker(errs>=2);}}
@@ -86,9 +95,9 @@ export function beginChunkedWorkerEncode(opts:{width:number;height:number;qualit
   pending={resolve:m=>{
    done=true;if(!current()){reject(Error('取景已停止'));return;}
    const encodeMs=encodeStarted?Math.max(0,Date.now()-encodeStarted):0;
-   if(m.skipped){resolve({skipped:true,width:opts.width,height:opts.height,encodeMs});return;}
-   const jpeg=asArrayBuffer(m.jpeg);if(!jpeg||!jpeg.byteLength){reject(Error('worker-encode-failed'));return;}
-   try{const sz=jpegDimensions(new Uint8Array(jpeg),true);if(sz.width!==opts.width||sz.height!==opts.height){reject(Error('取景画面尺寸不一致'));return;}resolve({image:jpeg,width:opts.width,height:opts.height,motionSig:Array.isArray(m.motionSig)?m.motionSig:undefined,encodeMs});}catch(e){reject(e instanceof Error?e:Error('取景画面尺寸不一致'));}
+   if(m.skipped){errs=0;resolve({skipped:true,width:opts.width,height:opts.height,encodeMs});return;}
+   try{const jpeg=validJpeg(m.jpeg,opts.width,opts.height);errs=0;resolve({image:jpeg,width:opts.width,height:opts.height,motionSig:Array.isArray(m.motionSig)?m.motionSig:undefined,encodeMs});}
+   catch{reject(Error('worker-encode-failed'));if(++errs>=2)dropWorker(true);}
   },reject:e=>{done=true;reject(e);},timer};
  });
  return {

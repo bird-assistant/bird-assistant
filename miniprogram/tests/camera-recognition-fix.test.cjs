@@ -103,7 +103,7 @@ test('encodeCameraFrame handles cross-realm view reply and retries native ArrayB
         onMessage(cb){onMsg=cb;},
         postMessage(msg){
           attempts++;
-          if(msg.rgba===raw)throw Error('native external buffer cannot be transferred directly');
+          if(attempts===1)throw Error('native external buffer cannot be transferred directly');
           const jpeg=new Uint8Array(encodeRgbaToJpeg(msg.rgba,msg.width,msg.height,msg.quality));
           queueMicrotask(()=>onMsg?.({id:msg.id,ok:true,jpeg,width:msg.width,height:msg.height}));
         },

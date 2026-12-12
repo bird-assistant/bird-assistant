@@ -4,6 +4,7 @@
     "journal-background": "/components/journal-background/index",
     "app-header": "/components/app-header/index",
     "choice-sheet": "/components/choice-sheet/index",
-    "date-calendar": "/components/date-calendar/index"
+    "date-calendar": "/components/date-calendar/index",
+    "art-icon": "/components/art-icon/index"
   }
 }

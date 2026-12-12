@@ -1,1 +1,9 @@
-{"navigationStyle":"custom","pageOrientation":"auto","usingComponents":{"app-header":"/components/app-header/index","art-icon":"/components/art-icon/index"}}
+{
+  "navigationStyle": "custom",
+  "pageOrientation": "auto",
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
+  }
+}

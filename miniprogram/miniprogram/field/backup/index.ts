@@ -5,7 +5,7 @@ import {readNoteFolders} from '../../services/note-folders';
 import {flushFloatingNote} from '../../services/floating-note';
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {readJournals} from '../../services/journal-model';
+import {readJournalShelf} from '../../services/journal-shelf';
 import {readSavedPlaces} from '../../services/saved-places';
 import {BackupInfo,exportLocalBackup,inspectLocalBackup,restoreLocalBackup} from '../../services/local-backup';
 import {beijingDateTime} from '../../services/observation-context';
@@ -15,9 +15,9 @@ Page({
   data:{...themeData(),listHeight:68,rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,noteCount:0,folderCount:0,includeNotes:true,selected:0,working:false,picking:false,sharing:false,status:'',error:'',
     readyPath:'',readySize:'',readyPhotos:0,importInfo:null as (BackupInfo&{date:string;size:string})|null},
   _visible:false,_disposed:false,_native:false,_generation:0,_importPath:'',
-  onLoad(){bindTheme(this,true);this.refresh();},onShow(){bindTheme(this,true);this._visible=true;},
+  onLoad(){bindTheme(this,true);},onReady(){if(!this._disposed)this.refresh();},onShow(){this._visible=true;},
   onHide(){this._visible=false;if(!this._native){this._generation++;if(this.data.working||this.data.picking||this.data.sharing)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停，现有资料仍保留。'});}},onUnload(){unbindTheme(this);this._disposed=true;this.cancel();},
-  refresh(){try{const journals=readJournals(),places=readSavedPlaces();this.setData({listHeight:Math.min(210,journals.length*68),rows:journals.map(j=>({id:j.id,title:j.title,chosen:true})),selected:journals.length,placeCount:places.length,noteCount:readFieldNotes().length,folderCount:readNoteFolders().length,error:''});}catch(e){this.setData({error:explain(e)});}},
+  refresh(){try{const journals=readJournalShelf(),places=readSavedPlaces();this.setData({listHeight:Math.min(210,journals.length*68),rows:journals.map(j=>({id:j.id,title:j.title,chosen:true})),selected:journals.length,placeCount:places.length,noteCount:readFieldNotes().length,folderCount:readNoteFolders().length,error:''});}catch(e){this.setData({error:explain(e)});}},
   choose(event:Tap){if(this.data.working)return;const rows=this.data.rows.map(r=>r.id===event.currentTarget.dataset.id?{...r,chosen:!r.chosen}:r);this.setData({rows,selected:rows.filter(r=>r.chosen).length});},
   all(){if(this.data.working)return;const chosen=this.data.selected!==this.data.rows.length;this.setData({rows:this.data.rows.map(r=>({...r,chosen})),selected:chosen?this.data.rows.length:0});},
   toggleNotes(){if(!this.data.working)this.setData({includeNotes:!this.data.includeNotes});},

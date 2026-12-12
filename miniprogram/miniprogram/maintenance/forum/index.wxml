@@ -1,7 +1,7 @@
-<page-meta page-style="{{uiPageStyle}}overflow:hidden;"/>
+<page-meta page-style="{{uiPageStyle}}overflow:hidden;{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <view class="media-repair {{uiThemeClass}}" style="{{uiThemeStyle}}">
  <app-header title="素材目录修复" back bindback="back"/>
- <scroll-view scroll-y enhanced bounces="{{false}}" class="media-repair-scroll" style="height:{{height}}px">
+ <scroll-view scroll-y="{{!uiOverlayOpen}}" enhanced bounces="{{false}}" class="media-repair-scroll" style="height:{{height}}px">
   <view class="media-repair-body">
    <view class="media-repair-hero"><image class="media-repair-leaves" src="/assets/decorations/branch.png" mode="aspectFit" aria-hidden="true"/><text class="media-repair-eyebrow">本机文件{{account ? ' · '+account : ''}}</text><text class="media-repair-title">让目录重新连上原件</text><text class="media-repair-copy">核对完整记录，再决定是否修复。</text></view>
    <view class="media-repair-promise"><art-icon kind="folder" size="25"/><view><text class="media-repair-strong">原件留在原处</text><text class="media-repair-small">只修复管理目录，草稿与帖子不变。</text></view></view>

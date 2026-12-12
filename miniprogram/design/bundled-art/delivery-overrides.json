@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "source": "delivery-companion-warbler.png.b64",
+      "path": "miniprogram/assets/companion/warbler.png",
+      "bytes": 4797,
+      "sha256": "3a7c239017f657666dcd19cc3f0219d5d39bf16b02de062788cd050423f6de48"
+    },
+    {
+      "source": "delivery-notes-tools.png.b64",
+      "path": "miniprogram/assets/companion/notes-tools.png",
+      "bytes": 8382,
+      "sha256": "8437d82e2fb0a80495f690dffaadf7ad351ac1f34a7942fbb5a983033629ec64"
+    },
+    {
+      "source": "delivery-field-tools.png.b64",
+      "path": "miniprogram/assets/companion/field-tools.png",
+      "bytes": 20189,
+      "sha256": "6af6e69f232e6a1d8fa65e2331a1d1a80dfdd86a2a773db2a65c981b22804bbd"
+    }
+  ]
+}

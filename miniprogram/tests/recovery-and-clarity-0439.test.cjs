@@ -22,7 +22,7 @@ test('close and member buttons have no ancestor that captures touchstart as a sh
 });
 
 test('choice/calendar close dispatches, page close handlers and group Members remain operable',()=>{
- environment();for(const component of ['choice-sheet','date-calendar','color-picker']){const {p}=host('components/'+component,true);p.data.open=true;p.close();assert.equal(p.events.at(-1)[0],'close');}
+ environment();for(const component of ['choice-sheet','date-calendar','color-picker']){const {p}=host((component==='color-picker'?'journal/':'components/')+component,true);p.data.open=true;p.close();assert.equal(p.events.at(-1)[0],'close');}
  const {p}=host('journal/editor');for(const [flag,method] of [['libraryToolsOpen','closeLibraryTools'],['calendarOpen','closeCalendar'],['shareOpen','closeShare'],['layersOpen','closeLayers'],['templateOpen','closeTemplates']]){p.data[flag]=true;p[method]();assert.equal(p.data[flag],false,method);}
  const social=host('field/social').p;social.data.settingsOpen=true;social.selectSettingsTab(tap('tab','members'));assert.equal(social.data.groupSettingsTab,'members');social.closeSettings();assert.equal(social.data.settingsOpen,false);
  const forum=host('pages/community').p;forum.data.journalPicker=true;forum.data.busy=true;const generation=forum._composeGeneration;forum.closeJournals();assert.equal(forum.data.journalPicker,false);assert.equal(forum.data.busy,false);assert.ok(forum._composeGeneration>generation);
@@ -69,7 +69,7 @@ test('null rejection from a user picker or live task shutdown is owned without a
 });
 
 test('reply draft media survives reload per owner and rejects oversized selections without overwriting',()=>{
- environment();const drafts=require('../.test-build/services/reply-drafts.js'),draft={post:'post',body:'',species:'',speciesName:'',parentId:'root',parentName:'Bird',reference:'retry',images:['/user/saved.jpg']};drafts.saveReplyDraft('me',draft);assert.deepEqual(drafts.readReplyDraft('me','post'),draft);assert.equal(drafts.readReplyDraft('other','post'),null);assert.throws(()=>drafts.saveReplyDraft('me',{...draft,images:['1','2','3','4']}),/3张/);assert.deepEqual(drafts.readReplyDraft('me','post').images,draft.images);
+ environment();const drafts=require('../.test-build/field/services/reply-drafts.js'),draft={post:'post',body:'',species:'',speciesName:'',parentId:'root',parentName:'Bird',reference:'retry',images:['/user/saved.jpg']};drafts.saveReplyDraft('me',draft);assert.deepEqual(drafts.readReplyDraft('me','post'),draft);assert.equal(drafts.readReplyDraft('other','post'),null);assert.throws(()=>drafts.saveReplyDraft('me',{...draft,images:['1','2','3','4']}),/3张/);assert.deepEqual(drafts.readReplyDraft('me','post').images,draft.images);
 });
 
 test('photo-only nested reply retries reuse uploaded media and keep the thread and draft after failure',async t=>{

@@ -4,12 +4,12 @@ type SheetPage={data:Record<string,unknown>;setData:(values:Record<string,unknow
 type Measured={height:number;dataset?:{sheetId?:string}};
 const schedules=new WeakMap<object,()=>void>();
 const cleanups=new WeakMap<object,()=>void>();
-export function sheetBodyHeight(content:number,header:number,viewport:number,top=0,fraction=.84,gap=56){
+export function sheetBodyHeight(content:number,header:number,viewport:number,top=0,fraction=.52,gap=56){
   const available=Math.max(40,Math.min(viewport*fraction,viewport-top-gap)-header);
   return Math.floor(Math.min(available,Math.max(64,Number.isFinite(content)?content:64)));
 }
 /** Keep the assistant usable above a keyboard in short windows, retaining status-bar clearance. */
-export function assistantSheetHeight(content:number,header:number,viewport:number,top=0,keyboard=false){return sheetBodyHeight(content,header,viewport,top,keyboard?.96:.84,keyboard?8:56);}
+export function assistantSheetHeight(content:number,header:number,viewport:number,top=0,keyboard=false){return sheetBodyHeight(content,header,viewport,top,keyboard?Math.min(.96,Math.max(.78,(header+52)/Math.max(1,viewport))):.52,keyboard?8:56);}
 export function fitAdaptiveSheets(page:object){schedules.get(page)?.();}
 export function stopAdaptiveSheets(page:object){cleanups.get(page)?.();cleanups.delete(page);schedules.delete(page);}
 export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>true,stableInputs:readonly string[]=[]){
@@ -35,7 +35,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
           const visibleHeight=viewport.keyboardChanged(keyboard,window);
-          const height=id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journalShare'?.94:id==='socialSettings'?(visibleHeight<420?.8:.62):.84,id==='journalShare'?16:56);
+          const height=id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,visibleHeight<420?.62:.52,12);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }
         const finish=()=>{if(again){again=false;schedule();}};

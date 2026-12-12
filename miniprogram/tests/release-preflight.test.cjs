@@ -11,7 +11,7 @@ function fixture(t){
   const put=(path,value)=>{mkdirSync(join(root,path,'..'),{recursive:true});writeFileSync(join(root,path),typeof value==='string'?value:JSON.stringify(value));};
   put('package.json',{version:'0.4.35'});put('package-lock.json',{version:'0.4.35',packages:{'':{version:'0.4.35'}}});
   put('miniprogram/services/build.ts',"export const APP_VERSION='0.4.35';");
-  put('miniprogram/services/cloud-vault-config.ts',"export const cloudVaultConfig={enabled:false,environment:''};");
+  put('miniprogram/field/services/cloud-vault-config.ts',"export const cloudVaultConfig={enabled:false,environment:''};");
   put('miniprogram/app.json',{pages:['pages/home/index'],subpackages:[{root:'field',pages:['social/index']}]});
   put('miniprogram/field/photo.jpg','abc');
   put('project.config.json',{appid:'wx0123456789abcdef',miniprogramRoot:'miniprogram/',compileType:'miniprogram',setting:{urlCheck:true,minified:true},privateToken:'never-print-this'});
@@ -22,7 +22,7 @@ test('release preflight reads without changing private AppID/settings and separa
   const {inspectProject,formatReport}=await moduleUnderTest,{root}=fixture(t);
   const before=readFileSync(join(root,'project.config.json'),'utf8'),report=inspectProject(root),output=JSON.stringify(report)+formatReport(report);
   assert.equal(report.sourceStatus,'passed');assert.equal(report.local.identity,'configured');assert.equal(report.routes,2);
-  assert.equal(report.inventory.packages.find(p=>p.name==='field').sourceBytes,3);
+  assert.equal(report.inventory.packages.find(p=>p.name==='field').sourceBytes,3+readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.ts')).length);
   assert.match(report.inventory.measurement,/not upload size/);assert.equal(report.nativeAcceptance,'pending');
   assert.ok(report.nativeGates.some(item=>item.includes('half/half')));
   assert.doesNotMatch(output,/wx0123456789abcdef|never-print-this|privateToken/);
@@ -31,7 +31,8 @@ test('release preflight reads without changing private AppID/settings and separa
 test('size warnings count the main package and each subpackage separately',async t=>{
   const {inspectProject}=await moduleUnderTest,{root,put}=fixture(t);
   const largeAsset='x'.repeat(2*1024*1024);
-  put('miniprogram/field/photo.jpg',largeAsset);
+  const configBytes=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.ts')).length;
+  put('miniprogram/field/photo.jpg',largeAsset.slice(configBytes));
   assert.ok(!inspectProject(root).warnings.some(item=>item.includes('2048 KiB')));
   put('miniprogram/assets/photo.jpg',largeAsset);
   assert.ok(inspectProject(root).warnings.some(item=>item.startsWith('Main package')));

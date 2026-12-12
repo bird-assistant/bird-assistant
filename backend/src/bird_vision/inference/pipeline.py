@@ -153,11 +153,7 @@ class VisionPipeline:
 
         missing_small: list[tuple[Track, Box]] = []
         for track_id, track in existing_tracks.items():
-            if (
-                track_id in provisional_ids
-                or track.box.short_side >= 96.0
-                or track.missed_frames > 1
-            ):
+            if track_id in provisional_ids or track.box.short_side >= 96.0 or track.missed_frames > 1:
                 continue
             step = track.missed_frames + 1
             predicted = Box(
@@ -424,11 +420,7 @@ class VisionPipeline:
         # Consistent multi-frame consensus stabilizes borderline low-resolution crops
         # when >=3 observations agree on the exact same top-1 species.
         consistent_top1 = top1_counts.get(top_species_id, 0) if top_species_id is not None else 0
-        agg_margin = (
-            all_ranked[0][0] - all_ranked[1][0]
-            if len(all_ranked) >= 2
-            else latest.margin
-        )
+        agg_margin = all_ranked[0][0] - all_ranked[1][0] if len(all_ranked) >= 2 else latest.margin
         relaxed_margin = 0.5 * self.settings.species_min_margin
         consensus_promoted = bool(
             not aggregate_gates

@@ -1,0 +1,48 @@
+{
+  "version": "0.4.110",
+  "localBeforeRestart": {
+    "targeted": 21,
+    "privateTests": 2106,
+    "teamTests": 2109,
+    "wccWcsc": {
+      "private": [
+        82,
+        95
+      ],
+      "team": [
+        74,
+        87
+      ]
+    }
+  },
+  "initialPreserved109Baseline": {
+    "assertions": 19,
+    "fail": 15,
+    "pass": 4,
+    "final21CaseLog": "Not recovered; not claimed"
+  },
+  "windows": {
+    "staleBefore": 44,
+    "staleAfter": 0,
+    "trueCssEditsRejected": true,
+    "noCheckWrites": true,
+    "realGitAutocrlfClone": true
+  },
+  "nativeAcquisitionRequestedHz": {
+    "quick": 1,
+    "wait": 2,
+    "burst": 5,
+    "online": 4
+  },
+  "runtimeByteDelta": 3099,
+  "rawMainBytes": {
+    "private": 2085798,
+    "team": 2096463,
+    "limit": 2097152,
+    "compiledUpload": "OPEN"
+  },
+  "ci": "Exact delivered snapshot Linux/Windows/pressure results in publication receipt",
+  "gemini": "Patch not supplied or merged",
+  "nativeFPS": "OPEN; callback counts/sample gaps are not preview FPS",
+  "nextUnusedId": "R1129"
+}

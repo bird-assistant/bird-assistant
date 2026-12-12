@@ -1,4 +1,4 @@
-import {cloudVaultConfig} from '../../services/cloud-vault-config';
+import {cloudVaultConfig} from './cloud-vault-config';
 import {nativeDeadline} from '../../services/native-deadline';
 import {readSavedPlaces,SavedPlace,validSavedPlaces} from '../../services/saved-places';
 import {uid} from '../../services/journal-model';

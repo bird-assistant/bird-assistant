@@ -11,7 +11,7 @@ import {easeSpeciesScroll,speciesScrollTarget} from '../services/species-motion'
 import {choosePhoto,persistImage} from '../../services/media';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {previewMedia} from '../../services/native-ui';
-import {displayedDistance} from '../../services/map-ordering';
+import {displayedDistance} from '../services/map-ordering';
 import {acceptPickedMedia} from '../../services/media-import';
 import {readPublishedPhoto,savePublishedPhoto} from '../../services/publication-photo';
 import {PostImage,postGallery,checkPostImages} from '../../services/post-media';
@@ -23,8 +23,8 @@ import {navigate,scrollPage} from '../../services/navigation';
 import {api,community,Draft,getDraft,hub,imageUrl,key,openMap,Point,privatePhoto,sessionRevision,sessionState,setCompose,setDraft,takeCompose,uploadPhoto} from '../../services/community';
 
 import {forumPost} from '../../services/forum';
-import {replyWindow,REPLY_ROOT_BATCH,REPLY_CHILD_BATCH} from '../../services/reply-window';
-import {readReplyDraft,saveReplyDraft,ReplyDraft} from '../../services/reply-drafts';
+import {replyWindow,REPLY_ROOT_BATCH,REPLY_CHILD_BATCH} from '../services/reply-window';
+import {readReplyDraft,saveReplyDraft,ReplyDraft} from '../services/reply-drafts';
 import {AtlasBird,atlasView,orderName,familyName} from '../services/recorded-atlas';
 import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../services/guide-shelf';
 import {compareBirds} from '../../services/field-guide';

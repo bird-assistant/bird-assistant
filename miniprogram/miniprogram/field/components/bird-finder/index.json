@@ -6,6 +6,7 @@
     "art-icon": "/components/art-icon/index",
     "finder-insight": "/field/components/finder-insight/index",
     "date-calendar": "/components/date-calendar/index",
-    "time-sheet": "/components/time-sheet/index"
+    "time-sheet": "/components/time-sheet/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

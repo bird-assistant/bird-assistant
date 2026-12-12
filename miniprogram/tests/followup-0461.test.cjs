@@ -8,13 +8,13 @@ test('note excerpts preserve paragraph boundaries and bound the list payload wit
  assert.equal(noteExcerpt('鸟'.repeat(5000)).length,111);assert.ok(noteExcerpt('鸟'.repeat(5000)).endsWith('…'));
 });
 test('10000 mixed replies start at ten roots with every branch collapsed and bounded expansion',()=>{
- const {replyWindow}=require('../.test-build/services/reply-window.js');
+ const {replyWindow}=require('../.test-build/field/services/reply-window.js');
  const rows=Array.from({length:10000},(_,i)=>({id:'r'+i,parentId:i%10?'r'+(i-i%10):'',body:'Reply '+i}));
  const first=replyWindow(rows);assert.equal(first.total,1000);assert.equal(first.remaining,990);assert.equal(first.threads.length,10);assert.ok(first.threads.every(t=>t.children.length===0&&t.childCount===9));
  const root=first.threads[0].id,expanded=replyWindow(rows,10,{[root]:6});assert.equal(expanded.threads[0].children.length,6);assert.equal(expanded.threads[0].hiddenCount,3);assert.equal(expanded.threads[1].children.length,0);assert.equal(replyWindow(rows,20).threads.length,20);
 });
 test('5000-deep legacy chains and cycles retain reply context without recursive rendering',()=>{
- const {replyWindow}=require('../.test-build/services/reply-window.js'),{forumThreads}=require('../.test-build/services/forum.js');
+ const {replyWindow}=require('../.test-build/field/services/reply-window.js'),{forumThreads}=require('../.test-build/services/forum.js');
  const rows=Array.from({length:5000},(_,i)=>({id:String(i),parentId:i?String(i-1):'',publicName:'Bird '+i}));const first=replyWindow(rows);assert.equal(first.threads[0].childCount,4999);assert.equal(first.threads[0].children.length,0);
  const expanded=replyWindow(rows,10,{'0':12});assert.equal(expanded.threads[0].children.length,12);assert.equal(expanded.threads[0].children[11].parentId,'11');assert.equal(expanded.threads[0].children[11].indent,2);
  const cycle=forumThreads([{id:'b',parentId:'a'},{id:'a',parentId:'b'},{id:'c',parentId:'b'}]);assert.equal(new Set(cycle.flatMap(t=>[t.root.id,...t.children.map(c=>c.id)])).size,3);
@@ -29,7 +29,7 @@ test('compact notes reach the safe bottom while the expanded editor still respec
  const compact=placeNote(view,false,300,10000),expanded=noteBounds(view,true);assert.equal(compact.y+compact.height,808);assert.ok(expanded.maxY+expanded.height<=708);assert.ok(compact.y>noteBounds({...view,compactBottom:120},false).maxY);
 });
 test('selected district and park names survive while broad coordinates never invent them',()=>{
- const {chosenPlace,departureRegionLabel}=require('../.test-build/services/region-label.js'),point={latitude:40,longitude:116.3};
+ const {chosenPlace,departureRegionLabel}=require('../.test-build/travel/services/region-label.js'),point={latitude:40,longitude:116.3};
  const selected=chosenPlace({address:'北京市海淀区新建宫门路',name:'颐和园'});assert.equal(selected,'北京市海淀区新建宫门路 · 颐和园');assert.equal(departureRegionLabel(point,selected),selected);assert.match(departureRegionLabel(point,'我的位置附近'),/区县待确认/);assert.doesNotMatch(departureRegionLabel(point,'我的位置附近'),/海淀|颐和园/);
 });
 test('rapid library selections settle on the newest indicator and covers stay inside the bundled catalogue',t=>{

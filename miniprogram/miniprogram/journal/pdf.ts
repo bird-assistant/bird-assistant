@@ -1,7 +1,7 @@
 import {confirmStaticMedia,hasJournalClips} from '../services/journal-static';
 import {journalExportStamp,journalExportName} from '../services/journal-export-name';
-import {readBinaryFile} from '../services/binary-file';
-import {jpegDimensions} from '../services/canvas-jpeg';
+import {readBinaryFile} from './services/binary-file';
+import {jpegDimensions} from './services/canvas-jpeg';
 import {reclaimJournalOutputs,retainJournalOutput,releaseJournalOutput,isJournalQuotaError} from '../services/journal-output-storage';
 import {JournalDocument,journalContent} from '../services/journal-model';
 import {journalPages,journalPageDocument} from '../services/journal-book';
@@ -9,7 +9,7 @@ import {journalPages,journalPageDocument} from '../services/journal-book';
 type Capture={path:string;release:()=>void};
 type Work={current?:()=>boolean;progress?:(current:number,total:number)=>void};
 const active=(work:Work)=>{if(work.current&&!work.current())throw new Error('整本导出已暂停，手帐原件仍保留。');};
-export {jpegDimensions} from '../services/canvas-jpeg';
+export {jpegDimensions} from './services/canvas-jpeg';
 /** A page is captured, appended and released before decoding the next one. */
 export async function exportJournalPdf(source:JournalDocument,capture:(page:JournalDocument)=>Promise<Capture>,work:Work={},retry=true):Promise<string>{
   active(work);if(retry&&hasJournalClips(source)&&!await confirmStaticMedia(source))throw Error('已取消静态导出，手帐与素材仍保留。');active(work);reclaimJournalOutputs();const document=journalContent(source),pages=journalPages(document),fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';

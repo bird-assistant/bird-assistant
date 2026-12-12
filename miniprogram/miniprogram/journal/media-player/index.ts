@@ -1,3 +1,4 @@
+import {modalLayer} from '../../services/modal-layer';
 import {journalPanelLayout} from '../services/panel-layout';
 import {bookAudioGroup} from '../services/book-audio';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
@@ -11,8 +12,8 @@ function state(owner:object){let value=players.get(owner);if(!value){value={audi
 Component({
  properties:{clip:{type:Object,value:null},returnLabel:{type:String,value:'返回手帐'},group:{type:String,value:''},trackKey:{type:String,value:''}},
  data:{...themeData(),ready:false,playing:false,hasPlayed:false,videoSession:0,error:'',position:'0:00',duration:'0:00',range:'',percent:0,panelHeight:540,bodyHeight:440,compact:false,top:88},
- observers:{clip(){this.reset();}},
- lifetimes:{attached(){const s=state(this);s.active=true;s.disposed=false;bindTheme(this);this.reset();},detached(){const s=state(this);s.active=false;s.disposed=true;this.stop();unbindTheme(this);}},
+ observers:{clip(){modalLayer(this,!!this.data.clip);this.reset();}},
+ lifetimes:{attached(){const s=state(this);s.active=true;s.disposed=false;bindTheme(this);modalLayer(this,!!this.data.clip);this.reset();},detached(){modalLayer(this,false);const s=state(this);s.active=false;s.disposed=true;this.stop();unbindTheme(this);}},
  pageLifetimes:{hide(){state(this).active=false;this.stop();},show(){const s=state(this);if(!s.disposed)s.active=true;},resize(){this.fit();}},
  methods:{
   fit(){this.setData(journalPanelLayout(600,102,78));},

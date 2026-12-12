@@ -4,10 +4,11 @@ import {encodeFrameWithWorker,terminateJpegWorker,warmJpegWorker} from './jpeg-w
 export interface EncodedCameraFrame {image:ArrayBuffer;width:number;height:number;prepareMs?:number;encodeMs?:number;native?:boolean;encoder?:string;}
 export type CameraEncoding=EncodedCameraFrame|Promise<EncodedCameraFrame>;
 const encoding=new WeakSet<object>(),le=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+let encoderEpoch=0;
 const scratch=new WeakMap<object,{ctx:WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D;w:number;h:number;img:WechatMiniprogram.ImageData;xm?:Int32Array;sw?:number}>();
 export const cameraEncoding=(canvas:object)=>encoding.has(canvas);
 export const warmCameraEncoder=()=>warmJpegWorker();
-export const releaseCameraEncoder=()=>terminateJpegWorker();
+export const releaseCameraEncoder=()=>{encoderEpoch++;terminateJpegWorker();};
 export function readbackContext(canvas:WechatMiniprogram.Canvas){try{return (canvas.getContext as (k:'2d',o?:{willReadFrequently:boolean})=>WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D).call(canvas,'2d',{willReadFrequently:true});}catch{return canvas.getContext('2d');}}
 function discard(path:string){if(path)try{const fs=wx.getFileSystemManager();if(typeof fs.unlink==='function')nativeEffect(fail=>fs.unlink({filePath:path,success:()=>{},fail}),'camera-cleanup');else fs.unlinkSync(path);}catch{}}
 async function nativeFrame(canvas:WechatMiniprogram.Canvas,width:number,height:number,quality:number,current:()=>boolean){
@@ -42,17 +43,18 @@ export function encodeCameraFrame(canvas:WechatMiniprogram.Canvas,frame:WechatMi
  if(encoding.has(canvas)||!current())return;encoding.add(canvas);const started=Date.now();
  try{
   const scale=maxSide?Math.min(1,maxSide/Math.max(frame.width,frame.height)):1,width=Math.max(1,Math.round(frame.width*scale)),height=Math.max(1,Math.round(frame.height*scale));
-  const workerTask=encodeFrameWithWorker(frame,width,height,quality,current);
+  const epoch=encoderEpoch,valid=()=>epoch===encoderEpoch&&current();
+  const workerTask=encodeFrameWithWorker(frame,width,height,quality,valid);
   if(workerTask){
    const prepareMs=Math.max(0,Date.now()-started);
-   return workerTask.then(image=>{encoding.delete(canvas);return {image,width,height,prepareMs,encodeMs:Math.max(0,Date.now()-started),native:true,encoder:'worker-jpeg'};},err=>{
-    if(!current()||frame.data.byteLength<frame.width*frame.height*4){encoding.delete(canvas);throw err;}
+   return workerTask.then(image=>{encoding.delete(canvas);if(!valid())throw Error('取景已停止');return {image,width,height,prepareMs,encodeMs:Math.max(0,Date.now()-started),native:true,encoder:'worker-jpeg'};},err=>{
+    if(!valid()||frame.data.byteLength<frame.width*frame.height*4){encoding.delete(canvas);throw err;}
     try{
-     const fallback=encodeWithCanvas(canvas,frame,width,height,quality,Date.now(),current);
+     const fallback=encodeWithCanvas(canvas,frame,width,height,quality,Date.now(),valid);
      return fallback instanceof Promise?fallback:Promise.resolve(fallback);
     }catch(fallbackErr){encoding.delete(canvas);throw fallbackErr;}
    });
   }
-  return encodeWithCanvas(canvas,frame,width,height,quality,started,current);
+  return encodeWithCanvas(canvas,frame,width,height,quality,started,valid);
  }catch(error){encoding.delete(canvas);throw error;}
 }

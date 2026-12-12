@@ -4,8 +4,6 @@
 /project.private.config.json
 /miniprogram/miniprogram_npm/
 /miniprogram/**/*.js
-!/miniprogram/workers/
-!/miniprogram/workers/**/*.js
 /miniprogram/**/*.js.map
 /.test-build/
 /.DS_Store
@@ -45,3 +43,7 @@
 
 miniprogram/calendar-art/assets/*.jpg
 .test-output/
+
+# Shipped camera worker, not generated TypeScript output.
+!/miniprogram/workers/
+!/miniprogram/workers/*.js

@@ -30,10 +30,10 @@ test('long waiting sessions and repeated triggers stay within the encoded-memory
 test('uniform dark frames are rejected by the texture heuristic; it is not a bird confidence score',()=>{
  assert.equal(frameQuality(new ArrayBuffer(16*16*4),16,16).score,0);assert.equal(frameQuality(new ArrayBuffer(4),16,16).score,0);
 });
-test('native replay owns one listener, duty-cycles between samples and performs no persistence or upload by itself',t=>{
- t.mock.timers.enable({apis:['setInterval','setTimeout']});let now=1000;t.mock.method(Date,'now',()=>now);const env=cameraEnvironment(),updates=[],engine=new CameraBuffer(env.camera,env.canvas,'wait',(...args)=>updates.push(args),()=>{},assert.fail);engine.start();
- for(let i=0;i<40;i++){env.send();now+=25;}assert.ok(engine.policy.bytes>0);assert.ok(engine.policy.bytes<=200);assert.deepEqual(env.counts(),{started:1,stopped:1,writes:0});
- engine.trigger();now+=5000;t.mock.timers.tick(250);assert.ok(updates.some(([kind])=>kind==='burst'));engine.stop();assert.equal(engine.policy.bytes,0);const count=updates.length;env.send();t.mock.timers.tick(1000);assert.equal(updates.length,count);assert.equal(env.counts().stopped,env.counts().started);
+test('native replay owns one listener, gates samples and performs no persistence or upload by itself',t=>{
+ t.mock.timers.enable({apis:['setInterval']});let now=1000;t.mock.method(Date,'now',()=>now);const env=cameraEnvironment(),updates=[],engine=new CameraBuffer(env.camera,env.canvas,'wait',(...args)=>updates.push(args),()=>{},assert.fail);engine.start();
+ for(let i=0;i<40;i++){env.send();now+=25;}assert.ok(engine.policy.bytes>0);assert.ok(engine.policy.bytes<=200);assert.deepEqual(env.counts(),{started:1,stopped:0,writes:0});
+ engine.trigger();now+=5000;t.mock.timers.tick(250);assert.ok(updates.some(([kind])=>kind==='burst'));engine.stop();assert.equal(engine.policy.bytes,0);const count=updates.length;env.send();t.mock.timers.tick(1000);assert.equal(updates.length,count);assert.equal(env.counts().stopped,1);
 });
 test('manual photo work blocks both local encoding and live forwarding until native capture completes',t=>{
  t.mock.timers.enable({apis:['setInterval']});const env=cameraEnvironment();let blocked=true,forwarded=0;const e=new CameraBuffer(env.camera,env.canvas,'wait',()=>{},()=>forwarded++,assert.fail,()=>blocked);e.start();env.send();assert.equal(forwarded,0);assert.equal(e.policy.bytes,0);blocked=false;env.send();assert.equal(forwarded,1);assert.ok(e.policy.bytes>0);e.stop();

@@ -1,0 +1,3 @@
+:host{display:block;position:absolute;inset:0;pointer-events:none}
+.rail{position:absolute;top:var(--rail-y,4px);bottom:var(--rail-y,4px);border-radius:10px;background:var(--rail-bg,var(--ui-surface,#fff));box-shadow:0 2px 6px #24412f0b;transition:left .18s cubic-bezier(.2,.8,.2,1),width .18s cubic-bezier(.2,.9,.25,1.12)}
+@media(prefers-reduced-motion:reduce){.rail{transition:none}}

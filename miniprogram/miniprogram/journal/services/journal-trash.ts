@@ -43,7 +43,7 @@ export function applyJournalTrash(token:TrashAction){
  if(token.operation==='recycle'){
   const actual=readJournals().find(d=>d.id===token.id);if(!actual||same(actual)!==value.signature)throw Error('原稿在确认后已变化，请重新核对。');
   // Save the entire original/history first. A failed removal leaves two copies, never zero.
-  write([value.entry,...state.items],state.revision+1);deleteJournalState(actual.id);return {id:actual.id,copied:false};
+  write([value.entry,...state.items],state.revision+1);deleteJournalState(actual.id);return {id:actual.id,copied:false,trashId:value.entry.id};
  }
  const entry=state.items.find(e=>e.id===token.id);if(!entry||same(entry.document)!==value.signature)throw Error('回收站原稿已变化，请重新核对。');
  const remaining=state.items.filter(e=>e.id!==entry.id);

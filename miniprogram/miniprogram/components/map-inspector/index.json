@@ -3,6 +3,7 @@
   "usingComponents": {
     "guide-card": "/components/guide-card/index",
     "photo-card": "/components/photo-card/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

@@ -191,3 +191,28 @@ button{min-height:44px!important;min-width:44px!important}
 
 /* 0.4.106: coherent action roles and content spacing. */
 .social .group-page-heading>button,.group-invite-grid>button{gap:7px}.social-thread .chat-inline-tools>.tool-toggle{background:var(--ui-soft,#edf3e9);border:1px solid var(--ui-line,#d8e3d2);border-radius:12px}.social-thread .chat-inline-tools>.ui-close{background:var(--ui-danger-strong,#a94e45);border-color:transparent}.send-art{display:block;width:20px;height:20px;flex:none;filter:brightness(0) invert(1)}.ui-dark .send-art{filter:brightness(0)}.message-menu-actions>button{min-height:44px;gap:6px}.social .group-create{padding:14px;gap:10px;margin-bottom:20px}.social .group-create>button{min-width:64px;white-space:nowrap}.social .group-invite-grid>button{white-space:normal;overflow-wrap:anywhere}
+.social-inbox .inbox-tabs{padding:0;gap:0}
+.social-inbox .inbox-tabs>button{display:flex;align-items:center;justify-content:center;font-size:13px}
+.social-inbox .inbox-tab-indicator{top:4px;bottom:4px;transition:left .18s cubic-bezier(.2,.8,.2,1),width .18s cubic-bezier(.2,.9,.25,1.12)}
+.inbox-tabs .tab-label{position:relative;line-height:20px}
+.inbox-tabs .inbox-tab-dot{position:absolute;right:-10px;top:0;margin:0;box-sizing:border-box;width:8px;height:8px}
+.social .direct-filters.glide-track{width:156px;flex:none;--rail-y:9px;--rail-bg:var(--ui-soft,#e1eee4)}
+.social .direct-filters.glide-track>button{width:0;min-height:44px;padding:0 2px;font-size:11px}
+.social .inbox-section-switch.glide-track{margin:0 12px}
+.social .glide-track>button{font-weight:400}
+.social .glide-track>button.filter-on,.social .glide-track>button.section-on,.social .glide-track>button.settings-tab-on,.social .glide-track>button.social-tab-on{font-weight:600}
+.social.social-thread .message-line>.message-stack{max-width:calc(100% - 94px)}
+.social.social-thread .message-line>.message-stack>.bubble{display:flex;flex-direction:column;justify-content:center;min-height:40px;line-height:22px;padding:9px 12px;box-sizing:border-box;white-space:normal}
+.social-thread .message-stack .message-body{display:block;font-size:14px;line-height:22px}
+.social-thread .message-stack>.message-actions-handle{top:-2px;right:-46px;left:auto;opacity:.65}
+.social-thread .message-own .message-stack>.message-actions-handle{left:-46px;right:auto}
+.social-thread .message-stack .message-share-card{margin:0;padding:0;text-align:left;white-space:normal;box-shadow:none}
+.social-thread .message-stack .message-share-card.rich-card{width:218px;max-width:100%;gap:10px}
+.social-thread .message-stack .rich-card>.forward-square{width:54px;height:60px}
+.social-thread .message-share-card .forward-type{display:flex;align-items:center;gap:5px;font-size:11px;line-height:17px;font-weight:400;margin:0 0 4px;color:inherit;opacity:.84}
+.social-thread .message-share-card .forward-title{font-size:14px;line-height:21px;margin:0;color:inherit;font-weight:600}
+.social-thread .message-share-card .forward-detail{display:block;font-size:11px;line-height:17px;margin-top:2px;color:inherit;opacity:.82}
+.social-thread .message-share-card.legacy-forward{min-width:132px;background:transparent;border:0;color:inherit}
+.social-thread .message-scroll-window.away-from-latest{padding-bottom:50px;box-sizing:border-box}
+.social-thread .message-scroll-area .latest-messages{min-height:40px}
+@media(prefers-reduced-motion:reduce){.social-inbox .inbox-tab-indicator{transition:none}}

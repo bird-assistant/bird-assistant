@@ -1,3 +1,4 @@
+import {modalLayer} from '../../services/modal-layer';
 import {journalPanelLayout} from '../services/panel-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalDocument,journalContent} from '../../services/journal-model';
@@ -17,7 +18,8 @@ const rows=(jobs:MovieJob[])=>jobs.map(j=>({...j,label:labels[j.state],recover:!
 Component({
  properties:{book:{type:Object,value:null}},
  data:{...themeData(),opened:false,preparing:false,loading:false,busy:false,saving:false,enabled:false,origin:'',notice:'',error:'',jobs:[] as ReturnType<typeof rows>,selected:'',preview:'',progress:0,status:'',seconds:0,pages:0,top:80,panelHeight:560,bodyHeight:450,compact:false},
- lifetimes:{attached(){bindTheme(this);const r:Runtime={working:false,active:true,generation:0,revision:sessionRevision(),origin:businessOrigin(),timer:null,path:'',job:null,stop:()=>{try{this.selectComponent?.('#movie-preview');wx.createVideoContext('movie-preview',this).pause();}catch{}}};runtimes.set(this,r);},detached(){this.suspend();runtimes.delete(this);unbindTheme(this);}},
+ observers:{opened(value:boolean){modalLayer(this,value);}},
+ lifetimes:{attached(){bindTheme(this);const r:Runtime={working:false,active:true,generation:0,revision:sessionRevision(),origin:businessOrigin(),timer:null,path:'',job:null,stop:()=>{try{this.selectComponent?.('#movie-preview');wx.createVideoContext('movie-preview',this).pause();}catch{}}};runtimes.set(this,r);},detached(){modalLayer(this,false);this.suspend();runtimes.delete(this);unbindTheme(this);}},
  pageLifetimes:{hide(){this.suspend();},show(){const r=runtimes.get(this);if(r)r.active=true;},resize(){if(this.data.opened)this.fit();}},
  methods:{
   fit(){this.setData(journalPanelLayout(720,90,64));},

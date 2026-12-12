@@ -2,6 +2,6 @@
   "component": true,
   "usingComponents": {
     "journal-background": "/components/journal-background/index",
-    "journal-ink": "/components/journal-ink/index"
+    "journal-ink": "/journal/journal-ink/index"
   }
 }

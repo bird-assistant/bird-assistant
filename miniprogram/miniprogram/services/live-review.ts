@@ -28,7 +28,7 @@ export class LiveReview {
     if(!this.job && now>=this.next){
       const eligible=frame.tracks.filter(track=>{
         const target=current.get(track.id);
-        return track.reviewReason && target && !target.candidates && now>=target.after;
+        return track.appearance==='confirmed' && track.reviewReason && target && !target.candidates && now>=target.after;
       });
       if(eligible.length){
         this.next=now+5000;
@@ -63,7 +63,11 @@ export class LiveReview {
   }
 
   pendingPhotoReview(){
-    const targets=Array.from(this.targets,entry=>({id:entry[0],target:entry[1]})).filter(entry=>!entry.target.candidates);
+    const targets:Array<{id:number;target:Target}>=[];
+    for(const {id,appearance} of this.frame?.tracks??[]){
+      const target=this.targets.get(id);
+      if(appearance==='confirmed' && target && !target.candidates)targets.push({id,target});
+    }
     if(!targets.length)return;
     return new Promise<Map<number,RecognitionCandidate[]>>(resolve=>{
       const finish=(found:Map<number,RecognitionCandidate[]>)=>{

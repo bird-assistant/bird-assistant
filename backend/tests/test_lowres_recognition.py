@@ -70,17 +70,14 @@ def test_bioclip_multi_view_tta_averages_views_for_normal_and_lowres_crops(
     model = Mock()
     model.to.return_value = model
     model.eval.return_value = model
-    model.encode_text.side_effect = lambda tokens: torch.tensor(
-        [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
-    )[: len(tokens)]
+    model.encode_text.side_effect = lambda tokens: torch.tensor([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])[
+        : len(tokens)
+    ]
 
     def fake_encode_image(batch):
         batch_sizes.append(len(batch))
         # First view slightly noisy toward B; mirror/tighter views strongly favor A.
-        rows = [
-            [0.6, 0.8, 0.0] if index == 0 else [0.98, 0.2, 0.0]
-            for index in range(len(batch))
-        ]
+        rows = [[0.6, 0.8, 0.0] if index == 0 else [0.98, 0.2, 0.0] for index in range(len(batch))]
         return torch.tensor(rows, dtype=torch.float32)
 
     model.encode_image.side_effect = fake_encode_image
@@ -397,3 +394,21 @@ def test_photo_gateway_merge_subjects_keeps_unmatched_dongniao_small_bird() -> N
     assert len(merged) == 2
     assert merged[0]["rank"] == 1 and merged[0]["candidates"][0]["species_id"] == "a"
     assert merged[1]["rank"] == 2 and merged[1]["candidates"][0]["species_id"] == "b"
+
+
+def test_panorama_padding_is_bounded_before_allocation(monkeypatch: pytest.MonkeyPatch) -> None:
+    image = Image.new("RGB", (4096, 80), "black")
+    image.paste("red", (1920, 0, 2176, 80))
+    allocate = Image.new
+    sizes = []
+
+    def record_size(mode, size, *args, **kwargs):
+        sizes.append(size)
+        return allocate(mode, size, *args, **kwargs)
+
+    monkeypatch.setattr(Image, "new", record_size)
+    with crop_bird_square(image, Box(0, 10, 4096, 70), max_side_px=512) as result:
+        assert result.size == (512, 512)
+        assert result.getpixel((256, 256))[0] > 200
+        assert result.getpixel((256, 0))[0] < 60
+    assert all(max(size) <= 512 for size in sizes), sizes

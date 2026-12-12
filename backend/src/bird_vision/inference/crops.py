@@ -42,20 +42,29 @@ def crop_bird_square(
         src_right = min(width, max(src_left + 1, int(math.ceil(box.x2))))
         src_bottom = min(height, max(src_top + 1, int(math.ceil(box.y2))))
 
-    visible = image.crop((src_left, src_top, src_right, src_bottom))
-    if src_left == left and src_top == top and src_right == right and src_bottom == bottom:
-        crop = visible
+    # Bound the backing square before padding even a very wide or tall detection.
+    limit = max(1, min(side, max_side_px))
+    scale = limit / side
+    bounds = (src_left, src_top, src_right, src_bottom)
+    if limit == side:
+        visible = image.crop(bounds)
     else:
-        try:
-            mean = ImageStat.Stat(visible).mean
-            fill = tuple(max(0, min(255, int(round(channel)))) for channel in mean[:3])
-            if len(fill) < 3:
-                fill = (127, 127, 127)
-            crop = Image.new("RGB", (side, side), fill)
-            crop.paste(visible, (src_left - left, src_top - top))
-        finally:
-            visible.close()
-
-    if max(crop.size) > max_side_px:
-        crop.thumbnail((max_side_px, max_side_px), Image.Resampling.LANCZOS)
-    return crop
+        size = (
+            max(1, round((src_right - src_left) * scale)),
+            max(1, round((src_bottom - src_top) * scale)),
+        )
+        visible = image.resize(size, Image.Resampling.LANCZOS, box=bounds)
+    if bounds == (left, top, right, bottom):
+        return visible
+    try:
+        mean = ImageStat.Stat(visible).mean
+        fill = tuple(max(0, min(255, int(round(channel)))) for channel in mean[:3])
+        if len(fill) < 3:
+            fill = (127, 127, 127)
+        crop = Image.new("RGB", (limit, limit), fill)
+        x = max(0, min(limit - visible.width, round((src_left - left) * scale)))
+        y = max(0, min(limit - visible.height, round((src_top - top) * scale)))
+        crop.paste(visible, (x, y))
+        return crop
+    finally:
+        visible.close()

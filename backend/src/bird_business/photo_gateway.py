@@ -108,7 +108,7 @@ def merge_subjects(local: list, external: list) -> list:
     for other, bird in enumerate(external):
         if other in matched_external or not bird.get("candidates"):
             continue
-        if any(overlap(subject["bbox"], bird["bbox"]) >= 0.25 for subject in local):
+        if any(overlap(subject["bbox"], bird["bbox"]) >= 0.25 for subject in result):
             continue
         result.append({**bird, "rank": next_rank})
         next_rank += 1

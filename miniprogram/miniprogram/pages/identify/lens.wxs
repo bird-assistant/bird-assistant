@@ -18,7 +18,7 @@ function move(event, owner) {
     var position=Math.max(-d.span,Math.min(0,d.shift+dx));
     var ruler=owner.selectComponent('.zoom-ruler');
     if (!ruler) return cancel(event,owner);
-    ruler.setStyle({transform:'translate3d('+position+'px,0,0)'});
+    ruler.setStyle({transition:'none',transform:'translate3d('+position+'px,0,0)'});
     var value=Math.round(Math.pow(2,-position/d.octave)*10)/10;
     if (d.sent && d.value===value) return false;
     d.sent=true;d.value=value;
@@ -30,12 +30,12 @@ function cancel(event,owner) {
   if (!owner.getState().lens) return false;
   owner.getState().lens=null;
   var ruler=owner.selectComponent('.zoom-ruler');
-  if (ruler) ruler.setStyle({transform:''});
+  if (ruler) ruler.setStyle({transform:'',transition:''});
   owner.callMethod('zoomEnd',{});
   return false;
 }
 function reset(value,old,owner,instance){
   owner.getState().lens=null;
-  instance.setStyle({transform:''});
+  instance.setStyle({transform:'',transition:''});
 }
 module.exports={start:start,move:move,end:cancel,cancel:cancel,reset:reset};

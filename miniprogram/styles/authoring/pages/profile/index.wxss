@@ -22,3 +22,12 @@
 
 /* Dark ink stays legible against the photograph without changing the glass. */
 .ui-light .observation-calendar .month-panel,.ui-light .observation-calendar .daily-checkin{--ui-ink:#123529;--ui-muted:#193b30}
+.personal-page .album-tabs.glide-track,.personal-page .theme-options.glide-track{display:flex;background:var(--ui-soft,#eaf1ec);--rail-bg:var(--ui-surface,#fff);border-radius:14px;align-items:stretch}
+.personal-page .theme-options.glide-track{--rail-bg:#275b48}
+.personal-page .theme-options.glide-track>button.theme-selected{color:#fff!important}
+.ui-dark .personal-page .theme-options.glide-track,.personal-page.ui-dark .theme-options.glide-track{--rail-bg:#b7dfbc}
+.ui-dark .personal-page .theme-options.glide-track>button.theme-selected,.personal-page.ui-dark .theme-options.glide-track>button.theme-selected{color:#143425!important}
+.personal-page .album-tabs.glide-track>button.album-active{font-weight:650;color:var(--ui-accent,#245841)!important}
+.personal-page .album-empty>button{border-radius:12px;padding:0 18px;min-height:44px;background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff)}
+.personal-page .calendar-spotlight-heading>view:last-child{flex-wrap:wrap;row-gap:0}
+.personal-page .calendar-spotlight-heading>view:last-child button{flex:none;width:auto;max-width:100%;padding:0 4px;white-space:normal;overflow-wrap:anywhere;margin-left:auto;font-size:11px}

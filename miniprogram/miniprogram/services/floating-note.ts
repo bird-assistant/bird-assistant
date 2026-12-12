@@ -16,7 +16,7 @@ export function noteSizeLimits(view:NoteViewport){
 export function noteBounds(view:NoteViewport,expanded:boolean,size:NoteSize|null=preferredSize){
   const bottom=Math.max(expanded?view.bottom:view.compactBottom??view.bottom,view.keyboard||0),available=Math.max(0,view.height-bottom-view.top-28);
   const limits=noteSizeLimits(view),width=expanded?Math.max(limits.minWidth,Math.min(size?.width||304,limits.maxWidth)):48,height=expanded?Math.max(limits.minHeight,Math.min(size?.height||324,available,limits.maxHeight)):48;
-  return {width,height,minX:expanded?12:0,maxX:Math.max(0,view.width-width-(expanded?12:0)),minY:view.top+12,maxY:Math.max(view.top+12,view.height-bottom-height-16)};
+  return {width,height,minX:expanded?12:0,maxX:Math.max(0,view.width-width-(expanded?12:0)),minY:view.top+(expanded?12:0),maxY:Math.max(view.top+(expanded?12:0),view.height-bottom-height-(expanded?16:0))};
 }
 /** Bottom-left resizing keeps the top-right corner anchored and stays inside usable space. */
 export function noteResizeLimits(view:NoteViewport,x:number,y:number,width:number){

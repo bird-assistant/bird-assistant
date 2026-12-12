@@ -3,12 +3,30 @@ type Runtime={canvas?:WechatMiniprogram.Canvas;base?:WechatMiniprogram.Canvas;ba
 const sessions=new WeakMap<object,Runtime>();
 const runtime=(host:object)=>{let value=sessions.get(host);if(!value){value={baseDirty:true,baseErase:'',drawing:false,stroke:null,erased:new Set(),owner:'',signature:'',pending:false,alive:true,frame:null};sessions.set(host,value);}return value;};
 Component({
+ data:{paperInk:'',paperOwner:''},
  properties:{strokes:{type:Array,value:[]},width:Number,height:Number,scale:{type:Number,value:1},active:Boolean,owner:String,tool:{type:String,value:'pen'},color:{type:String,value:'#285b49'},size:{type:Number,value:4},softness:{type:Number,value:.65}},
- observers:{'strokes,width,height,scale,active,owner,tool,color,size,softness':function(){const state=runtime(this),signature=[this.data.owner,this.data.width,this.data.height,this.data.scale,this.data.active,this.data.tool,this.data.color,this.data.size,this.data.softness].join('/');if(state.signature&&state.signature!==signature){state.drawing=false;state.stroke=null;state.erased.clear();}state.signature=signature;state.baseDirty=true;this.queueDraw();}},
+ observers:{'strokes,width,height,scale,active,owner,tool,color,size,softness':function(){const state=runtime(this),signature=[this.data.owner,this.data.width,this.data.height,this.data.scale,this.data.active,this.data.tool,this.data.color,this.data.size,this.data.softness].join('/');if(state.signature&&state.signature!==signature){state.drawing=false;state.stroke=null;state.erased.clear();}state.signature=signature;state.baseDirty=true;
+ if(this.data.paperInk&&(this.data.active||this.data.paperOwner!==this.data.owner||!this.data.strokes.length))this.setData({paperInk:'',paperOwner:''});
+ this.queueDraw();}},
  lifetimes:{ready(){runtime(this).alive=true;this.queueDraw();},detached(){const state=runtime(this);state.alive=false;if(state.frame)clearTimeout(state.frame);if(state.base){state.base.width=1;state.base.height=1;}sessions.delete(this);}},
  methods:{
   hold(){},
-  queueDraw(){const state=runtime(this);if(state.pending)return;state.pending=true;wx.nextTick(()=>{state.pending=false;if(!state.alive)return;wx.createSelectorQuery().in(this).select('#ink').fields({node:true,size:true,rect:true}).exec(values=>{const value=values[0];if(!state.alive||!value?.node)return;state.canvas=value.node;state.box={left:value.left,top:value.top,width:value.width,height:value.height};this.paint();});});},
+  // A native canvas can escape the scroll-view clip on mobile. In browse mode
+  // let an ordinary image travel with the paper. Source strokes remain editable.
+  snapshotFailed(){if(!this.data.active)this.setData({paperInk:'',paperOwner:''});},
+  paperSnapshot(){
+    const canvas=runtime(this).canvas;
+    if(this.data.active||!this.data.strokes?.length||!canvas||!canvas.toDataURL)return;
+    try{
+      const value=canvas.toDataURL('image/png',1);
+      if(value.startsWith('data:image/png;base64,')&&value.length<780000){
+        if(value!==this.data.paperInk)this.setData({paperInk:value,paperOwner:this.data.owner});
+        return;
+      }
+    }catch{/* Leave the painted surface visible if this renderer cannot read back. */}
+    this.snapshotFailed();
+  },
+  queueDraw(){const state=runtime(this);if(state.pending)return;state.pending=true;wx.nextTick(()=>{state.pending=false;if(!state.alive)return;wx.createSelectorQuery().in(this).select('#ink').fields({node:true,size:true,rect:true}).exec(values=>{const value=values[0];if(!state.alive||!value?.node)return;state.canvas=value.node;state.box={left:value.left,top:value.top,width:value.width,height:value.height};this.paint();this.paperSnapshot();});});},
   schedulePaint(){const state=runtime(this);if(state.frame)return;state.frame=setTimeout(()=>{state.frame=null;if(state.alive)this.paint();},32);},
   paint(){const state=runtime(this),canvas=state.canvas;if(!canvas||!this.data.width||!this.data.height)return;const factor=Math.min(2,1024/Math.max(1,this.data.width*this.data.scale))*this.data.scale,width=Math.max(1,Math.round(this.data.width*factor)),height=Math.max(1,Math.round(this.data.height*factor));
    if(canvas.width!==width){canvas.width=width;state.baseDirty=true;}if(canvas.height!==height){canvas.height=height;state.baseDirty=true;}const erased=[...state.erased].sort().join('|');if(erased!==state.baseErase){state.baseErase=erased;state.baseDirty=true;}

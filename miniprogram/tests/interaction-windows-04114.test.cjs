@@ -49,7 +49,7 @@ test('paused and error controls are reachable through the same measured scroll a
   const text=readFileSync('miniprogram/pages/identify/index.wxml','utf8');
   assert.match(text,/capture-tools-scroll[^>]+scroll-into-view="[^"]*camera-recovery/);
   const start=text.indexOf('class="capture-tools-content"'),end=text.indexOf('</scroll-view><view class="capture-footer"');
-  assert.ok(start>0&&end>start);assert.match(text.slice(start,end),/class="camera-cover"[\s\S]*bindtap="resumeOrDemo"/);
+  assert.ok(start>0&&end>start);assert.match(text.slice(start,end),/class="camera-cover\b[^"]*"[\s\S]*bindtap="resumeOrDemo"/);
 });
 test('an interrupted journal hold cannot open or remove the new card at the old coordinates',t=>{
   const w=geometry(),p=host('pages/journal');let opened=0,departed=0;

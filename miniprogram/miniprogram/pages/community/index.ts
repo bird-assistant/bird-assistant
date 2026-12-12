@@ -46,10 +46,10 @@ Page({
   _writingJob:null as ReturnType<typeof startJournalAi>|null,
   _writingContext:'',_writingHistorySession:0,
   writingContext(){const d=this.data;return JSON.stringify([sessionRevision(),d.draftId,d.title,d.body,d.attachments.map(p=>[p.id,p.path]),d.writingPurpose,d.writingInstructions,d.writingPhotoIds,d.writingIncludeImage,d.image]);},
-  _refreshSeq:0,_feedSeq:0,_visible:true,
+  _refreshSeq:0,_feedSeq:0,_feedSession:-1,_visible:true,
   onLoad(){bindTheme(this,true);attentionSubscriptions.set(this,watchAttention(value=>{const messageAttention=value.messages||value.requests||value.activity;if(this.data.messageAttention!==messageAttention)this.setData({messageAttention});}));resetSheetDrag(this);feedCaches.set(this,new Map());installAdaptiveSheets(this,()=>this.data.writingOpen||this.data.writingHistoryOpen||this.data.journalPicker,['writingInstructions']);this._failedThumbnails=new Set();reactionSets.set(this,new Set());this.resizeFeed();this.refreshDrafts();},
   _composeSizes:{} as Record<string,{path:string;width:number;height:number}>,_composeMeasureGeneration:0,
-  resizeFeed(){const box=layout(this.data.view!=='feed'),height=box.height;this.setData({forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.max(66,height-(height<340?80:138)),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
+  resizeFeed(){const box=layout(this.data.view!=='feed'),height=box.height;this.setData({forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.min(516,Math.max(66,height-(height<340?80:138))),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){const manualCamera=cleanPhotoDetails(event.detail);this.setData({manualCamera,attachments:this.data.attachments.map(item=>item.id===this.data.activeAttachment?{...item,manualCamera}:item)});this.draftChanged();},
   pulling(event:WechatMiniprogram.CustomEvent<{dy:number}>){const dy=Number(event.detail.dy)||0;this.setData({pullReady:dy>=64,pullProgress:Math.min(1,dy/64)});},
   pullReset(){this.setData({pullReady:false,pullProgress:0});},
@@ -57,6 +57,10 @@ Page({
   onHide(){this.clearHint();this._composeMeasureGeneration++;clearTimeout(this._feedTabTimer);clearTimeout(this._reactionTimer);resetSheetDrag(this);this.cacheCurrentDraft();void this.persistPostDraft(true);this._refreshSeq++;this._visible=false;this._feedSeq++;this.setData({feedIndicatorStyle:elasticTabStyle(this.data.feedTabIndex,this.data.feedTabIndex,3,true),remotePosts:this.data.remotePosts.map(row=>({...row,reactionMotion:''})),feedLoading:false,refreshing:false,pullReady:false,pullProgress:0});this.closeWriting();},onUnload(){clearTimeout(this._hintTimer);this._composeMeasureGeneration++;unbindTheme(this);attentionSubscriptions.get(this)?.();attentionSubscriptions.delete(this);clearTimeout(this._feedTabTimer);clearTimeout(this._reactionTimer);stopAdaptiveSheets(this);this.cacheCurrentDraft();clearTimeout(this._draftTimer);void this.persistPostDraft(true);this._composeGeneration++;this._refreshSeq++;this._visible=false;this._feedSeq++;this.closeWriting();reactionSets.delete(this);feedCaches.delete(this);},
   _writingBrief:null as ReturnType<typeof postWritingBrief>|null,
   onShow(){bindTheme(this,true);void refreshAttention();this._visible=true;
+    if(this._feedSession!==sessionRevision()){
+      this._feedSession=sessionRevision();feedCache(this).clear();this._failedThumbnails?.clear();
+      if(this.data.remotePosts.length)this.setData({remotePosts:[],feedTotal:0,more:false,feedScrollTop:0});
+    }
     const submitted=takeForumSubmission();
     if(submitted&&this.data.view==='compose'&&this.data.draftId===submitted){
       clearTimeout(this._draftTimer);this._composeGeneration++;this._draftDirty=false;this._composeSizes={};
@@ -71,12 +75,15 @@ Page({
     if(this.data.feedLoading&&!force)return;
     if(force)this._failedThumbnails?.clear();const token=++this._feedSeq,previous=append?this.data.remotePosts:[];this.setData({feedLoading:true,error:''});
     const source=this.data.feedTab,stamp=forumReadStamp(),session=sessionRevision();try{const result=await api(community+(source==='mine'?'/mine':source==='bookmarks'?'/bookmarks':'/posts'),'GET',{limit:30,offset:previous.length,...(source==='all'?{}:{channel:'post'})});
-      if(token!==this._feedSeq||!this._visible)return;
+      if(token!==this._feedSeq||!this._visible||session!==sessionRevision())return;
       const visible=(post:any)=>{
         const fields=forumPost(rememberForumPost(post,stamp));
-        const gallery=postGallery(post).map(item=>{const url=imageUrl(item.image);return {...item,image:this._failedThumbnails?.has(post.id+'|'+url)?'':url};});
+        // Non-public rows are returned by /mine but public photo/detail routes require approval.
+        const restricted=source==='mine'&&!!post.status&&post.status!=='approved';
+        const media=postGallery(post);
+        const gallery=restricted?[]:media.map(item=>{const url=imageUrl(item.image);return {...item,image:this._failedThumbnails?.has(post.id+'|'+url)?'':url};});
         const first=gallery.length===1&&gallery[0].kind!=='journal'?gallery[0]:null;
-        return {...fields,image:imageUrl(post.image),gallery,
+        return {...fields,restricted,heldImages:restricted?media.length:0,image:restricted?'':imageUrl(post.image),gallery,
           photoInfo:first&&(photoInfo(first.camera)||photoInfo(post.camera)||photoInfo(fields.embeddedCamera)),
           manualPhotoInfo:first&&(photoInfo(first.manualCamera,'作者填写')||photoInfo(fields.manualCamera,'作者填写'))};
       };
@@ -85,10 +92,10 @@ Page({
       this.setData({postClipsEnabled:result.features?.postClips===true,remotePosts:Array.from(unique.values()),feedTotal:result.total??unique.size,more:result.hasMore??(source==='all'&&result.items.length===30)});
       if(source==='all'&&!append&&session===sessionRevision())void acknowledgePosts(result.items).catch(()=>{});
       // Old hosted mine/bookmark endpoints omit interactions. Hydrate with bounded concurrency.
-      const pending=source==='all'?[]:raw.filter(needsForumDetails);
-      let index=0;const worker=async()=>{while(index<pending.length){const row=pending[index++];try{const detail=await api(community+'/publications/'+encodeURIComponent(row.id));if(session!==sessionRevision())return;const hydrated=visible({...row,...detail});if(token!==this._feedSeq||!this._visible)return;this.setData({remotePosts:this.data.remotePosts.map((item:any)=>item.id===row.id?hydrated:item)});}catch{/* Keep readable list content; unknown counts are not fabricated. */}}};
+      const pending=source==='all'?[]:raw.filter((row:any)=>(source!=='mine'||!row.status||row.status==='approved')&&needsForumDetails(row));
+      let index=0;const worker=async()=>{while(index<pending.length&&session===sessionRevision()&&this._visible&&token===this._feedSeq){const row=pending[index++];try{const detail=await api(community+'/publications/'+encodeURIComponent(row.id));if(session!==sessionRevision())return;const hydrated=visible({...row,...detail});if(token!==this._feedSeq||!this._visible)return;this.setData({remotePosts:this.data.remotePosts.map((item:any)=>item.id===row.id?hydrated:item)});}catch{/* Keep readable list content; unknown counts are not fabricated. */}}};
       await Promise.all(Array.from({length:Math.min(3,pending.length)},worker));
-    }catch(error){if(token===this._feedSeq&&this._visible)this.setData({error:errorText(error)});}finally{if(token===this._feedSeq&&this._visible)this.setData({feedLoading:false});}
+    }catch(error){if(token===this._feedSeq&&this._visible&&session===sessionRevision())this.setData({error:errorText(error)});}finally{if(token===this._feedSeq&&this._visible)this.setData({feedLoading:false});}
   },
   feedScroll(event:WechatMiniprogram.CustomEvent<{scrollTop:number}>){this.data.feedScrollTop=event.detail.scrollTop;},
   _feedTabTimer:0 as unknown as ReturnType<typeof setTimeout>,_reactionTimer:0 as unknown as ReturnType<typeof setTimeout>,
@@ -141,7 +148,12 @@ Page({
   },
   openLibrary(){hub('library');},
   holdSheet(){},
-  section(event:WechatMiniprogram.TouchEvent){hub(event.currentTarget.dataset.screen,event.currentTarget.dataset.id||'');},
+  section(event:WechatMiniprogram.TouchEvent){
+    const {id,screen}=event.currentTarget.dataset;
+    if(screen==='record'&&this.data.feedTab==='mine'&&this.data.remotePosts.some((row:any)=>row.id===id&&row.restricted)){
+      wx.showToast({title:'帖子尚未公开',icon:'none'});return;
+    }
+    hub(event.currentTarget.dataset.screen,event.currentTarget.dataset.id||'');},
   ensureDraft(){if(!this.data.draftId){const draft=newPostDraft();this._draftCreatedAt=draft.createdAt||'';this.setData({draftId:draft.id!});}return this.data.draftId;},
   draftInput():PostDraft {return {version:2,id:this.ensureDraft(),...(this._draftCreatedAt?{createdAt:this._draftCreatedAt}:{}),title:this.data.title,body:this.data.body,images:this.data.attachments,activeAttachment:this.data.activeAttachment,writing:{purpose:this.data.writingPurpose,instructions:this.data.writingInstructions,includeImage:this.data.writingIncludeImage,imageIds:[...this.data.writingPhotoIds]}};},
   cacheCurrentDraft(){clearTimeout(this._draftTimer);if(!this._draftDirty||this.data.view!=='compose')return;try{cachePostDraft(this.draftInput());}catch{this.setData({draftStatus:'本机恢复记录未保存',error:'本机空间不足，当前编辑仍保留，请先处理可用空间。'});}},

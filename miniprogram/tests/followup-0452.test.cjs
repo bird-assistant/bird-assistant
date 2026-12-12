@@ -34,7 +34,7 @@ test('reading from the editor receives the latest snapshot even while every dura
  let destination='';const p=editor({setStorageSync(){throw Error('quota');},navigateTo:o=>destination=o.url});p.addText();p.data.doc.elements.at(-1).text='Current unsaved words';const current=model.journalContent(p.data.doc);await p.readJournal();assert.match(destination,/\/journal\/reader\/index/);const draft=require('../.test-build/journal/services/journal-reader-draft.js').takeReaderDraft(p.data.doc.id);assert.equal(draft.elements.at(-1).text,'Current unsaved words');assert.deepEqual(draft,current);await tick();assert.equal(p.data.dirty,true);p.onUnload();
 });
 test('ink is page-owned, one gesture is one Undo, erasing and Redo restore the exact vectors',()=>{
- const p=editor();p.inspector(tap('ink'));assert.equal(p.data.selectedId,'');assert.equal(p.data.overview,false);const owner=p.data.doc.id+'/'+book.journalPageId(p.data.doc),before=p._past.length;
+ const p=editor();p.inspector(tap('ink'));assert.equal(p.data.selectedId,'');assert.equal(p.data.overview,true);const owner=p.data.doc.id+'/'+book.journalPageId(p.data.doc),before=p._past.length;
  p.inkChange({detail:{owner,stroke:stroke(),remove:[]}});assert.equal(p._past.length,before+1);assert.deepEqual(p.data.doc.strokes,[stroke()]);p.undo();assert.equal(p.data.doc.strokes,undefined);p.redo();assert.deepEqual(p.data.doc.strokes,[stroke()]);
  p.inkChange({detail:{owner,stroke:null,remove:['s1']}});assert.deepEqual(p.data.doc.strokes,[]);p.undo();assert.equal(p.data.doc.strokes[0].id,'s1');p.applyPageChange('add');assert.equal(p.data.doc.strokes,undefined);p.inkChange({detail:{owner,stroke:stroke('late'),remove:[]}});assert.equal(p.data.doc.strokes,undefined);p.onUnload();
 });

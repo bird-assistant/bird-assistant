@@ -10,3 +10,16 @@
 .glide-track.glide-track>button{flex:1;position:relative;z-index:1;box-sizing:border-box;min-width:0;margin:0;border-color:transparent!important;box-shadow:none!important;background:transparent!important;color:var(--ui-ink,#284c3b)!important}
 .glide-track.glide-track>button[aria-pressed=true]{font-weight:600}
 .ui-dark .glide-track{--rail-bg:#365947}
+/* Place the grab line in the cap. Keep the title and dismiss target on one centreline. */
+.sheet-frame.sheet-frame .sheet-header-fixed{padding:5px 16px 6px}
+.sheet-frame.sheet-frame .sheet-header-fixed .sheet-grab{box-sizing:border-box;height:18px;min-height:18px;margin:-3px 0 -5px}
+.sheet-frame.sheet-frame .sheet-header-fixed .row{min-height:44px;align-items:center;margin:0}
+.sheet-frame.sheet-frame .sheet-header-fixed .row .section-title{margin:0}
+@keyframes panel-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-frame:not(.studio-side-sheet){animation:panel-rise .225s cubic-bezier(.18,.74,.24,1)}
+.sheet-frame.sheet-depart{animation:none;transform:translateY(105%);transition:transform .17s cubic-bezier(.45,0,.9,.5);pointer-events:none}
+.sheet-frame.studio-side-sheet.sheet-depart{transform:translateX(105%)}
+@media(max-height:420px){.sheet-frame.sheet-frame .sheet-header-fixed{padding:2px 12px}}
+@media(prefers-reduced-motion:reduce){.sheet-frame:not(.studio-side-sheet),.sheet-frame.sheet-depart{animation:none;transition:none}}
+.glide-track.glide-track{overflow:hidden;--rail-bg:var(--ui-surface,#fff)}
+.glide-track.glide-track>elastic-rail{position:absolute;inset:0;pointer-events:none}

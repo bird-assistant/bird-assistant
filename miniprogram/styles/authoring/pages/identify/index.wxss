@@ -143,3 +143,23 @@
 .camera-overlay .with-lens-bar.scrubbing .drag-reading{opacity:1}
 .camera-overlay .with-lens-bar.scrubbing .zoom-presets,.camera-overlay .with-lens-bar.scrubbing .lens-bar{opacity:0;animation:none;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.camera-overlay .with-lens-bar .lens-bar,.camera-overlay .with-lens-bar .zoom-presets,.camera-overlay .with-lens-bar .drag-reading{transition:none}}
+/* Keep the outside corners during a late scroll-view resize. Only the whole surface animates. */
+.camera-overlay .capture-console .capture-tools-scroll.tools-rounded{border-radius:18px;overflow:hidden}
+.camera-overlay .with-lens-bar .live-bottom .clue-panel:not(.clues-shut){overflow:hidden;border-radius:18px;transform-origin:50% 100%;animation:clue-open .19s cubic-bezier(.18,.82,.26,1)}
+.camera-overlay .with-lens-bar .clue-panel .clue-body.control-open{animation:none;background:transparent;transform:none}
+@keyframes clue-open{from{opacity:0;transform:scale(.98,.92)}to{opacity:1;transform:scale(1)}}
+.camera-overlay .with-lens-bar .zoom-body.control-open{position:relative;isolation:isolate;background:transparent}
+.camera-overlay .with-lens-bar .zoom-body.control-open::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse closest-side,rgba(6,26,21,.42),transparent)}
+.camera-overlay .with-lens-bar .zoom-track{background:transparent;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.camera-overlay .zoom-ruler.zoom-glide{transition:transform .36s cubic-bezier(.12,.78,.18,1)}
+.camera-overlay .with-lens-bar .zoom-track .zoom-major-label{font-size:11px;line-height:16px;font-weight:600;text-shadow:0 1px 3px #0a1e15}
+.camera-overlay .capture-console .capture-tools-content .camera-cover{border-radius:18px;border:1px solid var(--ui-line,#d6e2d9);text-align:left;align-items:stretch;gap:7px;box-sizing:border-box}
+.camera-overlay .camera-cover .camera-cover-heading{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:16px;line-height:24px}
+.camera-overlay .camera-cover .camera-cover-copy{color:var(--ui-muted,#506557);text-align:left;line-height:19px}
+.camera-overlay .camera-cover .camera-cover-actions{display:flex;gap:10px;margin:4px 0 0}
+.camera-overlay .camera-unavailable .camera-cover-heading{color:var(--ui-warning,#98492b)}
+.camera-overlay.camera-short .capture-console .capture-tools-content .camera-cover{gap:3px}
+@media(prefers-reduced-motion:reduce){.camera-overlay .zoom-ruler.zoom-glide{transition:none}.camera-overlay .with-lens-bar .live-bottom .clue-panel:not(.clues-shut){animation:none}}
+.review-meta.review-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0 12px}
+.review-meta.review-meta .media-original-note{flex:0 0 100%;width:100%;line-height:18px;white-space:normal}
+.review-meta.review-meta button{flex:1;min-width:0;padding:5px 2px;min-height:44px;font-size:12px;white-space:nowrap}

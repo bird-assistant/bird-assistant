@@ -19,7 +19,7 @@ export function bindAppDialogs(render:Host['render']){
 function dialog(kind:AppDialog['kind'],options:WechatMiniprogram.ShowModalOption|SheetOptions):AppDialog{
   const modal=options as WechatMiniprogram.ShowModalOption;
   const sheet=options as SheetOptions;
-  return {id:++sequence,kind,title:modal.title||'请选择',content:modal.content||'',options:[...(sheet.itemList||[])],thumbnails:sheet.thumbnails||[],descriptions:sheet.descriptions||[],icons:sheet.icons||[],editable:!!modal.editable,value:modal.editable?modal.content||'':'',placeholder:modal.placeholderText||'',confirmText:modal.confirmText||'确定',cancelText:modal.cancelText||'取消',showCancel:modal.showCancel!==false,danger:!!modal.confirmColor&&/^#(?:a|b|c|d|e|f)/i.test(modal.confirmColor)};
+  return {id:++sequence,kind,title:modal.title||'请选择',content:modal.content||'',options:[...(sheet.itemList||[])],thumbnails:sheet.thumbnails||[],descriptions:sheet.descriptions||[],icons:sheet.icons||[],editable:!!modal.editable,value:modal.editable?modal.content||'':'',placeholder:modal.placeholderText||'',confirmText:modal.confirmText||'确定',cancelText:modal.cancelText||'取消',showCancel:modal.showCancel!==false,danger:/删除|清空|丢弃|移除|注销|清除|不可撤销/.test((modal.title||'')+(modal.confirmText||''))||!!modal.confirmColor&&/^#(?:a|b|c|d|e|f)/i.test(modal.confirmColor)};
 }
 function submit(value:AppDialog,finish:Pending['finish']){if(!active){finish(null,true);return;}queue.push({host:active,dialog:value,finish});next();}
 export function showAppModal(options:WechatMiniprogram.ShowModalOption):Promise<WechatMiniprogram.ShowModalSuccessCallbackResult>{

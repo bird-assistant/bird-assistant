@@ -41,11 +41,11 @@ test('compact note clamps legacy bottom coordinates on all tabs, including safe 
   phone();
   const {placeNote}=build('services/floating-note');
   for(const [width,height,top,inset,keyboard] of [[320,568,70,0,0],[365,814,84,22,0],[844,390,40,21,0],[393,852,92,34,344]]){
-    const v={width,height,top,compactBottom:90+inset,bottom:inset,keyboard};
+    const v={width,height,top,compactBottom:66+inset,bottom:inset,keyboard};
     const at=placeNote(v,false,9999,9999);
-    assert.ok(at.y+at.height<=height-Math.max(keyboard,v.compactBottom)-16);
+    assert.equal(at.y+at.height,height-Math.max(keyboard,v.compactBottom));
     assert.equal(at.x+at.width,width);
-    assert.equal(placeNote(v,false,-10,-10).y,top+12);
+    assert.equal(placeNote(v,false,-10,-10).y,top);
   }
 });
 

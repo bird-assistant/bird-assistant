@@ -61,7 +61,10 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
             }
             ctx.restore();
           }
-        }else if(e.type==='tape'){ctx.fillStyle=e.color;ctx.globalAlpha=(e.opacity??1)*.65;ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);}
+        }else if(e.type==='tape'){ctx.fillStyle=e.color;ctx.globalAlpha=(e.opacity??1)*.65;ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);
+          const tape=await loadCanvasImage(canvas,'/assets/decorations/tape.png');
+          ctx.globalAlpha*=.35;ctx.drawImage(tape,-e.w/2,-e.h/2,e.w,e.h);
+        }
         else {const image=await loadCanvasImage(canvas,'/assets/decorations/'+e.type+'.png');ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}
         ctx.restore();
       }

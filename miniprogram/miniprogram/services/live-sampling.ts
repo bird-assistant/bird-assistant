@@ -24,6 +24,15 @@ export class LiveSampling {
     if(now-this.sent<this.interval(mode,server))return false;
     this.sent=now;return true;
   }
+  recordSignature(now:number,mode:string,signature?:number[]){
+    if(mode!==this.previousMode){this.stable=0;this.previousMode=mode;}
+    this.checked=now;
+    if(signature&&signature.length){
+      const motion=this.signature.length===signature.length?signature.reduce((sum,n,i)=>sum+Math.abs(n-this.signature[i]),0)/signature.length:0;
+      this.signature=signature;if(motion>12)this.stable=0;
+    }
+    this.sent=now;
+  }
 }
 
 export class RecoveryFrames<T extends {id:string;capturedAt:string;image:ArrayBuffer}> {

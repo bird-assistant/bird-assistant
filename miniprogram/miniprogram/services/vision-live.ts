@@ -65,7 +65,8 @@ export function liveProgressText(progress:LiveProgress){
 if(progress.phase==='encoding')return '正在准备画面';
 if(!progress.sent)return '尚未发送画面';
 if(!progress.accepted&&!progress.returned)return '正在发送画面';
-return '云端已收 '+Math.max(progress.accepted,progress.returned)+' 帧 · 已返回 '+progress.returned+' 帧'+(progress.returned?' · '+progress.detected+' 个目标':' · 等待检测');
+const modeTag=progress.encoder==='vk-webgl-pipelined'?' · GPU直出':'';
+return '云端已收 '+Math.max(progress.accepted,progress.returned)+' 帧 · 已返回 '+progress.returned+' 帧'+(progress.returned?' · '+progress.detected+' 个目标':' · 等待检测')+modeTag;
 }
 
 function readTrack(raw:any):LiveTrack {
@@ -159,6 +160,7 @@ private revision='';
 private progress:LiveProgress={phase:'camera',received:0,sent:0,accepted:0,returned:0,detected:0,width:0,height:0,revision:'',lastEncodeMs:0,maxEncodeMs:0,totalEncodeMs:0,encoder:'',encodeAttempts:0,lastPrepareMs:0,maxPrepareMs:0,lastRoundTripMs:0,maxRoundTripMs:0};
 diagnostics(){return {...this.progress};}
 setWake(fn?:()=>void){this.wake=fn;}
+hasInFlight(){return !!(this.encoding||this.upload||this.pending);}
 nextSampleDelay(now=Date.now()){
 if(this.stopped||!this.ready||this.pending||this.upload||this.encoding)return Infinity;
 return Math.max(0,this.next-now,this.sampling.nextDelay(now,this.mode(),this.interval));
@@ -244,6 +246,20 @@ if(this.reviews)this.reviews.receive(frame);else this.result(frame);
 });
 }
 acceptFrame(frame:WechatMiniprogram.OnCameraFrameCallbackResult){return this.frame(frame);}
+canAcceptEncoded(now=Date.now()){
+return !this.stopped&&this.ready&&!!this.connection&&!this.pending&&!this.upload&&!this.encoding&&now>=this.next&&this.sampling.nextDelay(now,this.mode(),this.interval)===0;
+}
+acceptEncoded(encoded:EncodedCameraFrame,motionSig?:number[]):boolean{
+const now=Date.now();
+if(!this.canAcceptEncoded(now))return false;
+this.progress.received++;
+this.sampling.recordSignature(now,this.mode(),motionSig);
+this.next=now+Math.max(this.interval,250);
+if(this.timeout)clearTimeout(this.timeout);
+const run=++this.encodeGeneration;
+this.progress.encodeAttempts=(this.progress.encodeAttempts||0)+1;
+return !!this.dispatchEncoded(encoded,now,run);
+}
 photoFeedback(maxAge:number){return this.reviews?.photoFeedback(maxAge);}
 pendingPhotoReview(){return this.reviews?.pendingPhotoReview();}
 private dispatchEncoded(encoded:EncodedCameraFrame,captured:number,run:number):EncodedCameraFrame|undefined{
@@ -286,7 +302,7 @@ const current=()=>!this.stopped&&this.ready&&run===this.encodeGeneration;
 const failed=()=>{if(current()){this.encoding=false;this.fail('此设备无法编码取景画面，可重新开启或拍照分析。');}};
 const send=(encoded:EncodedCameraFrame)=>this.dispatchEncoded(encoded,captured,run);
 this.pauseStandalone();
-try{const encoded=encodeCameraFrame(this.canvas,frame,.90,0,current);if(!encoded){this.encoding=false;return;}if(encoded instanceof Promise){this.report('encoding');return encoded.then(send,err=>{if(current()&&err instanceof Error&&(err.message==='worker-killed'||err.message==='worker-reset')){this.encoding=false;this.scheduleWake();return undefined;}failed();return undefined;});}return send(encoded);}catch{failed();}
+try{const quality=Math.max(frame.width,frame.height)>720?.85:.90,encoded=encodeCameraFrame(this.canvas,frame,quality,960,current);if(!encoded){this.encoding=false;return;}if(encoded instanceof Promise){this.report('encoding');return encoded.then(send,err=>{if(current()&&err instanceof Error&&(err.message==='worker-killed'||err.message==='worker-reset')){this.encoding=false;this.scheduleWake();return undefined;}failed();return undefined;});}return send(encoded);}catch{failed();}
 }
 private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}
 private cancelUpload(){

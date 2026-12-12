@@ -109,3 +109,26 @@ test('focus with a keyboard height, rotation and dismissal keep current bounds a
   p.composerKeyboard({detail:{height:0}});assert.equal(p.data.personalHeight,346);assert.equal(p.data.socialBottomInset,21);
   p._visible=false;p.composerKeyboard({detail:{height:260}});assert.equal(p.data.personalHeight,346);
 });
+
+test('VK viewfinder resizes once per rotation and drops stale native events during a zoom drag',()=>{
+  const w=geometry(),p=camera(),sizes=[];
+  Object.assign(p.data,{vkActive:true,paused:false,cameraReady:true,cameraError:'',liveActive:true});
+  p._vkCamera={resize:(width,height)=>sizes.push([width,height])};
+  p.zoomStart(touch(100,150));
+  Object.assign(w,{windowWidth:844,windowHeight:390,screenWidth:844,screenHeight:390,statusBarHeight:0,safeArea:{left:47,right:797,top:0,bottom:369}});
+  p.onResize();
+  assert.equal(p.data.captureSplit,true);
+  assert.deepEqual(sizes,[[p.data.cameraPaneWidth,p.data.cameraPaneHeight]]);
+  assert.ok(sizes[0][0]>0&&sizes[0][0]<844&&sizes[0][1]>0);
+  assert.equal(p._zoomDrag,null);
+  p.cameraReady({detail:{maxZoom:1}});
+  p.cameraStopped();
+  p.cameraError({detail:{errMsg:'stale camera stop'}});
+  p.zoomEnd();p.toggleZoom();
+  assert.equal(p.data.maxZoom,10);
+  assert.equal(p.data.zoomOpen,false);
+  assert.equal(p.data.paused,false);
+  assert.equal(p.data.cameraError,'');
+  assert.equal(p.data.liveActive,true);
+  assert.equal(p.data.vkActive,true);
+});

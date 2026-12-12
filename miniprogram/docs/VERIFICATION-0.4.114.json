@@ -3,7 +3,7 @@
   "date": "2026-12-12",
   "scope": "Chromium 模板与样式投影。使用受控数据、相机示意图和键盘占位。触点命中与控制器测试分开记录。微信原生及真机待验收。",
   "local": {
-    "tests": 2174,
+    "tests": 2190,
     "failures": 0,
     "skips": 0,
     "WXML": 75,
@@ -13,7 +13,7 @@
   },
   "sourcePackageAudit": {
     "rawBytes": {
-      "main": 2067515,
+      "main": 2017261,
       "calendar-art": 762681,
       "encounter": 128013,
       "field": 1655796,
@@ -24,7 +24,7 @@
       "travel": 358221
     },
     "rawMainAbove1_5MiB": true,
-    "mediaBytes": 2627862,
+    "mediaBytes": 2548037,
     "largestMedia": {
       "key": "calendar-art/assets/hyde-park-autumn.jpg",
       "bytes": 138816
@@ -112,6 +112,18 @@
     "unreferenced": []
   },
   "changedFiles": [
+    "miniprogram/assets/decorations/blossom.png",
+    "miniprogram/assets/decorations/branch.png",
+    "miniprogram/assets/decorations/butterfly.png",
+    "miniprogram/assets/decorations/cloudlet.png",
+    "miniprogram/assets/decorations/compass.png",
+    "miniprogram/assets/decorations/flower.png",
+    "miniprogram/assets/decorations/ginkgo.png",
+    "miniprogram/assets/decorations/moon.png",
+    "miniprogram/assets/decorations/postmark.png",
+    "miniprogram/assets/decorations/stamp.png",
+    "miniprogram/assets/decorations/star.png",
+    "miniprogram/assets/decorations/sun.png",
     "miniprogram/components/field-map/index.ts",
     "miniprogram/components/field-map/index.wxml",
     "miniprogram/components/field-map/index.wxss",
@@ -126,8 +138,15 @@
     "miniprogram/pages/journal/index.wxss",
     "miniprogram/pages/journal/shelf.ts",
     "miniprogram/services/build.ts",
+    "miniprogram/services/camera-buffer.ts",
+    "miniprogram/services/canvas-readback.ts",
     "miniprogram/services/capture-workspace.ts",
+    "miniprogram/services/jpeg-worker.ts",
+    "miniprogram/services/live-sampling.ts",
     "miniprogram/services/map-presentation.ts",
+    "miniprogram/services/vision-live.ts",
+    "miniprogram/services/vk-live-camera.ts",
+    "miniprogram/workers/jpeg-encoder.js",
     "package-lock.json",
     "package.json",
     "scripts/delivery-0498-fixtures.mjs",
@@ -137,6 +156,8 @@
     "styles/authoring/journal/editor/base.wxss",
     "styles/authoring/pages/identify/index.wxss",
     "styles/authoring/pages/journal/index.wxss",
+    "tests/camera-integration-04112.test.cjs",
+    "tests/camera-recognition-fix.test.cjs",
     "tests/interaction-windows-04114.test.cjs"
   ],
   "native": {
@@ -146,7 +167,7 @@
     "hosted": null
   },
   "sharedChanges": {
-    "controllerTestsAdded": 16,
+    "controllerTestsAdded": 17,
     "nativePending": true
   },
   "logicalWindows": [
@@ -342,7 +363,7 @@
     "syntheticTouchStarts": 324,
     "internalScrollRoundTrips": 351,
     "flags": 0,
-    "sha256": "fc1e1968a91e9754c7c6b92b9de2d0c57f934cf314b607b668578b1eb4bd30cc"
+    "sha256": "e95a34fc8cdef0613d5c14d11a90934a652561eb006c27e1f899edd27f36cee0"
   },
   "dark": {
     "views": 456,
@@ -350,6 +371,17 @@
     "syntheticTouchStarts": 324,
     "internalScrollRoundTrips": 351,
     "flags": 0,
-    "sha256": "fd46698416ac2d2c192859ad39de11960270092d5265818aa70dd0d767033d12"
+    "sha256": "765394422f704fe07373c77df8d777d06efc1e65498ae98a9e48e84d02d3f465"
+  },
+  "integration": {
+    "upstream": "10dcf52a3e5b92a8bbf3773521ac28097f1fe45e",
+    "pull": 70,
+    "newWindowTests": 17,
+    "cameraFilesCarriedByteForByte": 9,
+    "decorationAssetsCarriedByteForByte": 12,
+    "combined": [
+      "miniprogram/pages/identify/index.ts",
+      "miniprogram/pages/identify/index.wxml"
+    ]
   }
 }

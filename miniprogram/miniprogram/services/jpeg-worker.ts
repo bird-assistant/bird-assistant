@@ -2,8 +2,10 @@ import {jpegDimensions} from './jpeg-dimensions';
 const WORKER_PATH='workers/jpeg-encoder.js';
 const le=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
 type WorkerHandle=WechatMiniprogram.Worker&{onProcessKilled?:(cb:()=>void)=>void;onError?:(cb:(err:unknown)=>void)=>void;};
-type WorkerMsg={id?:number;ok?:boolean;jpeg?:unknown;error?:string;};
+type WorkerMsg={id?:number;ok?:boolean;skipped?:boolean;jpeg?:unknown;width?:number;height?:number;motionSig?:number[]|null;error?:string;};
 type Job={resolve:(m:WorkerMsg)=>void;reject:(e:Error)=>void;timer:ReturnType<typeof setTimeout>;};
+export interface ChunkedEncodeResult {skipped?:boolean;image?:ArrayBuffer;width:number;height:number;motionSig?:number[];encodeMs:number;}
+export interface ChunkedEncodeSession {pushStrip:(offset:number,chunk:ArrayBuffer,isFinal:boolean)=>boolean;abort:()=>void;result:Promise<ChunkedEncodeResult>;}
 let worker:WorkerHandle|null=null,disabled=false,errs=0,seq=0,pendingId=0,pending:Job|null=null;
 const xMaps=new Map<string,Int32Array>();
 
@@ -29,6 +31,12 @@ function asArrayBuffer(v:unknown):ArrayBuffer|null{
  if(ArrayBuffer.isView(v))return v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength) as ArrayBuffer;
  return null;
 }
+function validJpeg(raw:unknown,w:number,h:number):ArrayBuffer{
+ const jpeg=asArrayBuffer(raw);if(!jpeg||!jpeg.byteLength)throw Error('worker-encode-failed');
+ const bytes=new Uint8Array(jpeg),sz=jpegDimensions(bytes,true);
+ if(sz.width!==w||sz.height!==h||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)throw Error('取景画面尺寸不一致');
+ return jpeg;
+}
 function postMsg(h:WorkerHandle,msg:object,tr?:ArrayBuffer[]){
  const post=h.postMessage as (m:object,t?:ArrayBuffer[])=>void;
  if(tr)try{post.call(h,msg,tr);return;}catch{}
@@ -45,15 +53,15 @@ function ensureWorker():WorkerHandle|null{
  else{try{h=create(WORKER_PATH);}catch{disabled=true;return null;}}
  if(!h||typeof h.postMessage!=='function'||typeof h.onMessage!=='function'){try{h?.terminate?.();}catch{}disabled=true;return null;}
  try{
- h.onMessage((raw:unknown)=>{
-  if(worker!==h)return;
-  const m=raw as WorkerMsg|null;
-  if(!m||m.id!==pendingId||!pending)return;
-  const j=pending;pending=null;pendingId=0;clearTimeout(j.timer);
-  if(m.ok===true){j.resolve(m);}else{errs++;j.reject(Error(m.error||'worker-encode-failed'));if(errs>=2)dropWorker(true);}
- });
- h.onProcessKilled?.(()=>{if(worker===h){worker=null;errs++;if(errs>=2)disabled=true;try{h.terminate();}catch{}rejectPending('worker-killed');}});
- h.onError?.(()=>{if(worker===h){errs++;dropWorker(errs>=2);}});
+  h.onMessage((raw:unknown)=>{
+   if(worker!==h)return;
+   const m=raw as WorkerMsg|null;
+   if(!m||m.id!==pendingId||!pending)return;
+   const j=pending;pending=null;pendingId=0;clearTimeout(j.timer);
+   if(m.ok===true)j.resolve(m);else{errs++;j.reject(Error(m.error||'worker-encode-failed'));if(errs>=2)dropWorker(true);}
+  });
+  h.onProcessKilled?.(()=>{if(worker===h){worker=null;errs++;if(errs>=2)disabled=true;try{h.terminate();}catch{}rejectPending('worker-killed');}});
+  h.onError?.(()=>{if(worker===h){errs++;dropWorker(errs>=2);}});
  }catch{disabled=true;try{h.terminate();}catch{}return null;}
  return worker=h;
 }
@@ -70,15 +78,36 @@ export function encodeFrameWithWorker(frame:WechatMiniprogram.OnCameraFrameCallb
   pendingId=id;
   pending={resolve:m=>{
    if(!current()){reject(Error('取景已停止'));return;}
-   try{
-    const jpeg=asArrayBuffer(m.jpeg);
-    if(!jpeg)throw Error('worker-encode-failed');
-    const bytes=new Uint8Array(jpeg),sz=jpegDimensions(bytes,true);
-    if(sz.width!==w||sz.height!==h||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)throw Error('取景画面尺寸不一致');
-    errs=0;resolve(jpeg);
-   }catch{reject(Error('worker-encode-failed'));if(++errs>=2)dropWorker(true);}
+   try{const jpeg=validJpeg(m.jpeg,w,h);errs=0;resolve(jpeg);}
+   catch{reject(Error('worker-encode-failed'));if(++errs>=2)dropWorker(true);}
   },reject,timer};
   try{postMsg(handle,{type:'encode',id,rgba,width:w,height:h,quality},[rgba]);}
   catch{try{const cp=rgba.slice(0);postMsg(handle,{type:'encode',id,rgba:cp,width:w,height:h,quality},[cp]);}catch{errs++;dropWorker(errs>=2);}}
  });
+}
+
+export function beginChunkedWorkerEncode(opts:{width:number;height:number;quality:number;needMotion?:boolean},current:()=>boolean):ChunkedEncodeSession|null{
+ const handle=ensureWorker();if(!handle||pending||!current())return null;
+ const id=++seq,totalBytes=opts.width*opts.height*4;let encodeStarted=0,done=false;
+ const result=new Promise<ChunkedEncodeResult>((resolve,reject)=>{
+  const timer=setTimeout(()=>{if(pendingId===id){errs++;dropWorker(errs>=2);}},10000);
+  pendingId=id;
+  pending={resolve:m=>{
+   done=true;if(!current()){reject(Error('取景已停止'));return;}
+   const encodeMs=encodeStarted?Math.max(0,Date.now()-encodeStarted):0;
+   if(m.skipped){errs=0;resolve({skipped:true,width:opts.width,height:opts.height,encodeMs});return;}
+   try{const jpeg=validJpeg(m.jpeg,opts.width,opts.height);errs=0;resolve({image:jpeg,width:opts.width,height:opts.height,motionSig:Array.isArray(m.motionSig)?m.motionSig:undefined,encodeMs});}
+   catch{reject(Error('worker-encode-failed'));if(++errs>=2)dropWorker(true);}
+  },reject:e=>{done=true;reject(e);},timer};
+ });
+ return {
+  result,
+  abort(){if(!done){done=true;if(pendingId===id)rejectPending('取景已停止');}},
+  pushStrip(offset:number,chunk:ArrayBuffer,isFinal:boolean):boolean{
+   if(done||pendingId!==id||!current())return false;
+   if(isFinal)encodeStarted=Date.now();
+   try{postMsg(handle,{type:'encode-chunk',id,offset,totalBytes,width:opts.width,height:opts.height,quality:opts.quality,needMotion:!!opts.needMotion,final:isFinal,chunk},[chunk]);return true;}
+   catch{errs++;dropWorker(errs>=2);return false;}
+  }
+ };
 }

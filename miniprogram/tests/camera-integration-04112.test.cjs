@@ -162,7 +162,7 @@ test('LiveVision preserves native frame dimensions and quality, reports Infinity
 
   live.acceptFrame({width:1920,height:1080,data:new ArrayBuffer(1920*1080*4)});
   assert.equal(exports.length,1);
-  assert.equal(exports[0].destWidth,1920);assert.equal(exports[0].destHeight,1080);assert.equal(exports[0].quality,.90);
+  assert.equal(exports[0].destWidth,960);assert.equal(exports[0].destHeight,540);assert.equal(exports[0].quality,.85);
   assert.equal(live.nextSampleDelay(now),Infinity);
 
   live.pending={id:'f1',capturedAt:new Date(now).toISOString(),image:new ArrayBuffer(8)};

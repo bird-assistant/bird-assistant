@@ -2,11 +2,12 @@ import {takeBookForward,takeNoteForward} from '../../services/note-sharing';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
-import {elasticTabStyle} from '../../services/elastic-tabs';
+import {elasticTabStyle,moveElasticTab,clearElasticTabs} from '../../services/elastic-tabs';
 import {acknowledgeActivity,invalidateAttention,refreshAttention,watchAttention} from '../../services/notification-badges';
 import {readIdentity} from '../../services/birder-identity';
 import {choosePhoto} from '../../services/media';
-import {layout} from '../../services/layout';
+import {layout,windowSafeInsets} from '../../services/layout';
+import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {messageClock} from '../../services/personal-layout';
 import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,conversationPreview,messageSeparator} from '../services/messaging-layout';
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto,chatThumbnail, uploadPhoto, Point} from '../../services/community';
@@ -50,7 +51,7 @@ function merged(history:ChatLine[], incoming:ChatLine[]) {
 Page({
   _messageMenuGeneration:0,_tapId:'',_tapAt:0,_tapTimer:0 as ReturnType<typeof setTimeout>,_reactionTimer:0 as ReturnType<typeof setTimeout>,_reactionSequence:0,_reactionLocal:{} as Record<string,{revision:number;reactions:ChatReaction[]}>,_thumbGeneration:0,_thumbs:null as Map<string,ObservationPhoto>|null,_thumbFailures:null as Set<string>|null,
   sheetDragStart(event:Tap){beginSheetDrag(this,event);},sheetDragMove(event:Tap){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{...themeData(),unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true,3),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string}[],moreChoices:false,
+  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true,3),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string}[],moreChoices:false,
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
@@ -66,7 +67,7 @@ Page({
   _rawInbox:null as any[]|null,_rawActivity:null as any[]|null,_sessionSeen:0,_draftOwner:'',_draftRevision:0,_draftTimer:0,
   _reminderLoad:0,_rememberedConsent:false,_requestingConsent:false,
   _sharedPhoto:null as ObservationPhoto|null,_photoRequest:0,
-  _timer:0,_generation:0,_operation:0,_pending:false,_visible:false,_reference:'',_groupReference:'',_seen:'',
+  _composerFocused:false,_composerKeyboard:0,_timer:0,_generation:0,_operation:0,_pending:false,_visible:false,_reference:'',_groupReference:'',_seen:'',
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
     this._thumbs=new Map();this._thumbFailures=new Set();this._sessionSeen=sessionRevision();this._rawInbox=[];this._rawActivity=[];installAdaptiveSheets(this,()=>this.data.settingsOpen);
     this._openEdit=options.screen==='account' && options.edit==='1';
@@ -93,7 +94,7 @@ Page({
     if(this._visible){this.closeCard();this.saveDraft();this.stop();}
     stopAdaptiveSheets(this);
   },
-  stop(){this._attentionStop?.();this._attentionStop=null;this.closeMessageMenu();this.releaseThumbnails();clearTimeout(this._tapTimer);clearTimeout(this._reactionTimer);clearTimeout(this._inboxTabTimer);const index=this.data.inboxTab==='activity'?1:0;this.setData({inboxIndicatorStyle:elasticTabStyle(index,index,2,true,3)});invalidateAttention();if(!this._avatarChoosing)this.cancelGroupAvatar(true);this.closeSpeech();this._indexRequest++;this._indexPending=false;clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false,reactionBusy:'',composerFocus:false});},
+  stop(){clearElasticTabs(this,'directIndicatorStyle');this._composerFocused=false;this._composerKeyboard=0;keyboardLayoutMethods.viewportReset.call(this);this._attentionStop?.();this._attentionStop=null;this.closeMessageMenu();this.releaseThumbnails();clearTimeout(this._tapTimer);clearTimeout(this._reactionTimer);clearTimeout(this._inboxTabTimer);const index=this.data.inboxTab==='activity'?1:0;this.setData({inboxIndicatorStyle:elasticTabStyle(index,index,2,true,3)});invalidateAttention();if(!this._avatarChoosing)this.cancelGroupAvatar(true);this.closeSpeech();this._indexRequest++;this._indexPending=false;clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false,reactionBusy:'',composerFocus:false});},
   onPullDownRefresh(){if(this.data.settingsOpen){wx.stopPullDownRefresh();return;}void this.start().finally(()=>wx.stopPullDownRefresh());},
   clearPrivate(){this.closeMessageMenu();this.releaseThumbnails();this._reactionLocal={};this._reactionSequence=0;this.setData({forwardBook:null,replyTarget:null,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false}});this.cancelGroupAvatar(true);this._avatarChoosing=false;this.closeSpeech();this._indexRequest++;this._indexPending=false;this._draftThread='';clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
     this._reminderLoad++;this._rememberedConsent=false;
@@ -101,7 +102,7 @@ Page({
     this.closeCard();this.setData({pendingCard:null,pendingTitle:'',choices:[],pickKind:'',moreChoices:false,cardTools:false,reminderTemplate:'',reminderArmed:false,reminderHint:''});
     this.setData({active:false,ready:true,working:false,registered:false,self:'',account:null,editing:false,form:{...defaults},
       friends:[],incoming:[],outgoing:[],accepted:[],matches:[],blocked:[],inbox:[],activity:[],identifications:[],groups:[],invites:[],
-      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
+      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
   async start(){
     if(this._sessionSeen!==sessionRevision()){this._sessionSeen=sessionRevision();this.clearPrivate();this.setData({ready:false});}
     if(sessionState()!=='active'){this.clearPrivate();return;}
@@ -153,7 +154,17 @@ Page({
   },
   toggleRelationshipMenu(){this.setData({relationshipMenu:!this.data.relationshipMenu});},
   back(){if(this.data.avatarCropOpen){this.cancelGroupAvatar();return;}if(this.data.speechOpen){this.closeSpeech();return;}if(this.data.settingsOpen){this.closeSettings();return;}if(this.data.openedCard){this.closeCard();return;}if(this.data.threadView&&this.data.text&&!this.saveDraft())return;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});},
-  resizeSocial(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=messagingLayout(box.width,box.height),threadView=['chat','group'].includes(this.data.screen)&&this.data.active&&this.data.registered;this.setData({...panes,socialBottomInset:Math.max(0,box.tabHeight-66),socialHeaderHeight:box.headerHeight,inboxGroupScroll:this.data.inboxGroupScroll,inboxDirectScroll:this.data.inboxDirectScroll,indexGroupScroll:this.data.indexGroupScroll,indexDirectScroll:this.data.indexDirectScroll,threadView,inboxView:this.data.screen==='inbox'&&this.data.active&&this.data.registered,threadSplit:threadView&&panes.personalSplit});this.fitComposer();this.fitInboxRows();this.measureMessages();if(this._visible&&threadView&&panes.personalSplit)void this.loadThreadIndex();},
+  resizeSocial(keyboardChange=false){
+    if(typeof wx.getWindowInfo!=='function')return;
+    const box=layout(true),insets=windowSafeInsets(wx.getWindowInfo());
+    const threadView=['chat','group'].includes(this.data.screen)&&this.data.active&&this.data.registered;
+    const keyboard=threadView&&this._composerFocused?this._composerKeyboard:0;
+    const height=keyboard?keyboardBodyHeight(this,keyboard):box.height;
+    const panes=messagingLayout(box.width-insets.left-insets.right,height);
+    const newlySplit=!this.data.threadSplit&&panes.personalSplit;
+    this.setData({...panes,chatKeyboard:keyboard>0,socialBottomInset:keyboard?0:insets.bottom,socialHeaderHeight:box.headerHeight,inboxGroupScroll:this.data.inboxGroupScroll,inboxDirectScroll:this.data.inboxDirectScroll,indexGroupScroll:this.data.indexGroupScroll,indexDirectScroll:this.data.indexDirectScroll,threadView,inboxView:this.data.screen==='inbox'&&this.data.active&&this.data.registered,threadSplit:threadView&&panes.personalSplit});this.fitComposer();this.fitInboxRows();
+    if(this._visible&&threadView&&panes.personalSplit&&(newlySplit||(!keyboardChange&&!keyboard)))void this.loadThreadIndex();
+  },
   fitInboxRows(){if(typeof wx.createSelectorQuery!=='function'||typeof wx.nextTick!=='function')return;wx.nextTick(()=>{if(!this._visible)return;wx.createSelectorQuery().in(this).select('.inbox-lists').boundingClientRect().select('.thread-index').boundingClientRect().select('.index-error').boundingClientRect().exec(boxes=>{if(!this._visible)return;const first=boxes[0],second=boxes[1],changes:Record<string,number>={};if(first&&this.data.personalSplit){changes.inboxGroupViewport=Math.max(1,Math.floor((first.height-8-this.data.socialBottomInset-44)/this.data.conversationRowHeight))*this.data.conversationRowHeight;}if(first&&!this.data.personalSplit){const v=inboxGroupLayout(Math.max(0,first.height-8-this.data.socialBottomInset),this.data.groups.length,this.data.conversationRowHeight,this.data.inboxCompact);changes.inboxGroupRows=v.rows;changes.inboxGroupSectionHeight=v.sectionHeight;changes.inboxGroupViewport=v.viewportHeight;}if(second){const v=inboxGroupLayout(Math.max(0,second.height-106-(boxes[2]?boxes[2].height+6:0)),this.data.groups.length,this.data.conversationRowHeight);changes.indexGroupRows=v.rows;changes.indexGroupSectionHeight=v.sectionHeight;}if(Object.keys(changes).some(k=>this.data[k as 'inboxGroupRows']!==changes[k]))this.setData(changes);});});},
   fitComposer(){const h=composerTextHeight(this.data.composerLines,this.data.personalHeight,this.data.speechOpen||this.data.cardTools);if(h!==this.data.composerHeight)this.setData({composerHeight:h});this.measureMessages();},
   composerLineChange(event:WechatMiniprogram.CustomEvent<{lineCount:number}>){if(!Number.isFinite(event.detail.lineCount)||event.detail.lineCount<1)return;this.data.composerLines=event.detail.lineCount;this.fitComposer();},
@@ -277,7 +288,13 @@ Page({
     catch(error){this.setData({inbox:[],filteredInbox:[],activity:[],localError:explain(error)});}
   },
   filterInbox(){this.setData({filteredInbox:this.data.inbox.filter(item=>this.data.directFilter==='all'||this.data.directFilter==='friends'&&item.isFriend||this.data.directFilter==='others'&&item.relationshipKnown&&!item.isFriend)});},
-  selectDirectFilter(event:Tap){const value=String(event.currentTarget.dataset.value);if(['all','friends','others'].includes(value)){this.setData({directFilter:value});this.filterInbox();}},
+  selectDirectFilter(event:Tap){
+    const value=String(event.currentTarget.dataset.value),filters=['all','friends','others'];
+    const from=filters.indexOf(this.data.directFilter),to=filters.indexOf(value);
+    if(to<0||from===to)return;
+    moveElasticTab(this,'directIndicatorStyle',Math.max(0,from),to,3);
+    this.setData({directFilter:value});this.filterInbox();
+  },
   selectInboxSection(event:Tap){const section=String(event.currentTarget.dataset.section);if(['groups','direct'].includes(section))this.setData({inboxSection:section,inboxGroupScroll:this.data.inboxGroupScroll,inboxDirectScroll:this.data.inboxDirectScroll});},
   toggleGroups(){this.setData({groupsCollapsed:!this.data.groupsCollapsed,inboxGroupScroll:this.data.inboxGroupScroll,indexGroupScroll:this.data.indexGroupScroll});this.fitInboxRows();},
   listScrolled(event:WechatMiniprogram.CustomEvent<{scrollTop:number;scrollHeight?:number}>){const field=String(event.currentTarget.dataset.field);if(['inboxGroupScroll','inboxDirectScroll','indexGroupScroll','indexDirectScroll'].includes(field)){this.data[field as 'inboxGroupScroll']=event.detail.scrollTop;const fade={inboxGroupScroll:'groupFade',inboxDirectScroll:'directFade',indexGroupScroll:'indexGroupFade',indexDirectScroll:'indexDirectFade'}[field as 'inboxGroupScroll'];if(fade&&typeof event.detail.scrollHeight==='number'&&typeof wx.createSelectorQuery==='function'){const selector={inboxGroupScroll:'.inbox-group-scroll',inboxDirectScroll:'.inbox-direct-scroll',indexGroupScroll:'.index-group-scroll',indexDirectScroll:'.index-direct-scroll'}[field as 'inboxGroupScroll'];wx.createSelectorQuery().in(this).select(selector).boundingClientRect(box=>{if(box&&!Array.isArray(box)){const value=event.detail.scrollHeight!-event.detail.scrollTop>box.height+2;if(this.data[fade as 'groupFade']!==value)this.setData({[fade]:value});}}).exec();}}},
@@ -296,7 +313,25 @@ Page({
   confirmChatSpeech(event:WechatMiniprogram.CustomEvent<{id:string;text:string;send?:boolean}>){const expected=this.data.self+'|'+this.data.screen+'|'+this.data.id+'|'+sessionRevision();if(!this._visible||!this.data.speechOpen||sessionState()!=='active'||expected!==this._speechContext||event.detail.id===this.data.speechApplied)return;const addition=event.detail.text?.trim();if(!addition||!event.detail.id)return;const unchanged=this._speechDraft===this.data.text,text=[this.data.text.trim(),addition].filter(Boolean).join('\n');if(text.length>2000){this.setData({localError:'消息最多2000字，转写仍保留；可复制文字后缩短草稿。'});return;}this._reference='';this.setData({text,speechApplied:event.detail.id,composerLines:Math.max(1,text.split('\n').length)});const saved=this.saveDraft();this.fitComposer();this.latestMessages();if(event.detail.send&&unchanged&&saved&&!this.data.pendingCard)void this.send();else if(event.detail.send)this.setData({localError:'文字已加入草稿，请核对后发送。'});},
   closeMessageMenu(){this._messageMenuGeneration++;clearTimeout(this._tapTimer);this._tapId='';this.setData({messageMenuOpen:false,messageActionId:'',messageMenuError:''});},
   holdMessageMenu(){},
-  composerBlur(){this.setData({composerFocus:false});},
+  composerFocused(event:WechatMiniprogram.CustomEvent<{height?:number}>){
+    if(!this._visible||!this.data.threadView)return;
+    this._composerFocused=true;
+    keyboardLayoutMethods.viewportFocus.call(this);
+    if(event.detail.height)this.composerKeyboard(event);
+  },
+  composerKeyboard(event:WechatMiniprogram.CustomEvent<{height?:number}>){
+    if(!this._visible||!this._composerFocused||!this.data.threadView)return;
+    const height=event.detail.height;
+    if(typeof height!=='number'||!Number.isFinite(height)||height<0||height===this._composerKeyboard)return;
+    this._composerKeyboard=height;
+    if(!height)keyboardBodyHeight(this,0);
+    this.resizeSocial(true);
+  },
+  composerBlur(){
+    this._composerFocused=false;keyboardLayoutMethods.viewportReset.call(this);
+    this.setData({composerFocus:false});
+    if(this._composerKeyboard){this._composerKeyboard=0;if(this._visible)this.resizeSocial(true);}
+  },
   messageMenu(event:Tap){void this.openMessageMenu(String(event.currentTarget.dataset.id||''),'actions');},
   messageTap(event:Tap){this.queueMessageTap(event,false);},
   cardTap(event:Tap){this.queueMessageTap(event,true);},

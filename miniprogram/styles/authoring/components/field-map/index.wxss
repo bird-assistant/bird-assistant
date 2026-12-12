@@ -12,3 +12,27 @@
 .field .map-toolbar .filter-text{font-size:12px}
 @media(max-width:360px){.field .map-toolbar .filter-control{padding:0 5px;gap:3px}.field .map-toolbar .filter-text{font-size:11px}}
 .field.field-tiny .map-toolbar{padding:4px 8px}.field.field-tiny .map-toolbar .filter-row{height:38px}.field.field-tiny .map-toolbar .filter-control,.field.field-tiny .map-toolbar .source-filter{height:38px;min-height:38px}
+/* Keep all three destinations within the free strip on short windows. */
+.field.field-short .map-actions{top:128px;bottom:auto!important;flex-direction:row;gap:6px}
+.field.field-compact .map-actions{top:120px}
+.field.field-compact.filters-collapsed .map-actions{top:76px}
+.field.field-tiny .map-actions{top:106px}
+.field.field-tiny.filters-collapsed .map-actions{top:68px}
+.field.field-short .map-actions .map-action{box-sizing:border-box;min-width:44px;width:44px;height:44px;min-height:44px;padding:4px}
+.field.field-short .map-evidence-entry .evidence-entry-icon{width:17px;height:17px}
+.field.field-short .map-evidence-entry .evidence-entry-label{font-size:10px;line-height:13px}
+.field.field-tiny .map-toolbar{left:12px;right:12px}
+.field.field-tiny .map-dock,.field.field-tiny .sheet-collapsed{right:0;max-width:100%}
+@media(min-width:520px){
+.field:not(.field-wide) .map-actions{right:calc(12px + env(safe-area-inset-right))}
+.field.field-wide .map-actions{left:calc(16px + env(safe-area-inset-left))}
+.field:not(.field-wide) .map-toolbar{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+.field.field-wide .map-toolbar{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}
+.field:not(.field-wide) .compact-actions{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+}
+/* Constrain marker z-order to the native map, behind its sibling controls. */
+.map-canvas .native{z-index:0}
+.field .results-heading,.field .results-heading .results-close,.field .results-scroll .species-result{min-height:44px;height:44px;box-sizing:border-box}
+.field .results-heading .results-close{min-width:44px;width:44px}
+.field.field-compact .filters-toggle{white-space:nowrap;gap:4px}
+.field.field-tiny .filters-toggle{height:44px;min-height:44px}

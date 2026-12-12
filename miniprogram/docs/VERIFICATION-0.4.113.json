@@ -1,15 +1,15 @@
 {
   "version": "0.4.113",
   "baseCommit": "7fabe61dcdac8a70265b28fa532a615494f55683",
-  "codeOnlyTree": "c9bbaa7d93ee429ef635c51b40fa1e9a22238a8b",
+  "codeOnlyTree": "5c67a832ece646c46e16b4262e8943fbafe53d7e",
   "tests": {
-    "tests": 2157,
+    "tests": 2158,
     "failed": 0,
-    "passed": 2157,
+    "passed": 2158,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
-    "topLevel": 2135,
+    "topLevel": 2136,
     "suites": 0
   },
   "compiled": {
@@ -18,10 +18,10 @@
   },
   "rawPackageAudit": {
     "rawBytes": {
-      "main": 2070467,
+      "main": 2058747,
       "calendar-art": 762681,
       "encounter": 128013,
-      "field": 2028489,
+      "field": 1653210,
       "journal": 1334529,
       "maintenance": 37855,
       "personal": 125745,
@@ -29,7 +29,7 @@
       "travel": 358221
     },
     "rawMainAbove1_5MiB": true,
-    "mediaBytes": 3014822,
+    "mediaBytes": 2627862,
     "largestMedia": {
       "key": "calendar-art/assets/hyde-park-autumn.jpg",
       "bytes": 138816
@@ -115,6 +115,16 @@
       }
     ],
     "unreferenced": []
+  },
+  "artwork": {
+    "archivedUnreferencedBytes": 386960,
+    "retainedBadgeMappings": 14,
+    "historicalAudit": {
+      "repackedPNGs": 22,
+      "existingPNGs": 24,
+      "decodedPixelsUnchanged": true,
+      "runtimeBytesMatch": true
+    }
   },
   "interactiveRoutesWithBackgroundGuard": 39,
   "manual": [

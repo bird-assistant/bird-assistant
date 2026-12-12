@@ -7,3 +7,10 @@
 @media(max-width:360px){.field-feed .forum-heading .feed-library-link>image{display:none}}
 .page .discussion-tags{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin:2px 0}
 .page .discussion-tags>button{border:0!important;box-shadow:none!important;background:transparent!important;text-align:left;width:auto;min-height:44px;padding:0 3px;margin:0;font-size:12px;line-height:20px;color:var(--ui-accent,#285b49)}
+
+.field-feed:not(.forum-split) .feed-navigation{margin-bottom:12px}
+.field-feed:not(.forum-split) .forum-topbar{margin-bottom:6px;gap:6px}
+.field-feed:not(.forum-split) .forum-heading .feed-library-link{margin:-4px 0 0}
+.field-feed:not(.forum-split) .draft-resume{margin:0 0 10px}
+.field-feed .forum-tools{gap:4px}
+.field-feed .forum-tools>.forum-messages{width:44px;height:44px;padding:0}

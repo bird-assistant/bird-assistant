@@ -1,4 +1,4 @@
-"""Validate unchanged existing pixels and the exact generated sprites consumed by the client."""
+"""Verify lossless originals, the team palette variants and bundled companion art."""
 
 import base64
 import hashlib
@@ -7,7 +7,74 @@ import struct
 import zlib
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
+
+
+# PR 70 (10dcf52). These indexed PNGs trade some color precision for package size.
+# Preserve both sides of the change. Historical IDAT and pixel proofs still apply
+# to the exact originals, and these pins independently cover each shipped file.
+PALETTE_SHA256 = {
+    "blossom.png": "2d1f4668868f0df51dcffa7260b2e072e67cc80e1fb9eba2273c64e5391ab42e",
+    "branch.png": "8b323677cec637abef2d01c200cfb9fc36d9fa3c88387db199497d2b5188e0ff",
+    "butterfly.png": "a03e2f5d6e262ee7bc795e7cb95bee2575bf5b308d8049254186bc9304d349d3",
+    "cloudlet.png": "89b03ba194fbbc39e8a9bb34054e843d6de23e8610ec6acd9e64d4c33f27d201",
+    "compass.png": "05fac54b518cebe32dcc2eca2bec51773ad1458b7472ae9fa4716cd103d52199",
+    "flower.png": "baa6ef699722f0fda5fe07ebdb82fa8b0defac28c74a414712e68a74a49715b2",
+    "ginkgo.png": "4752909073dd03546c6553d5883bf43222b74b745da18edc2ac5e7ddcbc6ccae",
+    "moon.png": "c74ae4e0675c9dca85ca1fcbe1cd12d3237a107c91b1d3a0660795fdd095d1fd",
+    "postmark.png": "eb86a1baa6df1287fd5f513a80606af4deae4b54e2e660eb9128e925b37bfb31",
+    "stamp.png": "587ac97b51bc46221842a60ec04cebddde422c44b8dc0b3770fc16183e9c3ac0",
+    "star.png": "0dda702bb52226a4a3ca4c23b721635b75db73360f211a3abb3e309afce92a06",
+    "sun.png": "e06adbed92537d90b8d7c955457de8624b72941438e5fe77c70fe2e9957e0cb8"
+}
+DECORATIONS = "miniprogram/assets/decorations/"
+ARCHIVE = "docs/design/review-0.4.114/original-decorations"
+
+
+def verify_palette(root, legacy_paths):
+    saved = 0
+    worst_rms = 0.0
+    archive = root / ARCHIVE
+    assert {p.name for p in archive.glob("*.png")} == set(PALETTE_SHA256)
+    for filename, digest in PALETTE_SHA256.items():
+        name = DECORATIONS + filename
+        assert name in legacy_paths, name
+        runtime = root / name
+        raw = runtime.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == digest, runtime
+        original = archive / filename
+        reduction = original.stat().st_size - len(raw)
+        assert reduction > 0, runtime
+        saved += reduction
+        with Image.open(original) as old, Image.open(runtime) as indexed:
+            assert indexed.format == "PNG" and indexed.mode == "P", runtime
+            assert old.size == indexed.size == (240, 240), runtime
+            before, after = old.convert("RGBA"), indexed.convert("RGBA")
+        alpha = before.getchannel("A")
+        assert alpha.getbbox() == after.getchannel("A").getbbox(), runtime
+        low, high = after.getchannel("A").getextrema()
+        assert low == 0 and high >= alpha.getextrema()[1] - 2, runtime
+        # Measure visible differences on both ends of the background range.
+        for color in ("black", "white"):
+            paper = Image.new("RGBA", before.size, color)
+            delta = ImageChops.difference(
+                Image.alpha_composite(paper, before),
+                Image.alpha_composite(paper, after),
+            )
+            rms = max(ImageStat.Stat(delta).rms[:3])
+            assert rms < 2.0, (runtime, color, rms)
+            worst_rms = max(worst_rms, rms)
+    return saved, round(worst_rms, 4)
+
+
+def audited_path(root, name):
+    """Resolve archived originals without rewriting historical proofs."""
+    if name == "miniprogram/assets/sharing-cloud.png":
+        assert not (root / name).exists(), "retired artwork is back in the app"
+        return root / "docs/design/retired-04113/assets/sharing-cloud.png"
+    if name.startswith(DECORATIONS) and name[len(DECORATIONS):] in PALETTE_SHA256:
+        return root / ARCHIVE / name[len(DECORATIONS):]
+    return root / name
 
 
 def repacked_pngs(root):
@@ -43,7 +110,7 @@ def repacked_pngs(root):
             rows[name] = current
         assert len(names) == proof["files"]
     for name, row in rows.items():
-        path = root / name
+        path = audited_path(root, name)
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["repackedSHA256"], path
         image = Image.open(path)
@@ -84,7 +151,7 @@ def main():
     saved = 0
     legacy_paths = set()
     for row in audit["files"]:
-        path = root / row["path"]
+        path = audited_path(root, row["path"])
         raw = path.read_bytes()
         legacy_paths.add(row["path"])
         followup = repacked.get(row["path"])
@@ -107,6 +174,7 @@ def main():
         for name, row in repacked.items()
         if name not in legacy_paths
     )
+    reduction, rms = verify_palette(root, legacy_paths)
     metadata = json.loads(
         (root / "docs/design/appearance-0.4.87/artwork.json").read_text()
     )
@@ -132,11 +200,14 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.109",
+                "version": "0.4.114",
                 "legacyAuditVersion": "0.4.87",
                 "repackedPNGs": len(repacked),
                 "existingPNGs": len(audit["files"]),
-                "decodedPixelsUnchanged": True,
+                "historicalDecodedPixelsUnchanged": True,
+                "runtimePaletteVariants": len(PALETTE_SHA256),
+                "paletteBytesSaved": reduction,
+                "maxCompositeChannelRMS": rms,
                 "bytesSaved": saved,
                 "newTransparentSprites": len(packed),
                 "runtimeBytesMatch": True,

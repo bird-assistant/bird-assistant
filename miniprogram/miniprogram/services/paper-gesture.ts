@@ -2,11 +2,15 @@ export const PAPER_HOLD_MS=1000;
 export const PAPER_HOLD_SLOP=10;
 export type PaperAction=''|'share'|'delete';
 
-/** A shallow fog core starts below the title; its lower blend is independent of card size. */
+/** Screen coordinates. The heading and actions sit behind the opaque part.
+ * Keep the entire feather above the untouched cover, even in a short window. */
 export function paperCloudBounds(header:number,headingBottom:number,controlsBottom:number,cardTop:number,tiny=false){
-  const top=Math.max(header,headingBottom||header);
-  const core=top+Math.min(tiny?38:72,Math.max(tiny?24:52,Math.min((controlsBottom||top+38)+14,(cardTop||top+72)-4)-top));
-  return {top,bottom:core,height:core+(tiny?38:102)-top};
+  const top=Math.max(0,header);
+  const edge=Math.max(top+2,headingBottom,controlsBottom);
+  const room=cardTop>top?cardTop-top:edge-top+(tiny?8:16);
+  const height=Math.max(2,Math.min(room-2,edge-top+(tiny?8:16)));
+  const feather=height*.24; // opaque core is 76% in the sheet art
+  return {top,height,bottom:top+height-feather};
 }
 
 /** Intent follows finger travel; the visual paper follows with resistance. */
@@ -30,7 +34,9 @@ export function paperCloudOpacity(origin:number,height:number,width:number,trave
 
 /** The complete rotated cover fits inside the measured fog at the drag's hard stop. */
 export function paperSharePose(progress:number,origin:number,width:number,height:number,top:number,bottom:number,departing=false){
-  const p=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
+  const intent=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
+  // The first few millimetres raise the fog. The card then travels under it.
+  const p=Math.max(0,(intent-.13)/.87);
   const h=Math.max(1,height),w=Math.max(1,width),margin=Math.min(10,Math.max(0,(bottom-top-2)/2));
   // This envelope includes perspective enlargement of the nearer bottom edge.
   const projection=1.25,space=Math.max(1,bottom-top-margin*2),endAngle=(departing?14:10)*Math.PI/180;
@@ -41,8 +47,14 @@ export function paperSharePose(progress:number,origin:number,width:number,height
   const scale=(1-p)+endScale*p,y=travel*p;
   const upper=origin+y-(h*.6*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
   const lower=origin+y+(h*.4*Math.cos(angle)+w*.5*Math.sin(angle))*scale*projection;
-  // Arming or a small finger tremor never reveals an opaque fog bank.
-  const reveal=Math.max(0,Math.min(1,(p-.06)/.22)),fog=reveal*reveal*(3-2*reveal);
+  // Complete the reveal before the nearest rotated corner touches the feather.
+  // The projected upper corner recedes under rotateX. Ignoring that shortening
+  // and the change in scale gives a conservative bound on its upward speed.
+  const feather=(bottom-top)*.24/.76;
+  const gap=origin-h*.6-bottom-feather;
+  const firstContact=Math.max(0,gap)/Math.max(1,-travel+w*.5*endAngle);
+  const full=Math.min(.28,.13+.87*firstContact);
+  const reveal=intent<=.06?0:intent>=full?1:(intent-.06)/(full-.06),fog=reveal*reveal*(3-2*reveal);
   const concealed=p>=.58&&upper>=top-1e-7&&lower<=bottom+1e-7;
   return {scale,top:upper,bottom:lower,fog,style:`transform:translateY(${y}px) perspective(880px) rotateX(${p*(departing?60:48)}deg) rotate(${-p*(departing?14:10)}deg) scale(${scale});opacity:${departing||concealed?0:1}`};
 }

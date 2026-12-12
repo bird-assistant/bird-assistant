@@ -1,0 +1,404 @@
+{
+  "version": "0.4.114",
+  "date": "2026-12-12",
+  "scope": "Chromium 模板与样式投影。使用受控数据、相机示意图和键盘占位。触点命中与控制器测试分开记录。微信原生及真机待验收。",
+  "local": {
+    "tests": 2190,
+    "failures": 0,
+    "skips": 0,
+    "WXML": 75,
+    "WXSS": 88,
+    "typecheck": true,
+    "preflight": true
+  },
+  "sourcePackageAudit": {
+    "rawBytes": {
+      "main": 2017261,
+      "calendar-art": 762681,
+      "encounter": 128013,
+      "field": 1655796,
+      "journal": 1336041,
+      "maintenance": 37855,
+      "personal": 125745,
+      "portable": 63963,
+      "travel": 358221
+    },
+    "rawMainAbove1_5MiB": true,
+    "mediaBytes": 2548037,
+    "largestMedia": {
+      "key": "calendar-art/assets/hyde-park-autumn.jpg",
+      "bytes": 138816
+    },
+    "above200KiB": [],
+    "single": [],
+    "shared": [
+      {
+        "key": "services/finder-evidence.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/forum-storage.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/keyboard-layout.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/local-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/media-sha256.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/nearby-watch.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/note-sharing.js",
+        "uses": [
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/notes-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/place-label.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/touch-feedback.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal",
+          "maintenance",
+          "portable"
+        ]
+      }
+    ],
+    "unreferenced": []
+  },
+  "changedFiles": [
+    "miniprogram/assets/decorations/blossom.png",
+    "miniprogram/assets/decorations/branch.png",
+    "miniprogram/assets/decorations/butterfly.png",
+    "miniprogram/assets/decorations/cloudlet.png",
+    "miniprogram/assets/decorations/compass.png",
+    "miniprogram/assets/decorations/flower.png",
+    "miniprogram/assets/decorations/ginkgo.png",
+    "miniprogram/assets/decorations/moon.png",
+    "miniprogram/assets/decorations/postmark.png",
+    "miniprogram/assets/decorations/stamp.png",
+    "miniprogram/assets/decorations/star.png",
+    "miniprogram/assets/decorations/sun.png",
+    "miniprogram/components/field-map/index.ts",
+    "miniprogram/components/field-map/index.wxml",
+    "miniprogram/components/field-map/index.wxss",
+    "miniprogram/field/social/index.ts",
+    "miniprogram/field/social/index.wxml",
+    "miniprogram/field/social/index.wxss",
+    "miniprogram/journal/editor/base.wxss",
+    "miniprogram/pages/identify/index.ts",
+    "miniprogram/pages/identify/index.wxml",
+    "miniprogram/pages/identify/index.wxss",
+    "miniprogram/pages/journal/index.wxml",
+    "miniprogram/pages/journal/index.wxss",
+    "miniprogram/pages/journal/shelf.ts",
+    "miniprogram/services/build.ts",
+    "miniprogram/services/camera-buffer.ts",
+    "miniprogram/services/canvas-readback.ts",
+    "miniprogram/services/capture-workspace.ts",
+    "miniprogram/services/jpeg-worker.ts",
+    "miniprogram/services/live-sampling.ts",
+    "miniprogram/services/map-presentation.ts",
+    "miniprogram/services/vision-live.ts",
+    "miniprogram/services/vk-live-camera.ts",
+    "miniprogram/workers/jpeg-encoder.js",
+    "package-lock.json",
+    "package.json",
+    "scripts/delivery-0498-fixtures.mjs",
+    "scripts/review-phone-layouts.mjs",
+    "styles/authoring/components/field-map/index.wxss",
+    "styles/authoring/field/social/index.wxss",
+    "styles/authoring/journal/editor/base.wxss",
+    "styles/authoring/pages/identify/index.wxss",
+    "styles/authoring/pages/journal/index.wxss",
+    "tests/camera-integration-04112.test.cjs",
+    "tests/camera-recognition-fix.test.cjs",
+    "tests/interaction-windows-04114.test.cjs",
+    "scripts/verify_appearance_art.py"
+  ],
+  "native": {
+    "DevTools": null,
+    "phone": null,
+    "uploadBytes": null,
+    "hosted": null
+  },
+  "sharedChanges": {
+    "controllerTestsAdded": 17,
+    "nativePending": true
+  },
+  "logicalWindows": [
+    {
+      "id": "cover",
+      "width": 327,
+      "height": 327,
+      "statusBarHeight": 21,
+      "safeBottom": 6,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 141,
+      "zoomCeiling": 5,
+      "zoomOnly": true
+    },
+    {
+      "id": "narrow",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 24,
+      "safeBottom": 0,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 244,
+      "zoomCeiling": 5,
+      "zoomOnly": true
+    },
+    {
+      "id": "pura",
+      "width": 365,
+      "height": 814,
+      "statusBarHeight": 40,
+      "safeBottom": 22,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 350,
+      "zoomCeiling": 10,
+      "zoomProfile": "pura70proplus",
+      "zoomOnly": true
+    },
+    {
+      "id": "iphone",
+      "width": 393,
+      "height": 852,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 366,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "land",
+      "width": 844,
+      "height": 390,
+      "statusBarHeight": 0,
+      "safeBottom": 21,
+      "safeLeft": 47,
+      "safeRight": 47,
+      "ime": 187,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "side",
+      "width": 667,
+      "height": 375,
+      "statusBarHeight": 20,
+      "safeBottom": 0,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 180,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "split",
+      "width": 375,
+      "height": 460,
+      "statusBarHeight": 24,
+      "safeBottom": 16,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 198,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "se",
+      "width": 375,
+      "height": 667,
+      "statusBarHeight": 20,
+      "safeBottom": 0,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 287,
+      "zoomCeiling": 1,
+      "zoomOnly": true
+    },
+    {
+      "id": "triple",
+      "width": 1024,
+      "height": 600,
+      "statusBarHeight": 24,
+      "safeBottom": 20,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 288,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "foldsplit",
+      "width": 760,
+      "height": 675,
+      "statusBarHeight": 36,
+      "safeBottom": 16,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "ime": 324,
+      "zoomCeiling": 10,
+      "zoomOnly": true
+    },
+    {
+      "id": "tiny",
+      "width": 320,
+      "height": 340,
+      "statusBarHeight": 24,
+      "safeBottom": 8,
+      "safeRight": 0,
+      "safeLeft": 0,
+      "zoomCeiling": 10,
+      "zoomOnly": true,
+      "ime": 150
+    },
+    {
+      "id": "paneln",
+      "width": 288,
+      "height": 662,
+      "statusBarHeight": 30,
+      "safeBottom": 24,
+      "safeRight": 0,
+      "safeLeft": 0,
+      "zoomCeiling": 10,
+      "zoomOnly": true,
+      "ime": 291
+    }
+  ],
+  "states": [
+    "journalDeck",
+    "journalShare",
+    "journalArmed",
+    "journalUp",
+    "journalDelete",
+    "identifyZoomOpen",
+    "identifyLive",
+    "mapBHome",
+    "mapBInspectorBird",
+    "inbox",
+    "inboxDirect",
+    "chat",
+    "chatLongInput",
+    "groupSettings",
+    "forum",
+    "personalHome",
+    "personalSettings",
+    "personalCalendarSigned",
+    "notesKeyboard",
+    "dialogKeyboard",
+    "editorLayers",
+    "identifyReview",
+    "libraryCalendar",
+    "forward",
+    "chatKeyboard",
+    "groupKeyboard",
+    "group",
+    "journalUpEarly",
+    "mapBRecords",
+    "mapBSearch",
+    "identifyControls",
+    "identifyPaused",
+    "identifyTarget",
+    "chatTools",
+    "inboxActivity",
+    "chatScrolled",
+    "identifyCameraError",
+    "mapBFiltersOpen"
+  ],
+  "light": {
+    "views": 456,
+    "selectedCenters": 1798,
+    "syntheticTouchStarts": 324,
+    "internalScrollRoundTrips": 351,
+    "flags": 0,
+    "sha256": "e95a34fc8cdef0613d5c14d11a90934a652561eb006c27e1f899edd27f36cee0"
+  },
+  "dark": {
+    "views": 456,
+    "selectedCenters": 1798,
+    "syntheticTouchStarts": 324,
+    "internalScrollRoundTrips": 351,
+    "flags": 0,
+    "sha256": "765394422f704fe07373c77df8d777d06efc1e65498ae98a9e48e84d02d3f465"
+  },
+  "integration": {
+    "upstream": "10dcf52a3e5b92a8bbf3773521ac28097f1fe45e",
+    "pull": 70,
+    "newWindowTests": 17,
+    "cameraFilesCarriedByteForByte": 9,
+    "decorationAssetsCarriedByteForByte": 12,
+    "combined": [
+      "miniprogram/pages/identify/index.ts",
+      "miniprogram/pages/identify/index.wxml"
+    ]
+  },
+  "artworkVerification": {
+    "version": "0.4.114",
+    "legacyAuditVersion": "0.4.87",
+    "repackedPNGs": 22,
+    "existingPNGs": 24,
+    "historicalDecodedPixelsUnchanged": true,
+    "runtimePaletteVariants": 12,
+    "paletteBytesSaved": 79825,
+    "maxCompositeChannelRMS": 1.2669,
+    "bytesSaved": 26880,
+    "newTransparentSprites": 2,
+    "runtimeBytesMatch": true,
+    "rejectedInjectedBadReads": 3,
+    "script": "scripts/verify_appearance_art.py",
+    "archived": "docs/design/review-0.4.114/original-decorations"
+  }
+}

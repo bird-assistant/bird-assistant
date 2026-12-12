@@ -1,4 +1,4 @@
-"""Verify lossless originals, the team palette variants and bundled companion art."""
+"""Verify lossless originals, archived palette variants, new journal assets and bundled companion art."""
 
 import base64
 import hashlib
@@ -31,6 +31,32 @@ DECORATIONS = "miniprogram/assets/decorations/"
 ARCHIVE = "docs/design/review-0.4.114/original-decorations"
 
 
+REVIEW = "docs/design/review-0.4.120"
+PREVIOUS = REVIEW + "/previous-decorations"
+
+
+def verify_artwork(root):
+    """Check the new originals independently of the two historical palettes."""
+    art = json.loads((root / REVIEW / "artwork.json").read_text())
+    names = {DECORATIONS + path.name for path in (root / DECORATIONS).glob("*.png")}
+    archived = {DECORATIONS + path.name for path in (root / PREVIOUS).glob("*.png")}
+    assert names == archived | {DECORATIONS + "tape.png"} and len(names) == 21
+    assert set(art) == names | {"miniprogram/assets/icons/draft-inbox.png"}
+    for name, record in art.items():
+        path = root / name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == record["sha256"], path
+        with Image.open(path) as source:
+            assert source.format == "PNG" and list(source.size) == record["size"], path
+            pixels = source.convert("RGBA")
+        assert hashlib.sha256(pixels.tobytes()).hexdigest() == record["rgba"], path
+        alpha = pixels.getchannel("A")
+        low, high = alpha.getextrema()
+        assert low == 0 and high >= 230, path
+        coverage = sum(a > 10 for a in alpha.tobytes()) / len(alpha.tobytes())
+        assert 0.06 < coverage < 0.9, (path, coverage)
+    return len(art)
+
+
 def verify_palette(root, legacy_paths):
     saved = 0
     worst_rms = 0.0
@@ -39,7 +65,7 @@ def verify_palette(root, legacy_paths):
     for filename, digest in PALETTE_SHA256.items():
         name = DECORATIONS + filename
         assert name in legacy_paths, name
-        runtime = root / name
+        runtime = root / PREVIOUS / filename
         raw = runtime.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == digest, runtime
         original = archive / filename
@@ -74,6 +100,8 @@ def audited_path(root, name):
         return root / "docs/design/retired-04113/assets/sharing-cloud.png"
     if name.startswith(DECORATIONS) and name[len(DECORATIONS):] in PALETTE_SHA256:
         return root / ARCHIVE / name[len(DECORATIONS):]
+    if name.startswith(DECORATIONS):
+        return root / PREVIOUS / name[len(DECORATIONS):]
     return root / name
 
 
@@ -175,6 +203,7 @@ def main():
         if name not in legacy_paths
     )
     reduction, rms = verify_palette(root, legacy_paths)
+    artwork_count = verify_artwork(root)
     metadata = json.loads(
         (root / "docs/design/appearance-0.4.87/artwork.json").read_text()
     )
@@ -200,12 +229,13 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.114",
+                "version": "0.4.120",
+                "verifiedJournalAndDraftPNGs": artwork_count,
                 "legacyAuditVersion": "0.4.87",
                 "repackedPNGs": len(repacked),
                 "existingPNGs": len(audit["files"]),
                 "historicalDecodedPixelsUnchanged": True,
-                "runtimePaletteVariants": len(PALETTE_SHA256),
+                "archivedPaletteVariants": len(PALETTE_SHA256),
                 "paletteBytesSaved": reduction,
                 "maxCompositeChannelRMS": rms,
                 "bytesSaved": saved,

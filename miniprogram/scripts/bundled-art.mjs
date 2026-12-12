@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,existsSync,mkdirSync,renameSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,mkdirSync,renameSync,rmSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 /** Text transport preserves binary source assets through the repository connector. */
@@ -20,10 +20,14 @@ export function prepareBundledArt(root){
     if(bytes.length!==asset.bytes||createHash('sha256').update(bytes).digest('hex')!==asset.sha256)throw new Error('Bundled art failed its checksum: '+asset.source);
     return {path:resolve(root,asset.path),bytes,sha:asset.sha256};
   }
+  const excluded=[];
   const staged=manifest.assets.map(asset=>{
     const original=decode(asset),replacement=overrides.get(asset.path);
-    return replacement?decode(replacement):original;
-  });
+    const prepared=replacement?decode(replacement):original;
+    if(asset.path.startsWith('miniprogram/paper-art-')){excluded.push(prepared.path);return null;}
+    return prepared;
+  }).filter(Boolean);
+  for(const path of excluded)rmSync(path,{force:true});
   let written=0;for(const asset of staged){if(existsSync(asset.path)&&createHash('sha256').update(readFileSync(asset.path)).digest('hex')===asset.sha)continue;mkdirSync(dirname(asset.path),{recursive:true});const temporary=asset.path+'.tmp';writeFileSync(temporary,asset.bytes);renameSync(temporary,asset.path);written++;}
   return {assets:staged.length,written};
 }

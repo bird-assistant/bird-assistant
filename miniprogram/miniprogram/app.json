@@ -137,6 +137,7 @@
     ]
   },
   "lazyCodeLoading": "requiredComponents",
+  "workers": "workers",
   "permission": {
     "scope.userLocation": {
       "desc": "已授权时，使用观测位置筛选当地鸟种候选"

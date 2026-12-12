@@ -8,7 +8,16 @@ from datetime import UTC, datetime
 from PIL import Image, ImageFilter, ImageStat
 
 from bird_vision.config import Settings
-from bird_vision.domain import Box, CropMemoryBudget, FrameJob, SpeciesCandidate, SpeciesPrediction, Track
+from bird_vision.domain import (
+    Box,
+    CropMemoryBudget,
+    FrameJob,
+    RawDetection,
+    SpeciesCandidate,
+    SpeciesPrediction,
+    Track,
+)
+from bird_vision.inference.crops import crop_bird_square
 from bird_vision.inference.detectors import Detector
 from bird_vision.inference.species import SpeciesProvider
 from bird_vision.schemas import (
@@ -21,7 +30,7 @@ from bird_vision.schemas import (
     TimingResponse,
     TrackResponse,
 )
-from bird_vision.tracking import TrackManager, build_tracker
+from bird_vision.tracking import TrackManager, build_tracker, intersection_over_union
 
 
 class VisionPipeline:
@@ -45,8 +54,11 @@ class VisionPipeline:
     ) -> FrameResultEvent:
         started = time.perf_counter()
         detector_output = self.detector.predict(job.image)
+        detections, roi_ms = self._redetect_missing_small_tracks(
+            job.image, detector_output.detections, tracker
+        )
         observed_at = job.captured_at or job.received_at
-        tracks = tracker.update(detector_output.detections, observed_at)
+        tracks = tracker.update(detections, observed_at)
 
         species_started = time.perf_counter()
         classify_tracks: list[Track] = []
@@ -55,12 +67,13 @@ class VisionPipeline:
         for track in tracks:
             if track.missed_frames:
                 continue
+            track.best_detection_score = max(track.best_detection_score, track.detection_score)
             quality = self._quality(job.image, track.box, track.detection_score)
             track.best_quality = max(track.best_quality, quality)
-            eligible = track.hits >= self.settings.track_confirm_hits and self._recognizable(track)
+            crop_eligible = track.box.short_side >= self.settings.live_small_subject_min_side_px
             if (
                 self.species.backend != "disabled"
-                and eligible
+                and crop_eligible
                 and (quality >= track.pending_best_quality or track.pending_best_crop is None)
             ):
                 track.save_best_crop(self._crop(job.image, track.box), quality, self.crop_budget)
@@ -79,8 +92,10 @@ class VisionPipeline:
                 for track, prediction in zip(classify_tracks, predictions, strict=True):
                     self._reset_species_evidence_for_context_change(track, prediction)
                     track.species_history.append(prediction)
+                    track.species_qualities.append(max(0.01, track.pending_best_quality))
                     del track.species_history[: -self.settings.species_evidence_window]
-                    aggregate = self._aggregate_predictions(track.species_history)
+                    del track.species_qualities[: -self.settings.species_evidence_window]
+                    aggregate = self._aggregate_predictions(track.species_history, track.species_qualities)
                     track.species_prediction = self._stabilize_prediction(track, aggregate)
                     track.species_candidates = track.species_prediction.candidates
                     track.species_model = self.species.name
@@ -112,18 +127,122 @@ class VisionPipeline:
                 queue_ms=round(queue_ms, 3),
                 decode_ms=round(decode_ms, 3),
                 preprocess_ms=round(detector_output.preprocess_ms, 3),
-                detection_ms=round(detector_output.inference_ms, 3),
+                detection_ms=round(detector_output.inference_ms + roi_ms, 3),
                 postprocess_ms=round(detector_output.postprocess_ms, 3),
                 species_ms=round(species_ms, 3),
                 total_ms=round(total_ms, 3),
             ),
         )
 
+    def _redetect_missing_small_tracks(
+        self,
+        image: Image.Image,
+        detections: tuple[RawDetection, ...],
+        tracker: TrackManager,
+    ) -> tuple[tuple[RawDetection, ...], float]:
+        if not self.settings.live_small_track_roi_redetection or self.detector.backend == "mock":
+            return detections, 0.0
+        existing_tracks = getattr(tracker, "_tracks", None)
+        if not isinstance(existing_tracks, dict) or not existing_tracks:
+            return detections, 0.0
+        provisional_ids = getattr(tracker, "_provisional_ids", set())
+        img_w, img_h = image.size
+        max_dim = max(img_w, img_h)
+        if max_dim < 360:
+            return detections, 0.0
+
+        missing_small: list[tuple[Track, Box]] = []
+        for track_id, track in existing_tracks.items():
+            if (
+                track_id in provisional_ids
+                or track.box.short_side >= 96.0
+                or track.missed_frames > 1
+            ):
+                continue
+            step = track.missed_frames + 1
+            predicted = Box(
+                track.box.x1 + track.velocity_x * step,
+                track.box.y1 + track.velocity_y * step,
+                track.box.x2 + track.velocity_x * step,
+                track.box.y2 + track.velocity_y * step,
+            )
+            pred_cx = (predicted.x1 + predicted.x2) / 2.0
+            pred_cy = (predicted.y1 + predicted.y2) / 2.0
+            scale = max(1.0, (predicted.width**2 + predicted.height**2) ** 0.5)
+            covered = False
+            for det in detections:
+                if det.class_id != track.detection_class_id:
+                    continue
+                if intersection_over_union(predicted, det.box) >= 0.20:
+                    covered = True
+                    break
+                det_cx = (det.box.x1 + det.box.x2) / 2.0
+                det_cy = (det.box.y1 + det.box.y2) / 2.0
+                if ((pred_cx - det_cx) ** 2 + (pred_cy - det_cy) ** 2) ** 0.5 / scale <= 0.75:
+                    covered = True
+                    break
+            if not covered:
+                missing_small.append((track, predicted))
+
+        if not missing_small:
+            return detections, 0.0
+        missing_small.sort(
+            key=lambda item: (item[0].hits, item[0].best_detection_score, item[0].detection_score),
+            reverse=True,
+        )
+        combined = list(detections)
+        roi_ms = 0.0
+        detector_device = str(getattr(self.detector, "device", "cpu"))
+        max_rois = 2 if detector_device.startswith("cuda") else 1
+        for track, predicted in missing_small[:max_rois]:
+            roi_side = int(
+                min(
+                    max(256.0, max(predicted.width, predicted.height) * 4.5),
+                    max_dim * 0.70,
+                )
+            )
+            if roi_side <= 0 or max_dim / roi_side < 1.4:
+                continue
+            roi_w = min(img_w, roi_side)
+            roi_h = min(img_h, roi_side)
+            center_x = (predicted.x1 + predicted.x2) / 2.0
+            center_y = (predicted.y1 + predicted.y2) / 2.0
+            left = max(0, min(img_w - roi_w, int(round(center_x - roi_w / 2.0))))
+            top = max(0, min(img_h - roi_h, int(round(center_y - roi_h / 2.0))))
+            right = left + roi_w
+            bottom = top + roi_h
+            if right - left < 64 or bottom - top < 64:
+                continue
+            started = time.perf_counter()
+            with image.crop((left, top, right, bottom)) as roi:
+                roi_output = self.detector.predict(roi)
+            roi_ms += (time.perf_counter() - started) * 1000.0
+            scale = max(1.0, (predicted.width**2 + predicted.height**2) ** 0.5)
+            for det in roi_output.detections:
+                if det.class_id != track.detection_class_id or det.score < self.settings.track_low_confidence:
+                    continue
+                projected = Box(left + det.box.x1, top + det.box.y1, left + det.box.x2, top + det.box.y2)
+                det_cx = (projected.x1 + projected.x2) / 2.0
+                det_cy = (projected.y1 + projected.y2) / 2.0
+                dist = ((center_x - det_cx) ** 2 + (center_y - det_cy) ** 2) ** 0.5 / scale
+                if (
+                    intersection_over_union(predicted, projected) < 0.10
+                    and dist > self.settings.track_center_distance_threshold
+                ):
+                    continue
+                if all(
+                    intersection_over_union(projected, existing.box) <= self.settings.detection_iou
+                    for existing in combined
+                ):
+                    combined.append(replace(det, box=projected))
+        return tuple(combined), roi_ms
+
     def _recognizable(self, track: Track) -> bool:
+        effective_score = max(track.detection_score, track.best_detection_score * 0.85)
         return track.box.short_side >= self.settings.min_recognizable_side_px or (
             track.box.short_side >= self.settings.live_small_subject_min_side_px
             and track.hits >= self.settings.track_confirm_hits
-            and track.detection_score >= max(0.5, self.settings.detection_confidence)
+            and effective_score >= max(0.35, self.settings.detection_confidence)
         )
 
     def _should_classify(self, track: Track, quality: float, now_mono: float) -> bool:
@@ -135,9 +254,20 @@ class VisionPipeline:
             return False
         if track.last_classified_monotonic is None:
             return True
-        if now_mono - track.last_classified_monotonic < self.settings.classification_cooldown_seconds:
+        unknown_retry = track.species_prediction is not None and not track.species_prediction.accepted
+        major_gain_ratio = 1.0 + max(0.35, self.settings.classification_min_quality_gain * 3.0)
+        major_gain = (
+            track.last_classified_quality > 0
+            and track.pending_best_quality >= track.last_classified_quality * major_gain_ratio
+        )
+        cooldown = (
+            min(self.settings.classification_cooldown_seconds, 1.5)
+            if (unknown_retry or major_gain)
+            else self.settings.classification_cooldown_seconds
+        )
+        if now_mono - track.last_classified_monotonic < cooldown:
             return False
-        if track.species_prediction is not None and not track.species_prediction.accepted:
+        if unknown_retry:
             return True
         if now_mono - track.last_classified_monotonic >= self.settings.classification_refresh_seconds:
             return True
@@ -168,37 +298,56 @@ class VisionPipeline:
         if previous_context == next_context:
             return
         track.species_history.clear()
+        track.species_qualities.clear()
         track.species_prediction = None
         track.species_candidates = ()
         track.pending_species_id = None
         track.pending_species_hits = 0
         track.species_stability = "stable"
 
-    def _aggregate_predictions(self, history: list[SpeciesPrediction]) -> SpeciesPrediction:
-        """Stabilize species output with a bounded multi-observation consensus."""
+    def _aggregate_predictions(
+        self,
+        history: list[SpeciesPrediction],
+        qualities: list[float] | None = None,
+    ) -> SpeciesPrediction:
+        """Stabilize species output with a bounded quality-weighted multi-observation consensus."""
         latest = history[-1]
         if len(history) == 1 or self.species.backend != "open-clip":
             return latest
-        evidence: dict[str, list[tuple[int, SpeciesCandidate | None]]] = {}
-        for weight, prediction in enumerate(history, start=1):
+        use_qualities = (
+            qualities is not None
+            and len(qualities) == len(history)
+            and all(value > 0.0 for value in qualities)
+        )
+        mean_quality = sum(qualities) / len(qualities) if use_qualities and qualities else 1.0
+        weights = [
+            float(index) * (0.5 + 0.5 * (qualities[index - 1] / mean_quality))
+            if use_qualities and qualities
+            else float(index)
+            for index in range(1, len(history) + 1)
+        ]
+        evidence: dict[str, list[tuple[float, SpeciesCandidate | None]]] = {}
+        for weight, prediction in zip(weights, history, strict=True):
             candidates = {candidate.species_id: candidate for candidate in prediction.candidates}
             for species_id in set(evidence) | set(candidates):
                 evidence.setdefault(species_id, []).append((weight, candidates.get(species_id)))
-        total_weight = sum(range(1, len(history) + 1))
+        total_weight = sum(weights)
         ranked_values: list[tuple[float, SpeciesCandidate, float, float | None]] = []
         for values in evidence.values():
             candidate = next(candidate for _, candidate in reversed(values) if candidate is not None)
             score = sum(weight * (item.score if item is not None else 0.0) for weight, item in values)
             score /= total_weight
-            similarities = [item for _, item in values if item is not None and item.similarity is not None]
+            present_sim_weight = sum(
+                weight for weight, item in values if item is not None and item.similarity is not None
+            )
             similarity = (
                 sum(
                     weight * item.similarity
                     for weight, item in values
                     if item is not None and item.similarity is not None
                 )
-                / total_weight
-                if similarities
+                / present_sim_weight
+                if present_sim_weight > 0.0
                 else None
             )
             ranking_value = (
@@ -221,11 +370,13 @@ class VisionPipeline:
             key=lambda item: (-item[0], item[1].species_id),
         )
         ranked = all_ranked[: self.settings.species_top_k]
-        votes = {candidate.species_id: 0 for _, candidate, _, _ in all_ranked}
-        for weight, prediction in enumerate(history, start=1):
+        votes: dict[str, float] = {candidate.species_id: 0.0 for _, candidate, _, _ in all_ranked}
+        top1_counts: dict[str, int] = {}
+        for weight, prediction in zip(weights, history, strict=True):
             if prediction.candidates:
                 species_id = prediction.candidates[0].species_id
-                votes[species_id] = votes.get(species_id, 0) + weight
+                votes[species_id] = votes.get(species_id, 0.0) + weight
+                top1_counts[species_id] = top1_counts.get(species_id, 0) + 1
         candidates = tuple(
             replace(
                 candidate,
@@ -243,10 +394,10 @@ class VisionPipeline:
         # recompute it from a truncated top-k response.
         margin = latest.margin
         latest_accepts_top = latest.accepted and top_species_id in latest_species_ids
-        top_votes = votes.get(top_species_id, 0) if top_species_id is not None else 0
+        top_votes = votes.get(top_species_id, 0.0) if top_species_id is not None else 0.0
         competing_votes = max(
             (count for species_id, count in votes.items() if species_id != top_species_id),
-            default=0,
+            default=0.0,
         )
         vote_winner = bool(ranked and top_votes > competing_votes)
         latest_top_matches = top_species_id == latest_top_species_id
@@ -270,8 +421,33 @@ class VisionPipeline:
             and latest_top_matches
             and decision_evidence
         )
-        accepted = aggregate_gates
-        if not latest.accepted:
+        # Consistent multi-frame consensus stabilizes borderline low-resolution crops
+        # when >=3 observations agree on the exact same top-1 species.
+        consistent_top1 = top1_counts.get(top_species_id, 0) if top_species_id is not None else 0
+        agg_margin = (
+            all_ranked[0][0] - all_ranked[1][0]
+            if len(all_ranked) >= 2
+            else latest.margin
+        )
+        relaxed_margin = 0.5 * self.settings.species_min_margin
+        consensus_promoted = bool(
+            not aggregate_gates
+            and len(history) >= 3
+            and not latest.accepted
+            and latest.reason == "ambiguous_candidates"
+            and top_similarity is not None
+            and top_similarity >= self.settings.species_min_similarity
+            and latest_top_matches
+            and consistent_top1 >= 3
+            and top_votes >= 2.0 * competing_votes
+            and latest.margin is not None
+            and latest.margin >= relaxed_margin
+            and (agg_margin is None or agg_margin >= relaxed_margin)
+        )
+        accepted = aggregate_gates or consensus_promoted
+        if consensus_promoted:
+            reason = "accepted_by_consensus"
+        elif not latest.accepted:
             reason = latest.reason
         elif top_similarity is None or top_similarity < self.settings.species_min_similarity:
             reason = "below_similarity_threshold"
@@ -338,25 +514,22 @@ class VisionPipeline:
         return current
 
     def _crop(self, image: Image.Image, box: Box) -> Image.Image:
-        width, height = image.size
-        pad_x = box.width * self.settings.crop_padding_ratio
-        pad_y = box.height * self.settings.crop_padding_ratio
-        coords = (
-            max(0, int(box.x1 - pad_x)),
-            max(0, int(box.y1 - pad_y)),
-            min(width, int(box.x2 + pad_x)),
-            min(height, int(box.y2 + pad_y)),
+        return crop_bird_square(
+            image,
+            box,
+            padding_ratio=self.settings.crop_padding_ratio,
+            max_side_px=self.settings.species_max_crop_side_px,
         )
-        crop = image.crop(coords)
-        maximum = self.settings.species_max_crop_side_px
-        if max(crop.size) > maximum:
-            crop.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
-        return crop
 
     def _quality(self, image: Image.Image, box: Box, detection_score: float) -> float:
+        width, height = image.size
+        left = max(0, int(box.x1))
+        top = max(0, int(box.y1))
+        right = min(width, max(left + 1, int(box.x2)))
+        bottom = min(height, max(top + 1, int(box.y2)))
         with (
-            self._crop(image, box) as crop,
-            crop.convert("L") as grayscale,
+            image.crop((left, top, right, bottom)) as tight,
+            tight.convert("L") as grayscale,
             grayscale.resize((64, 64)) as resized,
             resized.filter(ImageFilter.FIND_EDGES) as edges,
         ):

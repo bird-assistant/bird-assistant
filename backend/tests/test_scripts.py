@@ -1123,7 +1123,7 @@ def test_full_pipeline_measures_actual_crops_and_preserves_tracking(scripts, pip
             predictions = []
             for image in images:
                 known = image.getpixel((0, 0))[0] == 255
-                assert image.size == (130, 156)  # Actual padded pipeline crop, not the full image.
+                assert image.size == (156, 156)  # Actual square padded pipeline crop, not the full image.
                 predictions.append(
                     SpeciesPrediction(
                         candidates=(SpeciesCandidate("known", "Avis test", None, None, 0.8),),

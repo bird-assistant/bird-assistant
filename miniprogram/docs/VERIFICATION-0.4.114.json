@@ -158,7 +158,8 @@
     "styles/authoring/pages/journal/index.wxss",
     "tests/camera-integration-04112.test.cjs",
     "tests/camera-recognition-fix.test.cjs",
-    "tests/interaction-windows-04114.test.cjs"
+    "tests/interaction-windows-04114.test.cjs",
+    "scripts/verify_appearance_art.py"
   ],
   "native": {
     "DevTools": null,
@@ -383,5 +384,21 @@
       "miniprogram/pages/identify/index.ts",
       "miniprogram/pages/identify/index.wxml"
     ]
+  },
+  "artworkVerification": {
+    "version": "0.4.114",
+    "legacyAuditVersion": "0.4.87",
+    "repackedPNGs": 22,
+    "existingPNGs": 24,
+    "historicalDecodedPixelsUnchanged": true,
+    "runtimePaletteVariants": 12,
+    "paletteBytesSaved": 79825,
+    "maxCompositeChannelRMS": 1.2669,
+    "bytesSaved": 26880,
+    "newTransparentSprites": 2,
+    "runtimeBytesMatch": true,
+    "rejectedInjectedBadReads": 3,
+    "script": "scripts/verify_appearance_art.py",
+    "archived": "docs/design/review-0.4.114/original-decorations"
   }
 }

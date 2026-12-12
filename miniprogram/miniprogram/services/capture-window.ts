@@ -18,14 +18,19 @@ export class CaptureWindow {
   get bytes(){return [...this.unique().values()].reduce((sum,f)=>sum+f.image.byteLength,0);}
   get expired(){return this.mode==='quick'&&this.ended;}
   private ended=false;
-  due(now:number){return !this.ended&&now-this.last>=(this.burst?200:this.mode==='wait'?500:1000);}
+  // Quick fallback is only offered when the user never pressed the shutter.
+  get needsLocalFrames(){return !this.ended&&(this.mode==='wait'||!this.manual);}
+  due(now:number){return this.needsLocalFrames&&now-this.last>=(this.burst?200:this.mode==='wait'?500:1000);}
   markSample(now:number){this.last=now;}
   remaining(now:number){return Math.max(0,Math.ceil(((this.burst?.until??(this.mode==='quick'?this.started+CAPTURE_LIMITS.quickMs:now))-now)/1000));}
   add(frame:BufferedFrame){
-    if(this.ended||!Number.isFinite(frame.at)||frame.at<this.started||frame.image.byteLength>CAPTURE_LIMITS.frameBytes||!frame.image.byteLength)return;
+    if(!this.needsLocalFrames||!Number.isFinite(frame.at)||frame.at<this.started||frame.image.byteLength>CAPTURE_LIMITS.frameBytes||!frame.image.byteLength)return;
+    if(this.mode==='quick'){
+      this.fallback=selectFrames([...this.fallback,frame],2);
+      return;
+    }
     this.rolling=this.rolling.filter(f=>f.at>=frame.at-CAPTURE_LIMITS.replayMs&&f.at<=frame.at);
     this.rolling.push(frame);this.rolling=this.rolling.slice(-12);
-    if(this.mode==='quick'&&!this.manual)this.fallback=selectFrames([...this.fallback,frame],2);
     if(this.burst&&frame.at<=this.burst.until){this.burst.frames.push(frame);if(this.burst.frames.length>36)this.burst.frames.splice(0,1);}
     this.trim();
   }

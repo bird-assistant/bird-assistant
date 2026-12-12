@@ -23,7 +23,7 @@ import { localRepository } from '../../services/repository';
 import { selectTab } from '../../services/tabs';
 import { layout } from '../../services/layout';
 import { resetPageScroll } from '../../services/navigation';
-import { cameraZoom, cameraZoomMax, cameraZoomProfile, zoomFromDrag, zoomShortcuts, zoomTicks, DEMO_MAX_ZOOM } from '../../services/camera-zoom';
+import { cameraZoom, cameraZoomMax, cameraZoomProfile, zoomFromDrag, zoomShortcuts, zoomTicks, ZOOM_OCTAVE_PX, DEMO_MAX_ZOOM } from '../../services/camera-zoom';
 import { ContextInput, beijingDate, observationContext } from '../../services/observation-context';
 
 import { RecognitionResult, RecognitionError, startRecognition } from '../../services/recognition';
@@ -45,7 +45,7 @@ function visibleProgress(page:{_liveFrameStatus:string;data:{liveFrameStatus:str
 return visible&&page._liveFrameStatus!==page.data.liveFrameStatus?{liveFrameStatus:page._liveFrameStatus}:{};
 }
 Page({
-data:{contextCalendarOpen:false,contextTimeOpen:false,contextTimeMax:'23:59',modeIndicatorStyle:elasticTabStyle(0,0,2,true),sourceIndicatorStyle:elasticTabStyle(0,0,2,true),scopeIndicatorStyle:elasticTabStyle(0,0,3,true),...themeData(),captureRecoveryPending:0,captureRecoveryRestored:0,captureRecoveryError:'',...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageFailed:false,reviewAudioSeekable:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,vkActive:false,liveText:'实时识别未开启',liveFrameStatus:'',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
+data:{contextCalendarOpen:false,contextTimeOpen:false,contextTimeMax:'23:59',modeIndicatorStyle:elasticTabStyle(0,0,2,true),focusIndicatorStyle:elasticTabStyle(0,0,2,true),sourceIndicatorStyle:elasticTabStyle(0,0,2,true),scopeIndicatorStyle:elasticTabStyle(0,0,3,true),...themeData(),captureRecoveryPending:0,captureRecoveryRestored:0,captureRecoveryError:'',...reviewTargets(null),writingOpen:false,metadataOpen:false,reviewImageFailed:false,reviewAudioSeekable:false,reviewImageReady:false,...reviewPhotoFit(354,650,354,300),...mediaReviewLayout(390,650),mediaHeaderHeight:88,pairedPhoto:null as ReturnType<typeof pairedEvidence>['pairedPhoto'],pairedAudio:null as ReturnType<typeof pairedEvidence>['pairedAudio'],pairedRows:[] as ReturnType<typeof pairedEvidence>['pairedRows'],pairedPhotoId:'',pairedAudioId:'',reviewOptionsOpen:false,reviewAudioPlaying:false,reviewAudioCurrent:0,reviewAudioDuration:0,reviewAudioTime:'00:00',reviewAudioLength:'--:--',...captureWorkspace(390,650),bufferReady:false,bufferCount:0,bufferStatus:'',captureBurst:false,captureRemaining:60,captureCard:null as {id:string;path:string;title:string;status:string;pixels?:string}|null,recoveryCount:0,pageVisible:true,fileMetadata:null as LocalPhotoMetadata|null,batching:false,batchProgress:'',currentName:'',clueHeight:46,photoFallback:false,importMode:'media',clueCollapsed:true,cameraShort:false,zoomProfile:'default',zoomOpen:false,savedDraft:null as Draft|null,latitude:'',longitude:'',liveActive:false,vkActive:false,liveText:'实时识别未开启',liveFrameStatus:'',liveTracks:[] as LiveTrack[],analysis:null as RecognitionResult|null,analyzing:false,isSample:false,contextOpen:false,observedDate:'',observedTime:'',placeName:'',today:beijingDate(),zoomText:'1.0',zoomEnabled:false,zoomWidth:320,zoomShift:0,zoomTicks:zoomTicks(1,1,320),zoomShortcuts:zoomShortcuts(1),zoomRange:'相机准备中',imagePath:'',source:'album' as 'album'|'camera',birdName:'',notes:'',error:'',busy:false,picking:false,persisted:false,view:'live',height:600,mode:'quick',help:false,paused:false,demo:false,cameraReady:false,cameraUnavailable:false,cameraError:'',zoom:1,maxZoom:1,focus:'visual',expanded:false,audio:true,recording:false,recordSeconds:0,assets:[] as Evidence[],importKind:'gallery',currentId:'',mediaKind:'photo' as 'photo'|'video'|'audio',albumStatus:'',audioRecording:false },
 _quickFallbackTimer:0 as ReturnType<typeof setTimeout>,
 _buffer:null as CameraBuffer|null,_bufferGeneration:0,_bufferFrames:[] as BufferedFrame[],_bufferResults:null as Map<string,RecognitionResult>|null,_bufferJob:null as ReturnType<typeof startRecognition>|null,_bufferAnalysisGeneration:0,_bufferSecond:-1,
 _photoFitGeneration:0,_metadataGeneration:0,_reviewPhotoSize:null as {width:number;height:number}|null,
@@ -210,11 +210,27 @@ mode(e:WechatMiniprogram.TouchEvent){const mode=String(e.currentTarget.dataset.i
 help(){this.setData({help:!this.data.help},()=>this.measureClues());},
 resetZoomRequests(){this._zoomSession++;this._zoomPending=null;this._zoomInFlight=false;this._zoomDrag=null;},
 zoomLimit(){return this.data.demo||this.data.vkActive?DEMO_MAX_ZOOM:this.data.maxZoom;},
+_zoomScaleKey:'',
 updateZoomView(raw:number){
 const limit=this.zoomLimit(),value=cameraZoom(raw,limit),available=this.data.demo||this.data.vkActive||(this.data.cameraReady&&typeof this._camera?.setZoom==='function');
 const enabled=available&&!this.data.paused&&limit>1;
 const range=this.data.demo?'示例变焦 1.0–5.0×':this.data.vkActive?'实时变焦 1.0–5.0×':this.data.cameraError?'相机不可用':this.data.paused?'取景已暂停':!this.data.cameraReady?'相机准备中':!available?'当前环境不提供变焦':limit<=1?'当前相机仅支持 1.0×':'当前相机 1.0–'+limit.toFixed(1)+'×';
-this.setData({zoom:value,zoomText:value.toFixed(1),zoomEnabled:enabled,zoomRange:range,zoomTicks:zoomTicks(value,limit,this.data.zoomWidth),zoomShortcuts:zoomShortcuts(limit,this.data.zoomProfile)});
+// All tick positions are logarithmic. A change of magnification translates
+// the same scale by a constant amount. Never resend it on every touch sample.
+const key=limit+'|'+this.data.zoomProfile;
+const shifted=-Math.round(Math.log2(value)*ZOOM_OCTAVE_PX*100)/100;
+const patch:Record<string,unknown>={};
+if(this._zoomScaleKey!==key){
+  this._zoomScaleKey=key;
+  patch.zoomTicks=zoomTicks(1,limit,2*ZOOM_OCTAVE_PX*Math.log2(limit));
+  patch.zoomShortcuts=zoomShortcuts(limit,this.data.zoomProfile);
+}
+if(enabled!==this.data.zoomEnabled)patch.zoomEnabled=enabled;
+if(range!==this.data.zoomRange)patch.zoomRange=range;
+if(value!==this.data.zoom||shifted!==this.data.zoomShift||this.data.zoomText!==value.toFixed(1)){
+  Object.assign(patch,{zoom:value,zoomText:value.toFixed(1),zoomShift:shifted});
+}
+if(Object.keys(patch).length)this.setData(patch);
 },
 pause(){this.stopVision();if(!this.data.paused)this.releaseCapture();this.resetZoomRequests();this.setData({paused:!this.data.paused,cameraReady:false},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
 demo(){if(this.data.busy||this.data.recording)return;this.releaseCapture();this.stopVision();this.resetZoomRequests();this._zoomConfirmed=1;this.setData({demo:!this.data.demo,cameraError:'',paused:false,cameraReady:false,maxZoom:1},()=>this.measureClues?.());this.updateZoomView(1);},
@@ -235,7 +251,7 @@ const drag=this._zoomDrag,touch=e.touches[0];if(!drag||!touch)return;
 const dx=touch.clientX-drag.x,dy=(touch.clientY||0)-drag.y;
 if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dy)>Math.abs(dx)*1.2?'vertical':'horizontal';
 if(drag.axis==='vertical'){
-if(Math.abs(dy)>28){if(this.data.zoomOpen!==(dy<0))this.setData({zoomOpen:dy<0});this._zoomSuppressTap=true;}
+if(Math.abs(dy)>28){if(this.data.zoomOpen!==(dy<0))this.openZoomPanel(dy<0);this._zoomSuppressTap=true;}
 }else if(drag.axis==='horizontal'){this._zoomSuppressTap=true;this.setZoom(zoomFromDrag(drag.zoom,dx,this.zoomLimit()));}
 },
 zoomEnd(){this._zoomDrag=null;this.measureClues();},
@@ -259,11 +275,16 @@ if(this._zoomPending!==null)this.flushZoom();else{this.updateZoomView(this._zoom
 }});
 },
 _clueStart:null as {x:number;y:number}|null,_clueSwiped:false,
-toggleClues(){if(this._clueSwiped){this._clueSwiped=false;return;}this._clueToggled=true;this.setData({clueCollapsed:!this.data.clueCollapsed,...visibleProgress(this,this.data.clueCollapsed&&this.data.expanded)},()=>this.measureClues());},
+toggleClues(){if(this._clueSwiped){this._clueSwiped=false;return;}this._clueToggled=true;this.setData({clueCollapsed:!this.data.clueCollapsed,...(this.data.clueCollapsed&&!this.data.captureSplit?{zoomOpen:false}:{}),...visibleProgress(this,this.data.clueCollapsed&&this.data.expanded)},()=>this.measureClues());},
 clueStart(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0];this._clueSwiped=false;this._clueStart=touch?{x:touch.clientX,y:touch.clientY}:null;},
-clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;if(this.data.clueCollapsed!==(dy>0))this.setData({clueCollapsed:dy>0,...visibleProgress(this,dy<0&&this.data.expanded)});}},
+clueMove(event:WechatMiniprogram.TouchEvent){const touch=event.touches[0],start=this._clueStart;if(!touch||!start)return;const dy=touch.clientY-start.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(touch.clientX-start.x)){this._clueSwiped=true;this._clueToggled=true;if(this.data.clueCollapsed!==(dy>0))this.setData({clueCollapsed:dy>0,...(dy<0&&!this.data.captureSplit?{zoomOpen:false}:{}),...visibleProgress(this,dy<0&&this.data.expanded)});}},
 clueEnd(){this._clueStart=null;this.measureClues();},
-focus(e:WechatMiniprogram.TouchEvent){this.setData({focus:String(e.currentTarget.dataset.id)},()=>this.measureClues());},expand(){this._clueToggled=true;const expanded=!this.data.expanded;this.setData({expanded,...visibleProgress(this,expanded&&!this.data.clueCollapsed)},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
+focus(e:WechatMiniprogram.TouchEvent){
+ const next=String(e.currentTarget.dataset.id);
+ if((next!=='visual'&&next!=='audio')||next===this.data.focus)return;
+ moveElasticTab(this,'focusIndicatorStyle',this.data.focus==='audio'?1:0,next==='audio'?1:0,2);
+ this.setData({focus:next},()=>this.measureClues());
+},expand(){this._clueToggled=true;const expanded=!this.data.expanded;this.setData({expanded,...visibleProgress(this,expanded&&!this.data.clueCollapsed)},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
 import(){this.releaseCapture();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({view:'import',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},importKind(e:WechatMiniprogram.TouchEvent){moveElasticTab(this,'sourceIndicatorStyle',this.data.importKind==='audio'?1:0,e.currentTarget.dataset.id==='audio'?1:0,2);this.setData({importKind:String(e.currentTarget.dataset.id)});},
 async receiveFiles(files:PickedMedia[],token:number){
 try{const accepted=await acceptPickedMedia(files,()=>token===this._pickToken&&!this._unloaded);
@@ -438,7 +459,12 @@ note:data.notes,place:data.placeName,point,device};
 },
 shareObservation(){const draft=this.draftObservation();if(draft){setDraft(draft);hub('publish');}},
 shareSaved(){if(this.data.savedDraft){setDraft(this.data.savedDraft);hub('publish');}},
-toggleZoom(){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.setData({zoomOpen:!this.data.zoomOpen},()=>this.measureClues());},
+toggleZoom(){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.openZoomPanel(!this.data.zoomOpen);},
+openZoomPanel(open:boolean){
+ // In a portrait camera, the ruler and clues share one expansion space.
+ const collapse=open&&!this.data.captureSplit&&!this.data.clueCollapsed&&!this.data.audioRecording;
+ this.setData({zoomOpen:open,...(collapse?{clueCollapsed:true,...visibleProgress(this,false)}:{})},()=>this.measureClues());
+},
 compareTarget(event:WechatMiniprogram.TouchEvent){
 const rank=Number(event.currentTarget.dataset.rank), original=this.data.currentId;
 const analysisId=this.data.analysis?.analysisId;
@@ -590,7 +616,7 @@ if(kind==='expired')this.finishQuickCapture(frames);
 const bursting=!!this._buffer?.policy.bursting;
 if(bursting!==this.data.captureBurst||(bursting&&remaining!==this._bufferSecond)){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:bursting});}
 },frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording,{paced:true,online:()=>this.data.liveActive,onlineDelay:()=>this.data.liveActive&&this._live?this._live.nextSampleDelay():null,idleNoFrame:isIosCameraHost()});
-this._buffer.start();if(this._buffer){this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?'本机保留前5秒稀疏片段 · 按快门后加密取样5秒':''});if(this._vkAutoResume&&!this.data.liveActive){this._vkAutoResume=false;this.toggleVision();}}
+this._buffer.start();if(this._buffer){this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?(isIosCameraHost()&&!this.data.liveActive?'按快门后取样 5 秒':'前 5 秒稀疏取样 · 快门后加密取样 5 秒'):''});if(this._vkAutoResume&&!this.data.liveActive){this._vkAutoResume=false;this.toggleVision();}}
 });
 },
 finishQuickCapture(frames?:BufferedFrame[]){
@@ -665,7 +691,7 @@ if(this._suppressTap){this._suppressTap=false;return;}
 if(this.data.paused||this.data.busy)return;
 if(this.data.demo){this.addSample();wx.showToast({title:'已保留示例，点击复核素材',icon:'none'});return;}
 if(!this.data.cameraReady&&!this.data.vkActive)return;
-this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,captureRemaining:this._buffer.policy.remaining(Date.now()),bufferStatus:'已保留快门前线索 · 正在取样后5秒'});
+this.discardBuffer();this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,captureRemaining:this._buffer.policy.remaining(Date.now()),bufferStatus:'正在取样快门后 5 秒'});
 const analyzeOnCapture=this.data.liveActive;
 const maxAge=this.data.mode==='wait'?4500:2800;
 const age=this._frame?Date.now()-Date.parse(this._frame.capturedAt):Infinity;

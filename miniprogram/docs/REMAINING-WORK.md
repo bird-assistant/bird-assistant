@@ -1,3 +1,9 @@
+# 当前交接 — 0.4.115
+
+[手帐、讨论与相机](DELIVERY-0.4.115.md) · [更新命令与持续集成](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
+
+R1147–R1152 已完成源码与受控验证。继续检查微信原生手势、主包与资源分析、持续取景表现。下一编号为 R1153。
+
 # 当前交接 — 0.4.114
 
 [短屏、横屏和输入交互](DELIVERY-0.4.114.md) · [更新命令与持续集成](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)

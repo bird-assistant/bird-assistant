@@ -2,7 +2,7 @@ export const delivery098Kinds=['identifyTarget','identifyCrowded','identifyNoBir
 export function delivery098Fixture(kind,defaults,module,width,height,profile,project){
  const path='pages/identify/index',base={...defaults(path),view:'live',demo:false,paused:false,cameraReady:true,bufferReady:true,bufferCount:0,captureCard:null,recoveryCount:0,liveActive:false,clueCollapsed:false,expanded:false};
  const data=project(path,base,width,height,'resize').data,vision=module('services/vision-live');Object.assign(data,{liveActive:true,liveText:'候选 · 欧亚喜鹊',liveFrameStatus:'云端已收 3 帧 · 已返回 3 帧 · 1 个目标',recoveryCount:2});
- const zoom=module('services/camera-zoom');Object.assign(data,{zoomEnabled:true,maxZoom:5,zoomRange:'1.0–5.0×',zoomShortcuts:zoom.zoomShortcuts(5),zoomTicks:zoom.zoomTicks(1,5,data.zoomWidth)});
+ const zoom=module('services/camera-zoom');Object.assign(data,{zoomEnabled:true,maxZoom:5,zoomRange:'1.0–5.0×',zoomShortcuts:zoom.zoomShortcuts(5),zoomTicks:zoom.zoomTicks(1,5,2*zoom.ZOOM_OCTAVE_PX*Math.log2(5))});
  const candidate={rank:1,name:'欧亚喜鹊',speciesId:'pica-pica',score:.6,scoreType:'relative_similarity',scoreText:'相对相似度 60%'};
  let tracks=[{id:9,box:{x1:.2667,y1:.1184,x2:.5785,y2:.9051},appearance:'confirmed',label:'候选 · 欧亚喜鹊',state:'candidate',candidates:[candidate],model:'controlled-candidate-fixture',scope:'',catalogVersion:''}];
  if(kind==='identifyCrowded')tracks.push({...tracks[0],id:10,box:{x1:.3406,y1:.1184,x2:.5776,y2:.5660}});
@@ -19,7 +19,7 @@ export function delivery098Fixture(kind,defaults,module,width,height,profile,pro
    if(profile?.zoomCeiling){
      if(profile.zoomOnly){tracks=[];Object.assign(data,{liveActive:false,liveText:'实时识别未开启',liveFrameStatus:'',clueCollapsed:true});}
      const max=zoom.cameraZoomMax(profile.zoomCeiling);
-     Object.assign(data,{maxZoom:max,zoomEnabled:max>1,zoomRange:'1.0–'+max.toFixed(1)+'×',zoomShortcuts:zoom.zoomShortcuts(max,profile.zoomProfile),zoomTicks:zoom.zoomTicks(1,max,data.zoomWidth)});
+     Object.assign(data,{maxZoom:max,zoomEnabled:max>1,zoomRange:'1.0–'+max.toFixed(1)+'×',zoomShortcuts:zoom.zoomShortcuts(max,profile.zoomProfile),zoomTicks:zoom.zoomTicks(1,max,2*zoom.ZOOM_OCTAVE_PX*Math.log2(max))});
    }
  }
  if(kind==='identifyCollapsed')data.clueCollapsed=true;

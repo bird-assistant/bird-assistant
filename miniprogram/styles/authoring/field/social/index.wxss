@@ -226,3 +226,8 @@ button{min-height:44px!important;min-width:44px!important}
 .social-thread.thread-tight .send-art{display:none}
 .social-thread.thread-input-only .chat-heading{display:none}
 .social-thread.thread-input-only .chat-dock{max-height:100%}
+
+.social .direct-filters.glide-track{position:relative;isolation:isolate;gap:0}
+.social .direct-filters .direct-indicator{position:absolute;z-index:0;pointer-events:none;top:9px;bottom:9px;border-radius:13px;background:var(--ui-soft,#e1eee4);transition:left .18s cubic-bezier(.2,.8,.2,1),width .18s cubic-bezier(.2,.9,.25,1.12)}
+.social .direct-filters.glide-track>button,.social .direct-filters.glide-track>button.filter-on{flex:1;position:relative;z-index:1;background:transparent!important;animation:none}
+@media(prefers-reduced-motion:reduce){.social .direct-filters .direct-indicator{transition:none}}

@@ -14,8 +14,8 @@
 .observation-calendar .month-grid .calendar-check-mark{top:8px;right:5px}
 .observation-calendar .calendar-spotlight-heading>view:last-child,.observation-calendar .calendar-spotlight-heading>view:last-child>text,.observation-calendar .calendar-spotlight-heading>view:last-child>button,.observation-calendar .activity-overview>view>text{color:#fff;opacity:1}
 .observation-calendar .calendar-spotlight-heading>view:last-child{background:rgba(12,35,27,.75);border-radius:10px;padding:2px 9px;font-size:11px}
-.observation-calendar .activity-overview{background:rgba(14,45,35,.88)}
-.observation-calendar .calendar-scope{display:block;box-sizing:border-box;margin:8px 0;padding:9px 12px;border-radius:12px;background:rgba(12,35,27,.86);color:#fff;font-size:12px;line-height:1.6}
+.observation-calendar .activity-overview{background:rgba(14,45,35,.42)}
+.observation-calendar .calendar-scope{display:block;box-sizing:border-box;margin:8px 0;padding:9px 12px;border-radius:12px;background:rgba(12,35,27,.68);color:#fff;font-size:12px;line-height:1.6}
 .observation-calendar .calendar-streak-actions>button[disabled]{opacity:1;background:#e1e7de;color:#495b51}
-.observation-calendar .month-panel,.observation-calendar .daily-checkin{background:var(--ui-surface,#fffef9)}
+.observation-calendar .month-panel,.observation-calendar .daily-checkin{background:transparent}
 .observation-calendar .daily-checkin button[disabled]{opacity:1;color:var(--ui-muted,#536853);background:var(--ui-soft,#edf3eb)}

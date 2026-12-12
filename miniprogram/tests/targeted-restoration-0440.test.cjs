@@ -17,7 +17,7 @@ test('locating the same preview/row again restarts the row pulse and keeps the n
 test('arming and tiny upward motion have no fog; completed paper is hidden inside the bounded core',()=>{
  const {paperSharePose,paperCloudBounds}=require('../.test-build/services/paper-gesture.js');
  for(const tiny of [false,true])for(const height of [100,260,500,800]){
-  const cloud=paperCloudBounds(88,148,190,220,tiny);assert.ok(cloud.bottom-cloud.top<=(tiny?38:72));assert.equal(cloud.height-(cloud.bottom-cloud.top),tiny?38:102);
+  const cloud=paperCloudBounds(88,148,190,220,tiny);assert.equal(cloud.top,88);assert.ok(cloud.top+cloud.height>=190&&cloud.top+cloud.height<220);assert.ok(cloud.bottom>148&&cloud.bottom<cloud.top+cloud.height);
   let prior=0;for(let i=0;i<=100;i++){const p=i/100,pose=paperSharePose(p,420,280,height,cloud.top,cloud.bottom);assert.ok(pose.fog>=prior);prior=pose.fog;if(p<=.06)assert.equal(pose.fog,0);if(pose.style.endsWith('opacity:0'))assert.ok(pose.top>=cloud.top-1e-7&&pose.bottom<=cloud.bottom+1e-7);}
   const end=paperSharePose(1,420,280,height,cloud.top,cloud.bottom);assert.equal(end.fog,1);assert.ok(end.scale<=.22);assert.match(end.style,/rotateX\(48deg\)/);assert.match(end.style,/opacity:0$/);
  }
@@ -68,13 +68,21 @@ test('late forum acknowledgements cannot clear the next account and an outage re
  let release;t.mock.method(require('../.test-build/services/birder-identity.js'),'readIdentity',()=>new Promise(resolve=>release=resolve));const pending=env.service.acknowledgePosts([{id:'unread'}]);env.logout();release({id:'me',profile:{nickname:'me'}});await pending;assert.equal(env.service.attentionSnapshot().posts,false);assert.equal(wx.getStorageSync('bird-assistant.posts-seen.v1.me'),'','a stale receipt is never written');
 });
 
-test('share fog reaches full opacity slightly earlier without changing the hold or concealment geometry',()=>{
+test('share fog fully covers the heading by first contact, including a cover immediately below it',()=>{
  const {paperSharePose,PAPER_HOLD_MS}=require('../.test-build/services/paper-gesture.js');
  assert.equal(PAPER_HOLD_MS,1000);
  for(const height of [120,400,800]){
   const at=p=>paperSharePose(p,500,280,height,100,280);
-  assert.equal(at(.06).fog,0);assert.ok(at(.25).fog>0&&at(.25).fog<1);
-  assert.ok(at(.27).fog<1);assert.equal(at(.28).fog,1);assert.equal(at(1).fog,1);
+  assert.equal(at(.06).fog,0);assert.ok(at(.1).fog>0&&at(.1).fog<1);
+  if(height===120)assert.ok(at(.27).fog<1);
+  assert.equal(at(.28).fog,1);assert.equal(at(1).fog,1);
+  for(const gap of [2,8,16,48,100])for(let step=0;step<=100;step++){
+    const pose=paperSharePose(step/100,310+gap+height*.6,280,height,100,280);
+    const y=Number(pose.style.match(/translateY\(([-.0-9]+)px/)[1]);
+    const angle=Number(pose.style.match(/ rotate\(([-.0-9]+)deg/)[1])*Math.PI/180;
+    const upper=310+gap+height*.6+y-(height*.6*Math.cos(angle)+140*Math.abs(Math.sin(angle)))*pose.scale;
+    if(upper<=310)assert.equal(pose.fog,1);
+  }
   let prior=0;for(let i=0;i<=100;i++){const pose=at(i/100);assert.ok(pose.fog>=prior);prior=pose.fog;if(pose.style.endsWith('opacity:0'))assert.ok(pose.top>=100-1e-7&&pose.bottom<=280+1e-7);}
  }
 });

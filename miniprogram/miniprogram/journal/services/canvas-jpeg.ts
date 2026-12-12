@@ -1,8 +1,8 @@
-import {jpegDimensions} from './jpeg-dimensions';
-export {jpegDimensions} from './jpeg-dimensions';
-import {nativeDeadline} from './native-deadline';
-import {verifyCapture} from './canvas-png';
-import {discardJournalOutput,retainJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
+import {jpegDimensions} from '../../services/jpeg-dimensions';
+export {jpegDimensions} from '../../services/jpeg-dimensions';
+import {nativeDeadline} from '../../services/native-deadline';
+import {verifyCapture} from '../../services/canvas-png';
+import {discardJournalOutput,retainJournalOutput,withJournalQuotaRecovery} from '../../services/journal-output-storage';
 let sequence=0;
 export async function exportCanvasJpeg(canvas:WechatMiniprogram.Canvas){
   let native='';

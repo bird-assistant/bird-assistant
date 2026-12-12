@@ -1,1 +1,9 @@
-{"navigationStyle":"custom","usingComponents":{"app-header":"/components/app-header/index","art-icon":"/components/art-icon/index","post-clip-player":"../components/post-clip-player/index"}}
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index",
+    "post-clip-player": "../components/post-clip-player/index",
+    "elastic-rail": "/components/elastic-rail/index"
+  }
+}

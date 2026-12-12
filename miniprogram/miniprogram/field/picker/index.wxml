@@ -1,4 +1,4 @@
-<page-meta page-style="{{uiPageStyle}}overflow:hidden;"/>
+<page-meta page-style="{{uiPageStyle}}overflow:hidden;{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <app-header variant="map" title="选择地点" back bindback="back"/>
 <view class="location-picker {{uiThemeClass}}" style="{{uiThemeStyle}}top:{{headerHeight}}px;height:{{availableHeight}}px">
   <map wx:if="{{mapStyleEnabled && !mapStyleRejected}}" subkey="{{mapStyle.subkey}}" layer-style="{{mapLayerStyle}}" bindabilityfail="mapStyleFailed"

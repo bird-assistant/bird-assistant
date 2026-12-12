@@ -5,3 +5,24 @@
 /* Reserve the raised navigation orb above the portrait footer. */.camera-overlay .capture-footer-content{padding-bottom:36px}.camera-overlay.capture-split .capture-footer-content{padding-bottom:8px}
 
 .camera-overlay.ui-dark.capture-split .zoom-chip{background:var(--ui-surface);border-color:var(--ui-line)}
+.camera-overlay .capture-console .capture-tools-scroll{background:transparent;border:0;border-radius:0}
+.camera-overlay .capture-console .capture-tools-content{padding:6px 0}
+.camera-overlay .capture-console .live-bottom{background:transparent}
+.camera-overlay .capture-console .zoom-control{margin:0 0 8px;padding:0;color:#f9fbea}
+.camera-overlay .capture-console .zoom-chip{height:44px;min-height:44px;width:132px;margin:0 auto;gap:9px;padding:0 12px;border-radius:24px;border:1px solid #f8ffe144;background:rgba(16,53,43,.76);color:#f1f8df}
+.camera-overlay .capture-console .zoom-chip .zoom-current{color:#f6fadf;font-size:18px}
+.camera-overlay .capture-console .zoom-chip .zoom-swipe-hint{color:#edf4df;font-size:11px}
+.camera-overlay .capture-console .zoom-presets{height:46px;margin:5px 0 3px;gap:4px}
+.camera-overlay .zoom-presets .zoom-preset-content{justify-content:center;gap:4px;box-sizing:border-box}
+.camera-overlay .capture-console .zoom-presets .zoom-preset,.camera-overlay .capture-console .zoom-presets .zoom-step{border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0;padding:0;box-sizing:border-box;line-height:18px;font-size:12px;color:#fff;background:rgba(12,46,36,.72);border:1px solid rgba(240,248,220,.16)}
+.camera-overlay .capture-console .zoom-presets .zoom-selected{background:rgba(84,108,53,.82);color:#f3ffc2;border:1.5px solid #e2f6a8}
+.camera-overlay .capture-console .zoom-presets .zoom-step[disabled]{opacity:.66}
+.camera-overlay .zoom-step .ui-glyph{filter:brightness(0) invert(1);width:16px;height:16px}
+.camera-overlay .capture-console .zoom-axis{background:#ffffff66}
+.camera-overlay .capture-console .zoom-tick-line{background:#eef7dbd9}
+.camera-overlay .capture-console .zoom-major-label,.camera-overlay .capture-console .zoom-range{color:#f1f6e6;text-shadow:0 1px 4px #122918;font-size:11px;line-height:16px}
+.camera-overlay .zoom-disabled .zoom-range{margin:5px auto 0;width:fit-content;padding:3px 10px;background:#163b32ad;border-radius:9px}
+.camera-overlay .capture-console .clue-panel{padding:5px 6px;border-radius:17px;background:var(--ui-glass,#f1f5e8ee);border:1px solid var(--ui-line,#e7efde)}
+.camera-overlay.capture-split .capture-console .zoom-control{background:#284c41;padding:8px 4px;border-radius:16px;box-sizing:border-box}
+.camera-overlay .capture-console .zoom-control .control-chevron{opacity:1}
+@media(max-width:360px){.camera-overlay .zoom-presets .zoom-preset-content{gap:2px}.camera-overlay .capture-console .zoom-presets{gap:2px}}

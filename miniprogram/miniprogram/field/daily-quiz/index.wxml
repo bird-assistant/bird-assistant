@@ -1,4 +1,4 @@
-<page-meta page-style="{{uiPageStyle}}"/>
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <app-header variant="map" title="每日观鸟问答" back bindback="back"/>
 <view class="quiz-page {{uiThemeClass}}" style="{{uiThemeStyle}}">
   <view wx:if="{{!active}}"><button bindtap="login">登录羽迹，参与每日问答</button></view>

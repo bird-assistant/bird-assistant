@@ -1,4 +1,4 @@
-import {forumThreads} from './forum';
+import {forumThreads} from '../../services/forum';
 export const REPLY_ROOT_BATCH=10,REPLY_CHILD_BATCH=6;
 /** Keep the presentation graph iterative; only requested rows populate this presentation window. */
 export function replyWindow(value:any[],rootLimit=REPLY_ROOT_BATCH,childLimits:Record<string,number>={}){

@@ -1,7 +1,7 @@
-import {JournalDocument,JournalElement,journalContent,element,fit,journalFingerprint,reflowJournalPhotos,textLayout} from './journal-model';
-import {applyTextStyle} from './journal-text';
-import {JournalAiInput,JournalAiSuggestion} from './journal-ai';
-import {journalPageId} from './journal-book';
+import {JournalDocument,JournalElement,journalContent,element,fit,journalFingerprint,reflowJournalPhotos,textLayout} from '../../services/journal-model';
+import {applyTextStyle} from '../../services/journal-text';
+import {JournalAiInput,JournalAiSuggestion} from '../../services/journal-ai';
+import {journalPageId} from '../../services/journal-book';
 
 export type WritingDestination='new'|'selected'|'overview';
 export interface JournalWritingContext {

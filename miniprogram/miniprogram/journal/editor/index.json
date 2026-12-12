@@ -10,6 +10,7 @@
     "journal-ink": "/journal/journal-ink/index",
     "art-icon": "/components/art-icon/index",
     "journal-assistant": "../assistant/index",
-    "journal-mixer": "../mixer/index"
+    "journal-mixer": "../mixer/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

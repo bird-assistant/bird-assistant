@@ -29,3 +29,5 @@
 
 /* Long option names and descriptions retain their content inside the row. */
 .choice-label,.choice-description,.choice-toggle-label{overflow-wrap:anywhere;word-break:break-all}
+.choice-panel.choice-panel{max-height:52vh!important;overscroll-behavior:contain;box-sizing:border-box}
+@media(max-height:480px){.choice-panel.choice-panel{max-height:64vh!important;padding-top:4px;padding-bottom:4px}}

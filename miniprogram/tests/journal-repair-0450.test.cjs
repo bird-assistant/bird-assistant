@@ -73,12 +73,12 @@ test('a gallery background finishing after a page switch cannot replace that oth
 
 test('an undersized native JPEG falls back to a verified full backing bitmap',async()=>{
  const e=filesystem(),jpeg=require('./helpers/tiny-jpeg.cjs');global.wx.getImageInfo=o=>o.success({width:1,height:1});global.wx.canvasToTempFilePath=o=>o.success({tempFilePath:'wxfile://tmp/native.jpg'});global.wx.base64ToArrayBuffer=b64=>Uint8Array.from(Buffer.from(b64,'base64')).buffer;e.fs.writeFile=o=>{e.files.set(o.filePath,Buffer.from(o.data,o.encoding));o.success({});};
- const canvas={width:2,height:3,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')},capture=require('../.test-build/services/canvas-jpeg.js');
+ const canvas={width:2,height:3,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')},capture=require('../.test-build/journal/services/canvas-jpeg.js');
  const path=await capture.exportCanvasJpeg(canvas);assert.ok(path.startsWith('/user/canvas-'));assert.deepEqual(capture.jpegDimensions(Uint8Array.from(e.files.get(path))),{width:2,height:3});assert.ok(e.deleted.includes('wxfile://tmp/native.jpg'));outputs.discardJournalOutput(path);
 });
 test('native success and an undersized backing JPEG cannot produce a false successful page export',async()=>{
  filesystem();const jpeg=require('./helpers/tiny-jpeg.cjs');global.wx.getImageInfo=o=>o.success({width:1,height:1});global.wx.canvasToTempFilePath=o=>o.success({tempFilePath:'wxfile://tmp/native.jpg'});global.wx.base64ToArrayBuffer=b64=>Uint8Array.from(Buffer.from(b64,'base64')).buffer;
- await assert.rejects(require('../.test-build/services/canvas-jpeg.js').exportCanvasJpeg({width:20,height:30,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')}),/像素不足/);
+ await assert.rejects(require('../.test-build/journal/services/canvas-jpeg.js').exportCanvasJpeg({width:20,height:30,toDataURL:()=> 'data:image/jpeg;base64,'+jpeg.toString('base64')}),/像素不足/);
 });
 test('font registration isolates a native failure from the page face and permits a native retry',async()=>{
  const {fontRuntime}=require('./helpers/journal-font-runtime.cjs');let failNative=true;

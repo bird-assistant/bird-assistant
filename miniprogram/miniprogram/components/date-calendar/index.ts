@@ -5,7 +5,7 @@ import {calendarCells,calendarDate,calendarMonth,orderedDates} from '../../servi
 import {beijingDate} from '../../services/observation-context';
 import {renewSheet,sheetAction,sheetVisibility} from '../../services/sheet-interaction';
 type Tap=WechatMiniprogram.TouchEvent;
-export function calendarBodyHeight(height:number,single:boolean,bottom=0){return Math.min(304,Math.max(44,height-(single?210:270)-modalBottomInset(height,bottom)));}
+export function calendarBodyHeight(height:number,_single:boolean,bottom=0){return Math.max(44,Math.floor(Math.min(486,height-modalBottomInset(height,bottom)-124,height*(height<=480?.64:.52)-98)));}
 function calendarDayTarget(height:number,date:string){return height<420?'calendar-day-'+(date||beijingDate()):'';}
 const touches=new WeakMap<object,{date:string;x:number;y:number;dragged:boolean}>();
 const grids=new WeakMap<object,WechatMiniprogram.BoundingClientRectCallbackResult>();

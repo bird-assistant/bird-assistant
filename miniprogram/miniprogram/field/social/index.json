@@ -10,6 +10,7 @@
     "group-avatar": "/field/group-avatar/index",
     "avatar-crop": "/field/avatar-crop/index",
     "chat-dictation": "/field/chat-dictation/index",
-    "art-icon": "/components/art-icon/index"
+    "art-icon": "/components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

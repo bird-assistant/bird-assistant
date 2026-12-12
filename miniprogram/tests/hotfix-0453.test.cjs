@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const binary=require('../.test-build/services/binary-file.js');
+const binary=require('../.test-build/journal/services/binary-file.js');
 const model=require('../.test-build/services/journal-model.js'),book=require('../.test-build/services/journal-book.js');
 const {fontRuntime}=require('./helpers/journal-font-runtime.cjs');
 const tick=()=>new Promise(setImmediate);

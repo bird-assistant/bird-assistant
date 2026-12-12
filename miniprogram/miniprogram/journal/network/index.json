@@ -1,1 +1,7 @@
-{"usingComponents":{"app-header":"/components/app-header/index","art-icon":"/components/art-icon/index"}}
+{
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
+  }
+}

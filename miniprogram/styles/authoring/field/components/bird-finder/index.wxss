@@ -79,3 +79,6 @@
 .finder-close.action-danger{background:var(--ui-danger-strong,#a94e45)}
 
 .finder-picker.finder-filter-row{width:100%;min-height:44px;margin:0;text-align:left;color:var(--ui-ink)}.finder-picker.finder-filter-row::after{border:0}
+.glide-track{position:relative;display:flex;gap:0;--rail-bg:var(--ui-soft,#e4f0e4)}
+.glide-track>.finder-mode{position:relative;z-index:1;flex:1;min-width:0;margin:0;background:transparent!important;color:var(--ui-ink,#285b49)!important;border-color:transparent!important}
+.finder-modes .finder-selection{width:100%;margin-bottom:6px}.finder-modes .finder-selection>.finder-mode{margin:0;flex:1}

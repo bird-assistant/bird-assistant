@@ -1,3 +1,9 @@
+# 当前交接 — 0.4.113
+
+[开发者工具联调](DELIVERY-0.4.113.md) · [固定提交与更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
+
+R1135–R1140 已完成源码修改和本地检查。原生滚动、页面卡顿、分包体积、线上接口和真机兼容性仍待确认。
+
 # 当前交接 — 0.4.112
 
 [本轮说明](DELIVERY-0.4.112.md) · [精确提交、CI 和更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)。R1130–R1133 涵盖取景编码、状态修复、后端小目标及分包。原生验收、体验版、部署及剩余全应用审查开放。下一编号 **R1134**。

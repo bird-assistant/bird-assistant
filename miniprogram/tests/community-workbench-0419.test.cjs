@@ -94,7 +94,7 @@ test('forwarding rechecks public visibility and waits for explicit confirmation 
 });
 
 test('reply drafts retain the target, species and idempotency reference per account',()=>{
- storage();const drafts=require('../.test-build/services/reply-drafts.js'),draft={post:'post_1',body:'Look at the cheek',species:'bird_1',speciesName:'树麻雀',parentId:'reply_1',parentName:'鸟友',reference:'retry_1'};
+ storage();const drafts=require('../.test-build/field/services/reply-drafts.js'),draft={post:'post_1',body:'Look at the cheek',species:'bird_1',speciesName:'树麻雀',parentId:'reply_1',parentName:'鸟友',reference:'retry_1'};
  drafts.saveReplyDraft('one',draft);assert.deepEqual(drafts.readReplyDraft('one','post_1'),draft);assert.equal(drafts.readReplyDraft('two','post_1'),null);
  drafts.saveReplyDraft('one',{...draft,body:'',species:'',parentId:''});assert.equal(drafts.readReplyDraft('one','post_1'),null);
 });
@@ -106,7 +106,7 @@ test('a reply acknowledgement preserves newer typing and records the submitted s
  ack({id:'reply_new'});await pending;assert.equal(p.data.body,'New unsent text');assert.equal(p.data.replySpecies,'bird_2');assert.equal(p.data.pendingReplies[0].body,'Submitted text');assert.equal(p.data.pendingReplies[0].species,'bird_1');p.onUnload();
 });
 test('restoring an older reply draft never erases text typed while the account request was loading',t=>{
- const drafts=require('../.test-build/services/reply-drafts.js');storage();const api=require('../.test-build/services/community.js');api.setSession(true);
+ const drafts=require('../.test-build/field/services/reply-drafts.js');storage();const api=require('../.test-build/services/community.js');api.setSession(true);
  drafts.saveReplyDraft('me',{post:'post_1',body:'Older local draft',species:'',speciesName:'',parentId:'',parentName:'',reference:'old_ref'});
  const p=page('field/hub');p.data.screen='record';p.data.id='post_1';p.data.self='me';p.data.body='Fresh typing';p.restoreReplyDraft();
  assert.equal(p.data.body,'Fresh typing');assert.equal(p.data.replyDraftBlocked,true);p.storeReplyDraft();assert.equal(drafts.readReplyDraft('me','post_1').body,'Older local draft');p.onUnload();

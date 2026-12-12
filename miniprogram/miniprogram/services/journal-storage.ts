@@ -62,6 +62,6 @@ export function saveJournalState(document:JournalDocument,history:JournalEditHis
 export function deleteJournalState(id:string){
   const items=readJournals().filter(item=>item.id!==id);commitProtectedData({journals:items});
   clearJournalRecovery(id);removeJournalShelf(id);
-  notifyJournalChanges();
   try{if(wx.getStorageSync(LAST_JOURNAL)===id){if(items.length)wx.setStorageSync(LAST_JOURNAL,items[0].id);else wx.removeStorageSync(LAST_JOURNAL);}}catch{}
+  notifyJournalChanges();
 }

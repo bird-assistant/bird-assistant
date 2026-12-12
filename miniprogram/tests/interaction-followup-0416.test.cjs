@@ -39,7 +39,7 @@ test('calendar drag selects a backward date range and ignores the synthetic tap 
 });
 
 test('reopening a calendar releases an interrupted drag and short outer screens retain a bounded scroller',()=>{
-  environment({getWindowInfo:()=>({windowHeight:327})});const {p,definition,events}=component('date-calendar',{from:'2026-11-10'});p.data.dragging=true;definition.observers.open.call(p,false);definition.observers.open.call(p,true);assert.equal(p.data.dragging,false);assert.equal(p.data.bodyHeight,57);assert.equal(events.length,0);
+  environment({getWindowInfo:()=>({windowHeight:327})});const {p,definition,events}=component('date-calendar',{from:'2026-11-10'});p.data.dragging=true;definition.observers.open.call(p,false);definition.observers.open.call(p,true);assert.equal(p.data.dragging,false);assert.equal(p.data.bodyHeight,Math.floor(327*.64-98));assert.equal(events.length,0);
 });
 
 test('map custom choices apply the selected scope and dismiss without changing an untouched filter',()=>{

@@ -1,0 +1,176 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {environment,build,host}=require('./helpers/received-books.cjs');
+const source=path=>readFileSync(resolve(__dirname,'../miniprogram',path),'utf8');
+const tap=id=>({currentTarget:{dataset:{id}}});
+
+function shelf(t){
+  const e=environment(),model=build('services/journal-model'),p=host('pages/journal');
+  let prompt;
+  const ctl=build('services/app-dialogs').bindAppDialogs(x=>{prompt=x;});
+  ctl.show();
+  // Match the existing journal file-management fixture's atomic replace semantics.
+  e.f.renameSync=(from,to)=>{
+    if(e.fail.rename||!e.files.has(from))throw Error('rename failed');
+    e.files.set(to,e.files.get(from));e.files.delete(from);
+  };
+  const routes=[];
+  Object.assign(wx,{getStorageInfoSync:()=>({keys:[...e.store.keys()]}),removeStorageSync:k=>e.store.delete(k),showToast(){},navigateTo:o=>routes.push(o)});
+  const a=model.makeJournal([],'白鹭'),b={...model.makeJournal([],'白鹭'),id:'other'};
+  e.store.set(model.JOURNAL_KEY,[a,b]);
+  e.store.set('bird-assistant.journal.last.v1',a.id);
+  p.loadJournalTrash=async()=>build('journal/services/journal-trash');
+  p.scheduleDeckThumbnail=()=>{};
+  p._unsubscribeJournal=build('services/journal-events').subscribeJournalChanges(()=>p.loadDrafts());
+  t.after(()=>{p._unsubscribeJournal();p.clearJournalUndo();ctl.hide();assert.deepEqual(routes,[]);});
+  p.loadDrafts();
+  const start=async()=>{
+    const pending=p.confirmDeleteJournal(a.id);
+    await Promise.resolve();
+    assert.equal(prompt?.title,'删除手帐？');
+    assert.equal(prompt?.danger,true);
+    return {answer:async value=>{ctl.respond(prompt.id,value);await pending;}};
+  };
+  return {p,a,b,start,e,model,prompt:()=>prompt,ids:()=>p.data.libraryRows.map(r=>r.id).sort()};
+}
+
+test('shelf cancellation and concurrent presses keep both same-title originals in place',async t=>{
+  const {p,a,b,start,ids}=shelf(t),{answer}=await start();
+  await p.confirmDeleteJournal(b.id);
+  await answer(null);
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+  assert.equal(p.data.undoJournalKey,'');
+  assert.equal(p._trashPending,false);
+});
+
+test('shelf undo restores exactly the recycled entry once, even with duplicate titles',async t=>{
+  const {p,a,b,start,ids}=shelf(t);
+  await (await start()).answer('');
+  const key=p.data.undoJournalKey;
+  assert.ok(key);
+  assert.deepEqual(ids(),[b.id]);
+  assert.notEqual(p.data.resumeRow?.id,a.id);
+  await p.undoJournal(tap('obsolete'));
+  assert.equal(p.data.undoJournalKey,key);
+  await Promise.all([p.undoJournal(tap(key)),p.undoJournal(tap(key))]);
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+  assert.equal(p.data.undoJournalKey,'');
+  assert.equal(p.data.deckCurrent.id,a.id);
+});
+
+test('recovery affordance lasts three seconds and the recycle bin still retains the item',async t=>{
+  const {p,b,start,ids}=shelf(t);
+  t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});
+  await (await start()).answer('');
+  const key=p.data.undoJournalKey;
+  assert.ok(key);
+  t.mock.timers.tick(2999);
+  assert.equal(p.data.undoJournalKey,key);
+  t.mock.timers.tick(1);
+  assert.equal(p.data.undoJournalKey,'');
+  await p.undoJournal(tap(key));
+  assert.deepEqual(ids(),[b.id]);
+  assert.ok(build('journal/services/journal-trash').prepareJournalTrash(key,'restore'));
+});
+
+test('hidden shelf rejects an old confirmation even if visible again',async t=>{
+  const {p,a,b,start,ids}=shelf(t),{answer}=await start();
+  p.onHide();p._active=true;
+  await answer('');
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+  assert.equal(p.data.undoJournalKey,'');
+});
+
+test('failed recycle write leaves both originals accessible and offers no false recovery',async t=>{
+  const {p,a,b,e,start,ids,prompt}=shelf(t),{answer}=await start();
+  e.fail.write=true;
+  await answer('');
+  assert.equal(prompt()?.title,'删除未完成');
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+  assert.equal(p.data.undoJournalKey,'');
+});
+
+test('scroll remains locked until the last owner closes, independently on each page',t=>{
+  const {modalLayer}=build('services/modal-layer');
+  const owner={},child={},newOwner={},first=[],second=[];
+  let page={setData:d=>first.push(d.uiOverlayOpen)};
+  const original=global.getCurrentPages;
+  t.after(()=>{global.getCurrentPages=original;});
+  global.getCurrentPages=()=>[page];
+  modalLayer(owner,true);modalLayer(owner,true);modalLayer(child,true);
+  page={setData:d=>second.push(d.uiOverlayOpen)};
+  modalLayer(newOwner,true);modalLayer(owner,false);modalLayer(owner,false);
+  assert.deepEqual(first,[true]);
+  modalLayer(child,false);
+  assert.deepEqual(first,[true,false]);
+  assert.deepEqual(second,[true]);
+  modalLayer(newOwner,false);
+  assert.deepEqual(second,[true,false]);
+});
+
+test('bounded sheet owns its scroll, restoration stays on the shelf and social filters share the rail',()=>{
+  const {sheetBodyHeight}=build('services/adaptive-sheets');
+  for(const height of [568,640,667,780,844,896,960]){
+    assert.ok(sheetBodyHeight(1400,64,height,0)+64<=Math.ceil(height*.52));
+  }
+  assert.match(source('pages/journal/index.wxml'),/data-id="\{\{undoJournalKey\}\}"/);
+  assert.doesNotMatch(source('pages/journal/shelf.ts'),/journal\/storage\/index\?(?:delete|recycle)/);
+  assert.match(source('field/social/index.wxml'),/<elastic-rail index="\{\{directFilter/);
+  assert.match(source('field/hub/index.wxml'),/uiOverlayOpen/);
+});
+
+test('a changed journal must be confirmed again even if its identifier is unchanged',async t=>{
+  const {p,a,b,start,ids,prompt}=shelf(t),{answer}=await start();
+  const store=build('services/journal-storage');
+  store.saveJournalState({...a,title:'白鹭 · 修订'},store.editorHistory([],[]));
+  await answer('');
+  assert.equal(prompt()?.title,'删除未完成');
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+  assert.equal(p.data.undoJournalKey,'');
+});
+test('unloading before the journal subpackage returns cannot open a new dialog',async t=>{
+  const {p,a,b,ids,prompt}=shelf(t);
+  let release;
+  p.loadJournalTrash=()=>new Promise(r=>{release=r;});
+  const op=p.confirmDeleteJournal(a.id);
+  p.onHide();release(build('journal/services/journal-trash'));await op;
+  assert.ok(!prompt());
+  assert.deepEqual(ids(),[a.id,b.id].sort());
+});
+test('emitted service ownership and per-asset size are checked separately from aggregate native targets',()=>{
+  const inventory=require('../scripts/package-audit-04113.cjs').audit();
+  assert.ok(inventory.rawBytes.main>0);
+  assert.ok(inventory.mediaBytes>0);
+  assert.deepEqual(inventory.above200KiB,[]);
+  assert.deepEqual(inventory.single,[]);
+  assert.deepEqual(inventory.unreferenced,[]);
+});
+test('every literal art-icon has a registered component and a known graphic',()=>{
+  const fs=require('node:fs'),base=resolve(__dirname,'../miniprogram');
+  const icons=source('services/rendered-icons.ts');
+  const global=JSON.parse(source('app.json')).usingComponents||{};
+  for(const path of fs.readdirSync(base,{recursive:true}).filter(k=>k.endsWith('.wxml'))){
+    const wxml=source(path);
+    if(!wxml.includes('<art-icon '))continue;
+    const local=JSON.parse(source(path.replace(/\.wxml$/,'.json'))).usingComponents||{};
+    assert.ok(local['art-icon']||global['art-icon'],path);
+    for(const [,kind] of wxml.matchAll(/<art-icon [^>]*?kind="([a-z-]+)"/g)){
+      assert.ok(kind==='check'||icons.includes(kind+':['),path+' '+kind);
+    }
+  }
+});
+
+test('all interactive routes lock page scrolling under a dialog, including standalone workspaces',()=>{
+  const app=JSON.parse(source('app.json'));
+  const pages=[...app.pages,...app.subpackages.flatMap(p=>p.pages.map(name=>p.root+'/'+name))];
+  for(const route of pages){
+    const text=source(route+'.wxml');
+    if(!/<(?:app-header|field-overlay|scroll-view|button)[\s/>]/.test(text))continue;
+    assert.match(text,/<page-meta[^>]+uiOverlayOpen/,route);
+    for(const [tag] of text.matchAll(/<scroll-view\s(?:[^"<>]|"[^"]*")*>/g)){
+      if(/\bscroll-[xy]\b/.test(tag))assert.match(tag,/uiOverlayOpen/,route+' '+tag);
+    }
+  }
+});

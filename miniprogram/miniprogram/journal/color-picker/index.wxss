@@ -7,3 +7,4 @@
 @import "../../styles/dark-controls.wxss";
 
 @import "../../styles/action-controls.wxss";
+.color-dialog:not(.color-side){max-height:52vh;overscroll-behavior:contain}.color-dialog .color-scroll{flex:1;min-height:0}

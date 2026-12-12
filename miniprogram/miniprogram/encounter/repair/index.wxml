@@ -1,5 +1,5 @@
-<page-meta page-style="{{uiPageStyle}}"/>
-<view class="recover-page {{uiThemeClass}}" style="{{uiThemeStyle}}"><app-header title="相遇记录恢复" back bindback="back"/><scroll-view class="recover-scroll" scroll-y enhanced show-scrollbar="{{false}}" style="height:{{height}}px"><view class="recover-content">
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
+<view class="recover-page {{uiThemeClass}}" style="{{uiThemeStyle}}"><app-header title="相遇记录恢复" back bindback="back"/><scroll-view class="recover-scroll" scroll-y="{{!uiOverlayOpen}}" enhanced show-scrollbar="{{false}}" style="height:{{height}}px"><view class="recover-content">
  <view class="recover-hero"><text class="recover-kicker">原件留在原处 · 先核对，再恢复</text><text class="recover-title">找回相遇记录</text><text class="recover-copy">检查本账号的管理目录，找回可验证的草稿与报告。</text><text wx:if="{{account}}" class="recover-account">{{account}}</text></view>
  <view class="recover-steps"><text class="{{!plan && !busy && !completed ? 'recover-step-current' : ''}}">检查目录</text><text class="{{busy && ready && !plan ? 'recover-step-current' : ''}}">核对原件</text><text class="{{plan || completed ? 'recover-step-current' : ''}}">确认修复</text></view>
  <view class="recover-reassurance"><art-icon kind="folder" size="24"/><view><text class="recover-section">原件与报告留在原处</text><text class="recover-meta">这里只更换管理目录，不能补回已经丢失的内容。</text></view></view>

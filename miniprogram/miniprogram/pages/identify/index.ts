@@ -446,7 +446,7 @@ if(candidate)this.selectCandidate(rank,candidate.rank);
 captureData(values:WechatMiniprogram.IAnyObject,complete?:()=>void){this.setData(values,()=>{complete?.();this.measureClues();});},
 measureClues(){
 if(this._unloaded||!this._visible||this.data.view!=='live'||!wx.nextTick||!wx.createSelectorQuery)return;
-const d=this.data,signature=JSON.stringify([d.height,d.captureToolsWidth,d.captureScrollable,d.help,d.focus,d.paused,d.cameraError,d.demo,d.recording,String(d.recordSeconds).length,d.clueCollapsed,d.expanded,d.zoomOpen,d.liveActive,d.clueCollapsed?'':d.liveText,d.clueCollapsed||!d.expanded?0:d.liveFrameStatus.length,d.bufferStatus,d.bufferCount,d.captureBurst,d.captureCard,d.captureRecoveryPending,d.captureRecoveryRestored,d.captureRecoveryError,d.clueCollapsed||!d.expanded?[]:d.liveTracks.map(t=>[t.id,t.label,t.scope,t.candidates.map(c=>c.name)])]);
+const d=this.data,signature=JSON.stringify([d.height,d.captureToolsWidth,d.captureScrollable,d.help,d.focus,d.paused,d.cameraError,d.demo,d.recording,String(d.recordSeconds).length,d.clueCollapsed,d.expanded,d.zoomOpen,d.zoomEnabled,d.liveActive,d.clueCollapsed?'':d.liveText,d.clueCollapsed||!d.expanded?0:d.liveFrameStatus.length,d.bufferStatus,d.bufferCount,d.captureBurst,d.captureCard,d.captureRecoveryPending,d.captureRecoveryRestored,d.captureRecoveryError,d.clueCollapsed||!d.expanded?[]:d.liveTracks.map(t=>[t.id,t.label,t.scope,t.candidates.map(c=>c.name)])]);
 if(this._clueMeasureQueued||signature===this._clueLayoutSignature)return;
 const generation=++this._clueMeasureGeneration;this._clueMeasureQueued=generation;
 wx.nextTick(()=>{

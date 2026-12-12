@@ -69,7 +69,7 @@ test('null rejection from a user picker or live task shutdown is owned without a
 });
 
 test('reply draft media survives reload per owner and rejects oversized selections without overwriting',()=>{
- environment();const drafts=require('../.test-build/services/reply-drafts.js'),draft={post:'post',body:'',species:'',speciesName:'',parentId:'root',parentName:'Bird',reference:'retry',images:['/user/saved.jpg']};drafts.saveReplyDraft('me',draft);assert.deepEqual(drafts.readReplyDraft('me','post'),draft);assert.equal(drafts.readReplyDraft('other','post'),null);assert.throws(()=>drafts.saveReplyDraft('me',{...draft,images:['1','2','3','4']}),/3张/);assert.deepEqual(drafts.readReplyDraft('me','post').images,draft.images);
+ environment();const drafts=require('../.test-build/field/services/reply-drafts.js'),draft={post:'post',body:'',species:'',speciesName:'',parentId:'root',parentName:'Bird',reference:'retry',images:['/user/saved.jpg']};drafts.saveReplyDraft('me',draft);assert.deepEqual(drafts.readReplyDraft('me','post'),draft);assert.equal(drafts.readReplyDraft('other','post'),null);assert.throws(()=>drafts.saveReplyDraft('me',{...draft,images:['1','2','3','4']}),/3张/);assert.deepEqual(drafts.readReplyDraft('me','post').images,draft.images);
 });
 
 test('photo-only nested reply retries reuse uploaded media and keep the thread and draft after failure',async t=>{

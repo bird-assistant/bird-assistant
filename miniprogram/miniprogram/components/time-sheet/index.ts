@@ -6,7 +6,7 @@ import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../se
 export function timeSheetState(value:string,height:number,bottom=0,max='23:59'){
  height=Number.isFinite(height)?height:650;bottom=modalBottomInset(height,bottom);
  const pattern=/^(?:[01]\d|2[0-3]):[0-5]\d$/,limit=pattern.test(max)?max:'23:59',valid=(pattern.test(value)?value:'12:00')>limit?limit:pattern.test(value)?value:'12:00';
- return {sheetBottom:bottom,hour:valid.slice(0,2),minute:valid.slice(3),limitHour:limit.slice(0,2),limitMinute:limit.slice(3),hourTarget:'hour-'+valid.slice(0,2),minuteTarget:'minute-'+valid.slice(3),bodyHeight:Math.min(220,Math.max(44,height-230-Math.max(0,bottom)))};
+ return {sheetBottom:bottom,hour:valid.slice(0,2),minute:valid.slice(3),limitHour:limit.slice(0,2),limitMinute:limit.slice(3),hourTarget:'hour-'+valid.slice(0,2),minuteTarget:'minute-'+valid.slice(3),bodyHeight:Math.min(220,Math.max(44,Math.min(height*.52-148,height-230-Math.max(0,bottom))))};
 }
 Component({
  properties:{open:Boolean,value:String,max:{type:String,value:'23:59'},bottomOffset:{type:Number,value:0}},

@@ -95,10 +95,10 @@ toggleMetadata(){this.setData({metadataOpen:!this.data.metadataOpen});},
 chooseReviewTarget(event:WechatMiniprogram.TouchEvent){if(this.data.busy||this.data.batching)return;const rank=Number(event.currentTarget.dataset.rank);if(!this.data.analysis?.subjects.some(subject=>subject.rank===rank))return;this.setData({activeTargetRank:rank});this.projectCombined();},
 toggleReviewOptions(){this.setData({reviewOptionsOpen:!this.data.reviewOptionsOpen});},
 resizeMedia(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true);this.setData({...mediaReviewLayout(box.width,box.height),mediaHeaderHeight:box.headerHeight});this.fitReviewPhoto();},
-onResize(){this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
+onResize(){this._zoomSuppressTap=!!this._zoomDrag||this._zoomSuppressTap;this._clueSwiped=!!this._clueStart||this._clueSwiped;this._zoomDrag=null;this._clueStart=null;this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';if(this.data.view!=='live')this.resizeMedia();this.clearTracks();const box=layout();this.setData({...captureWorkspace(box.width,box.height),...this.autoClueLayout(captureWorkspace(box.width,box.height).captureSplit),height:box.height,cameraShort:box.height<380},()=>this.measureCameraViewport());this.updateZoomView(this.data.zoom);this.measureClues();},
 
 onShow() {bindTheme(this,true);this.refreshCaptureRecovery(); this._visible=true;const reviewId=takeObservationReview();if(reviewId){this.restoreObservation(reviewId);this.resizeMedia();}this._clueLayoutSignature='';this.setData({pageVisible:true,today:beijingDate()},()=>this.measureClues());selectTab(this, 2);if(this.data.view==='live'){this.setData({paused:false});this.updateZoomView(this.data.zoom);} },
-onHide(){this._contextRevision++;this.closeContextPickers();clearElasticTabs(this);this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';this._recovery?.clear();this.setData({recoveryCount:0});this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._clueStart=null;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({pageVisible:false,cameraReady:false,recording:false,audioRecording:false,paused:true,liveFrameStatus:''});this.updateZoomView(this.data.zoom);},
+onHide(){this._zoomSuppressTap=!!this._zoomDrag||this._zoomSuppressTap;this._clueSwiped=!!this._clueStart||this._clueSwiped;this._zoomDrag=null;this._clueStart=null;this._contextRevision++;this.closeContextPickers();clearElasticTabs(this);this._clueMeasureGeneration++;this._clueMeasureQueued=0;this._clueLayoutSignature='';this._recovery?.clear();this.setData({recoveryCount:0});this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({pageVisible:false,cameraReady:false,recording:false,audioRecording:false,paused:true,liveFrameStatus:''});this.updateZoomView(this.data.zoom);},
 onUnload() {unbindTheme(this);
 if (!this.data.busy) reclaimFrames([]);
 this._contextRevision++;this.closeContextPickers();this._recovery?.clear();this._unloaded=true;clearElasticTabs(this);this._visible=false;this.cancelCaptureAnalysis();this.releaseCapture();this.stopAudio();this._audioCapture?.dispose();this._metadataGeneration++;this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this._clueMeasureGeneration++;this._pickToken++;this._holding=false;clearTimeout(this._holdTimer);clearInterval(this._recordTimer); },
@@ -210,16 +210,16 @@ const enabled=available&&!this.data.paused&&limit>1;
 const range=this.data.demo?'示例变焦 1.0–5.0×':this.data.cameraError?'相机不可用':this.data.paused?'取景已暂停':!this.data.cameraReady?'相机准备中':!available?'当前环境不提供变焦':limit<=1?'当前相机仅支持 1.0×':'当前相机 1.0–'+limit.toFixed(1)+'×';
 this.setData({zoom:value,zoomText:value.toFixed(1),zoomEnabled:enabled,zoomRange:range,zoomTicks:zoomTicks(value,limit,this.data.zoomWidth),zoomShortcuts:zoomShortcuts(limit,this.data.zoomProfile)});
 },
-pause(){this.stopVision();if(!this.data.paused)this.releaseCapture();this.resetZoomRequests();this.setData({paused:!this.data.paused,cameraReady:false});this.updateZoomView(this.data.zoom);},
-demo(){if(this.data.busy||this.data.recording)return;this.releaseCapture();this.stopVision();this.resetZoomRequests();this._zoomConfirmed=1;this.setData({demo:!this.data.demo,cameraError:'',paused:false,cameraReady:false,maxZoom:1});this.updateZoomView(1);},
+pause(){this.stopVision();if(!this.data.paused)this.releaseCapture();this.resetZoomRequests();this.setData({paused:!this.data.paused,cameraReady:false},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
+demo(){if(this.data.busy||this.data.recording)return;this.releaseCapture();this.stopVision();this.resetZoomRequests();this._zoomConfirmed=1;this.setData({demo:!this.data.demo,cameraError:'',paused:false,cameraReady:false,maxZoom:1},()=>this.measureClues?.());this.updateZoomView(1);},
 cameraReady(e:WechatMiniprogram.CustomEvent<{maxZoom:number|string}>){
 if(this._unloaded||!this._visible||this.data.view!=='live'||this.data.paused)return;
-this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:true,cameraError:'',maxZoom:cameraZoomMax(e.detail.maxZoom)});
+this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:true,cameraError:'',maxZoom:cameraZoomMax(e.detail.maxZoom)},()=>this.measureClues?.());
 this.startCaptureBuffer();
 const desired=cameraZoom(this.data.zoom,this.data.maxZoom);this.updateZoomView(desired);if(desired>1&&this.data.zoomEnabled){this._zoomPending=desired;this.flushZoom();}
 },
-cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机暂不可用；可导入素材，或查看明确标注的取景示例。'});this.updateZoomView(1);},
-cameraStopped(){if(this.data.paused)return;this.stopCaptureBuffer();this.stopVision();this.resetZoomRequests();this.setData({cameraReady:false,paused:true});this.updateZoomView(this.data.zoom);},
+cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机暂不可用；可导入素材，或查看明确标注的取景示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
+cameraStopped(){if(this.data.paused)return;this.stopCaptureBuffer();this.stopVision();this.resetZoomRequests();this.setData({cameraReady:false,paused:true},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
 zoom(e:WechatMiniprogram.TouchEvent){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.setZoom(Number(e.currentTarget.dataset.zoom));},
 zoomPreset(e:WechatMiniprogram.TouchEvent){this._zoomSuppressTap=false;this.setZoom(Number(e.currentTarget.dataset.zoom));},
 zoomNudge(e:WechatMiniprogram.TouchEvent){this.setZoom(this.data.zoom+Number(e.currentTarget.dataset.delta));},
@@ -229,7 +229,7 @@ const drag=this._zoomDrag,touch=e.touches[0];if(!drag||!touch)return;
 const dx=touch.clientX-drag.x,dy=(touch.clientY||0)-drag.y;
 if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dy)>Math.abs(dx)*1.2?'vertical':'horizontal';
 if(drag.axis==='vertical'){
-if(Math.abs(dy)>28){this.setData({zoomOpen:dy<0});this._zoomSuppressTap=true;}
+if(Math.abs(dy)>28){if(this.data.zoomOpen!==(dy<0))this.setData({zoomOpen:dy<0});this._zoomSuppressTap=true;}
 }else if(drag.axis==='horizontal'){this._zoomSuppressTap=true;this.setZoom(zoomFromDrag(drag.zoom,dx,this.zoomLimit()));}
 },
 zoomEnd(){this._zoomDrag=null;this.measureClues();},

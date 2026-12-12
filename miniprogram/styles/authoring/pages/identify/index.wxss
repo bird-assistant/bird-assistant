@@ -26,3 +26,56 @@
 .camera-overlay.capture-split .capture-console .zoom-control{background:#284c41;padding:8px 4px;border-radius:16px;box-sizing:border-box}
 .camera-overlay .capture-console .zoom-control .control-chevron{opacity:1}
 @media(max-width:360px){.camera-overlay .zoom-presets .zoom-preset-content{gap:2px}.camera-overlay .capture-console .zoom-presets{gap:2px}}
+/* Narrow controls use two complete rows. The ruler retains its own drag surface. */
+.camera-overlay .capture-console .zoom-control.zoom-compact{position:relative}
+.camera-overlay .capture-console .zoom-compact .zoom-body.control-open{position:static;transform:none;overflow:visible}
+.camera-overlay .capture-console .zoom-compact .zoom-presets{position:static}
+.camera-overlay .capture-console .zoom-compact .zoom-presets .zoom-step{position:absolute;top:0;left:0}
+.camera-overlay .capture-console .zoom-compact .zoom-presets .zoom-step:last-child{left:auto;right:0}
+.camera-overlay.capture-split .capture-console .zoom-compact .zoom-step{top:8px}
+.camera-overlay.camera-tiny .live-mode{top:3px}
+.camera-overlay.camera-tiny .live-mode .segments{padding-top:0;padding-bottom:0}
+.camera-overlay.camera-tiny .capture-footer-content{padding-bottom:24px}
+.camera-overlay.camera-tiny .capture-console .zoom-control:not(.zoom-control-open) .zoom-chip{width:100%;padding:0 5px;gap:5px}
+@media(min-width:520px){
+.camera-overlay .live-mode{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+.camera-overlay.capture-split .live-mode{width:calc(50% - 24px - env(safe-area-inset-left))}
+.camera-overlay .capture-console{padding-right:env(safe-area-inset-right)}
+.camera-overlay:not(.capture-split) .capture-console{padding-left:env(safe-area-inset-left)}
+}
+.camera-overlay.camera-tiny .capture-console .capture-tools-content{padding-top:3px}
+.camera-overlay.camera-tiny .capture-console .zoom-body.control-open{padding-top:0}
+.camera-overlay.camera-tiny .capture-console .zoom-presets{margin:3px 0}
+.camera-overlay.camera-tiny .capture-console .zoom-control-open{margin-bottom:3px}
+.camera-overlay.camera-tiny .capture-console .zoom-control-open .zoom-scale{margin-top:2px}
+.camera-overlay.camera-short:not(.capture-split) .capture-footer-content{padding-bottom:24px}
+.camera-overlay.camera-short:not(.capture-split) .live-mode{top:6px}
+.camera-overlay.camera-short.camera-tiny .live-mode{top:2px}
+.camera-overlay.camera-short .capture-console .zoom-body.control-open{padding-top:0}
+.camera-overlay.camera-short .capture-console .zoom-presets{margin:2px 0}
+/* On a square cover, expose collapse and presets together. The next row is the fine control. */
+.camera-overlay.camera-tiny .capture-console .zoom-cover .zoom-chip{position:absolute;top:1px;left:0;width:44px;min-width:44px;padding:0}
+.camera-overlay.camera-tiny .capture-console .zoom-cover .zoom-chip text{display:none}
+.camera-overlay.camera-tiny .capture-console .zoom-cover .zoom-presets{margin:0 0 0 48px;width:auto}
+.camera-overlay.camera-tiny .capture-console .zoom-cover .zoom-scale{margin:23px 48px 0;width:auto}
+.camera-overlay .capture-console .zoom-compact .zoom-presets .zoom-preset-content{display:flex;width:100%;gap:2px}
+.camera-overlay .capture-console .zoom-compact .zoom-presets .zoom-preset{flex:0 1 44px;min-width:38px!important}
+/* Recovery belongs to the measured scroll area. A fixed shutter cannot cover it. */
+.camera-overlay .capture-tools-content .camera-cover{position:static;flex:none;align-self:center;width:100%;padding:12px;margin:0 auto 8px;color:var(--ui-ink,#285b49);background:var(--ui-surface,#eff4e8)}
+.camera-overlay .camera-cover-actions>button{min-height:44px;box-sizing:border-box;border-radius:12px}
+.camera-overlay .camera-cover-actions>button:first-child{color:#fff;background:#275d49}
+.camera-overlay .camera-cover-actions>button.quiet{color:var(--ui-ink,#285b49);background:var(--ui-soft,#e8f1e6)}
+.camera-overlay.camera-short .camera-cover{padding:6px;gap:3px}
+.camera-overlay.camera-short .camera-cover-actions{margin:0}
+.camera-overlay.camera-short .camera-cover-copy{order:2}
+.camera-overlay.camera-tiny .live-recovery>.clue-panel{grid-column:1/-1}
+@media(min-width:520px){
+.camera-overlay .mode-caption{left:calc(12px + env(safe-area-inset-left))}
+}
+.camera-overlay.camera-tiny .camera-cover-heading{margin:0;gap:4px}
+.camera-overlay.camera-tiny .camera-cover-heading .strong{font-size:12px;line-height:14px}
+.camera-overlay.camera-tiny .camera-cover-heading .i{height:14px;width:14px}
+.camera-overlay.camera-tiny .capture-tools-content .camera-cover{padding:2px 4px;gap:2px}
+.camera-overlay.camera-tiny .capture-console .zoom-cover .zoom-presets .zoom-step{top:70px}
+
+.camera-overlay.camera-tiny .camera-cover-copy{margin-top:10px}

@@ -366,7 +366,13 @@ noop(){},
   onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);},
   onHide(){this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
   onUnload(){releaseJournalFonts(this);this._active=false;this._unsubscribeJournal?.();this._unsubscribeJournal=null;this.onHide();unbindTheme(this);stopAdaptiveSheets(this);},
-  onResize(){this.closePaperAction();this.resizeEditor();this.projectDeck();fitAdaptiveSheets(this);},
+  onResize(){
+    const interrupted=!!this._paperTouch||this._paperSuppressTap;
+    this.closePaperAction();
+    // Some WebViews finish the pre-resize touch with a tap on the rebuilt card.
+    this._paperSuppressTap=interrupted;
+    this.resizeEditor();this.projectDeck();fitAdaptiveSheets(this);
+  },
   resizeEditor(){const box=layout(),workspace=journalWorkspace(box.width,box.height);this.setData({...workspace,homeHeight:Math.max(0,box.height),homeCompact:!workspace.journalSplit||box.height<560,homeTiny:box.height<340,headerHeight:box.headerHeight});},
   newJournal(){if(this.data.busy||this.data.exporting)return;this.closePaperAction();navigate({url:'/journal/editor/index?action=new'});},
   sample(event?:Touch){if(this.data.busy||this.data.exporting)return;this.closePaperAction();navigate({url:'/journal/editor/index?action=sample&count='+(Number(event?.currentTarget.dataset.count)||2)});},

@@ -18,7 +18,7 @@ import {layout} from '../../services/layout';
 import {readMapView,saveMapView} from '../../services/map-view';
 import {speciesSearch} from '../../services/species-search';
 import {spacedClusters} from '../../services/map-clusters';
-import {mapPanes,mapCenterOffset,clusterMarker,speciesResultsHeight,speciesResultsSpace,recordPane} from '../../services/map-presentation';
+import {mapPanes,mapToolbarHeight,mapCenterOffset,clusterMarker,speciesResultsHeight,speciesResultsSpace,recordPane} from '../../services/map-presentation';
 import {MapTargets} from '../../services/map-targets';
 import {getCanvas} from '../../services/canvas';
 import {MapIconCache} from '../../services/map-icons';
@@ -83,13 +83,13 @@ Component({
     collapsePreview(){this.data._restoreExpanded=false;this.setData({previewCollapsed:true});this.centerMap?.();},
     expandPreview(){this.data._restoreExpanded=true;this.setData({previewCollapsed:false});this.centerMap?.();},
     togglePreview(){if(this.panelGesture().consumesTap())return;if(this.data.previewCollapsed)this.expandPreview();else this.list();},
-    toggleFilters(){if(!this.data.compact)return;this.closeSearch();this.setData({filtersExpanded:!this.data.filtersExpanded,toolbarHeight:this.data.filtersExpanded?(this.data.tiny?44:60):(this.data.tiny?84:104)});this.centerMap?.();},
+    toggleFilters(){if(!this.data.compact)return;this.closeSearch();this.setData({filtersExpanded:!this.data.filtersExpanded,toolbarHeight:mapToolbarHeight(this.data.tiny,true,!this.data.filtersExpanded)});this.centerMap?.();},
     toolbarDragStart(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const touch=event.touches[0];if(touch)previewTouches.set(this,{x:touch.clientX,y:touch.clientY,dy:0});},
-    toolbarDragEnd(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const start=previewTouches.get(this),touch=event.changedTouches[0];previewTouches.delete(this);if(start&&touch&&Math.abs(touch.clientX-start.x)<36&&Math.abs(touch.clientY-start.y)>28){this.closeSearch();this.setData({filtersExpanded:touch.clientY>start.y,toolbarHeight:touch.clientY>start.y?(this.data.tiny?84:104):(this.data.tiny?44:60)});this.centerMap?.();}},
+    toolbarDragEnd(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const start=previewTouches.get(this),touch=event.changedTouches[0];previewTouches.delete(this);if(start&&touch&&Math.abs(touch.clientX-start.x)<36&&Math.abs(touch.clientY-start.y)>28){this.closeSearch();this.setData({filtersExpanded:touch.clientY>start.y,toolbarHeight:mapToolbarHeight(this.data.tiny,true,touch.clientY>start.y)});this.centerMap?.();}},
     previewDragCancel(){this.panelGesture().cancel();this.setData({previewDragStyle:'',sheetDragStyle:''});},
     async locatePreview(){const row=this.data.mapPreview;if(!row?.displayLocation)return;const token=++this.data._focusSeq,viewSequence=this.data._seq;this.setData({focusedRecordId:row.id,locatePulse:this.data.locatePulse+1});let scale=readMapView()?.scale??this.data.scale;try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时','map-locate-scale');if(Number.isFinite(actual))scale=actual;}catch{}if(!this.data._visible||token!==this.data._focusSeq||viewSequence!==this.data._seq||this.data._moving)return;this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});},
     openPreview(){if(this.data.mapPreview?.id){this.panelGesture().cancel();this.openDetail('record',this.data.mapPreview.id);}else if(this.data.previewState==='error')this.refreshPreview(true);else this.list();},
-    searchFocus(){this.setData({searchActive:true,...(this.data.compact?{filtersExpanded:false,toolbarHeight:this.data.tiny?44:60}:{})});},
+    searchFocus(){this.setData({searchActive:true,...(this.data.compact?{filtersExpanded:false,toolbarHeight:mapToolbarHeight(this.data.tiny,true)}:{})});},
     recordDragStart(event:WechatMiniprogram.TouchEvent){this.panelGesture().begin(event);},
     recordDragMove(event:WechatMiniprogram.TouchEvent){const offset=this.panelGesture().move(event);this.setData({sheetDragStyle:offset===null?'':'transform:translateY('+offset+'px);transition:none;'});},
     recordDragEnd(event:WechatMiniprogram.TouchEvent){const direction=this.panelGesture().end(event);this.setData({sheetDragStyle:''});if(direction==='down')this.collapseList();else if(direction==='up')this.openListPanel();},
@@ -126,7 +126,7 @@ Component({
         this.setData({markers:markers.map((marker,index)=>groups[index]&&marker.anchor&&cache!.get(groups[index].count,mapIconVariant(groups[index].visibility||'public',this.data.uiTheme))?{...marker,iconPath:cache!.get(groups[index].count,mapIconVariant(groups[index].visibility||'public',this.data.uiTheme))!}:marker)});
       }).catch(()=>{});
     },
-    resizeMap(){panelGestures.get(this)?.cancel();previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height);this.setData({previewDragStyle:'',sheetDragStyle:'',headerHeight:box.headerHeight,...panes,...(panes.compact&&this.data.filtersExpanded?{toolbarHeight:panes.tiny?84:104}:{}),searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,speciesResultsSpace(panes.mapHeight,panes.toolbarHeight,panes.tiny),panes.tiny?36:44)});this.sizeRecords?.();this.centerMap?.();},
+    resizeMap(){panelGestures.get(this)?.cancel();previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height,this.data.filtersExpanded);this.setData({previewDragStyle:'',sheetDragStyle:'',headerHeight:box.headerHeight,...panes,filtersExpanded:panes.compact&&this.data.filtersExpanded,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,speciesResultsSpace(panes.mapHeight,panes.toolbarHeight,panes.tiny))});this.sizeRecords?.();this.centerMap?.();},
     sizeRecords(){const panes=mapPanes(wx.getWindowInfo().windowWidth,this.data.fieldHeight);this.setData(this.data.wide?{sheetHeight:panes.sheetHeight,listHeight:panes.listHeight}:recordPane(panes.sheetHeight,this.data.sheetHeaderHeight,this.data.selected.length,!!this.data.cursor,this.data.recordsLoading));},
     centerMap(){
       if(!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
@@ -164,7 +164,7 @@ Component({
     paintMapRipple(){const effect=ripples.get(this);if(!effect||!this.data._visible)return;const circles=mapRippleCircles(effect,Date.now(),hints.get(this)?.scale??this.data._zoom??this.data.scale);this.setData({circles});if(!circles.length){ripples.delete(this);this.data._rippleTimer=0;return;}this.data._rippleTimer=setTimeout(()=>this.paintMapRipple(),90);},
     stopMapRipple(){clearTimeout(this.data._rippleTimer);this.data._rippleTimer=0;ripples.delete(this);if(this.data.circles?.length)this.setData({circles:[]});},
     releaseRecordFocus(){this.stopMapRipple();this.data._focusSeq++;this.setData({focusedRecordId:'',recordFocusLocked:false,recordAnchor:''});},
-    query(){let query=searches.get(this);if(!query){query=speciesSearch(state=>{if(this.data._visible)this.setData({...state,searchHeight:speciesResultsHeight(state.matches.length,state.searchMore,speciesResultsSpace(this.data.mapHeight,this.data.toolbarHeight,this.data.tiny),this.data.tiny?36:44)});});searches.set(this,query);}return query;},
+    query(){let query=searches.get(this);if(!query){query=speciesSearch(state=>{if(this.data._visible)this.setData({...state,searchHeight:speciesResultsHeight(state.matches.length,state.searchMore,speciesResultsSpace(this.data.mapHeight,this.data.toolbarHeight,this.data.tiny))});});searches.set(this,query);}return query;},
     moreSpecies(){void this.query().more();},
     closeSearch(){this.setData({searchActive:false});searches.get(this)?.close();this.data._searchSeq++;this.setData({matches:[],searching:false,searchError:''});nativeEffect(fail=>wx.hideKeyboard?.({fail}),'hide-keyboard');},
     clearSpecies(){this.closeSearch();this.closeList();this.setData({species:'',keyword:'',speciesLabel:'所有鸟种'});void this.load();},

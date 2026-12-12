@@ -10,6 +10,14 @@ from pathlib import Path
 from PIL import Image
 
 
+def audited_path(root, name):
+    """Keep the original proof keys for the ornament archived in 0.4.113."""
+    if name == "miniprogram/assets/sharing-cloud.png":
+        assert not (root / name).exists(), "retired artwork is back in the app"
+        return root / "docs/design/retired-04113/assets/sharing-cloud.png"
+    return root / name
+
+
 def repacked_pngs(root):
     """Keep the historical pixel audit immutable and verify the later IDAT-only packing."""
     proofs = [
@@ -43,7 +51,7 @@ def repacked_pngs(root):
             rows[name] = current
         assert len(names) == proof["files"]
     for name, row in rows.items():
-        path = root / name
+        path = audited_path(root, name)
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["repackedSHA256"], path
         image = Image.open(path)
@@ -84,7 +92,7 @@ def main():
     saved = 0
     legacy_paths = set()
     for row in audit["files"]:
-        path = root / row["path"]
+        path = audited_path(root, row["path"])
         raw = path.read_bytes()
         legacy_paths.add(row["path"])
         followup = repacked.get(row["path"])

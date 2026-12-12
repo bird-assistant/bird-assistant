@@ -1,7 +1,7 @@
 {
   "version": "0.4.113",
   "baseCommit": "7fabe61dcdac8a70265b28fa532a615494f55683",
-  "codeOnlyTree": "d2ef72f07b567b569f011abe04d726521ad53966",
+  "codeOnlyTree": "5c67a832ece646c46e16b4262e8943fbafe53d7e",
   "tests": {
     "tests": 2158,
     "failed": 0,
@@ -118,7 +118,13 @@
   },
   "artwork": {
     "archivedUnreferencedBytes": 386960,
-    "retainedBadgeMappings": 14
+    "retainedBadgeMappings": 14,
+    "historicalAudit": {
+      "repackedPNGs": 22,
+      "existingPNGs": 24,
+      "decodedPixelsUnchanged": true,
+      "runtimeBytesMatch": true
+    }
   },
   "interactiveRoutesWithBackgroundGuard": 39,
   "manual": [

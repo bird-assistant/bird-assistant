@@ -1,4 +1,4 @@
-const {journalHeading}=require('../.test-build/services/journal-writing.js');
+const {journalHeading}=require('../.test-build/journal/services/journal-writing.js');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');

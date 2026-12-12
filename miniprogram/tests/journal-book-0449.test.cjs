@@ -38,7 +38,7 @@ test('malformed hidden pages, duplicate page IDs, missing covers and oversized b
  for(const damage of [v=>delete v.pages[0].elements,v=>v.pages[0].elements[0].x=NaN,v=>v.pages[0].backgroundImage={src:'bad'},v=>v.pages[1].id=v.pages[0].id,v=>v.coverPageId='missing',v=>v.activePageId='missing',v=>v.pages=Array(33).fill(v.pages[0])]){const bad=structuredClone(d);damage(bad);assert.equal(m.validJournal(bad),false);}
 });
 test('AI suggestions are scoped to their page even when navigation leaves the book content fingerprint unchanged',()=>{
- const writing=require('../.test-build/services/journal-writing.js');let d=book.addJournalPage(m.makeJournal([],'Page-specific writing'),true);
+ const writing=require('../.test-build/journal/services/journal-writing.js');let d=book.addJournalPage(m.makeJournal([],'Page-specific writing'),true);
  const brief=writing.journalWritingBrief(d,{destination:'new',selectedId:'',placement:1,includeTitle:false,includeCaptions:false,purpose:'观察正文',prompt:'整理：看到一只鸟，鸟种不确定。',photoIds:[]});
  const other=book.switchJournalPage(d,d.pages[0].id);assert.equal(m.journalFingerprint(other),m.journalFingerprint(d));const suggestion={version:1,requestId:'answer',title:'一只鸟',body:'看到一只鸟，鸟种暂不确定。'};
  assert.throws(()=>writing.applyJournalWriting(other,brief.context,suggestion),/当前页已切换/);const result=writing.applyJournalWriting(d,brief.context,suggestion).document;assert.ok(result.elements.some(e=>e.text===suggestion.body));assert.equal(book.journalPageDocument(result,result.pages[0].id).elements.some(e=>e.text===suggestion.body),false);

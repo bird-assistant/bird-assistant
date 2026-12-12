@@ -57,7 +57,7 @@ for(const path of files(resolve(root,'miniprogram'))){
       'Cloud calls must stay inside the explicitly configured private-vault transport: '+path);
   }
   assert(!/wx[0-9a-f]{16}/.test(source),'Unrelated project AppID in runtime source.');
-  assert(!/cloud1-[0-9a-z]+/.test(source)||relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')==='services/cloud-vault-config.ts',
+  assert(!/cloud1-[0-9a-z]+/.test(source)||relative(resolve(root,'miniprogram'),path).replace(/\\/g,'/')==='field/services/cloud-vault-config.ts',
     'Cloud environment IDs belong only in the reviewed private-vault configuration.');
 }
 if(existsSync(resolve(root,'project.config.json'))){

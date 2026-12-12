@@ -1,3 +1,4 @@
+import {modalLayer} from '../../services/modal-layer';
 import {journalPanelLayout} from '../services/panel-layout';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalDocument,JournalElement} from '../../services/journal-model';
@@ -8,8 +9,8 @@ type Action=WechatMiniprogram.TouchEvent;
 Component({
  properties:{dock:{type:Boolean,value:false},book:{type:Object,value:null},pageId:{type:String,value:''},editable:{type:Boolean,value:false}},
  data:{...themeData(),opened:false,rows:[] as any[],playing:0,musicPlaying:false,notice:'',settings:{version:1,mode:'single'} as JournalPlayback,musicKey:'',musicTitle:'未选择配乐',musicMissing:false,group:'',videoTrack:null as JournalElement|null,videoKey:'',panelHeight:540,bodyHeight:440,top:80,compact:false},
- observers:{'book,pageId'(){this.sync();}},
- lifetimes:{attached(){bindTheme(this);this.sync();},detached(){sessions.get(this)?.destroy();sessions.delete(this);unbindTheme(this);}},
+ observers:{opened(value:boolean){modalLayer(this,value);},'book,pageId'(){this.sync();}},
+ lifetimes:{attached(){bindTheme(this);this.sync();},detached(){modalLayer(this,false);sessions.get(this)?.destroy();sessions.delete(this);unbindTheme(this);}},
  pageLifetimes:{hide(){this.stop();},show(){this.sync();},resize(){if(this.data.opened)this.fit();}},
  methods:{
   sync(){const d=this.data.book as unknown as JournalDocument|null;if(!d){sessions.get(this)?.destroy();sessions.delete(this);this.setData({rows:[],playing:0,opened:false,videoTrack:null});return;}

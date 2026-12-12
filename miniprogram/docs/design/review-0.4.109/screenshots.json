@@ -1,0 +1,74 @@
+[
+  {
+    "source": "light/narrow/choice-long.jpg",
+    "published": "light-narrow-choice-long.jpg",
+    "sha256": "705dc995f57baee05740c86936fda2ed14b4df603f410b3221f58049a9173837",
+    "label": "Narrow: long choice"
+  },
+  {
+    "source": "light/narrow/choice-long-scroll-end.jpg",
+    "published": "light-narrow-choice-long-scroll-end.jpg",
+    "sha256": "2611ab36e18e4a8ac93ceb2e64f6411caead25c180f6f8249b77d0d2b09fb86b",
+    "label": "Narrow: scroll end"
+  },
+  {
+    "source": "dark/phone/choice-long-pressed.jpg",
+    "published": "dark-phone-choice-long-pressed.jpg",
+    "sha256": "4fb67808cbbdeb65c371ccd3ea9d2cf7ff6e6854aae612b3804dc5c79745dceb",
+    "label": "Dark: pressed close"
+  },
+  {
+    "source": "light/narrow/colour-dragged.jpg",
+    "published": "light-narrow-colour-dragged.jpg",
+    "sha256": "1adfc4705aa1f0eb6046682f4153018cae805f523f42e4c380b095df1d8f6a4d",
+    "label": "Narrow: colour drag"
+  },
+  {
+    "source": "dark/landscape/colour-dragged.jpg",
+    "published": "dark-landscape-colour-dragged.jpg",
+    "sha256": "b53911df5e4929efdac397d44b179e557b6644e597e9d18a37bbf639cdd35622",
+    "label": "Landscape: colour drag"
+  },
+  {
+    "source": "dark/short/calendar-new-bounds.jpg",
+    "published": "dark-short-calendar-new-bounds.jpg",
+    "sha256": "9b4003e0ab1e4b8f0eb7e2251e71acc9a1c092a5356f21d577a9ecceba09f30a",
+    "label": "Short: changed bounds"
+  },
+  {
+    "source": "light/phone/calendar-single-pressed.jpg",
+    "published": "light-phone-calendar-single-pressed.jpg",
+    "sha256": "da49f1b3799cf98eb95f1733ce46088bde8905eb2222b7c1b351c9347731e57c",
+    "label": "Single day: pressed"
+  },
+  {
+    "source": "light/short/time-last-scroll-end.jpg",
+    "published": "light-short-time-last-scroll-end.jpg",
+    "sha256": "d59d2e43c4f0891084bf358656101490b303d919eca064b04a826b75eb75265e",
+    "label": "Time: final options"
+  },
+  {
+    "source": "dark/phone/species-compact.jpg",
+    "published": "dark-phone-species-compact.jpg",
+    "sha256": "2cf7e2f197c45ff4d85753b32ffd0597ac55f02460a5b029b76a4a2503f6a905",
+    "label": "Compact search"
+  },
+  {
+    "source": "light/landscape/finder-search-host.jpg",
+    "published": "light-landscape-finder-search-host.jpg",
+    "sha256": "340537e05d3287854aafb140c5254daeaa31d44610335de7fe4c73691e454005",
+    "label": "Landscape: Finder host"
+  },
+  {
+    "source": "dark/narrow/speech-transcript-scroll-end.jpg",
+    "published": "dark-narrow-speech-transcript-scroll-end.jpg",
+    "sha256": "846f69d05adadba45c47ccbe87bfd48a14053f70682ecf1552032a02eea98da9",
+    "label": "Speech: transcript end"
+  },
+  {
+    "source": "light/narrow/species-error-pressed.jpg",
+    "published": "light-narrow-species-error-pressed.jpg",
+    "sha256": "600bbdb6664739785e1de84481c90373eccf9147919ad3369917737fac50b996",
+    "label": "Search: error/pressed"
+  }
+]

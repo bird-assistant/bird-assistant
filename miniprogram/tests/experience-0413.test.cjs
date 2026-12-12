@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const sheets=require('../.test-build/services/adaptive-sheets.js');
 const {journalThumbnail}=require('../.test-build/services/journal-thumbnail.js');
 const model=require('../.test-build/services/journal-model.js');
-const writing=require('../.test-build/services/journal-writing.js');
+const writing=require('../.test-build/journal/services/journal-writing.js');
 const assets=[{id:'photo',src:'/assets/samples/field-0.png',sample:true,selected:true,label:'Photo',notes:''}];
 const options={destination:'new',selectedId:'',placement:1,includeTitle:false,includeCaptions:false,purpose:'观察正文',prompt:'',photoIds:[]};
 
@@ -40,7 +40,7 @@ test('native sheet measurement grows, shrinks and resizes independently, without
   let content=140,viewport=844,measurements=0;const patches=[];
   global.wx={nextTick:f=>f(),getWindowInfo:()=>({windowHeight:viewport,statusBarHeight:24}),createSelectorQuery:()=>({in(){return this;},selectAll(){return this;},fields(){return this;},exec(done){measurements++;done([[{height:content,dataset:{sheetId:'history'}},{height:500,dataset:{sheetId:'writing'}}],[{height:72,dataset:{sheetId:'history'}},{height:80,dataset:{sheetId:'writing'}}]]);}})};
   const page={data:{sheetHeights:{}},setData(patch,done){patches.push(patch);Object.assign(this.data,patch);done?.();}};
-  sheets.installAdaptiveSheets(page);assert.equal(page.data.sheetHeights.history,140);assert.equal(page.data.sheetHeights.writing,500);assert.equal(measurements,1);
+  sheets.installAdaptiveSheets(page);assert.equal(page.data.sheetHeights.history,140);assert.equal(page.data.sheetHeights.writing,Math.floor(viewport*.52)-80);assert.equal(measurements,1);
   content=1300;page.setData({records:['many']});assert.ok(page.data.sheetHeights.history<1300);assert.equal(measurements,2);
   content=90;page.setData({records:[]});assert.equal(page.data.sheetHeights.history,90);assert.equal(measurements,3);
   viewport=568;sheets.fitAdaptiveSheets(page);assert.ok(page.data.sheetHeights.writing<500);assert.equal(measurements,4);
@@ -62,7 +62,7 @@ test('a result arriving during native measurement is measured again instead of k
   const callbacks=[];global.wx={nextTick:f=>f(),getWindowInfo:()=>({windowHeight:844,statusBarHeight:24}),createSelectorQuery:()=>({in(){return this;},selectAll(){return this;},fields(){return this;},exec(done){callbacks.push(done);}})};
   const page={data:{sheetHeights:{}},setData(p,done){Object.assign(this.data,p);done?.();}};sheets.installAdaptiveSheets(page);page.setData({answer:'New long answer'});
   callbacks.shift()([[{height:100,dataset:{sheetId:'writing'}}],[{height:72,dataset:{sheetId:'writing'}}]]);assert.equal(callbacks.length,1);
-  callbacks.shift()([[{height:400,dataset:{sheetId:'writing'}}],[{height:72,dataset:{sheetId:'writing'}}]]);assert.equal(page.data.sheetHeights.writing,400);assert.equal(callbacks.length,0);sheets.stopAdaptiveSheets(page);
+  callbacks.shift()([[{height:400,dataset:{sheetId:'writing'}}],[{height:72,dataset:{sheetId:'writing'}}]]);assert.equal(page.data.sheetHeights.writing,366);assert.equal(callbacks.length,0);sheets.stopAdaptiveSheets(page);
 });
 
 test('journal thumbnails represent the composed page, including text, decorations and changed arrangement, without editing history',()=>{

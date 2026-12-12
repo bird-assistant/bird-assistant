@@ -43,3 +43,7 @@
 
 miniprogram/calendar-art/assets/*.jpg
 .test-output/
+
+# Shipped camera worker, not generated TypeScript output.
+!/miniprogram/workers/
+!/miniprogram/workers/*.js

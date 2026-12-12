@@ -1,0 +1,8 @@
+{
+  "currentProductionVerifierPass": true,
+  "pixelMutationRejected": true,
+  "pixelMutationWithForgedNewByteHashRejected": true,
+  "historicalManifestsChanged": false,
+  "unchangedPNGProofsChained": true,
+  "scope": "Actual production verifier in a temporary copied asset tree; source runtime files untouched."
+}

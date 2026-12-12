@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..');
+test('team setup keeps alternate papers excluded and validates all sources before cleanup',async t=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'bird-team-art-04111-'));
+  t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+  const bundle=path.join(folder,'design/bundled-art');fs.mkdirSync(bundle,{recursive:true});
+  fs.mkdirSync(path.join(folder,'scripts'));fs.copyFileSync(path.join(root,'scripts/bundled-art.mjs'),path.join(folder,'scripts/bundled-art.mjs'));
+  const bytes=Buffer.from('controlled transport'),source='retired.png.b64',target='miniprogram/paper-art-a/assets/retired.png',companion='miniprogram/assets/companion/fixture.png';
+  fs.writeFileSync(path.join(bundle,source),bytes.toString('base64'));
+  const asset={source,path:target,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+  const manifest={version:1,assets:[asset,{...asset,path:companion,sha256:'invalid'}]};
+  fs.writeFileSync(path.join(bundle,'manifest.json'),JSON.stringify(manifest));
+  fs.mkdirSync(path.dirname(path.join(folder,target)),{recursive:true});fs.writeFileSync(path.join(folder,target),'preserved until validation');
+  const {prepareBundledArt}=await import(pathToFileURL(path.join(folder,'scripts/bundled-art.mjs')).href);
+  assert.throws(()=>prepareBundledArt(folder),/checksum/);assert.equal(fs.readFileSync(path.join(folder,target),'utf8'),'preserved until validation');
+  manifest.assets[1].sha256=asset.sha256;fs.writeFileSync(path.join(bundle,'manifest.json'),JSON.stringify(manifest));
+  assert.deepEqual(prepareBundledArt(folder),{assets:1,written:1});assert.equal(fs.existsSync(path.join(folder,target)),false);
+  assert.deepEqual(fs.readFileSync(path.join(folder,companion)),bytes);assert.deepEqual(prepareBundledArt(folder),{assets:1,written:0});
+});

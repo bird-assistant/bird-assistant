@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildJournalShelfStyle} from './journal-style-split.mjs';
+import {normalizeStyleText} from './style-text.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 // No selector/value/cascade optimization, imports, rebasing or remote fetching.
@@ -42,6 +43,7 @@ function preserveImports(source){
  return {source:output+source.slice(start),imports};
 }
 export function compactStyle(source){
+ source=normalizeStyleText(source);
  const protectedSource=preserveImports(source),result=new CleanCSS(styleOptions).minify(protectedSource.source);
  if(result.errors.length||result.warnings.length)throw Error('Stylesheet could not be compacted without warnings.');
  let output=result.styles;for(const {marker,value}of protectedSource.imports){if(output.split(marker).length!==2)throw Error('WXSS import was not preserved.');output=output.replace(marker,value);}
@@ -54,9 +56,9 @@ export function buildStyles({check=false,project=root}={}){
  if(!Array.isArray(paths)||new Set(paths).size!==paths.length||paths.some(p=>typeof p!=='string'||!p.endsWith('.wxss')||p.includes('..')||p.startsWith('/')))throw Error('Invalid style manifest.');
  let authoringBytes=0,runtimeBytes=0;const stale=shelf.stale?['authoring:'+ 'pages/journal/index.wxss']:[];
  for(const path of paths){
-  const source=readFileSync(resolve(project,'styles/authoring',path),'utf8'),output=compactStyle(source),target=resolve(project,'miniprogram',path);
+  const source=normalizeStyleText(readFileSync(resolve(project,'styles/authoring',path),'utf8')),output=compactStyle(source),target=resolve(project,'miniprogram',path);
   authoringBytes+=Buffer.byteLength(source);runtimeBytes+=Buffer.byteLength(output);
-  if(check){if(readFileSync(target,'utf8')!==output)stale.push(path);}
+  if(check){if(normalizeStyleText(readFileSync(target,'utf8'))!==output)stale.push(path);}
   else writeFileSync(target,output);
  }
  return {files:paths.length,authoringBytes,runtimeBytes,savedBytes:authoringBytes-runtimeBytes,stale,journalShelf:shelf};

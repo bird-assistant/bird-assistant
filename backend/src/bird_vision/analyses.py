@@ -18,6 +18,7 @@ from PIL import Image
 
 from bird_vision.config import Settings
 from bird_vision.domain import Box, ObservationContext, RawDetection, SpeciesCandidate, SpeciesPrediction
+from bird_vision.inference.crops import crop_bird_square
 from bird_vision.inference.detectors import Detector
 from bird_vision.inference.species import SpeciesProvider
 from bird_vision.schemas import (
@@ -58,11 +59,15 @@ def _detect_subjects(image: Image.Image, detector: Detector, settings: Settings)
         if settings.detection_high_resolution_enabled
         else settings.model_image_size
     )
-    if max(image.size) > full_size and not any(item.box.short_side >= minimum for item in detections):
-        full_image_scale = full_size / max(image.size)
+    should_tile = not any(item.box.short_side >= minimum for item in detections) and (
+        max(image.size) > full_size or (not detections and max(image.size) >= 480)
+    )
+    if should_tile:
+        full_image_scale = min(1.0, full_size / max(image.size))
         small_side = max(minimum, settings.min_recognizable_side_px)
-        for left, right in _tile_spans(image.width, settings.model_image_size):
-            for top, bottom in _tile_spans(image.height, settings.model_image_size):
+        tile_limit = settings.model_image_size if max(image.size) > full_size else 479
+        for left, right in _tile_spans(image.width, tile_limit):
+            for top, bottom in _tile_spans(image.height, tile_limit):
                 with image.crop((left, top, right, bottom)) as tile:
                     for item in detector.predict(tile).detections:
                         if (
@@ -82,15 +87,8 @@ def _detect_subjects(image: Image.Image, detector: Detector, settings: Settings)
     return distinct[: settings.photo_max_subjects]
 
 
-def _crop(image: Image.Image, box: Box, padding: float) -> Image.Image:
-    width, height = image.size
-    pad_w = box.width * padding
-    pad_h = box.height * padding
-    left = max(0, int(box.x1 - pad_w))
-    top = max(0, int(box.y1 - pad_h))
-    right = min(width, int(box.x2 + pad_w))
-    bottom = min(height, int(box.y2 + pad_h))
-    return image.crop((left, top, max(right, left + 1), max(bottom, top + 1)))
+def _crop(image: Image.Image, box: Box, padding: float, max_side_px: int = 1024) -> Image.Image:
+    return crop_bird_square(image, box, padding_ratio=padding, max_side_px=max_side_px)
 
 
 def _merge_candidates(predictions: list[SpeciesPrediction], top_k: int) -> list[PhotoCandidateResponse]:
@@ -141,7 +139,10 @@ def analyze_photo(
     classifier_enabled = species.backend != "disabled"
     species_started = time.perf_counter()
     if classifier_enabled and classifiable:
-        crops = [_crop(image, subject.box, settings.crop_padding_ratio) for subject in classifiable]
+        crops = [
+            _crop(image, subject.box, settings.crop_padding_ratio, settings.species_max_crop_side_px)
+            for subject in classifiable
+        ]
         try:
             if context:
                 predictions = species.classify(crops, settings.species_top_k, context=context)

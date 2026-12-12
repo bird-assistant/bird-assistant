@@ -1,0 +1,265 @@
+{
+  "version": "0.4.109",
+  "scope": "Production source and controlled host/WebKit adapters; native preview/thermal/provider/deployment acceptance remains open.",
+  "privateTests": 2085,
+  "teamTests": 2088,
+  "targetedAssertions": 36,
+  "preserved108Failures": 34,
+  "preserved108Passes": 2,
+  "wccWcsc": {
+    "private": [
+      82,
+      95
+    ],
+    "team": [
+      74,
+      87
+    ]
+  },
+  "renderedStates": 128,
+  "renderedVariantsPerState": [
+    "initial",
+    "actual scroll-end",
+    "stylesheet pressed class"
+  ],
+  "profiles": {
+    "phone": [
+      390,
+      844
+    ],
+    "narrow": [
+      320,
+      568
+    ],
+    "short": [
+      375,
+      600
+    ],
+    "landscape": [
+      844,
+      390
+    ]
+  },
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "sourceAuditFailures": 0,
+  "cameraAllocation": [
+    {
+      "before": true,
+      "mode": "local-384",
+      "allocations": 20,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 2.9999999999999716,
+      "callbackMaxMs": 14
+    },
+    {
+      "before": true,
+      "mode": "online-720",
+      "allocations": 20,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 2.0,
+      "callbackMaxMs": 14
+    },
+    {
+      "before": true,
+      "mode": "online-1280",
+      "allocations": 20,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 5.0,
+      "callbackMaxMs": 33.999999999999545
+    },
+    {
+      "before": false,
+      "mode": "local-384",
+      "allocations": 1,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 2.0,
+      "callbackMaxMs": 6
+    },
+    {
+      "before": false,
+      "mode": "online-720",
+      "allocations": 1,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 2.0,
+      "callbackMaxMs": 6
+    },
+    {
+      "before": false,
+      "mode": "online-1280",
+      "allocations": 1,
+      "exports": 20,
+      "cleanups": 20,
+      "remainingFiles": 0,
+      "callbackMedianMs": 5.0,
+      "callbackMaxMs": 13
+    }
+  ],
+  "byteIdenticalJpegPairs": 60,
+  "jpegExports": 120,
+  "rawSourceMainPackage": {
+    "private": {
+      "bytes": 2082699,
+      "files": 392
+    },
+    "team": {
+      "bytes": 2093364,
+      "files": 394
+    },
+    "limit": 2097152,
+    "nativeCompiledSize": "OPEN"
+  },
+  "pressure": {
+    "before": {
+      "dateDrag": {
+        "moves": 20000,
+        "bridgePatches": 60000,
+        "serializedBytes": 113340000,
+        "from": "2026-12-01",
+        "to": "2026-12-14"
+      },
+      "scope": "Production shared handlers under virtual 8ms input/native query; operation/bridge counts, not phone FPS/physical touch.",
+      "rows": [
+        {
+          "run": 0,
+          "inputMoves": 10000,
+          "bridgePatches": 10000,
+          "serializedBytes": 1635147,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 1,
+          "inputMoves": 10000,
+          "bridgePatches": 10000,
+          "serializedBytes": 1635147,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 2,
+          "inputMoves": 10000,
+          "bridgePatches": 10000,
+          "serializedBytes": 1635147,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 3,
+          "inputMoves": 10000,
+          "bridgePatches": 10000,
+          "serializedBytes": 1635147,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        }
+      ],
+      "choices": {
+        "openCycles": 1000,
+        "expectedCurrentSelections": 1000,
+        "actualSelections": 2000
+      },
+      "colourMoves": 40000,
+      "bridgePatches": 40000,
+      "serializedBytes": 6540588
+    },
+    "after": {
+      "dateDrag": {
+        "moves": 20000,
+        "bridgePatches": 2,
+        "serializedBytes": 5709,
+        "from": "2026-12-01",
+        "to": "2026-12-14"
+      },
+      "scope": "Production shared handlers under virtual 8ms input/native query; operation/bridge counts, not phone FPS/physical touch.",
+      "rows": [
+        {
+          "run": 0,
+          "inputMoves": 10000,
+          "bridgePatches": 2501,
+          "serializedBytes": 408946,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 1,
+          "inputMoves": 10000,
+          "bridgePatches": 2501,
+          "serializedBytes": 408946,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 2,
+          "inputMoves": 10000,
+          "bridgePatches": 2501,
+          "serializedBytes": 408946,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        },
+        {
+          "run": 3,
+          "inputMoves": 10000,
+          "bridgePatches": 2501,
+          "serializedBytes": 408946,
+          "finalS": 70,
+          "finalV": 75.55555555555556
+        }
+      ],
+      "choices": {
+        "openCycles": 1000,
+        "expectedCurrentSelections": 1000,
+        "actualSelections": 1000
+      },
+      "colourMoves": 40000,
+      "bridgePatches": 10004,
+      "serializedBytes": 1635784
+    }
+  },
+  "losslessPNGBytesSaved": 12872,
+  "video": {
+    "sha256": "4a6181f3c1948796abb8d0b013117d568c4f0d1879d8f2cbe8c23046240d3f82",
+    "durationSeconds": 9.133333333333333,
+    "frames": 274,
+    "encodedFrameRate": 30,
+    "creationTimeUTC": "2026-12-11T12:55:55Z",
+    "visibleClock": "20:55",
+    "exactBuild": "UNKNOWN; recording precedes 0.4.108 publication",
+    "liveIdentification": "OFF",
+    "observation": "Large preview-region changes about every 0.3s; recorder/transfer may affect cadence. Not instrumented phone FPS.",
+    "rawOrFrameRedistribution": false
+  },
+  "open": [
+    "R1048 native camera cadence/thermal",
+    "R1095/R1106 whole-app review",
+    "R1035 hosted routes/auth/deployment/rollback",
+    "R1026/R1034 labelled motion and wind/no-bird audio",
+    "R1037 imported-video identification",
+    "R978/R979/R1011 physical input/background/export and compiled Upload size"
+  ],
+  "nextUnusedId": "R1125",
+  "assetIntegrityCI": {
+    "firstFailure": "Missing current PNG byte hashes in repacking manifest",
+    "correction": "Chained new proof; historical pixel/scanline/ancillary assertions unchanged",
+    "negativeChecks": {
+      "currentProductionVerifierPass": true,
+      "pixelMutationRejected": true,
+      "pixelMutationWithForgedNewByteHashRejected": true,
+      "historicalManifestsChanged": false,
+      "unchangedPNGProofsChained": true,
+      "scope": "Actual production verifier in a temporary copied asset tree; source runtime files untouched."
+    },
+    "finalCI": "See exact publication receipt"
+  }
+}

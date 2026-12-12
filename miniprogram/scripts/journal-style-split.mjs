@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {normalizeStyleText} from './style-text.mjs';
 
 const require=createRequire(import.meta.url);
 const ts=require('typescript');
@@ -83,14 +84,14 @@ function reachableMarkups(project){
  return [...paths].sort().map(path=>readFileSync(resolve(project,'miniprogram',path+'.wxml'),'utf8'));
 }
 export function buildJournalShelfStyle({project=root,check=false,equivalent}={}){
- const source=readFileSync(resolve(project,'styles/authoring',journalStyleSource),'utf8');
+ const source=normalizeStyleText(readFileSync(resolve(project,'styles/authoring',journalStyleSource),'utf8'));
  const appearance=readFileSync(resolve(project,'miniprogram/services/journal-appearance.ts'),'utf8');
  const fonts=[...appearance.matchAll(/\{id:'([^']+)',name:/g)].map(m=>m[1]);
  if(!fonts.includes('serif')||!fonts.includes('sans'))throw Error('Journal font class catalogue could not be checked');
  const result=splitJournalStyle(source,classInventory(reachableMarkups(project),{fonts}));
  if(!equivalent||!equivalent(source,result.roundtrip))throw Error('Journal CSS parser changed source tokens');
  const target=resolve(project,'styles/authoring',journalShelfStyle);
- const stale=readFileSync(target,'utf8')!==result.source;
+ const stale=normalizeStyleText(readFileSync(target,'utf8'))!==result.source;
  if(!check&&stale)writeFileSync(target,result.source);
  return {removedSelectors:result.removed.length,retainedSelectors:result.kept.length,stale:check&&stale};
 }

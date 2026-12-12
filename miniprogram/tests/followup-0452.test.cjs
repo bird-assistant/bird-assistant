@@ -31,7 +31,7 @@ test('recovery rejects silent writes and corrupt original collections remain pro
  const store=environment();store.set(model.JOURNAL_KEY,'malformed original collection');assert.throws(()=>model.readJournals(),/读取/);assert.equal(store.get(model.JOURNAL_KEY),'malformed original collection');
 });
 test('reading from the editor receives the latest snapshot even while every durable write fails',async()=>{
- let destination='';const p=editor({setStorageSync(){throw Error('quota');},navigateTo:o=>destination=o.url});p.addText();p.data.doc.elements.at(-1).text='Current unsaved words';const current=model.journalContent(p.data.doc);await p.readJournal();assert.match(destination,/\/journal\/reader\/index/);const draft=require('../.test-build/services/journal-reader-draft.js').takeReaderDraft(p.data.doc.id);assert.equal(draft.elements.at(-1).text,'Current unsaved words');assert.deepEqual(draft,current);await tick();assert.equal(p.data.dirty,true);p.onUnload();
+ let destination='';const p=editor({setStorageSync(){throw Error('quota');},navigateTo:o=>destination=o.url});p.addText();p.data.doc.elements.at(-1).text='Current unsaved words';const current=model.journalContent(p.data.doc);await p.readJournal();assert.match(destination,/\/journal\/reader\/index/);const draft=require('../.test-build/journal/services/journal-reader-draft.js').takeReaderDraft(p.data.doc.id);assert.equal(draft.elements.at(-1).text,'Current unsaved words');assert.deepEqual(draft,current);await tick();assert.equal(p.data.dirty,true);p.onUnload();
 });
 test('ink is page-owned, one gesture is one Undo, erasing and Redo restore the exact vectors',()=>{
  const p=editor();p.inspector(tap('ink'));assert.equal(p.data.selectedId,'');assert.equal(p.data.overview,false);const owner=p.data.doc.id+'/'+book.journalPageId(p.data.doc),before=p._past.length;
@@ -50,7 +50,7 @@ test('malformed strokes are rejected; eraser segments and bounded point collecti
 });
 test('ink pointer coordinates use the actual scaled canvas box; page switches and multitouch cancel drafts',()=>{
  let canvas;const context=new Proxy({}, {get:()=>()=>{},set:()=>true});canvas={width:0,height:0,getContext:()=>context};environment({createSelectorQuery:()=>{const q={in:()=>q,select:()=>q,fields:()=>q,exec:fn=>fn([{node:canvas,width:450,height:600,left:25,top:40}])};return q;}});
- const {p,def}=component('components/journal-ink',{width:900,height:1200,scale:.5,active:true,owner:'d/p',tool:'marker',color:'#285b49',size:18});def.lifetimes.ready.call(p);
+ const {p,def}=component('journal/journal-ink',{width:900,height:1200,scale:.5,active:true,owner:'d/p',tool:'marker',color:'#285b49',size:18});def.lifetimes.ready.call(p);
  const touch=(x,y)=>({touches:[{clientX:x,clientY:y}],changedTouches:[{clientX:x,clientY:y}]});p.start(touch(35,50));p.end(touch(75,90));const committed=p.events[0].value;assert.deepEqual(committed.stroke.points[0],[20,20]);assert.deepEqual(committed.stroke.points.at(-1),[100,100]);assert.equal(committed.stroke.tool,'marker');
  p.start(touch(40,50));p.data.owner='d/other';def.observers['strokes,width,height,scale,active,owner,tool,color,size,softness'].call(p);p.end(touch(70,80));assert.equal(p.events.length,1);
  p.start(touch(40,50));p.move({touches:[{clientX:40,clientY:50},{clientX:70,clientY:80}]});p.end(touch(70,80));assert.equal(p.events.length,1);def.lifetimes.detached.call(p);

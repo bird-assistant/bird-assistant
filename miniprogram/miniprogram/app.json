@@ -150,5 +150,6 @@
   "resizable": true,
   "enablePassiveEvent": false,
   "darkmode": true,
-  "themeLocation": "theme.json"
+  "themeLocation": "theme.json",
+  "workers": "workers"
 }

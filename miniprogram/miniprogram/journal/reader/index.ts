@@ -1,6 +1,6 @@
 import {pinJournalDocument} from '../services/journal-file-io';
 import {bookTracks} from '../services/book-audio';
-import {takeReaderDraft} from '../../services/journal-reader-draft';
+import {takeReaderDraft} from '../services/journal-reader-draft';
 import {bindTheme,unbindTheme} from '../../services/theme';
 import {layout,windowSafeInsets} from '../../services/layout';
 import {readJournals,JournalDocument,journalContent} from '../../services/journal-model';
@@ -10,7 +10,7 @@ import {prepareJournalFonts,releaseJournalFonts} from '../../services/journal-fo
 import {getCanvas} from '../../services/canvas';
 import {renderJournal} from '../../services/journal-render';
 import {nativeDeadline} from '../../services/native-deadline';
-import {exportCanvasJpeg} from '../../services/canvas-jpeg';
+import {exportCanvasJpeg} from '../services/canvas-jpeg';
 import {saveJournalPngs} from '../../services/journal-export';
 import {discardJournalOutput} from '../../services/journal-output-storage';
 import {errorText} from '../../services/media';

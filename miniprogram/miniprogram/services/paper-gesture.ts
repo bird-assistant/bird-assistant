@@ -6,7 +6,7 @@ export type PaperAction=''|'share'|'delete';
 export function paperCloudBounds(header:number,headingBottom:number,controlsBottom:number,cardTop:number,tiny=false){
   const top=Math.max(header,headingBottom||header);
   const core=top+Math.min(tiny?38:72,Math.max(tiny?24:52,Math.min((controlsBottom||top+38)+14,(cardTop||top+72)-4)-top));
-  return {top,bottom:core,height:core+(tiny?16:28)-top};
+  return {top,bottom:core,height:core+(tiny?38:102)-top};
 }
 
 /** Intent follows finger travel; the visual paper follows with resistance. */

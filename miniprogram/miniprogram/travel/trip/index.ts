@@ -4,7 +4,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint,departureAccuracy} from '../../services/departure-origin';
 import {nearbyWatch,watchNearby,unwatchNearby,replaceNearbyWatch,nearbyEvidence,departureScene,WatchBird} from '../../services/nearby-watch';
-import {departureRegionLabel,chosenPlace} from '../../services/region-label';
+import {departureRegionLabel,chosenPlace} from '../services/region-label';
 import {readMapView} from '../../services/map-view';
 import {navigate,scrollPage} from '../../services/navigation';
 import {api,hub,key,openMap,sessionRevision,sessionState} from '../../services/community';

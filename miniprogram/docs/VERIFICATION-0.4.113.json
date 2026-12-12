@@ -1,0 +1,128 @@
+{
+  "version": "0.4.113",
+  "baseCommit": "7fabe61dcdac8a70265b28fa532a615494f55683",
+  "codeOnlyTree": "c9bbaa7d93ee429ef635c51b40fa1e9a22238a8b",
+  "tests": {
+    "tests": 2157,
+    "failed": 0,
+    "passed": 2157,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2135,
+    "suites": 0
+  },
+  "compiled": {
+    "wxml": 75,
+    "wxss": 88
+  },
+  "rawPackageAudit": {
+    "rawBytes": {
+      "main": 2070467,
+      "calendar-art": 762681,
+      "encounter": 128013,
+      "field": 2028489,
+      "journal": 1334529,
+      "maintenance": 37855,
+      "personal": 125745,
+      "portable": 63963,
+      "travel": 358221
+    },
+    "rawMainAbove1_5MiB": true,
+    "mediaBytes": 3014822,
+    "largestMedia": {
+      "key": "calendar-art/assets/hyde-park-autumn.jpg",
+      "bytes": 138816
+    },
+    "above200KiB": [],
+    "single": [],
+    "shared": [
+      {
+        "key": "services/finder-evidence.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/forum-storage.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/keyboard-layout.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/local-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/media-sha256.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/nearby-watch.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/note-sharing.js",
+        "uses": [
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/notes-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/place-label.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/touch-feedback.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal",
+          "maintenance",
+          "portable"
+        ]
+      }
+    ],
+    "unreferenced": []
+  },
+  "interactiveRoutesWithBackgroundGuard": 39,
+  "manual": [
+    "WeChat DevTools Compile",
+    "Code Quality",
+    "runtime trace",
+    "phone preview",
+    "camera FPS",
+    "service reachability"
+  ]
+}

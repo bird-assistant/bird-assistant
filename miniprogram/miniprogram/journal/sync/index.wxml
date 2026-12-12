@@ -1,7 +1,7 @@
-<page-meta page-style="{{uiPageStyle}}"/>
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <view class="sync-page {{uiThemeClass}} {{compact ? 'sync-compact' : ''}}" style="{{uiThemeStyle}}">
  <app-header title="原稿同步" back bindback="back"/>
- <scroll-view scroll-y class="sync-scroll" style="height:{{height}}px"><view class="sync-content">
+ <scroll-view scroll-y="{{!uiOverlayOpen}}" class="sync-scroll" style="height:{{height}}px"><view class="sync-content">
   <text class="sync-kicker">让原稿与原件，一起抵达另一台设备</text><text class="sync-title">私有原稿同步</text>
   <text class="sync-intro">逐本手动保存可编辑页面、编辑历史与原媒体。请在两台设备登录同一鸟友号。同步不会代替独立外部备份。</text>
   <view class="sync-top"><button class="sync-button" hover-class="sync-pressed" disabled="{{busy || loading}}" bindtap="load">刷新与核对</button><button class="sync-button" hover-class="sync-pressed" disabled="{{busy || loading}}" bindtap="backup">完整外部备份</button></view>

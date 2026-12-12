@@ -1,3 +1,25 @@
+# 当前交接 — 0.4.113
+
+[开发者工具联调](DELIVERY-0.4.113.md) · [固定提交与更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
+
+R1135–R1140 已完成源码修改和本地检查。原生滚动、页面卡顿、分包体积、线上接口和真机兼容性仍待确认。
+
+# 当前交接 — 0.4.112
+
+[本轮说明](DELIVERY-0.4.112.md) · [精确提交、CI 和更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)。R1130–R1133 涵盖取景编码、状态修复、后端小目标及分包。原生验收、体验版、部署及剩余全应用审查开放。下一编号 **R1134**。
+
+# 0.4.111：setup保留交付PNG
+
+R1129对齐bundle准备与现有交付PNG字节，保留历史来源。[说明](DELIVERY-0.4.111.md) · [计划](NEXT-STEPS.md)。真机/完整Compile/Upload及全应用门槛开放；原48项和以下历史不变。下一R1130。
+
+# 0.4.110：取景原始帧与Windows
+
+R1125–R1127源码/生命周期修复，H1128克隆夹具修正。[交接](DELIVERY-0.4.110.md)。R1048及全应用审查仍开放，Gemini代码未提供/合并。原48项/历史保留；下一R1129。
+
+# 0.4.109：取景视频与共享控件
+
+R1114记录录屏证据和真机边界，R1115–R1123源码/压力/布局/包体跟进，H1124宿主修正。[本轮交接](DELIVERY-0.4.109.md)。R1048仍PARTIAL/真机开放，R1095/R1106及原48项/所有历史门槛保留。暂定12月12日13:00北京时间截止；下一R1125。
+
 # 0.4.108：实时取景优先
 
 R1107–R1113源码/本地证据见[本轮交付](DELIVERY-0.4.108.md)。R1048真机卡顿仍开放；R1095/R1106全应用审查和原48项/所有历史条目保留。下一R1114。

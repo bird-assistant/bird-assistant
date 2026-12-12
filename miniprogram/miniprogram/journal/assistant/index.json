@@ -1,1 +1,8 @@
-{"component":true,"usingComponents":{"journal-page-view":"../page-view/index","art-icon":"../../components/art-icon/index"}}
+{
+  "component": true,
+  "usingComponents": {
+    "journal-page-view": "../page-view/index",
+    "art-icon": "../../components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
+  }
+}

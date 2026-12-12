@@ -19,9 +19,9 @@ test('refresh clears a repaired original-trash warning without erasing current o
  const p=page();p.setData({mode:'journals',problem:'old error',notice:'preserve feedback'});await p.refreshKeepingMessages();assert.equal(p.data.problem,'');assert.equal(p.data.notice,'preserve feedback');assert.equal(p.data.busy,false);
 });
 
-test('the real journal tab reaches management and hands removal to a confirming subpackage without deleting in main',()=>{
+test('the real journal tab reaches management and keeps delete confirmation on the shelf',()=>{
  const e=environment(),p=host('pages/journal'),urls=[];wx.navigateTo=o=>urls.push(o.url);p.setData({libraryToolsOpen:true});p.openJournalStorage();assert.equal(urls[0],'/journal/storage/index');assert.equal(p.data.libraryToolsOpen,false);
- const d=build('services/journal-model').makeJournal([],'Keep before consent');e.store.set(build('services/journal-model').JOURNAL_KEY,[d]);p.confirmDeleteJournal(d.id);assert.ok(urls[1].includes('?recycle='+encodeURIComponent(d.id)));assert.equal(build('services/journal-model').readJournals().length,1);
+ const d=build('services/journal-model').makeJournal([],'Keep before consent');e.store.set(build('services/journal-model').JOURNAL_KEY,[d]);p.confirmDeleteJournal(d.id);assert.equal(urls.length,1);assert.equal(build('services/journal-model').readJournals().length,1);
 });
 test('shelf handoff cancellation retains originals, and explicit confirmation makes a full recovery entry before returning',async t=>{
  const e=environment(),m=build('services/journal-model'),d=m.makeJournal([],'Shelf original');wx.getStorageInfoSync=()=>({keys:[...e.store.keys()]});e.store.set(m.JOURNAL_KEY,[d]);let confirmed=false,returns=0;wx.navigateBack=()=>returns++;

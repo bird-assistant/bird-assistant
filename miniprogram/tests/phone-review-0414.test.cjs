@@ -21,7 +21,7 @@ function page(path){let definition;global.Page=value=>definition=value;const fil
 }
 const assets=n=>Array.from({length:n},(_,i)=>({id:'a'+i,src:'/assets/samples/field-'+i%4+'.png',label:'照片 '+i,notes:'',sample:true,selected:true}));
 test('a text destination with no usable space stops before generating a suggestion that cannot be applied',()=>{
- const {journalWritingBrief}=require('../.test-build/services/journal-writing.js'),d=model.makeJournal([],'No space');
+ const {journalWritingBrief}=require('../.test-build/journal/services/journal-writing.js'),d=model.makeJournal([],'No space');
  const box=model.element('text',{text:'已有文字',x:840,y:1195,w:50,h:1,fontSize:64});d.elements.push(box);const before=JSON.stringify(d);
  assert.throws(()=>journalWritingBrief(d,{destination:'selected',selectedId:box.id,placement:2,includeTitle:false,includeCaptions:false,purpose:'观察正文',prompt:'整理文字',photoIds:[]}),/放不下建议文字/);
  assert.equal(JSON.stringify(d),before);
@@ -263,7 +263,7 @@ test('public forum links target that record, while private observations never yi
 });
 
 test('writing briefs expose source shape and layout constraints, use a fit-derived budget and preserve the user request verbatim',()=>{
- const writing=require('../.test-build/services/journal-writing.js');
+ const writing=require('../.test-build/journal/services/journal-writing.js');
  for(const ratio of ['3:4','1:1','4:3']){const d=model.makeJournal(assets(2),'Saved name',ratio),before=JSON.stringify(d);const o={destination:'new',selectedId:'',placement:1,includeTitle:false,includeCaptions:false,purpose:'照片手帐',prompt:'Use plain English, one concise paragraph.',photoIds:d.elements.filter(e=>e.type==='photo').map(e=>e.id)};
  const {input,context}=writing.journalWritingBrief(d,o),request=JSON.parse(input.prompt);assert.equal(request.instructions,o.prompt);assert.equal(request.layoutPlan.ratio,ratio);assert.equal(request.layoutPlan.keepSavedName,true);assert.ok(input.maxChars>=20&&input.maxChars<=120);assert.ok(input.prompt.length<=2000);
  writing.applyJournalWriting(d,context,{version:1,requestId:input.requestId,title:'',body:'字'.repeat(input.maxChars),design:{style:'nature',variant:1}});assert.equal(JSON.stringify(d),before);}

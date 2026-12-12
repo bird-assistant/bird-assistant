@@ -37,7 +37,7 @@ export function inspectProject(root=projectRoot){
   if(urlChecks!==true)warnings.push('Domain checks are disabled or unspecified locally; a simulator bypass does not validate phone domains.');
   const minified=local?.setting?.minified===true;
   if(!minified)warnings.push('Local JavaScript minification is disabled or unspecified; inspect the actual native upload package.');
-  try{const config=readFileSync(join(root,'miniprogram/services/cloud-vault-config.ts'),'utf8');cloudBackup=/enabled\s*:\s*false/.test(config)?'disabled':/enabled\s*:\s*true/.test(config)?'enabled-needs-native-verification':'unknown';}
+  try{const config=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.ts'),'utf8');cloudBackup=/enabled\s*:\s*false/.test(config)?'disabled':/enabled\s*:\s*true/.test(config)?'enabled-needs-native-verification':'unknown';}
   catch{warnings.push('Cloud backup configuration could not be inspected.');}
   const client=join(root,'miniprogram');
   const subpackages=Array.isArray(app?.subpackages)?app.subpackages:[];

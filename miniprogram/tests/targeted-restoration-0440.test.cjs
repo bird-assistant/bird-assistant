@@ -17,7 +17,7 @@ test('locating the same preview/row again restarts the row pulse and keeps the n
 test('arming and tiny upward motion have no fog; completed paper is hidden inside the bounded core',()=>{
  const {paperSharePose,paperCloudBounds}=require('../.test-build/services/paper-gesture.js');
  for(const tiny of [false,true])for(const height of [100,260,500,800]){
-  const cloud=paperCloudBounds(88,148,190,220,tiny);assert.ok(cloud.height<=(tiny?54:100));
+  const cloud=paperCloudBounds(88,148,190,220,tiny);assert.ok(cloud.bottom-cloud.top<=(tiny?38:72));assert.equal(cloud.height-(cloud.bottom-cloud.top),tiny?38:102);
   let prior=0;for(let i=0;i<=100;i++){const p=i/100,pose=paperSharePose(p,420,280,height,cloud.top,cloud.bottom);assert.ok(pose.fog>=prior);prior=pose.fog;if(p<=.06)assert.equal(pose.fog,0);if(pose.style.endsWith('opacity:0'))assert.ok(pose.top>=cloud.top-1e-7&&pose.bottom<=cloud.bottom+1e-7);}
   const end=paperSharePose(1,420,280,height,cloud.top,cloud.bottom);assert.equal(end.fog,1);assert.ok(end.scale<=.22);assert.match(end.style,/rotateX\(48deg\)/);assert.match(end.style,/opacity:0$/);
  }

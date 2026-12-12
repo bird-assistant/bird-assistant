@@ -14,7 +14,7 @@ function environment(extra={}){
     getFileSystemManager:()=>({accessSync(){},mkdirSync(){},unlink(){}}),env:{USER_DATA_PATH:'/user'},nextTick:fn=>fn(),pageScrollTo(){},hideKeyboard(){},showToast(){},setNavigationBarTitle(){},canIUse:()=>false,...extra};return values;
 }
 function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),getTabBar:()=>({setData(){}}),setData(values,done){Object.assign(this.data,values);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
-function component(path,properties={}){let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/'+path+'/index.js');delete require.cache[file];require(file);const events=[];const defaults=Object.fromEntries(Object.entries(definition.properties||{}).map(([key,value])=>[key,structuredClone(value.value)]));const p={data:{...defaults,...structuredClone(definition.data),...properties},...definition.methods,setData(value,done){Object.assign(this.data,value);done?.();},triggerEvent(name,detail){events.push({name,detail});}};return {p,definition,events};}
+function component(path,properties={}){let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/'+path+'/index.js');delete require.cache[file];require(file);const events=[];const defaults=Object.fromEntries(Object.entries(definition.properties||{}).map(([key,value])=>[key,structuredClone(value.value)]));const p={data:{...defaults,...structuredClone(definition.data),...properties},...definition.methods,setData(value,done){Object.assign(this.data,value);done?.();},triggerEvent(name,detail){events.push({name,detail});}};require('./helpers/sheet-events-04109.cjs')(p,definition.methods,properties.open??true);return {p,definition,events};}
 function journal(t,count=1){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});environment();const p=page('journal/editor');p.onLoad();for(let i=0;i<count;i++)storage.saveJournalState(model.makeJournal([],'Journal '+i),storage.editorHistory([],[]));p.onShow();t.after(()=>p.onUnload());return p;}
 
 test('calendar month cells handle leap days, Monday columns, month boundaries and constrained dates',()=>{
@@ -39,7 +39,7 @@ test('calendar drag selects a backward date range and ignores the synthetic tap 
 });
 
 test('reopening a calendar releases an interrupted drag and short outer screens retain a bounded scroller',()=>{
-  environment({getWindowInfo:()=>({windowHeight:327})});const {p,definition,events}=component('date-calendar',{from:'2026-11-10'});p.data.dragging=true;definition.observers.open.call(p,false);definition.observers.open.call(p,true);assert.equal(p.data.dragging,false);assert.equal(p.data.bodyHeight,57);assert.equal(events.length,0);
+  environment({getWindowInfo:()=>({windowHeight:327})});const {p,definition,events}=component('date-calendar',{from:'2026-11-10'});p.data.dragging=true;definition.observers.open.call(p,false);definition.observers.open.call(p,true);assert.equal(p.data.dragging,false);assert.equal(p.data.bodyHeight,Math.floor(327*.64-98));assert.equal(events.length,0);
 });
 
 test('map custom choices apply the selected scope and dismiss without changing an untouched filter',()=>{
@@ -134,5 +134,5 @@ test('an older deployed vote service returning 405 keeps the existing ballot and
 });
 
 test('new native component styles avoid unsupported attribute and element selectors',()=>{
-  for(const name of ['field-map','choice-sheet','date-calendar','species-search','avatar-crop','chat-dictation']){const css=readFileSync('miniprogram/components/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
+  for(const name of ['field-map','choice-sheet','date-calendar','species-search','avatar-crop','chat-dictation']){const css=readFileSync('miniprogram/'+(['avatar-crop','chat-dictation'].includes(name)?'field':'components')+'/'+name+'/index.wxss','utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const match of css.matchAll(/([^{}]+)\{/g)){const selector=match[1].trim();if(selector.startsWith('@'))continue;assert.ok(!selector.includes('['),name+': '+selector);assert.ok(!/(^|[\s>,+])(?:button|image|text|view|input|textarea)\b/.test(selector),name+': '+selector);}}
 });

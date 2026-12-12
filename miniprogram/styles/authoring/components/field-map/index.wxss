@@ -4,3 +4,11 @@
 
 /* 0.4.106: coherent action roles and content spacing. */
 .guide-link,.all-records{display:flex;align-items:center;justify-content:center;gap:5px}
+.field .map-toolbar{padding:8px;border-radius:20px}
+.field .map-toolbar .filter-row{height:44px;margin-top:0;gap:6px}
+.field .map-toolbar .filter-control,.field .map-toolbar .source-filter{height:44px;min-height:44px;border-radius:12px;box-sizing:border-box;margin:0}
+.field .map-toolbar .source-filter{width:44px;flex:none}
+.field .map-toolbar .filter-control{padding:0 7px;gap:4px}
+.field .map-toolbar .filter-text{font-size:12px}
+@media(max-width:360px){.field .map-toolbar .filter-control{padding:0 5px;gap:3px}.field .map-toolbar .filter-text{font-size:11px}}
+.field.field-tiny .map-toolbar{padding:4px 8px}.field.field-tiny .map-toolbar .filter-row{height:38px}.field.field-tiny .map-toolbar .filter-control,.field.field-tiny .map-toolbar .source-filter{height:38px;min-height:38px}

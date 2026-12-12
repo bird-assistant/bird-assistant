@@ -3,14 +3,17 @@ export class LiveSampling {
   private sent=-Infinity;
   private checked=-Infinity;
   private stable=0;
+  private confirming=false;
   private signature:number[]=[];
   private target='';
   private previousMode='';
-  feedback(targets:Array<{id:number;appearance:string}>){
+  feedback(targets:Array<{id:number;appearance:string;state?:string}>){
+    this.confirming=targets.some(track=>track.appearance==='tentative'||(track.appearance==='confirmed'&&track.state==='waiting_for_quality'));
     const key=targets.filter(track=>track.appearance!=='lost').map(track=>track.id).sort((a,b)=>a-b).join(',');
     this.stable=key&&key===this.target?this.stable+1:0;this.target=key;
   }
-  interval(mode:string,server:number){return Math.max(server,mode==='burst'?500:mode==='wait'?(this.stable>=3?4000:1800):(this.stable>=4?1600:1000));}
+  interval(mode:string,server:number){return this.confirming?Math.max(server,450):Math.max(server,mode==='burst'?500:mode==='wait'?(this.stable>=3?4000:1800):(this.stable>=4?1600:1000));}
+  nextDelay(now:number,mode:string,server:number){return Math.max(0,this.sent+this.interval(mode,server)-now,this.checked+Math.max(300,server)-now);}
   allow(now:number,mode:string,server:number,rgba:ArrayBuffer){
     if(mode!==this.previousMode){this.stable=0;this.previousMode=mode;}
     if(now-this.checked<Math.max(300,server))return false;
@@ -20,6 +23,15 @@ export class LiveSampling {
     this.signature=signature;if(motion>12)this.stable=0;
     if(now-this.sent<this.interval(mode,server))return false;
     this.sent=now;return true;
+  }
+  recordSignature(now:number,mode:string,signature?:number[]){
+    if(mode!==this.previousMode){this.stable=0;this.previousMode=mode;}
+    this.checked=now;
+    if(signature&&signature.length){
+      const motion=this.signature.length===signature.length?signature.reduce((sum,n,i)=>sum+Math.abs(n-this.signature[i]),0)/signature.length:0;
+      this.signature=signature;if(motion>12)this.stable=0;
+    }
+    this.sent=now;
   }
 }
 

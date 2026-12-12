@@ -87,7 +87,12 @@ Page({
       this._timer=setInterval(()=>{if(this.data.registered && !this.data.working)void this.refresh();},10000);
     }
   },
-  onHide(){this.closeCard();this.saveDraft();this.stop();},onUnload(){releaseJournalFonts(this);unbindTheme(this);this.closeCard();this.saveDraft();this.stop();stopAdaptiveSheets(this);},
+  onHide(){this.closeCard();this.saveDraft();this.stop();},
+  onUnload(){
+    releaseJournalFonts(this);unbindTheme(this);
+    if(this._visible){this.closeCard();this.saveDraft();this.stop();}
+    stopAdaptiveSheets(this);
+  },
   stop(){this._attentionStop?.();this._attentionStop=null;this.closeMessageMenu();this.releaseThumbnails();clearTimeout(this._tapTimer);clearTimeout(this._reactionTimer);clearTimeout(this._inboxTabTimer);const index=this.data.inboxTab==='activity'?1:0;this.setData({inboxIndicatorStyle:elasticTabStyle(index,index,2,true,3)});invalidateAttention();if(!this._avatarChoosing)this.cancelGroupAvatar(true);this.closeSpeech();this._indexRequest++;this._indexPending=false;clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false,reactionBusy:'',composerFocus:false});},
   onPullDownRefresh(){if(this.data.settingsOpen){wx.stopPullDownRefresh();return;}void this.start().finally(()=>wx.stopPullDownRefresh());},
   clearPrivate(){this.closeMessageMenu();this.releaseThumbnails();this._reactionLocal={};this._reactionSequence=0;this.setData({forwardBook:null,replyTarget:null,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false}});this.cancelGroupAvatar(true);this._avatarChoosing=false;this.closeSpeech();this._indexRequest++;this._indexPending=false;this._draftThread='';clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
@@ -482,7 +487,7 @@ Page({
       }finally{try{wx.getFileSystemManager().unlink({filePath:file});}catch{}}
     });
   },
-  closeCard(){this._photoRequest++;this._sharedPhoto?.release?.();this._sharedPhoto=null;this.setData({openedId:'',openedCard:null,cardImage:'',imageError:''});},
+  closeCard(){this._photoRequest++;this._sharedPhoto?.release?.();this._sharedPhoto=null;if(this.data.openedCard||this.data.openedId||this.data.cardImage||this.data.imageError)this.setData({openedId:'',openedCard:null,cardImage:'',imageError:''});},
   async readCardPhoto(){
     const sequence=++this._photoRequest,revision=sessionRevision();this.setData({imageError:''});
     try{

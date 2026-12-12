@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){.assistant-disclosure,.assistant-local-entry{transition:none}}
 
 .assistant-setup-hero{display:flex;align-items:center;gap:12px}.assistant-hero-copy{flex:1;min-width:0}.assistant-hero-preview{flex:none;width:100px;display:flex;justify-content:center;transform:rotate(2deg);box-shadow:0 5px 14px rgba(37,60,52,.12)}
+.glide-track{position:relative;display:flex;gap:0;--rail-bg:var(--ui-soft,#e4f0e4)}
+.glide-track>.assistant-button{position:relative;z-index:1;flex:1;min-width:0;margin:0;background:transparent!important;color:var(--ui-ink,#285b49)!important;border-color:transparent!important}

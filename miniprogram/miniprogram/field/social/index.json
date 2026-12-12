@@ -7,9 +7,10 @@
     "profile-cover": "/components/profile-cover/index",
     "profile-works": "/components/profile-works/index",
     "profile-avatar": "/components/profile-avatar/index",
-    "group-avatar": "/components/group-avatar/index",
-    "avatar-crop": "/components/avatar-crop/index",
-    "chat-dictation": "/components/chat-dictation/index",
-    "art-icon": "/components/art-icon/index"
+    "group-avatar": "/field/group-avatar/index",
+    "avatar-crop": "/field/avatar-crop/index",
+    "chat-dictation": "/field/chat-dictation/index",
+    "art-icon": "/components/art-icon/index",
+    "elastic-rail": "/components/elastic-rail/index"
   }
 }

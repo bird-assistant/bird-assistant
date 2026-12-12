@@ -174,3 +174,13 @@ test('all interactive routes lock page scrolling under a dialog, including stand
     }
   }
 });
+
+test('the field package ships exactly the live badge catalogue, without superseded copies',()=>{
+  const {readdirSync,existsSync}=require('node:fs');
+  const root=resolve(__dirname,'../miniprogram'),art=build('field/services/badge-art').BADGE_ART;
+  const images=['badges','badges-v2'].flatMap(folder=>readdirSync(root+'/field/assets/'+folder)
+    .filter(file=>file.endsWith('.png')).map(file=>'/field/assets/'+folder+'/'+file));
+  assert.deepEqual(images.sort(),Object.values(art).sort());
+  assert.equal(existsSync(root+'/assets/sharing-cloud.png'),false);
+  for(const edge of ['left','right'])assert.ok(existsSync(root+'/assets/cloud-scroll-'+edge+'.png'));
+});

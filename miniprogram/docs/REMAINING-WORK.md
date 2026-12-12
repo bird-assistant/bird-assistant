@@ -2,7 +2,7 @@
 
 [开发者工具联调](DELIVERY-0.4.113.md) · [固定提交与更新命令](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
 
-R1135–R1140 已完成源码修改和本地检查。原生滚动、页面卡顿、分包体积、线上接口和真机兼容性仍待确认。
+R1134–R1140 已完成源码修改和本地检查。原生滚动、页面卡顿、分包体积、线上接口和真机兼容性仍待确认。
 
 # 当前交接 — 0.4.112
 

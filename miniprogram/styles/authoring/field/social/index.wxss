@@ -250,4 +250,5 @@ button{min-height:44px!important;min-width:44px!important}
 .thread-index .thread-index-heading>button,.thread-index .thread-index-add{color:var(--ui-accent,#285c49)}
 .forward-preview-rich .forward-preview-copy>.text-button{display:flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;white-space:normal}
 
-.ui-dark .direct-filters.glide-track .direct-indicator {background:var(--ui-selection);box-shadow:inset 0 0 0 1px var(--ui-control-border)}
+.social.ui-dark .direct-filters.glide-track {background:var(--ui-track)}
+.ui-dark .direct-filters.glide-track .direct-indicator {background:var(--ui-selection);box-shadow:var(--ui-rail-shadow)}

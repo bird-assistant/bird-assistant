@@ -1,5 +1,5 @@
-# 当前交接 · 0.4.121
+# 当前交接 · 0.4.122
 
-[客户端调整与真机核验](../miniprogram/docs/DELIVERY-0.4.121.md) · [更新命令与验证结果](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+[客户端改动与真机复核](../miniprogram/docs/DELIVERY-0.4.122.md) · [更新命令与验证记录](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)
 
-本轮只改动小程序及其检查脚本和说明。腾讯个性化底图、开发者工具实测、体验版和服务部署仍需单独确认。保留原有回退分支与历史待办。
+本轮调整深色地图、选点和滑动选中状态，保留团队现有的识别、取景与服务端改动。未合并、部署或上传体验版。

@@ -1,3 +1,9 @@
+# 当前交接 · 0.4.122
+
+[本轮地图与选中状态](DELIVERY-0.4.122.md) · [更新命令与验证记录](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
+
+R1176–R1178 涵盖筛选、定位行、原生圈层、选点与滑动选中块。真机需复核底图与切换。保留全部历史待办和回退分支。下一编号 **R1179**。
+
 # 当前交接 · 0.4.121
 
 [深色地图和控件复核](DELIVERY-0.4.121.md) · [更新命令与验证进度](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)

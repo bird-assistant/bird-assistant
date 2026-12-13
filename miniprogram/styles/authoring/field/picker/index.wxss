@@ -2,3 +2,21 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+.location-picker.ui-dark .picker-locate,
+.location-picker.ui-dark .picker-pin {
+  background:var(--ui-control);
+  border-color:var(--ui-control-border);
+}
+.location-picker.ui-dark .picker-selection text+text {color:var(--ui-muted)}
+.location-picker.ui-dark .picker-actions>.picker-confirm {
+  background:var(--ui-accent);
+  color:var(--ui-accent-ink);
+  border-color:var(--ui-accent);
+}
+.location-picker.ui-dark .picker-actions>.picker-confirm[disabled] {
+  background:var(--ui-soft);
+  color:var(--ui-muted);
+  border-color:var(--ui-line);
+  opacity:1;
+}

@@ -48,12 +48,20 @@
   background:var(--ui-control);
   box-shadow:inset 0 0 0 1px var(--ui-control-border);
 }
-.field.ui-dark .filter-active,.field.ui-dark .locate-active {
+.field.ui-dark .filter-active {
+  background:var(--ui-accent);
+  color:var(--ui-accent-ink);
+  box-shadow:none;
+  --ui-art-filter:brightness(0) invert(.14);
+}
+.field.ui-dark .filter-active .scope-symbol {filter:var(--ui-art-filter);opacity:1}
+.field.ui-dark .locate-active {
   background:#305b47;
   box-shadow:inset 0 0 0 1.5px var(--ui-accent);
   color:var(--ui-on-accent);
 }
-.field.ui-dark .filter-badge,.field.ui-dark .location-core {background:var(--ui-accent)}
+.field.ui-dark .filter-badge {background:var(--ui-accent-ink)}
+.field.ui-dark .location-core {background:var(--ui-accent)}
 .field.ui-dark .place-button,.field.ui-dark .trip-entry,.field.ui-dark .guide-link,
 .field.ui-dark .all-records,.field.ui-dark .record-locate,.field.ui-dark .preview-locate,
 .field.ui-dark .record-guide,.field.ui-dark .compact-trip,.field.ui-dark .compact-records,
@@ -61,7 +69,13 @@
 .field.ui-dark .preview-meta,.field.ui-dark .map-legend,.field.ui-dark .record-date,
 .field.ui-dark .record-meta,.field.ui-dark .sheet-order,.field.ui-dark .sheet-count,
 .field.ui-dark .list-end,.field.ui-dark .species-latin,.field.ui-dark .results-heading {color:var(--ui-muted)}
-.field.ui-dark .record-focused {background:var(--ui-soft)}
+.field.ui-dark .record-focused {position:relative;background:var(--ui-control)}
+/* Paint the focus edge above the thumbnail without displacing the tap targets. */
+.field.ui-dark .record-focused::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 3px 0 var(--ui-accent);
+}
+.field.ui-dark .record-focused .record-guide {background:var(--ui-soft)}
 .field.ui-dark .record-locate {border-radius:10px}
 .field.ui-dark .record-placeholder,.field.ui-dark .preview-placeholder {background:var(--ui-soft)}
 .field.ui-dark .map-notice,.field.ui-dark .retry-button {

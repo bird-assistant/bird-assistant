@@ -159,7 +159,14 @@ Component({
       const anchor=()=>{if(this.data._visible&&token===this.data._focusSeq)this.setData({recordAnchor:'map-record-'+this.data.selected.findIndex(item=>item.id===row.id)});};if(wx.nextTick)wx.nextTick(anchor);else anchor();
     },
     startMapRipple(point:{latitude:number;longitude:number;id?:string}){
-      this.stopMapRipple();const row=this.data.selected.find(item=>item.id===point.id)||(this.data.mapPreview?.id===point.id?this.data.mapPreview:null);ripples.set(this,{latitude:point.latitude,longitude:point.longitude,started:Date.now(),color:row?.visibility==='private'?mapPalette(this.data.uiTheme).privateRipple:mapPalette(this.data.uiTheme).ripple,background:this.data.mapStyleDark?'#14261e':'#fafbf5'});this.paintMapRipple();
+      this.stopMapRipple();
+      const row=this.data.selected.find(item=>item.id===point.id)||(this.data.mapPreview?.id===point.id?this.data.mapPreview:null);
+      // A dark app can still be drawing on Tencent's default light layer.
+      const palette=mapPalette(this.data.mapStyleDark?'dark':'light');
+      ripples.set(this,{latitude:point.latitude,longitude:point.longitude,started:Date.now(),
+        color:row?.visibility==='private'?palette.privateRipple:palette.ripple,
+        background:this.data.mapStyleDark?'#14261e':'#fafbf5'});
+      this.paintMapRipple();
     },
     paintMapRipple(){const effect=ripples.get(this);if(!effect||!this.data._visible)return;const circles=mapRippleCircles(effect,Date.now(),hints.get(this)?.scale??this.data._zoom??this.data.scale);this.setData({circles});if(!circles.length){ripples.delete(this);this.data._rippleTimer=0;return;}this.data._rippleTimer=setTimeout(()=>this.paintMapRipple(),90);},
     stopMapRipple(){clearTimeout(this.data._rippleTimer);this.data._rippleTimer=0;ripples.delete(this);if(this.data.circles?.length)this.setData({circles:[]});},

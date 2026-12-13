@@ -94,3 +94,25 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .ink-color .ink-dot{box-sizing:border-box;width:23px;height:23px;border-radius:50%;border:1px solid rgba(109,127,113,.38)}
 .ink-color-current .ink-dot{outline:2px solid var(--ui-accent,#285b49);outline-offset:3px}
 @media(max-width:340px){.journal-editor .editor-quick-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The tab label stays still while the leading edge stretches and the trailing edge catches up. */
+.journal-editor .inspector-tabs,.flow-picker .journal-source.glide-track{position:relative;display:flex;isolation:isolate;box-sizing:border-box;gap:0;padding:0;border:0;overflow:hidden;min-height:44px;border-radius:12px;background:var(--ui-track,#e5eee4);--rail-bg:var(--ui-selection,#fff)}
+.journal-editor .inspector-tabs>button,.flow-picker .journal-source.glide-track>button{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;flex:1;min-width:0;width:0;min-height:44px;padding:0 2px;margin:0;border:0;box-shadow:none;background:transparent!important;color:var(--ui-ink,#214132)!important}
+.journal-editor .inspector-tabs>.inspector-current,.flow-picker .journal-source.glide-track>button.on{font-weight:650}
+.journal-editor .inspector-tabs .inspector-tab-marker{top:4px;bottom:4px;height:auto;z-index:0;pointer-events:none;border-radius:10px;background:var(--ui-selection,#fff);box-shadow:var(--ui-rail-shadow,0 2px 6px #24412f12)}
+.flow-picker .flow-aside-heading{margin:4px 0 9px;justify-content:flex-start}
+.flow-picker .flow-aside-heading .clear-picks{display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0 0 0 auto;min-width:56px;height:44px;padding:0 12px;border-radius:12px;line-height:1.3}
+.flow-picker .clear-picks[disabled]{opacity:.66}
+.journal-editor .journal-name-row>.studio-more,.journal-editor .journal-name-row>.text-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;min-height:44px;min-width:44px;margin:0;border:0;padding:0 12px;background:var(--ui-control,#e9f1e9);color:var(--ui-ink,#254634);border-radius:12px;line-height:1.3;letter-spacing:0}
+.journal-editor .journal-name-row>.studio-more{width:44px;padding:0;flex:none}
+.flow-setup .studio-styles{gap:7px}
+.flow-setup .studio-styles>.studio-style{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;width:0;margin:0;padding:8px 2px;line-height:17px}
+.flow-setup .studio-style>text{display:block;white-space:nowrap;font-size:12px}
+.flow-setup .style-specimen{flex:none;margin:0 auto 5px}
+.flow-setup.ui-dark .style-specimen{background:#f6f1df;border-color:#dfdbbf}
+.flow-setup.ui-dark .style-specimen>view{background:#577b65}
+.flow-setup.ui-dark .style-specimen>view:nth-child(2){background:#a18452}
+.flow-setup.ui-dark .style-specimen>view:nth-child(3){background:#7f9e82}
+.flow-setup.ui-dark .studio-styles>.style-current,.flow-setup.ui-dark .studio-ratios>button.active,.journal-editor.ui-dark .editor-controls .photo-value-options>button.appearance-current,.journal-editor.ui-dark .editor-controls .ink-tool-row>button.active,.journal-editor.ui-dark .editor-controls .font-options>button.appearance-current,.journal-editor.ui-dark .editor-controls .format-button.appearance-current,.journal-editor.ui-dark .editor-controls button.secondary.active{background:#bce5bf!important;color:#102c20!important;border-color:#d6fadb!important;box-shadow:inset 0 0 0 1px #d6fadb}
+.journal-editor.ui-dark .photo-value-options>button,.journal-editor.ui-dark .ink-tool-row>button,.flow-setup.ui-dark .studio-styles>.studio-style,.flow-setup.ui-dark .studio-ratios>button{background:var(--ui-control);border:1px solid var(--ui-control-border);color:var(--ui-ink)}
+.journal-editor.ui-dark .photo-value-options>button{min-height:44px}
+.journal-editor .editor-controls .ink-tools slider{margin:10px 8px 14px}

@@ -58,12 +58,19 @@ export function makeJournal(assets:JournalAsset[],title:string,ratio='3:4',style
   const d:JournalDocument={version:1,id:uid(),title:title||'未命名手帐',ratio,style,width,height,background:style==='minimal'?'#fffef9':style==='magazine'?'#eee8da':'#f5efdf',variant,paper:style==='minimal'?'plain':style==='nature'?'botanical':'fiber',elements:[],createdAt,updatedAt:createdAt};
   d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
   d.headingId=d.elements[1].id;
+  if(style==='magazine'){
+    Object.assign(d.elements[0],{text:'PHOTO JOURNAL  /  羽迹',color:'#865537'});
+    Object.assign(d.elements[1],{text:'',color:'#613e2e',font:'serif',titleSize:48});
+  }else if(style==='minimal'){
+    Object.assign(d.elements[0],{text:'SPECIES  /  羽迹',textAlign:'center',font:'sans',color:'#52665c'});
+    Object.assign(d.elements[1],{text:'',textAlign:'center',font:'sans',titleSize:38,color:'#1e392f'});
+  }
   assets.forEach((a,i)=>{
     const photo=element('photo',{src:a.src,...(a.photoMetadata?{photoMetadata:copy(a.photoMetadata)}:{}),persisted:!!a.persisted||a.sample,photoNumber:i+1,photoDimensionsKnown:!!(a.width&&a.height),iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
-    d.elements.push(element('text',{photoId:photo.id,maxLines:2,text:a.label+(includeNotes&&a.notes?'\n'+a.notes:''),fontSize:24,font:'hand',color:'#52654e'}));
+    d.elements.push(element('text',{photoId:photo.id,maxLines:2,text:a.label+(includeNotes&&a.notes?'\n'+a.notes:''),fontSize:style==='minimal'?21:24,font:style==='minimal'?'sans':style==='magazine'?'serif':'hand',textAlign:style==='minimal'?'center':'left',color:style==='magazine'?'#66452f':'#52654e'}));
   });
   if(style==='nature')d.elements.push(element('leaf',{x:745,y:height*.04,w:75,h:75,color:'#839771',rotation:12}));
-  if(style==='magazine')d.elements.push(element('tape',{x:610,y:height*.23,w:180,h:32,color:'#b7be90',rotation:6}));
+  if(style==='magazine')d.elements.push(element('tape',{x:630,y:height*.058,w:164,h:30,color:'#b7be90',rotation:6}));
   return reflowJournalPhotos(d);
 }
 
@@ -82,6 +89,38 @@ export function reflowJournalPhotos(d:JournalDocument) {
   const bottom=d.height-48-reserve-(after.length?16:0);let textY=bottom+16;
   for(const box of after){box.y=textY;textY+=fullTextHeight(box,d)+16;}
   const captionHeight=(photo:JournalElement,width:number)=>Math.max(0,...d.elements.filter(e=>e.photoId===photo.id).map(e=>fullTextHeight({...e,w:width},d)))+18;
+  // Give the starting styles different compositions. Hand-adjusted frames remain untouched
+  // until the user explicitly requests a new layout or ratio.
+  if(d.variant===1 && n>0 && n<=6 && !before.length && !after.length && (d.style==='magazine'||d.style==='minimal')){
+    const story=d.style==='magazine',portrait=d.height>d.width,landscape=d.height<d.width;
+    const margin=story?56:100,space=d.width-2*margin,gap=story?24:36;
+    // A picture-led opening with a second strip, or a centered set of equal specimens.
+    const perRow=n===1?1:story?n-1:(n<=2?2:landscape||n>=5?3:2);
+    const rows=n===1?1:story?2:Math.ceil(n/perRow);
+    const cell=(space-(perRow-1)*gap)/perRow;
+    const rowCaption=Math.max(58,...photos.map(photo=>captionHeight(photo,cell)));
+    const room=bottom-top-rows*rowCaption-gap*(rows-1);
+    if(room>=rows*88){
+      let y=top;
+      const lead=rows===1?room:Math.min(room-76,Math.max(76,room*(portrait?.62:landscape?.53:.58)));
+      for(let row=0;row<rows;row++){
+        const start=story&&row?1:row*perRow;
+        const count=story&&row===0?1:Math.min(perRow,n-start);
+        const slot=story&&row===0?space:cell;
+        const rowH=story?(row===0?lead:room-lead):room/rows;
+        const x0=(d.width-count*slot-(count-1)*gap)/2;
+        for(let col=0;col<count;col++){
+          const p=photos[start+col];
+          const w=story?slot:Math.min(slot,n===1?510:slot);
+          const h=story?Math.min(rowH,slot*(row===0?(portrait?.78:.59):.81)):Math.min(rowH*(rows===1?.84:.91),w*(portrait?1.25:.94));
+          const x=x0+col*(slot+gap)+(slot-w)/2;
+          Object.assign(p,{x,y:y+(rowH-h)*(story?.08:.45),w,h,rotation:0,lockedRatio:w/h});
+        }
+        y+=rowH+rowCaption+gap;
+      }
+      return finishPhotoLayout(d);
+    }
+  }
   if(n===1||n===2){
     const variant=((d.variant-1)%3+3)%3+1,available=bottom-top;
     const inset=d.style==='minimal'?90:72,maxW=d.width-2*inset;

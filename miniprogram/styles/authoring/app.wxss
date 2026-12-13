@@ -9,7 +9,6 @@
 .glide-track.glide-track{position:relative;isolation:isolate;gap:0;padding:0;--rail-bg:var(--ui-soft,#e4f0e4)}
 .glide-track.glide-track>button{flex:1;position:relative;z-index:1;box-sizing:border-box;min-width:0;margin:0;border-color:transparent!important;box-shadow:none!important;background:transparent!important;color:var(--ui-ink,#284c3b)!important}
 .glide-track.glide-track>button[aria-pressed=true]{font-weight:600}
-.ui-dark .glide-track{--rail-bg:#365947}
 /* Place the grab line in the cap. Keep the title and dismiss target on one centreline. */
 .sheet-frame.sheet-frame .sheet-header-fixed{padding:5px 16px 6px}
 .sheet-frame.sheet-frame .sheet-header-fixed .sheet-grab{box-sizing:border-box;height:18px;min-height:18px;margin:-3px 0 -5px}
@@ -23,3 +22,5 @@
 @media(prefers-reduced-motion:reduce){.sheet-frame:not(.studio-side-sheet),.sheet-frame.sheet-depart{animation:none;transition:none}}
 .glide-track.glide-track{overflow:hidden;--rail-bg:var(--ui-surface,#fff)}
 .glide-track.glide-track>elastic-rail{position:absolute;inset:0;pointer-events:none}
+
+.ui-dark .glide-track.glide-track {background:var(--ui-track);--rail-bg:var(--ui-selection)}

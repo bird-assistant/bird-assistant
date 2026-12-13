@@ -11,3 +11,11 @@
 .inspector-link-copy{min-width:0;overflow-wrap:anywhere}.inspector-pressed{opacity:.78;transform:scale(.98)}@media(prefers-reduced-motion:reduce){.inspector-pressed{transform:none}}
 .glide-track{position:relative;display:flex;gap:0;--rail-bg:var(--ui-soft,#e4f0e4)}
 .glide-track>.inspector-tab{position:relative;z-index:1;flex:1;min-width:0;margin:0;background:transparent!important;color:var(--ui-ink,#285b49)!important;border-color:transparent!important}
+
+.inspector-scroll.ui-dark .inspector-muted,.inspector-scroll.ui-dark .inspector-latin {color:var(--ui-muted)}
+.inspector-scroll.ui-dark .inspector-tabs {background:var(--ui-track);border-radius:12px;--rail-bg:var(--ui-selection)}
+.inspector-scroll.ui-dark .inspector-tabs .selected {box-shadow:none;font-weight:600}
+.inspector-scroll.ui-dark .inspector-status .inspector-action {color:var(--ui-warning)}
+.inspector-scroll.ui-dark .inspector-link,.inspector-scroll.ui-dark .inspector-action:not(.primary) {
+  background:var(--ui-control);color:var(--ui-ink);border-color:var(--ui-control-border);
+}

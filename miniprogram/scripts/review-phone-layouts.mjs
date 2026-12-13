@@ -144,7 +144,8 @@ function relativeStyle(path,child){return resolve(dirname(resolve(root,'miniprog
 // selectors out of the surrounding page in this browser-only projection too.
 function componentStyles(path){
  const scope='.projection-'+path.split('/').at(-2);
- if(delivery0489)return projectionStyles(readStyles(path),scope);
+ // Browser inputs don't apply WX's placeholder-class. Reuse the component's scoped rule.
+ if(delivery0489)return projectionStyles(readStyles(path).replace(/\.native-placeholder(?=\s*\{)/g,'[placeholder-class~="native-placeholder"]::placeholder'),scope);
  const css=readStyles(path).replace(/([^{}]+)\{/g,(_m,selectors)=>selectors.trim().startsWith('@')?selectors+'{':selectors.split(',').map(selector=>/^(from|to|[0-9.% ,]+)$/.test(selector.trim())?selector:selector.includes(':host')?selector.replaceAll(':host',scope):scope+' '+selector.trim()).join(',')+'{');
  return css;
 }
@@ -422,6 +423,10 @@ if(delivery0476)followupKinds.push(...delivery076Kinds,'journalDeck');
 if(delivery0489)followupKinds.push(...personalSocial,'cameraAudio','cameraIdle','mapBFiltersOpen','mapBSearch','mapBRecords','mapBHome','mapBInspectorBird','mapBInspectorRecord','mapTripDate','libraryCalendar','journalCreateDates','editorPages','editorPalette','editorPaletteGreen','editorPaletteBlack','editorCrop','editorLayers','editorTemplates','editorFocus','editorInk','compose','composePhotos','postWriting','identifyPhotoDetails','postSpeech');
 const interactionAliases={draftsMultiple:'drafts',draftsText:'drafts',forumPending:'forumMine',forumLoading:'forum',"identifyScrub":"identifyZoomOpen","personalCalendar":"personalCalendar","chatReactions":"chatScrolled","groupReactions":"group","finderFolded":"finderRecords","finderMap":"finderRecords","journalConfirm":"journalDeck","journalUndo":"journalDeck","feedFlip":"forum","feedFlipped":"forum","replyPicture":"threadedPostExpanded","composeHint":"compose","composeWide":"composePhotos","composeTall":"composePhotos"};
 if(delivery0498)followupKinds.push(...Object.keys(interactionAliases),'compose','composePhotos','postPhoto','postPhotoBack','publish','forumMine','forumBookmarks','forumError','forumEmpty');
+if(delivery0498&&process.env.BIRD_LAYOUT_MAP_COLORS==='1')followupKinds.push(
+ 'mapBDate','mapBScope','mapBSource','mapBFocus','mapBEmpty','mapBError','mapBLongLabels','mapBLoading',
+ 'mapBLocating','mapBPreviewCollapsed','mapBCollapsed','mapBApplied','personalFavorites','personalBirds',
+ 'mapBird','mapBirdPosts','mapBirdPlaces','mapRecord','mapRecordMissing');
 if(delivery0489)followupKinds.splice(0,followupKinds.length,...new Set(followupKinds));
 if(process.env.BIRD_LAYOUT_STATES){const requested=process.env.BIRD_LAYOUT_STATES.split(',');if(requested.some(k=>!followupKinds.includes(k)))throw new Error('Unknown review state: '+requested.filter(k=>!followupKinds.includes(k)).join(','));followupKinds.splice(0,followupKinds.length,...requested);}
 if(actionReplay)followupKinds.splice(0,followupKinds.length,...(actionReplay.frames||[actionReplay]).map((_,i)=>'actionReplay'+i));
@@ -528,6 +533,7 @@ for(const [width,height,profileWindow] of profileSizes)for(const reviewKind of (
   const savedProjection=require(resolve(root,'.test-build/services/map-bookmarks.js')).bookmarkMarkers(savedFixture,[markerFixture],14);
   context.mapMarkers=[{x:46,y:48,count:5},{x:73,y:69,count:3},{x:27,y:64,count:1,private:true},...savedProjection.map(entry=>({x:entry.cluster>=0?46:58,y:entry.cluster>=0?48:35,saved:true,badge:entry.cluster>=0,marker:entry.marker}))];
   if(['mapBRecords','mapBCollapsed','mapBFocus'].includes(kind))Object.assign(data,{...(panes.wide?{sheetHeight:panes.sheetHeight,listHeight:panes.listHeight}:model.recordPane(panes.sheetHeight,panes.sheetHeaderHeight,rows.length,false)),listOpen:true,selected:rows,listTotal:9,listTitle:'本区域观察',recordOrder:'recent',sheetCollapsed:kind==='mapBCollapsed',focusedRecordId:kind==='mapBFocus'?record.id:'',recordFocusLocked:kind==='mapBFocus',focusLabel:kind==='mapBFocus'?'荷清园 · 公开区域，非精确拍摄点':''});
+  if(kind==='mapBApplied')Object.assign(data,{scope:2,period:1,origin:1,filtersExpanded:true});
   if(kind==='mapBLoading')Object.assign(data,{loading:true,dirty:true,previewState:'loading',mapPreview:null});
   if(kind==='mapBPreviewCollapsed')Object.assign(data,{previewCollapsed:true});
   if(kind.startsWith('mapBInspector')){const screen=kind==='mapBInspectorBird'?'species':'record';Object.assign(data,{detailScreen:screen,detailId:screen==='species'?'duck':'pub_sample',detailStack:[{screen,id:screen==='species'?'duck':'pub_sample'}]});context.guidePhotoRatio=.75;context.guideBird={...birds[0],src:'file://'+mapPhoto,guide:{...birds[0].guide,photo:mapFixturePhoto}};context.inspectorRecord=screen==='species'?context.guideBird:{...record,image:'file://'+mapPhoto,publicName:'林间散步',body:'清晨沿湖边走了一会儿，记下这次相遇。'};}
@@ -556,7 +562,8 @@ for(const [width,height,profileWindow] of profileSizes)for(const reviewKind of (
    if(finderBadgeImages&&context.finder.mode==='records'){const markers=require(resolve(root,'.test-build/field/services/occurrence-map.js')).occurrenceMarkers(context.finder.areas);context.mapMarkers=markers.map((marker,i)=>({marker,count:context.finder.areas[i].records,badgeImage:finderBadgeImages[context.finder.areas[i].records],x:27+i*46,y:42+i*2}));}
   }
 
-  if(kind.startsWith('finderDensity')){const areas=context.finder.areas.map((area,i)=>({...area,latitude:40.01+i*.06,longitude:116.25+i*.08})),density=require(resolve(root,'.test-build/field/services/occurrence-density.js')).occurrenceDensity(areas,projectedTheme().uiTheme);context.finder.densityKm=density.cellKm;context.finder.densityAvailable=kind!=='finderDensityFallback';context.densityPolygons=kind==='finderDensityFallback'?[]:density.polygons;context.mapMarkers=areas.map(a=>({x:(a.longitude-116.15)/.3*100,y:(40.15-a.latitude)/.3*100,count:a.records}));data.finderPolygons=density.polygons;}
+  if(kind.startsWith('finderDensity')){const areas=context.finder.areas.map((area,i)=>({...area,latitude:40.01+i*.06,longitude:116.25+i*.08})),density=require(resolve(root,'.test-build/field/services/occurrence-density.js')).occurrenceDensity(areas,projectedTheme().uiTheme);context.finder.densityKm=density.cellKm;
+   context.finder.densityFills=require(resolve(root,'.test-build/services/map-style.js')).mapPalette(projectedTheme().uiTheme).density;context.finder.densityAvailable=kind!=='finderDensityFallback';context.densityPolygons=kind==='finderDensityFallback'?[]:density.polygons;context.mapMarkers=areas.map(a=>({x:(a.longitude-116.15)/.3*100,y:(40.15-a.latitude)/.3*100,count:a.records}));data.finderPolygons=density.polygons;}
 
  }else if(kind.startsWith('editor')){
   path='journal/editor/index';const ratio=kind==='editorSquare'?'1:1':['editorLandscape','editorFocus'].includes(kind)?'4:3':'3:4';let doc=journalModel.makeJournal([0,1].map(i=>({id:'p'+i,src:journalReview?journalFixturePhotos[i%journalFixturePhotos.length]:'/assets/samples/field-'+i+'.png',label:'湖边的一次观察',sample:true,selected:true})), '大连 海鸥 暑假',ratio);

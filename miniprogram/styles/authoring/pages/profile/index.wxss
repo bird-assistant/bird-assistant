@@ -31,3 +31,6 @@
 .personal-page .album-empty>button{border-radius:12px;padding:0 18px;min-height:44px;background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff)}
 .personal-page .calendar-spotlight-heading>view:last-child{flex-wrap:wrap;row-gap:0}
 .personal-page .calendar-spotlight-heading>view:last-child button{flex:none;width:auto;max-width:100%;padding:0 4px;white-space:normal;overflow-wrap:anywhere;margin-left:auto;font-size:11px}
+
+.personal-page.ui-dark .album-tabs.glide-track {background:var(--ui-track);--rail-bg:var(--ui-selection)}
+.personal-page.ui-dark .album-tabs.glide-track>button.album-active {color:var(--ui-ink)!important}

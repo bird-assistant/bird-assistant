@@ -1,3 +1,9 @@
+# 当前交接 · 0.4.121
+
+[深色地图和控件复核](DELIVERY-0.4.121.md) · [更新命令与验证进度](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md)
+
+R1172–R1175 涵盖地图、筛选、分布和选中状态。原生底图需单独核验。保留 R1153–R1171、0.4.120 回退点与历史待办。下一编号 **R1176**。
+
 # 当前交接 · 0.4.120
 
 [交互与布局复核](DELIVERY-0.4.120.md) · [云层渐变](DELIVERY-0.4.119.md) · [目录修复](DELIVERY-0.4.118.md) · [对比度复核](DELIVERY-0.4.117.md) · [回归说明](DELIVERY-0.4.116.md) · [更新命令、检查结果与待办](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/NEXT-STEPS.md) · [草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69)

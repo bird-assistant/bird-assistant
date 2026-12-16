@@ -20,7 +20,25 @@ async function main(){
  let chat={...studio.blankStudio(A,{kind:'chat',target:B,parent:''}),body:'这三份记录发到私信',items:originals};chat=await studio.prepareStudio(chat,()=>true);chat=await studio.sendStudio(studio.pendingStudio(chat),()=>true);const message=chat.receipt.id,route=studio.STUDIO+'/messages/'+message;e.account=B;const privateManifest=await studio.studioRequest(route,'GET',undefined,B);assert.equal(privateManifest.items.length,3);for(const item of privateManifest.items){const copy=await studio.downloadStudioItem(item,()=>true,B);if(item.kind!=='photo')decodable(copy.path,item.kind);studio.removeStudioTemp(copy.path);}assert.equal((await direct('/media-studio/messages/'+message,C)).status,404);
  e.account=A;let group={...studio.blankStudio(A,{kind:'group',target:'studio-room',parent:''}),body:'群聊的三份记录',items:originals};group=await studio.prepareStudio(group,()=>true);group=studio.pendingStudio(group);lose=group.pending.path;await assert.rejects(studio.sendStudio(group,()=>true),/lost media/);assert.equal((await direct('/groups/studio-room/membership/leave',A,'PUT',{})).status,200);group=await studio.sendStudio(studio.readStudio(A),()=>true);assert.equal(group.receipt.status,'sent');const groupRoute=studio.STUDIO+'/messages/'+group.receipt.id;e.account=B;const groupManifest=await studio.studioRequest(groupRoute,'GET',undefined,B);assert.equal(groupManifest.items.length,3);e.account=A;await studio.studioRequest(groupRoute,'DELETE',{owner:A},A);assert.equal((await direct('/media-studio/messages/'+group.receipt.id,B)).body.items.length,0);
  await direct('/blocks/'+A,B,'PUT',{});assert.equal((await direct('/media-studio/messages/'+message,B)).status,404);await studio.studioRequest(route,'DELETE',{owner:A},A);const sent=await studio.studioRequest(studio.STUDIO+'/sent','GET',undefined,A);assert.ok(sent.items.every(v=>!v.available));
- forceRefresh=true;e.account=A;await assert.rejects(studio.studioRequest(studio.STUDIO+'/capabilities','GET',undefined,A),/已变化/);e.refreshOwner=null;for(const item of originals)assert.ok(e.files.get(item.path).equals(e.files.get('/user/'+(studio.itemKind(item)==='photo'?'photo.jpg':studio.itemKind(item)==='audio'?'audio.wav':'video.mp4'))));
+ // R1283: refresh changes the session, but cannot silently switch the owner of a media request.
+ const start=e.calls.length,capabilities=studio.STUDIO+'/capabilities';
+ forceRefresh=true;e.account=A;
+ await assert.rejects(studio.studioRequest(capabilities,'GET',undefined,A),error=>{
+  assert.match(error.message,/^检查媒体功能未完成（409）。/);
+  assert.match(error.message,/账号.*核对账号与发送记录/);
+  assert.ok(!error.message.includes(A)&&!error.message.includes(B));
+  return true;
+ });
+ e.refreshOwner=null;
+ const attempts=e.calls.slice(start);
+ assert.equal(attempts.length,2);
+ for(const [i,call] of attempts.entries()){
+  assert.equal(call.path,capabilities);
+  assert.equal(call.method,'GET');
+  assert.ok(call.header['X-Media-Owner']===A);
+  assert.ok(call.header.Authorization==='Bearer '+[A,B][i]);
+ }
+ for(const item of originals)assert.ok(e.files.get(item.path).equals(e.files.get('/user/'+(studio.itemKind(item)==='photo'?'photo.jpg':studio.itemKind(item)==='audio'?'audio.wav':'video.mp4'))));
  console.log(JSON.stringify({version:'0.4.85',realHTTPRequests:requests,failed:0,accounts:3,orderedOriginals:3,decodable:['JPEG','WAV','MP4','normalized AAC','normalized H264'],lostPostAcknowledgement:true,lostGroupAcknowledgementAfterLeave:true,moderatedMultiClipPost:true,moderatedReplyClips:true,conversationIsolation:true,senderWithdrawalAfterLeaveOrBlock:true,accountRefreshGuard:true,byteExactLocalOriginals:true,noProviderMessages:true}));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

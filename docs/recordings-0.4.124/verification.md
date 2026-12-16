@@ -54,6 +54,24 @@ python -m pytest
 
 如依赖或操作系统不同，请保留实际的通过、跳过和失败项以及运行环境，避免把已有结果当作新机器的运行结果。
 
+## 走查文档发布后的两项回归
+
+运行文件仍与 `aaf3ea9` 相同。下列更改只涉及自动检查和文档，不能据此关闭实机问题。
+
+| 发现位置 | 原因 | 修改与复核 |
+|---|---|---|
+| [图像校验](https://github.com/bird-assistant/bird-assistant/actions/runs/49906937525/job/153809213109) | 旧校验使用早期压缩文件的摘要检查新的无损重压结果，也没有区分主包图标与手帐分包 | [保留 56 个旧文件并分组核对](../../miniprogram/docs/design/review-0.4.124/README.md)。后续 GitHub 作业通过该步骤，8 个故意损坏的本地副本均被拒绝 |
+| [媒体回归](https://github.com/bird-assistant/bird-assistant/actions/runs/49908601614/job/153815230323) | 后端测试 1,000 项通过，67 项跳过，覆盖率 87.13%。随后的 HTTP 场景要求出现旧措辞「已变化」，实际按操作阶段返回了 409 和账号核对提示 | [R1283](10.md#r1283) 改为核对请求方法、目标、刷新前后的账号、原发送者、409 冲突、提示及原件。3 个测试账号、68 次测试传输，未出现非预期失败，所有原件字节一致 |
+
+上文命令复现的是早先的源码候选。若要复跑这两项增补，请在包含本节的 PR 版本中，从仓库根目录使用已安装后端测试依赖的 Python 环境和已安装客户端依赖的 Node.js 环境。
+
+```bash
+python miniprogram/scripts/verify_appearance_art.py
+node miniprogram/scripts/media-studio-http.mjs
+```
+
+后一项依赖 FFmpeg 与 FFprobe，使用本地测试服务和合成媒体。较早作业的错误日志保留作为定位依据，当前结果以 [PR 的最新检查](https://github.com/bird-assistant/bird-assistant/pull/69/checks) 为准。
+
 ## 下一轮华为实机复测
 
 先用华为 Pura 70 Pro+ 做一次连续录屏。按 A–E 标注复现时间，录屏里的操作编号与旧版 01–12 段分别计数。首轮覆盖代表路径，不能据此关闭未执行的条目。已存在的异常观察、手帐、讨论草稿和随手记只读保留。测试使用副本、合成文字和授权测试账号，系统分享可在确认发送前退出。

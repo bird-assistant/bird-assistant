@@ -74,9 +74,9 @@ test('changing the underlying map repaints finder outlines without changing the 
   let points;
   for(const darkMap of [false,true,false]){
     const layer=darkMap?'dark':'light',ink=mapPalette(layer),key=mapPalette('dark');
-    Object.assign(finder.data,{darkMap,mode:'records',selected:''});
+    Object.assign(finder.data,{darkMap,mode:'records',selected:'39.92,116.4'});
     finder.project();
-    assert.equal(draw.circles[0].color,ink.ripple+'40');
+    assert.equal(draw.circles[0].color,ink.ripple+'BD');
     assert.equal(draw.markers[0].callout.bgColor,key.publicFill);
     finder.data.mode='density';finder.project();
     assert.equal(draw.polygons[0].strokeColor,ink.densityStroke);

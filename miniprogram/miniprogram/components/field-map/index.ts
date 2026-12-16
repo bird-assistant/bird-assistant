@@ -278,6 +278,7 @@ Component({
         this.data._viewKey=key;
         seq=++this.data._seq;
         this.data._query=data;this.data._zoom=scale;
+        if(!this.data.listOpen&&!this.data._moving)previews.get(this)?.schedule(data);
         this.setData({loading:true,dirty:true,error:''});
         if(!this.data.recordFocusLocked&&this.data.listOpen&&!Object.keys(this.data._bounds).length){this.data._recordRefresh=false;this.setData({listTitle:'本区域观察'});void this.showRecords(false);}
         const res=await api(observations,'GET',{...data,zoom});
@@ -288,7 +289,7 @@ Component({
       }catch{
         if(seq ? seq===this.data._seq : read===this.data._viewRead){
           if(!seq)this.data._seq++;
-          this.setData({loading:false,dirty:true,error:'地图记录加载失败，请重试。'});
+          previews.get(this)?.close();this.setData({loading:false,dirty:true,mapPreview:null,previewState:'error',error:'地图记录加载失败，请重试。'});
         }
       }finally{if(seq&&seq===this.data._seq)this.setData({loading:false});}
     },

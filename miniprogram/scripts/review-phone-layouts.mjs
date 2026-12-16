@@ -720,7 +720,7 @@ for(const [width,height,profileWindow] of profileSizes)for(const reviewKind of (
   const metrics=projectedMetrics(width,projectedActualHeight);
   if(path==='components/field-map/index'){
    if(kind==='mapBFiltersOpen'&&data.compact)data.filtersExpanded=true;
-   Object.assign(data,model.mapPanes(width,height-metrics.headerHeight-66-projectedInsets(width,height).safeBottom,!!data.filtersExpanded),{headerHeight:metrics.headerHeight});if(kind==='mapBSearch')data.searchHeight=model.speciesResultsHeight(data.matches.length,false,model.speciesResultsSpace(data.mapHeight,data.toolbarHeight,data.tiny));
+   if(!actionReplay)Object.assign(data,model.mapPanes(width,height-metrics.headerHeight-66-projectedInsets(width,height).safeBottom,!!data.filtersExpanded),{headerHeight:metrics.headerHeight});if(kind==='mapBSearch')data.searchHeight=model.speciesResultsHeight(data.matches.length,false,model.speciesResultsSpace(data.mapHeight,data.toolbarHeight,data.tiny));
    if(kind==='mapBRecords'&&!data.wide)Object.assign(data,model.recordPane(data.sheetHeight,data.sheetHeaderHeight,data.selected.length,false,false));
    if(context.finder)context.finder.height=data.mapHeight;}
   if('hubHeaderHeight' in data)data.hubHeaderHeight=metrics.headerHeight;

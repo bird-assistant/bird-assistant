@@ -70,7 +70,7 @@ export function commitCaptureReceipt(id:string,values?:Parameters<ReturnType<typ
  const path=photo(id);if(size(path)!==receipt.bytes)throw Error('原照片尚未保存完整，恢复记录已保留。');
  const m=receipt.metadata,point=m.latitude===undefined?null:{latitude:m.latitude,longitude:m.longitude!,system:'WGS84' as const};
  const draft:Draft={reference:id,path,species:null,speciesName:'待鉴定',analysis:null,target:null,date:m.date||'',time:m.time||'',note:'',place:m.place||'',point,device:''};
- const result=localRepository().save(values?{...values,imagePath:path,source:'camera',mediaKind:'photo',communityDraft:{...(values.communityDraft||draft),reference:id,path}}:{imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',mediaName:m.name,communityDraft:draft,observedDate:m.date,observedTime:m.time,placeName:m.place});
+ const result=localRepository().save(values?{...values,imagePath:path,source:'camera',mediaKind:'photo',communityDraft:{...(values.communityDraft||draft),reference:id,path}}:{imagePath:path,source:'camera',birdName:'',notes:'',mediaKind:'photo',mediaName:m.name,evidenceKind:'shutter',timeSource:'capture',communityDraft:draft,observedDate:m.date,observedTime:m.time,placeName:m.place});
  finish(id);return result;}finally{inFlight.delete(id);}
 }
 /** Called only after an independently completed manual save; never remove the photo. */

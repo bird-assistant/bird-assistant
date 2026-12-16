@@ -30,7 +30,10 @@ const left=Math.max(0,box.x1*width*scale-dx),top=Math.max(0,box.y1*height*scale-
 return right>left&&bottom>top?{left,top,right,bottom}:null;
 }
 export function overlay(box:Box,width:number,height:number,viewWidth:number,viewHeight:number):string {
-const rect=screenBox(box,width,height,viewWidth,viewHeight);if(!rect)return 'display:none';
+return screenStyle(screenBox(box,width,height,viewWidth,viewHeight));
+}
+function screenStyle(rect:ScreenBox|null){
+if(!rect)return 'display:none';
 const left=Math.round(rect.left),top=Math.round(rect.top),w=Math.max(1,Math.round(rect.right-rect.left)),h=Math.max(1,Math.round(rect.bottom-rect.top));
 return `left:${left}px;top:${top}px;width:${w}px;height:${h}px`;
 }
@@ -44,7 +47,12 @@ if(other.appearance==='lost'||other===track)return false;
 const a=track.box,b=other.box,intersection=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
 return intersection>=.6*Math.min((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1));
 });
-const boxes=tracks.map(track=>duplicatePrediction(track)?null:screenBox(track.box,width,height,viewWidth,viewHeight)),labels:ScreenBox[]=[],gap=5,labelHeight=26;
+const boxes=tracks.map(track=>{
+const raw=duplicatePrediction(track)?null:screenBox(track.box,width,height,viewWidth,viewHeight);
+if(!raw)return null;
+const top=Math.max(raw.top,Math.ceil(bounds.top)),bottom=Math.min(raw.bottom,Math.floor(bounds.bottom));
+return bottom-top>=1?{...raw,top,bottom}:null;
+}),labels:ScreenBox[]=[],gap=5,labelHeight=26;
 const intersects=(a:ScreenBox,b:ScreenBox)=>a.left<b.right+gap&&a.right+gap>b.left&&a.top<b.bottom+gap&&a.bottom+gap>b.top;
 return tracks.map((track,index)=>{
 const box=boxes[index],text=track.id+' · '+track.label,labelWidth=Math.min(190,viewWidth-24,Math.max(68,Array.from(text).reduce((n,c)=>n+(/[ -~]/.test(c)?6.5:12),18)));
@@ -57,7 +65,7 @@ if(rect.left<8||rect.right>viewWidth-8||rect.top<Math.max(8,bounds.top)||rect.bo
 labels.push(rect);labelStyle=`left:${Math.round(rect.left)}px;top:${Math.round(rect.top)}px;width:${Math.round(labelWidth)}px;height:${labelHeight}px`;break;
 }
 }
-return {...track,style:box?overlay(track.box,width,height,viewWidth,viewHeight):'display:none',labelStyle,labelText:text};
+return {...track,style:screenStyle(box),labelStyle,labelText:text};
 });
 }
 export interface LiveProgress {phase:'camera'|'encoding'|'uploading'|'processing'|'result';received:number;sent:number;accepted:number;returned:number;detected:number;width:number;height:number;revision:string;lastEncodeMs:number;maxEncodeMs:number;totalEncodeMs:number;encoder?:string;encodeAttempts?:number;lastPrepareMs?:number;maxPrepareMs?:number;lastRoundTripMs?:number;maxRoundTripMs?:number;}

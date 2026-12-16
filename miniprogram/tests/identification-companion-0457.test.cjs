@@ -68,7 +68,8 @@ test('two birds keep independent selections and the community draft refers only 
  global.wx={getStorageSync:()=>'',getDeviceInfo:()=>({model:'test'})};const p=page(),asset=p.addEvidence('pond.jpg','photo','album');const analysis={...result,candidates:[],subjects:result.subjects.map((s,i)=>({...s,candidates:[{...s.candidates[0],speciesId:['black-swan','mandarin-duck'][i]}]}))};asset.analysis=analysis;p.setData({analysis});
  p.selectCandidate(1,1);p.selectCandidate(2,1);assert.equal(p.data.birdName,'黑天鹅、鸳鸯');assert.equal(p.data.confirmedTargetCount,2);assert.equal(p.data.activeSubject.confirmedName,'鸳鸯');assert.equal(p.draftObservation().species,'mandarin-duck');assert.equal(p.draftObservation().target,2);
  p.clearCandidate();assert.equal(p.data.birdName,'黑天鹅');assert.equal(p.data.confirmedTargetCount,1);assert.equal(p.data.activeSubject.confirmedName,'');assert.equal(p.draftObservation().species,null);
- p.chooseReviewTarget({currentTarget:{dataset:{rank:1}}});assert.equal(p.draftObservation().species,'black-swan');p.changeName({detail:{value:'自己填写的鸟名'}});assert.equal(p.draftObservation().species,null);assert.equal(p.data.confirmedTargetCount,0);
+ p.chooseReviewTarget({currentTarget:{dataset:{rank:1}}});assert.equal(p.draftObservation().species,'black-swan');p.changeName({detail:{value:'自己填写的鸟名'}});assert.equal(p.draftObservation().species,'black-swan');assert.equal(p.data.confirmedTargetCount,1);
+ p.clearCandidate();assert.equal(p.data.birdName,'自己填写的鸟名');assert.equal(p.draftObservation().species,null);assert.equal(p.draftObservation().target,1);
 });
 test('the custom fragment chooser retains every chosen frame before releasing the memory buffer',t=>{
  global.wx={getStorageSync:()=>'',arrayBufferToBase64:b=>Buffer.from(b).toString('base64'),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844}),pageScrollTo(){}};

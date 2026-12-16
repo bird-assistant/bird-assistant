@@ -61,7 +61,7 @@ for(const gesture of ['tap','swipe','split'])test('progress catches up on '+gest
 test('wait mode uses the real five-second countdown in the first shutter paint',t=>{
   const {p}=page(t);p.stopVision();
   p.data.mode='wait';p.discardBuffer=()=>{};
-  p._buffer={trigger(){this.policy.bursting=true;},policy:{remaining:()=>5}};
+  p._buffer={trigger(){this.policy.bursting=true;},policy:{discardSelected(){},remaining:()=>5}};
   let quality;p._camera.takePhoto=options=>quality=options.quality;
   p.shutterPhoto();
   assert.equal(quality,'original');assert.equal(p.data.captureBurst,true);assert.equal(p.data.captureRemaining,5);

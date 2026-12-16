@@ -38,14 +38,17 @@ export function shutterReview(frame:RecognitionResult, late?:Map<number,Recognit
 
 export function reconcilePhoto(previous:RecognitionResult|undefined, photo:RecognitionResult):RecognitionResult {
   if(!previous || previous.kind!=='photo' || photo.kind!=='photo')return photo;
-  const reviewed=previous.subjects.filter(subject=>subject.state==='candidate' && subject.candidates[0]?.scoreType==='dongniao_confidence');
+  // A fresh photo request supersedes previous photo predictions. Only shutter-time
+  // evidence may contribute to its first review. Keep an explicit source ID.
+  if(previous.reason!=='live_frame'&&!previous.subjects.some(s=>s.fromLiveReview))return photo;
+  const reviewed=previous.subjects.filter(subject=>(subject.fromLiveReview||previous.reason==='live_frame')&&subject.state==='candidate' && subject.candidates[0]?.scoreType==='dongniao_confidence');
   if(!reviewed.length)return photo;
   if(photo.example)return previous;
   const usedRanks=new Set(reviewed.map(subject=>subject.rank));
-  const subjects=reviewed.map(subject=>{
+  const subjects:RecognitionSubject[]=reviewed.map(subject=>{
     const matching=photo.subjects.filter(other=>overlaps(subject.box,other.box));
     const match=matching.length===1 && previous.subjects.filter(other=>overlaps(other.box,matching[0].box)).length===1;
-    return {...subject,fromLiveReview:!!subject.fromLiveReview || previous.reason==='live_frame',box:match?matching[0].box:subject.box};
+    return {...subject,sourceAnalysis:subject.sourceAnalysis||previous.analysisId,fromLiveReview:!!subject.fromLiveReview || previous.reason==='live_frame',box:match?matching[0].box:subject.box};
   });
   let nextRank=Math.max(0,...usedRanks,...photo.subjects.map(subject=>subject.rank))+1;
   for(const subject of photo.subjects){

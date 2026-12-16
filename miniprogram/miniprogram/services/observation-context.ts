@@ -3,7 +3,7 @@ export interface ObservationContext {
   observedAt:string|null;
   observedDate:string|null;
   timePrecision:'unknown'|'date'|'minute';
-  timeSource:'unknown'|'manual';
+  timeSource:'unknown'|'manual'|'photo'|'capture';
   placeName:string;
   placeSource:'unknown'|'manual';
 }
@@ -43,6 +43,7 @@ export function validStoredContext(record:Record<string,unknown>):boolean {
   const time=typeof record.observedAt==='string'?record.observedAt.slice(11,16):'';
   try{
     const expected=observationContext({observedDate:record.observedDate||'',observedTime:time,placeName:record.placeName});
+    if(expected.observedDate&&(record.timeSource==='photo'||record.timeSource==='capture'))expected.timeSource=record.timeSource;
     return Object.keys(expected).every(key=>record[key]===expected[key as keyof ObservationContext]);
   }catch{return false;}
 }

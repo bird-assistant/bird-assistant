@@ -39,7 +39,7 @@ test('the identify picker rejects a non-image even if the native picker calls it
 });
 test('audio selection reaches the native bridge for every card after switching modes',async()=>{
   environment();const {p,patches}=page('pages/identify');p.data.view='import';p._pickToken=1;await p.receiveFiles([{path:'bird.wav',name:'鸟鸣.wav',kind:'audio'}],1);p.addEvidence('bird.jpg','photo','album');
-  p.importMode(tap('audio'));assert.equal(p.data.assets[0].included,true);assert.equal(p.data.assets[1].included,false);assert.deepEqual(patches.at(-1),{'assets[0].included':true,'assets[1].included':false});
+  p.importMode(tap('audio'));assert.equal(p.data.assets[0].included,true);assert.equal(p.data.assets[1].included,false);assert.deepEqual(patches.at(-1),{includedCount:1,comparisonCount:2,'assets[0].included':true,'assets[1].included':false});
   p.importMode(tap('both'));assert.equal(p.data.assets[0].included,true);assert.equal(p.data.assets[1].included,true);p.toggleImportEvidence(tap(p.data.assets[0].id));assert.equal(p.data.assets[0].included,false);
 });
 test('a validation finishing after unload adds no file or popup',async()=>{

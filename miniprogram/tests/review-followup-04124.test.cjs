@@ -161,3 +161,41 @@ test('five targets survive panning, retained folds, a full list and closing the 
  assert.deepEqual(f.data.origin,point);assert.deepEqual(requests,[]);
  f.searchHere();assert.deepEqual(requests,['originrequest']);
 });
+test('density keeps a real point per occupied cell, a single focused label and both species through selection',()=>{
+ phone();wx.canIUse=()=>true;
+ const f=host('field/components/bird-finder',true);let layer;
+ f.triggerEvent=(event,value)=>{if(event==='change')layer=value};
+ const place=(id,latitude,records)=>({id,km:latitude===40.2?28:latitude===39.901?27:27.1,placeName:id,records,displayLocation:{latitude,longitude:116.301}});
+ const rows=[{id:'a',name:'白鹭',places:[place('甲',39.901,7),place('乙',39.902,2),place('丙',40.2,11)]},
+  {id:'b',name:'苍鹭',places:[place('乙',39.902,4)]}];
+ Object.assign(f.data,{mode:'density',origin:{...point},radius:30,rows});f.project();
+ assert.equal(layer.polygons.length,2);assert.equal(layer.markers.length,2);
+ assert.deepEqual(layer.markers.map(m=>m.id),[5000,5002]);assert.deepEqual(layer.counts,[]);
+ assert.ok(layer.markers.every(m=>m.callout.display==='BYCLICK'&&m.width===20));
+ assert.equal(layer.markers[0].callout.content,'本格 13 条 · 2 个区域');
+ f.selectMarker(5000);assert.equal(f.data.densityDetail,'本格 13 条 · 2 个区域 · 白鹭、苍鹭');
+ f.selectArea(tap('id',f.data.areas[1].id));assert.equal(layer.markers[0].id,5001);
+ assert.equal(layer.markers[0].latitude,39.902);
+ assert.equal(layer.markers.filter(m=>m.callout.display==='ALWAYS').length,1);
+ assert.equal(f.data.areas.length,3);assert.deepEqual(f.data.origin,point);
+ f.data.only='b';f.project();assert.equal(f.data.densityDetail,'本格 4 条 · 1 个区域 · 苍鹭');
+ wx.canIUse=()=>false;f.project();assert.equal(f.data.densityDetail,'');assert.deepEqual(layer.counts,[4]);
+ assert.equal(layer.polygons.length,0);
+});
+test('candidate fill is unavailable until an in-range cell exists, and hiding preserves markers and selection',()=>{
+ phone();wx.canIUse=()=>true;
+ const f=host('field/components/bird-finder',true);let layer;
+ f.triggerEvent=(event,value)=>{if(event==='change')layer=value};
+ Object.assign(f.data,{mode:'ai',origin:point,radius:30,compareOpen:false,adviceNotice:'服务检查失败',candidateAreasVisible:true});
+ f.project();f.toggleCandidateAreas();assert.equal(f.data.candidateCells,0);assert.equal(f.data.candidateAreasVisible,true);
+ f.data.advice=[{id:'a',name:'远方',mapped:true,latitude:42,longitude:116}];f.project();
+ assert.equal(f.data.candidateCells,0);assert.equal(layer.markers.length,0);
+ f.data.advice.push({id:'b',name:'湖畔',mapped:true,latitude:40.01,longitude:116},{id:'c',name:'林缘',mapped:true,latitude:40.011,longitude:116});
+ f.data.selected='b';f.project();
+ assert.equal(f.data.candidateCells,1);assert.equal(layer.polygons.length,1);
+ assert.deepEqual(layer.markers.map(m=>[m.id,m.callout.display]),[[10001,'ALWAYS'],[10002,'BYCLICK']]);
+ f.toggleCandidateAreas();assert.equal(layer.polygons.length,0);assert.equal(layer.markers.length,2);
+ assert.equal(f.data.selected,'b');assert.equal(f.data.candidateCells,1);
+ f.toggleCandidateAreas();assert.equal(layer.polygons.length,1);
+ f.data.compareOpen=true;f.project();f.toggleCandidateAreas();assert.equal(f.data.candidateAreasVisible,true);
+});

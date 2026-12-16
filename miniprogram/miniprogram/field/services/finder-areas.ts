@@ -11,7 +11,7 @@ export function finderAreas(advice:FinderAdvice[],origin:FinderPoint,radius:numb
  if(!finderPoint(origin)||![10,30,50,80].includes(radius))return {markers,circles,polygons,cellKm,cells:[],mapped:0,unmapped:advice.length,meaning:'retrieval-order-not-presence'};
  for(let i=0;i<Math.min(advice.length,5);i++){
   const place=advice[i];if(!place.mapped||!finderPoint(place)||finderDistance(origin,place)>radius)continue;
-  markers.push({id:10000+i,latitude:place.latitude,longitude:place.longitude,iconPath:'/assets/icons/map-cluster.png',width:30,height:30,anchor:{x:.5,y:.5},callout:{content:'AI候选 '+(i+1),display:'ALWAYS',padding:6,borderRadius:10,color:palette.ink,bgColor:palette.callout}});
+  markers.push({id:10000+i,latitude:place.latitude,longitude:place.longitude,iconPath:'/assets/icons/map-cluster.png',width:30,height:30,anchor:{x:.5,y:.5},callout:{content:'AI候选 '+(i+1),display:place.id===selected?'ALWAYS':'BYCLICK',padding:6,borderRadius:10,color:palette.ink,bgColor:palette.callout}});
   if(Math.abs(place.latitude)>=85)continue;
   const lat=Math.floor((place.latitude+90)/step)*step-90,band=lat+step/2,lonStep=360/Math.ceil(360/(step/Math.max(.08,Math.cos(radians(band))))),lon=Math.floor((longitude(place.longitude)+180)/lonStep)*lonStep-180,key=lat.toFixed(6)+'|'+lon.toFixed(6),old=cells.get(key);
   if(old){old.ids.push(place.id);old.names.push(place.name);}else cells.set(key,{latitude:lat,longitude:lon,lonStep,rank:i+1,ids:[place.id],names:[place.name]});

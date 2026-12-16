@@ -21,7 +21,9 @@ test('density uses quiet locators without count-badge duplication, and public ri
  p.data.rows=[{id:'bird',name:'示意鸟',error:'',limited:false,places:[{id:'a',placeName:'公开区域甲',km:1,records:7,latest:'2026-12-16',displayLocation:{latitude:39.9,longitude:116.3}},{id:'b',placeName:'公开区域乙',km:1.1,records:2,latest:'2026-12-15',displayLocation:{latitude:39.901,longitude:116.301}}]}];
  Object.assign(p.data,{mode:'records',radius:10,origin:{latitude:39.9,longitude:116.3}});p.project();assert.deepEqual(change.counts,[7,2]);assert.equal(change.circles.length,0);
  p.data.selected=p.data.areas[0].id;p.project();assert.equal(change.circles.length,1);
- p.data.mode='density';p.project();assert.equal(change.circles.length,0);assert.ok(change.polygons.length);assert.equal(change.markers.length,2);assert.deepEqual(change.counts,[]);assert.ok(change.markers.every(m=>m.width===14&&m.callout.display==='BYCLICK'));assert.deepEqual(p.data.areas.map(a=>a.records),[7,2]);
+ p.data.mode='density';p.project();assert.equal(change.circles.length,0);assert.ok(change.polygons.length);assert.equal(change.markers.length,1);assert.deepEqual(change.counts,[]);
+ assert.equal(change.markers[0].id,5000);assert.equal(change.markers[0].width,26);assert.equal(change.markers[0].callout.display,'ALWAYS');
+ assert.equal(p.data.densityDetail,'本格 9 条 · 2 个区域 · 示意鸟');assert.deepEqual(p.data.areas.map(a=>a.records),[7,2]);
 });
 test('Finder refreshes an untouched import-time clock but retains a deliberate time and the conditions of an existing answer',t=>{
  environment();t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-16T12:00:00Z')});

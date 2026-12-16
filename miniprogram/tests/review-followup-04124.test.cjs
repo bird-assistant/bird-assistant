@@ -142,3 +142,22 @@ test('tight note editing preserves title and body focus when an earlier blur arr
  p.noteFocus(tap('target','memo-title-field'));p.noteFocus(tap('target','memo-body-field'));p.noteBlur(tap('target','memo-title-field'));
  assert.equal(p.data.memoTarget,'memo-body-field');p.noteBlur(tap('target','memo-body-field'));assert.equal(p.data.memoTarget,'');
 });
+test('five targets survive panning, retained folds, a full list and closing the species picker',()=>{
+ phone();
+ const f=host('field/components/bird-finder',true),requests=[],notices=[];
+ const birds=['黑尾蜡嘴雀','红翅旋壁雀','白眉姬鹟','黑脸琵鹭','斑头秋沙鸭'].map((name,i)=>({id:'b'+i,name}));
+ Object.assign(f.data,{_active:true,origin:{...point},birds,birdIds:birds.map(b=>b.id),only:'b4',topFolded:false,resultsFolded:false});
+ f.triggerEvent=event=>requests.push(event);wx.showToast=({title})=>notices.push(title);
+ f.foldResults();f.foldFinder();f.explore(true);f.searchHere();
+ assert.equal(f.data.exploring,true);assert.deepEqual(requests,[]);
+ f.explore(false);assert.equal(f.data.exploring,false);
+ assert.equal(f.data.resultsFolded,true);assert.equal(f.data.topFolded,true);
+ assert.deepEqual(requests,[]);assert.deepEqual(f.data.origin,point);
+ f.foldFinder();f.toggleSearch();assert.equal(f.data.searchOpen,true);
+ f.addBird({detail:{id:'b5',name:'白鹭'}});assert.deepEqual(notices,['最多同时找5种鸟']);
+ assert.equal(f.data.searchOpen,true);f.toggleSearch();assert.equal(f.data.searchOpen,false);
+ assert.equal(f.data.resultsFolded,true);assert.equal(f.data.only,'b4');
+ assert.deepEqual(f.data.birdIds,['b0','b1','b2','b3','b4']);assert.equal(f.data.birds.length,5);
+ assert.deepEqual(f.data.origin,point);assert.deepEqual(requests,[]);
+ f.searchHere();assert.deepEqual(requests,['originrequest']);
+});

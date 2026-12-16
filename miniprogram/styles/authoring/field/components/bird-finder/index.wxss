@@ -127,3 +127,21 @@
 .finder.ui-dark .finder-selected .finder-count {background:var(--ui-track)}
 /* The polygon fills include alpha. Keep the legend text readable over all four. */
 .finder.ui-dark .density-swatch {color:#fff;border-color:var(--ui-control-border)}
+
+.finder .site-tabs,.finder .site-options,.finder .site-head{display:flex;align-items:center;gap:5px}
+.finder .site-tabs{flex-shrink:0;margin:2px 0 5px}
+.finder .site-options{flex-wrap:wrap;margin:0 0 5px;color:var(--ui-muted,#597267);font-size:12px}
+.finder .site-tab,.finder .site-chip,.finder .site-here,.finder .site-card{
+ margin:0;min-width:0;box-sizing:border-box;color:var(--ui-ink,#244436);font-weight:500;padding:6px 9px;
+ font-size:12px;line-height:18px;border-radius:12px;background:var(--ui-track,#eff4ee);white-space:normal;overflow-wrap:anywhere
+}
+.finder .site-tab::after,.finder .site-chip::after,.finder .site-here::after,.finder .site-card::after{border:0}
+.finder .site-tab{flex:1;min-height:34px;font-size:13px}
+.finder .site-chip{width:auto;max-width:100%}
+.finder .site-on,.finder .site-here,.finder .site-card.finder-selected{background:var(--ui-control,#e0eee6);color:var(--ui-accent,#205842);box-shadow:inset 0 0 0 1px currentColor}
+.finder .site-here{width:100%;margin:4px 0;flex-shrink:0}
+.finder .site-card{width:100%;display:block;text-align:left;padding:10px 12px;margin:6px 0}
+.finder .site-name{font-size:15px;font-weight:650;line-height:21px;flex:1;min-width:0}
+.finder .site-mark{flex-shrink:0;font-weight:650;color:var(--ui-accent,#205842)}
+.finder .site-line{display:block;font-size:13px;line-height:20px}
+.finder .site-list{min-height:64px}

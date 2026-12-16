@@ -1358,16 +1358,21 @@ def inbox(database: DB, owner: Member):
 
 
 @router.get(ROOT + "/messages/{peer}")
-def messages(peer: str, database: DB, owner: Member, before: str = ""):
+def messages(peer: str, database: DB, owner: Member, before: str = "", before_id: str = ""):
     with database.transaction() as db:
         if blocked(db, owner, peer):
             raise missing()
         rows = db.execute(
             "SELECT id,sender,body,created FROM messages WHERE ((sender=? AND recipient=?) OR "
-            "(sender=? AND recipient=?)) AND (?='' OR created<?) ORDER BY created DESC LIMIT 60",
-            (peer, owner, owner, peer, before, before),
+            "(sender=? AND recipient=?)) AND (?='' OR created<? OR (created=? AND id<?)) "
+            "ORDER BY created DESC, id DESC LIMIT 61",
+            (peer, owner, owner, peer, before, before, before, before_id),
         ).fetchall()
-        return {"items": [history_line(db, row, owner) for row in reversed(rows)], "features": CHAT_FEATURES}
+        return {
+            "items": [history_line(db, row, owner) for row in reversed(rows[:60])],
+            "hasMore": len(rows) > 60,
+            "features": CHAT_FEATURES,
+        }
 
 
 @router.get(ROOT + "/chat-media/{message}")

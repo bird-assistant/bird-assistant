@@ -319,7 +319,7 @@ Component({
         if(this.panelGesture().active()||this.panelGesture().consumesTap())return;
         const userMove=['drag','scale','gesture','rotate','skew'].includes(cause||'');
         if(!userMove&&(this.data.searchActive||cause==='update'))return;
-        if(userMove){this.data._focusSeq++;this.closeSearch();}
+        if(userMove){this.data._focusSeq++;this.closeSearch();if(this.data.finderOpen)this.selectComponent?.('#bird-finder')?.explore?.(true);}
         if(cause!=='update'&&(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||userMove)){
           focuses.delete(this);this.setData({focusLabel:''});
           previews.get(this)?.close();this.setData({mapMoving:true,previewCollapsed:true});
@@ -340,6 +340,7 @@ Component({
     finishMotion(){
       if(!this.data._visible)return;
       this.data._touchActive=false;this.data._moving=false;clearTimeout(this.data._gestureTimer);clearTimeout(this.data._motionTimer);this.data._motionTimer=0;
+      if(this.data.finderOpen)this.selectComponent?.('#bird-finder')?.explore?.(false);
       this.setData({mapMoving:false,...(this.data._restoreExpanded?{sheetCollapsed:false,previewCollapsed:false}:{})});
       clearTimeout(this.data._timer);this.data._timer=0;this.data._viewRead++;
       if(this.data.listOpen&&!this.data.recordFocusLocked){this.data._bounds={};this.data._recordRefresh=true;}

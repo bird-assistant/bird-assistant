@@ -44,7 +44,7 @@ function confirmAction(content:string){
 function merged(history:ChatLine[], incoming:ChatLine[]) {
   const byId=new Map<string,ChatLine>();
   for(const line of history.concat(incoming)) byId.set(line.id,line);
-  return Array.from(byId.values()).sort((left,right)=>left.created.localeCompare(right.created))
+  return Array.from(byId.values()).sort((left,right)=>left.created<right.created?-1:left.created>right.created?1:left.id<right.id?-1:left.id>right.id?1:0)
     .map((line,index,all)=>({...line,cardLabel:line.card?forwardLabel(line.card):'',cardIcon:line.card?forwardIcon(line.card):'',reactionRows:reactionRows(line.reactions),timeLabel:beijingDateTime(line.created),clock:messageClock(line.created),day:beijingDateTime(line.created).slice(0,10),showDay:index===0||beijingDateTime(all[index-1].created).slice(0,10)!==beijingDateTime(line.created).slice(0,10),separator:messageSeparator(line.created,all[index-1]?.created),share:line.card?null:readPublicShare(line.body)}));
 }
 
@@ -226,11 +226,11 @@ Page({
       if(screen==='blocked'){const result=await call('/blocks');if(valid())this.setData({blocked:result.items});}
       if(screen==='chat'||screen==='group'){
         const history=this.data.lines;
-        const cursor=older && history.length?'?before='+encoded(history[0].created):'';
+        const cursor=older && history.length?'?before='+encoded(history[0].created)+'&before_id='+encoded(history[0].id):'';
         const path=(screen==='chat'?'/messages/':'/groups/')+peer;
         const result=await call(path+cursor);if(!valid())return;
         const incoming:ChatLine[]=result.items.map((line:ChatLine)=>{const local=this._reactionLocal[line.id];if(local&&local.revision>reactionVersion)return {...line,reactions:local.reactions};if(local)delete this._reactionLocal[line.id];return line;});this.setData({chatFeatures:{replies:result.features?.messageReplies===1,reactions:result.features?.messageReactions===1,thumbnails:result.features?.chatThumbnails===1,typedForwards:result.features?.typedForwardCards===2}});
-        this.setData({lines:merged(history,incoming).map(line=>({...line,avatar:line.sender===this.data.self?this.data.account?.avatar:screen==='chat'?this.data.member?.profile?.avatar:result.members?.find((m:Card)=>m.id===line.sender)?.avatar||'letter'})),earlier:older||!history.length?incoming.length===60:this.data.earlier},()=>{
+        this.setData({...(older?{chatScrollTarget:''}:{}),lines:merged(history,incoming).map(line=>({...line,avatar:line.sender===this.data.self?this.data.account?.avatar:screen==='chat'?this.data.member?.profile?.avatar:result.members?.find((m:Card)=>m.id===line.sender)?.avatar||'letter'})),earlier:older||!history.length?(typeof result.hasMore==='boolean'?result.hasMore:incoming.length===60):this.data.earlier},()=>{
           if(valid()){void this.refreshThumbnails();this.measureMessages();if(older&&history.length)this.setData({chatScrollTarget:'chat-line-'+history[0].id});else if(this._stickToLatest&&incoming.length)this.latestMessages();}
         });
         if(screen==='group'){

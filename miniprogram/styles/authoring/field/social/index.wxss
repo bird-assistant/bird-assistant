@@ -265,3 +265,9 @@ button{min-height:44px!important;min-width:44px!important}
 .social .group-invite-grid>button>text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 @media(prefers-reduced-motion:reduce){.social .direct-filters .direct-indicator,.social-inbox .inbox-tab-indicator{transition:none!important}}
+
+.social-thread .chat-dock .composer-quote{background:var(--ui-soft);border:1px solid var(--ui-line);border-radius:12px;padding:5px 6px 5px 12px;align-items:center;gap:8px;box-sizing:border-box}
+.social-thread .chat-dock .composer-quote>view{min-width:0;flex:1}
+.social-thread .chat-dock .composer-quote>.action-danger{margin:0;width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:transparent;padding:0}
+.social-thread .chat-dock .chat-tools .choices-title>button{border:1px solid var(--ui-line);font-weight:600}
+.social-thread .chat-dock .chat-tools .choices-list button{padding:0 12px;min-height:44px;border-radius:0;line-height:44px}

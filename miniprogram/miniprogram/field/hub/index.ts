@@ -91,7 +91,8 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       this._media=draft?.storedMedia||'';this._path=draft?.path||'';
       const compose=options.id==='compose'?takeCompose():null;
       this._originDraft=compose?.originDraft||'';
-      this.setData({publishAttachments:compose?.attachments||[],manualCamera:cleanPhotoDetails(compose?.attachments?.[0]?.manualCamera||compose?.manualCamera),draft,sourceId:compose?.sourceId||'',title:compose?.title||'',photo:draft?.path||compose?.attachments?.[0]?.path||compose?.photo||'',body:draft?.note||compose?.body||'',sharePhoto:!!(draft?.path||draft?.storedMedia||compose?.photo),speciesTags:compose?.speciesTags||[]});
+      const help=options.id==='identify-help'&&!!draft&&!draft.species;
+      this.setData({identificationHelp:help,post:true,map:false,publishAttachments:compose?.attachments||[],manualCamera:cleanPhotoDetails(compose?.attachments?.[0]?.manualCamera||compose?.manualCamera),draft,sourceId:compose?.sourceId||'',title:compose?.title||'',photo:draft?.path||compose?.attachments?.[0]?.path||compose?.photo||'',body:draft?.note||compose?.body||'',sharePhoto:!!(draft?.path||draft?.storedMedia||compose?.photo),speciesTags:compose?.speciesTags||[]});
     }
     if(screen==='library')this.projectGuide();
     void this.load();
@@ -345,7 +346,15 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     try{const point=this.data.placePoint,result=await api('/api/v1/species/'+id+'/places','GET',{limit:50,offset:append?this.data.places.length:0,sort,...(point?{latitude:point.latitude,longitude:point.longitude}:{})});
       if(generation!==this._generation||sequence!==this._placesSequence||this._closed)return;
       const incoming=result.items.map((row:any)=>{const km=typeof row.km==='number'&&Number.isFinite(row.km)?row.km:displayedDistance(point,row.displayLocation);return {...row,km,placeName:detailedPlace(row).name,placeDetails:detailedPlace(row).details,distanceLabel:typeof km==='number'?'距地图中心约 '+km.toFixed(1)+' 公里':''};});
-      this.setData({places:(append?Array.from(new Map(this.data.places.concat(incoming).map((row:any)=>[row.id,row])).values()):incoming).sort((a:any,b:any)=>sort==='distance'?(a.km??Infinity)-(b.km??Infinity)||(b.latest||'').localeCompare(a.latest||''):(b.latest||'').localeCompare(a.latest||'')||(a.km??Infinity)-(b.km??Infinity)),placeCount:result.placeCount,recordCount:result.recordCount,placeSort:sort,placesError:result.sort!==sort?'服务尚未支持所选排序；当前已载入区域按你的选择整理。':''});
+      const places=(append?Array.from(new Map(this.data.places.concat(incoming).map((row:any)=>[row.id,row])).values()):incoming).sort((a:any,b:any)=>sort==='distance'?(a.km??Infinity)-(b.km??Infinity)||(b.latest||'').localeCompare(a.latest||''):(b.latest||'').localeCompare(a.latest||'')||(a.km??Infinity)-(b.km??Infinity));
+      const totals=new Map<string,number>(),seen=new Map<string,number>();
+      for(const row of places)totals.set(row.placeName,(totals.get(row.placeName)||0)+1);
+      for(const row of places){
+        const count=totals.get(row.placeName)||0,index=(seen.get(row.placeName)||0)+1;
+        seen.set(row.placeName,index);
+        row.areaGroup=count>1?'同名公开区域 '+index+' / '+count:'';
+      }
+      this.setData({places,placeCount:result.placeCount,recordCount:result.recordCount,placeSort:sort,placesError:result.sort!==sort?'服务尚未支持所选排序；当前已载入区域按你的选择整理。':''});
     }catch(error){if(generation===this._generation&&sequence===this._placesSequence)this.setData({placesError:message(error)});}
     finally{if(generation===this._generation&&sequence===this._placesSequence)this.setData({placeLoading:false,pendingPlaceSort:''});}
   },
@@ -453,9 +462,13 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   moreThread(event:Tap){const id=String(event.currentTarget.dataset.id);if(!this.data.replyThreads.some(t=>t.id===id))return;this.setData({expandedThreads:{...this.data.expandedThreads,[id]:(this.data.expandedThreads[id]||0)+REPLY_CHILD_BATCH}});this.setData(this.replyView(this.data.record?.replies||[]));},
   cancelReply(){this.setData({replyTarget:null,replyFocused:false});this.replyEdited();},
   _replyInputFocused:false,
-  replyInputFocus(){this._replyInputFocused=true;this.viewportFocus();},
+  replyInputFocus(event?:WechatMiniprogram.CustomEvent<{height:number}>){
+    if(this._closed)return;
+    this._replyInputFocused=true;this.viewportFocus();
+    if(event?.detail?.height)this.replyKeyboardChanged(event);
+  },
   replyKeyboardChanged(event:WechatMiniprogram.CustomEvent<{height:number}>){const height=Math.max(0,Number(event.detail.height)||0);if(this._closed||height&&!this._replyInputFocused)return;this.setData({replyKeyboard:height});if(height)scrollPage({selector:'.reply-input',offsetTop:-this.data.hubHeaderHeight-12,duration:0});},
-  blurReply(){this._replyInputFocused=false;this.viewportBlur();this.setData({replyFocused:false});},
+  blurReply(){this._replyInputFocused=false;this.viewportBlur();this.setData({replyFocused:false,replyKeyboard:0});},
   async moreReplies(){
     if(this.data.replyRootsRemaining>0){this._replyRootLimit+=REPLY_ROOT_BATCH;this.setData(this.replyView(this.data.record?.replies||[]));return;}
     if(this._replyLoading||!this.data.record?.replyHasMore)return;

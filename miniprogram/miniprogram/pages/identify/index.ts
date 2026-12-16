@@ -556,8 +556,8 @@ return {reference:asset.id,path:asset.path,species:confirmed?.species||null,spec
 analysis:data.analysis?.analysisId||null,target,date:data.observedDate,time:data.observedTime,
 note:data.notes,place:data.placeName,point,device};
 },
-shareObservation(){if(this.data.analyzing||this.data.batching||this.data.busy)return;const draft=this.draftObservation();if(draft){setDraft(draft);hub('publish');}},
-shareSaved(){if(this.data.savedDraft){setDraft(this.data.savedDraft);hub('publish');}},
+shareObservation(){if(this.data.analyzing||this.data.batching||this.data.busy)return;const draft=this.draftObservation();if(draft){setDraft(draft);hub('publish',draft.species?'':'identify-help');}},
+shareSaved(){if(this.data.savedDraft){setDraft(this.data.savedDraft);hub('publish',this.data.savedDraft.species?'':'identify-help');}},
 toggleZoom(){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}this.openZoomPanel(!this.data.zoomOpen);},
 openZoomPanel(open:boolean){
  // In a portrait camera, the ruler and clues share one expansion space.
@@ -629,6 +629,7 @@ const primary=primaryLiveTrack(tracks),nextText=primary?.label||'暂未检出鸟
 const tracksKey=tracks.map(t=>`${t.id}|${t.appearance}|${t.style}|${t.labelStyle}|${t.label}|${t.labelText}|${t.state}|${t.scope}|${t.candidates.map(c=>c.name+c.scoreText).join(',')}`).join(';');
 const patch:Record<string,unknown>={};
 if(nextRecovery!==this.data.recoveryCount)patch.recoveryCount=nextRecovery;
+if(nextRecovery&&this.isExpiryNotice())patch.error='';
 if(tracks.length!==this.data.liveTracks.length||tracksKey!==this._liveTracksKey){this._liveTracksKey=tracksKey;patch.liveTracks=tracks;}
 if(nextText!==this.data.liveText)patch.liveText=nextText;
 if(Object.keys(patch).length)this.setData(patch,!this.data.clueCollapsed&&this.data.expanded?()=>this.measureClues():undefined);
@@ -781,13 +782,15 @@ this._recoveryTimer=setTimeout(()=>{
  this.scheduleRecoveryExpiry();
 },Math.max(1,until-now));
 },
+isExpiryNotice(){return /^(最近的分析帧|所选分析帧)已过期/.test(this.data.error);},
 keepRecovery(){
-const frames=this._recovery?.list()||[];this.setData({recoveryCount:frames.length});
+const frames=this._recovery?.list()||[];this.setData({recoveryCount:frames.length,...(frames.length&&this.isExpiryNotice()?{error:''}:{})});
 if(!frames.length){this.setData({error:'最近的分析帧已过期，请保留当前画面或用快门拍摄。'});return;}
 if(frames.length===1){this.retainFrame(frames[0]);return;}
 showAppActionSheet({title:'最近的分析帧',content:'取景分析副本，非快门原图。仅保留最近20秒内最多2帧；选择一张进入复核。',thumbnails:frames.map(frame=>this.frameThumbnail(frame.image)),itemList:frames.map((frame,index)=>'分析帧 '+(index+1)+' · '+new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString().slice(11,19)),success:reply=>{if(!this._visible||this._unloaded)return;
 const frame=frames[reply.tapIndex],recent=this._recovery?.list()||[];
 this.setData({recoveryCount:recent.length});
+if(!this._visible||this._unloaded)return;
 if(!frame||!recent.includes(frame)){this.setData({error:'所选分析帧已过期，请重新选择。'});return;}
 this.retainFrame(frame);}});
 },

@@ -6,3 +6,10 @@ export function profileInitials(name:string){
   if(/^[\u3400-\u9fff]$/.test(text[0]))return text[0]+(text[1]&&/^[\u3400-\u9fff]$/.test(text[1])?text[1]:'');
   return text[0];
 }
+
+/** Keep missing avatar values out of the image loader. */
+export function profileAvatar(avatar:unknown,name:unknown){
+  const key=typeof avatar==='string'?avatar.trim():'';
+  const letters=!key||key==='letter'||key==='/assets/avatars/letter.png';
+  return {initials:profileInitials(typeof name==='string'?name:''),letters,path:letters?'':key.includes('/')?key:'/assets/avatars/'+key+'.png'};
+}

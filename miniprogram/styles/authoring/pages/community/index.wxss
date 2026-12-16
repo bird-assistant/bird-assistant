@@ -66,3 +66,11 @@
 @media(prefers-reduced-motion:reduce){.field-feed .forum-tab-indicator{transition:none!important}}
 
 .flight-bird{width:18px;height:18px;object-fit:contain;top:3px}.flight-bird::before,.flight-bird::after{display:none}.flight-bird.bird-two{top:0}.flight-bird.bird-three{top:6px}
+
+/* Keep the action outside the text scrollport so focusing the title never hides it. */
+.draft-compose-status.compose-pinned{position:relative;top:auto;min-height:0;flex:none;padding:6px 16px}
+.compose-pinned .compose-top-next{flex-shrink:0;min-height:40px}
+.compose-pinned .compose-save-status{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compose-pinned .composer-alert{line-height:15px}
+
+.draft-compose-status.compose-pinned .compose-top-next{background:var(--ui-accent,#285c4a);color:var(--ui-accent-ink,#fff)}

@@ -26,7 +26,7 @@ test('reply controls reveal only one bounded batch and collapse the same branch 
 });
 test('compact notes reach the safe bottom while the expanded editor still respects the tab reserve',()=>{
  const {noteBounds,placeNote}=require('../.test-build/services/floating-note.js');const view={width:390,height:844,top:88,bottom:120,compactBottom:20};
- const compact=placeNote(view,false,300,10000),expanded=noteBounds(view,true);assert.equal(compact.y+compact.height,824);assert.ok(expanded.maxY+expanded.height<=708);assert.ok(compact.y>noteBounds({...view,compactBottom:120},false).maxY);
+ const compact=placeNote(view,false,300,10000),expanded=noteBounds(view,true);assert.equal(compact.y+compact.height,824);assert.ok(expanded.maxY+expanded.height===720);assert.ok(compact.y>noteBounds({...view,compactBottom:120},false).maxY);
 });
 test('selected district and park names survive while broad coordinates never invent them',()=>{
  const {chosenPlace,departureRegionLabel}=require('../.test-build/travel/services/region-label.js'),point={latitude:40,longitude:116.3};

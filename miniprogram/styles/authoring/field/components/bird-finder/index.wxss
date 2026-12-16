@@ -145,3 +145,6 @@
 .finder .site-mark{flex-shrink:0;font-weight:650;color:var(--ui-accent,#205842)}
 .finder .site-line{display:block;font-size:13px;line-height:20px}
 .finder .site-list{min-height:64px}
+
+.finder .finder-area-label>.text-button{flex:none;min-width:44px;margin:0;padding:0 7px;background:transparent;color:var(--ui-accent,#285c4a);font-size:12px;line-height:44px;border:0;border-radius:9px}
+.finder .finder-area-label>.text-button::after{border:0}

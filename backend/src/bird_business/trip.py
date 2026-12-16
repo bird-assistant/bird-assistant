@@ -290,13 +290,16 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
         if cached is not None:
             metrics.trip_runs.labels("cached").inc()
             return cached
-        deadline = monotonic() + 48
+        started_at = monotonic()
+        deadline = started_at + 48
         request_id = getattr(request.state, "request_id", None)
         with trip_stage(request_id, "collect"):
             context, evidence = collect(database, body, history, current, start)
+        collected_at = monotonic()
         engine, model = "public-records", "公开地图鸟讯检索"
         trace = {"version": VERSION, "calls": 0, "tools": 0, "tokens": 0, "lookupTimedOut": False}
         if context["focus"] and not evidence.sites:
+            trace["recordsReason"] = "NO_TARGET_SITES"
             answer = records_answer(context, evidence)
         else:
             try:
@@ -312,7 +315,11 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
                 if evidence.addresses_targets(answer):
                     engine, model = "dashscope", settings.trip_model
                 else:
+                    trace["recordsReason"] = "TARGET_MISMATCH"
                     answer = records_answer(context, evidence)
+        # Return durations only. A replay keeps the original processing times.
+        trace["collectionMs"] = max(0, round((collected_at - started_at) * 1000))
+        trace["planningMs"] = max(0, round((monotonic() - collected_at) * 1000))
         response = {
             **evidence.render(answer),
             "turn": turn,

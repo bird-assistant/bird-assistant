@@ -10,6 +10,10 @@ export function sheetBodyHeight(content:number,header:number,viewport:number,top
 }
 /** Keep the assistant usable above a keyboard in short windows, retaining status-bar clearance. */
 export function assistantSheetHeight(content:number,header:number,viewport:number,top=0,keyboard=false){return sheetBodyHeight(content,header,viewport,top,keyboard?Math.min(.96,Math.max(.78,(header+52)/Math.max(1,viewport))):.52,keyboard?8:56);}
+/** Reserve one scrollport for all group tabs. Short lists must not move the tab row. */
+export function groupSheetHeight(header:number,viewport:number,top=0){
+  return sheetBodyHeight(440,header,viewport,top,viewport<420?.78:.62,12);
+}
 export function fitAdaptiveSheets(page:object){schedules.get(page)?.();}
 export function stopAdaptiveSheets(page:object){cleanups.get(page)?.();cleanups.delete(page);schedules.delete(page);}
 export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>true,stableInputs:readonly string[]=[]){
@@ -35,7 +39,8 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
           const visibleHeight=viewport.keyboardChanged(keyboard,window);
-          const height=id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journal2'&&page.data.cropOpen?.82:visibleHeight<420?.62:.52,12);
+          const height=id==='socialSettings'&&page.data.group?groupSheetHeight(header,visibleHeight,window.statusBarHeight||0):
+            id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journal2'&&page.data.cropOpen?.82:visibleHeight<420?.62:.52,12);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }
         const finish=()=>{if(again){again=false;schedule();}};

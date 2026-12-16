@@ -38,13 +38,33 @@ function reactions(page:object){let active=reactionSets.get(page);if(!active){ac
 Page({
   ...keyboardLayoutMethods,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{...themeData(),composeKeyboard:0,composeScrollTarget:'',composeHint:'',postClipsEnabled:false,messageAttention:false,forumSplit:false,forumHeaderHeight:68,sheetDragStyle:'',draftIndex:0,draftDeckHeight:420,draftCompact:false,draftTiny:false,feedTab:'all',feedTabIndex:0,feedIndicatorStyle:elasticTabStyle(0,0,3,true),composeMediaIndex:0,composeMediaHeight:240,feedScrollTop:0,feedTabs:[{id:'all',name:'最新讨论'},{id:'mine',name:'我的发布'},{id:'bookmarks',name:'我的收藏'}],sheetHeights:{} as Record<string,number>,draftId:'',draftStatus:'',draftRows:[] as Array<{id:string;title:string;excerpt:string;date:string;created:string;modified:string;count:number;missing:number;cover:string}>,draftCount:0,latestDraftId:'',latestDraftTitle:'',writingPhotoIds:[] as string[],writingPhotos:[] as Array<{id:string;path:string;label:string;selected:boolean}>,writingPhotoCount:0,writingHistoryOpen:false,writingHistory:[] as ReturnType<typeof readWritingHistory>,writingHistoryNotice:'',writingVoice:false,writingSpeechApplied:'',activeMetadata:null as LocalPhotoMetadata|null,attachments:[] as PostImage[],activeAttachment:'',activeKind:'photo',journalPicker:false,journalChoices:[] as Array<{id:string;title:string;cover:string;selected:boolean}>,journalChosen:0,mediaLimit:POST_IMAGE_LIMIT,journalLimit:POST_JOURNAL_LIMIT,picking:false,feedHeight:600,refreshing:false,pullReady:false,pullProgress:0,manualCamera:{} as PhotoDetails,feedTotal:0,writingBusy:false,writingSuggestion:null as JournalAiSuggestion|null,remotePosts:[] as any[],feedLoading:false,more:false,view:'feed',title:'',body:'',image:'',error:'',busy:false,writingOpen:false,writingPurposeOpen:false,writingPurposes:POST_WRITING_PURPOSES,writingPurpose:1,writingInstructions:'',writingIncludeImage:false,writingSummary:'',writingError:''},
+  data:{...themeData(),composeKeyboard:0,composeBarHeight:64,composeFieldHeight:180,composeScrollTarget:'',composeHint:'',postClipsEnabled:false,messageAttention:false,forumSplit:false,forumHeaderHeight:68,sheetDragStyle:'',draftIndex:0,draftDeckHeight:420,draftCompact:false,draftTiny:false,feedTab:'all',feedTabIndex:0,feedIndicatorStyle:elasticTabStyle(0,0,3,true),composeMediaIndex:0,composeMediaHeight:240,feedScrollTop:0,feedTabs:[{id:'all',name:'最新讨论'},{id:'mine',name:'我的发布'},{id:'bookmarks',name:'我的收藏'}],sheetHeights:{} as Record<string,number>,draftId:'',draftStatus:'',draftRows:[] as Array<{id:string;title:string;excerpt:string;date:string;created:string;modified:string;count:number;missing:number;cover:string}>,draftCount:0,latestDraftId:'',latestDraftTitle:'',writingPhotoIds:[] as string[],writingPhotos:[] as Array<{id:string;path:string;label:string;selected:boolean}>,writingPhotoCount:0,writingHistoryOpen:false,writingHistory:[] as ReturnType<typeof readWritingHistory>,writingHistoryNotice:'',writingVoice:false,writingSpeechApplied:'',activeMetadata:null as LocalPhotoMetadata|null,attachments:[] as PostImage[],activeAttachment:'',activeKind:'photo',journalPicker:false,journalChoices:[] as Array<{id:string;title:string;cover:string;selected:boolean}>,journalChosen:0,mediaLimit:POST_IMAGE_LIMIT,journalLimit:POST_JOURNAL_LIMIT,picking:false,feedHeight:600,refreshing:false,pullReady:false,pullProgress:0,manualCamera:{} as PhotoDetails,feedTotal:0,writingBusy:false,writingSuggestion:null as JournalAiSuggestion|null,remotePosts:[] as any[],feedReady:false,feedLoading:false,more:false,view:'feed',title:'',body:'',image:'',error:'',busy:false,writingOpen:false,writingPurposeOpen:false,writingPurposes:POST_WRITING_PURPOSES,writingPurpose:1,writingInstructions:'',writingIncludeImage:false,writingSummary:'',writingError:''},
 
   _draftUpgrade:false,_draftUpgradeTried:null as unknown as Set<string>,
   _composeGeneration:0,_composeFocused:false,
-  composeFocus(event:WechatMiniprogram.TouchEvent){if(this.data.view!=='compose')return;this._composeFocused=true;this.viewportFocus();this.setData({composeScrollTarget:'compose-input-'+String(event.currentTarget.dataset.key)});},
-  composeBlur(){this._composeFocused=false;this.viewportBlur();},
-  composeKeyboardChanged(event:WechatMiniprogram.CustomEvent<{height:number}>){const height=Math.max(0,Number(event.detail.height)||0);if(!this._visible||this.data.view!=='compose'||height&&!this._composeFocused)return;this.setData({composeKeyboard:height});this.resizeFeed();},
+  composeFocus(event:WechatMiniprogram.TouchEvent){
+    if(!this._visible||this.data.view!=='compose')return;
+    this._composeFocused=true;this.viewportFocus();
+    const key=String(event.currentTarget.dataset.key),target='compose-input-'+key;
+    const height=Number((event as any).detail?.height);
+    this.setData({composeScrollTarget:target});
+    if(Number.isFinite(height)&&height>0)this.composeKeyboardChanged({detail:{height}} as WechatMiniprogram.CustomEvent<{height:number}>);
+  },
+  composeBlur(event?:WechatMiniprogram.TouchEvent){
+    const key=event?.currentTarget?.dataset?.key;
+    if(key&&this.data.composeScrollTarget!=='compose-input-'+key)return;
+    this._composeFocused=false;this.viewportBlur();
+    this.setData({composeKeyboard:0,composeScrollTarget:''});
+    if(this._visible&&this.data.view==='compose')this.resizeFeed();
+  },
+  composeKeyboardChanged(event:WechatMiniprogram.CustomEvent<{height:number}>){
+    const height=Number(event.detail.height),key=event.currentTarget?.dataset?.key;
+    if(!this._visible||this.data.view!=='compose'||height&&!this._composeFocused||!Number.isFinite(height)||height<0)return;
+    const target=this.data.composeScrollTarget;
+    if(key&&target&&target!=='compose-input-'+key||height===this.data.composeKeyboard)return;
+    this.setData({composeKeyboard:height,composeScrollTarget:''});this.resizeFeed();
+    if(target&&this._composeFocused)this.setData({composeScrollTarget:target});
+  },
   _restoringDraft:false,_draftCreatedAt:'',_draftDirty:false,_draftRevision:0,_draftTimer:0 as unknown as ReturnType<typeof setTimeout>,_draftSave:null as Promise<boolean>|null,
   _failedThumbnails:null as Set<string>|null,
   _journalDocuments:[] as JournalDocument[],
@@ -54,7 +74,7 @@ Page({
   _refreshSeq:0,_feedSeq:0,_feedSession:-1,_visible:true,
   onLoad(){bindTheme(this,true);attentionSubscriptions.set(this,watchAttention(value=>{const messageAttention=value.messages||value.requests||value.activity;if(this.data.messageAttention!==messageAttention)this.setData({messageAttention});}));resetSheetDrag(this);feedCaches.set(this,new Map());installAdaptiveSheets(this,()=>this.data.writingOpen||this.data.writingHistoryOpen||this.data.journalPicker,['writingInstructions']);this._failedThumbnails=new Set();reactionSets.set(this,new Set());this.resizeFeed();this.refreshDrafts();},
   _composeSizes:{} as Record<string,{path:string;width:number;height:number}>,_composeMeasureGeneration:0,
-  resizeFeed(){const box=layout(this.data.view!=='feed'),height=this.data.view==='compose'?keyboardBodyHeight(this,this.data.composeKeyboard):box.height;this.setData({forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.min(516,Math.max(66,height-(height<340?80:138))),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
+  resizeFeed(){const box=layout(this.data.view!=='feed'),viewport=this.data.view==='compose'?keyboardBodyHeight(this,this.data.composeKeyboard):box.height,composeBarHeight=viewport<250?54:64,height=this.data.view==='compose'?Math.max(0,viewport-composeBarHeight):viewport;this.setData({composeBarHeight,composeFieldHeight:Math.max(40,Math.min(420,height-38)),forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.min(516,Math.max(66,height-(height<340?80:138))),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){const manualCamera=cleanPhotoDetails(event.detail);this.setData({manualCamera,attachments:this.data.attachments.map(item=>item.id===this.data.activeAttachment?{...item,manualCamera}:item)});this.draftChanged();},
   pulling(event:WechatMiniprogram.CustomEvent<{dy:number}>){const dy=Number(event.detail.dy)||0;this.setData({pullReady:dy>=64,pullProgress:Math.min(1,dy/64)});},
   pullReset(){this.setData({pullReady:false,pullProgress:0});},
@@ -64,12 +84,12 @@ Page({
   onShow(){bindTheme(this,true);void refreshAttention();this._visible=true;
     if(this._feedSession!==sessionRevision()){
       this._feedSession=sessionRevision();feedCache(this).clear();this._failedThumbnails?.clear();
-      if(this.data.remotePosts.length)this.setData({remotePosts:[],feedTotal:0,more:false,feedScrollTop:0});
+      this.setData({feedReady:false,remotePosts:[],feedTotal:0,more:false,feedScrollTop:0});
     }
     const submitted=takeForumSubmission();
     if(submitted&&this.data.view==='compose'&&this.data.draftId===submitted){
       clearTimeout(this._draftTimer);this._composeGeneration++;this._draftDirty=false;this._composeSizes={};
-      this.setData({view:'feed',composeHint:'',error:'',feedScrollTop:0,feedLoading:false,picking:false,busy:false});
+      this.setData({view:'feed',composeHint:'',error:'',feedReady:false,feedScrollTop:0,feedLoading:false,picking:false,busy:false});
     }
     const target=takeForumTab(),queuedDraft=takePostDraft();if(target){this.setData({view:'feed'});this.switchFeed({currentTarget:{dataset:{tab:target}}} as unknown as WechatMiniprogram.TouchEvent);}else if(queuedDraft)this.loadDraft(queuedDraft);this.refreshDrafts();this.resizeFeed();selectTab(this,3);if(this.data.view==='feed')void this.loadFeed();},
   async onPullDownRefresh(){try{if(this.data.view==='feed')await this.loadFeed(false,true);}finally{wx.stopPullDownRefresh?.();}},
@@ -78,7 +98,7 @@ Page({
   onReachBottom(){if(this.data.view==='feed'&&this.data.more)void this.loadFeed(true);},
   async loadFeed(append=false,force=false){
     if(this.data.feedLoading&&!force)return;
-    if(force)this._failedThumbnails?.clear();const token=++this._feedSeq,previous=append?this.data.remotePosts:[];this.setData({feedLoading:true,error:''});
+    if(force)this._failedThumbnails?.clear();const token=++this._feedSeq,previous=append?this.data.remotePosts:[];this.setData({feedLoading:true,feedReady:append&&this.data.feedReady,error:''});
     const source=this.data.feedTab,stamp=forumReadStamp(),session=sessionRevision();try{const result=await api(community+(source==='mine'?'/mine':source==='bookmarks'?'/bookmarks':'/posts'),'GET',{limit:30,offset:previous.length,...(source==='all'?{}:{channel:'post'})});
       if(token!==this._feedSeq||!this._visible||session!==sessionRevision())return;
       const visible=(post:any)=>{
@@ -94,7 +114,7 @@ Page({
       };
       const raw=result.items.filter((row:any)=>source==='all'||row.channel==='post').map((row:any)=>source==='bookmarks'&&!Array.isArray(row.reactions)?{...row,bookmarked:true}:row);
       const unique=new Map(previous.map((row:any)=>[row.id,row]));for(const row of raw)unique.set(row.id,visible(row));
-      this.setData({postClipsEnabled:result.features?.postClips===true,remotePosts:Array.from(unique.values()),feedTotal:result.total??unique.size,more:result.hasMore??(source==='all'&&result.items.length===30)});
+      this.setData({feedReady:true,postClipsEnabled:result.features?.postClips===true,remotePosts:Array.from(unique.values()),feedTotal:result.total??unique.size,more:result.hasMore??(source==='all'&&result.items.length===30)});
       if(source==='all'&&!append&&session===sessionRevision())void acknowledgePosts(result.items).catch(()=>{});
       // Old hosted mine/bookmark endpoints omit interactions. Hydrate with bounded concurrency.
       const pending=source==='all'?[]:raw.filter((row:any)=>(source!=='mine'||!row.status||row.status==='approved')&&needsForumDetails(row));
@@ -129,7 +149,7 @@ Page({
   switchFeed(event:WechatMiniprogram.TouchEvent){const tab=String(event.currentTarget.dataset.tab),index=this.data.feedTabs.findIndex(item=>item.id===tab);if(index<0||tab===this.data.feedTab)return;
     this.setData({feedIndicatorStyle:elasticDestination(this,'feedIndicatorStyle',this.data.feedTabIndex,index,3)});
     feedCache(this).set(this.data.feedTab,{posts:this.data.remotePosts,more:this.data.more,total:this.data.feedTotal,top:this.data.feedScrollTop});const cached=feedCache(this).get(tab);this._feedSeq++;
-    this.setData({feedTab:tab,feedTabIndex:index,remotePosts:cached?.posts.map(row=>({...row,...forumPost(knownForumPost(row)),reactionMotion:''}))||[],feedTotal:cached?.total||0,more:cached?.more||false,feedScrollTop:cached?.top||0,feedLoading:false,error:''});void this.loadFeed(false,true);
+    this.setData({feedReady:false,feedTab:tab,feedTabIndex:index,remotePosts:cached?.posts.map(row=>({...row,...forumPost(knownForumPost(row)),reactionMotion:''}))||[],feedTotal:cached?.total||0,more:cached?.more||false,feedScrollTop:cached?.top||0,feedLoading:false,error:''});void this.loadFeed(false,true);
   },
   openPostPoll(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id);navigate({url:'/field/hub/index?screen=record&poll=1&id='+encodeURIComponent(id)});},
   refreshFeed(){void this.loadFeed(false,true);},nextPage(){void this.loadFeed(true);},

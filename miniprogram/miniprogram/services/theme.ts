@@ -32,7 +32,7 @@ export function refreshTheme(){
   if(typeof wx==='undefined')return;
   load();const next=systemTheme();if(system!==next){system=next;if(choice==='system')publish();}
   if(!listening&&typeof wx.onThemeChange==='function'){
-    try{wx.onThemeChange(event=>{system=event.theme;if(choice==='system')publish();});listening=true;}catch{}
+    try{wx.onThemeChange(event=>{if(system===event.theme)return;system=event.theme;if(choice==='system')publish();});listening=true;}catch{}
   }
 }
 /** Pages and isolated components subscribe once and release themselves on unload/detach. */
@@ -41,5 +41,11 @@ export function unbindTheme(host:Host){hosts.delete(host);}
 export function setThemeChoice(value:ThemeChoice){
   if(!['system','light','dark'].includes(value))return;
   // A failed save must leave the old preference and rendered appearance intact.
-  wx.setStorageSync(key,value);choice=value;system=systemTheme();publish();
+  load();
+  const before=choice==='system'?system:choice,previous=choice;
+  if(previous!==value)wx.setStorageSync(key,value);
+  choice=value;system=systemTheme();
+  if(before!==(choice==='system'?system:choice)){publish();return;}
+  // Changing the preference alone should not repaint every avatar and native surface.
+  if(previous!==choice)hosts.forEach((page,host)=>{if(page)host.setData({themeChoice:choice});});
 }

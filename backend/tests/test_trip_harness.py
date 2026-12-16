@@ -148,6 +148,8 @@ def test_final_timeout_returns_verified_search_and_logs_round(advisor, monkeypat
     plan = response.json()
     assert plan["engine"] == "public-records" and "规划超时" in plan["brief"]["headline"]
     assert plan["trace"]["fallbackReason"] == "TRIP_TIMEOUT"
+    for stage in ("collectionMs", "planningMs"):
+        assert isinstance(plan["trace"][stage], int) and plan["trace"][stage] >= 0
     assert plan["trace"]["calls"] == 2 and plan["trace"]["tokens"] == 13
     assert plan["sources"][0]["id"] == "F0" and "红翅旋壁雀" not in response.text
     if records:
@@ -326,6 +328,7 @@ def test_selected_grosbeak_without_public_records_does_not_substitute_other_bird
     assert "红翅旋壁雀" not in reply.text
     assert not result["stops"] and not result["parks"] and not result["referenceMap"]
     assert result["trace"]["calls"] == 0 and result["sources"][0]["id"] == "F0"
+    assert result["trace"]["recordsReason"] == "NO_TARGET_SITES"
     assert client.post(ROUTE, headers=owner, json=query).json() == result
 
 
@@ -363,6 +366,7 @@ def test_multiple_targets_only_use_selected_records_and_guard_visible_headline(
     result = response.json()
     assert result["focus"] == "黑尾蜡嘴雀、黑天鹅"
     assert result["engine"] == ("public-records" if off_topic else "dashscope")
+    assert result["trace"].get("recordsReason") == ("TARGET_MISMATCH" if off_topic else None)
     assert "黑尾蜡嘴雀" in result["brief"]["headline"] and "红翅旋壁雀" not in response.text
     assert result["stops"][0]["birds"][0]["id"] == GROSBEAK
     assert [row["hasRecords"] for row in result["targetCoverage"]] == [True, False]

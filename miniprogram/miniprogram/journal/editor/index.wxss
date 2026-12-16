@@ -116,3 +116,5 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor.ui-dark .photo-value-options>button,.journal-editor.ui-dark .ink-tool-row>button,.flow-setup.ui-dark .studio-styles>.studio-style,.flow-setup.ui-dark .studio-ratios>button{background:var(--ui-control);border:1px solid var(--ui-control-border);color:var(--ui-ink)}
 .journal-editor.ui-dark .photo-value-options>button{min-height:44px}
 .journal-editor .editor-controls .ink-tools slider{margin:10px 8px 14px}
+
+.journal-editor .ink-tool-row>button{min-width:0;min-height:44px;line-height:20px;padding:8px 2px;font-size:13px}

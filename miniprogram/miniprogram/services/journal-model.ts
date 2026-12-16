@@ -12,7 +12,7 @@ import {JournalBackground,validJournalBackground} from './journal-background';
 import {JournalPage,JOURNAL_READ_PAGE_LIMIT,journalPages,journalPageDocument,syncJournalPages} from './journal-book';
 export interface JournalElement { media?:JournalClip;id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;photoDimensionsKnown?:boolean;photoMetadata?:JournalPhotoMetadata;borderWidth?:number;borderColor?:string;cornerRadius?:number;photoShadow?:'none'|'soft'|'lift';textAlign?:'left'|'center'|'right';bold?:boolean;italic?:boolean;underline?:boolean;titleStyle?:JournalTextStyle;bodyStyle?:JournalTextStyle;textStyleLinked?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
 export interface JournalDocument { playback?:JournalPlayback;version:1|2;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];strokes?:JournalStroke[];backgroundImage?:JournalBackground;createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory;pages?:JournalPage[];activePageId?:string;coverPageId?:string; }
-export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
+export interface JournalAsset {unavailable?:boolean;id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
 export interface Snapshot { document:JournalDocument;selected:string; }
 export interface JournalEditHistory {version:1;past:Snapshot[];future:Snapshot[];selected:string;}
 export const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value)) as T;
@@ -94,6 +94,19 @@ export function reflowJournalPhotos(d:JournalDocument) {
   if(d.variant===1 && n>0 && n<=6 && !before.length && !after.length && (d.style==='magazine'||d.style==='minimal')){
     const story=d.style==='magazine',portrait=d.height>d.width,landscape=d.height<d.width;
     const margin=story?56:100,space=d.width-2*margin,gap=story?24:36;
+    // Two tall or mixed photos need a shared row on a short page. A full-width
+    // cover strip here could crop away both the head and feet of a portrait.
+    if(story&&n===2&&photos.every(p=>p.photoDimensionsKnown)&&(!portrait||photos.some(p=>p.iw<p.ih))){
+      const a=photos[0],b=photos[1],r1=a.iw/a.ih,r2=b.iw/b.ih;
+      const room=bottom-top-Math.max(64,...photos.map(p=>captionHeight(p,space*.3)));
+      const h=Math.min(room,(space-gap)/(r1+r2));
+      if(h>=90&&Math.min(r1,r2)*h>=100){
+        const x=(d.width-gap-h*(r1+r2))/2,y=top+(room-h)*.25;
+        Object.assign(a,{x,y,w:h*r1,h,rotation:0});
+        Object.assign(b,{x:x+h*r1+gap,y,w:h*r2,h,rotation:0});
+        return finishPhotoLayout(d);
+      }
+    }
     // A picture-led opening with a second strip, or a centered set of equal specimens.
     const perRow=n===1?1:story?n-1:(n<=2?2:landscape||n>=5?3:2);
     const rows=n===1?1:story?2:Math.ceil(n/perRow);
@@ -111,8 +124,13 @@ export function reflowJournalPhotos(d:JournalDocument) {
         const x0=(d.width-count*slot-(count-1)*gap)/2;
         for(let col=0;col<count;col++){
           const p=photos[start+col];
-          const w=story?slot:Math.min(slot,n===1?510:slot);
-          const h=story?Math.min(rowH,slot*(row===0?(portrait?.78:.59):.81)):Math.min(rowH*(rows===1?.84:.91),w*(portrait?1.25:.94));
+          let w=story?slot:Math.min(slot,n===1?510:slot);
+          let h=story?Math.min(rowH,slot*(row===0?(portrait?.78:.59):.81)):Math.min(rowH*(rows===1?.84:.91),w*(portrait?1.25:.94));
+          if(p.photoDimensionsKnown&&p.iw>0&&p.ih>0){
+            const aspect=p.iw/p.ih;
+            // Minimize cropping in the starter layout while keeping room for a caption.
+            w=Math.min(w,Math.max(80,h*aspect));h=Math.min(h,Math.max(65,w/aspect));
+          }
           const x=x0+col*(slot+gap)+(slot-w)/2;
           Object.assign(p,{x,y:y+(rowH-h)*(story?.08:.45),w,h,rotation:0,lockedRatio:w/h});
         }

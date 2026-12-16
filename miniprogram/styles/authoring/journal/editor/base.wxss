@@ -93,3 +93,6 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 }
 
 @media(prefers-reduced-motion:reduce){.inspector-tab-marker,.layout-options>.layout-indicator{transition:none!important}}
+
+.asset-grid .asset-retry{display:flex;align-items:center;justify-content:center;padding:8px;color:var(--ui-danger);font-size:12px;background:var(--ui-soft);border-radius:12px}
+.asset-grid .asset>image{background:var(--ui-soft);border-radius:10px}

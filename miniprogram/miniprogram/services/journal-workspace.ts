@@ -48,10 +48,10 @@ export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
   const total=Math.max(0,Math.floor(count)),current=Math.max(0,Math.min(total-1,index));
   const position=Math.max(0,Math.min(total-1,current-Math.max(-1,Math.min(1,offset/Math.max(1,pitch)))));
   const windowStart=Math.max(0,Math.min(Math.max(0,total-3),position-1));
-  const slots=total>=3?Array.from({length:5},(_,i)=>Math.floor(windowStart)-1+i):total===2?[-2,0,-1,1,3]:[-1,0,1,2,3];
+  const slots=total>=3?Array.from({length:5},(_,i)=>Math.floor(windowStart)-1+i):Array.from({length:total},(_,i)=>i);
   return slots.map(item=>{
     const available=item>=0&&item<total;
-    const distance=total>=3?item-windowStart-1:total===2?item===-1?0:item< -1?-2:item>1?2:item*2-1:item;
+    const distance=total>=3?item-windowStart-1:item-(total-1)/2;
     const amount=Math.abs(distance),focus=available?Math.max(0,1-Math.abs(item-position)):0;
     const scale=amount<=1?1+focus*.5:Math.max(.2,1-(amount-1)*.8);
     const opacity=total>=3?Math.max(0,Math.min(1,2-amount)):amount<=1?1:0;

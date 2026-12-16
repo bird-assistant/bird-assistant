@@ -87,7 +87,7 @@ Component({
     toolbarDragStart(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const touch=event.touches[0];if(touch)previewTouches.set(this,{x:touch.clientX,y:touch.clientY,dy:0});},
     toolbarDragEnd(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const start=previewTouches.get(this),touch=event.changedTouches[0];previewTouches.delete(this);if(start&&touch&&Math.abs(touch.clientX-start.x)<36&&Math.abs(touch.clientY-start.y)>28){this.closeSearch();this.setData({filtersExpanded:touch.clientY>start.y,toolbarHeight:mapToolbarHeight(this.data.tiny,true,touch.clientY>start.y)});this.centerMap?.();}},
     previewDragCancel(){this.panelGesture().cancel();this.setData({previewDragStyle:'',sheetDragStyle:''});},
-    async locatePreview(){const row=this.data.mapPreview;if(!row?.displayLocation)return;const token=++this.data._focusSeq,viewSequence=this.data._seq;this.setData({focusedRecordId:row.id,locatePulse:this.data.locatePulse+1});let scale=readMapView()?.scale??this.data.scale;try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时','map-locate-scale');if(Number.isFinite(actual))scale=actual;}catch{}if(!this.data._visible||token!==this.data._focusSeq||viewSequence!==this.data._seq||this.data._moving)return;this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});},
+    async locatePreview(){const row=this.data.mapPreview;if(!row?.displayLocation)return;const token=++this.data._focusSeq,viewSequence=this.data._seq;this.setData({focusedRecordId:row.id,locatePulse:this.data.locatePulse+1});let scale=hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale;try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时','map-locate-scale');if(Number.isFinite(actual)&&actual>=3&&actual<=20)scale=actual;}catch{}if(!this.data._visible||token!==this.data._focusSeq||viewSequence!==this.data._seq||this.data._moving)return;this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});},
     openPreview(){if(this.data.mapPreview?.id){this.panelGesture().cancel();this.openDetail('record',this.data.mapPreview.id);}else if(this.data.previewState==='error')this.refreshPreview(true);else this.list();},
     searchFocus(){this.setData({searchActive:true,...(this.data.compact?{filtersExpanded:false,toolbarHeight:mapToolbarHeight(this.data.tiny,true)}:{})});},
     recordDragStart(event:WechatMiniprogram.TouchEvent){this.panelGesture().begin(event);},
@@ -141,20 +141,25 @@ Component({
     focusMap(point:Focus){
       if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)return;
       this.centerMap?.();hints.delete(this);this.data._viewRead++;this.data._seq++;this.data._viewKey='';
-      focuses.set(this,{...point,until:Date.now()+5000});
+      const focus={...point,until:Date.now()+5000};
+      focuses.set(this,focus);
+      this.data._zoom=point.scale;
       this.startMapRipple(point);
       saveMapView({latitude:point.latitude,longitude:point.longitude,scale:point.scale});
       this.setData({latitude:point.latitude,longitude:point.longitude,scale:point.scale,focusLabel:point.label},()=>{
-        const move=()=>{if(!this.data._visible)return;const map=wx.createMapContext('field-map',this);nativeEffect(fail=>map.moveToLocation?.({latitude:point.latitude,longitude:point.longitude,fail,complete:()=>this.queueLoad(0)}),'map-move');this.watchViewport();this.queueLoad(0);};
+        const move=()=>{if(!this.data._visible||focuses.get(this)!==focus)return;
+        // Row/preview locations already set the map's center and scale together.
+        // A second native camera move can reset the zoom and race the data binding.
+        const map=wx.createMapContext('field-map',this);if(!point.id)nativeEffect(fail=>map.moveToLocation?.({latitude:point.latitude,longitude:point.longitude,fail,complete:()=>this.queueLoad(0)}),'map-move');this.watchViewport();this.queueLoad(0);};
         if(wx.nextTick)wx.nextTick(move);else move();
       });
     },
     async focusRecord(event:WechatMiniprogram.TouchEvent){
       const row=this.data.selected.find(item=>item.id===event.currentTarget.dataset.id);if(!row?.displayLocation)return;
       const token=++this.data._focusSeq;this.setData({focusedRecordId:row.id,locatePulse:this.data.locatePulse+1,recordFocusLocked:true,recordAnchor:''});
-      let scale=readMapView()?.scale??this.data.scale;
-      try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时','map-locate-scale');if(Number.isFinite(actual))scale=actual;}catch{/* Preserve the last observed scale if native callbacks are unavailable. */}
-      if(!this.data._visible||token!==this.data._focusSeq)return;
+      let scale=hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale;
+      try{const actual=await nativeDeadline<number>((resolve,reject)=>wx.createMapContext('field-map',this).getScale({success:value=>resolve(value.scale),fail:reject}),1200,'地图倍率读取超时','map-locate-scale');if(Number.isFinite(actual)&&actual>=3&&actual<=20)scale=actual;}catch{/* Preserve the last observed scale if native callbacks are unavailable. */}
+      if(!this.data._visible||token!==this.data._focusSeq||this.data._moving||!this.data.selected.some(r=>r.id===row.id))return;
       this.focusMap({...row.displayLocation,scale,label:(row.placeName||row.speciesName)+' · '+(row.visibility==='private'?'我的拍摄点':row.precisionLabel||'公开区域，非精确拍摄点'),id:row.id,until:0});
       const anchor=()=>{if(this.data._visible&&token===this.data._focusSeq)this.setData({recordAnchor:'map-record-'+this.data.selected.findIndex(item=>item.id===row.id)});};if(wx.nextTick)wx.nextTick(anchor);else anchor();
     },
@@ -173,7 +178,7 @@ Component({
     releaseRecordFocus(){this.stopMapRipple();this.data._focusSeq++;this.setData({focusedRecordId:'',recordFocusLocked:false,recordAnchor:''});},
     query(){let query=searches.get(this);if(!query){query=speciesSearch(state=>{if(this.data._visible)this.setData({...state,searchHeight:speciesResultsHeight(state.matches.length,state.searchMore,speciesResultsSpace(this.data.mapHeight,this.data.toolbarHeight,this.data.tiny))});});searches.set(this,query);}return query;},
     moreSpecies(){void this.query().more();},
-    closeSearch(){this.setData({searchActive:false});searches.get(this)?.close();this.data._searchSeq++;this.setData({matches:[],searching:false,searchError:''});nativeEffect(fail=>wx.hideKeyboard?.({fail}),'hide-keyboard');},
+    closeSearch(){const active=this.data.searchActive||this.data.searching;this.setData({searchActive:false});searches.get(this)?.close();this.data._searchSeq++;this.setData({matches:[],searching:false,searchError:''});if(active)nativeEffect(fail=>wx.hideKeyboard?.({fail}),'hide-keyboard');},
     clearSpecies(){this.closeSearch();this.closeList();this.setData({species:'',keyword:'',speciesLabel:'所有鸟种'});void this.load();},
     closeList(){resetSheetDrag(this);this.releaseRecordFocus();this.data._recordSeq++;this.setData({listOpen:false,sheetCollapsed:false,selected:[],cursor:'',recordsLoading:false,recordsError:''});this.centerMap?.();this.refreshPreview();},
     expandList(){if(this.panelGesture().consumesTap())return;const locked=this.data.recordFocusLocked;this.releaseRecordFocus();if(locked){this.data._bounds={};this.openListPanel();this.setData({listTitle:'本区域观察'});void this.showRecords(false);return;}if(this.data.sheetCollapsed)this.openListPanel();else this.collapseList();},
@@ -312,8 +317,10 @@ Component({
       }
       if(type==='begin'){
         if(this.panelGesture().active()||this.panelGesture().consumesTap())return;
-        this.closeSearch();
-        if(cause!=='update'&&(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||['drag','scale','gesture'].includes(cause||''))){
+        const userMove=['drag','scale','gesture','rotate','skew'].includes(cause||'');
+        if(!userMove&&(this.data.searchActive||cause==='update'))return;
+        if(userMove){this.data._focusSeq++;this.closeSearch();}
+        if(cause!=='update'&&(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||userMove)){
           focuses.delete(this);this.setData({focusLabel:''});
           previews.get(this)?.close();this.setData({mapMoving:true,previewCollapsed:true});
           this.data._moving=true;this.data._viewRead++;this.data._seq++;this.data._viewKey='';this.data._recordSeq++;
@@ -397,7 +404,7 @@ Component({
       },10000,'定位请求超时，请重试。');
         if(token!==this.data._locationSeq||!this.data._visible)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('invalid native location');
-        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
+        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:Math.max(15,hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale),label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
       }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用，请检查微信与系统定位授权；仍可手动选区。'});}
       finally{if(token===this.data._locationSeq&&this.data._visible)this.setData({locating:false});}
     },

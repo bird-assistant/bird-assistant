@@ -71,10 +71,11 @@
 .field.ui-dark .list-end,.field.ui-dark .species-latin,.field.ui-dark .results-heading {color:var(--ui-muted)}
 .field.ui-dark .record-focused {position:relative;background:var(--ui-control)}
 /* Paint the focus edge above the thumbnail without displacing the tap targets. */
-.field.ui-dark .record-focused::after {
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 3px 0 var(--ui-accent);
-}
+ .field .filter-badge{right:8px;top:8px}
+.field .record-focused{background:var(--ui-soft);border-radius:12px;box-shadow:inset 0 0 0 1px var(--ui-line)}
+.field .record-focused .record-main{padding-left:5px}
+.field .record-guide{margin-right:6px;border:1px solid var(--ui-line);border-radius:10px}
+.field .record-locate{width:42px}
 .field.ui-dark .record-focused .record-guide {background:var(--ui-soft)}
 .field.ui-dark .record-locate {border-radius:10px}
 .field.ui-dark .record-placeholder,.field.ui-dark .preview-placeholder {background:var(--ui-soft)}

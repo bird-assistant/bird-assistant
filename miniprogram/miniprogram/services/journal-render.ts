@@ -1,3 +1,4 @@
+import {prepareOrnaments} from './journal-art';
 import {mediaElement,clipLabel} from './journal-media-model';
 import {journalFontRuns} from './journal-font-catalog';
 import {drawJournalInk} from './journal-ink';
@@ -6,12 +7,13 @@ import {photoCrop} from './crop';
 import {loadCanvasImage} from './canvas';
 import {JournalDocument,textLayout} from './journal-model';
 import {paperSource} from './journal-paper';
-import {journalFontFamily,journalFallbackFamily} from './journal-appearance';
+import {journalFontFamily,journalFallbackFamily,ornamentSource} from './journal-appearance';
 import {prepareJournalFonts} from './journal-fonts';
 import {backgroundProjection} from './journal-background';
 
 /** The editor and forum snapshots use the same rendering path. */
 export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object;transparent?:boolean}={}){
+  if(d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
   const fontJob=prepareJournalFonts(d,'native',options.owner);
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
@@ -62,10 +64,10 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
             ctx.restore();
           }
         }else if(e.type==='tape'){ctx.fillStyle=e.color;ctx.globalAlpha=(e.opacity??1)*.65;ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);
-          const tape=await loadCanvasImage(canvas,'/assets/decorations/tape.png');
+          const tape=await loadCanvasImage(canvas,ornamentSource('tape'));
           ctx.globalAlpha*=.35;ctx.drawImage(tape,-e.w/2,-e.h/2,e.w,e.h);
         }
-        else {const image=await loadCanvasImage(canvas,'/assets/decorations/'+e.type+'.png');ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}
+        else {const image=await loadCanvasImage(canvas,ornamentSource(e.type));ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}
         ctx.restore();
       }
   drawJournalInk(ctx,d.strokes);

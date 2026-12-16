@@ -23,7 +23,7 @@ for(let n=1;n<=2;n++)for(let variant=1;variant<=3;variant++){
       body+=`<rect x="${e.x-6}" y="${e.y-6}" width="${e.w+12}" height="${e.h+12}" fill="#fffef9"/><clipPath id="${id}"><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"/></clipPath><g clip-path="url(#${id})"><use href="${image(e.src)}" x="${e.x+c.imageX}" y="${e.y+c.imageY}" width="${c.imageW}" height="${c.imageH}"/></g>`;
     }else if(e.type==='text'){
       for(const row of textLayout(e,d).rows)body+=`<text x="${e.x}" y="${e.y+row.y+row.size}" font-size="${row.size}" font-weight="${row.bold?600:400}" fill="${e.color}" font-family="${e.font==='sans'?'Noto Sans CJK SC':'Noto Serif CJK SC'}">${esc(row.text)}</text>`;
-    }else if(e.type!=='tape')body+=`<use href="${image('/assets/decorations/'+e.type+'.png')}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"/>`;
+    }else if(e.type!=='tape')body+=`<use href="${image('/journal/assets/decorations/'+e.type+'.png')}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"/>`;
   }
   body+='</g>';
 }

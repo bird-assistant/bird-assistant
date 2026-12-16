@@ -78,15 +78,18 @@ test('mixed portrait and landscape photos fit all ratios and templates without c
 
 test('ornament ratio lock is undoable, survives saving and constrains width and corner drags',async()=>{
   const {p,storage}=page();p.openDocument(journal.makeJournal(assets(),'Ornament'),true);p.addDecoration(tap('leaf'));
-  const id=p.data.selectedId;assert.equal(p.data.selected.ornamentRatioLocked,false);
-  p.adjust({currentTarget:{dataset:{key:'w'}},detail:{value:160}});assert.equal(p.data.selected.h,80);
-  p.toggleOrnamentRatio();assert.equal(p.data.selected.h,160);assert.equal(p.data.selected.ornamentRatioLocked,true);
-  p.undo();assert.equal(p.data.selected.w,160);assert.equal(p.data.selected.h,80);assert.equal(p.data.selected.ornamentRatioLocked,false);p.redo();
-  p.adjust({currentTarget:{dataset:{key:'w'}},detail:{value:190}});assert.equal(p.data.selected.w,p.data.selected.h);
+  const id=p.data.selectedId,ratio=p.data.selected.ornamentOriginalRatio,near=()=>assert.ok(Math.abs(p.data.selected.w/p.data.selected.h-ratio)<.001);
+  assert.equal(p.data.selected.ornamentRatioLocked,true);near();
+  const startHeight=p.data.selected.h;
+  p.toggleOrnamentRatio();assert.equal(p.data.selected.ornamentRatioLocked,false);
+  p.adjust({currentTarget:{dataset:{key:'w'}},detail:{value:100}});assert.equal(p.data.selected.h,startHeight);
+  p.toggleOrnamentRatio();near();assert.equal(p.data.selected.ornamentRatioLocked,true);
+  p.undo();assert.equal(p.data.selected.w,100);assert.equal(p.data.selected.h,startHeight);assert.equal(p.data.selected.ornamentRatioLocked,false);p.redo();
+  p.adjust({currentTarget:{dataset:{key:'w'}},detail:{value:190}});near();
   const touch=(x,y)=>({currentTarget:{dataset:{id,resize:'yes'}},touches:[{clientX:x,clientY:y}]});
-  p.dragStart(touch(0,0));p.dragMove(touch(90,10));p.dragEnd();assert.equal(p.data.selected.w,p.data.selected.h);
+  p.dragStart(touch(0,0));p.dragMove(touch(90,10));p.dragEnd();near();
   const element=p.data.selected;element.x=p.data.doc.width-100;element.y=p.data.doc.height-70;
-  resize.resizeOrnament(element,'w',9999,p.data.doc);assert.equal(element.w,70);assert.equal(element.h,70);
+  resize.resizeOrnament(element,'w',9999,p.data.doc);near();assert.equal(element.h,70);
   await p.persistDraft();const saved=journal.readJournals().find(d=>d.id===p.data.doc.id).elements.find(e=>e.id===id);assert.equal(saved.ornamentRatioLocked,true);
   p.toggleOrnamentRatio();p.adjust({currentTarget:{dataset:{key:'w'}},detail:{value:80}});assert.equal(p.data.selected.w,80);assert.equal(p.data.selected.h,70);
   assert.equal(storage.get(journal.JOURNAL_KEY)[0].elements.find(e=>e.id===id).ornamentRatioLocked,true);p.onUnload();

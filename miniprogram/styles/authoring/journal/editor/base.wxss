@@ -82,7 +82,9 @@ button.journal-recover{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1350
 .journal-recover text+text{font-size:13px;text-decoration:underline}
 button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9985b}
 .journal-studio .library-side .shelf-backing{background:linear-gradient(180deg,var(--ui-surface,#fff) var(--veil-end,100%),transparent 100%)}
-.journal-editor .decoration-grid image{width:43px;height:43px}.journal-editor .decoration-grid text{font-size:12px;line-height:18px}
+.journal-editor .ornament-group{margin:0 0 16px}
+.journal-editor .ornament-group .label{margin:0 0 8px;font-weight:600}
+.journal-editor .decoration-grid image{width:50px;max-width:100%;height:50px;flex:none}.journal-editor .decoration-grid text{font-size:12px;line-height:18px}
 
 /* Only the frame and paper selectors. Never recolor the document or swatches. */
 .ui-dark .lock-options>button,.ui-dark .paper-options>button {

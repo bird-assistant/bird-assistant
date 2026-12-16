@@ -533,3 +533,21 @@ def test_scoped_cookie_and_quotas_survive_a_service_restart_without_storing_thei
             assert (
                 db.execute("SELECT count(*) FROM journal_web_limits WHERE scope='approve'").fetchone()[0] == 1
             )
+
+
+def test_all_journal_ornaments_have_readable_files_and_preserve_geometry():
+    from bird_business.book_web import WEB
+
+    names = {path.stem for path in (WEB / "decorations").glob("*.png")}
+    assert names == book_web_model.DECORATIONS
+    assert {"tit", "egret", "swallow", "tape", "fern"} <= names
+    for kind in names:
+        raw = (WEB / "decorations" / (kind + ".png")).read_bytes()
+        assert raw.startswith(b"\x89PNG\r\n\x1a\n")
+        width, height = (int.from_bytes(raw[i : i + 4], "big") for i in (16, 20))
+        assert max(width, height) >= 360
+        item = {"id": kind, "type": kind, "x": 40, "y": 20, "w": width / 2, "h": height / 2}
+        projected = book_web_model.element(item, {})
+        assert all(projected[key] == value for key, value in item.items())
+    with pytest.raises(ValueError):
+        book_web_model.element({**item, "type": "unknown-bird"}, {})

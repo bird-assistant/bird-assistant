@@ -31,7 +31,7 @@ Component({
     show(){if(state(this).disposed)return;state(this).view=undefined;this.setData({visible:true});state(this).dialogs?.show();this.sync();this.warmBird();},
     warmBird(){if(floatingNoteState().enabled&&appearanceState().bird!=='warbler')void prepareCompanion();},
     birdError(){if(this.data.birdSource!=='/assets/companion/warbler.png')invalidateCompanionImage();},
-    viewport():NoteViewport{const s=state(this);if(s.view)return s.view;const info=wx.getWindowInfo();let capsule=null;try{capsule=wx.getMenuButtonBoundingClientRect();}catch{}const top=windowHeader(info,capsule).headerHeight,safe=windowSafeInsets(info).bottom,visible=s.keyboardViewport.keyboardChanged(s.keyboardHeight,info);return s.view={width:info.windowWidth,height:info.windowHeight,top,bottom:s.keyboardHeight?0:90+safe,compactBottom:s.keyboardHeight?0:safe+(hasTabBar()?66:0),keyboard:Math.max(0,info.windowHeight-visible)};},
+    viewport():NoteViewport{const s=state(this);if(s.view)return s.view;const info=wx.getWindowInfo();let capsule=null;try{capsule=wx.getMenuButtonBoundingClientRect();}catch{}const top=windowHeader(info,capsule).headerHeight,safe=windowSafeInsets(info).bottom,visible=s.keyboardViewport.keyboardChanged(s.keyboardHeight,info);return s.view={width:info.windowWidth,height:info.windowHeight,top,bottom:s.keyboardHeight?0:(hasTabBar()?72:0)+safe,compactBottom:s.keyboardHeight?0:safe+(hasTabBar()?66:0),keyboard:Math.max(0,info.windowHeight-visible)};},
     geometry(){const view=this.viewport(),note=floatingNoteState(),b=noteBounds(view,false),p=floatingNotePlacement(view,note);const small=floatingNotePlacement(view,{...note,expanded:false}),large=floatingNotePlacement(view,{...note,expanded:true});
       const originX=Math.min(large.width,Math.max(0,small.x+24-large.x)),originY=Math.min(large.height,Math.max(0,small.y+24-large.y));
       return {memoPivot:originX+'px '+originY+'px',panelMinY:noteBounds(view,true).minY,birdSource:companionImage(),birdMotion:appearanceState().motion,note,x:p.x,y:p.y,noteWidth:p.width,noteHeight:p.height,railTop:b.minY,railHeight:b.maxY-b.minY+b.height,railWidth:view.width,compactX:p.x,compactY:p.y-b.minY,compactDocked:note.docked,dragging:false,panelBodyHeight:Math.max(0,p.height-137),panelTextHeight:Math.max(48,p.height-182),panelMaxY:noteBounds(view,true).maxY,resizeLimits:noteResizeLimits(view,p.x,p.y,p.width)};},
@@ -55,7 +55,7 @@ Component({
     chooseDialog(event:WechatMiniprogram.TouchEvent){if(!this.currentDialog(event))return;const value=Number(event.currentTarget.dataset.index);if(this.data.dialog&&Number.isInteger(value)&&value>=0&&value<this.data.dialog.options.length)state(this).dialogs?.respond(this.data.dialog.id,value);},
     expand(){if(!this.noteControl(false))return;if(Date.now()<state(this).suppress||!floatingNoteState().enabled)return;clearTimeout(state(this).foldTimer||0);expandFloatingNote(true);this.setData({...this.geometry(),foldStyle:''});},
     collapse(){if(!this.noteControl(true))return;const {x,y,noteWidth:w,noteHeight:h}=this.data;
-      expandFloatingNote(false);
+      if(!expandFloatingNote(false))return;
       const g=this.geometry();
       const foldStyle='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;--fold-x:'+(g.x+24-x-w/2)+'px;--fold-y:'+(g.y+24-y-h/2)+'px';
       this.setData({...g,foldStyle});

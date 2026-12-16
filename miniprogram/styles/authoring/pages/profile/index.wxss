@@ -3,7 +3,7 @@
 /* 0.4.106: coherent action roles and content spacing. */
 .album-link,.calendar-spotlight-heading button,.calendar-empty button{gap:6px}.calendar-spotlight-heading>view>text{overflow-wrap:anywhere}
 .settings-content{animation:settings-enter .22s cubic-bezier(.2,.78,.26,1)}
-@keyframes settings-enter{from{transform:translateX(36px);opacity:.5}to{transform:translateX(0);opacity:1}}
+@keyframes settings-enter{from{transform:translateX(8px);opacity:.7}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.settings-content{animation:none}}
 .settings-content .settings-section:first-child{margin-top:0}
 .settings-content .settings-row-group .cache-row{border:0;border-top:1px solid var(--ui-line,#e1eae2);border-radius:0;box-shadow:none;background:transparent;opacity:1}
@@ -34,3 +34,11 @@
 
 .personal-page.ui-dark .album-tabs.glide-track {background:var(--ui-track);--rail-bg:var(--ui-selection)}
 .personal-page.ui-dark .album-tabs.glide-track>button.album-active {color:var(--ui-ink)!important}
+
+.personal-page .calendar-module-dot{right:calc(50% - 23px);top:6px}
+.personal-page .metadata{grid-template-columns:minmax(0,1fr);padding:2px 14px;gap:0}
+.personal-page .metadata>view{display:flex;flex-direction:row;align-items:baseline;gap:12px;justify-content:space-between;border-bottom:1px solid var(--ui-line);min-width:0;padding:11px 0}
+.personal-page .metadata>view>text:first-child{flex:none;margin:0;font-size:13px}
+.personal-page .metadata>view>text+text{font-size:13px;min-width:0;text-align:right;overflow-wrap:anywhere}
+.personal-page .metadata>view:last-child{border-bottom:0}
+@media(max-width:350px){.personal-page .metadata>view{align-items:flex-start;flex-direction:column;gap:3px}.personal-page .metadata>view>text+text{text-align:left}}

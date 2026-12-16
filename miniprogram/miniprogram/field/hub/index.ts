@@ -1,3 +1,4 @@
+import {elasticDestination,clearElasticTabs} from '../../services/elastic-tabs';
 import {markForumSubmission} from '../../services/community';
 import {badgeDetailData,badgeDetailMethods} from '../services/badge-detail';
 import {acknowledgeCurrentBadges} from '../../services/notification-badges';
@@ -60,7 +61,7 @@ Page({...badgeDetailMethods,
   },
   _reactionTimers:{} as Partial<Record<'like'|'bookmark',ReturnType<typeof setTimeout>>>,
   stopReactionMotion(){for(const kind of ['like','bookmark'] as const)clearTimeout(this._reactionTimers[kind]);this._reactionTimers={};this.setData({reactionMotion:{like:'',bookmark:''}});},
-  _atlasJellyRail:null as LibraryJelly|null,_atlasJellyShelf:null as LibraryJelly|null,_atlasRailTop:0,_atlasRailPhase:0,_atlasShelfPhase:0,
+  _atlasJellyRail:null as LibraryJelly|null,_atlasRailTop:0,_atlasRailPhase:0,
   _atlasBirds:[] as AtlasBird[],_atlasFamily:'',_atlasLimit:30,_atlasRailTimer:0,_atlasShelfTimer:0,_atlasMeasureSequence:0,_atlasAnchors:[] as AtlasAnchor[],_atlasScrollTop:0,
   _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
@@ -223,9 +224,9 @@ Page({...badgeDetailMethods,
     if(event.detail.src&&event.detail.src!==this.data.photo)return;
     const {width,height}=event.detail;if(width>0&&height>0){this._photoSize={width,height};this.setData({displayResolution:width+' × '+height+' px'});this.fitRecordPhoto();}
   },
-  settleAtlasMotion(){if(this.data.screen!=='library')return;const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this._atlasJellyRail=null;this._atlasJellyShelf=null;this.setData({atlasTabMotion:'',atlasRailMotion:'',atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
+  settleAtlasMotion(){if(this.data.screen!=='library')return;const rail=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive)),shelf=Math.max(0,['catalogue','saved','recent'].indexOf(this.data.guideShelf));this._atlasJellyRail=null;this.setData({atlasTabMotion:'',atlasRailMotion:'',atlasRailStyle:libraryIndicator(rail,rail,true,true),atlasTabStyle:libraryIndicator(shelf,shelf,false,true)});},
   randomizeAtlasCover(){this.setData({atlasCover:nextLibraryCover(this.data.atlasCover)});},
-  stopAtlasMotion(){clearTimeout(this._atlasRailTimer);clearTimeout(this._atlasShelfTimer);this._atlasMeasureSequence++;},
+  stopAtlasMotion(){clearElasticTabs(this,'atlasTabStyle');clearTimeout(this._atlasRailTimer);clearTimeout(this._atlasShelfTimer);this._atlasMeasureSequence++;},
   animateAtlasOrder(order:string){
     const to=this.data.atlas.index.findIndex(item=>item.id===order);if(to<0||order===this.data.atlasActive)return;
     const from=Math.max(0,this.data.atlas.index.findIndex(item=>item.id===this.data.atlasActive));
@@ -276,8 +277,8 @@ Page({...badgeDetailMethods,
     const shelf=String(event.currentTarget.dataset.shelf);
     if(!['catalogue','saved','recent'].includes(shelf)||shelf===this.data.guideShelf)return;
     const shelves=['catalogue','saved','recent'],from=shelves.indexOf(this.data.guideShelf),to=shelves.indexOf(shelf);
-    this._atlasJellyShelf=libraryJelly(Math.max(0,from),to,3,Date.now(),this._atlasJellyShelf);this._atlasLimit=30;
-    this.projectGuide(shelf,{atlasTabStyle:libraryJellyStyle(this._atlasJellyShelf),atlasTabMotion:'atlas-jelly-h-'+(++this._atlasShelfPhase%2?'a':'b')});
+    this._atlasLimit=30;
+    this.projectGuide(shelf,{atlasTabStyle:elasticDestination(this,'atlasTabStyle',Math.max(0,from),to,3),atlasTabMotion:''});
   },
   projectGuide(shelf?:string,patch:Record<string,unknown>={}){
     const guideShelf=shelf||this.data.guideShelf;

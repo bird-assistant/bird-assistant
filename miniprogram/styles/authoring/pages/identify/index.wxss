@@ -116,7 +116,7 @@
 
 .camera-overlay .capture-console .clue-source{position:relative;display:flex;align-items:center;flex:1;min-width:0}
 .camera-overlay .capture-console .clue-source>button{position:relative;z-index:1;background:transparent;border:none;min-height:44px}
-.camera-overlay .clue-indicator{position:absolute;top:2px;bottom:2px;left:4px;width:calc(50% - 8px);background:#fffef9;border-radius:13px;transition:left .18s ease-out,width .18s ease-out;pointer-events:none}
+.camera-overlay .clue-indicator{position:absolute;top:2px;bottom:2px;left:4px;width:calc(50% - 8px);background:#fffef9;border-radius:13px;transition:left .18s cubic-bezier(.2,.8,.2,1) var(--edge-l,0ms),right .18s cubic-bezier(.2,.8,.2,1) var(--edge-r,0ms);pointer-events:none}
 .camera-overlay.ui-dark .clue-indicator{background:var(--ui-accent,#c7e3b2)}
 .camera-overlay .capture-console .capture-buffer-note{background:rgba(15,43,35,.87);color:#fff;font-size:11px}
 .camera-overlay .capture-console .capture-buffer-note>text,.camera-overlay .view-tags>button{color:#fff}
@@ -163,3 +163,5 @@
 .review-meta.review-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0 12px}
 .review-meta.review-meta .media-original-note{flex:0 0 100%;width:100%;line-height:18px;white-space:normal}
 .review-meta.review-meta button{flex:1;min-width:0;padding:5px 2px;min-height:44px;font-size:12px;white-space:nowrap}
+
+@media(prefers-reduced-motion:reduce){.camera-overlay .clue-indicator{transition:none!important}}

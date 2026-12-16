@@ -16,9 +16,10 @@ test('a second DM filter tap owns the trailing edge and the visible rows',t=>{
   t.mock.timers.tick(60);
   tap('friends');
   t.mock.timers.tick(70);
-  assert.equal(p.data.directIndicatorStyle,elasticTabStyle(2,1,3));
+  assert.equal(p.data.directIndicatorStyle,elasticTabStyle(1,1,3,true));
   t.mock.timers.tick(60);
   assert.equal(p.data.directIndicatorStyle,elasticTabStyle(1,1,3,true));
+  build('services/elastic-tabs').clearElasticTabs(p);assert.equal(p.data.directIndicatorStyle,elasticTabStyle(1,1,3,true));
   assert.deepEqual(p.data.filteredInbox.map(x=>x.id),['friend']);
 });
 
@@ -91,7 +92,7 @@ test('phone lens and clue gestures share space, preserve recorded audio controls
   p.toggleClues();assert.equal(p.data.zoomOpen,false);assert.equal(p.data.clueCollapsed,false);
   p.focus({currentTarget:{dataset:{id:'audio'}}});
   t.mock.timers.tick(130);
-  assert.equal(p.data.focusIndicatorStyle,build('services/elastic-tabs').elasticTabStyle(1,1,2,true));
+  assert.equal(p.data.focusIndicatorStyle,build('services/elastic-tabs').elasticTabStyle(0,1,2));
   p.data.audioRecording=true;p.toggleZoom();assert.equal(p.data.clueCollapsed,false);
   p.data.audioRecording=false;p.data.captureSplit=true;p.openZoomPanel(true);assert.equal(p.data.clueCollapsed,false);
 });

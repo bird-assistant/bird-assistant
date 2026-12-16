@@ -21,3 +21,6 @@ button{min-height:44px!important;min-width:44px!important}
 .page.local-backup .backup-card{margin-top:12px;border-radius:16px;padding:14px;box-shadow:none;border:1px solid var(--ui-line,#e1eae2);background:var(--ui-surface,#fff)}
 .page.local-backup .backup-heading{font-size:15px;font-family:inherit;color:var(--ui-ink,#274437)}
 .page.local-backup .backup-card .tiny{font-size:12px;line-height:1.65}
+
+.local-backup .backup-journal-row:active{transform:none;opacity:1;background:var(--ui-soft)}
+.local-backup .backup-check{flex:none;box-sizing:border-box}

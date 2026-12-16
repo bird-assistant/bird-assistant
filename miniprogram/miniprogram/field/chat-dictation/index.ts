@@ -12,7 +12,9 @@ Component({
   pageLifetimes:{hide(){control(this).hidden=true;this.stopWork();},show(){control(this).hidden=false;}},
   methods:{
     block(){},
-    start(event:WechatMiniprogram.TouchEvent){const c=control(this);if(!c.active||c.hidden||this.data.entryHidden||event.touches.length!==1||this.data.disabled||this.data.busy||this.data.state!=='idle')return;c.startX=event.touches[0]?.clientX||0;c.send=false;c.released=false;wx.hideKeyboard?.();this.setData({open:true,error:'',direction:'insert',clipPath:'',proposalId:'',transcript:''});this.triggerEvent('visibility',{open:true});
+    start(event:WechatMiniprogram.TouchEvent){if(!this.data.entryHidden)this.beginHold(event);},
+    startFromComposer(event:WechatMiniprogram.TouchEvent){if(this.data.entryHidden)this.beginHold(event);},
+    beginHold(event:WechatMiniprogram.TouchEvent){const c=control(this);if(!c.active||c.hidden||this.data.open||event.touches.length!==1||this.data.disabled||this.data.busy||this.data.state!=='idle')return;c.startX=event.touches[0]?.clientX||0;c.send=false;c.released=false;wx.hideKeyboard?.();this.setData({open:true,error:'',direction:'insert',clipPath:'',proposalId:'',transcript:''});this.triggerEvent('visibility',{open:true});
       if(!c.capture)c.capture=new SpeechCapture(state=>{if(c.active&&!c.hidden)this.setData({state});},clip=>{if(c.active&&!c.hidden){this.setData({clipPath:clip.path});if(c.released)void this.transcribe();}},error=>{if(c.active&&!c.hidden)this.setData({error});});c.capture.start();
     },
     move(event:WechatMiniprogram.TouchEvent){const c=control(this);if(!c.active||c.hidden||!this.data.open||this.data.busy)return;if(event.touches.length!==1){this.cancelGesture();return;}const dx=(event.touches[0]?.clientX??c.startX)-c.startX,direction=dx< -65?'cancel':dx>65?'send':'insert';c.send=direction==='send';c.capture?.setCancelled(direction==='cancel');if(direction!==this.data.direction)this.setData({direction});},

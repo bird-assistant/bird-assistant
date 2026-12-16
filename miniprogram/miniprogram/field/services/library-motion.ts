@@ -27,7 +27,8 @@ export function libraryJelly(from:number,to:number,count:number,now:number,previ
 }
 export function libraryJellyStyle(m:LibraryJelly,vertical=false){
  const f=(n:number)=>String(Math.round(n*10000)/10000),size=100/m.count;
- let style=vertical?libraryIndicator(m.to,m.to,true,true):elasticTabStyle(m.to,m.to,m.count,true);
+ if(!vertical)return elasticTabStyle(m.from,m.to,m.count);
+ let style=libraryIndicator(m.to,m.to,true,true);
  for(let i=0;i<=16;i++){
   const frame=jellyFrame(m,i/16),squeeze=Math.max(0,frame.span-1),inset=(vertical?2:4)+Math.min(1.4,squeeze*5);
   const position=vertical?f(frame.position*44+2)+'px':'calc('+f(frame.position*size)+'% + 4px)';

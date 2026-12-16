@@ -65,7 +65,7 @@ export function setFloatingNoteEnabled(value:boolean){
   enabled=value;preferenceError='';if(!value)expanded=false;notify();return true;
 }
 export function refreshFloatingNote(){if(!note?.revision||dirty||error)return;const fresh=readFieldNotes().find(n=>n.id===note!.id&&!n.deletedAt);if(fresh){note=fresh;manualTitle=fresh.title!==noteTitle(fresh.body);}else{note=null;manualTitle=false;saved='';}notify();}
-export function expandFloatingNote(value:boolean){floatingNoteState();if(value){try{refreshFloatingNote();}catch{/* A later save will retain its conflict error. */}}expanded=value;if(value&&!note)note=blankFieldNote();if(!value)flushFloatingNote();notify();}
+export function expandFloatingNote(value:boolean){floatingNoteState();if(!value&&!flushFloatingNote())return false;if(value){try{refreshFloatingNote();}catch{/* A later save will retain its conflict error. */}}expanded=value;if(value&&!note)note=blankFieldNote();notify();return true;}
 export function openFloatingFieldNote(id:string){
   floatingNoteState();if(!flushFloatingNote())return false;
   const target=readFieldNotes().find(n=>n.id===id&&!n.deletedAt);if(!target)throw new Error('这篇笔记已移入回收站或不存在，请重新选择。');
@@ -89,6 +89,6 @@ export function copyFloatingNote(){if(!note)return;note={...note,id:blankFieldNo
 function savePosition(){try{wx.setStorageSync(POSITION,{...position,docked,placement});}catch{/* Geometry is optional; note save failures stay visible separately. */}}
 /** Free placement is the viewport-normalized centre, shared by compact and expanded forms. */
 export function moveFloatingNote(x:number,y:number){floatingNoteState();docked=false;placement={x:unit(x),y:unit(y)};savePosition();notify();}
-export function dockFloatingNote(side:Side,ratio:number){floatingNoteState();position={side,ratio:unit(ratio)};docked=true;expanded=false;placement=null;flushFloatingNote();savePosition();notify();}
+export function dockFloatingNote(side:Side,ratio:number){floatingNoteState();if(!flushFloatingNote())return false;position={side,ratio:unit(ratio)};docked=true;expanded=false;placement=null;savePosition();notify();return true;}
 
 export function recoverFloatingNotePosition(){if(!flushFloatingNote())return false;preferredSize=null;position={side:'right',ratio:.5};docked=true;placement=null;expanded=false;try{wx.setStorageSync(POSITION,{...position,docked,placement});wx.removeStorageSync(SIZE);preferenceError='';}catch{preferenceError='本次位置已恢复，重启后的设置尚未确认保存。';notify();return false;}notify();return true;}

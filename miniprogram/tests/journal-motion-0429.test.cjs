@@ -53,6 +53,7 @@ test('bin geometry is read after the armed view renders, and its actual mouth de
  p.startDeckGesture({currentTarget:{dataset:{id:'keep'}}});assert.equal(queried,0);assert.equal(pending.length,1);pending[0]();assert.equal(queried,1);assert.equal(p._paperDeleteX,-24);assert.equal(p._paperDeleteY,242);
 });
 test('a tab crossing two modules stretches to cover the path then settles to one cell in either direction',()=>{
- assert.equal(elasticTabStyle(0,2,3),elasticTabStyle(2,0,3));assert.match(elasticTabStyle(0,2,3),/width:calc\(100% - 8px\)/);
+ assert.match(elasticTabStyle(0,2,3),/right:calc\(0% \+ 4px\).*--edge-l:108ms;--edge-r:0ms/);
+ assert.match(elasticTabStyle(2,0,3),/left:calc\(0% \+ 4px\).*--edge-l:0ms;--edge-r:108ms/);
  assert.match(elasticTabStyle(0,2,3,true),/left:calc\(66\.666/);assert.match(elasticTabStyle(2,0,3,true),/left:calc\(0%/);
 });

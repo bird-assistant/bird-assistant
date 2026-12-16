@@ -55,3 +55,45 @@ test('wait group survives a partial write and retries without duplicating a succ
  p.review();assert.equal(p._bufferFrames.length,0);assert.equal(p.data.assets.length,3);assert.equal(index,4);assert.equal(p.data.view,'review');
  assert.deepEqual(p.data.assets.map(a=>a.frameId),['f1','f2','f3']);assert.ok(p.data.assets.every(a=>a.evidenceKind==='sample-frame'));
 });
+
+test('minimizing and docking cannot hide a note whose save failed',()=>{
+ const {fail}=phone(),notes=build('services/floating-note');notes.expandFloatingNote(true);notes.editFloatingNote('一点也不能丢');
+ fail.write=true;
+ for(const action of [()=>notes.expandFloatingNote(false),()=>notes.dockFloatingNote('left',.2)]){
+  assert.equal(action(),false);const state=notes.floatingNoteState();assert.equal(state.expanded,true);assert.equal(state.body,'一点也不能丢');assert.ok(state.error);
+ }
+ fail.write=false;assert.equal(notes.expandFloatingNote(false),true);assert.equal(notes.floatingNoteState().expanded,false);
+ assert.equal(build('services/field-notes').readFieldNotes()[0].body,'一点也不能丢');notes.finishFloatingNote();
+});
+test('only the explicit composer gesture starts a hidden-entry microphone, once',t=>{
+ phone();const c=host('field/chat-dictation',true),page=host('field/social'),event={touches:[{clientX:50}]};let starts=0;
+ wx.getRecorderManager=()=>({onStart(){},onStop(){},onError(){}});c.triggerEvent=()=>{};c.data.entryHidden=true;
+ t.mock.method(build('services/speech-capture').SpeechCapture.prototype,'start',()=>starts++);
+ page.selectComponent=()=>c;page._visible=true;page.data.threadView=true;
+ c.start(event);assert.equal(starts,0);c.data.disabled=true;page.voiceHoldStart(event);assert.equal(starts,0);
+ c.data.disabled=false;page.voiceHoldStart(event);page.voiceHoldStart(event);assert.equal(starts,1);assert.equal(c.data.open,true);
+ page.voiceHoldCancel();assert.equal(c.data.open,false);page._visible=false;page.voiceHoldStart(event);assert.equal(starts,1);
+});
+test('an interrupted horizontal selection writes only the destination with no second delay or deferred paint',t=>{
+ const {moveElasticTab,clearElasticTabs}=build('services/elastic-tabs'),values=[];
+ const h={data:{},setData(v){Object.assign(this.data,v);values.push(v);}};
+ t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});
+ for(let n=2;n<=6;n++){
+  moveElasticTab(h,'rail',0,n-1,n);assert.match(h.data.rail,/--edge-l:(88|108)ms;--edge-r:0ms/);
+  t.mock.timers.tick(60);moveElasticTab(h,'rail',n-1,0,n);
+  assert.match(h.data.rail,/left:calc\(0% \+ 4px\).*--edge-l:0ms;--edge-r:0ms/);
+  t.mock.timers.tick(500);clearElasticTabs(h);assert.equal(values.length,2*(n-1));
+ }
+});
+test('media errors identify the operation without revealing identifiers or backend messages',()=>{
+ phone();const {studioFailure}=build('field/services/media-studio');
+ for(const [path,status,text] of [['/context?target=private',403,/发送位置.*403.*无权/],['/sent?target=private',502,/已发附件.*502.*服务/],['/capabilities',401,/媒体功能.*401.*登录/]]){
+  const message=studioFailure(path,status).message;assert.match(message,text);assert.doesNotMatch(message,/private|target/);
+ }
+});
+test('profile preserves the last measurement and favorite status on a write failure',async t=>{
+ phone();const page=host('pages/profile');page._visible=true;page.data.view='settings';const stats={total:397};
+ page.data.fileStorage=stats;const inFlight=page.inspectFileStorage();assert.equal(page.data.fileStorage,stats);await inFlight;
+ page.data.detail={id:'one'};page.data.favorites=[];page.data.records=[];page.favorite();assert.equal(page.data.detailFavorite,true);
+ wx.setStorageSync=()=>{throw Error('read-only');};page.favorite();assert.equal(page.data.detailFavorite,true);assert.ok(page.data.error);
+});

@@ -271,3 +271,9 @@ button{min-height:44px!important;min-width:44px!important}
 .social-thread .chat-dock .composer-quote>.action-danger{margin:0;width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:transparent;padding:0}
 .social-thread .chat-dock .chat-tools .choices-title>button{border:1px solid var(--ui-line);font-weight:600}
 .social-thread .chat-dock .chat-tools .choices-list button{padding:0 12px;min-height:44px;border-radius:0;line-height:44px}
+
+/* Activity is a distinct reading surface, with quieter secondary actions. */
+.inbox-activity-scroll .inbox-section-heading{margin:18px 0 10px;align-items:center}.social .inbox-activity-scroll .activity-row{margin:10px 0;padding:4px 12px 10px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface)}
+.social .activity-row .conversation{padding:12px 0 8px;background:transparent}.activity-row .strong{font-size:14px;color:var(--ui-ink)}.activity-row .excerpt{color:var(--ui-ink);line-height:1.7;margin:6px 0}.activity-row .tiny{color:var(--ui-muted)}.activity-row .inbox-hide{margin:0 0 0 auto;border-radius:10px;background:var(--ui-soft);color:var(--ui-muted)}
+.inbox-activity-scroll .compact-social-empty{box-sizing:border-box;margin:14px 0;padding:28px 18px;border:1px dashed var(--ui-line);border-radius:16px;background:var(--ui-soft);color:var(--ui-muted);text-align:center;line-height:1.8}
+.ui-dark .inbox-activity-scroll .activity-row{background:#1c3028;border-color:#456151}.ui-dark .inbox-activity-scroll .compact-social-empty{background:#172a22;border-color:#456151;color:#bfd0c3}

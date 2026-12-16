@@ -38,3 +38,5 @@ button{min-height:44px!important;min-width:44px!important}
 
 /* A selected pin still acknowledges the press without changing its state. */
 .notebook .note-row-pin.notes-pressed{opacity:.65}
+
+.note-row-pin.is-pinned,.note-editor-pin.is-pinned{opacity:1;background:var(--ui-control,#e0eee0);border:1px solid var(--ui-accent,#285b49);border-radius:9px;color:var(--ui-accent,#285b49);transform:none}.note-row-pin.is-pinned>art-icon,.note-editor-pin.is-pinned>art-icon{transform:none}.note-row-pin.is-pinned{width:32px;height:32px;padding:6px}

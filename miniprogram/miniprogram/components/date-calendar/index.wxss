@@ -46,3 +46,5 @@
  .calendar-panel .calendar-actions{margin-top:0;padding-top:4px}
 }
 @media(max-height:480px){.calendar-panel.calendar-panel{padding-top:4px;padding-bottom:4px}}
+
+.calendar-close{flex:0 0 44px;width:44px;max-width:44px;height:44px;max-height:44px}.calendar-heading>.sheet-grab .sheet-grab-mark{background:var(--ui-muted,#52695e);opacity:.7}

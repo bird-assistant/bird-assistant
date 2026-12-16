@@ -1,0 +1,356 @@
+{
+  "scope": "Lossless IDAT zlib recompression only; fern is a separately documented generated replacement. All non-IDAT chunks, palette, dimensions, decoded scanlines and RGBA pixels are retained.",
+  "files": [
+    {
+      "path": "miniprogram/assets/avatars/owl.png",
+      "beforeBlob": "bd247dcf0e3294850f0b5e90852db82e3a967bc9",
+      "afterBlob": "b0d23b9e25a4049a35af91abb5f9dd31ebb472ba",
+      "beforeBytes": 3925,
+      "afterBytes": 3924,
+      "pixelSHA256": "2dc39bd2c891463bcf355abcf8b363c5cbc0c6678a091479c8ee79974cce233d",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/avatars/letter.png",
+      "beforeBlob": "a6995d423728b90c01d129cef29791cadec894bb",
+      "afterBlob": "b1004184c65785d185da22b97fcd4910f2923f9c",
+      "beforeBytes": 1897,
+      "afterBytes": 1394,
+      "pixelSHA256": "7211970ae569b9d7ed3b74f4c51403aaeb90303077ca739f1b8e723d6b1ed708",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/collection.png",
+      "beforeBlob": "8370105d93d8762c212884047c10aa68c97e32fb",
+      "afterBlob": "47b2aa6c10a79e6916de5359fd5802650a81234c",
+      "beforeBytes": 617,
+      "afterBytes": 556,
+      "pixelSHA256": "b74729f980f94d0ba23fe0f62b0aaea97a7c5490f5929d6fb2d98fe6c1b0de42",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/check.png",
+      "beforeBlob": "0e4ad7f446907d1ef586df0f561da1e85ece468e",
+      "afterBlob": "5565d8f74374e69a65e31098cfd2f98a1a3866ad",
+      "beforeBytes": 363,
+      "afterBytes": 351,
+      "pixelSHA256": "7311766ae6aff869b165ca643a876c64f2bd38e44b9bffdccda99ed53ed57c56",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/home.png",
+      "beforeBlob": "4a70bc5633e753357b1e88fc874edf42776dafdb",
+      "afterBlob": "bc915594d2c1aa55ef45e5810dd23974c5778774",
+      "beforeBytes": 936,
+      "afterBytes": 892,
+      "pixelSHA256": "4332f74ff28d373bbeee361e93ca76dbbd7bfcece943d1f5cf9295dad8dfc6b3",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/scan-white.png",
+      "beforeBlob": "2de0e6374f83348f7c9ee585753648e3745f7f51",
+      "afterBlob": "9dc6d7636d408d94156db329c8a7032f9f2362da",
+      "beforeBytes": 603,
+      "afterBytes": 547,
+      "pixelSHA256": "c4ed648e68537ce391db524cc9f3618dd0837fd227a2e3e4c30379683e849247",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/draft-inbox.png",
+      "beforeBlob": "02b3308fcdb0a588219d111a48a61db0037fffe3",
+      "afterBlob": "af1656a4f5d93715e8f14b3aefd18c006276a704",
+      "beforeBytes": 674,
+      "afterBytes": 651,
+      "pixelSHA256": "9f12ebb7601376958ed1b250c92366e804f1949f98f1053caca93766fc808b3f",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/chevron.png",
+      "beforeBlob": "18b71f90fea9786d7628476fe5c341e616801dce",
+      "afterBlob": "536611f146365fdcbce210688721e3205463ecda",
+      "beforeBytes": 362,
+      "afterBytes": 346,
+      "pixelSHA256": "a368647d87a23fd5bed79d70e00f23dbbd98f40a0fb9bfef2aa816c6d269e5b5",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/undo.png",
+      "beforeBlob": "423447a1bca7efd4222da5b801673f3f6eef23a9",
+      "afterBlob": "859c793f1cee68c2b8247fed4143efcdff5aae95",
+      "beforeBytes": 1121,
+      "afterBytes": 1077,
+      "pixelSHA256": "a7c7d0feda0ceee956505018d14131cdc518de229cb5471407aa40abbc589adc",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/clock.png",
+      "beforeBlob": "35824013bce443261be10347179fde8d3fda6d6b",
+      "afterBlob": "b84dc47aa3582e13720595d0b180ce8f2c29d32a",
+      "beforeBytes": 1647,
+      "afterBytes": 1602,
+      "pixelSHA256": "771a2ca59518b1f2d738cab4406eca332adad1b37796b27d1a4b8e7af5c85e2a",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/back.png",
+      "beforeBlob": "606c12d5600a16566078b1481fc0a287b107fde8",
+      "afterBlob": "6c86e2eefc5efc31a43763d9b4358964dc3249ce",
+      "beforeBytes": 312,
+      "afterBytes": 280,
+      "pixelSHA256": "7babcdd4d78b7d53a1595cd4ac7d1cae519a8041429099b8d84c867e3f59e1df",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/heart.png",
+      "beforeBlob": "397f8781a387d0033a763fd82733d374d2b4da5b",
+      "afterBlob": "24563967aee71fde3d9aaf732f90780ff8cab0fd",
+      "beforeBytes": 1806,
+      "afterBytes": 1768,
+      "pixelSHA256": "a0c673e5b98da9cbb821b65c7a25d1d8d37e04831536a6528f6ead8c9029abd3",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/plus.png",
+      "beforeBlob": "3637a5774908f6d86e87ba8157f5f65b1ff33f78",
+      "afterBlob": "93c88e9bf5bf3075d4f5d054d13f8b43af34ef29",
+      "beforeBytes": 322,
+      "afterBytes": 274,
+      "pixelSHA256": "3bfce9fa62d1841de831a7d8654a441830b6911ed5afa0fb0621eca1dd608243",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/locate.png",
+      "beforeBlob": "79bf711058d4bb1ca29e7f78f70affcf8d0258d0",
+      "afterBlob": "04d52ed53d37cf2278aa68deab1cf309905168eb",
+      "beforeBytes": 1162,
+      "afterBytes": 1106,
+      "pixelSHA256": "19442d229a72772e987d1ca10763a95c72af52ad77f91a4b9ff5ae3b86ca8296",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/redo.png",
+      "beforeBlob": "1b70a6c9941300d93807ce62c9ab56eda90bfd2a",
+      "afterBlob": "f77907fcf6d85cc273e48f0a350a31a89de4593a",
+      "beforeBytes": 1118,
+      "afterBytes": 1079,
+      "pixelSHA256": "c2df50f674543cd5e115702dce30101f12975b4046528278bdadef6e6b246c8b",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/minus.png",
+      "beforeBlob": "a3ca78eb1d3724ea805439c9c54f5705b51cdaf0",
+      "afterBlob": "0c39aff920c119a08337a1543c9a52a5d7f7b44b",
+      "beforeBytes": 190,
+      "afterBytes": 182,
+      "pixelSHA256": "bb39b5a7f29294d5d887027637e2f0379c23cd1009c947465ac987d4c591dff1",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/pin.png",
+      "beforeBlob": "9b440dd60b597d36b208ee7990eb353fd36355ad",
+      "afterBlob": "2b7ca6b77ad8b66aef04106411f7d08703abdae0",
+      "beforeBytes": 2034,
+      "afterBytes": 1952,
+      "pixelSHA256": "5f6697cb977b81abff65eb9f7bc9ba2bed5145f49c6282fc3e387dde47cf2fef",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/map-bookmark.png",
+      "beforeBlob": "dfd78284c1cd091fdbf989a687ed237017f53cab",
+      "afterBlob": "7167ca1f462173910f0bbc67feadb34f6aa493d1",
+      "beforeBytes": 2004,
+      "afterBytes": 1958,
+      "pixelSHA256": "3dd0497782a2f5bd884d540ea71314be4c7977ee37eed082657f268531f6135d",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/mic.png",
+      "beforeBlob": "7876723a5551767be0e0e48ec340cd24322537d5",
+      "afterBlob": "5773cd1e70b6588ba19a3b9643bb8b5a4dba2c26",
+      "beforeBytes": 1536,
+      "afterBytes": 1478,
+      "pixelSHA256": "e9fa3c70e691f4ad48b8084749a990ab368741978c8295b061654fd15e22aa60",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/arrow.png",
+      "beforeBlob": "0b3fc639e6580cf7526d84bf53d4dc827a7dd274",
+      "afterBlob": "24df39d60d815c68c4ef54f06d793d11a1013d19",
+      "beforeBytes": 322,
+      "afterBytes": 282,
+      "pixelSHA256": "e72ba9b6707235c12ec1ed10109b489d1879b1b57273e3a8391022a22c1110c9",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/search.png",
+      "beforeBlob": "2256e830c25b451b2097588149aa480d0187bc5d",
+      "afterBlob": "68810ada09a45778fca7d8b6ca28b8fd1adc85f6",
+      "beforeBytes": 1294,
+      "afterBytes": 1248,
+      "pixelSHA256": "d67dd871d2b81525d2f07754277a0c90e317f049ec03c6dd392092b16474ffa7",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/chat.png",
+      "beforeBlob": "b92581650da1df8e43cafded63507cfa6093ffec",
+      "afterBlob": "d8101647467232566888343eb288e4f834552285",
+      "beforeBytes": 554,
+      "afterBytes": 487,
+      "pixelSHA256": "ce1d92d87ed4932444795eb6d92f4ad68f74638b44d6b841d28d08d5c9a23536",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/map-bookmark-gold.png",
+      "beforeBlob": "059a636c5d4bde0c6f29b19d4a29030662c8f321",
+      "afterBlob": "91bbaa5c4f8ba7ecab2926af5b3a4533153a8996",
+      "beforeBytes": 1900,
+      "afterBytes": 1894,
+      "pixelSHA256": "fbd21b918bdc82f3201b843f2d54d0e7022b5a1585e5ed0b6becfed710352719",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/video.png",
+      "beforeBlob": "181bdb28677f6f16b1f5fafbfc00493677afd2fd",
+      "afterBlob": "d42c0958fb83c11577f90cd00561feca3b90f291",
+      "beforeBytes": 478,
+      "afterBytes": 458,
+      "pixelSHA256": "ab961ac33831a661407041669622966e65379fd1de2a1f7e17f282bc40fbe040",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/settings.png",
+      "beforeBlob": "1295366a7623efd2a113f11f90cb68f1fdbe2cf9",
+      "afterBlob": "ee686963e6d3bf8b5d5688d9c4c43e988797c136",
+      "beforeBytes": 981,
+      "afterBytes": 943,
+      "pixelSHA256": "62205ac4ff86eb1f919c89df4083650a47f805968183a06079b37b9581d60ae8",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/collection-filled.png",
+      "beforeBlob": "e65ecc9f099145778623729b3f31c6ab9824e1af",
+      "afterBlob": "5e490c57890d8746f095813ab4301a0ea34a372b",
+      "beforeBytes": 507,
+      "afterBytes": 506,
+      "pixelSHA256": "759a0d31ef3b97f70ae84d680535d4edc7c8b139b280a8a4731057c52b1b01f5",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/leaf.png",
+      "beforeBlob": "def8267583161ba2c4e343c7f8fb8d411b899107",
+      "afterBlob": "38f6c5c133a771d8bdced5e4ad99705cf20824a7",
+      "beforeBytes": 1690,
+      "afterBytes": 1644,
+      "pixelSHA256": "ddd4bd66a45d785c5165519d26fb37a0da58e9c05b8aa9d80c805a13b3688202",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/share.png",
+      "beforeBlob": "ff72ce9b06e2188742e1636e0f201285e575bad4",
+      "afterBlob": "3d0fb1ae6d0240750b56532893fc62f05786de66",
+      "beforeBytes": 1159,
+      "afterBytes": 1158,
+      "pixelSHA256": "b4da8a58618a1902bdc6c157b2641e8a8b6d5b89a39a4ebcb9a35ce64881e6ef",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/camera.png",
+      "beforeBlob": "f9afc2ca6af405238df05bf683e7235b11a01900",
+      "afterBlob": "0abc7a20b80d6392dcdbbe4b11aa905e826382e4",
+      "beforeBytes": 1149,
+      "afterBytes": 1089,
+      "pixelSHA256": "66041f023b8fa2023e2a20a3019609bd6b8c3e65fb3e5c145fa58afb2008d1e8",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/close.png",
+      "beforeBlob": "f8d79a537e15da109fecd9b0d693673592d7db3b",
+      "afterBlob": "55be174221a85242c2bdc8d1d80ec228ab371500",
+      "beforeBytes": 437,
+      "afterBytes": 418,
+      "pixelSHA256": "65488b2e1538e53b30072eb9ff275004f751e57f0ed3eeabe1568efeb3886643",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/user.png",
+      "beforeBlob": "eee7a84a25b48f613381f5a2a352fe183b714247",
+      "afterBlob": "f3360aa18d16d373c2fd1341dd8b28220f0eaa58",
+      "beforeBytes": 1607,
+      "afterBytes": 1587,
+      "pixelSHA256": "13e8c2735ee8f41ca7cba36f81ce2599581cf69f50d3e4462e71ea4eae7db174",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/journal.png",
+      "beforeBlob": "5f1d4ca73ef94f622ff9dcb74a4f6a41520e2168",
+      "afterBlob": "99a7828bb79ed8cfd4cef7643d3cbc621e763e6d",
+      "beforeBytes": 674,
+      "afterBytes": 597,
+      "pixelSHA256": "bebd12b1c6e9bb873a9d8d5f2d9d42e4f8aad3711107ae52067a5d8d5d9370a8",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/sound.png",
+      "beforeBlob": "89e8bfa30b05c51fddb5d223874f2cde17603466",
+      "afterBlob": "f1a617438e38a254af067b389c84623f42652636",
+      "beforeBytes": 1109,
+      "afterBytes": 1046,
+      "pixelSHA256": "8830cd3cc3b4254508c3b412c72d0f7f745270c3ae9253efe87b0af76cdc214f",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/image.png",
+      "beforeBlob": "436eff3b0df8506ed644fcd084e70cb8e922f51c",
+      "afterBlob": "d4822fb38c7f6d1fb7a881ec5a0cbeeaac1c9748",
+      "beforeBytes": 615,
+      "afterBytes": 554,
+      "pixelSHA256": "2284e529e5f2852a41b86eb1191c45921e15e811c441adfd4e6ac039c4329c6a",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    },
+    {
+      "path": "miniprogram/assets/icons/scan.png",
+      "beforeBlob": "a4d85433b643a4b36b024d1a4ec8c676ea4c029d",
+      "afterBlob": "7812a2c80479a0d31a881e92e18026982d476656",
+      "beforeBytes": 717,
+      "afterBytes": 648,
+      "pixelSHA256": "28df207c8bcf935fc3c3234bfcb5e9a2501199daa41587a95157e248bf9a1f15",
+      "ancillaryChunksEqual": true,
+      "decodedScanlinesEqual": true
+    }
+  ],
+  "bytesSaved": 1846
+}

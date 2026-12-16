@@ -102,3 +102,37 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .share-page-choice>text{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
 .share-page-choice>button{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;margin:0;border-radius:12px;background:var(--ui-soft)}
 .share-page-choice>button[disabled]{opacity:.35}
+
+.asset-grid>.asset{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.asset-select{position:relative;width:100%;min-width:0;margin:0;padding:8px;background:transparent;border:0;text-align:left;white-space:normal;line-height:1.5}
+.asset-select>image{display:block;width:100%;border-radius:6px}
+.asset-select>.strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset-actions{display:flex;border-top:1px solid var(--ui-line);margin-top:auto}
+.asset-actions>button{flex:1;min-width:0;min-height:44px;padding:6px 3px;margin:0;background:transparent;border:0;border-radius:0;font-size:11px;line-height:1.5}
+.asset-actions>button+button{border-left:1px solid var(--ui-line)}
+.picked-preview,.picked-remove{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;margin:0;padding:4px;background:transparent;border:0}
+.picked-preview .picked-photo{width:36px;height:36px;margin:0}
+.picked-row>text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.editor-control-body>.inspector-tabs{position:sticky;top:0;z-index:4;background:var(--ui-surface,#fffef9);box-shadow:0 5px 10px var(--ui-surface,#fffef9);flex-shrink:0;margin-top:0;margin-bottom:14px}
+.crop-sheet-body .crop-preview-window{position:sticky;top:0;z-index:3;box-shadow:0 0 0 10px var(--ui-sheet-body,#edf3e8);background:var(--ui-sheet-body,#edf3e8);margin-bottom:22px}
+.ai-sheet-body .writing-connection{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:14px;background:var(--ui-soft);margin:14px 0 18px;font-size:12px;line-height:1.6}
+.ai-sheet-body .writing-connection>text{flex:1;min-width:0;overflow-wrap:anywhere}
+.ai-sheet-body .writing-connection>button{min-height:44px;flex:none;margin:0;padding:8px 10px;background:var(--ui-surface);border-radius:10px;font-size:12px}
+.ai-sheet-body .writing-probe-status{padding:0 4px 12px;line-height:1.7;font-size:12px}
+.ai-sheet-body>.assistant-mode-tabs{margin-bottom:16px}
+.ai-sheet-body>.label{margin-top:18px;margin-bottom:8px}
+
+/* The halo moves independently; the held cover keeps its gesture transform. */
+.journal-studio .deck-card.paper-armed::after{display:block;animation:paper-glow-edge 2.2s ease-out infinite}
+.journal-studio .library-shelf-links .library-resume image{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.journal-studio .deck-card.paper-armed::after{display:none}.journal-studio .deck-card.paper-armed::before{animation:none}}
+
+.crop-sheet-body .crop-preview-window.crop-preview-flow{position:relative;top:auto}
+/* Framing needs more working height than ordinary choice/share sheets. */
+.crop-sheet.sheet-frame.crop-sheet{max-height:82vh!important}
+
+/* Keep the actual preview and final actions outside the independently scrolling controls. */
+.crop-preview-fixed{padding-top:8px}.crop-preview-fixed .crop-preview-window{position:relative;top:auto;box-shadow:none;margin:0 auto 8px;max-width:100%}
+.crop-sheet .crop-actions{flex:none;margin:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom))}.crop-sheet .sheet-scroll{flex:0 1 auto;min-height:44px}
+@media(max-height:480px){.crop-sheet.sheet-frame.crop-sheet{max-height:96vh!important}.crop-preview-fixed{padding-top:2px}.crop-preview-fixed .crop-preview-window{margin-bottom:2px}}

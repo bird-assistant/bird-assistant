@@ -45,3 +45,6 @@
 
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
+
+.column-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;margin:-4px -4px 8px 0;font-size:10px;color:var(--ui-muted)}
+.column-top>text{flex:1;min-width:0}.column-remove{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;margin:0;padding:12px;background:transparent;border:0;box-shadow:none}.column-remove::after{border:0}.reference-only{font-size:10px;line-height:1.7;color:var(--ui-muted)}

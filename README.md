@@ -1,3 +1,15 @@
+# 羽迹 · 0.4.124 候选版评审
+
+**[0.4.123 → 0.4.124 · 华为实机走查与修订对照](docs/recordings-0.4.124/README.md)**　｜　[全部装饰实图](docs/recordings-0.4.124/artwork.md) · [验证方法与待办](docs/recordings-0.4.124/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。按原时间线整理 12 段、113 项反馈。86 项已调整源码，22 项部分调整，5 项待实机或线上核验。团队候选 [aaf3ea9](https://github.com/NoctisBaguette/bird-assistant/commit/aaf3ea93f176fe031b0dac2afe02d94eb15ef789) 客户端 2,312 项通过，后端 1,000 项通过、67 项跳过。候选版华为复测、合并、部署及体验版上传仍待完成。
+
+[本轮变更记录](docs/client-review-0.4.124.md) · [仅看两版源码差异](https://github.com/NoctisBaguette/bird-assistant/compare/23f81b50ed0bfefdba95ff1783e5b1db6c430ac0...aaf3ea93f176fe031b0dac2afe02d94eb15ef789)
+
+以下保留此前各轮的交付说明与项目文档。
+
+---
+
 # 0.4.106源码视觉复核
 
 跨页面操作含义、符号、选中态与原件预览修复；团队1,968项客户端测试通过。R1095和真机/实际部署验收仍开放。[本轮交付](docs/client-delivery-0.4.106-20261211.md) · [后续](docs/next-steps-0.4.106.md)。本说明不提升MAIN运行版本。

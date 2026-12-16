@@ -1,5 +1,5 @@
-import {confirmStaticMedia,hasJournalClips} from '../services/journal-static';
-import {journalExportStamp,journalExportName} from '../services/journal-export-name';
+import {confirmStaticMedia,hasJournalClips} from './services/journal-static';
+import {journalExportStamp,journalExportName} from './services/journal-export-name';
 import {readBinaryFile} from './services/binary-file';
 import {jpegDimensions} from './services/canvas-jpeg';
 import {reclaimJournalOutputs,retainJournalOutput,releaseJournalOutput,isJournalQuotaError} from '../services/journal-output-storage';

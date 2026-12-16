@@ -96,3 +96,9 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 
 .asset-grid .asset-retry{display:flex;align-items:center;justify-content:center;padding:8px;color:var(--ui-danger);font-size:12px;background:var(--ui-soft);border-radius:12px}
 .asset-grid .asset>image{background:var(--ui-soft);border-radius:10px}
+
+.share-preview-placeholder{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--ui-line);border-radius:6px;background:var(--ui-soft);color:var(--ui-muted);font-size:10px;line-height:1.5;text-align:center}
+.share-page-choice{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 12px;color:var(--ui-ink);font-size:12px}
+.share-page-choice>text{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+.share-page-choice>button{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;margin:0;border-radius:12px;background:var(--ui-soft)}
+.share-page-choice>button[disabled]{opacity:.35}

@@ -11,7 +11,7 @@ import {getCanvas} from '../../services/canvas';
 import {renderJournal} from '../../services/journal-render';
 import {nativeDeadline} from '../../services/native-deadline';
 import {exportCanvasJpeg} from '../services/canvas-jpeg';
-import {saveJournalPngs} from '../../services/journal-export';
+import {saveJournalPngs} from '../services/journal-export';
 import {discardJournalOutput} from '../../services/journal-output-storage';
 import {errorText} from '../../services/media';
 import {exportJournalPdf} from '../pdf';

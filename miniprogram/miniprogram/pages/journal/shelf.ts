@@ -1,10 +1,8 @@
-import {confirmStaticMedia,hasJournalClips} from '../../services/journal-static';
 import {showAppModal} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
-import {nativeDeadline,nativeOperation} from '../../services/native-deadline';
-import {journalFirstPage,journalPages} from '../../services/journal-book';
-import {saveJournalPngs} from '../../services/journal-export';
-import {discardJournalOutput,releaseJournalOutput} from '../../services/journal-output-storage';
+import {nativeDeadline} from '../../services/native-deadline';
+import {journalFirstPage,journalPages,journalPageDocument} from '../../services/journal-book';
+import {discardJournalOutput} from '../../services/journal-output-storage';
 import {textStyleView,TextPart} from '../../services/journal-text';
 
 import {EditorViewport} from '../../services/editor-viewport';
@@ -12,7 +10,6 @@ import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 
 import {JournalBackground,backgroundProjection} from '../../services/journal-background';
 
-import {journalBitmap} from '../../services/journal-bitmap';
 import {verifyCapture} from '../../services/canvas-png';
 import {journalCoverDocument} from '../../services/journal-cover';
 
@@ -20,9 +17,6 @@ import {journalCoverDocument} from '../../services/journal-cover';
 
 import {journalTextColors,journalDecorations,journalSelectableFonts} from '../../services/journal-appearance';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
-import {queuePostDraft} from '../../services/draft-navigation';
-import {newPostDraft,savePostDraft} from '../../services/post-draft';
-import {postImage} from '../../services/post-media';
 import {journalMetadataRows} from '../../services/journal-metadata';
 import {journalBorderColors} from '../../services/journal-photo';
 import {paperCloudBounds,paperDrag,paperSharePose,paperDeletePose,paperFlock,PAPER_HOLD_MS,PAPER_HOLD_SLOP} from '../../services/paper-gesture';
@@ -60,7 +54,7 @@ sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},
 sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},
 sheetDragEnd(){endSheetDrag(this);},
 sheetDragCancel(){resetSheetDrag(this);},
-data:{...themeData(),sheetLeaving:'',undoJournalKey:'',inkTool:'pen',inkColor:'#285b49',inkWidth:4,inkSoftness:65,inkColors:['#285b49','#252f2a','#a45c45','#365c79','#e1b845','#8c648f','#187f83','#cc6744','#778847','#eee2bc','#ffffff','#161717'],bookPageOverflow:false,backgroundOpen:false,backgroundPicking:false,backgroundError:'',backgroundDraft:null as JournalBackground|null,backgroundPreview:null as (NonNullable<ReturnType<typeof backgroundProjection>>&{width:number;height:number})|null,backgroundLayer:null as ReturnType<typeof backgroundProjection>,textPart:'body' as TextPart,textFormat:textStyleView(undefined,'body'),fontLoading:'',fontError:'',editorScrollTarget:'',editorKeyboardOpen:false,colorOpen:false,paletteColor:'#285b49',paletteTitle:'选择颜色',selectionPaused:false,metadataBusy:false,metadataOpen:false,metadataKeys:['iso','focal','exposure','aperture'],metadataTarget:'',metadataTargetLabel:'新增文字框',metadataRows:[] as Array<ReturnType<typeof journalMetadataRows>[number]&{chosen:boolean}>,borderColors:journalBorderColors,photoCorners:[0,1,2,3,4,5],photoBorders:[0,2,4,6,8,12],paperBirds:paperFlock(()=>.5),...journalWorkspace(390,650),writingConnection:'',writingProbeBusy:false,writingProbeStatus:'',fonts:journalSelectableFonts,textColors:journalTextColors,setupStageHeight:240,setupCompact:false,inspectorMotionTab:'',inspectorMotionStyle:'',inspectorTab:'page',editorFocus:false,setupPreview:null as ReturnType<typeof journalThumbnail>|null,deckPitch:182.5,deckPaperWidth:250,deckCurrent:null as ReturnType<typeof journalLibrary>[number]|null,deckLaneWidth:340,sheetDragStyle:'',homeHeight:600,homeCompact:false,homeTiny:false,libraryToolsOpen:false,sharePageCount:1,shareStatus:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,calendarTarget:'library',calendarFrom:'',calendarTo:'',paperVisualId:'',paperPhase:'',paperCloudTop:140,paperCloudHeight:208,deckHeight:340,deckPreviewHeight:333.33,deckArrival:'',sharePreviewWidth:120,sharePreviewHeight:160,deckDots:[] as ReturnType<typeof journalDeckDots>,deckPerspective:1500,deckSlots:[] as Array<ReturnType<typeof journalLibrary>[number]&{slot:number;index:number;pose:string;shade:number}>,deckOffset:0,deckSettling:false,paperArmedId:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0,paperDragStyle:'',paperDragAction:'',shareFromGesture:false,shareOpen:false,shareId:'',shareTitle:'',shareRatio:'',shareBitmap:'',sharePreview:null as ReturnType<typeof journalThumbnail>|null,shareError:'',resumeRow:null as ShelfRow|null,deckThumbnails:{} as Record<string,string>,deckReady:{} as Record<string,string>,previewErrors:{} as Record<string,boolean>,sheetHeights:{} as Record<string,number>,deckPreviews:{} as Record<string,ReturnType<typeof journalThumbnail>>,libraryText:'',libraryFrom:'',libraryTo:'',libraryOrder:0,libraryOrders:['最近修改','创建时间'],libraryRatio:0,libraryRatios:['全部比例','3:4','1:1','4:3'],libraryRows:[] as ReturnType<typeof journalLibrary>,deckIndex:0,libraryTotal:0,aiDestination:'new',aiDestinations:[{id:'new',name:'新增文字框'},{id:'selected',name:'所选文本框'},{id:'overview',name:'页首概述'}],aiSelectedAvailable:false,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotoCount:0,aiTargetLabel:'',aiCaptionPreviews:[] as Array<{id:string;label:string;text:string}>,aiHistoryOpen:false,aiHistory:[] as ReturnType<typeof readWritingHistory>,aiHistoryNotice:'',templateWidth:150,saveStatus:'',ratioLocks,ratioMode:'current',pixels:{w:0,h:0,fontSize:0},papers,paperColors,paperSource:'',templateOpen:false,templateOptions:[] as Array<{id:number;name:string;photos:Array<{src:string;style:string;imageStyle:string}>}>,composition:'',aiBusy:false,aiSuggestion:null as JournalAiSuggestion|null,backgroundSelected:false,layersOpen:false,selectedName:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropOpen:false,cropDraft:null as JournalElement|null,cropPreview:null as (ReturnType<typeof photoCrop>&{width:number;height:number})|null,editorChromeHeight:EDITOR_CHROME_HEIGHT,maxWidth:900,maxHeight:1200,assetImageHeight:114,from:'',to:'',unknown:true,picked:[] as JournalAsset[],period:0,periods:['自选素材','每日','每周','每月','每年'],includeNotes:false,aiPhotos:[] as Array<{id:string;src:string;label:string;selected:boolean}>,exporting:false,editorHeight:650,controlsHeight:200,overview:false,paperScale:1,paperLeft:0,shownHeight:400,view:'home',headerTitle:'羽迹',drafts:[] as ReturnType<typeof journalLibrary>,assets:[] as JournalAsset[],source:'observations',chosen:0,title:'沿着鸟鸣，慢慢走',ratio:'3:4',style:'nature',styles:[{id:'nature',name:'自然留白'},{id:'magazine',name:'纸上故事'},{id:'minimal',name:'极简图鉴'}],ratios:['3:4','1:1','4:3'],doc:null as JournalDocument|null,renderElements:[] as Array<Record<string,unknown>>,selected:null as JournalElement|null,labels:[] as Array<{id:string;label:string}>,selectedId:'',canUndo:false,canRedo:false,dirty:false,focusX:0,canvasWidth:320,stageWidth:320,stageHeight:390,docHeight:427,focusY:0,headerHeight:88,scale:1,error:'',busy:false,ai:false,inputMode:'text',prompt:'',purpose:0,purposes:['观察正文','鸟类介绍','分享文案','照片手帐','概述与总结','照片说明'],placement:1,placements:['照片区上方','照片区下方','自由放置','照片区左侧','照片区右侧'],speechApplied:'',bundleSummary:'',decorations:journalDecorations,exportPath:''},
+data:{...themeData(),sheetLeaving:'',undoJournalKey:'',inkTool:'pen',inkColor:'#285b49',inkWidth:4,inkSoftness:65,inkColors:['#285b49','#252f2a','#a45c45','#365c79','#e1b845','#8c648f','#187f83','#cc6744','#778847','#eee2bc','#ffffff','#161717'],bookPageOverflow:false,backgroundOpen:false,backgroundPicking:false,backgroundError:'',backgroundDraft:null as JournalBackground|null,backgroundPreview:null as (NonNullable<ReturnType<typeof backgroundProjection>>&{width:number;height:number})|null,backgroundLayer:null as ReturnType<typeof backgroundProjection>,textPart:'body' as TextPart,textFormat:textStyleView(undefined,'body'),fontLoading:'',fontError:'',editorScrollTarget:'',editorKeyboardOpen:false,colorOpen:false,paletteColor:'#285b49',paletteTitle:'选择颜色',selectionPaused:false,metadataBusy:false,metadataOpen:false,metadataKeys:['iso','focal','exposure','aperture'],metadataTarget:'',metadataTargetLabel:'新增文字框',metadataRows:[] as Array<ReturnType<typeof journalMetadataRows>[number]&{chosen:boolean}>,borderColors:journalBorderColors,photoCorners:[0,1,2,3,4,5],photoBorders:[0,2,4,6,8,12],paperBirds:paperFlock(()=>.5),...journalWorkspace(390,650),writingConnection:'',writingProbeBusy:false,writingProbeStatus:'',fonts:journalSelectableFonts,textColors:journalTextColors,setupStageHeight:240,setupCompact:false,inspectorMotionTab:'',inspectorMotionStyle:'',inspectorTab:'page',editorFocus:false,setupPreview:null as ReturnType<typeof journalThumbnail>|null,deckPitch:182.5,deckPaperWidth:250,deckCurrent:null as ReturnType<typeof journalLibrary>[number]|null,deckLaneWidth:340,sheetDragStyle:'',homeHeight:600,homeCompact:false,homeTiny:false,libraryToolsOpen:false,sharePageIndex:0,sharePageIsCover:true,sharePreviewBusy:false,sharePreviewError:'',sharePageCount:1,shareStatus:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,calendarTarget:'library',calendarFrom:'',calendarTo:'',paperVisualId:'',paperPhase:'',paperCloudTop:140,paperCloudHeight:208,deckHeight:340,deckPreviewHeight:333.33,deckArrival:'',sharePreviewWidth:120,sharePreviewHeight:160,deckDots:[] as ReturnType<typeof journalDeckDots>,deckPerspective:1500,deckSlots:[] as Array<ReturnType<typeof journalLibrary>[number]&{slot:number;index:number;pose:string;shade:number}>,deckOffset:0,deckSettling:false,paperArmedId:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0,paperDragStyle:'',paperDragAction:'',shareFromGesture:false,shareOpen:false,shareId:'',shareTitle:'',shareRatio:'',shareBitmap:'',sharePreview:null as ReturnType<typeof journalThumbnail>|null,shareError:'',resumeRow:null as ShelfRow|null,deckThumbnails:{} as Record<string,string>,deckReady:{} as Record<string,string>,previewErrors:{} as Record<string,boolean>,sheetHeights:{} as Record<string,number>,deckPreviews:{} as Record<string,ReturnType<typeof journalThumbnail>>,libraryText:'',libraryFrom:'',libraryTo:'',libraryOrder:0,libraryOrders:['最近修改','创建时间'],libraryRatio:0,libraryRatios:['全部比例','3:4','1:1','4:3'],libraryRows:[] as ReturnType<typeof journalLibrary>,deckIndex:0,libraryTotal:0,aiDestination:'new',aiDestinations:[{id:'new',name:'新增文字框'},{id:'selected',name:'所选文本框'},{id:'overview',name:'页首概述'}],aiSelectedAvailable:false,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotoCount:0,aiTargetLabel:'',aiCaptionPreviews:[] as Array<{id:string;label:string;text:string}>,aiHistoryOpen:false,aiHistory:[] as ReturnType<typeof readWritingHistory>,aiHistoryNotice:'',templateWidth:150,saveStatus:'',ratioLocks,ratioMode:'current',pixels:{w:0,h:0,fontSize:0},papers,paperColors,paperSource:'',templateOpen:false,templateOptions:[] as Array<{id:number;name:string;photos:Array<{src:string;style:string;imageStyle:string}>}>,composition:'',aiBusy:false,aiSuggestion:null as JournalAiSuggestion|null,backgroundSelected:false,layersOpen:false,selectedName:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropOpen:false,cropDraft:null as JournalElement|null,cropPreview:null as (ReturnType<typeof photoCrop>&{width:number;height:number})|null,editorChromeHeight:EDITOR_CHROME_HEIGHT,maxWidth:900,maxHeight:1200,assetImageHeight:114,from:'',to:'',unknown:true,picked:[] as JournalAsset[],period:0,periods:['自选素材','每日','每周','每月','每年'],includeNotes:false,aiPhotos:[] as Array<{id:string;src:string;label:string;selected:boolean}>,exporting:false,editorHeight:650,controlsHeight:200,overview:false,paperScale:1,paperLeft:0,shownHeight:400,view:'home',headerTitle:'羽迹',drafts:[] as ReturnType<typeof journalLibrary>,assets:[] as JournalAsset[],source:'observations',chosen:0,title:'沿着鸟鸣，慢慢走',ratio:'3:4',style:'nature',styles:[{id:'nature',name:'自然留白'},{id:'magazine',name:'纸上故事'},{id:'minimal',name:'极简图鉴'}],ratios:['3:4','1:1','4:3'],doc:null as JournalDocument|null,renderElements:[] as Array<Record<string,unknown>>,selected:null as JournalElement|null,labels:[] as Array<{id:string;label:string}>,selectedId:'',canUndo:false,canRedo:false,dirty:false,focusX:0,canvasWidth:320,stageWidth:320,stageHeight:390,docHeight:427,focusY:0,headerHeight:88,scale:1,error:'',busy:false,ai:false,inputMode:'text',prompt:'',purpose:0,purposes:['观察正文','鸟类介绍','分享文案','照片手帐','概述与总结','照片说明'],placement:1,placements:['照片区上方','照片区下方','自由放置','照片区左侧','照片区右侧'],speechApplied:'',bundleSummary:'',decorations:journalDecorations,exportPath:''},
 _paletteContext:null as {doc:string;element:string;key:string}|null,
 _metadataGeneration:0,
 _past:[] as Snapshot[],
@@ -115,6 +109,26 @@ _active:true,
   _undoUntil:0,
   _sheetExit:0 as ReturnType<typeof setTimeout>,
   _undoTimer:0 as ReturnType<typeof setTimeout>,
+  loadJournalShare(){
+    return nativeDeadline<typeof import('../../journal/services/shelf-share')>((resolve,reject)=>require.async('../../journal/services/shelf-share.js').then(resolve,reject),8000,'分享工具暂未载入，请重试。');
+  },
+  _sharePreviewSequence:0,_sharePreviewPath:'',_sharePreviewWorking:false,
+  clearShareBitmap(){this._sharePreviewSequence++;discardJournalOutput(this._sharePreviewPath);this._sharePreviewPath='';},
+  async renderSharePreview(){
+    this.clearShareBitmap();const seq=this._sharePreviewSequence,generation=this._shareGeneration,document=this._shareSnapshot;
+    if(!document||!this.data.shareOpen)return;
+    this.setData({shareBitmap:'',sharePreviewBusy:true,sharePreviewError:''});if(this._sharePreviewWorking)return;this._sharePreviewWorking=true;
+    const current=()=>this._active&&this.data.shareOpen&&generation===this._shareGeneration&&seq===this._sharePreviewSequence;
+    try{const module=await this.loadJournalShare();if(!current())return;const path=await module.preview(this,document,this.data.sharePageIndex,this.data.sharePreviewWidth,this.data.sharePreviewHeight);if(!current()){discardJournalOutput(path);return;}this._sharePreviewPath=path;this.setData({shareBitmap:path});}
+    catch{if(current())this.setData({sharePreviewError:'页面预览暂未生成，可重试。原手帐仍保留。'});}
+    finally{this._sharePreviewWorking=false;if(current())this.setData({sharePreviewBusy:false});else if(this._active&&this.data.shareOpen&&this._shareSnapshot)void this.renderSharePreview();}
+  },
+  changeSharePage(event:Touch){
+    if(this.data.exporting||!this.data.shareOpen||!this._shareSnapshot)return;
+    const delta=Number(event.currentTarget.dataset.delta),pages=journalPages(this._shareSnapshot),index=this.data.sharePageIndex+delta;
+    if(![-1,1].includes(delta)||index<0||index>=pages.length)return;
+    this.setData({sharePageIndex:index,sharePageIsCover:pages[index].id===(this._shareSnapshot.coverPageId||pages[0].id),sharePreview:journalThumbnail(journalPageDocument(this._shareSnapshot,pages[index].id),this.data.sharePreviewHeight)});void this.renderSharePreview();
+  },
   loadJournalTrash(){
     type Trash=typeof import('../../journal/services/journal-trash');
     return nativeDeadline<Trash>((resolve,reject)=>require.async('../../journal/services/journal-trash.js').then(resolve,reject),8000,'回收站暂时无法连接，请稍后重试。');
@@ -383,8 +397,8 @@ closePaperAction(){
     if(this.data.paperArmedId||this.data.paperDragStyle||this.data.paperPhase)this.setData({paperArmedId:'',paperVisualId:this.data.shareOpen&&this.data.shareFromGesture&&this.data.view==='home'?this.data.shareId:'',paperPhase:this.data.shareOpen&&this.data.shareFromGesture&&this.data.view==='home'?'hidden':'',paperDragStyle:'',paperDragAction:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0});
     this.scheduleDeckThumbnail();
   },
-closeShare(){this.stopSheetExit();this._shareGeneration++;this._shareSnapshot=null;const open=this.data.shareOpen,gesture=this.data.shareFromGesture;if(open)this.setData({shareOpen:false,shareFromGesture:false,sharePreview:null,shareBitmap:'',shareError:'',shareStatus:''});if(gesture||this.data.paperPhase==='hidden')this.returnPaper();syncNavigation(this);},
-sharePreviewFailed(){try{const document=this.data.doc?.id===this.data.shareId?this.data.doc:readJournals().find(item=>item.id===this.data.shareId);this.setData({shareBitmap:'',sharePreview:document?journalThumbnail(journalFirstPage(document),this.data.sharePreviewHeight||128):null});}catch{this.setData({shareBitmap:'',shareError:'预览暂不可读，手帐仍保留。请关闭后重新打开。'});}},
+closeShare(){this.clearShareBitmap();this.stopSheetExit();this._shareGeneration++;this._shareSnapshot=null;const open=this.data.shareOpen,gesture=this.data.shareFromGesture;if(open)this.setData({shareOpen:false,shareFromGesture:false,sharePreview:null,shareBitmap:'',shareError:'',shareStatus:''});if(gesture||this.data.paperPhase==='hidden')this.returnPaper();syncNavigation(this);},
+sharePreviewFailed(){this.clearShareBitmap();this.setData({shareBitmap:'',sharePreviewBusy:false,sharePreviewError:'页面预览暂不可读，可重试。'});},
 shareBookOnline(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/network/index?share='+encodeURIComponent(id)});},
 shareBookFile(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/received/index?share='+encodeURIComponent(id)});},
 sharePdf(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},
@@ -401,8 +415,8 @@ noop(){},
 
   _unsubscribeJournal:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen);this._failedCovers=new Map();this._documents=[];this._unsubscribeJournal=subscribeJournalChanges(()=>{if(this._active)this.loadDrafts();});this.resizeEditor();},
-  onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);},
-  onHide(){this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
+  onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);if(this.data.shareOpen)void this.renderSharePreview();},
+  onHide(){this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
   onUnload(){releaseJournalFonts(this);this._active=false;this._unsubscribeJournal?.();this._unsubscribeJournal=null;this.onHide();unbindTheme(this);stopAdaptiveSheets(this);},
   onResize(){
     const interrupted=!!this._paperTouch||this._paperSuppressTap;
@@ -424,33 +438,15 @@ noop(){},
     const id=String(event?.currentTarget?.dataset?.id||'');if(!id){if(fromGesture)this.returnPaper();return;}
     try{const doc=readJournals().find(item=>item.id===id);if(!doc)throw new Error('手帐未找到，请重新打开。');this._shareGeneration++;this._shareSnapshot=journalContent(doc);this._shareBefore=journalFingerprint(doc);
       const bitmap='',first=journalFirstPage(doc),viewport=wx.getWindowInfo(),ratio=doc.width/doc.height,width=Math.min(82,(viewport.windowWidth-78)*.32,viewport.windowHeight*.108*ratio,88*ratio),height=width/ratio;
-      this.setData({paperVisualId:fromGesture?id:'',paperPhase:fromGesture?'hidden':'',shareFromGesture:fromGesture,shareOpen:true,shareId:id,shareTitle:doc.title,shareRatio:doc.ratio,shareBitmap:bitmap,sharePreviewWidth:width,sharePreviewHeight:height,sharePreview:journalThumbnail(first,height),sharePageCount:journalPages(doc).length,shareError:'',shareStatus:''});syncNavigation(this);
+      this.setData({paperVisualId:fromGesture?id:'',paperPhase:fromGesture?'hidden':'',shareFromGesture:fromGesture,shareOpen:true,shareId:id,shareTitle:doc.title,shareRatio:doc.ratio,shareBitmap:bitmap,sharePreviewWidth:width,sharePreviewHeight:height,sharePreview:journalThumbnail(first,height),sharePageIndex:0,sharePageIsCover:doc.version===1||journalPages(doc)[0].id===doc.coverPageId,sharePageCount:journalPages(doc).length,shareError:'',shareStatus:''});syncNavigation(this);void this.renderSharePreview();
     }catch(error){this.setData({error:errorText(error)});if(fromGesture)this.returnPaper();}
   },
   async shareJournalImage(id:string,destination:number){
     if(this.data.busy||this.data.exporting||![0,1,2].includes(destination))return;
-    const generation=this._shareGeneration,current=()=>generation===this._shareGeneration&&this._active;
-    this.setData({exporting:true,shareError:'',shareStatus:'',error:''});let output='',keepOutput=false;
-    try{
-
-      if(!current())return;
-      const document=readJournals().find(item=>item.id===id);if(!document)throw new Error('手帐未找到，请重新打开。');
-      if(this.data.shareOpen&&this._shareBefore!==journalFingerprint(document))throw new Error('手帐内容已更新，请关闭分享后重新预览。');
-      if(destination===0){
-        const result=await saveJournalPngs(document,this,'#journal-export',{current,progress:(i,total)=>{if(current())this.setData({shareStatus:'正在保存第 '+i+' / '+total+' 页'});}});
-        if(current()){this.setData({shareStatus:'已保存全部 '+result.saved+' 页 PNG 到相册。'});wx.showToast({title:'已保存 '+result.saved+' 页',icon:'success'});}return;
-      }
-      if(hasJournalClips(document)&&!await confirmStaticMedia(document)||!current())return;
-      output=await journalBitmap(this,'#journal-export',journalFirstPage(document));if(!current())return;
-      if(destination===1){
-        const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title,document.id),journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}];
-        const saved=await savePostDraft(draft);keepOutput=true;if(!current())return;queuePostDraft(saved.id!);
-        wx.switchTab({url:'/pages/community/index',fail:()=>{if(this._active)this.setData({error:'手帐首页已放入帖子草稿，可从讨论页草稿箱继续。'});}});
-      }else if(typeof wx.showShareImageMenu==='function')await nativeOperation<void>((resolve,reject)=>wx.showShareImageMenu({path:output,needShowEntrance:false,success:()=>resolve(),fail:reject}),'图片分享未完成，请重试。','journal-image-share');
-      else throw new Error('当前微信版本暂不支持图片分享菜单，可先保存到相册。');
-      if(current())this.setData({shareStatus:destination===1?'首页已加入帖子草稿，可继续分享。':'已返回，可继续选择分享方式。'});
-    }catch(error){if(current())this.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享未完成，原件仍保留。'});}
-    finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(this._active){this.setData({exporting:false});syncNavigation(this);}else this.data.exporting=false;}
+    const generation=this._shareGeneration;this.setData({exporting:true,shareError:''});
+    try{const module=await this.loadJournalShare();if(!this._active||generation!==this._shareGeneration)return;this.data.exporting=false;await module.shareImage(this as unknown as import('../../journal/services/shelf-share').ShareHost,id,destination);}
+    catch(error){if(this._active&&generation===this._shareGeneration)this.setData({shareError:errorText(error)});}
+    finally{if(generation===this._shareGeneration)this.setData({exporting:false});}
   },
   renameJournal(event?:Touch){const id=String(event?.currentTarget?.dataset?.id||''),doc=readJournals().find(item=>item.id===id);if(!doc||this.data.busy)return;showAppModal({title:'手帐名称',editable:true,content:doc.title,placeholderText:'给这份手帐起个名字',success:reply=>{if(!reply.confirm)return;const name=reply.content?.trim();if(!name||Array.from(name).length>80){wx.showToast({title:'名称需为1–80字',icon:'none'});return;}try{const current=readJournals().find(item=>item.id===id);if(!current)return;const before=snapshot(current,''),history=restoreEditorHistory(current);current.title=name;saveJournalState(current,editorHistory([...history.past,before],[],history.selected));this.loadDrafts();}catch(error){this.setData({error:errorText(error)});}}});},
   async confirmDeleteJournal(id:string){

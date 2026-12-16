@@ -1,11 +1,11 @@
 import {confirmStaticMedia,hasJournalClips} from './journal-static';
 import {journalExportStamp,journalExportName} from './journal-export-name';
-import {retainJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
-import {JournalDocument,journalContent} from './journal-model';
-import {journalPages,journalPageDocument} from './journal-book';
-import {journalBitmap} from './journal-bitmap';
-import {nativeOperation} from './native-deadline';
-import {discardJournalOutput,reclaimJournalOutputs} from './journal-output-storage';
+import {retainJournalOutput,withJournalQuotaRecovery} from '../../services/journal-output-storage';
+import {JournalDocument,journalContent} from '../../services/journal-model';
+import {journalPages,journalPageDocument} from '../../services/journal-book';
+import {journalBitmap} from '../../services/journal-bitmap';
+import {nativeOperation} from '../../services/native-deadline';
+import {discardJournalOutput,reclaimJournalOutputs} from '../../services/journal-output-storage';
 
 type Work={current?:()=>boolean;progress?:(page:number,total:number)=>void};
 export class JournalPngExportError extends Error {

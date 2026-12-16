@@ -479,3 +479,13 @@ button{min-height:44px!important;min-width:44px!important}
 .atlas-explore{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin:0 0 6px}
 .atlas-explore>button{display:flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;margin:0;padding:0 2px;min-height:44px;background:transparent;color:var(--ui-accent,#295640);font-size:12px;line-height:1.45;gap:4px}
 .atlas-explore>button::after{border:0}.atlas-explore .atlas-pressed{opacity:.68}
+
+/* Text and media share the author's column at both nesting levels. */
+.discussion-detail .reply-thread .reply-text{padding-left:0;margin-left:36px}
+.discussion-detail .reply-thread .reply-gallery{margin-left:36px}
+.discussion-detail .reply-thread .reply-tools{margin-left:30px}
+@media(max-width:350px){.discussion-detail .reply-thread .reply-text,.discussion-detail .reply-thread .reply-gallery{padding-left:0;margin-left:36px}.discussion-detail .reply-thread .reply-tools{margin-left:30px}.discussion-detail .thread-group{margin-left:12px}}
+
+.species-audio-progress{margin:8px 0 0;font-size:11px;color:var(--ui-muted);font-variant-numeric:tabular-nums;line-height:1.7}.species-audio-progress>text{display:block;margin-bottom:6px}
+
+.flight-bird{width:18px;height:18px;object-fit:contain;top:3px}.flight-bird::before,.flight-bird::after{display:none}.flight-bird.bird-two{top:0}.flight-bird.bird-three{top:6px}

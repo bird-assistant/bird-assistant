@@ -4,7 +4,7 @@ const m=require('../.test-build/services/journal-model.js');
 const book=require('../.test-build/services/journal-book.js');
 const bitmap=require('../.test-build/services/journal-bitmap.js');
 const outputs=require('../.test-build/services/journal-output-storage.js');
-const {saveJournalPngs,JournalPngExportError}=require('../.test-build/services/journal-export.js');
+const {saveJournalPngs,JournalPngExportError}=require('../.test-build/journal/services/journal-export.js');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');
 function document(){let d=m.makeJournal([],'Book');d.elements[0].text='First';d=book.addJournalPage(d,true);d.elements[0].text='Second';d=book.setJournalCoverPage(d);d=book.addJournalPage(d,true);d.elements[0].text='Third';return d;}
 function page(route,storage=new Map()){

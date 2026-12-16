@@ -64,3 +64,5 @@
 .forum-drafts.drafts-tiny .draft-deck .draft-shelf-card{padding:6px 10px}
 
 @media(prefers-reduced-motion:reduce){.field-feed .forum-tab-indicator{transition:none!important}}
+
+.flight-bird{width:18px;height:18px;object-fit:contain;top:3px}.flight-bird::before,.flight-bird::after{display:none}.flight-bird.bird-two{top:0}.flight-bird.bird-three{top:6px}

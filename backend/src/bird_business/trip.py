@@ -30,6 +30,7 @@ class Trip(BaseModel):
     longitude: float = Field(ge=-180, le=180)
     date: date
     startHour: int = Field(ge=0, le=23)
+    startMinute: int = Field(default=0, ge=0, le=59, strict=True)
     hours: Literal[1, 2, 3, 4]
     radius: Literal[10, 30, 50, 80]
     species: str = Field(default="", max_length=100)
@@ -135,9 +136,11 @@ def reserve(db, owner, body, current, settings):
     expiry = (current - timedelta(hours=1)).astimezone(UTC).isoformat()
     db.execute("DELETE FROM trip_turns WHERE created<?", (expiry,))
     db.execute("DELETE FROM trip_requests WHERE created<?", (expiry,))
-    fingerprint = sha256(
-        body.model_dump_json(exclude=set() if body.speciesIds else {"speciesIds"}).encode()
-    ).hexdigest()
+    # Existing on-the-hour request receipts remain valid after deployment.
+    excluded = set() if body.speciesIds else {"speciesIds"}
+    if not body.startMinute:
+        excluded.add("startMinute")
+    fingerprint = sha256(body.model_dump_json(exclude=excluded).encode()).hexdigest()
     existing = db.execute(
         "SELECT * FROM trip_turns WHERE owner=? AND request=?", (owner, body.requestId)
     ).fetchone()
@@ -267,6 +270,7 @@ def trip_capabilities(request: Request, response: Response, owner: Member):
         "budgetedLookups": 1,
         "diagnosticsVersion": DIAGNOSTICS_VERSION,
         "privateOriginPrecision": 1,
+        "minutePrecision": True,
         "ranges": [10, 30, 50, 80],
     }
 
@@ -276,7 +280,9 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
     settings = request.app.state.settings
     metrics = request.app.state.metrics
     current = datetime.now(BEIJING)
-    start = datetime.combine(body.date, datetime.min.time(), BEIJING).replace(hour=body.startHour)
+    start = datetime.combine(body.date, datetime.min.time(), BEIJING).replace(
+        hour=body.startHour, minute=body.startMinute
+    )
     if not current.date() <= body.date <= current.date() + timedelta(days=6) or start < current.replace(
         minute=0, second=0, microsecond=0
     ):

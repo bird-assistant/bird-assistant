@@ -157,7 +157,10 @@ test('every literal art-icon has a registered component and a known graphic',()=
     const local=JSON.parse(source(path.replace(/\.wxml$/,'.json'))).usingComponents||{};
     assert.ok(local['art-icon']||global['art-icon'],path);
     for(const [,kind] of wxml.matchAll(/<art-icon [^>]*?kind="([a-z-]+)"/g)){
-      assert.ok(kind==='check'||icons.includes(kind+':['),path+' '+kind);
+      if(kind==='video'||kind==='check'){
+        assert.equal(build('services/rendered-icons').renderedIconSource(kind),'/assets/icons/'+kind+'.png');
+        assert.ok(fs.statSync(resolve(base,'assets/icons/'+kind+'.png')).size>0);
+      }else assert.ok(icons.includes(kind+':['),path+' '+kind);
     }
   }
 });

@@ -41,3 +41,10 @@ test('explicit DevTools canary sends exactly one synthetic text request and chec
  assert.equal(f.calls.filter(x=>x[0]==='journal/suggestions').length,1);
  assert.doesNotMatch(JSON.stringify(f.logs),/private|secret/);
 });
+test('full mode skips unsupported services and flags missing facts even on a valid writing schema',async()=>{
+ const f=fixture();const r=await f.run('full');
+ assert.equal(r.canary,'validated');assert.equal(r.uncertainty,'review');assert.equal(r.perch,'review');
+ for(const k of ['editCheck','noteCheck','finderCheck'])assert.equal(r[k],'not-requested');
+ assert.equal(r.tripCheck,'invalid-reply');assert.equal(f.calls.filter(([p])=>p==='map/trip-plan').length,1);
+ assert.doesNotMatch(JSON.stringify(f.logs),/private|secret/);
+});

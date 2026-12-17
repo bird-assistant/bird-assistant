@@ -19,6 +19,7 @@ from urllib.error import HTTPError
 
 import uvicorn
 from PIL import Image
+from test_finder_http import controlled_search
 
 from bird_business.app import create_app
 from bird_business.config import BusinessSettings
@@ -65,6 +66,16 @@ def exercise(client):
                 audio = base64.b64decode(content[0]["input_audio"]["data"].split(",")[1])
                 assert audio[:4] == b"RIFF" and audio[8:12] == b"WAVE" and len(audio) == 38444
                 answer = "受控语音样本"
+            elif isinstance(content, str) and "instructions" in content:
+                brief = json.loads(content)
+                assert brief["elements"][0]["id"] == "text1"
+                answer = json.dumps(
+                    {
+                        "summary": "受控修改",
+                        "warnings": [],
+                        "changes": [{"kind": "text", "id": "text1", "body": "河边有鸟，种类待定。"}],
+                    }
+                )
             elif isinstance(content, str):
                 assert "河边" in content
                 answer = json.dumps(
@@ -98,9 +109,44 @@ def exercise(client):
             return BytesIO(json.dumps(data).encode())
 
         stack.enter_context(patch("bird_common.mobile_auth.urlopen", wechat))
-        for module in ("writing", "note_answers", "transcription"):
+        for module in ("writing", "note_answers", "transcription", "journal_assist"):
             stack.enter_context(
                 patch(f"bird_business.{module}.build_opener", lambda _: SimpleNamespace(open=provider))
+            )
+
+        def plan(*_args):
+            calls.append("trip")
+            return {
+                "content": json.dumps(
+                    {
+                        "answer": "仅供公园踏查，未取得对应时段的天气。",
+                        "destinations": ["P1"],
+                        "sources": ["P1", "W0"],
+                        "stages": [],
+                    }
+                ),
+                "usage": {"total_tokens": 42},
+            }
+
+        def search(settings, context):
+            calls.append("finder")
+            # Use the catalogue ID resolved from the actual HTTP search result.
+            assert context["targets"][0]["name"] == "鸳鸯"
+            envelope = controlled_search(settings, context)
+            message = envelope["output"]["choices"][0]["message"]
+            value = json.loads(message["content"])
+            for row in value["items"]:
+                row["speciesIds"] = [context["targets"][0]["id"]]
+                for claim in row["evidence"]:
+                    claim["speciesIds"] = row["speciesIds"]
+            message["content"] = json.dumps(value)
+            return envelope
+
+        app.state.bird_finder_upstream = search
+        stack.enter_context(patch("bird_business.trip_harness.cloud_chat", plan))
+        for module in ("bird_finder", "trip_evidence"):
+            stack.enter_context(
+                patch(f"bird_business.{module}.weather_at", return_value={"available": False, "hours": []})
             )
         sock = stack.enter_context(socket.socket())
         sock.bind(("127.0.0.1", 0))
@@ -137,6 +183,10 @@ def exercise(client):
                 "qwen-plus",
                 "login",
                 "qwen-plus",
+                "qwen-plus",
+                "qwen-plus",
+                "finder",
+                "trip",
             ], calls
             print(json.dumps({"edges": calls, "externalNetwork": False}))
         finally:

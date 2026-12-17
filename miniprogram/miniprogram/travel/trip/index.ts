@@ -22,6 +22,11 @@ const day = 86400000;
 const ranges = [10,30,50,80];
 const times = Array.from({length:24},(_,hour)=>String(hour).padStart(2,'0')+':00');
 
+function finderPrompt(place:FinderAdvice|null,selected:WatchBird[],time:string){
+ const target=selected.map(b=>b.name).join('、')||'所有鸟种';
+ const where=place?'想去'+place.name+'观察':'请按公开记录比较附近的公园，目标为';
+ return (time+' 出发，'+where+target+'。请核对季节、生境和通行情况，说明证据与未知项。').slice(0,240);
+}
 function targetFields(watchBirds:WatchBird[]){
   watchBirds=watchBirds.map(bird=>({...bird}));
   return {watchBirds,species:watchBirds.length===1?watchBirds[0].id:'',speciesLabel:watchBirds.map(bird=>bird.name).join('、')||'所有鸟种'};
@@ -29,7 +34,7 @@ function targetFields(watchBirds:WatchBird[]){
 
 Page({
   data:{...themeData(),progress:'',elapsed:0,planningElapsed:0,targetSource:'本次咨询',placeArea:'',placeSource:'',placeLookupNotice:'',placeLookupBusy:false,requestedPlace:null as FinderAdvice|null,conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
-    hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
+    finderDraft:false,finderTime:'',hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     resultHeading:adviceHeading(undefined),sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
   _pendingId:'',_pendingBody:'',_finderRevision:-1,_requestTimer:0 as ReturnType<typeof setInterval>|0,_sessionRevision:-1,_parkForMap:false,_discardThrough:0,
@@ -50,7 +55,10 @@ Page({
     this.setData({point,locationAccuracy:null,place:point?(options.place?safeLabel(options.place):'当前地图中心'):'还未选择起点',regionLabel:departureRegionLabel(point,options.place?safeLabel(options.place):''),today,lastDay:beijingDate(new Date(now+6*day).toISOString()),
       date:nextHour>17?beijingDate(new Date(now+day).toISOString()):today,hour:nextHour>17?7:Math.max(6,nextHour),
       ...targetFields(selected),targetSource:options.species?'从鸟种入口带入':selected.length?'从找鸟复制 · 本次可单独修改':'本次咨询',scene:departureScene(nextHour>17?7:Math.max(6,nextHour)),nearbyOpen:options.nearby==='1'});
-    const intent=takeFinderIntent(options.finder,sessionRevision());this._finderRevision=intent?sessionRevision():-1;this.setData({requestedPlace:intent?.place||null});if(intent){this.setData({point:intent.origin,place:intent.originLabel,regionLabel:departureRegionLabel(intent.origin,intent.originLabel),date:intent.date,hour:intent.hour,radius:intent.radius,...targetFields(intent.birds),targetSource:'从找鸟带入 · 本次可单独修改',scene:departureScene(intent.hour),question:((intent.time?'找鸟时刻'+intent.time+'；出行按整点，可调整。':'')+'想去'+intent.place.name+'观察'+intent.birds.map(b=>b.name).join('、')+'。请核对季节、生境和通行情况，说明现有证据与未知项。').slice(0,240)});}else if(options.finder)this.setData({error:'找鸟条件已过期或账号已切换，请返回重新带入。'});
+    const intent=takeFinderIntent(options.finder,sessionRevision());this._finderRevision=intent?sessionRevision():-1;this.setData({requestedPlace:intent?.place||null,finderTime:'',finderDraft:false});
+    if(intent){
+      const time=intent.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(intent.time)&&Number(intent.time.slice(0,2))===intent.hour?intent.time:times[intent.hour];
+      this.setData({finderTime:time,finderDraft:true,point:intent.origin,place:intent.originLabel,regionLabel:departureRegionLabel(intent.origin,intent.originLabel),date:intent.date,hour:intent.hour,radius:intent.radius,...targetFields(intent.birds),targetSource:'从找鸟带入 · 本次可单独修改',scene:departureScene(intent.hour),question:finderPrompt(intent.place||null,intent.birds,time)});}else if(options.finder)this.setData({error:'找鸟条件已过期或账号已切换，请返回重新带入。'});
     if(this.data.nearbyOpen)void this.loadNearby();
   },
   _geoSequence:0,_geoActive:false,
@@ -58,7 +66,7 @@ Page({
   onHide(){if(this.data.busy)this.cancelAsk();this._geoActive=false;this._geoSequence++;this.setData({placeLookupBusy:false});this._evidenceSequence++;this.setData({evidenceBusy:false});this.setData({filterOpen:false,calendarOpen:false});this._version++;this._accountVersion++;this.setData({busy:false,accountChecking:!!this._owner});},
   onShow(){this._geoActive=true;if(this.data.point)void this.refreshPlaceLabel();bindTheme(this,true);if(this._finderRevision>=0&&this._finderRevision!==sessionRevision()){this.clearAccount();return;}if(this._sessionRevision!==sessionRevision()){this.clearAccount();return;}if(this.data.accountChecking)void this.checkAccount();},
   onUnload(){this.stopRequestClock();if(this._parkForMap&&this._sessionRevision===sessionRevision()){this._parkForMap=false;keepTripSession({data:{...this.data,busy:false,progress:'',accountChecking:!!this._owner},owner:this._owner,conversation:this._conversation,pendingId:this._pendingId,pendingBody:this._pendingBody,finderRevision:this._finderRevision});}this._geoActive=false;this._geoSequence++;unbindTheme(this);this._evidenceSequence++;this._version++;this._accountVersion++;},
-  clearAccount(){clearTripSession();this.stopRequestClock();this._version++;this._sessionRevision=sessionRevision();this._finderRevision=-1;this.setData({requestedPlace:null});this._geoSequence++;this.setData({placeArea:'',placeSource:'',placeLookupBusy:false,placeLookupNotice:''});this._evidenceSequence++;this.setData({evidenceRows:[],evidenceBusy:false});this._conversation=null;this._owner='';this._pendingId='';this._pendingBody='';this.setData({...targetFields([]),progress:'',targetSource:'本次咨询',answer:null,exchanges:[],historyRows:[],point:null,locationAccuracy:null,place:'还未选择起点',regionLabel:'',asked:'',question:'',historyNotice:'',historySaved:'',accountChecking:false,busy:false,error:'请先登录当前社区账号，再打开咨询记录。'});},
+  clearAccount(){clearTripSession();this.stopRequestClock();this._version++;this._sessionRevision=sessionRevision();this._finderRevision=-1;this.setData({requestedPlace:null,finderDraft:false,finderTime:''});this._geoSequence++;this.setData({placeArea:'',placeSource:'',placeLookupBusy:false,placeLookupNotice:''});this._evidenceSequence++;this.setData({evidenceRows:[],evidenceBusy:false});this._conversation=null;this._owner='';this._pendingId='';this._pendingBody='';this.setData({...targetFields([]),progress:'',targetSource:'本次咨询',answer:null,exchanges:[],historyRows:[],point:null,locationAccuracy:null,place:'还未选择起点',regionLabel:'',asked:'',question:'',historyNotice:'',historySaved:'',accountChecking:false,busy:false,error:'请先登录当前社区账号，再打开咨询记录。'});},
   async checkAccount(){const token=++this._accountVersion,revision=sessionRevision();if(sessionState()==='out'){this.clearAccount();return;}try{const owner=await tripHistoryOwner();if(token!==this._accountVersion||revision!==sessionRevision())return;if(owner!==this._owner)this.clearAccount();else this.setData({accountChecking:false});}catch{if(token===this._accountVersion)this.setData({error:'暂时无法确认当前账号，请重试。'});}},
   back(){wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/home/index'})});},
   heroFailed(){if(this.data.scene!=='dawn')this.setData({scene:'dawn'});},
@@ -66,7 +74,7 @@ Page({
   updateTargets(selected:WatchBird[]){
     if(selected.length===this.data.watchBirds.length&&selected.every((bird,index)=>bird.id===this.data.watchBirds[index].id))return;
     this.restart();
-    this.setData(targetFields(selected));
+    this.setData({...targetFields(selected),...(this.data.finderDraft?{question:finderPrompt(this.data.requestedPlace,selected,this.data.finderTime||times[this.data.hour])}:{})});
     if(this.data.nearbyOpen)void this.loadNearby();
   },
   addWatch(event:WechatMiniprogram.CustomEvent<{id:string;name:string}>){
@@ -93,7 +101,7 @@ Page({
   async openHistory(event:Tap){const version=++this._version,revision=sessionRevision();try{const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;this._owner=owner;const row=readTripHistory(owner).find(item=>item.id===event.currentTarget.dataset.id);if(!row)return;this._conversation=row;const last=row.turns[row.turns.length-1];this.onLoad({fresh:'1'});this._conversation=row;const answer=presentTrip(last.plan,row.conditions.point),expired=Date.now()-Date.parse(last.saved)>=3600000;
     const stored=row.conditions;this._finderRevision=stored.requestedPlace?sessionRevision():-1;
     const selected=stored.watchBirds??(stored.species?[{id:stored.species,name:stored.speciesLabel}]:[]);
-    this.setData({...stored,locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),targetSource:'从咨询记录恢复 · 本次可单独修改',evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:departureRegionLabel(stored.point,stored.place),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
+    this.setData({...stored,finderDraft:false,finderTime:stored.date>=this.data.today&&stored.startMinute?times[stored.hour].slice(0,3)+String(stored.startMinute).padStart(2,'0'):'',locationAccuracy:stored.locationAccuracy??null,...targetFields(selected),targetSource:'从咨询记录恢复 · 本次可单独修改',evidenceRows:[],evidenceError:'',scene:departureScene(stored.hour),regionLabel:departureRegionLabel(stored.point,stored.place),...(stored.date<this.data.today?{date:this.data.date,hour:this.data.hour}:{}),showHistory:false,answer,asked:last.question,resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),exchanges:row.turns.slice(0,-1).map(turn=>({turn:turn.plan.turn,question:turn.question,answer:turn.plan.answer})),historyNotice:expired?'这是保存的历史建议，天气和鸟讯可能已变化。追问将开启新一轮咨询。':'这是保存的咨询，可在原对话有效期内继续追问。',windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});
     wx.setNavigationBarTitle?.({title:'观鸟出行顾问'});this.showResults();
   }catch(error){if(version===this._version)this.setData({error:error instanceof Error?error.message:'记录未打开。'});}},
   showResults(){const version=this._version,scroll=()=>{if(version===this._version&&this.data.answer&&!this.data.showHistory)scrollPage({selector:'.trip-results',offsetTop:-16,duration:0,fail:()=>{}});};if(wx.nextTick)wx.nextTick(scroll);else scroll();},
@@ -114,17 +122,17 @@ Page({
     const field=event.currentTarget.dataset.field,value=event.detail.value;
     this.changed();
     if(field==='date')this.setData({date:value});
-    if(field==='hour')this.setData({hour:Number(value),scene:departureScene(Number(value))});
+    if(field==='hour')this.setData({hour:Number(value),scene:departureScene(Number(value)),finderTime:'',...(this.data.finderDraft?{question:finderPrompt(this.data.requestedPlace,this.data.watchBirds,times[Number(value)])}:{})});
     if(field==='hours')this.setData({hours:Number(value)+1});
     if(field==='radius')this.setData({radius:ranges[Number(value)]});
     if(this.data.nearbyOpen)void this.loadNearby();
   },
   requestedMap(){const p=this.data.requestedPlace;if(p&&Number.isFinite(p.latitude)&&Number.isFinite(p.longitude))wx.openLocation({latitude:p.latitude!,longitude:p.longitude!,name:p.name,scale:14,fail:()=>wx.showToast({title:'地图未打开，可稍后重试',icon:'none'})});},
-  clearRequested(){this.restart();this._finderRevision=-1;this.setData({requestedPlace:null,question:''});},
+  clearRequested(){this.restart();this._finderRevision=-1;this.setData({requestedPlace:null,finderDraft:false,question:this.data.finderDraft?'':this.data.question});},
   allBirds(){this.updateTargets([]);},
-  input(event:Input){this.setData({question:event.detail.value});},
+  input(event:Input){this.setData({finderDraft:false,question:event.detail.value});},
   toggleConditions(){this.setData({conditionsOpen:!this.data.conditionsOpen});},
-  prompt(event:Tap){this.setData({question:String(event.currentTarget.dataset.text)});},
+  prompt(event:Tap){this.setData({finderDraft:false,question:String(event.currentTarget.dataset.text)});},
   stopRequestClock(){if(this._requestTimer)clearInterval(this._requestTimer);this._requestTimer=0;},
   cancelAsk(){if(!this.data.busy)return;this.stopRequestClock();this._discardThrough=this._version;this._version++;this.setData({busy:false,progress:'',error:'已停止等待，问题与已有回答保留。云端可能仍在处理；重试会沿用本次请求。'});},
   openTripMap(point:Point,species:string,label:string,scope=1,options?:{scale:number;precisionLabel:string}){this._parkForMap=true;openMap(point,species,label,scope,options);},
@@ -140,22 +148,32 @@ Page({
     try{
       const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;if(this._owner&&this._owner!==owner){this.clearAccount();return;}this._owner=owner;
       const last=baseConversation?.turns[baseConversation.turns.length-1],expired=last&&Date.now()-Date.parse(last.saved)>=3600000;
-      const payload={latitude:data.point.latitude,longitude:data.point.longitude,date:data.date,startHour:data.hour,hours:data.hours,radius:data.radius,
+      const minute=Number(data.finderTime.slice(3))||0;
+      if(minute){
+        const support=await api('/api/v1/map/trip-capabilities');
+        if(version!==this._version||revision!==sessionRevision())return;
+        if(support?.version!==1||support.minutePrecision!==true){
+          this.setData({error:'当前服务仅支持整点，尚未发送问题。点上方出发时间选择整点后再提交。',conditionsOpen:true});
+          return;
+        }
+      }
+      const payload={latitude:data.point.latitude,longitude:data.point.longitude,date:data.date,startHour:data.hour,...(minute?{startMinute:minute}:{}),hours:data.hours,radius:data.radius,
         species:data.species,...(selected.length>1?{speciesIds:selected.map(bird=>bird.id)}:{}),question,parentTurn:expired?null:data.answer?.turn||null};
       const signature=JSON.stringify(payload);
       if(this._pendingBody!==signature){this._pendingId=key();this._pendingBody=signature;}
       const requestId=this._pendingId;
       requested=Date.now();this.setData({progress:'云端正在整合鸟讯、天气与建议'});
       const raw:Plan=await api('/api/v1/map/trip-plan','POST',{...payload,requestId});
+      if(minute&&raw?.start?.slice(11,16)!==data.finderTime)throw Error('返回的出发时间与选择不一致，请核对后再试。');
       const answer=presentTrip(raw,data.point);
       if(version<=this._discardThrough||revision!==sessionRevision())return;
-      const saved=new Date().toISOString(),conditions:TripConditions={point:data.point,place:data.place,date:data.date,hour:data.hour,hours:data.hours,radius:data.radius,species:data.species,speciesLabel:data.speciesLabel,watchBirds:selected,...(data.requestedPlace?{requestedPlace:data.requestedPlace}:{}),...(data.locationAccuracy!==null?{locationAccuracy:data.locationAccuracy}:{})};
+      const saved=new Date().toISOString(),conditions:TripConditions={point:data.point,place:data.place,date:data.date,hour:data.hour,...(minute?{startMinute:minute}:{}),hours:data.hours,radius:data.radius,species:data.species,speciesLabel:data.speciesLabel,watchBirds:selected,...(data.requestedPlace?{requestedPlace:data.requestedPlace}:{}),...(data.locationAccuracy!==null?{locationAccuracy:data.locationAccuracy}:{})};
       const conversation:TripConversation={id:baseConversation?.id||requestId,updated:saved,conditions,turns:[...(baseConversation?.turns||[]),{question,plan:answer,saved}].slice(-6)};
       let historySaved='已保存到本机咨询记录';try{saveTripHistory(owner,conversation);}catch(error){historySaved=error instanceof Error?error.message:'本机记录未保存，请先保留本次回答。';}
       if(version!==this._version)return;
       this._conversation=conversation;
       const exchanges=data.answer?[...data.exchanges,{turn:data.answer.turn,question:data.asked,answer:data.answer.answer}].slice(-3):[];
-      this._pendingBody='';this.setData({answer,conditionsOpen:false,historySaved,historyNotice:expired?'原对话已过期，本次已开启新咨询。':'',resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),sourcesOpen:false,detailOpen:false,answerExpanded:false,tripExpanded:{},asked:question,question:'',exchanges,
+      this._pendingBody='';this.setData({answer,conditionsOpen:false,historySaved,historyNotice:expired?'原对话已过期，本次已开启新咨询。':'',resultHeading:adviceHeading(answer.brief?.headline),sections:adviceSections(answer.brief),paragraphs:adviceParagraphs(answer.answer),sourcesOpen:false,detailOpen:false,answerExpanded:false,tripExpanded:{},asked:question,question:'',finderDraft:false,exchanges,
         windowLabel:answer.start.slice(0,16).replace('T',' ')+' 至 '+answer.end.slice(5,16).replace('T',' ')});this.showResults();
     }catch(error){
       if(version!==this._version||revision!==sessionRevision())return;

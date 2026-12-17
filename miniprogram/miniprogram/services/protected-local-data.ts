@@ -11,9 +11,10 @@ function fileSystem(){
   if(!wx.env?.USER_DATA_PATH||typeof wx.getFileSystemManager!=='function')return null;
   const fs=wx.getFileSystemManager();return typeof fs.readFileSync==='function'&&typeof fs.writeFileSync==='function'&&typeof fs.statSync==='function'&&typeof fs.accessSync==='function'?fs:null;
 }
-function latest(fs:WechatMiniprogram.FileSystemManager):Vault|null{
+function latest(fs:WechatMiniprogram.FileSystemManager,slot?:number):Vault|null{
   const valid:Vault[]=[];let unreadable=false;
   for(let i=0;i<2;i++){
+    if(slot!==undefined&&slot!==i)continue;
     const path=protectedDirectory()+'/records-'+i+'.json';
     try{fs.accessSync(path);}catch{continue;}
     try{
@@ -49,7 +50,17 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
     if(typeof fs.renameSync==='function'){
       fs.writeFileSync(temporary,raw,'utf8');
       if(fs.readFileSync(temporary,'utf8')!==raw)throw new Error('保护文件写入核验失败');
-      fs.renameSync(temporary,target);
+      try{fs.renameSync(temporary,target);}catch(error){
+        // Some bridges reject replacement. Verify the other slot independently
+        // before reusing the older one. Never unlink a valid snapshot.
+        const reason=error as {code?:string;errMsg?:string;message?:string};
+        if(!previous||!/EEXIST|already exists?|file exists?/i.test([reason?.code,reason?.message,reason?.errMsg].join(' ')))throw error;
+        const safe=latest(fs,previous.revision%2);
+        if(!safe||safe.revision!==previous.revision||latest(fs)?.revision!==previous.revision)throw error;
+        fs.writeFileSync(target,raw,'utf8');
+        if(fs.readFileSync(target,'utf8')!==raw)throw Error('保护文件写入核验失败');
+        try{fs.unlinkSync(temporary);}catch{}
+      }
     }else fs.writeFileSync(target,raw,'utf8');
   }catch(error){
     try{fs.unlinkSync(temporary);}catch{}

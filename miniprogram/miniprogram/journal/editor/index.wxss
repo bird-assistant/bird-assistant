@@ -127,3 +127,12 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor.editor-compact.editor-split{display:flex;overflow:hidden;flex-direction:row}
 .journal-editor.editor-split .editor-controls{box-sizing:border-box;min-width:0}
 @media(max-height:440px){.journal-editor.editor-split .stage-sticky{padding-left:24px;padding-right:24px}.journal-editor.editor-split .toolbar-status{display:none}.journal-editor.editor-split .editor-toolbar{gap:5px}.journal-editor.editor-split .editor-toolbar>.text-button{margin-left:auto}}
+
+.loop-tools{display:flex;flex-direction:column;gap:9px;padding:14px 0 2px;margin-top:10px;border-top:1px solid var(--ui-line,#d2e1d7)}
+.loop-heading{font-size:14px;font-weight:600;line-height:1.45}
+.loop-hint{display:block;font-size:12px;line-height:1.65;color:var(--ui-muted,#4c6859);word-break:break-all}
+.loop-options{display:flex;align-items:stretch;gap:8px;min-width:0}
+.loop-tools .loop-option{flex:1;min-width:0;min-height:44px;margin:0;padding:8px 4px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.5;white-space:normal;background:var(--ui-surface,#fff);color:var(--ui-accent,#235941);border-radius:12px;border:1px solid var(--ui-line,#d2e1d7)}
+.loop-tools .loop-active,.loop-tools .loop-submit{background:#285b49;color:#fff;border-color:#285b49}
+.ui-dark .loop-tools .loop-active,.ui-dark .loop-tools .loop-submit{background:#b4dfc1;color:#18372e;border-color:#b4dfc1}
+.loop-tools .loop-press{opacity:.68}

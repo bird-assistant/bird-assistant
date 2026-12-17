@@ -223,3 +223,5 @@ button{min-height:44px!important;min-width:44px!important}
 .trip-scope>text{display:block;margin-top:4px;color:var(--ui-muted);font-weight:400;font-size:12px}
 .trip .trip-results .advice-section-title,.trip .trip-results .trip-section-kicker{font-weight:650;color:var(--ui-accent);margin-top:8px}
 .trip .trip-results .advice-line{margin-bottom:10px;line-height:1.75}
+
+.trip.trip-photo-layout textarea.trip-long-question{height:122px;min-height:122px;line-height:22px;padding:12px;box-sizing:border-box}

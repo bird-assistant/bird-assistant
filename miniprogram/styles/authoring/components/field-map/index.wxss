@@ -97,3 +97,7 @@
 .record-sheet .record-main{min-width:0;box-sizing:border-box;overflow:hidden}
 .record-sheet .record-lane{overflow:hidden}
 .record-sheet .updating-rows .record-row{pointer-events:none;opacity:.68}
+
+/* The map remounts on tab return. Its existing rows must appear on an opaque sheet from frame one. */
+.field .record-sheet.sheet-restored{animation:none;background-color:var(--ui-surface,#fafbf5);transition-property:height}
+.field .sheet-restored .record-scroll{background:inherit}

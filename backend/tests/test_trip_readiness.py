@@ -29,6 +29,7 @@ def test_trip_readiness_is_authenticated_uncached_and_does_not_call_qwen(tmp_pat
             "budgetedLookups": 1,
             "diagnosticsVersion": 1,
             "privateOriginPrecision": 1,
+            "minutePrecision": True,
             "ranges": [10, 30, 50, 80],
         }
         assert "private-test-key" not in response.text

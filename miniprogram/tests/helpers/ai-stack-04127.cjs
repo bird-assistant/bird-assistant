@@ -24,7 +24,7 @@ Object.assign(wx,{
   const u=new URL(o.url);
   assert.equal(u.origin,'https://api.auroraliu.cn:8080');
   const ctrl=new AbortController();sent.push(u.pathname);
-  fetch('http://127.0.0.1:'+port+u.pathname,{method:o.method,body:o.data?JSON.stringify(o.data):undefined,
+  fetch('http://127.0.0.1:'+port+u.pathname+u.search,{method:o.method,body:o.data?JSON.stringify(o.data):undefined,
    signal:ctrl.signal,redirect:'error',headers:{'content-type':'application/json',...o.header}})
    .then(async r=>o.success({statusCode:r.status,data:await r.json(),header:Object.fromEntries(r.headers)}))
    .catch(()=>o.fail({errMsg:'loopback failure'}));
@@ -54,9 +54,14 @@ async function run(){
  const probe=require('node:fs').readFileSync('scripts/ai-devtools.js','utf8');
  const logs=[];
  const runner=require('node:vm').runInNewContext(probe,{wx,console:{log:(...a)=>logs.push(a)},setTimeout,clearTimeout});
- const result=await runner(true);
+ const result=await runner('full');
  assert.equal(result.writing,'ready');assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
+ assert.equal(result.noteCheck,'grounded',JSON.stringify(result));
+ assert.equal(result.editCheck,'scoped',JSON.stringify(result));
+ assert.equal(result.finderCheck,'linked',JSON.stringify(result));
+ assert.equal(result.tripCheck,'model-with-sources',JSON.stringify(result));
+ assert.equal(result.uncertainty,'present');assert.equal(result.perch,'review');
  assert.doesNotMatch(JSON.stringify(logs),/bv1\.|synthetic-login|待定|受控样本/);
- console.log(JSON.stringify({httpRequests:sent.length,compiled:true,synthetic:true,canary:result.canary}));
+ console.log(JSON.stringify({httpRequests:sent.length,compiled:true,synthetic:true,checks:result}));
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

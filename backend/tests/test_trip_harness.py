@@ -637,3 +637,23 @@ def test_structured_place_advice_rejects_unknown_and_duplicate_destinations(advi
         monkeypatch.setattr(trip_harness, "cloud_chat", lambda *_, visits=visits: final(visits=visits))
         result = client.post(ROUTE, headers=owner, json={**body, "requestId": f"bad-visits-{index}"})
         assert result.status_code == 502 and result.json()["error"]["code"] == "TRIP_OUTPUT"
+
+
+def test_minute_departure_replay_and_stage_offsets(advisor, monkeypatch):
+    client, (owner, _), body = advisor
+    monkeypatch.setattr(trip_harness, "cloud_chat", lambda *_: final())
+    exact = {**body, "startMinute": 47}
+    answer = client.post(ROUTE, headers=owner, json=exact)
+    assert answer.is_success, answer.text
+    data = answer.json()
+    assert data["start"][11:16] == "07:47" and data["end"][11:16] == "09:47"
+    assert data["stages"][0]["time"] == "07:57"
+    assert client.post(ROUTE, headers=owner, json=exact).json() == data
+    assert client.post(ROUTE, headers=owner, json=body).status_code == 409
+    for wrong in (-1, 60, "30", True):
+        assert client.post(ROUTE, headers=owner, json={**body, "startMinute": wrong}).status_code == 422
+    legacy = {**body, "requestId": "legacy-zero"}
+    receipt = client.post(ROUTE, headers=owner, json=legacy)
+    assert receipt.is_success
+    zero = client.post(ROUTE, headers=owner, json={**legacy, "startMinute": 0})
+    assert zero.json() == receipt.json()

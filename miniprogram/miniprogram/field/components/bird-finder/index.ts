@@ -115,6 +115,7 @@ Component({
   selectAdvice(event:Tap){this.focusAdvice(String(event.currentTarget.dataset.id));},
   selectMarker(marker:number){if(marker>=10000){const place=this.data.advice[marker-10000];if(place)this.focusAdvice(place.id);}else{const area=this.data.areas[marker-5000];if(area)this.selectArea({currentTarget:{dataset:{id:area.id}}} as unknown as Tap);}},
   copySource(event:Tap){const url=String(event.currentTarget.dataset.url||'');if(/^https?:\/\//.test(url))wx.setClipboardData({data:url});},
+  openTripDraft(){if(this.data.mode==='ai'&&!this.data.compareOpen&&!this.data.searchOpen&&!this.data.resultsFolded&&!this.data.exploring)return finderAction(this,{detail:{action:'plan-only'}});},
   adviceAction(event:WechatMiniprogram.CustomEvent<{action:string;id?:string;url?:string}>){return finderAction(this,event);},
   askAi(){if(!this.data.birds.length||this.data.adviceBusy)return;this.setData({compareOpen:false,resultsFolded:false,selected:''});return askFinder(this,finderFailure);}
  }

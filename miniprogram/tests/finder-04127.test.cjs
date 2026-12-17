@@ -12,7 +12,8 @@ test('missing web service offers an explicit trip draft, without making a paid c
  t.mock.method(build('services/navigation'),'navigate',o=>opened.push(o.url));
  const f=finder();await f.askAi();assert.equal(f.data.tripAlternative,true);
  assert.equal(opened.length,0);
- await f.adviceAction({detail:{action:'plan-only'}});
+ f.data.compareOpen=true;await f.openTripDraft();assert.equal(opened.length,0);
+ f.data.compareOpen=false;await f.openTripDraft();
  assert.match(opened[0],/^\/travel\/trip\/index\?finder=[a-z0-9]+$/);
  const trip=host('travel/trip');trip.onLoad({finder:opened[0].split('=')[1]});
  assert.equal(trip.data.requestedPlace,null);assert.equal(trip.data.radius,30);

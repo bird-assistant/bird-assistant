@@ -239,3 +239,9 @@
 @media(max-height:430px) and (min-width:570px){
  .finder:not(.finder-reading) .finder-top.finder-panel:not(.finder-compact):not(.finder-searching){height:min(217px,calc(var(--finder-height,237px) - 20px))}
 }
+
+/* First actionable row even in a short, partly folded map. */
+.finder .finder-detail>.insight-alternative{flex:none;display:flex;align-items:center;gap:8px;justify-content:space-between;box-sizing:border-box;width:100%;min-height:54px;margin:5px 0 10px;padding:9px 10px;background:var(--ui-soft,#e6f0e8);border-radius:13px;color:var(--ui-ink,#253c34);text-align:left;white-space:normal}
+.finder .insight-alternative .trip-reason{flex:1;min-width:0;font-size:12px;line-height:18px;word-break:break-all}
+.finder .insight-alternative .trip-forward{flex:none;display:flex;align-items:center;gap:3px;font-size:13px;font-weight:600;line-height:20px;color:var(--ui-accent,#235941)}
+.finder .insight-alternative.insight-pressed{opacity:.72}

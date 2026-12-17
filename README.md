@@ -1,3 +1,9 @@
+# 羽迹 · 0.4.127 候选版评审
+
+**[录屏时间对照、服务部署与开发者工具验证](docs/recordings-0.4.127/README.md)** · [亮色](docs/recordings-0.4.127/light.jpg) · [暗色](docs/recordings-0.4.127/dark.jpg) · [交互](docs/recordings-0.4.127/controls.jpg) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。新增找鸟到出行顾问的分钟级衔接、随手记本机视频、单段静音 GIF 与 MP4 导出，修正地图返回和重复保存问题。团队小程序 2,384 项通过，服务端 1,016 项通过、63 项跳过。当前网关两轮只读检查均有 12 条路径返回 404。尚待授权部署、真实账号模型验证、微信包体与真机验收。
+
 # 羽迹 · 0.4.126 候选版评审
 
 **[华为三段真机复测、逐项修订和待验内容](docs/recordings-0.4.126/README.md)** · [亮色间距](docs/recordings-0.4.126/spacing-light.jpg) · [暗色间距](docs/recordings-0.4.126/spacing-dark.jpg) · [短横屏](docs/recordings-0.4.126/short.jpg) · [最初 12 段和 113 项对照](docs/recordings-0.4.124/README.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)

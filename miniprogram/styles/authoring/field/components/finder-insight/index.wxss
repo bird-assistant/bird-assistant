@@ -9,6 +9,3 @@
 .insight-pressed,.insight-button{min-height:44px!important;min-width:44px!important}
 
 .insight-evidence{padding:10px 0}.insight-coverage,.insight-claim{padding:10px 0;border-bottom:1px solid var(--ui-line,#dce6d8)}.insight-claim:last-child{border-bottom:0}
-
-.insight .insight-alternative{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:54px;margin:0 0 10px;padding:10px 12px;background:var(--ui-soft,#edf3e9);border-radius:12px;gap:3px}
-.insight-alternative .insight-text{display:block;max-width:100%;white-space:normal;line-height:1.55}

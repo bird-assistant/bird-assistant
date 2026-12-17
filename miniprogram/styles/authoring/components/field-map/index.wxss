@@ -96,3 +96,4 @@
 .record-sheet .record-row{display:flex}
 .record-sheet .record-main{min-width:0;box-sizing:border-box;overflow:hidden}
 .record-sheet .record-lane{overflow:hidden}
+.record-sheet .updating-rows .record-row{pointer-events:none;opacity:.68}

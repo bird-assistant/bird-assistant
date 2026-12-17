@@ -158,7 +158,7 @@
 .finder-targets .finder-bird-row{vertical-align:top}
 .finder-targets .finder-add{flex:none;min-height:44px;margin:0;padding:5px 8px;gap:4px}
 .finder .finder-top-open .finder-centre-row{display:none}
-@media(max-height:430px){
+@media(max-height:430px) and (max-width:569px){
  .finder-targets{flex-wrap:wrap}
  .finder-targets .finder-birds{flex-basis:100%;width:100%}
  .finder-targets .finder-add{width:100%}
@@ -234,4 +234,8 @@
  .finder .finder-top.finder-filtering .finder-modes,.finder .finder-top.finder-filtering .finder-distance-note{display:none}
  .finder .finder-top.finder-filtering .finder-filter-body{left:0;right:0;padding:4px;margin-top:4px}
  .finder .finder-top.finder-filtering .finder-filter-options{margin-bottom:4px}
+}
+/* A 43% column at 570px fits both 44px actions next to their fields. */
+@media(max-height:430px) and (min-width:570px){
+ .finder:not(.finder-reading) .finder-top.finder-panel:not(.finder-compact):not(.finder-searching){height:min(217px,calc(var(--finder-height,237px) - 20px))}
 }

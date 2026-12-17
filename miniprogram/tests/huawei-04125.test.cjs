@@ -105,3 +105,25 @@ test('E • an unpersisted login tells the user why it cannot be resumed',async 
   t.mock.method(build('services/vision-network'),'connectBusiness',async()=>({}));wx.setStorageSync=()=>{};
   await p.login();assert.match(p.data.error,/存储空间/);assert.equal(p.data.working,false);
 });
+
+test('E • an unreadable draft shelf cannot be mistaken for an empty one, and retry is read-only',async t=>{
+  setup();const p=host('pages/community'),drafts=build('services/post-draft');
+  const draft={...drafts.newPostDraft(),title:'湖边的早晨',body:'远处有一只白鹭。'};
+  wx.getWindowInfo=()=>({windowWidth:365,windowHeight:814,screenHeight:814,statusBarHeight:26,safeArea:{bottom:796}});wx.getMenuButtonBoundingClientRect=()=>({top:32,bottom:64});wx.pageScrollTo=()=>{};
+  drafts.cachePostDraft(draft);p.refreshDrafts();assert.equal(p.data.latestDraftId,draft.id);
+  const read=wx.getStorageSync,write=t.mock.method(wx,'setStorageSync'),snapshot=read(drafts.POST_RECOVERIES_KEY);
+  let blocked=true;wx.getStorageSync=key=>{if(blocked&&key===drafts.POST_RECOVERIES_KEY)throw Error('transient');return read(key);};
+  await p.openDrafts();assert.equal(p.data.view,'drafts');assert.equal(p.data.draftReadFailed,true);
+  assert.equal(p.data.latestDraftId,'');assert.deepEqual(p.data.draftRows,[]);
+  blocked=false;p.refreshDrafts();assert.equal(p.data.draftReadFailed,false);assert.equal(p.data.draftRows[0].id,draft.id);
+  assert.deepEqual(read(drafts.POST_RECOVERIES_KEY),snapshot);assert.equal(write.mock.callCount(),0);
+});
+test('E • recovery-write failure remains visible while typing and a later successful write clears it',()=>{
+  setup();const p=host('pages/community');p.data.view='compose';const write=wx.setStorageSync;
+  wx.setStorageSync=()=>{throw Error('space')};
+  try{
+    p.change(tap({key:'body'},'仍在编辑'));assert.equal(p.data.draftStatus,'本机恢复记录未保存');assert.equal(p.data.body,'仍在编辑');
+    wx.setStorageSync=write;p.change(tap({key:'body'},'重新写入'));assert.equal(p.data.draftStatus,'更改待保存');
+    assert.equal(build('services/post-draft').readPostDraft(p.data.draftId).body,'重新写入');
+  }finally{clearTimeout(p._draftTimer);}
+});

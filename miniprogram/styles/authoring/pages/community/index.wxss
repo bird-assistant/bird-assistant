@@ -88,3 +88,6 @@
 .writing-opt-in{padding-top:12px;font-size:12px;line-height:1.6;color:var(--ui-muted)}
 .post-writing-sheet .post-writing-body button.writing-send{width:100%;margin:12px 0;min-height:46px;background:var(--ui-accent,#285c4a);color:var(--ui-accent-ink,#fff);border-radius:12px;font-weight:600}
 .post-writing-sheet .post-writing-body button.writing-text-only{background:var(--ui-control);color:var(--ui-ink);border:1px solid var(--ui-line)}
+
+.forum-drafts .draft-read-error{display:flex;flex-direction:column;gap:12px;margin:14px 0;padding:16px;border-radius:16px;background:var(--ui-soft);color:var(--ui-ink);font-size:14px;line-height:1.6}
+.forum-drafts .draft-read-error button{width:100%;min-height:44px;margin:0}

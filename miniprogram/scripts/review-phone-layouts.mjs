@@ -320,6 +320,10 @@ function render(node,data,context){
   let attrs='';for(const [key,v]of Object.entries(a)){if(/^(bind|catch)/.test(key)){attrs+=' data-wx-'+key+'="'+escape(v)+'"';continue;}if(key.startsWith('wx:')||['mode','focus','auto-height','scroll-x','scroll-y'].includes(key))continue;
     if(['autoplay','loop','muted','controls'].includes(key)){if(v===''||v==='true')attrs+=' '+key;continue;}if(['disabled','readonly'].includes(key)){const raw=node.attrs[key],enabled=raw?.startsWith('{{')?!!expr(raw.slice(2,-2),data):v===''||v==='true';if(enabled)attrs+=' '+key;continue;}if(tag==='img'&&key==='style')continue;if(['input','textarea'].includes(tag)&&key==='value'&&tag==='textarea')continue;
     attrs+=' '+key+'="'+escape(v)+'"';}
+  if(tag==='img'&&process.env.BIRD_LAYOUT_IMAGE_DEFAULTS==='1'){
+    const mode=a.mode==='widthFix'?'widthFix':a.mode==='heightFix'?'heightFix':'normal';
+    attrs+=' data-wx-default="'+mode+'"';
+  }
   if(tag==='img')return '<img'+attrs+' style="'+escape((a.style||'')+';object-fit:'+(a.mode==='aspectFill'?'cover':'contain'))+'">';
   if(tag==='input')return '<input'+attrs+'>';
   let inside=children(node.children,data,node.tag==='swiper'?{...context,swiperIndex:Number(a.current)||0}:context);if(tag==='textarea')inside=escape(a.value||'');

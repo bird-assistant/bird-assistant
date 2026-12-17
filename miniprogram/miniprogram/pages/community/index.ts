@@ -100,7 +100,7 @@ Page({
     const target=takeForumTab(),queuedDraft=takePostDraft();if(target){this.setData({view:'feed'});this.switchFeed({currentTarget:{dataset:{tab:target}}} as unknown as WechatMiniprogram.TouchEvent);}else if(queuedDraft)this.loadDraft(queuedDraft);this.refreshDrafts();this.resizeFeed();selectTab(this,3);if(this.data.view==='feed')void this.loadFeed();},
   async onPullDownRefresh(){try{if(this.data.view==='feed')await this.loadFeed(false,true);}finally{wx.stopPullDownRefresh?.();}},
   openMessages(){hub('inbox');},
-  async composeClip(){if(this.data.busy||this.data.picking||!this.data.postClipsEnabled)return;if(this._draftDirty&&!await this.persistPostDraft(true))return;navigate({url:'/field/post-clip/index'});},
+  async composeClip(){if(sessionState()!=='active'){hub('account');return;}if(this.data.busy||this.data.picking||!this.data.postClipsEnabled)return;if(this._draftDirty&&!await this.persistPostDraft(true))return;navigate({url:'/field/post-clip/index'});},
   onReachBottom(){if(this.data.view==='feed'&&this.data.more)void this.loadFeed(true);},
   async loadFeed(append=false,force=false){
     if(this.data.feedLoading&&!force)return;
@@ -210,6 +210,10 @@ Page({
   markDraftsUnavailable(){
     // Never offer a stale card for deletion or report an empty collection on a failed read.
     this.setData({draftReadFailed:true,draftRows:[],draftIndex:0,draftCount:0,latestDraftId:'',latestDraftTitle:''});
+  },
+  beginPost(){
+    if(sessionState()!=='active'){hub('account');return;}
+    return this.compose();
   },
   async compose(){if(this._draftDirty&&!await this.persistPostDraft(true))return;clearTimeout(this._draftTimer);this._composeGeneration++;this.clearWritingBrief();const d=newPostDraft();this._draftCreatedAt=d.createdAt||'';this._draftDirty=false;this.setData({view:'compose',feedScrollTop:0,composeMediaIndex:0,draftId:d.id!,draftStatus:'尚未保存',title:'',body:'',attachments:[],activeAttachment:'',activeMetadata:null,image:'',manualCamera:{},writingInstructions:'',writingPurpose:1,writingPhotoIds:[],writingPhotos:[],writingPhotoCount:0,writingIncludeImage:false,error:''});this.resizeFeed();resetPageScroll(this);},
   async openDrafts(){if(this._draftDirty&&!await this.persistPostDraft(true))return;clearTimeout(this._draftTimer);this.closeWriting();this.setData({view:'drafts',error:''});this.refreshDrafts();this.resizeFeed();resetPageScroll(this);},

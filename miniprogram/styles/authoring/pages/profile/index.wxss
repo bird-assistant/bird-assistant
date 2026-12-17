@@ -49,3 +49,7 @@
 .personal-page .metadata{box-shadow:none!important;background:transparent;border-radius:0;border-top:1px solid var(--ui-line);border-bottom:1px solid var(--ui-line);padding:0}
 .personal-page .metadata>view>text{box-shadow:none;text-shadow:none;line-height:1.6}
 .personal-page .photo-origin{padding:8px 0;color:var(--ui-muted);line-height:1.5}
+.observation-calendar .calendar-spotlight-image{filter:blur(18px);transform:scale(1.1)}
+.observation-calendar .calendar-spotlight-hero{height:226px;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}
+.observation-calendar .calendar-spotlight-shade::before{height:235px;background:linear-gradient(to bottom,transparent,#122e2499 58%,transparent)}
+.title.spaced.observation-name{font-family:system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.45;margin:18px 0 10px}

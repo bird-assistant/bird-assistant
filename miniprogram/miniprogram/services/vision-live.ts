@@ -23,6 +23,12 @@ export function visibleTargets(frame:LiveFrame,now=Date.now()){
   .map((t,i,all)=>({...t,displayNumber:all.length>1?i+1:0}));
 }
 export const LIVE_OVERLAY_MS=1600;
+export function nearbyConfirmation(previous:{id:number;at:number;box:Box},current:{id:number;box:Box},at:number){
+ if(previous.id!==current.id||!Number.isFinite(at-previous.at)||at<previous.at||at-previous.at>1150)return false;
+ const a=previous.box,b=current.box;
+ const overlap=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
+ return overlap>.55*Math.max((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1));
+}
 /** A prediction cannot take the headline from a target detected in the current frame. */
 export function primaryLiveTrack<T extends {appearance:string;candidates:RecognitionCandidate[]}>(tracks:T[]):T|undefined{
 const visible=tracks.filter(track=>track.appearance!=='lost');

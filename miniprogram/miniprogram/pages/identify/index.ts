@@ -33,7 +33,7 @@ import {recognitionAvailable,recognizeWithProvider} from '../../services/recogni
 import {startAudioRecognition} from '../../services/audio-network';
 import { connectVision, photoBytes, photoTransport } from '../../services/vision-network';
 import { FrameCapacityError, reclaimFrames, storeFrame } from '../../services/frame-cache';
-import { LiveVision, LiveFrame, LiveTrack, frozenResult, trackOverlays,visibleTargets,LIVE_OVERLAY_MS,liveProgressText,primaryLiveTrack } from '../../services/vision-live';
+import { LiveVision, LiveFrame, LiveTrack, frozenResult, trackOverlays,visibleTargets,LIVE_OVERLAY_MS,liveProgressText,primaryLiveTrack,nearbyConfirmation } from '../../services/vision-live';
 import {mediaReviewLayout,reviewPhotoFit,audioTime,pairedEvidence,fileNameParts} from '../../services/media-review';
 import {captureTitle, reconcilePhoto, shutterReview} from '../../services/capture-review';
 import { readPhotoMetadata, historicalFields } from '../../services/photo-context';
@@ -73,7 +73,7 @@ _liveGeneration:0,
 _liveFrameStatus:'',
 _liveTracksKey:'',
 _clueMeasureGeneration:0,_clueMeasureQueued:0,_clueLayoutSignature:'',
-_frame:null as LiveFrame|null,
+_zoomAt:0,_frame:null as LiveFrame|null,
 _staleTimer:0 as ReturnType<typeof setTimeout>,
 _viewport:null as {width:number;height:number}|null,
 _batchGeneration:0,
@@ -237,7 +237,7 @@ this.refreshImportSelection();
 wx.showToast({ title: '已保存在本机', icon: 'success' });
 }).catch(error => this.setData({ busy: false, error: errorText(error) }));
 },
-mode(e:WechatMiniprogram.TouchEvent){const mode=String(e.currentTarget.dataset.id);if(!['quick','wait'].includes(mode)||this.data.busy||this.data.recording||mode===this.data.mode)return;moveElasticTab(this,'modeIndicatorStyle',this.data.mode==='wait'?1:0,mode==='wait'?1:0,2);if(!this.data.vkActive)this.stopCaptureBuffer();this.setData({mode,help:false});if(this.data.cameraReady&&!this.data.paused&&!this.data.vkActive)this.startCaptureBuffer();},
+mode(e:WechatMiniprogram.TouchEvent){const mode=String(e.currentTarget.dataset.id);if(!['quick','wait'].includes(mode)||this.data.busy||this.data.recording||mode===this.data.mode)return;moveElasticTab(this,'modeIndicatorStyle',this.data.mode==='wait'?1:0,mode==='wait'?1:0,2);if(mode==='wait')this.stopVision();this.stopCaptureBuffer();this.setData({mode,help:false,liveText:mode==='wait'?'按快门识别单张照片':'实时识别未开启'});if(this.data.cameraReady&&!this.data.paused&&!this.data.vkActive)this.startCaptureBuffer();},
 help(){this.setData({help:!this.data.help},()=>this.measureClues());},
 resetZoomRequests(){
   this._zoomSession++;this._zoomPending=null;this._zoomInFlight=false;
@@ -335,7 +335,9 @@ flushZoom(){
 if(this._zoomInFlight||this._zoomPending===null||!this._camera||!this.data.cameraReady)return;
 const value=this._zoomPending,session=this._zoomSession;this._zoomPending=null;this._zoomInFlight=true;
 this._camera.setZoom({zoom:value,success:r=>{
-if(session!==this._zoomSession)return;this._zoomInFlight=false;this._zoomConfirmed=cameraZoom(r.zoom,this.data.maxZoom);
+if(session!==this._zoomSession)return;this._zoomInFlight=false;
+if(this.data.liveActive&&Math.abs(r.zoom-this._zoomConfirmed)>.04){this._zoomAt=Date.now();this.clearTracks();}
+this._zoomConfirmed=cameraZoom(r.zoom,this.data.maxZoom);
 if(this._zoomPending===this._zoomConfirmed)this._zoomPending=null;
 if(this._zoomPending===null)this.updateZoomView(this._zoomConfirmed);else this.flushZoom();
 },fail:()=>{
@@ -628,6 +630,8 @@ if(wasVk)this.updateZoomView(this.data.zoom);
 },
 createLiveSession(generation:number,canvas:WechatMiniprogram.Canvas,bounds:{width:number;height:number},externallyFed:boolean){
 this._viewport={width:bounds.width,height:bounds.height};
+// This memory is presentation-only. Never reuse an earlier prediction for a save.
+let last:{id:number;at:number;box:LiveTrack['box'];label:string}|undefined;
 const armStale=(frame:LiveFrame)=>{
  clearTimeout(this._staleTimer);
  const age=Math.max(0,Date.now()-Date.parse(frame.capturedAt)||0);
@@ -638,16 +642,25 @@ const armStale=(frame:LiveFrame)=>{
  },Math.max(0,LIVE_OVERLAY_MS-age));
 };
 return new LiveVision(this._camera!,canvas,()=>this.data.captureBurst?'burst':this.data.mode,(message,keepLastFrame)=>{
-if(keepLastFrame && this._frame?.tracks.length){if(message!==this.data.liveText)this.setData({liveText:message});return;}
+if(keepLastFrame && this.data.liveTracks.length)return;
 this.clearTracks();if(message!==this.data.liveText)this.setData({liveText:message});
 },(frame,refresh)=>{
 if(generation!==this._liveGeneration || (refresh && this._frame?.id!==frame.id))return;
+if(this._zoomAt&&Date.parse(frame.capturedAt)<this._zoomAt){last=undefined;return;}
+if(last&&last.at<this._zoomAt)last=undefined;
 this._frame=frame;
 const score=frame.tracks.filter(track=>track.appearance==='confirmed').reduce((sum,track)=>sum+(track.box.x2-track.box.x1)*(track.box.y2-track.box.y1)+(track.state==='candidate'?.25:0),0);
 this._recovery?.add(frame,score);if(score>0)this.scheduleRecoveryExpiry();
 const viewport=this._viewport||bounds;
 const tracks=trackOverlays(visibleTargets(frame),frame.width,frame.height,viewport.width,viewport.height,this._overlayBounds||undefined);
-const primary=primaryLiveTrack(tracks),nextText=primary?.label||'暂未检出鸟形，可放大或拍原图',nextRecovery=this._recovery?.list().length||0;
+const primary=primaryLiveTrack(tracks),nextRecovery=this._recovery?.list().length||0;
+const at=Date.parse(frame.capturedAt);
+if(tracks.length!==1||!primary)last=undefined;
+else if(primary.appearance==='confirmed'&&primary.candidates.length)last={id:primary.id,at,box:primary.box,label:primary.label};
+else if(last&&primary.appearance==='tentative'&&nearbyConfirmation(last,primary,at)){
+  primary.label=last.label+' · 复核中';primary.labelText=primary.label;
+}else last=undefined;
+const nextText=primary?.label||'暂未检出鸟形，可放大或拍原图';
 const tracksKey=tracks.map(t=>`${t.id}|${t.appearance}|${t.style}|${t.labelStyle}|${t.label}|${t.labelText}|${t.state}|${t.scope}|${t.candidates.map(c=>c.name+c.scoreText).join(',')}`).join(';');
 const patch:Record<string,unknown>={};
 if(nextRecovery!==this.data.recoveryCount)patch.recoveryCount=nextRecovery;
@@ -700,6 +713,7 @@ void live.start();
 });
 },
 toggleVision(){
+if(this.data.mode==='wait')return;
 if(this.data.liveActive){this.stopVision();return;}
 if(!this.data.cameraReady||this.data.paused||this.data.demo||!this._camera)return;
 if(canUseVkLiveCamera()&&!this._vkRetryFallback&&typeof wx.createSelectorQuery==='function'){this.startVkVision();return;}
@@ -721,6 +735,9 @@ void this._live.start();
 });
 },
 startCaptureBuffer(){
+if(this.data.mode==='wait'){
+ this.captureData({bufferReady:false,bufferStatus:'等候中 · 快门前不取样',captureBurst:false,bufferCount:0,captureRemaining:0,liveText:'按快门识别单张照片'});return;
+}
 if(!this._camera||!this.data.cameraReady||this.data.paused||this.data.demo||!this._visible||this.data.view!=='live')return;
 if(this._buffer)return;
 if(this.data.mode==='quick'&&!this._quickFallbackTimer)this._quickFallbackTimer=setTimeout(()=>{if(this._visible&&!this._unloaded&&this.data.view==='live'&&this.data.mode==='quick'&&!this.data.paused)this.finishQuickCapture();},60000);
@@ -731,7 +748,7 @@ this.captureData({bufferReady:false,bufferStatus:'正在准备本机片段',buff
 wx.createSelectorQuery().in(this).select('#vision-encoder').node().exec(parts=>{
 if(generation!==this._bufferGeneration||!this._camera||this._unloaded||!this._visible||this.data.paused||this.data.view!=='live')return;
 const canvas=parts[0]?.node;if(!canvas){this.captureData({bufferStatus:'片段未就绪，可直接拍原图或导入'});return;}
-this._buffer=new CameraBuffer(this._camera,canvas,this.data.mode==='wait'?'wait':'quick',(kind,frames,remaining)=>{
+this._buffer=new CameraBuffer(this._camera,canvas,'quick',(kind,frames,remaining)=>{
 if(generation!==this._bufferGeneration||!this._visible||this._unloaded)return;
 if(kind==='burst'||kind==='expired'){
 this._bufferFrames=frames;this.captureData({bufferCount:frames.length,captureBurst:false,bufferStatus:frames.length?'已选出'+frames.length+'张片段线索 · 可复核或丢弃':'本次没有可保留的清晰片段'});
@@ -741,7 +758,7 @@ if(kind==='expired')this.finishQuickCapture(frames);
 const bursting=!!this._buffer?.policy.bursting;
 if(bursting!==this.data.captureBurst||(bursting&&remaining!==this._bufferSecond)){this._bufferSecond=remaining;this.captureData({captureRemaining:remaining,captureBurst:bursting});}
 },frame=>generation===this._bufferGeneration&&!this._photoPending?this._live?.acceptFrame(frame):undefined,message=>{if(generation===this._bufferGeneration){this._buffer=null;this.stopVision();this.captureData({bufferReady:false,captureBurst:false,bufferStatus:message});}},()=>this._photoPending||this._recordPending||this.data.recording||this.data.audioRecording,{paced:true,online:()=>this.data.liveActive,onlineDelay:()=>this.data.liveActive&&this._live?this._live.nextSampleDelay():null,idleNoFrame:isIosCameraHost()});
-this._buffer.start();if(this._buffer){this.captureData({bufferReady:true,bufferStatus:this.data.mode==='wait'?(isIosCameraHost()&&!this.data.liveActive?'按快门后取样 5 秒':'前 5 秒稀疏取样 · 快门后加密取样 5 秒'):''});if(this._vkAutoResume&&!this.data.liveActive){this._vkAutoResume=false;this.toggleVision();}}
+this._buffer.start();if(this._buffer){this.captureData({bufferReady:true,bufferStatus:''});if(this._vkAutoResume&&!this.data.liveActive){this._vkAutoResume=false;this.toggleVision();}}
 });
 },
 finishQuickCapture(frames?:BufferedFrame[]){
@@ -839,11 +856,13 @@ if(this._suppressTap){this._suppressTap=false;return;}
 if(this.data.paused||this.data.busy)return;
 if(this.data.demo){this.addSample();wx.showToast({title:'已保留示例，点击复核素材',icon:'none'});return;}
 if(!this.data.cameraReady&&!this.data.vkActive)return;
-this.clearSampleGroup(true);this._buffer?.trigger();if(this._buffer?.policy.bursting)this.captureData({captureBurst:true,captureRemaining:this._buffer.policy.remaining(Date.now()),bufferStatus:'正在取样快门后 5 秒'});
-const analyzeOnCapture=this.data.liveActive;
-const maxAge=this.data.mode==='wait'?4500:2800;
+this.clearSampleGroup(true);
+const waiting=this.data.mode==='wait';
+if(!waiting)this._buffer?.trigger();
+const analyzeOnCapture=waiting||this.data.liveActive;
+const maxAge=2800;
 const age=this._frame?Date.now()-Date.parse(this._frame.capturedAt):Infinity;
-const atShutter=analyzeOnCapture && this._frame && age>=0 && age<=maxAge ? frozenResult(this._frame) : undefined;
+const atShutter=!waiting && analyzeOnCapture && this._frame && age>=0 && age<=maxAge ? frozenResult(this._frame) : undefined;
 const feedback=atShutter?this._live?.photoFeedback(maxAge):undefined;
 const pending=atShutter?this._live?.pendingPhotoReview():undefined;
 const capture=this._captureGeneration;this._photoPending=true;

@@ -123,3 +123,30 @@ test('background references cannot bypass backup media validation with a valid m
  e.files.set('/outside/bad-background.birdbackup',Buffer.concat([header,metadata,hash,original.subarray(16+length)]));const before=JSON.stringify(m.readJournals());
  await assert.rejects(backup.restoreLocalBackup('/outside/bad-background.birdbackup'),/外部路径/);assert.equal(JSON.stringify(m.readJournals()),before);
 });
+
+test('0.4.126 • private observations are explicit, verified, and recoverable after a complete simulated wipe',async()=>{
+ const e=environment(),{localRepository}=require('../.test-build/services/repository.js');
+ const path='/user/voice.mp3';e.files.set(path,Buffer.from('ID3 example bytes'));
+ const row=localRepository().save({source:'album',imagePath:path,birdName:'树麻雀',mediaKind:'audio',notes:'夕阳',observedDate:'2026-01-15',placeName:'水边',communityDraft:{reference:'private-ref',path}});
+ const excluded=await backup.exportLocalBackup([]);assert.equal(excluded.info.photos,0);
+ const out=await backup.exportLocalBackup([],{observationIds:[row.id]});
+ assert.equal(out.info.observations,1);assert.equal(out.info.photos,1);
+ const external=externalCopy(e,out.path);assert.equal(e.files.get(external).includes(Buffer.from('private-ref')),false);
+ wipeMiniProgram(e);assert.equal(localRepository().list().length,0);
+ await assert.rejects(backup.restoreLocalBackup(external),/确认恢复/);
+ const info=await backup.restoreLocalBackup(external,{restoreObservations:true});assert.equal(info.observations,1);
+ const [copy]=localRepository().list();assert.equal(copy.notes,'夕阳');assert.equal(copy.placeName,'水边');assert.equal(copy.visibility,'private');
+ assert.equal(copy.communityDraft,undefined);assert.deepEqual(e.files.get(copy.imagePath),Buffer.from('ID3 example bytes'));
+ await backup.restoreLocalBackup(external,{restoreObservations:true});
+ assert.equal(new Set(localRepository().list().map(o=>o.id)).size,2);
+});
+test('0.4.126 • missing storage mirror, damaged archive and interrupted observation writes do not replace records',async()=>{
+ const e=environment(),{localRepository}=require('../.test-build/services/repository.js');
+ e.files.set('/user/original.jpg',Buffer.from('complete original'));const r=localRepository();
+ e.failKV();const row=r.save({source:'camera',imagePath:'/user/original.jpg',birdName:'白鹭',notes:'远处'});
+ assert.deepEqual(localRepository().list().map(o=>o.id),[row.id]);
+ const out=await backup.exportLocalBackup([],{observationIds:[row.id]});
+ const bytes=e.files.get(out.path);bytes[bytes.length-5]^=1;
+ await assert.rejects(backup.restoreLocalBackup(out.path,{restoreObservations:true}),/校验/);
+ e.failDisk();assert.throws(()=>r.update(row.id,{birdName:'修改'}));assert.equal(localRepository().list()[0].birdName,'白鹭');
+});

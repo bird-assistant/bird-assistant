@@ -11,7 +11,18 @@ export function occurrenceDensity(areas:OccurrenceArea[],theme='light',layer=the
  }
  const band=(n:number)=>n>=20?3:n>=5?2:n>=2?1:0;
  const fills=mapPalette(theme).density,strokeColor=mapPalette(layer).densityStroke;
- const polygons=[...cells.values()].map((cell,id)=>({id,points:[{latitude:Math.max(-89.99,cell.latitude),longitude:Math.max(-180,cell.longitude)},{latitude:Math.min(89.99,cell.latitude+step),longitude:Math.max(-180,cell.longitude)},{latitude:Math.min(89.99,cell.latitude+step),longitude:Math.min(180,cell.longitude+step/cos)},{latitude:cell.latitude,longitude:Math.min(180,cell.longitude+step/cos)}],fillColor:fills[band(cell.records)],strokeColor,strokeWidth:1,zIndex:1}));
+ // Keep the aggregation bins but render bounded circular symbols at disclosed centres.
+ const byId=new Map(valid.map(a=>[a.id,a]));
+ const polygons=[...cells.values()].map((cell,id)=>{
+   const group=cell.areaIds.map(k=>byId.get(k)!).filter(Boolean);
+   const lat=group.reduce((n,a)=>n+a.latitude,0)/group.length,lon=group.reduce((n,a)=>n+a.longitude,0)/group.length;
+   const r=step*(.26+.055*band(cell.records));
+   const points=Array.from({length:24},(_,i)=>{
+     const t=2*Math.PI*i/24;
+     return {latitude:Math.max(-89.99,Math.min(89.99,lat+r*Math.sin(t))),longitude:Math.max(-180,Math.min(180,lon+r*Math.cos(t)/cos))};
+   });
+   return {id,points,fillColor:fills[band(cell.records)],strokeColor,strokeWidth:1,zIndex:1};
+ });
  return {polygons,cells:[...cells.values()],cellKm:Math.round(step*1110)/10,records:valid.reduce((sum,a)=>sum+a.records,0)};
 }
 

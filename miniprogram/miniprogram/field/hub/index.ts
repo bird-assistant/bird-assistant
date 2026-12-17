@@ -37,6 +37,7 @@ import {guideAudio,audioCredit} from '../services/guide-audio';
 import {chinesePlace} from '../../services/place-names';
 import {readMapView} from '../../services/map-view';
 import {photoInfo} from '../../services/photo-info';
+import {localRepository} from '../../services/repository';
 import type {ObservationPhoto} from '../../services/observation-photo';
 
 const names:Record<string,string>={external:'外部社区鸟讯',library:'鸟种资料库',species:'鸟种资料',record:'观察与讨论',publish:'发布观察',
@@ -68,7 +69,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
-  data:{...themeData(),replyKeyboard:0,replyPendingCount:0,...badgeDetailData,atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyLikeBusy:{} as Record<string,boolean>,hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',pendingPlaceSort:'',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  data:{...themeData(),restoringPhoto:false,replyKeyboard:0,replyPendingCount:0,...badgeDetailData,atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyLikeBusy:{} as Record<string,boolean>,hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',pendingPlaceSort:'',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareProfile:false,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewCards:[] as Array<Record<string,unknown>>,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -107,7 +108,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     if(this.data.screen==='library')this.projectGuide();
     if(this._pollNeedsRefresh){this._pollNeedsRefresh=false;void this.load();}
   },
-  onHide(){this._replyInputFocused=false;this.viewportReset();this.setData({replyKeyboard:0,replyFocused:false});this.closeBadgeNow();this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
+  onHide(){this._restoreRun++;this.setData({restoringPhoto:false});this._replyInputFocused=false;this.viewportReset();this.setData({replyKeyboard:0,replyFocused:false});this.closeBadgeNow();this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
     this.storeReplyDraft();resetSheetDrag(this);
     this._pollNeedsRefresh=this.data.pollBusy;this._pollGeneration++;
     if(this.data.pollBusy)this.setData({pollBusy:false,pollOpen:false});
@@ -519,6 +520,39 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     if(!record?.sourceUrl)return;
     setCompose({title:'讨论：'+record.speciesName,body:'',photo:'',sourceId:record.id});
     hub('publish','compose');
+  },
+  _restoreRun:0,
+  async restoreObservation(){
+    const row=this.data.record,id=this.data.id,revision=sessionRevision();
+    if(this.data.restoringPhoto||this.data.screen!=='record'||!id||row?.id!==id||row.visibility!=='private'||!row.media)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    const run=++this._restoreRun,current=()=>!this._closed&&run===this._restoreRun&&id===this.data.id&&revision===sessionRevision()&&this.data.record?.id===id;
+    this.setData({restoringPhoto:true,error:'',notice:''});
+    let temp:ObservationPhoto|undefined,staged='';
+    try{
+      const repo=localRepository(),duplicate=()=>repo.list().some(o=>{
+        if(o.restoredFrom!==id&&(!row.reference||row.reference!==o.communityDraft?.reference))return false;
+        try{wx.getFileSystemManager().accessSync(o.imagePath);return true;}catch{return false;}
+      });
+      if(duplicate()){this.setData({notice:'观察相册已有这条记录，已保留本机内容。'});return;}
+      const answer=await showAppModal({title:'取回私人观察？',content:'将云端照片副本、鸟名、笔记、日期和地点保存到这台设备。云端副本可能与相机原文件不同，退出账号后本机记录仍在。',confirmText:'取回到本机'});
+      if(!answer.confirm||!current())return;
+      temp=await privatePhoto(id);
+      if(!current()||duplicate())return;
+      const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/restored-observations';
+      try{fs.mkdirSync(folder,true);}catch{/* Existing directory. */}
+      const path=folder+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+(temp.path.endsWith('.png')?'.png':'.jpg');
+      fs.copyFileSync(temp.path,path);staged=path;
+      if((fs.statSync(path) as WechatMiniprogram.Stats).size!==(fs.statSync(temp.path) as WechatMiniprogram.Stats).size)throw Error('副本保存不完整，请检查可用空间。');
+      repo.save({restoredFrom:id,birdName:row.speciesName||'待鉴定',notes:row.note||'',imagePath:path,source:'album',mediaKind:'photo',mediaName:'云端恢复副本',
+        observedDate:row.date||'',observedTime:row.date&&row.time?row.time.slice(0,5):'',placeName:String(row.place||row.placeName||'').slice(0,80)});
+      staged='';this.setData({notice:'已取回到「我的 → 观察相册」。云端副本保留。'});
+    }catch(error){if(current())this.setData({error:message(error)});}
+    finally{
+      temp?.release?.();
+      if(staged)try{wx.getFileSystemManager().unlinkSync(staged);}catch{}
+      if(!this._closed&&run===this._restoreRun)this.setData({restoringPhoto:false});
+    }
   },
   shareExisting(){
     const row=this.data.record;

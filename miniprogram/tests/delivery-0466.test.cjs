@@ -89,3 +89,20 @@ test('a successfully prepared badge poster opens the actual composer handoff wit
 test('a v5 backup with a mismatched clip extension is rejected before any collection is changed',async()=>{
  const e=mediaEnvironment(),m=build('services/journal-model'),storage=build('services/journal-storage'),d=withClips();storage.saveJournalState(d,{version:1,past:[],future:[],selected:''});const backup=build('services/local-backup'),out=await backup.exportLocalBackup([d.id]),before=JSON.stringify(m.readJournals());rewrite(e,out.path,manifest=>{const clip=manifest.journals[0].elements.find(x=>x.type==='audio');manifest.media.find(x=>'bird-backup:'+x.id===clip.src).extension='.jpg';});await assert.rejects(()=>backup.restoreLocalBackup(out.path),/音视频格式/);assert.equal(JSON.stringify(m.readJournals()),before);assert.ok(e.files.has('/user/clip.mp3'));
 });
+
+test('0.4.126 • 6-second over-limit album video keeps source and saves validated smaller copy',async()=>{
+ const e=mediaEnvironment(),s=build('journal/services/media-import'),stat=e.f.statSync;
+ let called=0;const path='/user/large.mp4';e.files.set(path,Buffer.from('....ftypisom original'));
+ e.f.statSync=p=>p===path?{isFile:()=>true,size:31*1024*1024}:stat(p);
+ wx.chooseMedia=o=>o.success({tempFiles:[{tempFilePath:path}]});
+ wx.getVideoInfo=o=>o.success({duration:6,width:o.src===path?3840:1280,height:o.src===path?2160:720});
+ wx.compressVideo=o=>{called++;assert.equal(o.src,path);assert.ok(o.resolution<=1/3);o.success({tempFilePath:'/user/clip.mp4'});};
+ const item=await s.pickJournalMedia('video',()=>true);assert.equal(item.iw,1280);assert.equal(item.media.duration,6);
+ assert.equal(called,1);assert.equal(e.files.get(path).toString(),'....ftypisom original');
+ assert.match(item.media.title,/压缩副本/);assert.deepEqual(e.files.get(item.src),e.files.get('/user/clip.mp4'));
+});
+test('0.4.126 • journal field recording never opens the chat picker',async()=>{
+ const e=mediaEnvironment(),s=build('journal/services/media-import');wx.chooseMessageFile=()=>assert.fail('wrong picker');
+ const a=await s.pickJournalMedia('audio',()=>true,{path:'/user/clip.mp3',durationMs:3234});
+ assert.equal(a.media.duration,3.234);assert.deepEqual(e.files.get(a.src),e.files.get('/user/clip.mp3'));
+});

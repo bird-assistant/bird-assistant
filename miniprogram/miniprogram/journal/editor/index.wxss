@@ -118,3 +118,8 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor .editor-controls .ink-tools slider{margin:10px 8px 14px}
 
 .journal-editor .ink-tool-row>button{min-width:0;min-height:44px;line-height:20px;padding:8px 2px;font-size:13px}
+
+.journal-editor .editor-media-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.journal-editor .editor-media-tools .ui-glyph{width:18px;height:18px;margin:0}
+.journal-editor .editor-control-body>.inspector-tabs{position:sticky;top:10px}
+@media(max-width:340px){.journal-editor .editor-media-tools button{flex-direction:column;gap:2px}}

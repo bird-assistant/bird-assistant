@@ -494,3 +494,9 @@ button{min-height:44px!important;min-width:44px!important}
 .public-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
 .public-images>image{width:100%;height:90px;border-radius:10px}
 .public-images>image:only-child{grid-column:1/-1;height:200px}
+.observation-panel.community-credit{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 16px}
+.community-credit>.observation-field{flex:1 1 150px;min-width:0;padding:0;border:0;line-height:1.7}
+.community-credit>.observation-field>view{margin-top:5px;overflow-wrap:anywhere}
+.observation-panel button.share-symbol,button.share-symbol.share-symbol{display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;min-height:44px;height:44px;margin:0;flex:none;padding:0;border-radius:14px;background:var(--ui-soft,#edf3e8)}
+.badge-detail-panel .badge-detail-body{min-height:0;flex:1 1 0;height:0!important}
+.badge-detail-panel .badge-detail-footnote{display:block;padding-bottom:24px}

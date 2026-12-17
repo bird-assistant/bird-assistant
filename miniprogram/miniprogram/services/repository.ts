@@ -1,3 +1,4 @@
+import {readProtectedData,commitProtectedData} from './protected-local-data';
 import { ContextInput, ObservationContext, observationContext, validStoredContext } from './observation-context';
 import type {Draft} from './community';
 import type { RecognitionResult } from './recognition';
@@ -27,6 +28,7 @@ export interface Observation extends Partial<ObservationContext> {
   manualTitle?:boolean;
   targetConfirmations?:Array<{rank:number;species:string|null;name:string;analysis:string|null}>;
   updatedAt?:string;
+  restoredFrom?:string;
 }
 
 export interface Profile { name: string; avatar: string; }
@@ -63,12 +65,12 @@ export function createRepository(port: StoragePort, now: () => string = () => ne
     if (!valid) throw new RepositoryError('本机记录包含无法读取的内容，已有资料未覆盖。');
     return copy(stored.records as Observation[]);
   }
-  function save(draft: Pick<Observation, 'birdName' | 'notes' | 'imagePath' | 'source'> & Partial<Pick<Observation, 'mediaKind' | 'mediaName' | 'sample' | 'analysis' | 'communityDraft' | 'targetConfirmations' | 'albumExported' | 'evidenceKind' | 'manualTitle' | 'timeSource'>> & Partial<ContextInput>): Observation {
+  function save(draft: Pick<Observation, 'birdName' | 'notes' | 'imagePath' | 'source'> & Partial<Pick<Observation, 'mediaKind' | 'mediaName' | 'sample' | 'analysis' | 'communityDraft' | 'targetConfirmations' | 'albumExported' | 'evidenceKind' | 'manualTitle' | 'timeSource' | 'restoredFrom'>> & Partial<ContextInput>): Observation {
     const existing = list();
     if (!draft.imagePath.trim()) throw new RepositoryError('请先选择或拍摄照片。');
     const createdAt=now(),context=observationContext({observedDate:draft.observedDate||'',observedTime:draft.observedTime||'',placeName:draft.placeName||''},createdAt);
     const record: Observation = { imagePath:draft.imagePath,source:draft.source,notes:draft.notes,mediaKind:draft.mediaKind,mediaName:typeof draft.mediaName==='string'?draft.mediaName.slice(0,160):undefined,sample:draft.sample,analysis:draft.analysis,communityDraft:draft.communityDraft,targetConfirmations:draft.targetConfirmations,
-      evidenceKind:draft.evidenceKind,albumExported:draft.albumExported,manualTitle:draft.manualTitle,
+      ...(draft.restoredFrom?{restoredFrom:draft.restoredFrom}:{}),evidenceKind:draft.evidenceKind,albumExported:draft.albumExported,manualTitle:draft.manualTitle,
       birdName:draft.birdName.trim()||'待鉴定',id:id(),createdAt,...context,visibility:'private',sync:'local-only' };
     if(context.observedDate&&(draft.timeSource==='photo'||draft.timeSource==='capture'))record.timeSource=draft.timeSource;
     // Synchronous storage must acknowledge the write before the caller shows success.
@@ -105,5 +107,10 @@ export function createRepository(port: StoragePort, now: () => string = () => ne
 }
 
 export function localRepository() {
-  return createRepository({ read: key => wx.getStorageSync(key) as unknown, write: (key, value) => wx.setStorageSync(key, value) });
+  return createRepository({
+    read:key=>key===RECORDS_KEY?readProtectedData('observations',value=>{
+      try{createRepository({read:()=>value,write:()=>{}}).list();return true;}catch{return false;}
+    }):wx.getStorageSync(key),
+    write:(key,value)=>{if(key===RECORDS_KEY)commitProtectedData({observations:value});else wx.setStorageSync(key,value);}
+  });
 }

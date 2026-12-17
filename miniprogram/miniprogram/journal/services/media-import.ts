@@ -24,15 +24,30 @@ async function preserve(path:string,extension:string,active:()=>boolean,name='�
  return saved.path;
 }
 /** Only this operation's acknowledged copies may be removed on a failed import. */
-export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean):Promise<JournalElement|null>{
+export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,recording?:{path:string;durationMs:number}):Promise<JournalElement|null>{
  const copied:string[]=[];
  try{
-  let source='',name='',duration=0,width=720,height=405,poster='',format:JournalClip['format']='mp4';
+  let compressed=false,source='',name='',duration=0,width=720,height=405,poster='',format:JournalClip['format']='mp4';
   if(kind==='video'){
    if(typeof wx.chooseMedia!=='function'||typeof wx.getVideoInfo!=='function')throw Error('当前微信暂不支持选择视频，请升级后重试。');
    const picked=await nativeOperation<WechatMiniprogram.ChooseMediaSuccessCallbackResult>((resolve,reject)=>wx.chooseMedia({count:1,mediaType:['video'],sourceType:['album'],maxDuration:60,success:resolve,fail:reject}),'视频选择未完成。','journal-video-picker');check(active);const file=picked.tempFiles[0];if(!file)return null;source=file.tempFilePath;poster=file.thumbTempFilePath||'';
    const info=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((resolve,reject)=>wx.getVideoInfo({src:source,success:resolve,fail:reject}),10000,'视频信息读取超时。','journal-video-info');check(active);duration=info.duration;width=info.width;height=info.height;
-   const bytes=header(source);if(String.fromCharCode(...bytes.slice(4,8))!=='ftyp')throw Error('请选择有效的 MP4 或 MOV 视频。');format=/\.mov$/i.test(source)?'mov':'mp4';name='视频片段';
+   if(!Number.isFinite(duration)||duration<.25||duration>60)throw Error('视频需为 60 秒以内的完整文件。');
+   if((wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT){
+     if(typeof wx.compressVideo!=='function')throw Error('这段视频超过 24 MiB。当前微信不支持压缩，请先在相册导出 720p 副本。');
+     const smaller=await nativeDeadline<WechatMiniprogram.CompressVideoSuccessCallbackResult>((success,fail)=>wx.compressVideo({
+       src:source,bitrate:Math.max(1800,Math.min(6500,Math.floor(155000/duration))),fps:30,resolution:Math.min(1,1280/Math.max(width,height)),success,fail
+     }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress');
+     check(active);source=smaller.tempFilePath;
+     if(!source||(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT)throw Error('压缩后仍超过 24 MiB，请在相册缩短或导出 720p 副本。原片未修改。');
+     const saved=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((success,fail)=>wx.getVideoInfo({src:source,success,fail}),10000,'压缩副本信息读取超时。','journal-video-copy-info');
+     check(active);if(Math.abs(saved.duration-duration)>Math.max(.5,duration*.04))throw Error('压缩副本时长不完整，请重新选择原片。');
+     duration=saved.duration;width=saved.width;height=saved.height;compressed=true;
+   }
+   const bytes=header(source);if(String.fromCharCode(...bytes.slice(4,8))!=='ftyp')throw Error('请选择有效的 MP4 或 MOV 视频。');format=/\.mov$/i.test(source)?'mov':'mp4';name=compressed?'视频片段 · 压缩副本':'视频片段';
+  }else if(recording){
+   source=recording.path;duration=recording.durationMs/1000;name='现场录音';format='mp3';
+   if(audioContainer(header(source))!=='mp3')throw Error('录音文件格式不可读，请重新录制。');
   }else{
    if(typeof wx.chooseMessageFile!=='function')throw Error('当前微信暂不支持选择音频文件，请升级后重试。');
    const picked=await nativeOperation<WechatMiniprogram.ChooseMessageFileSuccessCallbackResult>((resolve,reject)=>wx.chooseMessageFile({count:1,type:'file',extension:['mp3','m4a','aac','wav','ogg'],success:resolve,fail:reject}),'音频选择未完成。','journal-audio-picker');check(active);const file=picked.tempFiles[0];if(!file)return null;source=file.path;name=(file.name||'音频片段').replace(/\.[^.]+$/,'').slice(0,120);format=(file.name||source).split('.').pop()?.toLowerCase() as JournalClip['format'];const container=audioContainer(header(source));if(!['mp3','m4a','aac','wav','ogg'].includes(format)||container!==(format==='m4a'?'mp4':format))throw Error('音频内容与文件格式不符，请重新选择。');duration=await audioDuration(source,active);

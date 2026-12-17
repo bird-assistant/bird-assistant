@@ -44,7 +44,7 @@ test('a storage failure after file persistence retains the durable photo and not
   const p=page();p.setData({imagePath:'wxfile://temp/photo.jpg',birdName:'雨燕（待复核）',notes:'Waited quietly for a long time.'});
   p.save();await flush();
   assert.equal(copies,1);assert.equal(p.data.persisted,true);assert.equal(p.data.imagePath,'wxfile://saved/photo.jpg');assert.equal(p.data.notes,'Waited quietly for a long time.');assert.equal(p.data.busy,false);assert.equal(toasts.length,0);
-  assert.equal(warnings[0][1].message,'test quota failure');
+  assert.equal(warnings[0][1].cause.message,'test quota failure');
   fail=false;p.save();await flush();
   assert.equal(copies,1);const records=data.get('bird-assistant.records.v1').records;assert.equal(records.length,1);assert.equal(records[0].birdName,'雨燕（待复核）');assert.equal(records[0].imagePath,'wxfile://saved/photo.jpg');assert.equal(toasts.length,1);assert.equal(p.data.imagePath,'');
 });

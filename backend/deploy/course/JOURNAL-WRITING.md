@@ -1,5 +1,14 @@
 # 手帐Qwen：路由、共享配置与部署验收
 
+## 0.4.127 追加检查 · 页面编辑请求
+
+定位到一项会阻断真实调用的请求格式问题。三个版本的编辑服务都指定了 `response_format={"type":"json_object"}`，但系统提示词没有明确写出 JSON。根据[百炼结构化输出文档](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-structured-output)，请求消息需要包含该关键字。现已在系统消息中加入明确输出要求。用户不需要修改日常输入。
+
+这与网关缺少编辑路由是两件事。若 `/api/v1/journal/edit-suggestions` 返回 404，请先部署并验证路由。模型返回的 404 映射为服务端 503 及 MODEL_UNAVAILABLE。模型认证失败也不会要求用户反复登录微信。收到残缺的模型响应时拦截错误并保留草稿。
+
+- 新增 26 个用例。变更前 19 个失败，变更后 26 个通过。写作、编辑、问答、语音及相关联调合计 216 个定向用例通过。使用团队编译后的客户端重跑七组本地 HTTP 联调，通过。模型回答与微信身份兑换为受控样本。
+- 开发者工具、部署前检查和真实内容验收详见[本版联调记录](../../../docs/recordings-0.4.127/README.md)。线上真实账号、模型质量与图文效果仍要单独验证。以下历史条目只说明当时的状态。
+
 ## 0.4.28复查（2026-11-30）
 
 00:25北京时间对默认公开入口只读GET：手帐capabilities/suggestions为404/404，出行trip-plan为405，视觉readyz为200。用户Windows本机18200助手返回configured=true、qwen-plus和qwen3-vl-plus。后者仅证明本机配置，不代表手机网关路由或供应商生成已验收。

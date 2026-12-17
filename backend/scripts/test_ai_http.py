@@ -59,6 +59,9 @@ def exercise(client):
             )
             assert req.headers["Authorization"] == "Bearer fixture-no-access"
             payload = json.loads(req.data)
+            if payload.get("response_format") == {"type": "json_object"}:
+                # Model Studio requires this keyword in a message, regardless of user input.
+                assert "json" in payload["messages"][0]["content"].lower()
             model = payload["model"]
             calls.append(model)
             content = payload["messages"][-1]["content"]

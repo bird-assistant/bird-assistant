@@ -12,13 +12,14 @@ import wave
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from typing import Annotated, Literal
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, build_opener
 from urllib.request import Request as HttpRequest
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from bird_business.qwen_reply import completion_text, provider_error
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
 
@@ -123,20 +124,10 @@ def transcribe(settings, wav: bytes) -> str:
             raise TimeoutError()
         if len(raw) > 16384:
             raise ValueError()
-        result = json.loads(raw)
-        choice = result["choices"][0]
-        if choice.get("finish_reason") not in {None, "stop"}:
-            raise ValueError()
-        return choice["message"]["content"]
+        return completion_text(raw)
     except HTTPError as error:
-        code, status = {
-            401: ("PROVIDER_AUTH", 503),
-            403: ("PROVIDER_AUTH", 503),
-            404: ("MODEL_UNAVAILABLE", 503),
-            429: ("RATE_LIMITED", 429),
-        }.get(error.code, ("UPSTREAM_UNAVAILABLE", 503))
-        raise ServiceError(code, "speech provider unavailable", status) from None
-    except (TimeoutError, URLError):
+        raise provider_error(error.code, "speech provider unavailable") from None
+    except OSError:
         raise ServiceError("TIMEOUT", "speech provider unavailable", 504) from None
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError("INVALID_OUTPUT", "speech response invalid", 502) from None

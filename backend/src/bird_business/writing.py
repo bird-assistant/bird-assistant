@@ -15,7 +15,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from typing import Annotated, Literal
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, build_opener
 from urllib.request import Request as HttpRequest
 
@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from bird_business.qwen_reply import completion_text, provider_error
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
 
@@ -205,21 +206,10 @@ def generate(settings, brief: Brief, images: list[str]) -> dict:
             raise TimeoutError()
         if len(raw) > 65_536:
             raise ValueError()
-        completion = json.loads(raw)
-        choice = completion["choices"][0]
-        if choice.get("finish_reason") not in {None, "stop"}:
-            raise ValueError()
-        return json.loads(choice["message"]["content"])
+        return json.loads(completion_text(raw))
     except HTTPError as error:
-        code, status = {
-            401: ("PROVIDER_AUTH", 503),
-            403: ("PROVIDER_AUTH", 503),
-            404: ("MODEL_UNAVAILABLE", 503),
-            400: ("PROVIDER_INPUT", 502),
-            429: ("RATE_LIMITED", 429),
-        }.get(error.code, ("UPSTREAM_UNAVAILABLE", 503))
-        raise ServiceError(code, "writing provider unavailable", status) from None
-    except (TimeoutError, URLError):
+        raise provider_error(error.code, "writing provider unavailable") from None
+    except OSError:
         raise ServiceError("TIMEOUT", "writing provider unavailable", 504) from None
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError("INVALID_OUTPUT", "writing suggestion failed validation", 502) from None

@@ -24,9 +24,13 @@
 前两张从左到右依次显示找鸟、出行顾问、随手记视频、手帐片段。第三张上排为地图恢复、拖动、随手记添加与处理中，下排为按下、制作中、可发送与找鸟展开。采用源码模板、样式、受控内容和浏览器投影。系统栏、底图和示例媒体不能代表微信原生图层。每个主题 10 种逻辑尺寸、14 个状态，共 280 个画面。抽取的 440 个控件中心全部命中，最小高度 44 像素，两侧留白最少 12 像素。找鸟入口按初始位置检查，其他可滚动工具滚动到可见位置检查。未据此认定各品牌真机均已通过。
 
 - 团队小程序 2,384 项通过，零失败、零跳过。WCC、WCSC 分别编译 76、89 个文件。主包和手帐分包源码分别为 2,077,686 和 2,083,739 字节。必须在微信开发者工具中另查实际包体。
-- 服务端 1,016 项通过，63 项跳过，覆盖率 87.94%。七组本地 HTTP 联调通过。AI 链路共 30 次请求，覆盖登录、文字、图片、语音、问答、编辑、找鸟与出行。刻意返回的缺少树枝细节的样本结构合格，内容检查仍提示复核。
+- 补测前的服务端全量测试 1,016 项通过，63 项跳过，覆盖率 87.94%。七组本地 HTTP 联调通过。AI 链路共 30 次请求，覆盖登录、文字、图片、语音、问答、编辑、找鸟与出行。刻意返回的缺少树枝细节的样本结构合格，内容检查仍提示复核。
 - 两客户端同步经 53 次请求，核对四份原件字节，包含分片中断与回执丢失。媒体联调经 68 次请求，验证三个用户的隔离和实际 FFmpeg 转码。代理实测可转发 16 MiB 视频加表单开销，审核入口仍受保护。
 - 独立解码 226 × 400 测试 GIF，正放 30 帧、往返 58 帧，每帧 100 毫秒，端点无重复。浏览器 WebGL 检查四角方向。微信原生 MP4 编码、解码和系统保存仍需真机。
+
+## 编辑服务补测
+
+普通页面、含参考页、含写作目标三个编辑入口共用的系统提示词缺少结构化输出要求，已按[服务文档](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-structured-output)补上 JSON 关键字。四类单轮请求统一检查返回结构。模型拒绝参数、账号未授权、模型不存在、限流和超时分别报告。找鸟服务拒绝空结果项。新增 26 个用例在修正前有 19 个失败，修正后全部通过。216 个相关用例与七组团队客户端 HTTP 联调均通过。模型端拒绝和业务网关缺少路由需要分别排查，见[具体步骤](../../backend/deploy/course/JOURNAL-WRITING.md)。
 
 ## 为什么能查物种却不能用 AI
 
@@ -47,7 +51,7 @@
 ```bash
 cd backend
 export PYTHONPATH=src
-python -m pytest -q -o addopts='' tests/test_integration_04127.py
+python -m pytest -q -o addopts='' tests/test_integration_04127.py tests/test_qwen_contract_04127.py
 python scripts/test_ai_http.py --client-root ../miniprogram
 python scripts/test_finder_http.py --client-root ../miniprogram
 python scripts/test_journal_context_http.py --client-root ../miniprogram

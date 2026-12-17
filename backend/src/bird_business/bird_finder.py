@@ -141,7 +141,9 @@ def provider_search(settings, context):
             403: ("PROVIDER_AUTH", 503),
             404: ("MODEL_UNAVAILABLE", 503),
             400: ("PROVIDER_INPUT", 502),
+            408: ("TIMEOUT", 504),
             429: ("RATE_LIMITED", 429),
+            504: ("TIMEOUT", 504),
         }.get(error.code, ("FINDER_PROVIDER", 502))
         raise ServiceError(code, "找鸟资料检索暂未完成，请稍后重试", status) from None
     except TimeoutError:
@@ -199,7 +201,7 @@ def resolve_answer(envelope, candidates, origin, radius, targets=None, retrieved
     sources = checked_sources(envelope, retrieved_at)
     try:
         choice = envelope["output"]["choices"][0]
-        if choice.get("finish_reason") != "stop":
+        if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
             raise ValueError("incomplete")
         content = choice["message"]["content"]
         if isinstance(content, list):

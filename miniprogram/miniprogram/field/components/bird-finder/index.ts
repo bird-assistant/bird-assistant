@@ -26,8 +26,8 @@ Component({
  methods:{
   close(){this.closeSchedulePickers();this.data._locationSequence++;this.data._geoSequence++;this.data._contextSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;this.triggerEvent('close');},
   foldFinder(){this.setData({topFolded:!this.data.topFolded,filterOpen:false,searchOpen:false,originOpen:false});},
-  foldResults(){this.setData({resultsFolded:!this.data.resultsFolded});},
-  fit(){const listHeight=Math.min(156,Math.max(74,Math.round(this.data.height*.18)));this.setData({listHeight,recordsHeight:Math.min(listHeight,this.data.areas.length*80),searchLimit:Math.max(54,Math.min(216,this.data.height-380)),sheetBottom:layout().tabHeight+32});},
+  foldResults(){this.setData({resultsFolded:!this.data.resultsFolded,readingExpanded:false});},
+  fit(){const listHeight=Math.min(180,Math.max(80,Math.round(this.data.height*.20)));this.setData({listHeight,recordsHeight:Math.min(listHeight,this.data.areas.length*80),searchLimit:Math.max(54,Math.min(216,this.data.height-380)),sheetBottom:layout().tabHeight+32});},
   toggleSearch(){this.setData({searchOpen:!this.data.searchOpen,filterOpen:false,originOpen:false});},
   toggleFilters(){refreshFinderDates(this,true);this.setData({filterOpen:!this.data.filterOpen,searchOpen:false,originOpen:false});},
   addBird(event:WechatMiniprogram.CustomEvent<WatchBird>){const bird=event.detail;if(!bird?.id||!bird.name)return;if(this.data.birds.length>=5&&!this.data.birds.some(row=>row.id===bird.id)){wx.showToast({title:'最多同时找5种鸟',icon:'none'});return;}const birds=watchNearby(bird);this.setData({birds,birdIds:birds.map(row=>row.id),priorityBird:'',matchAll:false,only:'',searchOpen:false});this.invalidateAdvice();void this.load();},
@@ -54,8 +54,9 @@ Component({
    const rows=await Promise.all(birds.map(async bird=>{try{const result=await api('/api/v1/species/'+encodeURIComponent(bird.id)+'/places','GET',{...point,limit:50,sort:'distance',...dates});if(!Array.isArray(result.items))throw new Error('记录响应无效');return {...bird,places:result.items.map((place:any)=>({...place,placeName:detailedPlace(place).name})),limited:Number(result.placeCount)>50,error:''};}catch(error){return {...bird,places:[],limited:false,error:error instanceof Error?error.message:'记录暂未读取'};}}));
    if(!this.data._active||seq!==this.data._sequence||revision!==sessionRevision())return;this.setData({rows,busy:false,notice:rows.some(row=>row.error)?'部分记录暂未读取，可刷新重试。':rows.some(row=>row.limited)?'每种鸟先显示最近50个公开区域，结果可能不完整。':''});this.project();
   },
-  explainMode(){const density=this.data.mode==='density',ai=this.data.mode==='ai';void showAppModal({title:density?'记录分布怎么看':ai?'如何比较找鸟区域':'公开记录怎么看',content:density?'颜色越深，表示当前已加载的公开区域中记录越多。有色网格内只显示一个公开地点标记，点标记查看本格条数和鸟种。列表保留每个区域。没有颜色可能只是缺记录，不能据此判断没有鸟，也不是遇见概率。':ai?'公开对照按有记录的鸟种数排序。种数相同时，先比较各鸟种最近记录中较早的日期，再比较距离。优先鸟种会排在前面。网页线索的紫色网格按本次检索的候选顺序标出公共地点所在的粗略区域，非公园边界、生境范围或遇见概率；网格可能跨越半径边界，极区只显示地点。AI线索结合季节、时段、天气与可核验资料寻找候选区域；出行顾问用于进一步规划行程。请检查来源日期与限制，建议不保证当天遇见。查询向百炼发送鸟种、条件和大致区域。':'数字是公开记录条数，不是鸟的个体数量。点击区域可在地图上查看其公开位置；可按鸟种、日期与半径缩小范围。',showCancel:false,confirmText:'知道了'});},
-  changeMode(event:Tap){refreshFinderDates(this,true);const mode=String(event.currentTarget.dataset.mode);if(!['records','density','ai'].includes(mode))return;this.setData({mode,compareOpen:mode==='ai',selected:'',readingExpanded:false,resultsFolded:false});if(mode==='ai')void loadFinderContext(this);this.project();},
+  explainMode(){const density=this.data.mode==='density',ai=this.data.mode==='ai';void showAppModal({title:density?'记录分布怎么看':ai?'如何比较找鸟区域':'公开记录怎么看',content:density?'每格边长约 '+this.data.densityKm+' 公里。按公开区域中心归格，超过 80 格会合并相邻网格。同一格放大后占更多屏幕。颜色越深，表示当前已加载的公开区域中记录越多。有色网格内只显示一个公开地点标记，点标记查看本格条数和鸟种。列表保留每个区域。没有颜色可能只是缺记录，不能据此判断没有鸟，也不是遇见概率。':ai?'公开对照按有记录的鸟种数排序。种数相同时，先比较各鸟种最近记录中较早的日期，再比较距离。优先鸟种会排在前面。网页线索的紫色网格按本次检索的候选顺序标出公共地点所在的粗略区域，非公园边界、生境范围或遇见概率；网格可能跨越半径边界，极区只显示地点。AI线索结合季节、时段、天气与可核验资料寻找候选区域；出行顾问用于进一步规划行程。请检查来源日期与限制，建议不保证当天遇见。查询向百炼发送鸟种、条件和大致区域。':'数字是公开记录条数，不是鸟的个体数量。点击区域可在地图上查看其公开位置；可按鸟种、日期与半径缩小范围。',showCancel:false,confirmText:'知道了'});},
+  changeMode(event:Tap){refreshFinderDates(this,true);const mode=String(event.currentTarget.dataset.mode);if(!['records','density','ai'].includes(mode)||mode===this.data.mode)return;
+   this.setData({mode,compareOpen:mode==='ai',selected:'',readingExpanded:false,resultsFolded:false,searchOpen:false,filterOpen:false});if(mode==='ai')void loadFinderContext(this);this.project();},
   onAppThemeChange(){if(this.data._active)this.project();},
   explore(moving:boolean){
    if(this.data.exploring===moving||!this.data._active)return;
@@ -65,7 +66,7 @@ Component({
   showEvidence(event:Tap){
    const compareOpen=event.currentTarget.dataset.panel==='public';
    if(this.data.mode!=='ai'||this.data.compareOpen===compareOpen)return;
-   this.setData({compareOpen,selected:''});this.project();
+   this.setData({compareOpen,selected:'',resultsFolded:false});this.project();
   },
   sortSites(event:Tap){
    const action=event.currentTarget.dataset.sort;
@@ -97,7 +98,7 @@ Component({
    this.triggerEvent('change',{markers,counts:records&&!densityOnly?areas.map(area=>area.records):[],circles:records?(this.data.mode!=='density'||!densityAvailable?occurrenceCircles(areas.filter(area=>area.id===this.data.selected),this.data.selected,layer):[]):candidate.circles,polygons:this.data.mode==='density'&&densityAvailable?density.polygons:!records?candidate.polygons:[]});
   },
   selectArea(event:Tap){const area=this.data.areas.find(row=>row.id===String(event.currentTarget.dataset.id));if(area){this.setData({selected:area.id,readingExpanded:false,topFolded:true,filterOpen:false,searchOpen:false});this.project();this.triggerEvent('focus',area);}},
-  toggleReading(){if(this.data.mode!=='ai')return;this.setData({readingExpanded:!this.data.readingExpanded,filterOpen:false,searchOpen:false,originOpen:false});},
+  toggleReading(){if(this.data.mode!=='ai')return;this.setData({resultsFolded:false,readingExpanded:!this.data.readingExpanded,filterOpen:false,searchOpen:false,originOpen:false});},
   toggleCandidateAreas(){if(!this.data.candidateCells||this.data.mode!=='ai'||this.data.compareOpen)return;this.setData({candidateAreasVisible:!this.data.candidateAreasVisible});this.project();},
   focusAdvice(id:string){const place=this.data.advice.find(p=>p.id===id);if(!place?.mapped||!Number.isFinite(place.latitude)||!Number.isFinite(place.longitude))return;this.setData({selected:id,readingExpanded:false});this.project();this.selectComponent('#finder-insight')?.reveal?.(id);this.triggerEvent('focus',{latitude:place.latitude,longitude:place.longitude,points:finderFocusPoints(place,this.data.radius)});},
   selectAdvice(event:Tap){this.focusAdvice(String(event.currentTarget.dataset.id));},

@@ -10,6 +10,7 @@ import { places, currentPoint, mapRecords, clamp, markers, offsetFor, centerAt, 
 const tiles=Array.from({length:9},(_,i)=>({id:i,x:(i%3-1)*100,y:(Math.floor(i/3)-1)*100}));
 type Touch = WechatMiniprogram.TouchEvent;
 Page({
+  onShareAppMessage(){return {imageUrl:'/assets/samples/live-scene.png',title:'羽迹 · 观鸟地图',path:'/pages/home/index'};},
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   holdSheet(){},
   mapOverlayChange(event:WechatMiniprogram.CustomEvent<{open:boolean}>){this.setData({mapOverlay:event.detail.open});syncNavigation(this);},

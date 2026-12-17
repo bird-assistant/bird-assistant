@@ -14,7 +14,6 @@ candidates:RecognitionCandidate[]; model:string; scope:string; catalogVersion:st
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
 context:RecognitionResult['frameContext'];revision:string;}
 
-/** A prediction cannot take the headline from a target detected in the current frame. */
 // Tracker ids belong to the server session. Only number multiple *visible*
 // subjects, left to right, without writing those numbers back to evidence.
 export function visibleTargets(frame:LiveFrame,now=Date.now()){
@@ -24,6 +23,7 @@ export function visibleTargets(frame:LiveFrame,now=Date.now()){
   .map((t,i,all)=>({...t,displayNumber:all.length>1?i+1:0}));
 }
 export const LIVE_OVERLAY_MS=1600;
+/** A prediction cannot take the headline from a target detected in the current frame. */
 export function primaryLiveTrack<T extends {appearance:string;candidates:RecognitionCandidate[]}>(tracks:T[]):T|undefined{
 const visible=tracks.filter(track=>track.appearance!=='lost');
 return visible.find(track=>track.appearance==='confirmed'&&track.candidates[0]?.scoreType==='dongniao_confidence')

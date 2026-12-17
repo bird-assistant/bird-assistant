@@ -1,0 +1,81 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {host,build,environment}=require('./helpers/received-books.cjs');
+function setup(){environment();wx.nextTick=fn=>fn();}
+const tap=(dataset,value)=>({currentTarget:{dataset},detail:{value}});
+const pair=(width,height)=>[0,1].map(i=>({src:'/assets/samples/field-'+i+'.png',id:'p'+i,sample:true,selected:true,width,height,label:'照片 '+i}));
+test('A • starting a portrait pair uses a common baseline and keeps both sources uncropped',()=>{
+  setup();const {makeJournal}=build('services/journal-model');
+  const d=makeJournal(pair(1080,1440),'芦苇旁'),[a,b]=d.elements.filter(e=>e.type==='photo');
+  assert.equal(a.y,b.y);assert.ok(a.w>=350&&b.w>=350&&a.x+a.w<b.x);
+  assert.ok(b.x+b.w<d.width);
+  for(const p of [a,b])assert.ok(Math.abs(p.w/p.h-.75)<.001);
+});
+test('A • wide photographs stack on tall paper and retain independent captions',()=>{
+  setup();const d=build('services/journal-model').makeJournal(pair(1920,1080),'水岸');
+  const [a,b]=d.elements.filter(e=>e.type==='photo');assert.ok(a.w>=550&&b.w>=550&&a.y+a.h<b.y);
+  assert.ok(d.elements.find(e=>e.photoId===a.id).y<b.y);
+  assert.ok(d.elements.find(e=>e.photoId===b.id).y<d.height);
+});
+test('A • a style or ratio change resolves the matching thumbnail, with no preset on plain paper',()=>{
+  setup();const e=host('journal/editor');
+  assert.match(e.starterPaper().thumb,/wetland-mist-portrait/);
+  e.setData({ratio:'4:3',style:'magazine'});assert.match(e.starterPaper().thumb,/fern-specimen-landscape/);
+  e.data.style='minimal';assert.equal(e.starterPaper(),undefined);
+});
+test('B1 & C • live tracking hides predicted ghosts, uses visual order and retains source identity',()=>{
+  setup();const {visibleTargets,trackOverlays}=build('services/vision-live');
+  const bird=(id,x,appearance='confirmed')=>({id,box:{x1:x,x2:x+12,y1:20,y2:35},label:'树麻雀',appearance});
+  const f={capturedAt:new Date(100).toISOString(),tracks:[bird(4,55),bird(2,10,'lost'),bird(99,16)]};
+  const original=structuredClone(f);
+  assert.deepEqual(visibleTargets(f,400).map(t=>[t.id,t.displayNumber]),[[99,1],[4,2]]);
+  assert.deepEqual(visibleTargets(f,1700),[]);assert.deepEqual(f,original);
+  const one=visibleTargets({...f,tracks:f.tracks.slice(0,2)},1699);
+  assert.equal(trackOverlays(one,100,100,360,360)[0].labelText,'树麻雀');
+});
+test('B3 • a native millisecond seek targets only the active recording and remains gated by readiness',()=>{
+  setup();const p=host('pages/identify'),seconds=[];p._visible=true;p._player={seek:n=>seconds.push(n)};
+  p.setData({mediaKind:'audio',currentId:'a',reviewAudioDuration:10,reviewAudioSeekable:true});
+  p.seekAudio(tap({id:'gone',unit:'ms'},6200));p.seekAudio(tap({id:'a',unit:'ms'},5750));
+  p._visible=false;p.seekAudio(tap({id:'a',unit:'ms'},8000));assert.deepEqual(seconds,[5.75]);
+});
+test('C • reselecting AI keeps the active source, location and selected evidence',()=>{
+  setup();const f=host('field/components/bird-finder',true);
+  f.setData({mode:'ai',compareOpen:false,selected:'one',origin:{latitude:40,longitude:116},readingExpanded:true});
+  f.changeMode(tap({mode:'ai'}));assert.equal(f.data.compareOpen,false);assert.equal(f.data.selected,'one');
+  assert.equal(f.data.origin.latitude,40);assert.equal(f.data.readingExpanded,true);
+  f.foldResults();assert.equal(f.data.readingExpanded,false);assert.equal(f.data.resultsFolded,true);
+});
+test('C • map artwork stays paired with its baked-in count on public/private variants',()=>{
+  setup();const {drawClusterIcon}=build('services/map-icons');
+  for(const count of [1,27,362,12637]){
+    const calls=[];const g={beginPath(){},clearRect(){},fill(){},stroke(){},arc(){},moveTo(){},lineTo(){},drawImage(){calls.push('bird')},measureText:t=>({width:t.length*12}),fillText:(n,x,y)=>{calls.push(n);assert.ok(x>=0&&x<96&&y>0&&y<96)}};
+    drawClusterIcon({getContext:()=>g},count,'private-dark',{});assert.deepEqual(calls,['bird',String(count)]);
+  }
+});
+test('E • no image is sent until an explicit current-page action, which references only that page',async()=>{
+  setup();const p=host('pages/community');let calls=0;p._visible=true;p.prepareWriting=async()=>{calls++};p.draftChanged=()=>{};
+  p.setData({view:'compose',writingOpen:true,attachments:[{id:'a',kind:'photo',path:'/1.jpg'},{id:'b',kind:'journal',path:'/2.jpg'}],composeMediaIndex:1,activeAttachment:'a',writingPhotoIds:[],writingPhotoCount:0});
+  await p.prepareWithCover();assert.deepEqual(p.data.writingPhotoIds,['b']);assert.equal(calls,1);
+  await p.prepareWithCover();assert.equal(calls,1);
+});
+test('Teammate • sharing the forum or map never serializes drafts, precise location or sender pictures',()=>{
+  setup();for(const route of ['pages/community','pages/home']){const p=host(route);p.setData({view:'compose',title:'private',body:'secret',latitude:39.888});
+    const info=p.onShareAppMessage();assert.equal(info.path,'/'+route+'/index');assert.match(info.imageUrl,/^\/assets\//);
+    assert.doesNotMatch(JSON.stringify(info),/private|secret|39\.888/);
+  }
+});
+test('Teammate • video selection distinguishes original from explicit small-copy requests and still enforces duration',async()=>{
+  setup();const seen=[];wx.chooseMedia=o=>{seen.push(o.sizeType);o.success({tempFiles:[{tempFilePath:'/movie.mp4'}]})};
+  wx.getVideoInfo=o=>o.success({duration:15,width:1920,height:1080});
+  for(const compact of [false,true])await assert.rejects(()=>build('field/services/post-clips').pickPostClip('video',()=>true,16*1024*1024,compact),/10 秒/);
+  assert.deepEqual(seen,[['original'],['compressed']]);
+});
+test('A • a late paper load cannot replace a changed setup and retry receives the matching original',async t=>{
+  setup();const p=host('journal/editor'),presets=build('journal/services/journal-presets');
+  let finish,received,opened;
+  p.setData({view:'setup',setupPreview:{id:'one'}});p._active=true;p.selectedAssets=()=>pair(1080,1440);p.openDocument=d=>{opened=d};
+  t.mock.method(presets,'prepareJournalPreset',(id,ratio)=>new Promise(r=>{finish=r;received={id,ratio}}));
+  const first=p.generate();p.data.setupPreview.id='two';finish({src:'/old'});await first;assert.equal(opened,undefined);
+  p.data.ratio='1:1';const second=p.generate();assert.deepEqual(received,{id:'wetland-mist',ratio:'1:1'});
+  finish({src:'/new'});await second;assert.equal(opened.backgroundImage.src,'/new');assert.equal(p.data.startingPaper,false);
+});

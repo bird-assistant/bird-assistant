@@ -26,8 +26,8 @@
     <button wx:if="{{draft}}" disabled="{{busy}}" data-mode="private" bindtap="prepare">只保存为云端私人观察</button><view wx:if="{{draft}}" class="tiny">生成预览会把照片和观察信息同步至你的私人记录。{{map ? '地图鸟讯单独审核，通过后将公开你选择的地点，请确认位置后提交；匿名署名不会隐藏该地点。' : '未选择地图鸟讯时，讨论不附拍摄位置。'}}</view>
     <button class="primary wide" disabled="{{busy}}" bindtap="prepare">{{draft ? '同步私人观察并预览' : '预览公开内容'}}</button>
     <view wx:if="{{preview}}" class="card public-result">
-      <view wx:for="{{preview.display}}" wx:key="index" class="public-card">
-        <view class="row between"><view class="strong">{{item.publicName || '匿名鸟友'}}</view><text class="tiny">{{index === 'map' ? '地图鸟讯' : item.identificationHelp ? '鸟种求鉴定' : '讨论帖'}}</text></view>
+      <view wx:for="{{previewCards}}" wx:key="channel" class="public-card">
+        <view class="row between"><view class="strong">{{item.publicName || '匿名鸟友'}}</view><text class="tiny">{{item.channel === 'map' ? '地图鸟讯' : item.identificationHelp ? '鸟种求鉴定' : '讨论帖'}}</text></view>
         <view wx:if="{{item.publicBio}}" class="tiny">{{item.publicBio}}</view>
         <view wx:if="{{item.media && sharePhoto}}" class="public-images">
           <image wx:for="{{publishAttachments}}" wx:for-item="asset" wx:key="id" src="{{asset.path}}" mode="aspectFill"/>

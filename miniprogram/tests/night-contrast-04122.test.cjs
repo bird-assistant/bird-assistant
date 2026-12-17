@@ -38,7 +38,8 @@ test('applied dark filters have a distinct face, dark glyphs and a visible sourc
   assert.match(s,/\.filter-active \.scope-symbol\{filter:var\(--ui-art-filter\)/);
   assert.match(s,/\.field\.ui-dark \.filter-badge\{background:var\(--ui-accent-ink\)/);
   assert.doesNotMatch(s,/\.field\.ui-dark \.record-focused::after\{[^}]*inset 3px/);
-  assert.match(s,/\.field \.record-focused\{[^}]*box-shadow:inset 0 0 0 1px var\(--ui-line\)/);
+  assert.match(s,/\.field\.ui-dark \.record-focused\{[^}]*linear-gradient\(90deg,transparent,[^}]*transparent\);border-radius:0;box-shadow:none/);
+  assert.match(s,/\.field \.record-focused \.record-main\{padding-left:9px/);
   assert.match(read('components/field-map/index.wxml'),/filters-toggle [^"]*!filtersExpanded && \(period \|\| scope \|\| origin\)/);
   assert.match(read('field/picker/index.wxss'),/\.location-picker\.ui-dark \.picker-actions>\.picker-confirm\[disabled\]\{background:var\(--ui-soft\)/);
 });

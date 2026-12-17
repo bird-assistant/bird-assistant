@@ -211,3 +211,15 @@ button{min-height:44px!important;min-width:44px!important}
 .trip-species-context>view{min-width:0;flex:1}
 .trip-species-context>view>text{display:block;overflow-wrap:anywhere}
 .trip-species-context>view>text:first-child{font-size:11px;color:var(--ui-muted);font-weight:400;margin-bottom:3px}
+
+.trip .trip-results .trip-section-heading{display:flex;width:100%;justify-content:flex-start;align-items:center;white-space:normal;box-sizing:border-box}
+.trip .trip-results .trip-section-heading>.disclosure-chevron{flex:0 0 24px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.trip .trip-results .trip-section-heading>view:not(.disclosure-chevron){flex:1;min-width:0;line-height:1.5;text-wrap:balance}
+.trip .trip-results .trip-section-heading>view>text{display:block;white-space:normal;word-break:normal}
+.trip .trip-followup-compose{align-items:stretch}
+.trip .trip-followup-compose .ask{min-height:56px;padding:0 12px;align-self:stretch;box-sizing:border-box}
+.trip .trip-followup-compose textarea.native-textarea{line-height:20px;padding:8px 12px}
+.trip-scope,.trip .visit-why{padding:12px 14px;background:var(--ui-soft);border-radius:12px;color:var(--ui-ink);font-size:14px;line-height:1.75;font-weight:600;margin:12px 0}
+.trip-scope>text{display:block;margin-top:4px;color:var(--ui-muted);font-weight:400;font-size:12px}
+.trip .trip-results .advice-section-title,.trip .trip-results .trip-section-kicker{font-weight:650;color:var(--ui-accent);margin-top:8px}
+.trip .trip-results .advice-line{margin-bottom:10px;line-height:1.75}

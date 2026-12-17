@@ -181,48 +181,48 @@
   },
   {
     "id": "cloudlet",
-    "sheet": "sky",
+    "sheet": "field-sky-04125",
     "crop": [
-      23,
-      147,
-      492,
-      420
+      46,
+      821,
+      598,
+      1038
     ],
-    "width": 416,
-    "height": 242,
-    "palette": 20,
-    "bytes": 22944,
-    "sha256": "39911d8026f26d6289189aa8bef30882f6e2d08fa8c2e80ec011d5fd2895e00b"
+    "width": 452,
+    "height": 178,
+    "palette": 24,
+    "bytes": 19197,
+    "sha256": "ff27d99dddc7a6a94996d3ad14a33d8326f9846f79399523357f04babafbc1f5"
   },
   {
     "id": "sun",
-    "sheet": "sky",
+    "sheet": "field-sky-04125",
     "crop": [
-      532,
-      102,
-      1000,
-      427
+      670,
+      240,
+      1170,
+      480
     ],
-    "width": 416,
-    "height": 289,
+    "width": 440,
+    "height": 211,
     "palette": 24,
-    "bytes": 13169,
-    "sha256": "954400ac8890c67c7d22cbbd3566f8c37a72af0a84c86c1789bd083782d2d300"
+    "bytes": 15451,
+    "sha256": "c453c1eba18a116a2245a02c67395e4b4f7e4e8cfc38856c575e319f8037f0f4"
   },
   {
     "id": "moon",
-    "sheet": "sky",
+    "sheet": "field-sky-04125",
     "crop": [
-      87,
-      564,
-      424,
-      940
+      136,
+      140,
+      496,
+      533
     ],
-    "width": 337,
-    "height": 376,
-    "palette": 24,
-    "bytes": 24124,
-    "sha256": "2ebd26604fb9ebce391cd1f0162c0e42d18ad4dada535fb21662e8eae1eb6558"
+    "width": 360,
+    "height": 393,
+    "palette": 28,
+    "bytes": 24129,
+    "sha256": "0b539745fc2544a072cc755c54da3d16217b0dba569b04877bab59b06a1e3bb2"
   },
   {
     "id": "star",

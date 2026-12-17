@@ -174,3 +174,38 @@
 .density-detail{display:block;flex:none;width:100%;font-size:12px;line-height:18px;color:var(--ui-ink,#233e34)}
 
 @media(min-height:431px){.finder .finder-density-focus{max-height:56%}}
+.finder .finder-bottom{overflow-x:hidden;box-sizing:border-box;overscroll-behavior:contain;padding-bottom:12px}
+.finder .finder-bottom>.finder-result-heading,.finder .finder-bottom>.site-tabs,.finder .finder-bottom>.site-here,.finder .finder-bottom>.finder-footnote{flex-shrink:0}
+.finder .finder-bottom .finder-results{flex-shrink:0;box-sizing:border-box}
+.finder .finder-bottom .finder-results-ai{min-height:100px}
+.finder .finder-bottom .finder-footnote{padding-bottom:4px;font-size:10px}
+.finder .finder-result-heading .finder-ai-fold{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;margin:0;background:var(--ui-control);border-radius:12px}
+.finder .finder-result-heading .finder-refresh,.finder .finder-mode-help{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.finder-refresh-icon{display:block;width:18px;height:18px;flex:none}
+.ui-dark .finder-refresh-icon{filter:brightness(0) invert(1)}
+.finder .site-here .finder-refresh-icon{margin-left:10px}
+.finder .finder-area.finder-selected,.finder .site-card.finder-selected{border-radius:0;box-shadow:none;border-left:none;background:linear-gradient(90deg,transparent,rgba(112,173,130,.2) 16%,rgba(112,173,130,.16) 72%,transparent)}
+.finder .finder-area{box-sizing:border-box;transition:padding .18s ease}
+.finder .finder-area.finder-selected{padding-left:9px}
+.finder .site-card.finder-selected .site-name{padding-left:6px}
+.finder .finder-top,.finder .finder-bottom,.finder .finder-filter-body{animation:finderReveal .2s ease-out both}
+.finder .finder-bottom{animation-name:finderLift}
+.finder .finder-bottom.finder-collapsed{animation-name:finderFold}
+.finder .finder-top.finder-compact{animation-name:finderCompact}
+.finder .finder-top.finder-top-open{animation-name:none;z-index:8}
+.finder .finder-filter-body{transform-origin:top}
+@keyframes finderReveal{from{opacity:.72;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes finderLift{from{opacity:.78;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes finderFold{from{transform:translateY(-18px)}to{transform:translateY(0)}}
+@keyframes finderCompact{from{transform:translateY(14px)}to{transform:translateY(0)}}
+@media(min-height:431px){
+ .finder:not(.finder-reading) .finder-bottom.finder-bottom-ai{max-height:44%}
+ .finder:not(.finder-reading) .finder-top:not(.finder-top-open):not(.finder-compact){max-height:52%;overflow-y:auto}
+ .finder .finder-compact~.finder-bottom.finder-bottom-ai{max-height:60%}
+ .finder .finder-bottom .site-tabs{margin-bottom:6px;gap:6px}
+ .finder .finder-bottom .site-tab{font-size:12px;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ .finder .finder-top,.finder .finder-bottom,.finder .finder-filter-body{animation:none!important}
+ .finder .finder-area{transition:none!important}
+}

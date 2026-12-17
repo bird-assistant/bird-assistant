@@ -132,9 +132,9 @@ test('failed journal export always releases loading, keeps the editable document
   await p.export();assert.equal(p.data.exporting,false);assert.equal(exported,0);assert.ok(p.data.error);assert.deepEqual(p.data.doc,before);assert.equal(source,'/assets/samples/field-0.png');
   broken=false;await p.export();assert.equal(p.data.exporting,false);assert.equal(exported,1);assert.equal(previewed,1);assert.equal(p.data.exportPath,'wxfile://export.png');assert.deepEqual(p.data.doc,before);
 });
-test('journal date filtering preserves selected material, reordering survives setup, and clear is explicit',()=>{
+test('journal date filtering preserves selected material, reordering survives setup, and clear is explicit',async()=>{
   const {p}=page('journal/editor');p.sample();p.date({currentTarget:{dataset:{key:'from'}},detail:{value:'2026-10-22'}});assert.equal(p.data.assets.length,0);assert.equal(p.data.chosen,4);p.clearDates();assert.equal(p.data.assets.length,4);
-  const first=p.data.picked[0].id;p.reorder({currentTarget:{dataset:{id:first,delta:1}}});assert.equal(p.data.picked[1].id,first);p.next();p.notes();p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');assert.ok(p.data.doc.elements.some(e=>e.type==='text'&&e.text.includes('示例插画')));p.clearSelection();assert.equal(p.data.chosen,0);
+  const first=p.data.picked[0].id;p.reorder({currentTarget:{dataset:{id:first,delta:1}}});assert.equal(p.data.picked[1].id,first);await p.next();p.notes();await p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');assert.ok(p.data.doc.elements.some(e=>e.type==='text'&&e.text.includes('示例插画')));p.clearSelection();assert.equal(p.data.chosen,0);
 });
 test('composition changes keep captions with photos and undo restores both; resize changes both photo dimensions',()=>{
   const {p}=page('journal',390,844,{showModal:o=>o.success({confirm:true})});p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo'),caption=p.data.doc.elements.find(e=>e.photoId===photo.id),oldX=photo.x;

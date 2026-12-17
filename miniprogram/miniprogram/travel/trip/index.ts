@@ -28,7 +28,7 @@ function targetFields(watchBirds:WatchBird[]){
 }
 
 Page({
-  data:{...themeData(),progress:'',elapsed:0,targetSource:'本次咨询',placeArea:'',placeSource:'',placeLookupNotice:'',placeLookupBusy:false,requestedPlace:null as FinderAdvice|null,conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{...themeData(),progress:'',elapsed:0,planningElapsed:0,targetSource:'本次咨询',placeArea:'',placeSource:'',placeLookupNotice:'',placeLookupBusy:false,requestedPlace:null as FinderAdvice|null,conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     resultHeading:adviceHeading(undefined),sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
@@ -135,8 +135,8 @@ Page({
     const selected=data.watchBirds;
     const question=data.question.trim()||(selected.length?`这个时段去哪里找${data.speciesLabel}？有哪些公开记录？`:'这个时段去哪儿观鸟，可以留意哪些鸟？');
     const version=++this._version,revision=sessionRevision();
-    this.stopRequestClock();const started=Date.now();this.setData({busy:true,error:'',elapsed:0,progress:'正在确认当前账号'});
-    this._requestTimer=setInterval(()=>{if(version===this._version&&this.data.busy)this.setData({elapsed:Math.floor((Date.now()-started)/1000)});},1000);
+    this.stopRequestClock();const started=Date.now();let requested=0;this.setData({busy:true,error:'',elapsed:0,planningElapsed:0,progress:'正在确认当前账号'});
+    this._requestTimer=setInterval(()=>{if(version===this._version&&this.data.busy)this.setData({elapsed:Math.floor((Date.now()-started)/1000),planningElapsed:requested?Math.max(0,Math.floor((Date.now()-requested)/1000)):0});},1000);
     try{
       const owner=await tripHistoryOwner();if(version!==this._version||revision!==sessionRevision())return;if(this._owner&&this._owner!==owner){this.clearAccount();return;}this._owner=owner;
       const last=baseConversation?.turns[baseConversation.turns.length-1],expired=last&&Date.now()-Date.parse(last.saved)>=3600000;
@@ -145,7 +145,7 @@ Page({
       const signature=JSON.stringify(payload);
       if(this._pendingBody!==signature){this._pendingId=key();this._pendingBody=signature;}
       const requestId=this._pendingId;
-      this.setData({progress:'正在等待云端整合鸟讯、天气与建议'});
+      requested=Date.now();this.setData({progress:'云端正在整合鸟讯、天气与建议'});
       const raw:Plan=await api('/api/v1/map/trip-plan','POST',{...payload,requestId});
       const answer=presentTrip(raw,data.point);
       if(version<=this._discardThrough||revision!==sessionRevision())return;

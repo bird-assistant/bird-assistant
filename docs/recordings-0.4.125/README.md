@@ -64,3 +64,17 @@
 ## 同学另报
 
 同学反馈笔记上传视频未成功，现有截图缺少路由、错误码与文件信息。需区分本机随手记、手帐片段、讨论音视频帖和已部署服务能力。另有地图标志变体、微信直达、稀有及拍摄信息建议。不得由少量记录推断保护级别，不暴露敏感精确点位。AI 提示小字和鸣声资料已有其他成员负责。本记录不代认领或宣称上线。
+
+## 第二次代码检查点
+
+| 走查 | 代码和证据 | 尚需确认 |
+|---|---|---|
+| A | [手帐布局](../../miniprogram/miniprogram/services/journal-model.ts)按两图原始比例计算横排与竖排可用面积，保留独立图注。[起始页](../../miniprogram/miniprogram/journal/editor/index.ts)用水岸薄雾、蕨叶纸笺预览，打开时读取对应比例原件，迟到回调不能覆盖新选择 | 首次下载、断网、旋转、分享、PDF 及旧书重开 |
+| B、C | [实时候选](../../miniprogram/miniprogram/services/vision-live.ts)隐藏丢失轨迹，按取帧时间限时 1.6 秒，单鸟去掉跟踪流水号，多鸟按从左到右排序。保留拍照原始证据及复核框。录像计时、进度圈和音频毫秒拖动见[识别页](../../miniprogram/miniprogram/pages/identify/index.wxml) | 真机帧率、快门文件尺寸、清晰度、两鸟重叠和音频解码 |
+| C | [找鸟](../../miniprogram/miniprogram/field/components/bird-finder/index.ts)保留当前证据来源，增加收起和直接返回公开对照。地图选中行改为直边渐隐。日夜徽标沿用羽迹主视觉，图标生成失败仍可读条数。[出行](../../miniprogram/miniprogram/travel/trip/index.wxml)显示请求等待上限及建议覆盖数。[服务提示](../../backend/src/bird_business/trip_harness.py)逐个推荐地点解释依据，资料不足须明确说明 | 真机地图层和手势，线上返回及等待时间。服务代码需另行部署 |
+| D、E | [随手记](../../miniprogram/miniprogram/field/notes/index.ts)明确显示本机保存结果。[发帖](../../miniprogram/miniprogram/pages/community/index.ts)固定输入锚点，手帐首页需明确选择后才交给写作助手。[发布预览](../../miniprogram/miniprogram/field/hub/index.wxml)按服务返回逐渠道显示。[聊天](../../miniprogram/miniprogram/field/social/index.ts)保留免打扰区域，补手帐和帖子缩略图 | 真键盘、账号持续登录、上传域名、接收方显示及消息授权 |
+| 同学建议 | 首页和讨论可分享固定入口，分享卡不带草稿和用户位置。[视频帖](../../miniprogram/miniprogram/field/services/post-clips.ts)可主动选择小体积副本，保留原件，区分体积、格式、频率和服务错误 | 上传失败原路径尚不明确。验证一段合规短视频，并对照超限和未启用服务两种情形 |
+
+两张新底稿来自本轮生成的透明水彩与界面图标。[天象](../../miniprogram/design/field-journal-04124/field-sky-04125.png)和[图标](../../miniprogram/design/field-journal-04124/field-icons-04125.png)通过[打包脚本](../../miniprogram/design/field-journal-04124/pack-04125.cjs)裁切、缩放与调色。24 项装饰全部通过清单校验。弯月、太阳、层云更新了图形和原始比例，旧素材编号保持不变。网页阅读器同步这三张图片。手帐分享图标使用联系人示意图，保留微信系统分享入口。
+
+本地执行团队客户端 `npm run verify` 通过 2,323 项，WCC 76、WCSC 89。已运行 `npm run preflight` 与 `python scripts/verify_appearance_art.py`。服务端单独运行出行、音视频帖及网页阅读器五个测试文件，通过 83 项，包含 FFmpeg 本地音视频处理。新增[录屏回归用例](../../miniprogram/tests/huawei-04125.test.cjs)。未合并、未部署，未上传微信体验版。需用真实 AppID 和合法域名验证。

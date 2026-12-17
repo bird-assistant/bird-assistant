@@ -285,7 +285,7 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.124",
+                "version": "0.4.125",
                 "archivedJournalAndDraftPNGs": archived_artwork_count,
                 "verifiedJournalPNGs": journal_count,
                 "repacked04124PNGs": len(repacked_04124),

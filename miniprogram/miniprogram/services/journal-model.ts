@@ -151,6 +151,22 @@ export function reflowJournalPhotos(d:JournalDocument) {
       const r=p.iw>0&&p.ih>0?p.iw/p.ih:4/3;
       const width=Math.min(w,h*r);return {w:width,h:width/r};
     };
+    if(n===2&&d.style==='nature'&&variant===1&&photos.every(p=>p.photoDimensionsKnown&&p.iw>0&&p.ih>0)){
+      // Compare full-frame layouts. Pair tall images instead of wasting the opposite corners.
+      const a=photos[0],b=photos[1],ra=a.iw/a.ih,rb=b.iw/b.ih,gap=26;
+      const row=Math.min(available-caption,(maxW-gap)/(ra+rb));
+      const stack=Math.min(maxW,(available-2*caption-gap)/(1/ra+1/rb));
+      if(row>=95&&row*Math.min(ra,rb)>=100&&row*row*(ra+rb)>=stack*stack*(1/ra+1/rb)){
+        const x=(d.width-gap-row*(ra+rb))/2,y=top+(available-caption-row)*.32;
+        place(a,x,y,ra*row,row);place(b,x+ra*row+gap,y,rb*row,row);
+        return finishPhotoLayout(d);
+      }
+      if(stack>=145&&stack/Math.max(ra,rb)>=88){
+        const x=(d.width-stack)/2,y=top+(available-2*caption-gap-stack/ra-stack/rb)*.25;
+        place(a,x,y,stack,stack/ra);place(b,x,y+stack/ra+caption+gap,stack,stack/rb);
+        return finishPhotoLayout(d);
+      }
+    }
     if(n===1){
       const regionH=Math.max(65,available-caption),wide=variant===3;
       const box=wide?{w:maxW,h:Math.min(regionH,maxW*.56)}:contained(photos[0],maxW*(variant===2?.76:1),regionH*(variant===2?.82:1));

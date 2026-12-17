@@ -5,7 +5,7 @@ function setup(){const e=environment();wx.getWindowInfo=()=>({windowWidth:365,wi
 test('reordering a picked photo preserves source-grid positions and the chosen composition order',async()=>{
  setup();const p=host('journal/editor');p.sample();const grid=p.data.assets.map(a=>a.id),first=grid[0];p.reorder({currentTarget:{dataset:{id:first,delta:1}}});
  assert.deepEqual(p.data.assets.map(a=>a.id),grid);assert.equal(p.data.picked[1].id,first);
- await p.next();p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');
+ await p.next();await p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');
 });
 test('session removal hides a reloaded observation without deleting its record or original, and new picker sessions restore it',t=>{
  const e=setup(),p=host('journal/editor'),repo=build('services/repository');p.canOpenAnother=()=>true;

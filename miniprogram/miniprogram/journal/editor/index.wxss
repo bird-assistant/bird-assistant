@@ -123,3 +123,7 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor .editor-media-tools .ui-glyph{width:18px;height:18px;margin:0}
 .journal-editor .editor-control-body>.inspector-tabs{position:sticky;top:10px}
 @media(max-width:340px){.journal-editor .editor-media-tools button{flex-direction:column;gap:2px}}
+
+.journal-editor.editor-compact.editor-split{display:flex;overflow:hidden;flex-direction:row}
+.journal-editor.editor-split .editor-controls{box-sizing:border-box;min-width:0}
+@media(max-height:440px){.journal-editor.editor-split .stage-sticky{padding-left:24px;padding-right:24px}.journal-editor.editor-split .toolbar-status{display:none}.journal-editor.editor-split .editor-toolbar{gap:5px}.journal-editor.editor-split .editor-toolbar>.text-button{margin-left:auto}}

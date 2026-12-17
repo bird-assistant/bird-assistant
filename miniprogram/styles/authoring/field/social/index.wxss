@@ -319,3 +319,10 @@ button{min-height:44px!important;min-width:44px!important}
 .social-settings .social-settings-body .member-grid-row,.social-settings .group-invite-grid>button{display:flex;width:100%;align-items:center;justify-content:flex-start;box-sizing:border-box;gap:10px;min-height:56px;background:var(--ui-surface,#fff);border:1px solid var(--ui-line);border-radius:13px;padding:8px 12px;margin:0 0 8px}
 .social-settings .member-grid-row>.member-role{margin-left:auto;flex:none}
 @media(max-height:430px){.social-thread .chat-dock .chat-tools{max-height:30vh;padding:6px 10px}.social-thread .chat-dock .composer-card .pending-card{min-height:44px;padding:0 5px}}
+.social-thread.thread-tight .chat-dock .composer-card .chat-input{display:flex;flex-direction:row;align-items:center;padding:3px 5px 3px 8px;gap:4px;min-height:0}
+.social-thread.thread-tight .chat-dock .composer-card .chat-input-actions{flex:none;gap:4px;margin:0}
+.social-thread.thread-tight .chat-dock .composer-card .chat-input>textarea{flex:1;min-width:0;width:0;max-height:44px}
+@media(max-height:430px) and (min-width:600px){
+ .social-thread .chat-dock .chat-tools>.tool-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .social-thread .chat-dock .chat-tools .tool-grid>button{padding:3px 1px;min-height:52px}
+}

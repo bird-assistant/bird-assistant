@@ -221,3 +221,11 @@
  .finder .finder-top.finder-filtering .finder-filter-body{padding:9px 12px 8px}
 }
 @media(prefers-reduced-motion:reduce){.finder .finder-collapsed .finder-detail{transition:none!important}}
+.finder .finder-filter-body .finder-filter-options{gap:4px}
+.finder .finder-filter-body .finder-filter-options>.finder-choice{flex:1 1 auto;min-width:40px;padding:6px 3px;white-space:nowrap;font-size:11px}
+@media(max-width:350px){.finder .finder-top.finder-filtering .finder-filter-body{padding-left:7px;padding-right:7px}}
+@media(max-height:430px){
+ .finder .finder-top.finder-filtering .finder-modes,.finder .finder-top.finder-filtering .finder-distance-note{display:none}
+ .finder .finder-top.finder-filtering .finder-filter-body{left:0;right:0;padding:6px 4px;margin-top:4px}
+ .finder .finder-top.finder-filtering .finder-filter-options{margin-bottom:4px}
+}

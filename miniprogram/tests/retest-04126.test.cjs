@@ -90,3 +90,20 @@ for(const mode of ['confirmed','changed-user','cancel','public','write-failed'])
  }else{assert.equal(repo.list().length,0);assert.equal(staged().length,0);}
  assert.equal(count,['cancel','public'].includes(mode)?0:1);assert.equal(release,count);assert.equal(p.data.restoringPhoto,false);
 });
+test('landscape edits use the available width without switching the library to a sidebar',()=>{
+ const layout=build('services/journal-workspace');
+ const a=layout.journalWorkspace(667,311);assert.ok(a.editorSplit);assert.ok(!a.journalSplit);assert.equal(a.editorPaneWidth+a.inspectorWidth,667);
+ for(const [w,h] of [[667,311],[320,500],[365,744],[820,1080]]){
+  const split=layout.journalWorkspace(w,h).editorSplit,r=layout.journalEditorPanes(h,1200,split);
+  assert.ok(Math.abs(r.stageHeight+layout.editorChrome(h)+(split?0:r.controlsHeight)-h)<.02);
+ }
+});
+for(const mode of ['enabled','disabled','failure','late','session'])test('video posting from a cached forum capability '+mode,async t=>{
+ environment();const p=host('pages/community'),api=build('services/community');api.setSession(true);
+ Object.assign(p.data,{view:'compose',body:'本机草稿',postClipsEnabled:false});let opens=0,probes=0;
+ wx.navigateTo=o=>{assert.equal(o.url,'/field/post-clip/index');opens++};
+ t.mock.method(api,'api',async path=>{probes++;assert.match(path,/clips\/capabilities$/);if(mode==='late')p._composeGeneration++;if(mode==='session')api.setSession(false);if(mode==='failure')throw Error('offline');return {enabled:mode!=='disabled'}});
+ await p.composeClip();assert.equal(probes,1);assert.equal(opens,mode==='enabled'?1:0);
+ assert.equal(p.data.body,'本机草稿');assert.equal(p.data.checkingClips,false);
+ if(mode==='disabled'||mode==='failure')assert.match(p.data.clipStatus,/重试/);
+});

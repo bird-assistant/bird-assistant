@@ -4,15 +4,18 @@ import {round2} from './numbers';
 export function journalWorkspace(width:number,height:number){
   const w=Math.max(0,Number.isFinite(width)?width:0),h=Math.max(0,Number.isFinite(height)?height:0);
   const split=w>=700&&h>=380,triple=split&&w>=1000;
-  const inspectorWidth=split?Math.round(triple?Math.min(480,w/3):w/2):w;
-  return {journalSplit:split,journalTriple:triple,inspectorWidth,editorPaneWidth:split?w-inspectorWidth:w,
+  const editorSplit=split||(w>=640&&h>=270&&h<380);
+  const inspectorWidth=editorSplit?Math.round(triple?Math.min(480,w/3):w/2):w;
+  return {journalSplit:split,journalTriple:triple,editorSplit,inspectorWidth,editorPaneWidth:editorSplit?w-inspectorWidth:w,
     journalWindowWidth:w,flowHeight:h,pickedViewportHeight:Math.round(Math.max(24,Math.min(125,(h-230)*.4))),flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
 }
 
+// Name + actions + space on both sides of paper + caption + lower inset.
+export const editorChrome=(height:number)=>height<360?46+52+18+20+4:54+60+18+28+12;
 export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
-  const h=Math.max(0,height),chrome=h<360?138:162;
+  const h=Math.max(0,height),chrome=editorChrome(h);
   if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240)};
-  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(72,(h-chrome)*.34));
+  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(Math.min(176,Math.max(72,h-chrome-120)),(h-chrome)*.34));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
   return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};
 }

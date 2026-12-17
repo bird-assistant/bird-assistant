@@ -151,6 +151,34 @@ export function reflowJournalPhotos(d:JournalDocument) {
       const r=p.iw>0&&p.ih>0?p.iw/p.ih:4/3;
       const width=Math.min(w,h*r);return {w:width,h:width/r};
     };
+    if(n===2&&variant===3&&available>=220){
+      // Two facing notes. Keep each original aspect, with a separate caption lane.
+      const row=(available-24)/2,frame=maxW*.58,lane=maxW-frame-28;
+      if(photos.every(p=>captionHeight(p,lane)<=row)){
+        photos.forEach((p,i)=>{
+          const box=contained(p,frame,row),base=top+i*(row+24);
+          place(p,i?d.width-inset-box.w:inset,base+(row-box.h)/2,box.w,box.h);
+          for(const c of d.elements.filter(e=>e.photoId===p.id)){
+            c.w=lane;c.x=i?inset:inset+frame+28;c.y=base+(row-fullTextHeight(c,d))/2;
+          }
+        });
+        return fit(d);
+      }
+    }
+    if(n===2&&variant===2&&available>caption+110){
+      // Use the opposite axis to the adaptive first option.
+      const original=d.variant;d.variant=1;reflowJournalPhotos(d);d.variant=original;
+      const horizontal=Math.abs(photos[0].y-photos[1].y)<Math.min(photos[0].h,photos[1].h)*.65;
+      const h=horizontal?(available-2*caption-24)/2:available-caption;
+      if(h>70){
+        const w=horizontal?maxW:(maxW-28)/2;
+        photos.forEach((p,i)=>{
+          const box=contained(p,w,h);
+          place(p,inset+(w-box.w)/2+(horizontal?0:i*(w+28)),top+(h-box.h)/2+(horizontal?i*(h+caption+24):0),box.w,box.h);
+        });
+        return finishPhotoLayout(d);
+      }
+    }
     if(n===2&&d.style==='nature'&&variant===1&&photos.every(p=>p.photoDimensionsKnown&&p.iw>0&&p.ih>0)){
       // Compare full-frame layouts. Pair tall images instead of wasting the opposite corners.
       const a=photos[0],b=photos[1],ra=a.iw/a.ih,rb=b.iw/b.ih,gap=26;
@@ -220,7 +248,7 @@ function finishPhotoLayout(d:JournalDocument){
 export function compositionName(d:JournalDocument) {
   if(d.elements.some(e=>e.flowPosition==='left-of-photos'||e.flowPosition==='right-of-photos'))return '图文并排 · '+(d.elements.some(e=>e.flowPosition==='left-of-photos')?'左文右图':'左图右文');
   const n=d.elements.filter(e=>e.type==='photo').length,index=((d.variant-1)%3+3)%3;
-  return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','上下留白','错落札记']:['照片组页','镜像组页','照片组页'])[index];
+  return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','双图对照','交错图文']:['照片组页','镜像组页','照片组页'])[index];
 }
 /** Real text lanes beside photos, shared by editor, previews and exported images. */
 function reflowSideStory(d:JournalDocument){

@@ -180,6 +180,7 @@ Component({
     moreSpecies(){void this.query().more();},
     closeSearch(){const active=this.data.searchActive||this.data.searching;this.setData({searchActive:false});searches.get(this)?.close();this.data._searchSeq++;this.setData({matches:[],searching:false,searchError:''});if(active)nativeEffect(fail=>wx.hideKeyboard?.({fail}),'hide-keyboard');},
     clearSpecies(){this.closeSearch();this.closeList();this.setData({species:'',keyword:'',speciesLabel:'所有鸟种'});void this.load();},
+    returnToPreview(){this.closeList();this.expandPreview();},
     closeList(){resetSheetDrag(this);this.releaseRecordFocus();this.data._recordSeq++;this.setData({listOpen:false,sheetCollapsed:false,selected:[],cursor:'',recordsLoading:false,recordsError:''});this.centerMap?.();this.refreshPreview();},
     expandList(){if(this.panelGesture().consumesTap())return;const locked=this.data.recordFocusLocked;this.releaseRecordFocus();if(locked){this.data._bounds={};this.openListPanel();this.setData({listTitle:'本区域观察'});void this.showRecords(false);return;}if(this.data.sheetCollapsed)this.openListPanel();else this.collapseList();},
     retryRecords(){void this.showRecords(false);},

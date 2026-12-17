@@ -158,3 +158,21 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .background-editor .paper-colors>button>text{display:none}
 .background-editor .paper-colors>button.color-current{box-shadow:inset 0 0 0 2px var(--ui-accent)}
 @media(max-width:340px){.flow-picker .asset-grid{gap:8px}.asset-grid .asset .asset-select{padding:6px}}
+.asset-grid .asset{border-radius:16px;border:1px solid var(--ui-line);min-width:0}
+.asset-grid .asset.chosen{border-color:var(--ui-accent,#28674c);box-shadow:inset 0 0 0 1px var(--ui-accent,#28674c)}
+.asset-grid .asset .asset-actions{order:-1;display:flex;align-items:center;justify-content:space-between;border:0;margin:0 5px;gap:2px}
+.asset-grid .asset .asset-actions>button{border:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0 4px;gap:4px;flex:none;min-width:44px;height:44px;color:var(--ui-ink);font-size:12px;border-radius:13px}
+.asset-grid .asset .asset-actions .ui-glyph{width:16px;height:16px;margin:0}
+.asset-grid .asset .asset-select{padding-top:0}
+.asset-grid .asset-select .strong{margin-top:7px;line-height:1.55}
+.asset-grid .asset-select .tiny{font-size:11px;line-height:1.55}
+.journal-editor .stage-sticky .canvas-viewport{margin:10px auto 8px}
+.journal-editor .editor-control-body{padding-top:12px}
+.journal-editor .editor-control-body>.inspector-tabs{top:10px;box-shadow:0 -10px 0 2px var(--ui-surface,#fffef9),0 6px 0 2px var(--ui-surface,#fffef9);margin-bottom:18px}
+.journal-editor .element-editor>.ornament-lock,.journal-editor .element-editor>.ratio-locks,.journal-editor .element-editor>.metric-grid,.journal-editor .element-editor>.label{margin-top:16px}
+.journal-editor .element-editor .metric-grid.single-metric{display:block;width:100%;box-sizing:border-box}
+.journal-editor .single-metric>.metric-cell{width:100%;box-sizing:border-box}
+.journal-editor .inspector-empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 8px}
+.journal-editor .inspector-empty>.text-button{min-height:44px;padding:0 18px;margin:0;border-radius:12px;background:var(--ui-soft,#e5eee0)}
+.journal-editor .editor-control-body>.studio-export{margin-top:20px}
+.template-mini .template-caption{position:absolute;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;font-size:6px;text-align:left}

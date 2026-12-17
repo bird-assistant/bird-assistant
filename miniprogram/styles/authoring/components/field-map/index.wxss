@@ -91,3 +91,8 @@
 .field .record-main{flex:1 1 0%;min-width:0;transition:padding-left .18s ease}
 .field .record-guide,.field .record-locate{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.field .record-main{transition:none}}
+.record-sheet .record-return{width:44px;height:44px;flex:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--ui-soft,#e7efe4)}
+.record-sheet .record-lane,.record-sheet .record-scroll,.record-sheet .record-row{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
+.record-sheet .record-row{display:flex}
+.record-sheet .record-main{min-width:0;box-sizing:border-box;overflow:hidden}
+.record-sheet .record-lane{overflow:hidden}

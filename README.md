@@ -1,4 +1,10 @@
-# 羽迹 · 0.4.124 候选版评审
+# 羽迹 · 0.4.125 候选版评审
+
+**[华为复测与逐段修订](docs/recordings-0.4.125/README.md)** · [亮色](docs/recordings-0.4.125/source-light.jpg) · [暗色](docs/recordings-0.4.125/source-dark.jpg) · [测试与未决项](docs/recordings-0.4.125/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。在 0.4.124 的六个复测文件中重新检查手帐、识别、地图、出行、随手记、讨论和消息。复测记录已关联前一轮 12 段的 113 个编号。客户端通过 2,330 项自动测试，服务端本地通过 1,004 项、跳过 63 项。尚待 0.4.125 真机复测、服务部署与团队评审。
+
+## 上一轮 0.4.124 的交付记录
 
 **[0.4.123 → 0.4.124 · 华为实机走查与修订对照](docs/recordings-0.4.124/README.md)**　｜　[全部装饰实图](docs/recordings-0.4.124/artwork.md) · [验证方法与待办](docs/recordings-0.4.124/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
 

@@ -1,0 +1,460 @@
+{
+  "runtime": "0.4.125",
+  "engine": "Chromium 158.0.8127.0 / Playwright Python 1.62.0 / Node 24.24.0",
+  "labels": [
+    "trip-public-directions",
+    "finder-one",
+    "finder-context",
+    "help-draft",
+    "public-places",
+    "first-load",
+    "empty-success",
+    "compose-rest",
+    "compose-title",
+    "compose-body",
+    "reply",
+    "note-220",
+    "note-900",
+    "note-fold",
+    "note-reopen",
+    "journal-resume",
+    "shelf-share",
+    "editor-share",
+    "groups",
+    "settings-info",
+    "settings-invite",
+    "settings-members",
+    "help-entry",
+    "chat-keyboard",
+    "appearance",
+    "short-note-title",
+    "short-note-body",
+    "picker",
+    "editor-start",
+    "editor-page",
+    "editor-ornaments",
+    "editor-text",
+    "reader",
+    "map-overview",
+    "home-row",
+    "filtered",
+    "finder-public",
+    "finder-fold",
+    "trip-loading",
+    "trip-detail",
+    "public-preview",
+    "compose-attachments",
+    "writing",
+    "new-clip",
+    "chat-picker",
+    "inbox",
+    "recording",
+    "wait-camera",
+    "review-audio",
+    "review-photo",
+    "profile-card",
+    "profile-detail",
+    "import",
+    "restore-account",
+    "finder-density",
+    "share-bottom",
+    "editor-share-bottom",
+    "writing-history",
+    "chat-confirm",
+    "post-picker",
+    "observation-picker",
+    "style-choice",
+    "note-save",
+    "calendar",
+    "choice",
+    "time",
+    "finder-open",
+    "writing-bottom",
+    "editor-weather",
+    "editor-palette",
+    "chat-settings",
+    "forum",
+    "draft-empty",
+    "draft-read-failure",
+    "draft-retry"
+  ],
+  "states": [
+    {
+      "profile": "narrow-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 319.4
+    },
+    {
+      "profile": "narrow-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 319.4
+    },
+    {
+      "profile": "review-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 105.6,
+      "draftRetryPxAboveSafeArea": 491.4
+    },
+    {
+      "profile": "review-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 105.6,
+      "draftRetryPxAboveSafeArea": 491.4
+    },
+    {
+      "profile": "tall-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 209.6,
+      "draftRetryPxAboveSafeArea": 595.4
+    },
+    {
+      "profile": "tall-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 209.6,
+      "draftRetryPxAboveSafeArea": 595.4
+    },
+    {
+      "profile": "se-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 368.4
+    },
+    {
+      "profile": "se-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 368.4
+    },
+    {
+      "profile": "island-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 94.6,
+      "draftRetryPxAboveSafeArea": 480.4
+    },
+    {
+      "profile": "island-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 94.6,
+      "draftRetryPxAboveSafeArea": 480.4
+    },
+    {
+      "profile": "android-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 79.6,
+      "draftRetryPxAboveSafeArea": 465.4
+    },
+    {
+      "profile": "android-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 79.6,
+      "draftRetryPxAboveSafeArea": 465.4
+    },
+    {
+      "profile": "fold-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 153.6,
+      "draftRetryPxAboveSafeArea": 561.8
+    },
+    {
+      "profile": "fold-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 153.6,
+      "draftRetryPxAboveSafeArea": 561.8
+    },
+    {
+      "profile": "short-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 25,
+      "draftRetryPxAboveSafeArea": 104.2
+    },
+    {
+      "profile": "short-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 25,
+      "draftRetryPxAboveSafeArea": 104.2
+    },
+    {
+      "profile": "compact-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 247.4
+    },
+    {
+      "profile": "compact-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 39.6,
+      "draftRetryPxAboveSafeArea": 247.4
+    },
+    {
+      "profile": "tablet-light",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 459.6,
+      "draftRetryPxAboveSafeArea": 867.8
+    },
+    {
+      "profile": "tablet-dark",
+      "count": 75,
+      "flags": [],
+      "draftActionsPxAboveSafeArea": 459.6,
+      "draftRetryPxAboveSafeArea": 867.8
+    }
+  ],
+  "touch": {
+    "light": [
+      {
+        "name": "picker",
+        "width": 150,
+        "height": 180,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "editor-text",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "width-handle ",
+        "offset": [
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "editor-ornaments",
+        "width": 52,
+        "height": 52,
+        "hit": true,
+        "top": "width-handle size-handle",
+        "offset": [
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "home-row",
+        "width": 281,
+        "height": 76,
+        "hit": true,
+        "top": "record-heading",
+        "offset": null
+      },
+      {
+        "name": "review-photo",
+        "width": 43,
+        "height": 43,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "compose-attachments",
+        "width": 43,
+        "height": 43,
+        "hit": true,
+        "top": "ui-glyph inline-symbol",
+        "offset": null
+      },
+      {
+        "name": "writing-bottom",
+        "width": 327,
+        "height": 44,
+        "hit": true,
+        "top": "writing-send",
+        "offset": null
+      },
+      {
+        "name": "chat-picker",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "tool-toggle ui-close",
+        "offset": null
+      },
+      {
+        "name": "note-220",
+        "width": 122,
+        "height": 44,
+        "hit": true,
+        "top": "memo-heading",
+        "offset": null
+      },
+      {
+        "name": "chat-settings",
+        "width": 42,
+        "height": 25,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "recording",
+        "width": 60,
+        "height": 60,
+        "hit": true,
+        "top": "record-stop",
+        "offset": null
+      },
+      {
+        "name": "review-audio",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "audio-glyph",
+        "offset": null
+      },
+      {
+        "name": "draft-read-failure",
+        "width": 292,
+        "height": 43,
+        "hit": true,
+        "top": "primary press-feedback",
+        "offset": null
+      }
+    ],
+    "dark": [
+      {
+        "name": "picker",
+        "width": 150,
+        "height": 180,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "editor-text",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "width-handle ",
+        "offset": [
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "editor-ornaments",
+        "width": 52,
+        "height": 52,
+        "hit": true,
+        "top": "width-handle size-handle",
+        "offset": [
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "home-row",
+        "width": 281,
+        "height": 76,
+        "hit": true,
+        "top": "record-heading",
+        "offset": null
+      },
+      {
+        "name": "review-photo",
+        "width": 43,
+        "height": 43,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "compose-attachments",
+        "width": 43,
+        "height": 43,
+        "hit": true,
+        "top": "ui-glyph inline-symbol",
+        "offset": null
+      },
+      {
+        "name": "writing-bottom",
+        "width": 327,
+        "height": 44,
+        "hit": true,
+        "top": "writing-send",
+        "offset": null
+      },
+      {
+        "name": "chat-picker",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "tool-toggle ui-close",
+        "offset": null
+      },
+      {
+        "name": "note-220",
+        "width": 122,
+        "height": 44,
+        "hit": true,
+        "top": "memo-heading",
+        "offset": null
+      },
+      {
+        "name": "chat-settings",
+        "width": 42,
+        "height": 25,
+        "hit": true,
+        "top": "",
+        "offset": null
+      },
+      {
+        "name": "recording",
+        "width": 60,
+        "height": 60,
+        "hit": true,
+        "top": "record-stop",
+        "offset": null
+      },
+      {
+        "name": "review-audio",
+        "width": 44,
+        "height": 44,
+        "hit": true,
+        "top": "audio-glyph",
+        "offset": null
+      },
+      {
+        "name": "draft-read-failure",
+        "width": 292,
+        "height": 43,
+        "hit": true,
+        "top": "primary press-feedback",
+        "offset": null
+      }
+    ]
+  },
+  "figures": {
+    "controls.jpg": "638c142e161250966bbbd7133fdaafb8115bf648a1d46faf06c9b7318db4d5ea",
+    "markers.png": "5c0102a082c0e533f4f679246a48884200fedaae98b7e70956a5db62f0d18e09",
+    "more.jpg": "b436cb254c9eda9cf395a550f1b5fd44e78cf5adb7277f77526c0b1d9fb6628b",
+    "ornaments.jpg": "18c565de7fc86befb180024d18f3abbf998a494f43c0a1a3187fbe28f1cd39d4",
+    "short.jpg": "0ae098b94a27fa8ae8caabd9e826649d0fd839e67ab79a69275c6fb20ab6f272",
+    "source-dark.jpg": "0146973d588f6f4a11598b49e9973037eacbad3c0e672d03efcef103009dd4c1",
+    "source-light.jpg": "6f652b93c05f1d05e69558248e5ce39f328a11e01a1e74622b56547fadd2a3df",
+    "widths.jpg": "4e7756918803cac96fa4f4e186651c5ea5c135cefc67809c466cca7885419a3a"
+  },
+  "total": 1500
+}

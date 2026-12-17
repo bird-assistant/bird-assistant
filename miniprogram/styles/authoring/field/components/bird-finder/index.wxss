@@ -191,7 +191,7 @@
 .finder .finder-top.finder-top-open{z-index:8}
 @media(min-height:431px){
  .finder:not(.finder-reading) .finder-bottom.finder-bottom-ai{max-height:44%}
- .finder:not(.finder-reading) .finder-top:not(.finder-top-open):not(.finder-compact){max-height:52%;overflow-y:auto}
+ .finder:not(.finder-reading) .finder-top:not(.finder-top-open):not(.finder-compact){max-height:calc(100% - 72px);overflow-y:auto}
  .finder .finder-compact~.finder-bottom.finder-bottom-ai{max-height:60%}
  .finder .finder-bottom .site-tabs{margin-bottom:6px;gap:6px}
  .finder .finder-bottom .site-tab{font-size:12px;min-height:40px}
@@ -209,7 +209,13 @@
 .finder .finder-query{display:flex;align-items:flex-start;flex-direction:column;box-sizing:border-box;padding:10px 12px;min-height:52px;border-radius:12px;background:var(--ui-soft);width:100%;gap:4px;line-height:1.5;white-space:normal;text-align:left;margin:0 0 10px;color:var(--ui-ink);font-size:13px}
 .finder-query .finder-disclosure{font-size:11px;color:var(--ui-muted)}
 @media(prefers-reduced-motion:reduce){.finder .finder-top.finder-panel,.finder .finder-bottom.finder-panel{transition:none!important}}
-.finder .finder-detail{display:flex;flex-direction:column;flex:none;min-width:0}
+/* Results scroll below a fixed heading. A scrolled wrapper otherwise keeps
+   its old offset on fold and leaves the reopen control outside the viewport. */
+.finder .finder-bottom.finder-panel{overflow:hidden}
+.finder .finder-detail{display:flex;flex-direction:column;flex:0 1 auto;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.finder .finder-detail>.candidate-area-legend,.finder .finder-detail>.density-legend{flex:none}
+.finder .finder-top.finder-filtering .finder-filter-body{max-height:none;overflow:visible}
+.finder .finder-top.finder-filtering .finder-heading{position:sticky;top:0;z-index:5;background:var(--ui-surface,#fffef9)}
 .finder .finder-collapsed .finder-detail{visibility:hidden;pointer-events:none;transition:visibility 0s linear .28s}
 .finder .finder-bottom.finder-panel.finder-collapsed{min-height:0;max-height:53px}
 .finder .finder-bottom.finder-panel.finder-collapsed .finder-result-heading{flex:none;height:44px}
@@ -226,6 +232,6 @@
 @media(max-width:350px){.finder .finder-top.finder-filtering .finder-filter-body{padding-left:7px;padding-right:7px}}
 @media(max-height:430px){
  .finder .finder-top.finder-filtering .finder-modes,.finder .finder-top.finder-filtering .finder-distance-note{display:none}
- .finder .finder-top.finder-filtering .finder-filter-body{left:0;right:0;padding:6px 4px;margin-top:4px}
+ .finder .finder-top.finder-filtering .finder-filter-body{left:0;right:0;padding:4px;margin-top:4px}
  .finder .finder-top.finder-filtering .finder-filter-options{margin-bottom:4px}
 }

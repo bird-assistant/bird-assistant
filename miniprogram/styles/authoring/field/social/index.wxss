@@ -326,3 +326,6 @@ button{min-height:44px!important;min-width:44px!important}
  .social-thread .chat-dock .chat-tools>.tool-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .social-thread .chat-dock .chat-tools .tool-grid>button{padding:3px 1px;min-height:52px}
 }
+@media(min-height:431px) and (max-height:600px){
+ .social-thread .chat-dock .chat-tools .tool-grid>button{height:60px;min-height:60px}
+}

@@ -127,3 +127,14 @@ test('E • recovery-write failure remains visible while typing and a later succ
     assert.equal(build('services/post-draft').readPostDraft(p.data.draftId).body,'重新写入');
   }finally{clearTimeout(p._draftTimer);}
 });
+
+test('E • two drafts keep the full action row above the system inset in landscape and after resize',()=>{
+  setup();const p=host('pages/community');p.data.view='drafts';
+  for(const [w,h,top,bottom] of [[667,375,20,8],[844,390,0,21],[320,568,24,18],[393,852,59,34],[320,258,20,8]]){
+    wx.getWindowInfo=()=>({windowWidth:w,windowHeight:h,screenHeight:h,screenTop:0,statusBarHeight:top,safeArea:{bottom:h-bottom}});
+    wx.getMenuButtonBoundingClientRect=()=>({left:w-96,top:top+6,bottom:top+38});
+    p.resizeFeed();const d=p.data,limit=h-d.forumHeaderHeight-bottom;
+    if(h===258){assert.equal(d.draftOuterScroll,true);continue;}
+    assert.equal(d.draftOuterScroll,false);assert.ok(d.draftDeckHeight+(d.draftTiny?110:139)<=limit);
+  }
+});

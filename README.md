@@ -1,4 +1,10 @@
-# 羽迹 · 0.4.125 候选版评审
+# 羽迹 · 0.4.126 候选版评审
+
+**[华为三段真机复测、逐项修订和待验内容](docs/recordings-0.4.126/README.md)** · [亮色间距](docs/recordings-0.4.126/spacing-light.jpg) · [暗色间距](docs/recordings-0.4.126/spacing-dark.jpg) · [短横屏](docs/recordings-0.4.126/short.jpg) · [最初 12 段和 113 项对照](docs/recordings-0.4.124/README.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。针对 0.4.125 的 27 分钟录屏，复核地图、手帐、识别、备份、发帖与聊天。客户端 2,358 项测试通过，服务端本地 1,004 项通过、63 项跳过。两种主题共检查 1,960 个界面投影。新版真机、服务部署与正式发布需另行验收。请先将原件和备份文件保存到微信之外。
+
+## 羽迹 · 0.4.125 候选版评审
 
 **[华为复测与逐段修订](docs/recordings-0.4.125/README.md)** · [亮色](docs/recordings-0.4.125/source-light.jpg) · [暗色](docs/recordings-0.4.125/source-dark.jpg) · [测试与未决项](docs/recordings-0.4.125/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
 

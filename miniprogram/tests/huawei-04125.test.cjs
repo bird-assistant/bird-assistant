@@ -79,3 +79,29 @@ test('A • a late paper load cannot replace a changed setup and retry receives 
   p.data.ratio='1:1';const second=p.generate();assert.deepEqual(received,{id:'wetland-mist',ratio:'1:1'});
   finish({src:'/new'});await second;assert.equal(opened.backgroundImage.src,'/new');assert.equal(p.data.startingPaper,false);
 });
+test('B2 • original-only native camera import is opt-in and cancelled selections keep earlier media',async()=>{
+  setup();const p=host('pages/identify');let request,received;p._visible=true;
+  p.setData({view:'import',importKind:'gallery',assets:[{id:'earlier'}]});
+  wx.chooseMedia=o=>{request=o};p.receiveFiles=rows=>{received=rows};
+  p.captureImport();assert.deepEqual(request.sourceType,['camera']);assert.deepEqual(request.sizeType,['original']);
+  request.fail({errMsg:'chooseMedia:fail cancel'});assert.deepEqual(p.data.assets,[{id:'earlier'}]);
+  p.captureImport();request.success({tempFiles:[{tempFilePath:'chosen.jpg',size:910243,fileType:'image'}]});
+  assert.equal(received[0].path,'chosen.jpg');assert.equal(received[0].size,910243);
+});
+test('B2 • only the currently visible original can set the profile detail pixel count',()=>{
+  setup();const p=host('pages/profile');p._visible=true;p.setData({view:'detail',detail:{id:'same',imagePath:'new.jpg'}});
+  const show=path=>p.detailPhotoLoaded({currentTarget:{dataset:{id:'same',path}},detail:{width:4000,height:3000}});
+  show('old.jpg');assert.equal(p.data.detailPixels,'');show('new.jpg');assert.equal(p.data.detailPixels,'4000 × 3000 px');
+});
+test('E • revisit uses stored sign-in intent, while explicit sign-out cannot be undone by a pending login',async t=>{
+  setup();const api=build('services/community'),net=build('services/vision-network');api.setSession(true);
+  const p=host('field/social');let starts=0,done;p.start=()=>{starts++};p.resizeSocial=()=>{};
+  p.onShow();assert.equal(starts,1);clearInterval(p._timer);p._attentionStop?.();
+  t.mock.method(net,'connectBusiness',()=>new Promise(r=>{done=r}));
+  const current=p.login();api.setSession(false);done({});await current;assert.equal(api.sessionState(),'out');assert.equal(starts,1);
+});
+test('E • an unpersisted login tells the user why it cannot be resumed',async t=>{
+  setup();const p=host('field/social');p._visible=true;p.start=()=>assert.fail('unverified sign-in');
+  t.mock.method(build('services/vision-network'),'connectBusiness',async()=>({}));wx.setStorageSync=()=>{};
+  await p.login();assert.match(p.data.error,/存储空间/);assert.equal(p.data.working,false);
+});

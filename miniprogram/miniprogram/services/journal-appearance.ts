@@ -37,7 +37,7 @@ export const journalDecorations=[
   {id:'sun',name:'朝阳',width:440,height:211},
   {id:'moon',name:'弯月',width:360,height:393},
   {id:'cloudlet',name:'层云',width:452,height:178},
-  {id:'star',name:'星光',width:374,height:394},
+  {id:'star',name:'星夜迁飞',width:392,height:299},
   {id:'waves',name:'水纹',width:416,height:149},
   {id:'butterfly',name:'凤蝶',width:416,height:303},
   {id:'tape',name:'竹纹胶带',width:416,height:112},

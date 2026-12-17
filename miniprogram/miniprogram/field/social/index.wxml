@@ -7,7 +7,7 @@
   <view wx:if="{{error}}" class="note error social-load-error"><text>{{error}}</text><button size="mini" bindtap="start">重试</button></view>
   <view wx:if="{{!ready}}" class="note">正在获取账号…</view>
   <view wx:elif="{{!active}}" class="card auth-card">
-    <view class="title">登录羽迹</view><view class="muted">首次登录会自动分配鸟友号，你可以在个人资料里修改。</view>
+    <view class="title">登录羽迹</view><view class="muted">首次登录会分配鸟友号。登录状态保存在本机，同一微信和小程序下次会自动恢复。</view>
     <button class="primary" loading="{{working}}" bindtap="login">微信登录 / 注册</button>
   </view>
   <view wx:elif="{{error && !registered && !self}}" class="note">请重新加载账号资料。</view>

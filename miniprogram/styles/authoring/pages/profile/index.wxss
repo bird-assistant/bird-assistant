@@ -46,3 +46,6 @@
 .profile-stats>button{display:block;min-width:0;width:100%;min-height:60px;margin:0;padding:7px 4px;background:transparent;border:0;border-radius:0;color:inherit;font-size:11px;line-height:1.5;white-space:normal}
 .profile-stats>button+button{border-left:1px solid rgba(255,255,255,.16)}
 .profile-stats>button::after{border:0}
+.personal-page .metadata{box-shadow:none!important;background:transparent;border-radius:0;border-top:1px solid var(--ui-line);border-bottom:1px solid var(--ui-line);padding:0}
+.personal-page .metadata>view>text{box-shadow:none;text-shadow:none;line-height:1.6}
+.personal-page .photo-origin{padding:8px 0;color:var(--ui-muted);line-height:1.5}

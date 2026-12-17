@@ -181,3 +181,7 @@
 .review-audio-player .audio-timeline slider.audio-native-range{position:relative;display:block;min-width:0;margin:0 8px;width:calc(100% - 16px);z-index:1;opacity:1;pointer-events:auto}
 .media-import button.evidence-remove,.media-review button.evidence-remove{right:-5px;top:-5px;z-index:4;background:transparent!important;box-shadow:none;border-radius:0;outline:none}
 .media-review button.evidence-remove .remove-mark,.media-import button.evidence-remove .remove-mark{border:none;box-shadow:none}
+.camera-overlay .record-clock{white-space:nowrap;width:176px;max-width:94%;text-align:center;padding:10px 4px;box-sizing:border-box}
+.media-import .native-photo-import{width:100%;min-height:44px;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.media-import .native-photo-import .ui-glyph{width:18px;height:18px;flex:none}
+@media(max-height:430px){.camera-overlay .record-clock{top:40%;font-size:16px;width:152px;padding:6px}}

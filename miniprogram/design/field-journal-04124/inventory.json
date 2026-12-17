@@ -226,18 +226,18 @@
   },
   {
     "id": "star",
-    "sheet": "sky",
+    "sheet": "field-migration-04125",
     "crop": [
-      569,
-      552,
-      943,
-      946
+      17,
+      112,
+      782,
+      695
     ],
-    "width": 374,
-    "height": 394,
-    "palette": 18,
-    "bytes": 9136,
-    "sha256": "03a2ed687b8b3f0c77d7aea24954975250b5db8cea388b9bf5f4baf14100cf59"
+    "width": 392,
+    "height": 299,
+    "palette": 28,
+    "bytes": 34876,
+    "sha256": "1baaeed92cf6fe230050f82a043593fd04df7350cdbfa6b380e80173bc4b9d1c"
   },
   {
     "id": "waves",

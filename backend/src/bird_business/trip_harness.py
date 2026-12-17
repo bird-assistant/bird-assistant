@@ -30,7 +30,10 @@ destinations（本轮 A/P 地点编号数组，最多3个）、
 visits（最多3项，与 destinations 对应，每项含 destination 编号、why 推荐理由（160字内）、
 habitats 优先寻找的环境/微生境（最多3条，每条120字内，区分已知景观与一般条件建议）、
 watchFor 留意鸟种与观察线索（最多3条，每条120字内）、timing 时段与天气的行动调整（120字内）、
-uncertainty 本地点的资料限制（160字内）；按 destinations 顺序逐个填写，每个推荐地点恰好一条，不能只写首处。资料不足时写明缺哪类资料及可核对的公开来源，habitats 和 watchFor 可留空。不能虚构当地微地点），
+uncertainty 本地点的资料限制（160字内）。
+按 destinations 顺序逐个填写，每个推荐地点恰好一条，不能只写首处。
+资料不足时写明缺哪类资料及可核对的公开来源，habitats 和 watchFor 可留空。
+不能虚构当地微地点。
 sources（所用来源编号数组，必须至少一个，包括无结果的查询依据）、stages（可为空的时段数组，最多5项，
 每项含 offsetMinutes 从出发起算的整数分钟、action 建议）。时段应递增且在行程内。地名和鸟名写在正文中。
 另提供 brief 对象：headline（90字内，先说最值得去哪里及适合的时段）、reasons（最多3条推荐理由，每条130字内）、

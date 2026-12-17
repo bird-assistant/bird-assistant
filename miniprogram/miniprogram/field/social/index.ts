@@ -121,7 +121,13 @@ Page({
     }catch(error){if(this._visible&&generation===this._generation&&revision===sessionRevision())this.setData({error:explain(error),ready:true});}
   },
   async login(){if(this.data.working)return;this.setData({working:true});
-    try{await connectBusiness(true);setSession(true);await this.start();}
+    const revision=sessionRevision();
+    try{await connectBusiness(true);
+      if(!this._visible||revision!==sessionRevision())return;
+      try{setSession(true);
+        if(sessionState()!=='active')throw Error();
+      }catch{this.setData({error:'登录状态未能保存在本机。请检查微信存储空间后重试，切勿清除小程序数据。'});return;}
+      await this.start();}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
   async logout(){if(!await confirmAction('退出当前羽迹账号？'))return;setSession(false);this.clearPrivate();},
   edit(){this.setData({editing:true,form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},

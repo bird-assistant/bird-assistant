@@ -28,8 +28,8 @@
 @media(max-width:350px){.calendar-body{margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);max-width:none}.calendar-week,.calendar-grid{margin-left:0;margin-right:0}}
 
 .calendar-month,.calendar-week{flex:none}@media(max-width:350px){.calendar-week{margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);max-width:none}}
-.calendar-panel.calendar-panel{max-height:52vh!important;overscroll-behavior:contain;box-sizing:border-box}
-@media(max-height:480px){.calendar-panel.calendar-panel{max-height:64vh!important;padding-top:4px;padding-bottom:4px}}
+.calendar-panel.calendar-panel{overscroll-behavior:contain;box-sizing:border-box}
+@media(max-height:480px){.calendar-panel.calendar-panel{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}}
 
 .calendar-panel .calendar-actions,.calendar-panel .calendar-heading{flex:none}
 .calendar-panel .calendar-body{overscroll-behavior:contain}
@@ -45,7 +45,7 @@
  .calendar-panel .calendar-month{margin-top:0;margin-bottom:0}
  .calendar-panel .calendar-actions{margin-top:0;padding-top:4px}
 }
-@media(max-height:480px){.calendar-panel.calendar-panel{padding-top:4px;padding-bottom:4px}}
+@media(max-height:480px){.calendar-panel.calendar-panel{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}}
 
 .calendar-close{flex:0 0 44px;width:44px;max-width:44px;height:44px;max-height:44px}.calendar-heading>.sheet-grab .sheet-grab-mark{background:var(--ui-muted,#52695e);opacity:.7}
 

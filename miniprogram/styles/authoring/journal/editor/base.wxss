@@ -176,3 +176,7 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor .inspector-empty>.text-button{min-height:44px;padding:0 18px;margin:0;border-radius:12px;background:var(--ui-soft,#e5eee0)}
 .journal-editor .editor-control-body>.studio-export{margin-top:20px}
 .template-mini .template-caption{position:absolute;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;font-size:6px;text-align:left}
+.journal-editor .inspector-empty{flex-direction:row;justify-content:space-between;padding:0 0 4px;gap:12px;text-align:left}
+.journal-editor .inspector-empty>.text-button{flex:none;white-space:nowrap}
+.journal-editor .choice-row.editor-quick-tools{display:flex;flex-wrap:nowrap;gap:6px}
+.journal-editor .choice-row.editor-quick-tools>button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:44px;margin:0;gap:3px;padding:6px 2px;white-space:nowrap}

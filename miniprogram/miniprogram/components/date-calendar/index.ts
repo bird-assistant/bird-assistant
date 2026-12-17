@@ -5,7 +5,17 @@ import {calendarCells,calendarDate,calendarMonth,orderedDates} from '../../servi
 import {beijingDate} from '../../services/observation-context';
 import {renewSheet,sheetAction,sheetVisibility} from '../../services/sheet-interaction';
 type Tap=WechatMiniprogram.TouchEvent;
-export function calendarBodyHeight(height:number,_single:boolean,bottom=0){return Math.max(44,Math.floor(Math.min(486,height-modalBottomInset(height,bottom)-138,height*(height<=480?.64:.52)-98)));}
+// A scrolling month starts at a week boundary. Keep 44px day targets, with
+// the first and last visible rows clear of the fixed confirmation bar.
+export function calendarBodyHeight(height:number,single:boolean,bottom=0){
+  const available=height-modalBottomInset(height,bottom);
+  const lead=44+30+(single?0:height<=730?44:52);
+  const chrome=height<=480?116:height<=730?151:222;
+  const capacity=Math.floor((available-chrome-48-lead)/44);
+  if(capacity<1)return Math.max(44,Math.floor(Math.min(available-138,height*.64-98)));
+  const target=Math.round((height*.58-chrome-lead)/44);
+  return lead+44*Math.min(6,capacity,Math.max(height<=480?1:height<=730?2:3,target));
+}
 function calendarDayTarget(height:number,date:string){return height<420?'calendar-day-'+(date||beijingDate()):'';}
 const touches=new WeakMap<object,{date:string;x:number;y:number;dragged:boolean}>();
 const grids=new WeakMap<object,WechatMiniprogram.BoundingClientRectCallbackResult>();

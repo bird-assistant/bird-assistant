@@ -12,12 +12,19 @@ export function journalWorkspace(width:number,height:number){
 
 // Name + actions + space on both sides of paper + caption + lower inset.
 export const editorChrome=(height:number)=>height<360?46+52+18+20+4:54+60+18+28+12;
-export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
+// When the actions fit, give the two button rows room above the gesture area.
+// Otherwise, start the second row below the fold instead of slicing its buttons.
+export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false,safeBottom=0){
   const h=Math.max(0,height),chrome=editorChrome(h);
-  if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240)};
-  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(Math.min(176,Math.max(72,h-chrome-120)),(h-chrome)*.34));
+  if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240),mediaGap:12};
+  const safe=Math.min(60,Math.max(0,safeBottom)),budget=h-chrome-120;
+  const firstRow=12+44+18+44+1+16+44;
+  const both=firstRow+12+48+12+safe;
+  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):
+    budget>=both?both:Math.min(firstRow+safe+12,Math.max(72,budget));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
-  return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};
+  const controlsHeight=round2(split?h:Math.max(0,h-chrome-stageHeight));
+  return {stageHeight,controlsHeight,mediaGap:split||selected||controlsHeight>=both?12:Math.max(12,Math.ceil(controlsHeight-firstRow)+8)};
 }
 
 export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){

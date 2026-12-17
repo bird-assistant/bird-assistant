@@ -107,3 +107,29 @@ for(const mode of ['enabled','disabled','failure','late','session'])test('video 
  assert.equal(p.data.body,'本机草稿');assert.equal(p.data.checkingClips,false);
  if(mode==='disabled'||mode==='failure')assert.match(p.data.clipStatus,/重试/);
 });
+
+test('the calendar reserves 44px week rows and keeps the footer above navigation',()=>{
+ environment();host('components/date-calendar',true);
+ const {calendarBodyHeight}=build('components/date-calendar/index');
+ for(const height of [327,375,568,640,667,730,731,800,814,852,931,1180]){
+  for(const single of [false,true]){
+   const inset=single&&height>=420?84:0,h=calendarBodyHeight(height,single,inset);
+   const rows=(h-44-30-(single?0:height<=730?44:52))/44;
+   assert.ok(Number.isInteger(rows)&&rows>=1&&rows<=6);
+   assert.ok(height-inset-h>=(height<=480?116:height<=730?151:222)+48);
+  }
+ }
+});
+
+test('an unselected element never presents a partially clipped media row on a phone',()=>{
+ const {journalEditorPanes,editorChrome}=build('services/journal-workspace');
+ for(const [h,bottom] of [[500,18],[572,18],[603,0],[724,24],[744,18],[749,34],[851,21]]){
+  for(const paper of [216,342,1200]){
+   const {stageHeight,controlsHeight,mediaGap}=journalEditorPanes(h,paper,false,false,bottom);
+   assert.ok(Math.abs(stageHeight+editorChrome(h)+controlsHeight-h)<.02);
+   assert.ok(controlsHeight>=179+bottom+8);
+   const mediaTop=179+mediaGap;
+   assert.ok(mediaTop>=controlsHeight+7||mediaTop+48+bottom+8<=controlsHeight);
+  }
+ }
+});

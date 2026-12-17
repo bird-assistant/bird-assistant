@@ -289,3 +289,14 @@ button{min-height:44px!important;min-width:44px!important}
 .social-settings .group-invite-grid>button>text{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .social-settings .group-invite-grid>button>.invite-label{flex:none;margin-left:auto;color:var(--ui-accent,#285c4a);font-weight:600;font-size:12px}
 .social-settings .preference-row switch{flex:none;transform:scale(.82);transform-origin:right center}
+.social .direct-filters.glide-track{border-radius:12px}
+.social .direct-filters .direct-indicator{border-radius:9px}
+.social .group-page-heading .start-group{background:var(--ui-soft,#e3eee6);color:var(--ui-ink);border-radius:12px;padding:0 14px;gap:6px}
+.social-thread .chat-dock .chat-tools,.social-thread .chat-dock .pending-card{background:var(--ui-surface,#fff);border-radius:14px;box-shadow:none;border:1px solid var(--ui-line)}
+.social-thread .chat-dock .pending-card{border-left:1px solid var(--ui-line);padding:8px 12px}
+.social-thread .chat-dock .chat-tools .choices-list button.pick-share{display:flex;align-items:center;justify-content:flex-start;gap:10px;background:var(--ui-surface,#fff);color:var(--ui-ink);height:44px;width:100%;margin:0;box-sizing:border-box}
+.pick-share .pick-cover{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--ui-soft)}
+.pick-share .pick-label{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:22px}
+.social-thread .chat-settings .ui-glyph{width:24px;height:24px;margin:0;opacity:1}
+.social-settings .reminder-slot{min-height:96px;box-sizing:border-box;padding:6px 0}
+.reminder-slot>.tiny:first-child{padding:14px 12px;border-radius:10px;background:var(--ui-soft);color:var(--ui-ink)}

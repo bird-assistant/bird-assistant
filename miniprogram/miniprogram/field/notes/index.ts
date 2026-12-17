@@ -103,7 +103,11 @@ Page({
     this.setData({note:{...note,observationId:id},linkedName:this.data.observations.find(n=>n.id===id)?.name||'',linkOpen:false,dirty:true});this.flush();},
   back(){if(this.data.trash&&this.data.screen==='list'){this.toggleTrash();return;}if(this.data.linkOpen){this.setData({linkOpen:false});return;}if(this.data.screen==='edit'){if(!this.flush())return;this.setData({screen:'list',note:null,linkOpen:false});this.reload();}
     else wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});},
-  save(){this.flush();},
+  save(){
+    if(!this.flush())return;
+    const stored=!!this.data.note?.revision;
+    wx.showToast({title:stored?'笔记已保存到本机':'写下内容后自动保存',icon:stored?'success':'none'});
+  },
   saveCopy(){const note=this.data.note;if(!note)return;const copy=blankFieldNote();this.setData({note:{...note,id:copy.id,revision:0,deletedAt:'',createdAt:copy.createdAt},dirty:true});this.flush();},
   copy(){const note=this.data.note;if(!note)return;wx.setClipboardData({data:[note.title,note.body,note.tags.length?'#'+note.tags.join(' #'):''].filter(Boolean).join('\n\n'),fail:()=>this.setData({error:'复制未完成，请重试。'})});},
   trash(){const note=this.data.note;if(!note)return;if(!this.flush())return;

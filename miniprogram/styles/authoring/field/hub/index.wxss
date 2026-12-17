@@ -489,3 +489,8 @@ button{min-height:44px!important;min-width:44px!important}
 .species-audio-progress{margin:8px 0 0;font-size:11px;color:var(--ui-muted);font-variant-numeric:tabular-nums;line-height:1.7}.species-audio-progress>text{display:block;margin-bottom:6px}
 
 .flight-bird{width:18px;height:18px;object-fit:contain;top:3px}.flight-bird::before,.flight-bird::after{display:none}.flight-bird.bird-two{top:0}.flight-bird.bird-three{top:6px}
+.public-result .public-card{padding:14px;margin:0 0 12px;line-height:1.65;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:14px;word-break:break-all}
+.public-card .public-copy{white-space:pre-wrap;margin:8px 0}
+.public-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.public-images>image{width:100%;height:90px;border-radius:10px}
+.public-images>image:only-child{grid-column:1/-1;height:200px}

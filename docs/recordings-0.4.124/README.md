@@ -1,4 +1,5 @@
 # 羽迹 · 从 0.4.123 到 0.4.124
+> [后续华为 0.4.124 复测及 0.4.125 修订](../recordings-0.4.125/README.md) · 本页保留首次 12 段对照。
 
 **12 段华为实机走查 · 113 项追踪记录 · 2026 年 12 月 17 日**  
 [团队草稿 PR #69](https://github.com/bird-assistant/bird-assistant/pull/69) · [仅看两版差异](https://github.com/NoctisBaguette/bird-assistant/compare/23f81b50ed0bfefdba95ff1783e5b1db6c430ac0...aaf3ea93f176fe031b0dac2afe02d94eb15ef789) · [24 款手帐装饰实图](artwork.md) · [测试、未决项和复测路线](verification.md) · [历次交付记录](../client-review-0.4.124.md)

@@ -16,7 +16,7 @@ export function roundedPhotoPath(ctx:WechatMiniprogram.CanvasRenderingContext.Ca
 
 export function journalSelection(e:JournalElement,d:JournalDocument,scale:number){
   const colors=selectionColors(e.type==='photo'&&e.borderWidth!==0?e.borderColor||'#fffef9':e.type==='text'?e.color:d.background),outset=3+(e.type==='photo'?(e.borderWidth??6)*scale:0);
-  return {selectionInk:colors.ink,selectionHalo:colors.halo,selectionStyle:`inset:-${outset}px;box-shadow:0 0 0 1px ${colors.halo}`,
+  return {selectionOutset:outset,selectionInk:colors.ink,selectionHalo:colors.halo,selectionStyle:`inset:-${outset}px;box-shadow:0 0 0 1px ${colors.halo}`,
     selectionH:`background-image:repeating-linear-gradient(90deg,${colors.ink} 0,${colors.ink} 5px,transparent 5px,transparent 10px)`,
     selectionV:`background-image:repeating-linear-gradient(0deg,${colors.ink} 0,${colors.ink} 5px,transparent 5px,transparent 10px)`};
 }

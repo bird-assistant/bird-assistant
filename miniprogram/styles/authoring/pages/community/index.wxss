@@ -74,3 +74,17 @@
 .compose-pinned .composer-alert{line-height:15px}
 
 .draft-compose-status.compose-pinned .compose-top-next{background:var(--ui-accent,#285c4a);color:var(--ui-accent-ink,#fff)}
+/* Keep native text fields in one stable block as the keyboard changes the viewport. */
+.writing-scroll .field-feed.compose-view{animation:none;transform:none;min-height:100%;padding-bottom:20px;box-sizing:border-box}
+.writing-scroll .compose-writing,.writing-scroll .compose-attachments{flex:none}
+.writing-scroll .field-feed .compose-title{display:block;line-height:46px;padding:0;margin:0}
+.writing-scroll .field-feed .compose-body{display:block;line-height:24px;padding:0;margin:12px 0 0}
+.writing-scroll .compose-body .native-placeholder,.writing-scroll .compose-title .native-placeholder{line-height:inherit;font-size:inherit;padding:0}
+.writing-scroll .field-feed.compose-view .post-media-item .post-media-remove{right:-10px;top:-10px}
+.post-writing-sheet .ai-history-entry{padding:0 12px;gap:6px;min-height:40px}
+.post-writing-body .writing-mic{display:flex;width:auto;align-items:center;justify-content:center;gap:6px;padding:0 14px;min-height:44px;margin:12px 0 16px auto;border-radius:12px;background:var(--ui-control);color:var(--ui-ink)}
+.writing-mic .ui-glyph{width:18px;height:18px}
+.writing-pick{border-top:1px solid var(--ui-line);padding:12px 0 8px;gap:10px}
+.writing-opt-in{padding-top:12px;font-size:12px;line-height:1.6;color:var(--ui-muted)}
+.post-writing-sheet .post-writing-body button.writing-send{width:100%;margin:12px 0;min-height:46px;background:var(--ui-accent,#285c4a);color:var(--ui-accent-ink,#fff);border-radius:12px;font-weight:600}
+.post-writing-sheet .post-writing-body button.writing-text-only{background:var(--ui-control);color:var(--ui-ink);border:1px solid var(--ui-line)}

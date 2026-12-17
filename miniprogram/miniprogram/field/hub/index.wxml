@@ -14,7 +14,7 @@
     <input placeholder-class="native-placeholder" class="native-input" placeholder="标题" maxlength="100" value="{{title}}" data-field="title" bindinput="field"/>
     <textarea disable-default-padding placeholder-class="native-placeholder" class="native-textarea" placeholder="你观察到了什么？" maxlength="2000" value="{{body}}" data-field="body" bindinput="field"/>
     <view wx:if="{{post}}" class="topic-banner">
-      <view class="strong">鸟种标签 <text class="tiny">选填 · {{speciesTags.length}} / 5</text></view>
+      <view class="strong row between"><text>鸟种标签</text><text class="tiny">选填 · {{speciesTags.length}} / 5</text></view>
       <view class="discussion-tags" wx:if="{{speciesTags.length}}"><button class="tag-remove action-danger" wx:for="{{speciesTags}}" wx:key="id" data-id="{{item.id}}" bindtap="removeSpeciesTag" aria-label="移除{{item.name}}标签" hover-class="press-feedback"><text>#{{item.name}}</text><art-icon kind="close" tone="danger" size="14"/></button></view>
       <species-search wx:if="{{speciesTags.length < 5}}" placeholder="搜索并添加相关鸟种" inline-results bindselect="addSpeciesTag"/>
       <text class="tiny">{{identificationHelp && !map && !sourceId && !draft.species ? '投票期间按标签展示，楼主采纳后只归入采纳鸟种。' : '审核通过后，帖子也会出现在这些鸟种的相关讨论中。'}}</text>
@@ -25,7 +25,18 @@
     <button wx:if="{{draft}}" data-field="shareDate" bindtap="flag" aria-pressed="{{shareDate}}" class="{{shareDate ? 'setting-on' : ''}}">展示日期</button><button wx:if="{{draft || photo}}" data-field="shareCamera" bindtap="flag" aria-pressed="{{shareCamera}}" class="{{shareCamera ? 'setting-on' : ''}}">展示拍摄设备与参数</button><button wx:if="{{post && !anonymous}}" data-field="shareProfile" bindtap="flag" aria-pressed="{{shareProfile}}" class="{{shareProfile ? 'setting-on' : ''}}">展示个人简介</button></view><view class="tiny identity-scope" wx:if="{{post || map}}">{{anonymous ? '匿名发布，不显示你的昵称。点按「匿名署名」可改用公开昵称。' : shareProfile ? '未登录访客也能看到昵称和本次简介。修改个人资料不会更新这篇帖子的简介。' : '访客能看到昵称。登录的鸟友无需加好友也能查看公开主页。'}}</view>
     <button wx:if="{{draft}}" disabled="{{busy}}" data-mode="private" bindtap="prepare">只保存为云端私人观察</button><view wx:if="{{draft}}" class="tiny">生成预览会把照片和观察信息同步至你的私人记录。{{map ? '地图鸟讯单独审核，通过后将公开你选择的地点，请确认位置后提交；匿名署名不会隐藏该地点。' : '未选择地图鸟讯时，讨论不附拍摄位置。'}}</view>
     <button class="primary wide" disabled="{{busy}}" bindtap="prepare">{{draft ? '同步私人观察并预览' : '预览公开内容'}}</button>
-    <view wx:if="{{preview}}" class="card"><view wx:for="{{previewLines}}" wx:key="*this">{{item}}</view><button class="primary wide" disabled="{{busy}}" bindtap="submit">确认提交审核</button></view>
+    <view wx:if="{{preview}}" class="card public-result">
+      <view wx:for="{{preview.display}}" wx:key="index" class="public-card">
+        <view class="row between"><view class="strong">{{item.publicName || '匿名鸟友'}}</view><text class="tiny">{{index === 'map' ? '地图鸟讯' : item.identificationHelp ? '鸟种求鉴定' : '讨论帖'}}</text></view>
+        <view wx:if="{{item.publicBio}}" class="tiny">{{item.publicBio}}</view>
+        <view wx:if="{{item.media && sharePhoto}}" class="public-images">
+          <image wx:for="{{publishAttachments}}" wx:for-item="asset" wx:key="id" src="{{asset.path}}" mode="aspectFill"/>
+          <image wx:if="{{!publishAttachments.length && photo}}" src="{{photo}}" mode="aspectFill"/>
+        </view>
+        <view class="strong">{{item.title}}</view><view class="public-copy">{{item.body}}</view>
+        <text wx:for="{{item.speciesTags}}" wx:for-item="tag" wx:key="id" class="tag">#{{tag.name}} </text>
+        <view class="tiny">{{item.date}} {{item.placeName}} · {{item.displayLocation ? item.locationPrecision === 'selected' ? '所选位置' : '约略区域' : '隐藏位置'}}</view>
+      </view><view class="tiny">审核前核对公开字段</view><view class="tiny" wx:for="{{previewLines}}" wx:key="*this">{{item}}</view><button class="primary wide" disabled="{{busy}}" bindtap="submit">确认提交审核</button></view>
   </block>
   <block wx:elif="{{screen === 'growth' && record}}">
     <view class="growth-score"><view class="growth-level"><image src="{{badgeArt.rank}}"/><text>Lv.{{record.level}}</text></view><view>{{record.levelName}}<text>{{record.xp}} 经验 · {{record.remaining ? '距下一级还差 '+record.remaining+' 经验' : '已达最高等级'}}</text></view></view>
@@ -148,7 +159,7 @@
 </view>
 
 <view wx:if="{{pollOpen && record.poll}}" class="poll-shade {{uiThemeClass}}" catchtap="closePoll" catchtouchmove="holdPoll" style="{{uiThemeStyle}}"/>
-<view catchtouchmove="holdPoll" wx:if="{{pollOpen && record.poll}}" class="poll-panel sheet-frame {{uiThemeClass}}" aria-role="dialog" aria-label="鸟种求鉴定" style="{{uiThemeStyle}}{{sheetDragStyle}}"><view class="sheet-header-fixed" data-sheet-id="birdPoll"><view class="sheet-grab" data-dismiss="closePoll" catchtouchstart="sheetDragStart" catchtouchmove="sheetDragMove" catchtouchend="sheetDragEnd" catchtouchcancel="sheetDragCancel" aria-hidden="true"><view class="sheet-grab-mark"/></view><view class="poll-panel-heading"><view><text class="poll-kicker">一起看线索</text><text class="poll-title">{{record.poll.result ? '鉴定已结束' : '你觉得是哪种鸟？'}}</text><text class="poll-subtitle">{{record.poll.total}} 人参与 · 每人一票</text></view><button class="ui-close icon-button" bindtap="closePoll" aria-label="关闭投票"><image class="ui-glyph i" src="/assets/icons/close.png"/></button></view></view><scroll-view enhanced bounces="{{false}}" scroll-y="{{!uiOverlayOpen}}" class="sheet-scroll" style="height:{{sheetHeights.birdPoll || 360}}px"><view class="sheet-measure poll-panel-body" data-sheet-id="birdPoll">
+<view catchtouchmove="holdPoll" wx:if="{{pollOpen && record.poll}}" class="poll-panel sheet-frame {{uiThemeClass}}" aria-role="dialog" aria-label="鸟种求鉴定" style="{{uiThemeStyle}}{{sheetDragStyle}}"><view class="sheet-header-fixed" data-sheet-id="birdPoll"><view class="sheet-grab" data-dismiss="closePoll" catchtouchstart="sheetDragStart" catchtouchmove="sheetDragMove" catchtouchend="sheetDragEnd" catchtouchcancel="sheetDragCancel" aria-role="button" aria-label="关闭投票" catchtap="closePoll"><view class="sheet-grab-mark"/></view><view class="poll-panel-heading"><view><text class="poll-kicker">一起看线索</text><text class="poll-title">{{record.poll.result ? '鉴定已结束' : '你觉得是哪种鸟？'}}</text><text class="poll-subtitle">{{record.poll.total}} 人参与 · 每人一票</text></view></view></view><scroll-view enhanced bounces="{{false}}" scroll-y="{{!uiOverlayOpen}}" class="sheet-scroll" style="height:{{sheetHeights.birdPoll || 360}}px"><view class="sheet-measure poll-panel-body" data-sheet-id="birdPoll">
 <view wx:if="{{record.poll.result}}" class="poll-outcome"><text>楼主已采纳</text><view class="poll-guide-row"><text>{{record.poll.result.name}}</text><button class="poll-guide" data-id="{{record.poll.result.id}}" catchtap="openPollGuide" aria-label="查看{{record.poll.result.name}}的资料">查看资料</button></view></view>
 <view wx:if="{{!record.poll.candidates.length}}" class="poll-empty">还没有候选鸟种。搜索一种鸟，提交第一票。</view>
 <view wx:for="{{record.poll.candidates}}" wx:key="id" class="poll-candidate">

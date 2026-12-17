@@ -51,7 +51,7 @@ function merged(history:ChatLine[], incoming:ChatLine[]) {
 Page({
   _messageMenuGeneration:0,_tapId:'',_tapAt:0,_tapTimer:0 as ReturnType<typeof setTimeout>,_reactionTimer:0 as ReturnType<typeof setTimeout>,_reactionSequence:0,_reactionLocal:{} as Record<string,{revision:number;reactions:ChatReaction[]}>,_thumbGeneration:0,_thumbs:null as Map<string,ObservationPhoto>|null,_thumbFailures:null as Set<string>|null,
   sheetDragStart(event:Tap){beginSheetDrag(this,event);},sheetDragMove(event:Tap){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string}[],moreChoices:false,
+  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string;thumb?:string}[],moreChoices:false,
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
@@ -406,11 +406,11 @@ Page({
     });
   },
   reminderPath(){return '/chat-reminders/'+this.data.screen+'/'+encoded(this.data.id);},
-  async loadReminder(){
+  async loadReminder(background=false){
     const generation=this._generation,revision=sessionRevision(),sequence=++this._reminderLoad;
     const current=()=>this._visible&&generation===this._generation&&revision===sessionRevision()&&sequence===this._reminderLoad;
     this._rememberedConsent=false;
-    this.setData({reminderReady:false,reminderHint:'正在读取提醒设置…'});
+    if(background!==true)this.setData({reminderReady:false,reminderHint:'正在读取提醒设置…'});
     try{
       const result=await call(this.reminderPath());
       if(!current())return;
@@ -436,12 +436,12 @@ Page({
         const result=await call(this.reminderPath()+'/mute','PUT',{muted});
         if(current()){
           this.setData({reminderMuted:result.muted});
-          await this.loadReminder();
+          await this.loadReminder(true);
         }
       }catch(error){
         if(current()){
           this.setData({reminderMuted:previous});
-          await this.loadReminder();
+          await this.loadReminder(true);
         }
         throw error;
       }
@@ -497,12 +497,12 @@ Page({
     const kind=this.data.pickKind,previous=this.data.choices;
     await this.run(async current=>{
       if(kind==='journal'){
-        this.setData({choices:readJournals().map(doc=>({id:doc.id,title:doc.title||'未命名手账'}))});return;
+        this.setData({choices:readJournals().map(doc=>({id:doc.id,title:doc.title||'未命名手帐',thumb:doc.elements.find(e=>e.type==='photo')?.src||''}))});return;
       }
       const path=kind==='post'?community+'/posts':'/api/v2/observations';
       const result=await api(path,'GET',{offset:previous.length,limit:30});
       if(!current()||this.data.pickKind!==kind)return;
-      const choices=result.items.map((row:any)=>({id:row.id,title:row.title||row.speciesName||row.note||'待鉴定观察',summary:[row.date,kind==='observation'?row.note?.slice(0,32):''].filter(Boolean).join(' · ')}));
+      const choices=result.items.map((row:any)=>({id:row.id,title:row.title||row.speciesName||row.note||'待鉴定观察',thumb:kind==='post'?imageUrl(row.image||row.gallery?.[0]?.image):'',summary:[row.date,kind==='observation'?row.note?.slice(0,32):''].filter(Boolean).join(' · ')}));
       this.setData({choices:previous.concat(choices),moreChoices:choices.length===30});
     });
   },

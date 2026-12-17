@@ -62,7 +62,7 @@ Page({
     if(!this._visible||this.data.view!=='compose'||height&&!this._composeFocused||!Number.isFinite(height)||height<0)return;
     const target=this.data.composeScrollTarget;
     if(key&&target&&target!=='compose-input-'+key||height===this.data.composeKeyboard)return;
-    this.setData({composeKeyboard:height,composeScrollTarget:''});this.resizeFeed();
+    this.setData({composeKeyboard:height});this.resizeFeed();
     if(target&&this._composeFocused)this.setData({composeScrollTarget:target});
   },
   _restoringDraft:false,_draftCreatedAt:'',_draftDirty:false,_draftRevision:0,_draftTimer:0 as unknown as ReturnType<typeof setTimeout>,_draftSave:null as Promise<boolean>|null,
@@ -74,7 +74,7 @@ Page({
   _refreshSeq:0,_feedSeq:0,_feedSession:-1,_visible:true,
   onLoad(){bindTheme(this,true);attentionSubscriptions.set(this,watchAttention(value=>{const messageAttention=value.messages||value.requests||value.activity;if(this.data.messageAttention!==messageAttention)this.setData({messageAttention});}));resetSheetDrag(this);feedCaches.set(this,new Map());installAdaptiveSheets(this,()=>this.data.writingOpen||this.data.writingHistoryOpen||this.data.journalPicker,['writingInstructions']);this._failedThumbnails=new Set();reactionSets.set(this,new Set());this.resizeFeed();this.refreshDrafts();},
   _composeSizes:{} as Record<string,{path:string;width:number;height:number}>,_composeMeasureGeneration:0,
-  resizeFeed(){const box=layout(this.data.view!=='feed'),viewport=this.data.view==='compose'?keyboardBodyHeight(this,this.data.composeKeyboard):box.height,composeBarHeight=viewport<250?54:64,height=this.data.view==='compose'?Math.max(0,viewport-composeBarHeight):viewport;this.setData({composeBarHeight,composeFieldHeight:Math.max(40,Math.min(420,height-38)),forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.min(516,Math.max(66,height-(height<340?80:138))),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
+  resizeFeed(){const box=layout(this.data.view!=='feed'),viewport=this.data.view==='compose'?keyboardBodyHeight(this,this.data.composeKeyboard):box.height,composeBarHeight=viewport<250?54:64,height=this.data.view==='compose'?Math.max(0,viewport-composeBarHeight):viewport;this.setData({composeBarHeight,composeFieldHeight:Math.max(40,Math.min(300,height-106)),forumSplit:box.width>=760&&height>=380,composeMediaHeight:Math.max(96,Math.min(360,height*.44,(box.width>=760?box.width*.5:box.width)-32)),forumHeaderHeight:box.headerHeight,feedHeight:height,draftDeckHeight:Math.min(516,Math.max(66,height-(height<340?80:138))),draftCompact:height<520,draftTiny:height<340});this.fitComposePhoto();},onResize(){this.resizeFeed();fitAdaptiveSheets(this);},
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){const manualCamera=cleanPhotoDetails(event.detail);this.setData({manualCamera,attachments:this.data.attachments.map(item=>item.id===this.data.activeAttachment?{...item,manualCamera}:item)});this.draftChanged();},
   pulling(event:WechatMiniprogram.CustomEvent<{dy:number}>){const dy=Number(event.detail.dy)||0;this.setData({pullReady:dy>=64,pullProgress:Math.min(1,dy/64)});},
   pullReset(){this.setData({pullReady:false,pullProgress:0});},
@@ -282,10 +282,17 @@ Page({
   projectWritingPhotos(){const pictures=this.data.attachments.length?this.data.attachments.filter(p=>p.path):this.data.image?[{id:'post-photo',path:this.data.image,label:'当前照片'}]:[];this.setData({writingPhotos:pictures.map(p=>({id:p.id,path:p.path,label:p.label,selected:this.data.writingPhotoIds.includes(p.id)||(p.id==='post-photo'&&this.data.writingIncludeImage)})),writingPhotoCount:pictures.filter(p=>this.data.writingPhotoIds.includes(p.id)||(p.id==='post-photo'&&this.data.writingIncludeImage)).length});},
   writingImage(e?:WechatMiniprogram.TouchEvent){const id=String(e?.currentTarget?.dataset?.id||this.data.activeAttachment||'post-photo'),ids=this.data.writingPhotoIds.includes(id)?this.data.writingPhotoIds.filter(p=>p!==id):[...this.data.writingPhotoIds,id];this.setData({writingPhotoIds:ids,writingIncludeImage:ids.length>0});this.clearWritingBrief();this.projectWritingPhotos();this.draftChanged();},
   writingImagesAll(){const all=this.data.writingPhotos.length>0&&this.data.writingPhotos.every(p=>p.selected),ids=all?[]:this.data.writingPhotos.slice(0,4).map(p=>p.id);this.setData({writingPhotoIds:ids,writingIncludeImage:ids.length>0});this.clearWritingBrief();this.projectWritingPhotos();this.draftChanged();},
+  async prepareWithCover(){
+    const d=this.data, item=d.attachments.find(a=>a.id===d.activeAttachment)||d.attachments[0];
+    if(!this._visible||!d.writingOpen||d.writingBusy||d.writingPhotoCount||!item?.path)return;
+    this.setData({writingPhotoIds:[item.id],writingIncludeImage:true});
+    this.clearWritingBrief();this.projectWritingPhotos();this.draftChanged();
+    await this.prepareWriting();
+  },
   async prepareWriting(){
     if(this.data.writingBusy||!this._visible||!this.data.writingOpen||this.data.view!=='compose')return;
-    try{const d=this.data;this.ensureDraft();this.projectWritingPhotos();const brief=postWritingBrief({title:d.title,body:d.body,instructions:d.writingInstructions,purpose:d.writingPurpose,image:d.image,includeImage:d.writingIncludeImage,pictures:this.data.writingPhotos.filter(p=>p.selected).map(p=>({id:p.id,path:p.path,label:p.label}))});this._writingBrief=brief;
-      this.setData({writingSummary:'已整理：'+brief.purpose+'；参考当前标题与正文，关联 '+brief.images.length+' 张照片。'+(brief.instructions?'\n写作要求：'+brief.instructions:''),writingError:''});
+    try{const d=this.data;this.ensureDraft();this.projectWritingPhotos();const brief=postWritingBrief({title:d.title,body:d.body,instructions:d.writingInstructions,purpose:d.writingPurpose,image:d.image,includeImage:d.writingIncludeImage,pictures:this.data.writingPhotos.filter(p=>p.selected).map(p=>({id:p.id,path:p.path,label:(d.attachments.find(row=>row.id===p.id)?.kind==='journal'?'手帐首页（只看照片，忽略插画和装饰）· ':'')+p.label}))});this._writingBrief=brief;
+      this.setData({writingSummary:'已整理：'+brief.purpose+'；参考当前标题与正文，关联 '+brief.images.length+' 张照片。'+(brief.pictures.length?'已选 '+brief.pictures.map(p=>p.label).join('、'):'本次仅使用文字。')+(brief.instructions?'\n写作要求：'+brief.instructions:''),writingError:''});
       const context=this.writingContext(),request={version:1 as const,requestId:'post-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),purpose:'论坛：'+brief.purpose,
         prompt:JSON.stringify({title:brief.title,body:brief.body,instructions:brief.instructions,rules:brief.rules}),maxChars:600,
         images:brief.pictures.map(p=>({...p,label:p.label.slice(0,100)}))};

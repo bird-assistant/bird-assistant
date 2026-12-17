@@ -25,7 +25,7 @@ from bird_common.errors import ServiceError
 
 router = APIRouter(prefix="/api/v1/map", tags=["bird-finder"])
 SLOTS = BoundedSemaphore(2)
-SEARCH_ENDPOINT = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
+SEARCH_PATH = "/api/v1/services/aigc/text-generation/generation"
 Text = Annotated[str, Field(min_length=1, max_length=240)]
 
 
@@ -121,7 +121,8 @@ def provider_search(settings, context):
         },
     }
     request = HttpRequest(
-        SEARCH_ENDPOINT,
+        # The validated Beijing workspace must match the one that issued the key.
+        settings.qwen_base_url.removesuffix("/compatible-mode/v1") + SEARCH_PATH,
         data=json.dumps(payload, ensure_ascii=False).encode(),
         headers={
             "Authorization": "Bearer " + settings.qwen_api_key.get_secret_value(),
@@ -135,11 +136,16 @@ def provider_search(settings, context):
             raise ValueError("response limit")
         return json.loads(raw)
     except HTTPError as error:
-        raise ServiceError(
-            "FINDER_PROVIDER",
-            "找鸟资料检索暂未完成，请稍后重试",
-            503 if error.code in (401, 403, 429) else 502,
-        ) from None
+        code, status = {
+            401: ("PROVIDER_AUTH", 503),
+            403: ("PROVIDER_AUTH", 503),
+            404: ("MODEL_UNAVAILABLE", 503),
+            400: ("PROVIDER_INPUT", 502),
+            429: ("RATE_LIMITED", 429),
+        }.get(error.code, ("FINDER_PROVIDER", 502))
+        raise ServiceError(code, "找鸟资料检索暂未完成，请稍后重试", status) from None
+    except TimeoutError:
+        raise ServiceError("TIMEOUT", "找鸟资料检索超时", 504) from None
     except (OSError, ValueError):
         raise ServiceError("FINDER_PROVIDER", "找鸟资料检索暂未完成，请稍后重试", 502) from None
 

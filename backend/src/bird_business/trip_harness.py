@@ -96,6 +96,8 @@ def cloud_chat(settings, payload, timeout):
     endpoint = (
         f"https://{settings.trip_workspace}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions"
         if settings.trip_workspace
+        else settings.qwen_base_url + "/chat/completions"
+        if settings.qwen_api_key == settings.trip_api_key
         else ENDPOINT
     )
     request = Request(

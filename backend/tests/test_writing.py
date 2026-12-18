@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 2,
+        "writingPolicyVersion": 3,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -332,6 +332,7 @@ def test_photo_journal_returns_independent_overview_and_selected_photo_captions(
     }
     reply = client.post("/api/v1/journal/suggestions", json=brief(purpose="照片手帐", images=pictures))
     assert reply.status_code == 200
+    assert reply.json()["imageReceipt"] == ["p-1", "p-2"]
     assert reply.json()["captions"] == captions
     assert reply.json()["body"] == "几张照片里的观察。"
     assert app.state.community.db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0
@@ -390,6 +391,7 @@ def test_photo_journal_prompt_keeps_existing_text_and_picture_ids_with_plain_lan
             calls.append(payload)
             system = payload["messages"][0]["content"]
             assert "自然简短" in system and "除非用户明确要求" in system
+            assert "手帐首页" in system and "装饰" in system and "未鸣叫" not in system
             assert "captions" in system
             text = json.loads(payload["messages"][1]["content"][0]["text"])
             assert text["prompt"] == prompt

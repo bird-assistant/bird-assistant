@@ -35,6 +35,7 @@ def test_release_gate_checks_actual_unauthenticated_application_routes(tmp_path,
         assert "journal/note-answers" not in GATE["WRITES"]
         GATE["check"]("local", get)
         GATE["check"]("proxy", get)
+        GATE["compare"](get)
         assert "8220" in capsys.readouterr().out
         with pytest.raises(SystemExit, match="find-birds"):
             GATE["check"]("local", lambda m, p: (404, {}, b"") if "find-birds" in p else get(m, p))
@@ -128,3 +129,32 @@ def test_shared_trip_key_uses_explicit_writing_workspace(monkeypatch):
     monkeypatch.setattr(trip_harness, "build_opener", lambda _: SimpleNamespace(open=open_request))
     assert trip_harness.cloud_chat(config, {}, 10)["content"] == "ok"
     assert observed == [base + "/chat/completions"]
+
+
+def test_compare_keeps_every_route_and_does_not_print_body_or_connection_details(capsys):
+    import ssl
+
+    calls = []
+
+    def get(mode, route):
+        calls.append((mode, route))
+        if "find-birds" in route:
+            return 404, {}, b"private_data"
+        if mode == "proxy" and "clips" in route:
+            raise ssl.SSLError("private_data")
+        if mode == "local" and "studio" in route:
+            raise OSError("private_data")
+        if route in GATE["READS"]:
+            return 401, {"Content-Type": "application/json"}, b"private_data"
+        return 405, {"Allow": "POST"}, b"private_data"
+
+    with pytest.raises(SystemExit) as error:
+        GATE["compare"](get)
+    assert error.value.code == 1
+    assert len(calls) == 2 * len(GATE["READS"] + GATE["WRITES"])
+    out = capsys.readouterr().out
+    assert "private_data" not in out
+    assert "find-birds-capabilities | 404 | 404 | 先核对业务" in out
+    assert "clips/capabilities | 401 | TLS | 检查代理" in out
+    assert "studio/capabilities | 连接失败 | 401 | 核对代理" in out
+    assert "journal/suggestions | 405 | 405 | 符合预期" in out

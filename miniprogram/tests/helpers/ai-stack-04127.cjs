@@ -1,14 +1,15 @@
 // Exercise the deployed HTTPS client's serializers unchanged. Only the wx network boundary
 // maps the expected business host to this test's own ephemeral loopback port.
 const assert=require('node:assert/strict');
-const {environment,build}=require('./received-books.cjs');
+const {environment,build,host,tap}=require('./received-books.cjs');
 const port=process.env.BIRD_LOCAL_PORT;
 assert.match(port,/^[1-9][0-9]{1,4}$/);
 environment();
 const sent=[],pcm=new ArrayBuffer(38400);
+let imageSource;
 const canvas={
  getContext(){return {drawImage(){},fillRect(){}}},
- createImage(){return {width:96,height:64,set src(path){assert.equal(path,'wxfile://synthetic');this.onload()}}}
+ createImage(){return {width:96,height:64,set src(path){assert.ok(['wxfile://synthetic','wxfile://cover'].includes(path));imageSource=path;this.onload()}}}
 };
 const query={in(){return this},select(){return this},fields(){return this},exec(done){done([{node:canvas}])}};
 Object.assign(wx,{
@@ -17,7 +18,7 @@ Object.assign(wx,{
  canvasToTempFilePath:o=>o.success({tempFilePath:'wxfile://redrawn'}),
  getFileSystemManager:()=>({
   getFileInfo:o=>o.success({size:pcm.byteLength}),unlink:()=>{},
-  readFile:o=>o.success({data:o.filePath==='wxfile://redrawn'?process.env.BIRD_SYNTHETIC_JPEG:pcm})
+  readFile:o=>o.success({data:o.filePath==='wxfile://redrawn'?(imageSource==='wxfile://cover'?process.env.BIRD_COVER_JPEG:process.env.BIRD_SYNTHETIC_JPEG):pcm})
  }),
  arrayBufferToBase64:b=>Buffer.from(b).toString('base64'),
  request(o){
@@ -41,6 +42,18 @@ async function run(){
  assert.match((await send('一只鸟')).body,/待定/);
  const picture=await send('一张图',[{path:'wxfile://synthetic',id:'photo-1',label:'测试图'}]);
  assert.equal(picture.captions[0].id,'photo-1');
+ const compose=host('pages/community');
+ compose.draftChanged=()=>{};
+ compose.setData({view:'compose',draftId:'local-draft',writingOpen:true,attachments:[
+  {id:'photo-1',kind:'photo',path:'wxfile://synthetic',label:'private filename'},
+  {id:'hidden',kind:'photo',path:'wxfile://unselected',label:'hidden'},
+  {id:'cover-3',kind:'journal',path:'wxfile://cover',label:'private library name',journalId:'hidden-book'}
+ ]});
+ compose.writingImage(tap('id','cover-3'));compose.writingImage(tap('id','photo-1'));
+ await compose.prepareWriting();
+ assert.equal(compose.data.writingSuggestion?.body,'照片是绿色，手帐首页是蓝色。',compose.data.writingError);
+ assert.match(compose.data.writingSummary,/1 张照片、1 份手帐首页/);
+ assert.equal(compose.data.body,'');
  const speech=build('services/transcription-network');
  assert.equal(await speech.startTranscription('wxfile://synthetic.pcm','synthetic-asr',true).result,'受控语音样本');
  for(const [prompt,code] of [['AUTH_REJECT','PROVIDER_AUTH'],['THROTTLE','RATE_LIMITED'],['WRONG_PHOTO','INVALID_OUTPUT']]){
@@ -51,7 +64,7 @@ async function run(){
  const logs=[];
  const runner=require('node:vm').runInNewContext(probe,{wx,console:{log:(...a)=>logs.push(a)},setTimeout,clearTimeout});
  const result=await runner('full');
- assert.equal(result.writing,'ready');assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
+ assert.equal(result.writing,'ready');assert.equal(result.writingPolicy,3);assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
  assert.equal('noteCheck' in result,false);
  assert.ok(!sent.includes('/api/v1/journal/note-answers'));
  assert.equal(result.editCheck,'scoped',JSON.stringify(result));

@@ -133,3 +133,32 @@ test('an unselected element never presents a partially clipped media row on a ph
   }
  }
 });
+
+test('writing rejects mismatched server receipts and diagnostics expose counts alone, including legacy servers',async t=>{
+ environment();const g=build('services/journal-gateway'),lines=[];
+ wx.getDeviceInfo=()=>({platform:'devtools'});t.mock.method(console,'log',(...args)=>lines.push(args));
+ const input={version:1,requestId:'forum',purpose:'post',prompt:'secret',maxChars:100,images:[{id:'local-a',label:'private',path:'/user/a'},{id:'local-b',label:'private',path:'/user/b'}]};
+ const gateway=g.journalGatewayTransport({endpoint:'https://example.invalid/api/v1/journal/suggestions',session:async()=>'token',prepare:async b=>b.images.map(({id,label})=>({id,label,dataUrl:'private'}))});
+ for(const imageReceipt of [undefined,['local-a','local-b'],['local-b','local-a'],[],null]){
+  wx.request=o=>{o.success({statusCode:200,data:{imageReceipt}});return {abort(){}}};
+  const reply=gateway.generate(input).result;
+  if(imageReceipt===undefined||imageReceipt?.[0]==='local-a')await reply;
+  else await assert.rejects(reply,e=>e.code==='IMAGE_MISMATCH');
+ }
+ assert.deepEqual(lines.map(([name,line])=>[name,JSON.parse(line)]),['unreported',2,'mismatch','mismatch','mismatch'].map(serverImages=>['[Bird writing]',{status:200,sentImages:2,serverImages}]));
+});
+
+test('successive writing preparations on one page serialize canvas access and release after failures',async()=>{
+ environment();const p=host('pages/community'),g=build('services/journal-gateway'),fs=wx.getFileSystemManager();
+ const draws=[];let release,bytes='YWJj';
+ const canvas={getContext(){return {fillRect(){},drawImage(image){draws.push(image.path);}}},createImage(){return {width:100,height:50,set src(v){this.path=v;if(v==='/empty')this.width=0;this.onload()}}}};
+ wx.createSelectorQuery=()=>({in(){return this},select(){return this},fields(){return this},exec(done){done([{node:canvas}])}});
+ wx.canvasToTempFilePath=o=>{const finish=()=>o.success({tempFilePath:'/user/redrawn.jpg'});if(draws.length===1)release=finish;else finish();};
+ fs.readFile=o=>o.success({data:bytes});fs.unlink=()=>{};
+ const draw=path=>g.prepareJournalPhotos(p,{images:[{id:'image',label:'照片',path}]});
+ const one=draw('/one'),two=draw('/two');await new Promise(setImmediate);assert.deepEqual(draws,['/one']);release();
+ await Promise.all([one,two]);assert.deepEqual(draws,['/one','/two']);
+ await assert.rejects(draw('/empty'),/图片尺寸/);
+ bytes='';await assert.rejects(draw('/blank'),/完整图片/);
+ bytes='YWJj';assert.equal((await draw('/retry')).length,1);
+});

@@ -55,6 +55,7 @@
   const routes=[
     ['writing','journal/capabilities',d=>{
       results.voice=flag(d.asrEnabled);
+      results.writingPolicy=Number.isInteger(d.writingPolicyVersion)?d.writingPolicyVersion:'unreported';
       results.editor=d.editorAssistanceVersion===1?'supported':'unsupported';
       return flag(d.configured);
     }],

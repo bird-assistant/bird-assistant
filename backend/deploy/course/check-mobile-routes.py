@@ -51,15 +51,46 @@ def fetch(mode, route):
         connection.close()
 
 
+def valid_route(route, status, headers):
+    if route in READS:
+        return status == 401 and "application/json" in headers.get("Content-Type", "")
+    return status == 405 and "POST" in headers.get("Allow", "").split(", ")
+
+
+def compare(get=fetch):
+    """Read both local paths without login. Print only route names and status, never bodies."""
+    print("路径 /api/v1/ | 业务 8200 | 代理 TLS 8080 | 建议")
+    failed = False
+    for route in READS + WRITES:
+        results = []
+        for mode in ("local", "proxy"):
+            try:
+                status, headers, _ = get(mode, route)
+                results.append((str(status), valid_route(route, status, headers)))
+            except ssl.SSLError:
+                results.append(("TLS", False))
+            except (OSError, http.client.HTTPException):
+                results.append(("连接失败", False))
+        (local, business_ok), (proxy, proxy_ok) = results
+        if business_ok and proxy_ok:
+            advice = "符合预期"
+        elif business_ok:
+            advice = "检查代理、上游与证书"
+        elif proxy_ok:
+            advice = "核对代理实际指向的实例"
+        else:
+            advice = "先核对业务进程与部署版本，再复查代理"
+        failed |= not (business_ok and proxy_ok)
+        print(f"{route} | {local} | {proxy} | {advice}")
+    if failed:
+        raise SystemExit(1)
+
+
 def check(mode, get=fetch):
     missing = []
     for route in READS + WRITES:
         status, headers, _ = get(mode, route)
-        if route in READS:
-            valid = status == 401 and "application/json" in headers.get("Content-Type", "")
-        else:
-            valid = status == 405 and "POST" in headers.get("Allow", "").split(", ")
-        if not valid:
+        if not valid_route(route, status, headers):
             missing.append(f"{route} HTTP {status}")
     if missing:
         raise SystemExit(f"{mode} 路由检查失败 " + ", ".join(missing))
@@ -83,5 +114,9 @@ def check(mode, get=fetch):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("local", "proxy"))
-    check(parser.parse_args().mode)
+    parser.add_argument("mode", choices=("local", "proxy", "compare"))
+    mode = parser.parse_args().mode
+    if mode == "compare":
+        compare()
+    else:
+        check(mode)

@@ -155,3 +155,56 @@ test('forum gallery errors replace only the failed image and do not repeatedly p
   environment();const {p,patches}=page('community');p.setData({remotePosts:[{id:'post-a',image:'bad-url',gallery:[{image:'bad-url'},{image:'good-url'}]},{id:'post-b',image:'other-url',gallery:[{image:'other-url'}]}]});patches.length=0;
   const event={currentTarget:{dataset:{id:'post-a',url:'bad-url'}}};p.thumbnailFailed(event);assert.equal(p.data.remotePosts[0].gallery[0].image,'');assert.equal(p.data.remotePosts[0].gallery[1].image,'good-url');assert.equal(p.data.remotePosts[1].gallery[0].image,'other-url');const count=patches.length;p.thumbnailFailed(event);assert.equal(patches.length,count);
 });
+
+test('a selected photo alone can start a share, and a verified draft copy keeps the pending reply applicable',async()=>{
+  environment();let sent,finish;
+  ai.installJournalAiTransport({generate:b=>{sent=b;return {result:new Promise(resolve=>{finish=()=>resolve(suggestion(b.requestId));}),cancel(){}};}});
+  const {p}=page('community');await p.compose();p.setImages([postImage('/tmp/a.jpg')]);p.openWriting();
+  await p.prepareWriting();assert.equal(sent,undefined,'attaching does not opt in');
+  p.writingImagesAll();const pending=p.prepareWriting();assert.equal(sent?.images.length,1);
+  const prompt=JSON.parse(sent.prompt);assert.equal(prompt.evidenceMode,'selected_images');assert.match(prompt.rules.join(''),/颜色/);
+  assert.equal(await p.persistPostDraft(),true);assert.notEqual(p.data.attachments[0].path,sent.images[0].path);
+  finish();await pending;assert.ok(p.data.writingSuggestion,p.data.writingError);
+  p.applyWriting();assert.equal(p.data.body,suggestion().body);
+});
+
+test('saving while writing does not excuse a real replacement with the same attachment id',async()=>{
+  environment();let finish;
+  ai.installJournalAiTransport({generate:b=>({result:new Promise(resolve=>{finish=()=>resolve(suggestion(b.requestId));}),cancel(){}})});
+  const {p}=page('community');await p.compose();p.change(input('body','existing'));p.setImages([postImage('/tmp/a.jpg')]);p.openWriting();p.writingImagesAll();
+  const pending=p.prepareWriting();p.data.attachments[0].path='/tmp/b.png';await p.persistPostDraft();finish();await pending;
+  assert.equal(p.data.writingSuggestion,null);assert.equal(p.data.body,'existing');assert.match(p.data.writingError,/变化/);
+});
+
+test('unavailable selected images cannot silently become text-only or a smaller selection',async()=>{
+  environment();let calls=0;
+  ai.installJournalAiTransport({generate:b=>{calls++;return {result:Promise.resolve(suggestion(b.requestId)),cancel(){}};}});
+  const {p}=page('community');await p.compose();p.change(input('body','existing'));p.setImages([postImage('/tmp/a.jpg'),postImage('/tmp/b.png')]);p.openWriting();p.writingImagesAll();
+  p.data.attachments[0].path='';await p.prepareWriting();assert.equal(calls,0);assert.match(p.data.writingError,/重新/);
+  p.writingImagesAll();assert.equal(p.data.writingPhotoCount,0);await p.prepareWriting();assert.equal(calls,1);
+});
+
+test('selecting the first four of five is reversible and a rendered journal never leaks its library name',async()=>{
+  environment();let sent;
+  ai.installJournalAiTransport({generate:b=>{sent=b;return {result:Promise.resolve(suggestion(b.requestId)),cancel(){}};}});
+  const {p}=page('community');await p.compose();
+  const cover=postImage('/tmp/b.png','journal','private-library-name','hidden-doc-id');
+  p.setImages([cover,...Array.from({length:4},()=>postImage('/tmp/a.jpg'))]);p.openWriting();p.writingImagesAll();p.writingImagesAll();
+  assert.equal(p.data.writingPhotoCount,0);await p.prepareWithCover();assert.equal(sent.images.length,1);
+  assert.match(sent.images[0].label,/手帐首页/);assert.doesNotMatch(JSON.stringify(sent),/private-library-name|hidden-doc-id/);
+  assert.match(JSON.parse(sent.prompt).rules.join(''),/装饰/);assert.match(p.data.writingSummary,/手帐首页/);
+  assert.throws(()=>postWritingBrief({title:'',body:'',instructions:'',purpose:0,image:'',includeImage:true,pictures:sent.images}),/润色/);
+});
+
+test('journal picker previews the same first page as export even when the editor was left on another page',async t=>{
+  environment();const {p}=page('community');await p.compose();
+  const doc=require('../.test-build/services/journal-book.js').addJournalPage(journal.makeJournal([{src:'/tmp/a.jpg',width:1200,height:900,id:'first'}],'name'),true);
+  doc.elements.find(e=>e.type==='photo').src='/tmp/b.png';
+  t.mock.method(journal,'readJournals',()=>[doc]);p.chooseJournals();
+  assert.equal(p.data.journalChoices[0].cover,'/tmp/a.jpg');
+  t.mock.method(require('../.test-build/services/journal-bitmap.js'),'journalBitmap',async(_page,_selector,first)=>{
+    assert.equal(first.elements.find(e=>e.type==='photo').src,'/tmp/a.jpg');return '/tmp/a.jpg';
+  });
+  p.toggleJournal(tap(doc.id));await p.addJournals();
+  assert.equal(p.data.attachments[0].kind,'journal');assert.equal(p.data.writingPhotoCount,0);
+});

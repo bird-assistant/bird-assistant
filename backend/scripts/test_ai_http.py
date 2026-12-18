@@ -94,7 +94,20 @@ def exercise(client):
                     uri = content[1]["image_url"]["url"]
                     assert uri.startswith("data:image/jpeg;base64,") and "wxfile" not in str(payload)
                     assert Image.open(BytesIO(base64.b64decode(uri.split(",")[1]))).size == (96, 64)
-                    answer["captions"] = [{"id": "photo-1", "text": "测试图"}]
+                    if brief["purpose"].startswith("论坛"):
+                        assert brief["evidenceMode"] == "selected_images" and len(content) == 3
+                        assert brief["selectedPictures"] == [
+                            {"id": "photo-1", "label": "照片 1"},
+                            {"id": "cover-3", "label": "手帐首页 3"},
+                        ]
+                        assert "private" not in str(brief) and "hidden" not in str(brief)
+                        for index, channel in [(1, 1), (2, 2)]:
+                            encoded = content[index]["image_url"]["url"].split(",")[1]
+                            pixel = Image.open(BytesIO(base64.b64decode(encoded))).getpixel((5, 5))
+                            assert pixel[channel] > 100 and pixel[channel] == max(pixel)
+                        answer["body"] = "照片是绿色，手帐首页是蓝色。"
+                    else:
+                        answer["captions"] = [{"id": "photo-1", "text": "测试图"}]
                 if brief["prompt"] == "WRONG_PHOTO":
                     answer["captions"] = [{"id": "unrequested", "text": "错误引用"}]
                 answer = json.dumps(answer)
@@ -152,6 +165,8 @@ def exercise(client):
                     break
                 time.sleep(0.02)
             assert server.started
+            cover = BytesIO()
+            Image.new("RGB", (96, 64), "blue").save(cover, format="JPEG")
             jpeg = BytesIO()
             Image.new("RGB", (96, 64), "green").save(jpeg, format="JPEG")
             subprocess.run(
@@ -162,12 +177,14 @@ def exercise(client):
                 env={
                     **os.environ,
                     "BIRD_LOCAL_PORT": str(sock.getsockname()[1]),
+                    "BIRD_COVER_JPEG": base64.b64encode(cover.getvalue()).decode(),
                     "BIRD_SYNTHETIC_JPEG": base64.b64encode(jpeg.getvalue()).decode(),
                 },
             )
             assert calls == [
                 "login",
                 "qwen-plus",
+                "qwen3-vl-plus",
                 "qwen3-vl-plus",
                 "qwen3-asr-flash",
                 "qwen-plus",

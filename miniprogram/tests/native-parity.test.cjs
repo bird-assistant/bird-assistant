@@ -187,7 +187,7 @@ test('pixel drafts accept integers, rotations retain precision, and reset is und
   const input=(key,value)=>({currentTarget:{dataset:{key}},detail:{value}});
   assert.equal(p.numberInput(input('w','104')),'104');assert.equal(p.data.selected.w,104);assert.equal(p.numberInput(input('w','104.93')),'104');p.numberCommit(input('w','104'));assert.equal(p.data.pixels.w,104);p.lockRatio({currentTarget:{dataset:{id:'free'}}});
   p.numberInput(input('w','9999'));p.numberCommit(input('w','9999'));assert.equal(p.data.selected.w,p.data.maxWidth);
-  for(const type of ['photo','text','leaf']){const e=p.data.doc.elements.find(e=>e.type===type);p.select(tap(e.id));p.numberInput(input('rotation','-22.35'));p.numberCommit(input('rotation','-22.35'));assert.equal(p.data.selected.rotation,-22.35);p.resetRotation();assert.equal(p.data.selected.rotation,0);p.undo();assert.equal(p.data.selected.rotation,-22.35);}
+  for(const type of ['photo','text','feather']){const e=p.data.doc.elements.find(e=>e.type===type);p.select(tap(e.id));p.numberInput(input('rotation','-22.35'));p.numberCommit(input('rotation','-22.35'));assert.equal(p.data.selected.rotation,-22.35);p.resetRotation();assert.equal(p.data.selected.rotation,0);p.undo();assert.equal(p.data.selected.rotation,-22.35);}
 });
 test('dragging and resizing keep editable geometry within two decimals and controls scrolling never reallocates the stage',()=>{
   const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');p.select(tap(photo.id));const panes=[p.data.stageHeight,p.data.controlsHeight];

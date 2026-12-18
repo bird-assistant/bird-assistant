@@ -42,6 +42,7 @@ async function run(){
  assert.match((await send('一只鸟')).body,/待定/);
  const picture=await send('一张图',[{path:'wxfile://synthetic',id:'photo-1',label:'测试图'}]);
  assert.equal(picture.captions[0].id,'photo-1');
+ assert.deepEqual(picture.design,{style:'nature',variant:1,prints:[{id:'photo-1',size:88,rotation:-2,anchor:'end'}],lead:'photo-1',layout:'side',tilt:2,ink:'#19473e',paper:'mist',font:'serif'});
  const compose=host('pages/community');
  compose.draftChanged=()=>{};
  compose.setData({view:'compose',draftId:'local-draft',writingOpen:true,attachments:[
@@ -64,7 +65,7 @@ async function run(){
  const logs=[];
  const runner=require('node:vm').runInNewContext(probe,{wx,console:{log:(...a)=>logs.push(a)},setTimeout,clearTimeout});
  const result=await runner('full');
- assert.equal(result.writing,'ready');assert.equal(result.writingPolicy,3);assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
+ assert.equal(result.writing,'ready');assert.equal(result.writingPolicy,4);assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
  assert.equal('noteCheck' in result,false);
  assert.ok(!sent.includes('/api/v1/journal/note-answers'));
  assert.equal(result.editCheck,'scoped',JSON.stringify(result));

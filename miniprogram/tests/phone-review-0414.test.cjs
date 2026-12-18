@@ -265,7 +265,7 @@ test('public forum links target that record, while private observations never yi
 test('writing briefs expose source shape and layout constraints, use a fit-derived budget and preserve the user request verbatim',()=>{
  const writing=require('../.test-build/journal/services/journal-writing.js');
  for(const ratio of ['3:4','1:1','4:3']){const d=model.makeJournal(assets(2),'Saved name',ratio),before=JSON.stringify(d);const o={destination:'new',selectedId:'',placement:1,includeTitle:false,includeCaptions:false,purpose:'照片手帐',prompt:'Use plain English, one concise paragraph.',photoIds:d.elements.filter(e=>e.type==='photo').map(e=>e.id)};
- const {input,context}=writing.journalWritingBrief(d,o),request=JSON.parse(input.prompt);assert.equal(request.instructions,o.prompt);assert.equal(request.layoutPlan.ratio,ratio);assert.equal(request.layoutPlan.keepSavedName,true);assert.ok(input.maxChars>=20&&input.maxChars<=120);assert.ok(input.prompt.length<=2000);
+ const {input,context}=writing.journalWritingBrief(d,o),request=JSON.parse(input.prompt);assert.equal(request.instructions,o.prompt);assert.equal(request.layoutPlan.ratio,ratio);assert.equal(request.layoutPlan.keepSavedName,true);assert.ok(input.maxChars>=20&&input.maxChars<=240);assert.ok(input.prompt.length<=2000);
  writing.applyJournalWriting(d,context,{version:1,requestId:input.requestId,title:'',body:'字'.repeat(input.maxChars),design:{style:'nature',variant:1}});assert.equal(JSON.stringify(d),before);}
 });
 

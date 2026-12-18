@@ -1,7 +1,7 @@
 import {JournalPlayback,validJournalPlayback} from './journal-playback';
 import {JournalClip,validJournalClip,mediaElement} from './journal-media-model';
 import {JournalStroke,validJournalInk} from './journal-ink';
-import {textStyle,validTextStyle,JournalTextStyle} from './journal-text';
+import {applyTextStyle,textStyle,validTextStyle,JournalTextStyle} from './journal-text';
 import {mergeJournalRecoveries} from './journal-recovery';
 import {readProtectedData} from './protected-local-data';
 import { clamp } from './map-model';
@@ -246,6 +246,7 @@ function finishPhotoLayout(d:JournalDocument){
   return fit(d);
 }
 export function compositionName(d:JournalDocument) {
+  if(managedPage(d))return (d.elements.filter(p=>p.type==='photo').length===1?['整页主图','侧栏札记','留白画幅']:['主次叙事','反向叙事','均衡对照'])[d.variant-1];
   if(d.elements.some(e=>e.flowPosition==='left-of-photos'||e.flowPosition==='right-of-photos'))return '图文并排 · '+(d.elements.some(e=>e.flowPosition==='left-of-photos')?'左文右图':'左图右文');
   const n=d.elements.filter(e=>e.type==='photo').length,index=((d.variant-1)%3+3)%3;
   return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','双图对照','交错图文']:['照片组页','镜像组页','照片组页'])[index];
@@ -297,7 +298,12 @@ export function changeJournalRatio(d:JournalDocument,ratio:string) {
   const height=ratio==='1:1'?900:ratio==='4:3'?675:1200,sy=height/d.height;
   for(const e of d.elements)if(e.type!=='photo'&&!e.photoId){e.y*=sy;if(e.type!=='text')e.h*=sy;}
   if(d.strokes)for(const stroke of d.strokes)for(const point of stroke.points)point[1]=Math.round(point[1]*sy*10)/10;
-  d.height=height;d.ratio=ratio;reflowJournalPhotos(d);return true;
+  d.height=height;d.ratio=ratio;
+  if(managedPage(d)){
+    const draft=copy(d),head=d.elements.find(e=>e.id===d.headingId)!;
+    if(composePage(draft,{font:head.titleStyle?.font,ink:head.color})){Object.assign(d,draft);return true;}
+  }
+  reflowJournalPhotos(d);return true;
 }
 export function journalContent(document:JournalDocument):JournalDocument {const value=syncJournalPages(copy(document));delete value.editHistory;return value;}
 /** Original media references include the backdrop, also in Undo/Redo snapshots. */
@@ -344,3 +350,163 @@ export function readJournals():JournalDocument[] {
 
 /** Durability timestamps and library cover projections are not user edits. */
 export function journalFingerprint(d:JournalDocument){const value=journalContent(d) as JournalDocument&{cover?:string};value.updatedAt='';delete value.cover;for(const page of [value,...(value.pages||[])])for(const e of page.elements)delete e.photoDimensionsKnown;if(value.version===2){const {elements,strokes,background,backgroundImage,style,variant,paper,headingId,activePageId,...book}=value;return JSON.stringify(book);}return JSON.stringify(value);}
+
+// Adaptive starting pages. Legacy documents keep their original layout rules.
+
+type Box={x:number;y:number;w:number;h:number};
+type Plan={prints?:import('./journal-ai').PrintDirection[];lead?:string;layout?:string;tilt?:number;font?:string;ink?:string;paper?:string};
+const labels=['FIELD NOTES','JOURNAL','PLATE'];
+export const inks=['#19473e','#753926','#1e3652'];
+const stocks:Record<string,string>={ivory:'#fcf5e7',mist:'#e9f2ee',white:'#fffefd'};
+export function managedPage(d:JournalDocument){
+  const k=d.elements[0];
+  return k?.type==='text'&&k.id===d.headingId+'-folio'&&
+    !d.elements.some(e=>e.flowPosition||e.media||e.type==='text'&&!e.photoId&&e!==k&&e.id!==d.headingId);
+}
+// Divide each strip by source aspect, then fit the *rotated* print and its
+// measured caption inside the cell. Keep source order, crop and photo ids.
+function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:number,margin:number){
+  const cap=d.elements.find(e=>e.photoId===p.id),a=p.iw/p.ih||1;
+  const t=Math.abs(angle)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const lane=b.w-2*margin;
+  if(lane<52||b.h<60)return false;
+  const ch=cap?.text?Math.ceil(fullTextHeight({...cap,w:lane-1},d))+14:0;
+  const height=Math.min(lane/(a*c+s),(b.h-ch-2*margin)/(c+a*s)),width=a*height;
+  if(!Number.isFinite(width+height)||Math.min(width,height)<51)return false;
+  const rh=height*c+width*s,top=b.y+margin+(b.h-2*margin-rh-ch)*align;
+  Object.assign(p,{w:width,h:height,x:b.x+(b.w-width)/2,y:top+(rh-height)/2,rotation:angle});
+  if(cap){
+    const narrow=fullTextHeight({...cap,w:width-.1},d)>ch-13;
+    Object.assign(cap,{x:narrow?b.x+margin:p.x,y:top+rh+12,w:narrow?lane:width,rotation:0});
+  }
+  return true;
+}
+export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
+  const photos=d.elements.filter(p=>p.type==='photo'),n=photos.length;
+  const head=d.elements.find(e=>e.id===d.headingId),k=d.elements[0];
+  if(!head||!k||!n||!fresh&&!managedPage(d))return false;
+  const wild=d.style==='nature',story=d.style==='magazine',index=wild?0:story?1:2;
+  const color=inks.includes(plan.ink||'')?plan.ink!:inks[index],font=plan.font||['brush','serif','sans'][index];
+  const dense=n>=3&&d.height<800;
+  const pad=dense?29:d.height<800?38:52,gap=dense?14:wild?22:story?16:28,W=d.width-2*pad,H=d.height-2*pad;
+  if(fresh){
+    head.text='';k.id=head.id+'-folio';
+    d.elements=d.elements.filter(e=>!['leaf','tape'].includes(e.type));
+  }
+  const art=d.elements.find(e=>e.id===k.id+'-art');
+  if(art)d.elements.splice(d.elements.indexOf(art),1);
+  const icon=wild?'feather':story?'stamp':'',size=wild?84:92;
+  if(icon){
+    const obj=journalDecorations.find(o=>o.id===icon)!,r=obj.width/obj.height;
+    d.elements.push(element(icon,{id:k.id+'-art',x:d.width-pad-size-(wild?42:0),y:pad,w:size,h:size/r,rotation:wild?14:-8,ornamentOriginalRatio:r,ornamentRatioLocked:true}));
+  }
+  if(plan.paper&&Object.prototype.hasOwnProperty.call(stocks,plan.paper)){delete d.backgroundImage;d.paper='plain';d.background=stocks[plan.paper];}
+  else if(!d.backgroundImage){d.background=wild?stocks.mist:story?stocks.ivory:stocks.white;d.paper=story?'fiber':'plain';}
+  const align=index===2?'center':'left';
+  const folio=labels[index]+'   ·   '+String(n).padStart(2,'0')+'   /   羽迹';
+  Object.assign(k,{x:pad,y:pad,w:W-(wild?145:icon?115:0),text:fresh||labels.some(v=>k.text.startsWith(v+'  '))?folio:k.text});
+  applyTextStyle(k,{font:'sans',fontSize:18,color,textAlign:align},'both');
+  Object.assign(head,{x:pad,y:pad+34,w:k.w,maxLines:0});
+  applyTextStyle(head,{font,color,fontSize:wild?55:story?53:40,textAlign:align},'title');
+  applyTextStyle(head,{font:story?'serif':'sans',color,fontSize:23,textAlign:align},'body');
+  for(const e of d.elements.filter(e=>e.photoId)){
+    applyTextStyle(e,{font:wild?'hand':story?'serif':'sans',fontSize:dense?17:wild?22:19,color,textAlign:align},'both');
+    e.maxLines=0;
+  }
+  const largest=Math.max(...photos.map(p=>p.iw*p.ih),1);
+  const weight=(p:JournalElement)=>Math.max(.68,Math.pow(p.iw*p.ih/largest,.22));
+  const primary=photos.find(p=>p.id===(plan.lead||plan.prints?.[0]?.id))||(d.variant===2?photos[n-1]:photos.reduce((a,b)=>weight(b)>weight(a)?b:a));
+  const requested=(plan.prints||[]).map(row=>photos.find(p=>p.id===row.id)).filter((p):p is JournalElement=>!!p);
+  const order=requested.length?Array.from(new Set([primary,...requested,...photos])):d.variant===2&&!plan.lead?photos.slice().reverse():[primary,...photos.filter(p=>p!==primary)];
+  const tilt=plan.tilt??(wild&&d.variant!==3?3:0);
+  const draw=(p:JournalElement,b:Box,i:number)=>{
+    const border=wild?(dense?4:9):0;
+    Object.assign(p,{borderWidth:border,borderColor:'#fffefa',cornerRadius:wild?2:0,photoShadow:wild?'soft':'none'});
+    const print=plan.prints?.find(row=>row.id===p.id);
+    if(print){
+      const scale=print.size/100,at=print.anchor==='start'?0:print.anchor==='end'?1:.5;
+      const cell={x:b.x+b.w*(1-scale)*at,y:b.y+b.h*(1-scale)*at,w:b.w*scale,h:b.h*scale};
+      if(plate(d,p,cell,print.rotation,at,border+2))return true;
+    }
+    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .88 : .12):.5,border+2);
+  };
+  const paired=story&&d.height<=950&&n===2&&d.variant===1&&!plan.layout&&(!head.text||head.text.length<70);
+  const right=plan.layout==='side'||(!plan.layout&&n===1&&d.variant!==3&&(d.variant===2||story&&d.height<1000));
+  let box:Box={x:pad,y:pad,w:W,h:H};
+  if(right&&(n<=2||n<=4&&H>=750)){
+    const rail=Math.round(W*.37);
+    head.w=rail;k.w=rail;if(k.text===folio)k.text=labels[index]+'  /  '+String(n).padStart(2,'0');
+    if(fullTextHeight(head,d)+155<H){
+      const mark=d.elements.find(e=>e.id===k.id+'-art');
+      if(mark){mark.x=pad;mark.y=d.height-pad-mark.h;}
+      box={x:pad+rail+gap,y:pad,w:W-rail-gap,h:H};
+    }else head.w=k.w=W-(wild?145:icon?115:0);
+  }
+  if(paired&&!plan.lead&&!requested.length){
+    const a=photos[0].iw/photos[0].ih>=photos[1].iw/photos[1].ih?photos[0]:photos[1];
+    const b=a===photos[0]?photos[1]:photos[0];
+    const rail=W*.53;
+    head.w=k.w=rail;
+    const top=head.y+fullTextHeight(head,d)+26;
+    const mark=d.elements.find(e=>e.id===k.id+'-art')!;
+    mark.x=pad;mark.y=d.height-pad-mark.h;
+    if(top+150<mark.y&&draw(a,{x:pad,y:top,w:rail,h:mark.y-top-18},0)&&
+       draw(b,{x:pad+rail+gap,y:pad,w:W-rail-gap,h:H},1)){
+      fit(d);return true;
+    }
+    mark.x=d.width-pad-size;mark.y=pad;
+    head.w=k.w=W-115;
+  }
+  if(box.x===pad){
+    for(let sz=22;sz>=17&&fullTextHeight(head,d)>H*.36;sz--){
+      applyTextStyle(head,{fontSize:sz},'body');applyTextStyle(head,{fontSize:sz*2},'title');
+    }
+    const h=Math.max(icon?100:0,34+fullTextHeight(head,d))+gap;
+    box.y+=h;box.h-=h;
+  }
+  const {x,y,w,h}=box;
+  let ok=true;
+  if(n===1){
+    const inset=d.variant===3 ? .18 : 0;
+    ok=draw(primary,{x:x+w*inset,y,w:w*(1-2*inset),h},0);
+  }
+  else if(n===2){
+    const a=order[0],b=order[1],A=a.iw/a.ih,B=b.iw/b.ih;
+    const stack=plan.layout==='stack'||(plan.layout!=='columns'&&(right&&box.x!==pad||
+      (d.variant===3?w<h:w/h<Math.sqrt(A*B)*(story?1.42:wild?1.13:.82))));
+    const base=story&&stack&&d.height>950 ? .56 : d.variant===3 ? .5 : (stack?B:A)/(A+B)*.64+(story ? .28 : .23);
+    const share=Math.min(.68,Math.max(.36,base+(weight(a)-weight(b))*.18));
+    const space=(stack?h:w)-gap,split=space*share;
+    const step=wild ? .24 : 0;
+    const first=stack?{x,y,w:w*(1-step),h:split}:{x,y,w:split,h:h*(1-step)};
+    const last=stack?{x:x+w*step,y:y+split+gap,w:w*(1-step),h:space-split}:{x:x+split+gap,y:y+h*step,w:space-split,h:h*(1-step)};
+    if(wild&&stack&&box.x===pad){
+      first.w=w*.86;
+      last.w=w*.62;last.x=x+w*.38;
+    }
+    if(story&&stack&&box.x===pad){
+      last.x+=w*.30;last.w=w*.70;
+      const stamp=d.elements.find(e=>e.id===k.id+'-art')!;
+      stamp.x=pad+12;stamp.y=d.height-pad-stamp.h-6;
+    }
+    ok=draw(a,first,0)&&draw(b,last,1);
+  }else{
+    if(h<100)return false;
+    const cols=plan.layout==='columns'&&n===3?3:Math.min(n,Math.max(2,Math.round(Math.sqrt(n*w/h)))),rows=Math.ceil(n/cols);
+    const cellH=(h-gap*(rows-1))/rows;
+    let start=0;
+    for(let row=0;row<rows;row++){
+      const count=Math.ceil((n-start)/(rows-row)),strip=order.slice(start,start+count);
+      const weights=strip.map((p,i)=>dense?1:Math.max(.65,Math.min(1.6,p.iw/p.ih))*weight(p)*(i===0&&row===0?1.18:1));
+      let left=x;
+      for(let i=0;i<strip.length;i++){const p=strip[i];
+        const width=(w-gap*(count-1))*weights[i]/weights.reduce((a,b)=>a+b);
+        ok=draw(p,{x:left,y:y+row*(cellH+gap),w:width,h:cellH},start+i)&&ok;
+        left+=width+gap;
+      }
+      start+=count;
+    }
+  }
+  if(!ok)return false;
+  fit(d);return true;
+}

@@ -4,32 +4,70 @@ type Runtime={parts?:JournalStroke[];last?:InkPoint;limited?:boolean;canvas?:Wec
 const sessions=new WeakMap<object,Runtime>();
 const runtime=(host:object)=>{let value=sessions.get(host);if(!value){value={baseDirty:true,baseErase:'',drawing:false,stroke:null,erased:new Set(),owner:'',signature:'',pending:false,alive:true,frame:null};sessions.set(host,value);}return value;};
 Component({
- data:{paperInk:'',paperOwner:''},
+ data:{rasterizing:false,paperInk:'',paperOwner:''},
  properties:{strokes:{type:Array,value:[]},width:Number,height:Number,scale:{type:Number,value:1},active:Boolean,owner:String,tool:{type:String,value:'pen'},color:{type:String,value:'#285b49'},size:{type:Number,value:4},softness:{type:Number,value:.65}},
  observers:{'strokes,width,height,scale,active,owner,tool,color,size,softness':function(){const state=runtime(this),signature=[this.data.owner,this.data.width,this.data.height,this.data.scale,this.data.active,this.data.tool,this.data.color,this.data.size,this.data.softness].join('/');if(state.signature&&state.signature!==signature){state.parts=undefined;state.last=undefined;state.limited=false;state.baseDirty=true;state.drawing=false;state.stroke=null;state.erased.clear();}state.signature=signature;state.baseDirty=true;
- if(this.data.paperInk&&(this.data.active||this.data.paperOwner!==this.data.owner||!this.data.strokes.length))this.setData({paperInk:'',paperOwner:''});
+ if(!this.data.active&&state.canvas){state.canvas.width=1;state.canvas=undefined;state.box=undefined;}
+ if(this.data.active||!this.data.strokes.length||this.data.paperOwner!==this.data.owner){
+   if(this.data.paperInk||this.data.rasterizing)this.setData({paperInk:'',paperOwner:'',rasterizing:false});
+ }
  this.queueDraw();}},
- lifetimes:{ready(){runtime(this).alive=true;this.queueDraw();},detached(){const state=runtime(this);state.alive=false;if(state.frame)clearTimeout(state.frame);if(state.base){state.base.width=1;state.base.height=1;}sessions.delete(this);}},
+ lifetimes:{ready(){runtime(this).alive=true;this.queueDraw();},detached(){const state=runtime(this);state.alive=false;if(state.canvas)state.canvas.width=1;if(state.frame)clearTimeout(state.frame);if(state.base){state.base.width=1;state.base.height=1;}sessions.delete(this);}},
  methods:{
   hold(){},
   // A native canvas can escape the scroll-view clip on mobile. In browse mode
   // let an ordinary image travel with the paper. Source strokes remain editable.
-  snapshotFailed(){if(!this.data.active)this.setData({paperInk:'',paperOwner:''});},
-  paperSnapshot(){
-    const canvas=runtime(this).canvas;
-    if(this.data.active||!this.data.strokes?.length||!canvas||!canvas.toDataURL)return;
-    try{
-      const value=canvas.toDataURL('image/png',1);
-      if(value.startsWith('data:image/png;base64,')&&value.length<780000){
-        if(value!==this.data.paperInk)this.setData({paperInk:value,paperOwner:this.data.owner});
-        return;
-      }
-    }catch{/* Leave the painted surface visible if this renderer cannot read back. */}
-    this.snapshotFailed();
+  snapshotFailed(){
+    if(!this.data.active)this.setData({paperInk:'',paperOwner:'',rasterizing:false});
   },
-  queueDraw(){const state=runtime(this);if(state.pending)return;state.pending=true;wx.nextTick(()=>{state.pending=false;if(!state.alive)return;wx.createSelectorQuery().in(this).select('#ink').fields({node:true,size:true,rect:true}).exec(values=>{const value=values[0];if(!state.alive||!value?.node)return;state.canvas=value.node;state.box={left:value.left,top:value.top,width:value.width,height:value.height};this.paint();this.paperSnapshot();});});},
+  paperSnapshot(){
+    const state=runtime(this),canvas=state.canvas;
+    if(!canvas||this.data.active)return false;
+    try{
+      let value=canvas.toDataURL('image/png',1);
+      if(value.length>=780000){
+        this.paint(480);
+        value=canvas.toDataURL('image/png',1);
+      }
+      if(value.startsWith('data:image/png;base64,')&&value.length<780000){
+        canvas.width=1;state.canvas=undefined;
+        if(this.data.rasterizing||value!==this.data.paperInk||this.data.paperOwner!==this.data.owner)
+          this.setData({paperInk:value,paperOwner:this.data.owner,rasterizing:false});
+        return true;
+      }
+    }catch{}
+    return false;
+  },
+  queueDraw(){
+    const state=runtime(this);if(state.pending)return;state.pending=true;
+    wx.nextTick(()=>{
+      state.pending=false;if(!state.alive)return;
+      const key=state.signature;
+      if(!this.data.active){
+        if(!this.data.strokes.length)return;
+        try{
+          state.canvas=wx.createOffscreenCanvas({type:'2d',width:1,height:1}) as unknown as WechatMiniprogram.Canvas;
+          this.paint();if(this.paperSnapshot())return;
+        }catch{}
+        state.canvas=undefined;
+        this.setData({rasterizing:true});
+      }
+      wx.nextTick(()=>{
+        if(!state.alive||key!==state.signature)return;
+        wx.createSelectorQuery().in(this).select('#ink').fields({node:true,size:true,rect:true}).exec(values=>{
+          const v=values[0];if(!state.alive||key!==state.signature)return;
+          if(!v?.node){this.snapshotFailed();return;}
+          state.canvas=v.node;state.box={left:v.left,top:v.top,width:v.width,height:v.height};
+          this.paint();
+          if(!this.data.active&&!this.paperSnapshot()){
+            v.node.width=1;state.canvas=undefined;this.snapshotFailed();
+          }
+        });
+      });
+    });
+  },
   schedulePaint(){const state=runtime(this);if(state.frame)return;state.frame=setTimeout(()=>{state.frame=null;if(state.alive)this.paint();},32);},
-  paint(){const state=runtime(this),canvas=state.canvas;if(!canvas||!this.data.width||!this.data.height)return;const factor=Math.min(2,1024/Math.max(1,this.data.width*this.data.scale))*this.data.scale,width=Math.max(1,Math.round(this.data.width*factor)),height=Math.max(1,Math.round(this.data.height*factor));
+  paint(limit=1024){const state=runtime(this),canvas=state.canvas;if(!canvas||!this.data.width||!this.data.height)return;const factor=Math.min(2,limit/Math.max(1,this.data.width*this.data.scale))*this.data.scale,width=Math.max(1,Math.round(this.data.width*factor)),height=Math.max(1,Math.round(this.data.height*factor));
    if(canvas.width!==width){canvas.width=width;state.baseDirty=true;}if(canvas.height!==height){canvas.height=height;state.baseDirty=true;}const erased=[...state.erased].sort().join('|');if(erased!==state.baseErase){state.baseErase=erased;state.baseDirty=true;}
    if(!state.base&&typeof wx.createOffscreenCanvas==='function')try{state.base=wx.createOffscreenCanvas({type:'2d',width,height}) as unknown as WechatMiniprogram.Canvas;}catch{}
    const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);

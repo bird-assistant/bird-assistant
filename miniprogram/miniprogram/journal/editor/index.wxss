@@ -136,3 +136,10 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .loop-tools .loop-active,.loop-tools .loop-submit{background:#285b49;color:#fff;border-color:#285b49}
 .ui-dark .loop-tools .loop-active,.ui-dark .loop-tools .loop-submit{background:#b4dfc1;color:#18372e;border-color:#b4dfc1}
 .loop-tools .loop-press{opacity:.68}
+
+.studio-actions{display:flex;gap:10px}.studio-actions>button,.studio-ratios>button{flex:1;min-width:0;padding:0 3px;margin:0;font-size:14px;min-height:44px;line-height:1.4;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.setup-aside .studio-ratios>button.active{background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff)}
+.ai-result .setup-paper{margin:12px auto}
+.setup-stage.flow-main{padding:18px}.creation-photos.ai-photos{grid-template-columns:repeat(4,minmax(0,1fr))}.creation-photos .ai-photo>image{height:64px;width:100%}.creation-photos .ai-photo>text{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ai-result>.label{margin:16px 0 8px}
+.ai-sheet.sheet-frame.creation-sheet{max-height:86vh!important}.creation-sheet.studio-side-sheet.sheet-frame{max-height:100vh!important}.creation-sheet .ai-result{padding-top:4px}
+.creation-sheet .writing-request-input{min-height:66px;height:76px}.creation-sheet .ai-photos{margin-bottom:4px}.creation-sheet .ai-button.wide{background:var(--ui-accent);color:var(--ui-accent-ink)}.creation-sheet .ai-photo>text{font-size:10px}

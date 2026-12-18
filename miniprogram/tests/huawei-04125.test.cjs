@@ -18,8 +18,8 @@ test('A • wide photographs stack on tall paper and retain independent captions
 });
 test('A • a style or ratio change resolves the matching thumbnail, with no preset on plain paper',()=>{
   setup();const e=host('journal/editor');
-  assert.match(e.starterPaper().thumb,/wetland-mist-portrait/);
-  e.setData({ratio:'4:3',style:'magazine'});assert.match(e.starterPaper().thumb,/fern-specimen-landscape/);
+  assert.match(e.starterPaper().thumb,/coastal-tide-portrait/);
+  e.setData({ratio:'4:3',style:'magazine'});assert.equal(e.starterPaper(),undefined);e._catalog=pair(1080,1440);assert.equal(e.starterDocument().paper,'fiber');
   e.data.style='minimal';assert.equal(e.starterPaper(),undefined);
 });
 test('B1 & C • live tracking hides predicted ghosts, uses visual order and retains source identity',()=>{
@@ -76,7 +76,7 @@ test('A • a late paper load cannot replace a changed setup and retry receives 
   p.setData({view:'setup',setupPreview:{id:'one'}});p._active=true;p.selectedAssets=()=>pair(1080,1440);p.openDocument=d=>{opened=d};
   t.mock.method(presets,'prepareJournalPreset',(id,ratio)=>new Promise(r=>{finish=r;received={id,ratio}}));
   const first=p.generate();p.data.setupPreview.id='two';finish({src:'/old'});await first;assert.equal(opened,undefined);
-  p.data.ratio='1:1';const second=p.generate();assert.deepEqual(received,{id:'wetland-mist',ratio:'1:1'});
+  p.data.ratio='1:1';const second=p.generate();assert.deepEqual(received,{id:'coastal-tide',ratio:'1:1'});
   finish({src:'/new'});await second;assert.equal(opened.backgroundImage.src,'/new');assert.equal(p.data.startingPaper,false);
 });
 test('B2 • original-only native camera import is opt-in and cancelled selections keep earlier media',async()=>{

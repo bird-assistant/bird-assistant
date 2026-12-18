@@ -107,6 +107,15 @@ def exercise(client):
                             assert pixel[channel] > 100 and pixel[channel] == max(pixel)
                         answer["body"] = "照片是绿色，手帐首页是蓝色。"
                     else:
+                        answer["design"].update(
+                            prints=[{"id": "photo-1", "size": 88, "rotation": -2, "anchor": "end"}],
+                            lead="photo-1",
+                            layout="side",
+                            tilt=2,
+                            ink="#19473e",
+                            paper="mist",
+                            font="serif",
+                        )
                         answer["captions"] = [{"id": "photo-1", "text": "测试图"}]
                 if brief["prompt"] == "WRONG_PHOTO":
                     answer["captions"] = [{"id": "unrequested", "text": "错误引用"}]

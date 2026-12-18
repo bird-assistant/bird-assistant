@@ -42,6 +42,75 @@ def resolve(value):
     return bird_finder.resolve_answer(value, CANDIDATES, ORIGIN, 30, {"duck"}, RETRIEVED)
 
 
+def test_single_provider_claim_keeps_the_same_validation_as_an_array():
+    def single_claim(index):
+        def unwrap(item):
+            item["evidence"] = {**item["evidence"][0], "sourceIndices": [index]}
+
+        return claim_envelope(unwrap)
+
+    assert resolve(single_claim(1)) == resolve(claim_envelope())
+    for invalid in (0, 2, True, "1"):
+        with pytest.raises(ServiceError) as failure:
+            resolve(single_claim(invalid))
+        assert failure.value.code == "FINDER_OUTPUT"
+
+
+def test_search_leads_with_the_requested_area_season_and_birds():
+    context = {
+        "targets": [{"name": "鸳鸯"}, {"name": "绿头鸭"}],
+        "candidatePlaces": CANDIDATES,
+        "origin": ORIGIN,
+        "seasonMonth": 12,
+    }
+    query, details = bird_finder.search_prompt(context).split("\n", 1)
+    assert all(text in query for text in ("北京颐和园", "12月", "鸳鸯", "绿头鸭"))
+    assert json.loads(details) == context
+    query = bird_finder.search_prompt({**context, "candidatePlaces": []}).split("\n")[0]
+    assert "40" in query and "116.3" in query
+
+
+def test_bad_place_does_not_hide_valid_places_or_leak_into_summary():
+    value = claim_envelope()
+    message = value["output"]["choices"][0]["message"]
+    answer = json.loads(message["content"])
+    answer["summary"] = "未核验的地点"
+    valid = answer["items"][0]
+    answer["items"].extend(
+        [
+            {**valid, "sourceIndices": [2]},
+            {**valid, "candidateId": "wrong-park"},
+            {**valid, "speciesIds": ["foreign"]},
+            {**valid, "sourceIndices": [0]},
+        ]
+    )
+    message["content"] = json.dumps(answer)
+    result = resolve(value)
+    assert result["items"] == resolve(claim_envelope())["items"]
+    assert [s["id"] for s in result["sources"]] == ["S1"]
+    assert answer["summary"] not in result["summary"]
+
+
+def test_all_claim_links_are_verified_before_limiting_mobile_display():
+    def many_sources(item):
+        item["sourceIndices"] = [1, 2, 3, 4, 5]
+        item["evidence"][0]["sourceIndices"] = item["sourceIndices"]
+
+    value = claim_envelope(many_sources)
+    value["output"]["search_info"]["search_results"].extend(
+        {"index": i, "url": f"https://example.org/{i}", "title": f"来源{i}"} for i in range(2, 6)
+    )
+    item = resolve(value)["items"][0]
+    assert item["sourceIds"] == ["S1", "S2", "S3", "S4", "S5"]
+    assert item["evidence"][0]["sourceIds"] == ["S1", "S2", "S3"]
+    message = value["output"]["choices"][0]["message"]
+    answer = json.loads(message["content"])
+    answer["items"][0]["evidence"][0]["sourceIndices"][-1] = 6
+    message["content"] = json.dumps(answer)
+    with pytest.raises(ServiceError):
+        resolve(value)
+
+
 def test_claims_cite_only_retrieved_parent_sources_and_keep_time_meanings_separate():
     value = claim_envelope()
     source = value["output"]["search_info"]["search_results"][0]

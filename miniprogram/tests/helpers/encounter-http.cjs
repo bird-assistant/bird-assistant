@@ -10,7 +10,44 @@ const runtime=build('services/vision-network');runtime.connectBusiness=async()=>
 e.fs.readFile=o=>queueMicrotask(()=>{try{o.success({data:e.fs.readFileSync(o.filePath)});}catch(err){o.fail(err);}});
 e.fs.copyFile=o=>queueMicrotask(()=>{e.fs.copyFileSync(o.srcPath,o.destPath);o.success();});
 wx.getImageInfo=async()=>({width:320,height:240,type:'jpeg'});let compressed=0;wx.compressImage=async o=>{const match=e.files.get(o.src).equals(Buffer.from(cfg.media['one.jpg'],'base64'))?'one':'two',path='/user/native-copy-'+(++compressed)+'.jpg';e.files.set(path,Buffer.from(cfg.media[match+'-upload.jpg'],'base64'));return {tempFilePath:path};};
-wx.uploadFile=o=>{requests++;const abort=new AbortController(),form=new FormData();for(const [k,v]of Object.entries(o.formData))form.append(k,v);form.append(o.name,new Blob([e.files.get(o.filePath)]),o.filePath.split('/').pop());const run=()=>fetch(o.url,{method:'POST',headers:o.header,body:form,signal:abort.signal}).then(async r=>{let body=await r.text();if(corruptProof){const d=JSON.parse(body);d.evidence[corruptProof]=corruptProof==='client_reference'?'replayed-request':'0'.repeat(64);body=JSON.stringify(d);}o.success({statusCode:r.status,data:body});},o.fail);if(holdAudio){holdAudio=false;releaseAudio=run;}else void run();return {abort(){abort.abort();}};};
+wx.uploadFile = options => {
+  requests++;
+  const abort = new AbortController();
+  const form = new FormData();
+  for (const [key, value] of Object.entries(options.formData)) form.append(key, value);
+  form.append(options.name, new Blob([e.files.get(options.filePath)]), options.filePath.split('/').pop());
+  const run = async () => {
+    // A queued upload may have been cancelled before dispatch. Starting a multipart
+    // fetch with an already aborted signal can enqueue bytes into a closed Node stream.
+    if (abort.signal.aborted) {
+      options.fail(abort.signal.reason);
+      return;
+    }
+    let response, body;
+    try {
+      response = await fetch(options.url, {
+        method: 'POST', headers: options.header, body: form, signal: abort.signal,
+      });
+      body = await response.text();
+    } catch (error) {
+      options.fail(error);
+      return;
+    }
+    if (corruptProof) {
+      const data = JSON.parse(body);
+      data.evidence[corruptProof] = corruptProof === 'client_reference' ? 'replayed-request' : '0'.repeat(64);
+      body = JSON.stringify(data);
+    }
+    options.success({ statusCode: response.status, data: body });
+  };
+  if (holdAudio) {
+    holdAudio = false;
+    releaseAudio = run;
+  } else {
+    void run();
+  }
+  return { abort() { abort.abort(); } };
+};
 const originalRequest=wx.request;wx.request=o=>{if(o.method!=='POST')return originalRequest(o);requests++;const abort=new AbortController();fetch(o.url,{method:'POST',headers:o.header,body:o.data,signal:abort.signal}).then(async r=>{if(lostPhoto){lostPhoto=false;o.fail(Error('controlled network failure'));return;}let body=await r.json();if(corruptProof)body.evidence[corruptProof]=corruptProof==='client_reference'?'replayed-request':'0'.repeat(64);o.success({statusCode:r.status,data:JSON.stringify(body)});},o.fail);return {abort(){abort.abort();}};};
 const digest=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 async function main(){

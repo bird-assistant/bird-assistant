@@ -1,3 +1,9 @@
+# 羽迹 · 0.4.129 候选版评审
+
+[三段录屏逐项复现与复测](../docs/recordings-0.4.129/README.md) · [九种起始排版](../docs/recordings-0.4.129/layouts.jpg) · [整页采用与画笔](../docs/recordings-0.4.129/review.jpg) · [首轮华为 12 段、113 项记录](../docs/recordings-0.4.124/README.md)
+
+书架改用临时封面，文件空间不足时尝试在内存生成小图。同步修正画笔偏移、底部采用整页设计、图文布局、重复跳转和日历目录探测。团队小程序 2,406 项、业务端相关 88 项测试通过。真机存储、消息页切换、实际包体和写作策略 5 部署仍待复核。
+
 # 羽迹 · 0.4.124 候选版评审
 
 **[0.4.123 → 0.4.124 · 华为实机走查与修订对照](../docs/recordings-0.4.124/README.md)**　｜　[全部装饰实图](../docs/recordings-0.4.124/artwork.md) · [验证方法与待办](../docs/recordings-0.4.124/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)

@@ -1,3 +1,5 @@
+> [后续 0.4.129 · 三段录屏、文件超限与整页创作复测](../recordings-0.4.129/README.md)
+
 # 羽迹 0.4.128 · 照片手帐、写作与画布复测
 
 [首轮 12 段、113 项对照](../recordings-0.4.124/README.md) · [第二轮](../recordings-0.4.125/README.md) · [华为三段](../recordings-0.4.126/README.md) · [上轮联调与排障](../recordings-0.4.127/README.md)

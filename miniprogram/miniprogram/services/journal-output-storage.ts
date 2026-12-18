@@ -18,14 +18,14 @@ export function discardJournalOutput(path:string){
   try{wx.getFileSystemManager().unlinkSync(path);}catch{}
 }
 /** Fail closed if references cannot be inspected. Both protected snapshots and every stored draft count. */
-export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[]){
+export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[],coversOnly=false){
   let removed=0,bytes=0;
   try{
     if(!wx.env?.USER_DATA_PATH||typeof wx.getStorageInfoSync!=='function')return {removed,bytes};
     const fs=wx.getFileSystemManager();if(typeof fs.readdirSync!=='function'||typeof fs.statSync!=='function')return {removed,bytes};
     const root=wx.env.USER_DATA_PATH,references=disposableFileReferences([readJournals()]),keys=references.keys;
     const candidates:Array<{path:string;size:number;preview:boolean}>=[];
-    for(const directory of ['', '/journal-exports',...(evictPreviews?['/journal-previews']:[])]){
+    for(const directory of coversOnly?['/journal-previews']:['', '/journal-exports',...(evictPreviews?['/journal-previews']:[])]){
       let names:string[];try{names=fs.readdirSync(root+directory);}catch(error){if(missing(error))continue;return {removed,bytes};}
       for(const name of names){
         const path=root+directory+'/'+name;if(!owned(path)||active.has(path)||keep.includes(path)||references.has(path))continue;
@@ -43,4 +43,19 @@ export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[]){
 /** Retry the same write once after a real quota failure; all source references remain protected. */
 export async function withJournalQuotaRecovery<T>(write:()=>Promise<T>,keep:string[]=[]):Promise<T>{
   try{return await write();}catch(error){if(!isJournalQuotaError(error)||!reclaimJournalOutputs(true,keep).removed)throw error;return write();}
+}
+
+// Once per session, retire legacy shelf PNGs only when over budget. No exports or originals.
+let checked=false;
+export function retireLargeCovers(){
+  if(checked)return;
+  try{
+    const fs=wx.getFileSystemManager(),dir=wx.env.USER_DATA_PATH+'/journal-previews/';
+    const paths=fs.readdirSync(dir.slice(0,-1)).filter(n=>/^[\w%.-]+\.png$/.test(n)).map(n=>dir+n);
+    if(paths.length>2000||!paths.length)return;
+    let bytes=0;
+    for(const path of paths)bytes+=(fs.statSync(path) as WechatMiniprogram.Stats).size;
+    checked=true;
+    if(bytes>2*1024*1024)reclaimJournalOutputs(true,[],true);
+  }catch{}
 }

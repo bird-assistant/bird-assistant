@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 4,
+        "writingPolicyVersion": 5,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -503,3 +503,12 @@ def test_design_does_not_cross_the_selection_or_style_boundary(setup, patch):
     result = client.post("/api/v1/journal/suggestions", json=brief(images=[picture()], purpose="照片手帐"))
     assert result.status_code == 502
     assert result.json()["error"]["code"] == "INVALID_OUTPUT"
+
+
+def test_photo_writing_uses_visual_context_without_invented_positions():
+    from bird_business.writing import writing_instruction
+
+    policy = writing_instruction(True)
+    assert "片段四" in policy and "画面位置确定" in policy
+    assert "不要旋转" in policy and "清晰度" in policy
+    assert "片段四" not in writing_instruction(False)

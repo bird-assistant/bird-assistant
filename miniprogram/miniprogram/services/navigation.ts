@@ -15,6 +15,8 @@ function replaceable(page:StackPage|undefined){
   return page?.route==='field/hub/index'&&['record','species','library','external','feed','mine','bookmarks','observations','growth'].includes(String(page.data?.screen||page.options?.screen))&&!page.data?.body;
 }
 
+// A second tap can arrive before WeChat has installed the first page in the stack.
+const transitions=new WeakMap<object,{target:string;at:number}>();
 /** Reuse read-only destinations and bound related-detail chains below WeChat's ten-page limit. */
 export function navigate(options:Destination):void{
   const pages:StackPage[]=typeof getCurrentPages==='function'?getCurrentPages():[],target=identity(options.url),top=pages[pages.length-1];
@@ -25,6 +27,15 @@ export function navigate(options:Destination):void{
   }
   if(pages.length>=9&&replaceable(top)&&!options.events&&!options.success){
     nativeEffect(failure=>wx.redirectTo({url:options.url,fail:failure}),'navigate-redirect',fail);return;
+  }
+  if(top&&target.startsWith('field/social/index?')&&!options.events&&!options.success){
+    const last=transitions.get(top),at=Date.now();
+    if(last?.target===target&&at-last.at<600)return;
+    const ticket={target,at};transitions.set(top,ticket);
+    nativeEffect(failure=>wx.navigateTo({...options,fail:failure}),'navigate-open',e=>{
+      if(transitions.get(top)===ticket)transitions.delete(top);
+      fail(e);
+    });return;
   }
   nativeEffect(failure=>wx.navigateTo({...options,fail:failure}),'navigate-open',fail);
 }

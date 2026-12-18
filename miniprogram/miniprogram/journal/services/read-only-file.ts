@@ -70,6 +70,7 @@ async function frames(path:string,work:Work={},destination?:string,extract?:stri
  running(work);return {...s,mapping,staged,fileChecksum};}catch(error){for(const p of staged)remove(f,p);throw error;}
 }
 function mediaSource(path:string){
+ if(/^\/journal\/assets\/papers\/[a-z-]+-(portrait|landscape|square)\.jpg$/.test(path))return path.slice(1);
  if(path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path))return path;
  if(/^\/(assets|paper-art-[abc]|calendar-art)\/[A-Za-z0-9_./-]+$/.test(path)&&!path.split('/').some(p=>p==='..'||p==='.'))return path.slice(1);
  throw Error('一张照片尚未保存到本机，请先打开并保存原手帐。');

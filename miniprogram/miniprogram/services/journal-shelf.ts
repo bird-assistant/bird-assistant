@@ -1,5 +1,5 @@
 import {nativeDeadline} from './native-deadline';
-import {discardJournalOutput,isJournalOutputActive,retainJournalOutput,releaseJournalOutput,withJournalQuotaRecovery} from './journal-output-storage';
+import {isJournalOutputActive,retainJournalOutput} from './journal-output-storage';
 import {disposableFileReferences} from './local-file-references';
 import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
@@ -35,7 +35,8 @@ export function removeJournalShelf(id:string){
   try{const rows=readJournalShelf();wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.filter(row=>row.id!==id)});wx.removeStorageSync(previewKey(id));discardThumbnail(rows.find(row=>row.id===id)?.thumbnail||'');}catch{try{wx.removeStorageSync(JOURNAL_SHELF_KEY);}catch{}}
 }
 export function readJournalPreview(id:string):JournalDocument|null{
-  const value=wx.getStorageSync(previewKey(id));return validJournal(value)?value as JournalDocument:null;
+  const value=wx.getStorageSync(previewKey(id));if(validJournal(value)&&value.id===id)return value as JournalDocument;
+  const original=readJournals().find(d=>d.id===id);return original?journalContent(original):null;
 }
 export function saveJournalThumbnail(id:string,revision:string,path:string,height=0,renderer=JOURNAL_PREVIEW_RENDERER){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
@@ -45,17 +46,16 @@ export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
   if(path&&path.startsWith(prefix)&&/^[^/\\\0]+\.png$/.test(path.slice(prefix.length))&&!isJournalOutputActive(path))try{const references=disposableFileReferences();if(references.has(path))return;references.confirm();wx.getFileSystemManager().unlinkSync(path);}catch{/* An uncertain source reference keeps the derivative. */}
 }
-export async function persistJournalThumbnail(temporary:string,id:string,revision:string){
-  const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-previews';
-  try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
-  const path=retainJournalOutput(folder+'/'+encodeURIComponent(id).slice(0,80)+'-'+revision+'-'+JOURNAL_PREVIEW_RENDERER+'-'+uid()+'.png');
-  try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:temporary,destPath:path,success:()=>resolve(),fail:reject}),12000,'手帐预览保存超时，可重试；原件仍保留。','journal-cache-save'),[temporary,path]);}catch(error){discardJournalOutput(path);throw error;}releaseJournalOutput(path);discardJournalOutput(temporary);return path;
+export async function captureCover(canvas:WechatMiniprogram.Canvas,width:number,height:number){
+  const path=await nativeDeadline<string>((ok,fail)=>wx.canvasToTempFilePath({canvas,width,height,destWidth:width,destHeight:height,fileType:'jpg',quality:.92,success:r=>ok(r.tempFilePath),fail}),10000,'封面预览超时','cover-render');
+  if(!path)throw Error('未能生成封面');
+  return retainJournalOutput(path);
 }
 
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */
 export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=640){
   const document=journalCoverPage(source),temporary:string[]=[];
-  try{for(const image of journalMedia(document).filter(e=>!e.src.startsWith('/assets/'))){
+  try{for(const image of journalMedia(document).filter(e=>!e.src.startsWith('/journal/assets/papers/')&&!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
     const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>wx.getImageInfo({src:image.src,success:resolve,fail:reject}),8000,'预览素材读取超时','journal-photo-info'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
     const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>wx.compressImage({src:image.src,quality:92,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject}),8000,'预览素材准备超时','journal-photo-copy');

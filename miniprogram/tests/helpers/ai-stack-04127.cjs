@@ -65,7 +65,7 @@ async function run(){
  const logs=[];
  const runner=require('node:vm').runInNewContext(probe,{wx,console:{log:(...a)=>logs.push(a)},setTimeout,clearTimeout});
  const result=await runner('full');
- assert.equal(result.writing,'ready');assert.equal(result.writingPolicy,4);assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
+ assert.equal(result.writing,'ready');assert.equal(result.writingPolicy,5);assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
  assert.equal('noteCheck' in result,false);
  assert.ok(!sent.includes('/api/v1/journal/note-answers'));
  assert.equal(result.editCheck,'scoped',JSON.stringify(result));

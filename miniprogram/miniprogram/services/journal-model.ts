@@ -365,7 +365,7 @@ export function managedPage(d:JournalDocument){
 }
 // Divide each strip by source aspect, then fit the *rotated* print and its
 // measured caption inside the cell. Keep source order, crop and photo ids.
-function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:number,margin:number){
+function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:number,margin:number,anchor=.5){
   const cap=d.elements.find(e=>e.photoId===p.id),a=p.iw/p.ih||1;
   const t=Math.abs(angle)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
   const lane=b.w-2*margin;
@@ -374,7 +374,7 @@ function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:numbe
   const height=Math.min(lane/(a*c+s),(b.h-ch-2*margin)/(c+a*s)),width=a*height;
   if(!Number.isFinite(width+height)||Math.min(width,height)<51)return false;
   const rh=height*c+width*s,top=b.y+margin+(b.h-2*margin-rh-ch)*align;
-  Object.assign(p,{w:width,h:height,x:b.x+(b.w-width)/2,y:top+(rh-height)/2,rotation:angle});
+  Object.assign(p,{w:width,h:height,x:b.x+margin+(lane-width*c-height*s)*anchor+(width*(c-1)+height*s)/2,y:top+(rh-height)/2,rotation:angle});
   if(cap){
     const narrow=fullTextHeight({...cap,w:width-.1},d)>ch-13;
     Object.assign(cap,{x:narrow?b.x+margin:p.x,y:top+rh+12,w:narrow?lane:width,rotation:0});
@@ -395,7 +395,7 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   }
   const art=d.elements.find(e=>e.id===k.id+'-art');
   if(art)d.elements.splice(d.elements.indexOf(art),1);
-  const icon=wild?'feather':story?'stamp':'',size=wild?84:92;
+  const icon=wild?(n===3||n>4?'egret':d.ratio==='4:3'?'swallow':'feather'):story?(d.height>950?'postmark':'stamp'):'',size=wild?78:84;
   if(icon){
     const obj=journalDecorations.find(o=>o.id===icon)!,r=obj.width/obj.height;
     d.elements.push(element(icon,{id:k.id+'-art',x:d.width-pad-size-(wild?42:0),y:pad,w:size,h:size/r,rotation:wild?14:-8,ornamentOriginalRatio:r,ornamentRatioLocked:true}));
@@ -408,9 +408,10 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   applyTextStyle(k,{font:'sans',fontSize:18,color,textAlign:align},'both');
   Object.assign(head,{x:pad,y:pad+34,w:k.w,maxLines:0});
   applyTextStyle(head,{font,color,fontSize:wild?55:story?53:40,textAlign:align},'title');
-  applyTextStyle(head,{font:story?'serif':'sans',color,fontSize:23,textAlign:align},'body');
+  const body=font==='brush'?'hand':font;
+  applyTextStyle(head,{font:body,color,fontSize:23,textAlign:align},'body');
   for(const e of d.elements.filter(e=>e.photoId)){
-    applyTextStyle(e,{font:wild?'hand':story?'serif':'sans',fontSize:dense?17:wild?22:19,color,textAlign:align},'both');
+    applyTextStyle(e,{font:body,fontSize:dense?17:wild?22:19,color,textAlign:align},'both');
     e.maxLines=0;
   }
   const largest=Math.max(...photos.map(p=>p.iw*p.ih),1);
@@ -426,12 +427,12 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
     if(print){
       const scale=print.size/100,at=print.anchor==='start'?0:print.anchor==='end'?1:.5;
       const cell={x:b.x+b.w*(1-scale)*at,y:b.y+b.h*(1-scale)*at,w:b.w*scale,h:b.h*scale};
-      if(plate(d,p,cell,print.rotation,at,border+2))return true;
+      if(plate(d,p,cell,print.rotation,at,border+2,at))return true;
     }
-    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .88 : .12):.5,border+2);
+    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .88 : .12):.5,border+2,wild&&n>1?(i%2 ? .94 : .06):.5);
   };
   const paired=story&&d.height<=950&&n===2&&d.variant===1&&!plan.layout&&(!head.text||head.text.length<70);
-  const right=plan.layout==='side'||(!plan.layout&&n===1&&d.variant!==3&&(d.variant===2||story&&d.height<1000));
+  const right=plan.layout==='side'||(!plan.layout&&n===2&&d.height<800&&order.every(p=>p.iw>p.ih)&&!paired)||(!plan.layout&&n===1&&d.variant!==3&&(d.variant===2||story&&d.height<1000));
   let box:Box={x:pad,y:pad,w:W,h:H};
   if(right&&(n<=2||n<=4&&H>=750)){
     const rail=Math.round(W*.37);
@@ -441,6 +442,20 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       if(mark){mark.x=pad;mark.y=d.height-pad-mark.h;}
       box={x:pad+rail+gap,y:pad,w:W-rail-gap,h:H};
     }else head.w=k.w=W-(wild?145:icon?115:0);
+  }
+  // A tall magazine spread can use the second image's empty margin for copy.
+  if(story&&d.height>950&&n===2&&!plan.layout&&!requested.length&&!plan.lead&&d.variant===1){
+    const a=photos[0].iw/photos[0].ih>=photos[1].iw/photos[1].ih?photos[0]:photos[1],b=a===photos[0]?photos[1]:photos[0];
+    if(a.iw>=a.ih&&b.iw<b.ih){
+      const band=Math.round(H*.52),rail=Math.round(W*.39),top=pad+band+gap;
+      const mark=d.elements.find(e=>e.id===k.id+'-art')!;
+      const original={x:head.x,y:head.y,w:head.w};
+      Object.assign(head,{x:pad,y:top+34,w:rail});
+      if(top+34+fullTextHeight(head,d)+gap<d.height-pad-mark.h&&draw(a,{x:pad,y:pad,w:W,h:band},0)&&draw(b,{x:pad+rail+gap,y:top,w:W-rail-gap,h:H-band-gap},1)){
+        Object.assign(k,{y:top,w:rail});Object.assign(mark,{x:pad+10,y:d.height-pad-mark.h-7});fit(d);return true;
+      }
+      Object.assign(head,original);
+    }
   }
   if(paired&&!plan.lead&&!requested.length){
     const a=photos[0].iw/photos[0].ih>=photos[1].iw/photos[1].ih?photos[0]:photos[1];
@@ -467,45 +482,58 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   const {x,y,w,h}=box;
   let ok=true;
   if(n===1){
-    const inset=d.variant===3 ? .18 : 0;
+    const inset=d.variant===3 ? .06 : 0;
     ok=draw(primary,{x:x+w*inset,y,w:w*(1-2*inset),h},0);
   }
-  else if(n===2){
-    const a=order[0],b=order[1],A=a.iw/a.ih,B=b.iw/b.ih;
-    const stack=plan.layout==='stack'||(plan.layout!=='columns'&&(right&&box.x!==pad||
-      (d.variant===3?w<h:w/h<Math.sqrt(A*B)*(story?1.42:wild?1.13:.82))));
-    const base=story&&stack&&d.height>950 ? .56 : d.variant===3 ? .5 : (stack?B:A)/(A+B)*.64+(story ? .28 : .23);
-    const share=Math.min(.68,Math.max(.36,base+(weight(a)-weight(b))*.18));
-    const space=(stack?h:w)-gap,split=space*share;
-    const step=wild ? .24 : 0;
-    const first=stack?{x,y,w:w*(1-step),h:split}:{x,y,w:split,h:h*(1-step)};
-    const last=stack?{x:x+w*step,y:y+split+gap,w:w*(1-step),h:space-split}:{x:x+split+gap,y:y+h*step,w:space-split,h:h*(1-step)};
-    if(wild&&stack&&box.x===pad){
-      first.w=w*.86;
-      last.w=w*.62;last.x=x+w*.38;
-    }
-    if(story&&stack&&box.x===pad){
-      last.x+=w*.30;last.w=w*.70;
-      const stamp=d.elements.find(e=>e.id===k.id+'-art')!;
-      stamp.x=pad+12;stamp.y=d.height-pad-stamp.h-6;
-    }
-    ok=draw(a,first,0)&&draw(b,last,1);
-  }else{
+  else{
+    // Compare occupied area *after* fitting captions and rotation. A very small
+    // second print should not win just because the lead fills the page.
     if(h<100)return false;
-    const cols=plan.layout==='columns'&&n===3?3:Math.min(n,Math.max(2,Math.round(Math.sqrt(n*w/h)))),rows=Math.ceil(n/cols);
-    const cellH=(h-gap*(rows-1))/rows;
-    let start=0;
-    for(let row=0;row<rows;row++){
-      const count=Math.ceil((n-start)/(rows-row)),strip=order.slice(start,start+count);
-      const weights=strip.map((p,i)=>dense?1:Math.max(.65,Math.min(1.6,p.iw/p.ih))*weight(p)*(i===0&&row===0?1.18:1));
-      let left=x;
-      for(let i=0;i<strip.length;i++){const p=strip[i];
-        const width=(w-gap*(count-1))*weights[i]/weights.reduce((a,b)=>a+b);
-        ok=draw(p,{x:left,y:y+row*(cellH+gap),w:width,h:cellH},start+i)&&ok;
-        left+=width+gap;
+    let best=-1,cells:Box[]=[];
+    const tryCells=(slots:Box[])=>{
+      if(!slots.every((b,i)=>draw(order[i],b,i)))return;
+      const areas=order.map(p=>p.w*p.h);
+      const score=areas.reduce((v,a,i)=>v+a*weight(order[i])*(i||d.variant===3?1:1.14),0)
+        +Math.min(...areas)*n*(d.variant===3 ? .84 : .31);
+      if(score>best){cells=slots;best=score;}
+    };
+    // Each candidate divides one axis into strips, then fits each strip to
+    // its own mix of portrait and landscape sources.
+    for(const vertical of [false,true]){
+      const along=vertical?h:w,across=vertical?w:h;
+      const aspect=(p:JournalElement)=>Math.max(.44,Math.min(2.25,vertical?p.ih/p.iw:p.iw/p.ih));
+      const layouts=n===2?[[2],[1,1]]:[[Math.ceil(n/2),Math.floor(n/2)],[1,n-1],...(n>=4?[[1,Math.ceil((n-1)/2),Math.floor((n-1)/2)]]:[]),...(n===3?[[3]]:[])];
+      for(const counts of layouts){
+        if(n===2&&(vertical||plan.layout==='columns'&&counts.length>1||plan.layout==='stack'&&counts.length===1))continue;
+        if(n>2&&(plan.layout==='columns'&&(!vertical||counts.length!==2)||plan.layout==='stack'&&(vertical||counts.length!==2)))continue;
+        let offset=0;
+        const bands=counts.map(count=>{
+          const strip=order.slice(offset,offset+=count);
+          const ideal=(along-gap*(count-1))/strip.reduce((a,p)=>a+aspect(p),0);
+          return {strip,ideal};
+        });
+        const total=bands.reduce((a,b)=>a+b.ideal,0);
+        for(const blend of n===2?[.25,.6,1]:[0,.8]){
+          let cross=0;
+          const slots:Box[]=[];
+          for(const {strip,ideal} of bands){
+            const share=ideal/total*blend+(1-blend)/bands.length;
+            const breadth=(across-gap*(bands.length-1))*share;
+            const weights=strip.map(p=>aspect(p)*weight(p)*(p===primary&&d.variant!==3?1.14:1));
+            const sum=weights.reduce((a,b)=>a+b);
+            let pos=0;
+            for(const part of weights){
+              const len=(along-gap*(strip.length-1))*(part/sum*blend+(1-blend)/strip.length);
+              slots.push(vertical?{x:x+cross,y:y+pos,w:breadth,h:len}:{x:x+pos,y:y+cross,w:len,h:breadth});
+              pos+=len+gap;
+            }
+            cross+=breadth+gap;
+          }
+          tryCells(slots);
+        }
       }
-      start+=count;
     }
+    ok=best>=0&&cells.every((b,i)=>draw(order[i],b,i));
   }
   if(!ok)return false;
   fit(d);return true;

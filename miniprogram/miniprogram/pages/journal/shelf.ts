@@ -2,7 +2,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
 import {nativeDeadline} from '../../services/native-deadline';
 import {journalFirstPage,journalPages,journalPageDocument} from '../../services/journal-book';
-import {discardJournalOutput} from '../../services/journal-output-storage';
+import {discardJournalOutput,isJournalQuotaError,retireLargeCovers} from '../../services/journal-output-storage';
 import {textStyleView,TextPart} from '../../services/journal-text';
 
 import {EditorViewport} from '../../services/editor-viewport';
@@ -21,7 +21,7 @@ import {journalMetadataRows} from '../../services/journal-metadata';
 import {journalBorderColors} from '../../services/journal-photo';
 import {paperCloudBounds,paperDrag,paperSharePose,paperDeletePose,paperFlock,PAPER_HOLD_MS,PAPER_HOLD_SLOP} from '../../services/paper-gesture';
 import {installAdaptiveSheets,fitAdaptiveSheets,stopAdaptiveSheets} from '../../services/adaptive-sheets';
-import {JOURNAL_PREVIEW_RENDERER,readJournalShelf,readJournalPreview,saveJournalThumbnail,persistJournalThumbnail,prepareThumbnailDocument,discardThumbnail,ShelfRow} from '../../services/journal-shelf';
+import {JOURNAL_PREVIEW_RENDERER,readJournalShelf,readJournalPreview,captureCover,prepareThumbnailDocument,ShelfRow} from '../../services/journal-shelf';
 import {journalThumbnail} from '../../services/journal-thumbnail';
 
 import {renderJournal} from '../../services/journal-render';
@@ -41,7 +41,7 @@ import {ratioLocks} from '../../services/journal-resize';
 import { papers, paperColors } from '../../services/journal-paper';
 
 
-import { getCanvas, exportCanvas } from '../../services/canvas';
+import { getCanvas } from '../../services/canvas';
 
 import {JournalAsset,JournalDocument,JournalElement,Snapshot,journalContent,journalFingerprint,readJournals,snapshot} from '../../services/journal-model';
 import {navigate} from '../../services/navigation';
@@ -92,6 +92,15 @@ _shareSnapshot:null as JournalDocument|null,
 _thumbTimer:0 as ReturnType<typeof setTimeout>,
 _thumbGeneration:0,
 _thumbBusy:false,
+_sessionCovers:{} as Record<string,{path:string;revision:string;renderer:string}>,
+trimCovers(keep:string[]=[]){
+    let changed=false;for(const id of Object.keys(this._sessionCovers)){const v=this._sessionCovers[id];
+      if(keep.includes(id)&&this._documents.some(d=>d.id===id&&d.revision===v.revision))continue;
+      changed=true;delete this._sessionCovers[id];discardJournalOutput(v.path);
+      if(this.data.deckThumbnails[id]===v.path)delete this.data.deckThumbnails[id];
+      if(this.data.deckReady[id]===v.path)delete this.data.deckReady[id];
+    }return changed;
+  },
 _failedPhotos:null as Map<string,string>|null,
 _failedCovers:null as Map<string,string>|null,
 _autosave:0 as unknown as ReturnType<typeof setTimeout>,
@@ -184,7 +193,11 @@ loadDrafts(arrival='',focusId=''){
 filterLibrary(reset=true,arrival='',focusId=''){
     if(!arrival&&!(this._trashPending&&this.data.paperPhase==='hidden'))this.closePaperAction();
     const d=this.data,rows=journalLibrary(this._documents,{text:d.libraryText,ratio:d.libraryRatio?d.libraryRatios[d.libraryRatio]:'',order:d.libraryOrder===1?'created':'updated',from:d.libraryFrom,to:d.libraryTo});
-    const thumbnails:Record<string,string>={};for(const row of this._documents)if(row.thumbnail)thumbnails[row.id]=row.thumbnail;
+    const thumbnails:Record<string,string>={};for(const row of this._documents){
+      const cached=this._sessionCovers[row.id];
+      if(cached?.revision===row.revision){thumbnails[row.id]=cached.path;row.thumbnailRenderer=cached.renderer;}
+      else if(row.thumbnail)thumbnails[row.id]=row.thumbnail;
+    }
     this.setData({libraryRows:rows,deckThumbnails:thumbnails,previewErrors:{},deckIndex:reset?0:Math.min(this.data.deckIndex,Math.max(0,rows.length-1))});const restored=focusId?rows.findIndex(r=>r.id===focusId):-1;
     this.projectDeck(restored<0?undefined:restored,!!focusId,focusId&&restored<0?'':arrival);
   },
@@ -202,10 +215,11 @@ projectDeck(nextIndex?:number,settled=false,arrival=''){
       const arc=shift?';--from-pose:'+transformAt(previous)+';--mid-pose:'+transformAt((previous+slot)/2)+';--from-alpha:'+(previous===0?1:.9)+';--from-shade:'+(previous===0?0:.26):'';
       return {...row,index:i+start,slot,shift,pose:journalDeckPose(slot,offset,pitch)+arc,shade:Math.min(1,Math.abs(slot+offset/pitch))*.26};
     });
+    const evicted=this.trimCovers(slots.map(r=>r.id));
     const ready={...this.data.deckReady};for(const row of slots)if(!oldIds.has(row.id))delete ready[row.id];
     this._deckWidth=this.data.deckLaneWidth||pitch;
     const entering=arrival?{paperPhase:'',paperVisualId:'',paperDragStyle:'',paperDragDown:false,paperDragAction:'',paperDragProgress:0,paperFog:0,deckArrival:slots.length?arrival:''}: {};
-    this.setData({...entering,deckIndex:index,deckOffset:offset,...(settled?{deckSettling:false}:{}),deckCurrent:this.data.libraryRows[index]||null,deckDots:journalDeckDots(index,this.data.libraryRows.length,offset,pitch),deckSlots:slots,deckReady:ready,deckPreviews:{}});
+    this.setData({...entering,deckIndex:index,deckOffset:offset,...(settled?{deckSettling:false}:{}),...(evicted?{deckThumbnails:this.data.deckThumbnails}:{}),deckCurrent:this.data.libraryRows[index]||null,deckDots:journalDeckDots(index,this.data.libraryRows.length,offset,pitch),deckSlots:slots,deckReady:ready,deckPreviews:{}});
     if(arrival){
       clearTimeout(this._arrivalTimer);
       this._arrivalTimer=setTimeout(()=>{if(this._active){this.setData({deckArrival:''});this.fitDeck();}},arrival.startsWith('restore-')?590:370);
@@ -238,27 +252,54 @@ async prepareDeckThumbnail(){
     const source=metadata.get(row.id);let document:JournalDocument|null=null;
     try{document=readJournalPreview(row.id);}catch{/* Mark this row, then continue with its neighbors. */}
     if(!source||!document){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:true}});this.scheduleDeckThumbnail();return;}
-    this._thumbBusy=true;let release=()=>{},canvas:WechatMiniprogram.Canvas|undefined,pendingPath='',temporary='';
+    this._thumbBusy=true;let release=()=>{},canvas:WechatMiniprogram.Canvas|undefined,temporary='';
     try{
-      const cover=journalCoverDocument(document),size=journalThumbnailSize(cover.width,cover.height,3),prepared=await prepareThumbnailDocument(cover,Math.max(size.width,size.height));release=prepared.release;
+      const cover=journalCoverDocument(document),size=journalThumbnailSize(cover.width,cover.height,3);
+      const prepared=await prepareThumbnailDocument(cover,Math.max(size.width,size.height)).catch(e=>{
+        if(!isJournalQuotaError(e))throw e;
+        return {document:cover,release(){}};
+      });release=prepared.release;
       if(!this._active||this.data.view!=='home'||this._paperTouch||this.data.deckSettling)return;
       const scale=size.height/cover.height;
       canvas=await getCanvas(this,'#journal-thumbnail-export',size.width,size.height);canvas.getContext('2d').scale(scale,scale);
       const rendered=await renderJournal(canvas,prepared.document,{allowFontFallback:true,owner:this}),renderer=rendered.fontsReady?JOURNAL_PREVIEW_RENDERER:JOURNAL_PREVIEW_RENDERER+'-fallback';
-      temporary=await exportCanvas(canvas);await verifyCapture(temporary,size.width,size.height);const path=await persistJournalThumbnail(temporary,row.id,source.revision+'-h'+size.height);pendingPath=path;
-      if(!saveJournalThumbnail(row.id,source.revision,path,size.height,renderer))return;pendingPath='';
-      const previous=source.thumbnail,current=this._documents.find(item=>item.id===row.id);if(current){current.thumbnail=path;current.thumbnailHeight=size.height;current.thumbnailRenderer=renderer;}
-      if(this._active&&this.data.view==='home')this.setData({deckThumbnails:{...this.data.deckThumbnails,[row.id]:path},previewErrors:{...this.data.previewErrors,[row.id]:!rendered.fontsReady}});
-      if(!rendered.fontsReady&&rendered.fontJob)void rendered.fontJob.then(ok=>{
-        const current=this._documents.find(item=>item.id===row.id);
-        if(ok&&this._active&&this.data.view==='home'&&current?.revision===source.revision&&current.thumbnail===path){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:false}});this.scheduleDeckThumbnail();}
+      // A shelf is a viewport, not an export. Keep at most five session JPEGs.
+      try{
+        if(typeof wx.canvasToTempFilePath!=='function')throw Error('no-bridge');
+        temporary=await captureCover(canvas,size.width,size.height);
+        await verifyCapture(temporary,size.width,size.height);
+      }catch(e){
+        if(!canvas.toDataURL)throw e;
+        discardJournalOutput(temporary);temporary='';
+        let data='';
+        for(const w of [360,216,120]){
+          canvas.width=w;canvas.height=w*4/3;canvas.getContext('2d').scale(w/cover.width,w/cover.width);
+          await renderJournal(canvas,prepared.document,{allowFontFallback:true,owner:this});
+          data=canvas.toDataURL('image/jpeg',.65);
+          if(data.length<=88000&&/^data:image\/(jpeg|png);base64,./.test(data))break;
+          data='';
+        }
+        if(!data)throw e;
+        temporary=data;
+      }
+      const current=this._documents.find(d=>d.id===row.id);
+      if(!this._active||this.data.view!=='home'||current?.revision!==source.revision||!this.data.deckSlots.some(d=>d.id===row.id))return;
+      const old=this._sessionCovers[row.id],path=temporary;temporary='';
+      this._sessionCovers[row.id]={path,revision:source.revision,renderer};
+      current.thumbnailRenderer=renderer;
+      this.setData({deckThumbnails:{...this.data.deckThumbnails,[row.id]:path},previewErrors:{...this.data.previewErrors,[row.id]:!rendered.fontsReady}});
+      if(old&&old.path!==path)discardJournalOutput(old.path);
+      if(!rendered.fontsReady)void rendered.fontJob?.then(ok=>{
+        if(ok&&this._active&&this._sessionCovers[row.id]?.path===path){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:false}});this.scheduleDeckThumbnail();}
       });
-      if(previous&&previous!==path)discardThumbnail(previous);
     }catch(error){console.warn('[journal-deck]',row.id,error);if(this._active)this.setData({previewErrors:{...this.data.previewErrors,[row.id]:true}});}
-    finally{if(pendingPath)discardThumbnail(pendingPath);discardJournalOutput(temporary);release();if(canvas){canvas.width=1;canvas.height=1;}this._thumbBusy=false;this.scheduleDeckThumbnail();}
+    finally{discardJournalOutput(temporary);release();if(canvas){canvas.width=1;canvas.height=1;}this._thumbBusy=false;this.scheduleDeckThumbnail();}
   },
 thumbnailLoaded(e:Touch){const id=String(e.currentTarget.dataset.id),path=String(e.currentTarget.dataset.path||'');if(this._active&&this.data.view==='home'&&this.data.deckSlots.some(row=>row.id===id)&&path&&this.data.deckThumbnails[id]===path){this.setData({deckReady:{...this.data.deckReady,[id]:path}});}},
-thumbnailFailed(e:Touch){const id=String(e.currentTarget.dataset.id),path=e.currentTarget.dataset.path;if(path&&this.data.deckThumbnails[id]!==path)return;this.setData({previewErrors:{...this.data.previewErrors,[id]:true},deckThumbnails:{...this.data.deckThumbnails,[id]:''}});this.scheduleDeckThumbnail();},
+thumbnailFailed(e:Touch){const id=String(e.currentTarget.dataset.id),path=e.currentTarget.dataset.path;if(path&&this.data.deckThumbnails[id]!==path)return;
+    const entry=this._sessionCovers[id];
+    if(entry){discardJournalOutput(entry.path);delete this._sessionCovers[id];}
+    this.setData({deckReady:{...this.data.deckReady,[id]:''},previewErrors:{...this.data.previewErrors,[id]:true},deckThumbnails:{...this.data.deckThumbnails,[id]:''}});this.scheduleDeckThumbnail();},
 retryThumbnail(e:Touch){const id=String(e.currentTarget.dataset.id),row=this._documents.find(item=>item.id===id);if(row)row.thumbnailRenderer='';this.setData({previewErrors:{...this.data.previewErrors,[id]:false}});this.projectDeck();},
 librarySearch(e:Input){this.setData({libraryText:e.detail.value});this.filterLibrary();},
 openJournalStorage(){if(this.data.busy||this.data.exporting)return;this.closeLibraryTools();navigate({url:'/journal/storage/index'});},
@@ -414,9 +455,9 @@ _moreJournalId:'',
 noop(){},
 
   _unsubscribeJournal:null as (()=>void)|null,
-  onLoad(){bindTheme(this,true);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen);this._failedCovers=new Map();this._documents=[];this._unsubscribeJournal=subscribeJournalChanges(()=>{if(this._active)this.loadDrafts();});this.resizeEditor();},
+  onLoad(){bindTheme(this,true);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen);this._failedCovers=new Map();this._sessionCovers={};this._documents=[];setTimeout(()=>{if(this._active)retireLargeCovers();},80);this._unsubscribeJournal=subscribeJournalChanges(()=>{if(this._active)this.loadDrafts();});this.resizeEditor();},
   onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);if(this.data.shareOpen)void this.renderSharePreview();},
-  onHide(){this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
+  onHide(){if(this.trimCovers())this.setData({deckThumbnails:this.data.deckThumbnails,deckReady:this.data.deckReady});this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
   onUnload(){releaseJournalFonts(this);this._active=false;this._unsubscribeJournal?.();this._unsubscribeJournal=null;this.onHide();unbindTheme(this);stopAdaptiveSheets(this);},
   onResize(){
     const interrupted=!!this._paperTouch||this._paperSuppressTap;

@@ -16,7 +16,7 @@ type Work={observationIds?:string[];restoreObservations?:boolean;current?:()=>bo
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停，原资料仍保留。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
-const packaged=(path:string)=>/^\/assets\/[A-Za-z0-9_./-]+$/.test(path)&&!path.split('/').some(part=>part==='..'||part==='.');
+const packaged=(path:string)=>/^\/journal\/assets\/papers\/[a-z-]+-(portrait|landscape|square)\.jpg$/.test(path)||/^\/assets\/[A-Za-z0-9_./-]+$/.test(path)&&!path.split('/').some(part=>part==='..'||part==='.');
 const token=(id:string)=>'bird-backup:'+id;
 const u32=(value:number)=>{const buffer=new ArrayBuffer(4);new DataView(buffer).setUint32(0,value,true);return buffer;};
 export function utf8Bytes(text:string){let n=0;for(const c of text){const code=c.codePointAt(0)!;n+=code<128?1:code<2048?2:code<65536?3:4;}return n;}

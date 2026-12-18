@@ -32,6 +32,7 @@ def test_release_gate_checks_actual_unauthenticated_application_routes(tmp_path,
             r = client.get("/api/v1/" + path)
             return r.status_code, r.headers, r.content
 
+        assert "journal/note-answers" not in GATE["WRITES"]
         GATE["check"]("local", get)
         GATE["check"]("proxy", get)
         assert "8220" in capsys.readouterr().out
@@ -106,6 +107,7 @@ def test_loopback_is_opt_in_and_does_not_expose_the_rest_of_the_api(monkeypatch,
         c.headers["Authorization"] = "Bearer " + reply.json()["access_token"]
         assert c.get("/api/v1/journal/capabilities").json()["configured"] is True
         assert c.get("/api/v1/community/clips/capabilities").status_code == 404
+        assert c.post("/api/v1/journal/note-answers", json={}).status_code == 404
         assert c.get("/admin/").status_code == 404
         assert c.get("/openapi.json").status_code == 404
 

@@ -18,7 +18,6 @@ ALLOWED = {
     ("POST", SESSION),
     ("GET", "/api/v1/journal/capabilities"),
     ("POST", "/api/v1/journal/suggestions"),
-    ("POST", "/api/v1/journal/note-answers"),
     ("POST", "/api/v1/journal/edit-suggestions"),
 }
 

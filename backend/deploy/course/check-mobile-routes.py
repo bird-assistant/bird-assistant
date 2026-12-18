@@ -19,7 +19,6 @@ READS = (
 WRITES = (
     "journal/suggestions",
     "journal/transcriptions",
-    "journal/note-answers",
     "journal/edit-suggestions",
     "map/trip-plan",
     "map/find-birds-context",

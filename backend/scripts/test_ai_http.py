@@ -79,16 +79,6 @@ def exercise(client):
                         "changes": [{"kind": "text", "id": "text1", "body": "河边有鸟，种类待定。"}],
                     }
                 )
-            elif isinstance(content, str):
-                assert "河边" in content
-                answer = json.dumps(
-                    {
-                        "answer": "河边",
-                        "citations": [{"sourceId": "n1", "quote": "河边有一只鸟"}],
-                        "insufficient": False,
-                        "warnings": [],
-                    }
-                )
             else:
                 brief = json.loads(content[0]["text"])
                 if brief["prompt"] == "AUTH_REJECT":
@@ -112,7 +102,7 @@ def exercise(client):
             return BytesIO(json.dumps(data).encode())
 
         stack.enter_context(patch("bird_common.mobile_auth.urlopen", wechat))
-        for module in ("writing", "note_answers", "transcription", "journal_assist"):
+        for module in ("writing", "transcription", "journal_assist"):
             stack.enter_context(
                 patch(f"bird_business.{module}.build_opener", lambda _: SimpleNamespace(open=provider))
             )
@@ -183,9 +173,7 @@ def exercise(client):
                 "qwen-plus",
                 "qwen-plus",
                 "qwen-plus",
-                "qwen-plus",
                 "login",
-                "qwen-plus",
                 "qwen-plus",
                 "qwen-plus",
                 "finder",

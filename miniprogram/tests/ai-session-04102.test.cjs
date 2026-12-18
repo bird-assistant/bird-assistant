@@ -7,7 +7,7 @@ function environment(t,holdAuth=false){
  global.wx={getDeviceInfo:()=>({platform:'ios'}),getStorageSync:()=>'',getExtConfigSync:()=>({visionOrigin:origin}),login:o=>o.success({code:'test-code'}),request:o=>{
   requests.push(o);
   if(o.url.endsWith('/auth/wechat')){auth.push(o);o.testToken='test-'+(++serial);if(!holdAuth)o.success({statusCode:200,data:{access_token:o.testToken,expires_in:3600}});}
-  else if(o.url.endsWith('/capabilities')&&!holdAuth)o.success({statusCode:200,data:{version:1,configured:true,textModel:'controlled',imageModel:'controlled',editorAssistanceVersion:1,notesAssistanceVersion:1}});
+  else if(o.url.endsWith('/capabilities')&&!holdAuth)o.success({statusCode:200,data:{version:1,configured:true,textModel:'controlled',imageModel:'controlled',editorAssistanceVersion:1}});
   return {abort(){}};
  }};
  const net=fresh('services/vision-network'),writing=fresh('services/writing-network'),gateway=fresh('services/journal-gateway');
@@ -47,16 +47,4 @@ test('a delayed writing-generation 401 owns its original token only',async t=>{
 });
 for(const cancel of [false,true])test((cancel?'cancelled':'older')+' page-assistance replies cannot clear a refreshed session',async t=>{
  const e=environment(t),assist=fresh('journal/services/assistant-network'),job=assist.requestAssist({version:1});watch(job.result);await flush();const post=e.requests.find(q=>q.url.endsWith('/edit-suggestions'));assert.ok(post);const current=await e.net.connectBusiness(true);if(cancel)job.cancel();e.reply(post,401);await assert.rejects(job.result);await e.assertCached(current);
-});
-function note(t){
- const H=require('./helpers/originals.cjs');H.setup();const writing=fresh('services/writing-network');t.mock.method(writing,'openWritingSession',async()=>({origin:'https://notes.invalid',token:'notes-test',capabilities:{notesAssistanceVersion:1}}));const service=fresh('field/services/note-questions'),notes=H.build('services/field-notes');notes.saveFieldNote('qa-review',{title:'湖边',body:'保留的观察原文。',tags:[],pinned:false,observationId:''},0);return {service,context:service.prepareNoteQuestion('整理原文',['qa-review'])};
-}
-test('a silent notes question settles and aborts without changing the selected notes',async t=>{
- t.mock.timers.enable({apis:['setTimeout']});const e=note(t);let aborted=0,error;wx.request=()=>({abort(){aborted++;}});const job=e.service.startNoteQuestion(e.context);job.result.catch(e=>error=e);await flush();t.mock.timers.tick(30000);await flush();assert.ok(error,'A silent native request left the question pending');assert.match(error.message,/超时/);assert.equal(aborted,1);assert.equal(e.service.noteQuestionCurrent(e.context),true);
-});
-test('cancelling a notes question settles before any native acknowledgement',async t=>{
- const e=note(t);let post,error;wx.request=o=>{post=o;return {abort(){}};};const job=e.service.startNoteQuestion(e.context);job.result.catch(e=>error=e);await flush();job.cancel();await flush();assert.ok(error,'Cancellation still waited for a native callback');assert.match(error.message,/取消/);post.success({statusCode:200,data:{late:true}});assert.equal(e.service.noteQuestionCurrent(e.context),true);
-});
-for(const mode of ['throw','reject'])test('notes question recovers from a '+mode+' bridge without an unhandled wait',async t=>{
- const e=note(t);wx.request=()=>{if(mode==='throw')throw Error('native bridge');const returned=Promise.reject(Error('native bridge'));returned.catch(()=>{});return returned;};let error;const job=e.service.startNoteQuestion(e.context);job.result.catch(e=>error=e);await flush();assert.ok(error,'The failed bridge left the question pending');assert.match(error.message,/native bridge/);assert.equal(e.service.noteQuestionCurrent(e.context),true);
 });

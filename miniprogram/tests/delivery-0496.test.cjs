@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const H=require('./helpers/originals.cjs'),{windowSafeInsets,windowHeader,layout}=H.build('services/layout');
-const routes=[['field/help','_keyboard'],['field/note-ai','_keyboard'],['journal/web','keyboard'],['journal/discussion','keyboardChanged'],['field/post-clip','keyboardChanged'],['field/media-studio','keyboardChanged'],['encounter/review','keyboard']];
+const routes=[['field/help','_keyboard'],['journal/web','keyboard'],['journal/discussion','keyboardChanged'],['field/post-clip','keyboardChanged'],['field/media-studio','keyboardChanged'],['encounter/review','keyboard']];
 const full=()=>({windowWidth:390,windowHeight:844,screenWidth:390,screenHeight:844,screenTop:0,statusBarHeight:24,pixelRatio:3,safeArea:{left:0,right:390,top:24,bottom:810,width:390,height:786}});
 function environment(){
  const e=H.setup();let window=full();const keyboard=new Set();

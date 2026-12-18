@@ -16,14 +16,14 @@ function fixture({platform='devtools',disabled=false,login=200,canary=200,domain
     body:'private-body',design:{style:'nature',variant:1},error:{code:'PROVIDER_AUTH',message:'private-reason'}}});
   }
   if(path.startsWith('map/find-birds'))return o.success({statusCode:404,data:'private-error'});
-  return o.success({statusCode:200,data:{version:1,configured:!disabled,enabled:false,owner:'private-user'}});
+  return o.success({statusCode:200,data:{version:1,configured:!disabled,notesAssistanceVersion:1,enabled:false,owner:'private-user'}});
  }};
  const run=vm.runInNewContext(script,{console:{log:(...l)=>logs.push(l)},wx,setTimeout,clearTimeout});
  return {run,calls,logs};
 }
 test('DevTools diagnostic defaults to no paid call and redacts identities and responses',async()=>{
  const f=fixture(),r=await f.run();
- assert.equal(r.writing,'ready');assert.equal(r.finder,'missing-404');assert.equal(r.notes,'unsupported');
+ assert.equal(r.writing,'ready');assert.equal(r.finder,'missing-404');assert.equal('notes' in r,false);
  assert.deepEqual(f.calls.filter(x=>x[1]==='POST'),[['vision/auth/wechat','POST']]);
  assert.doesNotMatch(JSON.stringify(f.logs),/private|secret/);
 });
@@ -44,7 +44,8 @@ test('explicit DevTools canary sends exactly one synthetic text request and chec
 test('full mode skips unsupported services and flags missing facts even on a valid writing schema',async()=>{
  const f=fixture();const r=await f.run('full');
  assert.equal(r.canary,'validated');assert.equal(r.uncertainty,'review');assert.equal(r.perch,'review');
- for(const k of ['editCheck','noteCheck','finderCheck'])assert.equal(r[k],'not-requested');
+ for(const k of ['editCheck','finderCheck'])assert.equal(r[k],'not-requested');
+ assert.equal('noteCheck' in r,false);assert.ok(!f.calls.some(([path])=>path==='journal/note-answers'));
  assert.equal(r.tripCheck,'invalid-reply');assert.equal(f.calls.filter(([p])=>p==='map/trip-plan').length,1);
  assert.doesNotMatch(JSON.stringify(f.logs),/private|secret/);
 });

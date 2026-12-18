@@ -1,5 +1,5 @@
 // Paste as one expression in WeChat DevTools. Append (false) to check routes, or (true)
-// for one synthetic writing request. ('full') additionally tries note Q&A, one page edit,
+// for one synthetic writing request. ('full') additionally tries one page edit,
 // Finder and a trip. These may spend model quota. Uses a fixed public test origin only.
 // Never reads files, app storage, clipboard, contacts, microphone, GPS or existing journals.
 (async function birdDiagnostic(generate = false) {
@@ -55,7 +55,6 @@
   const routes=[
     ['writing','journal/capabilities',d=>{
       results.voice=flag(d.asrEnabled);
-      results.notes=d.notesAssistanceVersion===1?'supported':'unsupported';
       results.editor=d.editorAssistanceVersion===1?'supported':'unsupported';
       return flag(d.configured);
     }],
@@ -92,22 +91,13 @@
   if(generate==='full'){
     const id=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
     const hasText=s=>typeof s==='string'&&!!s.trim();
-    const question='河边有一只鸟，种类待定。';
-    results.noteCheck=results.editCheck=results.tripCheck=results.finderCheck='not-requested';
-    if(results.writing==='ready'&&results.notes==='supported'){
-      const requestId=id('note');
-      const r=await call('journal/note-answers',{version:1,requestId,question:'在哪里？请仅根据笔记回答。',
-        sources:[{id:'n1',title:'测试',text:question}]},30000), d=r.data;
-      results.noteCheck=r.statusCode!==200?failure(r):d?.version!==1||d.requestId!==requestId||
-        !hasText(d.answer)||!Array.isArray(d.citations)||!d.citations.every(c=>c?.sourceId==='n1'&&hasText(c.quote)&&question.includes(c.quote))?
-        'invalid-reply':d.insufficient===true?'insufficient':d.insufficient===false&&d.answer.includes('河边')&&
-          d.citations.some(c=>c.quote.includes('河边'))?'grounded':'review';
-    }
+    const pageText='河边有一只鸟，种类待定。';
+    results.editCheck=results.tripCheck=results.finderCheck='not-requested';
     if(results.writing==='ready'&&results.editor==='supported'){
       const requestId=id('edit');
       const r=await call('journal/edit-suggestions',{version:1,requestId,instructions:'仅精简正文，保留地点与鸟种待定的意思。',includeText:true,
         allowPageLayout:false,page:{ratio:'3:4',style:'nature',variant:1,paper:'plain',background:'#ffffff'},
-        elements:[{id:'text1',type:'text',role:'text',text:question}]},30000), d=r.data;
+        elements:[{id:'text1',type:'text',role:'text',text:pageText}]},30000), d=r.data;
       results.editCheck=r.statusCode!==200?failure(r):d?.version!==1||d.requestId!==requestId||!Array.isArray(d.changes)||
         !d.changes.length||!d.changes.every(c=>c?.kind==='text'&&c.id==='text1'&&hasText(c.body))?'invalid-reply':
         d.changes.every(c=>/河边|河畔|河岸/.test(c.body)&&/待定|待确认|不明|未知|未确认|未确定/.test(c.body))?'scoped':'review';

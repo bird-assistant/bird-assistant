@@ -34,7 +34,7 @@ Object.assign(wx,{
 async function run(){
  const writing=build('services/writing-network'),ai=build('services/journal-ai');
  const ready=await writing.inspectWritingConnection();
- assert.equal(ready.notesAssistanceVersion,1);assert.equal(ready.editorAssistanceVersion,1);
+ assert.equal('notesAssistanceVersion' in ready,false);assert.equal(ready.editorAssistanceVersion,1);
  let id=0;
  const send=(prompt,images=[])=>ai.startJournalAi({requestId:'synthetic-'+(++id),version:1,maxChars:80,
   purpose:images.length?'照片手帐':'手帐',prompt,images},writing.teamWritingTransport({})).result;
@@ -43,10 +43,6 @@ async function run(){
  assert.equal(picture.captions[0].id,'photo-1');
  const speech=build('services/transcription-network');
  assert.equal(await speech.startTranscription('wxfile://synthetic.pcm','synthetic-asr',true).result,'受控语音样本');
- build('services/field-notes').readFieldNotes=()=>[{id:'a',title:'地点',body:'河边有一只鸟',revision:1}];
- const notes=build('field/services/note-questions');
- const answer=await notes.startNoteQuestion(notes.prepareNoteQuestion('在哪里？',['a'])).result;
- assert.equal(answer.citations[0].quote,'河边有一只鸟');
  for(const [prompt,code] of [['AUTH_REJECT','PROVIDER_AUTH'],['THROTTLE','RATE_LIMITED'],['WRONG_PHOTO','INVALID_OUTPUT']]){
   await assert.rejects(send(prompt),e=>e.code===code&&!e.message.includes('secret-provider-error'));
  }
@@ -56,7 +52,8 @@ async function run(){
  const runner=require('node:vm').runInNewContext(probe,{wx,console:{log:(...a)=>logs.push(a)},setTimeout,clearTimeout});
  const result=await runner('full');
  assert.equal(result.writing,'ready');assert.equal(result.canary,'validated');assert.equal(result.finder,'ready');
- assert.equal(result.noteCheck,'grounded',JSON.stringify(result));
+ assert.equal('noteCheck' in result,false);
+ assert.ok(!sent.includes('/api/v1/journal/note-answers'));
  assert.equal(result.editCheck,'scoped',JSON.stringify(result));
  assert.equal(result.finderCheck,'linked',JSON.stringify(result));
  assert.equal(result.tripCheck,'model-with-sources',JSON.stringify(result));

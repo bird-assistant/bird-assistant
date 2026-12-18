@@ -8,7 +8,7 @@ const origin='https://api.auroraliu.cn:8080';
 function recorder(){const callbacks={},calls=[];const native={onStart:fn=>callbacks.start=fn,onStop:fn=>callbacks.stop=fn,onError:fn=>callbacks.error=fn,start:value=>calls.push(['start',value]),stop:()=>calls.push(['stop'])};global.wx={getRecorderManager:()=>native};return{native,callbacks,calls};}
 test('release before native microphone startup stops the late recording and returns no clip',()=>{
   const e=recorder(),clips=[],states=[];const capture=new SpeechCapture(state=>states.push(state),clip=>clips.push(clip),()=>{});
-  capture.start();capture.release();assert.equal(e.calls.length,1);e.callbacks.start();assert.deepEqual(e.calls.at(-1),['stop']);e.callbacks.stop({tempFilePath:'late.wav',duration:2000});assert.deepEqual(clips,[]);assert.equal(states.at(-1),'idle');assert.equal(e.calls[0][1].format,'wav');assert.equal(e.calls[0][1].duration,30000);
+  capture.start();capture.release();assert.equal(e.calls.length,1);e.callbacks.start();assert.deepEqual(e.calls.at(-1),['stop']);e.callbacks.stop({tempFilePath:'late.wav',duration:2000});assert.deepEqual(clips,[]);assert.equal(states.at(-1),'idle');assert.equal(e.calls[0][1].format,'PCM');assert.equal(e.calls[0][1].duration,30000);
 });
 test('recorder ownership survives disposal until stop acknowledgement and cannot send a cancelled clip to the next owner',()=>{
   const e=recorder(),first=[],second=[],errors=[];const a=new SpeechCapture(()=>{},clip=>first.push(clip),()=>{}),b=new SpeechCapture(()=>{},clip=>second.push(clip),message=>errors.push(message));

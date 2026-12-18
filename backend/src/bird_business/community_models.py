@@ -78,6 +78,7 @@ class Preview(Input):
     title: Label = ""
     body: str = Field("", max_length=2000)
     anonymous: bool = True
+    share_profile: bool = False
     share_camera: bool = False
     share_date: bool = False
     share_photo: bool = False
@@ -85,6 +86,8 @@ class Preview(Input):
 
     @model_validator(mode="after")
     def validate_content(self):
+        if self.share_profile and (self.anonymous or "post" not in self.channels):
+            raise ValueError("profile sharing requires a signed discussion")
         if self.book and (
             self.channels != {"post"}
             or self.anonymous

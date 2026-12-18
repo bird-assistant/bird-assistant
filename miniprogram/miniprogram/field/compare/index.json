@@ -5,6 +5,7 @@
     "guide-card": "/components/guide-card/index",
     "bird-crop": "/components/bird-crop/index",
     "species-search": "/components/species-search/index",
-    "app-header": "/components/app-header/index"
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index"
   }
 }

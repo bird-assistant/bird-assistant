@@ -38,6 +38,7 @@ async def main():
   browser=await pw.chromium.launch(executable_path=a.browser,args=['--no-sandbox']);page=await browser.new_page()
   for relative,(art,w,h)in assets.items():
    (source/(Path(relative).stem+('-badge' if '/badges/' in relative else '')+'.svg')).write_text(art)
+   if "/badges/" in relative:continue  # The live badge assets use the approved raster masters.
    encoded=await page.evaluate('''async ({art,w,h})=>{const im=new Image();im.src='data:image/svg+xml;base64,'+btoa(art);await im.decode();const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c.toDataURL('image/png').split(',')[1];}''',{'art':art,'w':w,'h':h});target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(base64.b64decode(encoded))
   await browser.close()
  print(json.dumps({'assets':len(assets),'source':'repository-owned SVG vectors, rasterized at high density','bytes':sum((root/r).stat().st_size for r in assets)}))

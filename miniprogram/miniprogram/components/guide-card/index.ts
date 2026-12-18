@@ -7,7 +7,7 @@ Component({
   properties:{variant:String,birdId:String,profile:{type:Object,value:null},compact:Boolean,hideHeading:Boolean,photoOnly:Boolean,factsOnly:Boolean,photoMaxHeight:{type:Number,value:340}},
   observers:{photoMaxHeight(){this.fitPhoto();},'birdId,profile':function(){void this.loadBird();}},
   data:{...themeData(),bird:null as GuideBird|null,traits:[] as Array<{key:string;label:string;value:string}>,photo:null as GuidePhoto|null,src:'',busy:false,loading:true,photoLoaded:false,photoFailed:false,photoFetching:false,photoWidth:240,photoHeight:164,notice:'',_seq:0,_alive:true,_width:240,_iw:0,_ih:0,
-    gallery:[] as Array<GuidePhoto & {url:string}>, photoIndex:0,_photoRequest:0},
+    gallery:[] as Array<GuidePhoto & {url:string}>, photoIndex:0,_referenceRequest:0,_photoRequest:0},
   lifetimes:{attached(){bindTheme(this);this.data._alive=true;},ready(){this.measure();},detached(){unbindTheme(this);this.data._alive=false;this.data._seq++;}},
   pageLifetimes:{resize(){this.measure();}},
   methods:{
@@ -48,13 +48,14 @@ Component({
         wx.nextTick(()=>this.measure());
       }catch{if(seq===this.data._seq&&this.data._alive)this.setData({loading:false,notice:'资料加载失败，可重试。'});}
     },
-    async findPhoto(){const id=this.data.birdId,seq=this.data._seq;if(this.data.busy)return;this.setData({busy:true,notice:''});
-      try{const result=await api(speciesPath(id)+'/reference');if(seq!==this.data._seq||!this.data._alive)return;
+    cancelReference(){this.data._referenceRequest++;this.setData({busy:false,notice:'已停止等待，现有资料仍可查看。'});},
+    async findPhoto(){if(this.data.busy)return;const id=this.data.birdId,seq=this.data._seq,request=++this.data._referenceRequest;this.setData({busy:true,notice:''});
+      try{const result=await api(speciesPath(id)+'/reference');if(request!==this.data._referenceRequest||seq!==this.data._seq||!this.data._alive)return;
         this.setData({photo:result.photo,src:'',photoFetching:!!result.photo,photoLoaded:false,photoFailed:false,notice:result.photo?'':'暂无符合许可的参考照片。'});
         if(result.photo)void this.loadPhoto(id,seq);
         if(this.data.bird){this.data.bird.guide.photo=result.photo;rememberFieldCard(this.data.bird);}
-      }catch{if(seq===this.data._seq&&this.data._alive)this.setData({notice:'参考图库暂不可用，可稍后重试。'});}
-      finally{if(seq===this.data._seq&&this.data._alive)this.setData({busy:false});}
+      }catch{if(request===this.data._referenceRequest&&seq===this.data._seq&&this.data._alive)this.setData({notice:'参考图库暂不可用，可稍后重试。'});}
+      finally{if(request===this.data._referenceRequest&&seq===this.data._seq&&this.data._alive)this.setData({busy:false});}
     },
     showPhoto(){
       const current=this.data.src||this.data.gallery[this.data.photoIndex]?.url;if(!current||this.data.photoFailed)return;

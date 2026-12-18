@@ -5,13 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import Annotated, Literal
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request as HttpRequest
 from urllib.request import build_opener
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, ValidationError, model_validator
 
+from bird_business.qwen_reply import completion_text, provider_error
 from bird_business.writing import NoRedirect, Strict, quota
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
@@ -117,20 +118,10 @@ def generate(settings, brief: Brief):
             raw = reply.read(65537)
         if len(raw) > 65536:
             raise ValueError("size")
-        choice = json.loads(raw)["choices"][0]
-        if choice.get("finish_reason") not in {None, "stop"}:
-            raise ValueError("truncated")
-        return json.loads(choice["message"]["content"])
+        return json.loads(completion_text(raw))
     except HTTPError as error:
-        code, status = {
-            401: ("PROVIDER_AUTH", 503),
-            403: ("PROVIDER_AUTH", 503),
-            404: ("MODEL_UNAVAILABLE", 503),
-            400: ("PROVIDER_INPUT", 502),
-            429: ("RATE_LIMITED", 429),
-        }.get(error.code, ("UPSTREAM_UNAVAILABLE", 503))
-        raise ServiceError(code, "note answer provider unavailable", status) from None
-    except (OSError, URLError):
+        raise provider_error(error.code, "note answer provider unavailable") from None
+    except OSError:
         raise ServiceError("TIMEOUT", "note answer provider unavailable", 504) from None
     except (ValueError, KeyError, TypeError, IndexError):
         raise ServiceError("INVALID_OUTPUT", "note answer failed validation", 502) from None

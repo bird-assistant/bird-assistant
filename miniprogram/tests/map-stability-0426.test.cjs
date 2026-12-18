@@ -105,3 +105,30 @@ test('a missing native GPS callback releases the locating button and permits a l
 test('map operation always collapses a focused record list while retaining its row order',t=>{
  t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};p.data.listOpen=true;p.data.recordFocusLocked=true;p.data.selected=[{id:'first'},{id:'focused'}];p.moved(event());assert.equal(p.data.sheetCollapsed,true);assert.equal(p.data.recordFocusLocked,true);p.moved(event('end'));assert.equal(p.data.sheetCollapsed,false);assert.deepEqual(p.data.selected.map(row=>row.id),['first','focused']);
 });
+
+test('Pura B 07:31: retain inert rows while refreshing, then replace atomically even for empty results',async t=>{
+ const {p}=map(t),replies=[];
+ t.mock.method(api,'api',()=>new Promise(resolve=>replies.push(resolve)));
+ const first=p.showRecords(false);replies.shift()({items:[{id:'old',displayLocation:{latitude:40,longitude:116}}],total:1,nextCursor:'end'});await first;
+ const height=p.data.sheetHeight;
+ const second=p.showRecords(false),third=p.showRecords(false);
+ assert.equal(p.data.previousRegion,true);assert.equal(p.data.selected[0].id,'old');assert.equal(p.data.sheetHeight,height);
+ p.openDetail=()=>assert.fail('previous area is inert');
+ const tap={currentTarget:{dataset:{id:'old'}}};
+ p.go(tap);p.guide(tap);await p.focusRecord(tap);p.more();assert.equal(replies.length,2);assert.equal(p.data.recordFocusLocked,false);
+ replies[0]({items:[{id:'late'}],total:1});await second;assert.equal(p.data.selected[0].id,'old');assert.equal(p.data.previousRegion,true);
+ replies[1]({items:[],total:0,nextCursor:''});await third;
+ assert.equal(p.data.previousRegion,false);assert.deepEqual(p.data.selected,[]);assert.equal(p.data.listTotal,0);
+});
+
+test('Pura B: never reuse a different marker, a failed refresh, or rows from another session',async t=>{
+ const {p}=map(t);let owner=3;
+ t.mock.method(api,'sessionRevision',()=>owner);
+ const response=()=>({items:[{id:'one',visibility:'private'}],total:1,nextCursor:''});
+ const mock=t.mock.method(api,'api',async()=>response());
+ await p.showRecords(false);const marker=p.showRecords(false,true);assert.deepEqual(p.data.selected,[]);await marker;
+ mock.mock.mockImplementationOnce(async()=>{throw Error('offline');});
+ await p.showRecords(false);assert.deepEqual(p.data.selected,[]);assert.match(p.data.recordsError,/失败/);
+ await p.showRecords(false);const old=p.showRecords(false);owner++;await old;
+ assert.deepEqual(p.data.selected,[]);assert.equal(p.data.listOpen,false);assert.equal(p.data.recordsLoading,false);
+});

@@ -18,12 +18,34 @@ export function journalDisplayRuns(id:string,text:string){
 export const journalSelectableFonts=journalFonts.filter(f=>f.id!=='fangsong').map(face=>({...face,runs:journalDisplayRuns(face.id,face.name)}));
 export const journalTextColors=['#243d30','#285b49','#52654e','#8b7659','#a45c45','#365c79','#696080','#222222','#767676','#ffffff','#b2944f','#617e80'];
 export const journalDecorations=[
-  {id:'leaf',name:'叶子'},{id:'sprig',name:'枝叶'},{id:'fern',name:'蕨叶'},{id:'ginkgo',name:'银杏'},
-  {id:'flower',name:'小花'},{id:'blossom',name:'花枝'},{id:'grass',name:'芦苇'},{id:'branch',name:'林间枝条'},
-  {id:'feather',name:'羽毛'},{id:'butterfly',name:'蝴蝶'},{id:'stamp',name:'邮戳'},{id:'postmark',name:'远行邮记'},
-  {id:'tape',name:'纸胶带'},{id:'frame',name:'相框线'},{id:'label',name:'标本签'},{id:'cloudlet',name:'云朵'},
-  {id:'sun',name:'日光'},{id:'moon',name:'月相'},{id:'star',name:'星星'},{id:'waves',name:'水纹'},{id:'compass',name:'方位'},
+  {id:'tit',name:'山雀',width:416,height:323},
+  {id:'egret',name:'白鹭',width:399,height:416},
+  {id:'swallow',name:'家燕',width:380,height:416},
+  {id:'feather',name:'松鸦羽',width:370,height:416},
+  {id:'stamp',name:'飞燕邮戳',width:416,height:311},
+  {id:'postmark',name:'翠鸟邮票',width:405,height:416},
+  {id:'compass',name:'指南针',width:330,height:416},
+  {id:'label',name:'标本签',width:416,height:171},
+  {id:'sprig',name:'柳枝',width:379,height:416},
+  {id:'grass',name:'芦苇',width:369,height:416},
+  {id:'branch',name:'果枝',width:416,height:324},
+  {id:'fern',name:'蕨叶',width:389,height:416},
+  {id:'leaf',name:'栎叶',width:383,height:416},
+  {id:'ginkgo',name:'银杏',width:416,height:410},
+  {id:'blossom',name:'梅枝',width:393,height:416},
+  {id:'flower',name:'雏菊',width:399,height:370},
+  {id:'sun',name:'朝阳',width:440,height:211},
+  {id:'moon',name:'弯月',width:360,height:393},
+  {id:'cloudlet',name:'层云',width:452,height:178},
+  {id:'star',name:'星夜迁飞',width:392,height:299},
+  {id:'waves',name:'水纹',width:416,height:149},
+  {id:'butterfly',name:'凤蝶',width:416,height:303},
+  {id:'tape',name:'竹纹胶带',width:416,height:112},
+  {id:'frame',name:'柳叶框',width:411,height:384},
 ];
+export function ornamentSource(type:string){
+  return journalDecorations.some(item=>item.id===type)?'/journal/assets/decorations/'+type+'.png':'';
+}
 export function journalFontFamily(id:string){return journalFonts.find(f=>f.id===id)?.family||journalFonts[0].family;}
 export function journalLineStyle(row:{y:number;size:number;bold:boolean;italic:boolean;underline:boolean;color:string;font:string;textAlign:string},scale=1){
   return `top:${row.y*scale}px;width:100%;text-align:${row.textAlign};font-size:${row.size*scale}px;font-weight:${row.bold?700:400};font-family:${journalFontFamily(row.font)};color:${row.color};-webkit-text-stroke:${row.bold?'.025em':'0'} currentColor;text-decoration:${row.underline?'underline':'none'};transform:${row.italic?'skewX(-10deg)':'none'};transform-origin:50% 50%`;

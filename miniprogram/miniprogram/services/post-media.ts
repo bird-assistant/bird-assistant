@@ -22,4 +22,9 @@ export function cleanPostImage(item:any):PostImage {
 }
 
 /** Full-photo stages use the decoded original ratio; a thumbnail frame is separate. */
-export function composePhotoHeight(width:number,height:number,imageWidth:number){return Number.isFinite(width)&&width>0&&Number.isFinite(height)&&height>0&&Number.isFinite(imageWidth)&&imageWidth>0?Math.round(width*height/imageWidth*100)/100:null;}
+export function composePhotoHeight(width:number,height:number,imageWidth:number,available=Infinity){
+  if(![width,height,imageWidth].every(n=>Number.isFinite(n)&&n>0))return null;
+  const natural=Math.round(width*height/imageWidth*100)/100;
+  const cap=Number.isFinite(available)?Math.max(96,Math.min(available*.68,available-148)):Infinity;
+  return Math.max(44,Math.min(natural,Math.round(cap)));
+}

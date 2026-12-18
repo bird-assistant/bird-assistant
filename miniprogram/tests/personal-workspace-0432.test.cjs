@@ -10,7 +10,7 @@ const tap=data=>({currentTarget:{dataset:data}});
 function fake(){const values=new Map();global.wx={getStorageSync:k=>values.get(k),setStorageSync:(k,v)=>values.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({left:294,top:30,bottom:62}),canIUse:()=>false,nextTick:f=>f(),showToast:()=>{},setNavigationBarTitle:()=>{}};return values;}
 test('composer reordering retains stable media identities, camera metadata, writing choices and the selected full preview',()=>{
  fake();const p=page('pages/community'),a=postImage('wxfile://a','photo','First'),b=postImage('wxfile://b','photo','Second'),c=postImage('wxfile://c','journal','Journal');a.fileMetadata={width:4000,height:3000};b.manualCamera={iso:'ISO 800'};p.data.writingPhotoIds=[a.id,b.id];p.draftChanged=()=>{};
- p.setImages([a,b,c],a.id);p.moveAttachment(tap({id:b.id,delta:-1}));assert.deepEqual(p.data.attachments,[b,a,c]);assert.equal(p.data.composeMediaIndex,0);assert.equal(p.data.image,b.path);assert.equal(p.data.manualCamera.iso,'ISO 800');assert.deepEqual(p.data.writingPhotoIds,[a.id,b.id]);
+ p.data.view='compose';p._visible=true;p.setImages([a,b,c],a.id);p.moveAttachment(tap({id:b.id,delta:-1}));assert.deepEqual(p.data.attachments,[b,a,c]);assert.equal(p.data.composeMediaIndex,0);assert.equal(p.data.image,b.path);assert.equal(p.data.manualCamera.iso,'ISO 800');assert.deepEqual(p.data.writingPhotoIds,[a.id,b.id]);
  p.composeMediaChange({detail:{current:1}});assert.equal(p.data.activeAttachment,a.id);assert.equal(p.data.activeMetadata.width,4000);assert.equal(p.data.image,a.path);
  p.moveAttachment(tap({id:a.id,delta:1}));assert.deepEqual(p.data.attachments,[b,c,a]);assert.equal(p.data.composeMediaIndex,2);
  const before=JSON.stringify(p.data.attachments);for(const delta of [1,2,NaN])p.moveAttachment(tap({id:a.id,delta}));assert.equal(JSON.stringify(p.data.attachments),before);p.data.busy=true;p.moveAttachment(tap({id:a.id,delta:-1}));assert.equal(JSON.stringify(p.data.attachments),before);
@@ -42,4 +42,30 @@ test('reply actions require advertised support, use explicit idempotent verbs an
  job=p.replyReaction(tap({id:'r',kind:'like'}));await new Promise(r=>setImmediate(r));assert.equal(requests[1].method,'DELETE');release({id:'r',liked:false,likes:0});await job;
  job=p.replyReaction(tap({id:'r',kind:'pin'}));await new Promise(r=>setImmediate(r));release({pinnedReply:{id:'r',body:'Original',pinned:true,likes:0}});await job;assert.equal(p.data.record.replies[0].pinned,true);assert.equal(p.data.record.pinnedReply.id,'r');
  const before=JSON.stringify(p.data.record);job=p.replyReaction(tap({id:'r',kind:'like'}));await new Promise(r=>setImmediate(r));community.setSession(false);release({id:'r',liked:true,likes:999});await job;assert.equal(JSON.stringify(p.data.record),before);assert.equal(p.data.body,'Keep reply draft');assert.equal(p.data.replyTarget.id,'r');
+});
+
+test('two independent reply likes complete in reverse order, one request per reply and pinned mirror stays current',async()=>{
+  fake();community.setSession(true);
+  const requests=[];
+  global.wx.login=o=>o.success({code:'fake'});
+  global.wx.request=o=>new URL(o.url).pathname.endsWith('/auth/wechat')
+    ?o.success({statusCode:200,data:{access_token:'test',expires_in:3600}})
+    :requests.push(o);
+  const p=page('field/hub');
+  p.data.id='post';
+  const replies=['alpha','beta'].map(id=>({id,body:id,likes:0,liked:false}));
+  p.data.record={id:'post',replies,pinnedReply:{...replies[1],pinned:true},features:{replyLikes:true}};
+  const like=id=>p.replyReaction(tap({kind:'like',id})),tick=()=>new Promise(r=>setImmediate(r));
+  const one=like('alpha');await tick();
+  await like('alpha');
+  const two=like('beta');await tick();
+  assert.equal(requests.length,2);
+  assert.equal(Object.keys(p.data.replyLikeBusy).length,2);
+  requests[1].success({statusCode:200,data:{id:'beta',likes:2,liked:true}});await two;
+  assert.equal(Object.keys(p.data.replyLikeBusy).length,1);
+  assert.equal(p.data.record.pinnedReply.likes,2);
+  requests[0].success({statusCode:200,data:{id:'alpha',likes:1,liked:true}});await one;
+  assert.deepEqual(p.data.record.replies.map(r=>r.likes),[1,2]);
+  assert.equal(p.data.record.pinnedReply.likes,2);
+  assert.deepEqual(p.data.replyLikeBusy,{});
 });

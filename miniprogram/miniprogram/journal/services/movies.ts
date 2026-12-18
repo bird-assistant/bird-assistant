@@ -2,7 +2,7 @@ import {api,sessionRevision} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
 import {checksum} from '../../services/protected-local-data';
 import {uid} from '../../services/journal-model';
-import {journalExportName,journalExportStamp} from '../../services/journal-export-name';
+import {journalExportName,journalExportStamp} from './journal-export-name';
 import {retainJournalOutput,discardJournalOutput,withJournalQuotaRecovery} from '../../services/journal-output-storage';
 import {BookWork} from './online-books';
 export const MOVIES='/api/v1/journal/movies',MOVIE_CHUNK=256*1024,MOVIE_MAX=32*1024*1024;

@@ -1,0 +1,1790 @@
+{
+  "uiTheme": "light",
+  "themeChoice": "system",
+  "uiThemeClass": "ui-theme ui-light",
+  "uiThemeStyle": "--ui-sheet-header:#fffef9;--ui-sheet-body:#edf3e8;--ui-sheet-line:#cadac4;--ui-scrim:rgba(26,48,36,.42);--ui-danger:#a34e42;--ui-danger-soft:#faeeea;--ui-danger-line:#d7a99e;--ui-danger-strong:#a94e45;--ui-muted:#5c7163;--ui-wash:linear-gradient(145deg,#f7f8ed,#e9f1e8 65%,#f9faf5);--ui-frost:rgba(255,255,251,.86);--ui-frost-line:rgba(255,255,255,.88);--ui-depth:0 8px 26px rgba(37,60,52,.07);--ui-tint:rgba(40,91,73,.07);",
+  "uiPageStyle": "--ui-sheet-header:#fffef9;--ui-sheet-body:#edf3e8;--ui-sheet-line:#cadac4;--ui-scrim:rgba(26,48,36,.42);--ui-danger:#a34e42;--ui-danger-soft:#faeeea;--ui-danger-line:#d7a99e;--ui-danger-strong:#a94e45;--ui-muted:#5c7163;--ui-wash:linear-gradient(145deg,#f7f8ed,#e9f1e8 65%,#f9faf5);--ui-frost:rgba(255,255,251,.86);--ui-frost-line:rgba(255,255,255,.88);--ui-depth:0 8px 26px rgba(37,60,52,.07);--ui-tint:rgba(40,91,73,.07);background:#fafbf5;color:#253c34;",
+  "sheetLeaving": "",
+  "undoJournalKey": "",
+  "inkTool": "pen",
+  "inkColor": "#285b49",
+  "inkWidth": 4,
+  "inkSoftness": 65,
+  "inkColors": [
+    "#285b49",
+    "#252f2a",
+    "#a45c45",
+    "#365c79",
+    "#e1b845",
+    "#8c648f",
+    "#187f83",
+    "#cc6744",
+    "#778847",
+    "#eee2bc",
+    "#ffffff",
+    "#161717"
+  ],
+  "bookPageOverflow": false,
+  "backgroundOpen": false,
+  "backgroundPicking": false,
+  "backgroundError": "",
+  "backgroundDraft": null,
+  "backgroundPreview": null,
+  "backgroundLayer": {
+    "src": "file://__CLIENT_ROOT__/miniprogram/paper-art-a/assets/wetland-mist-portrait.jpg",
+    "iw": 900,
+    "ih": 1200,
+    "persisted": true,
+    "zoom": 1,
+    "cropX": 50,
+    "cropY": 50,
+    "darken": 0,
+    "lighten": 0,
+    "textureOpacity": 0.18,
+    "imageW": 333,
+    "imageH": 444,
+    "imageX": 0,
+    "imageY": 0,
+    "sourceX": 0,
+    "sourceY": 0,
+    "sourceW": 900,
+    "sourceH": 1200,
+    "canPanX": false,
+    "canPanY": false,
+    "imageStyle": "left:0px;top:0px;width:333px;height:444px;"
+  },
+  "textPart": "body",
+  "textFormat": {
+    "font": "sans",
+    "fontSize": 24,
+    "fontSizeMax": 64,
+    "color": "#285b49",
+    "bold": false,
+    "italic": false,
+    "underline": false,
+    "textAlign": "left",
+    "linked": true,
+    "mixed": {
+      "bold": false,
+      "italic": false,
+      "underline": false
+    }
+  },
+  "fontLoading": "",
+  "fontError": "",
+  "editorScrollTarget": "",
+  "editorKeyboardOpen": false,
+  "colorOpen": false,
+  "paletteColor": "#285b49",
+  "paletteTitle": "选择颜色",
+  "selectionPaused": false,
+  "metadataBusy": false,
+  "metadataOpen": false,
+  "metadataKeys": [
+    "iso",
+    "focal",
+    "exposure",
+    "aperture"
+  ],
+  "metadataTarget": "",
+  "metadataTargetLabel": "新增文字框",
+  "metadataRows": [],
+  "borderColors": [
+    "#fffef9",
+    "#285b49",
+    "#8b765f",
+    "#25342d",
+    "#c5a66e",
+    "#a5b7ab"
+  ],
+  "photoCorners": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "photoBorders": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    12
+  ],
+  "paperBirds": [
+    {
+      "id": "one",
+      "style": "left:15%;top:21%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-0;animation-delay:-8s;animation-duration:8.3s"
+    },
+    {
+      "id": "two",
+      "style": "left:42%;top:56%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-1;animation-delay:-8s;animation-duration:8.3s"
+    },
+    {
+      "id": "three",
+      "style": "left:69%;top:21%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-2;animation-delay:-8s;animation-duration:8.3s"
+    },
+    {
+      "id": "four",
+      "style": "left:15%;top:56%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-0;animation-delay:-8s;animation-duration:8.3s"
+    },
+    {
+      "id": "five",
+      "style": "left:42%;top:21%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-1;animation-delay:-8s;animation-duration:8.3s"
+    },
+    {
+      "id": "six",
+      "style": "left:69%;top:56%;width:22px;height:12px;--bird-x:0px;--bird-y:0px;--bird-scale:1;animation-name:cloud-bird-2;animation-delay:-8s;animation-duration:8.3s"
+    }
+  ],
+  "journalSplit": false,
+  "journalTriple": false,
+  "inspectorWidth": 365,
+  "editorPaneWidth": 365,
+  "journalWindowWidth": 365,
+  "flowHeight": 744,
+  "pickedViewportHeight": 125,
+  "flowImageHeight": 110,
+  "writingConnection": "",
+  "writingProbeBusy": false,
+  "writingProbeStatus": "",
+  "fonts": [
+    {
+      "id": "serif",
+      "name": "书页宋体",
+      "family": "\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif"
+    },
+    {
+      "id": "sans",
+      "name": "简洁黑体",
+      "family": "\"PingFang SC\",\"Microsoft YaHei\",sans-serif"
+    },
+    {
+      "id": "hand",
+      "name": "手写笔记",
+      "family": "\"YujiHandS0\",\"YujiHandS1\",\"YujiHandS2\",\"YujiHandS3\",\"YujiHandS4\",\"YujiHandS5\",\"YujiHandS6\",\"YujiHandS7\",KaiTi,\"STKaiti\",serif"
+    },
+    {
+      "id": "brush",
+      "name": "墨韵手书",
+      "family": "\"YujiBrushS0\",\"YujiBrushS1\",\"YujiBrushS2\",\"YujiBrushS3\",\"YujiBrushS4\",\"YujiBrushS5\",\"YujiBrushS6\",\"YujiBrushS7\",KaiTi,\"STKaiti\",serif"
+    },
+    {
+      "id": "running",
+      "name": "志莽行书",
+      "family": "\"YujiRunningS0\",\"YujiRunningS1\",\"YujiRunningS2\",\"YujiRunningS3\",\"YujiRunningS4\",\"YujiRunningS5\",\"YujiRunningS6\",\"YujiRunningS7\",KaiTi,serif"
+    },
+    {
+      "id": "cursive",
+      "name": "流江毛草",
+      "family": "\"YujiCursiveS0\",\"YujiCursiveS1\",\"YujiCursiveS2\",\"YujiCursiveS3\",\"YujiCursiveS4\",\"YujiCursiveS5\",\"YujiCursiveS6\",\"YujiCursiveS7\",KaiTi,serif"
+    },
+    {
+      "id": "mono",
+      "name": "等宽英文",
+      "family": "\"Courier New\",monospace"
+    }
+  ],
+  "textColors": [
+    "#243d30",
+    "#285b49",
+    "#52654e",
+    "#8b7659",
+    "#a45c45",
+    "#365c79",
+    "#696080",
+    "#222222",
+    "#767676",
+    "#ffffff",
+    "#b2944f",
+    "#617e80"
+  ],
+  "setupStageHeight": 240,
+  "setupCompact": false,
+  "inspectorMotionTab": "decor",
+  "inspectorMotionStyle": "left:calc(50% + 4px);right:calc(25% + 4px);width:auto;min-width:calc(25% - 8px);--edge-l:108ms;--edge-r:0ms",
+  "inspectorTab": "decor",
+  "editorFocus": false,
+  "setupPreview": null,
+  "deckPitch": 182.5,
+  "deckPaperWidth": 250,
+  "deckCurrent": null,
+  "deckLaneWidth": 340,
+  "sheetDragStyle": "",
+  "homeHeight": 660,
+  "homeCompact": true,
+  "homeTiny": false,
+  "libraryToolsOpen": false,
+  "sharePageIndex": 0,
+  "sharePageIsCover": true,
+  "sharePreviewBusy": false,
+  "sharePreviewError": "",
+  "sharePageCount": 1,
+  "shareStatus": "",
+  "filterOpen": false,
+  "filterField": "",
+  "filterOptions": [],
+  "filterSelected": 0,
+  "filterTitle": "",
+  "calendarOpen": false,
+  "calendarTarget": "library",
+  "calendarFrom": "",
+  "calendarTo": "",
+  "paperVisualId": "",
+  "paperPhase": "",
+  "paperCloudTop": 140,
+  "paperCloudHeight": 208,
+  "deckHeight": 340,
+  "deckPreviewHeight": 333.33,
+  "deckArrival": "",
+  "sharePreviewWidth": 120,
+  "sharePreviewHeight": 160,
+  "deckDots": [],
+  "deckPerspective": 1500,
+  "deckSlots": [],
+  "deckOffset": 0,
+  "deckSettling": false,
+  "paperArmedId": "",
+  "paperDragDown": false,
+  "paperDragUp": false,
+  "paperDragProgress": 0,
+  "paperFog": 0,
+  "paperDragStyle": "",
+  "paperDragAction": "",
+  "shareFromGesture": false,
+  "shareOpen": false,
+  "shareId": "",
+  "shareTitle": "",
+  "shareRatio": "",
+  "shareBitmap": "",
+  "sharePreview": null,
+  "shareError": "",
+  "resumeRow": null,
+  "deckThumbnails": {},
+  "deckReady": {},
+  "previewErrors": {},
+  "sheetHeights": {},
+  "deckPreviews": {},
+  "libraryText": "",
+  "libraryFrom": "",
+  "libraryTo": "",
+  "libraryOrder": 0,
+  "libraryOrders": [
+    "最近修改",
+    "创建时间"
+  ],
+  "libraryRatio": 0,
+  "libraryRatios": [
+    "全部比例",
+    "3:4",
+    "1:1",
+    "4:3"
+  ],
+  "libraryRows": [],
+  "deckIndex": 0,
+  "libraryTotal": 0,
+  "aiDestination": "new",
+  "aiDestinations": [
+    {
+      "id": "new",
+      "name": "新增文字框"
+    },
+    {
+      "id": "selected",
+      "name": "所选文本框"
+    },
+    {
+      "id": "overview",
+      "name": "页首概述"
+    }
+  ],
+  "aiSelectedAvailable": false,
+  "aiIncludeTitle": false,
+  "aiIncludeCaptions": false,
+  "aiPhotoCount": 0,
+  "aiTargetLabel": "",
+  "aiCaptionPreviews": [],
+  "aiHistoryOpen": false,
+  "aiHistory": [],
+  "aiHistoryNotice": "",
+  "templateWidth": 136,
+  "saveStatus": "已自动保存",
+  "ratioLocks": [
+    {
+      "id": "current",
+      "name": "锁定当前比例"
+    },
+    {
+      "id": "original",
+      "name": "锁定原图比例"
+    },
+    {
+      "id": "free",
+      "name": "自由变形"
+    }
+  ],
+  "ratioMode": "current",
+  "pixels": {
+    "w": 0,
+    "h": 0,
+    "fontSize": 0
+  },
+  "papers": [
+    {
+      "id": "plain",
+      "name": "素纸"
+    },
+    {
+      "id": "fiber",
+      "name": "纤维纸"
+    },
+    {
+      "id": "botanical",
+      "name": "植物手记"
+    },
+    {
+      "id": "pressed",
+      "name": "压花纸页"
+    },
+    {
+      "id": "parchment",
+      "name": "旧纸札记"
+    },
+    {
+      "id": "wash",
+      "name": "淡彩边缘"
+    },
+    {
+      "id": "linen",
+      "name": "细织纹"
+    },
+    {
+      "id": "grid",
+      "name": "方格纸"
+    },
+    {
+      "id": "dots",
+      "name": "点阵纸"
+    },
+    {
+      "id": "ruled",
+      "name": "横线纸"
+    }
+  ],
+  "paperColors": [
+    "#f5efdf",
+    "#eee8da",
+    "#ffffff",
+    "#edf1e8",
+    "#f2e6e0",
+    "#e8edf1",
+    "#f6f1e9",
+    "#f2eee6",
+    "#e5e9df",
+    "#f0e8d7",
+    "#e8e3ed",
+    "#e5edeb"
+  ],
+  "paperSource": "",
+  "templateOpen": false,
+  "templateOptions": [],
+  "composition": "照片组页",
+  "aiBusy": false,
+  "aiSuggestion": null,
+  "backgroundSelected": false,
+  "layersOpen": false,
+  "selectedName": "",
+  "numberEditing": "",
+  "numberDrafts": {},
+  "cropOpen": false,
+  "cropDraft": null,
+  "cropPreview": null,
+  "editorChromeHeight": 144,
+  "maxWidth": 900,
+  "maxHeight": 1200,
+  "assetImageHeight": 110,
+  "from": "",
+  "to": "",
+  "unknown": true,
+  "picked": [],
+  "period": 0,
+  "periods": [
+    "自选素材",
+    "每日",
+    "每周",
+    "每月",
+    "每年"
+  ],
+  "includeNotes": false,
+  "aiPhotos": [],
+  "exporting": false,
+  "editorHeight": 744,
+  "controlsHeight": 204,
+  "overview": false,
+  "paperScale": 1,
+  "paperLeft": 0,
+  "shownHeight": 444,
+  "view": "editor",
+  "headerTitle": "编辑手帐",
+  "drafts": [],
+  "assets": [],
+  "source": "observations",
+  "chosen": 0,
+  "title": "沿着鸟鸣，慢慢走",
+  "ratio": "3:4",
+  "style": "nature",
+  "styles": [
+    {
+      "id": "nature",
+      "name": "自然留白"
+    },
+    {
+      "id": "magazine",
+      "name": "纸上故事"
+    },
+    {
+      "id": "minimal",
+      "name": "极简图鉴"
+    }
+  ],
+  "ratios": [
+    "3:4",
+    "1:1",
+    "4:3"
+  ],
+  "doc": {
+    "version": 1,
+    "id": "mxqj6ifk-i6m7lo",
+    "title": "晨雾里的白鹭",
+    "ratio": "3:4",
+    "style": "nature",
+    "width": 900,
+    "height": 1200,
+    "background": "#f5efdf",
+    "variant": 1,
+    "paper": "plain",
+    "elements": [
+      {
+        "id": "mxqj6ifm-re4d1m",
+        "type": "text",
+        "x": 245,
+        "y": 123,
+        "w": 655,
+        "h": 33.6,
+        "rotation": 0,
+        "color": "#856740",
+        "title": "",
+        "text": "FIELD NOTES   /   01",
+        "fontSize": 24,
+        "font": "sans",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1
+      },
+      {
+        "id": "mxqj6ifm-hsm7gx",
+        "type": "text",
+        "x": 239,
+        "y": 174,
+        "w": 661,
+        "h": 84,
+        "rotation": 0,
+        "color": "#234937",
+        "title": "",
+        "text": "晨雾里的白鹭",
+        "fontSize": 60,
+        "font": "brush",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1
+      },
+      {
+        "id": "mxqj6ifm-06ol46",
+        "type": "egret",
+        "x": 270,
+        "y": 363,
+        "w": 360,
+        "h": 375.34,
+        "rotation": 0,
+        "color": "#b7be90",
+        "title": "",
+        "text": "",
+        "fontSize": 24,
+        "font": "serif",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1,
+        "ornamentOriginalRatio": 0.9591346153846154,
+        "ornamentRatioLocked": true
+      },
+      {
+        "id": "mxqj6ifm-v7jk8p",
+        "type": "grass",
+        "x": 99,
+        "y": 485,
+        "w": 196,
+        "h": 220.96,
+        "rotation": 0,
+        "color": "#b7be90",
+        "title": "",
+        "text": "",
+        "fontSize": 24,
+        "font": "serif",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1,
+        "ornamentOriginalRatio": 0.8870192307692307,
+        "ornamentRatioLocked": true
+      },
+      {
+        "id": "mxqj6ifm-r0uuvi",
+        "type": "text",
+        "x": 83,
+        "y": 865,
+        "w": 760,
+        "h": 86.8,
+        "rotation": 0,
+        "color": "#234937",
+        "title": "",
+        "text": "白鹭停在浅水里。\n我在岸边等了一会儿，才看清它的黄脚。",
+        "fontSize": 31,
+        "font": "serif",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1
+      },
+      {
+        "id": "mxqj6ifm-7t4xku",
+        "type": "text",
+        "x": 84,
+        "y": 1060,
+        "w": 705,
+        "h": 30.8,
+        "rotation": 0,
+        "color": "#856740",
+        "title": "",
+        "text": "羽迹   ·   观鸟手帐",
+        "fontSize": 22,
+        "font": "serif",
+        "src": "",
+        "photoNumber": 0,
+        "zoom": 1,
+        "cropX": 50,
+        "cropY": 50,
+        "persisted": false,
+        "iw": 600,
+        "ih": 450,
+        "opacity": 1
+      }
+    ],
+    "createdAt": "2026-12-16T19:36:04.304Z",
+    "updatedAt": "2026-12-16T19:36:04.304Z",
+    "headingId": "mxqj6ifk-7kgxaz",
+    "backgroundImage": {
+      "src": "file://__CLIENT_ROOT__/miniprogram/paper-art-a/assets/wetland-mist-portrait.jpg",
+      "iw": 900,
+      "ih": 1200,
+      "persisted": true,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "darken": 0,
+      "lighten": 0,
+      "textureOpacity": 0.18
+    },
+    "strokes": []
+  },
+  "renderElements": [
+    {
+      "id": "mxqj6ifm-re4d1m",
+      "type": "text",
+      "x": 245,
+      "y": 123,
+      "w": 655,
+      "h": 33.6,
+      "rotation": 0,
+      "color": "#856740",
+      "title": "",
+      "text": "FIELD NOTES   /   01",
+      "fontSize": 24,
+      "font": "sans",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "edgeRight": 0,
+      "edgeBottom": 386.05800000000005,
+      "mediaLabel": "",
+      "selectionInk": "#285b49",
+      "selectionHalo": "#ffffffcc",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #ffffffcc",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"PingFang SC\",\"Microsoft YaHei\",sans-serif",
+      "imageW": 242.34999999999997,
+      "imageH": 181.7625,
+      "imageX": 2.2960004268194703e-14,
+      "imageY": -84.66524999999999,
+      "sourceX": -5.684341886080802e-14,
+      "sourceY": 209.61068702290075,
+      "sourceW": 600.0000000000001,
+      "sourceH": 30.77862595419848,
+      "canPanX": false,
+      "canPanY": true,
+      "label": "FIELD NOTES   /   …",
+      "left": 27.22222222222222,
+      "top": 10.25,
+      "width": 72.77777777777777,
+      "height": 2.8000000000000003,
+      "fontPx": 8.879999999999999,
+      "rows": [
+        {
+          "text": "FIELD NOTES   /   01",
+          "size": 8.879999999999999,
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "font": "sans",
+          "color": "#856740",
+          "textAlign": "left",
+          "y": 0,
+          "style": "top:0px;width:100%;text-align:left;font-size:8.879999999999999px;font-weight:400;font-family:\"PingFang SC\",\"Microsoft YaHei\",sans-serif;color:#856740;-webkit-text-stroke:0 currentColor;text-decoration:none;transform:none;transform-origin:50% 50%",
+          "runs": [
+            {
+              "text": "FIELD NOTES   /   01",
+              "family": "\"PingFang SC\",\"Microsoft YaHei\",sans-serif",
+              "style": "font-family:\"PingFang SC\",\"Microsoft YaHei\",sans-serif"
+            }
+          ]
+        }
+      ],
+      "overflow": false,
+      "unreadable": false
+    },
+    {
+      "id": "mxqj6ifm-hsm7gx",
+      "type": "text",
+      "x": 239,
+      "y": 174,
+      "w": 661,
+      "h": 84,
+      "rotation": 0,
+      "color": "#234937",
+      "title": "",
+      "text": "晨雾里的白鹭",
+      "fontSize": 60,
+      "font": "brush",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "edgeRight": 0,
+      "edgeBottom": 348.54,
+      "mediaLabel": "",
+      "selectionInk": "#ffffff",
+      "selectionHalo": "#14251b99",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #14251b99",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#ffffff 0,#ffffff 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#ffffff 0,#ffffff 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"YujiBrushS0\",\"YujiBrushS1\",\"YujiBrushS2\",\"YujiBrushS3\",\"YujiBrushS4\",\"YujiBrushS5\",\"YujiBrushS6\",\"YujiBrushS7\",KaiTi,\"STKaiti\",serif",
+      "imageW": 244.57,
+      "imageH": 183.42749999999998,
+      "imageX": 0,
+      "imageY": -76.17375,
+      "sourceX": 0,
+      "sourceY": 186.87594553706506,
+      "sourceW": 600,
+      "sourceH": 76.2481089258699,
+      "canPanX": false,
+      "canPanY": true,
+      "label": "晨雾里的白鹭",
+      "left": 26.555555555555554,
+      "top": 14.499999999999998,
+      "width": 73.44444444444444,
+      "height": 7.000000000000001,
+      "fontPx": 22.2,
+      "rows": [
+        {
+          "text": "晨雾里的白鹭",
+          "size": 22.2,
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "font": "brush",
+          "color": "#234937",
+          "textAlign": "left",
+          "y": 0,
+          "style": "top:0px;width:100%;text-align:left;font-size:22.2px;font-weight:400;font-family:\"YujiBrushS0\",\"YujiBrushS1\",\"YujiBrushS2\",\"YujiBrushS3\",\"YujiBrushS4\",\"YujiBrushS5\",\"YujiBrushS6\",\"YujiBrushS7\",KaiTi,\"STKaiti\",serif;color:#234937;-webkit-text-stroke:0 currentColor;text-decoration:none;transform:none;transform-origin:50% 50%",
+          "runs": [
+            {
+              "text": "晨",
+              "family": "\"YujiBrushS3\",serif",
+              "style": "font-family:\"YujiBrushS3\",serif"
+            },
+            {
+              "text": "雾",
+              "family": "\"YujiBrushS7\",serif",
+              "style": "font-family:\"YujiBrushS7\",serif"
+            },
+            {
+              "text": "里",
+              "family": "\"YujiBrushS6\",serif",
+              "style": "font-family:\"YujiBrushS6\",serif"
+            },
+            {
+              "text": "的白",
+              "family": "\"YujiBrushS4\",serif",
+              "style": "font-family:\"YujiBrushS4\",serif"
+            },
+            {
+              "text": "鹭",
+              "family": "\"YujiBrushS7\",serif",
+              "style": "font-family:\"YujiBrushS7\",serif"
+            }
+          ]
+        }
+      ],
+      "overflow": false,
+      "unreadable": false
+    },
+    {
+      "id": "mxqj6ifm-06ol46",
+      "type": "egret",
+      "x": 270,
+      "y": 363,
+      "w": 360,
+      "h": 375.34,
+      "rotation": 0,
+      "color": "#b7be90",
+      "title": "",
+      "text": "",
+      "fontSize": 24,
+      "font": "serif",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "ornamentOriginalRatio": 0.9591346153846154,
+      "ornamentRatioLocked": true,
+      "edgeRight": 99.9,
+      "edgeBottom": 170.8142,
+      "mediaLabel": "",
+      "selectionInk": "#285b49",
+      "selectionHalo": "#ffffffcc",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #ffffffcc",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif",
+      "imageW": 185.16773333333333,
+      "imageH": 138.8758,
+      "imageX": -25.983866666666664,
+      "imageY": 0,
+      "sourceX": 84.19566259924335,
+      "sourceY": 0,
+      "sourceW": 431.6086748015133,
+      "sourceH": 450,
+      "canPanX": true,
+      "canPanY": false,
+      "label": "白鹭",
+      "left": 30,
+      "top": 30.25,
+      "width": 40,
+      "height": 31.27833333333333,
+      "fontPx": 8.879999999999999,
+      "rows": [],
+      "overflow": false,
+      "unreadable": false
+    },
+    {
+      "id": "mxqj6ifm-v7jk8p",
+      "type": "grass",
+      "x": 99,
+      "y": 485,
+      "w": 196,
+      "h": 220.96,
+      "rotation": 0,
+      "color": "#b7be90",
+      "title": "",
+      "text": "",
+      "fontSize": 24,
+      "font": "serif",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "ornamentOriginalRatio": 0.8870192307692307,
+      "ornamentRatioLocked": true,
+      "edgeRight": 223.85,
+      "edgeBottom": 182.79479999999998,
+      "mediaLabel": "",
+      "selectionInk": "#285b49",
+      "selectionHalo": "#ffffffcc",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #ffffffcc",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif",
+      "imageW": 109.00693333333334,
+      "imageH": 81.7552,
+      "imageX": -18.24346666666667,
+      "imageY": 0,
+      "sourceX": 100.41636495293267,
+      "sourceY": 0,
+      "sourceW": 399.16727009413466,
+      "sourceH": 450,
+      "canPanX": true,
+      "canPanY": false,
+      "label": "芦苇",
+      "left": 11,
+      "top": 40.416666666666664,
+      "width": 21.777777777777775,
+      "height": 18.413333333333334,
+      "fontPx": 8.879999999999999,
+      "rows": [],
+      "overflow": false,
+      "unreadable": false
+    },
+    {
+      "id": "mxqj6ifm-r0uuvi",
+      "type": "text",
+      "x": 83,
+      "y": 865,
+      "w": 760,
+      "h": 86.8,
+      "rotation": 0,
+      "color": "#234937",
+      "title": "",
+      "text": "白鹭停在浅水里。\n我在岸边等了一会儿，才看清它的黄脚。",
+      "fontSize": 31,
+      "font": "serif",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "edgeRight": 21.09,
+      "edgeBottom": 91.83399999999999,
+      "mediaLabel": "",
+      "selectionInk": "#ffffff",
+      "selectionHalo": "#14251b99",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #14251b99",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#ffffff 0,#ffffff 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#ffffff 0,#ffffff 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif",
+      "imageW": 281.2,
+      "imageH": 210.9,
+      "imageX": 0,
+      "imageY": -89.39200000000001,
+      "sourceX": 0,
+      "sourceY": 190.73684210526318,
+      "sourceW": 600,
+      "sourceH": 68.52631578947368,
+      "canPanX": false,
+      "canPanY": true,
+      "label": "白鹭停在浅水里。\n我在岸边等了一会儿…",
+      "left": 9.222222222222221,
+      "top": 72.08333333333333,
+      "width": 84.44444444444444,
+      "height": 7.233333333333333,
+      "fontPx": 11.47,
+      "rows": [
+        {
+          "text": "白鹭停在浅水里。",
+          "size": 11.47,
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "font": "serif",
+          "color": "#234937",
+          "textAlign": "left",
+          "y": 0,
+          "style": "top:0px;width:100%;text-align:left;font-size:11.47px;font-weight:400;font-family:\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif;color:#234937;-webkit-text-stroke:0 currentColor;text-decoration:none;transform:none;transform-origin:50% 50%",
+          "runs": [
+            {
+              "text": "白",
+              "family": "\"YujiSongS8\",serif",
+              "style": "font-family:\"YujiSongS8\",serif"
+            },
+            {
+              "text": "鹭",
+              "family": "\"YujiSongS14\",serif",
+              "style": "font-family:\"YujiSongS14\",serif"
+            },
+            {
+              "text": "停",
+              "family": "\"YujiSongS2\",serif",
+              "style": "font-family:\"YujiSongS2\",serif"
+            },
+            {
+              "text": "在",
+              "family": "\"YujiSongS3\",serif",
+              "style": "font-family:\"YujiSongS3\",serif"
+            },
+            {
+              "text": "浅水",
+              "family": "\"YujiSongS7\",serif",
+              "style": "font-family:\"YujiSongS7\",serif"
+            },
+            {
+              "text": "里",
+              "family": "\"YujiSongS13\",serif",
+              "style": "font-family:\"YujiSongS13\",serif"
+            },
+            {
+              "text": "。",
+              "family": "\"YujiSongS1\",serif",
+              "style": "font-family:\"YujiSongS1\",serif"
+            }
+          ]
+        },
+        {
+          "text": "我在岸边等了一会儿，才看清它的黄脚。",
+          "size": 11.47,
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "font": "serif",
+          "color": "#234937",
+          "textAlign": "left",
+          "y": 16.058,
+          "style": "top:16.058px;width:100%;text-align:left;font-size:11.47px;font-weight:400;font-family:\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif;color:#234937;-webkit-text-stroke:0 currentColor;text-decoration:none;transform:none;transform-origin:50% 50%",
+          "runs": [
+            {
+              "text": "我",
+              "family": "\"YujiSongS5\",serif",
+              "style": "font-family:\"YujiSongS5\",serif"
+            },
+            {
+              "text": "在",
+              "family": "\"YujiSongS3\",serif",
+              "style": "font-family:\"YujiSongS3\",serif"
+            },
+            {
+              "text": "岸",
+              "family": "\"YujiSongS4\",serif",
+              "style": "font-family:\"YujiSongS4\",serif"
+            },
+            {
+              "text": "边",
+              "family": "\"YujiSongS12\",serif",
+              "style": "font-family:\"YujiSongS12\",serif"
+            },
+            {
+              "text": "等",
+              "family": "\"YujiSongS9\",serif",
+              "style": "font-family:\"YujiSongS9\",serif"
+            },
+            {
+              "text": "了一",
+              "family": "\"YujiSongS1\",serif",
+              "style": "font-family:\"YujiSongS1\",serif"
+            },
+            {
+              "text": "会儿",
+              "family": "\"YujiSongS2\",serif",
+              "style": "font-family:\"YujiSongS2\",serif"
+            },
+            {
+              "text": "，",
+              "family": "\"YujiSongS14\",serif",
+              "style": "font-family:\"YujiSongS14\",serif"
+            },
+            {
+              "text": "才",
+              "family": "\"YujiSongS5\",serif",
+              "style": "font-family:\"YujiSongS5\",serif"
+            },
+            {
+              "text": "看",
+              "family": "\"YujiSongS8\",serif",
+              "style": "font-family:\"YujiSongS8\",serif"
+            },
+            {
+              "text": "清",
+              "family": "\"YujiSongS7\",serif",
+              "style": "font-family:\"YujiSongS7\",serif"
+            },
+            {
+              "text": "它",
+              "family": "\"YujiSongS4\",serif",
+              "style": "font-family:\"YujiSongS4\",serif"
+            },
+            {
+              "text": "的",
+              "family": "\"YujiSongS8\",serif",
+              "style": "font-family:\"YujiSongS8\",serif"
+            },
+            {
+              "text": "黄",
+              "family": "\"YujiSongS14\",serif",
+              "style": "font-family:\"YujiSongS14\",serif"
+            },
+            {
+              "text": "脚",
+              "family": "\"YujiSongS10\",serif",
+              "style": "font-family:\"YujiSongS10\",serif"
+            },
+            {
+              "text": "。",
+              "family": "\"YujiSongS1\",serif",
+              "style": "font-family:\"YujiSongS1\",serif"
+            }
+          ]
+        }
+      ],
+      "overflow": false,
+      "unreadable": false
+    },
+    {
+      "id": "mxqj6ifm-7t4xku",
+      "type": "text",
+      "x": 84,
+      "y": 1060,
+      "w": 705,
+      "h": 30.8,
+      "rotation": 0,
+      "color": "#856740",
+      "title": "",
+      "text": "羽迹   ·   观鸟手帐",
+      "fontSize": 22,
+      "font": "serif",
+      "src": "",
+      "photoNumber": 0,
+      "zoom": 1,
+      "cropX": 50,
+      "cropY": 50,
+      "persisted": false,
+      "iw": 600,
+      "ih": 450,
+      "opacity": 1,
+      "edgeRight": 41.07,
+      "edgeBottom": 40.404,
+      "mediaLabel": "",
+      "selectionInk": "#285b49",
+      "selectionHalo": "#ffffffcc",
+      "selectionStyle": "inset:-3px;box-shadow:0 0 0 1px #ffffffcc",
+      "selectionH": "background-image:repeating-linear-gradient(90deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "selectionV": "background-image:repeating-linear-gradient(0deg,#285b49 0,#285b49 5px,transparent 5px,transparent 10px)",
+      "fontFamily": "\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif",
+      "imageW": 260.85,
+      "imageH": 195.6375,
+      "imageX": 0,
+      "imageY": -92.12075,
+      "sourceX": 0,
+      "sourceY": 211.89361702127658,
+      "sourceW": 600,
+      "sourceH": 26.21276595744681,
+      "canPanX": false,
+      "canPanY": true,
+      "label": "羽迹   ·   观鸟手帐",
+      "left": 9.333333333333334,
+      "top": 88.33333333333333,
+      "width": 78.33333333333333,
+      "height": 2.566666666666667,
+      "fontPx": 8.14,
+      "rows": [
+        {
+          "text": "羽迹   ·   观鸟手帐",
+          "size": 8.14,
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "font": "serif",
+          "color": "#856740",
+          "textAlign": "left",
+          "y": 0,
+          "style": "top:0px;width:100%;text-align:left;font-size:8.14px;font-weight:400;font-family:\"YujiSongS0\",\"YujiSongS1\",\"YujiSongS2\",\"YujiSongS3\",\"YujiSongS4\",\"YujiSongS5\",\"YujiSongS6\",\"YujiSongS7\",\"YujiSongS8\",\"YujiSongS9\",\"YujiSongS10\",\"YujiSongS11\",\"YujiSongS12\",\"YujiSongS13\",\"YujiSongS14\",\"YujiSongS15\",\"Songti SC\",\"Noto Serif CJK SC\",serif;color:#856740;-webkit-text-stroke:0 currentColor;text-decoration:none;transform:none;transform-origin:50% 50%",
+          "runs": [
+            {
+              "text": "羽",
+              "family": "\"YujiSongS10\",serif",
+              "style": "font-family:\"YujiSongS10\",serif"
+            },
+            {
+              "text": "迹",
+              "family": "\"YujiSongS12\",serif",
+              "style": "font-family:\"YujiSongS12\",serif"
+            },
+            {
+              "text": "   ·   ",
+              "family": "\"YujiSongS0\",serif",
+              "style": "font-family:\"YujiSongS0\",serif"
+            },
+            {
+              "text": "观",
+              "family": "\"YujiSongS11\",serif",
+              "style": "font-family:\"YujiSongS11\",serif"
+            },
+            {
+              "text": "鸟",
+              "family": "\"YujiSongS14\",serif",
+              "style": "font-family:\"YujiSongS14\",serif"
+            },
+            {
+              "text": "手",
+              "family": "\"YujiSongS5\",serif",
+              "style": "font-family:\"YujiSongS5\",serif"
+            },
+            {
+              "text": "帐",
+              "family": "\"YujiSongS4\",serif",
+              "style": "font-family:\"YujiSongS4\",serif"
+            }
+          ]
+        }
+      ],
+      "overflow": false,
+      "unreadable": false
+    }
+  ],
+  "selected": null,
+  "labels": [
+    {
+      "id": "mxqj6ifm-re4d1m",
+      "label": "FIELD NOTES   /   …"
+    },
+    {
+      "id": "mxqj6ifm-hsm7gx",
+      "label": "晨雾里的白鹭"
+    },
+    {
+      "id": "mxqj6ifm-06ol46",
+      "label": "白鹭"
+    },
+    {
+      "id": "mxqj6ifm-v7jk8p",
+      "label": "芦苇"
+    },
+    {
+      "id": "mxqj6ifm-r0uuvi",
+      "label": "白鹭停在浅水里。\n我在岸边等了一会儿…"
+    },
+    {
+      "id": "mxqj6ifm-7t4xku",
+      "label": "羽迹   ·   观鸟手帐"
+    }
+  ],
+  "selectedId": "",
+  "canUndo": false,
+  "canRedo": false,
+  "dirty": false,
+  "focusX": 0,
+  "canvasWidth": 333,
+  "stageWidth": 333,
+  "stageHeight": 396,
+  "docHeight": 444,
+  "focusY": 0,
+  "headerHeight": 70,
+  "scale": 0.37,
+  "error": "",
+  "busy": false,
+  "ai": false,
+  "inputMode": "text",
+  "prompt": "",
+  "purpose": 0,
+  "purposes": [
+    "观察正文",
+    "鸟类介绍",
+    "分享文案",
+    "照片手帐",
+    "概述与总结",
+    "照片说明"
+  ],
+  "placement": 1,
+  "placements": [
+    "照片区上方",
+    "照片区下方",
+    "自由放置",
+    "照片区左侧",
+    "照片区右侧"
+  ],
+  "speechApplied": "",
+  "bundleSummary": "",
+  "exportPath": "",
+  "ornamentGroups": [
+    {
+      "name": "鸟与印记",
+      "items": [
+        {
+          "id": "tit",
+          "name": "山雀",
+          "width": 416,
+          "height": 323
+        },
+        {
+          "id": "egret",
+          "name": "白鹭",
+          "width": 399,
+          "height": 416
+        },
+        {
+          "id": "swallow",
+          "name": "家燕",
+          "width": 380,
+          "height": 416
+        },
+        {
+          "id": "feather",
+          "name": "松鸦羽",
+          "width": 370,
+          "height": 416
+        },
+        {
+          "id": "stamp",
+          "name": "飞燕邮戳",
+          "width": 416,
+          "height": 311
+        },
+        {
+          "id": "postmark",
+          "name": "翠鸟邮票",
+          "width": 405,
+          "height": 416
+        },
+        {
+          "id": "compass",
+          "name": "指南针",
+          "width": 330,
+          "height": 416
+        },
+        {
+          "id": "label",
+          "name": "标本签",
+          "width": 416,
+          "height": 171
+        }
+      ]
+    },
+    {
+      "name": "林间与水岸",
+      "items": [
+        {
+          "id": "sprig",
+          "name": "柳枝",
+          "width": 379,
+          "height": 416
+        },
+        {
+          "id": "grass",
+          "name": "芦苇",
+          "width": 369,
+          "height": 416
+        },
+        {
+          "id": "branch",
+          "name": "果枝",
+          "width": 416,
+          "height": 324
+        },
+        {
+          "id": "fern",
+          "name": "蕨叶",
+          "width": 389,
+          "height": 416
+        },
+        {
+          "id": "leaf",
+          "name": "栎叶",
+          "width": 383,
+          "height": 416
+        },
+        {
+          "id": "ginkgo",
+          "name": "银杏",
+          "width": 416,
+          "height": 410
+        },
+        {
+          "id": "blossom",
+          "name": "梅枝",
+          "width": 393,
+          "height": 416
+        },
+        {
+          "id": "flower",
+          "name": "雏菊",
+          "width": 399,
+          "height": 370
+        }
+      ]
+    },
+    {
+      "name": "天色与纸饰",
+      "items": [
+        {
+          "id": "sun",
+          "name": "朝阳",
+          "width": 416,
+          "height": 289
+        },
+        {
+          "id": "moon",
+          "name": "弯月",
+          "width": 337,
+          "height": 376
+        },
+        {
+          "id": "cloudlet",
+          "name": "层云",
+          "width": 416,
+          "height": 242
+        },
+        {
+          "id": "star",
+          "name": "星光",
+          "width": 374,
+          "height": 394
+        },
+        {
+          "id": "waves",
+          "name": "水纹",
+          "width": 416,
+          "height": 149
+        },
+        {
+          "id": "butterfly",
+          "name": "凤蝶",
+          "width": 416,
+          "height": 303
+        },
+        {
+          "id": "tape",
+          "name": "竹纹胶带",
+          "width": 416,
+          "height": 112
+        },
+        {
+          "id": "frame",
+          "name": "柳叶框",
+          "width": 411,
+          "height": 384
+        }
+      ]
+    }
+  ],
+  "checkingPhotos": false,
+  "playbackPageId": "mxqj6ifk-i6m7lo-page",
+  "mediaPicking": false,
+  "mediaNotice": "",
+  "playingClip": null,
+  "aiModeIndicatorStyle": "left:calc(0% + 4px);right:calc(50% + 4px);width:auto;min-width:calc(50% - 8px);--edge-l:0ms;--edge-r:0ms",
+  "aiMode": "write",
+  "assistant": {
+    "layoutOpen": false,
+    "layoutBusy": false,
+    "layoutOptions": [],
+    "layoutStories": [],
+    "layoutStoryId": "",
+    "layoutChosen": "current",
+    "layoutReady": false,
+    "layoutTab": "after",
+    "layoutBefore": null,
+    "layoutAfter": null,
+    "layoutSettingsOpen": false,
+    "layoutIssuesOpen": false,
+    "layoutUnavailable": 0,
+    "layoutLabel": "当前排版",
+    "setupPreview": null,
+    "scopeOpen": false,
+    "contextOpen": false,
+    "examplesOpen": false,
+    "goalChoices": [
+      {
+        "id": "custom",
+        "label": "自定要求",
+        "detail": "沿用下方自己的调整要求。",
+        "limit": 240
+      },
+      {
+        "id": "polish",
+        "label": "保留原意润色",
+        "detail": "整理语句，不补写观察事实。",
+        "limit": 240
+      },
+      {
+        "id": "concise",
+        "label": "精简观察记录",
+        "detail": "压缩重复表达，保留待确认信息。",
+        "limit": 120
+      },
+      {
+        "id": "story",
+        "label": "连贯图文叙述",
+        "detail": "整理前后顺序，不合并不同经历。",
+        "limit": 400
+      },
+      {
+        "id": "bilingual",
+        "label": "中英对照",
+        "detail": "整理成中英两段，仍需核对译文。",
+        "limit": 400
+      }
+    ],
+    "lengthChoices": [
+      120,
+      240,
+      400,
+      600
+    ],
+    "goalOpen": false,
+    "goalTask": "custom",
+    "goalLabel": "自定要求",
+    "goalDetail": "沿用下方自己的调整要求。",
+    "goalLimit": 240,
+    "keepTypography": true,
+    "instructions": "",
+    "notes": "",
+    "referencePages": [],
+    "referenceSelected": 0,
+    "referenceOpen": "",
+    "sendReview": false,
+    "sendExpanded": false,
+    "sendRows": [],
+    "sendText": false,
+    "sourceIndex": -1,
+    "elements": [],
+    "includeText": false,
+    "allowPageLayout": false,
+    "canLayout": false,
+    "total": 0,
+    "selected": 0,
+    "busy": false,
+    "loadingFonts": false,
+    "error": "",
+    "notice": "",
+    "summary": "",
+    "warnings": [],
+    "rows": [],
+    "chosen": 0,
+    "reviewed": false,
+    "requiresReview": false,
+    "ready": false,
+    "previewTab": "after",
+    "beforePreview": null,
+    "afterPreview": null
+  },
+  "bookPages": [
+    {
+      "id": "mxqj6ifk-i6m7lo-page",
+      "number": 1,
+      "active": true,
+      "cover": true
+    }
+  ],
+  "pagePosition": 0,
+  "pageCount": 1,
+  "pageIsCover": true,
+  "pageLimit": 8,
+  "backgroundPresets": [
+    {
+      "id": "willow-linen",
+      "name": "柳影棉笺",
+      "package": "paper-art-b",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "willow-linen-portrait.jpg",
+          "bytes": 185046
+        },
+        "1:1": {
+          "file": "willow-linen-square.jpg",
+          "bytes": 120773
+        },
+        "4:3": {
+          "file": "willow-linen-landscape.jpg",
+          "bytes": 163752
+        }
+      },
+      "variant": {
+        "file": "willow-linen-portrait.jpg",
+        "bytes": 185046
+      },
+      "thumb": "/journal/assets/papers/willow-linen-portrait.jpg"
+    },
+    {
+      "id": "ginkgo-vellum",
+      "name": "银杏秋笺",
+      "package": "paper-art-c",
+      "ink": "#285b49",
+      "variants": {
+        "1:1": {
+          "file": "ginkgo-vellum-square.jpg",
+          "bytes": 138653
+        },
+        "3:4": {
+          "file": "ginkgo-vellum-portrait.jpg",
+          "bytes": 157013
+        },
+        "4:3": {
+          "file": "ginkgo-vellum-landscape.jpg",
+          "bytes": 164187
+        }
+      },
+      "variant": {
+        "file": "ginkgo-vellum-portrait.jpg",
+        "bytes": 157013
+      },
+      "thumb": "/journal/assets/papers/ginkgo-vellum-portrait.jpg"
+    },
+    {
+      "id": "wetland-mist",
+      "name": "水岸薄雾",
+      "package": "paper-art-a",
+      "ink": "#285b49",
+      "variants": {
+        "4:3": {
+          "file": "wetland-mist-landscape.jpg",
+          "bytes": 120363
+        },
+        "3:4": {
+          "file": "wetland-mist-portrait.jpg",
+          "bytes": 113164
+        },
+        "1:1": {
+          "file": "wetland-mist-square.jpg",
+          "bytes": 87382
+        }
+      },
+      "variant": {
+        "file": "wetland-mist-portrait.jpg",
+        "bytes": 113164
+      },
+      "thumb": "/journal/assets/papers/wetland-mist-portrait.jpg"
+    },
+    {
+      "id": "blossom-paper",
+      "name": "春枝花笺",
+      "package": "paper-art-b",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "blossom-paper-portrait.jpg",
+          "bytes": 165372
+        },
+        "1:1": {
+          "file": "blossom-paper-square.jpg",
+          "bytes": 105504
+        },
+        "4:3": {
+          "file": "blossom-paper-landscape.jpg",
+          "bytes": 136739
+        }
+      },
+      "variant": {
+        "file": "blossom-paper-portrait.jpg",
+        "bytes": 165372
+      },
+      "thumb": "/journal/assets/papers/blossom-paper-portrait.jpg"
+    },
+    {
+      "id": "fern-specimen",
+      "name": "蕨影标本",
+      "package": "paper-art-a",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "fern-specimen-portrait.jpg",
+          "bytes": 204459
+        },
+        "1:1": {
+          "file": "fern-specimen-square.jpg",
+          "bytes": 133811
+        },
+        "4:3": {
+          "file": "fern-specimen-landscape.jpg",
+          "bytes": 172619
+        }
+      },
+      "variant": {
+        "file": "fern-specimen-portrait.jpg",
+        "bytes": 204459
+      },
+      "thumb": "/journal/assets/papers/fern-specimen-portrait.jpg"
+    },
+    {
+      "id": "pine-frost",
+      "name": "松枝冬笺",
+      "package": "paper-art-a",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "pine-frost-portrait.jpg",
+          "bytes": 153313
+        },
+        "1:1": {
+          "file": "pine-frost-square.jpg",
+          "bytes": 108193
+        },
+        "4:3": {
+          "file": "pine-frost-landscape.jpg",
+          "bytes": 137315
+        }
+      },
+      "variant": {
+        "file": "pine-frost-portrait.jpg",
+        "bytes": 153313
+      },
+      "thumb": "/journal/assets/papers/pine-frost-portrait.jpg"
+    },
+    {
+      "id": "lotus-fiber",
+      "name": "荷风纤纸",
+      "package": "paper-art-b",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "lotus-fiber-portrait.jpg",
+          "bytes": 144836
+        },
+        "1:1": {
+          "file": "lotus-fiber-square.jpg",
+          "bytes": 86490
+        },
+        "4:3": {
+          "file": "lotus-fiber-landscape.jpg",
+          "bytes": 117798
+        }
+      },
+      "variant": {
+        "file": "lotus-fiber-portrait.jpg",
+        "bytes": 144836
+      },
+      "thumb": "/journal/assets/papers/lotus-fiber-portrait.jpg"
+    },
+    {
+      "id": "coastal-tide",
+      "name": "海岸潮痕",
+      "package": "paper-art-c",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "coastal-tide-portrait.jpg",
+          "bytes": 131268
+        },
+        "1:1": {
+          "file": "coastal-tide-square.jpg",
+          "bytes": 88782
+        },
+        "4:3": {
+          "file": "coastal-tide-landscape.jpg",
+          "bytes": 119980
+        }
+      },
+      "variant": {
+        "file": "coastal-tide-portrait.jpg",
+        "bytes": 131268
+      },
+      "thumb": "/journal/assets/papers/coastal-tide-portrait.jpg"
+    },
+    {
+      "id": "midnight-botanical",
+      "name": "深林夜笺",
+      "package": "paper-art-c",
+      "ink": "#e8edda",
+      "variants": {
+        "3:4": {
+          "file": "midnight-botanical-portrait.jpg",
+          "bytes": 179408
+        },
+        "1:1": {
+          "file": "midnight-botanical-square.jpg",
+          "bytes": 107686
+        },
+        "4:3": {
+          "file": "midnight-botanical-landscape.jpg",
+          "bytes": 141832
+        }
+      },
+      "variant": {
+        "file": "midnight-botanical-portrait.jpg",
+        "bytes": 179408
+      },
+      "thumb": "/journal/assets/papers/midnight-botanical-portrait.jpg"
+    },
+    {
+      "id": "mountain-mist",
+      "name": "山岚宣纸",
+      "package": "paper-art-b",
+      "ink": "#285b49",
+      "variants": {
+        "3:4": {
+          "file": "mountain-mist-portrait.jpg",
+          "bytes": 128363
+        },
+        "1:1": {
+          "file": "mountain-mist-square.jpg",
+          "bytes": 77434
+        },
+        "4:3": {
+          "file": "mountain-mist-landscape.jpg",
+          "bytes": 101914
+        }
+      },
+      "variant": {
+        "file": "mountain-mist-portrait.jpg",
+        "bytes": 128363
+      },
+      "thumb": "/journal/assets/papers/mountain-mist-portrait.jpg"
+    }
+  ],
+  "presetMatchInk": true,
+  "presetBusy": "",
+  "focusedPage": true,
+  "textPositionIndicatorStyle": "left:calc(80% + 4px);right:calc(0% + 4px);width:auto;min-width:calc(20% - 8px);--edge-l:0ms;--edge-r:0ms",
+  "textAlignIndicatorStyle": "left:calc(0% + 4px);right:calc(66.66666666666667% + 4px);width:auto;min-width:calc(33.333333333333336% - 8px);--edge-l:0ms;--edge-r:0ms"
+}

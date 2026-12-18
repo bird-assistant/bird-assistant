@@ -4,13 +4,13 @@ import {disposableFileReferences} from './local-file-references';
 import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-0498-uniform-fonts';
+export const JOURNAL_PREVIEW_RENDERER='cover-04124-habitat';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
-export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;thumbnailHeight?:number;thumbnailRenderer?:string;}
+export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;lastPage?:number;thumbnailHeight?:number;thumbnailRenderer?:string;}
 type Shelf={version:1;rows:ShelfRow[]};
 const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.ratio,createdAt:d.createdAt,updatedAt:d.updatedAt,
-  pageCount:journalPages(d).length,cover:journalCoverPage(d).elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
+  pageCount:journalPages(d).length,lastPage:Math.max(1,journalPages(d).findIndex(p=>p.id===d.activePageId)+1),cover:journalCoverPage(d).elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
 
 /** A disposable index, separate from the atomic document + Undo/Redo source. */
 export function readJournalShelf():ShelfRow[]{

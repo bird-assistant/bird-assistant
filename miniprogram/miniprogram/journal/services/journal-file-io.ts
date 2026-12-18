@@ -1,3 +1,4 @@
+import {binaryBytes} from './binary-file';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
 import {retainJournalOutput,releaseJournalOutput,isJournalOutputActive} from '../../services/journal-output-storage';
 import {nativeDeadline} from '../../services/native-deadline';
@@ -27,7 +28,7 @@ export const journalDocumentInUse=(id:string)=>documents.has(id);
 export async function journalFileHash(path:string,bytes:number,work:FileWork){
  const stat=fileStat(path);if(!stat?.isFile()||stat.size!==bytes||!Number.isSafeInteger(bytes)||bytes<1||bytes>128*1048576)throw Error('文件大小或位置已变化，原件继续保留。');
  let hash=2166136261;
- for(let at=0;at<bytes;at+=256*1024){fileCurrent(work);const count=Math.min(256*1024,bytes-at),data=fileSystem().readFileSync(path,undefined,at,count);if(!(data instanceof ArrayBuffer)||data.byteLength!==count)throw Error('文件未完整读取。');hash=checksum(new Uint8Array(data),hash);if(at+count<bytes)await tick();}
+ for(let at=0;at<bytes;at+=256*1024){fileCurrent(work);const count=Math.min(256*1024,bytes-at),data=journalFileBytes(path,at,count);hash=checksum(data,hash);if(at+count<bytes)await tick();}
  fileCurrent(work);const after=fileStat(path);if(!after?.isFile()||after.size!==bytes)throw Error('文件在读取时发生变化。');return hash;
 }
 const liveCopies=new Set<string>();
@@ -76,4 +77,17 @@ export async function copyJournalFile(source:string,folder:'journal-images'|'jou
   if(complete||callback||!started)release();
   // An uncertain native copy keeps its source/target pins and durable intent until its callback.
  }
+}
+/** Only inspect the requested range. DevTools and native plugins can return foreign buffers or views. */
+export function journalFileBytes(path:string,offset:number,count:number){
+ if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(count)||count<1||count>256*1024)throw Error('文件读取范围无效。');
+ const fs=fileSystem();
+ let bytes:Uint8Array|null=null;
+ try{bytes=binaryBytes(fs.readFileSync(path,undefined,offset,count));}catch{}
+ if(!bytes&&typeof wx.base64ToArrayBuffer==='function'){
+   const raw=fs.readFileSync(path,'base64',offset,count);
+   if(typeof raw==='string'&&raw.length===Math.ceil(count/3)*4)bytes=binaryBytes(wx.base64ToArrayBuffer(raw));
+ }
+ if(!bytes||bytes.length!==count)throw Error('文件未完整读取。');
+ return bytes;
 }

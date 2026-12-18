@@ -4,12 +4,13 @@ import {businessOrigin} from '../../services/vision-network';
 import type {TripPlan,TripPoint} from './trip-plan';
 import type {WatchBird} from '../../services/nearby-watch';
 
-export type TripConditions={point:TripPoint|null;place:string;date:string;hour:number;hours:number;radius:number;species:string;speciesLabel:string;watchBirds?:WatchBird[];locationAccuracy?:number;requestedPlace?:FinderAdvice};
+export type TripConditions={point:TripPoint|null;place:string;date:string;hour:number;startMinute?:number;hours:number;radius:number;species:string;speciesLabel:string;watchBirds?:WatchBird[];locationAccuracy?:number;requestedPlace?:FinderAdvice};
 export type TripConversation={id:string;updated:string;conditions:TripConditions;turns:{question:string;plan:TripPlan;saved:string}[]};
 function storageKey(owner:string){return 'bird-assistant.trip-history.v1.'+encodeURIComponent(owner);}
 export async function tripHistoryOwner(){const me=await api(community+'/me');if(typeof me?.id!=='string'||!me.id)throw new Error('未取得当前账号，咨询记录未读取。');return businessOrigin()+'|'+me.id;}
 function validConversation(row:TripConversation){
   const c=row?.conditions;
+  if(c?.startMinute!==undefined&&(!Number.isInteger(c.startMinute)||c.startMinute<0||c.startMinute>59))return false;
   if(c?.requestedPlace&&((typeof c.requestedPlace.name!=='string'||c.requestedPlace.name.length>240)||((c.requestedPlace.latitude!==undefined||c.requestedPlace.longitude!==undefined)&&!finderPoint(c.requestedPlace))))return false;
   if(c?.locationAccuracy!==undefined&&(!Number.isFinite(c.locationAccuracy)||c.locationAccuracy<=0))return false;
   if(c?.watchBirds!==undefined&&(!Array.isArray(c.watchBirds)||c.watchBirds.length>5||!c.watchBirds.every(bird=>typeof bird?.id==='string'&&!!bird.id&&typeof bird.name==='string'&&!!bird.name)))return false;

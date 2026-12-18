@@ -275,7 +275,12 @@ def capture_number(capture, key):
         return None
 
 
-def decode_photo(file: UploadFile):
+def photo_type(data: bytes) -> str:
+    # Only sanitized encodings from decode_photo enter the photo store.
+    return "image/png" if data.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
+
+
+def decode_photo(file: UploadFile, *, keep_alpha: bool = False):
     if file.size and file.size > 24 * 1024 * 1024:
         raise ServiceError("IMAGE_TOO_LARGE", "image too large", 413)
     try:
@@ -313,10 +318,18 @@ def decode_photo(file: UploadFile):
                 if value is not None
             }
             source.draft("RGB", (2000, 2000))
-            image = ImageOps.exif_transpose(source).convert("RGB")
+            image = ImageOps.exif_transpose(source)
+            alpha = keep_alpha and ("A" in image.getbands() or "transparency" in image.info)
+            image = image.convert("RGBA" if alpha else "RGB")
             image.thumbnail((1600, 1600))
             output = BytesIO()
-            image.save(output, "JPEG", quality=85, exif=b"")
+            if alpha and image.getextrema()[3][0] < 255:
+                # Strip container metadata and hidden colour from transparent pixels.
+                clean = Image.new("RGBA", image.size)
+                clean.alpha_composite(image)
+                clean.save(output, "PNG", compress_level=3)
+            else:
+                image.convert("RGB").save(output, "JPEG", quality=85, exif=b"")
     except (OSError, ValueError, SyntaxError, UnidentifiedImageError, Image.DecompressionBombError):
         raise ServiceError("INVALID_IMAGE", "cannot decode image", 422) from None
     return output.getvalue(), camera
@@ -327,7 +340,7 @@ def upload(file: UploadFile, request: Request, database: DB, owner: Member):
     from bird_business.media_studio_store import guard_upload
 
     guard_upload(request, owner)
-    data, camera = decode_photo(file)
+    data, camera = decode_photo(file, keep_alpha=True)
     photo = identifier(owner, data)
     with database.transaction() as db:
         if not db.execute("SELECT 1 FROM photos WHERE id=?", (photo,)).fetchone():
@@ -342,7 +355,7 @@ def owner_photo(photo: str, database: DB, owner: Member):
         jpeg = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", photo, owner)[0]
     return Response(
         jpeg,
-        media_type="image/jpeg",
+        media_type=photo_type(jpeg),
         headers={
             "Cache-Control": "private, no-store",
             "Vary": "Authorization",
@@ -418,7 +431,7 @@ def private_photo(record: str, database: DB, owner: Member):
             owner,
             owner,
         )
-        return Response(row[0], media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+        return Response(row[0], media_type=photo_type(row[0]), headers={"Cache-Control": "private, no-store"})
 
 
 @router.get(ROOT + "/capabilities")
@@ -434,6 +447,7 @@ def publication_capabilities(request: Request):
         "groupEvents": 1,
         "groupRename": 1,
         "replyMedia": 1,
+        "postAuthorBio": 1,
         "mediaStudio": 1,
         "postGallery": 1,
         "postClips": int(enabled(request.app.state.settings)),
@@ -563,6 +577,12 @@ def preview(body: Preview, request: Request, database: DB, owner: Member):
         if body.species_tags:
             tags = [taxon(db, species_id) for species_id in dict.fromkeys(body.species_tags)]
             displays["post"]["speciesTags"] = [{"id": tag["id"], "name": species_name(tag)} for tag in tags]
+        if body.share_profile:
+            # The exact approved byline stays on this post. Never project later profile edits.
+            bio = member_card(db, owner)["bio"].strip()
+            if not bio:
+                raise ServiceError("PROFILE_EMPTY", "请先在个人资料填写简介，或关闭展示简介。", 422)
+            displays["post"]["publicBio"] = bio
         if gallery:
             displays["post"]["gallery"] = gallery
         preview_id = uid("preview")
@@ -714,7 +734,7 @@ def stored_publication_photo(db, row, display, index):
     if not 0 <= index < len(gallery):
         raise missing()
     jpeg = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", gallery[index]["media"], row["owner"])[0]
-    return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    return Response(jpeg, media_type=photo_type(jpeg), headers={"Cache-Control": "no-store"})
 
 
 @router.get(ROOT + "/publications/{record}/photos/{index}")
@@ -1338,24 +1358,30 @@ def inbox(database: DB, owner: Member):
 
 
 @router.get(ROOT + "/messages/{peer}")
-def messages(peer: str, database: DB, owner: Member, before: str = ""):
+def messages(peer: str, database: DB, owner: Member, before: str = "", before_id: str = ""):
     with database.transaction() as db:
         if blocked(db, owner, peer):
             raise missing()
         rows = db.execute(
             "SELECT id,sender,body,created FROM messages WHERE ((sender=? AND recipient=?) OR "
-            "(sender=? AND recipient=?)) AND (?='' OR created<?) ORDER BY created DESC LIMIT 60",
-            (peer, owner, owner, peer, before, before),
+            "(sender=? AND recipient=?)) AND (?='' OR created<? OR (created=? AND id<?)) "
+            "ORDER BY created DESC, id DESC LIMIT 61",
+            (peer, owner, owner, peer, before, before, before, before_id),
         ).fetchall()
-        return {"items": [history_line(db, row, owner) for row in reversed(rows)], "features": CHAT_FEATURES}
+        return {
+            "items": [history_line(db, row, owner) for row in reversed(rows[:60])],
+            "hasMore": len(rows) > 60,
+            "features": CHAT_FEATURES,
+        }
 
 
 @router.get(ROOT + "/chat-media/{message}")
 def chat_photo(message: str, database: DB, owner: Member):
     with database.transaction() as db:
+        data = shared_photo(db, message, owner)
         return Response(
-            shared_photo(db, message, owner),
-            media_type="image/jpeg",
+            data,
+            media_type=photo_type(data),
             headers={"Cache-Control": "private, no-store"},
         )
 
@@ -1589,4 +1615,4 @@ def reply_photo(record: str, reply_id: str, position: int, database: DB):
             record,
             position,
         )
-        return Response(row[0], media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+        return Response(row[0], media_type=photo_type(row[0]), headers={"Cache-Control": "no-store"})

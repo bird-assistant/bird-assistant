@@ -18,7 +18,7 @@ Component({
     end(){const c=runtime(this);if(!c.closed&&!c.hidden)c.capture?.release(this.data.cancelled);},
     cancelRecording(){const c=runtime(this);if(c.closed||c.hidden)return;this.setData({cancelled:true});runtime(this).capture?.release(true);},
     stopWork(){const control=runtime(this);control.generation++;control.job?.cancel();control.job=null;control.capture?.dispose();control.capture=null;if(!control.closed)this.setData({busy:false,state:'idle',cancelled:false});},
-    async transcribe(){const control=runtime(this);if(control.closed||control.hidden||this.data.busy||this.data.state!=='idle'||!this.data.clipPath)return;const token=++control.generation;const job=startTranscription(this.data.clipPath,id());control.job=job;this.setData({busy:true,error:''});
+    async transcribe(){const control=runtime(this);if(control.closed||control.hidden||this.data.busy||this.data.state!=='idle'||!this.data.clipPath)return;const token=++control.generation;const job=startTranscription(this.data.clipPath,id(),true);control.job=job;this.setData({busy:true,error:''});
       try{const transcript=await job.result;if(!control.closed&&!control.hidden&&token===control.generation)this.setData({transcript,proposalId:id()},()=>{if(this.data.compact&&!control.closed&&!control.hidden&&token===control.generation)this.triggerEvent('previewready');});}
       catch(error){if(!control.closed&&!control.hidden&&token===control.generation)this.setData({error:error instanceof Error?error.message:'转写未完成，录音仍保留。'});}
       finally{if(!control.closed&&token===control.generation){control.job=null;this.setData({busy:false});}}

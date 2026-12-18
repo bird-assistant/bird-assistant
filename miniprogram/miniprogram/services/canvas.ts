@@ -20,7 +20,7 @@ export function getCanvas(page:WechatMiniprogram.Page.TrivialInstance|WechatMini
       if(!canvas){reject(new Error('画布还未准备好，请重试；当前内容仍保留。'));return;}
       canvas.width=width;canvas.height=height;resolve(canvas);
     });
-    const sizes:Record<string,string>={'#journal-export':'journalExport','#journal-thumbnail-export':'journalThumbnailExport','#book-export':'bookExport','#post-journal-export':'postJournalExport'},key=sizes[selector];
+    const sizes:Record<string,string>={'#journal-share-preview-export':'journalSharePreview','#journal-export':'journalExport','#journal-thumbnail-export':'journalThumbnailExport','#book-export':'bookExport','#post-journal-export':'postJournalExport'},key=sizes[selector];
     if(key&&typeof page.setData==='function'){page.setData({[key+'Width']:width,[key+'Height']:height});if(wx.nextTick)wx.nextTick(query);else query();}else query();
   }),'画布初始化超时，请重试。');
 }

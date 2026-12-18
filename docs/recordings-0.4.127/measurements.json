@@ -1,0 +1,427 @@
+{
+  "screens": 280,
+  "centers": 440,
+  "runs": [
+    {
+      "profile": {
+        "id": "narrow",
+        "name": "narrow",
+        "width": 320,
+        "height": 640,
+        "safeBottom": 18,
+        "statusBarHeight": 24
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 12,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "narrow",
+        "name": "narrow",
+        "width": 320,
+        "height": 640,
+        "safeBottom": 18,
+        "statusBarHeight": 24
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 12,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "review",
+        "name": "review",
+        "width": 365,
+        "height": 814,
+        "safeBottom": 18,
+        "statusBarHeight": 26
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "review",
+        "name": "review",
+        "width": 365,
+        "height": 814,
+        "safeBottom": 18,
+        "statusBarHeight": 26
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "tall",
+        "name": "tall",
+        "width": 412,
+        "height": 931,
+        "safeBottom": 21,
+        "statusBarHeight": 36
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "tall",
+        "name": "tall",
+        "width": 412,
+        "height": 931,
+        "safeBottom": 21,
+        "statusBarHeight": 36
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "se",
+        "name": "se",
+        "width": 375,
+        "height": 667,
+        "statusBarHeight": 20,
+        "safeBottom": 0
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "se",
+        "name": "se",
+        "width": 375,
+        "height": 667,
+        "statusBarHeight": 20,
+        "safeBottom": 0
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "island",
+        "name": "island",
+        "width": 393,
+        "height": 852,
+        "statusBarHeight": 59,
+        "safeBottom": 34
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "island",
+        "name": "island",
+        "width": 393,
+        "height": 852,
+        "statusBarHeight": 59,
+        "safeBottom": 34
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "android",
+        "name": "android",
+        "width": 360,
+        "height": 800,
+        "statusBarHeight": 32,
+        "safeBottom": 24
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "android",
+        "name": "android",
+        "width": 360,
+        "height": 800,
+        "statusBarHeight": 32,
+        "safeBottom": 24
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 15,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "fold",
+        "name": "fold",
+        "width": 720,
+        "height": 878,
+        "statusBarHeight": 36,
+        "safeBottom": 24
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 20,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "fold",
+        "name": "fold",
+        "width": 720,
+        "height": 878,
+        "statusBarHeight": 36,
+        "safeBottom": 24
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 20,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "short",
+        "name": "short",
+        "width": 667,
+        "height": 375,
+        "statusBarHeight": 20,
+        "safeBottom": 8
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 16,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "short",
+        "name": "short",
+        "width": 667,
+        "height": 375,
+        "statusBarHeight": 20,
+        "safeBottom": 8
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 16,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "compact",
+        "name": "compact",
+        "width": 320,
+        "height": 568,
+        "statusBarHeight": 24,
+        "safeBottom": 18
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 12,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "compact",
+        "name": "compact",
+        "width": 320,
+        "height": 568,
+        "statusBarHeight": 24,
+        "safeBottom": 18
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 12,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "tablet",
+        "name": "tablet",
+        "width": 820,
+        "height": 1180,
+        "statusBarHeight": 24,
+        "safeBottom": 20
+      },
+      "theme": "light",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 20,
+      "maxOverflow": 0,
+      "covered": 0
+    },
+    {
+      "profile": {
+        "id": "tablet",
+        "name": "tablet",
+        "width": 820,
+        "height": 1180,
+        "statusBarHeight": 24,
+        "safeBottom": 20
+      },
+      "theme": "dark",
+      "states": 14,
+      "centers": 22,
+      "minHeight": 44,
+      "minSide": 20,
+      "maxOverflow": 0,
+      "covered": 0
+    }
+  ],
+  "boards": {
+    "light.jpg": {
+      "inputs": [
+        {
+          "name": "review-light/finder-fallback.png",
+          "sha256": "7e23e9c897c2ca5e3ee28a02c53749738f173070150fe59d951f0a1de3d979b8"
+        },
+        {
+          "name": "review-light/advisor.png",
+          "sha256": "c9ec378c80e54db0ec7d0e5dab4436f8aed983c550e50ea61162c5bd07c7f66a"
+        },
+        {
+          "name": "review-light/notes-play.png",
+          "sha256": "c932c5dc89f6f0c08f0ce3efe621144bf207fe3b824a591e5ab0dcc841f94adb"
+        },
+        {
+          "name": "review-light/loop.png",
+          "sha256": "7e197e2cf3e4ea25c46ad1c701c5833e7fa43eb24e8eeecb0604f06440ac870b"
+        }
+      ],
+      "sha256": "61bef7e9ba7636d66c28e279b8188fc49a48252c12e1a4e05258df4202adf846"
+    },
+    "dark.jpg": {
+      "inputs": [
+        {
+          "name": "review-dark/finder-press.png",
+          "sha256": "c1476700743baacd9043fada61beb8e1b5280bd42e70266ee792720983f31bd4"
+        },
+        {
+          "name": "review-dark/advisor.png",
+          "sha256": "cacc71bf8f2987ee28670c57c47e406024250665b5f13ecb761cf1a3cc9d6271"
+        },
+        {
+          "name": "review-dark/notes-play.png",
+          "sha256": "004bbd84316af20ec594b192552cc145ed8a3ae6e45a54f27492ff13526d5c7c"
+        },
+        {
+          "name": "review-dark/loop-mp4.png",
+          "sha256": "7e64963a09da2e762f066c001a5a427d9fff7c15e192ba93f6833d95e604cfb1"
+        }
+      ],
+      "sha256": "37e6ff60879d6620e196fdf076db2560223620d5c850f0734c73ad06201a155b"
+    },
+    "controls.jpg": {
+      "inputs": [
+        {
+          "name": "review-light/returned.png",
+          "sha256": "7f21fb5a5554e89d741e2bead4f78eb4048060415f7a6e318a2c7e1618e7e51b"
+        },
+        {
+          "name": "review-light/returned-drag.png",
+          "sha256": "10bb8d5ca056785bbb37e3106ef2e56df7c2385f65121d5e10eece675d29db9e"
+        },
+        {
+          "name": "review-light/notes.png",
+          "sha256": "db9c66cd78dfc6ff3855d1353e5e7feaf84316a4b72f19e3f4699f288ddc1809"
+        },
+        {
+          "name": "review-light/notes-busy.png",
+          "sha256": "e15c5b4b5b43fa2d85f44c04096a156af45d320635e403dae64bd35e8932bca9"
+        },
+        {
+          "name": "review-light/loop-press.png",
+          "sha256": "6985471eadd8e17b448fa02c5ff2e79bd003abe287b0bac5aa05f6257d30e00b"
+        },
+        {
+          "name": "review-light/loop-busy.png",
+          "sha256": "c9a14cd34522a2bcb6bcccc42b5fbc39af078d37e8108e0954bfb1f3f9fa2db6"
+        },
+        {
+          "name": "review-light/loop-gif.png",
+          "sha256": "e88394b1236c017c816e474012a6f4e49380128500113200830070fd858e7fee"
+        },
+        {
+          "name": "review-light/finder-read.png",
+          "sha256": "4eebe86800765ac1dd1b3cf05edc895171b5451e95694e2c029be9a287ec2322"
+        }
+      ],
+      "sha256": "d2bf160b2fb172ad5bf7a4dbeb6c8678fcef68ee6d31476d79cbbd358ce03290"
+    }
+  }
+}

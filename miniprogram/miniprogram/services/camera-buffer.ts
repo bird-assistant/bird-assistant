@@ -7,6 +7,8 @@ export class CameraBuffer {
  readonly policy:CaptureWindow;
  private listener?:WechatMiniprogram.CameraFrameListener;
  private timer?:ReturnType<typeof setInterval>;
+ private deadline?:ReturnType<typeof setTimeout>;
+ private started=false;
  private pumpTimer?:ReturnType<typeof setTimeout>;
  private listenerDeadline?:ReturnType<typeof setTimeout>;
  private listening=false;private stoppingListener=false;private stopped=false;
@@ -22,26 +24,64 @@ export class CameraBuffer {
   this.simpleDuty=typeof sampling==='function';
   this.sampling=typeof sampling==='function'?{paced:true,online:()=>sampling()!==null,onlineDelay:sampling,idleNoFrame}:{...sampling,idleNoFrame:sampling.idleNoFrame??idleNoFrame};
  }
- private stayIdle(){return !!this.sampling.idleNoFrame&&!(this.sampling.online?.())&&!this.policy.bursting;}
+ private stayIdle(){
+  return (!this.policy.needsLocalFrames||!!this.sampling.idleNoFrame&&!this.policy.bursting)&&!this.sampling.online?.();
+ }
+ private clock(){
+  if(this.stopped)return;
+  const now=Date.now(),event=this.policy.tick(now);
+  this.update(event||'tick',this.policy.selected(),this.policy.remaining(now));
+  if(event==='expired'){this.stop(false);return;}
+  if(this.stopped||!this.sampling.paced||this.simpleDuty)return;
+  if(event==='burst'&&this.stayIdle())this.wake();
+  this.armDeadline();
+ }
+ private armDeadline(){
+  if(this.deadline)clearTimeout(this.deadline);
+  const end=this.policy.tapTime!==undefined?this.policy.tapTime+CAPTURE_LIMITS.burstMs:
+    this.policy.mode==='quick'&&!this.policy.expired?this.policy.started+CAPTURE_LIMITS.quickMs:0;
+  if(end){
+   const left=Math.max(1,end-Date.now());
+   const delay=this.policy.bursting?(left%1000||1000):left;
+   this.deadline=setTimeout(()=>{this.deadline=undefined;this.clock();},delay);
+  }
+ }
  start(){
-  if(this.stopped||this.listener||this.timer)return;
+  if(this.stopped||this.started)return;
+  this.started=true;
   try{
-   warmCameraEncoder();
-   if(!this.stayIdle()){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));this.listen();}
+   if(!this.stayIdle()){
+    warmCameraEncoder();
+    this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));this.listen();
+   }
    if(this.stopped)return;
-   this.timer=setInterval(()=>{const n=Date.now(),e=this.policy.tick(n);this.update(e||'tick',this.policy.selected(),this.policy.remaining(n));if(e==='expired')this.stop(false);},250);
+   // Production: no idle Wait clock, one Quick expiry and one tick per
+   // visible countdown second in the five-second Wait burst.
+   if(this.sampling.paced&&!this.simpleDuty)this.armDeadline();
+   else this.timer=setInterval(()=>this.clock(),250);
   }catch{this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');}
  }
- trigger(){const ok=!this.stopped&&this.policy.trigger(Date.now());if(ok&&this.policy.bursting&&!this.stayIdle())this.wake();return ok;}
+ trigger(){
+  const ok=!this.stopped&&this.policy.trigger(Date.now());
+  if(ok){
+   if(this.policy.bursting&&this.sampling.paced&&!this.simpleDuty)this.armDeadline();
+   if(this.policy.bursting||this.stayIdle())this.wake();
+  }
+  return ok;
+ }
  wake(){
   if(this.stopped)return;
   if(this.stayIdle()){
+   if(this.stoppingListener)return; // retain the outstanding stop watchdog
+   if(this.listening&&this.listener&&this.sampling.paced&&!this.simpleDuty){
+    this.restListener(Date.now(),Infinity);return;
+   }
    if(this.pumpTimer){clearTimeout(this.pumpTimer);this.pumpTimer=undefined;}
    if(this.listenerDeadline){clearTimeout(this.listenerDeadline);this.listenerDeadline=undefined;}
    if(this.listening&&this.listener&&!this.stoppingListener){this.listening=false;this.listenerEpoch++;try{this.stats.nativeStops++;(this.listener.stop({fail:()=>{}}) as unknown as Thenable|undefined)?.catch?.(()=>{});}catch{}}
    return;
   }
-  if(!this.listener){try{this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));}catch{return;}}
+  if(!this.listener){try{warmCameraEncoder();this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));}catch{return;}}
   if(!this.sampling.paced){if(!this.listening)this.listen();return;}
   if(this.pumpTimer){clearTimeout(this.pumpTimer);this.pumpTimer=undefined;}
   this.nextReadAt=Date.now();
@@ -56,7 +96,7 @@ export class CameraBuffer {
   this.pumpTimer=setTimeout(()=>{this.pumpTimer=undefined;this.listen();},Math.max(0,wait));
  }
  private listen(){
-  if(this.stopped||!this.listener||this.listening||this.stoppingListener)return;
+  if(this.stopped||!this.listener||this.listening||this.stoppingListener||this.stayIdle())return;
   if(this.sampling.paced&&this.blocked()){this.nextReadAt=Date.now()+250;this.scheduleRead();return;}
   this.listening=true;this.stats.nativeStarts++;const epoch=++this.listenerEpoch;
   const failed=()=>{if(epoch===this.listenerEpoch&&this.listening&&!this.stoppingListener)this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');};
@@ -105,7 +145,7 @@ export class CameraBuffer {
    this.policy.markSample(now);this.lastEncoded=now;
    if(shared){if(preQ&&preQ.score>0)this.retain(now,preQ,shared,w,h);this.restListener(now,local);return;}
    if(!preQ||preQ.score<=0){this.restListener(now,local);return;}
-   try{this.restListener(now,local);const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped),acc=this.acc(now,preQ,false);if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);}
+   try{this.restListener(now,local);const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped&&this.policy.needsLocalFrames),acc=this.acc(now,preQ,false);if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);}
    catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
    return;
   }
@@ -115,8 +155,8 @@ export class CameraBuffer {
   try{
    const q=frameQuality(f.data,w,h);if(q.score<=0)return;
    if(shared){this.retain(now,q,shared,w,h);return;}
-   const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped),acc=this.acc(now,q,false);
-   if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);
+   const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped&&this.policy.needsLocalFrames),acc=this.acc(now,q,false);
+   if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);
   }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
  }
  private retain(now:number,q:{score:number;signature:number[]},shared:EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>,w:number,h:number){
@@ -125,11 +165,12 @@ export class CameraBuffer {
   if(shared instanceof Promise)void shared.then(ok,()=>{});else ok(shared);
  }
  private acc(now:number,q:{score:number;signature:number[]},shared:boolean){
-  return (v:EncodedCameraFrame|undefined)=>{if(this.stopped||!v)return;this.stats.samples++;if(v.encoder==='worker-jpeg')this.stats.worker++;else if(v.native===true)this.stats.native++;if(v.native===false)this.stats.fallback++;this.stats.maxPrepareMs=Math.max(this.stats.maxPrepareMs,v.prepareMs||0);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,v.encodeMs||0);if(v.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...v,...q});if(!shared&&(v.prepareMs??v.encodeMs??0)>100)this.slowUntil=Date.now()+2000;};
+  return (v:EncodedCameraFrame|undefined)=>{if(this.stopped||!this.policy.needsLocalFrames||!v)return;this.stats.samples++;if(v.encoder==='worker-jpeg')this.stats.worker++;else if(v.native===true)this.stats.native++;if(v.native===false)this.stats.fallback++;this.stats.maxPrepareMs=Math.max(this.stats.maxPrepareMs,v.prepareMs||0);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,v.encodeMs||0);if(v.image.byteLength<=CAPTURE_LIMITS.frameBytes)this.policy.add({id:'buffer-'+now+'-'+(++this.sequence),at:now,...v,...q});if(!shared&&(v.prepareMs??v.encodeMs??0)>100)this.slowUntil=Date.now()+2000;};
  }
  private fail(m:string){if(this.stopped)return;this.stop();this.failed(m);}
  stop(clear=true){
   const active=!this.stopped;this.stopped=true;this.listenerEpoch++;if(this.timer)clearInterval(this.timer);this.timer=undefined;
+  if(this.deadline)clearTimeout(this.deadline);this.deadline=undefined;
   if(this.pumpTimer)clearTimeout(this.pumpTimer);if(this.listenerDeadline)clearTimeout(this.listenerDeadline);this.pumpTimer=undefined;this.listenerDeadline=undefined;
   if(active&&this.listener&&(!this.sampling.paced||this.listening)&&!this.stoppingListener)try{this.stats.nativeStops++;(this.listener.stop({fail:()=>{}}) as unknown as Thenable|undefined)?.catch?.(()=>{});}catch{}
   this.listener=undefined;this.listening=false;

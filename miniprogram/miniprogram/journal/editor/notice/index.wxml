@@ -1,0 +1,1 @@
+<view wx:if="{{visible}}" class="notice {{dark ? 'dark' : ''}}" aria-role="alert">{{message}}</view>

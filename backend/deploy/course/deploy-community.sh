@@ -5,7 +5,7 @@ project=$(cd "$(dirname "$0")/../.." && pwd)
 release=$(ssh "$host" 'sudo mktemp -d /opt/bird-assistant/releases/community-XXXXXXXX')
 [[ $release =~ ^/opt/bird-assistant/releases/community-[A-Za-z0-9]+$ ]]
 tar -C "$project" --exclude=__pycache__ -czf - src/bird_business src/bird_common config/catalog \
-  deploy/course/{campus-8080.caddy,community-sync.service,community-sync.timer,admin-credentials.py,configure-trip.py} |
+  deploy/course/{campus-8080.caddy,community-sync.service,community-sync.timer,admin-credentials.py,configure-trip.py,check-mobile-routes.py} |
   ssh "$host" "sudo tar -xzf - -C '$release' && sudo chmod 755 '$release'"
 ssh "$host" "sudo bash -se -- '$release'" <<'REMOTE'
 set -euo pipefail
@@ -31,20 +31,22 @@ rollback() {
   if [[ -n $old ]]; then ln -sfnT "$old" "$root/community-current"; else rm -f "$root/community-current"; fi
   systemctl daemon-reload && systemctl restart bird-business && systemctl reload caddy
 }
-trap rollback ERR
+trap rollback EXIT
 ln -sfnT "$release" "$root/community-current"
 python3 "$release/deploy/course/admin-credentials.py"
-printf '[Service]\nEnvironment=PYTHONPATH=%s/src\nEnvironmentFile=/etc/bird-assistant/admin.env\nEnvironmentFile=-/etc/bird-assistant/trip.env\nEnvironmentFile=-/etc/bird-assistant/writing.env\nEnvironmentFile=-/etc/bird-assistant/chat.env\n' "$release" > "$drop"
+printf '[Service]\nEnvironment=PYTHONPATH=%s/src\nEnvironmentFile=/etc/bird-assistant/admin.env\nEnvironmentFile=-/etc/bird-assistant/trip.env\nEnvironmentFile=-/etc/bird-assistant/writing.env\nEnvironmentFile=-/etc/bird-assistant/chat.env\nEnvironmentFile=-/etc/bird-assistant/media.env\n' "$release" > "$drop"
 install -m 644 "$release/deploy/course/campus-8080.caddy" "$site"
 caddy validate --config /etc/caddy/Caddyfile >/dev/null
 systemctl daemon-reload
 systemctl restart bird-business
 curl --retry 12 --retry-delay 1 --retry-all-errors -fsS 'http://127.0.0.1:8200/api/v1/species?limit=1' -o /dev/null
+python3 "$release/deploy/course/check-mobile-routes.py" local
 systemctl reload caddy
+python3 "$release/deploy/course/check-mobile-routes.py" proxy
 curl --resolve api.auroraliu.cn:8080:127.0.0.1 -fsS 'https://api.auroraliu.cn:8080/api/v1/species?limit=1' -o /dev/null
 curl --resolve api.auroraliu.cn:8080:127.0.0.1 -fsS 'https://api.auroraliu.cn:8080/admin/' -o /dev/null
 test "$(curl --resolve api.auroraliu.cn:8080:127.0.0.1 -sS -o /dev/null -w '%{http_code}' https://api.auroraliu.cn:8080/admin/queue)" = 401
-trap - ERR
+trap - EXIT
 install -m 644 "$release/deploy/course/community-sync.service" /etc/systemd/system/
 install -m 644 "$release/deploy/course/community-sync.timer" /etc/systemd/system/
 systemctl daemon-reload

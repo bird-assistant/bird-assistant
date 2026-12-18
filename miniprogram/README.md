@@ -1,3 +1,15 @@
+# 羽迹 · 0.4.124 候选版评审
+
+**[0.4.123 → 0.4.124 · 华为实机走查与修订对照](../docs/recordings-0.4.124/README.md)**　｜　[全部装饰实图](../docs/recordings-0.4.124/artwork.md) · [验证方法与待办](../docs/recordings-0.4.124/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。按原时间线整理 12 段、113 项反馈。86 项已调整源码，22 项部分调整，5 项待实机或线上核验。团队候选 [aaf3ea9](https://github.com/NoctisBaguette/bird-assistant/commit/aaf3ea93f176fe031b0dac2afe02d94eb15ef789) 客户端 2,312 项通过，后端 1,000 项通过、67 项跳过。候选版华为复测、合并、部署及体验版上传仍待完成。
+
+[本轮变更记录](../docs/client-review-0.4.124.md) · [仅看两版源码差异](https://github.com/NoctisBaguette/bird-assistant/compare/23f81b50ed0bfefdba95ff1783e5b1db6c430ac0...aaf3ea93f176fe031b0dac2afe02d94eb15ef789)
+
+以下保留此前各轮的交付说明与项目文档。
+
+---
+
 # 0.4.107：媒体与共享控件交互审查
 
 [当前计划](docs/NEXT-STEPS.md) · [本轮交付](docs/DELIVERY-0.4.107.md) · [源码截图](docs/design/review-0.4.107/README.md) · [准确源码/CI回执](https://github.com/NoctisBaguette/bird-assistant/blob/main/docs/PUBLICATION-0.4.107.json)。新增64条断言，团队2,032条测试通过。全应用、真机和部署验收仍有开放项；main只更新文档。

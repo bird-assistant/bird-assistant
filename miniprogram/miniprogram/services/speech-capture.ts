@@ -5,7 +5,7 @@ const ports=new WeakMap<WechatMiniprogram.RecorderManager,Port>();
 
 /** One owner per native recorder. A release before onStart never leaves a recording running. */
 export class SpeechCapture {
-  private state:SpeechState='idle';private closed=false;private cancelled=false;private holding=false;
+  private began=0;private state:SpeechState='idle';private closed=false;private cancelled=false;private holding=false;
   private manager:WechatMiniprogram.RecorderManager;private port:Port;
   constructor(private changed:(state:SpeechState)=>void,private clip:(value:SpeechClip)=>void,private error:(message:string)=>void,private profile:'speech'|'bird'|'post'='speech'){
     this.manager=wx.getRecorderManager();let port=ports.get(this.manager);
@@ -21,10 +21,10 @@ export class SpeechCapture {
     if(this.closed||this.state!=='idle')return;
     if(this.port.owner){this.error('上一段录音还未结束，请稍后重试。');return;}
     this.port.owner=this;this.holding=true;this.cancelled=false;this.update('starting');
-    try{this.manager.start(this.profile!=='speech'?{format:'mp3',sampleRate:48000,numberOfChannels:1,encodeBitRate:128000,duration:this.profile==='post'?59000:60000}:{format:'wav',sampleRate:16000,numberOfChannels:1,duration:30000});}catch{this.failed();}
+    try{this.manager.start(this.profile!=='speech'?{format:'mp3',sampleRate:48000,numberOfChannels:1,encodeBitRate:128000,duration:this.profile==='post'?59000:60000}:{format:'PCM',sampleRate:16000,numberOfChannels:1,duration:30000});}catch{this.failed();}
   }
   private stop(){try{this.manager.stop();}catch{this.failed();}}
-  private started(){if(!this.holding||this.closed){this.cancelled=true;this.update('stopping');this.stop();}else this.update('recording');}
+  private started(){this.began=Date.now();if(!this.holding||this.closed){this.cancelled=true;this.update('stopping');this.stop();}else this.update('recording');}
   setCancelled(value:boolean){this.cancelled=value;}
   release(cancel=false){
     this.holding=false;this.cancelled=cancel||this.state==='starting';
@@ -33,6 +33,13 @@ export class SpeechCapture {
   private finished(value:{tempFilePath:string;duration:number}){
     const accept=!this.cancelled&&!this.closed;this.port.owner=null;this.holding=false;this.update('idle');
     if(!accept)return;
+    // Some native stop callbacks report zero for raw PCM. Derive time from the actual samples.
+    if(this.profile==='speech'&&value.tempFilePath){
+      try{
+        const fs=wx.getFileSystemManager(),path=value.tempFilePath,size=(fs.statSync(path) as WechatMiniprogram.Stats).size;
+        if(size>0&&size<=976044)value={...value,duration:Math.round(size/32)};
+      }catch{if(!value.duration&&this.began)value={...value,duration:Date.now()-this.began};}
+    }
     if(!value.tempFilePath||!Number.isFinite(value.duration)||value.duration<1000||value.duration>(this.profile==='post'?60050:this.profile==='bird'?60500:30500)){this.error('请录制1–'+(this.profile==='post'?'59':this.profile==='bird'?'60':'30')+'秒的声音；原有文字与录音仍保留。');return;}
     this.clip({path:value.tempFilePath,durationMs:value.duration});
   }

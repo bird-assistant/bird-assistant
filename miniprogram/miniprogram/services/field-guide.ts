@@ -24,8 +24,8 @@ export function comparisonWidth(width:number,count:number){const available=Math.
 
 export type SubjectPhoto = {src:string;box:{x1:number;y1:number;x2:number;y2:number}};
 export function compareBirds(ids:string[], select?:(id:string)=>void, subject?:SubjectPhoto){
-  const unique=Array.from(new Set(ids)).filter(Boolean).slice(0,3);
-  navigate({url:'/field/compare/index?ids='+unique.map(encodeURIComponent).join(',')+'&select='+(select?'1':'0'),
+  const eligible=Array.from(new Set(ids)).filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,20),unique=eligible.slice(0,3);
+  navigate({url:'/field/compare/index?ids='+unique.map(encodeURIComponent).join(',')+'&select='+(select?'1':'0')+(select?'&candidates='+eligible.map(encodeURIComponent).join(','):''),
     ...(subject?{success:(result:WechatMiniprogram.NavigateToSuccessCallbackResult)=>result.eventChannel.emit('subject',subject)}:{}),
-    ...(select?{events:{choose:(event:{id:string})=>{if(unique.includes(event.id))select(event.id);}}}:{})});
+    ...(select?{events:{choose:(event:{id:string})=>{if(eligible.includes(event.id))select(event.id);}}}:{})});
 }

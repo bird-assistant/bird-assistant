@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/design/ornaments'
-TARGET = ROOT / 'miniprogram/assets/decorations'
+TARGET = SOURCE / 'legacy-png'
 SOURCE.mkdir(parents=True, exist_ok=True)
 TARGET.mkdir(parents=True, exist_ok=True)
 PATHS = {

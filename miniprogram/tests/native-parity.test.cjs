@@ -132,9 +132,9 @@ test('failed journal export always releases loading, keeps the editable document
   await p.export();assert.equal(p.data.exporting,false);assert.equal(exported,0);assert.ok(p.data.error);assert.deepEqual(p.data.doc,before);assert.equal(source,'/assets/samples/field-0.png');
   broken=false;await p.export();assert.equal(p.data.exporting,false);assert.equal(exported,1);assert.equal(previewed,1);assert.equal(p.data.exportPath,'wxfile://export.png');assert.deepEqual(p.data.doc,before);
 });
-test('journal date filtering preserves selected material, reordering survives setup, and clear is explicit',()=>{
+test('journal date filtering preserves selected material, reordering survives setup, and clear is explicit',async()=>{
   const {p}=page('journal/editor');p.sample();p.date({currentTarget:{dataset:{key:'from'}},detail:{value:'2026-10-22'}});assert.equal(p.data.assets.length,0);assert.equal(p.data.chosen,4);p.clearDates();assert.equal(p.data.assets.length,4);
-  const first=p.data.picked[0].id;p.reorder({currentTarget:{dataset:{id:first,delta:1}}});assert.equal(p.data.picked[1].id,first);p.next();p.notes();p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');assert.ok(p.data.doc.elements.some(e=>e.type==='text'&&e.text.includes('示例插画')));p.clearSelection();assert.equal(p.data.chosen,0);
+  const first=p.data.picked[0].id;p.reorder({currentTarget:{dataset:{id:first,delta:1}}});assert.equal(p.data.picked[1].id,first);await p.next();p.notes();await p.generate();assert.equal(p.data.doc.elements.find(e=>e.type==='photo').src,'/assets/samples/field-1.png');assert.ok(p.data.doc.elements.some(e=>e.type==='text'&&e.text.includes('示例插画')));p.clearSelection();assert.equal(p.data.chosen,0);
 });
 test('composition changes keep captions with photos and undo restores both; resize changes both photo dimensions',()=>{
   const {p}=page('journal',390,844,{showModal:o=>o.success({confirm:true})});p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo'),caption=p.data.doc.elements.find(e=>e.photoId===photo.id),oldX=photo.x;
@@ -264,7 +264,7 @@ test('camera capabilities determine shortcuts and a finite one-decimal range, wi
 test('camera ruler drags and fine buttons preview in tenths; its readout has no text input',()=>{
   const {p}=page('identify');p.demo();p.zoomStart({touches:[{clientX:200}]});p.zoomMove({touches:[{clientX:56}]});assert.equal(p.data.zoom,2);assert.equal(p.data.zoomText,'2.0');p.zoomEnd();p.zoomNudge({currentTarget:{dataset:{delta:.1}}});assert.equal(p.data.zoom,2.1);assert.equal(p.data.zoomText,'2.1');
   const fs=require('node:fs'),path=require('node:path'),markup=fs.readFileSync(path.join(__dirname,'../miniprogram/pages/identify/index.wxml'),'utf8'),control=markup.slice(markup.indexOf('class="zoom-control'),markup.indexOf('class="clue-panel'));
-  assert.doesNotMatch(control,/<input\b/);assert.match(control,/catchtouchmove="zoomMove"/);assert.match(control,/class="zoom-centre"/);
+  assert.doesNotMatch(control,/<input\b/);assert.match(control,/catchtouchmove="\{\{lens\.move\}\}"/);assert.match(control,/class="zoom-centre"/);
 });
 test('failed camera zoom rolls back to the last confirmed value and an old session cannot change a new camera',()=>{
   const requests=[];const {p}=page('identify',390,844,{createCameraContext:()=>({setZoom:o=>requests.push(o)})});p.cameraReady({detail:{maxZoom:5}});p.setZoom(2);p.setZoom(3);requests[0].fail();assert.equal(p.data.zoom,3);assert.equal(requests.length,2);requests[1].fail();assert.equal(p.data.zoom,1);assert.match(p.data.error,/恢复上次/);

@@ -19,7 +19,7 @@
     </button>
   </view>
   <scroll-view wx:if="{{choices.length}}" scroll-x="{{!uiOverlayOpen}}" class="cover-strip"><button wx:for="{{choices}}" wx:key="id" wx:if="{{item.image}}" class="cover-option {{layout.cover === item.id ? 'chosen' : ''}}" aria-label="使用{{item.title}}作封面" data-field="cover" data-value="{{item.id}}" bindtap="choose"><image src="{{item.image}}" mode="aspectFill" lazy-load/></button></scroll-view>
-  <text class="label">封面上下取景</text><slider value="{{layout.focus}}" min="0" max="100" bindchange="focus" activeColor="#34674e"/>
+  <text class="label">封面上下取景</text><slider block-size="16" value="{{layout.focus}}" min="0" max="100" bindchange="focus" activeColor="#34674e"/>
   <view class="studio-head">主页配色</view><view class="chip-row"><button wx:for="{{themes}}" wx:key="id" class="{{layout.theme === item.id ? 'selected' : ''}}" data-field="theme" data-value="{{item.id}}" bindtap="choose"><view class="dot dot-{{item.id}}"/>{{item.name}}</button></view>
   <view class="studio-head">我的标签</view><view class="chip-row"><button wx:for="{{tags}}" wx:key="name" class="{{item.selected ? 'selected' : ''}}" data-field="tags" data-value="{{item.name}}" bindtap="choose">{{item.name}}</button></view>
   <view class="studio-head">今日状态 <text>24 小时有效</text></view><view class="chip-row"><button wx:for="{{statuses}}" wx:key="*this" class="{{layout.status === item ? 'selected' : ''}}" data-field="status" data-value="{{item}}" bindtap="choose">{{item || '不展示'}}</button></view>

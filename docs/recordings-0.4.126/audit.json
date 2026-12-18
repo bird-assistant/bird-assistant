@@ -1,0 +1,3694 @@
+{
+  "profiles": [
+    {
+      "id": "narrow",
+      "name": "narrow",
+      "width": 320,
+      "height": 640,
+      "safeBottom": 18,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "review",
+      "name": "review",
+      "width": 365,
+      "height": 814,
+      "safeBottom": 18,
+      "statusBarHeight": 26
+    },
+    {
+      "id": "tall",
+      "name": "tall",
+      "width": 412,
+      "height": 931,
+      "safeBottom": 21,
+      "statusBarHeight": 36
+    },
+    {
+      "id": "se",
+      "name": "se",
+      "width": 375,
+      "height": 667,
+      "statusBarHeight": 20,
+      "safeBottom": 0
+    },
+    {
+      "id": "island",
+      "name": "island",
+      "width": 393,
+      "height": 852,
+      "statusBarHeight": 59,
+      "safeBottom": 34
+    },
+    {
+      "id": "android",
+      "name": "android",
+      "width": 360,
+      "height": 800,
+      "statusBarHeight": 32,
+      "safeBottom": 24
+    },
+    {
+      "id": "fold",
+      "name": "fold",
+      "width": 720,
+      "height": 878,
+      "statusBarHeight": 36,
+      "safeBottom": 24
+    },
+    {
+      "id": "short",
+      "name": "short",
+      "width": 667,
+      "height": 375,
+      "statusBarHeight": 20,
+      "safeBottom": 8
+    },
+    {
+      "id": "compact",
+      "name": "compact",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 24,
+      "safeBottom": 18
+    },
+    {
+      "id": "tablet",
+      "name": "tablet",
+      "width": 820,
+      "height": 1180,
+      "statusBarHeight": 24,
+      "safeBottom": 20
+    }
+  ],
+  "states": [
+    "trip-public-directions",
+    "finder-one",
+    "finder-context",
+    "help-draft",
+    "public-places",
+    "first-load",
+    "empty-success",
+    "compose-rest",
+    "compose-title",
+    "compose-body",
+    "reply",
+    "note-220",
+    "note-900",
+    "note-fold",
+    "note-reopen",
+    "journal-resume",
+    "shelf-share",
+    "editor-share",
+    "groups",
+    "settings-info",
+    "settings-invite",
+    "settings-members",
+    "help-entry",
+    "chat-keyboard",
+    "appearance",
+    "short-note-title",
+    "short-note-body",
+    "picker",
+    "editor-start",
+    "editor-page",
+    "editor-ornaments",
+    "editor-text",
+    "reader",
+    "map-overview",
+    "home-row",
+    "filtered",
+    "finder-public",
+    "finder-fold",
+    "trip-loading",
+    "trip-detail",
+    "public-preview",
+    "compose-attachments",
+    "writing",
+    "new-clip",
+    "chat-picker",
+    "inbox",
+    "recording",
+    "wait-camera",
+    "review-audio",
+    "review-photo",
+    "profile-card",
+    "profile-detail",
+    "import",
+    "restore-account",
+    "finder-density",
+    "share-bottom",
+    "editor-share-bottom",
+    "writing-history",
+    "chat-confirm",
+    "post-picker",
+    "observation-picker",
+    "style-choice",
+    "note-save",
+    "calendar",
+    "choice",
+    "time",
+    "finder-open",
+    "writing-bottom",
+    "editor-weather",
+    "editor-palette",
+    "chat-settings",
+    "forum",
+    "draft-empty",
+    "draft-read-failure",
+    "draft-retry",
+    "chat-tools",
+    "chat-private",
+    "member-list",
+    "restore",
+    "community-credit",
+    "restore-private",
+    "badge",
+    "month",
+    "map-fold",
+    "finder-fallback",
+    "ornament-width",
+    "no-selection",
+    "templates",
+    "opposite",
+    "finder-moved",
+    "finder-tucked",
+    "finder-reading",
+    "finder-date",
+    "clip-off",
+    "editor-media",
+    "editor-export",
+    "map-refresh",
+    "calendar-single"
+  ],
+  "viewports": {
+    "narrow-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 117,
+          "tools": 16,
+          "media": 31.2,
+          "mediaStart": -78,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 90,
+          "floor": 0,
+          "split": false,
+          "cta": 150,
+          "pinned": 11,
+          "export": 46.02
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 35,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 35
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 244,
+          "end": 9,
+          "scroll": 299,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 25,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 109,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 165,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 215,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 319.4,
+        "draft-retry": 39.6
+      }
+    },
+    "narrow-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 117,
+          "tools": 16,
+          "media": 31.2,
+          "mediaStart": -78,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 90,
+          "floor": 0,
+          "split": false,
+          "cta": 150,
+          "pinned": 11,
+          "export": 46.02
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 36,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 36
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 244,
+          "end": 9,
+          "scroll": 299,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 25,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 109,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 165,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 215,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 319.4,
+        "draft-retry": 39.6
+      }
+    },
+    "review-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 154,
+          "tools": 16,
+          "media": 34,
+          "mediaStart": -78,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 90,
+          "floor": 0,
+          "split": false,
+          "cta": 150,
+          "pinned": 11,
+          "export": 45.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 35,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 35
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 335,
+          "end": 9,
+          "scroll": 208,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 56
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 36,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 120,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 89,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 139,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [
+        {
+          "name": "picker",
+          "width": 152,
+          "height": 193,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "editor-text",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "width-handle ",
+          "offset": [
+            -0.0,
+            -0.0
+          ]
+        },
+        {
+          "name": "editor-ornaments",
+          "width": 52,
+          "height": 52,
+          "hit": true,
+          "top": "width-handle size-handle",
+          "offset": [
+            -0.0,
+            -0.0
+          ]
+        },
+        {
+          "name": "home-row",
+          "width": 281,
+          "height": 76,
+          "hit": true,
+          "top": "record-heading",
+          "offset": null
+        },
+        {
+          "name": "review-photo",
+          "width": 43,
+          "height": 43,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "compose-attachments",
+          "width": 43,
+          "height": 43,
+          "hit": true,
+          "top": "post-media-cross",
+          "offset": null
+        },
+        {
+          "name": "writing-bottom",
+          "width": 327,
+          "height": 44,
+          "hit": true,
+          "top": "writing-send",
+          "offset": null
+        },
+        {
+          "name": "chat-picker",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "tool-toggle tools-open",
+          "offset": null
+        },
+        {
+          "name": "note-220",
+          "width": 122,
+          "height": 44,
+          "hit": true,
+          "top": "memo-heading",
+          "offset": null
+        },
+        {
+          "name": "chat-settings",
+          "width": 42,
+          "height": 25,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "recording",
+          "width": 60,
+          "height": 60,
+          "hit": true,
+          "top": "record-stop",
+          "offset": null
+        },
+        {
+          "name": "review-audio",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "audio-glyph",
+          "offset": null
+        },
+        {
+          "name": "draft-read-failure",
+          "width": 292,
+          "height": 43,
+          "hit": true,
+          "top": "primary press-feedback",
+          "offset": null
+        }
+      ],
+      "drafts": {
+        "draft-read-failure": 491.4,
+        "draft-retry": 105.6
+      }
+    },
+    "review-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 154,
+          "tools": 16,
+          "media": 34,
+          "mediaStart": -78,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 90,
+          "floor": 0,
+          "split": false,
+          "cta": 150,
+          "pinned": 11,
+          "export": 45.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 36,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 36
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 335,
+          "end": 9,
+          "scroll": 208,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 56
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 36,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 120,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 89,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 139,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [
+        {
+          "name": "picker",
+          "width": 152,
+          "height": 193,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "editor-text",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "width-handle ",
+          "offset": [
+            -0.0,
+            -0.0
+          ]
+        },
+        {
+          "name": "editor-ornaments",
+          "width": 52,
+          "height": 52,
+          "hit": true,
+          "top": "width-handle size-handle",
+          "offset": [
+            -0.0,
+            -0.0
+          ]
+        },
+        {
+          "name": "home-row",
+          "width": 281,
+          "height": 76,
+          "hit": true,
+          "top": "record-heading",
+          "offset": null
+        },
+        {
+          "name": "review-photo",
+          "width": 43,
+          "height": 43,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "compose-attachments",
+          "width": 43,
+          "height": 43,
+          "hit": true,
+          "top": "post-media-cross",
+          "offset": null
+        },
+        {
+          "name": "writing-bottom",
+          "width": 327,
+          "height": 44,
+          "hit": true,
+          "top": "writing-send",
+          "offset": null
+        },
+        {
+          "name": "chat-picker",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "tool-toggle tools-open",
+          "offset": null
+        },
+        {
+          "name": "note-220",
+          "width": 122,
+          "height": 44,
+          "hit": true,
+          "top": "memo-heading",
+          "offset": null
+        },
+        {
+          "name": "chat-settings",
+          "width": 42,
+          "height": 25,
+          "hit": true,
+          "top": "",
+          "offset": null
+        },
+        {
+          "name": "recording",
+          "width": 60,
+          "height": 60,
+          "hit": true,
+          "top": "record-stop",
+          "offset": null
+        },
+        {
+          "name": "review-audio",
+          "width": 44,
+          "height": 44,
+          "hit": true,
+          "top": "audio-glyph",
+          "offset": null
+        },
+        {
+          "name": "draft-read-failure",
+          "width": 292,
+          "height": 43,
+          "hit": true,
+          "top": "primary press-feedback",
+          "offset": null
+        }
+      ],
+      "drafts": {
+        "draft-read-failure": 491.4,
+        "draft-retry": 105.6
+      }
+    },
+    "tall-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 201,
+          "tools": 16,
+          "media": 37,
+          "mediaStart": -81,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 93,
+          "floor": 0,
+          "split": false,
+          "cta": 153,
+          "pinned": 11,
+          "export": 48.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 38,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 38
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 396,
+          "end": 9,
+          "scroll": 147,
+          "inside": 49
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 66
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 39,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 302,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 123,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 338,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 43,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 93,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 595.4,
+        "draft-retry": 209.6
+      }
+    },
+    "tall-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 201,
+          "tools": 16,
+          "media": 37,
+          "mediaStart": -81,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 93,
+          "floor": 0,
+          "split": false,
+          "cta": 153,
+          "pinned": 11,
+          "export": 48.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 39,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 39
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 396,
+          "end": 9,
+          "scroll": 147,
+          "inside": 49
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 66
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 39,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 302,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 123,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 338,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 43,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 93,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 595.4,
+        "draft-retry": 209.6
+      }
+    },
+    "se-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 164,
+          "tools": 16,
+          "media": 16,
+          "mediaStart": -60,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 72,
+          "floor": 0,
+          "split": false,
+          "cta": 132,
+          "pinned": 11,
+          "export": 27.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 17,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 17
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 258,
+          "end": 9,
+          "scroll": 285,
+          "inside": 28
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 50
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 7,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 250,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 91,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 143,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 193,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 368.4,
+        "draft-retry": 39.6
+      }
+    },
+    "se-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 164,
+          "tools": 16,
+          "media": 16,
+          "mediaStart": -60,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 72,
+          "floor": 0,
+          "split": false,
+          "cta": 132,
+          "pinned": 11,
+          "export": 27.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 18,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 18
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 258,
+          "end": 9,
+          "scroll": 285,
+          "inside": 28
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 50
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 7,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 250,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 91,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 143,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 193,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 368.4,
+        "draft-retry": 39.6
+      }
+    },
+    "island-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 182,
+          "tools": 16,
+          "media": 50,
+          "mediaStart": -94,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 106,
+          "floor": 0,
+          "split": false,
+          "cta": 166,
+          "pinned": 11,
+          "export": 61.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 51,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 51
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 355,
+          "end": 9,
+          "scroll": 188,
+          "inside": 62
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 89
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 52,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 136,
+          "weekHeight": 44,
+          "weeks": 5,
+          "last": 82,
+          "open": 294,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 94,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 144,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 480.4,
+        "draft-retry": 94.6
+      }
+    },
+    "island-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 182,
+          "tools": 16,
+          "media": 50,
+          "mediaStart": -94,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 106,
+          "floor": 0,
+          "split": false,
+          "cta": 166,
+          "pinned": 11,
+          "export": 61.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 52,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 52
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 355,
+          "end": 9,
+          "scroll": 188,
+          "inside": 62
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 89
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 52,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 136,
+          "weekHeight": 44,
+          "weeks": 5,
+          "last": 82,
+          "open": 294,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 94,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 144,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 480.4,
+        "draft-retry": 94.6
+      }
+    },
+    "android-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 149,
+          "tools": 16,
+          "media": 40,
+          "mediaStart": -84,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 96,
+          "floor": 0,
+          "split": false,
+          "cta": 156,
+          "pinned": 11,
+          "export": 51.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 41,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 41
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 328,
+          "end": 9,
+          "scroll": 215,
+          "inside": 52
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 62
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 42,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 126,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 101,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 151,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 465.4,
+        "draft-retry": 79.6
+      }
+    },
+    "android-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 149,
+          "tools": 16,
+          "media": 40,
+          "mediaStart": -84,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 96,
+          "floor": 0,
+          "split": false,
+          "cta": 156,
+          "pinned": 11,
+          "export": 51.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 42,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 42
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 328,
+          "end": 9,
+          "scroll": 215,
+          "inside": 52
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 62
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 42,
+          "weekHeight": 44,
+          "weeks": 3,
+          "last": 82,
+          "open": 258,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 126,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 250,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 101,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 151,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 465.4,
+        "draft-retry": 79.6
+      }
+    },
+    "fold-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 144,
+          "tools": 16,
+          "media": 564,
+          "mediaStart": -608,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 620,
+          "floor": 0,
+          "split": true,
+          "cta": 680,
+          "pinned": 12,
+          "export": 468.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 41,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 41
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 368,
+          "end": 9,
+          "scroll": 175,
+          "inside": 52
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 66
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 42,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 302,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 126,
+          "weekHeight": 44,
+          "weeks": 5,
+          "last": 82,
+          "open": 294,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 68,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 118,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 561.8,
+        "draft-retry": 153.6
+      }
+    },
+    "fold-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 144,
+          "tools": 16,
+          "media": 564,
+          "mediaStart": -608,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 620,
+          "floor": 0,
+          "split": true,
+          "cta": 680,
+          "pinned": 12,
+          "export": 468.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 42,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 42
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 368,
+          "end": 9,
+          "scroll": 175,
+          "inside": 52
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 66
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 42,
+          "weekHeight": 44,
+          "weeks": 4,
+          "last": 82,
+          "open": 302,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 126,
+          "weekHeight": 44,
+          "weeks": 5,
+          "last": 82,
+          "open": 294,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 68,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 118,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 561.8,
+        "draft-retry": 153.6
+      }
+    },
+    "short-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 118,
+          "tools": 16,
+          "media": 77,
+          "mediaStart": -121,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 133,
+          "floor": 0,
+          "split": true,
+          "cta": 193,
+          "pinned": 10,
+          "export": 35.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 10,
+          "right": 10,
+          "send": 22,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 22
+        },
+        "member-list": {
+          "gap": 19
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 119,
+          "end": 9,
+          "scroll": 372,
+          "inside": 32
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 47
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 217,
+          "top": 6,
+          "last": 18.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 217,
+          "top": 6,
+          "add": 15,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 13.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 12,
+          "weekHeight": 44,
+          "weeks": 1,
+          "last": 82,
+          "open": 162,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 12,
+          "weekHeight": 44,
+          "weeks": 1,
+          "last": 82,
+          "open": 118,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 141,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 191,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 104.2,
+        "draft-retry": 25
+      }
+    },
+    "short-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 118,
+          "tools": 16,
+          "media": 77,
+          "mediaStart": -121,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 133,
+          "floor": 0,
+          "split": true,
+          "cta": 193,
+          "pinned": 10,
+          "export": 35.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 10,
+          "right": 10,
+          "send": 23,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 23
+        },
+        "member-list": {
+          "gap": 19
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 119,
+          "end": 9,
+          "scroll": 372,
+          "inside": 32
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 47
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 217,
+          "top": 6,
+          "last": 18.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 217,
+          "top": 6,
+          "add": 15,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 13.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 12,
+          "weekHeight": 44,
+          "weeks": 1,
+          "last": 82,
+          "open": 162,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 12,
+          "weekHeight": 44,
+          "weeks": 1,
+          "last": 82,
+          "open": 118,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 141,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 191,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 104.2,
+        "draft-retry": 25
+      }
+    },
+    "compact-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 117,
+          "tools": 16,
+          "media": -54.8,
+          "mediaStart": 8,
+          "mediaGap": 37,
+          "row": 44,
+          "quick": 29,
+          "floor": 0,
+          "split": false,
+          "cta": 89,
+          "pinned": 11,
+          "export": 46.02
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 35,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 35
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 207,
+          "end": 9,
+          "scroll": 298,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 25,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 109,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 162,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 204,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 254,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 34,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 247.4,
+        "draft-retry": 39.6
+      }
+    },
+    "compact-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 117,
+          "tools": 16,
+          "media": -54.8,
+          "mediaStart": 8,
+          "mediaGap": 37,
+          "row": 44,
+          "quick": 29,
+          "floor": 0,
+          "split": false,
+          "cta": 89,
+          "pinned": 11,
+          "export": 46.02
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 36,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 36
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 207,
+          "end": 9,
+          "scroll": 298,
+          "inside": 46
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 8,
+          "bar": 25,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 206,
+          "footer": 4
+        },
+        "calendar-single": {
+          "gap": 8,
+          "bar": 109,
+          "weekHeight": 44,
+          "weeks": 2,
+          "last": 82,
+          "open": 162,
+          "footer": 4
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 204,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 254,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 34,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 247.4,
+        "draft-retry": 39.6
+      }
+    },
+    "tablet-light": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 194,
+          "tools": 16,
+          "media": 878,
+          "mediaStart": -922,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 934,
+          "floor": 0,
+          "split": true,
+          "cta": 994,
+          "pinned": 12,
+          "export": 782.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 37,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 37
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 452,
+          "end": 9,
+          "scroll": 91,
+          "inside": 48
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 38,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 390,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 122,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 338,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 867.8,
+        "draft-retry": 459.6
+      }
+    },
+    "tablet-dark": {
+      "states": 98,
+      "measurements": {
+        "compose-body": {
+          "radius": 0,
+          "title": 0
+        },
+        "picker": {
+          "minInset": 7,
+          "hit": 44
+        },
+        "no-selection": {
+          "top": 10,
+          "bottom": 8,
+          "tabs": 18,
+          "label": 194,
+          "tools": 16,
+          "media": 878,
+          "mediaStart": -922,
+          "mediaGap": 12,
+          "row": 44,
+          "quick": 934,
+          "floor": 0,
+          "split": true,
+          "cta": 994,
+          "pinned": 12,
+          "export": 782.81
+        },
+        "ornament-width": {
+          "lock": 16,
+          "unused": 0
+        },
+        "chat-tools": {
+          "left": 12,
+          "right": 12,
+          "send": 38,
+          "overflow": 0
+        },
+        "chat-private": {
+          "gap": 4,
+          "send": 38
+        },
+        "member-list": {
+          "gap": 23
+        },
+        "community-credit": {
+          "left": 16,
+          "right": 16
+        },
+        "badge": {
+          "height": 452,
+          "end": 9,
+          "scroll": 91,
+          "inside": 48
+        },
+        "compose-attachments": {
+          "dx": 0,
+          "dy": 0,
+          "hit": 44,
+          "cross": 24
+        },
+        "home-row": {
+          "hit": 44,
+          "excess": 0
+        },
+        "map-refresh": {
+          "excess": 0,
+          "inert": true,
+          "label": true
+        },
+        "map-fold": {
+          "hit": 44,
+          "inside": 54
+        },
+        "finder-tucked": {
+          "height": 53,
+          "top": 5,
+          "end": 4
+        },
+        "finder-open": {
+          "height": 230,
+          "top": 8,
+          "last": 16.81,
+          "delta": 0
+        },
+        "finder-one": {
+          "height": 230,
+          "top": 8,
+          "add": 8.61,
+          "delta": 0
+        },
+        "finder-date": {
+          "end": 17.22
+        },
+        "calendar": {
+          "gap": 16,
+          "bar": 38,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 390,
+          "footer": 12
+        },
+        "calendar-single": {
+          "gap": 16,
+          "bar": 122,
+          "weekHeight": 44,
+          "weeks": 6,
+          "last": 82,
+          "open": 338,
+          "footer": 12
+        },
+        "finder-public-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-fallback-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        },
+        "finder-moved-cycle": {
+          "before": 6,
+          "offset": 0,
+          "folded": 5,
+          "height": 53,
+          "after": 6
+        }
+      },
+      "controls": [],
+      "drafts": {
+        "draft-read-failure": 867.8,
+        "draft-retry": 459.6
+      }
+    }
+  },
+  "total": 1960,
+  "presses": 26,
+  "candidate": "0.4.126",
+  "runtime": "a5ad77c741315682bcb878236bbcfb3f4c326dc8",
+  "renderer": "Chromium 158.0.8127.0",
+  "playwright": "1.62",
+  "kind": "source-projection",
+  "native": false,
+  "sources": {
+    "spacing-light.jpg": [
+      {
+        "file": "review-light/picker.png",
+        "sha256": "75900a2f6b5a9f9ba7a41ad35e581ae6f39db50417523efde4fa74c920333d96"
+      },
+      {
+        "file": "review-light/no-selection.png",
+        "sha256": "1d2825abb2ce5941ca069910f3cab6a4fec64b233be053dccd20281ebef48e23"
+      },
+      {
+        "file": "review-light/ornament-width.png",
+        "sha256": "03072bead081dbc5ae9426e5100126899237cf574a49a0ff57748b3ec0b9fc12"
+      },
+      {
+        "file": "review-light/compose-attachments.png",
+        "sha256": "a17b0b7b8bc9c856b5bcefc81a5bcc22bc34bf2da1239e881875ecbe19c87611"
+      },
+      {
+        "file": "review-light/calendar.png",
+        "sha256": "bf336607f5898ccc864a00ed0ba3e88ba84123a64ba6f3e54a78640cc9ec82fe"
+      },
+      {
+        "file": "review-light/chat-tools.png",
+        "sha256": "4acba0c6725a965da7c4eb5670ba3f1df56d0b95911cde8d306dd6900499ca6c"
+      },
+      {
+        "file": "review-light/chat-private.png",
+        "sha256": "7c2a68af02529e9421947ae5ca22c2ac3542ea54099a4536f28f070cd3e93971"
+      },
+      {
+        "file": "review-light/member-list.png",
+        "sha256": "528c1cf00b47c75101e382ac454dc61a74e156fde765647cfa8cc4483b68f2f0"
+      }
+    ],
+    "source-light.jpg": [
+      {
+        "file": "review-light/home-row.png",
+        "sha256": "6c0f6f9891bd48bd61bb13959c10ffdda1561d323cd0822236af4e8404d35cc3"
+      },
+      {
+        "file": "review-light/map-refresh.png",
+        "sha256": "c2dec3af2d263e10411b137c1081129689594e6dc54f772cab738a753cebf137"
+      },
+      {
+        "file": "review-light/map-fold.png",
+        "sha256": "9f121e7ba91c04ed7af18897741ca44bf70d4764a4c3110ab5958924cb256ab7"
+      },
+      {
+        "file": "review-light/finder-one.png",
+        "sha256": "1d03382e0934b0c0b601d19379c92a504efc7645afdaac452f78873665b2081c"
+      },
+      {
+        "file": "review-light/finder-moved.png",
+        "sha256": "223ef3889cf696bd163784a1ac69c3284ef6735b9363db07a40519f080567e1e"
+      },
+      {
+        "file": "review-light/finder-public.png",
+        "sha256": "a18587620f697ee375faa756833fa3a2cccc862cafa3024b96aec18cf5d4413c"
+      },
+      {
+        "file": "review-light/finder-fallback.png",
+        "sha256": "a0e6079b31059989faa575b90478f556a3ed60d924a7a9a5d399ee3955e29cd1"
+      },
+      {
+        "file": "review-light/finder-tucked.png",
+        "sha256": "4ea893ec4c8feb6225cc92f7e2d57d648eecdee1526f88e287bbfb0b00e04536"
+      },
+      {
+        "file": "review-light/month.png",
+        "sha256": "c4c4ede285d3c13a8258cd20d427e6c59bd80bc3a128d850e4a701689b3bb59a"
+      },
+      {
+        "file": "review-light/badge.png",
+        "sha256": "fa329d12a8fa142d07b575e22200f4723473f8c4ded4f4b4cb938a35bb2614d6"
+      },
+      {
+        "file": "review-light/review-audio.png",
+        "sha256": "c035cdb0273362a5e8878a77f6c402edd946416028adda1b2c908fd02f22afa3"
+      },
+      {
+        "file": "review-light/wait-camera.png",
+        "sha256": "da318cc9dab756b915abde6f6faa8874802e7851ad2c54ab0b681669c81830cb"
+      }
+    ],
+    "journal-light.jpg": [
+      {
+        "file": "review-light/style-choice.png",
+        "sha256": "3aaed67d05a40ce0bca8c28a66c24ca435eebfb7f40e0786247369584d7775e9"
+      },
+      {
+        "file": "review-light/templates.png",
+        "sha256": "b3c7a3e78c893be4632ce515ca868f510a0fdf0f880196aaf21194046748e9c2"
+      },
+      {
+        "file": "review-light/opposite.png",
+        "sha256": "474193a55a536c2fcb76611f2129f70944824a9e095a917e41ab3d82ac510e7d"
+      },
+      {
+        "file": "review-light/editor-media.png",
+        "sha256": "982e4c383544f7ad357f331c338ec4aa4add546b5ab6fd1732626f7e0219055c"
+      },
+      {
+        "file": "review-light/editor-export.png",
+        "sha256": "d28134e3810186c67175f59721192bee2398de4254a72e9a8dae99d7b2a2de8f"
+      },
+      {
+        "file": "review-light/clip-off.png",
+        "sha256": "82ae4aba2cf0a994be7836e37d92559c3e99a72f2892c195df9c9fd3b87de681"
+      },
+      {
+        "file": "review-light/compose-body.png",
+        "sha256": "181f0dfe038eaa55a2d135d594be600ec6545869ffc57545127f0722468adb29"
+      },
+      {
+        "file": "review-light/writing.png",
+        "sha256": "d67b8f9cb41439d504013ec7e7e20dc93f38d1f42c8986b10f4f7e16bd73cfe3"
+      },
+      {
+        "file": "review-light/community-credit.png",
+        "sha256": "8cb23ed94f1defca2c268e2bc0b505f6b0d012723365c0228aa14cf4c83aaa46"
+      },
+      {
+        "file": "review-light/restore.png",
+        "sha256": "f456758ca1d6b85df9c898fd9c703edee6ac0ea592fec762dc30fc9f0a091568"
+      },
+      {
+        "file": "review-light/restore-private.png",
+        "sha256": "122ea8130bb623808c669e74e2f7ceb25afdda58bb0ee9db1c6d73cee4c41338"
+      },
+      {
+        "file": "review-light/profile-card.png",
+        "sha256": "89cff055c0a4a341a74bce97773897efb9451f7de7358268210fe7cc4a73ac39"
+      }
+    ],
+    "controls.jpg": [
+      {
+        "file": "review-light/pressed-chat-picker.png",
+        "sha256": "c700f57d20219ba1c3409a494940427fc56ac31a6cd4c04a298df9cb25c0da0b"
+      },
+      {
+        "file": "review-light/pressed-chat-settings.png",
+        "sha256": "95d11ccbf9844ccf38dc06a5f2df6ba3544700e22fa9a9a7f875e5cdb6d7d613"
+      },
+      {
+        "file": "review-light/pressed-compose-attachments.png",
+        "sha256": "27cb14272f0a840b42b565a2f3c98edfb18350af535ee215dc6e94336dc02c30"
+      },
+      {
+        "file": "review-light/pressed-draft-read-failure.png",
+        "sha256": "a425857ef4f2f22925431ff12e2166a2897f39c2fd5aa56842bdf38a9c1d1694"
+      },
+      {
+        "file": "review-light/pressed-editor-ornaments.png",
+        "sha256": "ba07c58f630ebe6fcc540f7dbc98e4e7af856b34ed99799a7a29f4ce9da67c0e"
+      },
+      {
+        "file": "review-light/pressed-editor-text.png",
+        "sha256": "99294bf3ab4714de94fee06763cd18ebf854816a013ab594d9b9f30a5b0ed4d8"
+      },
+      {
+        "file": "review-light/pressed-home-row.png",
+        "sha256": "a599168d75e746460483c97ee65e5f667bb4452f90fda65cc3814d3625d72a06"
+      },
+      {
+        "file": "review-light/pressed-note-220.png",
+        "sha256": "3461cc0d00ebca980d78e3b9b3aed7ee9a139cae8f31c8ebee3031c605c5c9bd"
+      },
+      {
+        "file": "review-light/pressed-picker.png",
+        "sha256": "29450c6ee74dff48e3673fc96311b6b31737ff0e845cc47700ac73c678748a56"
+      },
+      {
+        "file": "review-light/pressed-recording.png",
+        "sha256": "aba183c8338325127abb4eb21bb4718317f352050fe90034f21198e327bba2c4"
+      },
+      {
+        "file": "review-light/pressed-review-audio.png",
+        "sha256": "db4c2ca31a72156fa6336748c6dcc74be90b4b3bc4ecc45e4dab6da945789b8f"
+      },
+      {
+        "file": "review-light/pressed-review-photo.png",
+        "sha256": "2c9c7c6ca8783c1d48f8ee40c7dcb6fe8dff2bf25feabb9173f8e9d715d2eb33"
+      },
+      {
+        "file": "review-light/pressed-writing-bottom.png",
+        "sha256": "93dbe803d565fb1694a58170192fd02d974bc3c8b380185a21c8253de7de3823"
+      },
+      {
+        "file": "review-dark/pressed-chat-picker.png",
+        "sha256": "6e8d052beaa7211cdb5d68a5bd088a84792a382c330cd5cac6a176a255632183"
+      },
+      {
+        "file": "review-dark/pressed-chat-settings.png",
+        "sha256": "e3034b003741cb6a754dfc52f1aaae18fd6af826079d93fe92d2d3e074ec05a4"
+      },
+      {
+        "file": "review-dark/pressed-compose-attachments.png",
+        "sha256": "0b5ef7fccf59af5199c41352b1e0a7a3ea7a79ebaaff20629f8ef9e7b04f758f"
+      },
+      {
+        "file": "review-dark/pressed-draft-read-failure.png",
+        "sha256": "733615c2c209af02c75a1b7e42af5235ad98698f40c1e85f80d9eda3646b59e6"
+      },
+      {
+        "file": "review-dark/pressed-editor-ornaments.png",
+        "sha256": "a4f6a9825478865e804a3287c0f7858ac973afcef130cef058279c70104774ad"
+      },
+      {
+        "file": "review-dark/pressed-editor-text.png",
+        "sha256": "38b584b93c96dfb4cc91c387edf73df96b9e29771a61386f1cc33c8dea7aceec"
+      },
+      {
+        "file": "review-dark/pressed-home-row.png",
+        "sha256": "57c776f7658db4236ece4f8edc37e8e4580f4ff3869d275001b1f796d458c39d"
+      },
+      {
+        "file": "review-dark/pressed-note-220.png",
+        "sha256": "37e0274f93f5765e6ebb423c5559f7ed011c7c1b88ae9532bdbc8fbcd4e06d32"
+      },
+      {
+        "file": "review-dark/pressed-picker.png",
+        "sha256": "f93ed048ed25c85cad65dd4bd536857b5c5be6c6b956de8710181d77bd9a6c9e"
+      },
+      {
+        "file": "review-dark/pressed-recording.png",
+        "sha256": "9851e2816e1b257a9ae02b4d9c505807809050b66ae196c04f3d550d96ca8350"
+      },
+      {
+        "file": "review-dark/pressed-review-audio.png",
+        "sha256": "9e054428d9269d4fddec1e35af5d43d2b9310f82f0c3704083044bb6174d9b0e"
+      },
+      {
+        "file": "review-dark/pressed-review-photo.png",
+        "sha256": "b6a825111df87fc2733cc4a5f35d19615074878e0a49a6dd10def83fb629a8f6"
+      },
+      {
+        "file": "review-dark/pressed-writing-bottom.png",
+        "sha256": "853d78e4bef3a0ab380594c1cf03ec8ba3bf822254a0a242f73b7a37aa404a2b"
+      }
+    ],
+    "short.jpg": [
+      {
+        "file": "short-light/no-selection.png",
+        "sha256": "cf7aafcb25ae31e4008f587b3b88a3373daae0fdc24c98c01efe0e9707e2fa59"
+      },
+      {
+        "file": "short-light/finder-one.png",
+        "sha256": "ecb6d66f38615c8d12921fcbb3c15486bb1c36005ef700ee72ab46a855d0d69b"
+      },
+      {
+        "file": "short-light/finder-open.png",
+        "sha256": "7d6ab71998622fe1510969ae85169b962b7643c42de1f7482fa27817e00c4e67"
+      },
+      {
+        "file": "short-light/calendar.png",
+        "sha256": "ba96b1b8d9ecc3a9919ab45b294baae18ac76eaf1377fb998cd5a7e17007d251"
+      },
+      {
+        "file": "short-light/chat-tools.png",
+        "sha256": "0b7fdec8ec59b6857623c734139284c42f8f82131793c92cf3a904bd2d3a9464"
+      },
+      {
+        "file": "short-light/badge.png",
+        "sha256": "f344c9a4e5ebe738d53c87a9f17b1ef634f5c28e4b389789cf6db4d0194cae85"
+      },
+      {
+        "file": "short-dark/no-selection.png",
+        "sha256": "9527a178dbc6897e3fd1afc3ff87e00927afe5b85880a11c611a1b2ac76967e1"
+      },
+      {
+        "file": "short-dark/finder-one.png",
+        "sha256": "f0cda55a6be20319cde31907cd23bff09a62f1965ab7129fe6f06dc3c4889d87"
+      },
+      {
+        "file": "short-dark/finder-open.png",
+        "sha256": "0944ef5a0ce7650397ec9c92a5037a8cd37f44551f0960dd8c021bb621af87f7"
+      },
+      {
+        "file": "short-dark/calendar.png",
+        "sha256": "19cd6a6d59d6f0515d43e5e918bdb31d4a088b9d16f624d10f5bdd1460e4411b"
+      },
+      {
+        "file": "short-dark/chat-tools.png",
+        "sha256": "a77d0321847fd1d03f7b6bb73ce499d3d9a48736a5e27f4cac8a7b7c67bcabef"
+      },
+      {
+        "file": "short-dark/badge.png",
+        "sha256": "c9e81598a0e480caff05d8ca655ecb2282a85f081fd7486bdd129aa199565962"
+      }
+    ],
+    "spacing-dark.jpg": [
+      {
+        "file": "review-dark/picker.png",
+        "sha256": "c90cb47c2a642971f9cd33948f0ebd9156a2c64a42bcd4676284791f31ee3fc3"
+      },
+      {
+        "file": "review-dark/no-selection.png",
+        "sha256": "cd1c85f6a957a7310336edeb5e548d15a650578077f505046132371f9df207b1"
+      },
+      {
+        "file": "review-dark/ornament-width.png",
+        "sha256": "9e7a6f5825de278da24b309f6ea0d55c4e0f37d6c19cb6ff9310113edee08168"
+      },
+      {
+        "file": "review-dark/compose-attachments.png",
+        "sha256": "6c4b1de2c6831756ba33c6ab00bf17a3aeb97d8cf4ad0e59c5b47a75710ff8f4"
+      },
+      {
+        "file": "review-dark/calendar.png",
+        "sha256": "cbbf0779fd4f9b1d56f03fb75f61515755db8d9ac55d24fe73df8ba75ed70f4f"
+      },
+      {
+        "file": "review-dark/chat-tools.png",
+        "sha256": "0649000ee1c38b7ef043e6492ba7d2b8ade8054884e091ee9396c147a3a7d864"
+      },
+      {
+        "file": "review-dark/chat-private.png",
+        "sha256": "810d8cb2697c96723ad9bc6bc7df3b9ce167e59c8c04bd31c24ae2c2e1bfce86"
+      },
+      {
+        "file": "review-dark/member-list.png",
+        "sha256": "5e4ed56c83d45222b6b0691730a4b6bc432367e581609704859b1f37dc38779b"
+      }
+    ],
+    "source-dark.jpg": [
+      {
+        "file": "review-dark/home-row.png",
+        "sha256": "cef12b1445ac15607dac91570609eec6c4e0ea6e5e412f56b86507838f4f9c13"
+      },
+      {
+        "file": "review-dark/map-refresh.png",
+        "sha256": "9074bf2e34c93990b229c9315101eac17bfeddb7c67ee9b585818e76a9d256dc"
+      },
+      {
+        "file": "review-dark/map-fold.png",
+        "sha256": "771872d976715e8a775bea9c931f73b26119a23b02457c99f6a7575055345b13"
+      },
+      {
+        "file": "review-dark/finder-one.png",
+        "sha256": "41e3b49903fc2b6d2532fc52501bd294ff0eba570459cf2f52f785ee870bc082"
+      },
+      {
+        "file": "review-dark/finder-moved.png",
+        "sha256": "31f4cfa493282b6bb10237b89ed7414c16f3fb663be301b13184866a278ad70e"
+      },
+      {
+        "file": "review-dark/finder-public.png",
+        "sha256": "3653dec6f4837f7852615b97239a6108ada4dd958a612aacb85667da34f3a240"
+      },
+      {
+        "file": "review-dark/finder-fallback.png",
+        "sha256": "1e352a851801941e832ea99ae1b4d54dd3b664e99d36586f5888576c431428dd"
+      },
+      {
+        "file": "review-dark/finder-tucked.png",
+        "sha256": "d70d2c077f422cd71820230ec06208a2ed696ec98a11de1daf98e52cd90ba42c"
+      },
+      {
+        "file": "review-dark/month.png",
+        "sha256": "9bc3ddb7e01da35f8d325bf6c0b0299cfb18acde33f043537478edbef0f44571"
+      },
+      {
+        "file": "review-dark/badge.png",
+        "sha256": "ecc4fbdd588ff273d864bde57985d71a5338ade8a541921703a00350fa79a840"
+      },
+      {
+        "file": "review-dark/review-audio.png",
+        "sha256": "8e62a5be6b4539a7b0b04cac6fc2f1526cb6b7bb4b1270d2f132fa8946cf69f2"
+      },
+      {
+        "file": "review-dark/wait-camera.png",
+        "sha256": "a167a82c5a321acd23b0c1691fa489d5c109394eb39cd13cb69903286e9f7bf0"
+      }
+    ],
+    "journal-dark.jpg": [
+      {
+        "file": "review-dark/style-choice.png",
+        "sha256": "2c36e64ad6cbf84bc892dbf187918982aa1d64544de2a4b77b9534661850b2e9"
+      },
+      {
+        "file": "review-dark/templates.png",
+        "sha256": "021c795eff5f69b054141b8419581605086168f91d244654c523b79d5643c905"
+      },
+      {
+        "file": "review-dark/opposite.png",
+        "sha256": "728857fbad806353096e3bd2066f17f794dfc84c614a8a0256f9dac3d6174b13"
+      },
+      {
+        "file": "review-dark/editor-media.png",
+        "sha256": "aacf8e47c673bcdd2fa436a3098086bb4c8b3a2f9c1d166dc355182fadeba965"
+      },
+      {
+        "file": "review-dark/editor-export.png",
+        "sha256": "30ecb8450eac330d3045cd7b4565d605f3af79c377b1d6e6e5046e65d32ae8ea"
+      },
+      {
+        "file": "review-dark/clip-off.png",
+        "sha256": "d503818e47f17be4b3bd2e139cc4e1851e2415875c6a379260a618f0ba298727"
+      },
+      {
+        "file": "review-dark/compose-body.png",
+        "sha256": "b839de7aa86cce0df2c71ff207002200114c316de9f4124b3477a207a7ebce71"
+      },
+      {
+        "file": "review-dark/writing.png",
+        "sha256": "47376fedcd9df6e86c5252c59902724fa804d290a322dc4044cfb9b42347383b"
+      },
+      {
+        "file": "review-dark/community-credit.png",
+        "sha256": "e5d1f3be34f1c00eefe4913f75c20c411ca346686c83f499dd9938abfaee714b"
+      },
+      {
+        "file": "review-dark/restore.png",
+        "sha256": "2a41191fdd11673e4ba7143b83944feae5057d7780c75b4f61916b61caff853a"
+      },
+      {
+        "file": "review-dark/restore-private.png",
+        "sha256": "72234947fe0271c0e4af8ec811bcc109f6eecb077cafc67bfafc9820509a21d4"
+      },
+      {
+        "file": "review-dark/profile-card.png",
+        "sha256": "e52f7e87a004296d9400a4ad55b9b4fc07de702de90d4452562d67fe209a2952"
+      }
+    ],
+    "widths.jpg": [
+      {
+        "file": "compact-light/picker.png",
+        "sha256": "6159135a24879bb2ab094e7a2358fc7255d059cc7bf3c6c9a0aa8305b56b1a64"
+      },
+      {
+        "file": "compact-light/calendar.png",
+        "sha256": "f47ef83a70fef7c4d25d64cab135b7a69cbff713d969ad9434178d34578f886a"
+      },
+      {
+        "file": "compact-light/compose-attachments.png",
+        "sha256": "2fdaa1803523bc3015f7e48aa4eb577596246b873a67f4e672df83d3aee5eccd"
+      },
+      {
+        "file": "compact-light/no-selection.png",
+        "sha256": "74a073a7b19e218426ad7b79c233656218f2ed5a6f830d80fb8a1a2528129c46"
+      },
+      {
+        "file": "island-dark/calendar.png",
+        "sha256": "676d8227d4d90c032ab8b7a03469311b517d9da8fd34907074f1234361b142b6"
+      },
+      {
+        "file": "island-dark/chat-tools.png",
+        "sha256": "244a58a48ce5f7ff12e4d340899ecd31c9bb3899f880e41823b7eab077e63cd5"
+      },
+      {
+        "file": "island-dark/chat-private.png",
+        "sha256": "cdd10ebf589dc313accea9eeba88e6b8411d13f36fff0947c8ab8386ffd47640"
+      },
+      {
+        "file": "island-dark/editor-export.png",
+        "sha256": "f898136f9b02140572b8bad7ef0fdeb6c5a389ccf025d6a5b3aa39446e82f5ac"
+      }
+    ],
+    "markers.png": [
+      {
+        "file": "markers.png",
+        "sha256": "d14a23320c617011dd4e96cb7f5e0fa3ac5791a3ab7e50da020c211d875e56f1"
+      }
+    ]
+  },
+  "sha256": {
+    "controls.jpg": "2dff9ccbc225a241bd3a803d561c39a1402ed78eeef27a40c276979cc12f0069",
+    "journal-dark.jpg": "3b650b711f955b5314351190c9fabdc7ff67bd48518ac325c474c37c30e21fc0",
+    "journal-light.jpg": "d8ec7cc8f02222007aa8af5d38d1e07f2ac5c6da921625a21afea782c875b082",
+    "markers.png": "d14a23320c617011dd4e96cb7f5e0fa3ac5791a3ab7e50da020c211d875e56f1",
+    "short.jpg": "c4fe9caa1ed8f0ace2420dc5582cd5e318f161c63fca5d5cdeb0b8e58b2a0d3a",
+    "source-dark.jpg": "2e922f14487879ae600008d2ac97d6349f1e7ba6988db45742755447a6694448",
+    "source-light.jpg": "91f194dc114d955f4138d1df18196204f913f56c711d88a58117f83be504c0f3",
+    "spacing-dark.jpg": "b4521fcb180989928e9f08a2745514278ead038f715e88d5ab5bf6e51a31aa0e",
+    "spacing-light.jpg": "6bca4d54bcf731370c813ea36af29e2911eeadc1b9319cdf236ade72dd02d1fa",
+    "widths.jpg": "a8788c182bca1f8951e733aa9a4a1ee1de019e7c70d00afee0797eda38177b11"
+  }
+}

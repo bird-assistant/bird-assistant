@@ -31,3 +31,32 @@
 .choice-label,.choice-description,.choice-toggle-label{overflow-wrap:anywhere;word-break:break-all}
 .choice-panel.choice-panel{max-height:52vh!important;overscroll-behavior:contain;box-sizing:border-box}
 @media(max-height:480px){.choice-panel.choice-panel{max-height:64vh!important;padding-top:4px;padding-bottom:4px}}
+
+.map-choice .choice-option {padding:6px 12px}
+.map-choice .choice-toggle {min-height:48px;padding:8px 12px;margin-bottom:4px}
+.map-choice .choice-heading {margin-bottom:6px}
+.map-choice .choice-subtitle {margin-bottom:10px}
+.choice-shade.ui-dark {background:var(--ui-scrim)}
+.choice-panel.ui-dark .choice-drag-header {
+  background:var(--ui-sheet-header);margin:-12px -18px 0;padding:12px 18px 0;
+}
+.choice-panel.map-choice.ui-dark .choice-drag-header {
+  margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;
+}
+@media(max-height:480px){.choice-panel.ui-dark .choice-drag-header {margin-top:-4px;padding-top:4px}}
+@media(max-height:360px){.choice-panel.ui-dark .choice-drag-header {margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
+.choice-panel.ui-dark .choice-subtitle,.choice-panel.ui-dark .choice-description {color:var(--ui-muted)}
+.choice-panel.ui-dark .choice-selected .choice-description {color:var(--ui-ink)}
+.choice-panel.ui-dark .choice-radio {border-color:var(--ui-control-border)}
+.choice-panel.ui-dark .choice-selected .choice-radio {border-color:var(--ui-accent)}
+.choice-panel.ui-dark .choice-radio-dot,.choice-panel.ui-dark .choice-bookmark-dot,
+.choice-panel.ui-dark .choice-switch-on {background:var(--ui-accent)}
+.choice-panel.ui-dark .choice-switch {box-shadow:inset 0 0 0 1px var(--ui-control-border)}
+.choice-panel.ui-dark .choice-switch-knob {background:var(--ui-ink)}
+.choice-panel.ui-dark .choice-switch-on .choice-switch-knob {background:var(--ui-accent-ink)}
+
+.choice-panel.map-choice .choice-heading{font-size:17px;font-weight:600;line-height:1.35}
+.choice-panel.map-choice .choice-subtitle{font-size:12px;line-height:1.45}
+.choice-panel.map-choice.ui-dark .choice-option.choice-selected{box-shadow:none;background:var(--ui-control);color:var(--ui-ink)}
+.choice-panel.map-choice.ui-dark .choice-option.choice-selected::after{box-shadow:none;border:0}
+.choice-panel.map-choice .choice-selected .choice-radio{border-color:var(--ui-accent)}

@@ -1,0 +1,1 @@
+:host{pointer-events:none}.notice{pointer-events:none;position:fixed;z-index:15;left:18px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:500px;margin:auto;box-sizing:border-box;padding:12px 16px;border-radius:14px;font-size:13px;line-height:20px;background:#fff2e8;color:#6b3023;box-shadow:0 5px 24px #16291e22}.dark{background:#432f28;color:#fff2df}

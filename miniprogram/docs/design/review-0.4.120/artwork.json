@@ -1,0 +1,178 @@
+{
+  "miniprogram/assets/decorations/blossom.png": {
+    "sha256": "5723ddbf6d4efeb6a9db0ec27d573fad8d234f1f7226b8d72ba95a53a5ec80ea",
+    "rgba": "5bd79b8b143c686bf41163d2e1df7305ae6e7a9106b459759491f78cf60841c6",
+    "size": [
+      98,
+      94
+    ]
+  },
+  "miniprogram/assets/decorations/branch.png": {
+    "sha256": "8f55bccba3fce142a511c082c92be7aa120327b694a4876fd621f979c6d68da8",
+    "rgba": "b6b4568fd556ebca6fb9ad3b6b262eff0bbc7b7dade76dd5e04e47d30337ed35",
+    "size": [
+      98,
+      91
+    ]
+  },
+  "miniprogram/assets/decorations/butterfly.png": {
+    "sha256": "a5068aaf5c95263ec1dbeec5264822ac33c49d02a3eb4dbb0273823bd2c15183",
+    "rgba": "d505c8d04bfea8967f2b7d8e3d44a56fe1a08b5264531a2406b0942d1e4ae048",
+    "size": [
+      98,
+      71
+    ]
+  },
+  "miniprogram/assets/decorations/cloudlet.png": {
+    "sha256": "6949a9e64aa35ac981577177266497b8b400d7d67d96c4ccb5520396db1ed71c",
+    "rgba": "3dfeb52aba40c11c4a85e2fd95bfd7b315191b17e46ae8a6f70c276181ee5beb",
+    "size": [
+      98,
+      70
+    ]
+  },
+  "miniprogram/assets/decorations/compass.png": {
+    "sha256": "9110dff64b458bc0a021f80dab5024517715d9a2b9ba8cc2e9354c0ffbca3b12",
+    "rgba": "9f043259e3b471e631216e328be4ab772e1919916026ef7e40670eee7f664d85",
+    "size": [
+      83,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/feather.png": {
+    "sha256": "b465ee26b52627bf0deab41c42565a48af1559b30d54ec58ea457f12c9568a35",
+    "rgba": "a3bb8cd044fee7c16b11c99fe47c2144cd96705e2b73311b65ec840ee82d62ce",
+    "size": [
+      71,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/fern.png": {
+    "sha256": "1a246403a109b129866799731b3d0776f3bf1825879fabf2b4f8da7e7cc54fa1",
+    "rgba": "1d01882b11331bde4763d3bc33b61ace4b214050cf2e86ecc1a7734a46bff73d",
+    "size": [
+      91,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/flower.png": {
+    "sha256": "75f08d90f366ea3fffa8f1595df4e59f8bcffea2d8201be3e7e62c4147d7f596",
+    "rgba": "cccfb07ad4ea201d9c0cc9239992e1856aa2573cfbee635a25a0fc9638a650d1",
+    "size": [
+      98,
+      90
+    ]
+  },
+  "miniprogram/assets/decorations/frame.png": {
+    "sha256": "3da039190869ae56a25d210a1e8a247065383106927788753812efb717c6c49f",
+    "rgba": "908aa206b01ed937f004cddb4d5f5788257a88a8debcf2f68e0cf8c16519e3e6",
+    "size": [
+      98,
+      91
+    ]
+  },
+  "miniprogram/assets/decorations/ginkgo.png": {
+    "sha256": "0d6c765bca2834b35ff077b9a38f5a484314e120e18e216c6143846ff5f0bf94",
+    "rgba": "052ea30f350b0664b55a2453b75f7cee5932783289528119a56f1b32471030a9",
+    "size": [
+      98,
+      93
+    ]
+  },
+  "miniprogram/assets/decorations/grass.png": {
+    "sha256": "4b8e08031b5f1f2de5051c1fbc8424f39712b51ea4e4bcc35555dd7cdacd3fb5",
+    "rgba": "f7ebe1f7bc2a9b1d929a6f914f6948deef016f5f044e9b43b274d2ceb98e1cc5",
+    "size": [
+      87,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/label.png": {
+    "sha256": "87e04797d2055026d1c9ad1ba0ab1fbeb89480ea5450ccba8dd824306148cfc6",
+    "rgba": "58edb6bb13de91ef07b3005c242c3789719d9195e1a1ba2bc7bd43143daf39d0",
+    "size": [
+      98,
+      85
+    ]
+  },
+  "miniprogram/assets/decorations/leaf.png": {
+    "sha256": "71e9d9626b48b6204bcb8bc802902f6f595725de08a96baf65f1017435ed4943",
+    "rgba": "95e81cf474b5a72dc3047d9258564a929ee11775d100b30ead6fe0f1b375433a",
+    "size": [
+      97,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/moon.png": {
+    "sha256": "9eeeef8fbcd9849104ecc132fb0d61dbf4530163aa7011f65f1046e1e16d7527",
+    "rgba": "7d70a03e0b9012fc6dccd11f763f597c8fa97a0df3d14edad17e96dc9d2bb52d",
+    "size": [
+      96,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/postmark.png": {
+    "sha256": "8edc1e502b40cfff27266da78107c09dbb720d7ed4656088f4c25f14cf6e853c",
+    "rgba": "6e5294575aa2329c053721126fda632a0b4cc9b106b6f602ee673b2ea0d36903",
+    "size": [
+      98,
+      93
+    ]
+  },
+  "miniprogram/assets/decorations/sprig.png": {
+    "sha256": "ed88a7e0d57436c79e479e15170a599bbc094eb98b74b07b42a326b16b124e01",
+    "rgba": "30b8f9298f75544dbef25f5af454855a7a5907248baafa6c3604c2725f96d85d",
+    "size": [
+      84,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/stamp.png": {
+    "sha256": "c53f5cc53891173add66c6ee770c8c12b31763bdad14ab3d1469ced7a1350679",
+    "rgba": "26d464ca79bbf38c9a5ecda97d1d99d46abf3064a894c8e9042e4cf7859a8856",
+    "size": [
+      98,
+      78
+    ]
+  },
+  "miniprogram/assets/decorations/star.png": {
+    "sha256": "40da7acf8e53edc2e7b33d265753229be8c0cc439d0aa88f6818e81083764622",
+    "rgba": "5347571aa4a836ac5dd22091760e676accfcd355ed8ddfb9030d71db15ffe7b5",
+    "size": [
+      94,
+      98
+    ]
+  },
+  "miniprogram/assets/decorations/sun.png": {
+    "sha256": "e3c9477e04a7c0e194f02ba892a211536a7813681b2af0a76692c7eb313f8219",
+    "rgba": "7bcc9a0df80ca793f7ad7443d173a39377ca227aaa579c27f2169984047d0a3b",
+    "size": [
+      98,
+      95
+    ]
+  },
+  "miniprogram/assets/decorations/tape.png": {
+    "sha256": "501c9a8e744113de2401a8ff2f2c542ebe97fd1779ffb11d8d2b16ff2600665b",
+    "rgba": "af0a0e8c69211013f6e5439ffff21321cdb638d74b6062074eb2c3275ec2c057",
+    "size": [
+      98,
+      47
+    ]
+  },
+  "miniprogram/assets/decorations/waves.png": {
+    "sha256": "8b7667aa32dfab98c96424cf0babca460c163e406cc9090579598dc6d96f7b72",
+    "rgba": "ae76f2c904820a03921bcb327e4545d74e7881684da08e2d64b5c1fef3b5b142",
+    "size": [
+      98,
+      59
+    ]
+  },
+  "miniprogram/assets/icons/draft-inbox.png": {
+    "sha256": "bdc818fc17dd792d5acf7d4aa824a8e8c6a12139baf819f295a7cd78f79b24c3",
+    "rgba": "9f12ebb7601376958ed1b250c92366e804f1949f98f1053caca93766fc808b3f",
+    "size": [
+      82,
+      82
+    ]
+  }
+}

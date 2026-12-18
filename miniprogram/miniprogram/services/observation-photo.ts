@@ -22,18 +22,24 @@ export function clearPrivatePreviews(){
   for(const path of activePreviews)removePreview(path);
 }
 
+// The service keeps transparent originals as sanitized PNGs. Check both ends before caching.
+function completePng(b:Uint8Array){
+  return b.length>=45 && [137,80,78,71,13,10,26,10].every((n,i)=>b[i]===n) &&
+    [0,0,0,0,73,69,78,68,174,66,96,130].every((n,i)=>b[b.length-12+i]===n);
+}
 export function privateJpegFile(data:ArrayBuffer):ObservationPhoto{
   const bytes=new Uint8Array(data);
-  if(bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217){
+  const png=completePng(bytes);
+  if(!png&&(bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)){
     throw new Error('下载的照片不完整，请重新加载。');
   }
   const files=wx.getFileSystemManager(),directory=previewDirectory();
-  const basename=Date.now().toString(36)+'-'+(++fileSequence).toString(36)+'.jpg',path=directory+'/'+basename;
+  const basename=Date.now().toString(36)+'-'+(++fileSequence).toString(36)+(png?'.png':'.jpg'),path=directory+'/'+basename;
   try{
     try{files.accessSync(directory);}catch{files.mkdirSync(directory,true);}
     for(const name of files.readdirSync(directory)){
       const previous=directory+'/'+name;
-      if(/^[a-z0-9]+-[a-z0-9]+\.jpg$/.test(name)&&!activePreviews.has(previous))removePreview(previous);
+      if(/^[a-z0-9]+-[a-z0-9]+\.(jpg|png)$/.test(name)&&!activePreviews.has(previous))removePreview(previous);
     }
     files.writeFileSync(path,data);
     activePreviews.add(path);
@@ -48,14 +54,14 @@ export function privateJpegFile(data:ArrayBuffer):ObservationPhoto{
     inlinePreview(){
       if(size>384*1024||!activePreviews.has(path))return '';
       const base64=files.readFileSync(path,'base64');
-      return typeof base64==='string'&&base64.length===4*Math.ceil(size/3)?'data:image/jpeg;base64,'+base64:'';
+      return typeof base64==='string'&&base64.length===4*Math.ceil(size/3)?'data:image/'+(png?'png':'jpeg')+';base64,'+base64:'';
     }
   };
 }
 
 export function jpegPreview(data:ArrayBuffer):ObservationPhoto{
   const bytes=new Uint8Array(data);
-  if(bytes[0]!==255||bytes[1]!==216)throw new Error('未能读取观察照片。');
+  if(!completePng(bytes)&&(bytes[0]!==255||bytes[1]!==216))throw new Error('未能读取观察照片。');
   const path=wx.createBufferURL(bytes);
   return {path,release:()=>wx.revokeBufferURL(path)};
 }

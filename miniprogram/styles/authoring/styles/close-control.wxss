@@ -4,3 +4,7 @@
 .ui-dark .ui-close>.ui-glyph,.ui-dark.ui-close>.ui-glyph{filter:brightness(0) invert(1);opacity:.85}
 
 .ui-close.button-hover{opacity:.78;background:radial-gradient(circle,var(--ui-danger-strong,#a94e45) 0 13px,transparent 14px) !important}
+.ui-close.ui-close.ui-close.search-clear,.ui-close.ui-close.ui-close.clear-search,.ui-close.ui-close.ui-close.search-close{display:flex;align-items:center;justify-content:center;line-height:0;background:transparent!important;border:0!important;box-shadow:none}
+.ui-close.ui-close.search-close>.ui-glyph,.ui-close.ui-close.search-clear>.ui-glyph,.ui-close.ui-close.clear-search>.ui-glyph{width:15px;height:15px;display:block;margin:0;filter:var(--ui-cross-filter,brightness(0) saturate(100%) invert(32%) sepia(39%) saturate(1205%) hue-rotate(319deg))!important}
+.ui-close.ui-close.ui-close{max-height:44px;flex-basis:44px;line-height:0;align-self:center}
+.ui-close.ui-close.ui-close>.ui-glyph{display:block;margin:0;padding:0;width:16px;height:16px;min-width:16px;min-height:16px;align-self:center;flex:none;transform:none}

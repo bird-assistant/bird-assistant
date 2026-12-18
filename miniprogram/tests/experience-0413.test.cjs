@@ -72,7 +72,7 @@ test('journal thumbnails represent the composed page, including text, decoration
     d.elements.push(model.element('leaf',{x:70,y:80,w:60,h:60}));
     d.editHistory={version:1,past:[model.snapshot(d,'')],future:[],selected:''};const before=JSON.stringify(d);
     const thumbnail=journalThumbnail(d);assert.equal(JSON.stringify(d),before);assert.ok(Math.abs(thumbnail.width/thumbnail.height-d.width/d.height)<1e-10);assert.equal(thumbnail.elements.length,d.elements.length);
-    assert.ok(thumbnail.elements.flatMap(e=>e.rows).some(row=>row.text.includes('Unique journal body')));assert.ok(thumbnail.elements.some(e=>e.src==='/assets/decorations/leaf.png'));assert.equal(thumbnail.editHistory,undefined);
+    assert.ok(thumbnail.elements.flatMap(e=>e.rows).some(row=>row.text.includes('Unique journal body')));assert.ok(thumbnail.elements.some(e=>e.src==='/journal/assets/decorations/leaf.png'));assert.equal(thumbnail.editHistory,undefined);
     const old=thumbnail.elements.find(e=>e.id===photo.id).style;photo.x+=20;assert.notEqual(journalThumbnail(d).elements.find(e=>e.id===photo.id).style,old);
   }
 });

@@ -1,6 +1,5 @@
 {
-  "navigationStyle": "default",
-  "navigationBarTitleText": "\u9009\u62e9\u89c2\u5bdf\u5730\u70b9",
+  "navigationStyle": "custom",
   "usingComponents": {
     "app-header": "/components/app-header/index"
   }

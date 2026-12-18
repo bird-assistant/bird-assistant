@@ -117,7 +117,7 @@ test('bounded sheet owns its scroll, restoration stays on the shelf and social f
   }
   assert.match(source('pages/journal/index.wxml'),/data-id="\{\{undoJournalKey\}\}"/);
   assert.doesNotMatch(source('pages/journal/shelf.ts'),/journal\/storage\/index\?(?:delete|recycle)/);
-  assert.match(source('field/social/index.wxml'),/<elastic-rail index="\{\{directFilter/);
+  assert.equal((source('field/social/index.wxml').match(/class="direct-indicator" style="\{\{directIndicatorStyle/g)||[]).length,2);
   assert.match(source('field/hub/index.wxml'),/uiOverlayOpen/);
 });
 
@@ -157,7 +157,10 @@ test('every literal art-icon has a registered component and a known graphic',()=
     const local=JSON.parse(source(path.replace(/\.wxml$/,'.json'))).usingComponents||{};
     assert.ok(local['art-icon']||global['art-icon'],path);
     for(const [,kind] of wxml.matchAll(/<art-icon [^>]*?kind="([a-z-]+)"/g)){
-      assert.ok(kind==='check'||icons.includes(kind+':['),path+' '+kind);
+      if(kind==='video'||kind==='check'){
+        assert.equal(build('services/rendered-icons').renderedIconSource(kind),'/assets/icons/'+kind+'.png');
+        assert.ok(fs.statSync(resolve(base,'assets/icons/'+kind+'.png')).size>0);
+      }else assert.ok(icons.includes(kind+':['),path+' '+kind);
     }
   }
 });
@@ -173,4 +176,72 @@ test('all interactive routes lock page scrolling under a dialog, including stand
       if(/\bscroll-[xy]\b/.test(tag))assert.match(tag,/uiOverlayOpen/,route+' '+tag);
     }
   }
+});
+
+test('the field package ships exactly the live badge catalogue, without superseded copies',()=>{
+  const {readdirSync,existsSync}=require('node:fs');
+  const root=resolve(__dirname,'../miniprogram'),art=build('field/services/badge-art').BADGE_ART;
+  const images=['badges','badges-v2'].flatMap(folder=>readdirSync(root+'/field/assets/'+folder)
+    .filter(file=>file.endsWith('.png')).map(file=>'/field/assets/'+folder+'/'+file));
+  assert.deepEqual(images.sort(),Object.values(art).sort());
+  assert.equal(existsSync(root+'/assets/sharing-cloud.png'),false);
+  for(const edge of ['left','right'])assert.ok(existsSync(root+'/assets/cloud-scroll-'+edge+'.png'));
+});
+
+for (const [position,decision] of [[0,null],[0,''],[1,'']]) {
+  test('long-press delete holds the departed cover through '+(decision===null?'cancellation':'commit at '+position),async t=>{
+    const {p,a,b,start,ids}=shelf(t);
+    p.data.view='home';
+    p.data.libraryRows.sort((x,y)=>(x.id===a.id?1:-1)*(position===0?-1:1));
+    p.projectDeck(position);
+    assert.equal(p.data.deckCurrent.id,a.id);
+    Object.assign(p.data,{paperPhase:'hidden',paperVisualId:a.id,paperDragStyle:'opacity:0'});
+    const {answer}=await start();
+    p.cancelPaper();
+    assert.equal(p.data.paperPhase,'hidden');
+    assert.equal(p.data.paperVisualId,a.id);
+    assert.equal(p.data.paperDragStyle,'opacity:0');
+    await answer(decision);
+    if(decision===null){
+      assert.equal(p.data.paperPhase,'returning');
+      assert.equal(p.data.paperVisualId,a.id);
+      assert.equal(p.data.undoJournalKey,'');
+    }else{
+      assert.equal(p.data.paperVisualId,'');
+      assert.equal(p.data.deckArrival,position?'left':'right');
+      assert.equal(p.data.deckCurrent.id,b.id);
+      assert.deepEqual(ids(),[b.id]);
+      assert.ok(p.data.undoJournalKey);
+    }
+    p.closePaperAction();
+  });
+}
+
+test('undo reverses the same swipe arc and restores the deleted identity, including duplicate titles',async t=>{
+  const {p,a,b,start,ids}=shelf(t);
+  p.data.view='home';
+  const from=p.data.libraryRows.findIndex(x=>x.id===a.id);
+  p.projectDeck(from);
+  const side=from?'left':'right';
+  const neighbour=p.data.deckSlots.find(s=>s.id===b.id);
+  const before=neighbour.pose.split(';')[0].slice(10);
+  const {answer}=await start();
+  await answer('');
+  assert.deepEqual(ids(),[b.id]);
+  assert.equal(p.data.deckArrival,side);
+  const centre=p.data.deckSlots[0];
+  assert.equal(centre.slot,0);
+  assert.ok(centre.pose.endsWith('--from-shade:'+neighbour.shade));
+  assert.equal(centre.shade,0);
+  assert.ok(centre.pose.includes('--from-pose:'+before+';'));
+  assert.match(centre.pose,/--mid-pose:.*rotateY/);
+  await p.undoJournal(tap(p.data.undoJournalKey));
+  assert.equal(p.data.deckArrival,'restore-'+side);
+  assert.equal(p.data.deckSlots.find(s=>s.slot===0).id,a.id);
+  const restored=p.data.deckSlots.find(s=>s.id===b.id);
+  assert.ok(restored.pose.endsWith('--from-shade:'+centre.shade));
+  assert.equal(restored.shade,neighbour.shade);
+  assert.equal(restored.pose.split(';')[0],neighbour.pose.split(';')[0]);
+  assert.ok(restored.pose.includes('--from-pose:'+centre.pose.split(';')[0].slice(10)+';'));
+  p.closePaperAction();
 });

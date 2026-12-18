@@ -1,0 +1,962 @@
+{
+  "version": "0.4.115",
+  "renderer": "Playwright 1.62.1 Chromium, WXML/WXSS projections. Fixture data, simulated OS chrome and touch events.",
+  "views": {
+    "light": {
+      "views": 528,
+      "routes": [
+        "field/notes/index",
+        "field/social/index",
+        "journal/editor/index",
+        "journal/storage/index",
+        "pages/community/index",
+        "pages/home/index",
+        "pages/identify/index",
+        "pages/journal/index",
+        "pages/profile/index"
+      ],
+      "controls": 1805,
+      "touchSamples": 324,
+      "scrollChecks": 364,
+      "flagged": 0
+    },
+    "dark": {
+      "views": 528,
+      "routes": [
+        "field/notes/index",
+        "field/social/index",
+        "journal/editor/index",
+        "journal/storage/index",
+        "pages/community/index",
+        "pages/home/index",
+        "pages/identify/index",
+        "pages/journal/index",
+        "pages/profile/index"
+      ],
+      "controls": 1805,
+      "touchSamples": 324,
+      "scrollChecks": 364,
+      "flagged": 0
+    }
+  },
+  "motion": [
+    {
+      "theme": "light",
+      "name": "narrow-320x568",
+      "trajectory": [
+        [
+          153,
+          44
+        ],
+        [
+          153,
+          147
+        ],
+        [
+          153,
+          148
+        ],
+        [
+          249,
+          45
+        ],
+        [
+          257,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          84,
+          149,
+          160
+        ],
+        [
+          236,
+          171,
+          160
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          160,
+          415,
+          60
+        ],
+        "identifyCollapsed": [
+          160,
+          415,
+          60
+        ],
+        "identifyLive": [
+          160,
+          415,
+          60
+        ],
+        "identifyTarget": [
+          160,
+          415,
+          60
+        ],
+        "cameraAudio": [
+          160,
+          415,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "name": "narrow-320x568",
+      "trajectory": [
+        [
+          153,
+          44
+        ],
+        [
+          153,
+          147
+        ],
+        [
+          153,
+          148
+        ],
+        [
+          249,
+          45
+        ],
+        [
+          257,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          84,
+          149,
+          160
+        ],
+        [
+          236,
+          171,
+          160
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          160,
+          415,
+          60
+        ],
+        "identifyCollapsed": [
+          160,
+          415,
+          60
+        ],
+        "identifyLive": [
+          160,
+          415,
+          60
+        ],
+        "identifyTarget": [
+          160,
+          415,
+          60
+        ],
+        "cameraAudio": [
+          160,
+          415,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "name": "pura-365x814",
+      "trajectory": [
+        [
+          194,
+          44
+        ],
+        [
+          194,
+          147
+        ],
+        [
+          194,
+          148
+        ],
+        [
+          290,
+          45
+        ],
+        [
+          298,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          35,
+          162,
+          183
+        ],
+        [
+          330,
+          203,
+          183
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          183,
+          639,
+          60
+        ],
+        "identifyCollapsed": [
+          183,
+          639,
+          60
+        ],
+        "identifyLive": [
+          183,
+          639,
+          60
+        ],
+        "identifyTarget": [
+          183,
+          639,
+          60
+        ],
+        "cameraAudio": [
+          183,
+          639,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "name": "pura-365x814",
+      "trajectory": [
+        [
+          194,
+          44
+        ],
+        [
+          194,
+          147
+        ],
+        [
+          194,
+          148
+        ],
+        [
+          290,
+          45
+        ],
+        [
+          298,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          35,
+          162,
+          183
+        ],
+        [
+          330,
+          203,
+          183
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          183,
+          639,
+          60
+        ],
+        "identifyCollapsed": [
+          183,
+          639,
+          60
+        ],
+        "identifyLive": [
+          183,
+          639,
+          60
+        ],
+        "identifyTarget": [
+          183,
+          639,
+          60
+        ],
+        "cameraAudio": [
+          183,
+          639,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "name": "iphone-393x852",
+      "trajectory": [
+        [
+          222,
+          44
+        ],
+        [
+          222,
+          147
+        ],
+        [
+          222,
+          148
+        ],
+        [
+          318,
+          45
+        ],
+        [
+          326,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          45,
+          175,
+          197
+        ],
+        [
+          348,
+          218,
+          197
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          196,
+          665,
+          60
+        ],
+        "identifyCollapsed": [
+          196,
+          665,
+          60
+        ],
+        "identifyLive": [
+          196,
+          665,
+          60
+        ],
+        "identifyTarget": [
+          196,
+          665,
+          60
+        ],
+        "cameraAudio": [
+          196,
+          665,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "name": "iphone-393x852",
+      "trajectory": [
+        [
+          222,
+          44
+        ],
+        [
+          222,
+          147
+        ],
+        [
+          222,
+          148
+        ],
+        [
+          318,
+          45
+        ],
+        [
+          326,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          45,
+          175,
+          197
+        ],
+        [
+          348,
+          218,
+          197
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          196,
+          665,
+          60
+        ],
+        "identifyCollapsed": [
+          196,
+          665,
+          60
+        ],
+        "identifyLive": [
+          196,
+          665,
+          60
+        ],
+        "identifyTarget": [
+          196,
+          665,
+          60
+        ],
+        "cameraAudio": [
+          196,
+          665,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "name": "android-412x915",
+      "trajectory": [
+        [
+          241,
+          44
+        ],
+        [
+          241,
+          147
+        ],
+        [
+          241,
+          148
+        ],
+        [
+          337,
+          45
+        ],
+        [
+          345,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          17,
+          179,
+          206
+        ],
+        [
+          395,
+          233,
+          206
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          206,
+          738,
+          60
+        ],
+        "identifyCollapsed": [
+          206,
+          738,
+          60
+        ],
+        "identifyLive": [
+          206,
+          738,
+          60
+        ],
+        "identifyTarget": [
+          206,
+          738,
+          60
+        ],
+        "cameraAudio": [
+          206,
+          738,
+          60
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "name": "android-412x915",
+      "trajectory": [
+        [
+          241,
+          44
+        ],
+        [
+          241,
+          147
+        ],
+        [
+          241,
+          148
+        ],
+        [
+          337,
+          45
+        ],
+        [
+          345,
+          44
+        ]
+      ],
+      "arrival": [
+        [
+          17,
+          179,
+          206
+        ],
+        [
+          395,
+          233,
+          206
+        ]
+      ],
+      "shutter": {
+        "identifyZoomOpen": [
+          206,
+          738,
+          60
+        ],
+        "identifyCollapsed": [
+          206,
+          738,
+          60
+        ],
+        "identifyLive": [
+          206,
+          738,
+          60
+        ],
+        "identifyTarget": [
+          206,
+          738,
+          60
+        ],
+        "cameraAudio": [
+          206,
+          738,
+          60
+        ]
+      }
+    }
+  ],
+  "workload": {
+    "baseline": {
+      "version": "0.4.114",
+      "scope": "Controlled 30 Hz source, 60 virtual seconds per case, 100-byte mock JPEGs. Zoom uses immediate native acknowledgements. JSON payload sizes exclude protocol overhead. This does not measure phone FPS, temperatures or power.",
+      "drag": {
+        "moves": 480,
+        "requests": 152,
+        "patches": 304,
+        "scaleWrites": 304,
+        "jsonBytes": 486376
+      },
+      "cases": [
+        {
+          "mode": "quick",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 60,
+          "localCanvasWrites": 60,
+          "updates": 240,
+          "peakSampledFrames": 7,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "quick",
+          "triggerAtMs": 5000,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 60,
+          "localCanvasWrites": 60,
+          "updates": 240,
+          "peakSampledFrames": 5,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 118,
+          "localCanvasWrites": 118,
+          "updates": 240,
+          "peakSampledFrames": 10,
+          "before": false,
+          "after": false,
+          "expired": false
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": 5000,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 131,
+          "localCanvasWrites": 129,
+          "updates": 240,
+          "peakSampledFrames": 33,
+          "before": true,
+          "after": true,
+          "expired": false
+        },
+        {
+          "mode": "quick",
+          "triggerAtMs": 5000,
+          "online": true,
+          "iosIdle": false,
+          "nativeCallbacks": 225,
+          "localCanvasWrites": 57,
+          "updates": 240,
+          "peakSampledFrames": 5,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": true,
+          "nativeCallbacks": 0,
+          "localCanvasWrites": 0,
+          "updates": 240,
+          "peakSampledFrames": 0,
+          "before": false,
+          "after": false,
+          "expired": false
+        }
+      ]
+    },
+    "candidate": {
+      "version": "0.4.115",
+      "scope": "Controlled 30 Hz source, 60 virtual seconds per case, 100-byte mock JPEGs. Zoom uses immediate native acknowledgements. JSON payload sizes exclude protocol overhead. This does not measure phone FPS, temperatures or power.",
+      "drag": {
+        "moves": 480,
+        "requests": 152,
+        "patches": 152,
+        "scaleWrites": 0,
+        "jsonBytes": 7334
+      },
+      "cases": [
+        {
+          "mode": "quick",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 60,
+          "localCanvasWrites": 60,
+          "updates": 1,
+          "peakSampledFrames": 2,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "quick",
+          "triggerAtMs": 5000,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 5,
+          "localCanvasWrites": 5,
+          "updates": 1,
+          "peakSampledFrames": 2,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 118,
+          "localCanvasWrites": 118,
+          "updates": 0,
+          "peakSampledFrames": 10,
+          "before": false,
+          "after": false,
+          "expired": false
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": 5000,
+          "online": false,
+          "iosIdle": false,
+          "nativeCallbacks": 131,
+          "localCanvasWrites": 129,
+          "updates": 5,
+          "peakSampledFrames": 33,
+          "before": true,
+          "after": true,
+          "expired": false
+        },
+        {
+          "mode": "quick",
+          "triggerAtMs": 5000,
+          "online": true,
+          "iosIdle": false,
+          "nativeCallbacks": 225,
+          "localCanvasWrites": 5,
+          "updates": 1,
+          "peakSampledFrames": 2,
+          "before": false,
+          "after": false,
+          "expired": true
+        },
+        {
+          "mode": "wait",
+          "triggerAtMs": null,
+          "online": false,
+          "iosIdle": true,
+          "nativeCallbacks": 0,
+          "localCanvasWrites": 0,
+          "updates": 0,
+          "peakSampledFrames": 0,
+          "before": false,
+          "after": false,
+          "expired": false
+        }
+      ]
+    },
+    "baselineSource": "Matching 0.4.114 controller with controlled data"
+  },
+  "touchScroll": {
+    "checks": 48,
+    "failed": 0,
+    "forwardThenBottomThenReverse": true,
+    "unchangedBackground": true,
+    "firstDeltaPx": [
+      56,
+      224
+    ],
+    "viewHeightPx": [
+      104.03125,
+      404.625
+    ]
+  },
+  "localPackageAudit": {
+    "rawBytes": {
+      "main": 2029897,
+      "calendar-art": 762681,
+      "encounter": 128013,
+      "field": 1656724,
+      "journal": 1335879,
+      "maintenance": 37855,
+      "personal": 125745,
+      "portable": 63963,
+      "travel": 358221
+    },
+    "rawMainAbove1_5MiB": true,
+    "mediaBytes": 2548037,
+    "largestMedia": {
+      "key": "calendar-art/assets/hyde-park-autumn.jpg",
+      "bytes": 138816
+    },
+    "above200KiB": [],
+    "single": [],
+    "shared": [
+      {
+        "key": "services/finder-evidence.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/forum-storage.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/keyboard-layout.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/local-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/media-sha256.js",
+        "uses": [
+          "field",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/nearby-watch.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/note-sharing.js",
+        "uses": [
+          "field",
+          "journal"
+        ]
+      },
+      {
+        "key": "services/notes-backup.js",
+        "uses": [
+          "field",
+          "journal",
+          "maintenance"
+        ]
+      },
+      {
+        "key": "services/place-label.js",
+        "uses": [
+          "field",
+          "travel"
+        ]
+      },
+      {
+        "key": "services/touch-feedback.js",
+        "uses": [
+          "encounter",
+          "field",
+          "journal",
+          "maintenance",
+          "portable"
+        ]
+      }
+    ],
+    "unreferenced": []
+  },
+  "imageSHA256": {
+    "COMMUNITY-0.4.115.jpg": "cf2ddd6040837893bf1a87b603f972f24b4645adc177244eff958caaaf726804",
+    "COMPARE-0.4.115.jpg": "5fc87b349e7b94d47ab36e5c7c6f213d27de56aacaa5087562c8cfd652d16513",
+    "VERIFICATION-0.4.115.jpg": "d7bef2a1421a150971c451d6c0937d5676ad2faa53d7eda4c08721bbc79ee4e9"
+  },
+  "localTests": 2201,
+  "localWorker": {
+    "scope": "Real Node background worker/transfer with shipped JPEG encoder. Host elapsed time/heartbeat, not native FPS or device thermals.",
+    "frames": 8,
+    "quality": 0.9,
+    "cases": [
+      [
+        640,
+        480
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        720,
+        1280
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "byteIdenticalPairs": 8,
+    "inlineMs": 217,
+    "inlineHeartbeatTicks": 0,
+    "workerMs": 304,
+    "workerHeartbeatTicks": 129,
+    "maxInFlight": 1,
+    "peakInputBytes": 8294400
+  },
+  "replayStress": [
+    {
+      "mode": "quick",
+      "synthetic": "textured gradient",
+      "seconds": 60,
+      "intervalMs": 0,
+      "presses": 0,
+      "burstsWithBothSides": 0,
+      "samples": 60,
+      "totalEncodedBytes": 766092,
+      "largestFrameBytes": 12883,
+      "peakReplayBytes": 25651,
+      "finalReplayBytes": 25651,
+      "afterClearBytes": 0,
+      "hostP95CodecMs": 5.07
+    },
+    {
+      "mode": "quick",
+      "synthetic": "textured gradient",
+      "seconds": 60,
+      "intervalMs": 5000,
+      "presses": 1,
+      "burstsWithBothSides": 0,
+      "samples": 5,
+      "totalEncodedBytes": 63742,
+      "largestFrameBytes": 12824,
+      "peakReplayBytes": 25588,
+      "finalReplayBytes": 0,
+      "afterClearBytes": 0,
+      "hostP95CodecMs": 2.82
+    },
+    {
+      "mode": "wait",
+      "synthetic": "textured gradient",
+      "seconds": 300,
+      "intervalMs": 0,
+      "presses": 0,
+      "burstsWithBothSides": 0,
+      "samples": 600,
+      "totalEncodedBytes": 7683472,
+      "largestFrameBytes": 12957,
+      "peakReplayBytes": 141205,
+      "finalReplayBytes": 140938,
+      "afterClearBytes": 0,
+      "hostP95CodecMs": 3.19
+    },
+    {
+      "mode": "wait",
+      "synthetic": "noise",
+      "seconds": 300,
+      "intervalMs": 15000,
+      "presses": 19,
+      "burstsWithBothSides": 19,
+      "samples": 885,
+      "totalEncodedBytes": 56458897,
+      "largestFrameBytes": 63987,
+      "peakReplayBytes": 2233404,
+      "finalReplayBytes": 701800,
+      "afterClearBytes": 0,
+      "hostP95CodecMs": 6.05
+    }
+  ],
+  "viewScope": "Client WXML and WXSS projections in Chromium with simulated gestures and local content. The two builds share the design examples."
+}

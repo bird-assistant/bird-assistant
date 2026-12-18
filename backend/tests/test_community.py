@@ -74,6 +74,7 @@ def test_gallery_validates_ownership_and_serves_every_approved_image_in_order(fi
         "groupEvents": 1,
         "groupRename": 1,
         "replyMedia": 1,
+        "postAuthorBio": 1,
         "postGallery": 1,
         "postClips": 0,
         "bookPosts": 1,
@@ -1922,3 +1923,57 @@ def test_badge_rules_explain_real_progress_without_replacing_unknown_earned_date
     assert not first["earnedAt"].startswith("2026-01-02")
     cumulative = next(row for row in after["catalog"] if row["name"] == "三日不辍")
     assert "不要求连续" in cumulative["description"]
+
+
+@pytest.mark.parametrize("encoding", ["WEBP", "PNG"])
+def test_approved_sticker_retains_alpha_without_metadata_or_hidden_colour(field, encoding):
+    client, (_, sender, _), staff, _ = field
+    route = ROOT + "/publications/" + publish_forum(field)
+    sticker = Image.new("RGBA", (120, 80), (1, 2, 3, 0))
+    sticker.paste((15, 45, 25, 128), (20, 10, 100, 70))
+    output = BytesIO()
+    exif = Image.Exif()
+    exif[270] = "never publish this"
+    sticker.save(output, encoding, lossless=True, exif=exif.tobytes())
+    result = client.post(ROOT + "/media", headers=sender, files={"file": ("bird", output.getvalue())})
+    assert result.status_code == 201
+    photo_id = result.json()["id"]
+    assert client.get(ROOT + "/media/" + photo_id, headers=sender).headers["content-type"] == "image/png"
+    reply = client.post(
+        route + "/replies", headers=sender, json={"body": "", "media": [photo_id], "reference": "alpha-demo"}
+    ).json()["id"]
+    url = route + "/replies/" + reply + "/photos/0"
+    assert client.get(url).status_code == 404
+    client.post(ROOT + "/moderation/" + reply, headers=staff, json={"status": "approved"})
+    response = client.get(url)
+    assert response.headers["content-type"] == "image/png"
+    with Image.open(BytesIO(response.content)) as img:
+        assert img.size == (120, 80)
+        assert img.getpixel((0, 0)) == (0, 0, 0, 0)
+        assert img.getpixel((60, 40))[3] == 128
+        assert not img.getexif()
+
+
+def test_guest_bio_requires_explicit_signed_post_and_review(field):
+    client, (author, reader, _), staff, _store = field
+    profile = {"handle": "tit001", "nickname": "山雀", "bio": "常去湖边看鸟"}
+    client.put(ROOT + "/account", headers=author, json=profile).raise_for_status()
+    data = {"body": "公开观察", "channels": ["post"]}
+    for flags in ({}, {"anonymous": False}):
+        result = client.post(ROOT + "/previews", headers=author, json={**data, **flags})
+        assert "publicBio" not in result.json()["display"]["post"]
+    data["share_profile"] = True
+    assert client.post(ROOT + "/previews", headers=author, json=data).status_code == 422
+    data["anonymous"] = False
+    preview = client.post(ROOT + "/previews", headers=author, json=data).json()
+    assert preview["display"]["post"]["publicBio"] == profile["bio"]
+    post = client.post(ROOT + "/publications", headers=author, json={"preview": preview["id"]})
+    pid = post.json()["items"][0]["id"]
+    url = ROOT + "/publications/" + pid
+    assert profile["bio"] not in client.get(url).text
+    client.post(ROOT + "/moderation/" + pid, headers=staff, json={"status": "approved"}).raise_for_status()
+    client.put(ROOT + "/account", headers=author, json={**profile, "bio": "新简介"}).raise_for_status()
+    for headers in ({}, reader):
+        viewed = client.get(url, headers=headers).json()
+        assert viewed["publicBio"] == profile["bio"] and viewed["publicName"] == "山雀"
+        assert "handle" not in viewed and "bookmarks" not in viewed

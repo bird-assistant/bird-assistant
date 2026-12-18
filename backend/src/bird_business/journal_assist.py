@@ -5,13 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import Annotated, Literal
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request as HttpRequest
 from urllib.request import build_opener
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from bird_business.qwen_reply import completion_text, provider_error
 from bird_business.writing import NoRedirect, quota
 from bird_common.auth import Principal, require_principal
 from bird_common.errors import ServiceError
@@ -335,6 +336,7 @@ def generate(settings, brief):
         "includeText=false时不得返回text操作；事实不足时在warnings说明，changes可为空。"
         "不得新增、删除元素或修改文件、原图、URL、手帐名称、其他页、任意坐标。"
         "allowPageLayout=false时不得返回page操作；page只调整当前页布局/纸色，原背景图片保留。"
+        "必须输出一个 JSON 对象，不要代码块或额外说明。"
         "只返回summary、warnings、changes，最多12项，不要重复同类同目标同part操作。"
         "允许kind：text{id,body最多600字,title最多40字}；"
         "textStyle{id,part:title/body/both,style:{font,fontSize,color,textAlign,bold,italic,underline}}；"
@@ -397,18 +399,10 @@ def generate(settings, brief):
             raw = reply.read(65537)
         if len(raw) > 65536:
             raise ValueError("size")
-        choice = json.loads(raw)["choices"][0]
-        if choice.get("finish_reason") not in {None, "stop"}:
-            raise ValueError("truncated")
-        return json.loads(choice["message"]["content"])
+        return json.loads(completion_text(raw))
     except HTTPError as error:
-        status = 429 if error.code == 429 else 503
-        raise ServiceError(
-            "RATE_LIMITED" if status == 429 else "UPSTREAM_UNAVAILABLE",
-            "页面助手暂未就绪，原稿仍保留。",
-            status,
-        ) from None
-    except (OSError, URLError):
+        raise provider_error(error.code, "页面助手暂未就绪，原稿仍保留。") from None
+    except OSError:
         raise ServiceError("TIMEOUT", "页面助手连接未完成，原稿仍保留。", 504) from None
     except (ValueError, KeyError, TypeError, IndexError):
         raise ServiceError("INVALID_OUTPUT", "页面建议未通过检查，原稿仍保留。", 502) from None

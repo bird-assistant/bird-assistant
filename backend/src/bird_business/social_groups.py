@@ -180,7 +180,7 @@ def join_or_leave(
 
 
 @router.get("/{room}")
-def history(room: str, database: DB, owner: Member, before: str = ""):
+def history(room: str, database: DB, owner: Member, before: str = "", before_id: str = ""):
     with database.transaction() as db:
         joined = membership(db, room, owner)["joined"]
         group = one(
@@ -191,18 +191,21 @@ def history(room: str, database: DB, owner: Member, before: str = ""):
         )
         rows = db.execute(
             "SELECT id,sender,body,created FROM group_messages m WHERE room=:room AND created>=:joined "
-            "AND (:before='' OR created<:before) AND " + VISIBLE + " ORDER BY created DESC LIMIT 60",
-            dict(room=room, joined=joined, before=before, owner=owner),
+            "AND (:before='' OR created<:before OR (created=:before AND id<:before_id)) AND "
+            + VISIBLE
+            + " ORDER BY created DESC, id DESC LIMIT 61",
+            dict(room=room, joined=joined, before=before, before_id=before_id, owner=owner),
         ).fetchall()
         members = db.execute("SELECT member FROM group_members WHERE room=? AND state='joined'", (room,))
         return {
             **dict(group),
             "features": CHAT_FEATURES,
+            "hasMore": len(rows) > 60,
             "canEditAvatar": group["owner"] == owner,
             "members": [member_card(db, row[0]) for row in members],
             "items": [
                 {**history_line(db, row, owner), "nickname": member_card(db, row["sender"])["nickname"]}
-                for row in reversed(rows)
+                for row in reversed(rows[:60])
             ],
         }
 

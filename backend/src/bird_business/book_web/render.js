@@ -124,7 +124,11 @@ export async function render(canvas, page, mediaUrl, current) {
       if (e.media.poster) { const img = await picture(mediaUrl(e.media.poster)); ctx.drawImage(img, -e.w / 2, -e.h / 2, e.w, e.h); }
       const height = Math.min(e.h, 58); ctx.fillStyle = '#fffef9'; ctx.fillRect(-e.w / 2, e.h / 2 - height, e.w, height);
       ctx.fillStyle = '#214c3b'; ctx.font = '400 18px sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText((e.type === 'audio' ? '音频' : '视频') + ' · 在页下播放', -e.w / 2 + 12, e.h / 2 - height / 2, Math.max(1, e.w - 24));
-    } else if (e.type === 'tape') { ctx.fillStyle = e.color; ctx.globalAlpha = e.opacity * .65; ctx.fillRect(-e.w / 2, -e.h / 2, e.w, e.h); }
+    } else if (e.type === 'tape') {
+      ctx.fillStyle = e.color; ctx.globalAlpha = e.opacity * .65; ctx.fillRect(-e.w / 2, -e.h / 2, e.w, e.h);
+      const tape = await picture('./assets/decorations/tape.png');
+      ctx.globalAlpha *= .35; ctx.drawImage(tape, -e.w / 2, -e.h / 2, e.w, e.h);
+    }
     else { const img = await picture('./assets/decorations/' + e.type + '.png'); ctx.drawImage(img, -e.w / 2, -e.h / 2, e.w, e.h); }
     ctx.restore();
   }

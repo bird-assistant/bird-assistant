@@ -1,8 +1,11 @@
 import {mapPalette} from './map-style';
 /** Window coordinates only; the paper/map data never depend on a phone brand. */
-export function mapPanes(width:number,height:number){
+export function mapToolbarHeight(tiny:boolean,compact:boolean,expanded=false){
+  return tiny?(expanded?90:52):compact?(expanded?104:60):104;
+}
+export function mapPanes(width:number,height:number,expanded=false){
   const fieldHeight=Math.max(0,Math.floor(height)),wide=width>=680&&fieldHeight>=320,compact=!wide&&fieldHeight<420,tiny=fieldHeight<260,short=fieldHeight<520;
-  const toolbarHeight=tiny?52:compact?60:104,mapHeight=fieldHeight;
+  const toolbarHeight=mapToolbarHeight(tiny,compact,expanded),mapHeight=fieldHeight;
   const dockHeight=Math.min(fieldHeight,compact?(fieldHeight<300?44:64):186),creditReserve=0;
   // Overlays never resize the native surface. Fold ratios describe the overlay, not a blank rail.
   const nativeHeight=fieldHeight,nativeLeft=0,nativeWidth=width;
@@ -21,7 +24,11 @@ export function mapCenterOffset(width:number,height:number,top:number,bottom:num
 }
 /** Exactly one to three 44px options; additional matches scroll. */
 export function speciesResultsHeight(count:number,more:boolean,available:number,row=44){return Math.min(Math.max(0,available),row*Math.min(3,Math.max(0,count)+(more?1:0)));}
-export function speciesResultsSpace(height:number,toolbar:number,tiny:boolean){return Math.max(0,height-(tiny?54:toolbar+24)-(tiny?32:40)-8);}
+export function speciesResultsSpace(height:number,toolbar:number,tiny:boolean){
+  // Match the 44px close target and leave the raised centre tab clear.
+  const space=Math.max(0,height-toolbar-(tiny?12:24)-44-26);
+  return space<44?space:Math.floor(space/44)*44;
+}
 export const INDIVIDUAL_PIN_ZOOM=16;
 export function clusterMarker(group:{latitude:number;longitude:number;count:number},index:number,_zoom=4,theme='light'){
   const palette=mapPalette(theme);

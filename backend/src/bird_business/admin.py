@@ -15,7 +15,7 @@ from bird_business.admin_session import (
     authorized_write,
     same_origin,
 )
-from bird_business.community import DB, decide_publication, decide_report, moderation_photo
+from bird_business.community import DB, decide_publication, decide_report, moderation_photo, photo_type
 from bird_business.community_models import Decision
 from bird_business.community_store import one
 
@@ -249,7 +249,7 @@ def photo(record: str, database: DB, index: int = 0):
                 index,
             )[0]
             _, value = media(db, "messages", record, position, staff=True)
-            return Response(value, media_type="image/jpeg", headers=HEADERS)
+            return Response(value, media_type=photo_type(value), headers=HEADERS)
         if record.startswith("reply_"):
             value = one(
                 db,
@@ -259,7 +259,7 @@ def photo(record: str, database: DB, index: int = 0):
                 record,
                 index,
             )
-            return Response(value[0], media_type="image/jpeg", headers=HEADERS)
+            return Response(value[0], media_type=photo_type(value[0]), headers=HEADERS)
         one(
             db,
             "SELECT id FROM publications WHERE id=? AND (status='pending' OR EXISTS "

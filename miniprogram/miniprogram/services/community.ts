@@ -13,7 +13,7 @@ export type Method='GET'|'POST'|'PUT'|'DELETE';
 export interface Point {latitude:number;longitude:number;system:'GCJ-02'|'WGS84'}
 export interface Draft {reference:string;path:string;storedMedia?:string;species:string|null;speciesName:string;analysis:string|null;target:number|null;
   date:string;time:string;note:string;place:string;point:Point|null;device:string;}
-type Compose={title:string;body:string;photo:string;sourceId?:string;speciesTags?:Array<{id:string;name:string}>;manualCamera?:PhotoDetails;attachments?:PostImage[]};
+type Compose={originDraft?:string;title:string;body:string;photo:string;sourceId?:string;speciesTags?:Array<{id:string;name:string}>;manualCamera?:PhotoDetails;attachments?:PostImage[]};
 let compose:Compose|null=null;
 export function setCompose(value:Compose){compose=value;}
 export function takeCompose(){const result=compose;compose=null;return result;}
@@ -27,6 +27,12 @@ export function getDraft(){return draft;}
 export function key(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 const socialScreens = ['account','friends','member','inbox','chat','groups','group','forward','blocked'];
 let forumTab='';
+let submitted:{draft:string;revision:number}|undefined;
+export function markForumSubmission(draft:string){submitted={draft,revision:sessionRevision()};}
+export function takeForumSubmission(){
+  const last=submitted;submitted=undefined;
+  return last?.revision===sessionRevision()?last.draft:'';
+}
 export function takeForumTab(){const tab=forumTab;forumTab='';return tab;}
 export function hub(screen:string,id=''){
   if(!id&&['mine','bookmarks'].includes(screen)){forumTab=screen;wx.switchTab({url:'/pages/community/index',fail:()=>{forumTab='';wx.showToast?.({title:'讨论页未能打开，请重试。',icon:'none'});}});return;}

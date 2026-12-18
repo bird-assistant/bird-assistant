@@ -21,3 +21,5 @@
 @media(max-height:640px) and (max-width:679px){.reader-body{overflow-y:auto;display:block}.reader-stage{height:240px;min-height:240px;flex:none}}
 
 .ui-dark .reader-edit .ui-glyph{filter:brightness(0) invert(.9)}
+
+.reader .reader-arrow .reader-chevron,.reader .reader-arrow .reader-chevron.reader-arrow-previous{margin:0}

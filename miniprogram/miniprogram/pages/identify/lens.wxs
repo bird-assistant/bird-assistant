@@ -1,0 +1,41 @@
+// The rail moves in screen pixels. Only a new 0.1x camera command crosses to the page.
+function start(event, owner) {
+  var ruler=owner.selectComponent('.zoom-ruler'), state=owner.getState();
+  if (!ruler || !event.touches || event.touches.length!==1) return cancel(event,owner);
+  var data=ruler.getDataset(), t=event.touches[0];
+  state.lens={x:t.clientX,y:t.clientY,shift:+data.shift,span:+data.span,octave:+data.octave,axis:0,value:+data.zoom};
+  owner.callMethod('zoomStart',{touches:[{clientX:t.clientX,clientY:t.clientY}]});
+  return false;
+}
+function move(event, owner) {
+  var d=owner.getState().lens;
+  if (!d) return false;
+  if (!event.touches || event.touches.length!==1) return cancel(event,owner);
+  var t=event.touches[0], dx=t.clientX-d.x, dy=t.clientY-d.y;
+  if (!d.axis && Math.max(Math.abs(dx),Math.abs(dy))>4) d.axis=Math.abs(dy)>Math.abs(dx)*1.2 ? 2 : 1;
+  if (!d.axis) return false;
+  if (d.axis===1) {
+    var position=Math.max(-d.span,Math.min(0,d.shift+dx));
+    var ruler=owner.selectComponent('.zoom-ruler');
+    if (!ruler) return cancel(event,owner);
+    ruler.setStyle({transition:'none',transform:'translate3d('+position+'px,0,0)'});
+    var value=Math.round(Math.pow(2,-position/d.octave)*10)/10;
+    if (d.sent && d.value===value) return false;
+    d.sent=true;d.value=value;
+  }
+  owner.callMethod('zoomMove',{touches:[{clientX:t.clientX,clientY:t.clientY}],ruler:true});
+  return false;
+}
+function cancel(event,owner) {
+  if (!owner.getState().lens) return false;
+  owner.getState().lens=null;
+  var ruler=owner.selectComponent('.zoom-ruler');
+  if (ruler) ruler.setStyle({transform:'',transition:''});
+  owner.callMethod('zoomEnd',{});
+  return false;
+}
+function reset(value,old,owner,instance){
+  owner.getState().lens=null;
+  instance.setStyle({transform:'',transition:''});
+}
+module.exports={start:start,move:move,end:cancel,cancel:cancel,reset:reset};

@@ -4,17 +4,27 @@ import {round2} from './numbers';
 export function journalWorkspace(width:number,height:number){
   const w=Math.max(0,Number.isFinite(width)?width:0),h=Math.max(0,Number.isFinite(height)?height:0);
   const split=w>=700&&h>=380,triple=split&&w>=1000;
-  const inspectorWidth=split?Math.round(triple?Math.min(480,w/3):w/2):w;
-  return {journalSplit:split,journalTriple:triple,inspectorWidth,editorPaneWidth:split?w-inspectorWidth:w,
+  const editorSplit=split||(w>=640&&h>=270&&h<380);
+  const inspectorWidth=editorSplit?Math.round(triple?Math.min(480,w/3):w/2):w;
+  return {journalSplit:split,journalTriple:triple,editorSplit,inspectorWidth,editorPaneWidth:editorSplit?w-inspectorWidth:w,
     journalWindowWidth:w,flowHeight:h,pickedViewportHeight:Math.round(Math.max(24,Math.min(125,(h-230)*.4))),flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
 }
 
-export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false){
-  const h=Math.max(0,height),chrome=h<360?120:144;
-  if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240)};
-  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):Math.min(240,Math.max(72,(h-chrome)*.34));
+// Name + actions + space on both sides of paper + caption + lower inset.
+export const editorChrome=(height:number)=>height<360?46+52+18+20+4:54+60+18+28+12;
+// When the actions fit, give the two button rows room above the gesture area.
+// Otherwise, start the second row below the fold instead of slicing its buttons.
+export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false,safeBottom=0){
+  const h=Math.max(0,height),chrome=editorChrome(h);
+  if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240),mediaGap:12};
+  const safe=Math.min(60,Math.max(0,safeBottom)),budget=h-chrome-120;
+  const firstRow=12+44+18+44+1+16+44;
+  const both=firstRow+12+48+12+safe;
+  const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):
+    budget>=both?both:Math.min(firstRow+safe+12,Math.max(72,budget));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
-  return {stageHeight,controlsHeight:round2(split?h:Math.max(0,h-chrome-stageHeight))};
+  const controlsHeight=round2(split?h:Math.max(0,h-chrome-stageHeight));
+  return {stageHeight,controlsHeight,mediaGap:split||selected||controlsHeight>=both?12:Math.max(12,Math.ceil(controlsHeight-firstRow)+8)};
 }
 
 export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){
@@ -48,10 +58,10 @@ export function journalDeckDots(index:number,count:number,offset=0,pitch=1){
   const total=Math.max(0,Math.floor(count)),current=Math.max(0,Math.min(total-1,index));
   const position=Math.max(0,Math.min(total-1,current-Math.max(-1,Math.min(1,offset/Math.max(1,pitch)))));
   const windowStart=Math.max(0,Math.min(Math.max(0,total-3),position-1));
-  const slots=total>=3?Array.from({length:5},(_,i)=>Math.floor(windowStart)-1+i):total===2?[-2,0,-1,1,3]:[-1,0,1,2,3];
+  const slots=total>=3?Array.from({length:5},(_,i)=>Math.floor(windowStart)-1+i):Array.from({length:total},(_,i)=>i);
   return slots.map(item=>{
     const available=item>=0&&item<total;
-    const distance=total>=3?item-windowStart-1:total===2?item===-1?0:item< -1?-2:item>1?2:item*2-1:item;
+    const distance=total>=3?item-windowStart-1:item-(total-1)/2;
     const amount=Math.abs(distance),focus=available?Math.max(0,1-Math.abs(item-position)):0;
     const scale=amount<=1?1+focus*.5:Math.max(.2,1-(amount-1)*.8);
     const opacity=total>=3?Math.max(0,Math.min(1,2-amount)):amount<=1?1:0;

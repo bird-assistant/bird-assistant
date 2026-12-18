@@ -42,7 +42,7 @@
 .trip-section-heading>view{flex:1;min-width:0}
 .trip-section-heading>.disclosure-chevron{flex:none;margin-left:auto}
 .trip-section-heading text{display:block}
-.trip-section-kicker{font-size:11px;font-weight:400;color:var(--ui-ink,#7d9484);margin-bottom:3px}
+.trip-section-kicker{font-size:11px;font-weight:400;color:var(--ui-muted,#52695e);margin-bottom:3px}
 .weather{font-size:13px;color:var(--ui-ink,#496651);line-height:1.8;padding:10px 0;border-bottom:1px solid var(--ui-line,#e8efea);font-variant-numeric:tabular-nums}
 .stop-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .trip .stop-actions button{flex:1;min-width:110px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px;background:var(--ui-surface,#eaf3ed);color:var(--ui-ink,#2c6847);border-radius:12px;font-size:13px;line-height:1.5}
@@ -56,7 +56,7 @@
 .reference-places button>text:first-of-type{flex:1}
 .trip .consultation-card{margin:16px 0;background:var(--ui-surface,#fff);border:0;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px #294b3506}
 .consultation-main{display:block;width:100%;margin:0;padding:18px;background:transparent;color:var(--ui-ink,#2e4c39);text-align:left;line-height:1.7;white-space:normal}
-.consultation-date{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ui-ink,#7d9484);font-size:12px}
+.consultation-date{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ui-muted,#52695e);font-size:12px}
 .consultation-date image{width:14px;height:14px;flex:none}
 .consultation-turns{font-size:11px;background:var(--ui-surface,#edf5ef);padding:3px 7px;border-radius:7px;margin-left:auto}
 .consultation-question{font-size:17px;font-weight:600;margin:12px 0;line-height:1.6;overflow-wrap:anywhere}
@@ -201,3 +201,27 @@ button{min-height:44px!important;min-width:44px!important}
 
 /* 0.4.106: coherent action roles and content spacing. */
 .trip-collapse-conditions,.nearby-refresh{gap:7px}
+
+
+.trip-wait{display:flex;align-items:center;gap:12px;margin:12px 16px;padding:12px;border:1px solid var(--ui-line);border-radius:14px;background:var(--ui-soft);color:var(--ui-ink);font-size:13px;line-height:1.6}
+.trip-wait>view{flex:1;min-width:0}
+.trip-wait text{display:block;overflow-wrap:anywhere}
+.trip-wait text+text{font-size:12px;color:var(--ui-muted)}
+.trip-wait button{flex:none;min-width:76px;min-height:44px;padding:8px;background:var(--ui-surface);font-size:13px;border-radius:10px}
+.trip-species-context>view{min-width:0;flex:1}
+.trip-species-context>view>text{display:block;overflow-wrap:anywhere}
+.trip-species-context>view>text:first-child{font-size:11px;color:var(--ui-muted);font-weight:400;margin-bottom:3px}
+
+.trip .trip-results .trip-section-heading{display:flex;width:100%;justify-content:flex-start;align-items:center;white-space:normal;box-sizing:border-box}
+.trip .trip-results .trip-section-heading>.disclosure-chevron{flex:0 0 24px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.trip .trip-results .trip-section-heading>view:not(.disclosure-chevron){flex:1;min-width:0;line-height:1.5;text-wrap:balance}
+.trip .trip-results .trip-section-heading>view>text{display:block;white-space:normal;word-break:normal}
+.trip .trip-followup-compose{align-items:stretch}
+.trip .trip-followup-compose .ask{min-height:56px;padding:0 12px;align-self:stretch;box-sizing:border-box}
+.trip .trip-followup-compose textarea.native-textarea{line-height:20px;padding:8px 12px}
+.trip-scope,.trip .visit-why{padding:12px 14px;background:var(--ui-soft);border-radius:12px;color:var(--ui-ink);font-size:14px;line-height:1.75;font-weight:600;margin:12px 0}
+.trip-scope>text{display:block;margin-top:4px;color:var(--ui-muted);font-weight:400;font-size:12px}
+.trip .trip-results .advice-section-title,.trip .trip-results .trip-section-kicker{font-weight:650;color:var(--ui-accent);margin-top:8px}
+.trip .trip-results .advice-line{margin-bottom:10px;line-height:1.75}
+
+.trip.trip-photo-layout textarea.trip-long-question{height:122px;min-height:122px;line-height:22px;padding:12px;box-sizing:border-box}

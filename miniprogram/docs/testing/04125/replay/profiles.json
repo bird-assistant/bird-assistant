@@ -1,0 +1,84 @@
+{
+  "profiles": [
+    {
+      "id": "narrow",
+      "name": "narrow",
+      "width": 320,
+      "height": 640,
+      "safeBottom": 18,
+      "statusBarHeight": 24
+    },
+    {
+      "id": "review",
+      "name": "review",
+      "width": 365,
+      "height": 814,
+      "safeBottom": 18,
+      "statusBarHeight": 26
+    },
+    {
+      "id": "tall",
+      "name": "tall",
+      "width": 412,
+      "height": 931,
+      "safeBottom": 21,
+      "statusBarHeight": 36
+    },
+    {
+      "id": "se",
+      "name": "se",
+      "width": 375,
+      "height": 667,
+      "statusBarHeight": 20,
+      "safeBottom": 0
+    },
+    {
+      "id": "island",
+      "name": "island",
+      "width": 393,
+      "height": 852,
+      "statusBarHeight": 59,
+      "safeBottom": 34
+    },
+    {
+      "id": "android",
+      "name": "android",
+      "width": 360,
+      "height": 800,
+      "statusBarHeight": 32,
+      "safeBottom": 24
+    },
+    {
+      "id": "fold",
+      "name": "fold",
+      "width": 720,
+      "height": 878,
+      "statusBarHeight": 36,
+      "safeBottom": 24
+    },
+    {
+      "id": "short",
+      "name": "short",
+      "width": 667,
+      "height": 375,
+      "statusBarHeight": 20,
+      "safeBottom": 8
+    },
+    {
+      "id": "compact",
+      "name": "compact",
+      "width": 320,
+      "height": 568,
+      "statusBarHeight": 24,
+      "safeBottom": 18
+    },
+    {
+      "id": "tablet",
+      "name": "tablet",
+      "width": 820,
+      "height": 1180,
+      "statusBarHeight": 24,
+      "safeBottom": 20
+    }
+  ]
+}

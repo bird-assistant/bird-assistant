@@ -9,7 +9,7 @@ function environment(){const kv=new Map();global.wx={canIUse:()=>false,getStorag
 function cameraEnvironment(){let deliver,started=0,stopped=0,query;const writes=[];environment();const canvas={width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}}),toDataURL:()=>'data:image/jpeg;base64,AA=='};
  global.wx.base64ToArrayBuffer=()=>new ArrayBuffer(100);global.wx.request=()=>assert.fail('local replay must not use the network');global.wx.getFileSystemManager=()=>({writeFileSync:()=>writes.push('file')});
  global.wx.createSelectorQuery=()=>{const q={in:()=>q,select:()=>q,node:()=>q,exec:fn=>{query=()=>fn([{node:canvas}]);}};return q;};
- const camera={onCameraFrame:fn=>{deliver=fn;return {start:()=>started++,stop:()=>stopped++};}};
+ const camera={onCameraFrame:fn=>{deliver=fn;return {start:()=>started++,stop:o=>{stopped++;o?.success?.({});}};}};
  const pixels=new Uint8Array(16*16*4);for(let i=0;i<pixels.length;i+=4){pixels[i]=i%256;pixels[i+1]=(i*7)%256;pixels[i+2]=(i*3)%256;pixels[i+3]=255;}
  return {camera,canvas,send:()=>deliver({width:16,height:16,data:pixels.buffer}),query:()=>query?.(),counts:()=>({started,stopped,writes:writes.length})};}
 
@@ -42,9 +42,9 @@ test('late encoder preparation after hide cannot create a listener or retain cam
  const env=cameraEnvironment(),p=page('pages/identify');p._camera=env.camera;p.data.cameraReady=true;p.startCaptureBuffer();p.onHide();env.query();assert.equal(env.counts().started,0);assert.equal(p.data.bufferReady,false);assert.equal(p._buffer,null);
 });
 test('one-minute pause preserves selected fallback in RAM and an explicit resume creates a fresh native session',t=>{
- t.mock.timers.enable({apis:['setInterval']});let now=1000;t.mock.method(Date,'now',()=>now);const env=cameraEnvironment(),p=page('pages/identify');p._camera=env.camera;p.data.cameraReady=true;p.startCaptureBuffer();env.query();env.send();now=61000;t.mock.timers.tick(250);
- assert.equal(p.data.paused,true);assert.equal(p.data.bufferCount,1);assert.equal(p._buffer,null);assert.equal(env.counts().stopped,1);p.cameraStopped();assert.equal(p.data.bufferCount,1);
- p.data.paused=false;p.data.cameraReady=true;p.startCaptureBuffer();env.query();assert.equal(env.counts().started,2);p.onHide();assert.equal(env.counts().stopped,2);assert.equal(p.data.bufferCount,0);
+ t.mock.timers.enable({apis:['setInterval','setTimeout','Date'],now:1000});const env=cameraEnvironment(),p=page('pages/identify');p._camera=env.camera;p.data.cameraReady=true;p.startCaptureBuffer();env.query();env.send();t.mock.timers.tick(59000);env.send();t.mock.timers.tick(999);assert.equal(p.data.paused,false);t.mock.timers.tick(1);
+ assert.equal(p.data.paused,true);assert.equal(p.data.bufferCount,1);assert.equal(p._buffer,null);assert.equal(env.counts().stopped,2);p.cameraStopped();assert.equal(p.data.bufferCount,1);
+ p.data.paused=false;p.data.cameraReady=true;p.startCaptureBuffer();env.query();assert.equal(env.counts().started,3);p.onHide();assert.equal(env.counts().stopped,3);assert.equal(p.data.bufferCount,0);
 });
 test('side text survives ratio changes and serialized storage, keeps photo bytes and has no photo overlap',()=>{
  for(const ratio of ['3:4','1:1','4:3'])for(const count of [1,2,4,6])for(const side of ['left-of-photos','right-of-photos']){

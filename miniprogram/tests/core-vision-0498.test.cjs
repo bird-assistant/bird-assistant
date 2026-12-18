@@ -33,7 +33,7 @@ test('an early WebSocket result implies server receipt even before the HTTP ackn
  assert.match(liveProgressText({phase:'result',sent:1,accepted:0,returned:1,detected:1}),/云端已收 1 帧 · 已返回 1 帧 · 1 个目标/);
 });
 
-test('camera control bounds hide obstructed labels without reshaping the detector box',()=>{
+test('camera control bounds clip only the display and preserve raw detector coordinates',()=>{
  const raw={id:1,label:'候选',box:{x1:0,y1:0,x2:1,y2:1}},before=structuredClone(raw);
- const p=trackOverlays([raw],390,650,390,650,{top:120,bottom:480})[0];assert.equal(p.style,'left:0px;top:0px;width:390px;height:650px');assert.deepEqual(raw,before);assert.equal(p.labelStyle,'display:none');
+ const p=trackOverlays([raw],390,650,390,650,{top:120,bottom:480})[0];assert.equal(p.style,'left:0px;top:120px;width:390px;height:360px');assert.deepEqual(raw,before);assert.equal(p.labelStyle,'display:none');
 });

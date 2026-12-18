@@ -23,7 +23,7 @@ test('one PNG action automatically names and saves every page, retains files thr
  const files=new Map(),saved=[],bitmap=require('../.test-build/services/journal-bitmap.js');let captures=0;
  global.wx={env:{USER_DATA_PATH:'/user'},getFileSystemManager:()=>({mkdirSync(){},copyFile:o=>{files.set(o.destPath,files.get(o.srcPath));o.success({});},unlinkSync:p=>files.delete(p)}),saveImageToPhotosAlbum:o=>{assert.ok(files.has(o.filePath));saved.push(o.filePath);o.success({});}};
  t.mock.method(bitmap,'journalBitmap',async()=>{const path='/user/canvas-page-'+(++captures)+'.png';files.set(path,Buffer.from('PNG'));return path;});const d=book.addJournalPage(model.makeJournal([],'My / Journal: 冬日'));
- assert.deepEqual(await require('../.test-build/services/journal-export.js').saveJournalPngs(d,{},'#canvas'),{saved:2,total:2});assert.match(saved[0],/yuji-My Journal 冬日_\d{8}-\d{6}_p01\.png$/);assert.equal(saved[1],saved[0].replace('p01.png','p02.png'));assert.equal(files.size,0);
+ assert.deepEqual(await require('../.test-build/journal/services/journal-export.js').saveJournalPngs(d,{},'#canvas'),{saved:2,total:2});assert.match(saved[0],/yuji-My Journal 冬日_\d{8}-\d{6}_p01\.png$/);assert.equal(saved[1],saved[0].replace('p01.png','p02.png'));assert.equal(files.size,0);
 });
 test('font registration is page-owned, has no global replay and keeps its source cache bounded across all faces',async()=>{
  const runtime=fontRuntime({loaded:true}),a={},b={};assert.equal(await runtime.fonts.loadJournalFont('hand','webview',a),true);assert.equal(runtime.fonts.journalFontReady('hand','webview',a),true);assert.equal(runtime.fonts.journalFontReady('hand','webview',b),false);

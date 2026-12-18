@@ -30,6 +30,7 @@ class Trip(BaseModel):
     longitude: float = Field(ge=-180, le=180)
     date: date
     startHour: int = Field(ge=0, le=23)
+    startMinute: int = Field(default=0, ge=0, le=59, strict=True)
     hours: Literal[1, 2, 3, 4]
     radius: Literal[10, 30, 50, 80]
     species: str = Field(default="", max_length=100)
@@ -135,9 +136,11 @@ def reserve(db, owner, body, current, settings):
     expiry = (current - timedelta(hours=1)).astimezone(UTC).isoformat()
     db.execute("DELETE FROM trip_turns WHERE created<?", (expiry,))
     db.execute("DELETE FROM trip_requests WHERE created<?", (expiry,))
-    fingerprint = sha256(
-        body.model_dump_json(exclude=set() if body.speciesIds else {"speciesIds"}).encode()
-    ).hexdigest()
+    # Existing on-the-hour request receipts remain valid after deployment.
+    excluded = set() if body.speciesIds else {"speciesIds"}
+    if not body.startMinute:
+        excluded.add("startMinute")
+    fingerprint = sha256(body.model_dump_json(exclude=excluded).encode()).hexdigest()
     existing = db.execute(
         "SELECT * FROM trip_turns WHERE owner=? AND request=?", (owner, body.requestId)
     ).fetchone()
@@ -267,6 +270,7 @@ def trip_capabilities(request: Request, response: Response, owner: Member):
         "budgetedLookups": 1,
         "diagnosticsVersion": DIAGNOSTICS_VERSION,
         "privateOriginPrecision": 1,
+        "minutePrecision": True,
         "ranges": [10, 30, 50, 80],
     }
 
@@ -276,7 +280,9 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
     settings = request.app.state.settings
     metrics = request.app.state.metrics
     current = datetime.now(BEIJING)
-    start = datetime.combine(body.date, datetime.min.time(), BEIJING).replace(hour=body.startHour)
+    start = datetime.combine(body.date, datetime.min.time(), BEIJING).replace(
+        hour=body.startHour, minute=body.startMinute
+    )
     if not current.date() <= body.date <= current.date() + timedelta(days=6) or start < current.replace(
         minute=0, second=0, microsecond=0
     ):
@@ -290,13 +296,16 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
         if cached is not None:
             metrics.trip_runs.labels("cached").inc()
             return cached
-        deadline = monotonic() + 48
+        started_at = monotonic()
+        deadline = started_at + 48
         request_id = getattr(request.state, "request_id", None)
         with trip_stage(request_id, "collect"):
             context, evidence = collect(database, body, history, current, start)
+        collected_at = monotonic()
         engine, model = "public-records", "公开地图鸟讯检索"
         trace = {"version": VERSION, "calls": 0, "tools": 0, "tokens": 0, "lookupTimedOut": False}
         if context["focus"] and not evidence.sites:
+            trace["recordsReason"] = "NO_TARGET_SITES"
             answer = records_answer(context, evidence)
         else:
             try:
@@ -312,7 +321,11 @@ def trip_plan(body: Trip, request: Request, database: DB, owner: Member):
                 if evidence.addresses_targets(answer):
                     engine, model = "dashscope", settings.trip_model
                 else:
+                    trace["recordsReason"] = "TARGET_MISMATCH"
                     answer = records_answer(context, evidence)
+        # Return durations only. A replay keeps the original processing times.
+        trace["collectionMs"] = max(0, round((collected_at - started_at) * 1000))
+        trace["planningMs"] = max(0, round((monotonic() - collected_at) * 1000))
         response = {
             **evidence.render(answer),
             "turn": turn,

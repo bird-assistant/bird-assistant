@@ -2,7 +2,7 @@
 <view class="reader {{uiThemeClass}}" style="{{uiThemeStyle}}">
   <app-header title="阅读手帐" back bindback="back"/>
   <view class="reader-body" style="height:{{readerHeight}}px">
-    <view class="reader-heading"><view class="reader-heading-copy"><text class="reader-kicker">羽迹 · 本机手帐</text><text class="reader-title">{{title || '手帐暂不可用'}}</text></view><button wx:if="{{items.length}}" class="reader-edit" bindtap="edit"><image class="ui-glyph" src="/assets/icons/pen.png"/><text>编辑</text></button></view>
+    <view class="reader-heading"><view class="reader-heading-copy"><text class="reader-kicker">羽迹 · 本机手帐</text><text class="reader-title">{{title || '手帐暂不可用'}}</text></view><button wx:if="{{items.length}}" class="reader-edit" bindtap="edit"><image class="ui-glyph" src="/assets/icons/pencil-field.png"/><text>编辑</text></button></view>
     <view wx:if="{{error}}" class="reader-error" role="alert">{{error}}<button wx:if="{{!items.length}}" bindtap="back">返回手帐</button></view>
     <block wx:if="{{items.length}}">
       <view class="reader-canvas" style="height:{{stageHeight}}px">

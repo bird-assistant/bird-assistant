@@ -12,7 +12,7 @@ import {JournalBackground,validJournalBackground} from './journal-background';
 import {JournalPage,JOURNAL_READ_PAGE_LIMIT,journalPages,journalPageDocument,syncJournalPages} from './journal-book';
 export interface JournalElement { media?:JournalClip;id:string;type:string;x:number;y:number;w:number;h:number;rotation:number;color:string;title:string;text:string;fontSize:number;font:string;src:string;photoNumber:number;opacity?:number;photoDimensionsKnown?:boolean;photoMetadata?:JournalPhotoMetadata;borderWidth?:number;borderColor?:string;cornerRadius?:number;photoShadow?:'none'|'soft'|'lift';textAlign?:'left'|'center'|'right';bold?:boolean;italic?:boolean;underline?:boolean;titleStyle?:JournalTextStyle;bodyStyle?:JournalTextStyle;textStyleLinked?:boolean;photoFit?:'cover'|'stretch';ornamentRatioLocked?:boolean;ornamentOriginalRatio?:number;ratioLock?:'current'|'original'|'free';lockedRatio?:number;photoId?:string;titleSize?:number;maxLines?:number;flowPosition?:'before-photos'|'after-photos'|'left-of-photos'|'right-of-photos';zoom:number;cropX:number;cropY:number;persisted:boolean;iw:number;ih:number; }
 export interface JournalDocument { playback?:JournalPlayback;version:1|2;id:string;title:string;ratio:string;style:string;width:number;height:number;background:string;variant:number;elements:JournalElement[];strokes?:JournalStroke[];backgroundImage?:JournalBackground;createdAt?:string;updatedAt:string;headingId?:string;period?:string;paper?:string;editHistory?:JournalEditHistory;pages?:JournalPage[];activePageId?:string;coverPageId?:string; }
-export interface JournalAsset {id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
+export interface JournalAsset {unavailable?:boolean;id:string;src:string;label:string;notes:string;sample:boolean;selected:boolean;persisted?:boolean;source?:string;date?:string;width?:number;height?:number;photoMetadata?:JournalPhotoMetadata;}
 export interface Snapshot { document:JournalDocument;selected:string; }
 export interface JournalEditHistory {version:1;past:Snapshot[];future:Snapshot[];selected:string;}
 export const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value)) as T;
@@ -40,7 +40,7 @@ export function fit(d:JournalDocument) {
     e.fontSize=Math.round(clamp(e.fontSize,12,64));if(e.titleSize)e.titleSize=Math.max(1,Math.round(e.titleSize));
     e.x=clamp(e.x,0,Math.max(0,d.width-50));
     e.y=clamp(e.y,0,Math.max(0,d.height-1));
-    e.w=round2(clamp(e.w,Math.min(50,d.width-e.x),floor2(d.width-e.x)));
+    e.w=round2(clamp(e.w,Math.min(e.ornamentRatioLocked?1:50,d.width-e.x),floor2(d.width-e.x)));
     if(e.type==='text')e.h=round2(textLayout(e,d).height);
   }
   return d;
@@ -58,12 +58,19 @@ export function makeJournal(assets:JournalAsset[],title:string,ratio='3:4',style
   const d:JournalDocument={version:1,id:uid(),title:title||'未命名手帐',ratio,style,width,height,background:style==='minimal'?'#fffef9':style==='magazine'?'#eee8da':'#f5efdf',variant,paper:style==='minimal'?'plain':style==='nature'?'botanical':'fiber',elements:[],createdAt,updatedAt:createdAt};
   d.elements.push(element('text',{x:72,y:height*.055,w:756,fontSize:19,font:'sans',text:'FIELD NOTES / 羽迹',color:'#7a876c'}),element('text',{x:72,y:height*.105,w:756,fontSize:23,titleSize:46,font:style==='nature'?'brush':'serif',maxLines:3,title:d.title,text:'把每一次发现，留在纸上。'}));
   d.headingId=d.elements[1].id;
+  if(style==='magazine'){
+    Object.assign(d.elements[0],{text:'PHOTO JOURNAL  /  羽迹',color:'#865537'});
+    Object.assign(d.elements[1],{text:'',color:'#613e2e',font:'serif',titleSize:48});
+  }else if(style==='minimal'){
+    Object.assign(d.elements[0],{text:'SPECIES  /  羽迹',textAlign:'center',font:'sans',color:'#52665c'});
+    Object.assign(d.elements[1],{text:'',textAlign:'center',font:'sans',titleSize:38,color:'#1e392f'});
+  }
   assets.forEach((a,i)=>{
     const photo=element('photo',{src:a.src,...(a.photoMetadata?{photoMetadata:copy(a.photoMetadata)}:{}),persisted:!!a.persisted||a.sample,photoNumber:i+1,photoDimensionsKnown:!!(a.width&&a.height),iw:a.width||600,ih:a.height||450,ratioLock:'current',rotation:style==='nature'?(i%2?3:-3):0});d.elements.push(photo);
-    d.elements.push(element('text',{photoId:photo.id,maxLines:2,text:a.label+(includeNotes&&a.notes?'\n'+a.notes:''),fontSize:24,font:'hand',color:'#52654e'}));
+    d.elements.push(element('text',{photoId:photo.id,maxLines:2,text:a.label+(includeNotes&&a.notes?'\n'+a.notes:''),fontSize:style==='minimal'?21:24,font:style==='minimal'?'sans':style==='magazine'?'serif':'hand',textAlign:style==='minimal'?'center':'left',color:style==='magazine'?'#66452f':'#52654e'}));
   });
-  if(style==='nature')d.elements.push(element('leaf',{x:745,y:height*.04,w:75,h:75,color:'#839771',rotation:12}));
-  if(style==='magazine')d.elements.push(element('tape',{x:610,y:height*.23,w:180,h:32,color:'#b7be90',rotation:6}));
+  if(style==='nature'){const art=journalDecorations.find(item=>item.id==='leaf')!,ratio=art.width/art.height;d.elements.push(element('leaf',{x:745,y:height*.04,w:75*ratio,h:75,color:'#839771',rotation:12,ornamentOriginalRatio:ratio,ornamentRatioLocked:true}));}
+  if(style==='magazine'){const art=journalDecorations.find(item=>item.id==='tape')!,ratio=art.width/art.height;d.elements.push(element('tape',{x:630,y:height*.058,w:164,h:164/ratio,color:'#b7be90',rotation:6,ornamentOriginalRatio:ratio,ornamentRatioLocked:true}));}
   return reflowJournalPhotos(d);
 }
 
@@ -82,6 +89,56 @@ export function reflowJournalPhotos(d:JournalDocument) {
   const bottom=d.height-48-reserve-(after.length?16:0);let textY=bottom+16;
   for(const box of after){box.y=textY;textY+=fullTextHeight(box,d)+16;}
   const captionHeight=(photo:JournalElement,width:number)=>Math.max(0,...d.elements.filter(e=>e.photoId===photo.id).map(e=>fullTextHeight({...e,w:width},d)))+18;
+  // Give the starting styles different compositions. Hand-adjusted frames remain untouched
+  // until the user explicitly requests a new layout or ratio.
+  if(d.variant===1 && n>0 && n<=6 && !before.length && !after.length && (d.style==='magazine'||d.style==='minimal')){
+    const story=d.style==='magazine',portrait=d.height>d.width,landscape=d.height<d.width;
+    const margin=story?56:100,space=d.width-2*margin,gap=story?24:36;
+    // Two tall or mixed photos need a shared row on a short page. A full-width
+    // cover strip here could crop away both the head and feet of a portrait.
+    if(story&&n===2&&photos.every(p=>p.photoDimensionsKnown)&&(!portrait||photos.some(p=>p.iw<p.ih))){
+      const a=photos[0],b=photos[1],r1=a.iw/a.ih,r2=b.iw/b.ih;
+      const room=bottom-top-Math.max(64,...photos.map(p=>captionHeight(p,space*.3)));
+      const h=Math.min(room,(space-gap)/(r1+r2));
+      if(h>=90&&Math.min(r1,r2)*h>=100){
+        const x=(d.width-gap-h*(r1+r2))/2,y=top+(room-h)*.25;
+        Object.assign(a,{x,y,w:h*r1,h,rotation:0});
+        Object.assign(b,{x:x+h*r1+gap,y,w:h*r2,h,rotation:0});
+        return finishPhotoLayout(d);
+      }
+    }
+    // A picture-led opening with a second strip, or a centered set of equal specimens.
+    const perRow=n===1?1:story?n-1:(n<=2?2:landscape||n>=5?3:2);
+    const rows=n===1?1:story?2:Math.ceil(n/perRow);
+    const cell=(space-(perRow-1)*gap)/perRow;
+    const rowCaption=Math.max(58,...photos.map(photo=>captionHeight(photo,cell)));
+    const room=bottom-top-rows*rowCaption-gap*(rows-1);
+    if(room>=rows*88){
+      let y=top;
+      const lead=rows===1?room:Math.min(room-76,Math.max(76,room*(portrait?.62:landscape?.53:.58)));
+      for(let row=0;row<rows;row++){
+        const start=story&&row?1:row*perRow;
+        const count=story&&row===0?1:Math.min(perRow,n-start);
+        const slot=story&&row===0?space:cell;
+        const rowH=story?(row===0?lead:room-lead):room/rows;
+        const x0=(d.width-count*slot-(count-1)*gap)/2;
+        for(let col=0;col<count;col++){
+          const p=photos[start+col];
+          let w=story?slot:Math.min(slot,n===1?510:slot);
+          let h=story?Math.min(rowH,slot*(row===0?(portrait?.78:.59):.81)):Math.min(rowH*(rows===1?.84:.91),w*(portrait?1.25:.94));
+          if(p.photoDimensionsKnown&&p.iw>0&&p.ih>0){
+            const aspect=p.iw/p.ih;
+            // Minimize cropping in the starter layout while keeping room for a caption.
+            w=Math.min(w,Math.max(80,h*aspect));h=Math.min(h,Math.max(65,w/aspect));
+          }
+          const x=x0+col*(slot+gap)+(slot-w)/2;
+          Object.assign(p,{x,y:y+(rowH-h)*(story?.08:.45),w,h,rotation:0,lockedRatio:w/h});
+        }
+        y+=rowH+rowCaption+gap;
+      }
+      return finishPhotoLayout(d);
+    }
+  }
   if(n===1||n===2){
     const variant=((d.variant-1)%3+3)%3+1,available=bottom-top;
     const inset=d.style==='minimal'?90:72,maxW=d.width-2*inset;
@@ -94,6 +151,50 @@ export function reflowJournalPhotos(d:JournalDocument) {
       const r=p.iw>0&&p.ih>0?p.iw/p.ih:4/3;
       const width=Math.min(w,h*r);return {w:width,h:width/r};
     };
+    if(n===2&&variant===3&&available>=220){
+      // Two facing notes. Keep each original aspect, with a separate caption lane.
+      const row=(available-24)/2,frame=maxW*.58,lane=maxW-frame-28;
+      if(photos.every(p=>captionHeight(p,lane)<=row)){
+        photos.forEach((p,i)=>{
+          const box=contained(p,frame,row),base=top+i*(row+24);
+          place(p,i?d.width-inset-box.w:inset,base+(row-box.h)/2,box.w,box.h);
+          for(const c of d.elements.filter(e=>e.photoId===p.id)){
+            c.w=lane;c.x=i?inset:inset+frame+28;c.y=base+(row-fullTextHeight(c,d))/2;
+          }
+        });
+        return fit(d);
+      }
+    }
+    if(n===2&&variant===2&&available>caption+110){
+      // Use the opposite axis to the adaptive first option.
+      const original=d.variant;d.variant=1;reflowJournalPhotos(d);d.variant=original;
+      const horizontal=Math.abs(photos[0].y-photos[1].y)<Math.min(photos[0].h,photos[1].h)*.65;
+      const h=horizontal?(available-2*caption-24)/2:available-caption;
+      if(h>70){
+        const w=horizontal?maxW:(maxW-28)/2;
+        photos.forEach((p,i)=>{
+          const box=contained(p,w,h);
+          place(p,inset+(w-box.w)/2+(horizontal?0:i*(w+28)),top+(h-box.h)/2+(horizontal?i*(h+caption+24):0),box.w,box.h);
+        });
+        return finishPhotoLayout(d);
+      }
+    }
+    if(n===2&&d.style==='nature'&&variant===1&&photos.every(p=>p.photoDimensionsKnown&&p.iw>0&&p.ih>0)){
+      // Compare full-frame layouts. Pair tall images instead of wasting the opposite corners.
+      const a=photos[0],b=photos[1],ra=a.iw/a.ih,rb=b.iw/b.ih,gap=26;
+      const row=Math.min(available-caption,(maxW-gap)/(ra+rb));
+      const stack=Math.min(maxW,(available-2*caption-gap)/(1/ra+1/rb));
+      if(row>=95&&row*Math.min(ra,rb)>=100&&row*row*(ra+rb)>=stack*stack*(1/ra+1/rb)){
+        const x=(d.width-gap-row*(ra+rb))/2,y=top+(available-caption-row)*.32;
+        place(a,x,y,ra*row,row);place(b,x+ra*row+gap,y,rb*row,row);
+        return finishPhotoLayout(d);
+      }
+      if(stack>=145&&stack/Math.max(ra,rb)>=88){
+        const x=(d.width-stack)/2,y=top+(available-2*caption-gap-stack/ra-stack/rb)*.25;
+        place(a,x,y,stack,stack/ra);place(b,x,y+stack/ra+caption+gap,stack,stack/rb);
+        return finishPhotoLayout(d);
+      }
+    }
     if(n===1){
       const regionH=Math.max(65,available-caption),wide=variant===3;
       const box=wide?{w:maxW,h:Math.min(regionH,maxW*.56)}:contained(photos[0],maxW*(variant===2?.76:1),regionH*(variant===2?.82:1));
@@ -147,7 +248,7 @@ function finishPhotoLayout(d:JournalDocument){
 export function compositionName(d:JournalDocument) {
   if(d.elements.some(e=>e.flowPosition==='left-of-photos'||e.flowPosition==='right-of-photos'))return '图文并排 · '+(d.elements.some(e=>e.flowPosition==='left-of-photos')?'左文右图':'左图右文');
   const n=d.elements.filter(e=>e.type==='photo').length,index=((d.variant-1)%3+3)%3;
-  return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','上下留白','错落札记']:['照片组页','镜像组页','照片组页'])[index];
+  return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','双图对照','交错图文']:['照片组页','镜像组页','照片组页'])[index];
 }
 /** Real text lanes beside photos, shared by editor, previews and exported images. */
 function reflowSideStory(d:JournalDocument){

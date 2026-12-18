@@ -7,10 +7,10 @@ type Tap=WechatMiniprogram.TouchEvent;
 Page({
   onUnload(){unbindTheme(this);},
   onShow(){bindTheme(this,true);},
-  data:{...themeData(),compareSplit:false,headerHeight:88,paneHeight:600,columnWidth:340,ids:[] as string[],candidates:[] as string[],subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
+  data:{...themeData(),compareSplit:false,headerHeight:88,paneHeight:600,columnWidth:340,ids:[] as string[],candidates:[] as string[],eligible:{} as Record<string,boolean>,subject:null as SubjectPhoto|null,term:'',matches:[] as any[],notice:''},
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
     const ids=(options.ids||'').split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,3);
-    this.setData({ids,candidates:options.select==='1'?ids:[]});this.resizeColumns();
+    const candidates=options.select==='1'?(options.candidates||options.ids||'').split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,20):[];this.setData({ids,candidates,eligible:candidates.reduce<Record<string,boolean>>((map,id)=>{map[id]=true;return map;},{})});this.resizeColumns();
     this.getOpenerEventChannel?.().on?.('subject',(subject:SubjectPhoto)=>{this.setData({subject});this.resizeColumns();});
   },
   onResize(){this.resizeColumns();},

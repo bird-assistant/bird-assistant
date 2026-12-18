@@ -30,7 +30,7 @@ test('static media previews show poster labels without loading video bytes or in
  mediaEnvironment();const d=withClips(),before=JSON.stringify(d),preview=build('services/journal-thumbnail').journalThumbnail(d,300),audio=preview.elements.find(x=>x.type==='audio'),video=preview.elements.find(x=>x.type==='video');assert.match(audio.media.label,/音频/);assert.equal(audio.src,'');assert.equal(video.media.poster,'/user/poster.jpg');assert.doesNotMatch(JSON.stringify(preview),/decorations\/(audio|video)/);assert.equal(JSON.stringify(d),before);
 });
 test('static export confirmation can cancel before any canvas or output is created',async t=>{
- const e=mediaEnvironment(),dialogs=build('services/app-dialogs');t.mock.method(dialogs,'showAppModal',async()=>({confirm:false,cancel:true}));const before=e.writes.length;await assert.rejects(()=>build('services/journal-export').saveJournalPngs(withClips(),{},'#unused'),/取消/);assert.equal(e.writes.length,before);assert.equal(await build('services/journal-static').confirmStaticMedia(journal()),true);
+ const e=mediaEnvironment(),dialogs=build('services/app-dialogs');t.mock.method(dialogs,'showAppModal',async()=>({confirm:false,cancel:true}));const before=e.writes.length;await assert.rejects(()=>build('journal/services/journal-export').saveJournalPngs(withClips(),{},'#unused'),/取消/);assert.equal(e.writes.length,before);assert.equal(await build('journal/services/journal-static').confirmStaticMedia(journal()),true);
 });
 function audioFactory(duration=12){const values=[];wx.createInnerAudioContext=()=>{const callbacks={},a={duration,currentTime:0,autoplay:false,volume:1,startTime:0,loop:false,stopped:0,destroyed:0,seeked:[],plays:0,onCanplay:f=>callbacks.ready=f,onError:f=>callbacks.error=f,onTimeUpdate:f=>callbacks.time=f,onEnded:f=>callbacks.ended=f,onPlay:f=>callbacks.play=f,destroy(){this.destroyed++;},stop(){this.stopped++;},seek(n){this.seeked.push(n);},play(){this.plays++;callbacks.play?.();},callbacks};Object.defineProperty(a,'src',{set(v){this.path=v;queueMicrotask(()=>callbacks.ready?.());}});values.push(a);return a;};return values;}
 test('audio import verifies format, decodes duration and preserves the acknowledged original before returning',async()=>{
@@ -88,4 +88,21 @@ test('a successfully prepared badge poster opens the actual composer handoff wit
 
 test('a v5 backup with a mismatched clip extension is rejected before any collection is changed',async()=>{
  const e=mediaEnvironment(),m=build('services/journal-model'),storage=build('services/journal-storage'),d=withClips();storage.saveJournalState(d,{version:1,past:[],future:[],selected:''});const backup=build('services/local-backup'),out=await backup.exportLocalBackup([d.id]),before=JSON.stringify(m.readJournals());rewrite(e,out.path,manifest=>{const clip=manifest.journals[0].elements.find(x=>x.type==='audio');manifest.media.find(x=>'bird-backup:'+x.id===clip.src).extension='.jpg';});await assert.rejects(()=>backup.restoreLocalBackup(out.path),/音视频格式/);assert.equal(JSON.stringify(m.readJournals()),before);assert.ok(e.files.has('/user/clip.mp3'));
+});
+
+test('0.4.126 • 6-second over-limit album video keeps source and saves validated smaller copy',async()=>{
+ const e=mediaEnvironment(),s=build('journal/services/media-import'),stat=e.f.statSync;
+ let called=0;const path='/user/large.mp4';e.files.set(path,Buffer.from('....ftypisom original'));
+ e.f.statSync=p=>p===path?{isFile:()=>true,size:31*1024*1024}:stat(p);
+ wx.chooseMedia=o=>o.success({tempFiles:[{tempFilePath:path}]});
+ wx.getVideoInfo=o=>o.success({duration:6,width:o.src===path?3840:1280,height:o.src===path?2160:720});
+ wx.compressVideo=o=>{called++;assert.equal(o.src,path);assert.ok(o.resolution<=1/3);o.success({tempFilePath:'/user/clip.mp4'});};
+ const item=await s.pickJournalMedia('video',()=>true);assert.equal(item.iw,1280);assert.equal(item.media.duration,6);
+ assert.equal(called,1);assert.equal(e.files.get(path).toString(),'....ftypisom original');
+ assert.match(item.media.title,/压缩副本/);assert.deepEqual(e.files.get(item.src),e.files.get('/user/clip.mp4'));
+});
+test('0.4.126 • journal field recording never opens the chat picker',async()=>{
+ const e=mediaEnvironment(),s=build('journal/services/media-import');wx.chooseMessageFile=()=>assert.fail('wrong picker');
+ const a=await s.pickJournalMedia('audio',()=>true,{path:'/user/clip.mp3',durationMs:3234});
+ assert.equal(a.media.duration,3.234);assert.deepEqual(e.files.get(a.src),e.files.get('/user/clip.mp3'));
 });

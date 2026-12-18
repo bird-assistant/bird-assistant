@@ -16,6 +16,10 @@ const tap=(key,value)=>({currentTarget:{dataset:{[key]:value}}});
 test('close and member buttons have no ancestor that captures touchstart as a sheet drag',()=>{
  let grips=0,closes=0;const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):e.name.endsWith('.wxml')?[dir+'/'+e.name]:[]);
  for(const path of walk('miniprogram')){const stack=[];for(const match of fs.readFileSync(path,'utf8').matchAll(/<!--[\s\S]*?-->|<\/?[\w-]+\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)){const token=match[0];if(token.startsWith('<!--'))continue;if(token.startsWith('</')){stack.pop();continue;}if(/class="sheet-grab"/.test(token)){grips++;assert.match(token,/(?:catch|bind)touchstart="(?:sheet|record)DragStart"/);}
+ if(token.includes('class="sheet-grab"')&&token.includes('catchtap=')){
+   assert.match(token,/aria-role="button"/);assert.match(token,/aria-label="[^"]+"/);
+   assert.ok(token.includes('data-dismiss="collapseList"')||token.includes('catchtap="'+token.match(/data-dismiss="(\w+)"/)[1]+'"'));closes++;
+ }
  if(token.startsWith('<button')&&(/aria-label="关闭|bindtap="close|bindtap="selectSettingsTab/.test(token))){closes++;assert.ok(stack.every(parent=>!parent.includes('catchtouchstart="sheetDragStart"')),path+' '+token);}
  if(!token.endsWith('/>'))stack.push(token);}}
  assert.ok(grips>=12);assert.ok(closes>=25);

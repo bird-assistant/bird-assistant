@@ -58,13 +58,13 @@ for(const gesture of ['tap','swipe','split'])test('progress catches up on '+gest
   assert.equal(p.data.liveFrameStatus,'');assert.equal(p._liveFrameStatus,'');
 });
 
-test('wait mode uses the real five-second countdown in the first shutter paint',t=>{
+test('wait mode never wakes the pre-roll or schedules a burst at shutter',t=>{
   const {p}=page(t);p.stopVision();
   p.data.mode='wait';p.discardBuffer=()=>{};
-  p._buffer={trigger(){this.policy.bursting=true;},policy:{remaining:()=>5}};
+  p._buffer={trigger(){this.policy.bursting=true;},policy:{discardSelected(){},remaining:()=>5}};
   let quality;p._camera.takePhoto=options=>quality=options.quality;
   p.shutterPhoto();
-  assert.equal(quality,'original');assert.equal(p.data.captureBurst,true);assert.equal(p.data.captureRemaining,5);
+  assert.equal(quality,'original');assert.equal(p.data.captureBurst,false);assert.ok(!p._buffer.policy.bursting);
 });
 
 test('lost-only predictions cannot start a new review or hold a shutter waiter',()=>{

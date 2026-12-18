@@ -1,3 +1,33 @@
+# 羽迹 · 0.4.127 候选版评审
+
+**[录屏时间对照、服务部署与开发者工具验证](docs/recordings-0.4.127/README.md)** · [亮色](docs/recordings-0.4.127/light.jpg) · [暗色](docs/recordings-0.4.127/dark.jpg) · [交互](docs/recordings-0.4.127/controls.jpg) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。新增找鸟到出行顾问的分钟级衔接、随手记本机视频、单段静音 GIF 与 MP4 导出，修正地图返回和重复保存问题。团队小程序 2,384 项通过，首轮服务端 1,016 项通过、63 项跳过。追加[页面编辑请求修正](backend/deploy/course/JOURNAL-WRITING.md)后 216 项定向检查通过。当前网关两轮只读检查均有 12 条路径返回 404。尚待授权部署、真实账号模型验证、微信包体与真机验收。
+
+# 羽迹 · 0.4.126 候选版评审
+
+**[华为三段真机复测、逐项修订和待验内容](docs/recordings-0.4.126/README.md)** · [亮色间距](docs/recordings-0.4.126/spacing-light.jpg) · [暗色间距](docs/recordings-0.4.126/spacing-dark.jpg) · [短横屏](docs/recordings-0.4.126/short.jpg) · [最初 12 段和 113 项对照](docs/recordings-0.4.124/README.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。针对 0.4.125 的 27 分钟录屏，复核地图、手帐、识别、备份、发帖与聊天。客户端 2,358 项测试通过，服务端本地 1,004 项通过、63 项跳过。两种主题共检查 1,960 个界面投影。新版真机、服务部署与正式发布需另行验收。请先将原件和备份文件保存到微信之外。
+
+## 羽迹 · 0.4.125 候选版评审
+
+**[华为复测与逐段修订](docs/recordings-0.4.125/README.md)** · [亮色](docs/recordings-0.4.125/source-light.jpg) · [暗色](docs/recordings-0.4.125/source-dark.jpg) · [测试与未决项](docs/recordings-0.4.125/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。在 0.4.124 的六个复测文件中重新检查手帐、识别、地图、出行、随手记、讨论和消息。复测记录已关联前一轮 12 段的 113 个编号。客户端通过 2,330 项自动测试，服务端本地通过 1,004 项、跳过 63 项。尚待 0.4.125 真机复测、服务部署与团队评审。
+
+## 上一轮 0.4.124 的交付记录
+
+**[0.4.123 → 0.4.124 · 华为实机走查与修订对照](docs/recordings-0.4.124/README.md)**　｜　[全部装饰实图](docs/recordings-0.4.124/artwork.md) · [验证方法与待办](docs/recordings-0.4.124/verification.md) · [团队草稿 #69](https://github.com/bird-assistant/bird-assistant/pull/69)
+
+2026 年 12 月 17 日。按原时间线整理 12 段、113 项反馈。86 项已调整源码，22 项部分调整，5 项待实机或线上核验。团队候选 [aaf3ea9](https://github.com/NoctisBaguette/bird-assistant/commit/aaf3ea93f176fe031b0dac2afe02d94eb15ef789) 客户端 2,312 项通过，后端 1,000 项通过、67 项跳过。候选版华为复测、合并、部署及体验版上传仍待完成。
+
+[本轮变更记录](docs/client-review-0.4.124.md) · [仅看两版源码差异](https://github.com/NoctisBaguette/bird-assistant/compare/23f81b50ed0bfefdba95ff1783e5b1db6c430ac0...aaf3ea93f176fe031b0dac2afe02d94eb15ef789)
+
+以下保留此前各轮的交付说明与项目文档。
+
+---
+
 # 0.4.106源码视觉复核
 
 跨页面操作含义、符号、选中态与原件预览修复；团队1,968项客户端测试通过。R1095和真机/实际部署验收仍开放。[本轮交付](docs/client-delivery-0.4.106-20261211.md) · [后续](docs/next-steps-0.4.106.md)。本说明不提升MAIN运行版本。

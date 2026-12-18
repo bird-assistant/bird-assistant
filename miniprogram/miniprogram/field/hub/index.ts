@@ -33,7 +33,7 @@ import {AtlasBird,atlasView,orderName,familyName} from '../services/recorded-atl
 import {guideSummary,readGuideShelf,rememberGuide,bookmarkGuide,externalExplore} from '../services/guide-shelf';
 import {compareBirds} from '../../services/field-guide';
 import {LocalAudioPlayback} from '../../services/audio-playback';
-import {guideAudio,audioCredit} from '../services/guide-audio';
+import {audioOptions,audioCredit,GuideAudioOption} from '../services/guide-audio';
 import {chinesePlace} from '../../services/place-names';
 import {readMapView} from '../../services/map-view';
 import {photoInfo} from '../../services/photo-info';
@@ -69,7 +69,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   _audioPlayer:null as LocalAudioPlayback|null,
   sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
   _speciesTabTimer:0,_speciesScrollSequence:0,_stopSpeciesScroll:null as (()=>void)|null,
-  data:{...themeData(),restoringPhoto:false,replyKeyboard:0,replyPendingCount:0,...badgeDetailData,atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyLikeBusy:{} as Record<string,boolean>,hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:false,audioPlaying:false,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',pendingPlaceSort:'',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
+  data:{...themeData(),restoringPhoto:false,replyKeyboard:0,replyPendingCount:0,...badgeDetailData,atlasCover:'woodland',atlasTabMotion:'',atlasRailMotion:'',atlasRailTarget:'',atlasTabStyle:libraryIndicator(0,0,false,true),atlasRailStyle:libraryIndicator(0,0,true,true),badgeArt:BADGE_ART,speciesTabStyle:speciesUnderlineStyle(0,0,true),replyImages:[] as string[],replyPicking:false,replyBusyId:'',replyLikeBusy:{} as Record<string,boolean>,hubTitle:'羽迹',hubHeaderHeight:88,atlasRailHeight:400,mapDetail:false,replyDraftBlocked:false,replyDraftError:'',replyDraftSaved:'',replyRootsRemaining:0,replyRootTotal:0,expandedThreads:{} as Record<string,number>,guideShelf:'catalogue',atlasActive:'',atlas:atlasView([],'catalogue',[],'','',30),guideBookmarked:false,guideLocalError:'',audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:false,audioPlaying:false,audioTracks:[] as GuideAudioOption[],audioSelected:0,audioCredit:'',audioSourceUrl:'',externalSource:'',externalQuery:'',externalPhotos:false,externalView:'gallery',externalSources:[] as Array<{name:string;count:number}>,externalShown:[] as any[],externalDays:[] as Array<{day:string;items:any[]}>,sheetDragStyle:'',pollOpen:false,pollBusy:false,pollError:'',pollSelection:'',pollSelectionName:'',sheetHeights:{} as Record<string,number>,savingPhoto:false,publishAttachments:[] as PostImage[],recordGallery:[] as any[],reactionBusy:{like:false,bookmark:false},reactionMotion:{like:'',bookmark:''},placesError:'',postsError:'',placeSort:'recent',pendingPlaceSort:'',placePoint:null as {latitude:number;longitude:number}|null,mapOpening:false,displayResolution:'',manualCamera:{} as PhotoDetails,manualPhotoInfo:null as ReturnType<typeof photoInfo>,photoInfo:null as ReturnType<typeof photoInfo>,placeLoading:false,replyTarget:null as {id:string;name:string}|null,replyFocused:false,replySuggestOpen:false,replyThreads:[] as ReturnType<typeof replyWindow>['threads'],pendingReplies:[] as any[],photoWidth:300,photoFailed:false,photoHeight:200,sourceId:'',tab:'identity',placeCount:0,recordCount:0,places:[] as any[],speciesPosts:[] as any[],screen:'',id:'',items:[] as any[],record:null as any,keyword:'',body:'',title:'',error:'',notice:'',busy:false,
     speciesTags:[] as Array<{id:string;name:string}>,postsLoading:false,postsMore:false,
     recordPhotoLoading:false,recordPhotoError:'',draft:null as Draft|null,anonymous:true,shareProfile:false,shareDate:false,shareCamera:false,sharePhoto:true,map:false,post:true,identificationHelp:false,
     externalPage:0,externalNext:false,preview:null as any,previewCards:[] as Array<Record<string,unknown>>,previewLines:[] as string[],photo:'',replySpecies:'',self:'',selectedSpecies:'',matches:[] as any[]},
@@ -159,8 +159,8 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       }
       if(screen==='species'){
         this.stopSpeciesAudio();
-        const audio=guideAudio(result.id);
-        this.setData({'record.orderLabel':orderName(result.order),'record.familyLabel':familyName(result.family),'record.genus':String(result.scientific || '').split(' ')[0],audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:!!audio,audioPlaying:false,audioCredit:audio?audioCredit(audio):'',audioSourceUrl:audio?audio.p:''});
+        const tracks=audioOptions(result.id),first=tracks[0];
+        this.setData({'record.orderLabel':orderName(result.order),'record.familyLabel':familyName(result.family),'record.genus':String(result.scientific || '').split(' ')[0],audioPosition:'00:00',audioDuration:'--:--',audioPercent:0,audioReady:tracks.length>0,audioPlaying:false,audioTracks:tracks,audioSelected:0,audioCredit:first?audioCredit(first):'',audioSourceUrl:first?first.p:''});
         try{rememberGuide(guideSummary(result));this.setData({guideBookmarked:readGuideShelf().saved.some(b=>b.id===id)});}catch(error){this.setData({guideLocalError:message(error)});}
         await Promise.all([this.loadPlaces(false),this.loadSpeciesPosts(false)]);
       }
@@ -296,13 +296,30 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   },
   bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));this.setData({guideBookmarked:active,guideLocalError:''});}catch(error){this.setData({guideLocalError:message(error)});}},
   stopSpeciesAudio(){this._audioPlayer?.stop();this._audioPlayer=null;if(this.data.audioPlaying)this.setData({audioPlaying:false});},
-  toggleSpeciesAudio(){
-    const audio=this.data.screen==='species'?guideAudio(this.data.id):null;
-    if(!audio){wx.showToast({title:'该鸟种暂未收录鸣声',icon:'none'});return;}
+  speciesAudioTracks(){
+    if(this.data.screen!=='species')return [];
+    return this.data.audioTracks.length?this.data.audioTracks:audioOptions(this.data.id);
+  },
+  playSpeciesAudio(track:GuideAudioOption){
     if(!this._audioPlayer)this._audioPlayer=new LocalAudioPlayback(
       ()=>{this._audioPlayer=null;this.setData({audioPlaying:false});wx.showToast({title:'鸣声暂时无法播放',icon:'none'});},
       state=>{if(!this._closed&&this.data.screen==='species')this.setData({audioPlaying:state.playing,audioPosition:audioTime(state.current),...(state.duration>0?{audioDuration:audioTime(state.duration),audioPercent:Math.max(0,Math.min(100,state.current/state.duration*100))}:{audioPercent:0})});});
-    this._audioPlayer.toggle(audio.u);
+    this._audioPlayer.toggle(track.u);
+  },
+  toggleSpeciesAudio(){
+    const tracks=this.speciesAudioTracks();
+    const track=tracks[this.data.audioSelected]||tracks[0];
+    if(!track){wx.showToast({title:'该鸟种暂未收录鸣声',icon:'none'});return;}
+    if(this.data.audioTracks.length&&this.data.audioSelected>=tracks.length)this.setData({audioSelected:0});
+    this.playSpeciesAudio(track);
+  },
+  selectSpeciesAudio(event:Tap){
+    const tracks=this.speciesAudioTracks(),index=Number(event.currentTarget.dataset.index);
+    if(!Number.isInteger(index)||index<0||index>=tracks.length)return;
+    if(index===this.data.audioSelected){this.toggleSpeciesAudio();return;}
+    const track=tracks[index];
+    this.setData({audioSelected:index,audioTracks:this.data.audioTracks.length?this.data.audioTracks:tracks,audioCredit:audioCredit(track),audioSourceUrl:track.p,audioPosition:'00:00',audioDuration:'--:--',audioPercent:0});
+    this.playSpeciesAudio(track);
   },
   projectExternal(){const result=externalExplore(this.data.items,this.data.externalSource,this.data.externalQuery,this.data.externalPhotos);this.setData({externalShown:result.shown,externalSources:result.sources,externalDays:result.days});},
   exploreSource(event:Tap){this.setData({externalSource:String(event.currentTarget.dataset.source||'')});this.projectExternal();},

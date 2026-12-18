@@ -2,12 +2,14 @@
 /**
  * Builds the field-guide bird-voice catalogue.
  *
- * Sources, in priority order:
- *  1. Xeno-canto recordings mirrored on Wikimedia Commons (Category:Xeno-canto)
- *     with the file page, recordist and licence kept for attribution.
- *  2. iNaturalist research-grade observations that carry a licensed sound file.
+ * Each species keeps one licensed recording from every database that has
+ * usable audio, so listeners can pick their playback source:
+ *  1. Xeno-canto — queried through the GBIF Xeno-canto sound dataset.
+ *  2. iNaturalist — queried through the GBIF iNaturalist research-grade dataset.
  *
- * Species without a licensed recording are intentionally omitted so the client
+ * Only https recordings with a recognizable CC/CC0 licence and a supported
+ * audio format are kept. Both attribution and source page travel with every
+ * recording. Species without a licensed recording are omitted so the client
  * can show "暂未收录" instead of inventing a fallback.
  *
  * Usage: node scripts/build-guide-audio.mjs [--limit N | --input-json path] [--out path]
@@ -85,70 +87,9 @@ function plain(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
-const extensionRank = {mp3: 0, wav: 1, ogg: 2, flac: 3, m4a: 4};
-
-async function xenoCanto(wanted) {
-  const titles = [];
-  let continuation = '';
-  for (;;) {
-    const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      format: 'json', maxlag: '5', action: 'query', list: 'categorymembers',
-      cmtitle: 'Category:Xeno-canto', cmtype: 'file', cmlimit: '500',
-      ...(continuation ? {cmcontinue: continuation} : {})
-    });
-    const body = await requestJson(url);
-    for (const member of body.query?.categorymembers || []) titles.push(member.title);
-    continuation = body.continue?.cmcontinue || '';
-    if (!continuation) break;
-    await sleep(1200);
-  }
-  const candidates = new Map();
-  for (const title of titles) {
-    const match = /^File:(.+?)\s+-\s+.+?XC(\d+)\.(mp3|ogg|wav|flac|m4a)$/i.exec(title);
-    if (!match) continue;
-    const binomial = match[1].replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ').toLowerCase();
-    if (!wanted.has(binomial)) continue;
-    if (!candidates.has(binomial)) candidates.set(binomial, []);
-    candidates.get(binomial).push({title, binomial, ext: match[3].toLowerCase(), xc: match[2]});
-  }
-  const chosen = [];
-  for (const list of candidates.values()) {
-    list.sort((a, b) => (extensionRank[a.ext] ?? 9) - (extensionRank[b.ext] ?? 9));
-    chosen.push(list[0]);
-  }
-  console.log('xeno-canto candidates:', candidates.size, 'chosen:', chosen.length);
-  const metadata = new Map();
-  for (let i = 0; i < chosen.length; i += 50) {
-    const batch = chosen.slice(i, i + 50);
-    const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      format: 'json', maxlag: '5', action: 'query', prop: 'imageinfo',
-      iiprop: 'url|size|mime|extmetadata|user', titles: batch.map(file => file.title).join('|')
-    });
-    const body = await requestJson(url);
-    for (const page of Object.values(body.query?.pages || {})) {
-      const info = page.imageinfo?.[0];
-      if (!info?.url) continue;
-      const meta = info.extmetadata || {};
-      metadata.set(String(page.title).replace(/^File:/, ''), {
-        url: info.url,
-        size: info.size || 0,
-        mime: info.mime || '',
-        credit: plain(meta.Artist?.value || meta.Credit?.value || info.user),
-        license: plain(meta.LicenseShortName?.value || meta.UsageTerms?.value || ''),
-        page: info.descriptionurl || ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(page.title))
-      });
-    }
-    await sleep(900);
-  }
-  const byBinomial = new Map();
-  for (const file of chosen) {
-    const info = metadata.get(file.title.replace(/^File:/, ''));
-    if (!info) continue;    if (!/^audio\//.test(info.mime) && !['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(file.ext)) continue;
-    byBinomial.set(file.binomial, {...file, ...info});
-  }
-  return byBinomial;
-}
-
+const XENO_CANTO_DATASET = 'b1047888-ae52-4179-9dd5-5448ea342a24';
+const INATURALIST_DATASET = '50c9509d-22c7-4a22-a47d-8c48425ef4a7';
+const MAX_PER_SOURCE = 1;
 const soundTypes = new Set(['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/vnd.wave']);
 
 function licenseLabel(url) {
@@ -159,36 +100,58 @@ function licenseLabel(url) {
 }
 
 /**
- * GBIF aggregates the Xeno-canto and iNaturalist sound archives with a single
- * occurrence API and keeps each recording's licence and rights holder.
+ * GBIF aggregates the Xeno-canto and iNaturalist sound archives while keeping
+ * each recording's licence, recordist and source page. One dataset-specific
+ * query per database guarantees every available source is offered, not only
+ * whichever record happens to sort first.
  */
-async function gbifSound(scientific) {
-  const match = await requestJson('https://api.gbif.org/v1/species/match?name=' + encodeURIComponent(scientific));
-  if (!match?.usageKey || !['EXACT', 'NOMENCLATURE'].includes(String(match.matchType))) return null;
+const formatRank = type => /mpeg|mp3|mp4|m4a|aac/.test(type) ? 0 : /wav/.test(type) ? 1 : 2;
+
+async function sourceTracks(taxonKey, datasetKey, sourceLabel) {
   const body = await requestJson('https://api.gbif.org/v1/occurrence/search?' + new URLSearchParams({
-    taxonKey: String(match.usageKey), mediaType: 'Sound', limit: '20'
+    taxonKey: String(taxonKey), datasetKey, mediaType: 'Sound', limit: '30'
   }));
   const candidates = [];
+  const seen = new Set();
   for (const occurrence of body.results || []) {
     for (const media of occurrence.media || []) {
       const type = String(media.format || '').toLowerCase();
       if (!soundTypes.has(type)) continue;
-      const label = licenseLabel(media.license || occurrence.license);
-      if (!label) continue;
+      const license = licenseLabel(media.license || occurrence.license);
+      if (!license) continue;
       const url = String(media.identifier || '');
-      if (!/^https:\/\//i.test(url)) continue;
-      const source = /xeno-canto\.org/i.test(url) ? 'Xeno-canto' : /inaturalist/i.test(url) ? 'iNaturalist' : 'GBIF';
-      const page = /^https:\/\//i.test(String(occurrence.references || '')) ? String(occurrence.references) : 'https://www.gbif.org/occurrence/' + occurrence.key;
-      candidates.push({
-        url, type, source, license: label,
-        credit: plain(media.creator || media.rightsHolder || occurrence.publisher || ''),
-        page
-      });
+      if (!/^https:\/\//i.test(url) || seen.has(url)) continue;
+      seen.add(url);
+      const credit = plain(media.creator || media.rightsHolder || occurrence.recordedBy || occurrence.publisher || '');
+      const page = /^https:\/\//i.test(String(occurrence.references || ''))
+        ? String(occurrence.references)
+        : 'https://www.gbif.org/occurrence/' + occurrence.key;
+      candidates.push({u: url, s: sourceLabel, c: credit || sourceLabel + ' 录音者', l: license, p: page, m: type});
     }
   }
-  const rank = item => /mpeg|mp3|mp4|m4a|aac/.test(item.type) ? 0 : 1;
-  candidates.sort((a, b) => rank(a) - rank(b) || (b.credit ? 1 : 0) - (a.credit ? 1 : 0));
-  return candidates[0] || null;
+  candidates.sort((a, b) => formatRank(a.m) - formatRank(b.m));
+  const picked = [];
+  const credits = new Set();
+  for (const candidate of candidates) {
+    if (picked.length >= MAX_PER_SOURCE) break;
+    if (picked.length && credits.has(candidate.c) &&
+        candidates.some(other => !credits.has(other.c) && formatRank(other.m) <= formatRank(candidate.m) + 1)) continue;
+    picked.push(candidate);
+    credits.add(candidate.c);
+  }
+  return picked;
+}
+
+async function speciesTracks(row) {
+  const match = await requestJson('https://api.gbif.org/v1/species/match?name=' + encodeURIComponent(row.scientific_name));
+  if (!match?.usageKey || !['EXACT', 'NOMENCLATURE'].includes(String(match.matchType))) return [];
+  const [xenoCanto, iNaturalist] = await Promise.all([
+    sourceTracks(match.usageKey, XENO_CANTO_DATASET, 'Xeno-canto')
+      .catch(error => { console.warn('Xeno-canto lookup failed', row.scientific_name, error.message); return []; }),
+    sourceTracks(match.usageKey, INATURALIST_DATASET, 'iNaturalist')
+      .catch(error => { console.warn('iNaturalist lookup failed', row.scientific_name, error.message); return []; }),
+  ]);
+  return [...xenoCanto, ...iNaturalist];
 }
 
 const rows = parseCsv(readFileSync(resolve(catalogDir, 'avilist_v2026_cn.csv'), 'utf8'))
@@ -198,30 +161,23 @@ const recorded = JSON.parse(readFileSync(resolve(catalogDir, 'guide_gallery.json
 const species = Object.keys(recorded).map(id => byId.get(id)).filter(Boolean).slice(0, limit);
 console.log('recorded species:', Object.keys(recorded).length, 'resolved:', species.length);
 
-const wanted = new Set(species.map(row => row.scientific_name.toLowerCase()));
-const xc = await xenoCanto(wanted);
-console.log('xeno-canto binomials:', xc.size);
-
 const catalog = {};
-const counts = {xenoCanto: 0, gbif: 0, missing: 0};
+const counts = {multiSource: 0, multiTrack: 0, single: 0, missing: 0};
 const results = new Array(species.length);
 let cursor = 0, done = 0;
 async function resolveOne(index) {
   const row = species[index];
-  const scientific = row.scientific_name;
-  const xcHit = xc.get(scientific.toLowerCase());
-  if (xcHit) {
-    counts.xenoCanto++;
-    return [row.species_id, {u: xcHit.url, s: 'Xeno-canto', c: xcHit.credit || 'Xeno-canto 录音者', l: xcHit.license || 'Wikimedia Commons', p: xcHit.page, m: xcHit.mime || ('audio/' + xcHit.ext)}];
-  }
-  const sound = await gbifSound(scientific).catch(error => {
-    console.warn('GBIF failed', scientific, error.message);
-    return null;
+  const tracks = await speciesTracks(row).catch(error => {
+    console.warn('GBIF failed', row.scientific_name, error.message);
+    return [];
   });
-  await sleep(120);
-  if (!sound) { counts.missing++; return null; }
-  counts.gbif++;
-  return [row.species_id, {u: sound.url, s: sound.source, c: sound.credit || sound.source + ' 录音者', l: sound.license, p: sound.page, m: sound.type}];
+  await sleep(100);
+  if (!tracks.length) { counts.missing++; return null; }
+  if (tracks.length > 1) {
+    counts.multiTrack++;
+    if (new Set(tracks.map(track => track.s)).size > 1) counts.multiSource++;
+  } else counts.single++;
+  return [row.species_id, tracks.length === 1 ? tracks[0] : tracks];
 }
 async function worker() {
   for (;;) {
@@ -232,7 +188,7 @@ async function worker() {
     if (done % 25 === 0) console.log(done, '/', species.length, counts);
   }
 }
-await Promise.all(Array.from({length: 4}, worker));
+await Promise.all(Array.from({length: 5}, worker));
 for (const entry of results) if (entry) catalog[entry[0]] = entry[1];
 
 writeFileSync(target, formatGuideAudio(catalog));

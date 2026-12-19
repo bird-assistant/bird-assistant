@@ -48,3 +48,8 @@ export function editorPanes(height: number, documentHeight: number) {
   const stageHeight = round2(Math.max(0, Math.min(documentHeight, height * .48, height - EDITOR_CHROME_HEIGHT - minimumControls)));
   return { stageHeight, controlsHeight: round2(Math.max(0, height - EDITOR_CHROME_HEIGHT - stageHeight)) };
 }
+
+/** DevTools keeps the simulated foreground alive when the desktop is idle. */
+export function isSimulator(){
+  try{return wx.getDeviceInfo?.()?.platform==='devtools';}catch{return false;}
+}

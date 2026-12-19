@@ -57,6 +57,11 @@ export function inspectProject(root=projectRoot){
   };
   try{walk(client);}catch{errors.push('Cannot inventory mini-program source files.');}
   for(const bucket of buckets.values()){
+    // 0.4.130 passed a raw 2 MiB check yet Windows Preview measured 2063 KiB.
+    // Reserve space for native transforms. This is a project budget, not a size prediction.
+    if((bucket.name==='journal'||bucket.name==='main')&&bucket.sourceBytes>1984*1024){
+      errors.push(`${bucket.name} source is ${Math.ceil(bucket.sourceBytes/1024)} KiB. Restore the 64 KiB project reserve before Preview (1984 KiB raw budget).`);
+    }
     if(bucket.sourceBytes>2*1024*1024){
       const label=bucket.name==='main'?'Main package':`/${bucket.name}/ subpackage`;
       warnings.push(`${label} source totals ${Math.ceil(bucket.sourceBytes/1024)} KiB. Check the 2048 KiB limit with a DevTools preview.`);

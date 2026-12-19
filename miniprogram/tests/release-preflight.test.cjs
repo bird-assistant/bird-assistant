@@ -104,3 +104,13 @@ test('remote HTML, oversized bodies and network exceptions are bounded and sanit
   assert.equal(report.status,'blocked');assert.deepEqual(report.checks.map(item=>item.status),['unreachable-or-redirected','invalid-response','invalid-response']);
   assert.doesNotMatch(JSON.stringify(report),/sensitive-request|secret-sentinel/);
 });
+test('the raw size reserve catches the Windows 0.4.130 Preview regression below 2 MiB',async t=>{
+  const {inspectProject}=await moduleUnderTest,{root,put}=fixture(t);
+  put('miniprogram/app.json',{pages:['pages/home/index'],subpackages:[{root:'field',pages:['social/index']},{root:'journal',pages:['editor/index']}]});
+  put('miniprogram/journal/icons.png','x'.repeat(1984*1024));
+  assert.equal(inspectProject(root).sourceStatus,'passed');
+  put('miniprogram/journal/icons.png','x'.repeat(2096431));
+  const result=inspectProject(root);
+  assert.equal(result.sourceStatus,'blocked');
+  assert.ok(result.errors.some(message=>message.includes('journal')&&message.includes('64 KiB')));
+});

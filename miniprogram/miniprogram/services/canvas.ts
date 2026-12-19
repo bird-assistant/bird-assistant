@@ -34,7 +34,13 @@ export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):P
   }),'图片读取超时，导出未完成；手帐仍保留。');
 }
 
-export async function exportCanvas(canvas:WechatMiniprogram.Canvas):Promise<string> {
+export async function exportCanvas(canvas:WechatMiniprogram.Canvas,purpose:'document'|'marker'='document'):Promise<string> {
+  // The map owns short-lived markers. Never allocate a persistent journal PNG or
+  // evict a user's generated files just to draw a count on the map.
+  if(purpose==='marker')return nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
+    canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
+    success:r=>r.tempFilePath?resolve(r.tempFilePath):reject(Error('地图图标为空')),fail:reject
+  }),6000,'地图图标生成超时','map-icon');
   try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export',error instanceof Error?error.message:'native export');}
   return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',

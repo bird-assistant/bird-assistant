@@ -14,7 +14,7 @@ import {readSavedPlaces,savePlace} from '../../services/saved-places';
 import {navigate} from '../../services/navigation';
 import {api,hub,takeMapFocus,sessionRevision} from '../../services/community';
 import {beijingDate} from '../../services/observation-context';
-import {layout} from '../../services/layout';
+import {isSimulator,layout} from '../../services/layout';
 import {readMapView,saveMapView} from '../../services/map-view';
 import {speciesSearch} from '../../services/species-search';
 import {spacedClusters} from '../../services/map-clusters';
@@ -106,7 +106,14 @@ Component({
     suspend(){this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){
       if(!this.data._visible||this.data._watchTimer)return;
-      this.data._watchTimer=setTimeout(()=>{this.data._watchTimer=0;if(!this.data._visible)return;void this.updateViewport(false).catch(error=>faultSummary('map-watch',error)).finally(()=>this.watchViewport());},2500);
+      // Keep the phone watchdog for missed native region events. In DevTools,
+      // check once after entry or interaction instead of forever on a still map.
+      const repeat=!isSimulator();
+      this.data._watchTimer=setTimeout(()=>{
+        this.data._watchTimer=0;
+        if(!this.data._visible)return;
+        void this.updateViewport(false).catch(error=>faultSummary('map-watch',error)).finally(()=>{if(repeat)this.watchViewport();});
+      },2500);
     },
     mapSavedPlaces(){try{return readSavedPlaces();}catch{return [];}},
     markerIcons(){let cache=icons.get(this);if(!cache){cache=new MapIconCache(()=>getCanvas(this,'#map-marker-canvas',96,96),path=>{try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}});icons.set(this,cache);}return cache;},
@@ -344,7 +351,7 @@ Component({
       }else if(hints.has(this))this.queueLoad(0);
     },
     mapTouchStart(){this.data._touchActive=true;},
-    mapTouchEnd(){this.data._touchActive=false;if(this.data._moving)this.finishMotion();},
+    mapTouchEnd(){this.data._touchActive=false;if(this.data._moving)this.finishMotion();else if(isSimulator()){this.queueLoad(0);this.watchViewport();}},
     recoverMotion(){if(!this.data._visible)return;if(this.data._touchActive){this.data._gestureTimer=setTimeout(()=>this.recoverMotion(),1200);return;}this.finishMotion();},
     finishMotion(){
       if(!this.data._visible)return;

@@ -9,4 +9,9 @@ export function readMapView():MapView|null{
   try{const stored=wx.getStorageSync?.(key);return stored?.version===1&&valid(stored)?{latitude:stored.latitude,longitude:stored.longitude,scale:stored.scale}:null;}catch{return null;}
 }
 /** Only the last settled viewport is local; observations and location permissions are not cached here. */
-export function saveMapView(view:MapView){if(!valid(view))return;try{wx.setStorageSync?.(key,{version:1,...view});}catch{/* A full cache must not stop the map. */}}
+export function saveMapView(view:MapView){
+  if(!valid(view))return;
+  const previous=readMapView();
+  if(previous&&previous.latitude===view.latitude&&previous.longitude===view.longitude&&previous.scale===view.scale)return;
+  try{wx.setStorageSync?.(key,{version:1,latitude:view.latitude,longitude:view.longitude,scale:view.scale});}catch{/* A full cache must not stop the map. */}
+}

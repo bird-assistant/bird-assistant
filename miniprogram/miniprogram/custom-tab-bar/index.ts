@@ -3,7 +3,7 @@ import {refreshAttention,watchAttention} from '../services/notification-badges';
 const attentionWatchers=new WeakMap<object,{dispose:()=>void;timer:ReturnType<typeof setTimeout>|null}>();
 import {nativeEffect} from '../services/native-deadline';
 import { markTabTap, playTabArrival, TABS } from '../services/tabs';
-import {windowSafeInsets} from '../services/layout';
+import {isSimulator,windowSafeInsets} from '../services/layout';
 
 Component({
   data:{...themeData(), safeBottom:0,safeLeft:0,safeRight:0,profileAttention:false,forumAttention:false,hidden: false, selected: 0, pulse: -1, tabs: TABS },
@@ -24,7 +24,15 @@ Component({
   methods: {
     resizeInsets(){const safe=windowSafeInsets(wx.getWindowInfo());this.setData({safeBottom:safe.bottom,safeLeft:safe.left,safeRight:safe.right});},
     refreshNotifications(){void refreshAttention();},
-    resumeAttention(){this.pauseAttention();this.refreshNotifications();const watch=attentionWatchers.get(this);if(watch)watch.timer=setTimeout(()=>this.resumeAttention(),60000);},
+    resumeAttention(){
+      this.pauseAttention();
+      this.refreshNotifications();
+      // A simulator can stay foregrounded overnight. Refresh on entry and show
+      // there, and keep foreground badge updates on physical devices.
+      if(isSimulator())return;
+      const watch=attentionWatchers.get(this);
+      if(watch)watch.timer=setTimeout(()=>this.resumeAttention(),60000);
+    },
     pauseAttention(){const watch=attentionWatchers.get(this);if(watch?.timer){clearTimeout(watch.timer);watch.timer=null;}},
     pulseTab(index: number) {
       if (this.data.pulse === index) {

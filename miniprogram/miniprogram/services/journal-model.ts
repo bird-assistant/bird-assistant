@@ -382,7 +382,7 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   const head=d.elements.find(e=>e.id===d.headingId),k=d.elements[0];
   if(!head||!k||!n||!fresh&&!managedPage(d))return false;
   const wild=d.style==='nature',story=d.style==='magazine',index=wild?0:story?1:2;
-  const color=inks.includes(plan.ink||'')?plan.ink!:inks[index],font=plan.font||['brush','serif','sans'][index];
+  const color=inks.includes(plan.ink||'')?plan.ink!:inks[index],font=plan.font||['hand','serif','sans'][index];
   const dense=n>=3&&d.height<800;
   const pad=dense?29:d.height<800?38:52,gap=dense?14:wild?22:story?16:28,W=d.width-2*pad,H=d.height-2*pad;
   if(fresh){
@@ -391,7 +391,7 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   }
   const art=d.elements.find(e=>e.id===k.id+'-art');
   if(art)d.elements.splice(d.elements.indexOf(art),1);
-  const align=n===2||n===3&&d.height>=900?'right':story&&(n<4||dense)?'left':'center';
+  const align=story?'left':!wild?'center':n===2||n===3&&d.height>=900?'right':'center';
   const icon=wild?(n===3||n>4?'egret':d.ratio==='4:3'?'swallow':'feather'):story?(d.height>950?'postmark':'stamp'):'',size=dense?58:76;
   const reserve=icon?size+36:0,inset=align==='left'?0:reserve;
   const mark=icon?element(icon,{id:k.id+'-art',x:align==='right'?pad+14:d.width-pad-size-14,y:pad+7,w:size,rotation:wild?12:-6,ornamentRatioLocked:true}):null;
@@ -406,14 +406,14 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   Object.assign(k,{x:pad+inset,y:pad,w:W-reserve*(align==='center'?2:1),text:fresh||labels.some(v=>k.text===v+folio.slice(labels[index].length))?folio:k.text});
   applyTextStyle(k,{font:story?'serif':'sans',fontSize:dense?18:22,color:story?'#98401f':color,textAlign:align},'both');
   Object.assign(head,{x:k.x,y:pad+fullTextHeight(k,d)+6,w:k.w,maxLines:0});
-  const sizeTitle=Math.max(36,Math.min((wild?92:story?78:64)-(dense?22:0),Math.floor(k.w/Math.min(12,head.title.length||1))));
+  const sizeTitle=Math.max(36,Math.min((wild?83:story?74:61)-(dense?23:d.height<800?16:0),Math.floor(k.w/Math.min(12,head.title.length||1))));
   applyTextStyle(head,{font,color,fontSize:sizeTitle,textAlign:align},'title');
   const body=font==='brush'?'hand':font;
   applyTextStyle(head,{font:body,color,fontSize:dense?21:26,textAlign:head.text.length>65||align==='right'&&head.text.length>22?'left':align},'body');
   for(const e of d.elements.filter(e=>e.photoId)){
     if(fresh&&e.text.includes('\n')){const i=e.text.indexOf('\n');e.title=e.text.slice(0,i);e.text=e.text.slice(i+1);}
     const small=dense||n>4;
-    applyTextStyle(e,{font:body,fontSize:small?17:n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
+    applyTextStyle(e,{font:/^\d{2}$/.test(e.text)?'sans':body,fontSize:small?18:n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
     applyTextStyle(e,{font:story?'serif':body,fontSize:small?21:30,color,textAlign:'left'},'title');
     e.maxLines=0;
   }
@@ -432,18 +432,30 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       const cell={x:b.x+b.w*(1-scale)*at,y:b.y+b.h*(1-scale)*at,w:b.w*scale,h:b.h*scale};
       if(plate(d,p,cell,print.rotation,at,border+2,at))return true;
     }
-    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .68 : .32):.5,border+2,wild&&n>1?(i%2 ? .78 : .22):.5);
+    const compact=n===4&&d.height<=900&&b.w<d.width*.75;
+    const anchor=compact?(b.x+b.w/2<d.width*.48 ? .84 : b.x+b.w/2>d.width*.52 ? .16 : .5):wild&&n>1?(i%2 ? .78 : .22):.5;
+    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .68 : .32):.5,border+2,anchor);
   };
   const auto=!plan.layout&&!requested.length&&!plan.lead&&d.variant===1;
   const box:Box={x:pad,y:pad,w:W,h:H};
   const opening=()=>head.y+fullTextHeight(head,d)+gap;
   // Try the facing text column only if it leaves room for a second print.
   const mixed=auto&&n>=2&&order[0].iw>=order[0].ih&&order[1].iw<order[1].ih;
-  const pair=mixed&&n===2&&H>650;
-  const side=plan.layout==='side'||(auto&&n===4&&dense&&story)||n===1&&!plan.layout&&d.variant!==3&&
-    (d.variant===2||primary.iw<primary.ih||d.height<800);
-  const trio=mixed&&n===3&&H>=750;
+  const pair=mixed&&n===2&&H>650&&wild;
+  const side=plan.layout==='side'||n===1&&!plan.layout&&d.variant!==3&&
+    (d.variant===2||primary.iw<primary.ih&&d.height<1000||head.text.length>90&&d.height<800);
+  const trio=mixed&&n===3&&H>=750&&story;
   if(pair||trio||side&&(n<=2||n<=4&&(H>=750||auto))){
+    // Two offset bands use the full width for the landscape print.
+    if(pair&&H>950&&opening()<d.height*.29){
+      const top=opening(),height=d.height-pad-top;
+      const first={x:pad,y:top,w:W*.84,h:height*.52};
+      const second={x:pad+W*.3,y:top+first.h+gap,w:W*.7,h:height-first.h-gap};
+      if(draw(order[0],first,0)&&draw(order[1],second,1)){
+        if(mark){mark.x=pad+24;mark.y=d.height-pad-mark.h-16;}
+        fit(d);return true;
+      }
+    }
     const rail=Math.round(W*(trio ? .47 : pair&&wild ? .46 : pair ? .51 : head.text.length>120 ? .5 : .4));
     const left=trio||pair&&wild&&H>750;
     const original={x:k.x,y:head.y,w:k.w};
@@ -464,9 +476,9 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       if(left){
         adjacent.h=trio?H*.4:H*.65;
         if(!trio&&H>950){
-          adjacent.w=W*.57;adjacent.y=top;adjacent.h=(end-top)*.56;
+          adjacent.w=W*.56;adjacent.y=top;adjacent.h=(end-top)*.65;
           lower.w=W-adjacent.w-gap;lower.x=d.width-pad-lower.w;
-          lower.y=top+(end-top)*.27;lower.h=end-lower.y;
+          lower.y=top+(end-top)*.22;lower.h=end-lower.y;
         }
       }
       const base=pad+adjacent.h+gap;
@@ -478,7 +490,9 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
         fit(d);return true;
       }
     }else if(side&&opening()+reserve<d.height-pad){
-      if(mark){mark.x=pad+14;mark.y=d.height-pad-mark.h-8;}
+      const offset=Math.max(0,(d.height-pad-opening()-reserve)*.48);
+      k.y+=offset;head.y+=offset;
+      if(mark){mark.x=pad+(rail-mark.w)/2;mark.y=opening();}
       box.x+=rail+gap;box.w-=rail+gap;
     }
     if(box.x===pad){
@@ -506,13 +520,18 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       const areas=order.map(p=>p.w*p.h);
       const score=areas.reduce((v,a,i)=>v+Math.sqrt(a)*weight(order[i])*(i||d.variant===3?1:1.12),0)
         +Math.sqrt(Math.min(...areas))*n*(n>=4?1.2:.45);
-      if(score>best){cells=slots;best=score;}
+      const spread=story&&n>=3&&slots[0].w>slots[1].w*1.25?1.12:
+        !story&&!wild&&n===4&&Math.abs(slots[0].h-slots[1].h)<1?1.04:1;
+      if(score*spread>best){cells=slots;best=score*spread;}
     };
-    const row=auto&&dense&&n===4&&!story;
-    if(row){
-      const widths=order.map(p=>clamp(p.iw/p.ih,.9,1.6)),total=widths.reduce((a,b)=>a+b);
-      let start=x;
-      tryCells(widths.map(v=>{const r={x:start,y,w:(w-3*gap)*v/total,h};start+=r.w+gap;return r;}));
+    // A narrow pair of portraits can link two larger landscapes on wide paper.
+    // Derive the central column from both source ratios, not a third of the canvas.
+    if(auto&&wild&&n===4&&dense&&mixed&&order[2].iw<order[2].ih&&order[3].iw>=order[3].ih){
+      const band=(h-gap)/2;
+      const spine=Math.min(w*.3,Math.max(w*.16,(band-44)*Math.max(...order.slice(1,3).map(p=>p.iw/p.ih))+12));
+      const wing=(w-spine-2*gap)/2;
+      tryCells([{x,y,w:wing,h},{x:x+wing+gap,y,w:spine,h:band},
+        {x:x+wing+gap,y:y+band+gap,w:spine,h:band},{x:x+w-wing,y,w:wing,h}]);
     }
     // Fit rows and columns by aspect.
     for(const vertical of [false,true]){
@@ -520,8 +539,9 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       const aspect=(p:JournalElement)=>Math.max(.44,Math.min(2.25,vertical?p.ih/p.iw:p.iw/p.ih));
       const layouts=n===2?[[2],[1,1]]:[[Math.ceil(n/2),Math.floor(n/2)],[1,n-1],...(n>=4?[[1,Math.ceil((n-1)/2),Math.floor((n-1)/2)]]:[]),...(n===3?[[3]]:[])];
       for(const counts of layouts){
-        if(row&&best>=0)continue;
-        if(n===2&&(vertical||plan.layout==='columns'&&counts.length>1||plan.layout==='stack'&&counts.length===1))continue;
+        // Side-by-side landscapes on a tall canvas waste most of the lower page.
+        if(n===2&&h>w*.89&&order.every(p=>p.iw>=p.ih)&&counts.length===1&&plan.layout==='columns')continue;
+        if(n===2&&(vertical||plan.layout==='columns'&&counts.length>1&&!(h>w*.89&&order.every(p=>p.iw>=p.ih))||plan.layout==='stack'&&counts.length===1))continue;
         if(n>2&&(plan.layout==='columns'&&(!vertical||counts.length!==2)||plan.layout==='stack'&&(vertical||counts.length!==2)))continue;
         let offset=0;
         const bands=counts.map(count=>{

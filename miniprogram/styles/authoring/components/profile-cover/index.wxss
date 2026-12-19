@@ -70,3 +70,5 @@
 
 /* 0.4.89: measured whole-app visual review. */
 .edit-control{min-height:44px;padding:10px 14px}
+
+.identity-name .level-chip{margin-left:10px;white-space:nowrap}

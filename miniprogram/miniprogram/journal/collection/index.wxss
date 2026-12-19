@@ -13,3 +13,7 @@ button{min-height:44px!important;min-width:44px!important}
 
 /* Keep the full removal target in normal flow, below the reading target. */
 .collection-item{padding-bottom:8px}.collection-remove{position:static;width:auto;min-height:44px;margin:0 0 0 auto;padding:7px;border-radius:11px}
+
+.collection-item .collection-remove{width:82px!important;max-width:40%;margin:0 10px 0 auto!important;align-self:flex-end}
+.collection-item .read-entry{flex:none;color:var(--ui-accent,#285b49);font-weight:600;font-size:14px}
+.collection-item .collection-row{min-height:76px;width:100%}

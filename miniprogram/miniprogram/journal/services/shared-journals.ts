@@ -27,3 +27,10 @@ export async function removeSharedJournal(ref:Pick<SharedJournalRef,'source'|'id
  const state=read(scope.id),entry=sharedJournalKey(ref);if(state.hidden.length>=1000&&!state.hidden.includes(entry))throw Error('移出记录较多，请暂时保留当前列表。');
  write(scope.id,{version:2,refs:state.refs.filter(r=>sharedJournalKey(r)!==entry),hidden:[...new Set([...state.hidden,entry])]});
 }
+
+// A route carries one URI component. Some older collections stored that component verbatim.
+export function sharedTitle(value?:string,legacy=false){
+  const raw=String(value||'鸟友手帐');
+  if(legacy&&!/%[c-f][0-9a-f]%[89ab][0-9a-f]/i.test(raw))return raw;
+  try{return decodeURIComponent(raw).slice(0,100);}catch{return raw.slice(0,100);}
+}

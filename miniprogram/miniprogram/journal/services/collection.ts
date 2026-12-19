@@ -1,10 +1,10 @@
 import type {SharedJournalRef} from './shared-journals';
-import {sharedJournalKey} from './shared-journals';
+import {sharedTitle,sharedJournalKey} from './shared-journals';
 export type CollectionRow=SharedJournalRef&{key:string;cover:string;author:string;verified:boolean;};
 /** Local references remain visible offline; remote rows are accepted only from approved public posts. */
 export function projectCollection(refs:SharedJournalRef[],posts:any[],hidden:string[],query='',filter='all'){
  const rows=new Map<string,CollectionRow>(),muted=new Set(hidden);
- for(const ref of refs){const key=sharedJournalKey(ref);if(!muted.has(key))rows.set(key,{...ref,key,cover:'',author:ref.source==='message'?'鸟友私信':'公开分享 · 打开时重新核验',verified:false});}
+ for(const ref of refs){const key=sharedJournalKey(ref);if(!muted.has(key))rows.set(key,{...ref,title:ref.source==='message'?sharedTitle(ref.title,true):ref.title,key,cover:'',author:ref.source==='message'?'鸟友私信':'公开分享 · 打开时重新核验',verified:false});}
  for(const post of posts.slice(0,2000)){
   if(!post||post.visibility!=='public'||post.status&&post.status!=='approved'||typeof post.id!=='string')continue;
   for(let index=0;index<Math.min(9,post.gallery?.length||0);index++){

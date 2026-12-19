@@ -10,7 +10,7 @@ function row(font){return {text:sample,font,size:28,y:12,bold:true,italic:true,u
 for(const font of ['serif','hand','brush','running','cursive']){
  test(font+' uses one uniform fallback until every shard in this WebView is ready',t=>{
   t.mock.method(fonts,'journalFontReady',()=>false);
-  const v=appearance.journalLineView(row(font),.5);assert.equal(v.runs.length,1);assert.equal(v.runs[0].text,sample);assert.doesNotMatch(v.runs[0].style,/Yuji/);assert.match(v.style,/font-size:14px/);assert.match(v.style,/font-weight:700/);assert.match(v.style,/text-align:center/);
+  const v=appearance.journalLineView(row(font),.5);assert.equal(v.runs.length,1);assert.equal(v.runs[0].text,sample);assert.doesNotMatch(v.runs[0].style,/Yuji/);assert.match(v.style,/font-size:16px/);assert.match(v.style,/scale\(0\.875\)/);assert.match(v.style,/font-weight:700/);assert.match(v.style,/text-align:center/);
  });
  test(font+' WebView runs match the exact Canvas shard sequence after loading',t=>{
   t.mock.method(fonts,'journalFontReady',()=>true);

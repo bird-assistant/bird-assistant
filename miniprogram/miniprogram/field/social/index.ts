@@ -14,8 +14,10 @@ import {messagingLayout,inboxGroupLayout,composerTextHeight,conversationTime,con
 import {api, community, hub, imageUrl, key, sessionState, sessionRevision, setSession, chatPhoto,chatThumbnail, uploadPhoto, Point} from '../../services/community';
 import {chatReactions,ChatReaction,ChatQuote,QuoteDraft,reactionRows,forwardLabel,forwardIcon,messagePopover} from '../services/chat-ui';
 import type {ObservationPhoto} from '../../services/observation-photo';
+import {journalPages,journalPageDocument} from '../../services/journal-book';
 import {readJournals} from '../../services/journal-model';
 import {renderJournal} from '../../services/journal-render';
+import {discardJournalOutput} from '../../services/journal-output-storage';
 import {getCanvas,exportCanvas,deadline} from '../../services/canvas';
 import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../services/sheet-gesture';
 import {installAdaptiveSheets,stopAdaptiveSheets,fitAdaptiveSheets} from '../../services/adaptive-sheets';
@@ -52,7 +54,7 @@ function merged(history:ChatLine[], incoming:ChatLine[]) {
 Page({
   _messageMenuGeneration:0,_tapId:'',_tapAt:0,_tapTimer:0 as ReturnType<typeof setTimeout>,_reactionTimer:0 as ReturnType<typeof setTimeout>,_reactionSequence:0,_reactionLocal:{} as Record<string,{revision:number;reactions:ChatReaction[]}>,_thumbGeneration:0,_thumbs:null as Map<string,ObservationPhoto>|null,_thumbFailures:null as Set<string>|null,
   sheetDragStart(event:Tap){beginSheetDrag(this,event);},sheetDragMove(event:Tap){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;title:string;summary?:string;thumb?:string}[],moreChoices:false,
+  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;bookId?:string;pageId?:string;title:string;summary?:string;thumb?:string}[],moreChoices:false,
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
@@ -506,7 +508,11 @@ Page({
     const kind=this.data.pickKind,previous=this.data.choices;
     await this.run(async current=>{
       if(kind==='journal'){
-        this.setData({choices:readJournals().map(doc=>({id:doc.id,title:doc.title||'未命名手帐',thumb:doc.elements.find(e=>e.type==='photo')?.src||''}))});return;
+        this.setData({choices:readJournals().reduce<typeof this.data.choices>((list,doc,bi)=>{
+          const pages=journalPages(doc);
+          return list.concat(pages.map((page,i)=>({id:pages.length===1?doc.id:'page-'+bi+'-'+i,bookId:doc.id,pageId:page.id,
+            title:(doc.title||'未命名手帐')+(pages.length>1?' · 第'+(i+1)+'页':''),thumb:page.elements.find(e=>e.type==='photo')?.src||''})));
+        },[])});return;
       }
       const path=kind==='post'?community+'/posts':'/api/v2/observations';
       const result=await api(path,'GET',{offset:previous.length,limit:30});
@@ -520,7 +526,8 @@ Page({
     if(!choice||!kind)return;
     if(kind!=='journal'){this.stageCard({kind,id:choice.id},choice.title);return;}
     await this.run(async current=>{
-      const document=readJournals().find(row=>row.id===choice.id);
+      const book=readJournals().find(row=>row.id===(choice.bookId||choice.id));
+      const document=book&&choice.pageId?journalPageDocument(book,choice.pageId):book;
       if(!document)throw new Error('这份手账已移除，请重新选择。');
       const canvas=await getCanvas(this,'#chat-journal',document.width,document.height);
       await renderJournal(canvas,document,{owner:this});
@@ -529,7 +536,7 @@ Page({
         if(!current())return;
         const photo=await uploadPhoto(file);
         if(current())this.stageCard({kind,media:photo.id,title:choice.title.slice(0,100)},choice.title);
-      }finally{try{wx.getFileSystemManager().unlink({filePath:file});}catch{}}
+      }finally{discardJournalOutput(file);}
     });
   },
   closeCard(){this._photoRequest++;this._sharedPhoto?.release?.();this._sharedPhoto=null;if(this.data.openedCard||this.data.openedId||this.data.cardImage||this.data.imageError)this.setData({openedId:'',openedCard:null,cardImage:'',imageError:''});},

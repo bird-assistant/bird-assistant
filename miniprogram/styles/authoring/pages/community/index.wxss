@@ -100,3 +100,7 @@
 .writing-photo-label .check-symbol{width:15px;height:15px;flex:none;margin:0}
 .ui-dark .writing-photo-selected{border-color:var(--ui-accent);background:var(--ui-surface)}
 .writing-photo-selected .writing-photo-label{border-radius:5px;font-weight:600}
+
+.forum-scroll .pull-refresh{box-sizing:border-box;width:100vw;min-width:100%;background:#fafbf5}
+.forum-scroll.ui-dark .pull-refresh,.forum-scroll.ui-dark{background:#101e19!important;color:#dce7df}
+.forum-scroll .pull-flight{overflow:hidden}

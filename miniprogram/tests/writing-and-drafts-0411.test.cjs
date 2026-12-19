@@ -205,6 +205,24 @@ test('journal picker previews the same first page as export even when the editor
   t.mock.method(require('../.test-build/services/journal-bitmap.js'),'journalBitmap',async(_page,_selector,first)=>{
     assert.equal(first.elements.find(e=>e.type==='photo').src,'/tmp/a.jpg');return '/tmp/a.jpg';
   });
-  p.toggleJournal(tap(doc.id));await p.addJournals();
+  assert.equal(p.data.journalChoices[1].cover,'/tmp/b.png');
+  p.toggleJournal(tap(p.data.journalChoices[0].id));await p.addJournals();
   assert.equal(p.data.attachments[0].kind,'journal');assert.equal(p.data.writingPhotoCount,0);
+});
+
+test('second page goes to the writer by explicit choice without leaking the first or the saved title',async t=>{
+  environment();const {p}=page('community');await p.compose();
+  const doc=require('../.test-build/services/journal-book.js').addJournalPage(journal.makeJournal([{src:'/tmp/a.jpg',width:1200,height:900,id:'first'}],'private-title'),true);
+  doc.elements.find(e=>e.type==='photo').src='/tmp/b.png';
+  t.mock.method(journal,'readJournals',()=>[doc]);p.chooseJournals();
+  t.mock.method(require('../.test-build/services/journal-bitmap.js'),'journalBitmap',async(_page,_selector,chosen)=>{
+    assert.equal(chosen.elements.find(e=>e.type==='photo').src,'/tmp/b.png');return '/tmp/b.png';
+  });
+  p.toggleJournal(tap(p.data.journalChoices[1].id));await p.addJournals();
+  assert.equal(p.data.attachments[0].journalPage,2);
+  p.chooseJournals();assert.deepEqual(p.data.journalChoices.map(x=>x.number),[1]);p.closeJournals();
+  let sent;ai.installJournalAiTransport({generate:b=>{sent=b;return {result:Promise.resolve(suggestion(b.requestId)),cancel(){}};}});
+  p.openWriting();await p.prepareWithCover();
+  assert.equal(sent.images.length,1);assert.match(sent.images[0].label,/手帐第2页/);
+  assert.doesNotMatch(JSON.stringify(sent),/private-title|a\.jpg/);assert.match(p.data.writingSummary,/1 张手帐页/);
 });

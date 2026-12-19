@@ -62,9 +62,19 @@ async function run() {
       assert.ok(Buffer.byteLength(payload) < 900000);
     }
     page.onHide();
-    assert.equal(live.size, 0);
-    assert.equal(Object.keys(page._sessionCovers).length, 0);
+    const visible=page.data.deckSlots.map(r=>r.id);
+    const cached=Object.keys(page._sessionCovers);
+    assert.ok(cached.length>0&&cached.length<=5&&cached.every(id=>visible.includes(id)));
+    assert.ok(live.size<=cached.length);
+    const count=created;
+    page._active=true;
+    page.projectDeck(0,true);
+    await page.prepareDeckThumbnail();
+    assert.equal(created,count,'return should reuse the existing cover');
   }
+  page.onUnload();
+  assert.equal(live.size,0);
+  assert.equal(Object.keys(page._sessionCovers).length,0);
   for (const [key, original] of originals) assert.deepEqual(store.get(key), original);
   assert.deepEqual(unexpectedRemovals, []);
   assert.equal(copies, 0);

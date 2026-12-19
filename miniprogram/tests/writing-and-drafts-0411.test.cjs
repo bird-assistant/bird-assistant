@@ -191,7 +191,7 @@ test('selecting the first four of five is reversible and a rendered journal neve
   const cover=postImage('/tmp/b.png','journal','private-library-name','hidden-doc-id');
   p.setImages([cover,...Array.from({length:4},()=>postImage('/tmp/a.jpg'))]);p.openWriting();p.writingImagesAll();p.writingImagesAll();
   assert.equal(p.data.writingPhotoCount,0);await p.prepareWithCover();assert.equal(sent.images.length,1);
-  assert.match(sent.images[0].label,/手帐首页/);assert.doesNotMatch(JSON.stringify(sent),/private-library-name|hidden-doc-id/);
+  assert.equal(sent.images[0].label,'手帐中的观察照片和文字');assert.doesNotMatch(JSON.stringify(sent),/private-library-name|hidden-doc-id/);
   assert.match(JSON.parse(sent.prompt).rules.join(''),/装饰/);assert.match(p.data.writingSummary,/手帐首页/);
   assert.throws(()=>postWritingBrief({title:'',body:'',instructions:'',purpose:0,image:'',includeImage:true,pictures:sent.images}),/润色/);
 });
@@ -223,6 +223,6 @@ test('second page goes to the writer by explicit choice without leaking the firs
   p.chooseJournals();assert.deepEqual(p.data.journalChoices.map(x=>x.number),[1]);p.closeJournals();
   let sent;ai.installJournalAiTransport({generate:b=>{sent=b;return {result:Promise.resolve(suggestion(b.requestId)),cancel(){}};}});
   p.openWriting();await p.prepareWithCover();
-  assert.equal(sent.images.length,1);assert.match(sent.images[0].label,/手帐第2页/);
+  assert.equal(sent.images.length,1);assert.equal(sent.images[0].label,'手帐中的观察照片和文字');
   assert.doesNotMatch(JSON.stringify(sent),/private-title|a\.jpg/);assert.match(p.data.writingSummary,/1 张手帐页/);
 });

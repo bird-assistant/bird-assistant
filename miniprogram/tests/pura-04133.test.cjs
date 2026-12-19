@@ -56,7 +56,7 @@ test('shared title handles legacy percent escapes and malformed titles',()=>{
 });
 test('share preview reuses visited pages and releases their files when closed',async()=>{
  const {files}=environment(),p=host('pages/journal'),o=build('services/journal-output-storage');let calls=0;
- p._active=true;p._shareSnapshot={};p.data.shareOpen=true;
+ p._active=true;p._shareSnapshot=book.addJournalPage(model.makeJournal([],'水边'),true);p.data.shareOpen=true;
  p.loadJournalShare=async()=>({preview:async()=>{const path='/user/canvas-page-'+(++calls)+'.png';files.set(path,Buffer.alloc(100));return o.retainJournalOutput(path);}});
  for(const page of [0,1,0,1,0]){p.data.sharePageIndex=page;await p.renderSharePreview();}
  assert.equal(calls,2);assert.ok(files.has(p.data.shareBitmap));p.clearShareBitmap();assert.equal(files.has(p.data.shareBitmap),false);

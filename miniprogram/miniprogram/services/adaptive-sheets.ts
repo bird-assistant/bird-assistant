@@ -31,15 +31,19 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
       if(typeof query.selectAll!=='function'){measuring=false;return;}
       query.selectAll('.sheet-measure').fields({size:true,dataset:true});
       query.selectAll('.sheet-header-fixed').fields({size:true,dataset:true});
+      if(page.data.journalPicker)query.selectAll('.sheet-footer-fixed').fields({size:true,dataset:true});
       query.exec((rows:Measured[][])=>{
         measuring=false;if(!schedules.has(page)||!visible())return;const bodies=rows?.[0]||[],headers=rows?.[1]||[];
         const window=wx.getWindowInfo();const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;
         for(const body of bodies){const id=body.dataset?.sheetId;if(!id)continue;
-          const header=headers.find(item=>item.dataset?.sheetId===id)?.height||72;
+          // Fixed chrome may include an action row after the scroll-view.
+          const header=(headers.find(item=>item.dataset?.sheetId===id)?.height||72)
+            +(rows?.[2]?.find(item=>item.dataset?.sheetId===id)?.height||0);
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
           const visibleHeight=viewport.keyboardChanged(keyboard,window);
           const height=id==='socialSettings'&&page.data.group?groupSheetHeight(header,visibleHeight,window.statusBarHeight||0):
+            id==='community2'?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.78,12):
             id==='journal0'&&page.data.aiCreation&&!keyboard?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.86,16):
             id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journal2'&&page.data.cropOpen?.82:visibleHeight<420?.62:.52,12);
           if(heights[id]!==height){heights[id]=height;changed=true;}

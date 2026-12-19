@@ -1,3 +1,4 @@
+import {previewWithoutLetters} from '../../services/journal-cover';
 import {journalBitmap} from '../../services/journal-bitmap';
 import {journalPages,journalPageDocument} from '../../services/journal-book';
 import {journalFingerprint,JournalDocument,readJournals} from '../../services/journal-model';
@@ -37,7 +38,8 @@ export async function shareImage(host:ShareHost,id:string,destination:number){
     finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(host._active){host.setData({exporting:false});syncNavigation(host);}else host.data.exporting=false;}
   
 }
-export async function preview(host:WechatMiniprogram.Page.TrivialInstance,document:JournalDocument,index:number,width:number,height:number){
+export async function preview(host:WechatMiniprogram.Page.TrivialInstance,document:JournalDocument,index:number,width:number,height:number,readerLetters=false){
  const page=journalPages(document)[index];if(!page)throw Error('所选页面已不存在，请重新打开分享。');
- return journalBitmap(host,'#journal-share-preview-export',journalPageDocument(document,page.id),{width:Math.max(1,Math.round(width*3)),height:Math.max(1,Math.round(height*3))});
+ const scene=journalPageDocument(document,page.id);
+ return journalBitmap(host,'#journal-share-preview-export',readerLetters?previewWithoutLetters(scene):scene,{width:Math.max(1,Math.round(width*3)),height:Math.max(1,Math.round(height*3))});
 }

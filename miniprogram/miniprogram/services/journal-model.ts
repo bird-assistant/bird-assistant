@@ -520,19 +520,13 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
       const areas=order.map(p=>p.w*p.h);
       const score=areas.reduce((v,a,i)=>v+Math.sqrt(a)*weight(order[i])*(i||d.variant===3?1:1.12),0)
         +Math.sqrt(Math.min(...areas))*n*(n>=4?1.2:.45);
-      const spread=story&&n>=3&&slots[0].w>slots[1].w*1.25?1.12:
+      // In a mixed four-photo spread, pair a portrait with each landscape.
+      // Two balanced bands keep the portrait subjects large enough to read.
+      const diagonal=auto&&wild&&n===4&&dense&&mixed&&slots[0].y===slots[1].y&&slots[2].y===slots[3].y&&slots[2].y>slots[0].y&&order[2].iw<order[2].ih&&order[3].iw>=order[3].ih;
+      const spread=diagonal?1.13:story&&n>=3&&slots[0].w>slots[1].w*1.25?1.12:
         !story&&!wild&&n===4&&Math.abs(slots[0].h-slots[1].h)<1?1.04:1;
       if(score*spread>best){cells=slots;best=score*spread;}
     };
-    // A narrow pair of portraits can link two larger landscapes on wide paper.
-    // Derive the central column from both source ratios, not a third of the canvas.
-    if(auto&&wild&&n===4&&dense&&mixed&&order[2].iw<order[2].ih&&order[3].iw>=order[3].ih){
-      const band=(h-gap)/2;
-      const spine=Math.min(w*.3,Math.max(w*.16,(band-44)*Math.max(...order.slice(1,3).map(p=>p.iw/p.ih))+12));
-      const wing=(w-spine-2*gap)/2;
-      tryCells([{x,y,w:wing,h},{x:x+wing+gap,y,w:spine,h:band},
-        {x:x+wing+gap,y:y+band+gap,w:spine,h:band},{x:x+w-wing,y,w:wing,h}]);
-    }
     // Fit rows and columns by aspect.
     for(const vertical of [false,true]){
       const along=vertical?h:w,across=vertical?w:h;

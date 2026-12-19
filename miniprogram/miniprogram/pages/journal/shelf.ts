@@ -11,7 +11,7 @@ import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {JournalBackground,backgroundProjection} from '../../services/journal-background';
 
 import {verifyCapture} from '../../services/canvas-png';
-import {journalCoverDocument} from '../../services/journal-cover';
+import {journalCoverDocument,previewLetters,previewWithoutLetters,PreviewLetters} from '../../services/journal-cover';
 
 
 
@@ -54,7 +54,7 @@ sheetDragStart(event:WechatMiniprogram.TouchEvent){beginSheetDrag(this,event);},
 sheetDragMove(event:WechatMiniprogram.TouchEvent){moveSheetDrag(this,event);},
 sheetDragEnd(){endSheetDrag(this);},
 sheetDragCancel(){resetSheetDrag(this);},
-data:{...themeData(),sheetLeaving:'',undoJournalKey:'',inkTool:'pen',inkColor:'#285b49',inkWidth:4,inkSoftness:65,inkColors:['#285b49','#252f2a','#a45c45','#365c79','#e1b845','#8c648f','#187f83','#cc6744','#778847','#eee2bc','#ffffff','#161717'],bookPageOverflow:false,backgroundOpen:false,backgroundPicking:false,backgroundError:'',backgroundDraft:null as JournalBackground|null,backgroundPreview:null as (NonNullable<ReturnType<typeof backgroundProjection>>&{width:number;height:number})|null,backgroundLayer:null as ReturnType<typeof backgroundProjection>,textPart:'body' as TextPart,textFormat:textStyleView(undefined,'body'),fontLoading:'',fontError:'',editorScrollTarget:'',editorKeyboardOpen:false,colorOpen:false,paletteColor:'#285b49',paletteTitle:'选择颜色',selectionPaused:false,metadataBusy:false,metadataOpen:false,metadataKeys:['iso','focal','exposure','aperture'],metadataTarget:'',metadataTargetLabel:'新增文字框',metadataRows:[] as Array<ReturnType<typeof journalMetadataRows>[number]&{chosen:boolean}>,borderColors:journalBorderColors,photoCorners:[0,1,2,3,4,5],photoBorders:[0,2,4,6,8,12],paperBirds:paperFlock(()=>.5),...journalWorkspace(390,650),writingConnection:'',writingProbeBusy:false,writingProbeStatus:'',fonts:journalSelectableFonts,textColors:journalTextColors,setupStageHeight:240,setupCompact:false,inspectorMotionTab:'',inspectorMotionStyle:'',inspectorTab:'page',editorFocus:false,setupPreview:null as ReturnType<typeof journalThumbnail>|null,deckPitch:182.5,deckPaperWidth:250,deckCurrent:null as ReturnType<typeof journalLibrary>[number]|null,deckLaneWidth:340,sheetDragStyle:'',homeHeight:600,homeCompact:false,homeTiny:false,libraryToolsOpen:false,sharePageIndex:0,sharePageIsCover:true,sharePreviewBusy:false,sharePreviewError:'',sharePageCount:1,shareStatus:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,calendarTarget:'library',calendarFrom:'',calendarTo:'',paperVisualId:'',paperPhase:'',paperCloudTop:140,paperCloudHeight:208,deckHeight:340,deckPreviewHeight:333.33,deckArrival:'',sharePreviewWidth:120,sharePreviewHeight:160,deckDots:[] as ReturnType<typeof journalDeckDots>,deckPerspective:1500,deckSlots:[] as Array<ReturnType<typeof journalLibrary>[number]&{slot:number;index:number;pose:string;shade:number}>,deckOffset:0,deckSettling:false,paperArmedId:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0,paperDragStyle:'',paperDragAction:'',shareFromGesture:false,shareOpen:false,shareId:'',shareTitle:'',shareRatio:'',shareBitmap:'',sharePreview:null as ReturnType<typeof journalThumbnail>|null,shareError:'',resumeRow:null as ShelfRow|null,deckThumbnails:{} as Record<string,string>,deckReady:{} as Record<string,string>,previewErrors:{} as Record<string,boolean>,sheetHeights:{} as Record<string,number>,deckPreviews:{} as Record<string,ReturnType<typeof journalThumbnail>>,libraryText:'',libraryFrom:'',libraryTo:'',libraryOrder:0,libraryOrders:['最近修改','创建时间'],libraryRatio:0,libraryRatios:['全部比例','3:4','1:1','4:3'],libraryRows:[] as ReturnType<typeof journalLibrary>,deckIndex:0,libraryTotal:0,aiDestination:'new',aiDestinations:[{id:'new',name:'新增文字框'},{id:'selected',name:'所选文本框'},{id:'overview',name:'页首概述'}],aiSelectedAvailable:false,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotoCount:0,aiTargetLabel:'',aiCaptionPreviews:[] as Array<{id:string;label:string;text:string;note?:string}>,aiHistoryOpen:false,aiHistory:[] as ReturnType<typeof readWritingHistory>,aiHistoryNotice:'',templateWidth:150,saveStatus:'',ratioLocks,ratioMode:'current',pixels:{w:0,h:0,fontSize:0},papers,paperColors,paperSource:'',templateOpen:false,templateOptions:[] as Array<{id:number;name:string;photos:Array<{src:string;style:string;imageStyle:string}>}>,composition:'',aiBusy:false,aiSuggestion:null as JournalAiSuggestion|null,backgroundSelected:false,layersOpen:false,selectedName:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropOpen:false,cropDraft:null as JournalElement|null,cropPreview:null as (ReturnType<typeof photoCrop>&{width:number;height:number})|null,editorChromeHeight:EDITOR_CHROME_HEIGHT,maxWidth:900,maxHeight:1200,assetImageHeight:114,from:'',to:'',unknown:true,picked:[] as JournalAsset[],period:0,periods:['自选素材','每日','每周','每月','每年'],includeNotes:false,aiPhotos:[] as Array<{id:string;src:string;label:string;selected:boolean}>,exporting:false,editorHeight:650,controlsHeight:200,overview:false,paperScale:1,paperLeft:0,shownHeight:400,view:'home',headerTitle:'羽迹',drafts:[] as ReturnType<typeof journalLibrary>,assets:[] as JournalAsset[],source:'observations',chosen:0,title:'沿着鸟鸣，慢慢走',ratio:'3:4',style:'nature',styles:[{id:'nature',name:'自然留白'},{id:'magazine',name:'纸上故事'},{id:'minimal',name:'极简图鉴'}],ratios:['3:4','1:1','4:3'],doc:null as JournalDocument|null,renderElements:[] as Array<Record<string,unknown>>,selected:null as JournalElement|null,labels:[] as Array<{id:string;label:string}>,selectedId:'',canUndo:false,canRedo:false,dirty:false,focusX:0,canvasWidth:320,stageWidth:320,stageHeight:390,docHeight:427,focusY:0,headerHeight:88,scale:1,error:'',busy:false,ai:false,inputMode:'text',prompt:'',purpose:0,purposes:['观察正文','鸟类介绍','分享文案','照片手帐','概述与总结','照片说明'],placement:1,placements:['照片区上方','照片区下方','自由放置','照片区左侧','照片区右侧'],speechApplied:'',bundleSummary:'',exportPath:''},
+data:{...themeData(),deckLetters:{} as Record<string,PreviewLetters>,shareLetters:[] as PreviewLetters,sheetLeaving:'',undoJournalKey:'',inkTool:'pen',inkColor:'#285b49',inkWidth:4,inkSoftness:65,inkColors:['#285b49','#252f2a','#a45c45','#365c79','#e1b845','#8c648f','#187f83','#cc6744','#778847','#eee2bc','#ffffff','#161717'],bookPageOverflow:false,backgroundOpen:false,backgroundPicking:false,backgroundError:'',backgroundDraft:null as JournalBackground|null,backgroundPreview:null as (NonNullable<ReturnType<typeof backgroundProjection>>&{width:number;height:number})|null,backgroundLayer:null as ReturnType<typeof backgroundProjection>,textPart:'body' as TextPart,textFormat:textStyleView(undefined,'body'),fontLoading:'',fontError:'',editorScrollTarget:'',editorKeyboardOpen:false,colorOpen:false,paletteColor:'#285b49',paletteTitle:'选择颜色',selectionPaused:false,metadataBusy:false,metadataOpen:false,metadataKeys:['iso','focal','exposure','aperture'],metadataTarget:'',metadataTargetLabel:'新增文字框',metadataRows:[] as Array<ReturnType<typeof journalMetadataRows>[number]&{chosen:boolean}>,borderColors:journalBorderColors,photoCorners:[0,1,2,3,4,5],photoBorders:[0,2,4,6,8,12],paperBirds:paperFlock(()=>.5),...journalWorkspace(390,650),writingConnection:'',writingProbeBusy:false,writingProbeStatus:'',fonts:journalSelectableFonts,textColors:journalTextColors,setupStageHeight:240,setupCompact:false,inspectorMotionTab:'',inspectorMotionStyle:'',inspectorTab:'page',editorFocus:false,setupPreview:null as ReturnType<typeof journalThumbnail>|null,deckPitch:182.5,deckPaperWidth:250,deckCurrent:null as ReturnType<typeof journalLibrary>[number]|null,deckLaneWidth:340,sheetDragStyle:'',homeHeight:600,homeCompact:false,homeTiny:false,libraryToolsOpen:false,sharePageIndex:0,sharePageIsCover:true,sharePreviewBusy:false,sharePreviewError:'',sharePageCount:1,shareStatus:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,calendarTarget:'library',calendarFrom:'',calendarTo:'',paperVisualId:'',paperPhase:'',paperCloudTop:140,paperCloudHeight:208,deckHeight:340,deckPreviewHeight:333.33,deckArrival:'',sharePreviewWidth:120,sharePreviewHeight:160,deckDots:[] as ReturnType<typeof journalDeckDots>,deckPerspective:1500,deckSlots:[] as Array<ReturnType<typeof journalLibrary>[number]&{slot:number;index:number;pose:string;shade:number}>,deckOffset:0,deckSettling:false,paperArmedId:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0,paperDragStyle:'',paperDragAction:'',shareFromGesture:false,shareOpen:false,shareId:'',shareTitle:'',shareRatio:'',shareBitmap:'',sharePreview:null as ReturnType<typeof journalThumbnail>|null,shareError:'',resumeRow:null as ShelfRow|null,deckThumbnails:{} as Record<string,string>,deckReady:{} as Record<string,string>,previewErrors:{} as Record<string,boolean>,sheetHeights:{} as Record<string,number>,deckPreviews:{} as Record<string,ReturnType<typeof journalThumbnail>>,libraryText:'',libraryFrom:'',libraryTo:'',libraryOrder:0,libraryOrders:['最近修改','创建时间'],libraryRatio:0,libraryRatios:['全部比例','3:4','1:1','4:3'],libraryRows:[] as ReturnType<typeof journalLibrary>,deckIndex:0,libraryTotal:0,aiDestination:'new',aiDestinations:[{id:'new',name:'新增文字框'},{id:'selected',name:'所选文本框'},{id:'overview',name:'页首概述'}],aiSelectedAvailable:false,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotoCount:0,aiTargetLabel:'',aiCaptionPreviews:[] as Array<{id:string;label:string;text:string;note?:string}>,aiHistoryOpen:false,aiHistory:[] as ReturnType<typeof readWritingHistory>,aiHistoryNotice:'',templateWidth:150,saveStatus:'',ratioLocks,ratioMode:'current',pixels:{w:0,h:0,fontSize:0},papers,paperColors,paperSource:'',templateOpen:false,templateOptions:[] as Array<{id:number;name:string;photos:Array<{src:string;style:string;imageStyle:string}>}>,composition:'',aiBusy:false,aiSuggestion:null as JournalAiSuggestion|null,backgroundSelected:false,layersOpen:false,selectedName:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropOpen:false,cropDraft:null as JournalElement|null,cropPreview:null as (ReturnType<typeof photoCrop>&{width:number;height:number})|null,editorChromeHeight:EDITOR_CHROME_HEIGHT,maxWidth:900,maxHeight:1200,assetImageHeight:114,from:'',to:'',unknown:true,picked:[] as JournalAsset[],period:0,periods:['自选素材','每日','每周','每月','每年'],includeNotes:false,aiPhotos:[] as Array<{id:string;src:string;label:string;selected:boolean}>,exporting:false,editorHeight:650,controlsHeight:200,overview:false,paperScale:1,paperLeft:0,shownHeight:400,view:'home',headerTitle:'羽迹',drafts:[] as ReturnType<typeof journalLibrary>,assets:[] as JournalAsset[],source:'observations',chosen:0,title:'沿着鸟鸣，慢慢走',ratio:'3:4',style:'nature',styles:[{id:'nature',name:'自然留白'},{id:'magazine',name:'纸上故事'},{id:'minimal',name:'极简图鉴'}],ratios:['3:4','1:1','4:3'],doc:null as JournalDocument|null,renderElements:[] as Array<Record<string,unknown>>,selected:null as JournalElement|null,labels:[] as Array<{id:string;label:string}>,selectedId:'',canUndo:false,canRedo:false,dirty:false,focusX:0,canvasWidth:320,stageWidth:320,stageHeight:390,docHeight:427,focusY:0,headerHeight:88,scale:1,error:'',busy:false,ai:false,inputMode:'text',prompt:'',purpose:0,purposes:['观察正文','鸟类介绍','分享文案','照片手帐','概述与总结','照片说明'],placement:1,placements:['照片区上方','照片区下方','自由放置','照片区左侧','照片区右侧'],speechApplied:'',bundleSummary:'',exportPath:''},
 _paletteContext:null as {doc:string;element:string;key:string}|null,
 _metadataGeneration:0,
 _past:[] as Snapshot[],
@@ -96,7 +96,7 @@ _sessionCovers:{} as Record<string,{path:string;revision:string;renderer:string}
 trimCovers(keep:string[]=[]){
     let changed=false;for(const id of Object.keys(this._sessionCovers)){const v=this._sessionCovers[id];
       if(keep.includes(id)&&this._documents.some(d=>d.id===id&&d.revision===v.revision))continue;
-      changed=true;delete this._sessionCovers[id];discardJournalOutput(v.path);
+      changed=true;delete this._sessionCovers[id];delete this.data.deckLetters[id];discardJournalOutput(v.path);
       if(this.data.deckThumbnails[id]===v.path)delete this.data.deckThumbnails[id];
       if(this.data.deckReady[id]===v.path)delete this.data.deckReady[id];
     }return changed;
@@ -121,20 +121,24 @@ _active:true,
   loadJournalShare(){
     return nativeDeadline<typeof import('../../journal/services/shelf-share')>((resolve,reject)=>require.async('../../journal/services/shelf-share.js').then(resolve,reject),8000,'分享工具暂未载入，请重试。');
   },
-  _sharePreviewSequence:0,_shareBitmaps:{} as Record<string,string>,_sharePreviewWorking:false,
-  clearShareBitmap(){this._sharePreviewSequence++;for(const path of Object.values(this._shareBitmaps))discardJournalOutput(path);this._shareBitmaps={};},
+  _sharePreviewSequence:0,_shareLetterCache:{} as Record<string,PreviewLetters>,_shareBitmaps:{} as Record<string,string>,_sharePreviewWorking:false,
+  clearShareBitmap(){this._sharePreviewSequence++;for(const path of Object.values(this._shareBitmaps))discardJournalOutput(path);this._shareBitmaps={};this._shareLetterCache={};},
   async renderSharePreview(){
     const seq=++this._sharePreviewSequence,generation=this._shareGeneration,document=this._shareSnapshot;
     if(!document||!this.data.shareOpen)return;
     const key=[generation,this.data.sharePageIndex,this.data.sharePreviewWidth,this.data.sharePreviewHeight].join('-');
     const cached=this._shareBitmaps[key];
-    if(cached){this.setData({shareBitmap:cached,sharePreviewBusy:false,sharePreviewError:''});return;}
+    if(cached){this.setData({shareBitmap:cached,shareLetters:this._shareLetterCache[key]||[],sharePreviewBusy:false,sharePreviewError:''});return;}
     this.setData({shareBitmap:'',sharePreviewBusy:true,sharePreviewError:''});if(this._sharePreviewWorking)return;this._sharePreviewWorking=true;
     const current=()=>this._active&&this.data.shareOpen&&generation===this._shareGeneration&&seq===this._sharePreviewSequence;
-    try{const module=await this.loadJournalShare();if(!current())return;const path=await module.preview(this,document,this.data.sharePageIndex,this.data.sharePreviewWidth,this.data.sharePreviewHeight);if(!current()){discardJournalOutput(path);return;}this._shareBitmaps={...this._shareBitmaps,[key]:path};
+    try{const module=await this.loadJournalShare();if(!current())return;
+      const page=journalPages(document)[this.data.sharePageIndex];
+      const labels=page?await previewLetters(journalPageDocument(document,page.id),this):[];
+      if(!current())return;
+      const path=await module.preview(this,document,this.data.sharePageIndex,this.data.sharePreviewWidth,this.data.sharePreviewHeight,!!labels.length);if(!current()){discardJournalOutput(path);return;}this._shareBitmaps={...this._shareBitmaps,[key]:path};this._shareLetterCache[key]=labels;
       const keys=Object.keys(this._shareBitmaps);
-      if(keys.length>5){discardJournalOutput(this._shareBitmaps[keys[0]]);delete this._shareBitmaps[keys[0]];}
-      this.setData({shareBitmap:path});}
+      if(keys.length>5){discardJournalOutput(this._shareBitmaps[keys[0]]);delete this._shareBitmaps[keys[0]];delete this._shareLetterCache[keys[0]];}
+      this.setData({shareBitmap:path,shareLetters:labels});}
     catch{if(current())this.setData({sharePreviewError:'页面预览暂未生成，可重试。原手帐仍保留。'});}
     finally{this._sharePreviewWorking=false;if(current())this.setData({sharePreviewBusy:false});else if(this._active&&this.data.shareOpen&&this._shareSnapshot)void this.renderSharePreview();}
   },
@@ -202,7 +206,7 @@ filterLibrary(reset=true,arrival='',focusId=''){
     const thumbnails:Record<string,string>={};for(const row of this._documents){
       const cached=this._sessionCovers[row.id];
       if(cached?.revision===row.revision){thumbnails[row.id]=cached.path;row.thumbnailRenderer=cached.renderer;}
-      else if(row.thumbnail)thumbnails[row.id]=row.thumbnail;
+      else if(row.thumbnail&&(row.ratio==='3:4'||row.thumbnailRenderer===JOURNAL_PREVIEW_RENDERER))thumbnails[row.id]=row.thumbnail;
     }
     this.setData({libraryRows:rows,deckThumbnails:thumbnails,previewErrors:{},deckIndex:reset?0:Math.min(this.data.deckIndex,Math.max(0,rows.length-1))});const restored=focusId?rows.findIndex(r=>r.id===focusId):-1;
     this.projectDeck(restored<0?undefined:restored,!!focusId,focusId&&restored<0?'':arrival);
@@ -225,7 +229,7 @@ projectDeck(nextIndex?:number,settled=false,arrival=''){
     const ready={...this.data.deckReady};for(const row of slots)if(!oldIds.has(row.id))delete ready[row.id];
     this._deckWidth=this.data.deckLaneWidth||pitch;
     const entering=arrival?{paperPhase:'',paperVisualId:'',paperDragStyle:'',paperDragDown:false,paperDragAction:'',paperDragProgress:0,paperFog:0,deckArrival:slots.length?arrival:''}: {};
-    this.setData({...entering,deckIndex:index,deckOffset:offset,...(settled?{deckSettling:false}:{}),...(evicted?{deckThumbnails:this.data.deckThumbnails}:{}),deckCurrent:this.data.libraryRows[index]||null,deckDots:journalDeckDots(index,this.data.libraryRows.length,offset,pitch),deckSlots:slots,deckReady:ready,deckPreviews:{}});
+    this.setData({...entering,deckIndex:index,deckOffset:offset,...(settled?{deckSettling:false}:{}),...(evicted?{deckLetters:this.data.deckLetters,deckThumbnails:this.data.deckThumbnails}:{}),deckCurrent:this.data.libraryRows[index]||null,deckDots:journalDeckDots(index,this.data.libraryRows.length,offset,pitch),deckSlots:slots,deckReady:ready,deckPreviews:{}});
     if(arrival){
       clearTimeout(this._arrivalTimer);
       this._arrivalTimer=setTimeout(()=>{if(this._active){this.setData({deckArrival:''});this.fitDeck();}},arrival.startsWith('restore-')?590:370);
@@ -266,9 +270,12 @@ async prepareDeckThumbnail(){
         return {document:cover,release(){}};
       });release=prepared.release;
       if(!this._active||this.data.view!=='home'||this._paperTouch||this.data.deckSettling)return;
+      const labels=await previewLetters(cover,this);
+      if(!this._active||this.data.view!=='home'||!this.data.deckSlots.some(slot=>slot.id===row.id))return;
+      const scene=labels.length?previewWithoutLetters(prepared.document):prepared.document;
       const scale=size.height/cover.height;
       canvas=await getCanvas(this,'#journal-thumbnail-export',size.width,size.height);canvas.getContext('2d').scale(scale,scale);
-      const rendered=await renderJournal(canvas,prepared.document,{allowFontFallback:true,owner:this}),renderer=rendered.fontsReady?JOURNAL_PREVIEW_RENDERER:JOURNAL_PREVIEW_RENDERER+'-fallback';
+      const rendered=await renderJournal(canvas,scene,{allowFontFallback:true,owner:this}),renderer=rendered.fontsReady?JOURNAL_PREVIEW_RENDERER:JOURNAL_PREVIEW_RENDERER+'-fallback';
       // A shelf is a viewport, not an export. Keep at most five session JPEGs.
       try{
         if(typeof wx.canvasToTempFilePath!=='function')throw Error('no-bridge');
@@ -279,8 +286,8 @@ async prepareDeckThumbnail(){
         discardJournalOutput(temporary);temporary='';
         let data='';
         for(const w of [360,216,120]){
-          canvas.width=w;canvas.height=w*4/3;canvas.getContext('2d').scale(w/cover.width,w/cover.width);
-          await renderJournal(canvas,prepared.document,{allowFontFallback:true,owner:this});
+          canvas.width=w;canvas.height=Math.round(w*cover.height/cover.width);canvas.getContext('2d').scale(w/cover.width,w/cover.width);
+          await renderJournal(canvas,scene,{allowFontFallback:true,owner:this});
           data=canvas.toDataURL('image/jpeg',.65);
           if(data.length<=88000&&/^data:image\/(jpeg|png);base64,./.test(data))break;
           data='';
@@ -293,7 +300,7 @@ async prepareDeckThumbnail(){
       const old=this._sessionCovers[row.id],path=temporary;temporary='';
       this._sessionCovers[row.id]={path,revision:source.revision,renderer};
       current.thumbnailRenderer=renderer;
-      this.setData({deckThumbnails:{...this.data.deckThumbnails,[row.id]:path},previewErrors:{...this.data.previewErrors,[row.id]:!rendered.fontsReady}});
+      this.setData({deckLetters:{...this.data.deckLetters,[row.id]:labels},deckThumbnails:{...this.data.deckThumbnails,[row.id]:path},previewErrors:{...this.data.previewErrors,[row.id]:!rendered.fontsReady}});
       if(old&&old.path!==path)discardJournalOutput(old.path);
       if(!rendered.fontsReady)void rendered.fontJob?.then(ok=>{
         if(ok&&this._active&&this._sessionCovers[row.id]?.path===path){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:false}});this.scheduleDeckThumbnail();}
@@ -463,7 +470,7 @@ noop(){},
   _unsubscribeJournal:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen);this._failedCovers=new Map();this._sessionCovers={};this._documents=[];setTimeout(()=>{if(this._active)retireLargeCovers();},80);this._unsubscribeJournal=subscribeJournalChanges(()=>{if(this._active)this.loadDrafts();});this.resizeEditor();},
   onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);if(this.data.shareOpen)void this.renderSharePreview();},
-  onHide(){if(this.trimCovers(this.data.deckSlots.map(row=>row.id)))this.setData({deckThumbnails:this.data.deckThumbnails,deckReady:this.data.deckReady});this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
+  onHide(){if(this.trimCovers(this.data.deckSlots.map(row=>row.id)))this.setData({deckLetters:this.data.deckLetters,deckThumbnails:this.data.deckThumbnails,deckReady:this.data.deckReady});this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
   onUnload(){releaseJournalFonts(this);this._active=false;this._unsubscribeJournal?.();this._unsubscribeJournal=null;this.onHide();this.trimCovers();unbindTheme(this);stopAdaptiveSheets(this);},
   onResize(){
     const interrupted=!!this._paperTouch||this._paperSuppressTap;

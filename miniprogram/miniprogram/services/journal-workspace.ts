@@ -28,7 +28,7 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
 }
 
 export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){
-  // A carousel is a uniform set of covers. Authored ratios belong to the editor/export.
+  // The tallest possible page sets the slot envelope. Each cover uses its own aspect inside it.
   const aspect=.75;
   const available=Math.max(0,width),maxHeight=Math.max(0,height-(height<32?2:22));
   const paperWidth=round2(Math.max(0,Math.min(available*.74,maxHeight*aspect,600)));

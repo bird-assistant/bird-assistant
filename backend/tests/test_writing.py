@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 6,
+        "writingPolicyVersion": 7,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -553,3 +553,20 @@ def test_rejected_generated_ticket_records_stage_without_images_or_text(setup, c
     assert len(logs) == 1
     assert all(s in logs[0] for s in ["post-abcdefgh-123abc", "body_length", "images=1"])
     assert "PRIVATE" not in logs[0] and "base64" not in logs[0] and "qwen-test-secret" not in logs[0]
+
+
+
+def test_four_photo_contract_is_valid_and_keeps_ids_and_budget():
+    import json
+    from bird_business import writing
+
+    images = [{**picture(), "id": f"photo-{i}"} for i in range(4)]
+    source = brief(purpose="照片手帐", images=images, maxChars=58,
+                   prompt='{"layoutPlan":{"detailPages":true},"compact":true}')
+    contract = writing.journal_contract(writing.Brief.model_validate(source))
+    assert "58字" in contract and "只写style" in contract
+    assert "data:image" not in contract
+    sample = writing.Suggestion.model_validate(json.loads(contract[contract.index("{"):]))
+    assert [entry.id for entry in sample.captions] == [i["id"] for i in images]
+    assert all(entry.note for entry in sample.captions)
+    assert "不复述手帐页码" in writing.writing_instruction(True, forum=True)

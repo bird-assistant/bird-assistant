@@ -12,7 +12,15 @@ export function mapPanes(width:number,height:number,expanded=false){
   const drawerWidth=wide?Math.round(width/(width>=1000?3:2)):width;
   const sheetHeight=tiny?Math.max(0,fieldHeight-54):wide?Math.max(0,fieldHeight-16):Math.min(340,Math.floor(fieldHeight*.46));
   const sheetHeaderHeight=Math.min(compact?64:88,sheetHeight);
-  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,sheetHeight,sheetHeaderHeight,creditReserve,compact,tiny,short,
+  // Collapse the content, never the 16px grip strip or the 44px heading.
+  // The compact action row has no strip and already fits the shorter dock.
+  const collapsedDockHeight=Math.min(dockHeight,16+44+12);
+  // Removing the hint saves one 15px line and its 3px gap. Put clearance for
+  // the raised scan button BELOW the header, outside the centering calculation.
+  const collapsedHeaderHeight=sheetHeaderHeight-(compact?0:18);
+  const collapsedSheetHeight=Math.min(sheetHeight,collapsedHeaderHeight+24);
+  return {fieldHeight,toolbarHeight,mapHeight,nativeHeight,nativeLeft,nativeWidth,dockHeight,collapsedDockHeight,
+    sheetHeight,sheetHeaderHeight,collapsedHeaderHeight,collapsedSheetHeight,creditReserve,compact,tiny,short,
     searchHeight:Math.max(0,Math.min(132,mapHeight-toolbarHeight-80)),
     drawerWidth,listHeight:Math.max(0,sheetHeight-sheetHeaderHeight),wide};
 }

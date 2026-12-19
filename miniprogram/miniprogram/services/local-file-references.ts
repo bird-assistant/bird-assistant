@@ -21,7 +21,7 @@ export function disposableFileReferences(extra:unknown[]=[]){
   if(!info){checks.push(()=>{if(stat(path))changed();});continue;}
   if(!info.isFile()||!Number.isSafeInteger(info.size)||info.size>4*1048576||typeof fs.readFileSync!=='function')throw Error('原稿保护记录暂不可读。');
   const raw=fs.readFileSync(path,'utf8');if(typeof raw!=='string')throw Error('原稿保护记录暂不可读。');const v=JSON.parse(raw);
-  if(v.version!==1||!Number.isSafeInteger(v.revision)||v.revision<1||!object(v.values)||v.checksum!==hash(JSON.stringify(v.values))||v.extras!==undefined&&(!object(v.extras)||v.extraChecksum!==hash(JSON.stringify(v.extras))))throw Error('原稿保护记录校验失败，缓存继续保留。');
+  if(v.version!==1||!Number.isSafeInteger(v.revision)||v.revision<1||!object(v.values)||v.checksum!==hash(JSON.stringify(v.values))||v.observations!==undefined&&v.observationChecksum!==hash(JSON.stringify(v.observations))||v.extras!==undefined&&(!object(v.extras)||v.extraChecksum!==hash(JSON.stringify(v.extras))))throw Error('原稿保护记录校验失败，缓存继续保留。');
   signature(v);visit(v);checks.push(()=>{const now=stat(path);if(!now?.isFile()||now.size!==info.size||fs.readFileSync(path,'utf8')!==raw)changed();});
  }
  for(const value of extra){signature(value);visit(value);}

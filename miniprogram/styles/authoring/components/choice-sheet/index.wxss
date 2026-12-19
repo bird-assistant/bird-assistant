@@ -60,3 +60,10 @@
 .choice-panel.map-choice.ui-dark .choice-option.choice-selected{box-shadow:none;background:var(--ui-control);color:var(--ui-ink)}
 .choice-panel.map-choice.ui-dark .choice-option.choice-selected::after{box-shadow:none;border:0}
 .choice-panel.map-choice .choice-selected .choice-radio{border-color:var(--ui-accent)}
+
+.choice-panel.choice-actions{min-height:0!important;height:auto!important;padding-top:0}
+.choice-actions .choice-option{height:54px;min-height:54px;justify-content:flex-start;gap:14px}
+.choice-actions .choice-symbol{width:21px;height:21px;flex:none}
+.choice-actions.ui-dark .choice-symbol{filter:brightness(0) invert(1)}
+.choice-actions .choice-remove .choice-label{color:var(--ui-danger,#ac343d)}
+.choice-actions .choice-safe{height:calc(6px + env(safe-area-inset-bottom))}

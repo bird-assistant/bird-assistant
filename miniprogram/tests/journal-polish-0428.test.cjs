@@ -51,7 +51,7 @@ test('phones ignore a desktop-local flag and a hosted missing route is diagnosed
  global.wx={getDeviceInfo:()=>({platform:'android'}),getStorageSync:()=>true,request(o){assert.equal(o.method,'GET');o.success({statusCode:404,data:{}});}};assert.equal(network.usesLocalWriting(),false);
  await assert.rejects(network.writingReadiness('https://example.invalid','session'),e=>e.code==='NOT_DEPLOYED'&&/业务服务/.test(e.message));
 });
-test('an upgraded renderer cache is replaced once in idle time and does not regenerate indefinitely',async t=>{
+test('the session renderer replaces a stale bitmap once without persisting a temporary file',async t=>{
  const {p}=page(t),shelf=require('../.test-build/services/journal-shelf.js'),doc=model.makeJournal([],'Cached');for(const e of doc.elements)if(e.type==='text')e.font='sans';
  const row={id:doc.id,title:doc.title,ratio:doc.ratio,updatedAt:doc.updatedAt,revision:'current',thumbnail:'old.png',thumbnailHeight:1440};
  const stored=new Map([[shelf.JOURNAL_SHELF_KEY,{version:1,rows:[structuredClone(row)]}],['bird-assistant.journal.preview.v1.'+doc.id,doc]]);let renders=0;
@@ -60,5 +60,5 @@ test('an upgraded renderer cache is replaced once in idle time and does not rege
  const query={in(){return this;},select(){return this;},fields(){return this;},node(){return this;},exec(fn){fn([{node:canvas,width:1,height:1}]);}};
  Object.assign(global.wx,{env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>structuredClone(stored.get(k)||''),setStorageSync:(k,v)=>stored.set(k,structuredClone(v)),createSelectorQuery:()=>query,canvasToTempFilePath(o){renders++;o.success({tempFilePath:'wxfile://temp'});},getFileSystemManager:()=>({accessSync(){},copyFile(o){o.success({});},unlink(){}})});
  p._documents=[structuredClone(row)];p.data.libraryRows=[row];p.data.deckSlots=[{...row,index:0}];p.data.deckIndex=0;p.data.deckThumbnails={[doc.id]:'old.png'};
- await p.prepareDeckThumbnail();assert.equal(renders,1);assert.equal(p._documents[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);assert.equal(shelf.readJournalShelf()[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);await p.prepareDeckThumbnail();assert.equal(renders,1);
+ await p.prepareDeckThumbnail();assert.equal(renders,1);assert.equal(p._documents[0].thumbnailRenderer,shelf.JOURNAL_PREVIEW_RENDERER);assert.equal(p.data.deckThumbnails[doc.id],'wxfile://temp');assert.deepEqual(shelf.readJournalShelf()[0],row);await p.prepareDeckThumbnail();assert.equal(renders,1);
 });

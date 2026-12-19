@@ -40,6 +40,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
           // Never subtract the keyboard twice, and include the body's safe-area padding.
           const visibleHeight=viewport.keyboardChanged(keyboard,window);
           const height=id==='socialSettings'&&page.data.group?groupSheetHeight(header,visibleHeight,window.statusBarHeight||0):
+            id==='journal0'&&page.data.aiCreation&&!keyboard?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.86,16):
             id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journal2'&&page.data.cropOpen?.82:visibleHeight<420?.62:.52,12);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }

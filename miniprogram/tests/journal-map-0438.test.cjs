@@ -30,9 +30,9 @@ test('actual map viewport controller recovers from a returned null rejection wit
  global.wx.createMapContext=()=>({getRegion:()=>Promise.reject(null),getScale:o=>o.success({scale:14}),getCenterLocation:o=>o.success({latitude:40,longitude:116})});
  await p.updateViewport(false);assert.equal(p.data.loading,false);assert.match(p.data.error,/加载失败|读取未完成/);assert.equal(p.data._visible,true);await pause();
 });
-test('canvas export and capture persistence observe native null promises and leave originals intact',async()=>{
+test('canvas export and temporary cover capture observe native null promises and leave originals intact',async()=>{
  wxState();global.wx.canvasToTempFilePath=()=>Promise.reject(null);await assert.rejects(require('../.test-build/services/canvas.js').exportCanvas({width:720,height:960}),/原生接口返回空异常/);
- global.wx.env={USER_DATA_PATH:'wxfile://user'};global.wx.getFileSystemManager=()=>({accessSync(){},copyFile:()=>Promise.reject(null)});await assert.rejects(shelf.persistJournalThumbnail('temp','keep','revision'),/预览保存超时|空异常/);
+ await assert.rejects(shelf.captureCover({width:720,height:960},720,960),/原生接口返回空异常/);
 });
 test('static saved covers use a 720 by 960 capture, bounded below 0.7 megapixels',()=>{
  assert.deepEqual(workspace.journalThumbnailSize(900,1200,3),{width:720,height:960});assert.notEqual(shelf.JOURNAL_PREVIEW_RENDERER,'cover-0436');

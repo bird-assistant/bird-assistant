@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 3,
+        "writingPolicyVersion": 5,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -393,6 +393,7 @@ def test_photo_journal_prompt_keeps_existing_text_and_picture_ids_with_plain_lan
             assert "自然简短" in system and "除非用户明确要求" in system
             assert "手帐首页" in system and "装饰" in system and "未鸣叫" not in system
             assert "captions" in system
+            assert "避免分号" in system and "layoutPlan" in system and "三到五句" in system
             text = json.loads(payload["messages"][1]["content"][0]["text"])
             assert text["prompt"] == prompt
             assert text["selectedPictures"] == [{"id": "p-1", "label": "用户勾选的照片"}]
@@ -476,3 +477,38 @@ def test_photo_journal_caption_budget_is_enforced_before_returning_preview(setup
     response = client.post("/api/v1/journal/suggestions", json=brief(purpose="照片手帐", images=[picture()]))
     assert response.status_code == (200 if accepted else 502)
     assert app.state.community.db.execute("SELECT count(*) FROM publications").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"lead": "private"},
+        {"prints": [{"id": "p-1", "size": 101, "rotation": 0, "anchor": "start"}]},
+        {"prints": [{"id": "p-1", "size": 90, "rotation": 0, "anchor": "end"}] * 2},
+        {"prints": [{"id": "unknown", "size": 90, "rotation": 0, "anchor": "center"}]},
+        {"tilt": 6},
+        {"layout": "raw"},
+        {"font": "url(x)"},
+        {"paper": "https://example.org"},
+        {"x": -3},
+    ],
+)
+def test_design_does_not_cross_the_selection_or_style_boundary(setup, patch):
+    client, app, _, _ = setup
+    app.state.writing_upstream = lambda *_: {
+        "title": "水边",
+        "body": "有只鸟停在枝头。",
+        "design": {"style": "nature", "variant": 1, **patch},
+    }
+    result = client.post("/api/v1/journal/suggestions", json=brief(images=[picture()], purpose="照片手帐"))
+    assert result.status_code == 502
+    assert result.json()["error"]["code"] == "INVALID_OUTPUT"
+
+
+def test_photo_writing_uses_visual_context_without_invented_positions():
+    from bird_business.writing import writing_instruction
+
+    policy = writing_instruction(True)
+    assert "片段四" in policy and "画面位置确定" in policy
+    assert "不要旋转" in policy and "清晰度" in policy
+    assert "片段四" not in writing_instruction(False)

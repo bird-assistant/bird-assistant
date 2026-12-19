@@ -18,13 +18,16 @@ function endpoint():string {
   throw new Error('请配置小程序的 HTTPS 视觉服务地址。');
 }
 
+class LoginReset extends Error {}
 function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,string>, data?:object,connection?:VisionConnection):Promise<any> {
   return nativeDeadline((resolve,reject)=>wx.request({url,method,header,data,timeout:15000,
     success:res=>{
       if(res.statusCode>=200 && res.statusCode<300) return resolve(res.data);
       if(res.statusCode===401&&connection)forgetConnection(connection);
       reject(recognitionFailure({statusCode:res.statusCode,data:JSON.stringify(res.data),header:res.header}));
-    }, fail:error=>reject(new Error(/domain list|不在.*合法域名/i.test(error.errMsg)
+    }, fail:error=>reject(url.endsWith('/vision/auth/wechat')&&/ERR_CONNECTION_RESET|ECONNRESET/i.test(error.errMsg)
+      ? new LoginReset('登录连接中断，请重试。')
+      :new Error(/domain list|不在.*合法域名/i.test(error.errMsg)
       ? '微信阻止了服务请求，请检查小程序的服务器域名配置。'
       : url.startsWith('http://127.0.0.1:') ? '本机视觉联调未连接，请检查开发隧道是否已启动。'
       : '视觉服务连接失败，原素材仍保留，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
@@ -50,7 +53,11 @@ function connect(origin:string,refresh=false):Promise<VisionConnection>{
   if(refresh)cached.delete(origin);
   const existing=authenticating.get(origin);if(existing)return existing;
   const epoch=authenticationEpoch;
-  const pending=login(origin).then(value=>{
+  const pending=login(origin).catch(error=>{
+    if(!(error instanceof LoginReset)||epoch!==authenticationEpoch)throw error;
+    // A login code may already have been redeemed. Only retry with a fresh one.
+    return login(origin);
+  }).then(value=>{
     if(epoch!==authenticationEpoch)throw new Error('登录状态已变化，请重新开始；原素材仍保留。');
     cached.set(origin,value);
     // Only developer configuration can select another origin; keep the memory cache bounded.

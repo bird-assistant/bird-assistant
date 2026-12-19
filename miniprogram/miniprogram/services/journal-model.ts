@@ -1,7 +1,7 @@
 import {JournalPlayback,validJournalPlayback} from './journal-playback';
 import {JournalClip,validJournalClip,mediaElement} from './journal-media-model';
 import {JournalStroke,validJournalInk} from './journal-ink';
-import {textStyle,validTextStyle,JournalTextStyle} from './journal-text';
+import {applyTextStyle,textStyle,validTextStyle,JournalTextStyle} from './journal-text';
 import {mergeJournalRecoveries} from './journal-recovery';
 import {readProtectedData} from './protected-local-data';
 import { clamp } from './map-model';
@@ -246,6 +246,7 @@ function finishPhotoLayout(d:JournalDocument){
   return fit(d);
 }
 export function compositionName(d:JournalDocument) {
+  if(managedPage(d))return (d.elements.filter(p=>p.type==='photo').length===1?['整页主图','侧栏札记','留白画幅']:['主次叙事','反向叙事','均衡对照'])[d.variant-1];
   if(d.elements.some(e=>e.flowPosition==='left-of-photos'||e.flowPosition==='right-of-photos'))return '图文并排 · '+(d.elements.some(e=>e.flowPosition==='left-of-photos')?'左文右图':'左图右文');
   const n=d.elements.filter(e=>e.type==='photo').length,index=((d.variant-1)%3+3)%3;
   return (n===1?['留白主图','标本札记','横幅故事']:n===2?['主次叙事','双图对照','交错图文']:['照片组页','镜像组页','照片组页'])[index];
@@ -297,7 +298,12 @@ export function changeJournalRatio(d:JournalDocument,ratio:string) {
   const height=ratio==='1:1'?900:ratio==='4:3'?675:1200,sy=height/d.height;
   for(const e of d.elements)if(e.type!=='photo'&&!e.photoId){e.y*=sy;if(e.type!=='text')e.h*=sy;}
   if(d.strokes)for(const stroke of d.strokes)for(const point of stroke.points)point[1]=Math.round(point[1]*sy*10)/10;
-  d.height=height;d.ratio=ratio;reflowJournalPhotos(d);return true;
+  d.height=height;d.ratio=ratio;
+  if(managedPage(d)){
+    const draft=copy(d),head=d.elements.find(e=>e.id===d.headingId)!;
+    if(composePage(draft,{font:head.titleStyle?.font,ink:head.color})){Object.assign(d,draft);return true;}
+  }
+  reflowJournalPhotos(d);return true;
 }
 export function journalContent(document:JournalDocument):JournalDocument {const value=syncJournalPages(copy(document));delete value.editHistory;return value;}
 /** Original media references include the backdrop, also in Undo/Redo snapshots. */
@@ -344,3 +350,191 @@ export function readJournals():JournalDocument[] {
 
 /** Durability timestamps and library cover projections are not user edits. */
 export function journalFingerprint(d:JournalDocument){const value=journalContent(d) as JournalDocument&{cover?:string};value.updatedAt='';delete value.cover;for(const page of [value,...(value.pages||[])])for(const e of page.elements)delete e.photoDimensionsKnown;if(value.version===2){const {elements,strokes,background,backgroundImage,style,variant,paper,headingId,activePageId,...book}=value;return JSON.stringify(book);}return JSON.stringify(value);}
+
+// Adaptive starting pages. Legacy documents keep their original layout rules.
+
+type Box={x:number;y:number;w:number;h:number};
+type Plan={prints?:import('./journal-ai').PrintDirection[];lead?:string;layout?:string;tilt?:number;font?:string;ink?:string;paper?:string};
+const labels=['FIELD NOTES','JOURNAL','PLATE'];
+export const inks=['#19473e','#753926','#1e3652'];
+const stocks:Record<string,string>={ivory:'#fcf5e7',mist:'#e9f2ee',white:'#fffefd'};
+export function managedPage(d:JournalDocument){
+  const k=d.elements[0];
+  return k?.type==='text'&&k.id===d.headingId+'-folio'&&
+    !d.elements.some(e=>e.flowPosition||e.media||e.type==='text'&&!e.photoId&&e!==k&&e.id!==d.headingId);
+}
+// Divide each strip by source aspect, then fit the *rotated* print and its
+// measured caption inside the cell. Keep source order, crop and photo ids.
+function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:number,margin:number,anchor=.5){
+  const cap=d.elements.find(e=>e.photoId===p.id),a=p.iw/p.ih||1;
+  const t=Math.abs(angle)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const lane=b.w-2*margin;
+  if(lane<52||b.h<60)return false;
+  const ch=cap?.text?Math.ceil(fullTextHeight({...cap,w:lane-1},d))+14:0;
+  const height=Math.min(lane/(a*c+s),(b.h-ch-2*margin)/(c+a*s)),width=a*height;
+  if(!Number.isFinite(width+height)||Math.min(width,height)<51)return false;
+  const rh=height*c+width*s,top=b.y+margin+(b.h-2*margin-rh-ch)*align;
+  Object.assign(p,{w:width,h:height,x:b.x+margin+(lane-width*c-height*s)*anchor+(width*(c-1)+height*s)/2,y:top+(rh-height)/2,rotation:angle});
+  if(cap){
+    const narrow=fullTextHeight({...cap,w:width-.1},d)>ch-13;
+    Object.assign(cap,{x:narrow?b.x+margin:p.x,y:top+rh+12,w:narrow?lane:width,rotation:0});
+  }
+  return true;
+}
+export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
+  const photos=d.elements.filter(p=>p.type==='photo'),n=photos.length;
+  const head=d.elements.find(e=>e.id===d.headingId),k=d.elements[0];
+  if(!head||!k||!n||!fresh&&!managedPage(d))return false;
+  const wild=d.style==='nature',story=d.style==='magazine',index=wild?0:story?1:2;
+  const color=inks.includes(plan.ink||'')?plan.ink!:inks[index],font=plan.font||['brush','serif','sans'][index];
+  const dense=n>=3&&d.height<800;
+  const pad=dense?29:d.height<800?38:52,gap=dense?14:wild?22:story?16:28,W=d.width-2*pad,H=d.height-2*pad;
+  if(fresh){
+    head.text='';k.id=head.id+'-folio';
+    d.elements=d.elements.filter(e=>!['leaf','tape'].includes(e.type));
+  }
+  const art=d.elements.find(e=>e.id===k.id+'-art');
+  if(art)d.elements.splice(d.elements.indexOf(art),1);
+  const icon=wild?(n===3||n>4?'egret':d.ratio==='4:3'?'swallow':'feather'):story?(d.height>950?'postmark':'stamp'):'',size=wild?78:84;
+  if(icon){
+    const obj=journalDecorations.find(o=>o.id===icon)!,r=obj.width/obj.height;
+    d.elements.push(element(icon,{id:k.id+'-art',x:d.width-pad-size-(wild?42:0),y:pad,w:size,h:size/r,rotation:wild?14:-8,ornamentOriginalRatio:r,ornamentRatioLocked:true}));
+  }
+  if(plan.paper&&Object.prototype.hasOwnProperty.call(stocks,plan.paper)){delete d.backgroundImage;d.paper='plain';d.background=stocks[plan.paper];}
+  else if(!d.backgroundImage){d.background=wild?stocks.mist:story?stocks.ivory:stocks.white;d.paper=story?'fiber':'plain';}
+  const align=index===2?'center':'left';
+  const folio=labels[index]+'   ·   '+String(n).padStart(2,'0')+'   /   羽迹';
+  Object.assign(k,{x:pad,y:pad,w:W-(wild?145:icon?115:0),text:fresh||labels.some(v=>k.text.startsWith(v+'  '))?folio:k.text});
+  applyTextStyle(k,{font:'sans',fontSize:18,color,textAlign:align},'both');
+  Object.assign(head,{x:pad,y:pad+34,w:k.w,maxLines:0});
+  applyTextStyle(head,{font,color,fontSize:wild?55:story?53:40,textAlign:align},'title');
+  const body=font==='brush'?'hand':font;
+  applyTextStyle(head,{font:body,color,fontSize:23,textAlign:align},'body');
+  for(const e of d.elements.filter(e=>e.photoId)){
+    applyTextStyle(e,{font:body,fontSize:dense?17:wild?22:19,color,textAlign:align},'both');
+    e.maxLines=0;
+  }
+  const largest=Math.max(...photos.map(p=>p.iw*p.ih),1);
+  const weight=(p:JournalElement)=>Math.max(.68,Math.pow(p.iw*p.ih/largest,.22));
+  const primary=photos.find(p=>p.id===(plan.lead||plan.prints?.[0]?.id))||(d.variant===2?photos[n-1]:photos.reduce((a,b)=>weight(b)>weight(a)?b:a));
+  const requested=(plan.prints||[]).map(row=>photos.find(p=>p.id===row.id)).filter((p):p is JournalElement=>!!p);
+  const order=requested.length?Array.from(new Set([primary,...requested,...photos])):d.variant===2&&!plan.lead?photos.slice().reverse():[primary,...photos.filter(p=>p!==primary)];
+  const tilt=plan.tilt??(wild&&d.variant!==3?3:0);
+  const draw=(p:JournalElement,b:Box,i:number)=>{
+    const border=wild?(dense?4:9):0;
+    Object.assign(p,{borderWidth:border,borderColor:'#fffefa',cornerRadius:wild?2:0,photoShadow:wild?'soft':'none'});
+    const print=plan.prints?.find(row=>row.id===p.id);
+    if(print){
+      const scale=print.size/100,at=print.anchor==='start'?0:print.anchor==='end'?1:.5;
+      const cell={x:b.x+b.w*(1-scale)*at,y:b.y+b.h*(1-scale)*at,w:b.w*scale,h:b.h*scale};
+      if(plate(d,p,cell,print.rotation,at,border+2,at))return true;
+    }
+    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .88 : .12):.5,border+2,wild&&n>1?(i%2 ? .94 : .06):.5);
+  };
+  const paired=story&&d.height<=950&&n===2&&d.variant===1&&!plan.layout&&(!head.text||head.text.length<70);
+  const right=plan.layout==='side'||(!plan.layout&&n===2&&d.height<800&&order.every(p=>p.iw>p.ih)&&!paired)||(!plan.layout&&n===1&&d.variant!==3&&(d.variant===2||story&&d.height<1000));
+  let box:Box={x:pad,y:pad,w:W,h:H};
+  if(right&&(n<=2||n<=4&&H>=750)){
+    const rail=Math.round(W*.37);
+    head.w=rail;k.w=rail;if(k.text===folio)k.text=labels[index]+'  /  '+String(n).padStart(2,'0');
+    if(fullTextHeight(head,d)+155<H){
+      const mark=d.elements.find(e=>e.id===k.id+'-art');
+      if(mark){mark.x=pad;mark.y=d.height-pad-mark.h;}
+      box={x:pad+rail+gap,y:pad,w:W-rail-gap,h:H};
+    }else head.w=k.w=W-(wild?145:icon?115:0);
+  }
+  // A tall magazine spread can use the second image's empty margin for copy.
+  if(story&&d.height>950&&n===2&&!plan.layout&&!requested.length&&!plan.lead&&d.variant===1){
+    const a=photos[0].iw/photos[0].ih>=photos[1].iw/photos[1].ih?photos[0]:photos[1],b=a===photos[0]?photos[1]:photos[0];
+    if(a.iw>=a.ih&&b.iw<b.ih){
+      const band=Math.round(H*.52),rail=Math.round(W*.39),top=pad+band+gap;
+      const mark=d.elements.find(e=>e.id===k.id+'-art')!;
+      const original={x:head.x,y:head.y,w:head.w};
+      Object.assign(head,{x:pad,y:top+34,w:rail});
+      if(top+34+fullTextHeight(head,d)+gap<d.height-pad-mark.h&&draw(a,{x:pad,y:pad,w:W,h:band},0)&&draw(b,{x:pad+rail+gap,y:top,w:W-rail-gap,h:H-band-gap},1)){
+        Object.assign(k,{y:top,w:rail});Object.assign(mark,{x:pad+10,y:d.height-pad-mark.h-7});fit(d);return true;
+      }
+      Object.assign(head,original);
+    }
+  }
+  if(paired&&!plan.lead&&!requested.length){
+    const a=photos[0].iw/photos[0].ih>=photos[1].iw/photos[1].ih?photos[0]:photos[1];
+    const b=a===photos[0]?photos[1]:photos[0];
+    const rail=W*.53;
+    head.w=k.w=rail;
+    const top=head.y+fullTextHeight(head,d)+26;
+    const mark=d.elements.find(e=>e.id===k.id+'-art')!;
+    mark.x=pad;mark.y=d.height-pad-mark.h;
+    if(top+150<mark.y&&draw(a,{x:pad,y:top,w:rail,h:mark.y-top-18},0)&&
+       draw(b,{x:pad+rail+gap,y:pad,w:W-rail-gap,h:H},1)){
+      fit(d);return true;
+    }
+    mark.x=d.width-pad-size;mark.y=pad;
+    head.w=k.w=W-115;
+  }
+  if(box.x===pad){
+    for(let sz=22;sz>=17&&fullTextHeight(head,d)>H*.36;sz--){
+      applyTextStyle(head,{fontSize:sz},'body');applyTextStyle(head,{fontSize:sz*2},'title');
+    }
+    const h=Math.max(icon?100:0,34+fullTextHeight(head,d))+gap;
+    box.y+=h;box.h-=h;
+  }
+  const {x,y,w,h}=box;
+  let ok=true;
+  if(n===1){
+    const inset=d.variant===3 ? .06 : 0;
+    ok=draw(primary,{x:x+w*inset,y,w:w*(1-2*inset),h},0);
+  }
+  else{
+    // Compare occupied area *after* fitting captions and rotation. A very small
+    // second print should not win just because the lead fills the page.
+    if(h<100)return false;
+    let best=-1,cells:Box[]=[];
+    const tryCells=(slots:Box[])=>{
+      if(!slots.every((b,i)=>draw(order[i],b,i)))return;
+      const areas=order.map(p=>p.w*p.h);
+      const score=areas.reduce((v,a,i)=>v+a*weight(order[i])*(i||d.variant===3?1:1.14),0)
+        +Math.min(...areas)*n*(d.variant===3 ? .84 : .31);
+      if(score>best){cells=slots;best=score;}
+    };
+    // Each candidate divides one axis into strips, then fits each strip to
+    // its own mix of portrait and landscape sources.
+    for(const vertical of [false,true]){
+      const along=vertical?h:w,across=vertical?w:h;
+      const aspect=(p:JournalElement)=>Math.max(.44,Math.min(2.25,vertical?p.ih/p.iw:p.iw/p.ih));
+      const layouts=n===2?[[2],[1,1]]:[[Math.ceil(n/2),Math.floor(n/2)],[1,n-1],...(n>=4?[[1,Math.ceil((n-1)/2),Math.floor((n-1)/2)]]:[]),...(n===3?[[3]]:[])];
+      for(const counts of layouts){
+        if(n===2&&(vertical||plan.layout==='columns'&&counts.length>1||plan.layout==='stack'&&counts.length===1))continue;
+        if(n>2&&(plan.layout==='columns'&&(!vertical||counts.length!==2)||plan.layout==='stack'&&(vertical||counts.length!==2)))continue;
+        let offset=0;
+        const bands=counts.map(count=>{
+          const strip=order.slice(offset,offset+=count);
+          const ideal=(along-gap*(count-1))/strip.reduce((a,p)=>a+aspect(p),0);
+          return {strip,ideal};
+        });
+        const total=bands.reduce((a,b)=>a+b.ideal,0);
+        for(const blend of n===2?[.25,.6,1]:[0,.8]){
+          let cross=0;
+          const slots:Box[]=[];
+          for(const {strip,ideal} of bands){
+            const share=ideal/total*blend+(1-blend)/bands.length;
+            const breadth=(across-gap*(bands.length-1))*share;
+            const weights=strip.map(p=>aspect(p)*weight(p)*(p===primary&&d.variant!==3?1.14:1));
+            const sum=weights.reduce((a,b)=>a+b);
+            let pos=0;
+            for(const part of weights){
+              const len=(along-gap*(strip.length-1))*(part/sum*blend+(1-blend)/strip.length);
+              slots.push(vertical?{x:x+cross,y:y+pos,w:breadth,h:len}:{x:x+pos,y:y+cross,w:len,h:breadth});
+              pos+=len+gap;
+            }
+            cross+=breadth+gap;
+          }
+          tryCells(slots);
+        }
+      }
+    }
+    ok=best>=0&&cells.every((b,i)=>draw(order[i],b,i));
+  }
+  if(!ok)return false;
+  fit(d);return true;
+}

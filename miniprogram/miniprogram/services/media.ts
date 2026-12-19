@@ -1,5 +1,5 @@
 import {acceptPickedMedia} from './media-import';
-import {withJournalQuotaRecovery} from './journal-output-storage';
+import {isJournalQuotaError,withJournalQuotaRecovery} from './journal-output-storage';
 import {nativeOperation,nativeDeadline} from './native-deadline';
 export class MediaError extends Error {
   constructor(message: string, readonly detail: { errMsg: string; errno?: number }) { super(message); this.name = 'MediaError'; }
@@ -28,5 +28,6 @@ export function persistImage(tempFilePath: string): Promise<string> {
 export function errorText(error: unknown): string {
   // Local diagnostics retain native errMsg/errno; nothing is uploaded or reported remotely.
   console.warn('[Bird Assistant] operation failed', error);
+  if(isJournalQuotaError(error))return '本机文件空间不足。请保留当前页面，先备份或清理缓存，再重试保存。';
   return error instanceof Error ? error.message : '操作未完成，当前内容仍保留。';
 }

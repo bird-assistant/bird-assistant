@@ -13,7 +13,7 @@ import {backgroundProjection} from './journal-background';
 
 /** The editor and forum snapshots use the same rendering path. */
 export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object;transparent?:boolean}={}){
-  if(d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
+  if(d.backgroundImage?.src.startsWith('/journal/assets/papers/')||d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
   const fontJob=prepareJournalFonts(d,'native',options.owner);
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});

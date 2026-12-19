@@ -2,9 +2,10 @@ export interface JournalAiInput {
   version:1;requestId:string;prompt:string;purpose:string;maxChars:number;
   images:Array<{id:string;path:string;label:string}>;
 }
+export interface PrintDirection {id:string;size:number;rotation:number;anchor:'start'|'center'|'end'}
 export interface JournalAiSuggestion {
   version:1;requestId:string;title:string;body:string;
-  design:{style:'nature'|'magazine'|'minimal';variant:number};
+  design:{style:'nature'|'magazine'|'minimal';variant:number;lead?:string;layout?:string;tilt?:number;ink?:string;font?:string;paper?:string;prints?:PrintDirection[]};
   captions?:Array<{id:string;text:string}>;
 }
 export interface JournalAiTransport {
@@ -24,7 +25,23 @@ export function parseJournalSuggestion(value:unknown,input:JournalAiInput):Journ
     if(!Array.isArray(v.captions)||v.captions.length>4||v.captions.some(p=>!p||!input.images.some(image=>image.id===p.id)||typeof p.text!=='string'||!p.text.trim()||Array.from(p.text).length>80)||new Set(v.captions.map(p=>p.id)).size!==v.captions.length)throw new Error('照片说明与所选图片不一致，原文未修改。');
     captions=v.captions.map(p=>({id:p.id,text:p.text}));
   }
-  return {version:1,requestId:input.requestId,title:v.title,body:v.body,design:{style:v.design.style,variant:v.design.variant},...(captions?{captions}:{})};
+  const {style,variant,lead,layout,tilt,ink,font,paper}=v.design;
+  const design:JournalAiSuggestion['design']={style,variant};
+  if(input.purpose==='照片手帐'){
+    const prints=v.design.prints;
+    if(Array.isArray(prints)&&prints.length&&prints.length<=input.images.length&&
+      prints.every(p=>p&&input.images.some(i=>i.id===p.id)&&Number.isInteger(p.size)&&p.size>=75&&p.size<=100&&Number.isInteger(p.rotation)&&Math.abs(p.rotation)<=5&&['start','center','end'].includes(p.anchor))&&
+      new Set(prints.map(p=>p.id)).size===prints.length)
+      design.prints=prints.map(({id,size,rotation,anchor})=>({id,size,rotation,anchor}));
+    if(lead&&input.images.some(p=>p.id===lead))design.lead=lead;
+    if(layout&&['stack','columns','side'].includes(layout))design.layout=layout;
+    if(typeof tilt==='number'&&Number.isInteger(tilt)&&tilt>=0&&tilt<=5)design.tilt=tilt;
+    if(ink&&['#19473e','#753926','#1e3652'].includes(ink))design.ink=ink;
+    if(font&&['serif','brush','sans','hand'].includes(font))design.font=font;
+    if(paper&&['mist','ivory','white'].includes(paper))design.paper=paper;
+  }
+  const body=input.purpose==='照片手帐'?v.body.replace(/；|;(?=\s*[一-鿿])/gu,'。'):v.body;
+  return {version:1,requestId:input.requestId,title:v.title,body,design,...(captions?{captions}:{})};
 }
 export function startJournalAi(input:JournalAiInput,override?:JournalAiTransport) {
   const selected=override||transport;

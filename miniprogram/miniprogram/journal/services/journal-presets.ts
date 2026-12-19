@@ -1,3 +1,4 @@
+import {withJournalQuotaRecovery} from '../../services/journal-output-storage';
 import {journalPresets} from './journal-presets-data';
 import {newJournalBackground} from '../../services/journal-background';
 import {downloadJournalPaper} from '../../services/journal-remote-assets';
@@ -10,7 +11,7 @@ export async function prepareJournalPreset(id:string,ratio:string){
   const job=(async()=>{const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-presets-v1',path=folder+'/'+key;
     const background=()=>newJournalBackground(path,ratio==='4:3'?1200:900,ratio==='3:4'?1200:900,true);
     try{if((fs.statSync(path) as WechatMiniprogram.Stats).size===preset.variant.bytes)return background();}catch{}
-    await downloadJournalPaper(key,folder);
+    await withJournalQuotaRecovery(()=>downloadJournalPaper(key,folder));
     return background();
   })();jobs.set(key,job);try{return await job;}finally{jobs.delete(key);}
 }

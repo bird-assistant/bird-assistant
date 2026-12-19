@@ -1,3 +1,4 @@
+import {navigate} from '../../services/navigation';
 import {takeBookForward,takeNoteForward} from '../../services/note-sharing';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
@@ -79,7 +80,7 @@ Page({
   },
   _openEdit:false,
   _attentionStop:null as (()=>void)|null,
-  onShow(){bindTheme(this,true);this._attentionStop?.();this._attentionStop=watchAttention(value=>this.setData({unreadMessages:value.messages,unreadActivity:value.activity}));
+  onShow(){this._leaving=false;bindTheme(this,true);this._attentionStop?.();this._attentionStop=watchAttention(value=>this.setData({unreadMessages:value.messages,unreadActivity:value.activity}));
     this.resizeSocial();clearInterval(this._timer);this._visible=true;
     this._rememberedConsent=false;
     if(sessionState()==='active')void this.start();
@@ -154,12 +155,14 @@ Page({
   copyAccountIdentity(){if(!this.data.self||sessionState()!=='active')return;let appId='未提供';try{appId=wx.getAccountInfoSync?.().miniProgram.appId||appId;}catch{}const data=['羽迹账号核对（不含登录令牌）','小程序：'+appId,'服务：'+businessOrigin(),'社区ID：'+this.data.self,'鸟友号：'+(this.data.account?.birdNumber||'待分配')].join('\n');wx.setClipboardData({data,fail:()=>this.setData({localError:'账号核对信息未能复制，请重试。'})});},
   copyHandle(){const handle=this.data.account?.birdNumber;if(handle)wx.setClipboardData({data:handle,fail:()=>this.setData({localError:'鸟友号未能复制，请重试。'})});},
   friendRemark(event:Tap){const id=String(event.currentTarget.dataset.id||this.data.id),friend=this.data.accepted.find(f=>f.id===id);if(!friend)return;const owner=this.data.self,revision=sessionRevision();let previous='';try{previous=conversationPrefs(owner,'chat',id).alias;}catch(error){this.setData({localError:explain(error)});return;}showAppModal({title:'设置鸟友备注',content:previous,editable:true,placeholderText:'最多40字；留空恢复原昵称',confirmText:'保存',success:value=>{if(!value.confirm||!this._visible||owner!==this.data.self||revision!==sessionRevision())return;try{saveConversationPrefs(owner,'chat',id,{alias:(value.content||'').trim()});this.projectFriends(this.data.friends);this.projectInbox();wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}}});},
-  friendRequests(){wx.navigateTo({url:'/field/social/index?screen=friends&tab=incoming'});},
+  friendRequests(){navigate({url:'/field/social/index?screen=friends&tab=incoming'});},
   selectMemberTab(event:Tap){
     this.setData({memberTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.member?.showBookmarks ? 'bookmarks' : 'posts'});
   },
   toggleRelationshipMenu(){this.setData({relationshipMenu:!this.data.relationshipMenu});},
-  back(){if(this.data.avatarCropOpen){this.cancelGroupAvatar();return;}if(this.data.speechOpen){this.closeSpeech();return;}if(this.data.settingsOpen){this.closeSettings();return;}if(this.data.openedCard){this.closeCard();return;}if(this.data.threadView&&this.data.text&&!this.saveDraft())return;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/profile/index'})});},
+  _leaving:false,
+  back(){if(this.data.avatarCropOpen){this.cancelGroupAvatar();return;}if(this.data.speechOpen){this.closeSpeech();return;}if(this.data.settingsOpen){this.closeSettings();return;}if(this.data.openedCard){this.closeCard();return;}if(this.data.threadView&&this.data.text&&!this.saveDraft())return;if(this._leaving)return;this._leaving=true;
+    wx.navigateBack({fail:()=>{this._leaving=false;if(typeof getCurrentPages==='function'&&getCurrentPages().length>1)return;wx.switchTab({url:'/pages/profile/index'});}});},
   resizeSocial(keyboardChange=false){
     if(typeof wx.getWindowInfo!=='function')return;
     const box=layout(true),insets=windowSafeInsets(wx.getWindowInfo());

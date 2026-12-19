@@ -100,3 +100,35 @@
 .writing-photo-label .check-symbol{width:15px;height:15px;flex:none;margin:0}
 .ui-dark .writing-photo-selected{border-color:var(--ui-accent);background:var(--ui-surface)}
 .writing-photo-selected .writing-photo-label{border-radius:5px;font-weight:600}
+
+.forum-scroll .pull-refresh{box-sizing:border-box;width:100vw;min-width:100%;background:#fafbf5}
+.forum-scroll.ui-dark .pull-refresh,.forum-scroll.ui-dark{background:#101e19!important;color:#dce7df}
+.forum-scroll .pull-flight{overflow:hidden}
+
+.journal-picker .journal-book-head,.journal-picker .journal-leaf{display:flex;align-items:center;box-sizing:border-box;min-width:0;width:100%;min-height:52px;gap:10px;margin:0;padding:6px 10px;line-height:1.45;font-size:15px;text-align:left;color:var(--ui-ink);background:transparent}
+.journal-picker .journal-book-head{border-bottom:1px solid var(--ui-line);border-radius:0}
+.journal-book-head .book-name,.journal-picker .journal-leaf text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journal-picker .journal-leaf{padding-left:34px}
+.journal-picker .journal-leaf>image:first-child{width:34px;height:40px}
+.journal-picker .journal-leaf .check-symbol{width:20px;height:20px}
+.journal-picker .journal-picker-footer{flex:none;box-sizing:border-box;width:100%;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ui-line);background:var(--ui-surface)}
+.journal-picker .journal-picker-footer .primary{margin:0}
+.journal-picker .sheet-measure{padding-bottom:8px}
+.journal-picker .journal-picker-footer .forum-error{line-height:1.4;font-size:13px;max-height:56px;overflow:auto}
+@keyframes forumWriteIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.forum-scroll.writing-scroll,.draft-compose-status.compose-pinned{animation:forumWriteIn .26s cubic-bezier(.2,.74,.2,1)}
+.pull-refresh .pull-flight{position:relative;flex:0 0 86px;width:86px;height:44px;overflow:hidden}
+.pull-refresh .pull-flight .flight-bird{position:absolute;left:0;top:10px;width:22px;height:24px;transform-origin:34% 40%;animation:none;opacity:0}
+.pull-refresh .pull-flight.is-flying .flight-bird{left:0;animation:returnFlock 1.75s linear infinite}
+.pull-refresh .pull-flight.is-flying .bird-two{width:16px;height:18px;top:2px;animation-delay:-1.39s}
+.pull-refresh .pull-flight.is-flying .bird-three{width:18px;height:20px;top:21px;animation-delay:-1.19s}
+@keyframes returnFlock{
+ 0%{transform:translate3d(74px,2px,0) rotate(6deg);opacity:0}
+ 16%{transform:translate3d(60px,-2px,0) rotate(-8deg);opacity:1}
+ 32%{transform:translate3d(46px,1px,0) rotate(3deg) scaleY(.78);opacity:1}
+ 48%{transform:translate3d(32px,-3px,0) rotate(-7deg);opacity:1}
+ 64%{transform:translate3d(18px,1px,0) rotate(4deg) scaleY(.8);opacity:1}
+ 80%{transform:translate3d(4px,-1px,0) rotate(-6deg);opacity:.88}
+ 100%{transform:translate3d(-14px,3px,0) rotate(-20deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.forum-scroll.writing-scroll,.draft-compose-status.compose-pinned,.pull-refresh .pull-flight.is-flying .flight-bird{animation:none}.pull-refresh .pull-flight.is-flying .bird-one{opacity:1;left:44px}}

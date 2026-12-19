@@ -48,7 +48,8 @@ export function ornamentSource(type:string){
 }
 export function journalFontFamily(id:string){return journalFonts.find(f=>f.id===id)?.family||journalFonts[0].family;}
 export function journalLineStyle(row:{y:number;size:number;bold:boolean;italic:boolean;underline:boolean;color:string;font:string;textAlign:string},scale=1){
-  return `top:${row.y*scale}px;width:100%;text-align:${row.textAlign};font-size:${row.size*scale}px;font-weight:${row.bold?700:400};font-family:${journalFontFamily(row.font)};color:${row.color};-webkit-text-stroke:${row.bold?'.025em':'0'} currentColor;text-decoration:${row.underline?'underline':'none'};transform:${row.italic?'skewX(-10deg)':'none'};transform-origin:50% 50%`;
+  const px=row.size*scale, factor=Math.max(1,16/Math.max(.01,px));
+  return `top:${row.y*scale}px;width:${factor*100}%;text-align:${row.textAlign};font-size:${px*factor}px;line-height:1.4;-webkit-text-size-adjust:none;font-weight:${row.bold?700:400};font-family:${journalFontFamily(row.font)};color:${row.color};-webkit-text-stroke:${row.bold?'.025em':'0'} currentColor;text-decoration:${row.underline?'underline':'none'};transform:scale(${1/factor})${row.italic?' skewX(-10deg)':''};transform-origin:left top`;
 }
 
 /** Never combine partially registered shards with system glyphs during loading. */

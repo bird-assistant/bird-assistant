@@ -26,6 +26,12 @@ async function withDownload<T>(name:string, entry:[number,string], consume:(temp
   }
 }
 
+export function previewRemotePaper(name:string){
+  return withDownload(name,journalAssets[name],temporary=>nativeDeadline<string>((resolve,reject)=>
+    wx.getFileSystemManager().readFile({filePath:temporary,encoding:'base64',success:r=>resolve('data:image/jpeg;base64,'+r.data),fail:reject}),
+    6000,'纸笺预览加载超时。','journal-paper-preview'));
+}
+
 export function downloadJournalPaper(name:string,folder:string){
   const fs=wx.getFileSystemManager();
   return withDownload(name,journalAssets[name],temporary=>{

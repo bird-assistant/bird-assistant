@@ -1,12 +1,12 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
 import {api,community,imageUrl,chatPhoto,hub,sessionRevision,sessionState} from '../../services/community';
-import {collectSharedJournal,sharedJournalCollection,sharedJournalKey} from '../services/shared-journals';
+import {sharedTitle,collectSharedJournal,sharedJournalCollection,sharedJournalKey} from '../services/shared-journals';
 import {nativeEffect} from '../../services/native-deadline';
 import {journalShareCard,sharedPublicationPages} from '../services/journal-share-link';
 Page({
  data:{...themeData(),headerHeight:88,title:'鸟友手帐',image:'',author:'',busy:false,collected:false,collecting:false,error:'',source:'publication',pages:[] as Array<{index:number;image:string;label:string}>,current:0,canShare:false,collectedKeys:[] as string[]},
  _id:'',_index:0,_message:'',_active:false,_generation:0,_photo:null as {path:string;release?:()=>void}|null,
- onLoad(options:Record<string,string|undefined>){this._id=String(options.publication||'').slice(0,128);this._message=String(options.message||'').slice(0,128);this._index=Math.max(0,Math.min(8,Math.floor(Number(options.index)||0)));this.setData({source:this._message?'message':'publication',title:String(options.title||'鸟友手帐').slice(0,100)});this.shareMenu(false);},
+ onLoad(options:Record<string,string|undefined>){this._id=String(options.publication||'').slice(0,128);this._message=String(options.message||'').slice(0,128);this._index=Math.max(0,Math.min(8,Math.floor(Number(options.index)||0)));this.setData({source:this._message?'message':'publication',title:sharedTitle(options.title)});this.shareMenu(false);},
  shareMenu(show:boolean){nativeEffect(fail=>show?wx.showShareMenu?.({menus:['shareAppMessage'],fail}):wx.hideShareMenu?.({menus:['shareAppMessage','shareTimeline'],fail}),'journal-share-menu');},
  onShareAppMessage(){return this.data.canShare&&!this._message&&!this.data.error?journalShareCard(this._id,this._index,this.data.title,this.data.image):journalShareCard('',0,'');},
  onShow(){this._active=true;bindTheme(this,true);void this.load();},

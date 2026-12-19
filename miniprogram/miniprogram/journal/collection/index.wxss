@@ -11,5 +11,12 @@
 /* Consistent page-owned hit area; native custom components remain isolated. */
 button{min-height:44px!important;min-width:44px!important}
 
-/* Keep the full removal target in normal flow, below the reading target. */
-.collection-item{padding-bottom:8px}.collection-remove{position:static;width:auto;min-height:44px;margin:0 0 0 auto;padding:7px;border-radius:11px}
+
+.collection-item{display:flex;align-items:center;gap:8px;padding:6px 0}
+.collection-item .collection-row{position:relative;flex:1 1 0%;min-width:0!important;width:0;min-height:72px;gap:8px;padding:6px 0;margin:0}
+.collection-item .collection-remove{position:relative;right:auto;bottom:auto;flex:0 0 44px;width:44px;height:44px;max-width:44px;margin:0!important;padding:0!important;border-radius:50%;background:var(--ui-soft,#edf3ed);color:var(--ui-danger,#ac4c42)}
+.collection-item .collection-remove::after{border:0}
+.collection-item .collection-cover,.collection-item .collection-placeholder{flex:0 0 42px;width:42px;height:56px}
+.collection-item .read-entry{flex:none;color:var(--ui-accent,#285b49);font-weight:600;font-size:14px}
+.collection-item .collection-copy{flex:1;min-width:0;line-height:1.4}
+.collection-item .collection-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

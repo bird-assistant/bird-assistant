@@ -40,7 +40,7 @@ test('hide invalidates pending motion/overlay callbacks and repeated show/hide k
 });
 test('located coordinates occupy the midpoint between search and lower overlays without resizing the map',t=>{
  const {p,offsets}=map(t);p.centerMap();const last=offsets.at(-1);const top=(p.data.compact?8:16)+p.data.toolbarHeight,bottom=p.data.dockHeight;assert.deepEqual(last,mapCenterOffset(390,p.data.fieldHeight,top,bottom));const count=offsets.length;p.centerMap();p.collapsePreview();assert.equal(offsets.length,count+1);assert.ok(offsets.at(-1)[1]>last[1]);assert.equal(p.data.nativeHeight,p.data.fieldHeight);
- const compact=map(t,320,350);compact.p.data.listOpen=true;compact.p.data.sheetCollapsed=true;compact.p.centerMap();assert.deepEqual(compact.offsets.at(-1),mapCenterOffset(320,compact.p.data.fieldHeight,8+compact.p.data.toolbarHeight,compact.p.data.sheetHeaderHeight));
+ const compact=map(t,320,350);compact.p.data.listOpen=true;compact.p.data.sheetCollapsed=true;compact.p.centerMap();assert.deepEqual(compact.offsets.at(-1),mapCenterOffset(320,compact.p.data.fieldHeight,8+compact.p.data.toolbarHeight,compact.p.data.collapsedSheetHeight));
  const unfolded=map(t,940,666);unfolded.p.centerMap();const wideOffset=unfolded.offsets.at(-1);assert.deepEqual(wideOffset,mapCenterOffset(940,unfolded.p.data.fieldHeight,16+unfolded.p.data.toolbarHeight,unfolded.p.data.dockHeight));unfolded.p.collapsePreview();assert.ok(unfolded.offsets.at(-1)[1]>wideOffset[1]);
 });
 test('phone restores the photo preview, observation list and trip entry',async t=>{
@@ -131,4 +131,55 @@ test('Pura B: never reuse a different marker, a failed refresh, or rows from ano
  await p.showRecords(false);assert.deepEqual(p.data.selected,[]);assert.match(p.data.recordsError,/失败/);
  await p.showRecords(false);const old=p.showRecords(false);owner++;await old;
  assert.deepEqual(p.data.selected,[]);assert.equal(p.data.listOpen,false);assert.equal(p.data.recordsLoading,false);
+});
+
+test('bird report collapse keeps one grip and heading geometry with full button targets',()=>{
+ const css=readFileSync('miniprogram/components/field-map/index.wxss','utf8');
+ assert.match(css,/\.summary-head>\.preview-grab\{[^}]*height:16px/);
+ assert.match(css,/\.dock-heading\{[^}]*height:44px/);
+ for(const name of ['summary-main','trip-entry'])assert.match(css,new RegExp('\\.'+name+'\\{[^}]*min-height:44px'));
+ assert.doesNotMatch(css,/\.preview-collapsed\b[^{]*\.(?:summary-card|summary-head|preview-grab|dock-heading|summary-main|trip-entry)\b/);
+ const wxml=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
+ for(const [condition,height,full] of [['previewCollapsed','collapsedDockHeight','dockHeight'],['sheetCollapsed','collapsedSheetHeight','sheetHeight']]){
+  const expr=condition+' ? '+height+' : '+full;
+  assert.ok(wxml.includes('height:{{'+expr+'}}px'));
+  assert.ok(wxml.split('\n').find(line=>line.includes('class="map-actions"')).includes(expr));
+ }
+ assert.ok(wxml.includes('height:{{sheetCollapsed ? collapsedHeaderHeight : sheetHeaderHeight}}px'));
+});
+
+test('collapsed records keep the hint out of the header and reserve scan-tab space below the count',()=>{
+ for(const width of [280,320,344,390,428,680,1100])for(const height of [0,54,108,180,259,260,290,300,319,320,419,420,700]){
+  const d=mapPanes(width,height);
+  assert.equal(d.collapsedDockHeight,d.compact?d.dockHeight:72);
+  assert.equal(d.collapsedHeaderHeight,d.sheetHeaderHeight-(d.compact?0:18));
+  assert.ok(d.collapsedHeaderHeight>=0&&d.collapsedSheetHeight<=d.sheetHeight);
+  assert.equal(d.collapsedSheetHeight-d.collapsedHeaderHeight,Math.min(24,d.sheetHeight-d.collapsedHeaderHeight));
+  if(height>=180)assert.ok(d.collapsedSheetHeight-d.collapsedHeaderHeight>=22);
+  assert.equal(d.nativeHeight,height);
+ }
+});
+
+test('both collapsed surfaces center the map against the actual visible footprint',t=>{
+ for(const [width,height] of [[344,778],[390,844],[744,966],[1100,730]]){
+  const {p,offsets}=map(t,width,height),d=p.data,expect=bottom=>mapCenterOffset(width,d.fieldHeight,16+d.toolbarHeight,bottom);
+  p.collapsePreview();assert.deepEqual(offsets.at(-1),expect(72));
+  p.expandPreview();assert.deepEqual(offsets.at(-1),expect(186));
+  d.listOpen=true;p.collapseList();assert.deepEqual(offsets.at(-1),expect(94));
+  p.openListPanel();assert.deepEqual(offsets.at(-1),d.wide?mapCenterOffset(width,d.fieldHeight,16+d.toolbarHeight,0,d.drawerWidth+16):expect(d.sheetHeight));
+  p.collapseList();assert.deepEqual(offsets.at(-1),expect(94));
+ }
+});
+
+test('compact maps with only a button row reach the list in one gesture even after a pan',t=>{
+ for(const gesture of ['tap','up']){
+  const {p}=map(t,520,480);let opened=0;p.list=()=>{opened++;};
+  assert.equal(p.data.compact,true);
+  p.collapsePreview();
+  if(gesture==='up'){
+   p.previewDragStart(touch(100));p.previewDragMove(touch(48));p.previewDragEnd(touch(48));
+  }
+  p.togglePreview();
+  assert.equal(opened,1);
+ }
 });

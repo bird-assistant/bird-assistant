@@ -39,8 +39,8 @@ for name, body in PATHS.items():
     (SOURCE / (name+'.svg')).write_text(svg)
     cairosvg.svg2png(bytestring=svg.encode(), write_to=str(TARGET/(name+'.png')), output_width=240, output_height=240)
 
-paper = ROOT / 'miniprogram/assets/papers'
-paper.mkdir(exist_ok=True)
+paper = ROOT / 'miniprogram/journal/assets/textures'
+paper.mkdir(parents=True, exist_ok=True)
 for name in ['fiber', 'linen', 'grid', 'dots', 'ruled', 'botanical', 'pressed', 'parchment', 'wash']:
     image = Image.new('RGBA', (900, 1200)); draw = ImageDraw.Draw(image)
     if name in ['fiber', 'botanical', 'pressed', 'parchment']:

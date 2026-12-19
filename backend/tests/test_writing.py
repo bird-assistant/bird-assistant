@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 5,
+        "writingPolicyVersion": 7,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -512,3 +512,61 @@ def test_photo_writing_uses_visual_context_without_invented_positions():
     assert "片段四" in policy and "画面位置确定" in policy
     assert "不要旋转" in policy and "清晰度" in policy
     assert "片段四" not in writing_instruction(False)
+
+@pytest.mark.parametrize("purpose,valid", [("论坛：写观鸟分享", True), ("照片手帐", False)])
+def test_plain_title_body_only_for_forum(setup, purpose, valid):
+    client, app, _, _ = setup
+    app.state.writing_upstream = lambda *_: {"title": "水边", "body": "一只鸟停在石头上。"}
+    r = client.post("/api/v1/journal/suggestions", json=brief(purpose=purpose, images=[picture()]))
+    assert r.status_code == (200 if valid else 502)
+    if valid:
+        assert r.json()["imageReceipt"] == ["p-1"]
+        assert r.json()["design"] == {"style": "minimal", "variant": 1}
+
+
+@pytest.mark.parametrize("requested,length,ok", [(True, 200, True), (False, 10, False), (True, 201, False)])
+def test_detail_notes_require_layout_request_and_bounded_text(setup, requested, length, ok):
+    client, app, _, _ = setup
+    app.state.writing_upstream = lambda *_: {
+        "title": "池边", "body": "石头上有只鸟。", "design": {"style": "nature", "variant": 2},
+        "captions": [{"id": "p-1", "text": "水边的石头", "note": "字" * length}],
+    }
+    data = brief(purpose="照片手帐", prompt='{"layoutPlan":{"detailPages":true}}' if requested else "简写", images=[picture()])
+    r = client.post("/api/v1/journal/suggestions", json=data)
+    assert r.status_code == (200 if ok else 502)
+    if ok:
+        assert r.json()["captions"][0]["note"] == "字" * length
+
+
+def test_rejected_generated_ticket_records_stage_without_images_or_text(setup, caplog):
+    from bird_common.logging import JsonFormatter
+
+    client, app, _, _ = setup
+    app.state.writing_upstream = lambda *_: {"title": "PRIVATE_TITLE", "body": "PRIVATE_REPLY" * 10}
+    data = brief(
+        requestId="post-abcdefgh-123abc", purpose="论坛：写观鸟分享",
+        prompt="PRIVATE_PROMPT", images=[picture()], maxChars=50,
+    )
+    result = client.post("/api/v1/journal/suggestions", json=data)
+    assert result.status_code == 502
+    logs = [JsonFormatter().format(r) for r in caplog.records if r.name == "bird_business.writing"]
+    assert len(logs) == 1
+    assert all(s in logs[0] for s in ["post-abcdefgh-123abc", "body_length", "images=1"])
+    assert "PRIVATE" not in logs[0] and "base64" not in logs[0] and "qwen-test-secret" not in logs[0]
+
+
+
+def test_four_photo_contract_is_valid_and_keeps_ids_and_budget():
+    import json
+    from bird_business import writing
+
+    images = [{**picture(), "id": f"photo-{i}"} for i in range(4)]
+    source = brief(purpose="照片手帐", images=images, maxChars=58,
+                   prompt='{"layoutPlan":{"detailPages":true},"compact":true}')
+    contract = writing.journal_contract(writing.Brief.model_validate(source))
+    assert "58字" in contract and "只写style" in contract
+    assert "data:image" not in contract
+    sample = writing.Suggestion.model_validate(json.loads(contract[contract.index("{"):]))
+    assert [entry.id for entry in sample.captions] == [i["id"] for i in images]
+    assert all(entry.note for entry in sample.captions)
+    assert "不复述手帐页码" in writing.writing_instruction(True, forum=True)

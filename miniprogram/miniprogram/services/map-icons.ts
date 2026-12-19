@@ -23,7 +23,7 @@ export class MapIconCache {
       for(const count of wanted){
         if(this.closed)return;const key=variant+':'+count;if(this.files.has(key))continue;
         const canvas=await this.canvas();if(this.closed)return;
-        drawClusterIcon(canvas,count,variant);const path=await exportCanvas(canvas);
+        drawClusterIcon(canvas,count,variant);const path=await exportCanvas(canvas,'marker');
         if(this.closed){this.remove(path);return;}this.files.set(key,path);
       }
       for(const entry of this.files){const count=entry[0],path=entry[1];if(this.files.size<=128)break;if(!wanted.has(Number(count.split(':')[1]))){this.files.delete(count);this.remove(path);}}

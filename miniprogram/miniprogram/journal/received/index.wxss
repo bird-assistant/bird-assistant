@@ -44,3 +44,7 @@ button{min-height:44px!important;min-width:44px!important}
 .contents-tiny .received-contents-close{width:44px;height:44px}
 .contents-tiny .received-contents-search{margin-right:52px;padding:0 7px;gap:5px}
 .contents-keyboard{padding-bottom:2px}
+
+.received-shelves.glide-track{position:relative;isolation:isolate;gap:0;padding:0}
+.received-shelves.glide-track>button{position:relative;z-index:1;flex:1;min-width:0;margin:0;color:var(--ui-ink,#213e31)!important;background:transparent!important;box-shadow:none}
+.received-shelves.glide-track>button.received-selected{font-weight:700}

@@ -13,7 +13,7 @@ import {backgroundProjection} from './journal-background';
 
 /** The editor and forum snapshots use the same rendering path. */
 export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object;transparent?:boolean}={}){
-  if(d.backgroundImage?.src.startsWith('/journal/assets/papers/')||d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
+  if((!options.transparent&&paperSource(d.paper))||d.backgroundImage?.src.startsWith('/journal/assets/papers/')||d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
   const fontJob=prepareJournalFonts(d,'native',options.owner);
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
@@ -50,9 +50,11 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
             const prefix=(row.bold?'700 ':'400 ')+row.size+'px ',runs=fontsReady?journalFontRuns(row.font,row.text):null;
             let textWidth:number;
             if(runs){
-              const measured=runs.map(run=>{ctx.font=prefix+run.family;return {run,width:(ctx.measureText?.(run.text)?.width??Array.from(run.text).length*row.size)};});
+              // 画布只用已注册的单一字族，粗体在绘制时描边。
+              const face=(family:string)=>row.size+'px '+(family.split('"')[1]||family);
+              const measured=runs.map(run=>{ctx.font=face(run.family);return {run,width:(ctx.measureText?.(run.text)?.width??Array.from(run.text).length*row.size)};});
               textWidth=measured.reduce((sum,part)=>sum+part.width,0);let cursor=row.textAlign==='center'?-textWidth/2:row.textAlign==='right'?-textWidth:0;ctx.textAlign='left';
-              for(const part of measured){ctx.font=prefix+part.run.family;if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(part.run.text,cursor,0);}ctx.fillText(part.run.text,cursor,0);cursor+=part.width;}
+              for(const part of measured){ctx.font=face(part.run.family);if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(part.run.text,cursor,0);}ctx.fillText(part.run.text,cursor,0);cursor+=part.width;}
             }else{
               ctx.font=prefix+(fontsReady?journalFontFamily(row.font):journalFallbackFamily(row.font));if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(row.text,0,0);}ctx.fillText(row.text,0,0);textWidth=ctx.measureText?.(row.text)?.width??row.text.length*row.size;
             }

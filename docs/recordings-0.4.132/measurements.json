@@ -1,0 +1,1042 @@
+[
+  {
+    "kind": "Home",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 51.609375,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 82.609375,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 111.203125,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 208.203125,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 201.203125,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 199.203125,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 212.203125,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 252.203125,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 252.203125,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 87.609375,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 106.609375,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 708.203125,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "light"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "light"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 492.203125,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "light"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "light"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 51.609375,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w280h422",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 82.609375,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w320h490",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 111.203125,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w320h568",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 208.203125,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w344h778",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 201.203125,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w360h780",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 199.203125,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w375h812",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 212.203125,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w390h844",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 252.203125,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w412h915",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 252.203125,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w428h926",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 10,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 87.609375,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w520h500",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 0,
+    "gripOffset": null,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 106.609375,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 20,
+    "gripOffset": 4,
+    "bottomGap": 0,
+    "clearance": 7.609375,
+    "failures": [],
+    "id": "w710h375",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 708.203125,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w744h966",
+    "theme": "dark"
+  },
+  {
+    "kind": "Home",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "dark"
+  },
+  {
+    "kind": "PreviewCollapsed",
+    "titleOffset": 20,
+    "gripOffset": 6,
+    "bottomGap": 0,
+    "clearance": null,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "dark"
+  },
+  {
+    "kind": "Records",
+    "titleOffset": 23.203125,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 492.203125,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "dark"
+  },
+  {
+    "kind": "Collapsed",
+    "titleOffset": 23,
+    "gripOffset": 7,
+    "bottomGap": 0,
+    "clearance": 6.40625,
+    "failures": [],
+    "id": "w1100h730",
+    "theme": "dark"
+  }
+]

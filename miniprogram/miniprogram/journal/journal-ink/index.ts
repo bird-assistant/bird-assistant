@@ -8,7 +8,7 @@ Component({
  properties:{strokes:{type:Array,value:[]},width:Number,height:Number,scale:{type:Number,value:1},active:Boolean,owner:String,tool:{type:String,value:'pen'},color:{type:String,value:'#285b49'},size:{type:Number,value:4},softness:{type:Number,value:.65}},
  observers:{'strokes,width,height,scale,active,owner,tool,color,size,softness':function(){const state=runtime(this),signature=[this.data.owner,this.data.width,this.data.height,this.data.scale,this.data.active,this.data.tool,this.data.color,this.data.size,this.data.softness].join('/');if(state.signature&&state.signature!==signature){state.parts=undefined;state.last=undefined;state.limited=false;state.baseDirty=true;state.drawing=false;state.stroke=null;state.erased.clear();}state.signature=signature;state.baseDirty=true;
  if(!this.data.active&&state.canvas){state.canvas.width=1;state.canvas=undefined;state.box=undefined;}
- if(this.data.active||!this.data.strokes.length||this.data.paperOwner!==this.data.owner){
+ if(!this.data.strokes.length||this.data.paperOwner!==this.data.owner){
    if(this.data.paperInk||this.data.rasterizing)this.setData({paperInk:'',paperOwner:'',rasterizing:false});
  }
  this.queueDraw();}},
@@ -59,6 +59,10 @@ Component({
           if(!v?.node){this.snapshotFailed();return;}
           state.canvas=v.node;state.box={left:v.left,top:v.top,width:v.width,height:v.height};
           this.paint();
+          if(this.data.active&&this.data.paperInk)wx.nextTick(()=>{
+            if(state.alive&&state.signature===key&&this.data.active&&state.canvas===v.node)
+              this.setData({paperInk:'',paperOwner:'',rasterizing:false});
+          });
           if(!this.data.active&&!this.paperSnapshot()){
             v.node.width=1;state.canvas=undefined;this.snapshotFailed();
           }

@@ -14,7 +14,7 @@ import {readSavedPlaces,savePlace} from '../../services/saved-places';
 import {navigate} from '../../services/navigation';
 import {api,hub,takeMapFocus,sessionRevision} from '../../services/community';
 import {beijingDate} from '../../services/observation-context';
-import {layout} from '../../services/layout';
+import {isSimulator,layout} from '../../services/layout';
 import {readMapView,saveMapView} from '../../services/map-view';
 import {speciesSearch} from '../../services/species-search';
 import {spacedClusters} from '../../services/map-clusters';
@@ -48,7 +48,7 @@ const previewTouches=new WeakMap<object,{x:number;y:number;dy:number}>();
 const panelGestures=new WeakMap<object,SheetSnap>();
 const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
-  data:{...themeData(),restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:64,creditReserve:0,compact:false,listHeight:160,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
+  data:{...themeData(),restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
     mapStyle,mapStyleEnabled:resolveMapStyle('light').configured||resolveMapStyle('dark').configured,mapLayerStyle:1,mapStyleDark:false,mapStyleRejected:false,
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
     markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
@@ -79,10 +79,10 @@ Component({
     panelGesture(){let gesture=panelGestures.get(this);if(!gesture){gesture=new SheetSnap();panelGestures.set(this,gesture);}return gesture;},
     previewDragStart(event:WechatMiniprogram.TouchEvent){this.panelGesture().begin(event);},
     previewDragMove(event:WechatMiniprogram.TouchEvent){const offset=this.panelGesture().move(event);this.setData({previewDragStyle:offset===null?'':'transform:translateY('+offset+'px);transition:none;'});},
-    previewDragEnd(event:WechatMiniprogram.TouchEvent){const direction=this.panelGesture().end(event);this.setData({previewDragStyle:''});if(direction==='down')this.collapsePreview();else if(direction==='up'){if(this.data.previewCollapsed)this.expandPreview();else this.list();}},
+    previewDragEnd(event:WechatMiniprogram.TouchEvent){const direction=this.panelGesture().end(event);this.setData({previewDragStyle:''});if(direction==='down')this.collapsePreview();else if(direction==='up'){if(this.data.previewCollapsed&&!this.data.compact)this.expandPreview();else this.list();}},
     collapsePreview(){this.data._restoreExpanded=false;this.setData({previewCollapsed:true});this.centerMap?.();},
     expandPreview(){this.data._restoreExpanded=true;this.setData({previewCollapsed:false});this.centerMap?.();},
-    togglePreview(){if(this.panelGesture().consumesTap())return;if(this.data.previewCollapsed)this.expandPreview();else this.list();},
+    togglePreview(){if(this.panelGesture().consumesTap())return;if(this.data.previewCollapsed&&!this.data.compact)this.expandPreview();else this.list();},
     toggleFilters(){if(!this.data.compact)return;this.closeSearch();this.setData({filtersExpanded:!this.data.filtersExpanded,toolbarHeight:mapToolbarHeight(this.data.tiny,true,!this.data.filtersExpanded)});this.centerMap?.();},
     toolbarDragStart(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const touch=event.touches[0];if(touch)previewTouches.set(this,{x:touch.clientX,y:touch.clientY,dy:0});},
     toolbarDragEnd(event:WechatMiniprogram.TouchEvent){if(!this.data.compact)return;const start=previewTouches.get(this),touch=event.changedTouches[0];previewTouches.delete(this);if(start&&touch&&Math.abs(touch.clientX-start.x)<36&&Math.abs(touch.clientY-start.y)>28){this.closeSearch();this.setData({filtersExpanded:touch.clientY>start.y,toolbarHeight:mapToolbarHeight(this.data.tiny,true,touch.clientY>start.y)});this.centerMap?.();}},
@@ -106,7 +106,14 @@ Component({
     suspend(){this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){
       if(!this.data._visible||this.data._watchTimer)return;
-      this.data._watchTimer=setTimeout(()=>{this.data._watchTimer=0;if(!this.data._visible)return;void this.updateViewport(false).catch(error=>faultSummary('map-watch',error)).finally(()=>this.watchViewport());},2500);
+      // Keep the phone watchdog for missed native region events. In DevTools,
+      // check once after entry or interaction instead of forever on a still map.
+      const repeat=!isSimulator();
+      this.data._watchTimer=setTimeout(()=>{
+        this.data._watchTimer=0;
+        if(!this.data._visible)return;
+        void this.updateViewport(false).catch(error=>faultSummary('map-watch',error)).finally(()=>{if(repeat)this.watchViewport();});
+      },2500);
     },
     mapSavedPlaces(){try{return readSavedPlaces();}catch{return [];}},
     markerIcons(){let cache=icons.get(this);if(!cache){cache=new MapIconCache(()=>getCanvas(this,'#map-marker-canvas',96,96),path=>{try{wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});}catch{}});icons.set(this,cache);}return cache;},
@@ -132,7 +139,7 @@ Component({
       if(!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
       const width=wx.getWindowInfo().windowWidth,side=this.data.wide&&!!(this.data.detailId||this.data.listOpen&&!this.data.sheetCollapsed),right=side?this.data.drawerWidth+16:0;
       const top=(this.data.compact?8:16)+this.data.toolbarHeight;
-      const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.sheetHeaderHeight-(this.data.compact?0:18):this.data.sheetHeight):this.data.previewCollapsed?Math.min(54,this.data.dockHeight):this.data.dockHeight;
+      const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.collapsedSheetHeight:this.data.sheetHeight):this.data.previewCollapsed?this.data.collapsedDockHeight:this.data.dockHeight;
       const bottom=side?0:lower;
       const offset=mapCenterOffset(width,this.data.mapHeight,top,bottom,right);
       const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;
@@ -344,7 +351,7 @@ Component({
       }else if(hints.has(this))this.queueLoad(0);
     },
     mapTouchStart(){this.data._touchActive=true;},
-    mapTouchEnd(){this.data._touchActive=false;if(this.data._moving)this.finishMotion();},
+    mapTouchEnd(){this.data._touchActive=false;if(this.data._moving)this.finishMotion();else if(isSimulator()){this.queueLoad(0);this.watchViewport();}},
     recoverMotion(){if(!this.data._visible)return;if(this.data._touchActive){this.data._gestureTimer=setTimeout(()=>this.recoverMotion(),1200);return;}this.finishMotion();},
     finishMotion(){
       if(!this.data._visible)return;

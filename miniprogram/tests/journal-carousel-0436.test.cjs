@@ -25,10 +25,10 @@ test('mixed authored ratios produce identical carousel frame, pitch and perspect
   if(expected.deckPreviewHeight)assert.ok(Math.abs(expected.deckPaperWidth/expected.deckPreviewHeight-.75)<.003);
  }
 });
-test('uniform covers reflow a disposable copy instead of clipping titles, distorting photos or changing the original',()=>{
+test('covers preserve the authored ratio in a disposable copy instead of clipping titles, distorting photos or changing the original',()=>{
  for(const ratio of ['3:4','1:1','4:3']){
   const source=model.makeJournal([{id:'photo',src:'original.jpg',label:'Keep',selected:true,sample:true}],'Full cover title',ratio),before=JSON.stringify(source),cover=journalCoverDocument(source);
-  assert.equal(cover.width/cover.height,.75);assert.equal(cover.ratio,'3:4');assert.equal(JSON.stringify(source),before);assert.notEqual(cover,source);
+  assert.equal(cover.width/cover.height,source.width/source.height);assert.equal(cover.ratio,ratio);assert.deepEqual(cover.elements,source.elements);assert.equal(JSON.stringify(source),before);assert.notEqual(cover,source);
   assert.equal(cover.elements.find(e=>e.type==='photo').src,'original.jpg');assert.ok(cover.elements.find(e=>e.type==='text').x>=0);
  }
 });
@@ -91,7 +91,7 @@ test('upward drag has a hard stop inside the fog for short, ordinary and unfolde
 test('journal header uses a non-scrolling view and fallback removal follows image load rather than a path assignment',()=>{
  const markup=readFileSync('miniprogram/journal/editor/index.wxml','utf8'),css=readFileSync('miniprogram/pages/journal/index.wxss','utf8');
  assert.match(markup,/<view class="library-side">/);assert.doesNotMatch(markup,/<scroll-view[^>]*class="library-side"/);
- assert.match(markup,/bindload="thumbnailLoaded"/);assert.match(markup,/mode="aspectFill" data-id="{{item.id}}" data-path=/);
+ assert.match(markup,/bindload="thumbnailLoaded"/);assert.match(markup,/mode="aspectFit" data-id="{{item.id}}" data-path=/);
  assert.doesNotMatch(markup,/<image src="{{part.src}}" style="{{part.imageStyle}}"/,'pending covers must not decode full-size photo originals');
  assert.match(css,/\.journal-studio \.library-side,\.library-split \.library-side\{overflow:hidden\}/);
 });

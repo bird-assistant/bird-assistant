@@ -13,7 +13,7 @@ export function moveSheetDrag(host:Host,event:Touch){
   if(event.touches.length!==1||!touch){resetSheetDrag(host);return;}
   drag.dx=touch.clientX-drag.x;drag.dy=Math.max(0,touch.clientY-drag.y);
   if(Math.abs(drag.dx)>28&&Math.abs(drag.dx)>drag.dy){resetSheetDrag(host);return;}
-  host.setData({sheetDragStyle:'transform:translateY('+Math.min(280,drag.dy)+'px);transition:none;'});
+  host.setData({sheetDragStyle:'transform:translateY('+Math.min(280,drag.dy)+'px);transition:none;animation:none;'});
 }
 export function endSheetDrag(host:Host){
   const drag=gestures.get(host);resetSheetDrag(host);if(!drag)return;

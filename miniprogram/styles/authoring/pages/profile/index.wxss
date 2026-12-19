@@ -53,3 +53,13 @@
 .observation-calendar .calendar-spotlight-hero{height:226px;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}
 .observation-calendar .calendar-spotlight-shade::before{height:235px;background:linear-gradient(to bottom,transparent,#122e2499 58%,transparent)}
 .title.spaced.observation-name{font-family:system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.45;margin:18px 0 10px}
+
+@keyframes profileDetailIn{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes passportIssue{from{opacity:.55;transform:translateY(14px) rotate(-1.2deg)}to{opacity:1;transform:none}}
+.personal-page.personal-subpage{animation:profileDetailIn .23s ease-out}
+.profile-home .profile-passport{transform-origin:left center;animation:passportIssue .34s ease-out}
+@media(prefers-reduced-motion:reduce){.personal-page.personal-subpage,.profile-home .profile-passport{animation:none}}
+
+@keyframes profileReturn{from{transform:translateX(-24px);opacity:.65}to{transform:none;opacity:1}}
+.personal-home-page .profile-home{animation:profileReturn .21s ease-out}
+@media(prefers-reduced-motion:reduce){.personal-home-page .profile-home{animation:none}}

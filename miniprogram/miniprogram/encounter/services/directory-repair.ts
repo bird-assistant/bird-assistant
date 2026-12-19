@@ -23,8 +23,8 @@ type Prepared={inspection:InspectionState;intent:Intent;files:Array<{path:string
 const inspections=new WeakMap<RepairInspection,InspectionState>(),plans=new WeakMap<RepairPlan,Prepared>();
 const stopped=()=>Error('核对已暂停，原件、报告与旧目录保留。');
 function alive(work:RepairWork){if(!work.current())throw stopped();}
-function stat(path:string):WechatMiniprogram.Stats|null{try{return fs().statSync(path) as WechatMiniprogram.Stats;}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return null;throw Error('本机目录暂不可读，没有覆盖文件。');}}
-function names(path:string){try{return fs().readdirSync(path).sort();}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return [];throw Error('本机目录暂不可读，请保留现有数据。');}}
+function stat(path:string):WechatMiniprogram.Stats|null{try{return fs().statSync(path) as WechatMiniprogram.Stats;}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return null;throw Error('目录读取失败。');}}
+function names(path:string){try{return fs().readdirSync(path).sort();}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return [];throw Error('目录读取失败。');}}
 function read(owner:string,name:string):Snapshot{
  const path=home(owner)+'/'+name,s=stat(path);if(!s)return {name,present:false,bytes:0,sha:'',raw:null};
  if(!s.isFile()||!Number.isSafeInteger(s.size)||s.size<0||s.size>LIMIT)throw Error('有目录记录超出安全读取范围，请先保留完整外部备份。');
@@ -32,7 +32,7 @@ function read(owner:string,name:string):Snapshot{
 }
 const stamp=({name,present,bytes,sha}:Snapshot):Stamp=>({name,present,bytes,sha});
 const same=(a:Stamp,b:Stamp)=>a.name===b.name&&a.present===b.present&&a.bytes===b.bytes&&a.sha===b.sha;
-function decode(owner:string,name:string){const value=fs().readFileSync(home(owner)+'/'+name,'utf8');if(typeof value!=='string')throw Error('目录文字暂不可读。');return JSON.parse(value);}
+function decode(owner:string,name:string){const value=fs().readFileSync(home(owner)+'/'+name,'utf8');if(typeof value!=='string')throw Error('目录读取失败。');return JSON.parse(value);}
 function indexEnvelope(owner:string,name:string):EncounterIndex{
  const e=decode(owner,name);if(!keys(e,['value','checksum'])||!validEncounterIndex(e.value,owner)||e.checksum!==textHash(JSON.stringify(e.value)))throw Error('目录副本校验失败。');return e.value;
 }
@@ -44,7 +44,7 @@ function archiveNames(owner:string){const rows=names(home(owner)+'/directory-rep
 function storedStamp(v:any,name?:string){return keys(v,['name','present','bytes','sha'])&&typeof v.name==='string'&&(name===undefined?/^report-[A-Za-z0-9_-]{1,100}\.json(?:\.pending)?$/.test(v.name):v.name===name)&&typeof v.present==='boolean'&&Number.isSafeInteger(v.bytes)&&v.bytes>=0&&v.bytes<=LIMIT&&(v.present?/^[a-f0-9]{64}$/.test(v.sha):v.bytes===0&&v.sha==='');}
 function checkedIntent(owner:string,e:any):Intent{
  const v=e?.value;
- if(!keys(e,['value','checksum'])||!keys(v,['version','owner','id','revision','value','before','reports'])||v.version!==1||v.owner!==owner||!/^repair-[a-z0-9-]{5,100}$/.test(v.id)||!Number.isSafeInteger(v.revision)||v.revision<1||v.revision>Number.MAX_SAFE_INTEGER-3||!validEncounterIndex(v.value,owner)||v.revision<=v.value.revision||!Array.isArray(v.before)||v.before.length!==4||v.before.some((s:Stamp,i:number)=>!storedStamp(s,NAMES[i]))||!Array.isArray(v.reports)||v.reports.length>100||v.reports.some((s:Stamp)=>!storedStamp(s))||new Set(v.reports.map((s:Stamp)=>s.name)).size!==v.reports.length||e.checksum!==textHash(JSON.stringify(v)))throw Error('上次修复记录未通过校验，请保留原件与修复前副本。');
+ if(!keys(e,['value','checksum'])||!keys(v,['version','owner','id','revision','value','before','reports'])||v.version!==1||v.owner!==owner||!/^repair-[a-z0-9-]{5,100}$/.test(v.id)||!Number.isSafeInteger(v.revision)||v.revision<1||v.revision>Number.MAX_SAFE_INTEGER-3||!validEncounterIndex(v.value,owner)||v.revision<=v.value.revision||!Array.isArray(v.before)||v.before.length!==4||v.before.some((s:Stamp,i:number)=>!storedStamp(s,NAMES[i]))||!Array.isArray(v.reports)||v.reports.length>100||v.reports.some((s:Stamp)=>!storedStamp(s))||new Set(v.reports.map((s:Stamp)=>s.name)).size!==v.reports.length||e.checksum!==textHash(JSON.stringify(v)))throw Error('上次修复记录校验失败。');
  return v;
 }
 function readIntent(owner:string):Intent|null{
@@ -52,16 +52,16 @@ function readIntent(owner:string):Intent|null{
 }
 function saved(owner:string,intent:Intent,s:Stamp):Snapshot{
  if(!s.present)return {...s,raw:null};const path=archive(owner,intent.id)+'/'+s.name+'.bin',v=stat(path),raw=v?.isFile()&&v.size===s.bytes?fs().readFileSync(path):null;
- if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||sha(raw)!==s.sha)throw Error('修复前目录副本未通过字节校验，目录没有继续覆盖。');return {...s,raw};
+ if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||sha(raw)!==s.sha)throw Error('修复目录副本校验失败。');return {...s,raw};
 }
 function envelope(intent:Intent,i:number){const value={...intent.value,revision:intent.revision+i};return JSON.stringify({value,checksum:textHash(JSON.stringify(value))});}
-function verifyBefore(owner:string,before:Stamp[]){for(const s of before)if(!same(read(owner,s.name),s))throw Error('目录在核对后变化，请重新检查；没有覆盖新内容。');}
+function verifyBefore(owner:string,before:Stamp[]){for(const s of before)if(!same(read(owner,s.name),s))throw Error('目录已变化，请重新检查。');}
 function allowed(owner:string,intent:Intent){
  verifyReports(owner,intent.reports);
  for(let i=0;i<4;i++){
   const now=read(owner,NAMES[i]),old=intent.before[i];if(same(now,old)||i>=2&&!now.present)continue;
   if(i<2&&now.present&&fs().readFileSync(home(owner)+'/'+NAMES[i],'utf8')===envelope(intent,i))continue;
-  throw Error('修复期间出现新的目录内容，已停止；所有副本保留。');
+  throw Error('修复期间目录已变化，已停止。');
  }
  for(let i=0;i<2;i++){const temp='state-'+i+'.json.repair';if(read(owner,temp).present&&fs().readFileSync(home(owner)+'/'+temp,'utf8')!==envelope(intent,i))throw Error('修复临时文件已变化，没有覆盖。');}
 }

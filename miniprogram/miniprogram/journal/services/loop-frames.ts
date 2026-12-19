@@ -7,7 +7,7 @@ export type Strip={width:number;height:number;frames:Uint8Array[]};
 export type Run={current:()=>boolean;stop?:()=>void};
 export const FPS=10;
 export const pause=()=>new Promise<void>(done=>setTimeout(done,0));
-export function live(run:Run){if(!run.current())throw Error('已停止制作，原视频未改变。');}
+export function live(run:Run){if(!run.current())throw Error('已停止制作。');}
 export function sequence(count:number,bounce:boolean){
  const ids=Array.from({length:count},(_,i)=>i);
  return bounce?ids.concat(ids.slice(1,-1).reverse()):ids;
@@ -79,7 +79,7 @@ export async function readStrip(e:JournalElement,run:Run):Promise<Strip>{
    }
    if(++index%4===0)await pause();
   }
-  if(strip.frames.length<2||strip.frames.length<count-1)throw Error('视频读取不完整，原件仍保留。');
+  if(strip.frames.length<2||strip.frames.length<count-1)throw Error('视频读取不完整，请重试。');
   return strip;
  }finally{stop();run.stop=undefined;}
 }

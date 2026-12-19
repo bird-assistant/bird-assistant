@@ -34,7 +34,7 @@ test('offline public-photo fallback is bounded by age; large files and storage q
 });
 test('a corrupt cache manifest cannot trick cleanup into deleting an original photo',async()=>{
  const e=environment();e.store.set(cache.PUBLIC_GUIDE_CACHE_KEY,{version:1,items:[{url:'https://example/photo',path:'/user/original.jpg',bytes:100,saved:Date.now(),used:Date.now()}]});
- assert.throws(()=>cache.clearPublicGuideCache(),/未清理/);assert.match(await cache.publicGuidePhoto('safe'),/^https?:/);assert.equal(e.requests.length,0);assert.deepEqual(e.removed,[]);assert.equal(e.files.has('/user/original.jpg'),true);
+ assert.throws(()=>cache.clearPublicGuideCache(),/读取失败/);assert.match(await cache.publicGuidePhoto('safe'),/^https?:/);assert.equal(e.requests.length,0);assert.deepEqual(e.removed,[]);assert.equal(e.files.has('/user/original.jpg'),true);
 });
 test('failed eviction stops cache growth instead of silently orphaning more derived files',async()=>{
  const e=environment();for(let i=0;i<32;i++)await cache.publicGuidePhoto('fill_'+i);e.deny();assert.match(await cache.publicGuidePhoto('over-budget'),/^\/tmp\//);assert.equal(cache.publicGuideCacheInfo().files,32);assert.equal([...e.files.keys()].filter(p=>p.startsWith('/user/guide-photo')).length,32);

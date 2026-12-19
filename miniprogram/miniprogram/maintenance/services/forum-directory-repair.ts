@@ -21,17 +21,17 @@ export type ForumRepairInspection={options:Array<Omit<Candidate,'value'|'proof'>
 export type ForumRepairPlan={label:string;items:number;originals:number;backups:number;recycled:number;missing:number;changed:number;collisions:number;snapshots:number;resuming:boolean};
 export type ForumRepairWork={current:()=>boolean;progress?:(text:string)=>void;beforeCommit?:()=>Promise<void>};
 const inspections=new WeakMap<ForumRepairInspection,Inspection>(),plans=new WeakMap<ForumRepairPlan,{state:Inspection;intent:Intent;files:FileState[];proof:Stamp[]}>();
-const alive=(work:ForumRepairWork)=>{if(!work.current())throw Error('核对已暂停，旧目录、草稿与原件保留。');};
-function stat(path:string):WechatMiniprogram.Stats|null{try{return fs().statSync(path) as WechatMiniprogram.Stats;}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return null;throw Error('本机文件状态暂不可读，没有覆盖文件。');}}
-function names(path:string){try{return fs().readdirSync(path).sort();}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return [];throw Error('本机目录暂不可读，请保留完整外部备份。');}}
+const alive=(work:ForumRepairWork)=>{if(!work.current())throw Error('核对已暂停。');};
+function stat(path:string):WechatMiniprogram.Stats|null{try{return fs().statSync(path) as WechatMiniprogram.Stats;}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return null;throw Error('文件状态读取失败。');}}
+function names(path:string){try{return fs().readdirSync(path).sort();}catch(e){if(/ENOENT|no such file|not exist/i.test(String((e as any)?.errMsg||(e as Error)?.message)))return [];throw Error('目录读取失败。');}}
 function read(owner:string,name:string):Snapshot{
  const path=home(owner)+'/'+name,s=stat(path);if(!s)return {name,present:false,bytes:0,sha:'',raw:null};
  if(!s.isFile()||!Number.isSafeInteger(s.size)||s.size<0||s.size>LIMIT)throw Error('目录记录超出本次读取范围，请先保留完整外部备份。');
- const raw=fs().readFileSync(path);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.size)throw Error('目录字节未完整读取，未覆盖文件。');return {name,present:true,bytes:s.size,sha:digest(raw),raw};
+ const raw=fs().readFileSync(path);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.size)throw Error('目录读取失败。');return {name,present:true,bytes:s.size,sha:digest(raw),raw};
 }
 const stamp=({name,present,bytes,sha}:Snapshot):Stamp=>({name,present,bytes,sha});
 const same=(a:Stamp,b:Stamp)=>a.name===b.name&&a.present===b.present&&a.bytes===b.bytes&&a.sha===b.sha;
-function decode(owner:string,name:string){const text=fs().readFileSync(home(owner)+'/'+name,'utf8');if(typeof text!=='string')throw Error('目录文字暂不可读。');try{return JSON.parse(text);}catch{throw Error('目录文字未通过校验，文件继续保留。');}}
+function decode(owner:string,name:string){const text=fs().readFileSync(home(owner)+'/'+name,'utf8');if(typeof text!=='string')throw Error('目录读取失败。');try{return JSON.parse(text);}catch{throw Error('目录校验失败。');}}
 function envelope(owner:string,name:string){const e=decode(owner,name);if(!forumRepairSupport.validEnvelope(e,owner))throw Error('目录副本校验失败。');return e as {revision:number;value:ForumLedger;checksum:number};}
 const fingerprint=(owner:string)=>JSON.stringify([read(owner,ACTIVE),read(owner,ACTIVE+'.pending')].map(stamp));
 const archive=(owner:string,id:string)=>home(owner)+'/directory-repairs/'+id;
@@ -39,23 +39,23 @@ function archives(owner:string){const values=names(home(owner)+'/directory-repai
 function validStamp(v:any,name:string){return keys(v,['name','present','bytes','sha'])&&v.name===name&&typeof v.present==='boolean'&&Number.isSafeInteger(v.bytes)&&v.bytes>=0&&v.bytes<=LIMIT&&(v.present?/^[a-f0-9]{64}$/.test(v.sha):v.bytes===0&&v.sha==='');}
 function checkedIntent(owner:string,e:any):Intent{
  const v=e?.value;
- if(!keys(e,['value','checksum'])||!keys(v,['version','owner','id','revision','value','before'])||v.version!==1||v.owner!==owner||!/^repair-[a-z0-9-]{5,100}$/.test(v.id)||!Number.isSafeInteger(v.revision)||v.revision<2||v.revision%2!==0||v.revision>Number.MAX_SAFE_INTEGER-2||!forumRepairSupport.validEnvelope({revision:v.revision,value:v.value,checksum:hashText(JSON.stringify(v.value))},owner)||!Array.isArray(v.before)||v.before.length!==4||v.before.some((s:Stamp,i:number)=>!validStamp(s,SLOTS[i]))||e.checksum!==hashText(JSON.stringify(v)))throw Error('修复记录校验失败，所有旧目录与原件继续保留。');
+ if(!keys(e,['value','checksum'])||!keys(v,['version','owner','id','revision','value','before'])||v.version!==1||v.owner!==owner||!/^repair-[a-z0-9-]{5,100}$/.test(v.id)||!Number.isSafeInteger(v.revision)||v.revision<2||v.revision%2!==0||v.revision>Number.MAX_SAFE_INTEGER-2||!forumRepairSupport.validEnvelope({revision:v.revision,value:v.value,checksum:hashText(JSON.stringify(v.value))},owner)||!Array.isArray(v.before)||v.before.length!==4||v.before.some((s:Stamp,i:number)=>!validStamp(s,SLOTS[i]))||e.checksum!==hashText(JSON.stringify(v)))throw Error('修复记录校验失败。');
  return v;
 }
 function readIntent(owner:string):Intent|null{
  const a=read(owner,ACTIVE),b=read(owner,ACTIVE+'.pending');if(!a.present&&!b.present)return null;
  if(a.present&&b.present&&!same({...a,name:''},{...b,name:''}))throw Error('上次修复记录冲突，暂不能覆盖目录。');const intent=checkedIntent(owner,decode(owner,a.present?ACTIVE:ACTIVE+'.pending'));verifyPlan(owner,intent);return intent;
 }
-function verifyPlan(owner:string,intent:Intent){const name='directory-repairs/'+intent.id+'/plan.json',s=read(owner,name);if(!s.present||fs().readFileSync(home(owner)+'/'+name,'utf8')!==JSON.stringify({value:intent,checksum:hashText(JSON.stringify(intent))}))throw Error('修复计划与保留副本不一致，目录没有继续覆盖。');}
+function verifyPlan(owner:string,intent:Intent){const name='directory-repairs/'+intent.id+'/plan.json',s=read(owner,name);if(!s.present||fs().readFileSync(home(owner)+'/'+name,'utf8')!==JSON.stringify({value:intent,checksum:hashText(JSON.stringify(intent))}))throw Error('修复计划不一致。');}
 function saved(owner:string,intent:Intent,s:Stamp):Snapshot{
  if(!s.present)return {...s,raw:null};const p=archive(owner,intent.id)+'/'+s.name+'.bin',f=stat(p),raw=f?.isFile()&&f.size===s.bytes?fs().readFileSync(p):null;
- if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||digest(raw)!==s.sha)throw Error('修复前目录副本未通过字节核验，未继续覆盖目录。');return {...s,raw};
+ if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||digest(raw)!==s.sha)throw Error('修复目录副本校验失败。');return {...s,raw};
 }
 const replacement=(intent:Intent,index:number)=>JSON.stringify({revision:intent.revision+index,value:intent.value,checksum:hashText(JSON.stringify(intent.value))});
-function verifyBefore(owner:string,before:Stamp[]){for(const s of before)if(!same(read(owner,s.name),s))throw Error('目录在核对后发生变化，请重新检查；新记录未覆盖。');}
+function verifyBefore(owner:string,before:Stamp[]){for(const s of before)if(!same(read(owner,s.name),s))throw Error('目录已变化，请重新检查。');}
 function allowed(owner:string,intent:Intent){
- for(let i=0;i<SLOTS.length;i++){const now=read(owner,SLOTS[i]);if(same(now,intent.before[i])||i>=2&&!now.present)continue;if(i<2&&now.present&&fs().readFileSync(home(owner)+'/'+SLOTS[i],'utf8')===replacement(intent,i))continue;throw Error('修复期间出现新的目录内容，已停止；所有副本保留。');}
- for(let i=0;i<2;i++){const name='index-'+i+'.json.repair';if(read(owner,name).present&&fs().readFileSync(home(owner)+'/'+name,'utf8')!==replacement(intent,i))throw Error('修复临时文件已变化，未覆盖。');}
+ for(let i=0;i<SLOTS.length;i++){const now=read(owner,SLOTS[i]);if(same(now,intent.before[i])||i>=2&&!now.present)continue;if(i<2&&now.present&&fs().readFileSync(home(owner)+'/'+SLOTS[i],'utf8')===replacement(intent,i))continue;throw Error('修复期间目录已变化，已停止。');}
+ for(let i=0;i<2;i++){const name='index-'+i+'.json.repair';if(read(owner,name).present&&fs().readFileSync(home(owner)+'/'+name,'utf8')!==replacement(intent,i))throw Error('修复临时文件已变化。');}
 }
 function ownership(owner:string,value:ForumLedger){const foreign=forumRepairSupport.foreignPaths(owner);if(value.items.some(e=>foreign.has(e.relative)))throw Error('候选目录含有其他账号已登记的素材，暂不能采用。');}
 function option(key:string,label:string,revision:number,value:ForumLedger,pending=false):Candidate{return {key,label,revision,items:value.items.length,pending,value:clone(value)};}
@@ -83,7 +83,7 @@ async function fileState(path:string,work:ForumRepairWork):Promise<FileState>{
  alive(work);return {path,present:true,file,bytes:s.size,sha};
 }
 function confirmMetadata(state:Inspection,proof:Stamp[]=[]){if(fingerprint(state.owner)!==state.fingerprint)throw Error('修复记录已变化，请重新检查。');if(state.intent){verifyPlan(state.owner,state.intent);for(const s of state.intent.before)saved(state.owner,state.intent,s);allowed(state.owner,state.intent);}else verifyBefore(state.owner,state.before);verifyBefore(state.owner,proof);}
-async function checkBudget(paths:string[],work:ForumRepairWork){let bytes=0;for(let i=0;i<paths.length;i++){alive(work);const s=stat(paths[i]);if(s?.isFile()&&Number.isSafeInteger(s.size)&&s.size>=0&&s.size<=64*1048576+32824)bytes+=s.size;if(bytes>128*1048576)throw Error('本次文件核对超过 128 MiB，请先保留完整外部备份，暂不修复目录。');if(i%20===0)await new Promise<void>(resolve=>setTimeout(resolve,0));}alive(work);}
+async function checkBudget(paths:string[],work:ForumRepairWork){let bytes=0;for(let i=0;i<paths.length;i++){alive(work);const s=stat(paths[i]);if(s?.isFile()&&Number.isSafeInteger(s.size)&&s.size>=0&&s.size<=64*1048576+32824)bytes+=s.size;if(bytes>128*1048576)throw Error('文件核对超过 128 MB，请先保存备份。');if(i%20===0)await new Promise<void>(resolve=>setTimeout(resolve,0));}alive(work);}
 const paths=(owner:string,entry:ForumLedger['items'][number])=>[root()+'/'+entry.relative,home(owner)+'/recycle/'+entry.id+'.'+entry.relative.split('.').pop()];
 export async function prepareForumDirectoryRepair(inspection:ForumRepairInspection,key:string,work:ForumRepairWork):Promise<ForumRepairPlan>{
  alive(work);const state=inspections.get(inspection),choice=state?.options.find(o=>o.key===key);if(!state||!choice)throw Error('请重新检查并选择完整目录。');const owner=state.owner;
@@ -113,7 +113,7 @@ export async function applyForumDirectoryRepair(plan:ForumRepairPlan,work:ForumR
  const dir=archive(owner,intent.id),record=JSON.stringify({value:intent,checksum:hashText(JSON.stringify(intent))});
  if(utf8Bytes(record)>LIMIT)throw Error('修复记录超出本机读取范围，没有覆盖目录。');
  if(!state.intent){
-  if(archives(owner).length>=MAX_ARCHIVES)throw Error('已保留20组修复目录，请先保留完整外部备份；旧记录没有删除。');if(stat(dir))throw Error('修复编号冲突，未覆盖副本。');fs().mkdirSync(dir,true);
+  if(archives(owner).length>=MAX_ARCHIVES)throw Error('已保留20组修复目录，请先保留完整外部备份；旧记录没有删除。');if(stat(dir))throw Error('修复编号冲突。');fs().mkdirSync(dir,true);
   for(const old of state.before)if(old.raw!==null)writeVerified(dir+'/'+old.name+'.bin',old.raw,work);writeVerified(dir+'/plan.json',record,work);confirmMetadata(state,proof);ownership(owner,intent.value);forumRepairSupport.assertIdle(owner);
   writeVerified(home(owner)+'/'+ACTIVE+'.pending',record,work);fs().renameSync(home(owner)+'/'+ACTIVE+'.pending',home(owner)+'/'+ACTIVE);
  }else if(!read(owner,ACTIVE).present)fs().renameSync(home(owner)+'/'+ACTIVE+'.pending',home(owner)+'/'+ACTIVE);

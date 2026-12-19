@@ -29,7 +29,7 @@ export function observationContext(input:ContextInput,now?:string):ObservationCo
   if(place.length>80)throw new Error('观察地点最多填写 80 个字符。');
   const observedAt=date&&time?date+'T'+time+':00+08:00':null;
   if(now){
-    if((date&&date>beijingDate(now))||(observedAt&&Date.parse(observedAt)>Date.parse(now)))throw new Error('观察时间不能晚于现在；也可以保留未知。');
+    if((date&&date>beijingDate(now))||(observedAt&&Date.parse(observedAt)>Date.parse(now)))throw new Error('观察时间不能晚于现在。');
   }
   return {observedAt,observedDate:date||null,timePrecision:time?'minute':date?'date':'unknown',timeSource:date?'manual':'unknown',placeName:place,placeSource:place?'manual':'unknown'};
 }

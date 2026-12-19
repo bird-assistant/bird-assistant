@@ -59,7 +59,7 @@ export class CameraBuffer {
    // visible countdown second in the five-second Wait burst.
    if(this.sampling.paced&&!this.simpleDuty)this.armDeadline();
    else this.timer=setInterval(()=>this.clock(),250);
-  }catch{this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');}
+  }catch{this.fail('当前设备不支持自动抓拍，可正常拍照和导入。');}
  }
  trigger(){
   const ok=!this.stopped&&this.policy.trigger(Date.now());
@@ -99,9 +99,9 @@ export class CameraBuffer {
   if(this.stopped||!this.listener||this.listening||this.stoppingListener||this.stayIdle())return;
   if(this.sampling.paced&&this.blocked()){this.nextReadAt=Date.now()+250;this.scheduleRead();return;}
   this.listening=true;this.stats.nativeStarts++;const epoch=++this.listenerEpoch;
-  const failed=()=>{if(epoch===this.listenerEpoch&&this.listening&&!this.stoppingListener)this.fail('此设备暂不支持片段取样；原图快门和相册导入仍可使用。');};
+  const failed=()=>{if(epoch===this.listenerEpoch&&this.listening&&!this.stoppingListener)this.fail('当前设备不支持自动抓拍，可正常拍照和导入。');};
   try{
-   if(this.sampling.paced&&!this.simpleDuty)this.listenerDeadline=setTimeout(()=>this.fail('相机片段暂未返回；原图快门和相册导入仍可使用。'),4000);
+   if(this.sampling.paced&&!this.simpleDuty)this.listenerDeadline=setTimeout(()=>this.fail('相机抓拍未返回，可直接拍照或导入。'),4000);
    const started=this.listener.start({fail:failed}) as unknown as Thenable|undefined;
    started?.catch?.(failed);
   }catch{failed();}
@@ -117,7 +117,7 @@ export class CameraBuffer {
   this.listening=false;this.stoppingListener=true;this.listenerEpoch++;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);
   this.nextReadAt=Number.isFinite(delayMs)?at+delayMs:Infinity;
   let settled=false;const done=()=>{if(settled)return;settled=true;if(this.listenerDeadline)clearTimeout(this.listenerDeadline);this.listenerDeadline=undefined;this.stoppingListener=false;if(!this.stopped)this.scheduleRead();};
-  const failed=()=>{if(settled||this.stopped)return;settled=true;this.stoppingListener=false;this.listening=true;this.fail('片段取样暂不可用；原图快门和相册导入仍可使用。');};
+  const failed=()=>{if(settled||this.stopped)return;settled=true;this.stoppingListener=false;this.listening=true;this.fail('自动抓拍暂不可用，可直接拍照或导入。');};
   this.listenerDeadline=setTimeout(failed,4000);this.stats.nativeStops++;
   try{const res=this.listener?.stop({success:done,fail:failed}) as unknown as Thenable|undefined;res?.then?.(done,failed);}catch{failed();}
  }
@@ -145,8 +145,8 @@ export class CameraBuffer {
    this.policy.markSample(now);this.lastEncoded=now;
    if(shared){if(preQ&&preQ.score>0)this.retain(now,preQ,shared,w,h);this.restListener(now,local);return;}
    if(!preQ||preQ.score<=0){this.restListener(now,local);return;}
-   try{this.restListener(now,local);const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped&&this.policy.needsLocalFrames),acc=this.acc(now,preQ,false);if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);}
-   catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
+   try{this.restListener(now,local);const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped&&this.policy.needsLocalFrames),acc=this.acc(now,preQ,false);if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('自动抓拍暂不可用。');});else acc(enc);}
+   catch{this.fail('自动抓拍暂不可用。');}
    return;
   }
   if(!due||!shared&&cameraEncoding(this.canvas)||now<this.slowUntil&&now-this.lastEncoded<1000)return;
@@ -156,8 +156,8 @@ export class CameraBuffer {
    const q=frameQuality(f.data,w,h);if(q.score<=0)return;
    if(shared){this.retain(now,q,shared,w,h);return;}
    const enc=encodeCameraFrame(this.canvas,f,.72,384,()=>!this.stopped&&this.policy.needsLocalFrames),acc=this.acc(now,q,false);
-   if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');});else acc(enc);
-  }catch{this.fail('片段取样暂不可用，原图快门和已有照片仍保留。');}
+   if(enc instanceof Promise)void enc.then(acc,()=>{if(!this.stopped&&this.policy.needsLocalFrames)this.fail('自动抓拍暂不可用。');});else acc(enc);
+  }catch{this.fail('自动抓拍暂不可用。');}
  }
  private retain(now:number,q:{score:number;signature:number[]},shared:EncodedCameraFrame|Promise<EncodedCameraFrame|undefined>,w:number,h:number){
   const acc=this.acc(now,q,true);

@@ -8,8 +8,8 @@ export const sharedJournalKey=(r:Pick<SharedJournalRef,'source'|'id'|'index'>)=>
 async function owner(){const revision=sessionRevision(),identity=await readIdentity();if(revision!==sessionRevision()||!identity?.id)throw new Error('请登录后收录手帐。');return {id:identity.id,revision};}
 function validRef(r:SharedJournalRef){return r&&['publication','message'].includes(r.source)&&typeof r.id==='string'&&!!r.id&&r.id.length<=128&&Number.isInteger(r.index)&&r.index>=0&&r.index<=8&&typeof r.title==='string'&&r.title.length<=100&&typeof r.at==='string'&&r.at.length<=40;}
 function read(id:string):State{
- const value=wx.getStorageSync(key(id));if(value!==''&&value!==undefined&&value!==null){if(value.version!==2||!Array.isArray(value.refs)||value.refs.length>300||!value.refs.every(validRef)||!Array.isArray(value.hidden)||value.hidden.length>1000||!value.hidden.every((r:unknown)=>typeof r==='string'&&r.length<=220))throw Error('本机收录格式暂不可读，原列表未覆盖。');return JSON.parse(JSON.stringify(value));}
- const old=wx.getStorageSync(storage(id));if(old!==''&&old!=null&&(!Array.isArray(old)||!old.every(validRef)))throw Error('旧版收录暂不可读，原列表未覆盖。');return {version:2,refs:(old||[]).slice(0,300),hidden:[]};
+ const value=wx.getStorageSync(key(id));if(value!==''&&value!==undefined&&value!==null){if(value.version!==2||!Array.isArray(value.refs)||value.refs.length>300||!value.refs.every(validRef)||!Array.isArray(value.hidden)||value.hidden.length>1000||!value.hidden.every((r:unknown)=>typeof r==='string'&&r.length<=220))throw Error('收录列表读取失败。');return JSON.parse(JSON.stringify(value));}
+ const old=wx.getStorageSync(storage(id));if(old!==''&&old!=null&&(!Array.isArray(old)||!old.every(validRef)))throw Error('旧版收录读取失败。');return {version:2,refs:(old||[]).slice(0,300),hidden:[]};
 }
 function write(id:string,state:State){wx.setStorageSync(key(id),state);try{wx.setStorageSync(storage(id),state.refs.slice(0,100));}catch{/* The new canonical collection has already been acknowledged. */}}
 export async function sharedJournalCollection(){const scope=await owner();return {...read(scope.id),owner:scope.id,revision:scope.revision};}

@@ -53,7 +53,7 @@ test('legacy finder entry accepts only complete, finite world coordinates',()=>{
 });
 test('legacy finder failure is retryable and late completion cannot repaint a hidden entry',async()=>{
  const e=environment(),{p}=host('field/nearby');p._active=true;
- global.wx.switchTab=o=>o.fail({errMsg:'controlled refusal'});await p.open();assert.equal(p.data.busy,false);assert.match(p.data.error,/可以重试/);
+ global.wx.switchTab=o=>o.fail({errMsg:'controlled refusal'});await p.open();assert.equal(p.data.busy,false);assert.match(p.data.error,/请重试/);
  let finish;global.wx.switchTab=o=>{finish=o.success;};const again=p.open();p.onHide();const before=structuredClone(p.data);finish({});await again;assert.deepEqual(p.data,before);assert.equal(e.calls.length,0);
 });
 

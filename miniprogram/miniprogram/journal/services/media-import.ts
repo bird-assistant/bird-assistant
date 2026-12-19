@@ -6,9 +6,9 @@ import {element,JournalElement} from '../../services/journal-model';
 import {JournalClip} from '../../services/journal-media-model';
 
 const LIMIT=24*1024*1024;
-function check(active:()=>boolean){if(!active())throw Error('素材添加已暂停，原稿仍保留。');}
-function stat(path:string){const value=wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats;if(!value.isFile()||!Number.isSafeInteger(value.size)||value.size<4||value.size>LIMIT)throw Error('请选择 24 MiB 以内的完整音视频文件。');return value.size;}
-function header(path:string){const size=stat(path),v=wx.getFileSystemManager().readFileSync(path,undefined,0,Math.min(size,64));if(!(v instanceof ArrayBuffer))throw Error('素材内容暂不可读。');return new Uint8Array(v);}
+function check(active:()=>boolean){if(!active())throw Error('已暂停添加素材。');}
+function stat(path:string){const value=wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats;if(!value.isFile()||!Number.isSafeInteger(value.size)||value.size<4||value.size>LIMIT)throw Error('请选择 24 MB 以内的音视频文件。');return value.size;}
+function header(path:string){const size=stat(path),v=wx.getFileSystemManager().readFileSync(path,undefined,0,Math.min(size,64));if(!(v instanceof ArrayBuffer))throw Error('素材读取失败。');return new Uint8Array(v);}
 export function audioDuration(path:string,active:()=>boolean=()=>true):Promise<number>{
  if(typeof wx.createInnerAudioContext!=='function')return Promise.reject(Error('当前微信暂不支持读取音频，请升级后重试。'));
  return new Promise((resolve,reject)=>{
@@ -34,12 +34,12 @@ export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,r
    const info=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((resolve,reject)=>wx.getVideoInfo({src:source,success:resolve,fail:reject}),10000,'视频信息读取超时。','journal-video-info');check(active);duration=info.duration;width=info.width;height=info.height;
    if(!Number.isFinite(duration)||duration<.25||duration>60)throw Error('视频需为 60 秒以内的完整文件。');
    if((wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT){
-     if(typeof wx.compressVideo!=='function')throw Error('这段视频超过 24 MiB。当前微信不支持压缩，请先在相册导出 720p 副本。');
+     if(typeof wx.compressVideo!=='function')throw Error('视频超过 24 MB 且当前微信不支持压缩，请先降低分辨率后重试。');
      const smaller=await nativeDeadline<WechatMiniprogram.CompressVideoSuccessCallbackResult>((success,fail)=>wx.compressVideo({
        src:source,bitrate:Math.max(1800,Math.min(6500,Math.floor(155000/duration))),fps:30,resolution:Math.min(1,1280/Math.max(width,height)),success,fail
      }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress');
      check(active);source=smaller.tempFilePath;
-     if(!source||(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT)throw Error('压缩后仍超过 24 MiB，请在相册缩短或导出 720p 副本。原片未修改。');
+     if(!source||(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT)throw Error('压缩后仍超过 24 MB，请缩短视频或降低分辨率后重试。');
      const saved=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((success,fail)=>wx.getVideoInfo({src:source,success,fail}),10000,'压缩副本信息读取超时。','journal-video-copy-info');
      check(active);if(Math.abs(saved.duration-duration)>Math.max(.5,duration*.04))throw Error('压缩副本时长不完整，请重新选择原片。');
      duration=saved.duration;width=saved.width;height=saved.height;compressed=true;

@@ -13,7 +13,7 @@ function read(owner:string):Store {
     (p.reply==null||(typeof p.reply.id==='string'&&p.reply.id.length>0&&p.reply.id.length<=128&&typeof p.reply.name==='string'&&p.reply.name.length<=100&&typeof p.reply.excerpt==='string'&&p.reply.excerpt.length<=160));
   if(v.version!==1||!v.conversations||typeof v.conversations!=='object'||Array.isArray(v.conversations)||Object.keys(v.conversations).length>120
     ||!Object.keys(v.conversations).every(k=>/^(chat|group):.{1,160}$/.test(k)&&valid(v.conversations[k]))
-    ||!Array.isArray(v.dismissed)||v.dismissed.length>120||!v.dismissed.every((id:unknown)=>typeof id==='string'&&id.length<=160))throw new Error('本机会话设置无法读取，原内容未覆盖。');
+    ||!Array.isArray(v.dismissed)||v.dismissed.length>120||!v.dismissed.every((id:unknown)=>typeof id==='string'&&id.length<=160))throw new Error('会话设置读取失败。');
   const conversations:Record<string,ConversationPrefs>={};for(const k of Object.keys(v.conversations))conversations[k]={...v.conversations[k]};
   return {version:1,conversations,dismissed:v.dismissed.slice()};
 }
@@ -22,7 +22,7 @@ export function saveConversationPrefs(owner:string,kind:ConversationKind,id:stri
   if(!id||id.length>160)throw new Error('会话不存在。');
   const v=read(owner),k=conversation(kind,id),next={...(v.conversations[k]||defaults()),...patch};
   if(next.alias.length>40||next.draft.length>2000||next.reference.length>160||next.reply&&(next.reply.id.length>128||!next.reply.id||next.reply.name.length>100||next.reply.excerpt.length>160))throw new Error('本机会话内容超出长度限制。');
-  if(!v.conversations[k]&&Object.keys(v.conversations).length>=120)throw new Error('本机会话设置已达上限，文字仍保留。');
+  if(!v.conversations[k]&&Object.keys(v.conversations).length>=120)throw new Error('会话设置已达上限。');
   v.conversations[k]=next;wx.setStorageSync(storageKey(owner),v);return {...next};
 }
 export function inboxFingerprint(item:{created?:string;body?:string}){return JSON.stringify([item.created||'',item.body||'']);}

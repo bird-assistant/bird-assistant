@@ -62,8 +62,8 @@ test('third and subsequent rotating snapshot writes on EEXIST still protect the 
  const read=()=>vault.readProtectedData('places',Array.isArray);
  assert.deepEqual(read(),[9]);const old=e.f.writeFileSync;
  e.f.writeFileSync=(p,b)=>{if(p.endsWith('records-0.json'))return old(p,'truncated');return old(p,b)};
- assert.throws(()=>vault.commitProtectedData({places:[10]}),/保护文件/);
+ assert.throws(()=>vault.commitProtectedData({places:[10]}),/本地资料保存失败/);
  assert.deepEqual(read(),[9]);assert.deepEqual(e.store.get('bird-assistant.saved-places.v1'),[9]);
  e.f.writeFileSync=old;e.fail.rename=true;
- assert.throws(()=>vault.commitProtectedData({places:[11]}),/保护文件/);assert.deepEqual(read(),[9]);
+ assert.throws(()=>vault.commitProtectedData({places:[11]}),/本地资料保存失败/);assert.deepEqual(read(),[9]);
 });

@@ -49,7 +49,7 @@ test('local writing diagnostics inspect the configured helper without sending an
 });
 test('phones ignore a desktop-local flag and a hosted missing route is diagnosed before any generation',async()=>{
  global.wx={getDeviceInfo:()=>({platform:'android'}),getStorageSync:()=>true,request(o){assert.equal(o.method,'GET');o.success({statusCode:404,data:{}});}};assert.equal(network.usesLocalWriting(),false);
- await assert.rejects(network.writingReadiness('https://example.invalid','session'),e=>e.code==='NOT_DEPLOYED'&&/业务服务/.test(e.message));
+ await assert.rejects(network.writingReadiness('https://example.invalid','session'),e=>e.code==='NOT_DEPLOYED'&&/写作服务暂不可用/.test(e.message));
 });
 test('an upgraded renderer cache is replaced once in idle time and does not regenerate indefinitely',async t=>{
  const {p}=page(t),shelf=require('../.test-build/services/journal-shelf.js'),doc=model.makeJournal([],'Cached');for(const e of doc.elements)if(e.type==='text')e.font='sans';

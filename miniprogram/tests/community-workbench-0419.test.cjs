@@ -18,7 +18,7 @@ test('notes compare revisions and merge fresh storage without overwriting a diff
 });
 test('note corruption and quota errors preserve original storage and the caller draft',()=>{
  const env=storage();env.values.set(notes.FIELD_NOTES_KEY,{version:1,items:[{id:'broken'}]});
- assert.throws(()=>notes.saveFieldNote('a',input('new'),0),/原内容未覆盖/);assert.equal(env.writes(),0);
+ assert.throws(()=>notes.saveFieldNote('a',input('new'),0),/笔记读取失败/);assert.equal(env.writes(),0);
  env.values.clear();const saved=notes.saveFieldNote('a',input('saved'),0),before=structuredClone(env.values.get(notes.FIELD_NOTES_KEY)),draft=input('still typed');
  global.wx.setStorageSync=()=>{throw Error('storage quota');};assert.throws(()=>notes.saveFieldNote('a',draft,saved.revision),e=>e.name==='ProtectedWriteError'&&/quota/.test(e.cause?.message));
  assert.deepEqual(env.values.get(notes.FIELD_NOTES_KEY),before);assert.equal(draft.title,'still typed');
@@ -56,7 +56,7 @@ test('notification hiding is recoverable, account scoped and never removes its s
 });
 test('malformed local conversation settings are never reset as a side effect of a new draft',()=>{
  const env=storage();env.values.set('bird-assistant.social-local.v1.owner',{version:1,conversations:{'chat:peer':{draft:7}},dismissed:[]});
- assert.throws(()=>social.saveConversationPrefs('owner','chat','peer',{draft:'keep me'}),/原内容未覆盖/);assert.equal(env.writes(),0);
+ assert.throws(()=>social.saveConversationPrefs('owner','chat','peer',{draft:'keep me'}),/会话设置读取失败/);assert.equal(env.writes(),0);
 });
 test('public forward cards contain only a whitelisted internal record id and a bounded title',()=>{
  const body=social.publicShareBody({kind:'publication',id:'post_123abc',title:'湖边的发现'});assert.deepEqual(social.readPublicShare(body),{kind:'publication',id:'post_123abc',title:'湖边的发现'});
@@ -83,7 +83,7 @@ test('note editor flushes pending typing on hide and refuses to navigate away af
  const p=page('field/notes');p.onLoad();p.onShow();p.create();p.input({currentTarget:{dataset:{field:'body'}},detail:{value:'A draft before sleeping'}});p.onHide();
  assert.equal(notes.readFieldNotes()[0].body,'A draft before sleeping');assert.equal(p.data.dirty,false);
  global.wx.setStorageSync=()=>{throw Error('full');};p.input({currentTarget:{dataset:{field:'body'}},detail:{value:'Please keep this newer text'}});p.back();
- assert.equal(p.data.screen,'edit');assert.equal(p.data.note.body,'Please keep this newer text');assert.equal(p.data.dirty,true);assert.match(p.data.error,/当前内容仍保留/);p.onUnload();assert.equal(env.values.get(notes.FIELD_NOTES_KEY).items[0].body,'A draft before sleeping');
+ assert.equal(p.data.screen,'edit');assert.equal(p.data.note.body,'Please keep this newer text');assert.equal(p.data.dirty,true);assert.match(p.data.error,/本地资料保存失败/);p.onUnload();assert.equal(env.values.get(notes.FIELD_NOTES_KEY).items[0].body,'A draft before sleeping');
 });
 test('forwarding rechecks public visibility and waits for explicit confirmation before sending',async t=>{
  let visibility='public';const sent=[],env=storage({setNavigationBarTitle(){},showToast(){},request(o){const path=new URL(o.url).pathname;if(path.endsWith('/auth/wechat'))return o.success({statusCode:200,data:{access_token:'test',expires_in:3600}});
@@ -119,5 +119,5 @@ test('account changes clear the previous inbox before the next account request c
 });
 test('corrupt observation storage does not prevent independent local notes from opening',t=>{
  storage();notes.saveFieldNote('independent',input('Keep this note'),0);const repo=require('../.test-build/services/repository.js'),original=repo.localRepository;repo.localRepository=()=>({list(){throw Error('old observation data');}});t.after(()=>{repo.localRepository=original;});
- const p=page('field/notes');p.onLoad();assert.equal(p.data.rows[0].title,'Keep this note');assert.match(p.data.observationError,/仍可独立/);assert.equal(p.data.error,'');p.onUnload();
+ const p=page('field/notes');p.onLoad();assert.equal(p.data.rows[0].title,'Keep this note');assert.match(p.data.observationError,/观察列表暂不可用/);assert.equal(p.data.error,'');p.onUnload();
 });

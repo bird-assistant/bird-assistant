@@ -21,7 +21,7 @@ type Session={id:number;tour:TourId;index:number;seen:number[]};
 let active:Session|null=null,sequence=0;const listeners=new Set<()=>void>();
 const emit=()=>{for(const fn of listeners)fn();};
 export function watchWalkthrough(fn:()=>void){listeners.add(fn);return()=>listeners.delete(fn);}
-export function walkthroughProgress(){const raw=wx.getStorageSync(TOUR_KEY);if(raw===''||raw==null)return[] as TourId[];if(raw.version!==TOUR_VERSION||!Array.isArray(raw.completed)||raw.completed.some((id:unknown)=>typeof id!=='string'||!Object.prototype.hasOwnProperty.call(TOURS,id))||new Set(raw.completed).size!==raw.completed.length)throw Error('导览完成记录暂不可读，原记录保留；仍可重新开始导览。');return [...raw.completed] as TourId[];}
+export function walkthroughProgress(){const raw=wx.getStorageSync(TOUR_KEY);if(raw===''||raw==null)return[] as TourId[];if(raw.version!==TOUR_VERSION||!Array.isArray(raw.completed)||raw.completed.some((id:unknown)=>typeof id!=='string'||!Object.prototype.hasOwnProperty.call(TOURS,id))||new Set(raw.completed).size!==raw.completed.length)throw Error('导览记录读取失败。');return [...raw.completed] as TourId[];}
 export function startWalkthrough(id:TourId){if(!Object.prototype.hasOwnProperty.call(TOURS,id))throw Error('导览不存在。');active={id:++sequence,tour:id,index:0,seen:[]};emit();return active.id;}
 export function currentWalkthrough(route:string){if(!active||TOURS[active.tour].route!==route)return null;return {...active,seen:[...active.seen],step:TOURS[active.tour].steps[active.index],total:TOURS[active.tour].steps.length};}
 export function seeWalkthrough(id:number,index:number){if(active?.id===id&&active.index===index&&!active.seen.includes(index))active.seen.push(index);}
@@ -35,7 +35,7 @@ export function stepWalkthrough(id:number,delta:number){
 export type TourRect={left:number;top:number;width:number;height:number};
 /** Fit a real measured target and a readable card; refuse clipped/overlapped targets. */
 export function walkthroughGeometry(rect:TourRect|null,width:number,height:number,top:number,bottom:number){
- const margin=24,cardWidth=Math.min(380,Math.max(0,width-24)),usable=Math.max(0,height-top-bottom-16),cardHeight=Math.min(210,usable),base={ready:false,x:0,y:0,w:0,h:0,cardX:Math.max(12,(width-cardWidth)/2),cardY:top+8,cardWidth,cardHeight,arrowX:0,arrowY:0,arrowRotation:180,reason:'控件暂未完整显示。可重试、返回上一步或结束；不会替你操作页面。'};
+ const margin=24,cardWidth=Math.min(380,Math.max(0,width-24)),usable=Math.max(0,height-top-bottom-16),cardHeight=Math.min(210,usable),base={ready:false,x:0,y:0,w:0,h:0,cardX:Math.max(12,(width-cardWidth)/2),cardY:top+8,cardWidth,cardHeight,arrowX:0,arrowY:0,arrowRotation:180,reason:'控件未完整显示，可重试或结束导览。'};
  if(!rect||![rect.left,rect.top,rect.width,rect.height,width,height,top,bottom].every(Number.isFinite)||rect.width<=0||rect.height<=0)return base;
  const x=Math.max(2,rect.left-5),y=Math.max(top,rect.top-5),w=Math.min(width-2,rect.left+rect.width+5)-x,h=Math.min(height-bottom,rect.top+rect.height+5)-y;
  if(rect.left<0||rect.left+rect.width>width+1||rect.top<top-1||rect.top+rect.height>height-bottom+1)return base;

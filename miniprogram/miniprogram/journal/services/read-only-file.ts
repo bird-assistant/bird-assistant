@@ -18,7 +18,7 @@ const token=(id:string)=>'bird-readonly:'+id;
 const goodId=(id:string)=>/^received-[a-z0-9-]{1,100}$/.test(id);
 const pathFor=(id:string,archived=false)=>{if(!goodId(id))throw Error('手帐文件标识无效。');return directory()+(archived?'/later':'')+'/'+id+'.birdjournal';};
 const tick=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
-const running=(work:Work)=>{if(work.current&&!work.current())throw Error('手帐文件操作已暂停，原资料仍保留。');};
+const running=(work:Work)=>{if(work.current&&!work.current())throw Error('手帐文件操作已暂停。');};
 const u32=(v:number)=>{const b=new ArrayBuffer(4);new DataView(b).setUint32(0,v,true);return b;};
 function fs(){const f=wx.getFileSystemManager();if(!wx.env?.USER_DATA_PATH||typeof f.appendFileSync!=='function'||typeof f.renameSync!=='function')throw Error('当前微信暂不支持整本手帐文件，请更新后重试。');return f;}
 function size(f:WechatMiniprogram.FileSystemManager,path:string){const s=f.statSync(path) as WechatMiniprogram.Stats;if(!s.isFile()||!Number.isSafeInteger(s.size))throw Error('请选择完整的手帐文件。');return s.size;}
@@ -27,7 +27,7 @@ const remove=(f:WechatMiniprogram.FileSystemManager,path:string)=>{try{f.unlinkS
 function folder(f:WechatMiniprogram.FileSystemManager,path:string){try{f.mkdirSync(path,true);}catch{/* A following write reports a real failure. */}}
 /** Only public page content is portable. Undo, source paths and extracted metadata are not reader state. */
 function clean(source:JournalDocument){
- const d=journalContent(source);if(!validJournal(d))throw Error('手帐格式暂不能分享，原稿仍保留。');
+ const d=journalContent(source);if(!validJournal(d))throw Error('手帐格式暂不支持分享。');
  if(d.playback?.soundtrack){const music=d.playback.soundtrack;if(!journalPages(d).some(p=>p.id===music.pageId&&p.elements.some(e=>e.id===music.elementId&&e.type==='audio')))throw Error('配乐原片段已移除，请重新选择或移除配乐设置后分享。');}
  const allowed=new Set(['photo','text','audio','video',...journalDecorations.map(e=>e.id)]),pages=[d,...(d.pages||[])],fonts=new Set(journalFonts.map(f=>f.id));let elements=0;
  const elementKeys='media id type x y w h rotation color title text fontSize font src photoNumber opacity photoDimensionsKnown borderWidth borderColor cornerRadius photoShadow textAlign bold italic underline titleStyle bodyStyle textStyleLinked photoFit ornamentRatioLocked ornamentOriginalRatio ratioLock lockedRatio photoId titleSize maxLines flowPosition zoom cropX cropY persisted iw ih'.split(' ');
@@ -41,7 +41,7 @@ function clean(source:JournalDocument){
    const row:Record<string,unknown>={};for(const key of elementKeys)if((e as unknown as Record<string,unknown>)[key]!==undefined)row[key]=(e as unknown as Record<string,unknown>)[key];if(e.media)row.media=cleanJournalClip(e.type,e.media);if(e.type!=='photo'&&!mediaElement(e.type))row.src='';return row as unknown as typeof e;});
  }
  if(d.pages)d.pages=d.pages.map(page=>{const result:Record<string,unknown>={};for(const key of ['id','style','background','variant','elements','strokes','headingId','paper','backgroundImage'])if((page as unknown as Record<string,unknown>)[key]!==undefined)result[key]=(page as unknown as Record<string,unknown>)[key];return result as unknown as typeof page;});
- if(d.title.length>1000||d.id.length>200||d.width>4000||d.height>6000||journalPages(d).length>32||elements>1200)throw Error('这份手帐超过整本文件的阅读限制，请保留原稿并分册分享。');
+ if(d.title.length>1000||d.id.length>200||d.width>4000||d.height>6000||journalPages(d).length>32||elements>1200)throw Error('手帐超出文件限制，请分册分享。');
  // Rebuild the top-level envelope: local history and unknown transport fields cannot travel with it.
  const keys=['version','id','title','ratio','style','width','height','background','variant','elements','strokes','backgroundImage','createdAt','updatedAt','headingId','period','paper','pages','activePageId','coverPageId','playback'] as const;
  const out:Record<string,unknown>={};for(const key of keys)if(d[key]!==undefined)out[key]=d[key];return out as unknown as JournalDocument;
@@ -51,7 +51,7 @@ function inspect(path:string){
  if(f.readFileSync(path,'utf8',0,8)!==MAGIC)throw Error('这不是羽迹整本手帐文件，请选择 .birdjournal。');
  const length=new DataView(exact(f,path,8,4)).getUint32(0,true);if(!length||length>MAX_META||16+length>total)throw Error('手帐目录不完整。');
  const raw=exact(f,path,12,length),stored=new DataView(exact(f,path,12+length,4)).getUint32(0,true);if(checksum(new Uint8Array(raw))!==stored)throw Error('手帐目录校验失败。');
- let m:Manifest;try{m=JSON.parse(String(f.readFileSync(path,'utf8',12,length)));}catch{throw Error('手帐目录暂不可读。');}
+ let m:Manifest;try{m=JSON.parse(String(f.readFileSync(path,'utf8',12,length)));}catch{throw Error('手帐目录读取失败。');}
  if(m.kind!=='bird-assistant-readonly-journal'||![1,2,3].includes(m.version)||typeof m.author!=='string'||m.author.length>80||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))||!validJournal(m.document)||m.document.editHistory||!Array.isArray(m.media)||m.media.length>128||!m.media.every(e=>e&&/^media-[0-9]{1,3}$/.test(e.id)&&Number.isSafeInteger(e.size)&&e.size>0&&e.size<=MAX_MEDIA&&/^\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(e.extension))||new Set(m.media.map(e=>e.id)).size!==m.media.length)throw Error('手帐文件包含不支持的内容。');
  m.document=clean(m.document);if(m.document.playback&&m.version!==3)throw Error('整本配乐需要新版手帐文件。');const clips=journalPages(m.document).reduce<import('../../services/journal-model').JournalElement[]>((all,p)=>all.concat(p.elements.filter(e=>mediaElement(e.type))),[]);if(clips.length>12||clips.length&&m.version<2)throw Error('音视频手帐需要新版整本文件。');for(const clip of clips){const entry=m.media.find(e=>token(e.id)===clip.src);if(!entry||entry.extension!=='.'+clip.media!.format)throw Error('音视频素材格式与目录不符。');}const known=new Set(m.media.map(e=>token(e.id))),used=new Set<string>();for(const image of journalMedia(m.document)){if(!known.has(image.src))throw Error('手帐照片引用不完整或包含外部路径。');used.add(image.src);}
  if(used.size!==known.size)throw Error('手帐文件包含未关联的素材。');
@@ -65,7 +65,7 @@ async function frames(path:string,work:Work={},destination?:string,extract?:stri
  try{for(let index=0;index<m.media.length;index++){
   const e=m.media[index],target=extract?extract+'/'+e.id+e.extension:'';if(target){staged.push(target);f.writeFileSync(target,new ArrayBuffer(0));mapping.set(token(e.id),target);}let hash=2166136261;work.progress?.('正在校验素材 '+(index+1)+' / '+m.media.length);
   for(let offset=0;offset<e.size;offset+=CHUNK){running(work);const b=exact(f,path,position,Math.min(CHUNK,e.size-offset));position+=b.byteLength;hash=checksum(new Uint8Array(b),hash);if(digest)fileChecksum=checksum(new Uint8Array(b),fileChecksum);if(destination)f.appendFileSync(destination,b);if(target)f.appendFileSync(target,b);await tick();}
-  const expected=exact(f,path,position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败，原文件与已有收录未改动。');if(digest)fileChecksum=checksum(new Uint8Array(expected),fileChecksum);if(destination)f.appendFileSync(destination,expected);
+  const expected=exact(f,path,position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败。');if(digest)fileChecksum=checksum(new Uint8Array(expected),fileChecksum);if(destination)f.appendFileSync(destination,expected);
  }
  running(work);return {...s,mapping,staged,fileChecksum};}catch(error){for(const p of staged)remove(f,p);throw error;}
 }
@@ -77,10 +77,10 @@ function mediaSource(path:string){
 export async function exportReadOnlyJournal(source:JournalDocument,author:string,work:Work={}){
  running(work);const f=fs(),document=clean(copy(source)),sources=new Map<string,Media>();
  for(const image of journalMedia(document)){
-  const src=mediaSource(image.src);if(!sources.has(src)){const bytes=size(f,src);if(bytes<1)throw Error('一张原照片暂不可读，未生成不完整手帐。');const suffix=/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[1];const extension=suffix?'.'+suffix.toLowerCase():'.jpg';sources.set(src,{id:'media-'+sources.size,size:bytes,extension});}image.src=token(sources.get(src)!.id);
+  const src=mediaSource(image.src);if(!sources.has(src)){const bytes=size(f,src);if(bytes<1)throw Error('有照片读取失败，无法生成手帐。');const suffix=/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[1];const extension=suffix?'.'+suffix.toLowerCase():'.jpg';sources.set(src,{id:'media-'+sources.size,size:bytes,extension});}image.src=token(sources.get(src)!.id);
  }
- if(sources.size>128||[...sources.values()].reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw Error('整本素材超过32 MiB，请分册分享；原稿仍保留。');
- const m:Manifest={kind:'bird-assistant-readonly-journal',version:document.playback?3:journalPages(document).some(p=>p.elements.some(e=>mediaElement(e.type)))?2:1,created:new Date().toISOString(),author:String(author||'鸟友').replace(/[\x00-\x1f]/g,' ').slice(0,80),document,media:[...sources.values()]},text=JSON.stringify(m),length=utf8Bytes(text);if(length>MAX_META)throw Error('整本手帐目录超过1 MiB，请分册分享。');
+ if(sources.size>128||[...sources.values()].reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw Error('整本素材超过 32 MB，请分册分享。');
+ const m:Manifest={kind:'bird-assistant-readonly-journal',version:document.playback?3:journalPages(document).some(p=>p.elements.some(e=>mediaElement(e.type)))?2:1,created:new Date().toISOString(),author:String(author||'鸟友').replace(/[\x00-\x1f]/g,' ').slice(0,80),document,media:[...sources.values()]},text=JSON.stringify(m),length=utf8Bytes(text);if(length>MAX_META)throw Error('整本手帐目录超过 1 MB，请分册分享。');
  const dir=protectedDirectory()+'/readonly-exports',id='journal-'+uid(),pending=dir+'/'+id+'.pending',path=dir+'/'+id+'.birdjournal';folder(f,dir);
  try{f.writeFileSync(pending,MAGIC,'utf8');f.appendFileSync(pending,u32(length));f.appendFileSync(pending,text,'utf8');f.appendFileSync(pending,u32(checksum(new Uint8Array(exact(f,pending,12,length)))));
   let i=0;for(const entry of sources){const src=entry[0],e=entry[1];let hash=2166136261;work.progress?.('正在打包素材原件 '+(++i)+' / '+sources.size);for(let position=0;position<e.size;position+=CHUNK){running(work);const b=exact(f,src,position,Math.min(CHUNK,e.size-position));hash=checksum(new Uint8Array(b),hash);f.appendFileSync(pending,b);await tick();}if(size(f,src)!==e.size)throw Error('原照片在打包时发生变化，请重新生成。');f.appendFileSync(pending,u32(hash));}
@@ -100,7 +100,7 @@ async function sameFile(f:WechatMiniprogram.FileSystemManager,a:string,b:string,
  for(let offset=0;offset<total;offset+=CHUNK){running(work);const x=new Uint8Array(exact(f,a,offset,Math.min(CHUNK,total-offset))),y=new Uint8Array(exact(f,b,offset,x.length));for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;await tick();}return true;
 }
 export async function importReadOnlyJournal(source:string,work:Work={},archived=false){
- running(work);const info=inspect(source),f=info.f,state=readOnlyJournals(archived);for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id,archived),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory()+(archived?'/later':'');folder(f,dir);let id='',pending='',path='';for(let attempt=0;attempt<20;attempt++){const candidate='received-'+uid(),target=pathFor(candidate,archived),temp=dir+'/'+candidate+'.pending';let occupied=false;for(const name of [target,temp])try{f.accessSync(name);occupied=true;}catch{}if(!occupied){id=candidate;pending=temp;path=target;break;}}if(!id)throw Error('收录编号暂冲突，已有手帐未覆盖，请重试。');
+ running(work);const info=inspect(source),f=info.f,state=readOnlyJournals(archived);for(const old of state.items.filter(b=>b.title===info.m.document.title&&b.created===info.m.created&&b.bytes===info.total).slice(0,3)){if(await sameFile(f,source,pathFor(old.id,archived),info.total,work)){await frames(source,work);return {...old,duplicate:true};}}if(state.items.length+state.damaged>=MAX_BOOKS||state.overflow)throw Error('本机整本手帐列表已满，请先整理已有收录。');const dir=directory()+(archived?'/later':'');folder(f,dir);let id='',pending='',path='';for(let attempt=0;attempt<20;attempt++){const candidate='received-'+uid(),target=pathFor(candidate,archived),temp=dir+'/'+candidate+'.pending';let occupied=false;for(const name of [target,temp])try{f.accessSync(name);occupied=true;}catch{}if(!occupied){id=candidate;pending=temp;path=target;break;}}if(!id)throw Error('收录编号冲突，请重试。');
  try{f.writeFileSync(pending,exact(f,source,0,info.start));await frames(source,work,pending);const verified=await frames(pending,work,undefined,undefined,true);if(work.beforeCommit)await work.beforeCommit();running(work);f.renameSync(pending,path);const received=inspectReadOnlyJournal(path);rememberSummary(id,received);try{rememberJournalFile(path,received.title,received.bytes,verified.fileChecksum);}catch{/* The intact archive remains readable even if its index is unavailable. */}return {id,...received,archived};}catch(error){remove(f,pending);throw error;}
 }
 export async function openReadOnlyJournal(id:string,archived=false,work:Work={}){
@@ -117,7 +117,7 @@ export async function openTransientReadOnlyJournal(path:string,work:Work={}){
  return {document:result.m.document,author:result.m.author,release(){for(const file of result.staged)remove(f,file);try{f.rmdirSync(cache);}catch{}}};
 }
 /** Reversible organization moves only an intact file; existing copies are never overwritten. */
-export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=pathFor(id,restore),to=pathFor(id,!restore);assertJournalFileIdle(from);assertJournalFileIdle(to);inspect(from);const target=readOnlyJournals(!restore);if(target.items.length+target.damaged>=MAX_BOOKS||target.overflow)throw Error('目标列表已满，请先整理。');try{f.accessSync(to);throw Error('已有同名手帐，原文件未覆盖。');}catch(error){if(error instanceof Error&&error.message==='已有同名手帐，原文件未覆盖。')throw error;}folder(f,restore?directory():directory()+'/later');f.renameSync(from,to);}
+export function deferReadOnlyJournal(id:string,restore=false){const f=fs(),from=pathFor(id,restore),to=pathFor(id,!restore);assertJournalFileIdle(from);assertJournalFileIdle(to);inspect(from);const target=readOnlyJournals(!restore);if(target.items.length+target.damaged>=MAX_BOOKS||target.overflow)throw Error('目标列表已满，请先整理。');try{f.accessSync(to);throw Error('已有同名手帐。');}catch(error){if(error instanceof Error&&error.message==='已有同名手帐。')throw error;}folder(f,restore?directory():directory()+'/later');f.renameSync(from,to);}
 
 export function receivedJournalFile(id:string,archived=false){const path=pathFor(id,archived);inspect(path);return path;}
 /** Explicitly confirmed deletion is only available for files already in the local recycle bin. */

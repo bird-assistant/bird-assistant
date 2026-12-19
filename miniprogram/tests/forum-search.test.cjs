@@ -31,7 +31,7 @@ test('a help request cannot silently become an ordinary post on an older server'
   const hub=page('field/hub',{screen:'publish',body:'请帮我辨认',identificationHelp:true});
   await hub.prepare(tap(''));
   assert.equal(hub.data.preview,null);
-  assert.match(hub.data.error,/尚未支持求鉴定帖/);
+  assert.match(hub.data.error,/求鉴定功能暂不可用/);
   assert.equal(hub.data.body,'请帮我辨认');
   hub.onUnload();
 });

@@ -39,7 +39,7 @@ function collect(activePaths: string[]) {
       try { files.unlinkSync(path); continue; } catch {}
     }
     const stat = files.statSync(path);
-    if (Array.isArray(stat) || !stat.isFile()) throw new Error('无法核对识别帧缓存。');
+    if (Array.isArray(stat) || !stat.isFile()) throw new Error('无法读取画面缓存。');
     count++;
     bytes += stat.size;
   }
@@ -53,7 +53,7 @@ export function reclaimFrames(activePaths: string[]) {
 export function storeFrame(image: ArrayBuffer, activePaths: string[]): string {
   const {count, bytes, names} = collect(activePaths);
   if (count >= maxFrames || bytes + image.byteLength > maxBytes) {
-    throw new FrameCapacityError('待复核帧已达到 12 张或 12 MB，请先保存观察或移除素材。');
+    throw new FrameCapacityError('待复核画面已达上限（12张或12 MB），请先清理。');
   }
   const suffix = new Uint8Array(image)[0] === 137 ? 'png' : 'jpg';
   const files = wx.getFileSystemManager();

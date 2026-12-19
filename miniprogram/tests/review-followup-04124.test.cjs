@@ -88,7 +88,7 @@ test('Trip durations belong to generation and only known fallback reasons appear
  assert.match(answer({recordsReason:'NO_TARGET_SITES'}).reasonLabel,/没有目标/);
  assert.match(answer({recordsReason:'TARGET_MISMATCH'}).reasonLabel,/偏离/);
  assert.equal(answer({collectionMs:-1,planningMs:10}).stageLabel,'');
- assert.match(answer({lookupTimedOut:true},'dashscope').reasonLabel,/补充查询超时/);
+ assert.match(answer({lookupTimedOut:true},'dashscope').reasonLabel,/查询超时/);
 });
 test('expanded notes reclaim the tall screen while retaining the preferred size after keyboard dismissal',()=>{
  phone();const f=fresh('services/floating-note'),view={width:412,height:931,top:86,bottom:88};

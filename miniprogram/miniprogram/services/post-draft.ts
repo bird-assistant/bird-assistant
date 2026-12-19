@@ -16,7 +16,7 @@ interface Shelf {version:3;items:PostDraft[];lastId:string;}
 const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 const uid=()=> 'post-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 function checked(value:any):PostDraft {
-  if(!value||value.version!==2||typeof value.title!=='string'||typeof value.body!=='string'||!Array.isArray(value.images))throw new Error('帖子草稿无法读取，原有资料未覆盖。');
+  if(!value||value.version!==2||typeof value.title!=='string'||typeof value.body!=='string'||!Array.isArray(value.images))throw new Error('帖子草稿读取失败。');
   const images=value.images.map(cleanPostImage);checkPostImages(images);
   const writing=value.writing||{};
   return {...copy(value),images,writing:{purpose:Number.isInteger(writing.purpose)?writing.purpose:1,instructions:typeof writing.instructions==='string'?writing.instructions:'',includeImage:writing.includeImage===true,
@@ -30,16 +30,16 @@ function legacy():PostDraft|null {
   const current=wx.getStorageSync(POST_DRAFT_KEY);
   if(current)return {...checked(current),id:current.id||'legacy-post-draft'};
   const old=wx.getStorageSync(LEGACY);if(!old)return null;
-  if(typeof old.title!=='string'||typeof old.body!=='string'||typeof old.image!=='string')throw new Error('旧帖子草稿无法读取，原有资料未覆盖。');
+  if(typeof old.title!=='string'||typeof old.body!=='string'||typeof old.image!=='string')throw new Error('旧帖子草稿读取失败。');
   const image=old.image?postImage(old.image):null;if(image)image.manualCamera=old.manualCamera||{};
   return checked({version:2,id:'legacy-post-draft',title:old.title,body:old.body,images:image?[image]:[],writing:old.writing||{purpose:1,instructions:'',includeImage:false}});
 }
 function shelf():Shelf {
   const value=wx.getStorageSync(POST_DRAFTS_KEY);
   if(value!==''&&value!=null){
-    if(value.version!==3||!Array.isArray(value.items)||typeof value.lastId!=='string')throw new Error('草稿箱无法读取，已有资料未覆盖。');
+    if(value.version!==3||!Array.isArray(value.items)||typeof value.lastId!=='string')throw new Error('草稿箱读取失败。');
     const items=value.items.map(checked);
-    if(items.some((item:PostDraft)=>!item.id)||new Set(items.map((item:PostDraft)=>item.id)).size!==items.length)throw new Error('草稿箱编号无效，已有资料未覆盖。');
+    if(items.some((item:PostDraft)=>!item.id)||new Set(items.map((item:PostDraft)=>item.id)).size!==items.length)throw new Error('草稿箱编号无效。');
     return {version:3,items,lastId:value.lastId};
   }
   const old=legacy();return {version:3,items:old?[old]:[],lastId:old?.id||''};
@@ -47,9 +47,9 @@ function shelf():Shelf {
 function recoveries():PostDraft[] {
   const value=wx.getStorageSync(POST_RECOVERIES_KEY);
   if(value!==''&&value!=null){
-    if(value.version!==3||!Array.isArray(value.items))throw new Error('草稿恢复记录无法读取，已有资料未覆盖。');
+    if(value.version!==3||!Array.isArray(value.items))throw new Error('草稿恢复记录读取失败。');
     const items=value.items.map(checked);
-    if(items.some((item:PostDraft)=>!item.id)||new Set(items.map((item:PostDraft)=>item.id)).size!==items.length)throw new Error('草稿恢复编号无效，已有资料未覆盖。');
+    if(items.some((item:PostDraft)=>!item.id)||new Set(items.map((item:PostDraft)=>item.id)).size!==items.length)throw new Error('草稿恢复编号无效。');
     return items;
   }
   // A matching complete save is preferable if clearing the recovery key failed.
@@ -128,7 +128,7 @@ async function saveNow(input:PostDraft):Promise<PostDraft> {
       const fs=wx.getFileSystemManager(),dir=prefix();if(!dir)throw new Error('本机素材目录尚未就绪。');
       try{fs.mkdirSync(dir,true);}catch(error){try{fs.accessSync(dir);}catch{throw error;}}
       for(const image of value.images){
-        if(!image.path)throw new Error('有照片尚未保留，请重新添加后保存；文字已保存在本机。');
+        if(!image.path)throw new Error('有照片未保存，请重新添加后再保存。');
         if(image.path.startsWith('/assets/'))continue;
         fs.accessSync(image.path);if(image.path.startsWith(dir))continue;
         const suffix=/\.(jpe?g|png|webp)$/i.exec(image.path)?.[1]?.toLowerCase()||'jpg';
@@ -143,7 +143,7 @@ async function saveNow(input:PostDraft):Promise<PostDraft> {
     try{wx.setStorageSync(POST_DRAFTS_KEY,{version:3,items,lastId:value.id});}
     catch(error){try{if(previousRaw)wx.setStorageSync(POST_DRAFT_KEY,previousRaw);else wx.removeStorageSync(POST_DRAFT_KEY);}catch{}throw error;}
   }catch{
-    removeOwned(created);throw new Error('照片草稿未保存，文字与参数已保存在本机。请检查小程序可用空间后重试；已有完整草稿未覆盖。');
+    removeOwned(created);throw new Error('照片草稿保存失败，请检查存储空间后重试。');
   }
   try{wx.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:recoveries().filter(item=>item.id!==value.id||item.saveId!==value.saveId)});}catch{}
   try{if(wx.getStorageSync(POST_RECOVERY_KEY)?.saveId===value.saveId)wx.removeStorageSync(POST_RECOVERY_KEY);}catch{}

@@ -10,7 +10,7 @@ App({
     refreshTheme();
     // Registration and service configuration are explicit. No location, login or cloud initialization here.
     setTimeout(()=>{try{require('./services/startup-protection').protectLocalCollections();}catch(error){faultSummary('local-data-protection',error);}},0);
-    console.info('[Bird Assistant] native local checkpoint '+APP_VERSION+' · journal storage / adaptive layouts');
+    console.info('[Bird Assistant] native local checkpoint '+APP_VERSION+' · journal spreads / photo notes');
   },
   onError(message){faultSummary('app-error',message);console.error('[Bird Assistant] uncaught',message);},
   onUnhandledRejection(event){faultSummary('unhandled-promise',event.reason);console.error('[Bird Assistant] unhandled rejection',event.reason);}

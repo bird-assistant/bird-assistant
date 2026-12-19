@@ -1,3 +1,11 @@
+# 羽迹 · 0.4.130 手帐排版候选版
+
+[一至四图、长文与复测步骤](docs/recordings-0.4.130/README.md) · [上旧下新对照](docs/recordings-0.4.130/comparison-130.jpg) · [首轮 12 段录屏与 113 项问题](docs/recordings-0.4.124/README.md)
+
+新增副标题和分图笔记，按照片数量与比例调整主次和标题位置。团队包通过 2,420 项测试。微信实际包体、真机显示和线上写作仍需验收。
+
+---
+
 # 羽迹 · 0.4.129 候选版评审
 
 [三段录屏逐项复现与复测](docs/recordings-0.4.129/README.md) · [九种起始排版](docs/recordings-0.4.129/layouts.jpg) · [整页采用与画笔](docs/recordings-0.4.129/review.jpg) · [首轮华为 12 段、113 项记录](docs/recordings-0.4.124/README.md)

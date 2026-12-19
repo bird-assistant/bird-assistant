@@ -17,7 +17,7 @@ const label=(bytes:number)=>bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toF
 /** On demand, bounded, read-only and device-wide. Only fixed aggregate rows reach setData. */
 export async function fileStorageInfo(current:()=>boolean=()=>true){
  const alive=()=>{if(!current())throw Error('文件统计已暂停，可重新查看。');};alive();
- const fs=wx.getFileSystemManager(),root=wx.env?.USER_DATA_PATH;if(!root)throw Error('文件目录暂不可读。');
+ const fs=wx.getFileSystemManager(),root=wx.env?.USER_DATA_PATH;if(!root)throw Error('文件目录读取失败。');
  const results=await Promise.all([
   nativeDeadline<unknown>((resolve,reject)=>fs.stat({path:root,recursive:true,success:resolve,fail:reject}),8000,'文件目录统计超时。'),
   nativeDeadline<unknown>((resolve,reject)=>fs.getSavedFileList({success:resolve,fail:reject}),8000,'已保存文件统计超时。')
@@ -36,7 +36,7 @@ export async function fileStorageInfo(current:()=>boolean=()=>true){
    const old=known.get(filePath);if(old!==undefined){if(old!==size)partial=true;continue;}known.set(filePath,size as number);
   }
  }
- if(!readable)throw Error('文件占用暂未读取，可稍后重试。');alive();
+ if(!readable)throw Error('文件占用读取失败，请稍后重试。');alive();
  const groups:Group[]=categories.map(row=>({id:row[0],label:row[1],files:0,bytes:0,sizeLabel:'0 B'}));let bytes=0;
  known.forEach((size,path)=>{if(!Number.isSafeInteger(bytes+size)){partial=true;return;}const group=groups.find(g=>g.id===category(path,root))!;group.files++;group.bytes+=size;bytes+=size;});
  for(const group of groups)group.sizeLabel=label(group.bytes);

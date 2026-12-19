@@ -53,7 +53,7 @@ test('a sighting location action centers and highlights that displayed region wi
 test('distance choice stays selected against an older service and missing distances use only displayed region coordinates',async t=>{
  environment();const p=page('field/hub');p.data.id='bird';p.data.placePoint={latitude:40,longitude:116};
  t.mock.method(community,'api',async()=>({sort:'recent',placeCount:2,recordCount:2,items:[{id:'far',latest:'2026-11-26',displayLocation:{latitude:50,longitude:116}},{id:'near',latest:'2006-01-01',displayLocation:{latitude:40,longitude:116}}]}));
- p.sortPlaces({currentTarget:{dataset:{sort:'distance'}}});await settle();assert.equal(p.data.placeSort,'distance');assert.equal(p.data.places[0].id,'near');assert.equal(p.data.places[0].km,0);assert.match(p.data.placesError,/服务尚未支持/);p.onUnload();
+ p.sortPlaces({currentTarget:{dataset:{sort:'distance'}}});await settle();assert.equal(p.data.placeSort,'distance');assert.equal(p.data.places[0].id,'near');assert.equal(p.data.places[0].km,0);assert.match(p.data.placesError,/暂不支持该排序/);p.onUnload();
 });
 
 test('one sighting uses a smaller drawer, while larger sets retain bounded scrolling',()=>{
@@ -219,7 +219,7 @@ test('hosted writing readiness failure prevents photo preparation and provider r
  const gateway=require('../.test-build/services/journal-gateway.js'),network=require('../.test-build/services/vision-network.js'),writing=require('../.test-build/services/writing-network.js');const requests=[];let preparations=0;
  environment({getStorageSync:()=>true,request:o=>{requests.push(o);o.success({statusCode:404,data:{}});return {abort(){}};}});
  t.mock.method(network,'connectBusiness',async()=>({origin:network.businessOrigin(),header:{Authorization:'Bearer test-session'}}));t.mock.method(gateway,'prepareJournalPhotos',async()=>{preparations++;return [];});
- const job=writing.teamWritingTransport({}).generate({version:1,requestId:'test',prompt:'Text',purpose:'test',maxChars:80,images:[{id:'image',path:'/private.jpg',label:'Photo'}]});await assert.rejects(job.result,/手机写作服务尚未上线/);
+ const job=writing.teamWritingTransport({}).generate({version:1,requestId:'test',prompt:'Text',purpose:'test',maxChars:80,images:[{id:'image',path:'/private.jpg',label:'Photo'}]});await assert.rejects(job.result,/写作服务暂不可用/);
  assert.equal(preparations,0);assert.equal(requests.length,1);assert.match(requests[0].url,/\/journal\/capabilities$/);assert.ok(!requests[0].url.includes('127.0.0.1'));assert.equal(requests[0].method,'GET');
 });
 

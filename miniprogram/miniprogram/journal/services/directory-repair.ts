@@ -18,13 +18,13 @@ const archive=(id:string)=>home()+'/repairs/'+id;
 const envelope=(value:FileLedger,revision:number)=>({revision,value,checksum:textHash(JSON.stringify(value))});
 function read(name:string):Snapshot{
  const p=path(name),s=fileStat(p);if(!s)return {name,bytes:0,hash:0,present:false,raw:null};
- if(!s.isFile()||s.size>MAX)throw Error('有目录文件超出安全核对范围，未改动任何内容。请先另存完整备份。');
- const raw=fileSystem().readFileSync(p);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.size)throw Error('目录字节暂不可读，原件继续保留。');
+ if(!s.isFile()||s.size>MAX)throw Error('目录文件超出核对范围，请先另存备份。');
+ const raw=fileSystem().readFileSync(p);if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.size)throw Error('目录读取失败。');
  return {name,bytes:s.size,hash:checksum(new Uint8Array(raw)),present:true,raw};
 }
 const same=(a:Snapshot,b:StoredSnapshot)=>a.name===b.name&&a.bytes===b.bytes&&a.hash===b.hash&&a.present===b.present;
 const fingerprint=()=>JSON.stringify([read(ACTIVE),read(ACTIVE+'.pending')].map(s=>({name:s.name,bytes:s.bytes,hash:s.hash,present:s.raw!==null})));
-function verifyBefore(before:Snapshot[]){for(const old of before){const now=read(old.name);if(!same(now,old)||(now.raw===null)!==(old.raw===null))throw Error('目录在检查后变化，请重新检查；没有覆盖新内容。');}}
+function verifyBefore(before:Snapshot[]){for(const old of before){const now=read(old.name);if(!same(now,old)||(now.raw===null)!==(old.raw===null))throw Error('目录已变化，请重新检查。');}}
 function checkedIntent(raw:unknown):Intent{
  const v=raw as {value?:Intent;checksum?:number},x=v?.value;
  if(!x||x.version!==1||!/^repair-[a-z0-9-]{5,100}$/.test(x.id)||!Number.isSafeInteger(x.revision)||x.revision<1||x.revision>Number.MAX_SAFE_INTEGER-2||!validFileLedger(envelope(x.value,x.revision))||v.checksum!==textHash(JSON.stringify(x))||!Array.isArray(x.snapshots)||x.snapshots.length!==4||x.snapshots.some((s,i)=>s.name!==NAMES[i]||!Number.isSafeInteger(s.bytes)||s.bytes<0||s.bytes>MAX||typeof s.present!=='boolean'||!s.present&&(s.bytes!==0||s.hash!==0)||!Number.isInteger(s.hash)||s.hash<0||s.hash>0xffffffff))throw Error('上次修复记录不完整，原件和修复前副本均保留。');
@@ -32,12 +32,12 @@ function checkedIntent(raw:unknown):Intent{
 }
 function readIntent(){
  const active=fileStat(path(ACTIVE))?ACTIVE:fileStat(path(ACTIVE+'.pending'))?ACTIVE+'.pending':'';if(!active)return null;
- try{const raw=fileSystem().readFileSync(path(active),'utf8');if(typeof raw!=='string'||raw.length>MAX)throw Error('size');return checkedIntent(JSON.parse(raw));}catch{throw Error('上次修复记录暂不可读，原件和修复前副本仍保留。请先保存完整外部备份。');}
+ try{const raw=fileSystem().readFileSync(path(active),'utf8');if(typeof raw!=='string'||raw.length>MAX)throw Error('size');return checkedIntent(JSON.parse(raw));}catch{throw Error('上次修复记录读取失败，请先保存外部备份。');}
 }
 function readSavedSnapshot(intent:Intent,s:StoredSnapshot){
  if(!s.present)return {name:s.name,bytes:0,hash:0,present:false,raw:null} as Snapshot;
  const p=archive(intent.id)+'/'+s.name+'.bin',stat=fileStat(p),raw=stat?.isFile()?fileSystem().readFileSync(p):null;
- if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||checksum(new Uint8Array(raw))!==s.hash)throw Error('修复前副本未通过字节核对，目录未覆盖。');
+ if(!(raw instanceof ArrayBuffer)||raw.byteLength!==s.bytes||checksum(new Uint8Array(raw))!==s.hash)throw Error('修复副本校验失败。');
  return {...s,raw};
 }
 function assertIdle(value:FileLedger){
@@ -49,7 +49,7 @@ function allowedDuringResume(intent:Intent,before:Snapshot[]){
   const now=read(NAMES[i]),old=before[i];if(same(now,old)&&(now.raw===null)===(old.raw===null))continue;
   if(i>=2&&now.raw===null)continue;
   if(i<2&&now.raw!==null&&typeof fileSystem().readFileSync(path(NAMES[i]),'utf8')==='string'&&fileSystem().readFileSync(path(NAMES[i]),'utf8')===JSON.stringify(envelope(intent.value,intent.revision+i)))continue;
-  throw Error('修复期间出现新的目录内容，已停止；所有副本继续保留。');
+  throw Error('修复期间目录已变化，已停止修复。');
  }
 }
 /** Read metadata only. No candidate is applied and no original file is moved. */
@@ -64,7 +64,7 @@ export function inspectJournalDirectory():RepairInspection{
  }
  if(healthy)candidates.length=0;
  candidates.sort((a,b)=>Number(a.pending)-Number(b.pending)||b.revision-a.revision);
- const result={options:candidates.map(c=>({key:c.key,label:c.label,revision:c.revision,count:c.count,pending:c.pending})),interrupted:!!intent,message:healthy?'目前未发现目录损坏，无需修复。可以返回素材列表继续核对文件。':intent?'上次修复尚未结束，先核对副本再继续。':candidates.length?'选择一份完整目录，核对文件后再确认。较旧目录可能没有最近的记录；所有修复前字节都会保留。':'没有完整可用的目录副本。原文件未改动；请保留完整外部备份，不会按文件名重建归属。'};
+ const result={options:candidates.map(c=>({key:c.key,label:c.label,revision:c.revision,count:c.count,pending:c.pending})),interrupted:!!intent,message:healthy?'目前未发现目录损坏，无需修复。可以返回素材列表继续核对文件。':intent?'上次修复尚未结束，先核对副本再继续。':candidates.length?'选择一份完整目录，核对文件后再确认。较旧目录可能没有最近的记录；所有修复前字节都会保留。':'没有可用的目录副本，请保留外部备份。'};
  inspections.set(result,{before,candidates,intent,fingerprint:fingerprint()});return result;
 }
 export async function prepareJournalDirectoryRepair(inspection:RepairInspection,key:string,work:FileWork):Promise<RepairPlan>{
@@ -81,18 +81,18 @@ export async function prepareJournalDirectoryRepair(inspection:RepairInspection,
 function writeVerified(p:string,raw:string|ArrayBuffer){
  fileSystem().writeFileSync(p,raw,typeof raw==='string'?'utf8':undefined);
  const actual=fileSystem().readFileSync(p,typeof raw==='string'?'utf8':undefined);
- if(typeof raw==='string'?actual!==raw:!(actual instanceof ArrayBuffer)||actual.byteLength!==raw.byteLength||checksum(new Uint8Array(actual))!==checksum(new Uint8Array(raw)))throw Error('修复副本尚未完整写入，原件继续保留；可重新检查后继续。');
+ if(typeof raw==='string'?actual!==raw:!(actual instanceof ArrayBuffer)||actual.byteLength!==raw.byteLength||checksum(new Uint8Array(actual))!==checksum(new Uint8Array(raw)))throw Error('修复副本写入失败，请重新检查。');
 }
 /** Redo metadata only. Every destructive metadata replacement has a verified byte-exact archive first. */
 export async function applyJournalDirectoryRepair(token:RepairPlan,work:FileWork){
  const plan=plans.get(token);if(!plan)throw Error('请重新核对并确认目录修复。');plans.delete(token);fileCurrent(work);
  if(fingerprint()!==plan.fingerprint)throw Error('修复记录已变化，请重新检查。');assertIdle(plan.intent.value);
  if(plan.resume)allowedDuringResume(plan.intent,plan.before);else verifyBefore(plan.before);
- for(const f of plan.files){if(await journalFileHash(f.path,f.bytes,work)!==f.hash)throw Error('原件在确认后变化，目录未覆盖。');}
+ for(const f of plan.files){if(await journalFileHash(f.path,f.bytes,work)!==f.hash)throw Error('原文件已变化，修复已停止。');}
  fileCurrent(work);assertIdle(plan.intent.value);if(fingerprint()!==plan.fingerprint)throw Error('修复状态已变化。');
  if(plan.resume)allowedDuringResume(plan.intent,plan.before);else verifyBefore(plan.before);
  const intent=plan.intent,dir=archive(intent.id),record=JSON.stringify({value:intent,checksum:textHash(JSON.stringify(intent))});
- if(!plan.resume&&fileStat(dir))throw Error('修复副本编号已存在，请重新检查；未覆盖任何副本。');
+ if(!plan.resume&&fileStat(dir))throw Error('修复副本编号冲突，请重新检查。');
  fileDirectory(dir);
  if(!plan.resume){for(const s of plan.before)if(s.raw)writeVerified(dir+'/'+s.name+'.bin',s.raw);writeVerified(dir+'/plan.json',record);verifyBefore(plan.before);writeVerified(path(ACTIVE+'.pending'),record);fileSystem().renameSync(path(ACTIVE+'.pending'),path(ACTIVE));}
  else if(!fileStat(path(ACTIVE)))fileSystem().renameSync(path(ACTIVE+'.pending'),path(ACTIVE));
@@ -100,7 +100,7 @@ export async function applyJournalDirectoryRepair(token:RepairPlan,work:FileWork
  allowedDuringResume(intent,plan.before);
  for(let i=0;i<2;i++){
   const raw=JSON.stringify(envelope(intent.value,intent.revision+i)),target=path(NAMES[i]),temporary=target+'.repair';
-  if(fileStat(temporary)&&fileSystem().readFileSync(temporary,'utf8')!==raw)throw Error('修复临时副本已变化，未覆盖。');
+  if(fileStat(temporary)&&fileSystem().readFileSync(temporary,'utf8')!==raw)throw Error('修复临时文件已变化。');
   writeVerified(temporary,raw);fileSystem().renameSync(temporary,target);if(fileSystem().readFileSync(target,'utf8')!==raw)throw Error('目录提交尚未确认，可重新检查后继续。');
  }
  for(const name of NAMES.slice(2)){const current=read(name),old=plan.before.find(s=>s.name===name)!;if(current.raw){if(!same(current,old))throw Error('待提交目录已变化，已停止。');fileSystem().unlinkSync(path(name));}}

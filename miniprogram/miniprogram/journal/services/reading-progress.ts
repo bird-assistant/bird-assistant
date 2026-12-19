@@ -23,12 +23,12 @@ function latest(id:string){
 }
 /** Personal reading state is separate from the author's immutable received archive. */
 export function readReadingProgress(id:string){
- try{const state=latest(id);return {value:state.value,writable:!state.blocked,notice:state.blocked?'阅读进度暂不可读，本次仍可从封面阅读。':state.damaged?'已从上一份有效进度继续阅读。':''};}
+ try{const state=latest(id);return {value:state.value,writable:!state.blocked,notice:state.blocked?'阅读进度读取失败。':state.damaged?'已从上一份有效进度继续阅读。':''};}
  catch{return {value:null,writable:false,notice:'阅读进度暂不可用，整本手帐仍可阅读。'};}
 }
 export function saveReadingProgress(id:string,page:string,bookmarks:string[]){
  if(!pageId(page)||bookmarks.length>32||!bookmarks.every(pageId)||new Set(bookmarks).size!==bookmarks.length)throw Error('阅读进度格式无效。');
- const state=latest(id);if(state.blocked)throw Error('阅读进度暂不可读，已有记录未覆盖。');
+ const state=latest(id);if(state.blocked)throw Error('阅读进度读取失败。');
  const revision=(state.value?.revision||0)+1;if(!Number.isSafeInteger(revision))throw Error('阅读进度暂不能保存。');
  const value:ReadingProgress={version:1,revision,book:id,page,bookmarks:bookmarks.slice(),updated:Date.now()},raw=JSON.stringify({value,checksum:digest(JSON.stringify(value))}),target=pathFor(id,revision%2),pending=target+'.pending';
  try{
@@ -36,7 +36,7 @@ export function saveReadingProgress(id:string,page:string,bookmarks:string[]){
   state.fs.writeFileSync(pending,raw,'utf8');if(state.fs.readFileSync(pending,'utf8')!==raw)throw Error('verification');
   // Only replace the older slot. A promotion failure leaves the last valid slot intact.
   if(exists(state.fs,target))state.fs.unlinkSync(target);state.fs.renameSync(pending,target);return value;
- }catch(error){try{state.fs.unlinkSync(pending);}catch{}throw Error('阅读进度未能保存；手帐原文件仍保留。');}
+ }catch(error){try{state.fs.unlinkSync(pending);}catch{}throw Error('阅读进度保存失败。');}
 }
 export function removeReadingProgress(id:string){
  const fs=wx.getFileSystemManager();for(let slot=0;slot<2;slot++)for(const suffix of ['', '.pending'])try{fs.unlinkSync(pathFor(id,slot)+suffix);}catch{}

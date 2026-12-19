@@ -60,13 +60,13 @@ test('a queued save cannot overwrite newer synchronous recovery when the app clo
 test('a collection quota failure preserves both prior complete drafts and the newest words for the failed save',async()=>{
   const e=environment(),a=await drafts.savePostDraft({...drafts.newPostDraft(),body:'A',images:[postImage('/tmp/a.jpg')]}),b=await drafts.savePostDraft({...drafts.newPostDraft(),body:'B'}),before=structuredClone(e.storage.get(drafts.POST_DRAFTS_KEY));
   global.wx.setStorageSync=(key,value)=>{if(key===drafts.POST_DRAFTS_KEY)throw Error('quota');e.storage.set(key,structuredClone(value));};
-  await assert.rejects(drafts.savePostDraft({...a,body:'A latest',images:[postImage('/tmp/b.png')]}),/已有完整草稿未覆盖/);
+  await assert.rejects(drafts.savePostDraft({...a,body:'A latest',images:[postImage('/tmp/b.png')]}),/照片草稿保存失败/);
   assert.deepEqual(e.storage.get(drafts.POST_DRAFTS_KEY),before);assert.equal(drafts.readPostDraft(a.id).body,'A latest');assert.equal(drafts.readPostDraft(b.id).body,'B');assert.ok(e.files.has(a.images[0].path));assert.equal([...e.files.values()].filter(value=>value==='unaltered-exif-b').length,1,'partial owned copy must be reclaimed');
 });
 
 test('corrupt collections stop writes instead of replacing recoverable saved drafts',async()=>{
   const e=environment();e.storage.set(drafts.POST_DRAFTS_KEY,{version:3,items:[{bad:true}],lastId:'old'});const before=structuredClone(e.storage);
-  await assert.rejects(drafts.savePostDraft({...drafts.newPostDraft(),body:'new'}),/未覆盖/);assert.deepEqual(e.storage,before);
+  await assert.rejects(drafts.savePostDraft({...drafts.newPostDraft(),body:'new'}),/读取失败/);assert.deepEqual(e.storage,before);
 });
 
 test('composer autosave recovery survives a new page before media copying finishes and never overwrites newer edits',async()=>{
@@ -119,7 +119,7 @@ test('writing histories survive reopening, isolate document and feature scopes, 
   const stored=JSON.stringify(e.storage.get(history.WRITING_HISTORY_KEY));assert.doesNotMatch(stored,/PRIVATE|private\/photo|dataUrl/);
   for(let i=0;i<85;i++)history.rememberWriting('forum','post-a',{...brief,requestId:'history-'+i},suggestion('history-'+i));assert.equal(e.storage.get(history.WRITING_HISTORY_KEY).items.length,80);assert.equal(history.readWritingHistory('forum','post-a')[0].id,'history-84');
   history.deleteWritingRecord('forum','post-a','history-84');assert.equal(history.readWritingHistory('forum','post-a')[0].id,'history-83');
-  e.storage.set(history.WRITING_HISTORY_KEY,{version:1,items:[{broken:true}]});const original=structuredClone(e.storage.get(history.WRITING_HISTORY_KEY));assert.throws(()=>history.rememberWriting('journal','doc-a',brief,suggestion(brief.requestId)),/未覆盖/);assert.deepEqual(e.storage.get(history.WRITING_HISTORY_KEY),original);
+  e.storage.set(history.WRITING_HISTORY_KEY,{version:1,items:[{broken:true}]});const original=structuredClone(e.storage.get(history.WRITING_HISTORY_KEY));assert.throws(()=>history.rememberWriting('journal','doc-a',brief,suggestion(brief.requestId)),/读取失败/);assert.deepEqual(e.storage.get(history.WRITING_HISTORY_KEY),original);
 });
 
 test('the journal shelf filters names, ratio and creation/modified dates without sending whole documents to the renderer',()=>{
@@ -143,7 +143,7 @@ test('forum photo association supports a subset and all four independently of th
 });
 
 test('a failed writing request can be retried without fallback; cancelling a later completion preserves the composer marker',async()=>{
-  environment();let calls=0,finish;ai.installJournalAiTransport({generate:brief=>{calls++;return {result:calls===1?Promise.reject(null):calls===2?Promise.resolve(suggestion(brief.requestId)):new Promise(resolve=>finish=()=>resolve(suggestion(brief.requestId))),cancel(){}};}});const {p}=page('community');await p.compose();p.change(input('body','CANCEL-KEEP-123'));p.openWriting();await p.prepareWriting();assert.match(p.data.writingError,/原文与照片仍保留/);assert.equal(p.data.body,'CANCEL-KEEP-123');await p.prepareWriting();assert.ok(p.data.writingSuggestion);assert.equal(calls,2);
+  environment();let calls=0,finish;ai.installJournalAiTransport({generate:brief=>{calls++;return {result:calls===1?Promise.reject(null):calls===2?Promise.resolve(suggestion(brief.requestId)):new Promise(resolve=>finish=()=>resolve(suggestion(brief.requestId))),cancel(){}};}});const {p}=page('community');await p.compose();p.change(input('body','CANCEL-KEEP-123'));p.openWriting();await p.prepareWriting();assert.match(p.data.writingError,/AI 请求失败/);assert.equal(p.data.body,'CANCEL-KEEP-123');await p.prepareWriting();assert.ok(p.data.writingSuggestion);assert.equal(calls,2);
   const pending=p.prepareWriting();p.closeWriting();finish();await pending;assert.equal(p.data.body,'CANCEL-KEEP-123');assert.equal(p.data.writingSuggestion,null);
 });
 

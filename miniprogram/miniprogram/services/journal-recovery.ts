@@ -8,11 +8,11 @@ export function saveJournalRecovery(document:JournalDocument,history:JournalEdit
  const value:Recovery={version:1,id:document.id,at:new Date().toISOString(),document:{...document,updatedAt:new Date().toISOString(),editHistory:JSON.parse(JSON.stringify(history))}};
  const state=value.document.editHistory!;
  while(JSON.stringify(value).length>250000&&(state.past.length||state.future.length)){if(state.past.length>=state.future.length)state.past.shift();else state.future.shift();}
- const raw=JSON.stringify(value);if(raw.length>250000)throw new Error('恢复草稿过大，当前编辑仍保留，请先导出备份。');
+ const raw=JSON.stringify(value);if(raw.length>250000)throw new Error('恢复草稿过大，请先导出备份。');
  wx.setStorageSync(prefix+document.id,raw);
- if(wx.getStorageSync(prefix+document.id)!==raw)throw new Error('恢复草稿未能核验，当前编辑仍保留。');
+ if(wx.getStorageSync(prefix+document.id)!==raw)throw new Error('恢复草稿核验失败。');
  const keys=[...new Set([...ids(),document.id])];wx.setStorageSync(indexKey,keys);
- if(!ids().includes(document.id))throw new Error('恢复草稿索引未能核验，当前编辑仍保留。');
+ if(!ids().includes(document.id))throw new Error('恢复草稿索引核验失败。');
  return value.document;
 }
 export function clearJournalRecovery(id:string){try{wx.removeStorageSync(prefix+id);wx.setStorageSync(indexKey,ids().filter(key=>key!==id));}catch{/* A stale matching recovery never replaces a newer protected save. */}}

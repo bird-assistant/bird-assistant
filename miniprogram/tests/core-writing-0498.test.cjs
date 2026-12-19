@@ -10,7 +10,7 @@ test('a stalled writing capability bridge times out and aborts instead of leavin
  const result=writingReadiness('https://team.invalid','test-user-session');const check=assert.rejects(result,/写作服务检查超时/);t.mock.timers.tick(10000);await check;assert.equal(aborted,1);
 });
 test('a stalled generation bridge settles and retains source input',async t=>{
- t.mock.timers.enable({apis:['setTimeout']});let aborted=0;global.wx={request:()=>({abort(){aborted++;}})};const before=structuredClone(input),job=startJournalAi(input,gateway());const check=assert.rejects(job.result,/原文|原稿|照片/);await flush();t.mock.timers.tick(28000);await check;assert.equal(aborted,1);assert.deepEqual(input,before);
+ t.mock.timers.enable({apis:['setTimeout']});let aborted=0;global.wx={request:()=>({abort(){aborted++;}})};const before=structuredClone(input),job=startJournalAi(input,gateway());const check=assert.rejects(job.result,/AI 请求失败/);await flush();t.mock.timers.tick(28000);await check;assert.equal(aborted,1);assert.deepEqual(input,before);
 });
 test('a cancelled late authentication response cannot invalidate the newer connection',async()=>{
  let request,invalidations=0;global.wx={request:o=>{request=o;return {abort(){}};}};const job=startJournalAi(input,gateway({invalidate(){invalidations++;}}));const check=assert.rejects(job.result,/已取消/);await flush();job.cancel();await check;request.success({statusCode:401,data:{error:{code:'AUTH_REQUIRED'}}});assert.equal(invalidations,0);

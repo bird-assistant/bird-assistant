@@ -8,7 +8,7 @@ export function validSavedPlaces(value:any):boolean{return !!value&&!(value.vers
 export function readSavedPlaces():SavedPlace[]{
   const value=readProtectedData('places',validSavedPlaces);
   if(value===''||value==null)return [];
-  if(!validSavedPlaces(value))throw new Error('收藏地点暂时无法读取，已有资料未覆盖。');
+  if(!validSavedPlaces(value))throw new Error('收藏地点读取失败。');
   return ((value as {items:SavedPlace[]}).items).map(item=>({...item})).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
 }
 /** chooseLocation returns GCJ-02 coordinates, the same system as the native map. */

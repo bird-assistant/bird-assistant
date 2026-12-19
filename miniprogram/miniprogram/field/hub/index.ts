@@ -355,7 +355,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
         seen.set(row.placeName,index);
         row.areaGroup=count>1?'同名公开区域 '+index+' / '+count:'';
       }
-      this.setData({places,placeCount:result.placeCount,recordCount:result.recordCount,placeSort:sort,placesError:result.sort!==sort?'服务尚未支持所选排序；当前已载入区域按你的选择整理。':''});
+      this.setData({places,placeCount:result.placeCount,recordCount:result.recordCount,placeSort:sort,placesError:result.sort!==sort?'暂不支持该排序，已按当前记录整理。':''});
     }catch(error){if(generation===this._generation&&sequence===this._placesSequence)this.setData({placesError:message(error)});}
     finally{if(generation===this._generation&&sequence===this._placesSequence)this.setData({placeLoading:false,pendingPlaceSort:''});}
   },
@@ -417,17 +417,17 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     const token=++this._pollGeneration,id=this.data.id;this.setData({pollBusy:true,pollError:''});
     try{const result=await api(community+'/publications/'+id+'/identification/vote',retract?'DELETE':'PUT',retract?undefined:{species:this.data.pollSelection});if(this._closed||token!==this._pollGeneration||id!==this.data.id)return;
       patchForumPost(id,{poll:result});const candidate=result.candidates.find((item:{id:string})=>item.id===result.mine);this.setData({record:{...this.data.record,poll:result},pollSelection:result.mine||'',pollSelectionName:candidate?.name||'',notice:retract?'已撤回你的鉴定票。':'已记录你的鉴定票。'});
-    }catch(error){if(!this._closed&&token===this._pollGeneration)this.setData({pollError:retract&&([404,405].includes(Number((error as {statusCode?:number}).statusCode))||/撤回或不可见/.test(message(error)))?'线上投票服务尚未更新撤票接口，当前票保留。请维护者更新业务服务。':message(error)});}
+    }catch(error){if(!this._closed&&token===this._pollGeneration)this.setData({pollError:retract&&([404,405].includes(Number((error as {statusCode?:number}).statusCode))||/撤回或不可见/.test(message(error)))?'撤票功能暂不可用。':message(error)});}
     finally{if(!this._closed&&token===this._pollGeneration)this.setData({pollBusy:false});}
   },
   replyTo(event:Tap){const id=String(event.currentTarget.dataset.id),row=this.data.record?.replies?.find((item:any)=>item.id===id)||(this.data.record?.pinnedReply?.id===id?this.data.record.pinnedReply:null);if(!row||row.status==='pending')return;
-    if(!this.data.record.features?.threadedReplies){this.setData({notice:'当前服务需更新后才能回复指定楼层，你仍可发表普通回复。'});this.focusReplies();return;}
+    if(!this.data.record.features?.threadedReplies){this.setData({notice:'暂不支持引用该楼层，可发送普通回复。'});this.focusReplies();return;}
     this.setData({replyTarget:{id,name:row.publicName||'鸟友'},replyFocused:true});this.replyEdited();scrollPage({selector:'#reply-composer',duration:160});},
   restoreReplyDraft(){
     if(this.data.screen!=='record'||!this.data.self||this._replyOwner===this.data.self&&this._replyRevision===sessionRevision())return;
     this._replyOwner=this.data.self;this._replyRevision=sessionRevision();
     try{const draft=readReplyDraft(this.data.self,this.data.id);if(!draft)return;
-      if((this.data.body||this.data.replySpecies||this.data.replyTarget||this.data.replyImages.length)&&(this.data.body!==draft.body||JSON.stringify(this.data.replyImages)!==JSON.stringify(draft.images||[]))){this._replyPrevious=draft;this.setData({replyDraftBlocked:true,replyDraftError:'本机还保存着另一份回复草稿。当前文字保留，请选择使用哪一份。'});return;}
+      if((this.data.body||this.data.replySpecies||this.data.replyTarget||this.data.replyImages.length)&&(this.data.body!==draft.body||JSON.stringify(this.data.replyImages)!==JSON.stringify(draft.images||[]))){this._replyPrevious=draft;this.setData({replyDraftBlocked:true,replyDraftError:'本地还有另一份回复草稿，请选择要使用的一份。'});return;}
       // Keep the target explicit if this service lacks threaded replies; never silently retarget a reply.
       const target=draft.parentId?{id:draft.parentId,name:draft.parentName}:null;
       this._submitKey=draft.reference||key();this._replySignature=JSON.stringify([this.data.id,draft.body.trim(),draft.species,draft.parentId,draft.images||[]]);
@@ -437,7 +437,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   chooseReplyDraft(event:Tap){
     const previous=this._replyPrevious;if(!previous)return;
     const restore=event.currentTarget.dataset.choice==='previous';
-    showAppModal({title:restore?'恢复上次的回复草稿？':'使用当前文字替换旧草稿？',content:restore?'将替换当前页面中的回复文字和引用。':'将用当前页面的文字更新这篇帖子的本机回复草稿。',confirmText:restore?'恢复':'替换',success:reply=>{
+    showAppModal({title:restore?'恢复上次的回复草稿？':'使用当前文字替换旧草稿？',content:restore?'将替换当前页面中的回复文字和引用。':'将用当前文字更新这篇帖子的回复草稿。',confirmText:restore?'恢复':'替换',success:reply=>{
       if(!reply.confirm||this._replyPrevious!==previous)return;this.setData({replyDraftBlocked:false,replyDraftError:''});this._replyPrevious=null;
       if(restore)this.setData({body:previous.body,replyImages:previous.images||[],replySpecies:previous.species,selectedSpecies:previous.speciesName,replyTarget:previous.parentId?{id:previous.parentId,name:previous.parentName}:null});this.replyEdited();this.storeReplyDraft();
     }});
@@ -534,8 +534,8 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
         if(o.restoredFrom!==id&&(!row.reference||row.reference!==o.communityDraft?.reference))return false;
         try{wx.getFileSystemManager().accessSync(o.imagePath);return true;}catch{return false;}
       });
-      if(duplicate()){this.setData({notice:'观察相册已有这条记录，已保留本机内容。'});return;}
-      const answer=await showAppModal({title:'取回私人观察？',content:'将云端照片副本、鸟名、笔记、日期和地点保存到这台设备。云端副本可能与相机原文件不同，退出账号后本机记录仍在。',confirmText:'取回到本机'});
+      if(duplicate()){this.setData({notice:'观察相册已有这条记录。'});return;}
+      const answer=await showAppModal({title:'取回私人观察？',content:'将照片、鸟名、笔记、时间和地点保存到本机。',confirmText:'取回到本机'});
       if(!answer.confirm||!current())return;
       temp=await privatePhoto(id);
       if(!current()||duplicate())return;
@@ -546,7 +546,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       if((fs.statSync(path) as WechatMiniprogram.Stats).size!==(fs.statSync(temp.path) as WechatMiniprogram.Stats).size)throw Error('副本保存不完整，请检查可用空间。');
       repo.save({restoredFrom:id,birdName:row.speciesName||'待鉴定',notes:row.note||'',imagePath:path,source:'album',mediaKind:'photo',mediaName:'云端恢复副本',
         observedDate:row.date||'',observedTime:row.date&&row.time?row.time.slice(0,5):'',placeName:String(row.place||row.placeName||'').slice(0,80)});
-      staged='';this.setData({notice:'已取回到「我的 → 观察相册」。云端副本保留。'});
+      staged='';this.setData({notice:'已保存到「我的 → 观察相册」。'});
     }catch(error){if(current())this.setData({error:message(error)});}
     finally{
       temp?.release?.();
@@ -569,10 +569,10 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       const images=d.publishAttachments;checkPostImages(images);
       let gallery:object[]|undefined;
       if(!draft&&d.sharePhoto&&(images.length>1||images.some(item=>item.kind==='journal'))){
-        let capability;try{capability=await api(community+'/capabilities');}catch{if(images.length>1)throw new Error('服务暂未支持多图发布，素材仍在草稿中；请稍后重试。');}
-        if(capability?.postGallery!==1&&images.length>1)throw new Error('服务暂未支持当前图片数量，素材仍保留。');
+        let capability;try{capability=await api(community+'/capabilities');}catch{if(images.length>1)throw new Error('暂不支持多图发布，请稍后重试。');}
+        if(capability?.postGallery!==1&&images.length>1)throw new Error('暂不支持当前图片数量。');
         if(capability?.postGallery===1){
-        if(capability.maxImages<images.length)throw new Error('服务暂未支持当前图片数量，素材仍保留。');
+        if(capability.maxImages<images.length)throw new Error('暂不支持当前图片数量。');
         gallery=[];
         for(const image of images){
           if(!image.path)throw new Error('有照片未保留，请返回重新选择。');
@@ -599,15 +599,15 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
         this._sighting=result.id;
       }
       if(privateOnly){this.setData({screen:'record',id:this._sighting,notice:'已保存到云端私人观察。'});await this.load();return;}
-      if(d.map){const capabilities=await api(community+'/capabilities');if(capabilities.mapSelectedLocation!==1)throw new Error('当前服务仍会把公开位置取整到约十公里，暂未发布。请团队更新位置服务后重试，草稿已保留。');}
+      if(d.map){const capabilities=await api(community+'/capabilities');if(capabilities.mapSelectedLocation!==1)throw new Error('位置服务暂不可用，请稍后重试。');}
       const preview=await api(community+'/previews','POST',{sighting:this._sighting||null,media:this._media||null,
         ...(d.map?{location_precision:'selected'}:{}),...(help?{identification_help:true}:{}),
         ...(d.post&&d.speciesTags.length?{species_tags:d.speciesTags.map(tag=>tag.id)}:{}),
         ...(gallery?{gallery}:{}),external:d.sourceId||null,title:d.title,body:withPhotoDetails(!draft&&d.shareCamera?withEmbeddedPhotoDetails(d.body,this._cameraDetails):d.body,gallery?{}:d.manualCamera),anonymous:d.anonymous,...(d.post&&!d.anonymous&&d.shareProfile?{share_profile:true}:{}),share_camera:d.shareCamera,share_photo:d.sharePhoto,share_date:d.shareDate,
         channels:[...(d.post?['post']:[]),...(d.map?['map']:[])]});
       if(d.post&&!d.anonymous&&d.shareProfile&&!preview.display?.post?.publicBio)throw new Error('当前服务未确认公开简介，请关闭该选项或稍后重试。');
-      if(help&&!preview.display?.post?.identificationHelp)throw new Error('当前服务尚未支持求鉴定帖，请更新业务后端后重试。');
-      if(d.post&&d.speciesTags.some(tag=>!preview.display?.post?.speciesTags?.some((saved:{id:string})=>saved.id===tag.id)))throw new Error('服务未保存所选鸟种标签，请更新业务后端后重试。');
+      if(help&&!preview.display?.post?.identificationHelp)throw new Error('求鉴定功能暂不可用，请稍后重试。');
+      if(d.post&&d.speciesTags.some(tag=>!preview.display?.post?.speciesTags?.some((saved:{id:string})=>saved.id===tag.id)))throw new Error('鸟种标签保存失败，请稍后重试。');
       const previewLines=Object.keys(preview.display).map(channel=>{const row=preview.display[channel];
         return [channel==='map'?'地图鸟讯':row.identificationHelp?'鸟种求鉴定':'讨论帖',row.publicName,row.publicBio?'公开简介「'+row.publicBio+'」':'',row.title,row.body,row.date,row.placeName,row.sourceRecord?'附外部鸟讯来源卡':'',row.media?(gallery?'含'+gallery.length+'张图片':'含照片'):'无照片',
           ...(row.speciesTags||[]).map((tag:{name:string})=>'#'+tag.name),...Object.values(row.camera||{}),row.displayLocation?(row.locationPrecision==='selected'?'所选位置 ':'约略区域中心 ')+row.displayLocation.latitude+', '+row.displayLocation.longitude:'隐藏位置'].filter(Boolean).join(' · ');});
@@ -684,7 +684,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       }
       if(op==='reply'||op==='send'){
         const draftBody=this.data.body,text=draftBody.trim(),parent=this.data.replyTarget,species=this.data.replySpecies,images=op==='reply'?[...this.data.replyImages]:[];
-        if(this.data.replyDraftBlocked)throw new Error('请先选择使用当前文字或上次草稿。');if(!text&&!images.length)throw new Error('请输入内容或添加照片。');if(images.length&&!this.data.record?.features?.replyMedia)throw new Error('回复照片已保存在本机，当前服务需更新后才能发送。');if(parent&&!this.data.record?.features?.threadedReplies)throw new Error('当前服务不支持引用楼层，请取消引用后发送普通回复。');
+        if(this.data.replyDraftBlocked)throw new Error('请先选择使用当前文字或上次草稿。');if(!text&&!images.length)throw new Error('请输入内容或添加照片。');if(images.length&&!this.data.record?.features?.replyMedia)throw new Error('暂不支持发送回复照片。');if(parent&&!this.data.record?.features?.threadedReplies)throw new Error('当前服务不支持引用楼层，请取消引用后发送普通回复。');
         const signature=JSON.stringify([this.data.id,text,this.data.replySpecies,parent?.id||'',images]);
         if(this._replySignature&&this._replySignature!==signature)this._submitKey=key();this._replySignature=signature;
         if(op==='reply')this.storeReplyDraft();const submitReference=this._submitKey;this._replyUploads ||= new Map();

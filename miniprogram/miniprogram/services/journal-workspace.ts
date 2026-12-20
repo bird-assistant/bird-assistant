@@ -4,7 +4,7 @@ import {round2} from './numbers';
 export function journalWorkspace(width:number,height:number){
   const w=Math.max(0,Number.isFinite(width)?width:0),h=Math.max(0,Number.isFinite(height)?height:0);
   const split=w>=700&&h>=380,triple=split&&w>=1000;
-  const editorSplit=split||(w>=640&&h>=270&&h<380);
+  const editorSplit=w>=640&&h>=270;
   const inspectorWidth=editorSplit?Math.round(triple?Math.min(480,w/3):w/2):w;
   return {journalSplit:split,journalTriple:triple,editorSplit,inspectorWidth,editorPaneWidth:editorSplit?w-inspectorWidth:w,
     journalWindowWidth:w,flowHeight:h,pickedViewportHeight:Math.round(Math.max(24,Math.min(125,(h-230)*.4))),flowImageHeight:Math.round(Math.max(72,Math.min(210,((split?w-inspectorWidth:w)-72)/2*.75)))};
@@ -20,6 +20,7 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
   const safe=Math.min(60,Math.max(0,safeBottom)),budget=h-chrome-120;
   const firstRow=12+44+18+44+1+16+44;
   const both=firstRow+12+48+12+safe;
+  // The brush and page controls share one envelope to keep the page at the same scale.
   const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):
     budget>=both?both:Math.min(firstRow+safe+12,Math.max(72,budget));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));

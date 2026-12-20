@@ -201,7 +201,7 @@ onLoad(options?:Record<string,string|undefined>){bindTheme(this,true);resetSheet
       }
     };
     wx.onKeyboardHeightChange?.(this._editorKeyboardListener);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen||this.data.ai||this.data.aiHistoryOpen||this.data.cropOpen||this.data.backgroundOpen||this.data.layersOpen||this.data.templateOpen,['prompt']);this._failedPhotos=new Map();this._failedCovers=new Map();this.resizeEditor();if(options){this._workspaceRoute=true;if(options.action==='sample')this.sample({currentTarget:{dataset:{count:options.count}}} as unknown as Touch);else if(options.id){const doc=readJournals().find(d=>d.id===options.id);if(doc)this.openDocument(doc,false);else this.setData({error:'这份手帐已不存在，可返回手帐列表。'});}else this.newJournal();}},
-onResize(){this.finishAdjustment();if(!this._editorInputId)this.endTextEdit();if(this._drag)this.dragEnd();this.closePaperAction();this.resizeEditor();this.revealEditorInput();this.projectDeck();fitAdaptiveSheets(this);},
+onResize(){this._pan=null;this.finishAdjustment();if(!this._editorInputId)this.endTextEdit();if(this._drag)this.dragEnd();this.closePaperAction();this.resizeEditor();this.revealEditorInput();this.projectDeck();fitAdaptiveSheets(this);},
 resizeEditor(){const box=layout(),window=wx.getWindowInfo(),visible=this._editorViewport?.measure(window)??window.windowHeight;
     const focused={...layout(true),height:Math.max(0,visible-box.headerHeight)},workspace=journalWorkspace(box.width,focused.height);
     const editorFocus=this.data.editorFocus&&workspace.journalSplit&&!!this.data.doc&&this.data.doc.width>this.data.doc.height,editorPaneWidth=editorFocus?box.width:workspace.editorPaneWidth;
@@ -839,14 +839,14 @@ openAi(){
     this.setData({ai:true,aiRetry:false,aiRevision:'',aiScroll:'',aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],aiBusy:false,aiSuggestion:null,prompt:'',inputMode:'text',purpose:0,placement:1,speechApplied:'',bundleSummary:'',error:'',aiDestination,aiSelectedAvailable:!!this._aiOriginSelection,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotos,aiPhotoCount:aiPhotos.filter(p=>p.selected).length,aiCaptionPreviews:[],aiHistoryNotice:'',aiTargetLabel:writingDestinationLabel({destination:aiDestination,placement:1})});
   },
 closeAi(){resetAssistant(this);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this.setData({ai:false,aiBusy:false,aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[]});},
-prompt(e:Input){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({prompt:e.detail.value,aiBusy:false,aiSuggestion:null,error:''});},
+prompt(e:Input){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({prompt:e.detail.value,aiBusy:false,aiSuggestion:null,aiRetry:false,aiPagePreview:null,aiScroll:'',error:''});},
 toggleInput(){this.setData({inputMode:this.data.inputMode==='text'?'voice':'text'});},
-aiChoice(e:Input){const key=String(e.currentTarget.dataset.key);if(key==='placement'){const placement=Number(e.detail.value);this.setData({placement,aiTargetLabel:writingDestinationLabel({destination:this.data.aiDestination,placement})});return;}if(key!=='purpose')return;this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({purpose:Number(e.detail.value),aiIncludeCaptions:Number(e.detail.value)===3,aiBusy:false,aiSuggestion:null,error:''});},
+aiChoice(e:Input){const key=String(e.currentTarget.dataset.key);if(key==='placement'){const placement=Number(e.detail.value);this.setData({placement,aiTargetLabel:writingDestinationLabel({destination:this.data.aiDestination,placement})});return;}if(key!=='purpose')return;this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({purpose:Number(e.detail.value),aiIncludeCaptions:Number(e.detail.value)===3,aiBusy:false,aiSuggestion:null,aiRetry:false,aiPagePreview:null,aiScroll:'',error:''});},
 chooseAiDestination(e:Touch){const destination=String(e.currentTarget.dataset.id) as WritingDestination;if(!['new','selected','overview'].includes(destination)||destination==='selected'&&!this._aiOriginSelection)return;this.setData({aiDestination:destination,aiTargetLabel:writingDestinationLabel({destination,placement:this.data.placement})});},
 aiTitle(){this.setData({aiIncludeTitle:!this.data.aiIncludeTitle});this.previewDesign();},
 aiCaptions(){this.setData({aiIncludeCaptions:!this.data.aiIncludeCaptions});this.previewDesign();},
-aiPhoto(e:Touch){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;const aiPhotos=this.data.aiPhotos.map(p=>p.id===e.currentTarget.dataset.id?{...p,selected:!p.selected}:p),count=aiPhotos.filter(p=>p.selected).length;this.setData({aiBusy:false,aiSuggestion:null,aiPhotos,aiPhotoCount:count,error:count>4?'已选择 '+count+' 张，每次最多关联4张。请取消多余照片。':'',bundleSummary:''});},
-aiPhotosAll(){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;const all=this.data.aiPhotos.length>4?this.data.aiPhotoCount>=4:this.data.aiPhotos.every(p=>p.selected),aiPhotos=this.data.aiPhotos.map((p,index)=>({...p,selected:!all&&index<4}));this.setData({aiPhotos,aiPhotoCount:aiPhotos.filter(p=>p.selected).length,aiBusy:false,aiSuggestion:null,error:'',bundleSummary:''});},
+aiPhoto(e:Touch){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;const aiPhotos=this.data.aiPhotos.map(p=>p.id===e.currentTarget.dataset.id?{...p,selected:!p.selected}:p),count=aiPhotos.filter(p=>p.selected).length;this.setData({aiBusy:false,aiSuggestion:null,aiRetry:false,aiPagePreview:null,aiScroll:'',aiPhotos,aiPhotoCount:count,error:count>4?'已选择 '+count+' 张，每次最多关联4张。请取消多余照片。':'',bundleSummary:''});},
+aiPhotosAll(){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;const all=this.data.aiPhotos.length>4?this.data.aiPhotoCount>=4:this.data.aiPhotos.every(p=>p.selected),aiPhotos=this.data.aiPhotos.map((p,index)=>({...p,selected:!all&&index<4}));this.setData({aiPhotos,aiPhotoCount:aiPhotos.filter(p=>p.selected).length,aiBusy:false,aiSuggestion:null,aiRetry:false,aiPagePreview:null,aiScroll:'',error:'',bundleSummary:''});},
 reviseAi(event:Input){this.setData({aiRevision:event.detail.value});},
 redoLayout(){
   const suggestion=this.data.aiSuggestion,c=this._aiContext;
@@ -885,7 +885,8 @@ async prepareAi(event?:Touch){
         if(this._aiJob===job&&identity===sessionRevision()){
           if(redo){this._aiContext=previousContext;this.setData({aiSuggestion:previous,aiCaptionPreviews:(previous!.captions||[]).map(p=>({...p,label:'照片 '+d.elements.find(e=>e.id===p.id)?.photoNumber}))});this.previewDesign();}
           const invalid=error instanceof JournalAiError&&error.code==='INVALID_OUTPUT';
-          this.setData({aiRetry:!!(invalid&&this.data.aiCreation&&!redo),error:errorText(error)+(invalid?' 可重新生成。反馈编号 '+prepared.input.requestId:'')});
+          this.setData({aiRetry:!!(invalid&&this.data.aiCreation&&!redo),aiScroll:'ai-validation',error:invalid?
+            (this.data.aiCreation&&!redo?'这次生成的内容未通过检查。原稿和所选照片都已保留，可简化排版重试。':'这次生成的内容未通过检查，已保留原稿。可重新生成。')+'反馈编号 '+prepared.input.requestId:errorText(error)});
         }
       }
       finally{if(this._aiJob===job){this._aiJob=null;this.setData({aiBusy:false,...(identity!==sessionRevision()?{ai:false,aiSuggestion:null}:{})});}}
@@ -926,7 +927,7 @@ retryPhoto(e:Touch){this._failedPhotos?.delete(String(e.currentTarget.dataset.id
 confirmSpeech(event:WechatMiniprogram.CustomEvent<{text:string;id:string}>){
     if(!this.data.ai||!this._active||event.detail.id===this.data.speechApplied)return;const prompt=[this.data.prompt.trim(),event.detail.text].filter(Boolean).join('\n');
     if(prompt.length>2000){this.setData({error:'文字要求合计最多2000字，请先缩短输入；转写结果仍保留。'});return;}
-    this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({prompt,speechApplied:event.detail.id,aiBusy:false,aiSuggestion:null,error:''});
+    this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({prompt,speechApplied:event.detail.id,aiBusy:false,aiSuggestion:null,aiRetry:false,aiPagePreview:null,aiScroll:'',error:''});
   },
 async export(){
     this.finishAdjustment();this.endTextEdit();if(!this.data.doc||this.data.busy||this.data.exporting)return;

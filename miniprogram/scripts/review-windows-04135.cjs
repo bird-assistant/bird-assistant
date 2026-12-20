@@ -1,0 +1,168 @@
+// Uses compiled controllers and source templates, not WeChat's native view engine.
+// Run after verify. Playwright and Chromium live outside the mini-program.
+const {chromium}=require('playwright');
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const suite=require('./windows-04135.json');
+const stress=process.env.WINDOW_SET==='stress';
+const profiles=stress?suite.stressProfiles:suite.profiles,states=stress?suite.stressStates:suite.states;
+const root=path.resolve(__dirname,'..');
+const out=path.resolve(process.env.BIRD_REVIEW_DIR||path.join(root,'.test-output/windows-04135'));
+const chosen=(value,key)=>!process.env[key]||process.env[key].split(',').includes(value);
+const windows=profiles.filter(p=>chosen(p.id,'WINDOWS')),scenes=states.filter(s=>chosen(s,'SCENES'));
+const themes=['light','dark'].filter(t=>chosen(t,'THEMES'));
+if(!windows.length||!scenes.length||!themes.length)throw Error('Empty review selection');
+fs.mkdirSync(out,{recursive:true});
+
+async function measure({state,profile,scroll}){
+ const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+ const box=node=>{const b=node?.getBoundingClientRect();return b&&[b.left,b.top,b.right,b.bottom].map(v=>Math.round(v*10)/10)};
+ const r=s=>box(q(s)), safe=innerHeight-profile.safeBottom;
+ const edge=Number(q('meta[name=bird-visible-height]').content);
+ const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ await document.fonts.ready;
+ if(state==='dialogPressed')q('.dialog-actions .dialog-cancel')?.classList.add('dialog-pressed');
+ if(state==='flock'){
+  const f=q('.pull-refresh');
+  if(f){f.style.cssText+=';position:fixed;top:'+(profile.statusBarHeight+44)+'px;left:0;z-index:66;display:flex;visibility:visible';document.body.appendChild(f);}
+ }
+ const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):state==='mapTripSetup'?document.scrollingElement:null;
+ if(state==='photoRetry'){const id=q('.ai-sheet .sheet-scroll')?.getAttribute('scroll-into-view');if(id)document.getElementById(id)?.scrollIntoView({block:'start'});}
+ if(state==='photoAssistant'||state==='photoClear')q('.ai-photo-line')?.scrollIntoView({block:'center'});
+ if(state==='editorCaption')q('.text-position-options')?.scrollIntoView({block:'center'});
+ if(scroll&&target)target.scrollTop=target.scrollHeight;
+ await frame();await frame();
+ const problems=[],v={},check=(condition,msg)=>{if(!condition)problems.push(msg)};
+ const need=(name,selector,limit=safe,min=0)=>{
+  const a=v[name]=r(selector);check(a&&a[2]>a[0]&&a[3]>a[1]&&a[0]>=-.5&&a[2]<=innerWidth+.5&&a[1]>=min-.5&&a[3]<=limit+.5,name);
+  return a;
+ };
+ const overflow=document.documentElement.scrollWidth-innerWidth,broken=all('img').filter(i=>i.src&&i.clientWidth&&!i.naturalWidth);
+ check(overflow<=0,'width');check(!broken.length,'image');
+ if(target)v.scrollMetrics=[target.scrollTop,target.scrollHeight,target.clientHeight];
+ if(['notesOpen','notesKeyboard','notesDragging'].includes(state)){
+  const panel=v.note=r('.companion-open');
+  check(panel&&panel[1]>=profile.statusBarHeight+43&&panel[3]<=Math.min(safe,edge)+.5,'note bounds');
+  if(state==='notesKeyboard')check(edge===innerHeight-profile.ime,'note keyboard');
+  if(state==='notesDragging')check(panel&&panel[0]<0&&-panel[0]<(panel[2]-panel[0])*.25,'note drag');
+ }
+ if(state==='collectionLong'){
+  const row=v.read=r('.collection-row'),bin=v.remove=r('.collection-remove');
+  check(row&&bin&&row[2]<=bin[0]&&bin[2]-bin[0]>=44&&bin[3]-bin[1]>=44,'separate remove');
+ }
+ if(['identifyLive','identifyTarget','identifyLongCandidate','identifyCollapsed'].includes(state)){
+  const nav=r('.tab-shell');
+  need('shutter','.shutter',nav?.[1]);need('mode','.live-mode',safe,profile.statusBarHeight+44);
+  if(!q('.native-camera')?.naturalWidth)problems.push('camera fixture');
+ }
+ if(['journalDeck','journalFirst','journalLast'].includes(state))need('cover','.deck-active .deck-cover');
+ if(state.startsWith('journalPicker')){
+  need('add','.journal-picker-footer button');need('list','.journal-picker .sheet-scroll');
+  if(scroll){const last=v.last=box(all('.journal-book-row').at(-1));check(last&&last[3]<=v.list[3]+.5&&last[1]>=v.list[1]-.5,'last book');}
+ }
+ if(state==='photoClear'){
+  const button=q('.ai-sheet .create-page');
+  check(button?.disabled&&button?.textContent.includes('请先选择照片'),'empty selection');
+ }
+ if(state==='photoRetry'){
+  need('error','.ai-validation');need('retry','.ai-sheet .create-page');
+  check(q('.ai-sheet .create-page')?.textContent.includes('重试'),'retry action');
+ }
+ if(state==='photoAssistant'||state==='photoClear'){
+  if(scroll)need('generate','.ai-sheet .create-page');
+  else {
+   const pick=need('selectAll','.ai-photo-all');
+   need('generate','.ai-sheet .create-page');
+   const photos=v.photos=all('.ai-photos .ai-photo').map(box);
+   check(pick&&pick[3]-pick[1]>=43.9&&photos.length===4&&photos.every(b=>b[1]===photos[0][1]&&b[1]>=pick[3]&&b[3]<=safe+.5&&b[2]-b[0]>=44),'four photos');
+  }
+ }
+ if(/^editor(Ink|Fonts|Portrait|Decor|Pages|Caption)$/.test(state)){
+  const canvas=need('stage','.canvas-viewport'), controls=v.controls=r('.editor-controls');
+  need('toolbar','.editor-toolbar');
+  const tools=all('.journal-name-row button').map(box);
+  check(!Array.from(q(".inspector-tabs").childNodes).some(n=>n.nodeType===3&&n.textContent.trim()),"stray tab text");
+  check(tools.length>=2&&tools.every((b,i)=>b[2]-b[0]>=43.9&&b[3]-b[1]>=43.9&&b[3]<=v.toolbar[1]+.5&&b[0]>=0&&b[2]<=innerWidth&&(!i||b[0]>=tools[i-1][2])),'paper overlap');
+  if(state==='editorFonts')check(!!q('.journal-name-row .editor-pan'),'pan outside paper');
+  if(q('.journal-editor.ui-dark'))check(getComputedStyle(q('.canvas-viewport')).backgroundColor!=='rgb(255, 255, 255)','dark surround');
+  const buttons=all('.editor-toolbar button').map(box);
+  check(buttons.length>=4&&buttons.every(b=>b[0]>=v.toolbar[0]-.6&&b[2]<=v.toolbar[2]+.6&&b[3]-b[1]>=43.9),'toolbar buttons');
+  if(state==='editorFonts'){
+   const placements=all('.text-position-options .placement-button').map(box);
+   check(placements.length===5&&placements.every(b=>b[0]>=controls[0]&&b[2]<=controls[2]&&b[2]-b[0]>=44),'placements');
+  }
+  check(canvas&&controls&&canvas[3]-canvas[1]>=110&&canvas[2]-canvas[0]>=200&&(canvas[3]<=controls[1]||canvas[2]<=controls[0]),'panes');
+  if(state==='editorInk'){
+   need('width','.ink-setting input[max="40"]');need('softness','.ink-setting input[max="100"]');
+   need('tools','.ink-tool-row');v.sliders=all('.ink-tools wx-slider').map(box);check(v.sliders.length===2,'sliders');
+  }
+ }
+ if(state==='editorInk'){
+  check(all('.ink-tools wx-slider').every(e=>e.clientWidth>=110&&e.clientHeight>=44),'rail area');
+ }
+ if(/^journal(Media)?Reader/.test(state)){
+  need('export','.reader-footer button:last-child');v.canvas=r('.reader-canvas');v.chrome=['.reader-heading','.reader-navigation','.reader-footer'].map(r);
+ }
+ if(state==='mapTripSetup'){
+  const action=need(scroll?'submit':'ask','.trip-submit button');
+  check(action&&action[3]-action[1]>=43.9,'trip action');
+  if(!scroll){need('origin','.trip-origin-compact .origin-name');need('history','.trip-history-link');}
+ }
+ if(['chatKeyboard','groupKeyboard','dialogKeyboard'].includes(state)){
+  check(edge>0&&edge<innerHeight,'keyboard');v.edge=edge;
+  need('aboveKeyboard',state==='dialogKeyboard'?'.app-dialog .dialog-actions':'.composer .send-chat',edge);
+  if(state==='dialogKeyboard')need('input','.app-dialog .dialog-input',edge);
+ }
+ if(['mapBHome','mapBRecords','mapBPreviewCollapsed','mapBCollapsed'].includes(state)){
+  const sheet=r('.map-dock,.record-sheet'),grip=r('.sheet-grab-mark'),title=r('.summary-heading,.sheet-title,.compact-records'),nav=r('.tab-shell');
+  if(sheet&&title&&nav){v.map=[title[1]-sheet[1],grip&&grip[1]-sheet[1],sheet[3]-nav[1]].map(x=>x==null?null:Math.round(x*10)/10);check(Math.abs(v.map[2])<.51,'sheet gap');}
+  else problems.push('map sheet');
+ }
+ return {overflow,broken:broken.length,problems,...v};
+}
+
+async function run(){
+ const browser=await chromium.launch({executablePath:process.env.BIRD_CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ let count=0,failed=0;
+ try{
+  for(const profile of windows)for(const theme of themes){
+   const dir=path.join(out,profile.id,theme);fs.mkdirSync(dir,{recursive:true});
+   const cfg=path.join(dir,'window.json');fs.writeFileSync(cfg,JSON.stringify({profiles:[profile]}));
+   const env={...process.env,BIRD_LAYOUT_CAMERA_PHOTO:pathToFileURL(path.join(root,'tests/fixtures/core-0498/magpie.jpg')).href,BIRD_LAYOUT_MAP_COLORS:'1',BIRD_BUNDLED_PHOTOS:'1',BIRD_LAYOUT_FONTS_READY:'1',BIRD_LAYOUT_IMAGE_DEFAULTS:'1',BIRD_LAYOUT_CAPSULE:'1',BIRD_LAYOUT_ROUTE_MANIFEST:'1',BIRD_LAYOUT_OUT:dir,BIRD_LAYOUT_PROFILES:cfg,BIRD_LAYOUT_STATES:scenes.join(','),BIRD_LAYOUT_FONT_DIR:path.join(out,'fonts'),BIRD_LAYOUT_THEME:theme};
+   execFileSync(process.execPath,['scripts/review-phone-layouts.mjs','--delivery-0498','--followup'],{cwd:root,env});
+   let i=0;const routes=JSON.parse(fs.readFileSync(path.join(dir,'source-routes.json'))),records=[];
+   if(routes.length!==scenes.length)throw Error('Missing routes');
+   await Promise.all(Array.from({length:3},async()=>{
+    const page=await browser.newPage({viewport:{width:profile.width,height:profile.height},reducedMotion:'reduce'});
+    try{while(i<routes.length){
+     const {filename,state}=routes[i++];const file=path.join(dir,filename);
+     await page.goto(pathToFileURL(file).href);
+     await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}.pull-flight.is-flying .flight-bird{animation-play-state:paused!important;animation-duration:1.75s!important;animation-delay:-.93s!important}.pull-flight.is-flying .bird-two{animation-delay:-.57s!important}.pull-flight.is-flying .bird-three{animation-delay:-.39s!important}'});
+     const phases=['journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
+     let initial;
+     for(const scroll of phases){
+      const data=await page.evaluate(measure,{state,profile,scroll});
+      if(scroll&&(!data.scrollMetrics||Math.abs(data.scrollMetrics[1]-data.scrollMetrics[2]-data.scrollMetrics[0])>1))data.problems.push('scroll end');
+      if(scroll&&data.add&&JSON.stringify(data.add)!==JSON.stringify(initial.add))data.problems.push('footer shifted');
+      if(!scroll)initial=data;
+      const image=filename.replace('.html',scroll?'-end.jpg':'.jpg');
+      await page.screenshot({path:path.join(dir,image),quality:90,timeout:16000});
+      if(!fs.statSync(path.join(dir,image)).size)throw Error('Empty screenshot');
+      records.push({state,scroll,image,...data});
+     }
+     if(!process.env.KEEP_HTML)fs.unlinkSync(file);
+    }}finally{await page.close();}
+   }));
+   for(const [a,b]of [['mapBHome','mapBPreviewCollapsed'],['mapBRecords','mapBCollapsed']]){
+    const before=records.find(e=>e.state===a),after=records.find(e=>e.state===b);
+    if(before?.map&&after?.map&&before.map.some((v,i)=>Math.abs(v-after.map[i])>.51))after.problems.push('map offsets');
+   }
+   records.sort((a,b)=>a.image.localeCompare(b.image));
+   fs.writeFileSync(path.join(dir,'measurements.json'),JSON.stringify(records,null,1));
+   const errors=records.filter(e=>e.problems.length);count+=records.length;failed+=errors.length;
+   console.log(profile.id,theme,records.length,JSON.stringify(errors.map(e=>[e.state+(e.scroll?'*':''),e.problems])));
+  }
+ }finally{await browser.close();}
+ console.log({count,failed});if(failed)process.exitCode=1;
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

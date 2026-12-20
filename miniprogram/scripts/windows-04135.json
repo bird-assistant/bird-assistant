@@ -1,0 +1,372 @@
+{
+  "profiles": [
+    {
+      "id": "hw-compact",
+      "width": 320,
+      "height": 660,
+      "statusBarHeight": 28,
+      "safeBottom": 20,
+      "ime": 260
+    },
+    {
+      "id": "hw-nova",
+      "width": 360,
+      "height": 780,
+      "statusBarHeight": 32,
+      "safeBottom": 24,
+      "ime": 302
+    },
+    {
+      "id": "hw-mate",
+      "width": 384,
+      "height": 832,
+      "statusBarHeight": 36,
+      "safeBottom": 24,
+      "ime": 320
+    },
+    {
+      "id": "pura",
+      "width": 400,
+      "height": 882,
+      "statusBarHeight": 32,
+      "safeBottom": 24,
+      "ime": 342
+    },
+    {
+      "id": "hw-large",
+      "width": 432,
+      "height": 930,
+      "statusBarHeight": 38,
+      "safeBottom": 24,
+      "ime": 360
+    },
+    {
+      "id": "hw-open",
+      "width": 690,
+      "height": 780,
+      "statusBarHeight": 32,
+      "safeBottom": 22,
+      "ime": 300
+    },
+    {
+      "id": "ios-miniwindow",
+      "width": 375,
+      "height": 812,
+      "statusBarHeight": 44,
+      "safeBottom": 34,
+      "ime": 314
+    },
+    {
+      "id": "ios-regular",
+      "width": 390,
+      "height": 844,
+      "statusBarHeight": 47,
+      "safeBottom": 34,
+      "ime": 324
+    },
+    {
+      "id": "ios-island",
+      "width": 393,
+      "height": 852,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "ime": 336
+    },
+    {
+      "id": "ios-pro",
+      "width": 402,
+      "height": 874,
+      "statusBarHeight": 62,
+      "safeBottom": 34,
+      "ime": 346
+    },
+    {
+      "id": "ios-plus",
+      "width": 430,
+      "height": 932,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "ime": 352
+    },
+    {
+      "id": "ios-max",
+      "width": 440,
+      "height": 956,
+      "statusBarHeight": 62,
+      "safeBottom": 34,
+      "ime": 356
+    },
+    {
+      "id": "vivo",
+      "width": 360,
+      "height": 800,
+      "statusBarHeight": 32,
+      "safeBottom": 18,
+      "ime": 310
+    },
+    {
+      "id": "oppo",
+      "width": 412,
+      "height": 915,
+      "statusBarHeight": 34,
+      "safeBottom": 22,
+      "ime": 346
+    },
+    {
+      "id": "xiaomi",
+      "width": 393,
+      "height": 873,
+      "statusBarHeight": 33,
+      "safeBottom": 20,
+      "ime": 330
+    },
+    {
+      "id": "redmi",
+      "width": 392,
+      "height": 851,
+      "statusBarHeight": 32,
+      "safeBottom": 16,
+      "ime": 334
+    },
+    {
+      "id": "oneplus",
+      "width": 450,
+      "height": 1000,
+      "statusBarHeight": 36,
+      "safeBottom": 26,
+      "ime": 390
+    },
+    {
+      "id": "galaxy",
+      "width": 384,
+      "height": 824,
+      "statusBarHeight": 32,
+      "safeBottom": 24,
+      "ime": 316
+    }
+  ],
+  "states": [
+    "journalDeck",
+    "journalFirst",
+    "journalLast",
+    "journalArmed",
+    "journalUp",
+    "journalDelete",
+    "journalShare",
+    "journalShareSquare",
+    "journalShareLandscape",
+    "journalSetup",
+    "journalReader",
+    "journalReaderSecond",
+    "journalMediaReader",
+    "editorPortrait",
+    "editorInk",
+    "editorFonts",
+    "editorCaption",
+    "editorDecor",
+    "editorPages",
+    "editorCrop",
+    "editorLayers",
+    "editorPalette",
+    "photoAssistant",
+    "photoRetry",
+    "photoClear",
+    "journalAI",
+    "personalCollection",
+    "collectionLong",
+    "forum",
+    "flock",
+    "compose",
+    "composePhotos",
+    "postWriting",
+    "journalPickerOpen",
+    "journalPickerClosed",
+    "mapBHome",
+    "mapBPreviewCollapsed",
+    "mapBRecords",
+    "mapBCollapsed",
+    "mapBFiltersOpen",
+    "mapBSearch",
+    "mapTripSetup",
+    "mapTripTime",
+    "mapTripAdvice",
+    "chat",
+    "chatKeyboard",
+    "groupKeyboard",
+    "dialogKeyboard",
+    "dialogPressed",
+    "notesOpen",
+    "notesDragging",
+    "notesKeyboard",
+    "identifyLive",
+    "identifyTarget",
+    "identifyLongCandidate",
+    "identifyCollapsed",
+    "identifyPhotoDetails",
+    "identifyAudio",
+    "identifyPaused",
+    "deviceStorageReady",
+    "deviceStorageLarge",
+    "storagePressed"
+  ],
+  "stressProfiles": [
+    {
+      "id": "x360h720",
+      "width": 360,
+      "height": 720,
+      "statusBarHeight": 28,
+      "safeBottom": 22,
+      "ime": 281
+    },
+    {
+      "id": "x360h740",
+      "width": 360,
+      "height": 740,
+      "statusBarHeight": 32,
+      "safeBottom": 24,
+      "ime": 289
+    },
+    {
+      "id": "x360h760",
+      "width": 360,
+      "height": 760,
+      "statusBarHeight": 34,
+      "safeBottom": 30,
+      "ime": 296
+    },
+    {
+      "id": "x375h780",
+      "width": 375,
+      "height": 780,
+      "statusBarHeight": 44,
+      "safeBottom": 34,
+      "ime": 304
+    },
+    {
+      "id": "x393h798",
+      "width": 393,
+      "height": 798,
+      "statusBarHeight": 59,
+      "safeBottom": 34,
+      "ime": 311
+    },
+    {
+      "id": "x412h823",
+      "width": 412,
+      "height": 823,
+      "statusBarHeight": 38,
+      "safeBottom": 30,
+      "ime": 321
+    },
+    {
+      "id": "x384h800",
+      "width": 384,
+      "height": 800,
+      "statusBarHeight": 44,
+      "safeBottom": 30,
+      "ime": 312
+    },
+    {
+      "id": "x344h778",
+      "width": 344,
+      "height": 778,
+      "statusBarHeight": 24,
+      "safeBottom": 16,
+      "ime": 303
+    },
+    {
+      "id": "x392h880",
+      "width": 392,
+      "height": 880,
+      "statusBarHeight": 54,
+      "safeBottom": 34,
+      "ime": 343
+    },
+    {
+      "id": "x424h942",
+      "width": 424,
+      "height": 942,
+      "statusBarHeight": 42,
+      "safeBottom": 32,
+      "ime": 367
+    },
+    {
+      "id": "x460h960",
+      "width": 460,
+      "height": 960,
+      "statusBarHeight": 38,
+      "safeBottom": 32,
+      "ime": 374
+    },
+    {
+      "id": "x640h720",
+      "width": 640,
+      "height": 720,
+      "statusBarHeight": 32,
+      "safeBottom": 25,
+      "ime": 281
+    },
+    {
+      "id": "x674h764",
+      "width": 674,
+      "height": 764,
+      "statusBarHeight": 28,
+      "safeBottom": 24,
+      "ime": 298
+    },
+    {
+      "id": "x712h800",
+      "width": 712,
+      "height": 800,
+      "statusBarHeight": 36,
+      "safeBottom": 20,
+      "ime": 312
+    },
+    {
+      "id": "x760h880",
+      "width": 760,
+      "height": 880,
+      "statusBarHeight": 36,
+      "safeBottom": 20,
+      "ime": 343
+    },
+    {
+      "id": "x792h868",
+      "width": 792,
+      "height": 868,
+      "statusBarHeight": 32,
+      "safeBottom": 24,
+      "ime": 339
+    },
+    {
+      "id": "x328h690",
+      "width": 328,
+      "height": 690,
+      "statusBarHeight": 28,
+      "safeBottom": 16,
+      "ime": 269
+    },
+    {
+      "id": "x360h800",
+      "width": 360,
+      "height": 800,
+      "statusBarHeight": 44,
+      "safeBottom": 0,
+      "ime": 312
+    }
+  ],
+  "stressStates": [
+    "editorInk",
+    "editorFonts",
+    "photoAssistant",
+    "photoRetry",
+    "photoClear",
+    "mapTripSetup",
+    "journalPickerOpen",
+    "journalMediaReader",
+    "notesKeyboard",
+    "dialogKeyboard",
+    "identifyTarget",
+    "chatKeyboard"
+  ]
+}

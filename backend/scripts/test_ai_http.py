@@ -48,6 +48,13 @@ def exercise(client):
             )
         )
         calls = []
+        attempts = []
+        colors = [(205, 42, 32), (12, 175, 53), (27, 55, 175), (180, 121, 55)]
+
+        def synthetic_jpeg(color):
+            photo = BytesIO()
+            Image.new("RGB", (96, 64), color).save(photo, format="JPEG")
+            return base64.b64encode(photo.getvalue()).decode()
 
         def wechat(_url, timeout):
             calls.append("login")
@@ -97,15 +104,35 @@ def exercise(client):
                     if brief["purpose"].startswith("论坛"):
                         assert brief["evidenceMode"] == "selected_images" and len(content) == 3
                         assert brief["selectedPictures"] == [
-                            {"id": "photo-1", "label": "照片 1"},
-                            {"id": "cover-3", "label": "手帐首页 3"},
+                            {"id": "photo-1", "label": "实拍照片"},
+                            {"id": "cover-3", "label": "手帐中的观察照片和文字"},
                         ]
                         assert "private" not in str(brief) and "hidden" not in str(brief)
                         for index, channel in [(1, 1), (2, 2)]:
                             encoded = content[index]["image_url"]["url"].split(",")[1]
                             pixel = Image.open(BytesIO(base64.b64decode(encoded))).getpixel((5, 5))
                             assert pixel[channel] > 100 and pixel[channel] == max(pixel)
-                        answer["body"] = "照片是绿色，手帐首页是蓝色。"
+                        answer["body"] = "第一张图里，照片是绿色，手帐首页是蓝色。"
+                    elif len(content) == 5:
+                        ids = [item["id"] for item in brief["selectedPictures"]]
+                        assert len(set(ids)) == len(ids) == 4
+                        prompt = json.loads(brief["prompt"])
+                        assert prompt["layoutPlan"]["detailPages"]
+                        assert bool(prompt.get("compact")) == bool(attempts)
+                        assert not attempts or attempts[0] == ids
+                        for item, color in zip(content[1:], colors, strict=True):
+                            raw = base64.b64decode(item["image_url"]["url"].split(",")[1])
+                            with Image.open(BytesIO(raw)) as photo:
+                                assert photo.size == (96, 64)
+                                pixel = photo.getpixel((5, 5))
+                                assert all(abs(a - b) < 8 for a, b in zip(pixel, color, strict=True))
+                        attempts.append(ids)
+                        answer["captions"] = [
+                            {"id": key, "text": f"观察{i}", "note": f"笔记{i}。"} for i, key in enumerate(ids)
+                        ]
+                        # Require an explicit retry after a single wrong photo reference.
+                        if len(attempts) == 1:
+                            answer["captions"][2]["id"] = "unselected"
                     else:
                         answer["design"].update(
                             prints=[{"id": "photo-1", "size": 88, "rotation": -2, "anchor": "end"}],
@@ -185,14 +212,18 @@ def exercise(client):
                 check=True,
                 env={
                     **os.environ,
+                    "BIRD_FOUR": json.dumps([synthetic_jpeg(c) for c in colors]),
                     "BIRD_LOCAL_PORT": str(sock.getsockname()[1]),
                     "BIRD_COVER_JPEG": base64.b64encode(cover.getvalue()).decode(),
                     "BIRD_SYNTHETIC_JPEG": base64.b64encode(jpeg.getvalue()).decode(),
                 },
             )
+            assert len(attempts) == 2
             assert calls == [
                 "login",
                 "qwen-plus",
+                "qwen3-vl-plus",
+                "qwen3-vl-plus",
                 "qwen3-vl-plus",
                 "qwen3-vl-plus",
                 "qwen3-asr-flash",

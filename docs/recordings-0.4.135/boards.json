@@ -1,0 +1,304 @@
+{
+  "sha256": {
+    "scripts/review-windows-04135.cjs": "b52d2325e446eccf1928dad845990ad8e9a21488464dba39e4b9bfe4bbbab6a4",
+    "scripts/windows-04135.json": "294f2b6d920815536b4d54b1dd623e5707a576720c95f0376002e316ebd51c0f",
+    "scripts/review-phone-layouts.mjs": "8c372b824781c4b9425c1cded139a0323d026afa8f93fa979169a20a590cca6e",
+    "scripts/delivery-0481-fixtures.mjs": "0174a30b9ca932b136cf57211244094181deea0385dadfa96f0b28728795e442"
+  },
+  "sheets": [
+    {
+      "file": "journal-comparison-04135.jpg",
+      "sha256": "725a81deb535f5b1666b8aadeedc01d5b766cd98091bd2a1cf32a77b25a7892c",
+      "columns": 3,
+      "frames": [
+        {
+          "build": "0.4.134",
+          "profile": "hw-nova",
+          "theme": "light",
+          "image": "photoAssistant-hw-nova-360x780.jpg",
+          "sha256": "0637e622826c63abbcb5f781c948e7a94b181081cc9cdfecb6f3054963edb99d"
+        },
+        {
+          "build": "0.4.134",
+          "profile": "hw-nova",
+          "theme": "light",
+          "image": "editorInk-hw-nova-360x780.jpg",
+          "sha256": "5f80ada9500830e640e0e46f5b2a7b5f95fe9cd43bb7bdd1f82ae0a49717a0ce"
+        },
+        {
+          "build": "0.4.134",
+          "profile": "ios-island",
+          "theme": "light",
+          "image": "journalMediaReader-ios-island-393x852.jpg",
+          "sha256": "9cf9404ed4e931da43d2c1e9187246299b55f3dc416bd898c33ee30193d3b5a5"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-nova",
+          "theme": "light",
+          "image": "photoAssistant-hw-nova-360x780.jpg",
+          "sha256": "df517cd6f3335ea5d5363676ab91e91317a3847c3a0eb8aef670154d3afd7b72"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-nova",
+          "theme": "light",
+          "image": "editorInk-hw-nova-360x780.jpg",
+          "sha256": "235bb81663b3f68f24d365f52ed500c869f434fa6dc2d8431387d62e2fb2b09d"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-island",
+          "theme": "light",
+          "image": "journalMediaReader-ios-island-393x852.jpg",
+          "sha256": "2c5ce1be077c297d32109deb593fec45d446326dc860bf6884820c6a9986860f"
+        }
+      ]
+    },
+    {
+      "file": "pura-04135.jpg",
+      "sha256": "9ed9924c4af18bd77ff8f5c407b33398d718de463ebb037b99974d2c043bf7e6",
+      "columns": 4,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "editorInk-pura-400x882.jpg",
+          "sha256": "24cf59e3e70143c2723c88fb36598b03066692604b80984df1ee5a51baeb738f"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "photoRetry-pura-400x882.jpg",
+          "sha256": "c2be9205a764594823b4b5660bb1b367b85f879076bcee7a7039d32531107a05"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "journalPickerOpen-pura-400x882-end.jpg",
+          "sha256": "c788980689db29b0358303eed34f2ac927c348319cc03ce35bf6c9540f5f05ec"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "identifyTarget-pura-400x882.jpg",
+          "sha256": "7bdccbf8d9a983b4781420d2859413f33a3e9768f071d314058b3d625a0a53ef"
+        }
+      ]
+    },
+    {
+      "file": "unfolded-04135.jpg",
+      "sha256": "a608910331b836345876aeda147537905ae881da2dd1a1f93b7c4c1dcd0c778a",
+      "columns": 3,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "hw-open",
+          "theme": "dark",
+          "image": "editorInk-hw-open-690x780.jpg",
+          "sha256": "cf73619f2ee240de5c0d1df16ff4394394ba958b8c745d88f1af541b00ec175a"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-open",
+          "theme": "light",
+          "image": "editorFonts-hw-open-690x780.jpg",
+          "sha256": "d6a8e7eb26ffa6e3abaf0c0b53797d0f58eaf50ce2c2faa87a77391e181ffe61"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-open",
+          "theme": "light",
+          "image": "editorDecor-hw-open-690x780.jpg",
+          "sha256": "572f039b57f02a9c5845c7336187b0454099f7fd00c3bb8b80a33616e6aca49b"
+        }
+      ]
+    },
+    {
+      "file": "compact-04135.jpg",
+      "sha256": "2c29a230e94b34a1d526c3850a48c9cd34e51580fb5bb5b70c696c32830daa7e",
+      "columns": 3,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "light",
+          "image": "journalPickerOpen-hw-compact-320x660.jpg",
+          "sha256": "5686d721e13f29541b617271c9d2dc728a757de201142ae5ee7a490eb3afb5cb"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "dark",
+          "image": "photoAssistant-hw-compact-320x660.jpg",
+          "sha256": "f02abd694ed2942e9fc7627af4be6fff8748714b87875d301e22680520b9ed17"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "light",
+          "image": "mapTripSetup-hw-compact-320x660.jpg",
+          "sha256": "b7bf638138675e74cce21f7db6151294411b19f31be92e5376bc752b25aebb1c"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "light",
+          "image": "journalPickerOpen-hw-compact-320x660-end.jpg",
+          "sha256": "43c9dacd66a381d306f51703b1702e4d927ff84b9db21262d99d8cbec3dc5289"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "dark",
+          "image": "photoAssistant-hw-compact-320x660-end.jpg",
+          "sha256": "1febf0cf31fe83f8bf3e9b40cc7fc1d3387af2e6e6dc9ddefc7ad29bced4d40e"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "hw-compact",
+          "theme": "light",
+          "image": "mapTripSetup-hw-compact-320x660-end.jpg",
+          "sha256": "d52d77a32309f34f335b7bc245ebee801e253acf9e622fe470f2527a5c666917"
+        }
+      ]
+    },
+    {
+      "file": "ios-04135.jpg",
+      "sha256": "eb8cd2bbbe246ce0957842169af36ee1aef7b56017e3dd9994993b2b5f183a41",
+      "columns": 3,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "ios-miniwindow",
+          "theme": "light",
+          "image": "photoClear-ios-miniwindow-375x812.jpg",
+          "sha256": "be7f4d7ae575402c8f2a67e4723bd2fcdb0e6fae2b4dc1546a1ad50f3f969498"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-regular",
+          "theme": "dark",
+          "image": "mapTripSetup-ios-regular-390x844.jpg",
+          "sha256": "74346628cec97d152ed20427b78b5d06235e44fd616178e92e5dde951e378fb0"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-island",
+          "theme": "light",
+          "image": "journalMediaReader-ios-island-393x852.jpg",
+          "sha256": "2c5ce1be077c297d32109deb593fec45d446326dc860bf6884820c6a9986860f"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-pro",
+          "theme": "dark",
+          "image": "chatKeyboard-ios-pro-402x874.jpg",
+          "sha256": "0ad20a64d9201726ef2e5061a06782bcf3f194724c94a569b542fbd343d1ccba"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-plus",
+          "theme": "light",
+          "image": "editorInk-ios-plus-430x932.jpg",
+          "sha256": "3bf1afbbca531fbf6a6031c01382fba4bc70dc214e81044d0e40b85fa8d01710"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "ios-max",
+          "theme": "dark",
+          "image": "journalPickerOpen-ios-max-440x956-end.jpg",
+          "sha256": "b52efcad4b18a52206bc64e1f17f58a87d4ab834228575120204322b27933de6"
+        }
+      ]
+    },
+    {
+      "file": "android-04135.jpg",
+      "sha256": "1382a9a58d562c6119c430c55aba48e7ea0b16058c15abe8786e5a6025cb971e",
+      "columns": 3,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "vivo",
+          "theme": "light",
+          "image": "editorFonts-vivo-360x800.jpg",
+          "sha256": "1c792135fd3a2620d36c9d94353c33a31fc2bef55037ad053bf0644de6ee87b1"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "oppo",
+          "theme": "dark",
+          "image": "mapTripSetup-oppo-412x915.jpg",
+          "sha256": "0c2b52b275af0ed31193169b2d8a793ad678b234ec520f0f365493911ab92c75"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "xiaomi",
+          "theme": "light",
+          "image": "photoRetry-xiaomi-393x873.jpg",
+          "sha256": "dcf7d3423219eb5b23ca3783101f25a1cde05a689c5aef118d749c54b1e341a7"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "redmi",
+          "theme": "dark",
+          "image": "journalMediaReader-redmi-392x851.jpg",
+          "sha256": "1a0a801c76fe12a22808e1c1ef5e0116f131f09146ba62a53b238bee0d35245d"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "oneplus",
+          "theme": "light",
+          "image": "notesKeyboard-oneplus-450x1000.jpg",
+          "sha256": "4deeed3d8e7724d955b29f8650d0095c319bcf6ffabeb8c933ea693d33136a6a"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "galaxy",
+          "theme": "dark",
+          "image": "journalPickerOpen-galaxy-384x824-end.jpg",
+          "sha256": "b6e2b1fc0737f84acf6864c6897183db169a858f2ca734d60ace997c85d97d32"
+        }
+      ]
+    },
+    {
+      "file": "map-04135.jpg",
+      "sha256": "be4a5faf96011a75c24d51264766f07cf4f3c5cc382fe592c9babd3f31ff698f",
+      "columns": 4,
+      "frames": [
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "light",
+          "image": "mapBHome-pura-400x882.jpg",
+          "sha256": "6ccb46d4d40aa19420b27b048c7cda0109eb9c88b837b74f971fb541458aafab"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "light",
+          "image": "mapBPreviewCollapsed-pura-400x882.jpg",
+          "sha256": "ae43a99963ef0452af48d280166610ba55de93eccee5e41764c110143c583463"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "mapBRecords-pura-400x882.jpg",
+          "sha256": "d17e5c959b7cf3e00641ffc80f6da3f8273612ee23a642a2042bdd4f48f35dbd"
+        },
+        {
+          "build": "0.4.135",
+          "profile": "pura",
+          "theme": "dark",
+          "image": "mapBCollapsed-pura-400x882.jpg",
+          "sha256": "c7546687288062ecf72dc6bc73e9cdb7dd4571533e62969dda27c53bfa40515b"
+        }
+      ]
+    }
+  ]
+}

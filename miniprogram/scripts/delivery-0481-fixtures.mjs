@@ -9,7 +9,7 @@ export function delivery081Fixture(kind,defaults,module,width,height,profile,pro
   const api=module('services/app-dialogs');let dialog;const binding=api.bindAppDialogs(v=>{if(v)dialog=structuredClone(v);});binding.show();
   if(kind==='dialogOptions'||kind==='dialogOptionsLong')void api.showAppActionSheet({title:'选择原稿的下一步操作',content:'保留所有原件，确认后再整理。',itemList:kind==='dialogOptionsLong'?Array.from({length:8},(_,i)=>long+' · '+(i+1)):['恢复完整原稿','恢复为一份新副本','继续保留，稍后整理'],descriptions:Array.from({length:8},()=> '来源核对后再进行；不会覆盖已有手帐。'),icons:Array.from({length:8},()=> 'folder')});else void api.showAppModal(options);
   binding.hide();const overlay=project('components/field-overlay/index',{...defaults('components/field-overlay/index',true),visible:true,dialog,dialogValue:dialog.value},width,height,'fitDialog',true);
-  if(kind==='dialogKeyboard'){const keyboard=Math.min(280,height*.4);if(overlay.keyboardChanged)overlay.keyboardChanged(keyboard);f.data.reviewKeyboard=keyboard;}
+  if(kind==='dialogKeyboard'){const keyboard=profile.ime||Math.min(280,height*.4);if(overlay.keyboardChanged)overlay.keyboardChanged(keyboard);f.data.reviewKeyboard=keyboard;}
   f.overlay=overlay.data;return f;
  }
  if(kind.startsWith('clip')){const m=module('services/journal-model');f.data.previewClip=m.element(kind==='clipVideo'?'video':'audio',{src:'/controlled-source/preview.'+(kind==='clipVideo'?'mp4':'mp3'),persisted:true,media:{version:1,format:kind==='clipVideo'?'mp4':'mp3',title:long,duration:20,start:1,end:15,loop:true,muted:false,poster:'/assets/samples/field-0.png'}});f.playerState={hasPlayed:true,playing:false,percent:30,position:'0:04',...(kind==='clipError'?{error:'暂未能播放，原片段仍保留。请确认本机编码格式后重试。'}:{})};return f;}

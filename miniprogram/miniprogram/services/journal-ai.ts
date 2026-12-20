@@ -18,11 +18,11 @@ export function installJournalAiTransport(value:JournalAiTransport|null){transpo
 export function journalAiAvailable(){return transport!==null;}
 export function parseJournalSuggestion(value:unknown,input:JournalAiInput):JournalAiSuggestion {
   const v=value as Partial<JournalAiSuggestion>|null;
-  if(!v||v.version!==1||v.requestId!==input.requestId||typeof v.title!=='string'||Array.from(v.title).length>40||typeof v.body!=='string'||!v.body.trim()||Array.from(v.body).length>input.maxChars||!v.design||!['nature','magazine','minimal'].includes(v.design.style)||!Number.isInteger(v.design.variant)||v.design.variant<1||v.design.variant>3)throw new Error('AI 建议格式不符合约定，原文未修改，可重试。');
+  if(!v||v.version!==1||v.requestId!==input.requestId||typeof v.title!=='string'||Array.from(v.title).length>40||typeof v.body!=='string'||!v.body.trim()||Array.from(v.body).length>input.maxChars||!v.design||!['nature','magazine','minimal'].includes(v.design.style)||!Number.isInteger(v.design.variant)||v.design.variant<1||v.design.variant>3)throw new JournalAiError('INVALID_OUTPUT','AI 建议格式不符合约定，原文未修改，可重试。');
   // Whitelist fields: remote output cannot inject paths, geometry or document identity.
   let captions:Array<{id:string;text:string;note?:string}>|undefined;
   if(v.captions!==undefined){
-    if(!Array.isArray(v.captions)||v.captions.length>4||v.captions.some(p=>!p||!input.images.some(image=>image.id===p.id)||typeof p.text!=='string'||!p.text.trim()||Array.from(p.text).length>80||p.note!==undefined&&(input.purpose!=='照片手帐'||typeof p.note!=='string'||!p.note.trim()||Array.from(p.note).length>200))||new Set(v.captions.map(p=>p.id)).size!==v.captions.length)throw new Error('照片说明与所选图片不一致，原文未修改。');
+    if(!Array.isArray(v.captions)||v.captions.length>4||v.captions.some(p=>!p||!input.images.some(image=>image.id===p.id)||typeof p.text!=='string'||!p.text.trim()||Array.from(p.text).length>80||p.note!==undefined&&(input.purpose!=='照片手帐'||typeof p.note!=='string'||!p.note.trim()||Array.from(p.note).length>200))||new Set(v.captions.map(p=>p.id)).size!==v.captions.length)throw new JournalAiError('INVALID_OUTPUT','照片说明与所选图片不一致，原文未修改。');
     captions=v.captions.map(p=>({id:p.id,text:p.text,...(p.note?{note:p.note}:{})}));
   }
   const {style,variant,lead,layout,tilt,ink,font,paper}=v.design;

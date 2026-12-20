@@ -14,7 +14,7 @@ Page({
     this.getOpenerEventChannel?.().on?.('subject',(subject:SubjectPhoto)=>{this.setData({subject});this.resizeColumns();});
   },
   onResize(){this.resizeColumns();},
-  resizeColumns(){const box=layout(true),split=!!this.data.subject&&box.width>=760&&box.height>=380;this.setData({compareSplit:split,headerHeight:box.headerHeight,paneHeight:box.height,columnWidth:comparisonWidth(split?box.width*2/3:box.width,this.data.ids.length)});},
+  resizeColumns(){const box=layout(true),split=!!this.data.subject&&box.width>=760&&box.height>=380;this.setData({compareSplit:split,headerHeight:box.headerHeight,paneHeight:box.height,columnWidth:comparisonWidth(split?Math.floor(box.width*2/3)-1:box.width,this.data.ids.length)});},
   back(){wx.navigateBack({delta:1,fail:()=>wx.switchTab({url:'/pages/identify/index'})});},
   add(event:Tap&{detail?:{id?:string}}){const id=String(event.detail?.id||event.currentTarget.dataset.id||'');const ids=this.data.ids;
     if(id&&!ids.includes(id)&&ids.length<3){this.setData({ids:ids.concat(id),notice:''});this.resizeColumns();}},

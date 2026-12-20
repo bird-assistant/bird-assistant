@@ -1,0 +1,25 @@
+{
+  "unreachable": [],
+  "unusedTags": [],
+  "missing": [],
+  "rawBytes": {
+    "main": 1774056,
+    "calendar-art": 523754,
+    "encounter": 128013,
+    "field": 1582283,
+    "journal": 1665921,
+    "personal": 160046,
+    "portable": 63973,
+    "travel": 540251
+  },
+  "rawMainAbove1_5MiB": true,
+  "mediaBytes": 2168179,
+  "largestMedia": {
+    "key": "calendar-art/assets/hyde-park-autumn.jpg",
+    "bytes": 138816
+  },
+  "above200KiB": [],
+  "single": [],
+  "shared": [],
+  "unreferenced": []
+}

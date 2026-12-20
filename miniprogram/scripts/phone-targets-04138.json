@@ -1,0 +1,302 @@
+{
+  "asOf": "2026-12-20",
+  "reference": "Pura 70 Pro+",
+  "kind": "synthetic-window-coverage",
+  "crossFamily": [
+    "short"
+  ],
+  "targets": [
+    {
+      "family": "Huawei Pura",
+      "profiles": [
+        "pura",
+        "hw-cutout",
+        "hw-large",
+        "hw-wide"
+      ],
+      "models": [
+        "Pura 70 Pro+",
+        "Pura 70",
+        "Pura 70 Pro",
+        "Pura 70 Ultra",
+        "Pura 80 series",
+        "Pura 90",
+        "Pura 90 Pro",
+        "Pura 90 Pro Max"
+      ],
+      "sources": [
+        "https://consumer.huawei.com/cn/phones/pura90/specs/",
+        "https://consumer.huawei.com/cn/phones/pura90-pro-max/specs/"
+      ]
+    },
+    {
+      "family": "Huawei Mate",
+      "profiles": [
+        "hw-mate",
+        "hw-cutout",
+        "hw-large",
+        "hw-wide"
+      ],
+      "models": [
+        "Mate 60 series",
+        "Mate 70 series",
+        "Mate 80",
+        "Mate 80 Pro",
+        "Mate 80 Pro Max",
+        "Mate 80 RS",
+        "Mate 90",
+        "Mate 90 Pro",
+        "Mate 90 Pro Max",
+        "Mate 90 Pro Max 典藏版",
+        "Mate 90 RS"
+      ],
+      "sources": [
+        "https://consumer.huawei.com/cn/phones/mate80-pro-max/specs/",
+        "https://consumer.huawei.com/cn/support/content/zh-cn16119533/",
+        "https://consumer.huawei.com/cn/phones/mate80-rs-ultimate-design/specs/"
+      ]
+    },
+    {
+      "family": "Huawei nova",
+      "profiles": [
+        "hw-compact",
+        "hw-nova",
+        "hw-cutout"
+      ],
+      "models": [
+        "nova 12 series",
+        "nova 13 series",
+        "nova 14 series",
+        "nova 15 series",
+        "nova 16 series"
+      ],
+      "sources": [
+        "https://consumer.huawei.com/cn/phones/nova15-pro/specs/",
+        "https://consumer.huawei.com/cn/phones/nova16/"
+      ]
+    },
+    {
+      "family": "Huawei Mate X",
+      "profiles": [
+        "hw-nova",
+        "hw-open",
+        "hw-book"
+      ],
+      "models": [
+        "Mate X5",
+        "Mate X6",
+        "Mate X7",
+        "Mate X8"
+      ],
+      "sources": [
+        "https://consumer.huawei.com/cn/phones/mate-x7/",
+        "https://consumer.huawei.com/cn/support/content/zh-cn16124806/"
+      ]
+    },
+    {
+      "family": "Apple iPhone",
+      "profiles": [
+        "ios-miniwindow",
+        "ios-regular",
+        "ios-island",
+        "ios-pro",
+        "ios-plus",
+        "ios-max",
+        "ios-tall"
+      ],
+      "models": [
+        "iPhone 15 series",
+        "iPhone 16 series",
+        "iPhone 16e",
+        "iPhone 17",
+        "iPhone Air",
+        "iPhone 17 Pro",
+        "iPhone 17 Pro Max",
+        "iPhone 17e",
+        "iPhone 18 Pro",
+        "iPhone 18 Pro Max"
+      ],
+      "sources": [
+        "https://www.apple.com/iphone/compare/",
+        "https://support.apple.com/zh-cn/108044"
+      ]
+    },
+    {
+      "family": "Apple iPhone Duo",
+      "profiles": [
+        "ios-cover",
+        "ios-open"
+      ],
+      "models": [
+        "iPhone Duo"
+      ],
+      "sources": [
+        "https://www.apple.com/iphone/compare/"
+      ]
+    },
+    {
+      "family": "vivo",
+      "profiles": [
+        "vivo",
+        "vivo-compact",
+        "hw-wide"
+      ],
+      "models": [
+        "vivo X100 series",
+        "vivo X200 series",
+        "vivo X300",
+        "vivo X300 Pro",
+        "vivo X300s",
+        "vivo X300 Ultra",
+        "vivo X500 series",
+        "vivo S19",
+        "vivo S20"
+      ],
+      "sources": [
+        "https://www.vivo.com.cn/vivo/param/x300",
+        "https://www.vivo.com.cn/vivo/param/x500"
+      ]
+    },
+    {
+      "family": "iQOO",
+      "profiles": [
+        "vivo",
+        "vivo-compact",
+        "oppo-tall"
+      ],
+      "models": [
+        "iQOO 12",
+        "iQOO 13",
+        "iQOO 15",
+        "iQOO 16"
+      ],
+      "sources": [
+        "https://www.vivo.com.cn/vivo/param/iqoo15",
+        "https://www.vivo.com.cn/vivo/param/iqoo16"
+      ]
+    },
+    {
+      "family": "OPPO",
+      "profiles": [
+        "oppo",
+        "oppo-tall",
+        "vivo-compact"
+      ],
+      "models": [
+        "Find X7 series",
+        "Find X8 series",
+        "Find X9s",
+        "Find X9",
+        "Find X9 Pro",
+        "Find X9s Pro",
+        "Find X9 Ultra",
+        "Find X10 series",
+        "Reno11 series",
+        "Reno12 series",
+        "Reno13 series",
+        "Reno17 series"
+      ],
+      "sources": [
+        "https://www.oppo.com/cn/smartphones/series-find-x/find-x9/specs/",
+        "https://www.oppo.com/cn/smartphones/?tab=series-a",
+        "https://www.oppo.com/en/smartphones/series-find-x/find-x9s/specs/"
+      ]
+    },
+    {
+      "family": "OnePlus",
+      "profiles": [
+        "oneplus",
+        "oppo",
+        "oppo-tall"
+      ],
+      "models": [
+        "OnePlus 12",
+        "OnePlus 13",
+        "OnePlus 15",
+        "OnePlus 16"
+      ],
+      "sources": [
+        "https://www.oneplus.com/cn/oneplus-16-launch"
+      ]
+    },
+    {
+      "family": "Xiaomi",
+      "profiles": [
+        "xiaomi",
+        "xiaomi-dense",
+        "hw-wide"
+      ],
+      "models": [
+        "Xiaomi 14 series",
+        "Xiaomi 15 series",
+        "Xiaomi 17",
+        "Xiaomi 17 Pro",
+        "Xiaomi 17 Pro Max",
+        "Xiaomi 17 Ultra",
+        "Xiaomi 18 series"
+      ],
+      "sources": [
+        "https://www.mi.com/global/support/faq/details/KA-667490/",
+        "https://www.mi.com/shop/buy/detail?product_id=10050245",
+        "https://www.mi.com/shop/buy/detail?product_id=21936"
+      ]
+    },
+    {
+      "family": "REDMI",
+      "profiles": [
+        "redmi",
+        "xiaomi-dense"
+      ],
+      "models": [
+        "REDMI K70 series",
+        "REDMI K80 series",
+        "REDMI K90 series",
+        "REDMI Note 13 series",
+        "REDMI Note 14 series"
+      ],
+      "sources": [
+        "https://www.mi.com/shop/buy/detail?product_id=22172"
+      ]
+    },
+    {
+      "family": "HONOR",
+      "profiles": [
+        "honor",
+        "hw-nova",
+        "hw-wide"
+      ],
+      "models": [
+        "HONOR Magic6 series",
+        "HONOR Magic7 series",
+        "HONOR Magic8 series",
+        "HONOR Magic9 series",
+        "HONOR 100 series",
+        "HONOR 200 series"
+      ],
+      "sources": [
+        "https://www.honor.com/cn/phones/honor-magic-series/"
+      ]
+    },
+    {
+      "family": "Samsung",
+      "profiles": [
+        "galaxy",
+        "hw-large",
+        "hw-open",
+        "hw-book"
+      ],
+      "models": [
+        "Galaxy S23 series",
+        "Galaxy S24 series",
+        "Galaxy S25 series",
+        "Galaxy S26 series",
+        "Galaxy A55",
+        "Galaxy Z Fold7"
+      ],
+      "sources": [
+        "https://www.samsung.com/ca/smartphones/galaxy-s26/",
+        "https://www.samsung.com/ca/business/smartphones/galaxy-z/galaxy-z-fold7-sm-f966wzkexac/"
+      ]
+    }
+  ]
+}

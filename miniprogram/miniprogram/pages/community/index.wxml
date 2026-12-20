@@ -3,10 +3,10 @@
 <view wx:if="{{view === 'compose'}}" class="draft-compose-status compose-pinned {{uiThemeClass}}" style="{{uiThemeStyle}}height:{{composeBarHeight}}px"><view><text class="compose-step">新建帖子</text><text wx:if="{{composeHint}}" class="composer-alert" aria-role="alert">{{composeHint}}</text><text wx:else class="compose-save-status">{{draftStatus || '本机草稿'}}</text></view><button class="compose-top-next" bindtap="publish" disabled="{{busy || picking}}">下一步<art-icon tone="accent" kind="chevron" size="14" rotate="-90"/></button></view>
 <scroll-view class="forum-scroll {{uiThemeClass}} {{view === 'compose' ? 'writing-scroll' : ''}}" scroll-into-view="{{composeKeyboard && composeScrollTarget ? composeFieldHeight > 72 ? 'compose-fields' : composeScrollTarget : ''}}" scroll-y="{{!uiOverlayOpen && !(writingOpen || writingHistoryOpen || journalPicker) && (view !== 'drafts' || draftOuterScroll || draftReadFailed || !draftRows.length)}}" scroll-top="{{feedScrollTop}}" bindscroll="feedScroll" style="{{uiThemeStyle}}height:{{feedHeight}}px" refresher-enabled="{{view === 'feed' && !writingOpen && !writingHistoryOpen && !journalPicker}}" refresher-threshold="64" refresher-default-style="none" refresher-background="{{uiTheme === 'dark' ? '#101e19' : '#fafbf5'}}"  refresher-triggered="{{refreshing}}" bindrefresherpulling="pulling" bindrefresherrefresh="pullRefresh" bindrefresherrestore="pullReset" bindrefresherabort="pullReset" bindscrolltolower="onReachBottom">
 <view slot="refresher" class="pull-refresh {{uiThemeClass}} {{pullLeaving ? 'pull-leaving' : ''}}" style="{{uiThemeStyle}}" aria-role="status">
-  <view class="duck-lane {{view === 'feed' && (refreshing || pullProgress > 0) ? 'is-walking' : ''}}" style="opacity:{{refreshing ? 1 : pullProgress}}" aria-hidden="true">
-    <view class="duck-step duck-one"><image class="duck-art" mode="scaleToFill" src="/assets/companion/mallard-walk.png"/></view>
-    <view class="duck-step duck-two"><image class="duck-art" mode="scaleToFill" src="/assets/companion/duckling-walk.png"/></view>
-    <view class="duck-step duck-three"><image class="duck-art" mode="scaleToFill" src="/assets/companion/duckling-walk.png"/></view>
+  <view class="swan-lane {{view === 'feed' && (refreshing || pullProgress > 0) ? 'is-swimming' : ''}}" style="opacity:{{refreshing ? 1 : pullProgress}}" aria-hidden="true">
+    <view class="swan-step swan-one"><image class="swan-art" mode="scaleToFill" src="{{uiTheme === 'dark' ? '/assets/companion/swan-ivory.png' : '/assets/companion/swan-black.png'}}"/></view>
+    <view class="swan-step swan-two"><image class="swan-art" mode="scaleToFill" src="/assets/companion/swan-cygnet.png"/></view>
+    <view class="swan-step swan-three"><image class="swan-art" mode="scaleToFill" src="/assets/companion/swan-cygnet.png"/></view>
   </view>
   <text class="refresh-caption">{{refreshing ? '正在更新鸟讯' : pullReady ? '松开刷新' : '下拉看看新鸟讯'}}</text>
 </view>

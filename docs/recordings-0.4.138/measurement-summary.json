@@ -1,0 +1,234 @@
+{
+  "client": "team",
+  "version": "0.4.138",
+  "nativeAccepted": false,
+  "counts": {
+    "distinctWindows": 4,
+    "layouts": 112,
+    "refreshSamples": 2312,
+    "composerSamples": 112,
+    "allRouteWindows": 0,
+    "maxLaneOffset": 0
+  },
+  "sets": [
+    {
+      "folder": "team",
+      "engine": "chromium 158.0.8127.0",
+      "logicalWindows": 4,
+      "layouts": 112,
+      "refreshSamples": 2312,
+      "composerSamples": 112,
+      "edgeErrorMax": 0,
+      "windows": [
+        {
+          "id": "hw-book",
+          "dimensions": [
+            792,
+            880
+          ],
+          "statusBar": 38,
+          "bottom": 26,
+          "keyboard": 346,
+          "projections": [
+            {
+              "theme": "light",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/hw-book/light/measurements.json",
+                "sha256": "efd5576f6797b055454fb296a92fe596c2152488db8b00a5bae94412ac57e5f6"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/hw-book/light/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            },
+            {
+              "theme": "dark",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/hw-book/dark/measurements.json",
+                "sha256": "80d6fbd3a12678fe20f96bb1358cd7401df84eea1eb6a05fdcffcacf8329b919"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/hw-book/dark/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            }
+          ]
+        },
+        {
+          "id": "ios-cover",
+          "dimensions": [
+            347,
+            758
+          ],
+          "statusBar": 52,
+          "bottom": 30,
+          "keyboard": 311,
+          "projections": [
+            {
+              "theme": "light",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/ios-cover/light/measurements.json",
+                "sha256": "3909fec2ca059e2bde5bc42f1988b79323c56ef17327e196550f86f4f7db3b6a"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/ios-cover/light/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            },
+            {
+              "theme": "dark",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/ios-cover/dark/measurements.json",
+                "sha256": "1b1f88b27e3d8112dc85ab339c1b0e8405bc4afbb9db01084872e582326257ff"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/ios-cover/dark/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            }
+          ]
+        },
+        {
+          "id": "pura",
+          "dimensions": [
+            400,
+            882
+          ],
+          "statusBar": 32,
+          "bottom": 24,
+          "keyboard": 342,
+          "projections": [
+            {
+              "theme": "light",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/pura/light/measurements.json",
+                "sha256": "61d99ea6df635d11d0a10082b68a3614f8224c60762050c7f25285eb6c65d8d7"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/pura/light/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            },
+            {
+              "theme": "dark",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/pura/dark/measurements.json",
+                "sha256": "313956ec76aae889c700e4cf7dbe21203f7b633d942ac482143d187d10d2857d"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/pura/dark/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            }
+          ]
+        },
+        {
+          "id": "short",
+          "dimensions": [
+            344,
+            606
+          ],
+          "statusBar": 36,
+          "bottom": 18,
+          "keyboard": 252,
+          "projections": [
+            {
+              "theme": "light",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/short/light/measurements.json",
+                "sha256": "4e5fed55fde6115b566851bead22a25ff9cdf0a828c07e8a850e329909c6c6fe"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/short/light/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            },
+            {
+              "theme": "dark",
+              "layoutCount": 14,
+              "measurements": {
+                "filename": "team/short/dark/measurements.json",
+                "sha256": "09db526cfda22176d75b9289c4ea429b18f1a5fc1764dacfe2268cdb250d8a3c"
+              },
+              "poses": [
+                12,
+                12,
+                12
+              ],
+              "refresh": {
+                "filename": "team/short/dark/flock-motion.json",
+                "sha256": "1cfeac0ceb49931d4382d627e6f5c5853cf730bf78ad5e00cb7aaffb928e4cd9"
+              },
+              "laneOffset": 0
+            }
+          ]
+        }
+      ],
+      "states": [
+        "chatKeyboard",
+        "compose",
+        "composePhotos (scrolled)",
+        "composePhotos",
+        "editorInk",
+        "editorPages (scrolled)",
+        "editorPages",
+        "flock",
+        "journalMediaReader",
+        "mapTripSetup (scrolled)",
+        "mapTripSetup",
+        "notesKeyboard",
+        "photoAssistant (scrolled)",
+        "photoAssistant"
+      ]
+    }
+  ]
+}

@@ -257,3 +257,7 @@ button{min-height:44px!important;min-width:44px!important}
  .trip-photo-layout .question-label{margin:6px 0}
  .trip-photo-layout .trip-submit{padding-top:8px}
 }
+
+@media(max-height:645px){
+ .trip-photo-layout .trip-hero{display:none}
+}

@@ -33,9 +33,10 @@ Page({
   resize(){
     this._layoutRevision++;
     const info=layout(true),window=wx.getWindowInfo(),safe=windowSafeInsets(window).bottom;
-    // Budget the first frame before the selector query. A playback button adds a third row.
+    // Budget the first frame before the selector query. On short phones five actions fit in two rows.
     const media=!!this._document&&bookTracks(this._document).length>0;
-    const chrome=(window.windowHeight<=480?216:252)+(media?52:0);
+    const twoRows=window.windowWidth>=320&&window.windowHeight<=640;
+    const chrome=(window.windowHeight<=480?216:252)+(media&&!twoRows?52:0);
     this.setData({readerHeight:info.height,stageHeight:this.fitHeight(window,info.height-chrome-safe)});
   },
   fitHeight(window:ReturnType<typeof wx.getWindowInfo>,space:number){

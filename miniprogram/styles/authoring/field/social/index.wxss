@@ -202,7 +202,7 @@ button{min-height:44px!important;min-width:44px!important}
 .social .glide-track>button{font-weight:400}
 .social .glide-track>button.filter-on,.social .glide-track>button.section-on,.social .glide-track>button.settings-tab-on,.social .glide-track>button.social-tab-on{font-weight:600}
 .social.social-thread .message-line>.message-stack{max-width:calc(100% - 94px)}
-.social.social-thread .message-line>.message-stack>.bubble{display:flex;flex-direction:column;justify-content:center;min-height:40px;line-height:22px;padding:9px 12px;box-sizing:border-box;white-space:normal}
+.social.social-thread .message-line>.message-stack>.bubble{display:flex;flex-direction:column;justify-content:center;min-height:44px;line-height:22px;padding:9px 12px;box-sizing:border-box;white-space:normal}
 .social-thread .message-stack .message-body{display:block;font-size:14px;line-height:22px}
 .social-thread .message-stack>.message-actions-handle{top:-2px;right:-46px;left:auto;opacity:.65}
 .social-thread .message-own .message-stack>.message-actions-handle{left:-46px;right:auto}

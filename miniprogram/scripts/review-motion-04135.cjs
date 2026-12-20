@@ -10,7 +10,7 @@ async function sample({state,top,reduce}){
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   await document.fonts.ready;
   const refresh=state==='flock';
-  const nodes=Array.from(document.querySelectorAll(refresh?'.duck-lane .duck-step':'.compose-pinned,.forum-scroll.writing-scroll'));
+  const nodes=Array.from(document.querySelectorAll(refresh?'.swan-lane .swan-step':'.compose-pinned,.forum-scroll.writing-scroll'));
   // A short entry animation may have ended by the time the fonts settle.
   // Replay only the CSS declared by the page, paused at the initial frame.
   if(!reduce){
@@ -23,10 +23,10 @@ async function sample({state,top,reduce}){
     }
   }
   await frame();
-  const tracks=nodes.map(n=>n.getAnimations().find(a=>a.animationName===(refresh?'duckCross':'forumWriteIn')));
-  const strips=refresh?nodes.map(n=>n.querySelector('.duck-art')):[];
-  const strides=strips.map(n=>n.getAnimations().find(a=>a.animationName==='duckStride'));
-  const area=refresh?document.querySelector('.duck-lane').getBoundingClientRect():null;
+  const tracks=nodes.map(n=>n.getAnimations().find(a=>a.animationName===(refresh?'swanCross':'forumWriteIn')));
+  const strips=refresh?nodes.map(n=>n.querySelector('.swan-art')):[];
+  const strides=strips.map(n=>n.getAnimations().find(a=>a.animationName==='swanPaddle'));
+  const area=refresh?document.querySelector('.swan-lane').getBoundingClientRect():null;
   if(area&&Math.abs(area.left+area.width/2-innerWidth/2)>1)throw Error('Off-centre native slot projection');
   const box=el=>{
     const b=el.getBoundingClientRect(),opacity=Number(getComputedStyle(el).opacity);
@@ -73,7 +73,7 @@ function validate(state,normal,reduced){
   const {timing,samples}=normal;
   const walk=state==='flock';
   assert.equal(timing.length,walk?3:2);
-  assert.ok(timing.every(t=>t.duration===(walk?3360:260)));
+  assert.ok(timing.every(t=>t.duration===(walk?3840:260)));
   assert.equal(reduced.animations,0);
   assert.equal(reduced.rest.length,timing.length);
   if(walk){
@@ -82,10 +82,10 @@ function validate(state,normal,reduced){
     assert.ok(opacity[0]>.99&&opacity[1]>0&&opacity[1]<1&&opacity[2]<.01,'release fade');
     assert.equal(new Set(timing.map(t=>t.delay)).size,3);
     assert.ok(reduced.rest.every(n=>n.visible));
-    assert.deepEqual(normal.gait.map(t=>t.duration),[560,420,420]);
+    assert.deepEqual(normal.gait.map(t=>t.duration),[960,640,640]);
     assert.notEqual(normal.gait[1].delay,normal.gait[2].delay);
-    assert.ok(samples.every(s=>s.poses[1]!==s.poses[2]),'ducklings marching in lockstep');
-    assert.ok(samples.every(s=>s.nodes.some(n=>n.opacity>.8 && n.x>0 && n.x<140)),'flock disappears in fade');
+    assert.ok(samples.every(s=>s.poses[1]!==s.poses[2]),'cygnets moving in lockstep');
+    assert.ok(samples.every(s=>s.nodes.some(n=>n.opacity>.8 && n.x>0 && n.x<165)),'flock disappears in fade');
     assert.ok(samples.every(s=>s.nodes.some(n=>n.visible)),'empty refresh frame');
     for(let i=0;i<3;i++){
       const poses=samples.map(s=>s.poses[i]);
@@ -96,7 +96,7 @@ function validate(state,normal,reduced){
       assert.ok(points.some(n=>n.opacity>.15&&n.opacity<.85&&n.x>140),'fade in');
       assert.ok(points.some(n=>n.opacity>.15&&n.opacity<.85&&n.x<0),'fade out');
       const xs=points.filter(n=>n.visible).map(n=>n.x);
-      assert.ok(Math.max(...xs)-Math.min(...xs)>180,'short walk');
+      assert.ok(Math.max(...xs)-Math.min(...xs)>180,'short swim');
       for(let j=1;j<points.length;j++){
         const a=points[j-1],b=points[j];
         if(a.visible&&b.visible)assert.ok(b.x<a.x,'rightward motion');

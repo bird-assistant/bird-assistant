@@ -143,6 +143,94 @@
       "statusBarHeight": 32,
       "safeBottom": 24,
       "ime": 316
+    },
+    {
+      "id": "hw-cutout",
+      "width": 410,
+      "height": 898,
+      "statusBarHeight": 44,
+      "safeBottom": 30,
+      "ime": 338
+    },
+    {
+      "id": "hw-wide",
+      "width": 454,
+      "height": 972,
+      "statusBarHeight": 50,
+      "safeBottom": 32,
+      "ime": 374
+    },
+    {
+      "id": "hw-book",
+      "width": 792,
+      "height": 880,
+      "statusBarHeight": 38,
+      "safeBottom": 26,
+      "ime": 346
+    },
+    {
+      "id": "ios-tall",
+      "width": 420,
+      "height": 920,
+      "statusBarHeight": 64,
+      "safeBottom": 35,
+      "ime": 354
+    },
+    {
+      "id": "ios-cover",
+      "width": 347,
+      "height": 758,
+      "statusBarHeight": 52,
+      "safeBottom": 30,
+      "ime": 311
+    },
+    {
+      "id": "ios-open",
+      "width": 744,
+      "height": 826,
+      "statusBarHeight": 50,
+      "safeBottom": 30,
+      "ime": 334
+    },
+    {
+      "id": "vivo-compact",
+      "width": 372,
+      "height": 812,
+      "statusBarHeight": 36,
+      "safeBottom": 24,
+      "ime": 312
+    },
+    {
+      "id": "oppo-tall",
+      "width": 428,
+      "height": 948,
+      "statusBarHeight": 39,
+      "safeBottom": 31,
+      "ime": 360
+    },
+    {
+      "id": "xiaomi-dense",
+      "width": 382,
+      "height": 844,
+      "statusBarHeight": 40,
+      "safeBottom": 29,
+      "ime": 321
+    },
+    {
+      "id": "honor",
+      "width": 406,
+      "height": 887,
+      "statusBarHeight": 42,
+      "safeBottom": 32,
+      "ime": 338
+    },
+    {
+      "id": "short",
+      "width": 344,
+      "height": 606,
+      "statusBarHeight": 36,
+      "safeBottom": 18,
+      "ime": 252
     }
   ],
   "states": [

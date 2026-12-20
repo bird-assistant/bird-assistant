@@ -121,31 +121,30 @@
 .pull-refresh{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;align-self:stretch;width:100%;height:64px;padding:0;margin:0;background:#fafbf5;color:var(--ui-ink,#304f43);pointer-events:none}
 .pull-refresh.ui-dark{background:#101e19;color:#dce7df}
 .refresh-caption{display:block;width:100%;height:18px;font-size:11px;line-height:18px;text-align:center;letter-spacing:1px}
-/* 216 px per pass. Each leg plants for half of 36 px or 27 px.
-   Keep the crop moving smoothly and snap only the strip inside it. */
+/* One crossing holds four adult dips and six quicker paddling cycles. */
 .pull-refresh.pull-leaving{opacity:0;transition:opacity 96ms ease-out}
-.duck-lane{position:relative;flex:none;width:172px;height:44px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent);mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent)}
-.duck-step{position:absolute;top:0;left:0;width:44px;height:44px;overflow:hidden}
-.duck-two,.duck-three{width:32px;height:32px;top:11px;left:6px}
-.duck-step .duck-art{display:block;width:1200%;max-width:none;height:100%}
-.duck-lane.is-walking .duck-step{animation:duckCross 3360ms linear infinite}
-.duck-lane.is-walking .duck-one{animation-delay:-2100ms}
-.duck-lane.is-walking .duck-two{animation-delay:-1400ms}
-.duck-lane.is-walking .duck-three{animation-delay:-755ms}
-.duck-lane.is-walking .duck-art{animation:duckStride 560ms steps(12,end) infinite}
-.duck-lane.is-walking .duck-two .duck-art{animation-duration:420ms;animation-delay:-70ms}
-.duck-lane.is-walking .duck-three .duck-art{animation-duration:420ms;animation-delay:-245ms}
-@keyframes duckCross{0%{transform:translateX(172px);opacity:0}18%,82%{opacity:1}100%{transform:translateX(-44px);opacity:0}}
-@keyframes duckStride{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.swan-lane{position:relative;flex:none;width:192px;height:44px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent);mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent)}
+.swan-step{position:absolute;top:0;left:0;width:66px;height:44px;overflow:hidden}
+.swan-two,.swan-three{width:39px;height:26px;top:12px;left:12px}
+.swan-step .swan-art{display:block;width:1200%;max-width:none;height:100%}
+.swan-lane.is-swimming .swan-step{animation:swanCross 3840ms linear infinite}
+.swan-lane.is-swimming .swan-one{animation-delay:-2480ms}
+.swan-lane.is-swimming .swan-two{animation-delay:-1510ms}
+.swan-lane.is-swimming .swan-three{animation-delay:-861ms}
+.swan-lane.is-swimming .swan-art{animation:swanPaddle 960ms steps(12,end) infinite}
+.swan-lane.is-swimming .swan-two .swan-art{animation-duration:640ms;animation-delay:-80ms}
+.swan-lane.is-swimming .swan-three .swan-art{animation-duration:640ms;animation-delay:-346.667ms}
+@keyframes swanCross{0%{transform:translateX(192px);opacity:0}18%,82%{opacity:1}100%{transform:translateX(-66px);opacity:0}}
+@keyframes swanPaddle{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){
- .forum-scroll.writing-scroll,.draft-compose-status.compose-pinned,.duck-lane.is-walking .duck-step,.duck-lane.is-walking .duck-art{animation:none}
+ .forum-scroll.writing-scroll,.draft-compose-status.compose-pinned,.swan-lane.is-swimming .swan-step,.swan-lane.is-swimming .swan-art{animation:none}
  .pull-refresh.pull-leaving{transition:none}
- .duck-one{left:24px}.duck-two{left:76px}.duck-three{left:116px}
+ .swan-one{left:15px}.swan-two{left:90px}.swan-three{left:138px}
 }
 .journal-picker .journal-leaf .leaf-thumb{display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:36px;overflow:hidden;border-radius:7px;background:var(--ui-soft,#eaf1eb)}
 .journal-picker .journal-leaf .leaf-thumb image{display:block;width:100%;height:100%;margin:0;border-radius:7px}
 .journal-picker .journal-leaf .leaf-thumb image.ui-glyph{width:20px;height:20px;border-radius:0}
-.writing-scroll .field-feed.compose-view .post-media-grid{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:16px 12px;width:100%;padding:14px 0 0;margin:0 0 10px}
+.writing-scroll .field-feed.compose-view .post-media-grid{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:16px 12px;width:100%;max-width:516px;padding:14px 0 0;margin:0 auto 10px}
 .writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{box-sizing:border-box;flex:0 0 calc((100% - 24px)/3);width:calc((100% - 24px)/3);min-width:88px}
 .field-feed.compose-view .post-media-square{height:0!important;min-height:0!important;box-sizing:border-box;padding:0 0 100%;border:0;overflow:hidden}
 .field-feed.compose-view .post-media-square>image{position:absolute;inset:0;width:100%;height:100%}
@@ -153,4 +152,5 @@
 .field-feed.compose-view .compose-order>button{margin:0;border:0;background:transparent}
 .field-feed.compose-view .compose-order>text{position:absolute;top:0;left:0;width:100%;text-align:center;pointer-events:none;line-height:44px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ui-ink,#234438)}
 .field-feed.compose-view .post-media-label,.field-feed.compose-view .post-media-details{display:block;width:100%;margin:0;box-sizing:border-box;text-align:center;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-@media(max-width:327px){.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 12px)/2);width:calc((100% - 12px)/2)}}
+@media(min-width:320px) and (max-width:327px){.writing-scroll .field-feed.compose-view .post-media-grid{column-gap:9px}.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 18px)/3);width:calc((100% - 18px)/3)}}
+@media(max-width:319px){.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 12px)/2);width:calc((100% - 12px)/2)}}

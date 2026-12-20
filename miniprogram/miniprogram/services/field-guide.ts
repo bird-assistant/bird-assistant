@@ -20,7 +20,7 @@ export function fieldCard(id:string):Promise<GuideBird>{
   while(cards.size>32)cards.delete(cards.keys().next().value!);return entry.job;
 }
 export const guideTraits=[{key:'mass',label:'体重'},{key:'wing',label:'翼长'},{key:'bill',label:'嘴峰长'},{key:'tail',label:'尾长'},{key:'habitat',label:'生境'},{key:'diet',label:'食性'},{key:'lifestyle',label:'活动方式'}];
-export function comparisonWidth(width:number,count:number){const available=Math.max(0,Math.min(960,width)-32);return count<=1?Math.min(420,available):Math.max(156,(available-(count-1)*12)/count);}
+export function comparisonWidth(width:number,count:number){const available=Math.max(0,Math.min(960,width)-32);return count<=1?Math.min(420,available):Math.max(count===2?132:156,(available-(count-1)*12)/count);}
 
 export type SubjectPhoto = {src:string;box:{x1:number;y1:number;x2:number;y2:number}};
 export function compareBirds(ids:string[], select?:(id:string)=>void, subject?:SubjectPhoto){

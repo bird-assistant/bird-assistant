@@ -1,0 +1,29 @@
+{
+  "frames": 12,
+  "sheets": [
+    {
+      "filename": "swan-black.png",
+      "width": 96,
+      "height": 64,
+      "period": 960,
+      "bytes": 6096,
+      "sha256": "3a03faa4bd2cc1e924ef77f3f1540247c29769cb8aa4b0ef1b6316c8dfe387f2"
+    },
+    {
+      "filename": "swan-ivory.png",
+      "width": 96,
+      "height": 64,
+      "period": 960,
+      "bytes": 6906,
+      "sha256": "d23c941f1267411e0b89114922e2f3491d5270e4dd2baaf2bed7960bfd95ba58"
+    },
+    {
+      "filename": "swan-cygnet.png",
+      "width": 60,
+      "height": 40,
+      "period": 640,
+      "bytes": 3818,
+      "sha256": "4b57c6c4de8382ddd8695c8f1a6080278df67892df2918e7e3ebba1ce6ca2717"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ export function journalWorkspace(width:number,height:number){
 }
 
 // Name + actions + space on both sides of paper + caption + lower inset.
-export const editorChrome=(height:number)=>height<360?46+52+18+20+4:54+60+18+28+12;
+export const editorChrome=(height:number)=>height<548?46+52+18+20+4:54+60+18+28+12;
 // When the actions fit, give the two button rows room above the gesture area.
 // Otherwise, start the second row below the fold instead of slicing its buttons.
 export function journalEditorPanes(height:number,documentHeight:number,split:boolean,selected=false,safeBottom=0){
@@ -20,12 +20,14 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
   const safe=Math.min(60,Math.max(0,safeBottom)),budget=h-chrome-120;
   const firstRow=12+44+18+44+1+16+44;
   const both=firstRow+12+48+12+16+safe;
+  // Leave at least eight pixels between the second row and the gesture inset.
+  const fitBoth=firstRow+12+48+8+safe;
   // The brush and page controls share one envelope to keep the page at the same scale.
   const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):
-    budget>=both-16?Math.min(both,budget):Math.min(firstRow+safe+12,Math.max(72,budget));
+    budget>=fitBoth?Math.min(both,budget):Math.min(firstRow+safe+12,Math.max(72,budget));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
   const controlsHeight=round2(split?h:Math.max(0,h-chrome-stageHeight));
-  return {stageHeight,controlsHeight,mediaGap:split||selected||controlsHeight>=both?12:Math.max(12,Math.ceil(controlsHeight-firstRow)+8)};
+  return {stageHeight,controlsHeight,mediaGap:split||selected||controlsHeight>=fitBoth?12:Math.max(12,Math.ceil(controlsHeight-firstRow)+8)};
 }
 
 export function journalDeckLayout(width:number,height:number,_documentRatio='3:4'){

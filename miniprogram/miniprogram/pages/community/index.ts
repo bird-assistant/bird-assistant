@@ -122,9 +122,9 @@ Page({
     this.setData({refreshing:true,pullLeaving:false});
     try{await this.loadFeed(false,true);}
     finally{
-      // Start I/O immediately. Even a cache hit gets one full adult stride.
-      const remaining=560-(Date.now()-start);
-      if(token===this._refreshSeq&&remaining>0)await this.waitForPull(Math.min(560,remaining));
+      // Start I/O immediately. Even a cache hit gets one full adult head dip.
+      const remaining=960-(Date.now()-start);
+      if(token===this._refreshSeq&&remaining>0)await this.waitForPull(Math.min(960,remaining));
       if(token===this._refreshSeq){
         this.setData({pullLeaving:true});await this.waitForPull(100);
         if(token===this._refreshSeq)this.stopPull();

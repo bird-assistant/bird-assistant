@@ -14,7 +14,9 @@ function reportedProfile(){
  return require('./display-window.cjs').displayWindow(report,keyboard);
 }
 const profiles=fromReport?[reportedProfile()]:stress?suite.stressProfiles:suite.profiles;
-const states=stress?suite.stressStates:suite.states;
+const crossApp=process.env.WINDOW_SET==='routes';
+const catalog=require('./routes-04138.json');
+const states=crossApp?[...new Set([...Object.values(catalog.routes),...catalog.additional])]:stress?suite.stressStates:suite.states;
 const root=path.resolve(__dirname,'..');
 const engine=process.env.BIRD_ENGINE||'chromium';
 if(!['chromium','webkit'].includes(engine))throw Error('Choose chromium or webkit');
@@ -34,6 +36,13 @@ async function measure({state,profile,scroll,pull}){
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
  await document.fonts.ready;
  if(state==='dialogPressed')q('.dialog-actions .dialog-cancel')?.classList.add('dialog-pressed');
+ if(['personalCalendar','personalBirds','personalFavorites'].includes(state))q('.album-tabs')?.scrollIntoView({block:'start'});
+ if(state==='comparisonPage')q('.compare-heading')?.scrollIntoView({block:'center'});
+ if(state==='editorPages'){
+   const item=scroll?all('.book-page-item').at(-1):q('.book-page-item');
+   const strip=q('.book-page-strip');
+   if(item&&strip)strip.scrollLeft+=item.getBoundingClientRect().left-strip.getBoundingClientRect().left-1;
+ }
  if(state==='composePhotos')q('.post-media-grid')?.scrollIntoView({block:'center'});
  const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):state==='mapTripSetup'?document.scrollingElement:null;
  if(state==='photoRetry'){const id=q('.ai-sheet .sheet-scroll')?.getAttribute('scroll-into-view');if(id)document.getElementById(id)?.scrollIntoView({block:'start'});}
@@ -46,7 +55,8 @@ async function measure({state,profile,scroll,pull}){
   }
  }
  if(state==='editorCaption')q('.text-position-options')?.scrollIntoView({block:'center'});
- if(scroll&&target)target.scrollTop=target.scrollHeight;
+ if(scroll&&state==='composePhotos')all('.compose-order').at(-1)?.scrollIntoView({block:'center'});
+ else if(scroll&&target)target.scrollTop=target.scrollHeight;
  await frame();await frame();
  const problems=[],v={},check=(condition,msg)=>{if(!condition)problems.push(msg)};
  const need=(name,selector,limit=safe,min=0)=>{
@@ -67,17 +77,19 @@ async function measure({state,profile,scroll,pull}){
   if(state==='notesDragging')check(panel&&panel[0]<0&&-panel[0]<(panel[2]-panel[0])*.25,'note drag');
  }
  if(state==='flock'){
-   for(const selector of ['.pull-refresh','.duck-lane','.refresh-caption']){
+   for(const selector of ['.pull-refresh','.swan-lane','.refresh-caption']){
      const box=v[selector]=r(selector);
      check(box&&Math.abs((box[0]+box[2])/2-innerWidth/2)<=1&&box[3]>box[1],selector+' centre');
    }
    const dy=Number(pull||0);
    const caption=q('.refresh-caption').textContent.trim();
    const expected=dy===0?'正在更新鸟讯':dy>=64?'松开刷新':'下拉看看新鸟讯';
-   v.caption=caption;v.laneOpacity=Number(getComputedStyle(q('.duck-lane')).opacity);
+   v.caption=caption;v.laneOpacity=Number(getComputedStyle(q('.swan-lane')).opacity);
    check(caption===expected&&Math.abs(v.laneOpacity-(dy?Math.min(1,Math.floor(dy)/64):1))<.001,'pull stage');
-   const strips=all('.duck-art');
-   check(strips.length===3&&strips.every(i=>i.naturalWidth===12*i.naturalHeight&&i.naturalHeight>0),'duck artwork');
+   const strips=all('.swan-art');
+   check(strips.length===3&&strips.every(i=>i.naturalWidth===18*i.naturalHeight&&i.naturalHeight>0),'swan artwork');
+   const plumage=q('.pull-refresh').classList.contains('ui-dark')?'ivory':'black';
+   check(strips[0]?.src.endsWith('/swan-'+plumage+'.png')&&strips.slice(1).every(i=>i.src.endsWith('/swan-cygnet.png')),'theme and cygnets');
    v.strips=strips.map(i=>{
      const clip=i.parentElement,b=clip.getBoundingClientRect(),art=i.getBoundingClientRect(),pose=(b.left-art.left)/b.width;
      check(getComputedStyle(clip).overflowX==='hidden'&&Math.abs(art.width-b.width*12)<.1&&art.height===b.height,'sprite crop');
@@ -95,7 +107,34 @@ async function measure({state,profile,scroll,pull}){
      return [a.left,a.top,a.width,a.height];});
    check(tiles.length>=3,'three attachment fixture');
    const first=v.tiles.filter(b=>Math.abs(b[1]-v.tiles[0][1])<2);
-   check(first.length===(innerWidth<328?2:3),'column count');
+   if(scroll){
+     const last=tiles.at(-1);v.lastOrder=box(last.querySelector('.compose-order'));v.footer=r('.compose-footer');
+     check([...last.querySelectorAll('.compose-order button')].filter(el=>!el.disabled).every(el=>{
+       const [x,y,r,b]=box(el);return el.contains(document.elementFromPoint((x+r)/2,(y+b)/2));
+     }),'last order buttons reachable');
+   }
+   check(first.length===(innerWidth<320?2:3),'column count');
+ }
+ if(state==='pickerSelected'){
+   const pin=need('marker','.fixture-pin'),map=r('wx-map.picker');
+   need('locate','.picker-locate');need('confirm','.picker-panel button:last-child');
+   check(pin&&map&&Math.abs((pin[0]+pin[2]-map[0]-map[2])/2)<.6&&Math.abs(pin[3]-(map[1]+map[3])/2)<.6,'map fixture centre');
+ }
+ if(state==='comparisonPage'){
+   const pane=v.pane=r('.comparison-scroll'),columns=v.columns=all('.comparison-scroll .column').map(box);
+   check(columns.length===2&&columns[0][0]>=pane[0]-.5&&columns[1][2]<=pane[2]+.5&&columns[0][2]<columns[1][0],'side by side');
+ }
+ if(state==='editorPages'){
+   const list=all('.book-page-item'),buttons=list.map(n=>[n.querySelector('.book-page-chip'),n.querySelector('.book-page-remove')]);
+   v.pairs=buttons.map(pair=>pair.map(box));v.strip=r('.book-page-strip');
+   const bar=v.actions=r('.book-action-row'), tools=v.tools=r('.editor-quick-tools');
+   check(bar&&bar[3]<=safe+.5&&bar[1]>=v.strip[3],'page actions above inset');
+   check(tools&&(tools[1]>=innerHeight-.5||tools[1]+44<=safe+.5),'no partial first tool row');
+   check(list.length>1&&v.pairs.every(([a,b])=>a&&b&&b[0]>a[2]&&b[2]-b[0]>=44&&b[3]-b[1]>=44),'page hit boxes');
+   const item=scroll?list.at(-1):list[0];
+   check(buttons[list.indexOf(item)]?.every(el=>{
+     const [x,y,r,b]=box(el);return el.contains(document.elementFromPoint((x+r)/2,(y+b)/2));
+   }),'page targets reachable');
  }
  if(state==='collectionLong'){
   const row=v.read=r('.collection-row'),bin=v.remove=r('.collection-remove');
@@ -131,6 +170,9 @@ async function measure({state,profile,scroll,pull}){
  if(/^editor(Ink|Fonts|Portrait|Decor|Pages|Caption|SquareFit|SquareSelected|SquareZoom|SquarePan|MixedStory)$/.test(state)){
   const canvas=need('stage','.canvas-viewport'), controls=v.controls=r('.editor-controls');
   need('toolbar','.editor-toolbar');
+  if(controls&&canvas[0]<controls[2]&&canvas[2]>controls[0]){
+   check(Math.abs(controls[3]-innerHeight)<1,'inspector reaches bottom');
+  }
   const tools=all('.journal-name-row button').map(box);
   check(!Array.from(q(".inspector-tabs").childNodes).some(n=>n.nodeType===3&&n.textContent.trim()),"stray tab text");
   check(tools.length>=2&&tools.every((b,i)=>b[2]-b[0]>=43.9&&b[3]-b[1]>=43.9&&b[3]<=v.toolbar[1]+.5&&b[0]>=0&&b[2]<=innerWidth&&(!i||b[0]>=tools[i-1][2])),'paper overlap');
@@ -161,7 +203,8 @@ async function measure({state,profile,scroll,pull}){
   check(all('.ink-tools wx-slider').every(e=>e.clientWidth>=110&&e.clientHeight>=44),'rail area');
  }
  if(/^journal(Media)?Reader/.test(state)){
-  need('export','.reader-footer button:last-child');v.canvas=r('.reader-canvas');v.chrome=['.reader-heading','.reader-navigation','.reader-footer'].map(r);
+  need('export','.reader-footer button:last-child');
+  check(all('.reader-footer button').every(el=>{const [x,y,r,b]=box(el);return b-y>=43.9&&r<=innerWidth+.5&&x>=0&&b<=safe+.5;}),'reader footer above inset');v.canvas=r('.reader-canvas');v.chrome=['.reader-heading','.reader-navigation','.reader-footer'].map(r);
  }
  if(state==='mapTripSetup'){
   const action=need(scroll?'submit':'ask','.trip-submit button');
@@ -195,6 +238,9 @@ async function run(){
    execFileSync(process.execPath,['scripts/review-phone-layouts.mjs','--delivery-0498','--followup'],{cwd:root,env});
    let i=0;const routes=JSON.parse(fs.readFileSync(path.join(dir,'source-routes.json'))),records=[];
    if(routes.length!==scenes.length)throw Error('Missing routes');
+   if(crossApp)for(const [host,scene] of Object.entries(catalog.routes)){
+     if(scenes.includes(scene)&&!routes.some(r=>r.state===scene&&(r.hostRoute===host||r.path===host)))throw Error('Missing host '+host);
+   }
    await Promise.all(Array.from({length:3},async()=>{
     const page=await browser.newPage({viewport:{width:profile.width,height:profile.height},reducedMotion:'reduce'});
     try{while(i<routes.length){
@@ -205,16 +251,16 @@ async function run(){
        await document.fonts.ready;
        await Promise.all(document.querySelector('.forum-page').getAnimations({subtree:true})
          .filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished));
-       const animations=document.querySelector('.duck-lane').getAnimations({subtree:true});
+       const animations=document.querySelector('.swan-lane').getAnimations({subtree:true});
        if(animations.length!==6)throw Error('Missing travel or stride track');
        for(const a of animations){a.pause();a.currentTime=180;}
      });
      else await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}'});
-     const phases=['journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
+     const phases=['composePhotos','editorPages','journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
      let initial;
      for(const scroll of phases){
       const data=await page.evaluate(measure,{state,profile,scroll,pull:process.env.BIRD_REVIEW_PULL_PX});
-      if(scroll&&(!data.scrollMetrics||Math.abs(data.scrollMetrics[1]-data.scrollMetrics[2]-data.scrollMetrics[0])>1))data.problems.push('scroll end');
+      if(scroll&&!['editorPages','composePhotos'].includes(state)&&(!data.scrollMetrics||Math.abs(data.scrollMetrics[1]-data.scrollMetrics[2]-data.scrollMetrics[0])>1))data.problems.push('scroll end');
       if(scroll&&data.add&&JSON.stringify(data.add)!==JSON.stringify(initial.add))data.problems.push('footer shifted');
       if(!scroll)initial=data;
       const image=filename.replace('.html',scroll?'-end.jpg':'.jpg');

@@ -47,7 +47,7 @@
 .prompt-card .dialog-actions .dialog-pressed{opacity:.74}
 .prompt-card.dialog-compact .dialog-actions>.overlay-button{padding:6px;min-height:44px}
 .field-overlay .companion-open{padding:6px 12px 8px}
-.field-overlay .memo-title{font-size:15px;line-height:34px;height:34px;min-height:34px}
+.field-overlay .memo-title{font-size:15px;line-height:44px;height:44px;min-height:44px}
 .field-overlay .memo-input{margin-top:6px;font-size:13px;line-height:21px;min-height:46px}
 .field-overlay .memo-writing{margin:3px 0 4px}
 .field-overlay .memo-actions{margin-top:2px}

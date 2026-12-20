@@ -180,24 +180,24 @@ def verify_journal_artwork(root):
     assert shared == {"branch.png", "sun.png"}, shared
     # A moving cutout cannot pass. Verify distinct upper and lower poses
     # independently, plus clear edges between adjacent cells.
-    walk = json.loads((root / "design/refresh-04137/sprites.json").read_text())
+    walk = json.loads((root / "design/refresh-04138/sprites.json").read_text())
     assert walk["frames"] == 12
-    assert [(s["filename"], s["size"], s["period"]) for s in walk["sheets"]] == [
-        ("mallard-walk.png", 88, 560), ("duckling-walk.png", 64, 420)
+    assert [(s["filename"], s["width"], s["height"], s["period"]) for s in walk["sheets"]] == [
+        ("swan-black.png", 96, 64, 960), ("swan-ivory.png", 96, 64, 960), ("swan-cygnet.png", 60, 40, 640)
     ]
     for sheet in walk["sheets"]:
         sprite = root / "miniprogram/assets/companion" / sheet["filename"]
         raw = sprite.read_bytes()
         assert (len(raw), hashlib.sha256(raw).hexdigest()) == (sheet["bytes"], sheet["sha256"]), sprite
-        size = sheet["size"]
+        size, height = sheet["width"], sheet["height"]
         with Image.open(sprite) as image:
-            assert image.format == "PNG" and image.size == (12 * size, size), sprite
+            assert image.format == "PNG" and image.size == (12 * size, height), sprite
             rgba = image.convert("RGBA")
-            cells = [rgba.crop((i * size, 0, (i + 1) * size, size)) for i in range(12)]
+            cells = [rgba.crop((i * size, 0, (i + 1) * size, height)) for i in range(12)]
             for cell in cells:
                 left, top, right, bottom = cell.getchannel("A").getbbox()
-                assert min(left, top, size - right, size - bottom) >= 1, sprite
-            for a, b in [(0, size // 2), (size * 3 // 4, size)]:
+                assert min(left, top, size - right, height - bottom) >= 1, sprite
+            for a, b in [(0, height // 2), (height * 3 // 5, height)]:
                 assert len({c.crop((0, a, size, b)).tobytes() for c in cells}) == 12, sprite
     for filename in shared:
         icon = root / DECORATIONS / filename
@@ -313,8 +313,8 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.137",
-                "refreshPoses": {"mallard": 12, "duckling": 12},
+                "version": "0.4.138",
+                "refreshPoses": {"black": 12, "ivory": 12, "cygnet": 12},
                 "archivedJournalAndDraftPNGs": archived_artwork_count,
                 "verifiedJournalPNGs": journal_count,
                 "repacked04124PNGs": len(repacked_04124),
@@ -327,7 +327,8 @@ def main():
                 "paletteBytesSaved": reduction,
                 "maxCompositeChannelRMS": rms,
                 "bytesSaved": saved,
-                "newTransparentSprites": len(packed),
+                "archivedTransparentSprites": len(packed),
+                "refreshStrips": len(json.loads((root / "design/refresh-04138/sprites.json").read_text())["sheets"]),
                 "runtimeBytesMatch": True,
             }
         )

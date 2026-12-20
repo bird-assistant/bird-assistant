@@ -96,6 +96,13 @@ def verify_palette(root, legacy_paths):
 
 def audited_path(root, name, repacked_04124):
     """Resolve archived originals without rewriting historical proofs."""
+    if name.startswith("miniprogram/assets/papers/"):
+        # The nine papers moved to the journal subpackage. Check the original
+        # proofs against the shipped bytes and reject a second main copy.
+        filename = name.removeprefix("miniprogram/assets/papers/")
+        assert filename == Path(filename).name and filename.endswith(".png"), name
+        assert not (root / name).exists(), name
+        return root / "miniprogram/journal/assets/textures" / filename
     if name == "miniprogram/assets/sharing-cloud.png":
         assert not (root / name).exists(), "retired artwork is back in the app"
         return root / "docs/design/retired-04113/assets/sharing-cloud.png"
@@ -171,6 +178,14 @@ def verify_journal_artwork(root):
     # Forum repair and travel weather still use the small main-package symbols.
     shared = {p.name for p in (root / DECORATIONS).glob("*.png")}
     assert shared == {"branch.png", "sun.png"}, shared
+    # Pull-to-refresh uses a 4x sprite. Keep the full journal source under
+    # the existing inventory check below.
+    sprite = root / "miniprogram/assets/companion/swallow.png"
+    assert hashlib.sha256(sprite.read_bytes()).hexdigest() == (
+        "3e6b35584cfac8320538e6a0b66090f790f748e13a5e613e67174e49815dc2c7"
+    ), sprite
+    with Image.open(sprite) as image:
+        assert image.format == "PNG" and image.size == (88, 96), sprite
     for filename in shared:
         icon = root / DECORATIONS / filename
         assert icon.read_bytes() == (root / BEFORE / "decorations" / filename).read_bytes(), icon

@@ -27,6 +27,31 @@ test('actual main and journal inventories keep the source reserve and all nine t
    assert.ok(existsSync(join(__dirname,'../miniprogram',path)));
  }
 });
+test('a Windows CRLF checkout still reserves 64 KiB in both restricted packages',async()=>{
+ const {inspectProject}=await import('../scripts/release-preflight.mjs');
+ const {readdirSync}=require('node:fs');
+ const base=join(__dirname,'../miniprogram');
+ const {subpackages}=JSON.parse(readFileSync(join(base,'app.json'),'utf8'));
+ const roots=subpackages.map(p=>p.root+'/').sort((a,b)=>b.length-a.length);
+ const buckets=inspectProject().inventory.packages.filter(p=>['main','journal'].includes(p.name));
+ const projected=new Map(buckets.map(p=>[p.name,p.sourceBytes]));
+ function visit(prefix){
+   for(const entry of readdirSync(join(base,prefix),{withFileTypes:true})){
+     const path=prefix+entry.name;
+     if(entry.isDirectory()){visit(path+'/');continue;}
+     const pkg=roots.find(r=>path.startsWith(r))?.slice(0,-1)||'main';
+     if(!projected.has(pkg)||!entry.isFile())continue;
+     const bytes=readFileSync(join(base,path));
+     if(bytes.includes(0))continue;
+     let extra=0;
+     for(let i=0;i<bytes.length;i++)if(bytes[i]===10&&bytes[i-1]!==13)extra++;
+     projected.set(pkg,projected.get(pkg)+extra);
+   }
+ }
+ visit('');
+ assert.equal(projected.size,2);
+ for(const [name,bytes] of projected)assert.ok(bytes<=1984*1024,name+' after CRLF conversion: '+bytes+' bytes');
+});
 test('a cold shelf export loads the journal package before decoding a texture',async t=>{
  const art=build('services/journal-art'),renderer=build('services/journal-render'),events=[];
  t.mock.method(art,'prepareOrnaments',async()=>{events.push('ready');});
@@ -108,14 +133,22 @@ test('unchanged map readings do not rewrite the saved position and an actual pan
  assert.equal(writes,1);saveMapView({...view,longitude:115});assert.equal(writes,2);assert.equal(saved.longitude,115);
 });
 test('desktop log recovery requires the exact local app and opt-in, preserves every file and refuses links or mixed media',async t=>{
- const {mkdtempSync,mkdirSync,writeFileSync,rmSync,readdirSync,linkSync}=require('node:fs');
+ const {mkdtempSync,mkdirSync,writeFileSync,rmSync,readdirSync,linkSync,realpathSync,symlinkSync}=require('node:fs');
  const {devtoolsLogs}=await import('../scripts/devtools-logs.mjs');
- const root=mkdtempSync(join(require('node:os').tmpdir(),'bird-simulator-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
- const appid='wx0123456789abcdef',usr=join(root,appid,'usr'),dir=join(usr,'miniprogramLog'),configFile=join(root,'config.json');
+ // The Windows runner can use a short 8.3 name for TEMP. Canonicalize only
+ // the fixture root, leaving the production directory checks strict.
+ const root=realpathSync.native(mkdtempSync(join(require('node:os').tmpdir(),'bird-simulator-')));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const simulator=join(root,'simulator');
+ const appid='wx0123456789abcdef',usr=join(simulator,appid,'usr'),dir=join(usr,'miniprogramLog'),configFile=join(root,'config.json');
  const home=join(root,'home'),opts={home,configFile},move={...opts,archive:true};
  mkdirSync(home);mkdirSync(dir,{recursive:true});writeFileSync(configFile,JSON.stringify({appid}));
  writeFileSync(join(usr,'photo.png'),'photo');writeFileSync(join(dir,'report.log'),'test');
  assert.deepEqual(devtoolsLogs(dir,opts),{files:1,bytes:4,recognized:true});assert.deepEqual(readdirSync(home),[]);
+ const alias=join(root,'redirect');
+ symlinkSync(simulator,alias,'junction');
+ assert.throws(()=>devtoolsLogs(join(alias,appid,'usr','miniprogramLog'),move),/Unexpected link or directory/);
+ rmSync(alias,{recursive:true,force:true});
  assert.throws(()=>devtoolsLogs(usr,move));assert.throws(()=>devtoolsLogs(dir,{...move,home:usr}));
  writeFileSync(configFile,JSON.stringify({appid:'wxabcdef0123456789'}));assert.throws(()=>devtoolsLogs(dir,move));
  writeFileSync(configFile,JSON.stringify({appid}));

@@ -1,15 +1,26 @@
 // Uses compiled controllers and source templates, not WeChat's native view engine.
-// Run after verify. Playwright and Chromium live outside the mini-program.
-const {chromium}=require('playwright');
+// Run after verify. Playwright and both browser engines live outside the mini-program.
+const {chromium,webkit}=require('playwright');
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const suite=require('./windows-04135.json');
 const stress=process.env.WINDOW_SET==='stress';
-const profiles=stress?suite.stressProfiles:suite.profiles,states=stress?suite.stressStates:suite.states;
+const fromReport=process.argv.includes('--display-stdin');
+function reportedProfile(){
+ const input=fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'');
+ let report;
+ try{report=JSON.parse(input);}catch{throw Error('Expected display report JSON on stdin');}
+ const keyboard=process.env.BIRD_IME?Number(process.env.BIRD_IME):undefined;
+ return require('./display-window.cjs').displayWindow(report,keyboard);
+}
+const profiles=fromReport?[reportedProfile()]:stress?suite.stressProfiles:suite.profiles;
+const states=stress?suite.stressStates:suite.states;
 const root=path.resolve(__dirname,'..');
-const out=path.resolve(process.env.BIRD_REVIEW_DIR||path.join(root,'.test-output/windows-04135'));
+const engine=process.env.BIRD_ENGINE||'chromium';
+if(!['chromium','webkit'].includes(engine))throw Error('Choose chromium or webkit');
+const out=path.resolve(process.env.BIRD_REVIEW_DIR||path.join(root,'.test-output',engine==='webkit'?'webkit-04135':'windows-04135'));
 const chosen=(value,key)=>!process.env[key]||process.env[key].split(',').includes(value);
-const windows=profiles.filter(p=>chosen(p.id,'WINDOWS')),scenes=states.filter(s=>chosen(s,'SCENES'));
+const windows=fromReport?profiles:profiles.filter(p=>chosen(p.id,'WINDOWS')),scenes=states.filter(s=>chosen(s,'SCENES'));
 const themes=['light','dark'].filter(t=>chosen(t,'THEMES'));
 if(!windows.length||!scenes.length||!themes.length)throw Error('Empty review selection');
 fs.mkdirSync(out,{recursive:true});
@@ -18,13 +29,14 @@ async function measure({state,profile,scroll}){
  const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
  const box=node=>{const b=node?.getBoundingClientRect();return b&&[b.left,b.top,b.right,b.bottom].map(v=>Math.round(v*10)/10)};
  const r=s=>box(q(s)), safe=innerHeight-profile.safeBottom;
+ const header=profile.headerHeight??(profile.statusBarHeight+44);
  const edge=Number(q('meta[name=bird-visible-height]').content);
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
  await document.fonts.ready;
  if(state==='dialogPressed')q('.dialog-actions .dialog-cancel')?.classList.add('dialog-pressed');
  if(state==='flock'){
   const f=q('.pull-refresh');
-  if(f){f.style.cssText+=';position:fixed;top:'+(profile.statusBarHeight+44)+'px;left:0;z-index:66;display:flex;visibility:visible';document.body.appendChild(f);}
+  if(f){f.style.cssText+=';position:fixed;top:'+header+'px;left:0;z-index:66;display:flex;visibility:visible';document.body.appendChild(f);}
  }
  const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):state==='mapTripSetup'?document.scrollingElement:null;
  if(state==='photoRetry'){const id=q('.ai-sheet .sheet-scroll')?.getAttribute('scroll-into-view');if(id)document.getElementById(id)?.scrollIntoView({block:'start'});}
@@ -37,12 +49,16 @@ async function measure({state,profile,scroll}){
   const a=v[name]=r(selector);check(a&&a[2]>a[0]&&a[3]>a[1]&&a[0]>=-.5&&a[2]<=innerWidth+.5&&a[1]>=min-.5&&a[3]<=limit+.5,name);
   return a;
  };
+ if(profile.headerHeight){
+  const bar=r('.projection-app-header .header');
+  if(bar)check(Math.abs(bar[3]-bar[1]-header)<1,'reported header');
+ }
  const overflow=document.documentElement.scrollWidth-innerWidth,broken=all('img').filter(i=>i.src&&i.clientWidth&&!i.naturalWidth);
  check(overflow<=0,'width');check(!broken.length,'image');
  if(target)v.scrollMetrics=[target.scrollTop,target.scrollHeight,target.clientHeight];
  if(['notesOpen','notesKeyboard','notesDragging'].includes(state)){
   const panel=v.note=r('.companion-open');
-  check(panel&&panel[1]>=profile.statusBarHeight+43&&panel[3]<=Math.min(safe,edge)+.5,'note bounds');
+  check(panel&&panel[1]>=header-1&&panel[3]<=Math.min(safe,edge)+.5,'note bounds');
   if(state==='notesKeyboard')check(edge===innerHeight-profile.ime,'note keyboard');
   if(state==='notesDragging')check(panel&&panel[0]<0&&-panel[0]<(panel[2]-panel[0])*.25,'note drag');
  }
@@ -52,7 +68,7 @@ async function measure({state,profile,scroll}){
  }
  if(['identifyLive','identifyTarget','identifyLongCandidate','identifyCollapsed'].includes(state)){
   const nav=r('.tab-shell');
-  need('shutter','.shutter',nav?.[1]);need('mode','.live-mode',safe,profile.statusBarHeight+44);
+  need('shutter','.shutter',nav?.[1]);need('mode','.live-mode',safe,header);
   if(!q('.native-camera')?.naturalWidth)problems.push('camera fixture');
  }
  if(['journalDeck','journalFirst','journalLast'].includes(state))need('cover','.deck-active .deck-cover');
@@ -122,7 +138,10 @@ async function measure({state,profile,scroll}){
 }
 
 async function run(){
- const browser=await chromium.launch({executablePath:process.env.BIRD_CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const browser=engine==='webkit'
+   ?await webkit.launch({executablePath:process.env.BIRD_WEBKIT||undefined})
+   :await chromium.launch({executablePath:process.env.BIRD_CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ console.log(engine,browser.version());
  let count=0,failed=0;
  try{
   for(const profile of windows)for(const theme of themes){

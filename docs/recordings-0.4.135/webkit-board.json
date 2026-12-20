@@ -1,0 +1,57 @@
+{
+  "file": "webkit-04135.jpg",
+  "sha256": "2196b667a21c9e993ba79ef9db358aa26ce8f3c2878ce92a6cc791ec9c46d0c7",
+  "columns": 3,
+  "frames": [
+    {
+      "build": "0.4.135",
+      "profile": "ios-miniwindow",
+      "theme": "dark",
+      "image": "editorFonts-ios-miniwindow-375x812.jpg",
+      "sha256": "24e40cd401529bc456b268885de44a22b943410103ebf58f33264b39f84502a6"
+    },
+    {
+      "build": "0.4.135",
+      "profile": "ios-regular",
+      "theme": "dark",
+      "image": "photoRetry-ios-regular-390x844.jpg",
+      "sha256": "1a908ad639fb6d457747a6b3e87fe165306dc5743215ec89c70c31438bb1d3a5"
+    },
+    {
+      "build": "0.4.135",
+      "profile": "ios-island",
+      "theme": "light",
+      "image": "notesKeyboard-ios-island-393x852.jpg",
+      "sha256": "561da876aecc764d85037c75cf44dcfd0f36f36d3eb90a7ccdffdb1db6501425"
+    },
+    {
+      "build": "0.4.135",
+      "profile": "ios-pro",
+      "theme": "dark",
+      "image": "mapBPreviewCollapsed-ios-pro-402x874.jpg",
+      "sha256": "0aea470f2037080fc744d0546fa8bbc5623b26e97a35bc4243fab5016bec1d3e"
+    },
+    {
+      "build": "0.4.135",
+      "profile": "ios-plus",
+      "theme": "light",
+      "image": "journalPickerOpen-ios-plus-430x932-end.jpg",
+      "sha256": "6311beb26ce80c48193f9d513887336687e866c3ddd757baf964c12c8f742b98"
+    },
+    {
+      "build": "0.4.135",
+      "profile": "ios-max",
+      "theme": "dark",
+      "image": "identifyTarget-ios-max-440x956.jpg",
+      "sha256": "7bf7de24de8c9df9446b58f991356d817fea7731154d3855716f07a07c5006fb"
+    }
+  ],
+  "engine": "WebKit 26.5",
+  "sha256Renderer": {
+    "scripts/review-windows-04135.cjs": "794af1e22b8cac72110418f51061c5439c4d41f19264413fd44047d585c53fb2",
+    "scripts/windows-04135.json": "294f2b6d920815536b4d54b1dd623e5707a576720c95f0376002e316ebd51c0f",
+    "scripts/review-phone-layouts.mjs": "7e4b8b7cf9e98ddb16e620dd90661e042819d3e1ec4acdc411fe8c866699c25c",
+    "scripts/delivery-0481-fixtures.mjs": "0174a30b9ca932b136cf57211244094181deea0385dadfa96f0b28728795e442",
+    "scripts/display-window.cjs": "2379024b7ecf314d466b1b11f5d8ba24f0b2b52ab81de77f660695823c6d28b6"
+  }
+}

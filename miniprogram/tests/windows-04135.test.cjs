@@ -97,3 +97,31 @@ test('a malformed successful HTTP body retains the draft, and new inputs clear t
  }
  assert.deepEqual(compact,[false,false,false]);assert.deepEqual(p.data.doc,original);
 });
+
+test('offline display replay strips device strings and keeps window coordinates and header height',()=>{
+ const {displayWindow}=require('../scripts/display-window.cjs');
+ const {windowHeader,windowSafeInsets}=build('services/layout');
+ environment();
+ const info={windowWidth:360,windowHeight:780,screenWidth:360,screenHeight:792,screenTop:12,
+   statusBarHeight:44,safeArea:{left:0,right:360,top:44,bottom:768}};
+ wx.getWindowInfo=()=>info;
+ wx.getMenuButtonBoundingClientRect=()=>({left:264,top:53,bottom:85});
+ wx.getDeviceInfo=()=>({brand:'private-device',model:'../../not-a-path'});
+ const report=build('field/services/display-report').displayReport('dark');
+ const p=displayWindow(report,310);
+ assert.deepEqual(p,{id:'local-window',width:360,height:780,statusBarHeight:32,safeLeft:0,safeRight:0,
+   safeBottom:24,ime:310,headerHeight:82,capsuleHeight:32,capsuleGap:9});
+ assert.equal(displayWindow(report).ime,304);
+ const local={windowWidth:p.width,windowHeight:p.height,statusBarHeight:p.statusBarHeight,
+   safeArea:{left:p.safeLeft,right:p.width-p.safeRight,bottom:p.height-p.safeBottom}};
+ const top=p.statusBarHeight+p.capsuleGap;
+ assert.equal(windowHeader(local,{left:p.width-96,top,bottom:top+p.capsuleHeight}).headerHeight,report.headerHeight);
+ assert.deepEqual(windowSafeInsets(local),report.insets);
+ const split=displayWindow({...report,window:{...report.window,screenTop:68},headerHeight:44,insets:{bottom:0,left:0,right:0}});
+ assert.equal(split.statusBarHeight,0);assert.equal(split.safeBottom,0);
+ assert.throws(()=>displayWindow({...report,schema:'other'}),/bird-display/);
+ assert.throws(()=>displayWindow({...report,window:{...report.window,width:'360'}}),/width/);
+ assert.throws(()=>displayWindow({...report,insets:{bottom:-5}}),/bottom/);
+ assert.throws(()=>displayWindow({...report,headerHeight:1000}),/headerHeight/);
+ assert.throws(()=>displayWindow(report,800),/keyboard/);
+});

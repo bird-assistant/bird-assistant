@@ -48,6 +48,18 @@
 ![安卓窗口](android-04135.jpg)
 ![鸟讯和观察面板的展开与收起](map-04135.jpg)
 
+### WebKit 与动效复核
+
+使用 WebKit 26.5 复核六种苹果手机窗口，浅色、深色各测 62 个初始画面和 3 个滚动终点，共 780 个画面。画笔柔边、整本 PDF、生成整页预览和生成出行建议距离底部手势区的最小间距分别为 6、12.6、16.7 和 25.9 逻辑像素。选书列表滚动到底时添加按钮未移位。空白区域表示模拟键盘占位，仍需在微信真机复测。
+
+[测量表](webkit-measurements.csv) · [逐图摘要](webkit-frames.csv) · [拼图来源](webkit-board.json) · [动效采样](motion.csv)
+
+![文字工具、重试、随手记、地图、选页和识别](webkit-04135.jpg)
+
+另外在 Chromium 四种窗口及 WebKit 一种窗口中按原有动画时序采样，两种主题共 500 个时刻。三只燕子分别向左移动超过 84 逻辑像素，各采样时刻至少有一只可见。发帖内容和操作栏在 260 毫秒内同步进入。开启减少动态效果后，保留一只静止燕子，发帖时不滑入。表内燕子坐标相对飞行区域，发帖控件相对窗口。下拉区域由测试程序模拟，原生下拉手势和流畅程度仍需真机确认。
+
+[打包修订的 Windows 检查](https://github.com/bird-assistant/bird-assistant/actions/runs/50609391277/job/156162051438)实测主包 2,022,227 字节，手帐分包 1,921,752 字节。[后端检查](https://github.com/bird-assistant/bird-assistant/actions/runs/50609391283/job/156162051313)通过 1,060 项，跳过 67 项，覆盖率 87.35%。新增复测工具放在小程序外。原 Chromium 拼图沿用[采集时的脚本](https://github.com/NoctisBaguette/bird-assistant/commit/96fc62be764cd969f0ba589580623c96b93eda2b)摘要。加入本机显示信息复测后，十种窗口中抽检的 240 个画面测量值均与之前相同。
+
 ## 本地复现
 
 小程序目录先安装项目依赖，完成编译后再运行投影。浏览器测试另外提供 Node 可解析的 Playwright，必要时用 `BIRD_CHROMIUM` 指向 Chromium。可用 `WINDOWS` 以英文逗号分隔窗口编号分批执行。
@@ -62,11 +74,34 @@ node scripts/review-windows-04135.cjs
 WINDOW_SET=stress node scripts/review-windows-04135.cjs
 ```
 
-团队小程序通过 2,459 项测试。WCC 编译 75 份模板，WCSC 编译 88 份样式。云函数另通过 4 项测试。主包和手帐分包原始文件分别为 2,009,796 和 1,916,582 字节。实际包体以微信开发者工具预览为准，检查网络字体、纸张在首次下载和再次打开时是否一致。
+团队小程序通过 2,460 项测试。WCC 编译 75 份模板，WCSC 编译 88 份样式。云函数另通过 4 项测试。主包和手帐分包原始文件分别为 2,009,796 和 1,916,582 字节。实际包体以微信开发者工具预览为准，检查网络字体、纸张在首次下载和再次打开时是否一致。
 
 初版主包距离项目上限只余 519 字节，Windows 检出时换行符增长导致超限。下拉刷新中的燕子最大显示为 22 × 24。现用 Sharp 将原有 380 × 416 手帐燕子按比例缩至 88 × 96，采用 96 色索引 PNG，关闭抖动。主包减少 21,301 字节，手帐原图不变。已重绘受影响的 36 个画面并更新摘要。按 CRLF 换行估算，主包 2,022,227 字节，手帐分包 1,921,752 字节，均低于 2,031,616 字节的上限。新增测试检查这两项。日志测试仅对临时根目录解析真实路径，仍拒绝目录联接。纸张校验使用原有凭证逐项核对分包内的文件。
 
 几何检查通过 1,170 页与 2,160 个提案。书架切换 300 次，注入 81 次额度失败，创建并释放 162 个临时文件，同时最多 5 个，最终留存 0。真机从 21 文件 34.49 MiB 增至 28 文件 51.76 MiB。四份原稿、两份帖子草稿附件、一份纸张及日志增长与差额相符。成品仍为 3.69 MiB，手帐缩略图为零。保留原稿与草稿，继续观察有无重复和长时间增长。
+
+在已安装 Playwright 和 WebKit 的环境里用以下命令复测。可以设置 `BIRD_WEBKIT` 指向浏览器程序。命令从小程序项目目录的 POSIX 终端运行。
+
+```sh
+BIRD_ENGINE=webkit WINDOWS=ios-miniwindow,ios-regular,ios-island,ios-pro,ios-plus,ios-max node scripts/review-windows-04135.cjs
+export BIRD_REVIEW_DIR="$PWD/.test-output/motion" WINDOWS=hw-compact,pura,hw-open,xiaomi
+KEEP_HTML=1 SCENES=flock,compose node scripts/review-windows-04135.cjs
+node scripts/review-motion-04135.cjs
+export BIRD_REVIEW_DIR="$PWD/.test-output/motion-wk" WINDOWS=ios-island BIRD_ENGINE=webkit
+KEEP_HTML=1 SCENES=flock,compose node scripts/review-windows-04135.cjs
+node scripts/review-motion-04135.cjs
+unset BIRD_REVIEW_DIR WINDOWS BIRD_ENGINE
+```
+
+### 根据真机显示信息复测
+
+在“我的 → 羽迹指南针 → 显示有问题？”中点“复制适配信息”。如需复现窗口，在开发机剪贴板中放入该报告。完成编译并配置 Playwright 后，在小程序项目目录的 PowerShell 中运行以下命令。
+
+```powershell
+Get-Clipboard -Raw | node .\scripts\review-windows-04135.cjs --display-stdin
+```
+
+脚本从标准输入读取单份 `bird-display-v1` 报告。仅提取布局数值，用固定目录名 `local-window`，不把设备品牌、型号写入文件。报告没有键盘高度和胶囊坐标，键盘暂按窗口高度的 39% 模拟，实测后可用 `BIRD_IME` 指定。胶囊按顶栏高度推算。本轮用两份模拟报告分别测试 130 个画面，覆盖 12 像素窗口偏移与 107 像素顶栏。尚无本版真机报告，不能据此判定字体缩放、键盘及机型验收通过。
 
 ## 业务服务
 

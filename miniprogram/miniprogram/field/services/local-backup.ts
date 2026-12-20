@@ -1,3 +1,5 @@
+import {PostDraft,checked as checkDraft,readPostDrafts,mergedPostShelf} from '../../services/post-draft';
+import {RecognitionResult,RecognitionCandidate,parseRecognitionResult} from '../../services/recognition';
 import {Observation,localRepository,createRepository,isSampleObservation} from '../../services/repository';
 import {mediaElement} from '../../services/journal-media-model';
 import {copy,JournalDocument,journalMedia,readJournals,uid,validJournalCollection} from '../../services/journal-model';
@@ -10,9 +12,9 @@ import {notesArchive,validNotesArchive,mergeNotesArchive,NotesArchive} from './n
 
 const MAGIC='BIRDBK01',CHUNK=256*1024,MAX_MEDIA=64*1024*1024,MAX_METADATA=6*1024*1024;
 type Media={id:string;size:number;extension?:string};
-interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5|6;observations?:Observation[];created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
-export type BackupInfo={observations?:number;places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
-type Work={observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
+interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5|6|7;posts?:PostDraft[];observations?:Observation[];created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
+export type BackupInfo={posts?:number;observations?:number;places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
+type Work={includePosts?:boolean;restorePosts?:boolean;observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停，原资料仍保留。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
@@ -26,10 +28,29 @@ function exact(fs:WechatMiniprogram.FileSystemManager,path:string,position:numbe
   const result=fs.readFileSync(path,undefined,position,length);if(!(result instanceof ArrayBuffer)||result.byteLength!==length)throw new Error('备份文件不完整，原资料未更改。');return result;
 }
 function size(fs:WechatMiniprogram.FileSystemManager,path:string){const stat=fs.statSync(path) as WechatMiniprogram.Stats;if(!stat.isFile())throw new Error('请选择完整的羽迹备份文件。');return stat.size;}
-function portableRecord(o:Observation):Observation {
+// Preserve the result, without credentials, frame session, EXIF, or publication metadata.
+function resultCopy(a:RecognitionResult){
+  if(!a||!['photo','audio'].includes(a.kind)||!Array.isArray(a.subjects)||!Array.isArray(a.candidates))throw Error('识别结果格式不完整。');
+  const candidate=(c:RecognitionCandidate)=>({rank:c.rank,species_id:c.speciesId,scientific_name:c.scientificName,
+    common_name_zh:c.name,score:c.score,score_type:c.scoreType,mapped:c.mapped});
+  return parseRecognitionResult(JSON.stringify({analysis_id:a.analysisId,model:{name:a.model.name,backend:a.model.backend,
+    details:{revision:a.model.revision,catalog_version:a.model.catalogVersion}},state:a.state,policy:{reason:a.reason,score_type:a.example?'mock':undefined},
+    candidates:a.candidates.map(candidate),subjects:a.subjects.map(s=>({rank:s.rank,state:s.state,reason:s.reason,bbox:s.box,candidates:s.candidates.map(candidate)}))}),a.kind);
+}
+function postCopy(raw:PostDraft,media:(path:string)=>string):PostDraft {
+  const d=checkDraft(raw);
+  if(!d.id||typeof d.id!=='string'||d.id.length>160||d.title.length>500||d.body.length>50000||d.missingMedia)throw Error('帖子草稿不完整，请在草稿箱检查文字与素材。');
+  const images=d.images.map(img=>{
+    if(!img.path||img.id.length>160||img.label.length>200)throw Error('帖子草稿有未保存的素材，请重新选择后再备份。');
+    return {id:img.id,kind:img.kind,label:img.label,path:media(img.path),manualCamera:img.manualCamera,fileMetadata:img.fileMetadata};
+  });
+  return {version:2,id:d.id,createdAt:typeof d.createdAt==='string'?d.createdAt:undefined,updatedAt:typeof d.updatedAt==='string'?d.updatedAt:undefined,
+    title:d.title,body:d.body,images,activeAttachment:images.find(i=>i.id===d.activeAttachment)?.id,writing:d.writing};
+}
+function portableRecord(o:Observation,results=false):Observation {
  const {id,birdName,notes,imagePath,source,createdAt,observedAt,observedDate,timePrecision,timeSource,placeName,placeSource,mediaKind,mediaName}=o;
  if(!['photo','video','audio'].includes(mediaKind||'photo')||mediaName!==undefined&&typeof mediaName!=='string'||!Number.isFinite(Date.parse(createdAt)))throw Error('观察信息不完整，未导入。');
- return {id,birdName,notes,imagePath,source,createdAt,observedAt,observedDate,timePrecision,timeSource,placeName,placeSource,mediaKind,mediaName,visibility:'private',sync:'local-only'};
+ return {id,birdName,notes,imagePath,source,createdAt,observedAt,observedDate,timePrecision,timeSource,placeName,placeSource,mediaKind,mediaName,...(results&&o.analysis?{analysis:resultCopy(o.analysis)}:{}),visibility:'private',sync:'local-only'};
 }
 function documents(journal:JournalDocument){
   restoreEditorHistory(journal);
@@ -48,7 +69,7 @@ function inspect(path:string){
   if(checksum(new Uint8Array(bytes))!==stored)throw new Error('备份目录校验失败，原资料未更改。');
   const text=fs.readFileSync(path,'utf8',12,length);if(typeof text!=='string')throw new Error('备份目录无法读取。');
   let m:Manifest;try{m=JSON.parse(text);}catch{throw new Error('备份目录格式不完整。');}
-  if(m.kind!=='bird-assistant-local-backup'||![1,2,3,4,5,6].includes(m.version)||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))
+  if(m.kind!=='bird-assistant-local-backup'||![1,2,3,4,5,6,7].includes(m.version)||typeof m.created!=='string'||!Number.isFinite(Date.parse(m.created))
     ||!validSavedPlaces({version:1,items:m.places})||!validJournalCollection(m.journals)||!Array.isArray(m.media)||m.media.length>4096
     ||!m.media.every(e=>e&&/^media-[0-9]+$/.test(e.id)&&Number.isSafeInteger(e.size)&&e.size>0&&e.size<=MAX_MEDIA&&(m.version<5||typeof e.extension==='string'&&/^\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(e.extension)))
     ||new Set(m.media.map(e=>e.id)).size!==m.media.length)throw new Error('备份目录包含无法读取的资料，原资料未更改。');
@@ -57,34 +78,42 @@ function inspect(path:string){
   if(m.version>=5){const mediaByToken=new Map(m.media.map(e=>[token(e.id),e]));for(const journal of m.journals)for(const doc of documents(journal))for(const page of [doc,...(doc.pages||[])])for(const clip of page.elements.filter(e=>mediaElement(e.type))){const entry=mediaByToken.get(clip.src);if(!entry||entry.extension!=='.'+clip.media!.format)throw Error('备份音视频格式与目录不符，原资料未更改。');}}
   const lookup=new Set(m.media.map(e=>token(e.id))),referenced=new Set<string>();
   remap(m.journals,src=>{if(!lookup.has(src))throw new Error('备份素材引用不完整或包含外部路径，原资料未更改。');referenced.add(src);return src;});
-  if(m.version===6){
+  if(m.version===7){
+    if(!Array.isArray(m.posts)||m.posts.length>500||new Set(m.posts.map(p=>p.id)).size!==m.posts.length)throw Error('帖子目录格式不正确。');
+    m.posts=m.posts.map(p=>postCopy(p,src=>{if(!lookup.has(src))throw Error('帖子素材引用无效。');referenced.add(src);return src;}));
+  }else if(m.posts!==undefined)throw Error('备份版本不支持帖子草稿。');
+  if(m.version>=6){
+    if(!Array.isArray(m.observations))throw Error('观察目录缺失。');
     const records=createRepository({read:()=>({version:1,records:m.observations}),write:()=>{}}).list();
     if(records.length>4096||new Set(records.map(o=>o.id)).size!==records.length)throw Error('观察目录有重复或超出限制。');
     m.observations=records.map(o=>{
       if(!lookup.has(o.imagePath))throw Error('观察原件引用不完整，未导入。');
-      referenced.add(o.imagePath);return portableRecord(o);
+      referenced.add(o.imagePath);return portableRecord(o,m.version===7);
     });
   }else if(m.observations!==undefined)throw Error('原备份版本不支持观察，未导入。');
   if(referenced.size!==m.media.length)throw new Error('备份包含未关联的文件，未导入。');
   const expected=16+length+m.media.reduce((sum,e)=>sum+e.size+4,0);if(expected!==total||m.media.reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('备份素材数据不完整。');
   return {fs,m,total,start:16+length};
 }
-export function inspectLocalBackup(path:string):BackupInfo {const v=inspect(path);return {...(v.m.observations?{observations:v.m.observations.length}:{}),places:v.m.places.length,journals:v.m.journals.length,notes:v.m.version>=4?v.m.notes!.length:0,folders:v.m.version>=4?v.m.folders!.length:0,photos:v.m.media.length,bytes:v.total,created:v.m.created};}
+export function inspectLocalBackup(path:string):BackupInfo {const v=inspect(path);return {...(v.m.posts?{posts:v.m.posts.length}:{}),...(v.m.observations?{observations:v.m.observations.length}:{}),places:v.m.places.length,journals:v.m.journals.length,notes:v.m.version>=4?v.m.notes!.length:0,folders:v.m.version>=4?v.m.folders!.length:0,photos:v.m.media.length,bytes:v.total,created:v.m.created};}
 
 /** Streaming frames avoid building a base64 archive in the mini-program's JS heap. */
 export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path:string;info:BackupInfo}>{
   running(work);const fs=fsForBackup(),all=readJournals(),selected=new Set(ids);
   if(selected.size!==ids.length||ids.some(id=>!all.some(j=>j.id===id)))throw new Error('手帐列表已变化，请重新打开备份页。');
   const journals=copy(all.filter(j=>selected.has(j.id))),places=work.includePlaces===false?[]:readSavedPlaces(),sources=new Map<string,Media>();
-  const chosen=new Set(work.observationIds||[]),observations=chosen.size?localRepository().list().filter(o=>!isSampleObservation(o)&&chosen.has(o.id)).map(portableRecord):[];
+  const chosen=new Set(work.observationIds||[]),observations=chosen.size?localRepository().list().filter(o=>!isSampleObservation(o)&&chosen.has(o.id)).map(o=>portableRecord(o,true)):[];
   if(observations.length!==chosen.size)throw Error('观察列表已变化，请重新打开备份。');
   const keep=(src:string)=>{if(!localPath(src))throw new Error('含未保存的素材，请先打开并保存这份手帐，再重试备份。');
     if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('所选原件暂不可读，未生成不完整备份。请检查手帐或观察。');}
       if(!bytes)throw new Error('素材原件为空，未生成不完整备份。');sources.set(src,{id:'media-'+sources.size,size:bytes,extension:/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[0].toLowerCase()||'.jpg'});}return token(sources.get(src)!.id);};
+  const posts=work.includePosts?readPostDrafts().map(d=>postCopy(d,keep)):[];
+  if(posts.length>500)throw Error('帖子草稿超过单份备份上限。');
+  const complete=posts.length>0||observations.some(o=>!!o.analysis);
   remap(journals,keep);for(const o of observations)o.imagePath=keep(o.imagePath);
   if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('素材总量超过64 MiB，请减少勾选手帐或观察、分批导出。原资料仍保留。');
   const notes=work.includeNotes===false?{notes:[],folders:[]}:notesArchive(),hasNotes=!!(notes.notes.length||notes.folders.length);
-  const manifest:Manifest={kind:'bird-assistant-local-backup',...(observations.length?{observations}:{}),version:observations.length?6:journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type)))))?5:hasNotes?4:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values()),...((observations.length||hasNotes||journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))?notes:{})},text=JSON.stringify(manifest),length=utf8Bytes(text);
+  const manifest:Manifest={kind:'bird-assistant-local-backup',...(complete?{posts,observations}:observations.length?{observations}:{}),version:complete?7:observations.length?6:journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type)))))?5:hasNotes?4:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values()),...((complete||observations.length||hasNotes||journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))?notes:{})},text=JSON.stringify(manifest),length=utf8Bytes(text);
   if(length>MAX_METADATA)throw new Error('所选手帐目录过大，请分批导出。');
   const folder=protectedDirectory()+'/exports',path=folder+'/bird-assistant-'+uid()+'.birdbackup';try{fs.mkdirSync(folder,true);}catch{}
   try{
@@ -100,9 +129,10 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
 }
 
 /** Validate and stage all photos first, then commit both collections in one protected snapshot. */
-export async function restoreLocalBackup(path:string,work:Work={}):Promise<{observations?:number;places:number;journals:number;copies:number;notes:number;folders:number;noteCopies:number}>{
+export async function restoreLocalBackup(path:string,work:Work={}):Promise<{posts?:number;observations?:number;places:number;journals:number;copies:number;notes:number;folders:number;noteCopies:number}>{
   running(work);const {fs,m,start}=inspect(path),folder=protectedDirectory()+'/restored-'+uid(),staged:string[]=[],mapping=new Map<string,string>();let position=start,committed=false;
   try{
+    if(m.posts?.length&&!work.restorePosts)throw Error('请确认恢复私人帖子草稿。');
     if(m.observations?.length&&!work.restoreObservations)throw Error('请在本机备份页确认恢复私人观察。');
     if(m.media.length)fs.mkdirSync(folder,true);let index=0;
     for(const entry of m.media){
@@ -116,17 +146,19 @@ export async function restoreLocalBackup(path:string,work:Work={}):Promise<{obse
     for(const p of m.places){if(places.some(old=>Math.abs(old.latitude-p.latitude)<.00001&&Math.abs(old.longitude-p.longitude)<.00001))continue;
       const restored={...p,id:places.some(old=>old.id===p.id)?uid():p.id};places.push(restored);addedPlaces++;}
     if(!work.applyJournals)for(const j of m.journals){if(ids.has(j.id)){const id=uid();for(const doc of documents(j))doc.id=id;j.title+='（恢复副本）';copies++;}ids.add(j.id);journals.push(j);}
-    const merged=m.version>=4?mergeNotesArchive(notesArchive(),{notes:m.notes!,folders:m.folders!}):null;
+
     const finalJournals=work.applyJournals?work.applyJournals(m.journals,journals):journals;running(work);
     const incoming=m.observations||[],existing=incoming.length?localRepository().list():[];
-    const recordIds=new Set(existing.map(o=>o.id));
+    const recordIds=new Set(existing.map(o=>o.id)),links=new Map<string,string>();
     for(const o of incoming){
       o.imagePath=mapping.get(o.imagePath)!;
-      if(recordIds.has(o.id))o.id='restored-'+uid();
+      if(recordIds.has(o.id)){const before=o.id;o.id='restored-'+uid();links.set(before,o.id);}
       recordIds.add(o.id);
     }
-    commitProtectedData({...(incoming.length?{observations:{version:1,records:[...incoming,...existing]}}:{}),places:{version:1,items:places},journals:finalJournals,...(merged?{notes:{version:1,items:merged.notes},folders:{version:1,items:merged.folders}}:{})});committed=true;
+    const merged=m.version>=4?mergeNotesArchive(notesArchive(),{notes:m.notes!.map(n=>({...n,observationId:links.get(n.observationId)||n.observationId})),folders:m.folders!}):null;
+    const posts=m.posts?.length?mergedPostShelf(m.posts.map(d=>postCopy(d,path=>mapping.get(path)!))):null;
+    commitProtectedData({...(posts?{posts}:{}),...(incoming.length?{observations:{version:1,records:[...incoming,...existing]}}:{}),places:{version:1,items:places},journals:finalJournals,...(merged?{notes:{version:1,items:merged.notes},folders:{version:1,items:merged.folders}}:{})});committed=true;
     for(const journal of m.journals)updateJournalShelf(journal);notifyJournalChanges();
-    return {...(incoming.length?{observations:incoming.length}:{}),places:addedPlaces,journals:m.journals.length,copies,notes:merged?.addedNotes||0,folders:merged?.addedFolders||0,noteCopies:merged?.noteCopies||0};
+    return {...(m.posts?{posts:m.posts.length}:{}),...(incoming.length?{observations:incoming.length}:{}),places:addedPlaces,journals:m.journals.length,copies,notes:merged?.addedNotes||0,folders:merged?.addedFolders||0,noteCopies:merged?.noteCopies||0};
   }finally{if(!committed){for(const file of staged)try{fs.unlinkSync(file);}catch{}if(staged.length)try{fs.rmdirSync(folder);}catch{}}}
 }

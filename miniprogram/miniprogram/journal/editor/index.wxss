@@ -78,10 +78,10 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor .journal-name-row .text-button{height:44px;min-height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:14px;padding:0 12px}
 .editor-short.journal-editor .journal-name-row{height:46px;min-height:46px;padding:1px 0}
 .journal-editor .book-page-strip{height:80px}
-.journal-editor .book-page-row{gap:10px;padding:10px 6px 6px 1px}
-.journal-editor .book-page-item{display:flex;align-items:center;gap:2px;flex:none;height:56px;border-radius:9px;background:var(--ui-soft,rgba(111,142,119,.08))}
+.journal-editor .book-page-row{gap:10px;padding:13px 10px 5px 1px}
+.journal-editor .book-page-item{display:flex;align-items:center;position:relative;flex:none;height:56px;margin-right:14px}
 .journal-editor .book-page-item .book-page-chip{width:52px}
-.journal-editor .book-page-item button.book-page-remove{position:relative;top:auto;right:auto;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;background:transparent!important;border:0;box-shadow:none;width:44px;min-width:44px!important;height:44px;min-height:44px!important;border-radius:50%}
+.journal-editor .book-page-item button.book-page-remove{position:absolute;top:-11px;right:-22px;flex:none;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;padding:3px 0 0;background:transparent!important;border:0;box-shadow:none;width:44px;min-width:44px!important;height:44px;min-height:44px!important;border-radius:50%}
 .book-page-item .book-remove-symbol{width:18px;height:18px;box-shadow:0 0 0 1.5px var(--ui-surface,#fff)}
 .journal-editor .element-editor button.element-delete{min-width:80px;width:auto;flex:none;padding:0 12px;white-space:nowrap;margin:0 0 0 4px}
 .journal-editor .editor-quick-tools,.journal-editor .editor-media-tools{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -183,8 +183,8 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor.ui-dark .canvas-viewport,.journal-editor.ui-dark .editor-controls,.journal-editor.ui-dark .stage-sticky{background-color:var(--ui-page,#10241e)}
 .journal-editor.ui-dark .editor-controls .quiet.active,.journal-editor.ui-dark .editor-toolbar .tool.active{background:#b8e1c8!important;color:#16392e!important}
 
-.journal-editor .journal-name-row button.editor-overview,.journal-editor .journal-name-row button.editor-pan{display:flex;align-items:center;justify-content:center;position:static;flex:0 0 44px;width:44px;height:44px;min-height:44px;min-width:44px;margin:0;padding:0;border:1px solid var(--ui-line,#dce6dc);border-radius:50%;background:var(--ui-glass,#ffffffed);touch-action:none}
-.journal-editor .journal-name-row button.editor-overview{border-radius:10px}
+.journal-editor .journal-name-row .editor-overview,.journal-editor .journal-name-row .editor-pan{display:flex;align-items:center;justify-content:center;position:relative;box-sizing:border-box;overflow:hidden;max-height:44px;max-width:44px;flex:0 0 44px;width:44px;height:44px;min-height:44px;min-width:44px;margin:0;padding:0;border:1px solid var(--ui-line,#dce6dc);border-radius:50%;background:var(--ui-glass,#ffffffed);touch-action:none}
+.journal-editor .journal-name-row .editor-overview{border-radius:10px}
 .editor-pan .ui-glyph{width:26px;height:26px;margin:0}
 .ai-photo-line{gap:8px;margin:4px 0 10px}
 .ai-photo-line .label{margin:0;line-height:1.45}
@@ -204,7 +204,7 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
  .ai-sheet.creation-sheet .ai-prompt-help{margin-top:8px}
 }
 
-.journal-editor .journal-name-row button.editor-overview.overview-enlarged{background:var(--ui-soft,#e1efe5);border-color:var(--ui-accent,#285b49)}
+.journal-editor .journal-name-row .editor-overview.overview-enlarged{background:var(--ui-soft,#e1efe5);border-color:var(--ui-accent,#285b49)}
 
 /* Keep both brush sliders above the gesture area without shrinking their hit boxes. */
 .journal-editor.editor-short .ink-tools{padding-top:0}

@@ -37,6 +37,7 @@ async function measure({state,profile,scroll,pull}){
  await document.fonts.ready;
  if(state==='dialogPressed')q('.dialog-actions .dialog-cancel')?.classList.add('dialog-pressed');
  if(['personalCalendar','personalBirds','personalFavorites'].includes(state))q('.album-tabs')?.scrollIntoView({block:'start'});
+ if(state==='personalCalendar'&&document.querySelector('.checkin-action'))q('.checkin-action').scrollIntoView({block:'center'});
  if(state==='comparisonPage')q('.compare-heading')?.scrollIntoView({block:'center'});
  if(state==='editorPages'){
    const item=scroll?all('.book-page-item').at(-1):q('.book-page-item');
@@ -76,7 +77,26 @@ async function measure({state,profile,scroll,pull}){
   if(state==='notesKeyboard')check(edge===innerHeight-profile.ime,'note keyboard');
   if(state==='notesDragging')check(panel&&panel[0]<0&&-panel[0]<(panel[2]-panel[0])*.25,'note drag');
  }
+ if(q('.journal-name-row .editor-overview')){
+   const zoom=q('.editor-overview'),pad=q('.editor-pan');
+   for(const el of [zoom,pad].filter(Boolean)){
+     const b=el.getBoundingClientRect();
+     const point=document.elementFromPoint(b.x+22,b.y+22);
+     const blocked=!!point?.closest('.color-backdrop,.color-dialog');
+     check(!el.matches('button')&&getComputedStyle(el).position==='relative'&&b.width===44&&b.height===44,'isolated editor touch control');
+     if(state==='editorPalette')check(blocked,'palette must intercept stage taps');
+     else if(!['photoAssistant','photoClear','photoRetry'].includes(state))check(el.contains(point),'touch control reachable');
+   }
+   const stage=q('.stage-sticky').getBoundingClientRect(),z=zoom.getBoundingClientRect();
+   for(let x=stage.x+4;x<stage.right;x+=12)for(let y=stage.y+4;y<stage.bottom;y+=12){
+     if(x<z.left||x>=z.right||y<z.top||y>=z.bottom)
+       if(zoom.contains(document.elementFromPoint(x,y)))throw Error('zoom intercepts stage');
+   }
+   v.zoom=box(zoom);v.pan=box(pad);
+ }
  if(state==='flock'){
+   const layer=q('.pull-refresh');
+   check(!layer.closest('wx-scroll-view')&&getComputedStyle(layer).position==='fixed'&&Math.abs(layer.getBoundingClientRect().top-header)<1,'independent pinned pull');
    for(const selector of ['.pull-refresh','.swan-lane','.refresh-caption']){
      const box=v[selector]=r(selector);
      check(box&&Math.abs((box[0]+box[2])/2-innerWidth/2)<=1&&box[3]>box[1],selector+' centre');
@@ -100,6 +120,9 @@ async function measure({state,profile,scroll,pull}){
  if(state==='composePhotos'){
    const tiles=[...document.querySelectorAll('.post-media-grid .post-media-item')];
    v.tiles=tiles.map(t=>{const a=t.querySelector('.post-media-square').getBoundingClientRect(),b=t.querySelector('.compose-order text,.compose-order .wx-text,.compose-order> :nth-child(2)').getBoundingClientRect();
+     const cross=t.querySelector('.post-media-cross').getBoundingClientRect(),details=t.querySelector('.post-media-details');
+     check(Math.abs(cross.x+cross.width/2-a.right)<=3&&Math.abs(cross.y+cross.height/2-a.top)<=3,'attachment corner');
+     if(details)check(getComputedStyle(details).alignItems==='center'&&details.getBoundingClientRect().height>=44,'parameter label centred');
      check(Math.abs(a.width-a.height)<1&&a.width>=87.9,'square tile');
      check(Math.abs(b.left+b.width/2-a.left-a.width/2)<1,'centred index');
      const pair=t.querySelectorAll('.compose-order button');
@@ -130,7 +153,10 @@ async function measure({state,profile,scroll,pull}){
    const bar=v.actions=r('.book-action-row'), tools=v.tools=r('.editor-quick-tools');
    check(bar&&bar[3]<=safe+.5&&bar[1]>=v.strip[3],'page actions above inset');
    check(tools&&(tools[1]>=innerHeight-.5||tools[1]+44<=safe+.5),'no partial first tool row');
-   check(list.length>1&&v.pairs.every(([a,b])=>a&&b&&b[0]>a[2]&&b[2]-b[0]>=44&&b[3]-b[1]>=44),'page hit boxes');
+   check(list.length>1&&v.pairs.every(([a,b])=>a&&b&&b[0]>(a[2]+a[0])/2&&Math.abs((b[2]+b[0])/2-a[2])<1&&b[1]<a[1]&&b[2]-b[0]>=44&&b[3]-b[1]>=44),'page hit boxes');
+   for(const n of list){const a=box(n.querySelector('.book-page-chip')),b=box(n.querySelector('.book-remove-symbol'));
+     check(Math.abs((b[0]+b[2])/2-a[2])<1&&Math.abs((b[1]+b[3])/2-a[1])<=3,'corner cross');
+   }
    const item=scroll?list.at(-1):list[0];
    check(buttons[list.indexOf(item)]?.every(el=>{
      const [x,y,r,b]=box(el);return el.contains(document.elementFromPoint((x+r)/2,(y+b)/2));
@@ -173,7 +199,7 @@ async function measure({state,profile,scroll,pull}){
   if(controls&&canvas[0]<controls[2]&&canvas[2]>controls[0]){
    check(Math.abs(controls[3]-innerHeight)<1,'inspector reaches bottom');
   }
-  const tools=all('.journal-name-row button').map(box);
+  const tools=all('.journal-name-row button,.journal-name-row [aria-role="button"],.journal-name-row .editor-overview,.journal-name-row .editor-pan').map(box);
   check(!Array.from(q(".inspector-tabs").childNodes).some(n=>n.nodeType===3&&n.textContent.trim()),"stray tab text");
   check(tools.length>=2&&tools.every((b,i)=>b[2]-b[0]>=43.9&&b[3]-b[1]>=43.9&&b[3]<=v.toolbar[1]+.5&&b[0]>=0&&b[2]<=innerWidth&&(!i||b[0]>=tools[i-1][2])),'paper overlap');
   if(/editor(Fonts|SquareZoom|SquarePan)$/.test(state))check(!!q('.journal-name-row .editor-pan'),'pan outside paper');
@@ -251,6 +277,9 @@ async function run(){
        await document.fonts.ready;
        await Promise.all(document.querySelector('.forum-page').getAnimations({subtree:true})
          .filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished));
+       const layer=document.querySelector('.pull-refresh');
+       if(!layer||layer.closest('wx-scroll-view'))throw Error('Refresh depends on a native slot');
+       document.querySelector('.forum-page').style.transform='translateY('+layer.getBoundingClientRect().height+'px)';
        const animations=document.querySelector('.swan-lane').getAnimations({subtree:true});
        if(animations.length!==6)throw Error('Missing travel or stride track');
        for(const a of animations){a.pause();a.currentTime=180;}

@@ -1,3 +1,4 @@
+import {recoverableNotes,restoreMissingNotes} from '../services/notes-backup';
 import {companionImage,prepareCompanion,watchAppearance} from '../../services/appearance';
 import {readNoteFolders,createNoteFolder,renameNoteFolder,removeNoteFolder,NoteFolder} from '../../services/note-folders';
 import {noteShareText,queueNoteForward,clearNoteForward,noteShareImage} from '../services/note-sharing';
@@ -40,6 +41,19 @@ Page({
   }catch(error){this.setData({error:explain(error)});}},
   search(event:Input){this.setData({query:event.detail.value});this.reload();},
   tag(event:Tap){const tag=String(event.currentTarget.dataset.tag||'');this.setData({tag:this.data.tag===tag?'':tag});this.reload();},
+  async lookForNotes(){
+    if(this.data.dirty||this.data.screen!=='list')return;
+    try{
+      const found=recoverableNotes();
+      if(!found.length){
+        const action=await showAppModal({title:'未找到其他本机副本',content:'已检查本机保护文件与存储记录。回收站有 '+this.data.trashCount+' 篇。可在资料备份页检查账号副本或导入文件。',confirmText:'查看备份'});
+        if(this._visible&&action.confirm)wx.navigateTo({url:'/field/backup/index'});
+      }else{
+        const reply=await showAppModal({title:'找回 '+found.length+' 篇笔记？',content:'仅合并本机列表缺少的笔记，放入未分类。现有内容与回收站保留。',confirmText:'合并找回'});
+        if(this._visible&&reply.confirm&&!this.data.dirty){restoreMissingNotes(found);this.reload();}
+      }
+    }catch(e){this.setData({error:explain(e)});}
+  },
   toggleTrash(){if(!this.flush())return;this.setData({trash:!this.data.trash,folder:'',noteFolderLabel:'未分类',swipeId:'',tag:'',query:'',screen:'list',note:null,linkOpen:false});this.reload();},
   syncFloating(){const current=floatingNoteState();this.setData({companionSource:companionImage(),floatingEnabled:current.enabled,floatingId:current.id,floatingError:current.preferenceError});},
   toggleFloating(){setFloatingNoteEnabled(!floatingNoteState().enabled);this.syncFloating();},

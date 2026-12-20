@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from bird_business.account_backup import router as backup_router
 from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
 from bird_business.api import router
@@ -116,6 +117,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(movies_router)
     service.include_router(books_router)
     service.include_router(sync_router)
+    service.include_router(backup_router)
     service.include_router(media_studio_router)
     service.include_router(encounters_router)
     service.include_router(book_web_router)

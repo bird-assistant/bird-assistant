@@ -1,3 +1,4 @@
+import {commitProtectedData,localNoteCopies} from '../../services/protected-local-data';
 import {key} from '../../services/community';
 import {FieldNote,readFieldNotes,validFieldNotes} from '../../services/field-notes';
 import {NoteFolder,readNoteFolders,validNoteFolders} from '../../services/note-folders';
@@ -26,4 +27,23 @@ export function mergeNotesArchive(current:NotesArchive,incoming:NotesArchive){
  }
  if(notes.length>300)throw Error('恢复后笔记超过300篇，请先整理；现有笔记未更改。');
  return {notes,folders,addedNotes,addedFolders,noteCopies};
+}
+
+export function recoverableNotes(){
+  const seen=new Set(readFieldNotes().map(n=>n.id)),found=new Map<string,FieldNote>();
+  for(const copy of localNoteCopies()){
+    if(!validFieldNotes(copy.notes))continue;
+    for(const n of copy.notes.items){
+      if(seen.has(n.id))continue; // Includes Trash. Do not silently undo intentional deletion.
+      const old=found.get(n.id);
+      if(!old||old.revision<n.revision)found.set(n.id,n);
+    }
+  }
+  return [...found.values()].filter(n=>!n.deletedAt);
+}
+export function restoreMissingNotes(reviewed:FieldNote[]){
+  const incoming=recoverableNotes();
+  if(!incoming.length||JSON.stringify(incoming)!==JSON.stringify(reviewed))throw Error('本机副本已变化，请重新检查。');
+  const merged=mergeNotesArchive(notesArchive(),{notes:incoming,folders:[]});
+  commitProtectedData({notes:{version:1,items:merged.notes}});
 }

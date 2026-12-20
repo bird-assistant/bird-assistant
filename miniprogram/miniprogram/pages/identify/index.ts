@@ -736,7 +736,7 @@ void this._live.start();
 },
 startCaptureBuffer(){
 if(this.data.mode==='wait'){
- this.captureData({bufferReady:false,bufferStatus:'等候中 · 快门前不取样',captureBurst:false,bufferCount:0,captureRemaining:0,liveText:'按快门识别单张照片'});return;
+ this.captureData({bufferReady:false,bufferStatus:'单张 · 快门前不取样',captureBurst:false,bufferCount:0,captureRemaining:0,liveText:'按快门识别单张照片'});return;
 }
 if(!this._camera||!this.data.cameraReady||this.data.paused||this.data.demo||!this._visible||this.data.view!=='live')return;
 if(this._buffer)return;

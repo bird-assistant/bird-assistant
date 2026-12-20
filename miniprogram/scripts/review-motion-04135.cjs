@@ -1,4 +1,4 @@
-// The projected refresher remains inside its original scroll-view.
+// The pinned layer is independent of native refresher slot support.
 const {chromium,webkit}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');

@@ -227,6 +227,7 @@ class CommunityStore:
                         ),
                     )
 
+        from bird_business.account_backup import install as install_backups
         from bird_business.book_storage import install as install_books
         from bird_business.book_web_access import install as install_web
         from bird_business.growth_events import install
@@ -238,6 +239,7 @@ class CommunityStore:
             install_books(self.db)
             install_web(self.db)
             install_sync(self.db)
+            install_backups(self.db)
             install_media(self.db)
         self._growth_ready = True
 

@@ -94,15 +94,15 @@
 
 .forum-drafts.drafts-tiny .draft-deck .draft-contents{display:none}
 
-.writing-scroll .field-feed.compose-view .post-media-item .post-media-remove{position:absolute;right:-12px;top:-12px;width:44px;height:44px;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;box-shadow:none;background:transparent;z-index:3}
-.writing-scroll .field-feed.compose-view .post-media-item .post-media-remove .post-media-cross{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;width:24px;height:24px;background:var(--ui-danger-strong,#ac4439);margin:0}
+.writing-scroll .field-feed.compose-view .post-media-item .post-media-remove{position:absolute;overflow:visible;right:-10px;top:-10px;width:44px;height:44px;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;box-shadow:none;background:transparent;z-index:3}
+.writing-scroll .field-feed.compose-view .post-media-item .post-media-remove .post-media-cross{position:relative;top:-10px;left:10px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;width:22px;height:22px;background:var(--ui-danger-strong,#ac4439);box-shadow:0 0 0 2px var(--ui-surface,#fff);margin:0}
 
 .writing-photo-label .check-symbol{width:15px;height:15px;flex:none;margin:0}
 .ui-dark .writing-photo-selected{border-color:var(--ui-accent);background:var(--ui-surface)}
 .writing-photo-selected .writing-photo-label{border-radius:5px;font-weight:600}
 
 
-.forum-scroll.ui-dark .pull-refresh,.forum-scroll.ui-dark{background:#101e19!important;color:#dce7df}
+.forum-scroll.ui-dark{background:#101e19!important;color:#dce7df}
 
 .journal-picker .journal-book-head,.journal-picker .journal-leaf{display:flex;align-items:center;box-sizing:border-box;min-width:0;width:100%;min-height:52px;gap:10px;margin:0;padding:6px 10px;line-height:1.45;font-size:15px;text-align:left;color:var(--ui-ink);background:transparent}
 .journal-picker .journal-book-head{border-bottom:1px solid var(--ui-line);border-radius:0}
@@ -118,7 +118,7 @@
 .forum-scroll.writing-scroll,.draft-compose-status.compose-pinned{animation:forumWriteIn .26s cubic-bezier(.2,.74,.2,1)}
 
 /* The refresher owns its full scroll-view width. Both children share a centre line. */
-.pull-refresh{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;align-self:stretch;width:100%;height:64px;padding:0;margin:0;background:#fafbf5;color:var(--ui-ink,#304f43);pointer-events:none}
+.pull-refresh{position:fixed;left:0;z-index:22;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;align-self:stretch;width:100%;height:64px;padding:0;margin:0;background:#fafbf5;color:var(--ui-ink,#304f43);pointer-events:none}
 .pull-refresh.ui-dark{background:#101e19;color:#dce7df}
 .refresh-caption{display:block;width:100%;height:18px;font-size:11px;line-height:18px;text-align:center;letter-spacing:1px}
 /* One crossing holds four adult dips and six quicker paddling cycles. */
@@ -151,6 +151,6 @@
 .field-feed.compose-view .compose-order{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:0;margin:5px 0 0;min-height:44px}
 .field-feed.compose-view .compose-order>button{margin:0;border:0;background:transparent}
 .field-feed.compose-view .compose-order>text{position:absolute;top:0;left:0;width:100%;text-align:center;pointer-events:none;line-height:44px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ui-ink,#234438)}
-.field-feed.compose-view .post-media-label,.field-feed.compose-view .post-media-details{display:block;width:100%;margin:0;box-sizing:border-box;text-align:center;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.field-feed.compose-view .post-media-label,.field-feed.compose-view .post-media-details{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0;line-height:16px;width:100%;margin:0;box-sizing:border-box;text-align:center;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(min-width:320px) and (max-width:327px){.writing-scroll .field-feed.compose-view .post-media-grid{column-gap:9px}.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 18px)/3);width:calc((100% - 18px)/3)}}
 @media(max-width:319px){.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 12px)/2);width:calc((100% - 12px)/2)}}

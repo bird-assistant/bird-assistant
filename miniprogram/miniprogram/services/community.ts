@@ -47,7 +47,7 @@ export function setSession(active:boolean){
   revision++;
   clearPrivatePreviews();invalidateIdentity();setDisplayMediaOwner('');
   wx.setStorageSync(sessionKey,active?'active':'out');
-  if(!active){forgetConnection();compose=null;draft=null;focus=null;}
+  if(!active){try{wx.removeStorageSync('bird-assistant.account-backup.v1');}catch{}forgetConnection();compose=null;draft=null;focus=null;}
 }
 function ensureSession(){if(sessionState()==='out')throw new Error('请到「我的 → 鸟友号与隐私」重新登录。');}
 

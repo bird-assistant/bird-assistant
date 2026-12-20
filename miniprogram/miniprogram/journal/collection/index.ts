@@ -1,5 +1,5 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
-import {api,community,imageUrl,sessionRevision} from '../../services/community';
+import {api,community,imageUrl,sessionRevision,chatThumbnail} from '../../services/community';
 import {sharedJournalCollection,removeSharedJournal,sharedJournalKey,SharedJournalRef} from '../services/shared-journals';
 import {showAppModal} from '../../services/app-dialogs';
 import {nativeEffect} from '../../services/native-deadline';
@@ -7,15 +7,34 @@ import {projectCollection,bookmarkNextPage,CollectionRow} from '../services/coll
 import {sharedPublicationPages} from '../services/journal-share-link';
 Page({
  _covers:null as Map<string,string>|null,_requested:null as Set<string>|null,_readers:0,
- // Only visible, locally collected public references need a detail request.
- // Never expand the collection or fetch a private message to paint a thumbnail.
+ _private:null as Map<string,{path:string;release?:()=>void}>|null,
+ releaseCovers(){
+   this._private?.forEach(photo=>photo.release?.());this._private?.clear();
+   this._covers?.clear();this._requested?.clear();
+ },
+ // Re-authorize thumbnails on every visit. Never persist chat bytes or put them in a public URL.
+ async privateCover(row:CollectionRow,generation:number,revision:number){
+   try{
+     const photo=await chatThumbnail(row.id);
+     if(!this._active||generation!==this._generation||revision!==sessionRevision()||!this._private||
+       !this.data.items.some(item=>item.key===row.key&&item.source==='message')){
+       photo.release?.();return;
+     }
+     this._private.set(row.key,photo);
+     this.project();
+   }catch{/* Withdrawn media stays a placeholder. */}
+   finally{if(generation===this._generation){this._readers--;this.fillCovers();}}
+ },
  fillCovers(){
   const generation=this._generation,revision=this._revision;
   if(!this._active||!this._requested||this.data.busy||this.data.offline||revision!==sessionRevision())return;
   while(this._readers<2){
-   const row=this.data.items.find(item=>item.source==='publication'&&!item.cover&&!item.verified&&!this._requested?.has(item.id));
+   const row=this.data.items.find(item=>(item.source==='publication'||item.source==='message'&&!!this._private&&!!item.key)&&!item.cover&&!item.verified&&!this._requested?.has(item.source==='message'?item.key:item.id));
    if(!row)return;
-   this._requested?.add(row.id);this._readers++;
+   if(row.source==='message'){
+     this._requested.add(row.key);this._readers++;void this.privateCover(row,generation,revision);continue;
+   }
+   this._requested.add(row.id);this._readers++;
    void this.fetchCovers(row.id,generation,revision);
   }
  },
@@ -36,10 +55,14 @@ Page({
  data:{...themeData(),items:[] as CollectionRow[],busy:false,error:'',notice:'',query:'',filter:'all',total:0,page:1,more:false,remoteMore:false,offline:false},
  _active:false,_generation:0,_revision:-1,_refs:[] as SharedJournalRef[],_posts:[] as any[],_hidden:[] as string[],_page:0,_wanted:20,_offset:0,_more:false,
  onShow(){this._active=true;bindTheme(this,true);void this.load();},
- onHide(){this._active=false;this._generation++;this._covers?.clear();this.setData({items:[],busy:false});},
- onUnload(){this._active=false;this._generation++;this._refs=[];this._posts=[];this._hidden=[];unbindTheme(this);},
- project(){const rows=projectCollection(this._refs,this._posts,this._hidden,this.data.query,this.data.filter);this._page=Math.max(0,Math.min(this._page,Math.floor(Math.max(0,rows.length-1)/20)));this.setData({items:rows.slice(this._page*20,this._page*20+20).map(row=>({...row,cover:imageUrl(row.cover)||(!row.verified&&this._covers?.get(row.key))||''})),total:rows.length,page:this._page+1,more:rows.length>(this._page+1)*20,remoteMore:this._more});this.fillCovers();},
- async load(){this._covers=new Map();this._requested=new Set();this._readers=0;const sequence=++this._generation,revision=sessionRevision();if(this._revision!==revision)this.setData({query:'',filter:'all'});this._revision=revision;this._page=0;this._wanted=20;this._offset=0;this._more=false;this._refs=[];this._posts=[];this._hidden=[];
+ onHide(){this._active=false;this._generation++;this.releaseCovers();this.setData({items:[],busy:false});},
+ onUnload(){this._active=false;this._generation++;this.releaseCovers();this._refs=[];this._posts=[];this._hidden=[];unbindTheme(this);},
+ project(){const rows=projectCollection(this._refs,this._posts,this._hidden,this.data.query,this.data.filter);this._page=Math.max(0,Math.min(this._page,Math.floor(Math.max(0,rows.length-1)/20)));const visible=rows.slice(this._page*20,this._page*20+20);
+   this._private?.forEach((photo,key)=>{if(!visible.some(r=>r.key===key)||this._revision!==sessionRevision()){
+     photo.release?.();this._private?.delete(key);this._requested?.delete(key);
+   }});
+   this.setData({items:visible.map(row=>({...row,cover:this._private?.get(row.key)?.path||imageUrl(row.cover)||(!row.verified&&this._covers?.get(row.key))||''})),total:rows.length,page:this._page+1,more:rows.length>(this._page+1)*20,remoteMore:this._more});this.fillCovers();},
+ async load(){this.releaseCovers();this._private=new Map();this._covers=new Map();this._requested=new Set();this._readers=0;const sequence=++this._generation,revision=sessionRevision();if(this._revision!==revision)this.setData({query:'',filter:'all'});this._revision=revision;this._page=0;this._wanted=20;this._offset=0;this._more=false;this._refs=[];this._posts=[];this._hidden=[];
   this.setData({items:[],busy:true,error:'',notice:'',offline:false,total:0,more:false,remoteMore:false});
   try{const state=await sharedJournalCollection();if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;this._refs=state.refs;this._hidden=state.hidden;this.project();await this.remotePage(sequence,revision);}
   catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'收录列表暂未读取。'});}

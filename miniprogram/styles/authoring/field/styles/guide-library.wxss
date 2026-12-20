@@ -100,3 +100,7 @@
 @media(prefers-reduced-motion:reduce){.atlas-tab-indicator,.atlas-rail-indicator{animation:none!important}}
 
 @media(prefers-reduced-motion:reduce){.atlas-tab-indicator{transition:none!important}}
+
+.hub.ui-dark.guide-library .atlas-tab-indicator,.hub.ui-dark.guide-library .atlas-rail-indicator{background:#afdcbc;box-shadow:inset 0 0 0 1px #c5ecd0}
+.hub.ui-dark.guide-library .atlas-tabs>button,.hub.ui-dark.guide-library .atlas-rail button{color:#dcece2}
+.hub.ui-dark.guide-library .atlas-tabs>button.atlas-tab-selected,.hub.ui-dark.guide-library .atlas-rail .atlas-order-selected{color:#133227;font-weight:700}

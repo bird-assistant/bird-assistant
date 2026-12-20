@@ -50,3 +50,6 @@
 .personal-home-page .profile-home{animation:profileReturn .21s ease-out}
 @media(prefers-reduced-motion:reduce){.personal-home-page .profile-home{animation:none}}
 .personal-page .album-tabs.glide-track{display:flex;background:var(--ui-soft,#eaf1ec);--rail-bg:var(--ui-surface,#fff);border-radius:14px;align-items:stretch}
+
+.personal-page.ui-dark .observation-calendar .calendar-streak-actions>button,.personal-page.ui-dark .daily-checkin .checkin-stamp{background:#314e42;color:#f0faef;border:1px solid #5c806b}
+.personal-page.ui-dark .daily-checkin .checkin-action[disabled]{background:#425f51;color:#e0f7df;border:1px solid #719882;opacity:1}

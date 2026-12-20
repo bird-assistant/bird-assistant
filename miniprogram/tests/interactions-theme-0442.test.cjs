@@ -7,16 +7,16 @@ function environment(mode='system',system='light'){
  return {storage,listeners,system(value){system=value;listeners.forEach(fn=>fn({theme:value}));}};
 }
 function freshTheme(){const f=require.resolve('../.test-build/services/theme.js');delete require.cache[f];return require(f);}
-function component(path){let definition;global.Component=d=>definition=d;const f=require.resolve('../.test-build/components/'+path+'/index.js');delete require.cache[f];require(f);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};Object.assign(p,Object.fromEntries(Object.entries(definition.methods).map(([k,v])=>[k,v.bind(p)])));return {p,definition};}
-function profile(){let definition;global.Page=d=>definition=d;const f=require.resolve('../.test-build/pages/profile/index.js');delete require.cache[f];require(f);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
+function component(path){let definition;global.Component=d=>definition=d;const f=require.resolve('../.test-build/'+(path==='field-map'?'travel/':'')+'components/'+path+'/index.js');delete require.cache[f];require(f);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};Object.assign(p,Object.fromEntries(Object.entries(definition.methods).map(([k,v])=>[k,v.bind(p)])));return {p,definition};}
+function profile(){let definition;global.Page=d=>definition=d;const f=require.resolve('../.test-build/personal/settings/index.js');delete require.cache[f];require(f);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);return p;}
 test('sheet snaps use raw travel rather than resisted rendering and tolerate missing/zeroed end points',()=>{
- const {SheetSnap}=require('../.test-build/services/sheet-snap.js'),g=new SheetSnap();
+ const {SheetSnap}=require('../.test-build/travel/services/sheet-snap.js'),g=new SheetSnap();
  g.begin(touch(40,200));assert.equal(g.move(touch(45,150)),-22.5);assert.equal(g.end({changedTouches:[]}), 'up');
  g.begin(touch(40,200));g.move(touch(42,150));assert.equal(g.end(touch(40,200)),'up');
  g.begin(touch(40,200));g.move(touch(42,250));assert.equal(g.end({}), 'down');
 });
 test('horizontal, multitouch, cancelled and returned-to-origin gestures never snap a sheet',()=>{
- const {SheetSnap}=require('../.test-build/services/sheet-snap.js'),g=new SheetSnap();
+ const {SheetSnap}=require('../.test-build/travel/services/sheet-snap.js'),g=new SheetSnap();
  g.begin(touch(40,200));g.move(touch(120,185));assert.equal(g.end(touch(120,185)),null);
  g.begin(touch(40,200));g.move({touches:[{clientX:40,clientY:120},{clientX:90,clientY:130}]});assert.equal(g.end(touch(40,120)),null);
  g.begin(touch(40,200));g.move(touch(40,120));g.cancel();assert.equal(g.end(touch(40,120)),null);

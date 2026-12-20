@@ -92,8 +92,8 @@ test('media errors identify the operation without revealing identifiers or backe
  }
 });
 test('profile preserves the last measurement and favorite status on a write failure',async t=>{
- phone();const page=host('pages/profile');page._visible=true;page.data.view='settings';const stats={total:397};
+ phone();let page=host('personal/settings');page._visible=true;const stats={total:397};
  page.data.fileStorage=stats;const inFlight=page.inspectFileStorage();assert.equal(page.data.fileStorage,stats);await inFlight;
- page.data.detail={id:'one'};page.data.favorites=[];page.data.records=[];page.favorite();assert.equal(page.data.detailFavorite,true);
+ page=host('pages/profile');page.data.detail={id:'one'};page.data.favorites=[];page.data.records=[];page.favorite();assert.equal(page.data.detailFavorite,true);
  wx.setStorageSync=()=>{throw Error('read-only');};page.favorite();assert.equal(page.data.detailFavorite,true);assert.ok(page.data.error);
 });

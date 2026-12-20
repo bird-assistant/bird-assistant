@@ -1,5 +1,4 @@
-// Reopen the projected source with its original animation rules. The refresh slot
-// is staged below the app header because Chromium and WebKit have no WeChat slot.
+// The projected refresher remains inside its original scroll-view.
 const {chromium,webkit}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
@@ -9,15 +8,22 @@ async function sample({state,top,reduce}){
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   await document.fonts.ready;
   const refresh=state==='flock';
-  if(refresh){
-    const slot=document.querySelector('.pull-refresh');
-    slot.style.cssText+=';position:fixed;left:0;top:'+top+'px;display:flex;visibility:visible;z-index:66';
-    document.body.appendChild(slot);
+  const nodes=Array.from(document.querySelectorAll(refresh?'.duck-lane .duck-step':'.compose-pinned,.forum-scroll.writing-scroll'));
+  // A short entry animation may have ended by the time the fonts settle.
+  // Replay only the CSS declared by the page, paused at the initial frame.
+  if(!reduce){
+    const names=nodes.map(n=>getComputedStyle(n).animationName);
+    for(const n of nodes){n.style.animationName='none';n.style.animationPlayState='paused';}
+    void document.body.offsetWidth;
+    for(const [i,n] of nodes.entries()){
+      n.style.removeProperty('animation-name');
+      if(getComputedStyle(n).animationName!==names[i])throw Error('Changed animation '+state);
+    }
   }
-  const nodes=Array.from(document.querySelectorAll(refresh?'.pull-flight .flight-bird':'.compose-pinned,.forum-scroll.writing-scroll'));
   await frame();
-  const tracks=nodes.map(n=>n.getAnimations().find(a=>a.animationName===(refresh?'returnFlock':'forumWriteIn')));
-  const area=refresh?document.querySelector('.pull-flight').getBoundingClientRect():null;
+  const tracks=nodes.map(n=>n.getAnimations().find(a=>a.animationName===(refresh?'duckCross':'forumWriteIn')));
+  const area=refresh?document.querySelector('.duck-lane').getBoundingClientRect():null;
+  if(area&&Math.abs(area.left+area.width/2-innerWidth/2)>1)throw Error('Off-centre native slot projection');
   const box=el=>{
     const b=el.getBoundingClientRect(),opacity=Number(getComputedStyle(el).opacity);
     const offset=area?.left||0;
@@ -42,7 +48,7 @@ function validate(state,normal,reduced){
   const {timing,samples}=normal;
   const flight=state==='flock';
   assert.equal(timing.length,flight?3:2);
-  assert.ok(timing.every(t=>t.duration===(flight?1750:260)));
+  assert.ok(timing.every(t=>t.duration===(flight?1560:260)));
   assert.equal(reduced.animations,0);
   assert.equal(reduced.rest.length,timing.length);
   if(flight){

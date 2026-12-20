@@ -51,9 +51,9 @@ test('each pending neighbor retains its saved path and static placeholder until 
  p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.equal(p.data.deckReady.j1,'cached-j1.png');assert.equal(p.data.deckPreviews.j1,undefined);assert.equal(p.data.deckThumbnails.j0,'cached-j0.png');assert.equal(p.data.deckThumbnails.j2,'cached-j2.png');
  p.thumbnailFailed({currentTarget:{dataset:{id:'j1',path:'stale.png'}}});assert.equal(p.data.deckThumbnails.j1,'cached-j1.png');
 });
-test('a returning mounted neighbor resets decode readiness and keeps a complete cover during loading',t=>{
+test('a returning mounted neighbor retains the same verified bitmap without a blank placeholder',t=>{
  const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j0',path:'cached-j0.png'}}});p.projectDeck(3,true);assert.equal(p.data.deckSlots.length,3);p.projectDeck(1,true);
- assert.equal(p.data.deckReady.j0,undefined);assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,4);
+ assert.equal(p.data.deckReady.j0,'cached-j0.png');assert.deepEqual(p.data.deckPreviews,{});assert.equal(p.data.deckSlots.length,4);
 });
 test('returning from another journal view waits for fresh image-load events even when the same rows return',t=>{
  const {p}=fixture(t);p.thumbnailLoaded({currentTarget:{dataset:{id:'j1',path:'cached-j1.png'}}});assert.ok(p.data.deckReady.j1);

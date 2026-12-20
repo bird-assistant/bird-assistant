@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {MapTargets}=require('../.test-build/services/map-targets.js');
+const {MapTargets}=require('../.test-build/travel/services/map-targets.js');
 const {chinesePlace}=require('../.test-build/services/place-names.js');
 const {profileInitials}=require('../.test-build/services/profile-initials.js');
 const {adviceParagraphs,adviceSections}=require('../.test-build/travel/services/trip-advice.js');

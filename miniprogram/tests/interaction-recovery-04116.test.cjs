@@ -59,7 +59,7 @@ test('guest bio is off by default and a change of attribution or channel clears 
 });
 
 test('finder collapse closes transient menus but keeps the watch list and selection',()=>{
-  phone();const p=host('field/components/bird-finder',true);
+  phone();const p=host('travel/components/bird-finder',true);
   Object.assign(p.data,{filterOpen:true,originOpen:true,searchOpen:true,selected:'lake',birdIds:['one','two']});
   p.foldFinder();assert.ok(p.data.topFolded);
   assert.ok(!p.data.filterOpen&&!p.data.searchOpen&&!p.data.originOpen);
@@ -121,7 +121,7 @@ test('moving through camera parameters does not cancel the flip or open a viewer
 
 test('a missing optional label endpoint does not retry on each pan, explicit retry restores fresh results',async t=>{
   phone();const {fresh}=require('./helpers/received-books.cjs'),api=build('services/community');
-  const service=fresh('services/place-label');let calls=0;
+  const service=fresh('travel/services/place-label');let calls=0;
   t.mock.method(api,'api',async()=>{
     calls++;
     if(calls===1)throw Object.assign(Error('unavailable'),{statusCode:404});

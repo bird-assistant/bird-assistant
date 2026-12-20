@@ -44,14 +44,15 @@ test('real Git checkout stays clean after two actual setup commands and preserve
 });
 
 test('missing, corrupt and legacy-generated PNGs rebuild to exact delivered bytes then become no-ops',async t=>{
+  assert.equal(originals.length,delivery.assets.length);
   const folder=fixture(t),prepare=await load(folder);
   fs.unlinkSync(path.join(folder,delivery.assets[0].path));
   fs.writeFileSync(path.join(folder,delivery.assets[1].path),'corrupt');
   const old=originals.find(asset=>asset.path===delivery.assets[2].path);
   fs.writeFileSync(path.join(folder,old.path),legacy(folder,old));
-  assert.deepEqual(prepare(folder),{assets:3,written:3});
+  assert.deepEqual(prepare(folder),{assets:delivery.assets.length,written:3});
   for(const asset of delivery.assets)assert.deepEqual(read(folder,asset.path),canonical(folder,asset));
-  assert.deepEqual(prepare(folder),{assets:3,written:0});
+  assert.deepEqual(prepare(folder),{assets:originals.length,written:0});
 });
 
 test('corrupt delivery transport fails before replacing any existing destination',async t=>{
@@ -80,7 +81,7 @@ test('unknown, duplicate, traversing or wrong-version delivery entries are rejec
 test('older source-only bundles remain supported when delivery metadata is absent',async t=>{
   const folder=fixture(t),prepare=await load(folder);
   fs.unlinkSync(path.join(folder,'design/bundled-art/delivery-overrides.json'));
-  assert.deepEqual(prepare(folder),{assets:3,written:3});
+  assert.deepEqual(prepare(folder),{assets:originals.length,written:originals.length});
   for(const asset of originals)assert.deepEqual(read(folder,asset.path),legacy(folder,asset));
-  assert.deepEqual(prepare(folder),{assets:3,written:0});
+  assert.deepEqual(prepare(folder),{assets:originals.length,written:0});
 });

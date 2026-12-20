@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {mapPreview,mapRecordView}=require('../.test-build/services/map-preview.js');
-const {mapPanes}=require('../.test-build/services/map-presentation.js');
+const {mapPreview,mapRecordView}=require('../.test-build/travel/services/map-preview.js');
+const {mapPanes}=require('../.test-build/travel/services/map-presentation.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const query={minLatitude:39.9,maxLatitude:40.1,minLongitude:116.2,maxLongitude:116.4,scope:'public',origin:'local',speciesId:'bird',startDate:'2026-11-01',endDate:'2026-11-28',coordinateSystem:'GCJ-02'};
 const bird={id:'pub_one',speciesName:'鸳鸯',placeName:'Beijing',date:'2026-11-28',visibility:'public',image:'https://example.invalid/bird.jpg'};

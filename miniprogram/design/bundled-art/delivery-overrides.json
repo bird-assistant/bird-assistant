@@ -18,6 +18,84 @@
       "path": "miniprogram/assets/companion/field-tools.png",
       "bytes": 20189,
       "sha256": "6af6e69f232e6a1d8fa65e2331a1d1a80dfdd86a2a773db2a65c981b22804bbd"
+    },
+    {
+      "source": "delivery-136-common-kingfisher.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/common-kingfisher.jpg",
+      "bytes": 61132,
+      "sha256": "3ae13564926b842e5888e3608293d6746c6ee97bb2a2d3466005eddd0617438e"
+    },
+    {
+      "source": "delivery-136-honghu-lotus.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/honghu-lotus.jpg",
+      "bytes": 77238,
+      "sha256": "f779cb8abfa1b16254874f97c686a76d08fd33a78a9787bfb3ae2d0607cb0c37"
+    },
+    {
+      "source": "delivery-136-mandarin-water.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/mandarin-water.jpg",
+      "bytes": 72906,
+      "sha256": "bc76a8f6c4564625ee282ae517bac703adca5a12248fcbb427b0e88bdddbdc35"
+    },
+    {
+      "source": "delivery-136-snowy-owl.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/snowy-owl.jpg",
+      "bytes": 76295,
+      "sha256": "c32476198038c8682698e34a1fd2b7d6a40dead2858eb90d9d7829aaeb3ed120"
+    },
+    {
+      "source": "delivery-136-summer-palace.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/summer-palace.jpg",
+      "bytes": 50546,
+      "sha256": "13222704ddb0e979d492cd31b7cc9dd26987777cece83b47ac5a65b04eb4dfe5"
+    },
+    {
+      "source": "delivery-136-white-kingfisher.jpg.b64",
+      "path": "miniprogram/calendar-art/assets/white-kingfisher.jpg",
+      "bytes": 46610,
+      "sha256": "f6f4cece7788c588fec278e8a1f629811ba592a610c6b885962fbb687cc99e6c"
+    },
+    {
+      "source": "delivery-136-black-faced-spoonbill.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/black-faced-spoonbill.png",
+      "bytes": 17510,
+      "sha256": "ec6ddb171710a121f00b286f0605b0213c2d69221e90f83d2ec80b41669ee3c3"
+    },
+    {
+      "source": "delivery-136-common-tern.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/common-tern.png",
+      "bytes": 15782,
+      "sha256": "e7b3bf79d7db101b4b5940ddee01ee203832196b106b53e0bc79f635b8d4fd67"
+    },
+    {
+      "source": "delivery-136-great-spotted-woodpecker.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/great-spotted-woodpecker.png",
+      "bytes": 20859,
+      "sha256": "432b80ce719393e5f7de63dead03241b790e4ba16127960ad7f1ee9b2c5785c1"
+    },
+    {
+      "source": "delivery-136-little-egret.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/little-egret.png",
+      "bytes": 18818,
+      "sha256": "d23653ca6e28b165b0e3004ef04377e78a6df584341c94a0b01cd0bb5e8ee8a0"
+    },
+    {
+      "source": "delivery-136-mute-swan.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/mute-swan.png",
+      "bytes": 17205,
+      "sha256": "9d55af56a3298d1242f2cf6462eaa64201535b392bdde678f4577b179f713fe8"
+    },
+    {
+      "source": "delivery-136-peregrine-falcon.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/peregrine-falcon.png",
+      "bytes": 19205,
+      "sha256": "78146d44597c83009076188acc572311d2dfc7d66be8fbaaca5135e1c2421759"
+    },
+    {
+      "source": "delivery-136-red-crowned-crane.png.b64",
+      "path": "miniprogram/field/assets/badges-v2/red-crowned-crane.png",
+      "bytes": 19404,
+      "sha256": "f6be2648f302276ae183e3b4efd2df8dad10a4c4bf9692628f579320c9ed2e5e"
     }
   ]
 }

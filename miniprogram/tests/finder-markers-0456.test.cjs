@@ -1,12 +1,12 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const model=require('../.test-build/field/services/occurrence-map.js');
-const {MapIconCache}=require('../.test-build/services/map-icons.js');
+const model=require('../.test-build/travel/services/occurrence-map.js');
+const {MapIconCache}=require('../.test-build/travel/services/map-icons.js');
 const tick=()=>new Promise(setImmediate);
 const area=(id='lake',records=9)=>({id,name:'北京 · 海淀区 · 颐和园',latitude:40.01,longitude:116.28,records,birds:[],birdLabel:'鸳鸯',km:3.8,distance:'3.8 公里',latest:'2026-12-01',band:'5–19条'});
 function map(t){
  global.wx={canIUse:()=>false,getStorageSync:()=>'',getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62,left:290})};
- let definition;global.Component=d=>definition=d;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+ let definition;global.Component=d=>definition=d;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);
  const p={data:{...structuredClone(definition.data),finderOpen:true,_visible:true},setData(v){Object.assign(this.data,v);},triggerEvent(){}};for(const[k,fn]of Object.entries(definition.methods))p[k]=fn.bind(p);p.queueLoad=()=>{};t.after(()=>definition.lifetimes.detached.call(p));return p;
 }
 const change=(records=9)=>{const areas=[area('lake',records)];return {detail:{markers:model.occurrenceMarkers(areas),counts:[records],circles:model.occurrenceCircles(areas)}};};

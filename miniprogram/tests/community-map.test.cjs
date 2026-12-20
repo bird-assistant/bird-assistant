@@ -4,7 +4,7 @@ const service=require('../.test-build/services/community.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function mapInstance(context,extra={}){
   let definition;global.Component=value=>definition=value;
-  const entry=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[entry];require(entry);
+  const entry=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[entry];require(entry);
   global.wx={hideKeyboard:()=>{},getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{bottom:810}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),...extra};
   const instance={data:structuredClone(definition.data),...definition.methods,setData(changes,done){Object.assign(this.data,changes);done?.();}};
   context.after(()=>definition.lifetimes.detached.call(instance));
@@ -94,14 +94,14 @@ test('a shared-location list ignores closed requests and pages without duplicate
   instance.more();instance.more();assert.equal(pending.length,4);assert.equal(pending[3].q.cursor,'next');pending[3].resolve({items:[{id:'a'},{id:'b'}],nextCursor:'',total:200});await settle();assert.deepEqual(instance.data.selected.map(x=>x.id),['a','b']);
 });
 test('boundary drawers meet the tab bar with no clear footer while keeping at least half the phone map',()=>{
-  const {mapPanes,clusterMarker,INDIVIDUAL_PIN_ZOOM}=require('../.test-build/services/map-presentation.js');
+  const {mapPanes,clusterMarker,INDIVIDUAL_PIN_ZOOM}=require('../.test-build/travel/services/map-presentation.js');
   for(const [width,height] of [[320,330],[390,676],[768,850],[1024,260],[1440,700]]){
     const p=mapPanes(width,height);assert.equal(p.mapHeight,height);assert.ok(p.nativeHeight<=height);assert.ok(p.toolbarHeight>0);assert.equal(p.creditReserve,0);assert.ok(p.listHeight>0);
     if(!p.wide)assert.ok(p.sheetHeight<=p.mapHeight*.46);assert.equal(p.listHeight+p.sheetHeaderHeight+p.creditReserve,p.sheetHeight);
   }
   const single=clusterMarker({latitude:39,longitude:116,count:1},0,INDIVIDUAL_PIN_ZOOM-1);assert.equal(single.callout.content,'1 条');assert.equal(single.label,undefined);
   const pin=clusterMarker({latitude:39,longitude:116,count:1},0,INDIVIDUAL_PIN_ZOOM);assert.equal(pin.label,undefined);assert.equal(pin.width,40);assert.ok(!pin.iconPath.endsWith('pin.png'));
-  const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/height:\{\{mapHeight\}\}px/);assert.doesNotMatch(markup,/height:{{[^}]*mapHeight-sheetHeight/);
+  const fs=require('node:fs'),markup=fs.readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');assert.match(markup,/height:\{\{mapHeight\}\}px/);assert.doesNotMatch(markup,/height:{{[^}]*mapHeight-sheetHeight/);
 });
 test('species search dismisses the keyboard and discards a late response after edit, close and page hide',async t=>{
   const requests=[];t.mock.method(service,'api',()=>new Promise(resolve=>requests.push(resolve)));

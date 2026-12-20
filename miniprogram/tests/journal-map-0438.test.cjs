@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {nativeDeadline,nativeEffect}=require('../.test-build/services/native-deadline.js');
-const {bookmarkMarkers}=require('../.test-build/services/map-bookmarks.js');
+const {bookmarkMarkers}=require('../.test-build/travel/services/map-bookmarks.js');
 const {paperSharePose}=require('../.test-build/services/paper-gesture.js');
 const workspace=require('../.test-build/services/journal-workspace.js');
 const shelf=require('../.test-build/services/journal-shelf.js');
@@ -25,7 +25,7 @@ test('optional native effects own sync, callback and returned rejection channels
  const storage=wxState();let failures=0;nativeEffect(fail=>{fail(null);return Promise.reject(null);},'map-move',()=>failures++);nativeEffect(()=>{throw new Error('detached');},'map-center',()=>failures++);await pause();assert.equal(failures,2);assert.equal(storage.get('bird-assistant.fault-summary.v1').length,2);
 });
 test('actual map viewport controller recovers from a returned null rejection without waiting for missing callbacks',async()=>{
- wxState();let definition;global.Component=v=>definition=v;delete require.cache[require.resolve('../.test-build/components/field-map/index.js')];require('../.test-build/components/field-map/index.js');
+ wxState();let definition;global.Component=v=>definition=v;delete require.cache[require.resolve('../.test-build/travel/components/field-map/index.js')];require('../.test-build/travel/components/field-map/index.js');
  const p={data:structuredClone(definition.data),...definition.methods,setData(values){Object.assign(this.data,values);}};p.data._visible=true;
  global.wx.createMapContext=()=>({getRegion:()=>Promise.reject(null),getScale:o=>o.success({scale:14}),getCenterLocation:o=>o.success({latitude:40,longitude:116})});
  await p.updateViewport(false);assert.equal(p.data.loading,false);assert.match(p.data.error,/加载失败|读取未完成/);assert.equal(p.data._visible,true);await pause();
@@ -67,7 +67,7 @@ test('bookmark badge collision is recalculated at zoom, with bearing/tilt and an
  assert.equal(bookmarkMarkers([place('wrapped',-179.99999,0)],[group(179.99999,0)],10)[0].cluster,0);
 });
 test('record locate uses the original crosshair asset rather than the substituted ring signal',()=>{
- const markup=readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(markup,/<image class="[^"]*\brecord-locate-icon\b[^"]*" src="\/assets\/icons\/locate.png"\/>/);assert.doesNotMatch(markup,/class="location-signal"/);
+ const markup=readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');assert.match(markup,/<image class="[^"]*\brecord-locate-icon\b[^"]*" src="\/assets\/icons\/locate.png"\/>/);assert.doesNotMatch(markup,/class="location-signal"/);
 });
 
 test('tab switching owns native null failures and leaves the current tab available for a retry',async()=>{
@@ -76,7 +76,7 @@ test('tab switching owns native null failures and leaves the current tab availab
  p.switchTab({currentTarget:{dataset:{index:1}}});await pause();assert.equal(p.data.selected,0);p.switchTab({currentTarget:{dataset:{index:1}}});await pause();assert.equal(attempts,2);assert.equal(toasts,2);
 });
 test('saved marker targets survive merging, splitting, hiding, reordering and late native taps',()=>{
- const {BookmarkTargets}=require('../.test-build/services/map-bookmarks.js'),registry=new BookmarkTargets(),places=[place('a'),place('b',116.0003)];
+ const {BookmarkTargets}=require('../.test-build/travel/services/map-bookmarks.js'),registry=new BookmarkTargets(),places=[place('a'),place('b',116.0003)];
  const merged=registry.assign(bookmarkMarkers(places,[group()],14)),id=merged[0].id;assert.equal(merged.length,1);
  const split=registry.assign(bookmarkMarkers(places,[group()],20));assert.equal(split.length,2);assert.deepEqual(registry.get(id).map(p=>p.id),['a','b']);
  assert.equal(registry.assign(bookmarkMarkers(places.slice().reverse(),[group()],14))[0].id,id);registry.assign([]);assert.equal(registry.get(id).length,2);

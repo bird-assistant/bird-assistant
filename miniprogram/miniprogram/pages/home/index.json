@@ -1,8 +1,11 @@
 {
   "navigationBarTitleText": "羽迹",
   "usingComponents": {
-    "field-map": "/components/field-map/index",
+    "field-map": "/travel/components/field-map/index",
     "app-header": "/components/app-header/index",
     "choice-sheet": "/components/choice-sheet/index"
+  },
+  "componentPlaceholder": {
+    "field-map": "view"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "choice-sheet": "/components/choice-sheet/index",
+    "map-inspector": "/travel/components/map-inspector/index",
+    "bird-finder": "/travel/components/bird-finder/index",
+    "art-icon": "/components/art-icon/index"
+  }
+}

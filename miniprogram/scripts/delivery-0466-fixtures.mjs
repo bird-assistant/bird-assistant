@@ -22,7 +22,7 @@ export function delivery066Fixture(kind,defaults,module,width,height,profile,pro
  if(kind.startsWith('tripLocation')){
   const path='travel/trip/index',ready=kind.endsWith('Ready');return{path,data:{...defaults(path),point:{latitude:40,longitude:116.3},place:ready?'北京市 · 海淀区':'当前地图中心',regionLabel:ready?'北京市 · 海淀区':'北京一带',placeArea:ready?'北京市 · 海淀区':'',placeSource:ready?'腾讯位置服务':'',placeLookupBusy:false,placeLookupNotice:ready?'':'区县信息暂不可用，仍可按所选中心查询。',date:'2026-12-05',today:'2026-12-05',lastDay:'2026-12-12',hour:7,windowLabel:'12月5日 07:00—09:00'}};
  }
- const path='components/field-map/index',data={...defaults(path,true),headerHeight:88,fieldHeight:height-164,mapHeight:height-164,finderOpen:true,wide:width>=860,latitude:40,longitude:116.3},ready=kind.endsWith('Ready');
- const finder={...defaults('field/components/bird-finder/index',true),height:data.fieldHeight,mode:'records',originLabel:'进入找鸟时的地图中心',originCoordinates:'40.0000，116.3000',areaLabel:ready?'北京市 · 海淀区':'',areaSource:ready?'腾讯位置服务':'',areaNotice:ready?'':'区县信息暂不可用；所选中心仍有效。',areaBusy:false,recordsHeight:0,listHeight:160,birds:[],areas:[]};
+ const path='travel/components/field-map/index',data={...defaults(path,true),headerHeight:88,fieldHeight:height-164,mapHeight:height-164,finderOpen:true,wide:width>=860,latitude:40,longitude:116.3},ready=kind.endsWith('Ready');
+ const finder={...defaults('travel/components/bird-finder/index',true),height:data.fieldHeight,mode:'records',originLabel:'进入找鸟时的地图中心',originCoordinates:'40.0000，116.3000',areaLabel:ready?'北京市 · 海淀区':'',areaSource:ready?'腾讯位置服务':'',areaNotice:ready?'':'区县信息暂不可用；所选中心仍有效。',areaBusy:false,recordsHeight:0,listHeight:160,birds:[],areas:[]};
  return{path,data,tab:true,finder};
 }

@@ -97,7 +97,7 @@ test('a long trip headline is preserved as body text and cannot become an oversi
  assert.deepEqual(adviceHeading(undefined),{title:'这次的出行建议',lead:''});
 });
 test('an empty preview cache cannot start a clear operation, while an index-only cache remains reclaimable',()=>{
- environment();let modal;global.wx.showModal=options=>modal=options;const p=host('pages/profile');
+ environment();let modal;global.wx.showModal=options=>modal=options;const p=host('personal/settings');
  p.data.cacheInfo={files:0,kilobytes:0,entries:0,protectedFiles:2};p.cleanPreviewCache();assert.equal(modal,undefined);
  p.data.cacheInfo={files:0,kilobytes:0,entries:1,protectedFiles:2};p.cleanPreviewCache();assert.match(modal.title,/清理/);
 });

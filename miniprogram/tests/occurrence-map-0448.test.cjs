@@ -1,13 +1,13 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const model=require('../.test-build/field/services/occurrence-map.js');
-const watches=require('../.test-build/services/nearby-watch.js');
+const model=require('../.test-build/travel/services/occurrence-map.js');
+const watches=require('../.test-build/travel/services/nearby-watch.js');
 const community=require('../.test-build/services/community.js');
 const place=(id,lat,lon,n=2,km=4)=>({id,placeName:id,displayLocation:{latitude:lat,longitude:lon},records:n,km,latest:'2026-12-01'});
 const row=(id,places,error='')=>({id,name:id,places,error,limited:false});
 function page(){
  global.wx={canIUse:()=>false,getStorageSync:()=>'',setStorageSync(){},getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),showToast(){},nextTick:f=>f()};
- let definition;global.Component=d=>definition=d;const file=require.resolve('../.test-build/field/components/bird-finder/index.js');delete require.cache[file];require(file);
+ let definition;global.Component=d=>definition=d;const file=require.resolve('../.test-build/travel/components/bird-finder/index.js');delete require.cache[file];require(file);
  const p={data:{...structuredClone(definition.data),_active:true},events:[],setData(v){Object.assign(this.data,v);},triggerEvent(name,value){this.events.push({name,value});}};
  for(const[k,v]of Object.entries(definition.methods))p[k]=v.bind(p);p.onHide=()=>{p.data._active=false;p.data._sequence++;};return p;
 }

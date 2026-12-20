@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const service=require('../.test-build/services/community.js');
 const history=require('../.test-build/travel/services/trip-history.js');
 const {presentTrip}=require('../.test-build/travel/services/trip-plan.js');
-const {speciesResultsHeight}=require('../.test-build/services/map-presentation.js');
+const {speciesResultsHeight}=require('../.test-build/travel/services/map-presentation.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tap=(data)=>({currentTarget:{dataset:data}});
 function page(path){let definition;global.Page=d=>definition=d;const file=require.resolve('../.test-build/'+path+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const [key,value] of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):structuredClone(value);return p;}
@@ -98,6 +98,6 @@ test('late consultation responses retain their original conditions and cannot en
 
 test('resizing an open one-result search preserves its content-sized height',()=>{
   storage();global.wx.getWindowInfo=()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{bottom:810}});global.wx.getMenuButtonBoundingClientRect=()=>({top:30,bottom:62});
-  let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+  let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);
   const p={data:structuredClone(definition.data),setData(value){Object.assign(this.data,value);}};p.data.matches=[{id:'duck'}];definition.methods.resizeMap.call(p);assert.equal(p.data.searchHeight,44);
 });

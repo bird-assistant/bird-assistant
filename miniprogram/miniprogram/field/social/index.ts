@@ -1,5 +1,6 @@
 import {navigate} from '../../services/navigation';
-import {takeBookForward,takeNoteForward} from '../../services/note-sharing';
+import {takeBookForward} from '../../services/draft-navigation';
+import {takeNoteForward} from '../services/note-sharing';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';

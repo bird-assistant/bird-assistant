@@ -13,7 +13,7 @@ function book(ratio='3:4'){
   return build('services/journal-model').makeJournal([{id:'one',src:'/user/photo.jpg',label:'河岸',notes:'',selected:true,persisted:true}], '雨后的河岸',ratio);
 }
 test('all habitat plates ship as transparent full-size PNGs with matching metadata and no source enlargement',()=>{
-  const inventory=require('../design/field-journal-04124/inventory.json');
+  const inventory=require('../design/field-journal-04124/delivery-04136.json');
   const {journalDecorations:art,ornamentSource}=build('services/journal-appearance');
   const groups=build('journal/services/insert-ornament').ornamentGroups;
   assert.deepEqual(groups.flatMap(g=>g.items),art);assert.equal(art.length,24);assert.equal(new Set(art.map(x=>x.id)).size,24);

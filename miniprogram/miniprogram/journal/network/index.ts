@@ -6,7 +6,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {readJournals} from '../../services/journal-model';
 import {journalPages} from '../../services/journal-book';
 import {beijingDateTime} from '../../services/observation-context';
-import {queueBookForward} from '../../services/note-sharing';
+import {queueBookForward} from '../../services/draft-navigation';
 import {navigate} from '../../services/navigation';
 import {requireOnlineBooks,onlineBookList,onlineBook,collectOnlineBook,withdrawOnlineBook,publishOnlineBook,pruneOnlineBookFiles,BookRow,OnlineBook} from '../services/online-books';
 Page({

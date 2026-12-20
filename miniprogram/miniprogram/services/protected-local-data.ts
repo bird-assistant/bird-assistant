@@ -5,7 +5,7 @@ export class ProtectedWriteError extends Error {constructor(public readonly caus
 const keys:Record<ProtectedKind,string>={observations:'bird-assistant.records.v1',places:'bird-assistant.saved-places.v1',journals:'bird-assistant.journals.v1',notes:'bird-assistant.field-notes.v1',folders:'bird-assistant.note-folders.v1'};
 export const protectedDirectory=()=>wx.env.USER_DATA_PATH+'/bird-assistant-originals';
 export function checksum(bytes:Uint8Array,initial=2166136261){let hash=initial;for(let i=0;i<bytes.length;i++)hash=Math.imul(hash^bytes[i],16777619)>>>0;return hash;}
-function utf8Length(value:string){let size=0;for(const c of value){const n=c.codePointAt(0)!;size+=n<128?1:n<2048?2:n<65536?3:4;}return size;}
+export function utf8Length(value:string){let size=0;for(const c of value){const n=c.codePointAt(0)!;size+=n<128?1:n<2048?2:n<65536?3:4;}return size;}
 function stringChecksum(value:string){let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;return hash;}
 function fileSystem(){
   if(!wx.env?.USER_DATA_PATH||typeof wx.getFileSystemManager!=='function')return null;

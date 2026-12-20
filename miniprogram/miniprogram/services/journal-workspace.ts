@@ -19,10 +19,10 @@ export function journalEditorPanes(height:number,documentHeight:number,split:boo
   if(!split&&h<360)return {stageHeight:Math.max(120,Math.min(documentHeight,h-240)),controlsHeight:Math.max(120,h-240),mediaGap:12};
   const safe=Math.min(60,Math.max(0,safeBottom)),budget=h-chrome-120;
   const firstRow=12+44+18+44+1+16+44;
-  const both=firstRow+12+48+12+safe;
+  const both=firstRow+12+48+12+16+safe;
   // The brush and page controls share one envelope to keep the page at the same scale.
   const controls=split?h:selected?Math.min(350,Math.max(72,h*.44)):
-    budget>=both?both:Math.min(firstRow+safe+12,Math.max(72,budget));
+    budget>=both-16?Math.min(both,budget):Math.min(firstRow+safe+12,Math.max(72,budget));
   const stageHeight=round2(Math.max(0,split?h-chrome:Math.min(documentHeight,h-chrome-controls)));
   const controlsHeight=round2(split?h:Math.max(0,h-chrome-stageHeight));
   return {stageHeight,controlsHeight,mediaGap:split||selected||controlsHeight>=both?12:Math.max(12,Math.ceil(controlsHeight-firstRow)+8)};

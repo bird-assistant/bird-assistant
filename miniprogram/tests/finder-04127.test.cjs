@@ -2,8 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {environment,build,host}=require('./helpers/received-books.cjs');
 const birds=[{id:'duck',name:'鸳鸯'},{id:'swan',name:'大天鹅'}],origin={latitude:40,longitude:116.3};
 function finder(){
- const f=host('field/components/bird-finder',true);
- Object.assign(f.data,{_active:true,birds,origin,originLabel:'地图中心',date:build('services/finder-evidence').finderDates().today,
+ const f=host('travel/components/bird-finder',true);
+ Object.assign(f.data,{_active:true,birds,origin,originLabel:'地图中心',date:build('travel/services/finder-evidence').finderDates().today,
   time:'08:30',radius:30,only:'swan',mode:'ai'});f.project=()=>{};return f;
 }
 test('missing web service offers an explicit trip draft, without making a paid call or inventing a place',async t=>{
@@ -31,14 +31,14 @@ test('no advisor shortcut for protected species, cancelled or expired searches',
  await f.adviceAction({detail:{action:'plan-only'}});assert.equal(go.mock.callCount(),0);
 });
 test('provider authentication and quota remain distinct from login and absence of evidence',()=>{
- const {finderFailure:fail}=build('field/services/finder-status');
+ const {finderFailure:fail}=build('travel/services/finder-status');
  assert.match(fail({code:"FINDER_PROTECTED",statusCode:403}),/保护鸟种/);
  assert.match(fail({code:'PROVIDER_AUTH',statusCode:503}),/业务空间/);
  assert.match(fail({code:'TIMEOUT'}),/超时/);assert.match(fail({statusCode:429}),/额度/);
  assert.match(fail({code:'PROVIDER_INPUT'}),/搜索选项/);
 });
 function advisor(){
- const e=build('services/finder-evidence'),p=host('travel/trip');
+ const e=build('travel/services/finder-evidence'),p=host('travel/trip');
  p.onLoad({finder:e.putFinderIntent({origin,originLabel:'湖边',birds,date:e.finderDates().today,hour:8,time:'08:30',radius:30},build('services/community').sessionRevision())});return p;
 }
 test('changing imported conditions refreshes generated text but leaves handwritten questions alone',()=>{

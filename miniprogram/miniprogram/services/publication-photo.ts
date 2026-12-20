@@ -1,6 +1,8 @@
 import {businessOrigin} from './vision-network';
 import {jpegPreview,requestPhotoBytes} from './observation-photo';
 
+export function imageUrl(path?:string){return path?.startsWith('/api/v1/community'+'/publications/')?businessOrigin()+path:'';}
+
 /** Only public, server-redacted publication images. Never expose an upload or private file URL. */
 export function publishedPhotoUrl(value:string):string {
   const origin=businessOrigin(),path=value.startsWith(origin)?value.slice(origin.length):value;

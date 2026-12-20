@@ -20,10 +20,10 @@ test('map-to-adviser handoff retains the selected centre instead of shifting it 
  wx.createMapContext=()=>({getCenterLocation:({success})=>success(origin)});
  let destination;
  t.mock.method(require('../.test-build/services/navigation.js'),'navigate',options=>{destination=options.url;});
- const map=host('components/field-map',true);await map.planTrip();
+ const map=host('travel/components/field-map',true);await map.planTrip();
  const query=Object.fromEntries(new URL(destination,'https://bird.invalid').searchParams);
  assert.equal(Number(query.lat),origin.latitude);assert.equal(Number(query.lon),origin.longitude);
- const watches=require('../.test-build/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
+ const watches=require('../.test-build/travel/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const page=host('travel/trip');page.onLoad(query);
  assert.deepEqual(page.data.point,origin);assert.equal(page.data.locationAccuracy,null);
 });
@@ -32,7 +32,7 @@ test('GPS precision and accuracy survive request/history; manual changes clear s
  environment();
  const origin={latitude:39.95001,longitude:116.35001};
  wx.getLocation=async()=>({...origin,accuracy:18.2});
- const watches=require('../.test-build/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
+ const watches=require('../.test-build/travel/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const sent=[];
  t.mock.method(require('../.test-build/services/community.js'),'api',async(url,_method,body)=>{
   if(url.endsWith('/me'))return {id:'precision-owner'};

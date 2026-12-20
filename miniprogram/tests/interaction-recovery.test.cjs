@@ -27,7 +27,7 @@ test('detail navigation preserves an unsent reply and reserves the last slot for
 });
 const cell=(latitude,longitude,count=1)=>({latitude,longitude,count,minLatitude:latitude,maxLatitude:latitude,minLongitude:longitude,maxLongitude:longitude});
 test('projected circles never overlap, conserve every count, split on zoom in and merge on zoom out',()=>{
-  const {spacedClusters,mapPixel}=require('../.test-build/services/map-clusters.js');
+  const {spacedClusters,mapPixel}=require('../.test-build/travel/services/map-clusters.js');
   const cells=Array.from({length:36},(_,i)=>cell(39.9+Math.floor(i/6)*.001,116.3+(i%6)*.001,i+1));
   const total=cells.reduce((sum,row)=>sum+row.count,0),counts=[];
   for(const zoom of [10,11,12,13,14,15,16,17]){
@@ -40,7 +40,7 @@ test('projected circles never overlap, conserve every count, split on zoom in an
   assert.equal(spacedClusters(Array.from({length:100},()=>cell(40,116)),20).length,1);
 });
 function map(t,context){
-  let definition;global.Component=value=>definition=value;const path=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[path];require(path);
+  let definition;global.Component=value=>definition=value;const path=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[path];require(path);
   global.wx={createMapContext:()=>context,hideKeyboard(){},getStorageSync(){},nextTick:f=>f()};
   const instance={data:structuredClone(definition.data),...definition.methods,setData(patch,done){Object.assign(this.data,patch);done?.();}};
   t.after(()=>definition.lifetimes.detached.call(instance));return {instance,definition};

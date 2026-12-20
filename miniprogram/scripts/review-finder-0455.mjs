@@ -12,7 +12,7 @@ const profilesPath=resolve(temporary,'profiles.json');writeFileSync(profilesPath
 const version=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8')).version;
 const browser=await chromium.launch({executablePath:process.env.BIRD_CHROMIUM,headless:true,args:['--no-sandbox','--allow-file-access-from-files']}),results=[];
 try{
- const {drawClusterIcon}=require(resolve(root,'.test-build/services/map-icons.js')),badgePage=await browser.newPage();
+ const {drawClusterIcon}=require(resolve(root,'.test-build/travel/services/map-icons.js')),badgePage=await browser.newPage();
  await badgePage.addScriptTag({content:'window.drawFinderBadge='+drawClusterIcon.toString()});
  const badgeImages=await badgePage.evaluate(()=>Object.fromEntries([1,3,8,9,99,12345].map(count=>{const canvas=document.createElement('canvas');window.drawFinderBadge(canvas,count);return [count,canvas.toDataURL('image/png')];})));await badgePage.close();
  const badgeFile=resolve(temporary,'badges.json');writeFileSync(badgeFile,JSON.stringify(badgeImages));

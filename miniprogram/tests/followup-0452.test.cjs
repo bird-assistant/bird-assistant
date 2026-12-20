@@ -73,10 +73,10 @@ test('brush selection preserves its actual font ID in the inspector',()=>{
 });
 test('fixed finder origin is independent of later map pans and GPS is requested only by explicit choice',async t=>{
  const api=require('../.test-build/services/community.js');let gps=0;environment({getLocation:o=>{gps++;o.success({latitude:41,longitude:117});}});t.mock.method(api,'api',async()=>({items:[]}));
- const {p,def}=component('field/components/bird-finder',{height:600,centerLatitude:40,centerLongitude:116,intent:{}});def.lifetimes.attached.call(p);assert.deepEqual(p.data.origin,{latitude:40,longitude:116});p.data.centerLatitude=42;assert.equal(p.data.origin.latitude,40);assert.equal(gps,0);p.chooseOrigin();assert.equal(p.data.originOpen,true);p.originChanged({detail:{value:1}});assert.equal(gps,0);assert.equal(p.events.at(-1).name,'chooseorigin');assert.equal(p.events.at(-1).value.kind,'gps');assert.equal(p.data.origin.latitude,40);def.lifetimes.detached.call(p);await tick();
+ const {p,def}=component('travel/components/bird-finder',{height:600,centerLatitude:40,centerLongitude:116,intent:{}});def.lifetimes.attached.call(p);assert.deepEqual(p.data.origin,{latitude:40,longitude:116});p.data.centerLatitude=42;assert.equal(p.data.origin.latitude,40);assert.equal(gps,0);p.chooseOrigin();assert.equal(p.data.originOpen,true);p.originChanged({detail:{value:1}});assert.equal(gps,0);assert.equal(p.events.at(-1).name,'chooseorigin');assert.equal(p.events.at(-1).value.kind,'gps');assert.equal(p.data.origin.latitude,40);def.lifetimes.detached.call(p);await tick();
 });
 test('AI finder sends selected targets, date, time and fixed origin; stale suggestions cannot repopulate a new search',async t=>{
- const today=require('../.test-build/services/observation-context.js').beijingDate(),api=require('../.test-build/services/community.js'),pending=[];environment();t.mock.method(api,'api',(url,method,body)=>new Promise(resolve=>pending.push({url,method,body,resolve})));const {p}=component('field/components/bird-finder',{_active:true,birds:[{id:'duck',name:'鸳鸯'}],origin:{latitude:40,longitude:116},date:today,time:'08:30',radius:30});
+ const today=require('../.test-build/services/observation-context.js').beijingDate(),api=require('../.test-build/services/community.js'),pending=[];environment();t.mock.method(api,'api',(url,method,body)=>new Promise(resolve=>pending.push({url,method,body,resolve})));const {p}=component('travel/components/bird-finder',{_active:true,birds:[{id:'duck',name:'鸳鸯'}],origin:{latitude:40,longitude:116},date:today,time:'08:30',radius:30});
  const job=p.askAi();assert.equal(pending[0].url,'/api/v1/map/find-birds-capabilities');pending[0].resolve({version:1,configured:true});await tick();assert.equal(pending[1].url,'/api/v1/map/find-birds');assert.deepEqual(pending[1].body,{version:1,latitude:40,longitude:116,date:today,startHour:8,startMinute:30,radius:30,speciesIds:['duck']});p.invalidateAdvice();pending[1].resolve({version:1,items:[{id:'late'}],sources:[],summary:'old'});await job;assert.deepEqual(p.data.advice,[]);assert.equal(p.data.adviceBusy,false);
 });
 test('account-scoped shared collection stores references and never adds another author journal to the local editable deck',async t=>{
@@ -95,13 +95,13 @@ test('red dots clear only the calendar or activity actually visited and retain o
 
 
 test('native manual origin survives the picker hiding its child and ignores a result after the finder closes',()=>{
- let choose;environment({chooseLocation:o=>choose=o});const {p}=component('components/field-map',{finderOpen:true,finderIntent:{point:{latitude:40,longitude:116}}});p.selectComponent=()=>null;
+ let choose;environment({chooseLocation:o=>choose=o});const {p}=component('travel/components/field-map',{finderOpen:true,finderIntent:{point:{latitude:40,longitude:116}}});p.selectComponent=()=>null;
  p.finderChooseOrigin({detail:{kind:'manual',point:{latitude:40,longitude:116}}});p.data._visible=false;choose.success({latitude:41,longitude:117,name:'我的选点'});assert.equal(p.data.finderIntent.point.latitude,41);assert.equal(p.data.finderIntent.originLabel,'我的选点');
  p.data._visible=true;p.finderChooseOrigin({detail:{kind:'manual',point:{latitude:41,longitude:117}}});p.queueLoad=()=>{};p.finderClose();choose.success({latitude:42,longitude:118,name:'Late'});assert.equal(p.data.finderIntent.point.latitude,41);
 });
 
 test('choosing the current map origin reads the native map center after a pan',async()=>{
- environment({createMapContext:()=>({getCenterLocation:o=>o.success({latitude:42,longitude:118})})});const {p}=component('components/field-map',{finderOpen:true,_visible:true,latitude:40,longitude:116});let actual;p.selectComponent=()=>({setOrigin:(point,label)=>actual={point,label}});await p.finderOrigin();assert.deepEqual(actual,{point:{latitude:42,longitude:118},label:'选定的地图中心'});
+ environment({createMapContext:()=>({getCenterLocation:o=>o.success({latitude:42,longitude:118})})});const {p}=component('travel/components/field-map',{finderOpen:true,_visible:true,latitude:40,longitude:116});let actual;p.selectComponent=()=>({setOrigin:(point,label)=>actual={point,label}});await p.finderOrigin();assert.deepEqual(actual,{point:{latitude:42,longitude:118},label:'选定的地图中心'});
 });
 
 test('font application survives the native tap event being recycled while the font loads',async t=>{

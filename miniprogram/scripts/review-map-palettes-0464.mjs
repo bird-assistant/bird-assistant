@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),out=resolve(root,'docs/design/delivery-0.4.64');mkdirSync(out,{recursive:true});
-const {mapPalette}=require(resolve(root,'.test-build/services/map-style.js')),{drawClusterIcon}=require(resolve(root,'.test-build/services/map-icons.js'));
+const {mapPalette}=require(resolve(root,'.test-build/services/map-style.js')),{drawClusterIcon}=require(resolve(root,'.test-build/travel/services/map-icons.js'));
 const {chromium}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright'),packed=process.env.BIRD_CHROMIUM_MODULE?(await import(pathToFileURL(process.env.BIRD_CHROMIUM_MODULE).href)).default:null;
 const browser=await chromium.launch({executablePath:process.env.BIRD_CHROMIUM||(packed?await packed.executablePath():undefined),headless:true,args:packed?.args||['--no-sandbox']});
 function luminance(hex){const v=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722;}

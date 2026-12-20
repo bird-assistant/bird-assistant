@@ -2,7 +2,7 @@ import {assertJournalFileIdle} from './journal-file-records';
 import {pinJournalFile} from './journal-file-io';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
 import {uid} from '../../services/journal-model';
-import {utf8Bytes} from '../../services/local-backup';
+import {utf8Length as utf8Bytes} from '../../services/protected-local-data';
 import {readOnlyJournals,receivedJournalFile,verifyReadOnlyJournal,importReadOnlyJournal} from './read-only-file';
 import {readReadingProgress,saveReadingProgress} from './reading-progress';
 const MAGIC='BIRDRL01',CHUNK=256*1024,MAX_BYTES=64*1024*1024,MAX_META=1024*1024,MAX_BOOKS=60;

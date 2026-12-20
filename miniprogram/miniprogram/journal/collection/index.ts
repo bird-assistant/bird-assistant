@@ -1,21 +1,49 @@
 import {bindTheme,unbindTheme,themeData} from '../../services/theme';
 import {api,community,imageUrl,sessionRevision} from '../../services/community';
-import {sharedJournalCollection,removeSharedJournal,SharedJournalRef} from '../services/shared-journals';
+import {sharedJournalCollection,removeSharedJournal,sharedJournalKey,SharedJournalRef} from '../services/shared-journals';
 import {showAppModal} from '../../services/app-dialogs';
 import {nativeEffect} from '../../services/native-deadline';
 import {projectCollection,bookmarkNextPage,CollectionRow} from '../services/collection';
+import {sharedPublicationPages} from '../services/journal-share-link';
 Page({
+ _covers:null as Map<string,string>|null,_requested:null as Set<string>|null,_readers:0,
+ // Only visible, locally collected public references need a detail request.
+ // Never expand the collection or fetch a private message to paint a thumbnail.
+ fillCovers(){
+  const generation=this._generation,revision=this._revision;
+  if(!this._active||!this._requested||this.data.busy||this.data.offline||revision!==sessionRevision())return;
+  while(this._readers<2){
+   const row=this.data.items.find(item=>item.source==='publication'&&!item.cover&&!item.verified&&!this._requested?.has(item.id));
+   if(!row)return;
+   this._requested?.add(row.id);this._readers++;
+   void this.fetchCovers(row.id,generation,revision);
+  }
+ },
+ async fetchCovers(id:string,generation:number,revision:number){
+  try{
+   const value=await api(community+'/publications/'+encodeURIComponent(id),'GET',undefined,{publicRead:true});
+   if(!this._active||this._generation!==generation||revision!==sessionRevision()||value?.id!==id)return;
+   const pages=sharedPublicationPages(value);
+   for(const ref of this._refs){
+    if(ref.source!=='publication'||ref.id!==id)continue;
+    const page=pages.find((p:{index:number})=>p.index===ref.index),cover=imageUrl(page?.image);
+    if(cover)this._covers?.set(sharedJournalKey(ref),cover);
+   }
+   this.project();
+  }catch{/* Missing or withdrawn pages keep the local placeholder. */}
+  finally{if(generation===this._generation){this._readers--;this.fillCovers();}}
+ },
  data:{...themeData(),items:[] as CollectionRow[],busy:false,error:'',notice:'',query:'',filter:'all',total:0,page:1,more:false,remoteMore:false,offline:false},
  _active:false,_generation:0,_revision:-1,_refs:[] as SharedJournalRef[],_posts:[] as any[],_hidden:[] as string[],_page:0,_wanted:20,_offset:0,_more:false,
  onShow(){this._active=true;bindTheme(this,true);void this.load();},
- onHide(){this._active=false;this._generation++;this.setData({items:[],busy:false});},
+ onHide(){this._active=false;this._generation++;this._covers?.clear();this.setData({items:[],busy:false});},
  onUnload(){this._active=false;this._generation++;this._refs=[];this._posts=[];this._hidden=[];unbindTheme(this);},
- project(){const rows=projectCollection(this._refs,this._posts,this._hidden,this.data.query,this.data.filter);this._page=Math.max(0,Math.min(this._page,Math.floor(Math.max(0,rows.length-1)/20)));this.setData({items:rows.slice(this._page*20,this._page*20+20).map(row=>({...row,cover:imageUrl(row.cover)})),total:rows.length,page:this._page+1,more:rows.length>(this._page+1)*20,remoteMore:this._more});},
- async load(){const sequence=++this._generation,revision=sessionRevision();if(this._revision!==revision)this.setData({query:'',filter:'all'});this._revision=revision;this._page=0;this._wanted=20;this._offset=0;this._more=false;this._refs=[];this._posts=[];this._hidden=[];
+ project(){const rows=projectCollection(this._refs,this._posts,this._hidden,this.data.query,this.data.filter);this._page=Math.max(0,Math.min(this._page,Math.floor(Math.max(0,rows.length-1)/20)));this.setData({items:rows.slice(this._page*20,this._page*20+20).map(row=>({...row,cover:imageUrl(row.cover)||(!row.verified&&this._covers?.get(row.key))||''})),total:rows.length,page:this._page+1,more:rows.length>(this._page+1)*20,remoteMore:this._more});this.fillCovers();},
+ async load(){this._covers=new Map();this._requested=new Set();this._readers=0;const sequence=++this._generation,revision=sessionRevision();if(this._revision!==revision)this.setData({query:'',filter:'all'});this._revision=revision;this._page=0;this._wanted=20;this._offset=0;this._more=false;this._refs=[];this._posts=[];this._hidden=[];
   this.setData({items:[],busy:true,error:'',notice:'',offline:false,total:0,more:false,remoteMore:false});
   try{const state=await sharedJournalCollection();if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;this._refs=state.refs;this._hidden=state.hidden;this.project();await this.remotePage(sequence,revision);}
   catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'收录列表暂未读取。'});}
-  finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}
+  finally{if(this._active&&sequence===this._generation&&revision===sessionRevision()){this.setData({busy:false});this.fillCovers();}}
  },
  async remotePage(sequence:number,revision:number){
   try{for(let batch=0;batch<3;batch++){
@@ -30,7 +58,7 @@ Page({
   if(this._active&&sequence===this._generation&&revision===sessionRevision()){if(this.data.total>start)this._page++;this.setData({busy:false});this.project();}
  },
  previous(){if(this.data.busy||this._page<=0)return;this._page--;this.project();},
- async remoteMore(){if(this.data.busy||!this._more)return;const sequence=this._generation,revision=this._revision;this.setData({busy:true});try{await this.remotePage(sequence,revision);}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}},
+ async remoteMore(){if(this.data.busy||!this._more)return;const sequence=this._generation,revision=this._revision;this.setData({busy:true});try{await this.remotePage(sequence,revision);}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision()){this.setData({busy:false});this.fillCovers();}}},
  search(event:WechatMiniprogram.CustomEvent<{value:string}>){this._page=0;this._wanted=20;this.setData({query:event.detail.value.slice(0,100)});this.project();},
  filter(event:WechatMiniprogram.TouchEvent){const filter=String(event.currentTarget.dataset.kind);if(!['all','publication','message'].includes(filter))return;this._page=0;this._wanted=20;this.setData({filter});this.project();},
  open(event:WechatMiniprogram.TouchEvent){if(this._revision!==sessionRevision())return;const row=this.data.items.find(r=>r.key===event.currentTarget.dataset.key);if(!row)return;nativeEffect(fail=>wx.navigateTo({url:'/journal/shared/index?'+(row.source==='message'?'message=':'publication=')+encodeURIComponent(row.id)+'&index='+row.index+'&title='+encodeURIComponent(row.title),fail}),'read-shared-journal');},
@@ -39,7 +67,7 @@ Page({
   if(!answer.confirm||!this._active||sequence!==this._generation||revision!==sessionRevision())return;
   this.setData({busy:true,error:''});try{await removeSharedJournal(row,revision);if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;
    const state=await sharedJournalCollection();if(!this._active||sequence!==this._generation||revision!==sessionRevision())return;this._refs=state.refs;this._hidden=state.hidden;this.setData({notice:'已移出本机收录；原帖及讨论页收藏保留。'});this.project();
-  }catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'整理未完成，原列表仍保留。'});}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({busy:false});}
+  }catch(error){if(this._active&&sequence===this._generation&&revision===sessionRevision())this.setData({error:error instanceof Error?error.message:'整理未完成，原列表仍保留。'});}finally{if(this._active&&sequence===this._generation&&revision===sessionRevision()){this.setData({busy:false});this.fillCovers();}}
  },
  imageFailed(event:WechatMiniprogram.TouchEvent){const index=this.data.items.findIndex(r=>r.key===event.currentTarget.dataset.key);if(index>=0)this.setData({['items['+index+'].cover']:''});},
 online(){wx.navigateTo({url:'/journal/network/index'});},

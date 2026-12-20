@@ -1,6 +1,6 @@
-import {assertForumFileIdle} from '../../services/forum-storage';
+import {assertForumFileIdle} from './forum-storage';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
-import {utf8Bytes} from '../../services/local-backup';
+import {utf8Length as utf8Bytes} from '../../services/protected-local-data';
 import {uid} from '../../services/journal-model';
 import {audioContainer} from '../../services/media-import';
 import {nativeDeadline} from '../../services/native-deadline';

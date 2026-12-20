@@ -65,7 +65,7 @@ test('an interrupted journal hold cannot open or remove the new card at the old 
   p.deckTouchStart(touch(100,150));p.deckTouchEnd();p.deckCard(touch(100,150));assert.equal(opened,1);
 });
 test('map toolbar tap, swipe, search and resize share the same collapsed geometry',()=>{
-  const w=geometry(),p=host('components/field-map',true);let opened=0;
+  const w=geometry(),p=host('travel/components/field-map',true);let opened=0;
   Object.assign(p,{centerMap(){},sizeRecords(){},closeSearch(){},openFinder(){opened++;}});
   for(const [width,height,base,expanded] of [[327,327,52,90],[375,470,60,104]]){
     Object.assign(w,{windowWidth:width,windowHeight:height,screenWidth:width,screenHeight:height,statusBarHeight:21,safeArea:{left:0,right:width,top:21,bottom:height}});
@@ -78,7 +78,7 @@ test('map toolbar tap, swipe, search and resize share the same collapsed geometr
     p.findBirds();
   }
   assert.equal(opened,2);
-  const markup=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
+  const markup=readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');
   assert.doesNotMatch(markup,/<button[^>]*wx:if="[^"]*!short[^"]*"[^>]*bindtap="findBirds"/);
 });
 function thread(screen){

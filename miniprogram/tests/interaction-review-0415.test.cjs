@@ -29,7 +29,7 @@ function journal(t){t.mock.timers.enable({apis:['Date','setTimeout'],now:1000});
 
 test('paper physics caps visual travel and requires distance and vertical intent, without a fast-fling shortcut',()=>{
   const {paperDrag}=require('../.test-build/services/paper-gesture.js');
-  assert.equal(paperDrag(0,-90,568).action,'');assert.equal(paperDrag(0,-140,568).action,'share');assert.equal(paperDrag(0,180,931).action,'');assert.equal(paperDrag(0,220,931).action,'delete');
+  assert.equal(paperDrag(0,-24,568).action,'');assert.equal(paperDrag(0,-48,568).action,'share');assert.equal(paperDrag(0,-140,568).action,'share');assert.equal(paperDrag(0,180,931).action,'');assert.equal(paperDrag(0,220,931).action,'delete');
   assert.equal(paperDrag(100,-150,931).action,'');assert.equal(paperDrag(80,4).cancel,true);assert.equal(paperDrag(NaN,20).cancel,true);
   const y=Number(/translateY\((-?[\d.]+)px/.exec(paperDrag(0,800).style)[1]);assert.ok(y>0&&y<116);
 });
@@ -90,7 +90,7 @@ test('opening a saved location uses the real map handoff with the exact point an
 });
 
 test('preview cleanup retains originals, history, current/legacy draft references, avatars and unrelated vision cache',()=>{
-  const e=environment(),cache=require('../.test-build/services/preview-cache.js'),doc=model.makeJournal([asset],'Protected');
+  const e=environment(),cache=require('../.test-build/personal/services/preview-cache.js'),doc=model.makeJournal([asset],'Protected');
   const path=name=>'/user/journal-previews/'+name+'.png';doc.elements[0].src=path('current');doc.editHistory={version:1,past:[{document:{...structuredClone(doc),elements:[model.element('photo',{src:path('undo')})]},selected:''}],future:[],selected:''};e.values.set(model.JOURNAL_KEY,[doc]);
   e.values.set('bird-assistant.post-draft.v1',{title:'Old',body:'',image:path('draft')});e.values.set('bird-assistant.profile.v1',{version:1,profile:{name:'Me',avatar:path('avatar')}});
   e.values.set(shelf.JOURNAL_SHELF_KEY,{version:1,rows:[]});e.values.set('bird-assistant.journal.preview.v1.one',{cached:true});e.values.set('private.keep',{secret:'local-only'});
@@ -100,16 +100,16 @@ test('preview cleanup retains originals, history, current/legacy draft reference
 });
 
 test('preview cleanup fails closed on malformed source collections and never deletes files if index removal fails',()=>{
-  const cache=require('../.test-build/services/preview-cache.js');let e=environment();e.files.set('/user/journal-previews/rebuild.png',1024);e.values.set(model.JOURNAL_KEY,{broken:true});assert.throws(()=>cache.clearPreviewCache());assert.deepEqual(e.removed,[]);
+  const cache=require('../.test-build/personal/services/preview-cache.js');let e=environment();e.files.set('/user/journal-previews/rebuild.png',1024);e.values.set(model.JOURNAL_KEY,{broken:true});assert.throws(()=>cache.clearPreviewCache());assert.deepEqual(e.removed,[]);
   e=environment();e.values.set(shelf.JOURNAL_SHELF_KEY,{version:1,rows:[]});e.files.set('/user/journal-previews/rebuild.png',1024);global.wx.removeStorageSync=()=>{throw new Error('locked');};const result=cache.clearPreviewCache();assert.equal(result.failed,1);assert.equal(result.removed,0);assert.deepEqual(e.removed,[]);
 });
 
 test('clearing disposable previews allows the shelf to rebuild from unchanged editable journals',()=>{
-  const e=environment(),cache=require('../.test-build/services/preview-cache.js'),doc=model.makeJournal([asset],'Rebuild');store.saveJournalState(doc,store.editorHistory([],[]));const before=JSON.stringify(e.values.get(model.JOURNAL_KEY));cache.clearPreviewCache();assert.equal(shelf.readJournalShelf()[0].title,'Rebuild');assert.equal(JSON.stringify(e.values.get(model.JOURNAL_KEY)),before);
+  const e=environment(),cache=require('../.test-build/personal/services/preview-cache.js'),doc=model.makeJournal([asset],'Rebuild');store.saveJournalState(doc,store.editorHistory([],[]));const before=JSON.stringify(e.values.get(model.JOURNAL_KEY));cache.clearPreviewCache();assert.equal(shelf.readJournalShelf()[0].title,'Rebuild');assert.equal(JSON.stringify(e.values.get(model.JOURNAL_KEY)),before);
 });
 
 test('writing readiness checks send no media or model request, surface the deployment failure, and ignore results after hiding',async t=>{
-  const e=environment(),network=require('../.test-build/services/vision-network.js'),writing=require('../.test-build/services/writing-network.js');community.setSession(true);const p=page('pages/profile');p._visible=true;let resolve,checks=0;
+  const e=environment(),network=require('../.test-build/services/vision-network.js'),writing=require('../.test-build/services/writing-network.js');community.setSession(true);const p=page('personal/settings');p._visible=true;let resolve,checks=0;
   t.mock.method(network,'connectBusiness',async()=>({origin:'https://business.test',header:{Authorization:'Bearer local-test'}}));
   t.mock.method(writing,'inspectWritingConnection',()=>{checks++;return new Promise(done=>resolve=done);});
   const work=p.checkWriting();await tick();assert.equal(checks,1);assert.equal(p.data.writingChecking,true);p.onHide();resolve();await work;assert.equal(p.data.writingReady,false);assert.equal(p.data.writingChecking,false);
@@ -117,7 +117,7 @@ test('writing readiness checks send no media or model request, surface the deplo
 });
 
 test('writing checks require an active community session and never trigger an implicit sign-in',async t=>{
-  environment();const network=require('../.test-build/services/vision-network.js');t.mock.method(network,'connectBusiness',()=>assert.fail('implicit sign-in'));const p=page('pages/profile');p._visible=true;await p.checkWriting();assert.match(p.data.writingStatus,/先登录/);assert.equal(p.data.writingChecking,false);p.onUnload();
+  environment();const network=require('../.test-build/services/vision-network.js');t.mock.method(network,'connectBusiness',()=>assert.fail('implicit sign-in'));const p=page('personal/settings');p._visible=true;await p.checkWriting();assert.match(p.data.writingStatus,/先登录/);assert.equal(p.data.writingChecking,false);p.onUnload();
 });
 
 test('a late chat acknowledgment preserves a newer draft; a hidden completion cannot erase it or navigate',async t=>{

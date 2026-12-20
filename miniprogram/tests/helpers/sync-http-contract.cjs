@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {environment,fixture,build,OWNER,OTHER}=require('./editable-sync.cjs');
-const config=JSON.parse(process.env.BIRD_SYNC_FIXTURE),sync=build('journal/services/editable-sync'),records=build('journal/services/sync-records'),model=build('services/journal-model'),state=build('services/journal-storage');
+const config=JSON.parse(process.env.BIRD_SYNC_FIXTURE),sync=build('field/services/editable-sync'),records=build('field/services/sync-records'),model=build('services/journal-model'),state=build('services/journal-storage');
 let requests=0,loseCommit=false,failChunk=false,forceRefresh=false;
 const transport=async(c,e)=>{requests++;if(forceRefresh){forceRefresh=false;e.refreshOwner=OTHER;return {status:401,body:{}};}if(failChunk&&c.method==='PUT'){failChunk=false;throw Error('controlled interrupted chunk');}const key=c.header.Authorization.slice(7),token=config.tokens[key];assert.ok(token,'fixture token is bound to a known account');const response=await fetch(config.origin+c.path,{method:c.method,headers:{...c.header,Authorization:'Bearer '+token,'Content-Type':'application/json'},...(c.data?{body:JSON.stringify(c.data)}:{})});const body=await response.json();if(loseCommit&&c.path.endsWith('/complete')&&response.ok){loseCommit=false;throw Error('controlled lost commit response');}return {status:response.status,body};};
 function updateTitle(id,title){const d=model.readJournals().find(d=>d.id===id);d.title=title;state.saveJournalState(d,state.editorHistory(d.editHistory?.past||[],d.editHistory?.future||[]));}

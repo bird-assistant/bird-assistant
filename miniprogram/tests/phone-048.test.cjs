@@ -3,13 +3,13 @@ const assert=require('node:assert/strict');
 const {registerPage}=require('./helpers/page-lifecycle.cjs');
 const journal=require('../.test-build/services/journal-model.js');
 const canvas=require('../.test-build/services/canvas.js');
-const {MapIconCache,drawClusterIcon}=require('../.test-build/services/map-icons.js');
+const {MapIconCache,drawClusterIcon}=require('../.test-build/travel/services/map-icons.js');
 const {cameraZoomProfile,zoomShortcuts}=require('../.test-build/services/camera-zoom.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tap=data=>({currentTarget:{dataset:data}});
 function environment(){const saved=new Map();global.wx={getStorageSync:key=>saved.get(key),setStorageSync:(key,value)=>saved.set(key,structuredClone(value)),canIUse:()=>false,pageScrollTo(){},nextTick:fn=>fn(),setNavigationBarTitle(){},getWindowInfo:()=>({windowWidth:390,windowHeight:844,statusBarHeight:24,safeArea:{bottom:810}}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62})};return saved;}
 function page(path){let definition;global.Page=value=>definition=value;const file=require.resolve('../.test-build/'+(path==='pages/journal'?'journal/editor':path)+'/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const [key,value]of Object.entries(definition))if(key!=='data')p[key]=typeof value==='function'?value.bind(p):structuredClone(value);return registerPage(p);}
-function map(){let d;global.Component=value=>d=value;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);const p={data:structuredClone(d.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const[key,value]of Object.entries(d.methods))p[key]=value.bind(p);p.queueLoad=()=>{};return p;}
+function map(){let d;global.Component=value=>d=value;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);const p={data:structuredClone(d.data),setData(value,done){Object.assign(this.data,value);done?.();}};for(const[key,value]of Object.entries(d.methods))p[key]=value.bind(p);p.queueLoad=()=>{};return p;}
 function pictureContext(){const calls=[];const ctx={clearRect(){},beginPath(){},arc(...value){calls.push(['circle',...value]);},fill(){},stroke(){},font:'',measureText(text){return {width:text.length*parseInt(this.font.match(/\d+px/)[0])*.65};},fillText(...value){calls.push(['text',...value,this.font,this.textAlign,this.textBaseline]);}};return {canvas:{getContext:()=>ctx},ctx,calls};}
 
 test('editing a caption title and multiline body keeps authored lines through reflow and persistence',async()=>{

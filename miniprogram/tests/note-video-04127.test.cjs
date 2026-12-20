@@ -47,9 +47,9 @@ test('a failed observation write retries the retained file without repicking or 
 test('the film camera artwork is an actual icon and a returned map does not replay an entrance',()=>{
  const icons=build('services/rendered-icons');
  assert.equal(icons.renderedIconSource('video'),'/assets/icons/video.png');assert.notEqual(icons.renderedIconStyle('video'),icons.renderedIconStyle('more'));
- environment();let definition;global.Component=d=>definition=d;fresh('components/field-map/index');
+ environment();let definition;global.Component=d=>definition=d;fresh('travel/components/field-map/index');
  const show=definition.pageLifetimes.show;
- const p=host('components/field-map',true);p.data._rowsOwner=build('services/community').sessionRevision();
+ const p=host('travel/components/field-map',true);p.data._rowsOwner=build('services/community').sessionRevision();
  p.data.listOpen=true;p.data.selected=[{id:'stays'}];
  for(const fn of ['renderClusters','resumeFinder','centerMap','watchViewport','refreshPreview'])p[fn]=()=>{};
  p.suspend();assert.equal(p.data.nativeActive,false);

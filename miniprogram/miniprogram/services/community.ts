@@ -184,4 +184,4 @@ async function authenticatedPhoto(endpoint:string):Promise<ObservationPhoto>{
   }
   throw failure(401,null);
 }
-export function imageUrl(path?:string){return path?.startsWith(community+'/publications/')?businessOrigin()+path:'';}
+export {imageUrl} from './publication-photo';

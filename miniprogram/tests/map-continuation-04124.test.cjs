@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {environment,build,host}=require('./helpers/received-books.cjs');
 const settle=()=>new Promise(r=>setImmediate(r));
-function setup(){environment();wx.nextTick=f=>f();wx.createMapContext=()=>({getRegion:o=>o.success({southwest:{latitude:30,longitude:110},northeast:{latitude:31,longitude:111}}),getScale:o=>o.success({scale:13})});const p=host('components/field-map',true);p.data._visible=p.data._ready=true;p.renderClusters=()=>{};p.startPreview();return p;}
+function setup(){environment();wx.nextTick=f=>f();wx.createMapContext=()=>({getRegion:o=>o.success({southwest:{latitude:30,longitude:110},northeast:{latitude:31,longitude:111}}),getScale:o=>o.success({scale:13})});const p=host('travel/components/field-map',true);p.data._visible=p.data._ready=true;p.renderClusters=()=>{};p.startPreview();return p;}
 test('the preview read starts before a slow cluster response and is not requested again when the count arrives',async t=>{
  const p=setup(),requests=[];let finishCluster;t.mock.timers.enable({apis:['setTimeout']});
  t.mock.method(build('services/community'),'api',(_path,_method,query)=>{requests.push(query);if(query.zoom)return new Promise(r=>finishCluster=r);return Promise.resolve({items:[{id:'new-view',speciesName:'示意鸟',visibility:'public',date:'2026-12-16'}]});});
@@ -17,7 +17,7 @@ test('a failed count invalidates the parallel preview so a late row cannot make 
  finishPreview({items:[{id:'late',visibility:'public'}]});await settle();assert.equal(p.data.mapPreview,null);assert.equal(p.data.previewState,'error');assert.equal(p.data.dirty,true);p.suspend();
 });
 test('density uses quiet locators without count-badge duplication, and public rings mark only the selected area',()=>{
- environment();wx.canIUse=key=>key==='map.polygons';const p=host('field/components/bird-finder',true);let change;p.triggerEvent=(_name,value)=>change=value;
+ environment();wx.canIUse=key=>key==='map.polygons';const p=host('travel/components/bird-finder',true);let change;p.triggerEvent=(_name,value)=>change=value;
  p.data.rows=[{id:'bird',name:'示意鸟',error:'',limited:false,places:[{id:'a',placeName:'公开区域甲',km:1,records:7,latest:'2026-12-16',displayLocation:{latitude:39.9,longitude:116.3}},{id:'b',placeName:'公开区域乙',km:1.1,records:2,latest:'2026-12-15',displayLocation:{latitude:39.901,longitude:116.301}}]}];
  Object.assign(p.data,{mode:'records',radius:10,origin:{latitude:39.9,longitude:116.3}});p.project();assert.deepEqual(change.counts,[7,2]);assert.equal(change.circles.length,0);
  p.data.selected=p.data.areas[0].id;p.project();assert.equal(change.circles.length,1);
@@ -27,7 +27,7 @@ test('density uses quiet locators without count-badge duplication, and public ri
 });
 test('Finder refreshes an untouched import-time clock but retains a deliberate time and the conditions of an existing answer',t=>{
  environment();t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-16T12:00:00Z')});
- const p=host('field/components/bird-finder',true),{refreshFinderDates}=build('field/services/finder-controller');p.invalidateAdvice=()=>{};p.setData({date:'2026-12-01',time:'01:00',advice:[],adviceBusy:false});
+ const p=host('travel/components/bird-finder',true),{refreshFinderDates}=build('travel/services/finder-controller');p.invalidateAdvice=()=>{};p.setData({date:'2026-12-01',time:'01:00',advice:[],adviceBusy:false});
  refreshFinderDates(p,true);assert.equal(p.data.date,'2026-12-16');assert.equal(p.data.time,'20:00');t.mock.timers.tick(3600000);refreshFinderDates(p,true);assert.equal(p.data.time,'21:00');
  p.changeTime({detail:{value:'08:15'}});t.mock.timers.tick(3600000);refreshFinderDates(p,true);assert.equal(p.data.time,'08:15');assert.equal(p.data.scheduleManual,true);
  p.setData({scheduleManual:false,advice:[{id:'existing-answer'}],time:'16:42'});refreshFinderDates(p,true);assert.equal(p.data.time,'16:42');

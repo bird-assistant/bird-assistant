@@ -4,7 +4,7 @@ const {registerPage}=require('./helpers/page-lifecycle.cjs');
 const model=require('../.test-build/services/journal-model.js');
 const shelf=require('../.test-build/services/journal-shelf.js');
 const workspace=require('../.test-build/services/journal-workspace.js');
-const {MapViewportWork}=require('../.test-build/services/map-viewport-work.js');
+const {MapViewportWork}=require('../.test-build/travel/services/map-viewport-work.js');
 function environment(){
  const storage=new Map(),reads=[],removed=[];
  global.wx={canIUse:()=>false,env:{USER_DATA_PATH:'wxfile://user'},getStorageSync:k=>{reads.push(k);return structuredClone(storage.has(k)?storage.get(k):'');},setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),getStorageInfoSync:()=>({keys:[...storage.keys()]}),getFileSystemManager:()=>({statSync(){throw Error('ENOENT');},unlinkSync:path=>removed.push(path)}),getWindowInfo:()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,pixelRatio:3}),getMenuButtonBoundingClientRect:()=>({left:290,top:30,bottom:62}),nextTick:f=>f(),pageScrollTo(){}};
@@ -44,7 +44,7 @@ test('a mounted saved image remains decoded across an ordinary tab return',t=>{
 test('cold captures queue in idle time, while a warm library never queues resolution upgrades after a fold',t=>{
  const {p}=journalPage(t);let renders=0;p.prepareDeckThumbnail=()=>renders++;
  p.scheduleDeckThumbnail();t.mock.timers.tick(2000);assert.equal(renders,0);
- p.data.deckThumbnails.j0='';p.scheduleDeckThumbnail();t.mock.timers.tick(239);assert.equal(renders,0);t.mock.timers.tick(1);assert.equal(renders,1);
+ p.data.deckThumbnails.j0='';p.scheduleDeckThumbnail();t.mock.timers.tick(89);assert.equal(renders,0);t.mock.timers.tick(1);assert.equal(renders,1);
  p._paperTouch={};p.scheduleDeckThumbnail();t.mock.timers.tick(2000);assert.equal(renders,1);p._paperTouch=null;
 });
 test('three dots travel between interior journals, while the first and last focus their endpoint',()=>{
@@ -55,7 +55,7 @@ test('three dots travel between interior journals, while the first and last focu
  assert.match(active(0).dotStyle,/scale\(1.5\)/);assert.deepEqual(workspace.journalDeckDots(3,8,-10000,100),workspace.journalDeckDots(3,8,-100,100));
 });
 test('bookmark visibility persists and rerenders gold saved pins without refetching or changing sighting filters',()=>{
- const state=environment();let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+ const state=environment();let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(definition.data),...definition.methods,setData(v){Object.assign(this.data,v);}};
  definition.lifetimes.attached.call(p);const places=require('../.test-build/services/saved-places.js');places.savePlace({name:'My lake',address:'',latitude:40,longitude:116});
  p.data.scope=2;p.data.species='bird';p.data.period=3;p.data._groups=[];let calls=0;p.load=()=>calls++;
@@ -63,10 +63,10 @@ test('bookmark visibility persists and rerenders gold saved pins without refetch
  p.toggleBookmarks({detail:{value:false}});assert.equal(p.data.markers.length,0);assert.equal(calls,0);assert.equal(p.data.scope,2);assert.equal(p.data.species,'bird');assert.equal(p.data.period,3);
  const again={data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}};definition.lifetimes.attached.call(again);assert.equal(again.data.showBookmarks,false);
  p.toggleBookmarks({detail:{value:true}});assert.ok(p.data.markers.some(marker=>marker.iconPath.endsWith('map-bookmark-gold.png')));assert.equal(calls,0);
- assert.equal(require('../.test-build/services/map-layers.js').readBookmarksVisible(),true);assert.ok(state.storage.size>0);
+ assert.equal(require('../.test-build/travel/services/map-layers.js').readBookmarksVisible(),true);assert.ok(state.storage.size>0);
 });
 test('map summaries retain the year for recent, old and unknown dates',()=>{
- const {mapRecordView}=require('../.test-build/services/map-preview.js');
+ const {mapRecordView}=require('../.test-build/travel/services/map-preview.js');
  for(const year of [2006,2019,2026])assert.equal(mapRecordView({id:'r',date:year+'-11-09'}).dateLabel,year+'年11月9日');
  assert.equal(mapRecordView({id:'r'}).dateLabel,'日期未填');
 });

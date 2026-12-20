@@ -15,7 +15,7 @@ function vault(){const records=new Map();let writes=0;const options={context,app
 const write=(expectedRevision=0,mutationId='mutation_0001',values=[sample])=>({action:'write',expectedRevision,mutationId,places:values});
 
 test('every native ripple ring sends a positive whole-pixel stroke throughout pan/zoom lifetime',()=>{
- const {mapRippleCircles}=require('../.test-build/services/map-effects.js');for(const zoom of [3,12,20])for(let now=0;now<9000;now+=41){const rings=mapRippleCircles({latitude:40,longitude:116.3,started:0,color:'#477e65'},now,zoom);assert.equal(rings.length,3);for(const r of rings){assert.ok(Number.isInteger(r.strokeWidth)&&r.strokeWidth>=1);assert.ok(Number.isFinite(r.radius)&&r.radius>0);assert.equal(r.latitude,40);assert.equal(r.longitude,116.3);}}
+ const {mapRippleCircles}=require('../.test-build/travel/services/map-effects.js');for(const zoom of [3,12,20])for(let now=0;now<9000;now+=41){const rings=mapRippleCircles({latitude:40,longitude:116.3,started:0,color:'#477e65'},now,zoom);assert.equal(rings.length,3);for(const r of rings){assert.ok(Number.isInteger(r.strokeWidth)&&r.strokeWidth>=1);assert.ok(Number.isFinite(r.radius)&&r.radius>0);assert.equal(r.latitude,40);assert.equal(r.longitude,116.3);}}
 });
 test('launch defers original protection and migrates both legacy collections in one complete write',t=>{
  t.mock.timers.enable({apis:['setTimeout']});const files=new Map(),doc=m.makeJournal([],'Legacy');let writes=0,reads=0;const kv=storage({env:{USER_DATA_PATH:'/user'},getFileSystemManager:()=>({accessSync:p=>{if(!files.has(p))throw Error('ENOENT');},statSync:p=>({size:files.get(p).length}),readFileSync:p=>{reads++;return files.get(p);},writeFileSync:(p,v)=>{writes++;files.set(p,v);},mkdirSync(){}})});

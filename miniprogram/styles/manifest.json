@@ -7,8 +7,8 @@
   "field/capture-recovery/index.wxss",
   "field/cloud-vault/index.wxss",
   "field/compare/index.wxss",
-  "field/components/bird-finder/index.wxss",
-  "field/components/finder-insight/index.wxss",
+  "travel/components/bird-finder/index.wxss",
+  "travel/components/finder-insight/index.wxss",
   "field/components/post-clip-player/index.wxss",
   "field/daily-quiz/index.wxss",
   "field/help/index.wxss",
@@ -30,7 +30,7 @@
   "styles/map-destinations.wxss",
   "styles/native-fields.wxss",
   "components/choice-sheet/index.wxss",
-  "components/field-map/index.wxss",
+  "travel/components/field-map/index.wxss",
   "components/field-overlay/index.wxss",
   "components/guide-card/index.wxss",
   "components/photo-card/index.wxss",
@@ -39,6 +39,6 @@
   "components/species-search/index.wxss",
   "pages/home/index.wxss",
   "journal/editor/base.wxss",
-  "maintenance/forum/index.wxss",
+  "field/forum-repair/index.wxss",
   "components/time-sheet/index.wxss"
 ]

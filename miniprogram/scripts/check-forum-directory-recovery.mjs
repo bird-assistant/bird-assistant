@@ -21,7 +21,7 @@ function adapter(user){
  };return fs;
 }
 if(['--seed','--interrupt','--resume'].includes(phase)){
- assert.ok(fixture&&fixture.startsWith(join(tmpdir(),'bird-0497-media-repair-')));const user=join(fixture,'user');nodefs.mkdirSync(user,{recursive:true});const fs=adapter(user),ledger=require(resolve(project,'.test-build/services/forum-storage.js')),repair=require(resolve(project,'.test-build/maintenance/services/forum-directory-repair.js')),clips=require(resolve(project,'.test-build/field/services/post-clips.js')),photos=require(resolve(project,'.test-build/field/services/post-photos.js')),transfer=require(resolve(project,'.test-build/field/services/clip-draft-transfer.js'));
+ assert.ok(fixture&&fixture.startsWith(join(tmpdir(),'bird-0497-media-repair-')));const user=join(fixture,'user');nodefs.mkdirSync(user,{recursive:true});const fs=adapter(user),ledger=require(resolve(project,'.test-build/field/services/forum-storage.js')),repair=require(resolve(project,'.test-build/field/services/forum-directory-repair.js')),clips=require(resolve(project,'.test-build/field/services/post-clips.js')),photos=require(resolve(project,'.test-build/field/services/post-photos.js')),transfer=require(resolve(project,'.test-build/field/services/clip-draft-transfer.js'));
  const home=join(user,'bird-assistant-originals/forum-storage',owner),statePath=join(fixture,'state.json');
  if(phase==='--seed'){
   const wav=join(fixture,'sound.wav'),jpg=join(fixture,'photo.jpg'),mp4=join(fixture,'video.mp4');

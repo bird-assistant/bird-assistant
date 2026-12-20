@@ -5,7 +5,7 @@ function setup(){
  const e=environment(),rename=e.f.renameSync;e.f.renameSync=(a,b)=>{if(e.fail.rename)throw Error('rename failed');e.files.delete(b);rename(a,b);};
  e.f.mkdirSync=path=>{const parts=path.split('/').filter(Boolean);for(let i=1;i<=parts.length;i++)e.dirs.add('/'+parts.slice(0,i).join('/'));};
  wx.getStorageInfoSync=()=>({keys:[...e.store.keys()]});
- const s=reload('services/forum-storage'),repair=reload('maintenance/services/forum-directory-repair');return {...e,s,repair};
+ const s=reload('field/services/forum-storage'),repair=reload('field/services/forum-directory-repair');return {...e,s,repair};
 }
 function source(e,name='sound',owner=OWNER){const path=ROOT+'/forum-clips/'+name+'.mp3',raw=Buffer.alloc(40,7);raw.write('ID3');e.files.set(path,raw);return {...build('field/services/post-clips').blankClipDraft(owner),clip:{kind:'audio',path,name:name+'.mp3',bytes:40,duration:2,width:0,height:0},title:'本机原件',body:'保留文字与原始文件。'};}
 const directory=owner=>ROOT+'/forum-storage/'+owner;

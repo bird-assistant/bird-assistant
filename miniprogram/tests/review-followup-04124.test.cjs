@@ -8,7 +8,7 @@ function phone(){
 }
 const point={latitude:40,longitude:116},area={version:1,available:true,label:' 北京市 · 海淀区 ',district:'海淀区',scope:'selected-centre',precision:'district',source:{provider:'地名服务',retrievedAt:'2026-12-16T00:00:00Z'}};
 test('an older 404 cannot park the entire district route after another position succeeds',async t=>{
- phone();const api=build('services/community'),service=fresh('services/place-label');let reject,calls=0;
+ phone();const api=build('services/community'),service=fresh('travel/services/place-label');let reject,calls=0;
  t.mock.method(api,'api',()=>++calls===1?new Promise((_,r)=>reject=r):Promise.resolve(area));
  const first=service.queryPlaceLabel(point);
  const ok=await service.queryPlaceLabel({...point,latitude:40.1});assert.equal(ok.value.label,'北京市 · 海淀区');
@@ -16,7 +16,7 @@ test('an older 404 cannot park the entire district route after another position 
  assert.equal((await service.queryPlaceLabel({...point,latitude:40.2})).state,'available');assert.equal(calls,3);
 });
 test('district misses, cached misses, provider setup and malformed results stay separate',async t=>{
- phone();const api=build('services/community'),service=fresh('services/place-label');
+ phone();const api=build('services/community'),service=fresh('travel/services/place-label');
  const replies=[{version:1,available:false},{version:1,available:false,code:'PLACE_NOT_CONFIGURED'},{...area,label:' '},area];
  t.mock.method(api,'api',async()=>replies.shift());
  const miss=await service.queryPlaceLabel(point),cached=await service.queryPlaceLabel(point);
@@ -27,7 +27,7 @@ test('district misses, cached misses, provider setup and malformed results stay 
  assert.throws(()=>service.checkedPlaceLabel({...area,source:{...area.source,provider:' '}}));
 });
 test('Finder refresh cannot retain a stale place label or mislabel a context failure as a district error',async t=>{
- phone();const api=build('services/community'),p=host('field/components/bird-finder',true),controller=build('field/services/finder-controller');
+ phone();const api=build('services/community'),p=host('travel/components/bird-finder',true),controller=build('travel/services/finder-controller');
  Object.assign(p.data,{_active:true,origin:point,areaLabel:'旧区',birds:[{id:'a',name:'示例'}],time:'07:00'});
  t.mock.method(api,'api',async url=>{throw {statusCode:url.includes('place-label')?429:403};});
  await p.refreshArea(tap('retry','1'));await controller.loadFinderContext(p);
@@ -35,7 +35,7 @@ test('Finder refresh cannot retain a stale place label or mislabel a context fai
  assert.deepEqual(p.data.origin,point);assert.equal(p.data.areaBusy,false);assert.equal(p.data.contextBusy,false);
 });
 test('protected Finder results cannot expose monthly counts or an unscoped location list',()=>{
- phone();const f=build('field/services/finder-evidence-view');
+ phone();const f=build('travel/services/finder-evidence-view');
  const raw={version:1,species:[{id:'a',protected:true,history:{months:Array(12).fill(1),records:12}}],places:[{point,name:'不应显示',source:'https://example.org'}]};
  const view=f.finderKnowledge(raw,[{id:'a',name:'示例'}]);assert.deepEqual(view.species[0].months,[]);assert.deepEqual(view.places,[]);
 });
@@ -144,7 +144,7 @@ test('tight note editing preserves title and body focus when an earlier blur arr
 });
 test('five targets survive panning, retained folds, a full list and closing the species picker',()=>{
  phone();
- const f=host('field/components/bird-finder',true),requests=[],notices=[];
+ const f=host('travel/components/bird-finder',true),requests=[],notices=[];
  const birds=['黑尾蜡嘴雀','红翅旋壁雀','白眉姬鹟','黑脸琵鹭','斑头秋沙鸭'].map((name,i)=>({id:'b'+i,name}));
  Object.assign(f.data,{_active:true,origin:{...point},birds,birdIds:birds.map(b=>b.id),only:'b4',topFolded:false,resultsFolded:false});
  f.triggerEvent=event=>requests.push(event);wx.showToast=({title})=>notices.push(title);
@@ -163,7 +163,7 @@ test('five targets survive panning, retained folds, a full list and closing the 
 });
 test('density keeps a real point per occupied cell, a single focused label and both species through selection',()=>{
  phone();wx.canIUse=()=>true;
- const f=host('field/components/bird-finder',true);let layer;
+ const f=host('travel/components/bird-finder',true);let layer;
  f.triggerEvent=(event,value)=>{if(event==='change')layer=value};
  const place=(id,latitude,records)=>({id,km:latitude===40.2?28:latitude===39.901?27:27.1,placeName:id,records,displayLocation:{latitude,longitude:116.301}});
  const rows=[{id:'a',name:'白鹭',places:[place('甲',39.901,7),place('乙',39.902,2),place('丙',40.2,11)]},
@@ -184,7 +184,7 @@ test('density keeps a real point per occupied cell, a single focused label and b
 });
 test('candidate fill is unavailable until an in-range cell exists, and hiding preserves markers and selection',()=>{
  phone();wx.canIUse=()=>true;
- const f=host('field/components/bird-finder',true);let layer;
+ const f=host('travel/components/bird-finder',true);let layer;
  f.triggerEvent=(event,value)=>{if(event==='change')layer=value};
  Object.assign(f.data,{mode:'ai',origin:point,radius:30,compareOpen:false,adviceNotice:'服务检查失败',candidateAreasVisible:true});
  f.project();f.toggleCandidateAreas();assert.equal(f.data.candidateCells,0);assert.equal(f.data.candidateAreasVisible,true);

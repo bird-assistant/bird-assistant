@@ -9,26 +9,44 @@ function audit(root=path.join(__dirname,'..')){
     .map(e=>path.relative(base,path.join(e.parentPath,e.name)).split(path.sep).join('/')).sort();
   const scripts=list(out).filter(k=>k.endsWith('.js')),known=new Set(scripts);
   const nameOf=k=>sub.has(k.split('/')[0])?k.split('/')[0]:'main';
+  // Start at declared entry points. A directory name is not evidence that a
+  // module is live. Resolve custom components only where their tag is present.
+  const unusedTags=[],missing=[],roots=new Set(),physical=new Set(list(run));
+  const resolve=(from,ref)=>ref[0]==='/'?ref.slice(1):path.posix.join(path.posix.dirname(from),ref);
+  function entry(name){
+    if(roots.has(name))return;
+    roots.add(name);
+    if(!known.has(name+'.js'))missing.push(name+'.js');
+    if(!physical.has(name+'.json'))return;
+    const manifest=JSON.parse(fs.readFileSync(path.join(run,name+'.json'),'utf8'));
+    const template=fs.readFileSync(path.join(run,name+'.wxml'),'utf8');
+    for(const [tag,ref] of Object.entries(manifest.usingComponents||{})){
+      if(!new RegExp('<'+tag+'(?:[\\s/>])').test(template)){unusedTags.push(name+'#'+tag);continue;}
+      entry(resolve(name,ref));
+    }
+  }
+  cfg.pages.forEach(entry);
+  for(const pkg of cfg.subpackages)for(const page of pkg.pages)entry(pkg.root+'/'+page);
+  if(cfg.tabBar?.custom)entry('custom-tab-bar/index');
+  roots.add('app');
   const visit=(key,owner)=>{
-    if(!known.has(key))return;
+    if(!known.has(key)){missing.push(key);return;}
     if(!owners.has(key))owners.set(key,new Set());
     const visited=owners.get(key);
     if(visited.has(owner))return;
     visited.add(owner);
     if(!edges.has(key)){
       const body=fs.readFileSync(path.join(out,key),'utf8');
-      const references=[...body.matchAll(/\brequire\(\s*['"](\.[^'"]*)['"]\s*\)/g)].map(([,rel])=>{
-        const target=path.posix.join(path.posix.dirname(key),rel).replace(/\.js$/,'');
-        return known.has(target+'.js')?target+'.js':target+'/index.js';
+      const references=[...body.matchAll(/\brequire(\.async)?\(\s*['"](\.[^'"]*)['"]\s*\)/g)].map(([,lazy,rel])=>{
+        const target=resolve(key,rel).replace(/\.js$/,'');
+        return {name:known.has(target+'.js')?target+'.js':target+'/index.js',lazy};
       });
       edges.set(key,references);
     }
-    for(const ref of edges.get(key))visit(ref,owner);
+    for(const {name,lazy} of edges.get(key))visit(name,lazy?nameOf(name):owner);
   };
-  // App, pages, components, workers and package-local modules are consumers.
-  // A type-only import has no emitted require. Async package entry points own
-  // their own dependencies, just like a page loaded by navigation.
-  for(const key of scripts)if(!key.startsWith('services/'))visit(key,nameOf(key));
+  for(const key of roots)visit(key+'.js',nameOf(key));
+  const unreachable=scripts.filter(k=>!owners.has(k));
   const single=[],shared=[],unreferenced=[];
   for(const key of scripts.filter(k=>k.startsWith('services/'))){
     const uses=Array.from(owners.get(key)||[]).sort();
@@ -42,7 +60,7 @@ function audit(root=path.join(__dirname,'..')){
     if(/\.(png|jpe?g|gif|webp|bmp|svg|mp3|aac|wav|m4a|ogg|flac)$/i.test(key))media.push({key,bytes});
   }
   media.sort((a,b)=>b.bytes-a.bytes);
-  return {rawBytes:totals,rawMainAbove1_5MiB:totals.main>1.5*1024*1024,
+  return {unreachable,unusedTags,missing,rawBytes:totals,rawMainAbove1_5MiB:totals.main>1.5*1024*1024,
     mediaBytes:media.reduce((n,v)=>n+v.bytes,0),largestMedia:media[0],
     above200KiB:media.filter(x=>x.bytes>200*1024),single,shared,unreferenced};
 }

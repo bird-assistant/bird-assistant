@@ -38,7 +38,7 @@ test('a brief confirming frame can reference only the same spatially consistent 
 });
 test('both sheet heights return directly to expanded regional news',()=>{
  environment();for(const collapsed of [true,false]){
-  const p=host('components/field-map',true);
+  const p=host('travel/components/field-map',true);
   Object.assign(p.data,{listOpen:true,previewCollapsed:true,sheetCollapsed:collapsed});
   p.centerMap=()=>{};p.refreshPreview=()=>{};p.returnToPreview();
   assert.equal(p.data.listOpen,false);assert.equal(p.data.previewCollapsed,false);
@@ -55,7 +55,7 @@ test('all two-picture styles offer an actual alternating caption layout in all p
  }
 });
 test('the web evidence tab requests an actual comparison on first tap and retains public results on failure',async t=>{
- environment();const p=host('field/components/bird-finder',true);p.triggerEvent=()=>{};
+ environment();const p=host('travel/components/bird-finder',true);p.triggerEvent=()=>{};
  Object.assign(p.data,{mode:'ai',_active:true,origin:{latitude:40,longitude:116},birds:[{id:'sparrow',name:'麻雀'}],compareOpen:true,rows:[{id:'sparrow',name:'麻雀',error:'',limited:false,places:[{displayLocation:{latitude:40,longitude:116},km:1,records:1,latest:'2026-12-15',placeName:'湖畔'}]}]});
  const api=build('services/community'),calls=[];
  t.mock.method(api,'api',async path=>{calls.push(path);if(calls.length===1)return {version:1,configured:true};throw {statusCode:503};});

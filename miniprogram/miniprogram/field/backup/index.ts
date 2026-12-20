@@ -9,7 +9,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {readJournalShelf} from '../../services/journal-shelf';
 import {readSavedPlaces} from '../../services/saved-places';
-import {BackupInfo,exportLocalBackup,inspectLocalBackup,restoreLocalBackup} from '../../services/local-backup';
+import {BackupInfo,exportLocalBackup,inspectLocalBackup,restoreLocalBackup} from '../services/local-backup';
 import {beijingDateTime} from '../../services/observation-context';
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(e:unknown)=>e instanceof Error?e.message:'备份操作未完成，现有资料仍保留。';
@@ -27,7 +27,7 @@ Page({
     const observations=this.data.observations.map(o=>({...o,chosen:!id?all:o.id===id?!o.chosen:o.chosen}));
     this.setData({observations,selectedObservations:observations.filter(o=>o.chosen).length,readyPath:'',status:''});
   },
-  journalCloud(){navigate({url:'/journal/sync/index'});},
+  journalCloud(){navigate({url:'/field/sync/index'});},
   observationCloud(){hub(sessionState()==='active'?'observations':'account');},
   choose(event:Tap){if(this.data.working)return;const rows=this.data.rows.map(r=>r.id===event.currentTarget.dataset.id?{...r,chosen:!r.chosen}:r);this.setData({readyPath:'',rows,selected:rows.filter(r=>r.chosen).length});},
   all(){if(this.data.working)return;const chosen=this.data.selected!==this.data.rows.length;this.setData({readyPath:'',rows:this.data.rows.map(r=>({...r,chosen})),selected:chosen?this.data.rows.length:0});},

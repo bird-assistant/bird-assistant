@@ -2,10 +2,10 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const api=require('../.test-build/services/community.js');
-const {mapPanes,mapCenterOffset}=require('../.test-build/services/map-presentation.js');
+const {mapPanes,mapCenterOffset}=require('../.test-build/travel/services/map-presentation.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function map(t,width=390,height=844){
- let definition;global.Component=v=>definition=v;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+ let definition;global.Component=v=>definition=v;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);
  const stored=new Map(),offsets=[],calls=[];const native={getScale:o=>o.success({scale:15.25}),getCenterLocation:o=>o.success({latitude:40,longitude:116.3}),getRegion:o=>o.success({southwest:{latitude:39.9,longitude:116.2},northeast:{latitude:40.1,longitude:116.4}}),setCenterOffset:o=>{offsets.push(o.offset);o.success?.();},moveToLocation:o=>{calls.push(o);o.complete?.();}};
  global.wx={getWindowInfo:()=>({windowWidth:width,windowHeight:height,screenHeight:height,statusBarHeight:24}),getMenuButtonBoundingClientRect:()=>({top:30,bottom:62}),createMapContext:()=>native,getStorageSync:k=>stored.get(k),setStorageSync:(k,v)=>stored.set(k,v),hideKeyboard(){},nextTick:f=>f()};
  const p={data:structuredClone(definition.data),...definition.methods,setData(v,done){Object.assign(this.data,v);done?.();},triggerEvent(){}};p.data._ready=true;p.resizeMap();t.after(()=>definition.lifetimes.detached.call(p));return {p,definition,offsets,calls,stored,native};
@@ -14,7 +14,7 @@ const event=(type='begin')=>({detail:{type,causedBy:'drag'}});
 const touch=y=>({touches:[{clientX:100,clientY:y}],changedTouches:[{clientX:100,clientY:y}]});
 test('the native map always fills the complete window, with half/third auxiliary slots only',()=>{
  for(const [w,h]of [[280,180],[390,680],[690,540],[940,490],[1108,620]]){const p=mapPanes(w,h);assert.equal(p.nativeLeft,0);assert.equal(p.nativeWidth,w);assert.equal(p.nativeHeight,h);if(p.wide)assert.ok(Math.abs(p.drawerWidth-w/(w>=1000?3:2))<=.5);}
- const source=readFileSync('miniprogram/components/field-map/index.wxml','utf8');assert.match(source,/left:0;width:100%;height:{{mapHeight}}px/);assert.doesNotMatch(source,/class="search-button"/);
+ const source=readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');assert.match(source,/left:0;width:100%;height:{{mapHeight}}px/);assert.doesNotMatch(source,/class="search-button"/);
 });
 test('preview automatic collapse is independent of loading, and only manual expansion reenables reopening',async t=>{
  t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};
@@ -45,7 +45,7 @@ test('located coordinates occupy the midpoint between search and lower overlays 
 });
 test('phone restores the photo preview, observation list and trip entry',async t=>{
  const {p}=map(t);assert.equal(p.data.dockHeight,186);
- const template=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
+ const template=readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');
  assert.match(template,/class="[^"]*preview-photo"/);assert.match(template,/bindtap="locatePreview"/);assert.match(template,/bindtap="planTrip"/);assert.ok(!template.includes('regional-records'));
  const requests=[];t.mock.method(api,'api',async (path,method,query)=>{requests.push(query);return {items:[],total:0,sort:'recent'};});
  p.data.previewCollapsed=true;p.data._query={species:'sparrow'};p.list();await settle();
@@ -61,7 +61,7 @@ test('wide bird and observation details replace one slot and back restores the p
 test('wide observation details display private photo paths, release stale previews and retry public photos',async context=>{
   let definition,finishPrivate;
   global.Component=value=>{definition=value;};
-  const file=require.resolve('../.test-build/components/map-inspector/index.js');
+  const file=require.resolve('../.test-build/travel/components/map-inspector/index.js');
   delete require.cache[file];
   require(file);
   const panel={data:{...structuredClone(definition.data),screen:'record',recordId:'obs_private'},...definition.methods,
@@ -134,12 +134,12 @@ test('Pura B: never reuse a different marker, a failed refresh, or rows from ano
 });
 
 test('bird report collapse keeps one grip and heading geometry with full button targets',()=>{
- const css=readFileSync('miniprogram/components/field-map/index.wxss','utf8');
+ const css=readFileSync('miniprogram/travel/components/field-map/index.wxss','utf8');
  assert.match(css,/\.summary-head>\.preview-grab\{[^}]*height:16px/);
  assert.match(css,/\.dock-heading\{[^}]*height:44px/);
  for(const name of ['summary-main','trip-entry'])assert.match(css,new RegExp('\\.'+name+'\\{[^}]*min-height:44px'));
  assert.doesNotMatch(css,/\.preview-collapsed\b[^{]*\.(?:summary-card|summary-head|preview-grab|dock-heading|summary-main|trip-entry)\b/);
- const wxml=readFileSync('miniprogram/components/field-map/index.wxml','utf8');
+ const wxml=readFileSync('miniprogram/travel/components/field-map/index.wxml','utf8');
  for(const [condition,height,full] of [['previewCollapsed','collapsedDockHeight','dockHeight'],['sheetCollapsed','collapsedSheetHeight','sheetHeight']]){
   const expr=condition+' ? '+height+' : '+full;
   assert.ok(wxml.includes('height:{{'+expr+'}}px'));

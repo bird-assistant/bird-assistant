@@ -4,7 +4,7 @@ import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),input=resolve(process.env.BIRD_REVIEW_OUT||resolve(root,'.review-output/0.4.91')),require=createRequire(import.meta.url),{chromium}=require(process.env.BIRD_PLAYWRIGHT_MODULE||'playwright'),packed=process.env.BIRD_CHROMIUM_MODULE?(await import(pathToFileURL(process.env.BIRD_CHROMIUM_MODULE).href)).default:null;
-const tag=readFileSync(resolve(root,'miniprogram/field/components/bird-finder/index.wxml'),'utf8').match(/<button\b[^>]*finder-reading-toggle[^>]*>/)?.[0],hover=tag?.match(/hover-class="([^"]+)"/)?.[1];if(!hover)throw Error('No production reading-button feedback.');
+const tag=readFileSync(resolve(root,'miniprogram/travel/components/bird-finder/index.wxml'),'utf8').match(/<button\b[^>]*finder-reading-toggle[^>]*>/)?.[0],hover=tag?.match(/hover-class="([^"]+)"/)?.[1];if(!hover)throw Error('No production reading-button feedback.');
 const browser=await chromium.launch({executablePath:packed?await packed.executablePath():undefined,args:packed?.args||['--no-sandbox'],headless:true}),page=await browser.newPage({deviceScaleFactor:1}),results=[];
 try{
  for(const theme of ['light','dark'])for(const file of readdirSync(resolve(input,theme+'-html')).filter(f=>f.endsWith('.html'))){

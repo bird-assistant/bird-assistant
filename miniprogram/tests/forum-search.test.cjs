@@ -74,7 +74,7 @@ test('map memory stores only a valid viewport and tolerates corrupt or full stor
   assert.equal(views.readMapView(),null);assert.doesNotThrow(()=>views.saveMapView(view));
 });
 test('a fresh native map restores its last settled center and fractional zoom without fetching observations into storage',async t=>{
-  let definition;global.Component=v=>definition=v;const entry=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[entry];require(entry);
+  let definition;global.Component=v=>definition=v;const entry=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[entry];require(entry);
   const storage=new Map();global.wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),createMapContext:()=>({
     getCenterLocation:o=>o.success({latitude:40,longitude:116.3}),getScale:o=>o.success({scale:12.3}),
     getRegion:o=>o.success({southwest:{latitude:39,longitude:116},northeast:{latitude:41,longitude:117}})})};

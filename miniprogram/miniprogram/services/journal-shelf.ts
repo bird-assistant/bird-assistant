@@ -4,10 +4,10 @@ import {disposableFileReferences} from './local-file-references';
 import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
 
-export const JOURNAL_PREVIEW_RENDERER='cover-04134-page';
+export const JOURNAL_PREVIEW_RENDERER='cover-04136-jpeg';
 export const JOURNAL_SHELF_KEY='bird-assistant.journal.shelf.v1';
 const previewKey=(id:string)=>'bird-assistant.journal.preview.v1.'+id;
-export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;lastPage?:number;thumbnailHeight?:number;thumbnailRenderer?:string;}
+export interface ShelfRow {id:string;title:string;ratio:string;createdAt?:string;updatedAt:string;cover:string;thumbnail:string;revision:string;pageCount?:number;lastPage?:number;thumbnailHeight?:number;thumbnailRenderer?:string;overlay?:boolean;}
 type Shelf={version:1;rows:ShelfRow[]};
 const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.ratio,createdAt:d.createdAt,updatedAt:d.updatedAt,
   pageCount:journalPages(d).length,lastPage:Math.max(1,journalPages(d).findIndex(p=>p.id===d.activePageId)+1),cover:journalCoverPage(d).elements.find(e=>e.type==='photo')?.src||'',thumbnail:'',revision:uid()});
@@ -38,16 +38,43 @@ export function readJournalPreview(id:string):JournalDocument|null{
   const value=wx.getStorageSync(previewKey(id));if(validJournal(value)&&value.id===id)return value as JournalDocument;
   const original=readJournals().find(d=>d.id===id);return original?journalContent(original):null;
 }
-export function saveJournalThumbnail(id:string,revision:string,path:string,height=0,renderer=JOURNAL_PREVIEW_RENDERER){
+export function saveJournalThumbnail(id:string,revision:string,path:string,height=0,renderer=JOURNAL_PREVIEW_RENDERER,overlay=false){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
-  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:renderer}:item)});return true;
+  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:renderer,overlay}:item)});return true;
 }
 export function discardThumbnail(path:string){
   const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
-  if(path&&path.startsWith(prefix)&&/^[^/\\\0]+\.png$/.test(path.slice(prefix.length))&&!isJournalOutputActive(path))try{const references=disposableFileReferences();if(references.has(path))return;references.confirm();wx.getFileSystemManager().unlinkSync(path);}catch{/* An uncertain source reference keeps the derivative. */}
+  if(path&&path.startsWith(prefix)&&/^(?:[^/\\\0]+\.png|cover-[\w-]+\.jpg)$/.test(path.slice(prefix.length))&&!isJournalOutputActive(path))try{const references=disposableFileReferences();if(references.has(path))return;references.confirm();wx.getFileSystemManager().unlinkSync(path);}catch{/* An uncertain source reference keeps the derivative. */}
 }
+// Store one derivative per committed revision. Never evict user data for a cache write.
+// A failed or over-budget copy leaves the verified temporary capture usable in memory.
+export function rememberCover(id:string,revision:string,temporary:string,height:number,overlay:boolean){
+  if(!wx.env?.USER_DATA_PATH||!temporary||temporary.startsWith('data:'))return '';
+  const dir=wx.env.USER_DATA_PATH+'/journal-previews';
+  let copied=false;
+  const path=dir+'/cover-'+uid().replace(/[^\w-]/g,'')+'.jpg';
+  try{
+    const fs=wx.getFileSystemManager();
+    const rows=readJournalShelf(),row=rows.find(r=>r.id===id);
+    if(!row||row.revision!==revision||!fs.copyFileSync||!fs.statSync)return '';
+    const size=(fs.statSync(temporary) as WechatMiniprogram.Stats).size;
+    if(!(size>0&&size<=256*1024))return '';
+    try{fs.accessSync(dir);}catch{fs.mkdirSync(dir,true);}
+    const names=fs.readdirSync(dir).filter(n=>/^cover-[\w-]+\.jpg$/.test(n));
+    if(names.length>=16||names.length>0&&names.reduce((v,n)=>v+(fs.statSync(dir+'/'+n) as WechatMiniprogram.Stats).size,size)>2*1024*1024)return '';
+    if(names.includes(path.slice(dir.length+1)))return '';
+    fs.copyFileSync(temporary,path);copied=true;
+    if((fs.statSync(path) as WechatMiniprogram.Stats).size===size&&saveJournalThumbnail(id,revision,path,height,JOURNAL_PREVIEW_RENDERER,overlay)){
+      if(row.thumbnail!==path)discardThumbnail(row.thumbnail);
+      return path;
+    }
+  }catch{/* The original document and its undo history are independent of this index. */}
+  if(copied)discardThumbnail(path);
+  return '';
+}
+
 export async function captureCover(canvas:WechatMiniprogram.Canvas,width:number,height:number){
-  const path=await nativeDeadline<string>((ok,fail)=>wx.canvasToTempFilePath({canvas,width,height,destWidth:width,destHeight:height,fileType:'jpg',quality:.92,success:r=>ok(r.tempFilePath),fail}),10000,'封面预览超时','cover-render');
+  const path=await nativeDeadline<string>((ok,fail)=>wx.canvasToTempFilePath({canvas,width,height,destWidth:width,destHeight:height,fileType:'jpg',quality:.84,success:r=>ok(r.tempFilePath),fail}),10000,'封面预览超时','cover-render');
   if(!path)throw Error('未能生成封面');
   return retainJournalOutput(path);
 }

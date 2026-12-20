@@ -72,7 +72,7 @@ test('map PNGs never enter the journal output pool, even on bridge quota failure
  const png=t.mock.method(build('services/canvas-png'),'backingPng',trap);
  const recovery=t.mock.method(output,'withJournalQuotaRecovery',trap);
  const ctx={clearRect(){},beginPath(){},arc(){},fill(){},stroke(){},measureText:()=>({width:30}),fillText(){}};
- const cache=new (build('services/map-icons').MapIconCache)(async()=>({getContext:()=>ctx}),p=>removed.push(p));
+ const cache=new (build('travel/services/map-icons').MapIconCache)(async()=>({getContext:()=>ctx}),p=>removed.push(p));
  const removed=[],temp='wxfile://tmp/cluster.png';
  wx.canvasToTempFilePath=o=>{assert.equal(o.destWidth,96);assert.equal(o.destHeight,96);o.success({tempFilePath:temp});};
  await cache.prepare([89,89]);assert.equal(cache.get(89),temp);assert.equal(output.isJournalOutputActive(temp),false);
@@ -90,7 +90,7 @@ test('two complete aggregate scans isolate changes, deduplicate native aliases a
  assert.equal(a.groups.runtimeLogs.modifiedLast15Min,1);assert.equal(a.groups.postDrafts.modifiedLast15Min,undefined);
  assert.equal(a.files,5);assert.equal(a.bytes,70605);assert.equal(a.groups.runtimeLogs.bytes,100);assert.equal(a.groups.savedVideo.largestBytes,60000);
  assert.equal(a.groups.otherVideo.bytes,10000);assert.equal(a.groups.postDrafts.bytes,500);assert.equal(a.groups.canvas.files,1);
- global.wx=wx;const app=await build('services/file-storage-info').fileStorageInfo();
+ global.wx=wx;const app=await build('personal/services/file-storage-info').fileStorageInfo();
  assert.equal(app.partial,false);assert.equal(app.bytes,a.bytes);assert.equal(app.groups.find(g=>g.id==='runtimeLogs').bytes,100);
  assert.doesNotMatch(JSON.stringify(app),/secret/);
  rows[0]=file('/miniprogramLog/secret.log',250);rows.push(file('../outside',10));
@@ -115,7 +115,7 @@ test('five hours of DevTools inactivity do not repeat map bridge or badge work, 
  t.mock.method(attention,'watchAttention',()=>()=>{});
  const {host:tab,definition:def}=component('custom-tab-bar/index');
  tab.resizeInsets=()=>{};def.lifetimes.attached.call(tab);
- const {host:map}=component('components/field-map/index');
+ const {host:map}=component('travel/components/field-map/index');
  map.data._visible=true;map.updateViewport=async()=>{reads++;};map.watchViewport();
  for(let i=0;i<300;i++){t.mock.timers.tick(60000);await tick();}
  assert.deepEqual([reads,refreshes],[1,1]);

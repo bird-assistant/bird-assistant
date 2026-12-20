@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {build,environment,host,fresh}=require('./helpers/received-books.cjs');
 const {mapPalette}=build('services/map-style');
-const {finderAreaPalette}=build('field/services/finder-areas');
+const {finderAreaPalette}=build('travel/services/finder-areas');
 const read=path=>readFileSync('miniprogram/'+path,'utf8');
 
 function darkTokens(){
@@ -31,7 +31,7 @@ test('dark moving tabs keep legible labels on the strip and throughout a stretch
   assert.match(read('field/social/index.wxss'),/\.direct-indicator\{background:var\(--ui-selection\);box-shadow:var\(--ui-rail-shadow\)/);
 });
 test('applied dark filters have a distinct face, dark glyphs and a visible source badge',()=>{
-  const t=darkTokens(),s=read('components/field-map/index.wxss');
+  const t=darkTokens(),s=read('travel/components/field-map/index.wxss');
   assert.ok(contrast(t.accent,t.control)>=3);
   assert.ok(contrast(t['accent-ink'],t.accent)>=4.5);
   assert.match(s,/\.field\.ui-dark \.filter-active\{background:var\(--ui-accent\);color:var\(--ui-accent-ink\);[^}]*--ui-art-filter:brightness\(0\)/);
@@ -40,12 +40,12 @@ test('applied dark filters have a distinct face, dark glyphs and a visible sourc
   assert.doesNotMatch(s,/\.field\.ui-dark \.record-focused::after\{[^}]*inset 3px/);
   assert.match(s,/\.field\.ui-dark \.record-focused\{[^}]*linear-gradient\(90deg,transparent,[^}]*transparent\);border-radius:0;box-shadow:none/);
   assert.match(s,/\.field \.record-focused \.record-main\{padding-left:9px/);
-  assert.match(read('components/field-map/index.wxml'),/filters-toggle [^"]*!filtersExpanded && \(period \|\| scope \|\| origin\)/);
+  assert.match(read('travel/components/field-map/index.wxml'),/filters-toggle [^"]*!filtersExpanded && \(period \|\| scope \|\| origin\)/);
   assert.match(read('field/picker/index.wxss'),/\.location-picker\.ui-dark \.picker-actions>\.picker-confirm\[disabled\]\{background:var\(--ui-soft\)/);
 });
 test('sighting pulses follow the accepted map layer, including rejected styles and private locations',t=>{
   environment();
-  const page=host('components/field-map',true);
+  const page=host('travel/components/field-map',true);
   Object.assign(page.data,{_visible:true,uiTheme:'dark',selected:[{id:'own',visibility:'private'}],mapStyle:{subkey:'fixture',light:1,dark:7}});
   t.after(()=>page.stopMapRipple());
   const event={detail:{ability:'layer-style'}};
@@ -68,7 +68,7 @@ test('sighting pulses follow the accepted map layer, including rejected styles a
 test('changing the underlying map repaints finder outlines without changing the count key or the plotted places',()=>{
   environment();
   global.wx.canIUse=()=>true;
-  const finder=host('field/components/bird-finder',true);
+  const finder=host('travel/components/bird-finder',true);
   let draw;
   finder.triggerEvent=(name,value)=>{if(name==='change')draw=value;};
   Object.assign(finder.data,{uiTheme:'dark',rows:[{id:'test',name:'鸳鸯',places:[{km:1,records:3,displayLocation:{latitude:39.92,longitude:116.4}}]}],advice:[{id:'a',name:'示例',latitude:39.92,longitude:116.4,mapped:true}],candidateAreasVisible:true});
@@ -93,5 +93,5 @@ test('changing the underlying map repaints finder outlines without changing the 
     assert.equal(draw.circles[0].color,finderAreaPalette(layer).selected);
     global.wx.canIUse=()=>true;
   }
-  assert.match(read('components/field-map/index.wxml'),/dark-map="{{mapStyleDark}}"/);
+  assert.match(read('travel/components/field-map/index.wxml'),/dark-map="{{mapStyleDark}}"/);
 });

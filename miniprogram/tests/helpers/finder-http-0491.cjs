@@ -5,7 +5,7 @@ const cfg=JSON.parse(require('node:fs').readFileSync(process.env.BIRD_FINDER_FIX
 let requests=0,reads=0;
 const e=environment(async c=>{requests++;const response=await fetch(cfg.origin+c.path,{method:c.method,headers:{...c.header,'Content-Type':'application/json'},body:c.method==='GET'?undefined:JSON.stringify(c.data)});return {status:response.status,body:await response.json()};});
 e.origin=cfg.origin;e.account=A.id;e.activate();build('services/vision-network').connectBusiness=async()=>({origin:cfg.origin,header:{Authorization:'Bearer '+(e.account===A.id?A.token:B.token)}});
-function finder(){const p=host('field/components/bird-finder',true);Object.assign(p.data,{_active:true,origin:{latitude:40.012345,longitude:116.312345},birds:[{id:'duck',name:'鸳鸯'}],date:build('services/observation-context').beijingDate(),time:'08:30'});p.triggerEvent=()=>{};return p;}
+function finder(){const p=host('travel/components/bird-finder',true);Object.assign(p.data,{_active:true,origin:{latitude:40.012345,longitude:116.312345},birds:[{id:'duck',name:'鸳鸯'}],date:build('services/observation-context').beijingDate(),time:'08:30'});p.triggerEvent=()=>{};return p;}
 async function main(){
  const p=finder();await p.askAi();assert.equal(p.data.adviceNotice,'');assert.equal(p.data.advice[0].evidence[0].kind,'habitat');assert.equal(p.data.advice[0].coverage[0].localRecord,'未提供');assert.match(p.data.adviceSources[0].retrievedLabel,/检索于/);assert.equal(p.data.adviceSources[0].dateLabel,'发布日期未提供');
  p.changeSourceWindow(tap('window','recent30'));assert.deepEqual(p.data.advice,[]);await p.askAi();assert.equal(p.data.adviceNotice,'');assert.match(p.data.sourceWindowLabel,/近30天网页/);const receipt=p.data.generatedLabel;

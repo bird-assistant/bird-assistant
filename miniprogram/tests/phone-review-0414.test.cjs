@@ -27,7 +27,7 @@ test('a text destination with no usable space stops before generating a suggesti
  assert.equal(JSON.stringify(d),before);
 });
 function map(t,extra={}){
- const e=environment(extra);let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);
+ const e=environment(extra);let definition;global.Component=value=>definition=value;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);
  const p={data:structuredClone(definition.data),...definition.methods,setData(values,done){Object.assign(this.data,values);done?.();}};
  t.after(()=>definition.lifetimes.detached.call(p));return {...e,p,definition};
 }
@@ -57,7 +57,7 @@ test('distance choice stays selected against an older service and missing distan
 });
 
 test('one sighting uses a smaller drawer, while larger sets retain bounded scrolling',()=>{
- const {recordPane}=require('../.test-build/services/map-presentation.js');const short=recordPane(300,78,1,false),long=recordPane(300,78,60,true);
+ const {recordPane}=require('../.test-build/travel/services/map-presentation.js');const short=recordPane(300,78,1,false),long=recordPane(300,78,60,true);
  assert.equal(short.sheetHeight,200);assert.equal(long.sheetHeight,300);assert.equal(short.listHeight+78,short.sheetHeight);
 });
 
@@ -245,7 +245,7 @@ test('paper gestures arm after one second, resist short drags, cancel sideways a
  t.mock.timers.enable({apis:['Date','setTimeout'],now:0});
  const e=environment(),p=page('journal/editor');p.onLoad();const d=model.makeJournal(assets(1),'Paper');e.values.set(model.JOURNAL_KEY,[d]);p.data.libraryRows=[{id:d.id}];const actions=[];p.shareJournal=()=>actions.push('share');p.deleteJournal=()=>actions.push('confirm-delete');
  p.deckTouchStart(touch(d.id));t.mock.timers.tick(999);assert.equal(p.data.paperArmedId,'');p.deckTouchEnd();assert.deepEqual(actions,[]);
- p.deckTouchStart(touch(d.id));t.mock.timers.tick(1000);assert.equal(p.data.paperArmedId,d.id);p.deckTouchMove(touch(d.id,50,110));p.deckTouchEnd();assert.deepEqual(actions,[]);assert.equal(p.data.paperArmedId,d.id);
+ p.deckTouchStart(touch(d.id));t.mock.timers.tick(1000);assert.equal(p.data.paperArmedId,d.id);p.deckTouchMove(touch(d.id,50,178));p.deckTouchEnd();assert.deepEqual(actions,[]);assert.equal(p.data.paperArmedId,d.id);
  p.deckTouchStart(touch(d.id));p.deckTouchMove(touch(d.id,50,-50));assert.equal(p._paperLatest.action,'share');assert.deepEqual(actions,[]);p.deckTouchEnd();assert.deepEqual(actions,[]);t.mock.timers.tick(360);assert.deepEqual(actions,['share']);p.closePaperAction();
  p.deckTouchStart(touch(d.id));t.mock.timers.tick(1000);p.deckTouchMove(touch(d.id,50,450));p.deckTouchEnd();t.mock.timers.tick(360);assert.deepEqual(actions,['share','confirm-delete']);p.closePaperAction();assert.equal(model.readJournals().length,1);
  p.deckTouchStart(touch(d.id));t.mock.timers.tick(1000);p.deckTouchMove(touch(d.id,200,205));assert.equal(p.data.paperArmedId,'');p.deckTouchEnd();assert.equal(actions.length,2);p.onUnload();

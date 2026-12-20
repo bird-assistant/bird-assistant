@@ -1,0 +1,1082 @@
+{
+ "windows": [
+  {
+   "suite": "final",
+   "profile": "galaxy",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "final",
+   "profile": "galaxy",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-compact",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 2,
+   "tileWidth": 138
+  },
+  {
+   "suite": "final",
+   "profile": "hw-compact",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 2,
+   "tileWidth": 138
+  },
+  {
+   "suite": "final",
+   "profile": "hw-large",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 125.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-large",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 125.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-mate",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-mate",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-nova",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-nova",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-open",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 211.33
+  },
+  {
+   "suite": "final",
+   "profile": "hw-open",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 211.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-island",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-island",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-max",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 127.98
+  },
+  {
+   "suite": "final",
+   "profile": "ios-max",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 127.98
+  },
+  {
+   "suite": "final",
+   "profile": "ios-miniwindow",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-miniwindow",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-plus",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 124.66
+  },
+  {
+   "suite": "final",
+   "profile": "ios-plus",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 124.66
+  },
+  {
+   "suite": "final",
+   "profile": "ios-pro",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 115.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-pro",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 115.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-regular",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.33
+  },
+  {
+   "suite": "final",
+   "profile": "ios-regular",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.33
+  },
+  {
+   "suite": "final",
+   "profile": "oneplus",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 131.33
+  },
+  {
+   "suite": "final",
+   "profile": "oneplus",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 131.33
+  },
+  {
+   "suite": "final",
+   "profile": "oppo",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 118.66
+  },
+  {
+   "suite": "final",
+   "profile": "oppo",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 118.66
+  },
+  {
+   "suite": "final",
+   "profile": "pura",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 114.66
+  },
+  {
+   "suite": "final",
+   "profile": "pura",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 114.66
+  },
+  {
+   "suite": "final",
+   "profile": "redmi",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.98
+  },
+  {
+   "suite": "final",
+   "profile": "redmi",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.98
+  },
+  {
+   "suite": "final",
+   "profile": "vivo",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "final",
+   "profile": "vivo",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "final",
+   "profile": "xiaomi",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "final",
+   "profile": "xiaomi",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-island",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-island",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-max",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 128
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-max",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 128
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-miniwindow",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-miniwindow",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-plus",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 124.66
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-plus",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 124.66
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-pro",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 115.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-pro",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 115.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-regular",
+   "theme": "dark",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.33
+  },
+  {
+   "suite": "ios",
+   "profile": "ios-regular",
+   "theme": "light",
+   "checks": 74,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x328h690",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 90.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x328h690",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 90.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x344h778",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 95.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x344h778",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 95.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h720",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h720",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h740",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h740",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h760",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h760",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h800",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x360h800",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 101.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x375h780",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x375h780",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 106.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x384h800",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x384h800",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 109.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x392h880",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x392h880",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 111.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x393h798",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x393h798",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 112.33
+  },
+  {
+   "suite": "stress",
+   "profile": "x412h823",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 118.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x412h823",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 118.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x424h942",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 122.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x424h942",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 122.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x460h960",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 134.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x460h960",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 134.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x640h720",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 194.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x640h720",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 194.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x674h764",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 205.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x674h764",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 205.98
+  },
+  {
+   "suite": "stress",
+   "profile": "x712h800",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 218.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x712h800",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 218.66
+  },
+  {
+   "suite": "stress",
+   "profile": "x760h880",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 116.8
+  },
+  {
+   "suite": "stress",
+   "profile": "x760h880",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 116.8
+  },
+  {
+   "suite": "stress",
+   "profile": "x792h868",
+   "theme": "dark",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 122.5
+  },
+  {
+   "suite": "stress",
+   "profile": "x792h868",
+   "theme": "light",
+   "checks": 20,
+   "problems": 0,
+   "firstRow": 3,
+   "tileWidth": 122.5
+  }
+ ],
+ "animations": [
+  {
+   "engine": "chromium",
+   "version": "158.0.8127.0",
+   "records": [
+    {
+     "id": "hw-compact",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-compact",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "hw-compact",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-compact",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "hw-nova",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-nova",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "hw-nova",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-nova",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "pura",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "pura",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "pura",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "pura",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "hw-open",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-open",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "hw-open",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "hw-open",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-island",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-island",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-island",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-island",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "vivo",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "vivo",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "vivo",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "vivo",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "oppo",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "oppo",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "oppo",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "oppo",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "xiaomi",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "xiaomi",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "xiaomi",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "xiaomi",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "records": [
+    {
+     "id": "ios-regular",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-regular",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-regular",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-regular",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-island",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-island",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-island",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-island",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-max",
+     "theme": "light",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-max",
+     "theme": "light",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    },
+    {
+     "id": "ios-max",
+     "theme": "dark",
+     "state": "flock",
+     "frames": 36,
+     "rest": 3
+    },
+    {
+     "id": "ios-max",
+     "theme": "dark",
+     "state": "compose",
+     "frames": 14,
+     "rest": 2
+    }
+   ]
+  }
+ ]
+}

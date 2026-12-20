@@ -21,7 +21,10 @@ export function windowSafeInsets(w:WindowGeometry){
 
 export function windowHeader(w:WindowGeometry,capsule:{left:number;top:number;bottom:number}|null){
   const offset=finite(w.screenTop)&&w.screenTop>=0?w.screenTop:0,insets=windowSafeInsets(w);
-  const status=finite(w.statusBarHeight)?Math.max(0,w.statusBarHeight-offset):undefined;
+  const safe=w.safeArea,top=safe?.top;
+  const fallback=finite(top)&&top>=offset&&top-offset<=96&&top<(safe?.bottom??0)&&
+    (!finite(w.screenWidth)||Math.abs(w.screenWidth-w.windowWidth)<=1)?top-offset:undefined;
+  const status=finite(w.statusBarHeight)&&w.statusBarHeight>=0?Math.max(0,w.statusBarHeight-offset):fallback;
   const metrics=headerMetrics(w.windowWidth,status,capsule?{...capsule,top:capsule.top-offset,bottom:capsule.bottom-offset}:null);
   return {...metrics,left:18+insets.left,right:Math.max(metrics.right,16+insets.right)};
 }

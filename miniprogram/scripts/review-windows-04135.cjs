@@ -34,13 +34,17 @@ async function measure({state,profile,scroll}){
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
  await document.fonts.ready;
  if(state==='dialogPressed')q('.dialog-actions .dialog-cancel')?.classList.add('dialog-pressed');
- if(state==='flock'){
-  const f=q('.pull-refresh');
-  if(f){f.style.cssText+=';position:fixed;top:'+header+'px;left:0;z-index:66;display:flex;visibility:visible';document.body.appendChild(f);}
- }
+ if(state==='composePhotos')q('.post-media-grid')?.scrollIntoView({block:'center'});
  const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):state==='mapTripSetup'?document.scrollingElement:null;
  if(state==='photoRetry'){const id=q('.ai-sheet .sheet-scroll')?.getAttribute('scroll-into-view');if(id)document.getElementById(id)?.scrollIntoView({block:'start'});}
  if(state==='photoAssistant'||state==='photoClear')q('.ai-photo-line')?.scrollIntoView({block:'center'});
+ if(state.startsWith('editor')){
+  const content=q('.canvas-scroll');
+  if(content){
+   content.scrollLeft=Number(content.getAttribute('scroll-left'))||0;
+   content.scrollTop=Number(content.getAttribute('scroll-top'))||0;
+  }
+ }
  if(state==='editorCaption')q('.text-position-options')?.scrollIntoView({block:'center'});
  if(scroll&&target)target.scrollTop=target.scrollHeight;
  await frame();await frame();
@@ -61,6 +65,25 @@ async function measure({state,profile,scroll}){
   check(panel&&panel[1]>=header-1&&panel[3]<=Math.min(safe,edge)+.5,'note bounds');
   if(state==='notesKeyboard')check(edge===innerHeight-profile.ime,'note keyboard');
   if(state==='notesDragging')check(panel&&panel[0]<0&&-panel[0]<(panel[2]-panel[0])*.25,'note drag');
+ }
+ if(state==='flock'){
+   for(const selector of ['.pull-refresh','.duck-lane','.refresh-caption']){
+     const box=v[selector]=r(selector);
+     check(box&&Math.abs((box[0]+box[2])/2-innerWidth/2)<=1&&box[3]>box[1],selector+' centre');
+   }
+   check([...document.querySelectorAll('.duck-art')].filter(i=>i.naturalWidth>0).length===3,'duck artwork');
+ }
+ if(state==='composePhotos'){
+   const tiles=[...document.querySelectorAll('.post-media-grid .post-media-item')];
+   v.tiles=tiles.map(t=>{const a=t.querySelector('.post-media-square').getBoundingClientRect(),b=t.querySelector('.compose-order text,.compose-order .wx-text,.compose-order> :nth-child(2)').getBoundingClientRect();
+     check(Math.abs(a.width-a.height)<1&&a.width>=87.9,'square tile');
+     check(Math.abs(b.left+b.width/2-a.left-a.width/2)<1,'centred index');
+     const pair=t.querySelectorAll('.compose-order button');
+     check(pair.length===2&&pair[0].getBoundingClientRect().right<=pair[1].getBoundingClientRect().left+.5,'order targets');
+     return [a.left,a.top,a.width,a.height];});
+   check(tiles.length>=3,'three attachment fixture');
+   const first=v.tiles.filter(b=>Math.abs(b[1]-v.tiles[0][1])<2);
+   check(first.length===(innerWidth<328?2:3),'column count');
  }
  if(state==='collectionLong'){
   const row=v.read=r('.collection-row'),bin=v.remove=r('.collection-remove');
@@ -93,13 +116,22 @@ async function measure({state,profile,scroll}){
    check(pick&&pick[3]-pick[1]>=43.9&&photos.length===4&&photos.every(b=>b[1]===photos[0][1]&&b[1]>=pick[3]&&b[3]<=safe+.5&&b[2]-b[0]>=44),'four photos');
   }
  }
- if(/^editor(Ink|Fonts|Portrait|Decor|Pages|Caption)$/.test(state)){
+ if(/^editor(Ink|Fonts|Portrait|Decor|Pages|Caption|SquareFit|SquareSelected|SquareZoom|SquarePan|MixedStory)$/.test(state)){
   const canvas=need('stage','.canvas-viewport'), controls=v.controls=r('.editor-controls');
   need('toolbar','.editor-toolbar');
   const tools=all('.journal-name-row button').map(box);
   check(!Array.from(q(".inspector-tabs").childNodes).some(n=>n.nodeType===3&&n.textContent.trim()),"stray tab text");
   check(tools.length>=2&&tools.every((b,i)=>b[2]-b[0]>=43.9&&b[3]-b[1]>=43.9&&b[3]<=v.toolbar[1]+.5&&b[0]>=0&&b[2]<=innerWidth&&(!i||b[0]>=tools[i-1][2])),'paper overlap');
-  if(state==='editorFonts')check(!!q('.journal-name-row .editor-pan'),'pan outside paper');
+  if(/editor(Fonts|SquareZoom|SquarePan)$/.test(state))check(!!q('.journal-name-row .editor-pan'),'pan outside paper');
+  if(/editor(SquareFit|SquareSelected|MixedStory)$/.test(state)){
+   const paper=need('paper','.journal-paper');
+   check(!q('.editor-pan')&&paper&&paper[0]>=canvas[0]-1&&paper[2]<=canvas[2]+1&&paper[1]>=canvas[1]-1&&paper[3]<=canvas[3]+1,'fit whole paper');
+   const photos=all('.journal-paper .photo-element');
+   check(photos.length===4&&photos.every(el=>{
+    const b=box(el),hit=document.elementFromPoint((b[0]+b[2])/2,(b[1]+b[3])/2);
+    return hit&&el.contains(hit);
+   }),'four tappable photos');
+  }
   if(q('.journal-editor.ui-dark'))check(getComputedStyle(q('.canvas-viewport')).backgroundColor!=='rgb(255, 255, 255)','dark surround');
   const buttons=all('.editor-toolbar button').map(box);
   check(buttons.length>=4&&buttons.every(b=>b[0]>=v.toolbar[0]-.6&&b[2]<=v.toolbar[2]+.6&&b[3]-b[1]>=43.9),'toolbar buttons');
@@ -156,7 +188,7 @@ async function run(){
     try{while(i<routes.length){
      const {filename,state}=routes[i++];const file=path.join(dir,filename);
      await page.goto(pathToFileURL(file).href);
-     await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}.pull-flight.is-flying .flight-bird{animation-play-state:paused!important;animation-duration:1.75s!important;animation-delay:-.93s!important}.pull-flight.is-flying .bird-two{animation-delay:-.57s!important}.pull-flight.is-flying .bird-three{animation-delay:-.39s!important}'});
+     await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}.duck-lane.is-walking .duck-step{animation-play-state:paused!important;animation-duration:1.56s!important;animation-delay:-.26s!important}.duck-lane.is-walking .duck-two{animation-delay:-.78s!important}.duck-lane.is-walking .duck-three{animation-delay:-1.30s!important}'});
      const phases=['journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
      let initial;
      for(const scroll of phases){

@@ -39,14 +39,14 @@ test('B3 • a native millisecond seek targets only the active recording and rem
   p._visible=false;p.seekAudio(tap({id:'a',unit:'ms'},8000));assert.deepEqual(seconds,[5.75]);
 });
 test('C • reselecting AI keeps the active source, location and selected evidence',()=>{
-  setup();const f=host('field/components/bird-finder',true);
+  setup();const f=host('travel/components/bird-finder',true);
   f.setData({mode:'ai',compareOpen:false,selected:'one',origin:{latitude:40,longitude:116},readingExpanded:true});
   f.changeMode(tap({mode:'ai'}));assert.equal(f.data.compareOpen,false);assert.equal(f.data.selected,'one');
   assert.equal(f.data.origin.latitude,40);assert.equal(f.data.readingExpanded,true);
   f.foldResults();assert.equal(f.data.readingExpanded,false);assert.equal(f.data.resultsFolded,true);
 });
 test('C • map counts use a simple circle without decorative art',()=>{
-  setup();const {drawClusterIcon}=build('services/map-icons');
+  setup();const {drawClusterIcon}=build('travel/services/map-icons');
   for(const count of [1,27,362,12637]){
     const calls=[];const g={beginPath(){},clearRect(){},fill(){},stroke(){},arc(){},moveTo(){},lineTo(){},drawImage(){calls.push('bird')},measureText:t=>({width:t.length*12}),fillText:(n,x,y)=>{calls.push(n);assert.ok(x>=0&&x<96&&y>0&&y<96)}};
     drawClusterIcon({getContext:()=>g},count,'private-dark',{});assert.deepEqual(calls,[String(count)]);

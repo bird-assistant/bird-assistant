@@ -24,7 +24,9 @@
         "capture-recovery/index",
         "post-clip/index",
         "help/index",
-        "media-studio/index"
+        "media-studio/index",
+        "forum-repair/index",
+        "sync/index"
       ]
     },
     {
@@ -41,8 +43,7 @@
         "library-backup/index",
         "storage/index",
         "repair/index",
-        "web/index",
-        "sync/index"
+        "web/index"
       ]
     },
     {
@@ -71,7 +72,8 @@
       "root": "personal",
       "name": "personal-appearance",
       "pages": [
-        "appearance/index"
+        "appearance/index",
+        "settings/index"
       ]
     },
     {
@@ -79,13 +81,6 @@
       "name": "portable-originals",
       "pages": [
         "transfer/index"
-      ]
-    },
-    {
-      "root": "maintenance",
-      "name": "media-maintenance",
-      "pages": [
-        "forum/index"
       ]
     }
   ],

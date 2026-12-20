@@ -413,7 +413,7 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   for(const e of d.elements.filter(e=>e.photoId)){
     if(fresh&&e.text.includes('\n')){const i=e.text.indexOf('\n');e.title=e.text.slice(0,i);e.text=e.text.slice(i+1);}
     const small=dense||n>4;
-    applyTextStyle(e,{font:/^\d{2}$/.test(e.text)?'sans':body,fontSize:small?18:n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
+    applyTextStyle(e,{font:body,fontSize:small?18:n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
     applyTextStyle(e,{font:story?'serif':body,fontSize:small?21:30,color,textAlign:'left'},'title');
     e.maxLines=0;
   }
@@ -522,8 +522,8 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
         +Math.sqrt(Math.min(...areas))*n*(n>=4?1.2:.45);
       // In a mixed four-photo spread, pair a portrait with each landscape.
       // Two balanced bands keep the portrait subjects large enough to read.
-      const diagonal=auto&&wild&&n===4&&dense&&mixed&&slots[0].y===slots[1].y&&slots[2].y===slots[3].y&&slots[2].y>slots[0].y&&order[2].iw<order[2].ih&&order[3].iw>=order[3].ih;
-      const spread=diagonal?1.13:story&&n>=3&&slots[0].w>slots[1].w*1.25?1.12:
+      const diagonal=auto&&(wild||story)&&n===4&&dense&&mixed&&slots[0].y===slots[1].y&&slots[2].y===slots[3].y&&slots[2].y>slots[0].y&&order[2].iw<order[2].ih&&order[3].iw>=order[3].ih;
+      const spread=diagonal?(story?1.4:1.13):story&&n>=3&&slots[0].w>slots[1].w*1.25?1.12:
         !story&&!wild&&n===4&&Math.abs(slots[0].h-slots[1].h)<1?1.04:1;
       if(score*spread>best){cells=slots;best=score*spread;}
     };

@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {environment,build,host,tap}=require('./helpers/received-books.cjs');
-function setup(){environment();wx.showToast=()=>{};wx.setNavigationBarTitle=()=>{};wx.nextTick=f=>f();wx.pageScrollTo=()=>{};const api=build('services/community');api.setSession(true);build('travel/services/trip-session').clearTripSession();const watch=build('services/nearby-watch');watch.replaceNearbyWatch([{id:'a',name:'麻雀'},{id:'b',name:'喜鹊'}]);const p=host('travel/trip');p.onLoad({lat:'39.9',lon:'116.4'});return {p,api,watch};}
+function setup(){environment();wx.showToast=()=>{};wx.setNavigationBarTitle=()=>{};wx.nextTick=f=>f();wx.pageScrollTo=()=>{};const api=build('services/community');api.setSession(true);build('travel/services/trip-session').clearTripSession();const watch=build('travel/services/nearby-watch');watch.replaceNearbyWatch([{id:'a',name:'麻雀'},{id:'b',name:'喜鹊'}]);const p=host('travel/trip');p.onLoad({lat:'39.9',lon:'116.4'});return {p,api,watch};}
 const plan=id=>({engine:'public-records',turn:id,answer:'公开资料',start:'2026-12-17T07:00:00+08:00',end:'2026-12-17T09:00:00+08:00',stops:[],parks:[]});
 test('Trip edits, history restoration and foregrounding keep Finder targets independent',async t=>{
  const {p,api,watch}=setup();t.mock.method(api,'api',async path=>path.endsWith('/me')?{id:'owner'}:{items:[]});

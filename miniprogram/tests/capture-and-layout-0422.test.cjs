@@ -76,7 +76,7 @@ test('selected wait-window analysis sends at most two in-memory JPEGs and never 
  assert.equal(sent.length,2);assert.equal(p._bufferResults.size,2);assert.ok(sent.every(s=>s.request.filePath.startsWith('memory://')));assert.equal(kv.size,0);assert.equal(p.data.assets.length,0);assert.match(p.data.bufferStatus,/2\/3/);
 });
 test('map tilt and rotation track native gestures; reset restores north-up without changing zoom or center',()=>{
- environment();let definition;global.Component=v=>definition=v;const file=require.resolve('../.test-build/components/field-map/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(definition.methods))p[k]=v.bind(p);p.queueLoad=()=>{};p.data._ready=true;p.data.scale=13.4;const center=[p.data.latitude,p.data.longitude];
+ environment();let definition;global.Component=v=>definition=v;const file=require.resolve('../.test-build/travel/components/field-map/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(definition.methods))p[k]=v.bind(p);p.queueLoad=()=>{};p.data._ready=true;p.data.scale=13.4;const center=[p.data.latitude,p.data.longitude];
  p.moved({detail:{type:'end',rotate:-10,skew:45}});assert.equal(p.data.rotate,350);assert.equal(p.data.skew,45);p.resetPerspective();assert.equal(p.data.rotate,0);assert.equal(p.data.skew,0);assert.equal(p.data.scale,13.4);assert.deepEqual([p.data.latitude,p.data.longitude],center);
 });
 

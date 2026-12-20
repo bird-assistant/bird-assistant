@@ -7,12 +7,12 @@ function host(path,component=false){let d;global[component?'Component':'Page']=v
 const tap=(key,value)=>({currentTarget:{dataset:{[key]:value}}});
 
 test('restored map preview actually schedules the current region and preserves retry',t=>{
- environment();const source=require('../.test-build/services/map-preview.js'),calls=[];t.mock.method(source,'mapPreview',()=>({schedule:(query,force)=>calls.push({query,force}),close(){}}));
- const p=host('components/field-map',true);p.data.total=3;p.data._query={species:'sparrow',minLatitude:40};p.startPreview();p.refreshPreview();p.data.previewState='error';p.openPreview();assert.equal(calls.length,2);assert.deepEqual(calls[0].query,p.data._query);assert.equal(calls[1].force,true);
+ environment();const source=require('../.test-build/travel/services/map-preview.js'),calls=[];t.mock.method(source,'mapPreview',()=>({schedule:(query,force)=>calls.push({query,force}),close(){}}));
+ const p=host('travel/components/field-map',true);p.data.total=3;p.data._query={species:'sparrow',minLatitude:40};p.startPreview();p.refreshPreview();p.data.previewState='error';p.openPreview();assert.equal(calls.length,2);assert.deepEqual(calls[0].query,p.data._query);assert.equal(calls[1].force,true);
  p.data.listOpen=true;p.refreshPreview();assert.equal(calls.length,2,'a hidden preview does not fetch over the result list');
 });
 test('locating the same preview/row again restarts the row pulse and keeps the native map zoom',async()=>{
- environment();wx.createMapContext=()=>({getScale:options=>options.success({scale:14.5})});const p=host('components/field-map',true),points=[],row={id:'bird',speciesName:'样例',displayLocation:{latitude:40,longitude:116},visibility:'public'};p.focusMap=point=>points.push(point);p.data.mapPreview=row;p.data.selected=[row];await p.locatePreview();await p.locatePreview();await p.focusRecord(tap('id',row.id));assert.equal(p.data.locatePulse,3);assert.equal(points.length,3);assert.ok(points.every(point=>point.scale===14.5&&point.latitude===40&&point.longitude===116));assert.equal(p.data.recordFocusLocked,true);
+ environment();wx.createMapContext=()=>({getScale:options=>options.success({scale:14.5})});const p=host('travel/components/field-map',true),points=[],row={id:'bird',speciesName:'样例',displayLocation:{latitude:40,longitude:116},visibility:'public'};p.focusMap=point=>points.push(point);p.data.mapPreview=row;p.data.selected=[row];await p.locatePreview();await p.locatePreview();await p.focusRecord(tap('id',row.id));assert.equal(p.data.locatePulse,3);assert.equal(points.length,3);assert.ok(points.every(point=>point.scale===14.5&&point.latitude===40&&point.longitude===116));assert.equal(p.data.recordFocusLocked,true);
 });
 test('arming and tiny upward motion have no fog; completed paper is hidden inside the bounded core',()=>{
  const {paperSharePose,paperCloudBounds}=require('../.test-build/services/paper-gesture.js');

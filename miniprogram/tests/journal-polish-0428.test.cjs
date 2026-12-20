@@ -20,11 +20,14 @@ test('both outer paper edges recede, and a swipe still reaches the neighboring f
  for(const side of [-1,1]){const pose=workspace.journalDeckPose(side,0,220),angle=Number(pose.match(/rotateY\(([-.\d]+)deg/)[1]);const outerZ=-side*100*Math.sin(angle*Math.PI/180),innerZ=side*100*Math.sin(angle*Math.PI/180);assert.ok(outerZ<innerZ);}
  assert.equal(workspace.journalDeckPose(1,-220,220),workspace.journalDeckPose(0,0,220));
 });
-test('selection grows phone tools, focuses moderately, and the overview button returns to width-fit editing',t=>{
+test('only the zoom control changes paper scale for every phone ratio',t=>{
  const {p}=page(t);for(const ratio of ['3:4','1:1','4:3']){
-  const doc=model.makeJournal([],'Keep',ratio);p.openDocument(doc,true);assert.equal(p.data.paperScale,1);assert.ok(p.data.stageWidth<=390-32);const before=structuredClone(p.data.doc),normal=p.data.controlsHeight;
-  p.toggleOverview();assert.ok(p.data.paperScale<=1);p.select(tap(doc.elements[1].id));assert.equal(p.data.overview,false);assert.equal(p.data.paperScale,1.08);assert.ok(p.data.controlsHeight>=normal);assert.ok(p.data.controlsHeight<844*.5);assert.ok(p.data.focusY>=0);
-  p.toggleOverview();assert.ok(p.data.shownHeight<=p.data.stageHeight+.01);p.toggleOverview();assert.equal(p.data.paperScale,1.08);assert.deepEqual(p.data.doc,before);
+  const doc=model.makeJournal([],'Keep',ratio);p.openDocument(doc,true);const before=structuredClone(p.data.doc),normal=p.data.controlsHeight,fit=p.data.drawScale;
+  assert.ok(p.data.stageWidth<=390-32);assert.equal(p.data.overview,true);
+  p.select(tap(doc.elements[1].id));assert.equal(p.data.drawScale,fit);assert.equal(p.data.controlsHeight,normal);
+  assert.ok(p.data.shownHeight<=p.data.stageHeight+.01);
+  p.toggleOverview();assert.ok(p.data.drawScale>fit);assert.ok(p.data.canvasWidth>p.data.stageWidth);
+  p.toggleOverview();assert.equal(p.data.drawScale,fit);assert.deepEqual(p.data.doc,before);
  }
 });
 test('portrait focus keeps the inspector, landscape expansion restores tools on ratio change and fold',t=>{

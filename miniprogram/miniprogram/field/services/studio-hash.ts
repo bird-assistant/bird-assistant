@@ -1,2 +1,2 @@
 /** Shared implementation keeps the repair and media workbench hashes identical. */
-export {SyncHash,syncTextHash} from '../../services/media-sha256';
+export {SyncHash,syncTextHash} from './media-sha256';

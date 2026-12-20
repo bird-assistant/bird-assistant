@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'), path=require('node:path'), {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..'), out=path.join(root,'.test-output','map-04132');
-const {SheetSnap}=require('../.test-build/services/sheet-snap.js');
+const {SheetSnap}=require('../.test-build/travel/services/sheet-snap.js');
 const states=['Home','PreviewCollapsed','Records','Collapsed'];
 const profiles=[
  [280,422],[320,490],[320,568],[344,778],[360,780,16],[375,812,34,44],[390,844,34,47],

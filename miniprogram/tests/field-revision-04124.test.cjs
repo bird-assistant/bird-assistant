@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {environment,build,host,tap}=require('./helpers/received-books.cjs');
 function setup(){environment();Object.assign(wx,{pageScrollTo(){},nextTick:f=>f(),getWindowInfo:()=>({windowWidth:365,windowHeight:814,screenHeight:814,statusBarHeight:26}),getMenuButtonBoundingClientRect:()=>({top:33,bottom:65,left:265})});}
 test('map update or unknown resize preserves a focused keyboard, a drag dismisses it once',t=>{
- setup();t.mock.timers.enable({apis:['setTimeout']});const p=host('components/field-map',true);p.data._visible=p.data._ready=true;
+ setup();t.mock.timers.enable({apis:['setTimeout']});const p=host('travel/components/field-map',true);p.data._visible=p.data._ready=true;
  let hides=0;wx.hideKeyboard=()=>hides++;p.pollMotion=()=>{};p.searchFocus();
  for(const cause of ['update',undefined])p.moved({detail:{type:'begin',causedBy:cause}});
  assert.equal(hides,0);assert.equal(p.data.searchActive,true);assert.equal(p.data._moving,false);
@@ -11,7 +11,7 @@ test('map update or unknown resize preserves a focused keyboard, a drag dismisse
  p.closeSearch();assert.equal(hides,1);
 });
 test('row and preview use a single camera update and preserve the fractional zoom, GPS recovers neighborhood scale',async t=>{
- setup();t.mock.timers.enable({apis:['setTimeout']});const p=host('components/field-map',true);
+ setup();t.mock.timers.enable({apis:['setTimeout']});const p=host('travel/components/field-map',true);
  p.data._visible=p.data._ready=true;p.startMapRipple=()=>{};p.watchViewport=()=>{};p.queueLoad=()=>{};p.closeList=()=>{};
  const row={id:'test',placeName:'示意区域',visibility:'public',displayLocation:{latitude:31,longitude:119}};
  let moves=0;wx.createMapContext=()=>({getScale:o=>o.success({scale:15.625}),moveToLocation(){moves++;}});

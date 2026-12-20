@@ -19,3 +19,5 @@
 .map-filters .demo-filter{flex:1;width:0;padding:0;background:transparent}.demo-filter .filter{width:100%}
 
 @import "../../styles/close-control.wxss";
+
+.map-wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ui-soft,#e5ecd8);font-size:14px}.map-wait button{margin-top:16px;border-radius:22px;font-size:14px;color:inherit;min-height:44px;background:var(--ui-paper,#fff)}

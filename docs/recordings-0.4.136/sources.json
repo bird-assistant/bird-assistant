@@ -1,0 +1,116 @@
+[
+  {
+    "filename": "Editor-0.4.136.jpg",
+    "sha256": "26d95ef04a5305de598521fbd9c06355e48ac7e752c061dc50e41be5b686aaec",
+    "sources": [
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorSquareFit-pura-400x882.jpg",
+        "sha256": "5c004c8105fa8f6d67a0b865118039749bd02de0eefbc4f1533acceb969d05e3"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorSquareSelected-pura-400x882.jpg",
+        "sha256": "05cab31b32e0ba95a373f81df4bd37034a5041fd9e2cc03d98699353206112f7"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorSquareZoom-pura-400x882.jpg",
+        "sha256": "e3f95ea2f4694b4889c3ab707c78691eea6c58bdf6eba45acac5a7e1d61a08b4"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorSquarePan-pura-400x882.jpg",
+        "sha256": "bc0c9804b27a6a10bbbf7f09cecc1c2b35f62ffbd07db1655742c8a3e0e3e7d7"
+      }
+    ]
+  },
+  {
+    "filename": "Pura-0.4.136.jpg",
+    "sha256": "90b321f02dc329182d94aef834b8f41d16a74f6a6d0403cfa202ccd6e622a45f",
+    "sources": [
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "personalSettings-pura-400x882.jpg",
+        "sha256": "fba7b0eec5b9d70fa9982ca39c3d166faf7a81fc3ca6db151efbc717e1c2003c"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "flock-pura-400x882.jpg",
+        "sha256": "ebccf7332ead44bddc738b8ec5b514baad35b971a36d4083093f98b33f20aaef"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "composePhotos-pura-400x882.jpg",
+        "sha256": "3176ecade64c0ae2938e06f2690fa7d3e3fbf412f5df876f03ae7726288e5f60"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "collectionLong-pura-400x882.jpg",
+        "sha256": "d96dd19905bc8cc5bd1e4ce36c40a3d1a0e0d2d10fad026ef4198167b1b23bb3"
+      }
+    ]
+  },
+  {
+    "filename": "Windows-0.4.136.jpg",
+    "sha256": "3c2a63d7e87fe8413bd0ee21e83fba991d846faf55c2c0f2c1b12ce2b83a3981",
+    "sources": [
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorInk-hw-nova-360x780.jpg",
+        "sha256": "064862775a94c74db48018036ccdcd2a25ce8de3b5c20bf550f001122422e633"
+      },
+      {
+        "engine": "WebKit",
+        "theme": "dark",
+        "filename": "journalPickerOpen-ios-island-393x852.jpg",
+        "sha256": "5a4b62f3159d59834e7b633242f2183bc30fc3668e00a7c71145127421ed6603"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "editorMixedStory-vivo-360x800.jpg",
+        "sha256": "50f81fd76aa683ea2d2bbe561e8a6a6d10543b0b8b2bb87603636562e8164c3a"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "dark",
+        "filename": "collectionLong-oppo-412x915.jpg",
+        "sha256": "886414e6b76603b69a6265a82cc8d6056d40954c23f584c05b2789ddf9c6b382"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "composePhotos-xiaomi-393x873.jpg",
+        "sha256": "f2bd9984769d2d4b82b320e224336e761501eb16fdc5728677e615f9c0e70ac4"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "dark",
+        "filename": "editorSquareSelected-hw-compact-320x660.jpg",
+        "sha256": "9c072a181ac62bd55b2e38ad332e3dc44f2a59b7593fd72680d276c4b281e8a7"
+      },
+      {
+        "engine": "Chromium",
+        "theme": "light",
+        "filename": "sharedJournalSecond-pura-400x882.jpg",
+        "sha256": "cbe61c2bb7976cdc8eadea84621e4095e45173cddfc8d08d9f6248439555e504"
+      },
+      {
+        "engine": "WebKit",
+        "theme": "dark",
+        "filename": "mapBHome-ios-regular-390x844.jpg",
+        "sha256": "1b6f0e1948c2cabac924f6ce266dee385bb50f0aeb0d2d1fc5d0f95ea6f35064"
+      }
+    ]
+  }
+]

@@ -36,10 +36,10 @@ test('a manual page-tab choice survives refresh; touching the object again retur
 });
 test('full-journal view opens page tools and preserves selection for returning to element tools',t=>{
  const p=fixture(t),item=p.data.doc.elements.find(e=>e.type==='text');
- p.select(tap(item.id));p.toggleOverview();assert.equal(p.data.overview,true);assert.equal(p.data.selectedId,item.id);assert.equal(p.data.inspectorTab,'page');
+ p.select(tap(item.id));assert.equal(p.data.overview,true);assert.equal(p.data.inspectorTab,'element');
  p.toggleOverview();assert.equal(p.data.overview,false);assert.equal(p.data.selectedId,item.id);assert.equal(p.data.inspectorTab,'element');
  p.toggleOverview();
- p.dragStart(touch(item.id));p.dragEnd();assert.equal(p.data.overview,false);assert.equal(p.data.inspectorTab,'element');assert.equal(p.data.selectedId,item.id);
+ p.dragStart(touch(item.id));p.dragEnd();assert.equal(p.data.overview,true);assert.equal(p.data.inspectorTab,'element');assert.equal(p.data.selectedId,item.id);
 });
 test('a stale canvas touch cannot select a missing element or disturb the current module',t=>{
  const p=fixture(t),before={selectedId:p.data.selectedId,inspectorTab:p.data.inspectorTab};

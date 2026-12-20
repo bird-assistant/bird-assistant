@@ -24,7 +24,7 @@ test('per-photo border, color, shadow and integer corners are undoable and survi
  assert.equal(p.data.selected.cornerRadius,5);assert.equal(p.data.selected.borderColor,'#285b49');assert.ok(model.validJournal(JSON.parse(JSON.stringify(p.data.doc))));
  const before=structuredClone(p.data.doc);p.appearance(tap('cornerRadius','5.5'));assert.deepEqual(p.data.doc,before);p.undo();assert.equal(p.data.selected.cornerRadius,undefined);p.redo();assert.equal(p.data.selected.cornerRadius,5);
  const preview=journalThumbnail(p.data.doc,1200).elements.find(e=>e.id===id);assert.match(preview.photoStyle,/0 0 0 8px #285b49/);assert.match(preview.clipStyle,/border-radius:12.5px/);
- const live=p.data.renderElements.find(e=>e.id===id);assert.ok(live.photoStyle.includes('#285b49'));assert.ok(live.clipStyle.includes(String(12.5*p.data.scale)));
+ const live=p.data.renderElements.find(e=>e.id===id);assert.ok(live.photoStyle.includes('#285b49'));assert.ok(live.clipStyle.includes(String(12.5*p.data.drawScale)));
  for(const patch of [{cornerRadius:6},{cornerRadius:-1},{cornerRadius:1.5},{borderWidth:NaN},{borderColor:'url(bad)'},{photoShadow:'unknown'}]){const bad=structuredClone(p.data.doc);Object.assign(bad.elements.find(e=>e.id===id),patch);assert.equal(model.validJournal(bad),false);}
 });
 test('canvas export clips rounded media, draws the chosen frame and casts the same shadow as its preview',async()=>{

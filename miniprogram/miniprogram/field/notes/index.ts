@@ -1,6 +1,6 @@
 import {companionImage,prepareCompanion,watchAppearance} from '../../services/appearance';
 import {readNoteFolders,createNoteFolder,renameNoteFolder,removeNoteFolder,NoteFolder} from '../../services/note-folders';
-import {noteShareText,queueNoteForward,clearNoteForward,noteShareImage} from '../../services/note-sharing';
+import {noteShareText,queueNoteForward,clearNoteForward,noteShareImage} from '../services/note-sharing';
 import {selectNoteVideo,playNoteVideo,addNoteObservation} from '../services/note-video';
 import {setCompose,hub,sessionRevision} from '../../services/community';
 import {nativeDeadline} from '../../services/native-deadline';

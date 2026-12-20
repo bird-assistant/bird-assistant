@@ -19,6 +19,6 @@ test('cloud opacity reaches one before a rotated paper touches the date row and 
  assert.equal(paperCloudOpacity(900,height,width,travel,.1,boundary),0);
 });
 test('map waves start green, wash toward white while expanding, and retain the nine-second geographic lifetime',()=>{
- const {mapRippleCircles}=require('../.test-build/services/map-effects.js');const point={latitude:40,longitude:116,started:0,color:'#285b49'};
+ const {mapRippleCircles}=require('../.test-build/travel/services/map-effects.js');const point={latitude:40,longitude:116,started:0,color:'#285b49'};
  const first=mapRippleCircles(point,0,12)[1],last=mapRippleCircles(point,1699,12)[1];assert.equal(first.color,'#285b49');assert.ok(last.radius>first.radius);const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));assert.ok(rgb(last.color).every((v,i)=>v>rgb(first.color)[i]));assert.equal(mapRippleCircles(point,9000,12).length,0);assert.equal(mapRippleCircles(point,0,12)[0].fillColor,'#285b49');
 });

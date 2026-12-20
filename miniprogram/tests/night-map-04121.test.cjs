@@ -31,7 +31,7 @@ function night(){
 }
 
 test('the map key matches the actual marker palette in both themes',()=>{
-  const field=css('components/field-map');
+  const field=css('travel/components/field-map');
   for(const [name,fill] of [['legend-dot','publicFill'],['legend-private','privateFill']]){
     for(const theme of ['dark','light']){
       const marker=mapPalette(theme)[fill];
@@ -51,13 +51,13 @@ test('dark control edges, selected text, radios and metadata remain distinct',()
   contrast(t['accent-ink'],t.accent);
   contrast(t.accent,t.control);
   for(const bg of [t.surface,t.control])contrast(t['control-border'],bg,3);
-  const field=css('components/field-map'),sheet=css('components/choice-sheet');
+  const field=css('travel/components/field-map'),sheet=css('components/choice-sheet');
   assert.match(field,/\.field\.ui-dark \.filter-control,[^{}]+\{background:var\(--ui-control\)/);
   assert.match(sheet,/\.choice-panel\.ui-dark \.choice-radio-dot,[^{]+\{background:var\(--ui-accent\)/);
-  assert.equal((read('components/field-map/index.wxml').match(/filter-active[^>]*data-field="origin"/g)||[]).length,2);
+  assert.equal((read('travel/components/field-map/index.wxml').match(/filter-active[^>]*data-field="origin"/g)||[]).length,2);
 });
 test('all four occurrence ranges remain legible after polygon alpha is applied',()=>{
-  const finder=css('field/components/bird-finder');
+  const finder=css('travel/components/bird-finder');
   assert.match(finder,/\.finder\.ui-dark \.density-swatch\{color:#fff;/);
   assert.match(finder,/\.density-four\{[^}]*color:#102219/);
   for(const theme of ['light','dark']){
@@ -78,7 +78,7 @@ test('dark selection styling is scoped to moving rails and editor controls',()=>
   assert.match(editor,/\.ui-dark \.lock-options>button\.active,\.ui-dark \.paper-options>button\.active\{background:var\(--ui-accent\)!important/);
   assert.match(read('app.wxss'),/\.ui-dark \.glide-track\.glide-track\{[^}]*--rail-bg:var\(--ui-selection\)/);
   assert.match(css('components/elastic-rail'),/var\(--ui-rail-shadow,/);
-  for(const folder of ['pages/profile','field/components/bird-finder','components/map-inspector']){
+  for(const folder of ['pages/profile','travel/components/bird-finder','travel/components/map-inspector']){
     assert.ok(css(folder).includes('--rail-bg:var(--ui-selection)'),folder);
   }
 });

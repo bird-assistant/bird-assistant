@@ -2,7 +2,7 @@
   "navigationBarTitleText": "手帐",
   "usingComponents": {
     "journal-notice": "./notice/index",
-    "journal-background": "/components/journal-background/index",
+    "journal-background": "/journal/page-background/index",
     "app-header": "/components/app-header/index",
     "speech-note": "../../components/speech-note/index",
     "choice-sheet": "/components/choice-sheet/index",

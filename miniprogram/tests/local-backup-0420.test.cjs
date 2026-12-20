@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const m=require('../.test-build/services/journal-model.js');
 const state=require('../.test-build/services/journal-storage.js');
 const places=require('../.test-build/services/saved-places.js');
-const backup=require('../.test-build/services/local-backup.js');
+const backup=require('../.test-build/field/services/local-backup.js');
 const protectedData=require('../.test-build/services/protected-local-data.js');
 
 function environment(){
@@ -64,7 +64,7 @@ test('a KV quota failure cannot hide a successfully committed protected original
 });
 test('both cache cleanup buttons preserve protected records, journal photos, editing history and backups',async()=>{
  const e=environment(),{doc}=fixture(e),result=await backup.exportLocalBackup([doc.id]);e.dirs.add('/user/journal-previews');e.files.set('/user/journal-previews/disposable.png',Buffer.from('thumbnail'));e.store.set('bird-assistant.journal.preview.v1.x',{thumbnail:'/user/journal-previews/disposable.png'});
- const preview=require('../.test-build/services/preview-cache.js'),publicImages=require('../.test-build/services/public-guide-photos.js');preview.clearPreviewCache();publicImages.clearPublicGuideCache();
+ const preview=require('../.test-build/personal/services/preview-cache.js'),publicImages=require('../.test-build/services/public-guide-photos.js');preview.clearPreviewCache();publicImages.clearPublicGuideCache();
  assert.equal(places.readSavedPlaces().length,1);assert.equal(m.readJournals()[0].editHistory.past.length,1);assert.ok(e.files.has(result.path));assert.ok(e.files.has('/user/original.jpg'));assert.ok(e.files.has('/user/undo-only.jpg'));assert.equal(e.files.has('/user/journal-previews/disposable.png'),false);
  assert.equal(e.deleted.some(p=>p.includes('/bird-assistant-originals/')),false);
 });

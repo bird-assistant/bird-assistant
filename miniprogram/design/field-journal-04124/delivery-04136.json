@@ -1,0 +1,362 @@
+[
+  {
+    "id": "leaf",
+    "sheet": "habitat",
+    "crop": [
+      69,
+      47,
+      480,
+      493
+    ],
+    "width": 354,
+    "height": 384,
+    "palette": 16,
+    "bytes": 29582,
+    "sha256": "d1f44170a31b8faf6d42a9ded31c09b33ebcc31023fc071f9c04bca5256d2b1b"
+  },
+  {
+    "id": "sprig",
+    "sheet": "habitat",
+    "crop": [
+      541,
+      45,
+      948,
+      492
+    ],
+    "width": 350,
+    "height": 384,
+    "palette": 16,
+    "bytes": 16613,
+    "sha256": "1a39fdc3913db3c5e5faab9f99188ca33fa028d97f25aced188f509d9507b569"
+  },
+  {
+    "id": "fern",
+    "sheet": "habitat",
+    "crop": [
+      50,
+      536,
+      478,
+      994
+    ],
+    "width": 359,
+    "height": 384,
+    "palette": 16,
+    "bytes": 22897,
+    "sha256": "df27c9ae8ec119768d93ff37180cdc6effed110b6fd92abbde9798412111d5cd"
+  },
+  {
+    "id": "ginkgo",
+    "sheet": "habitat",
+    "crop": [
+      534,
+      555,
+      978,
+      993
+    ],
+    "width": 384,
+    "height": 378,
+    "palette": 16,
+    "bytes": 24830,
+    "sha256": "9cd94b7089afb4fe6def629d93c52279d69ff74507a76585fda240ff010e3be8"
+  },
+  {
+    "id": "flower",
+    "sheet": "habitat",
+    "crop": [
+      64,
+      1075,
+      463,
+      1445
+    ],
+    "width": 384,
+    "height": 356,
+    "palette": 16,
+    "bytes": 28826,
+    "sha256": "679c443033e863b15f391878f68764d64ad7f6802030f900e36df244174fa74d"
+  },
+  {
+    "id": "blossom",
+    "sheet": "habitat",
+    "crop": [
+      525,
+      1039,
+      962,
+      1501
+    ],
+    "width": 363,
+    "height": 384,
+    "palette": 16,
+    "bytes": 16519,
+    "sha256": "25670a31b91ba90fc7aa76ea2bd68cd4cccc520fa4e18d6a510198b9c192fdb0"
+  },
+  {
+    "id": "grass",
+    "sheet": "marsh",
+    "crop": [
+      87,
+      38,
+      491,
+      494
+    ],
+    "width": 341,
+    "height": 384,
+    "palette": 16,
+    "bytes": 16793,
+    "sha256": "f92d5b5cc0a4ba7573c83ec0c57e8bf115679aa0fa83c4c3ef4203b149222ecf"
+  },
+  {
+    "id": "branch",
+    "sheet": "marsh",
+    "crop": [
+      527,
+      97,
+      988,
+      456
+    ],
+    "width": 384,
+    "height": 299,
+    "palette": 16,
+    "bytes": 14172,
+    "sha256": "7e44817e6c4e240c5f153585d849872adcb58398c6fa9e8a7b3c199c08f67833"
+  },
+  {
+    "id": "feather",
+    "sheet": "marsh",
+    "crop": [
+      82,
+      548,
+      474,
+      989
+    ],
+    "width": 370,
+    "height": 416,
+    "palette": 16,
+    "bytes": 20618,
+    "sha256": "dc24a010a5a2e3d57a1bcba5abb5b19ba7e66be22579d3462145184deb287123"
+  },
+  {
+    "id": "butterfly",
+    "sheet": "marsh",
+    "crop": [
+      529,
+      594,
+      995,
+      933
+    ],
+    "width": 416,
+    "height": 303,
+    "palette": 16,
+    "bytes": 28165,
+    "sha256": "0b0507963fef30613496870315f6ec1d6b7284150ebaa8ee34e0b9143371e1aa"
+  },
+  {
+    "id": "stamp",
+    "sheet": "marsh",
+    "crop": [
+      25,
+      1098,
+      512,
+      1462
+    ],
+    "width": 384,
+    "height": 287,
+    "palette": 16,
+    "bytes": 12616,
+    "sha256": "c231078148c72ec4d3e42ac79c36d09b67044d97603d617bdc78e8e68c01ae57"
+  },
+  {
+    "id": "postmark",
+    "sheet": "marsh",
+    "crop": [
+      559,
+      1047,
+      975,
+      1474
+    ],
+    "width": 405,
+    "height": 416,
+    "palette": 16,
+    "bytes": 47028,
+    "sha256": "d1941269a02fadf29a8b3b1e4e4475a505d2bc4525adce91930e0bdc85504d21"
+  },
+  {
+    "id": "cloudlet",
+    "sheet": "field-sky-04125",
+    "crop": [
+      46,
+      821,
+      598,
+      1038
+    ],
+    "width": 384,
+    "height": 151,
+    "palette": 16,
+    "bytes": 11481,
+    "sha256": "4862417541c4ab369a2095074004c831ec182723db36ef94ee387e55081fd52e"
+  },
+  {
+    "id": "sun",
+    "sheet": "field-sky-04125",
+    "crop": [
+      670,
+      240,
+      1170,
+      480
+    ],
+    "width": 384,
+    "height": 184,
+    "palette": 16,
+    "bytes": 10263,
+    "sha256": "46104e753f2d860b831a25a70610cd2020ddd60978a21de1263b144b2835a1cb"
+  },
+  {
+    "id": "moon",
+    "sheet": "field-sky-04125",
+    "crop": [
+      136,
+      140,
+      496,
+      533
+    ],
+    "width": 352,
+    "height": 384,
+    "palette": 16,
+    "bytes": 12491,
+    "sha256": "9512142dab9de0fde02860ec87fd79b9edc76c107d328665c862ffe24b5cf784"
+  },
+  {
+    "id": "star",
+    "sheet": "field-migration-04125",
+    "crop": [
+      17,
+      112,
+      782,
+      695
+    ],
+    "width": 384,
+    "height": 293,
+    "palette": 16,
+    "bytes": 24732,
+    "sha256": "c4960ec24c18e09ea49cf6aa8fb0d7bdf4faaf412b7b16fe13ef57c6a8bad76e"
+  },
+  {
+    "id": "waves",
+    "sheet": "sky",
+    "crop": [
+      34,
+      1172,
+      489,
+      1335
+    ],
+    "width": 384,
+    "height": 138,
+    "palette": 16,
+    "bytes": 5516,
+    "sha256": "02e43dae9dc8fbe678a3b519b6f978c49db8abbca3a12bbde01dd29eea042a3a"
+  },
+  {
+    "id": "compass",
+    "sheet": "sky",
+    "crop": [
+      575,
+      1010,
+      931,
+      1459
+    ],
+    "width": 305,
+    "height": 384,
+    "palette": 16,
+    "bytes": 22554,
+    "sha256": "d4d3cd99be083dc9ce1cca6f6bde4e56ada556088a75692bd8d31b94457a8584"
+  },
+  {
+    "id": "tape",
+    "sheet": "birds",
+    "crop": [
+      29,
+      212,
+      485,
+      335
+    ],
+    "width": 384,
+    "height": 103,
+    "palette": 16,
+    "bytes": 13225,
+    "sha256": "c08cca3447cb4d0eae7b9d49969b4f5d0efd6738ba4eb2b9f75f485fac432ffc"
+  },
+  {
+    "id": "frame",
+    "sheet": "birds",
+    "crop": [
+      557,
+      72,
+      968,
+      456
+    ],
+    "width": 384,
+    "height": 359,
+    "palette": 16,
+    "bytes": 10984,
+    "sha256": "9defbe33be778e14e58bc0a12b98b80f805e3ded160cfc11944a001b444f8449"
+  },
+  {
+    "id": "label",
+    "sheet": "birds",
+    "crop": [
+      14,
+      671,
+      485,
+      865
+    ],
+    "width": 384,
+    "height": 158,
+    "palette": 16,
+    "bytes": 17673,
+    "sha256": "b0ffbdf3443c4b2a9fd07794f790f97a35e6ffc5da00f8e4de4793406583b12a"
+  },
+  {
+    "id": "tit",
+    "sheet": "birds",
+    "crop": [
+      548,
+      581,
+      1000,
+      932
+    ],
+    "width": 416,
+    "height": 323,
+    "palette": 16,
+    "bytes": 15610,
+    "sha256": "8f93bbc69479bc4da0ec4b4ea307c33ce3affc7cfe6c3b7d1e3b72cb75908f1e"
+  },
+  {
+    "id": "egret",
+    "sheet": "birds",
+    "crop": [
+      53,
+      1046,
+      480,
+      1491
+    ],
+    "width": 399,
+    "height": 416,
+    "palette": 16,
+    "bytes": 17836,
+    "sha256": "01dcc2be4f51ba8def562f55711d1e5ea34a5ba88f6c3f5f3506b77ce569833b"
+  },
+  {
+    "id": "swallow",
+    "sheet": "birds",
+    "crop": [
+      563,
+      1030,
+      992,
+      1500
+    ],
+    "width": 380,
+    "height": 416,
+    "palette": 16,
+    "bytes": 17339,
+    "sha256": "a1e078decca5497779faccc4416dc128a8717713dadfc8d5f10ef340ba725d50"
+  }
+]

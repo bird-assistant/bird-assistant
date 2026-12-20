@@ -294,7 +294,7 @@ test('free deformation stretches each image axis, preserves the source and expor
   assert.equal(p.data.selected.w,150);assert.equal(p.data.selected.h,400);
   const preview=p.data.renderElements.find(e=>e.id===photo.id);
   assert.deepEqual([preview.sourceX,preview.sourceY,preview.sourceW,preview.sourceH],[0,0,600,400]);
-  assert.equal(preview.imageW,150*p.data.scale);assert.equal(preview.imageH,400*p.data.scale);
+  assert.equal(preview.imageW,150*p.data.drawScale);assert.equal(preview.imageH,400*p.data.drawScale);
   p.data.doc.paper='plain';await p.export();
   const pixels=calls.find(args=>args.length===9);assert.deepEqual(pixels.slice(1,5),[0,0,600,400]);assert.deepEqual(pixels.slice(7),[150,400]);
   assert.equal(p.data.selected.src,source);assert.equal(p.data.selected.iw,600);assert.equal(p.data.selected.ih,400);

@@ -6,7 +6,7 @@ import {copy,journalContent,journalMedia,JournalDocument,validJournal,uid} from 
 import {journalPages} from '../../services/journal-book';
 import {journalFonts,journalDecorations} from '../../services/journal-appearance';
 import {checksum,protectedDirectory} from '../../services/protected-local-data';
-import {utf8Bytes} from '../../services/local-backup';
+import {utf8Length as utf8Bytes} from '../../services/protected-local-data';
 
 const MAGIC='BIRDRO01',CHUNK=256*1024,MAX_MEDIA=32*1024*1024,MAX_META=1024*1024,MAX_BOOKS=60;
 type Media={id:string;size:number;extension:string};

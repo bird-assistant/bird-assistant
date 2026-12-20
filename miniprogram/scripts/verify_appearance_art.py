@@ -170,7 +170,7 @@ def verify_recompression(root):
 
 def verify_journal_artwork(root):
     """Replacements are evaluated against their own source inventory, never as lossless repacks."""
-    inventory = json.loads((root / "design/field-journal-04124/inventory.json").read_text())
+    inventory = json.loads((root / "design/field-journal-04124/delivery-04136.json").read_text())
     old_ids = {p.stem for p in (root / BEFORE / "decorations").glob("*.png")}
     ids = old_ids | {"tit", "egret", "swallow"}
     assert len(ids) == len(inventory) == 24 and {row["id"] for row in inventory} == ids
@@ -178,14 +178,14 @@ def verify_journal_artwork(root):
     # Forum repair and travel weather still use the small main-package symbols.
     shared = {p.name for p in (root / DECORATIONS).glob("*.png")}
     assert shared == {"branch.png", "sun.png"}, shared
-    # Pull-to-refresh uses a 4x sprite. Keep the full journal source under
+    # Pull-to-refresh uses a 96px sprite. Keep the full journal source under
     # the existing inventory check below.
-    sprite = root / "miniprogram/assets/companion/swallow.png"
+    sprite = root / "miniprogram/assets/companion/mallard.png"
     assert hashlib.sha256(sprite.read_bytes()).hexdigest() == (
-        "3e6b35584cfac8320538e6a0b66090f790f748e13a5e613e67174e49815dc2c7"
+        "19dbaabff44d9cc64982f59e86c16eaa763147a0441a3c8fe63c7f3369ab9168"
     ), sprite
     with Image.open(sprite) as image:
-        assert image.format == "PNG" and image.size == (88, 96), sprite
+        assert image.format == "PNG" and image.size == (96, 96), sprite
     for filename in shared:
         icon = root / DECORATIONS / filename
         assert icon.read_bytes() == (root / BEFORE / "decorations" / filename).read_bytes(), icon
@@ -300,7 +300,7 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.125",
+                "version": "0.4.136",
                 "archivedJournalAndDraftPNGs": archived_artwork_count,
                 "verifiedJournalPNGs": journal_count,
                 "repacked04124PNGs": len(repacked_04124),

@@ -29,7 +29,7 @@ function example(){
  return {birds,rows,mode:'ai',compareOpen:true,_active:true,radius:30,periodIndex:1};
 }
 function finder(){
- environment();const p=host('field/components/bird-finder',true);
+ environment();const p=host('travel/components/bird-finder',true);
  Object.assign(p.data,example());p.events=[];p.triggerEvent=(key,value)=>p.events.push({key,value});p.project();return p;
 }
 test('public comparison ranks the weaker supporting date, priority reverses it and leaves marker IDs stable',()=>{

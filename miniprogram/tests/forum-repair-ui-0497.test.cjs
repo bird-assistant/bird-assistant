@@ -6,7 +6,7 @@ function page(t,e){
  t.mock.method(account,'sessionRevision',()=>revision);t.mock.method(account,'sessionState',()=> 'ready');
  t.mock.method(account,'api',async path=>{assert.equal(path,account.community+'/account');return pending?new Promise(resolve=>pending=resolve):{id:owner};});t.mock.method(network,'businessOrigin',()=>origin);
  wx.getWindowInfo=()=>({windowWidth:390,windowHeight:844,screenHeight:844,statusBarHeight:24,safeArea:{top:24,bottom:820,left:0,right:390}});wx.getMenuButtonBoundingClientRect=()=>({left:294,top:30,right:382,bottom:62,width:88,height:32});
- const p=host('maintenance/forum');p._active=true;p.resize();
+ const p=host('field/forum-repair');p._active=true;p.resize();
  return {p,e,accountOwner:v=>owner=v,revision:()=>revision++,origin:v=>origin=v,delay(){pending=true;},resolve(){const resolve=pending;pending=null;resolve({id:owner});}};
 }
 const tap=key=>({currentTarget:{dataset:{key}}});

@@ -1,10 +1,9 @@
+import {chinesePlace} from '../../services/place-names';
 import {originalHealth} from '../../services/original-health';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
-import {fileStorageInfo} from '../../services/file-storage-info';
-import {themeData,bindTheme,unbindTheme,setThemeChoice,ThemeChoice} from '../../services/theme';
+import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {watchAttention,notificationTargets,acknowledgeCalendar,updateCheckInAttention} from '../../services/notification-badges';
 import {nativeCallbacks} from '../../services/native-deadline';
-import {displayMediaCacheInfo,clearDisplayMediaCache} from '../../services/display-media-cache';
 import {localCheckIn,localCheckInSummary} from '../../services/local-checkins';
 import {openQuiz,readIdentity} from '../../services/birder-identity';
 import {prepareCalendarArt,refreshCalendarLibrary,librarySpotlight} from '../../services/calendar-library';
@@ -12,11 +11,7 @@ import {calendarSpotlight} from '../../services/calendar-spotlight';
 import {layout} from '../../services/layout';
 import {LocalAudioPlayback} from '../../services/audio-playback';
 import {personalLayout} from '../../services/personal-layout';
-import {publicGuideCacheInfo,clearPublicGuideCache} from '../../services/public-guide-photos';
 import {readSavedPlaces,savePlace,removeSavedPlace,SavedPlace} from '../../services/saved-places';
-import {previewCacheInfo,clearPreviewCache,PreviewCacheInfo} from '../../services/preview-cache';
-import {inspectWritingConnection,usesLocalWriting,writingConnectionName,LOCAL_WRITING_SETTING} from '../../services/writing-network';
-import {diagnosticText} from '../../services/diagnostics';
 import {queueObservationReview,takeProfileHistory} from '../../services/draft-navigation';
 import {api,community,Draft,hub,openMap,sessionState,sessionRevision,setDraft} from '../../services/community';
 import {loadPresentation,present} from '../../services/profile-showcase';
@@ -81,8 +76,7 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
 }
 const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',art:'download',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',art:'pen',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',art:'share',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',art:'location',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',art:'folder',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',art:'people',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
 Page({
-  _tripCheck:0,_attentionStop:null as (()=>void)|null,
-  openCaptureRecovery(){wx.navigateTo({url:'/field/capture-recovery/index'});},
+  _attentionStop:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);this._attentionStop=watchAttention(value=>{if(this._visible&&this.data.galleryTab==='calendar'&&value.checkIn){acknowledgeCalendar();return;}const next=notificationTargets();if(JSON.stringify(next)!==JSON.stringify(this.data.moduleAttention))this.setData({moduleAttention:next});});},
   async loadIdentity(generation:number, revision:number){
     const current=()=>this._visible && this._profileGeneration===generation && sessionRevision()===revision;
@@ -119,14 +113,14 @@ Page({
   },
   editCommunity(){if(this.data.identity==='ready')navigate({url:'/field/social/index?screen=account&edit=1'});else this.openStudio();},
   openStudio(){if(this.data.identity==='ready')navigate({url:'/field/studio/index'});else if(this.data.identity==='offline')this.retryIdentity();else hub('account');},
-  data:{...themeData(),detailFailure:'',detailPixels:'',detailFavorite:false,cacheSize:'',guideSize:'',avatarSize:'',level:0,featured:[] as string[],moduleAttention:{} as Record<string,boolean>,themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},...personalLayout(390,650),recordAudioPlaying:false,calendarSpotlight:calendarSpotlight(calendarMonth(beijingDate())),observationActivity:observationActivity([]),checkInMode:'account',checkIn:null as CheckInSummary|null,checkInAvailable:false,checkInLoading:false,checkInBusy:false,checkInError:'',checkInReady:false,speechChecking:false,speechStatus:'',profileHeaderHeight:88,communityMemberId:'',guideCacheInfo:null as {files:number;kilobytes:number}|null,guideCacheError:'',guideCacheNotice:'',compactCover:false,month:calendarMonth(beijingDate()),monthLabel:beijingDate().slice(0,7),weekdays:['一','二','三','四','五','六','日'],cells:[] as ReturnType<typeof observationCells>,identity:'guest',identityNotice:'',handle:'',bio:'',showcase:present(),birdTiles:[] as {id:string;name:string;count:number;path:string}[],observationDay:'',cover:'woodland',quickActions,galleryTab:'recent',gallery:[] as ReturnType<typeof galleryItems>,localCloudId:'',localChannels:[] as {channel:string;status:string;reason:string;id:string}[],localStatusError:'',communityName:'',communityAvatar:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropBusy:false,name:'观鸟者',avatar:'/assets/avatars/owl.png',draftName:'',draftAvatar:'',edit:false,busy:false,avatarPersisted:true,error:'',records:[] as RecordView[],avatars,nativeAvatar:wx.canIUse('button.open-type.chooseAvatar'),view:'profile',observationCount:0,speciesCount:0,favoriteCount:0,favorites:[] as string[],shownRecords:[] as RecordView[],detail:null as RecordView|null,crop:false,cropSide:220,cropPath:'',cropWidth:0,cropHeight:0,cropDisplayW:220,cropDisplayH:220,cropZoom:1,cropRotation:0,cropX:0,cropY:0,storageKB:0,fileStorage:null as Awaited<ReturnType<typeof fileStorageInfo>>|null,fileStorageBusy:false,fileStorageError:'',menu,menuGroups:menuGroups.map(group=>({title:group.title,items:group.ids.map(id=>menu.find(item=>item.id===id)!)})),pageTitle:'羽迹',savedPlaces:[] as Array<SavedPlace&{dateLabel:string}>,placesBusy:false,cacheInfo:null as PreviewCacheInfo|null,cacheError:'',cacheNotice:'',writingChecking:false,writingStatus:'',writingReady:false,savedPosts:[] as Array<{id:string;title:string}>},
+  data:{...themeData(),detailFailure:'',detailPixels:'',detailFavorite:false,level:0,featured:[] as string[],moduleAttention:{} as Record<string,boolean>,...personalLayout(390,650),recordAudioPlaying:false,calendarSpotlight:calendarSpotlight(calendarMonth(beijingDate())),observationActivity:observationActivity([]),checkInMode:'account',checkIn:null as CheckInSummary|null,checkInAvailable:false,checkInLoading:false,checkInBusy:false,checkInError:'',checkInReady:false,profileHeaderHeight:88,communityMemberId:'',compactCover:false,month:calendarMonth(beijingDate()),monthLabel:beijingDate().slice(0,7),weekdays:['一','二','三','四','五','六','日'],cells:[] as ReturnType<typeof observationCells>,identity:'guest',identityNotice:'',handle:'',bio:'',showcase:present(),birdTiles:[] as {id:string;name:string;count:number;path:string}[],observationDay:'',cover:'woodland',quickActions,galleryTab:'recent',gallery:[] as ReturnType<typeof galleryItems>,localCloudId:'',localChannels:[] as {channel:string;status:string;reason:string;id:string}[],localStatusError:'',communityName:'',communityAvatar:'',numberEditing:'',numberDrafts:{} as Record<string,string>,cropBusy:false,name:'观鸟者',avatar:'/assets/avatars/owl.png',draftName:'',draftAvatar:'',edit:false,busy:false,avatarPersisted:true,error:'',records:[] as RecordView[],avatars,nativeAvatar:wx.canIUse('button.open-type.chooseAvatar'),view:'profile',observationCount:0,speciesCount:0,favoriteCount:0,favorites:[] as string[],shownRecords:[] as RecordView[],detail:null as RecordView|null,crop:false,cropSide:220,cropPath:'',cropWidth:0,cropHeight:0,cropDisplayW:220,cropDisplayH:220,cropZoom:1,cropRotation:0,cropX:0,cropY:0,menu,menuGroups:menuGroups.map(group=>({title:group.title,items:group.ids.map(id=>menu.find(item=>item.id===id)!)})),pageTitle:'羽迹',savedPlaces:[] as Array<SavedPlace&{dateLabel:string}>,placesBusy:false,savedPosts:[] as Array<{id:string;title:string}>},
   _identityRevision:-1,
   _recordAudio:null as LocalAudioPlayback|null,
   stopRecordAudio(){this._recordAudio?.stop();},
   _calendarOffset:0,_calendarPhotoToken:0,
   async loadCalendarPhotos(){const token=++this._calendarPhotoToken;await prepareCalendarArt();if(token!==this._calendarPhotoToken||!this._visible||this.data.galleryTab!=='calendar')return;this.setData({calendarSpotlight:librarySpotlight(this.data.month,this._calendarOffset)});await refreshCalendarLibrary();if(token===this._calendarPhotoToken&&this._visible&&this.data.galleryTab==='calendar')this.setData({calendarSpotlight:librarySpotlight(this.data.month,this._calendarOffset)});},
   nextCalendarPhoto(){this._calendarOffset++;this.setData({calendarSpotlight:librarySpotlight(this.data.month,this._calendarOffset)});},
-  _pickToken: 0,_visible:false,_profileGeneration:0,_writingCheck:0,_speechCheck:0,
+  _pickToken: 0,_visible:false,_profileGeneration:0,
   _scrollTop:0,_homeScroll:0,_filteredIds:null as Set<string>|null,
   _detailReturn:null as {view:string;title:string;scrollTop:number}|null,
   _cropDrag:null as {x:number;y:number;offsetX:number;offsetY:number}|null,
@@ -148,7 +142,7 @@ Page({
         targetConfirmations:r.targetConfirmations?.map(c=>({...c,key:(c.analysis||'local')+'-'+c.rank})),
         communityDraft:r.communityDraft&&r.analysis&&r.communityDraft.analysis!==r.analysis.analysisId
           ?{...r.communityDraft,analysis:r.analysis.analysisId,species:null,speciesName:'待鉴定',target:null}:r.communityDraft,
-        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:r.placeName||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=wx.getStorageSync('bird-assistant.favorites.v1')||[];
+        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=wx.getStorageSync('bird-assistant.favorites.v1')||[];
       if(!Array.isArray(favorites)||!favorites.every(id=>typeof id==='string'))throw new Error('本机收藏格式无法读取，已有内容未覆盖。');
       const cover = wx.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
       const listView=this.data.view==='detail'?this._detailReturn?.view:this.data.view;
@@ -159,10 +153,9 @@ Page({
       if(this.data.view==='detail' && this.data.detail)void this.loadLocalStatus(this.data.detail);
     } catch (error) { this.setData({ error: errorText(error) }); }
     if(this.data.view==='places')this.loadPlaces();
-    if(this.data.view==='settings')this.scheduleSettings();
   },
-  onHide(){clearTimeout(this._settingsTimer);this._fileStorageToken++;this.setData({fileStorageBusy:false});this._calendarPhotoToken++;this._tripCheck++;if(this.data.tripChecking)this.setData({tripChecking:false,tripStatus:'检查已暂停，可返回后重试。'});this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._speechCheck++;if(this.data.speechChecking)this.setData({speechChecking:false,speechStatus:'检查已暂停，可返回后重试。'});this._profileGeneration++;this._writingCheck++;if(this.data.writingChecking)this.setData({writingChecking:false,writingStatus:'检查已暂停，可返回后重新检查。'});},
-  onUnload() {clearTimeout(this._settingsTimer);this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this);this._tripCheck++; this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._writingCheck++;this._pickToken++; },
+  onHide(){this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
+  onUnload() {this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
   changeCover() {
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];
@@ -235,6 +228,7 @@ Page({
   },
   menu(e:WechatMiniprogram.TouchEvent){this.stopRecordAudio();
     const view=String(e.currentTarget.dataset.id);
+    if(view==='settings'){navigate({url:'/personal/settings/index'});return;}
     if(view==='help'){navigate({url:'/field/help/index'});return;}
     if(view==='backup'){navigate({url:'/field/backup/index'});return;}
     if(view==='notes'){navigate({url:'/field/notes/index'});return;}
@@ -246,7 +240,7 @@ Page({
     if(destinations[view]){hub(destinations[view]);return;}if(!item)return;
     this._homeScroll=this._scrollTop;this._filteredIds=null;
     this.setData({view,pageTitle:item.name,shownRecords:view==='collection'?this.data.records.filter(r=>this.data.favorites.includes(r.id)):this.data.records,error:''});
-    if(view==='places')this.loadPlaces();if(view==='settings')this.scheduleSettings();resetPageScroll(this);
+    if(view==='places')this.loadPlaces();resetPageScroll(this);
   },
   loadPlaces(){try{this.setData({savedPlaces:readSavedPlaces().map(place=>({...place,dateLabel:beijingDateTime(place.updatedAt)})),error:''});}catch(error){this.setData({error:errorText(error)});}},
   async addPlace(){
@@ -264,25 +258,7 @@ Page({
     const place=this.data.savedPlaces.find(item=>item.id===e.currentTarget.dataset.id);if(!place)return;
     showAppModal({title:'移除收藏地点？',content:place.name,confirmText:'移除',success:reply=>{if(!reply.confirm||this.data.view!=='places')return;try{removeSavedPlace(place.id);this.loadPlaces();}catch(error){this.setData({error:errorText(error)});}}});
   },
-  cleanDisplayCache(){try{clearDisplayMediaCache();this.setData({cacheNotice:'头像与封面缓存已清理，下次查看时重新读取。'});this.refreshSettings();}catch(error){this.setData({cacheError:errorText(error)});}},
-  chooseAppTheme(event:WechatMiniprogram.TouchEvent){
-    const value=String(event.currentTarget.dataset.theme);if(!['system','light','dark'].includes(value))return;
-    try{setThemeChoice(value as ThemeChoice);this.setData({themeError:''});}catch{this.setData({themeError:'外观偏好未能保存，请重试。'});}
-  },
-  _detailCheck:0,_fileStorageToken:0,
-  async inspectFileStorage(){if(this.data.fileStorageBusy)return;const token=++this._fileStorageToken,current=()=>this._visible&&this.data.view==='settings'&&token===this._fileStorageToken;this.setData({fileStorageBusy:true,fileStorageError:''});try{const value=await fileStorageInfo(current);if(current())this.setData({fileStorage:value});}catch(error){if(current())this.setData({fileStorageError:errorText(error)});}finally{if(token===this._fileStorageToken)this.setData({fileStorageBusy:false});}},
-  _settingsTimer:0 as ReturnType<typeof setTimeout>,
-  scheduleSettings(){
-    clearTimeout(this._settingsTimer);
-    this._settingsTimer=setTimeout(()=>{if(this._visible&&this.data.view==='settings')this.refreshSettings();},240);
-  },
-  cacheSizeLabel(kb:number){return kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB';},
-  refreshSettings(){
-    const displayCacheInfo=displayMediaCacheInfo();this.setData({displayCacheInfo,avatarSize:this.cacheSizeLabel(displayCacheInfo.kilobytes),writingRoute:writingConnectionName(),localWritingAvailable:wx.getDeviceInfo?.().platform==='devtools',localWritingSelected:usesLocalWriting()});
-    try{const guideCacheInfo=publicGuideCacheInfo();this.setData({guideCacheInfo,guideSize:this.cacheSizeLabel(guideCacheInfo.kilobytes),guideCacheError:''});}catch(error){this.setData({guideCacheInfo:null,guideCacheError:errorText(error)});}
-    try{const cacheInfo=previewCacheInfo();this.setData({storageKB:wx.getStorageInfoSync().currentSize,cacheInfo,cacheSize:this.cacheSizeLabel(cacheInfo.kilobytes),cacheError:''});}
-    catch(error){this.setData({cacheInfo:null,cacheError:errorText(error)});}
-  },
+  _detailCheck:0,
   async loadCheckIn(owner:string,generation?:number,revision=sessionRevision()){
     const loadGeneration=generation??this._profileGeneration;const current=()=>this._visible&&loadGeneration===this._profileGeneration&&revision===sessionRevision()&&sessionState()==='active';this.setData({checkInLoading:true,checkInError:''});
     try{const caps=await api(community+'/capabilities');if(!current())return;if(caps.dailyCheckIn!==1){this.setData({checkIn:localCheckInSummary(owner),checkInMode:'local',checkInReady:true,checkInAvailable:true});return;}const value=checkedSummary(await api(community+'/checkins'));if(current()&&owner===this.data.communityMemberId)this.setData({checkIn:value,checkInMode:'account',checkInReady:true,checkInAvailable:true});}
@@ -292,46 +268,8 @@ Page({
   retryCheckIn(){if(this.data.identity==='ready')void this.loadCheckIn(this.data.communityMemberId);else hub('account');},
   onShareAppMessage(event:{from?:string;target?:{dataset?:{kind?:string}}}){const kind=event?.target?.dataset?.kind;const count=kind==='checkin'?this.data.checkIn?.streak:kind==='observations'?this.data.observationActivity.streak:0;return {title:count?kind==='checkin'?'我已连续签到 '+count+' 天，一起留下观鸟记录':'我已连续观察 '+count+' 天，慢慢记录每一次相遇':'羽迹 · 留下每一次相遇',path:'/pages/profile/index',imageUrl:'/assets/covers/woodland.jpg'};},
   placeOptions(event:WechatMiniprogram.TouchEvent){if(!this.data.savedPlaces.some(item=>item.id===event.currentTarget.dataset.id))return;showAppActionSheet({itemList:['在地图查看','移除收藏'],success:value=>{if(this.data.view!=='places')return;if(value.tapIndex===0)this.openPlace(event);else if(value.tapIndex===1)this.deletePlace(event);}});},
-  appearanceSettings(){navigate({url:'/personal/appearance/index'});},
   calendarImageError(){const current=this.data.calendarSpotlight,fallback=calendarSpotlight(this.data.month,true);if(current.image!==fallback.image)this.setData({calendarSpotlight:fallback});},
   monthlyPhotoCredit(){const p=this.data.calendarSpotlight;if(!p.source)return;showAppModal({title:p.title,content:p.caption+'\n摄影：'+p.credit+'\n照片已缩放与裁切显示。许可：'+p.license,confirmText:'复制来源',cancelText:'关闭',success:r=>{if(r.confirm)wx.setClipboardData({data:p.source});}});},
-  openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
-  async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechChecking:true,speechStatus:'正在检查…'});try{const result=await api('/api/v1/journal/capabilities');if(current())this.setData({speechStatus:result.version===1&&result.asrEnabled?'语音转写已配置，可在会话中录音后转写；实际识别需网络。':'语音转写尚未启用，仍可直接输入文字。'});}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
-  cleanGuideCache(){
-    try{const result=clearPublicGuideCache();this.setData({guideCacheNotice:'已清理 '+result.removed+' 张公开图鉴照片'+(result.remaining?'，'+result.remaining+' 张稍后可重试清理':'')+'。',guideCacheError:''});this.refreshSettings();}
-    catch(error){this.setData({guideCacheError:errorText(error)});}
-  },
-  cleanPreviewCache(){
-    if(!this.data.cacheInfo||(!this.data.cacheInfo.files&&!this.data.cacheInfo.entries))return;
-    showAppModal({title:'清理手帐预览缓存？',content:'只移除可重新生成的缩略图与索引。手帐、撤销历史、帖子草稿、AI建议、观察原图和账号资料保留。',confirmText:'清理预览',success:reply=>{
-      if(!reply.confirm||this.data.view!=='settings')return;
-      try{const result=clearPreviewCache();this.setData({cacheNotice:result.failed?'已清理部分预览，有些缓存暂未释放，可稍后重试。':'预览缓存已清理，下次打开手帐时重新生成。'});this.refreshSettings();}
-      catch(error){this.setData({cacheError:errorText(error)});}
-    }});
-  },
-  toggleLocalWriting(event:WechatMiniprogram.CustomEvent<{value:boolean}>){
-    if(wx.getDeviceInfo?.().platform!=='devtools')return;
-    try{wx.setStorageSync(LOCAL_WRITING_SETTING,event.detail.value===true);this._writingCheck++;this.setData({localWritingSelected:usesLocalWriting(),writingRoute:writingConnectionName(),writingChecking:false,writingReady:false,writingStatus:''});}catch{this.setData({writingStatus:'写作连接偏好未能保存，请重试。'});}
-  },
-  async checkTrip(){
-    if(this.data.tripChecking)return;if(sessionState()!=='active'){this.setData({tripStatus:'请先登录羽迹，再检查出行顾问。'});return;}const generation=++this._tripCheck,revision=sessionRevision();
-    const current=()=>generation===this._tripCheck&&this._visible&&revision===sessionRevision()&&sessionState()==='active';
-    this.setData({tripChecking:true,tripStatus:''});
-    try{const result=await api('/api/v1/map/trip-capabilities');if(!current())return;
-      this.setData({tripStatus:result.version===1&&result.configured===true&&result.budgetedLookups===1?'出行顾问已配置；实际回答仍需发起一次咨询确认。':result.configured===false?'出行顾问尚未配置，请维护者检查服务设置。':'出行顾问服务需要更新，请维护者部署当前版本。'});
-    }catch(error){if(current())this.setData({tripStatus:'出行顾问检查未完成：'+errorText(error)});}
-    finally{if(generation===this._tripCheck&&this._visible)this.setData({tripChecking:false});}
-  },
-  async checkWriting(){
-    if(this.data.writingChecking)return;
-    if(!usesLocalWriting()&&sessionState()!=='active'){this.setData({writingStatus:'请先登录羽迹，再检查手机写作服务。',writingReady:false});return;}
-    const generation=++this._writingCheck,revision=sessionRevision();this.setData({writingChecking:true,writingStatus:'正在检查服务配置…',writingReady:false});
-    const current=()=>this._visible&&generation===this._writingCheck&&revision===sessionRevision()&&(usesLocalWriting()||sessionState()==='active');
-    try{const result=await inspectWritingConnection();
-      if(current())this.setData({writingReady:true,writingStatus:result.name+'已配置。实际生成仍需在手帐或帖子中主动发起。'});
-    }catch(error){if(current())this.setData({writingReady:false,writingStatus:errorText(error)});}
-    finally{if(current())this.setData({writingChecking:false});}
-  },
   async loadLocalStatus(detail:RecordView){
     this.setData({localCloudId:'',localChannels:[],localStatusError:''});
     if(detail.sample || (detail.mediaKind && detail.mediaKind!=='photo') || sessionState()==='out')return;
@@ -350,7 +288,6 @@ Page({
     setDraft({...draft,path:detail.imagePath});hub('publish');
   },
   localSpecies(){const species=this.data.detail?.communityDraft?.species;if(species)hub('species',species);},
-  copyDiagnostics(){try{wx.setClipboardData({data:diagnosticText()});}catch(error){this.setData({error:errorText(error)});}},
   reviewLocal(){const id=this.data.detail?.id;if(id){queueObservationReview(id);wx.switchTab({url:'/pages/identify/index'});}},
   detailPhotoLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){
     const row=this.data.detail,source=e.currentTarget.dataset,w=e.detail.width,h=e.detail.height;

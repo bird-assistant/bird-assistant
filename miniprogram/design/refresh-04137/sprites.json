@@ -1,0 +1,19 @@
+{
+  "frames": 12,
+  "sheets": [
+    {
+      "filename": "mallard-walk.png",
+      "size": 88,
+      "period": 560,
+      "bytes": 8073,
+      "sha256": "efd9374175a5fb8619fb25e2afb20d351771728d65932343bacc51cc18650ed5"
+    },
+    {
+      "filename": "duckling-walk.png",
+      "size": 64,
+      "period": 420,
+      "bytes": 6324,
+      "sha256": "2bf59b3f9184e5016bdb08367b4bb89e2af1f94cf68bd6f41e19141416e6410b"
+    }
+  ]
+}

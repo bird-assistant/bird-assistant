@@ -178,14 +178,27 @@ def verify_journal_artwork(root):
     # Forum repair and travel weather still use the small main-package symbols.
     shared = {p.name for p in (root / DECORATIONS).glob("*.png")}
     assert shared == {"branch.png", "sun.png"}, shared
-    # Pull-to-refresh uses a 96px sprite. Keep the full journal source under
-    # the existing inventory check below.
-    sprite = root / "miniprogram/assets/companion/mallard.png"
-    assert hashlib.sha256(sprite.read_bytes()).hexdigest() == (
-        "19dbaabff44d9cc64982f59e86c16eaa763147a0441a3c8fe63c7f3369ab9168"
-    ), sprite
-    with Image.open(sprite) as image:
-        assert image.format == "PNG" and image.size == (96, 96), sprite
+    # A moving cutout cannot pass. Verify distinct upper and lower poses
+    # independently, plus clear edges between adjacent cells.
+    walk = json.loads((root / "design/refresh-04137/sprites.json").read_text())
+    assert walk["frames"] == 12
+    assert [(s["filename"], s["size"], s["period"]) for s in walk["sheets"]] == [
+        ("mallard-walk.png", 88, 560), ("duckling-walk.png", 64, 420)
+    ]
+    for sheet in walk["sheets"]:
+        sprite = root / "miniprogram/assets/companion" / sheet["filename"]
+        raw = sprite.read_bytes()
+        assert (len(raw), hashlib.sha256(raw).hexdigest()) == (sheet["bytes"], sheet["sha256"]), sprite
+        size = sheet["size"]
+        with Image.open(sprite) as image:
+            assert image.format == "PNG" and image.size == (12 * size, size), sprite
+            rgba = image.convert("RGBA")
+            cells = [rgba.crop((i * size, 0, (i + 1) * size, size)) for i in range(12)]
+            for cell in cells:
+                left, top, right, bottom = cell.getchannel("A").getbbox()
+                assert min(left, top, size - right, size - bottom) >= 1, sprite
+            for a, b in [(0, size // 2), (size * 3 // 4, size)]:
+                assert len({c.crop((0, a, size, b)).tobytes() for c in cells}) == 12, sprite
     for filename in shared:
         icon = root / DECORATIONS / filename
         assert icon.read_bytes() == (root / BEFORE / "decorations" / filename).read_bytes(), icon
@@ -300,7 +313,8 @@ def main():
     print(
         json.dumps(
             {
-                "version": "0.4.136",
+                "version": "0.4.137",
+                "refreshPoses": {"mallard": 12, "duckling": 12},
                 "archivedJournalAndDraftPNGs": archived_artwork_count,
                 "verifiedJournalPNGs": journal_count,
                 "repacked04124PNGs": len(repacked_04124),

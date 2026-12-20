@@ -121,20 +121,26 @@
 .pull-refresh{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;align-self:stretch;width:100%;height:64px;padding:0;margin:0;background:#fafbf5;color:var(--ui-ink,#304f43);pointer-events:none}
 .pull-refresh.ui-dark{background:#101e19;color:#dce7df}
 .refresh-caption{display:block;width:100%;height:18px;font-size:11px;line-height:18px;text-align:center;letter-spacing:1px}
-.duck-lane{position:relative;flex:none;width:126px;height:36px;overflow:hidden}
-.duck-step{position:absolute;top:3px;left:0;width:30px;height:30px;opacity:0}
-.duck-art{display:block;width:100%;height:100%;transform-origin:50% 88%}
-.duck-lane.is-walking .duck-step{animation:duckCross 1.56s linear infinite}
-.duck-lane.is-walking .duck-two{animation-delay:-.52s}
-.duck-lane.is-walking .duck-three{animation-delay:-1.04s}
-.duck-lane.is-walking .duck-art{animation:duckStep .26s ease-in-out infinite}
-.duck-two .duck-art{animation-delay:-.09s}
-.duck-three .duck-art{animation-delay:-.18s}
-@keyframes duckCross{0%{transform:translateX(126px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(-30px);opacity:0}}
-@keyframes duckStep{0%,100%{transform:rotate(-7deg)}25%,75%{transform:translateY(-2px)}50%{transform:rotate(7deg)}}
+/* 216 px per pass. Each leg plants for half of 36 px or 27 px.
+   Keep the crop moving smoothly and snap only the strip inside it. */
+.pull-refresh.pull-leaving{opacity:0;transition:opacity 96ms ease-out}
+.duck-lane{position:relative;flex:none;width:172px;height:44px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent);mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent)}
+.duck-step{position:absolute;top:0;left:0;width:44px;height:44px;overflow:hidden}
+.duck-two,.duck-three{width:32px;height:32px;top:11px;left:6px}
+.duck-step .duck-art{display:block;width:1200%;max-width:none;height:100%}
+.duck-lane.is-walking .duck-step{animation:duckCross 3360ms linear infinite}
+.duck-lane.is-walking .duck-one{animation-delay:-2100ms}
+.duck-lane.is-walking .duck-two{animation-delay:-1400ms}
+.duck-lane.is-walking .duck-three{animation-delay:-755ms}
+.duck-lane.is-walking .duck-art{animation:duckStride 560ms steps(12,end) infinite}
+.duck-lane.is-walking .duck-two .duck-art{animation-duration:420ms;animation-delay:-70ms}
+.duck-lane.is-walking .duck-three .duck-art{animation-duration:420ms;animation-delay:-245ms}
+@keyframes duckCross{0%{transform:translateX(172px);opacity:0}18%,82%{opacity:1}100%{transform:translateX(-44px);opacity:0}}
+@keyframes duckStride{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){
  .forum-scroll.writing-scroll,.draft-compose-status.compose-pinned,.duck-lane.is-walking .duck-step,.duck-lane.is-walking .duck-art{animation:none}
- .duck-step{opacity:1;left:48px}.duck-two{left:12px}.duck-three{left:84px}
+ .pull-refresh.pull-leaving{transition:none}
+ .duck-one{left:24px}.duck-two{left:76px}.duck-three{left:116px}
 }
 .journal-picker .journal-leaf .leaf-thumb{display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:36px;overflow:hidden;border-radius:7px;background:var(--ui-soft,#eaf1eb)}
 .journal-picker .journal-leaf .leaf-thumb image{display:block;width:100%;height:100%;margin:0;border-radius:7px}

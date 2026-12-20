@@ -1,0 +1,90 @@
+{
+  "engine": "chromium",
+  "version": "158.0.8127.0",
+  "records": [
+    {
+      "id": "pura",
+      "theme": "light",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "pura",
+      "theme": "light",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    },
+    {
+      "id": "pura",
+      "theme": "dark",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "pura",
+      "theme": "dark",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    },
+    {
+      "id": "ios-island",
+      "theme": "light",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "ios-island",
+      "theme": "light",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    },
+    {
+      "id": "ios-island",
+      "theme": "dark",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "ios-island",
+      "theme": "dark",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    },
+    {
+      "id": "oppo",
+      "theme": "light",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "oppo",
+      "theme": "light",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    },
+    {
+      "id": "oppo",
+      "theme": "dark",
+      "state": "flock",
+      "frames": 289,
+      "rest": 3
+    },
+    {
+      "id": "oppo",
+      "theme": "dark",
+      "state": "compose",
+      "frames": 14,
+      "rest": 2
+    }
+  ]
+}

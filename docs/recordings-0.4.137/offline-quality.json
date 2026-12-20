@@ -1,0 +1,90 @@
+[
+  {
+    "name": "PACKAGE_SIZE_LIMIT",
+    "success": true,
+    "text": "Main package size (without plugins) should be less than 1.5 M",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": {
+      "__APP__": 1562840,
+      "calendar-art/": 524199,
+      "encounter/": 109461,
+      "field/": 1477613,
+      "journal/": 1557893,
+      "personal/": 155482,
+      "portable/": 57088,
+      "travel/": 498485
+    }
+  },
+  {
+    "name": "JS_COMPRESS_OPEN",
+    "success": true,
+    "text": "JS compression is not turned on",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009"
+  },
+  {
+    "name": "WXML_COMPRESS_OPEN",
+    "success": true,
+    "text": "WXML compression is not turned on",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009"
+  },
+  {
+    "name": "WXSS_COMPRESS_OPEN",
+    "success": true,
+    "text": "WXSS compression is not turned on",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009"
+  },
+  {
+    "name": "LAZYCODE_LOADING_OPEN",
+    "success": true,
+    "text": "LazyCodeLoading is not turned on",
+    "docURL": "https://developers.weixin.qq.com/miniprogram/dev/framework/ability/lazyload.html#%E7%94%A8%E6%97%B6%E6%B3%A8%E5%85%A5"
+  },
+  {
+    "name": "IMAGE_AND_AUDIO_LIMIT",
+    "success": false,
+    "text": "Picture and audio resources size exceeds 200 K",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009"
+  },
+  {
+    "name": "CONTAINS_OTHER_PKG_JS",
+    "success": true,
+    "text": "The main package has JS that is only dependent on other sub-packages: :",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": {
+      "size": 0,
+      "files": []
+    }
+  },
+  {
+    "name": "CONTAINS_OTHER_PKG_COMPONENTS",
+    "success": true,
+    "text": "The main package has components that are only dependent on other sub-packages: :",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": {
+      "size": 0,
+      "files": [],
+      "comps": []
+    }
+  },
+  {
+    "name": "CONTAINS_UNUSED_PLUGINS",
+    "success": true,
+    "text": "There are unused plugins: ",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": []
+  },
+  {
+    "name": "CONTAINS_UNUSED_COMPONENTS",
+    "success": true,
+    "text": "There are unused components: :",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": []
+  },
+  {
+    "name": "CONTAINS_UNUSED_CODES",
+    "success": true,
+    "text": "No dependency files should exist",
+    "docURL": "https://developers.weixin.qq.com/community/develop/doc/00040e5a0846706e893dcc24256009",
+    "detail": []
+  }
+]

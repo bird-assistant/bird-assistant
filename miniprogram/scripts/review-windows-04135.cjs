@@ -25,7 +25,7 @@ const themes=['light','dark'].filter(t=>chosen(t,'THEMES'));
 if(!windows.length||!scenes.length||!themes.length)throw Error('Empty review selection');
 fs.mkdirSync(out,{recursive:true});
 
-async function measure({state,profile,scroll}){
+async function measure({state,profile,scroll,pull}){
  const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
  const box=node=>{const b=node?.getBoundingClientRect();return b&&[b.left,b.top,b.right,b.bottom].map(v=>Math.round(v*10)/10)};
  const r=s=>box(q(s)), safe=innerHeight-profile.safeBottom;
@@ -71,7 +71,19 @@ async function measure({state,profile,scroll}){
      const box=v[selector]=r(selector);
      check(box&&Math.abs((box[0]+box[2])/2-innerWidth/2)<=1&&box[3]>box[1],selector+' centre');
    }
-   check([...document.querySelectorAll('.duck-art')].filter(i=>i.naturalWidth>0).length===3,'duck artwork');
+   const dy=Number(pull||0);
+   const caption=q('.refresh-caption').textContent.trim();
+   const expected=dy===0?'正在更新鸟讯':dy>=64?'松开刷新':'下拉看看新鸟讯';
+   v.caption=caption;v.laneOpacity=Number(getComputedStyle(q('.duck-lane')).opacity);
+   check(caption===expected&&Math.abs(v.laneOpacity-(dy?Math.min(1,Math.floor(dy)/64):1))<.001,'pull stage');
+   const strips=all('.duck-art');
+   check(strips.length===3&&strips.every(i=>i.naturalWidth===12*i.naturalHeight&&i.naturalHeight>0),'duck artwork');
+   v.strips=strips.map(i=>{
+     const clip=i.parentElement,b=clip.getBoundingClientRect(),art=i.getBoundingClientRect(),pose=(b.left-art.left)/b.width;
+     check(getComputedStyle(clip).overflowX==='hidden'&&Math.abs(art.width-b.width*12)<.1&&art.height===b.height,'sprite crop');
+     check(pose>=-.01&&pose<11.01&&Math.abs(pose-Math.round(pose))<.01,'partial pose');
+     return [b.width,b.height,Math.round(pose)];
+   });
  }
  if(state==='composePhotos'){
    const tiles=[...document.querySelectorAll('.post-media-grid .post-media-item')];
@@ -187,12 +199,21 @@ async function run(){
     const page=await browser.newPage({viewport:{width:profile.width,height:profile.height},reducedMotion:'reduce'});
     try{while(i<routes.length){
      const {filename,state}=routes[i++];const file=path.join(dir,filename);
+     await page.emulateMedia({reducedMotion:state==='flock'?'no-preference':'reduce'});
      await page.goto(pathToFileURL(file).href);
-     await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}.duck-lane.is-walking .duck-step{animation-play-state:paused!important;animation-duration:1.56s!important;animation-delay:-.26s!important}.duck-lane.is-walking .duck-two{animation-delay:-.78s!important}.duck-lane.is-walking .duck-three{animation-delay:-1.30s!important}'});
+     if(state==='flock')await page.evaluate(async()=>{
+       await document.fonts.ready;
+       await Promise.all(document.querySelector('.forum-page').getAnimations({subtree:true})
+         .filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished));
+       const animations=document.querySelector('.duck-lane').getAnimations({subtree:true});
+       if(animations.length!==6)throw Error('Missing travel or stride track');
+       for(const a of animations){a.pause();a.currentTime=180;}
+     });
+     else await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}'});
      const phases=['journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
      let initial;
      for(const scroll of phases){
-      const data=await page.evaluate(measure,{state,profile,scroll});
+      const data=await page.evaluate(measure,{state,profile,scroll,pull:process.env.BIRD_REVIEW_PULL_PX});
       if(scroll&&(!data.scrollMetrics||Math.abs(data.scrollMetrics[1]-data.scrollMetrics[2]-data.scrollMetrics[0])>1))data.problems.push('scroll end');
       if(scroll&&data.add&&JSON.stringify(data.add)!==JSON.stringify(initial.add))data.problems.push('footer shifted');
       if(!scroll)initial=data;

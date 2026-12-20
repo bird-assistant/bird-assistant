@@ -685,7 +685,13 @@ for(const [width,height,profileWindow] of profileSizes)for(const reviewKind of (
      if(['compose','composePhotos','postWriting'].includes(kind)){data.view='compose';tab=false;Object.assign(data,{title:'湖边的一次相遇',body:'今天沿着湖边走了一会儿，想记下看见的颜色和停留的位置。还拿不准鸟种，准备和鸟友一起看看。',draftStatus:'已保存在本机'});if(kind!=='compose'){data.attachments=[{id:'photo-one',kind:'photo',path:journalFixturePhotos[0],label:'湖边相遇'},{id:'photo-two',kind:'journal',path:journalFixturePhotos[1],label:'第 3 页 · 冬日来客'},{id:'photo-three',kind:'photo',path:journalFixturePhotos[2]||journalFixturePhotos[0],label:'飞过湖面'}];Object.assign(data,{activeAttachment:'photo-one',activeKind:'photo',image:journalFixturePhotos[0],composeMediaIndex:0});}if(kind==='postWriting')Object.assign(data,{writingOpen:true,writingPhotos:[{id:'photo-one',path:journalFixturePhotos[0],label:'照片 1',selected:true}],writingPhotoCount:1});}
      if(kind==='forumEmpty')data.remotePosts=[];
      if(kind==='forumError'){data.remotePosts=[];data.error='讨论暂时未能加载，已有草稿仍保留。';}
-     const def=definitionCache.get(path),p={data,setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.resizeFeed();if(kind==='forum')Object.assign(data,{latestDraftId:'local',latestDraftTitle:'湖边的第一声鸟鸣'});if(reviewKind==='flock')Object.assign(data,{refreshing:true,pullProgress:1});
+     const def=definitionCache.get(path),p={data,setData(v){Object.assign(this.data,v);}};for(const[k,v]of Object.entries(def))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.resizeFeed();if(kind==='forum')Object.assign(data,{latestDraftId:'local',latestDraftTitle:'湖边的第一声鸟鸣'});
+     if(reviewKind==='flock'){
+       const dy=Number(process.env.BIRD_REVIEW_PULL_PX||64);
+       if(!Number.isFinite(dy)||dy<1)throw Error('Expected a positive pull distance');
+       p.pulling({detail:{dy}});
+       if(!process.env.BIRD_REVIEW_PULL_PX)Object.assign(data,{refreshing:true});
+     }
      if(reviewKind.startsWith('journalPicker')){
        p._journalDocuments=['湖边的一天','飞羽集','冬日来客 · 浅滩上的小鸟和它们的影子'].map((title,i)=>({id:'book'+i,title}));
        data.openedBooks=reviewKind==='journalPickerOpen'?['book0']:[];

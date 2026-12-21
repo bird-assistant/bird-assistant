@@ -1,5 +1,7 @@
 # 0.4.98 核心验证
 
+> **2026-12-18 · 0.4.127 多来源鸣声：** 客户端 `npm run verify` **2,381 项通过**；WCC 75 WXML / WCSC 88 WXSS 编译通过。开发工具模拟器实测：红翅绿鸠可在 iNaturalist（26.6s）与 Xeno-canto（36.6s）之间切换播放；水鹨三个来源（GBIF / Xeno-canto / iNaturalist，m4a 45.8s）均可选择播放；暂停/继续、浅色/深色主题、无录音「暂未收录」均正常，Console 无错误。目录覆盖 792/798 种，共 1,431 段录音（630 种含跨数据库来源），详见 [GUIDE-AUDIO](docs/GUIDE-AUDIO.md)。
+
 请查团队根目录 `docs/client-delivery-0.4.98-20261209.md`、`docs/VERIFICATION-0.4.98.json` 及视觉证据。字体/识别/AI优先；R1011、R978/R979及真实线上供应商仍开放。本轮不要求用户本机测试。
 
 > **0.4.97当前验证：**私有1,813／团队1,815项客户端测试通过，WCC/WCSC81/93与73/85。[当前验证](../docs/VERIFICATION-0.4.97.json)／[实际源码与参考](../docs/design/recovery-0.4.97/README.md)。下方旧计数保留为历史。真机、真实业务／模型启用仍待验；不表示已请求本地测试。最终提交CI以根docs发布回执为准。

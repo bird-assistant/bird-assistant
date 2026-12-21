@@ -27,10 +27,10 @@ function tripDiagnostics(raw:TripPlan){
   const trace=raw.trace;
   let reasonLabel='';
   if(raw.engine==='public-records'){
-    if(trace?.fallbackReason==='TRIP_TIMEOUT')reasonLabel='规划超时，已保留查到的公开鸟讯。';
+    if(trace?.fallbackReason==='TRIP_TIMEOUT')reasonLabel='规划超时，先展示查到的公开鸟讯。';
     else if(trace?.recordsReason==='NO_TARGET_SITES')reasonLabel='检索范围内没有目标鸟种的公开地点记录。';
     else if(trace?.recordsReason==='TARGET_MISMATCH')reasonLabel='模型建议偏离目标鸟种，已改用公开鸟讯。';
-  }else if(raw.engine==='dashscope'&&trace?.lookupTimedOut===true)reasonLabel='部分补充查询超时，建议仅依据已取得的资料。';
+  }else if(raw.engine==='dashscope'&&trace?.lookupTimedOut===true)reasonLabel='部分资料查询超时，已按现有信息生成建议。';
   const seconds=(ms?:number)=>typeof ms==='number'&&Number.isSafeInteger(ms)&&ms>=0&&ms<3600000?(ms<100?'不足 0.1':(ms/1000).toFixed(1)):'';
   const collect=seconds(trace?.collectionMs),plan=seconds(trace?.planningMs);
   const stageLabel=collect&&plan?'本次生成 · 资料收集 '+collect+' 秒 · 整理建议 '+plan+' 秒':'';
@@ -45,5 +45,5 @@ export function presentTrip(raw:TripPlan,origin?:TripPoint|null):TripPlan{
     stages:(raw.stages||[]).map(row=>({...row,action:text(row.action)})),
     stops:(raw.stops||[]).map(row=>({...row,name:chinesePlace(row.name),relation:publicAreaDirection(origin,row.point)})),parks:(raw.parks||[]).map(row=>({...row,name:chinesePlace(row.name)})),
     visits:(raw.visits||[]).map(row=>({...row,name:chinesePlace(row.name)})),
-    legacyWarning:!raw.referenceMap&&/\b[AP]\d+\b/.test(raw.answer)?'当前服务尚未返回地点对应坐标，已展开参考名称；请查看下方区域卡。更新服务后可直接点选文中的地点。':''};
+    legacyWarning:!raw.referenceMap&&/\b[AP]\d+\b/.test(raw.answer)?'暂未返回精确坐标，请查看下方区域卡片。':''};
 }

@@ -60,16 +60,16 @@ Page({
   },
   appearanceSettings(){navigate({url:'/personal/appearance/index'});},
   openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
-  async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechChecking:true,speechStatus:'正在检查…'});try{const result=await api('/api/v1/journal/capabilities');if(current())this.setData({speechStatus:result.version===1&&result.asrEnabled?'语音转写已配置，可在会话中录音后转写；实际识别需网络。':'语音转写尚未启用，仍可直接输入文字。'});}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
+  async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechChecking:true,speechStatus:'正在检查…'});try{const result=await api('/api/v1/journal/capabilities');if(current())this.setData({speechStatus:result.version===1&&result.asrEnabled?'语音转写已就绪，使用时需联网。':'语音转写尚未启用，仍可直接输入文字。'});}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
   cleanGuideCache(){
     try{const result=clearPublicGuideCache();this.setData({guideCacheNotice:'已清理 '+result.removed+' 张公开图鉴照片'+(result.remaining?'，'+result.remaining+' 张稍后可重试清理':'')+'。',guideCacheError:''});this.refreshSettings();}
     catch(error){this.setData({guideCacheError:errorText(error)});}
   },
   cleanPreviewCache(){
     if(!this.data.cacheInfo||(!this.data.cacheInfo.files&&!this.data.cacheInfo.entries))return;
-    showAppModal({title:'清理手帐预览缓存？',content:'只移除可重新生成的缩略图与索引。手帐、撤销历史、帖子草稿、AI建议、观察原图和账号资料保留。',confirmText:'清理预览',success:reply=>{
+    showAppModal({title:'清理手帐预览缓存？',content:'仅清理缩略图与缓存，不影响手帐、草稿与原图。',confirmText:'清理预览',success:reply=>{
       if(!reply.confirm||!this._visible)return;
-      try{const result=clearPreviewCache();this.setData({cacheNotice:result.failed?'已清理部分预览，有些缓存暂未释放，可稍后重试。':'预览缓存已清理，下次打开手帐时重新生成。'});this.refreshSettings();}
+      try{const result=clearPreviewCache();this.setData({cacheNotice:result.failed?'部分缓存清理失败，请稍后重试。':'预览缓存已清理，下次打开手帐时重新生成。'});this.refreshSettings();}
       catch(error){this.setData({cacheError:errorText(error)});}
     }});
   },
@@ -82,7 +82,7 @@ Page({
     const current=()=>generation===this._tripCheck&&this._visible&&revision===sessionRevision()&&sessionState()==='active';
     this.setData({tripChecking:true,tripStatus:''});
     try{const result=await api('/api/v1/map/trip-capabilities');if(!current())return;
-      this.setData({tripStatus:result.version===1&&result.configured===true&&result.budgetedLookups===1?'出行顾问已配置；实际回答仍需发起一次咨询确认。':result.configured===false?'出行顾问尚未配置，请维护者检查服务设置。':'出行顾问服务需要更新，请维护者部署当前版本。'});
+      this.setData({tripStatus:result.version===1&&result.configured===true&&result.budgetedLookups===1?'出行顾问已就绪。':result.configured===false?'出行顾问暂未配置。':'出行顾问服务暂不可用。'});
     }catch(error){if(current())this.setData({tripStatus:'出行顾问检查未完成：'+errorText(error)});}
     finally{if(generation===this._tripCheck&&this._visible)this.setData({tripChecking:false});}
   },
@@ -92,7 +92,7 @@ Page({
     const generation=++this._writingCheck,revision=sessionRevision();this.setData({writingChecking:true,writingStatus:'正在检查服务配置…',writingReady:false});
     const current=()=>this._visible&&generation===this._writingCheck&&revision===sessionRevision()&&(usesLocalWriting()||sessionState()==='active');
     try{const result=await inspectWritingConnection();
-      if(current())this.setData({writingReady:true,writingStatus:result.name+'已配置。实际生成仍需在手帐或帖子中主动发起。'});
+      if(current())this.setData({writingReady:true,writingStatus:result.name+'AI 写作服务已就绪。'});
     }catch(error){if(current())this.setData({writingReady:false,writingStatus:errorText(error)});}
     finally{if(current())this.setData({writingChecking:false});}
   },

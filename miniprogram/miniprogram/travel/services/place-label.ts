@@ -13,7 +13,7 @@ export function checkedPlaceLabel(value:any):AdministrativeLabel|null{
     !['province','city','district'].includes(value.precision)||typeof value.district!=='string'||
     (value.precision==='district'||value.district!=='')&&!readable(value.district,100)||
     !readable(value.source?.provider,100)||typeof value.source?.retrievedAt!=='string'||!Number.isFinite(Date.parse(value.source.retrievedAt)))
-   throw Object.assign(Error('区县结果暂不可读，所选地点仍保留。'),{code:'PLACE_INVALID'});
+   throw Object.assign(Error('区县信息读取失败。'),{code:'PLACE_INVALID'});
  return {label:value.label.trim(),district:value.district.trim(),precision:value.precision,source:value.source.provider.trim(),retrievedAt:value.source.retrievedAt};
 }
 type Centre={latitude:number;longitude:number;system?:string};

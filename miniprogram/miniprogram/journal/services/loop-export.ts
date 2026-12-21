@@ -83,7 +83,7 @@ export const loopMethods={
    },'导出未完成。','loop-delivery');
    if(job.current())this.setData({loopStatus:job.format==='gif'?'动图已交给微信。':'视频已保存到相册。'});
   }catch(error){
-   if(job.current())this.setData({loopStatus:/cancel/i.test(String((error as {errMsg?:string})?.errMsg))?'已取消，仍可重试。':'请检查微信版本及相册权限，原件未改变。'});
+   if(job.current())this.setData({loopStatus:/cancel/i.test(String((error as {errMsg?:string})?.errMsg))?'已取消，仍可重试。':'保存失败，请检查微信版本及相册权限。'});
   }finally{
    job.sending=false;if(job.current())this.setData({loopSending:false});else discard(job);
   }

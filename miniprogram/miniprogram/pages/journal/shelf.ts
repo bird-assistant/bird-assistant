@@ -151,7 +151,7 @@ _active:true,
       const keys=Object.keys(this._shareBitmaps);
       if(keys.length>5){discardJournalOutput(this._shareBitmaps[keys[0]]);delete this._shareBitmaps[keys[0]];delete this._shareLetterCache[keys[0]];}
       this.setData({shareBitmap:path,shareLetters:labels});}
-    catch{if(current())this.setData({sharePreviewError:'页面预览暂未生成，可重试。原手帐仍保留。'});}
+    catch{if(current())this.setData({sharePreviewError:'预览生成失败，请重试。'});}
     finally{this._sharePreviewWorking=false;if(current())this.setData({sharePreviewBusy:false});else if(this._active&&this.data.shareOpen&&this._shareSnapshot)void this.renderSharePreview();}
   },
   changeSharePage(event:Touch){
@@ -533,7 +533,7 @@ noop(){},
   openReader(event:Touch){if(this.data.busy||this.data.exporting)return;const id=String(event.currentTarget.dataset.id||'');if(id)navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)});},
   resume(){if(this.data.resumeRow)this.openDraft({currentTarget:{dataset:{id:this.data.resumeRow.id}}} as unknown as Touch);},
   back(){if(this.data.shareOpen)this.dismissShare();else if(this.data.libraryToolsOpen)this.dismissLibraryTools();else if(this.data.calendarOpen)this.closeCalendar();else this.closeJournalChoice();},
-  backgroundFailed(){this.setData({shareError:'背景预览暂不能读取，原手帐仍保留。'});},
+  backgroundFailed(){this.setData({shareError:'背景预览读取失败。'});},
   shareJournal(event?:Touch,fromGesture=false){
     if(this.data.busy||this.data.exporting){if(fromGesture)this.returnPaper();return;}if(!fromGesture)this.closePaperAction();
     const id=String(event?.currentTarget?.dataset?.id||'');if(!id){if(fromGesture)this.returnPaper();return;}

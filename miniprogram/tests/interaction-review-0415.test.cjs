@@ -78,7 +78,7 @@ test('saved locations preserve GCJ-02 coordinates, deduplicate the same place, a
 });
 
 test('an unreadable saved-place collection is preserved instead of overwritten',()=>{
-  const e=environment(),places=require('../.test-build/services/saved-places.js'),bad={version:2,items:[]};e.values.set(places.SAVED_PLACES_KEY,bad);assert.throws(()=>places.savePlace({name:'Place',address:'',latitude:0,longitude:0}),/未覆盖/);assert.deepEqual(e.values.get(places.SAVED_PLACES_KEY),bad);
+  const e=environment(),places=require('../.test-build/services/saved-places.js'),bad={version:2,items:[]};e.values.set(places.SAVED_PLACES_KEY,bad);assert.throws(()=>places.savePlace({name:'Place',address:'',latitude:0,longitude:0}),/读取失败/);assert.deepEqual(e.values.get(places.SAVED_PLACES_KEY),bad);
 });
 
 test('a location picker may finish while hidden, but cannot update a page that has been unloaded',async()=>{

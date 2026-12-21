@@ -12,5 +12,5 @@ test('actual picker diagnostics survive without being relabelled as permission d
 test('durable media paths are accepted only after filesystem acknowledgement; failures retain an error',async()=>{
   let options;global.wx={getFileSystemManager:()=>({saveFile:value=>{options=value;}})};
   let finished=false;const pending=persistImage('wxfile://temp.jpg').then(path=>{finished=true;return path;});await Promise.resolve();assert.equal(finished,false);options.success({savedFilePath:'wxfile://saved/permanent.jpg'});assert.equal(await pending,'wxfile://saved/permanent.jpg');
-  global.wx={getFileSystemManager:()=>({saveFile:value=>value.fail({errMsg:'saveFile:fail quota'})})};await assert.rejects(persistImage('temp'),/当前输入仍保留/);
+  global.wx={getFileSystemManager:()=>({saveFile:value=>value.fail({errMsg:'saveFile:fail quota'})})};await assert.rejects(persistImage('temp'),/素材保存失败/);
 });

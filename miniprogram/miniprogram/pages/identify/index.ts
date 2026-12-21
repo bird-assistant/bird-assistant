@@ -191,10 +191,10 @@ clearObservedDate(){if(this.data.busy||this.data.batching)return;this._contextRe
 clearTimeSource(){const asset=this.data.assets.find(a=>a.id===this.data.currentId);if(asset)asset.timeSource='manual';},
 clearObservedTime(){if(this.data.busy||this.data.batching)return;this._contextRevision++;this.clearTimeSource();this.setData({observedTime:'',error:''});this.retainReviewDraft();},
 projectCombined(){const asset=this.data.assets.find(item=>item.id===this.data.currentId),targets=reviewTargets(this.data.analysis,asset?.confirmedTargets,this.data.activeTargetRank);if(JSON.stringify(targets)!==JSON.stringify({reviewSubjects:this.data.reviewSubjects,activeTargetRank:this.data.activeTargetRank,activeSubject:this.data.activeSubject,confirmedTargetCount:this.data.confirmedTargetCount}))this.setData(targets);const next=pairedEvidence(this.data.assets,this.data.importMode,this.data.currentId,this.data.pairedPhotoId,this.data.pairedAudioId);if(this.data.mediaKind!=='audio'&&next.pairedAudio?.path!==this.data.pairedAudio?.path){this.stopAudio();const duration=next.pairedAudio?.duration||0;this.setData({reviewAudioCurrent:0,reviewAudioTime:'00:00',reviewAudioPlaying:false,reviewAudioSeekable:false,reviewAudioDuration:duration,reviewAudioLength:duration?audioTime(duration):'--:--'});}else if(next.pairedAudio?.duration&&this.data.mediaKind!=='audio'&&!this.data.reviewAudioPlaying&&!this.data.reviewAudioDuration)this.setData({reviewAudioDuration:next.pairedAudio.duration,reviewAudioLength:audioTime(next.pairedAudio.duration)});if(JSON.stringify(next)!==JSON.stringify({pairedPhoto:this.data.pairedPhoto,pairedAudio:this.data.pairedAudio,pairedRows:this.data.pairedRows}))this.setData(next);},
-encounter(){if(this.data.busy||this.data.batching||this.data.analyzing)return;this.retainReviewDraft();const items=this.data.assets.filter(a=>!a.sample&&a.kind!=='video'&&a.selected);if(!items.length){this.setData({error:'请先选择照片或声音，再打开对照报告。'});return;}const revision=sessionRevision();wx.navigateTo({url:'/encounter/review/index?from=identify',success:r=>{r.eventChannel.on('encounterResult',(v:{id:string;path:string;analysis:RecognitionResult})=>{const a=this.data.assets.find(a=>a.id===v.id&&a.path===v.path);if(this._unloaded||revision!==sessionRevision()||!a)return;if(a.birdName||a.confirmed||a.confirmedTargets?.length){this.setData({error:'已有人工判断已保留；新线索仍在独立对照报告中。'});return;}try{this.updatePhotoResult(a,v.analysis);}catch{this.setData({error:'新线索未完整回写，请打开独立报告。'});}});r.eventChannel.emit('evidence',{items,current:this.data.currentId});},fail:()=>this.setData({error:'相遇对照页尚未打开，原素材保留。'})});},
-playReviewAudio(path:string){if(!path||!this._visible||this._unloaded)return;if(!this._player)this._player=new LocalAudioPlayback(()=>{if(!this._unloaded)this.setData({error:'音频回放未完成，素材仍保留。'});},state=>{if(this._unloaded)return;const asset=this.data.assets.find(a=>a.id===(this.data.mediaKind==='audio'?this.data.currentId:this.data.pairedAudio?.id));if(asset&&state.duration>0)asset.duration=state.duration;const duration=state.duration||asset?.duration||0;if(!state.seekable)this._audioSeeking=false;this.setData({reviewAudioPlaying:state.playing,reviewAudioSeekable:state.seekable,reviewAudioDuration:duration,reviewAudioLength:duration?audioTime(duration):'--:--',...(!this._audioSeeking?{reviewAudioCurrent:Math.min(duration||Infinity,state.current),reviewAudioTime:audioTime(Math.min(duration||Infinity,state.current))}:{})});});this._player.toggle(path);},
+encounter(){if(this.data.busy||this.data.batching||this.data.analyzing)return;this.retainReviewDraft();const items=this.data.assets.filter(a=>!a.sample&&a.kind!=='video'&&a.selected);if(!items.length){this.setData({error:'请先选择照片或声音，再打开对照报告。'});return;}const revision=sessionRevision();wx.navigateTo({url:'/encounter/review/index?from=identify',success:r=>{r.eventChannel.on('encounterResult',(v:{id:string;path:string;analysis:RecognitionResult})=>{const a=this.data.assets.find(a=>a.id===v.id&&a.path===v.path);if(this._unloaded||revision!==sessionRevision()||!a)return;if(a.birdName||a.confirmed||a.confirmedTargets?.length){this.setData({error:'新线索已保存到对照报告。'});return;}try{this.updatePhotoResult(a,v.analysis);}catch{this.setData({error:'新线索未完整回写，请打开独立报告。'});}});r.eventChannel.emit('evidence',{items,current:this.data.currentId});},fail:()=>this.setData({error:'相遇对照页尚未打开，原素材保留。'})});},
+playReviewAudio(path:string){if(!path||!this._visible||this._unloaded)return;if(!this._player)this._player=new LocalAudioPlayback(()=>{if(!this._unloaded)this.setData({error:'音频播放失败。'});},state=>{if(this._unloaded)return;const asset=this.data.assets.find(a=>a.id===(this.data.mediaKind==='audio'?this.data.currentId:this.data.pairedAudio?.id));if(asset&&state.duration>0)asset.duration=state.duration;const duration=state.duration||asset?.duration||0;if(!state.seekable)this._audioSeeking=false;this.setData({reviewAudioPlaying:state.playing,reviewAudioSeekable:state.seekable,reviewAudioDuration:duration,reviewAudioLength:duration?audioTime(duration):'--:--',...(!this._audioSeeking?{reviewAudioCurrent:Math.min(duration||Infinity,state.current),reviewAudioTime:audioTime(Math.min(duration||Infinity,state.current))}:{})});});this._player.toggle(path);},
 previewReviewAudio(e?:WechatMiniprogram.CustomEvent){if(e&&!this.audioSeekCurrent(e))return;const audio=this.data.mediaKind==='audio'?this.data.assets.find(a=>a.id===this.data.currentId):this.data.pairedAudio;if(audio)this.playReviewAudio(audio.path);},
-preview() {if(!this._visible||this._unloaded)return;const path=this.data.imagePath||this.data.savedDraft?.path;if(this.data.mediaKind==='audio'){if(path)this.playReviewAudio(path);return;}if(path&&this.data.mediaKind==='photo')nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>wx.showToast({title:'预览未完成，当前素材仍保留',icon:'none'})},'image-preview');},
+preview() {if(!this._visible||this._unloaded)return;const path=this.data.imagePath||this.data.savedDraft?.path;if(this.data.mediaKind==='audio'){if(path)this.playReviewAudio(path);return;}if(path&&this.data.mediaKind==='photo')nativeCallbacks(wx.previewImage,{urls:[path],fail:()=>wx.showToast({title:'预览打开失败。',icon:'none'})},'image-preview');},
 audioSeekCurrent(e:WechatMiniprogram.CustomEvent){const id=e.currentTarget?.dataset.id;return this._visible&&!this._unloaded&&(!id||id===(this.data.mediaKind==='audio'?this.data.currentId:this.data.pairedAudio?.id));},
 previewAudioSeek(e:WechatMiniprogram.CustomEvent<{value:number}>){if(!this.audioSeekCurrent(e)||!this.data.reviewAudioSeekable)return;const value=Math.max(0,Math.min(this.data.reviewAudioDuration,Number(e.detail.value)/(e.currentTarget?.dataset.unit==='ms'?1000:1)));if(!Number.isFinite(value))return;if(!this._audioSeeking)this._audioSeekBefore=this.data.reviewAudioCurrent;this._audioSeeking=true;this.setData({reviewAudioCurrent:value,reviewAudioTime:audioTime(value)});},
 seekAudio(e:WechatMiniprogram.CustomEvent<{value:number}>){if(!this.audioSeekCurrent(e))return;if(!this.data.reviewAudioSeekable){this.cancelAudioSeek();return;}this._audioSeeking=false;this._player?.seek(Number(e.detail.value)/(e.currentTarget?.dataset.unit==='ms'?1000:1));},
@@ -301,7 +301,7 @@ this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:true,ca
 this.startCaptureBuffer();
 const desired=cameraZoom(this.data.zoom,this.data.maxZoom);this.updateZoomView(desired);if(desired>1&&this.data.zoomEnabled){this._zoomPending=desired;this.flushZoom();}
 },
-cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机暂不可用；可导入素材，或查看明确标注的取景示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
+cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机不可用，可导入素材或查看示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
 cameraStopped(){if(this.data.paused||this.data.vkActive)return;this.stopCaptureBuffer();this.stopVision();this.resetZoomRequests();this.setData({cameraReady:false,paused:true},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
 zoom(e:WechatMiniprogram.TouchEvent){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
 zoomPreset(e:WechatMiniprogram.TouchEvent){if(this._presetSwiped){this._presetSwiped=false;return;}this._zoomSuppressTap=false;if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
@@ -342,7 +342,7 @@ if(this._zoomPending===this._zoomConfirmed)this._zoomPending=null;
 if(this._zoomPending===null)this.updateZoomView(this._zoomConfirmed);else this.flushZoom();
 },fail:()=>{
 if(session!==this._zoomSession)return;this._zoomInFlight=false;
-if(this._zoomPending!==null)this.flushZoom();else{this.updateZoomView(this._zoomConfirmed);this.setData({error:'变焦未完成，已恢复上次成功的倍率。可重试或使用系统相机拍摄后导入。'});}
+if(this._zoomPending!==null)this.flushZoom();else{this.updateZoomView(this._zoomConfirmed);this.setData({error:'变焦失败，已恢复上次倍率。'});}
 }});
 },
 _clueStart:null as {x:number;y:number}|null,_clueSwiped:false,
@@ -362,18 +362,18 @@ try{const accepted=await acceptPickedMedia(files,()=>token===this._pickToken&&!t
 if(token!==this._pickToken||this._unloaded)return;
 for(const file of accepted)this.addEvidence(file.path,file.kind,'album',false,{name:file.name,size:file.size,duration:file.duration});
 this.setData({picking:false,photoFallback:false});
-}catch{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:'素材验证未完成，请重新选择；已有素材仍保留。'});}
+}catch{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:'素材验证失败，请重新选择。'});}
 },
 chooseFiles(){
 if(this.data.picking||this.data.busy||this.data.batching)return;const token=++this._pickToken;this.setData({picking:true,error:''});
 if(this.data.importKind==='audio'){
-nativeCallbacks(wx.chooseMessageFile,{count:6,type:'file',extension:['mp3','wav','m4a','aac','mp4','ogg'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.path,kind:'audio',name:f.name,size:f.size})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({error:'音频文件选择未完成，已有素材保留。'});}},'media-picker');return;
+nativeCallbacks(wx.chooseMessageFile,{count:6,type:'file',extension:['mp3','wav','m4a','aac','mp4','ogg'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.path,kind:'audio',name:f.name,size:f.size})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({error:'音频选择失败。'});}},'media-picker');return;
 }
 if(typeof wx.chooseImage==='function'){
-nativeCallbacks(wx.chooseImage,{count:6,sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFilePaths.map((path,index)=>({path,kind:'photo',size:r.tempFiles?.[index]?.size})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'照片选择未完成，请检查微信相册权限后重试。'});}},'media-picker');return;
+nativeCallbacks(wx.chooseImage,{count:6,sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFilePaths.map((path,index)=>({path,kind:'photo',size:r.tempFiles?.[index]?.size})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'照片选择失败，请检查相册权限。'});}},'media-picker');return;
 }
-if(typeof wx.chooseMedia!=='function'){this.setData({picking:false,photoFallback:true,error:'当前设备的媒体选择器不可用，可用下方照片选择重试。'});return;}
-nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['image','video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:f.fileType==='video'?'video':'photo',size:f.size,duration:f.duration})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({photoFallback:true,error:'素材选择未完成，可用下方照片选择重试，已有素材保留。'});}},'media-picker');
+if(typeof wx.chooseMedia!=='function'){this.setData({picking:false,photoFallback:true,error:'媒体选择器不可用，请使用下方照片选择。'});return;}
+nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['image','video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:f.fileType==='video'?'video':'photo',size:f.size,duration:f.duration})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({photoFallback:true,error:'素材选择失败，请使用下方照片选择。'});}},'media-picker');
 },
 captureImport(){
  if(!this._visible||this._unloaded||this.data.view!=='import'||this.data.importKind==='audio'||this.data.picking||this.data.busy||this.data.batching)return;
@@ -384,20 +384,20 @@ captureImport(){
   success:r=>{
    if(token!==this._pickToken||this._unloaded)return;
    const item=r.tempFiles?.[0];
-   if(!item?.tempFilePath||item.fileType==='video'){this.setData({picking:false,error:'未取得照片，已有素材仍保留。'});return;}
+   if(!item?.tempFilePath||item.fileType==='video'){this.setData({picking:false,error:'未获取到照片，请重试。'});return;}
    void this.receiveFiles([{kind:'photo',path:item.tempFilePath,name:'拍照导入',size:item.size}],token);
   },fail:e=>{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'拍照未完成，可改用系统相机拍摄后选择原照片。'});}
  },'media-picker');
 },
 chooseVideos(){
 if(this.data.picking||this.data.busy||this.data.batching)return;const token=++this._pickToken;this.setData({picking:true,error:''});
-nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:'video',size:f.size,duration:f.duration})),token);},fail:e=>{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'视频选择未完成，已有素材保留。'});}},'media-picker');
+nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:'video',size:f.size,duration:f.duration})),token);},fail:e=>{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'视频选择失败。'});}},'media-picker');
 },
 addEvidence(path:string,kind:Evidence['kind'],source:Evidence['source'],sample=false,info:{name?:string;size?:number;duration?:number}={}){this._contextRevision++;this.closeContextPickers();this.stopAudio();this.cancelAnalysis();this._reviewPhotoSize=null;this.retainReviewDraft();const name=(info.name||((kind==='audio'?path.split('/').pop():'')||(kind==='photo'?'照片':'视频')+' '+(this.data.assets.length+1))).replace(/[\x00-\x1f]/g,'').replace(/^(.{140})[\s\S]*(.{20})$/,'$1…$2');const a:Evidence={evidenceKind:source==='album'?'import':kind==='photo'?'shutter':'recording',included:false,selected:!sample&&kind!=='video',name,...fileNameParts(name),duration:info.duration,sizeLabel:(info.size?info.size>=1048576?(info.size/1048576).toFixed(1)+' MB':Math.ceil(info.size/1024)+' KB':'')+(info.duration?' · '+Math.round(info.duration)+' 秒':''),status:sample?'示例 · 不参与识别':kind==='video'?'视频 · 私人保留':'未识别',id:'e-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),path,kind,source,sample,persisted:sample,album:source==='camera'?'尚未保存到相册':'保留设备原件',birdName:'',notes:'',observedDate:'',observedTime:'',placeName:''};this.setData({reviewImageFailed:false,reviewImageReady:false,reviewAudioSeekable:false,fileMetadata:null,editingRecord:false,savedDraft:null,savedTitle:'',...reviewTargets(null),currentName:name,...fileNameParts(name),reviewAudioCurrent:0,reviewAudioTime:'00:00',reviewAudioDuration:kind==='audio'?info.duration||0:0,reviewAudioLength:kind==='audio'&&info.duration?audioTime(info.duration):'--:--',latitude:'',longitude:'',analysis:null,isSample:sample,assets:[...this.data.assets,a],currentId:a.id,imagePath:path,mediaKind:kind,source,persisted:sample,albumStatus:a.album,birdName:'',notes:'',observedDate:'',observedTime:'',placeName:'',contextOpen:false,error:''});this.refreshImportSelection();if(kind==='photo'&&!sample){const generation=this._metadataGeneration;void readLocalPhotoMetadata(path).then(fileMetadata=>{if(generation!==this._metadataGeneration)return;const current=this.data.assets.find(item=>item.id===a.id);if(!current)return;current.fileMetadata=fileMetadata;this.setData({assets:this.data.assets,...(this.data.currentId===a.id?{fileMetadata}:{})});});}return a;},
 importMode(e:WechatMiniprogram.TouchEvent){if(this.data.batching||this.data.analyzing)return;const mode=String(e.currentTarget.dataset.id);if(['media','audio','both'].includes(mode)){moveElasticTab(this,'scopeIndicatorStyle',['media','audio','both'].indexOf(this.data.importMode),['media','audio','both'].indexOf(mode),3);this.setData({importMode:mode,error:''});this.refreshImportSelection(mode);}},
 toggleImportEvidence(e:WechatMiniprogram.TouchEvent){
 if(this.data.batching)return;const a=this.data.assets.find(item=>item.id===e.currentTarget.dataset.id);
-if(!a)return;if(a.sample||a.kind==='video'){this.setData({error:a.sample?'示例仅供体验，请导入真实素材。':'视频可先私人保留，请选择照片或录音进行识别。'});return;}
+if(!a)return;if(a.sample||a.kind==='video'){this.setData({error:a.sample?'示例仅供体验，请导入真实素材。':'请选择照片或录音进行识别。'});return;}
 const include=!a.included;a.selected=include;if(include&&((a.kind==='photo'&&this.data.importMode==='audio')||(a.kind==='audio'&&this.data.importMode==='media'))){moveElasticTab(this,'scopeIndicatorStyle',['media','audio','both'].indexOf(this.data.importMode),2,3);this.setData({importMode:'both'});}this.refreshImportSelection();this.setData({error:''});
 },
 previewEvidence(e:WechatMiniprogram.TouchEvent){if(this.data.batching)return;this.selectEvidence(e);this.review();},
@@ -406,7 +406,7 @@ if(this.data.view!=='review'||this.data.analyzing||this.data.batching||this.data
 const mode=this.data.importMode,selected=this.data.assets.filter(a=>a.selected&&!a.sample&&(a.kind==='photo'&&mode!=='audio'||a.kind==='audio'&&mode!=='media'));
 if(!selected.length||mode==='both'&&(!selected.some(a=>a.kind==='photo')||!selected.some(a=>a.kind==='audio'))){this.setData({error:mode==='both'?'请至少选择一张照片和一段声音。':'请先选择要识别的素材。'});return;}
 const pending=selected.filter(asset=>!asset.analysis);
-if(!pending.length){this.setData({error:'所选素材已有识别结果，可直接复核；需要时单独重新分析。'});return;}
+if(!pending.length){this.setData({error:'所选素材已有结果，可直接查看或重新识别。'});return;}
 const token=++this._batchGeneration;this.setData({batching:true,error:'',batchProgress:'准备识别 '+pending.length+' 份新素材'});
 let completed=0,failed=0;
 try{for(let i=0;i<pending.length;i++){
@@ -475,7 +475,7 @@ async analyse(recheck=false){
 const asset=this.data.assets.find(item=>item.id===this.data.currentId);
 if(!asset||this.data.busy||this.data.analyzing)return;
 if(asset.sample||asset.kind==='video'){
-this.setData({error:asset.sample?'示例图片仅供体验。':'请先选择照片或录音；视频仍可私人保留。'});return;
+this.setData({error:asset.sample?'示例图片仅供体验。':'请先选择照片或录音。'});return;
 }
 if(asset.observationId)this.cancelCaptureAnalysis();
 const generation=++this._analysisGeneration;
@@ -496,7 +496,7 @@ const result=await this._photoJob.result;
 if(generation!==this._analysisGeneration)return;
 if(asset.kind==='photo'){
 if(recheck && !result.subjects.some(subject=>subject.candidates[0]?.scoreType==='dongniao_confidence')){
-this.setData({error:'懂鸟未返回可用候选，已保留此前的识别结果。'});return false;
+this.setData({error:'懂鸟未返回候选结果。'});return false;
 }
 result.photoContext=fields;
 const live=asset.analysis?.subjects.some(s=>s.fromLiveReview);
@@ -521,7 +521,7 @@ candidateInfo(event:WechatMiniprogram.TouchEvent){
 const subject=this.data.analysis?.subjects.find(item=>item.rank===Number(event.currentTarget.dataset.subject));
 const candidate=subject?.candidates.find(item=>item.rank===Number(event.currentTarget.dataset.rank));
 if(candidate?.speciesId)hub('species',candidate.speciesId);
-else wx.showToast({title:'该候选的鸟种资料待补充，识别结果仍保留',icon:'none'});
+else wx.showToast({title:'该鸟种资料待补充。',icon:'none'});
 },
 confirmCandidate(event:WechatMiniprogram.TouchEvent){
 if(this.data.busy||this.data.batching||this.data.analysis?.example)return;
@@ -741,17 +741,17 @@ if(this.data.mode==='wait'){
 if(!this._camera||!this.data.cameraReady||this.data.paused||this.data.demo||!this._visible||this.data.view!=='live')return;
 if(this._buffer)return;
 if(this.data.mode==='quick'&&!this._quickFallbackTimer)this._quickFallbackTimer=setTimeout(()=>{if(this._visible&&!this._unloaded&&this.data.view==='live'&&this.data.mode==='quick'&&!this.data.paused)this.finishQuickCapture();},60000);
-if(typeof this._camera.onCameraFrame!=='function'||typeof wx.createSelectorQuery!=='function'){this.captureData({bufferStatus:'此设备未提供片段取样，可直接拍原图或导入'});return;}
+if(typeof this._camera.onCameraFrame!=='function'||typeof wx.createSelectorQuery!=='function'){this.captureData({bufferStatus:'当前设备不支持自动抓拍，请直接拍照或导入'});return;}
 const generation=++this._bufferGeneration;this._bufferSecond=-1;
 this._bufferFrames=[];this._bufferResults?.clear();
 this.captureData({bufferReady:false,bufferStatus:'正在准备本机片段',bufferCount:0,captureBurst:false,captureRemaining:60},()=>this.measureClues());
 wx.createSelectorQuery().in(this).select('#vision-encoder').node().exec(parts=>{
 if(generation!==this._bufferGeneration||!this._camera||this._unloaded||!this._visible||this.data.paused||this.data.view!=='live')return;
-const canvas=parts[0]?.node;if(!canvas){this.captureData({bufferStatus:'片段未就绪，可直接拍原图或导入'});return;}
+const canvas=parts[0]?.node;if(!canvas){this.captureData({bufferStatus:'抓拍未就绪，请直接拍照或导入'});return;}
 this._buffer=new CameraBuffer(this._camera,canvas,'quick',(kind,frames,remaining)=>{
 if(generation!==this._bufferGeneration||!this._visible||this._unloaded)return;
 if(kind==='burst'||kind==='expired'){
-this._bufferFrames=frames;this.captureData({bufferCount:frames.length,captureBurst:false,bufferStatus:frames.length?'已选出'+frames.length+'张片段线索 · 可复核或丢弃':'本次没有可保留的清晰片段'});
+this._bufferFrames=frames;this.captureData({bufferCount:frames.length,captureBurst:false,bufferStatus:frames.length?`已抓拍 ${frames.length} 张画面`:'本次没有可保留的清晰片段'});
 if(kind==='burst'&&this.data.liveActive)void this.analyseBufferFrames(frames);
 if(kind==='expired')this.finishQuickCapture(frames);
 }
@@ -772,7 +772,7 @@ this._bufferGeneration++;this._buffer?.stop();this._buffer=null;if(!this._live)r
 if(!this._unloaded)this.setData({bufferReady:false,bufferCount:0,captureBurst:false});
 },
 discardBuffer(){this.clearSampleGroup(false);},
-clearSampleGroup(silent:boolean){this._buffer?.policy.discardSelected();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;this.captureData({bufferCount:0,bufferStatus:silent?'':'已丢弃本次取样副本',...(/分析帧已过期/.test(this.data.error)?{error:''}:{})},()=>this.measureClues());},
+clearSampleGroup(silent:boolean){this._buffer?.policy.discardSelected();this._bufferFrames=[];this._bufferResults?.clear();this._bufferAnalysisGeneration++;this._bufferJob?.cancel();this._bufferJob=null;this.captureData({bufferCount:0,bufferStatus:silent?'':'已丢弃抓拍画面',...(/分析帧已过期/.test(this.data.error)?{error:''}:{})},()=>this.measureClues());},
 async analyseBufferFrames(frames:BufferedFrame[]){
 const generation=++this._bufferAnalysisGeneration;this._bufferJob?.cancel();this._bufferJob=null;this._bufferResults?.clear();
 try{const connection=await connectVision();
@@ -783,8 +783,8 @@ this._bufferJob=startRecognition(photoTransport(connection,frame.image,fields),{
 const result=await this._bufferJob.result;if(generation!==this._bufferAnalysisGeneration)return;
 this._bufferResults?.set(frame.id,result);
 }
-if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:'已分析'+(this._bufferResults?.size||0)+'/'+frames.length+'张片段 · 与原图分开复核'});
-}catch{if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:'片段分析未完成，本机线索仍可复核'});}
+if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:`已分析 ${(this._bufferResults?.size||0)}/${frames.length} 张画面`});
+}catch{if(generation===this._bufferAnalysisGeneration)this.captureData({bufferStatus:'画面分析失败'});}
 finally{if(generation===this._bufferAnalysisGeneration)this._bufferJob=null;}
 },
 frameThumbnail(image:ArrayBuffer){try{const bytes=new Uint8Array(image),kind=bytes[0]===255&&bytes[1]===216?'jpeg':bytes[0]===137&&bytes[1]===80?'png':'';return kind&&image.byteLength<=160*1024?'data:image/'+kind+';base64,'+wx.arrayBufferToBase64(image):'';}catch{return '';}},
@@ -801,7 +801,7 @@ reviewBuffer(){
 if(this.data.busy||!this._bufferFrames.length)return;
 const frames=[...this._bufferFrames].slice(0,3),results=new Map(this._bufferResults||[]);
 this._buffer?.stop(false);this.stopVision();this.setData({paused:true,cameraReady:false,bufferReady:false});
-showAppActionSheet({title:'复核片段',content:'仅保留所选取景副本。选择全部可逐张复核，不会自动写入相册。',itemList:['一起复核 · '+frames.length+' 张',...frames.map((frame,index)=>'片段 '+(index+1)+' · '+new Date(frame.at+8*3600000).toISOString().slice(11,19))],thumbnails:['',...frames.map(frame=>this.frameThumbnail(frame.image))],descriptions:['保留全部线索，进入素材条逐张查看',...frames.map(frame=>frame.width+' × '+frame.height+' · '+(results.has(frame.id)?'已有候选':'尚未识别'))],success:reply=>{if(!this._visible||this._unloaded)return;const chosen=reply.tapIndex===0?frames:frames[reply.tapIndex-1]?[frames[reply.tapIndex-1]]:[];this.retainBufferFrames(chosen,results);}});
+showAppActionSheet({title:'复核片段',content:'仅保留所选抓拍画面，不会自动存相册。',itemList:['一起复核 · '+frames.length+' 张',...frames.map((frame,index)=>'片段 '+(index+1)+' · '+new Date(frame.at+8*3600000).toISOString().slice(11,19))],thumbnails:['',...frames.map(frame=>this.frameThumbnail(frame.image))],descriptions:['保留全部画面并进入复核',...frames.map(frame=>frame.width+' × '+frame.height+' · '+(results.has(frame.id)?'已有候选':'尚未识别'))],success:reply=>{if(!this._visible||this._unloaded)return;const chosen=reply.tapIndex===0?frames:frames[reply.tapIndex-1]?[frames[reply.tapIndex-1]]:[];this.retainBufferFrames(chosen,results);}});
 },
 attachFrameLocation(asset:Evidence,frame:LiveFrame|null){
 const context=frame?.context;
@@ -824,9 +824,9 @@ this._recoveryTimer=setTimeout(()=>{
 isExpiryNotice(){return /^(最近的分析帧|所选分析帧)已过期/.test(this.data.error);},
 keepRecovery(){
 const frames=this._recovery?.list()||[];this.setData({recoveryCount:frames.length,...(frames.length&&this.isExpiryNotice()?{error:''}:{})});
-if(!frames.length){this.setData({error:'最近的分析帧已过期，请保留当前画面或用快门拍摄。'});return;}
+if(!frames.length){this.setData({error:'分析画面已过期，请重新拍摄。'});return;}
 if(frames.length===1){this.retainFrame(frames[0]);return;}
-showAppActionSheet({title:'最近的分析帧',content:'取景分析副本，非快门原图。仅保留最近20秒内最多2帧；选择一张进入复核。',thumbnails:frames.map(frame=>this.frameThumbnail(frame.image)),itemList:frames.map((frame,index)=>'分析帧 '+(index+1)+' · '+new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString().slice(11,19)),success:reply=>{if(!this._visible||this._unloaded)return;
+showAppActionSheet({title:'最近的分析帧',content:'仅保留最近20秒内最多2帧，选择一张进入复核。',thumbnails:frames.map(frame=>this.frameThumbnail(frame.image)),itemList:frames.map((frame,index)=>'分析帧 '+(index+1)+' · '+new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString().slice(11,19)),success:reply=>{if(!this._visible||this._unloaded)return;
 const frame=frames[reply.tapIndex],recent=this._recovery?.list()||[];
 this.setData({recoveryCount:recent.length});
 if(!this._visible||this._unloaded)return;
@@ -845,7 +845,7 @@ asset.observedTime=new Date(Date.parse(frame.capturedAt)+8*3600000).toISOString(
 this.setData({analysis:result,...reviewTargets(result),persisted:true,albumStatus:asset.album,observedDate:asset.observedDate,observedTime:asset.observedTime});
 this.review();
 if(!result.example&&result.subjects.some(subject=>subject.state==='unknown'))void this.analyse();
-} catch (error) {this.setData({error:error instanceof FrameCapacityError ? error.message : '识别帧保存失败，请检查本机空间。'});}
+} catch (error) {this.setData({error:error instanceof FrameCapacityError ? error.message : '画面保存失败，请检查存储空间。'});}
 },
 shutterStart(){if(this.data.paused||this.data.busy)return;this._holding=true;this._suppressTap=false;this._holdTimer=setTimeout(()=>{this._suppressTap=true;this.startVideo();},380);},
 shutterEnd(){this._holding=false;clearTimeout(this._holdTimer);if(this.data.recording){this._suppressTap=true;this.stopVideo();}},
@@ -911,9 +911,9 @@ this.saveAlbum(asset);
 }
 if(needsAnalysis&&generation===this._captureAnalysisGeneration&&this._visible&&!this._unloaded){
 if(this._captureQueue.length<2){this._captureQueue.push({asset,feedback});void this.analyseCaptureQueue();}
-else this.captureStatus(asset,title,'识别队列已满，照片已保存，可稍后复核');
+else this.captureStatus(asset,title,'识别队列已满，照片已保存，请稍后查看');
 }
-}catch(error){if(!this._unloaded){asset.status=asset.persisted?'原照片已保留 · 观察待恢复':'照片待保存 · 点开复核后重试';this.refreshCaptureRecovery(false);this.captureData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:'本机保存未完成，照片仍在本次素材中。'+errorText(error),captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
+}catch(error){if(!this._unloaded){asset.status=asset.persisted?'原照片已保留 · 观察待恢复':'照片待保存 · 点开复核后重试';this.refreshCaptureRecovery(false);this.captureData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{...(!this._photoPending?{busy:false}:{}),error:`保存失败。${errorText(error)}`,captureCard:{id:asset.id,path:asset.path,title:'照片待保存',status:asset.status}}:{})});}}
 },
 captureStatus(asset:Evidence,title:string,status:string){asset.status=status;if(this._unloaded)return;
 this.captureData({assets:this.data.assets,...(this.data.captureCard?.id===asset.id?{captureCard:{id:asset.id,path:asset.path,pixels:asset.resolution||'',title,status}}:{})});
@@ -956,8 +956,8 @@ if(!asset.confirmed&&!asset.confirmedTargets?.length&&this.data.assets.some(a=>a
 }catch(error){if(generation===this._captureAnalysisGeneration)this.captureStatus(asset,asset.analysis?captureTitle(asset.analysis):'照片已保存',error instanceof Error?error.message:'识别未完成，可稍后重试');}
 finally{if(generation===this._captureAnalysisGeneration){this._captureJob=null;void this.analyseCaptureQueue();}}
 },
-cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.captureData({captureCard:{...this.data.captureCard,status:'识别已暂停 · 原图已保留，可继续复核'}});},
-refreshCaptureRecovery(reconcile=true){try{if(reconcile)reconcileCaptureReceipts();const state=captureRecoveryRows();this.captureData({captureRecoveryPending:state.items.length,captureRecoveryRestored:state.recovered,captureRecoveryError:state.error|| (state.damaged?'部分恢复记录暂不可读，原照片仍保留。':'')});}catch{this.captureData({captureRecoveryError:'照片恢复暂未读取，原照片未改动。'});}},
+cancelCaptureAnalysis(){this._captureAnalysisGeneration++;this._captureJob?.cancel();this._captureJob=null;this._captureQueue=[];if(!this._unloaded&&this.data.captureCard&&/正在/.test(this.data.captureCard.status))this.captureData({captureCard:{...this.data.captureCard,status:'识别已暂停'}});},
+refreshCaptureRecovery(reconcile=true){try{if(reconcile)reconcileCaptureReceipts();const state=captureRecoveryRows();this.captureData({captureRecoveryPending:state.items.length,captureRecoveryRestored:state.recovered,captureRecoveryError:state.error|| (state.damaged?'部分恢复记录读取失败。':'')});}catch{this.captureData({captureRecoveryError:'照片恢复读取失败。'});}},
 openCaptureRecovery(){nativeEffect(fail=>wx.navigateTo({url:'/field/capture-recovery/index',fail}),'capture-recovery');},
 reviewCapture(){const card=this.data.captureCard;if(!card)return;if(!this.data.assets.some(a=>a.id===card.id)){this.setData({captureCard:null});return;}this.activateEvidence(card.id);this.review();},
 finishVideo(attempt:number,path:string,error?:unknown){
@@ -989,7 +989,7 @@ if(success||!a.albumExported){
 a.albumExported=success;
 if(a.observationId)try{localRepository().update(a.observationId,{albumExported:success});}catch{if(success)album='已保存到手机相册 · 本机状态未更新';}
 }
-a.album=album;if(!this._unloaded)this.setData({assets:this.data.assets,...(this.data.currentId===a.id?{albumStatus:album}:{})});};const done=()=>update('已保存到手机相册'),fail=()=>update('相册保存未完成 · 素材仍保留');if(a.kind==='video')wx.saveVideoToPhotosAlbum({filePath:a.path,success:done,fail});else wx.saveImageToPhotosAlbum({filePath:a.path,success:done,fail});},
+a.album=album;if(!this._unloaded)this.setData({assets:this.data.assets,...(this.data.currentId===a.id?{albumStatus:album}:{})});};const done=()=>update('已保存到手机相册'),fail=()=>update('相册保存失败');if(a.kind==='video')wx.saveVideoToPhotosAlbum({filePath:a.path,success:done,fail});else wx.saveImageToPhotosAlbum({filePath:a.path,success:done,fail});},
 retryAlbum(){const a=this.data.assets.find(a=>a.id===this.data.currentId);if(a&&!a.sample&&a.source==='camera')this.saveAlbum(a);},
 recordAudio(){
 if(this._unloaded||!this._visible||this.data.view!=='live'||this.data.paused)return;if(this.data.audioRecording){this._audioCapture?.release();return;}if(this.data.recording||this.data.busy)return;

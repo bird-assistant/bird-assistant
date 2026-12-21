@@ -16,7 +16,7 @@ import {readSavedPlaces} from '../../services/saved-places';
 import {BackupInfo,exportLocalBackup,inspectLocalBackup,restoreLocalBackup} from '../services/local-backup';
 import {beijingDateTime} from '../../services/observation-context';
 type Tap=WechatMiniprogram.TouchEvent;
-const explain=(e:unknown)=>e instanceof Error?e.message:'备份操作未完成，现有资料仍保留。';
+const explain=(e:unknown)=>e instanceof Error?e.message:'备份失败。';
 Page({
   data:{...themeData(),postCount:0,includePosts:false,automatic:false,cloudStatus:'',cloudOwner:'',cloudRows:[] as Array<{id:string;date:string;size:string}>,observations:[] as Array<{id:string;title:string;chosen:boolean}>,selectedObservations:0,listHeight:68,rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,noteCount:0,folderCount:0,includeNotes:true,selected:0,working:false,picking:false,sharing:false,status:'',error:'',
     readyPath:'',readySize:'',readyPhotos:0,importInfo:null as (BackupInfo&{date:string;size:string})|null},
@@ -24,7 +24,7 @@ Page({
   _cloudImport:null as SyncScope|null,
   _visible:false,_disposed:false,_native:false,_generation:0,_importPath:'',
   onLoad(){bindTheme(this,true);},onReady(){if(!this._disposed)this.refresh();},onShow(){this._visible=true;this.cloudState();},
-  onHide(){this._visible=false;this._directory=null;this.setData({cloudRows:[],cloudOwner:''});if(!this._native){if(this._cloudImport)this.clearImport();this._generation++;if(this.data.working||this.data.picking||this.data.sharing)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停，现有资料仍保留。'});}},onUnload(){this.clearImport();unbindTheme(this);this._disposed=true;this.cancel();},
+  onHide(){this._visible=false;this._directory=null;this.setData({cloudRows:[],cloudOwner:''});if(!this._native){if(this._cloudImport)this.clearImport();this._generation++;if(this.data.working||this.data.picking||this.data.sharing)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停。'});}},onUnload(){this.clearImport();unbindTheme(this);this._disposed=true;this.cancel();},
   refresh(){try{const journals=readJournalShelf(),places=readSavedPlaces();const observations=localRepository().list().filter(o=>!isSampleObservation(o)).map(o=>({id:o.id,title:(o.observedDate||'日期未知')+' · '+o.birdName,chosen:false}));
     let postCount=0,postError='';
     try{postCount=readPostDrafts().length;}catch{postError='帖子草稿暂不可读，可先分开导出其他资料。';}
@@ -52,7 +52,7 @@ Page({
     }catch{this.setData({cloudStatus:'本机备份状态暂不可读。'});}
   },
   stopAuto(){
-    try{account.disableAuto();backupClock(false);this.cloudState();this.setData({status:'自动备份已关闭，已保存的云端版本保留。'});}
+    try{account.disableAuto();backupClock(false);this.cloudState();this.setData({status:'自动备份已关闭，已存云端版本会保留。'});}
     catch{this.setData({error:'暂未确认关闭，请重试。'});}
   },
   async accountAction(event:Tap){
@@ -84,8 +84,8 @@ Page({
       if(remove&&!copy||!['save','auto','delete'].includes(action))throw Error('请重新检查副本。');
       this.setData({status:''});
       const reply=await showAppModal({title:remove?'删除这个云端版本？':auto?'开启或更新私人备份？':'上传一次私人备份？',
-        content:remove?'将永久移除 '+beijingDateTime(copy!.created)+' 的云端副本，并关闭自动备份。本机资料保留。':
-          '将本机全部手帐、帖子草稿、私人观察和结果、随手记与地点（含原件和位置，可能来自不同账号）发送到「'+dir.scope.name+'」的私人空间。保留最近两版。'+(auto?'首次立即上传，之后在前台使用无线局域网时每 15 分钟检查更改。':'本次使用当前网络。'),
+        content:remove?'将永久移除 '+beijingDateTime(copy!.created)+' 的云端副本并关闭自动备份，本机资料不受影响。':
+          '将本机手帐、草稿、观察、笔记与地点（含原图和位置）备份到「'+dir.scope.name+'」的私人空间。保留最近两版。'+(auto?'首次立即上传，之后在前台使用无线局域网时每 15 分钟检查更改。':'本次使用当前网络。'),
         confirmText:remove?'删除副本':'确认上传'});
       if(!reply.confirm||!current())return;
       account.assertAccount(dir.scope);
@@ -100,16 +100,16 @@ Page({
     finally{if(current())this.setData({working:false});}
   },
   toggleNotes(){if(!this.data.working)this.setData({readyPath:'',includeNotes:!this.data.includeNotes});},
-  cancel(){this._generation++;this._native=false;if(!this._disposed)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停，现有资料仍保留。'});},
+  cancel(){this._generation++;this._native=false;if(!this._disposed)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停。'});},
   async generate(){if(this.data.working||this.data.picking||this.data.sharing||!this._visible)return;const generation=++this._generation;this.setData({working:true,error:'',status:'正在读取收藏与手帐…',readyPath:''});
     try{if(this.data.includeNotes&&!flushFloatingNote())throw Error('浮窗笔记尚未保存，请先保留文字或另存一份。');const result=await exportLocalBackup(this.data.rows.filter(r=>r.chosen).map(r=>r.id),{observationIds:this.data.observations.filter(o=>o.chosen).map(o=>o.id),includeNotes:this.data.includeNotes,includePosts:this.data.includePosts,current:()=>!this._disposed&&generation===this._generation,progress:status=>{if(generation===this._generation)this.setData({status});}});
       if(this._disposed||generation!==this._generation)return;this.setData({readyPath:result.path,readySize:(result.info.bytes/1024/1024).toFixed(2)+' MiB',readyPhotos:result.info.photos,status:'备份文件已生成。请继续发送或另存到微信之外。'});
     }catch(e){if(generation===this._generation)this.setData({error:explain(e),status:''});}finally{if(generation===this._generation)this.setData({working:false});}
   },
-  async share(){const path=this.data.readyPath;if(!path||this.data.working||this.data.picking||this.data.sharing||!this._visible)return;if(typeof wx.shareFileMessage!=='function'){this.setData({error:'当前微信不支持发送备份文件，请更新微信后再导出。'});return;}const generation=++this._generation;this._native=true;this.setData({sharing:true,error:'',status:'正在打开文件分享，可取消等待。'});try{await nativeOperation<unknown>((success,fail)=>wx.shareFileMessage({filePath:path,fileName:'羽迹本机资料备份.birdbackup',success,fail}),'备份文件尚未发送，可再次操作。','original-backup-share');if(!this._disposed&&generation===this._generation)this.setData({status:'已从文件发送界面返回。请确认文件已在电脑或手机「文件」中保存，再清除小程序全部数据。'});}catch(e){if(!this._disposed&&generation===this._generation)this.setData({error:/cancel/i.test(String((e as {errMsg?:string})?.errMsg||''))?'':explain(e)});}finally{if(!this._disposed&&generation===this._generation){this._native=false;this.setData({sharing:false});}}},
+  async share(){const path=this.data.readyPath;if(!path||this.data.working||this.data.picking||this.data.sharing||!this._visible)return;if(typeof wx.shareFileMessage!=='function'){this.setData({error:'当前微信不支持发送备份文件，请更新微信后再导出。'});return;}const generation=++this._generation;this._native=true;this.setData({sharing:true,error:'',status:'正在打开文件分享，可取消等待。'});try{await nativeOperation<unknown>((success,fail)=>wx.shareFileMessage({filePath:path,fileName:'羽迹本机资料备份.birdbackup',success,fail}),'备份文件尚未发送，可再次操作。','original-backup-share');if(!this._disposed&&generation===this._generation)this.setData({status:'请确认文件已保存到外部位置，再清理小程序数据。'});}catch(e){if(!this._disposed&&generation===this._generation)this.setData({error:/cancel/i.test(String((e as {errMsg?:string})?.errMsg||''))?'':explain(e)});}finally{if(!this._disposed&&generation===this._generation){this._native=false;this.setData({sharing:false});}}},
   async chooseBackup(){if(this.data.working||this.data.picking||this.data.sharing||!this._visible)return;if(typeof wx.chooseMessageFile!=='function'){this.setData({error:'当前微信暂不支持选择备份文件，请更新后重试。'});return;}const generation=++this._generation;this._native=true;this.setData({picking:true,error:''});try{const result=await nativeOperation<{tempFiles:Array<{path:string}>}>((success,fail)=>wx.chooseMessageFile({count:1,type:'file',extension:['birdbackup'],success,fail}),'备份文件选择未完成，请重试。','original-backup-picker');if(this._disposed||generation!==this._generation)return;const file=result.tempFiles[0];if(!file)throw Error('没有选到备份文件。');const info=inspectLocalBackup(file.path);this.clearImport();this._importPath=file.path;this.setData({importInfo:{...info,date:beijingDateTime(info.created),size:(info.bytes/1024/1024).toFixed(2)+' MiB'},status:'已读取备份目录；确认恢复时会校验全部素材。'});}catch(e){if(!this._disposed&&generation===this._generation){this.clearImport();this.setData({error:/cancel/i.test(String((e as {errMsg?:string})?.errMsg||''))?'':explain(e),importInfo:null});}}finally{if(!this._disposed&&generation===this._generation){this._native=false;this.setData({picking:false});}}},
   async restore(){if(this.data.working||this.data.picking||this.data.sharing||!this._visible||!this._importPath||!this.data.importInfo)return;const generation=this._generation,path=this._importPath;
-    try{const reply=await showAppModal({title:'合并恢复这份备份？',content:'本次含 '+(this.data.importInfo?.observations||0)+' 条私人观察、'+(this.data.importInfo?.posts||0)+' 份帖子草稿。保留现有资料。内容冲突时新增恢复副本，同名文件夹合并；全部资料与素材校验成功后一次保存。',confirmText:'合并恢复'});
+    try{const reply=await showAppModal({title:'合并恢复这份备份？',content:'本次含 '+(this.data.importInfo?.observations||0)+' 条私人观察、'+(this.data.importInfo?.posts||0)+' 份帖子草稿。恢复会合并现有资料，冲突内容新增副本。',confirmText:'合并恢复'});
       if(reply.confirm&&!this._disposed&&this._visible&&generation===this._generation&&path===this._importPath)await this.performRestore();
     }catch(e){if(!this._disposed)this.setData({error:explain(e)});}
   },

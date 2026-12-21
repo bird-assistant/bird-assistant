@@ -49,7 +49,7 @@ async function retryJournal(){
  assert.ok(p.data.aiCreation,p.data.error);
  const initial=structuredClone(p.data.doc);
  await p.prepareAi();
- assert.equal(p.data.aiRetry,true,p.data.error);assert.match(p.data.error,/原稿.*照片.*反馈编号 journal-/);
+ assert.equal(p.data.aiRetry,true,p.data.error);assert.match(p.data.error,/未通过校验.*反馈编号 journal-/);
  assert.equal(p.data.aiPhotoCount,4);assert.equal(p.data.aiSuggestion,null);
  assert.deepEqual(p.data.doc,initial);assert.equal(copies.size,0);
  await p.prepareAi();

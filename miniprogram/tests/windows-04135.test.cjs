@@ -92,7 +92,7 @@ test('a malformed successful HTTP body retains the draft, and new inputs clear t
  t.after(()=>ai.installJournalAiTransport(null));
  for(const change of [()=>p.prompt({detail:{value:'写短一点'}}),()=>p.aiPhoto(tap('id',p.data.aiPhotos[0].id)),()=>p.aiPhotosAll()]){
   await p.prepareAi();assert.equal(p.data.aiRetry,true);assert.equal(p.data.aiScroll,'ai-validation');
-  assert.match(p.data.error,/原稿.*照片.*反馈编号/);change();
+  assert.match(p.data.error,/未通过校验.*反馈编号/);change();
   assert.equal(p.data.aiRetry,false);assert.equal(p.data.aiScroll,'');assert.equal(p.data.aiPagePreview,null);
  }
  assert.deepEqual(compact,[false,false,false]);assert.deepEqual(p.data.doc,original);

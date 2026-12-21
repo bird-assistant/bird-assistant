@@ -39,5 +39,5 @@ test('same-size native disk corruption cannot pass MP4 verification using only n
  const e=setup(),data=Buffer.from('a checksum-valid network response'),hash=build('services/protected-local-data').checksum(data),j=job({bytes:data.length,checksum:hash});
  wx.base64ToArrayBuffer=value=>Uint8Array.from(Buffer.from(value,'base64')).buffer;e.f.appendFileSync=(path,bytes)=>e.files.set(path,Buffer.alloc(bytes.byteLength,3));
  t.mock.method(build('services/community'),'api',async path=>path.includes('/chunks/')?{id:j.id,position:0,checksum:hash,data:data.toString('base64')}:j);
- await assert.rejects(()=>movies().downloadMovie(j,{current:()=>true}),/落盘校验失败/);assert.equal([...e.files.keys()].some(k=>k.includes('journal-exports')),false);
+ await assert.rejects(()=>movies().downloadMovie(j,{current:()=>true}),/视频保存校验失败/);assert.equal([...e.files.keys()].some(k=>k.includes('journal-exports')),false);
 });

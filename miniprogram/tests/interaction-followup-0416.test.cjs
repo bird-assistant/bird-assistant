@@ -130,7 +130,7 @@ test('votes finishing after hide cannot overwrite the next visible state',async 
 });
 
 test('an older deployed vote service returning 405 keeps the existing ballot and explains the missing withdrawal route',async t=>{
-  environment();const p=page('field/hub');p.data.id='post';p.data.record={poll:{total:1,candidates:[],mine:'owl',result:null}};t.mock.method(service,'api',async()=>{throw Object.assign(new Error('request failed'),{statusCode:405});});await p.retractPollVote();assert.equal(p.data.record.poll.mine,'owl');assert.match(p.data.pollError,/尚未更新撤票接口/);assert.equal(p.data.pollBusy,false);p.onUnload();
+  environment();const p=page('field/hub');p.data.id='post';p.data.record={poll:{total:1,candidates:[],mine:'owl',result:null}};t.mock.method(service,'api',async()=>{throw Object.assign(new Error('request failed'),{statusCode:405});});await p.retractPollVote();assert.equal(p.data.record.poll.mine,'owl');assert.match(p.data.pollError,/撤票功能暂不可用/);assert.equal(p.data.pollBusy,false);p.onUnload();
 });
 
 test('new native component styles avoid unsupported attribute and element selectors',()=>{

@@ -74,7 +74,7 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
     .slice(0,3).map(record => ({id:record.id, name:record.birdName, path:record.imagePath,
       kind:record.mediaKind || 'photo', date:record.observedDate || ''}));
 }
-const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',art:'download',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',art:'pen',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',art:'share',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',art:'location',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的本机观察',hint:'查看已收藏的本机观察'},{id:'saved',art:'folder',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',art:'people',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
+const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',art:'download',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',art:'pen',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',art:'share',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',art:'location',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的观察',hint:'查看已收藏的观察'},{id:'saved',art:'folder',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',art:'people',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
 Page({
   _attentionStop:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);this._attentionStop=watchAttention(value=>{if(this._visible&&this.data.galleryTab==='calendar'&&value.checkIn){acknowledgeCalendar();return;}const next=notificationTargets();if(JSON.stringify(next)!==JSON.stringify(this.data.moduleAttention))this.setData({moduleAttention:next});});},
@@ -143,7 +143,7 @@ Page({
         communityDraft:r.communityDraft&&r.analysis&&r.communityDraft.analysis!==r.analysis.analysisId
           ?{...r.communityDraft,analysis:r.analysis.analysisId,species:null,speciesName:'待鉴定',target:null}:r.communityDraft,
         sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=wx.getStorageSync('bird-assistant.favorites.v1')||[];
-      if(!Array.isArray(favorites)||!favorites.every(id=>typeof id==='string'))throw new Error('本机收藏格式无法读取，已有内容未覆盖。');
+      if(!Array.isArray(favorites)||!favorites.every(id=>typeof id==='string'))throw new Error('收藏读取失败。');
       const cover = wx.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
       const listView=this.data.view==='detail'?this._detailReturn?.view:this.data.view;
       const filteredIds=this._filteredIds;
@@ -168,7 +168,7 @@ Page({
     const stat=String(event.currentTarget.dataset.stat),actual=this.data.records.filter(record=>!isSampleObservation(record));
     if(!['observations','names','favorites'].includes(stat))return;
     const rows=stat==='favorites'?actual.filter(record=>this.data.favorites.includes(record.id)):stat==='names'?actual.filter(record=>observationStats([record],[]).speciesCount>0):actual;
-    this.showSelection(rows,stat==='favorites'?'收藏的本机观察':stat==='names'?'已标注鸟名的观察':'我的本机观察');
+    this.showSelection(rows,stat==='favorites'?'收藏的观察':stat==='names'?'已标注鸟名的观察':'我的本机观察');
   },
   selectGallery(event:WechatMiniprogram.TouchEvent) {
     const tab = String(event.currentTarget.dataset.tab);if(tab==='calendar'){acknowledgeCalendar();void this.loadCalendarPhotos();}
@@ -179,7 +179,7 @@ Page({
     this.showSelection(this.data.records.filter(record=>!record.sample && (record.communityDraft?.species===id || record.targetConfirmations?.some(target=>target.species===id&&(!record.analysis?.analysisId||target.analysis===record.analysis.analysisId)))), '鸟种观察');
   },
   chooseDay(event:WechatMiniprogram.TouchEvent){
-    const day=String(event.currentTarget.dataset.day);if(!this.data.observationActivity.counts[day]&&this.data.checkIn?.days.includes(day)){showAppModal({title:day,content:'这一天已签到，暂没有本机观察记录。',showCancel:false});return;}
+    const day=String(event.currentTarget.dataset.day);if(!this.data.observationActivity.counts[day]&&this.data.checkIn?.days.includes(day)){showAppModal({title:day,content:'这一天已签到，暂无观察记录。',showCancel:false});return;}
     this.setData({observationDay:day});
     this.showSelection(this.data.records.filter(record=>!record.sample && record.observedDate===day),day+' 的观察');
   },
@@ -202,11 +202,11 @@ Page({
     if(!this.data.edit||this.data.busy)return;
     // Native chooser cancellation is expected; preserve the entire draft.
     if(/cancel/i.test(event.detail.errMsg||''))return;
-    this.setData({error:'系统头像选择未完成，可重试或上传自己的图片。'});
+    this.setData({error:'系统头像选择失败，请重试。'});
   },
   chooseFallback() {
     const token = ++this._pickToken;
-    choosePhoto(['album']).then(path=>{if(path&&token===this._pickToken&&this.data.edit)wx.getImageInfo({src:path,success:info=>{if(token!==this._pickToken)return;this.setData({crop:true,cropPath:info.path,cropWidth:info.width,cropHeight:info.height,cropZoom:1,cropRotation:0,cropX:0,cropY:0});this.fitCrop();resetPageScroll(this);},fail:()=>this.setData({error:'图片无法读取，原头像仍保留。'})});}).catch(error=>{if(token===this._pickToken)this.setData({error:errorText(error)});});
+    choosePhoto(['album']).then(path=>{if(path&&token===this._pickToken&&this.data.edit)wx.getImageInfo({src:path,success:info=>{if(token!==this._pickToken)return;this.setData({crop:true,cropPath:info.path,cropWidth:info.width,cropHeight:info.height,cropZoom:1,cropRotation:0,cropX:0,cropY:0});this.fitCrop();resetPageScroll(this);},fail:()=>this.setData({error:'图片读取失败。'})});}).catch(error=>{if(token===this._pickToken)this.setData({error:errorText(error)});});
   },
   cancel() { if (this.data.busy) return; this._pickToken++; this.setData({edit:false,view:'profile',pageTitle:'羽迹',crop:false,error:''});this.resizeProfile();resetPageScroll(this); },
   save() {
@@ -223,8 +223,8 @@ Page({
   },
   preview(event: WechatMiniprogram.TouchEvent) {
     const record = this.data.records.find(item => item.id === event.currentTarget.dataset.id);
-    if(record?.mediaKind==='audio'){if(!this._recordAudio)this._recordAudio=new LocalAudioPlayback(()=>this.setData({error:'录音暂时无法回放，原件仍保留。'}),state=>{if(this._visible)this.setData({recordAudioPlaying:state.playing});});this._recordAudio.toggle(record.imagePath);return;}
-    if (record) nativeCallbacks(wx.previewImage,{ urls: [record.imagePath], fail: () => wx.showToast({ title: '照片暂时无法显示，记录仍保留', icon: 'none' }) },'image-preview');
+    if(record?.mediaKind==='audio'){if(!this._recordAudio)this._recordAudio=new LocalAudioPlayback(()=>this.setData({error:'录音回放失败。'}),state=>{if(this._visible)this.setData({recordAudioPlaying:state.playing});});this._recordAudio.toggle(record.imagePath);return;}
+    if (record) nativeCallbacks(wx.previewImage,{ urls: [record.imagePath], fail: () => wx.showToast({ title: '照片加载失败。', icon: 'none' }) },'image-preview');
   },
   menu(e:WechatMiniprogram.TouchEvent){this.stopRecordAudio();
     const view=String(e.currentTarget.dataset.id);

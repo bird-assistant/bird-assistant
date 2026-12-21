@@ -6,7 +6,7 @@ function read(owner:string):ReplyDraft[]{
   const fields=['post','body','species','speciesName','parentId','parentName','reference'];
   if(value.version!==1||!Array.isArray(value.items)||value.items.length>80||!value.items.every((v:any)=>v&&fields.every(k=>typeof v[k]==='string'&&v[k].length<=(k==='body'?2000:160)))
     ||value.items.some((v:any)=>v.images!=null&&(!Array.isArray(v.images)||v.images.length>3||!v.images.every((path:unknown)=>typeof path==='string'&&path.length<=1200)))
-    ||new Set(value.items.map((v:ReplyDraft)=>v.post)).size!==value.items.length)throw new Error('本机回复草稿无法读取，原内容未覆盖。');
+    ||new Set(value.items.map((v:ReplyDraft)=>v.post)).size!==value.items.length)throw new Error('回复草稿读取失败。');
   return value.items.map((v:ReplyDraft)=>({...v,...(v.images?{images:[...v.images]}:{})}));
 }
 export function readReplyDraft(owner:string,post:string){return read(owner).find(v=>v.post===post)||null;}

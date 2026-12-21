@@ -28,9 +28,9 @@ function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,st
     }, fail:error=>reject(url.endsWith('/vision/auth/wechat')&&/ERR_CONNECTION_RESET|ECONNRESET/i.test(error.errMsg)
       ? new LoginReset('登录连接中断，请重试。')
       :new Error(/domain list|不在.*合法域名/i.test(error.errMsg)
-      ? '微信阻止了服务请求，请检查小程序的服务器域名配置。'
+      ? '网络请求被拦截，请检查域名配置。'
       : url.startsWith('http://127.0.0.1:') ? '本机视觉联调未连接，请检查开发隧道是否已启动。'
-      : '视觉服务连接失败，原素材仍保留，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
+      : '视觉服务连接失败，请检查网络后重试。'))}),17000,'服务授权响应超时，请重试。','service-request');
 }
 
 async function login(origin:string):Promise<{connection:VisionConnection;expires:number}> {
@@ -58,7 +58,7 @@ function connect(origin:string,refresh=false):Promise<VisionConnection>{
     // A login code may already have been redeemed. Only retry with a fresh one.
     return login(origin);
   }).then(value=>{
-    if(epoch!==authenticationEpoch)throw new Error('登录状态已变化，请重新开始；原素材仍保留。');
+    if(epoch!==authenticationEpoch)throw new Error('登录状态已变化，请重新开始。');
     cached.set(origin,value);
     // Only developer configuration can select another origin; keep the memory cache bounded.
     while(cached.size>4)cached.delete(cached.keys().next().value!);
@@ -117,8 +117,8 @@ export async function photoBytes(path:string):Promise<ArrayBuffer> {
   const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>{
     const task=wx.getImageInfo({src:path,success:resolve,fail:reject});
     return photoPromise(task,resolve,reject);
-  },8000,'照片读取超时，原图仍保留，请重试。','recognition-photo-info');
-  if(!Number.isFinite(info.width)||!Number.isFinite(info.height)||info.width<=0||info.height<=0)throw new Error('照片尺寸无效，请重新选择；原图仍保留。');
+  },8000,'照片读取超时，请重试。','recognition-photo-info');
+  if(!Number.isFinite(info.width)||!Number.isFinite(info.height)||info.width<=0||info.height<=0)throw new Error('照片尺寸无效，请重新选择。');
   const scale=Math.min(1,Math.sqrt(3840*2160/(info.width*info.height)));
   for(const quality of [92,75]){
     let abandoned=false;
@@ -128,13 +128,13 @@ export async function photoBytes(path:string):Promise<ArrayBuffer> {
       compressedWidth:Math.max(1,Math.floor(info.width*scale)),
       compressedHeight:Math.max(1,Math.floor(info.height*scale)),success:completed,fail:reject});
       return photoPromise(task,completed,reject);
-    },12000,'照片分析副本生成超时，原图仍保留，请重试。','recognition-photo-compress').catch(error=>{abandoned=true;throw error;});
+    },12000,'照片处理超时，请重试。','recognition-photo-compress').catch(error=>{abandoned=true;throw error;});
     const files=wx.getFileSystemManager();
     try {
       const image=await nativeDeadline<ArrayBuffer>((resolve,reject)=>files.readFile({
         filePath:compressed.tempFilePath,
         success:res=>typeof res.data==='string'?reject(new Error('图片读取失败，请重新选择。')):resolve(res.data),
-        fail:()=>reject(new Error('图片读取失败，请重新选择。'))}),8000,'照片分析副本读取超时，原图仍保留，请重试。','recognition-photo-bytes');
+        fail:()=>reject(new Error('图片读取失败，请重新选择。'))}),8000,'照片处理超时，请重试。','recognition-photo-bytes');
       if(image.byteLength<=6*1024*1024)return image;
     } finally {
       if(compressed.tempFilePath && compressed.tempFilePath!==path){

@@ -7,7 +7,7 @@ export function prepareOrnaments(){
   if(typeof require.async!=='function')return Promise.resolve();
   loading=nativeDeadline<void>((resolve,reject)=>{
     require.async('../journal/ready.js').then(()=>resolve(),reject);
-  },12000,'手帐装饰暂未载入，请重试。原稿仍保留。','journal-art').catch(error=>{
+  },12000,'装饰加载失败，请重试。','journal-art').catch(error=>{
     loading=undefined;
     throw error;
   });

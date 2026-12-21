@@ -21,12 +21,12 @@ export async function validatePickedMedia(file:PickedMedia):Promise<void>{
   if(!file.path)throw new Error('没有读取到文件。');
   if(file.kind==='photo'){
     if(typeof wx.getImageInfo!=='function')throw new Error('当前版本无法验证图片，请升级微信后重试。');
-    await nativeDeadline<void>((resolve,reject)=>wx.getImageInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&info.width>0&&info.height>0?resolve():reject(new Error('图片内容无效。')),fail:()=>reject(new Error('不是可读取的照片，请选择受支持的图片。'))}),8000,'照片验证超时，请重新选择；已有素材仍保留。','media-image-validation');
+    await nativeDeadline<void>((resolve,reject)=>wx.getImageInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&info.width>0&&info.height>0?resolve():reject(new Error('图片内容无效。')),fail:()=>reject(new Error('不是可读取的照片，请选择受支持的图片。'))}),8000,'照片验证超时，请重新选择。','media-image-validation');
     return;
   }
   if(file.kind==='video'){
     if(typeof wx.getVideoInfo!=='function')throw new Error('当前版本无法验证视频，请升级微信后重试。');
-    await nativeDeadline<void>((resolve,reject)=>wx.getVideoInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&Number.isFinite(info.duration)&&info.width>0&&info.height>0&&info.duration>0?resolve():reject(new Error('视频内容无效。')),fail:()=>reject(new Error('不是可读取的视频。'))}),8000,'视频验证超时，请重新选择；已有素材仍保留。','media-video-validation');
+    await nativeDeadline<void>((resolve,reject)=>wx.getVideoInfo({src:file.path,success:info=>Number.isFinite(info.width)&&Number.isFinite(info.height)&&Number.isFinite(info.duration)&&info.width>0&&info.height>0&&info.duration>0?resolve():reject(new Error('视频内容无效。')),fail:()=>reject(new Error('不是可读取的视频。'))}),8000,'视频验证超时，请重新选择。','media-video-validation');
     return;
   }
   const extension=(file.name||file.path).split('.').pop()?.toLowerCase()||'';

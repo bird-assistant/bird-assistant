@@ -105,7 +105,7 @@ for(const mode of ['enabled','disabled','failure','late','session'])test('video 
  t.mock.method(api,'api',async path=>{probes++;assert.match(path,/clips\/capabilities$/);if(mode==='late')p._composeGeneration++;if(mode==='session')api.setSession(false);if(mode==='failure')throw Error('offline');return {enabled:mode!=='disabled'}});
  await p.composeClip();assert.equal(probes,1);assert.equal(opens,mode==='enabled'?1:0);
  assert.equal(p.data.body,'本机草稿');assert.equal(p.data.checkingClips,false);
- if(mode==='disabled'||mode==='failure')assert.match(p.data.clipStatus,/重试/);
+ if(mode==='disabled'||mode==='failure')assert.match(p.data.clipStatus,/暂不支持|重试/);
 });
 
 test('the calendar reserves 44px week rows and keeps the footer above navigation',()=>{

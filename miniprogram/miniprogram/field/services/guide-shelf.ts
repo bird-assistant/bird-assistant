@@ -6,7 +6,7 @@ function valid(value:any):value is GuideSummary{return value&&['id','name','engl
 export function readGuideShelf():Shelf {
   const v=wx.getStorageSync(GUIDE_SHELF_KEY);if(v===''||v==null)return {version:1,saved:[],recent:[]};
   if(v.version!==1||!Array.isArray(v.saved)||!Array.isArray(v.recent)||v.saved.length>120||v.recent.length>30
-    ||![v.saved,v.recent].every(list=>list.every(valid)&&new Set(list.map((b:GuideSummary)=>b.id)).size===list.length))throw new Error('本机图鉴书签无法读取，原内容未覆盖。');
+    ||![v.saved,v.recent].every(list=>list.every(valid)&&new Set(list.map((b:GuideSummary)=>b.id)).size===list.length))throw new Error('图鉴书签读取失败。');
   return {version:1,saved:v.saved.map((b:GuideSummary)=>({...b})),recent:v.recent.map((b:GuideSummary)=>({...b}))};
 }
 export function rememberGuide(value:GuideSummary){const v=readGuideShelf();if(!valid(value))return;v.recent=[{...value},...v.recent.filter(b=>b.id!==value.id)].slice(0,30);wx.setStorageSync(GUIDE_SHELF_KEY,v);}

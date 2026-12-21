@@ -20,7 +20,7 @@ test('history snapshots restore deletion, text, crop, decoration, order and sele
   const assets=[{id:'a',src:'photo',label:'A',notes:'',sample:false,selected:true}],d=j.makeJournal(assets,'First');const past=[],future=[];
   const photo=d.elements.find(e=>e.type==='photo');photo.zoom=2;photo.cropX=75;const before=j.snapshot(d,photo.id);
   d.elements=d.elements.filter(e=>e.id!==photo.id);d.elements[0].text='changed';d.elements.push(j.element('star'));j.recordHistory(past,future,before,d);
-  const restored=past.pop();assert.equal(restored.selected,photo.id);assert.equal(restored.document.elements.find(e=>e.id===photo.id).zoom,2);assert.equal(restored.document.elements.find(e=>e.id===photo.id).cropX,75);assert.equal(restored.document.elements[0].text,'FIELD NOTES / 羽迹');assert.ok(!restored.document.elements.some(e=>e.type==='star'));
+  const restored=past.pop();assert.equal(restored.selected,photo.id);assert.equal(restored.document.elements.find(e=>e.id===photo.id).zoom,2);assert.equal(restored.document.elements.find(e=>e.id===photo.id).cropX,75);assert.equal(restored.document.elements[0].text,'');assert.ok(!restored.document.elements.some(e=>e.type==='star'));
   restored.document.elements[0].text='other';assert.notEqual(before.document.elements[0].text,'other');
 });
 test('focus follows selected elements but clamps to physical canvas edges, and names follow nine regions',()=>{

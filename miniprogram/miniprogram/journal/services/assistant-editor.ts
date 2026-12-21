@@ -22,7 +22,7 @@ function previewHeight(host:Host){return assistPreviewHeight(host.data.doc,host.
 function active(host:Host,r:Runtime,sequence=r.sequence){return host._active!==false&&host.data.ai&&host.data.aiMode==='adjust'&&r.sequence===sequence&&r.session===sessionRevision();}
 function clearPlan(host:Host){const r=runtime(host);r.sequence++;r.job?.cancel();r.job=null;r.context=null;r.proposal=null;r.layouts=null;set(host,{...emptyLocalLayouts(),sendReview:false,sendExpanded:false,sendRows:[],sourceIndex:-1,busy:false,loadingFonts:false,error:'',notice:'',summary:'',warnings:[],rows:[],chosen:0,reviewed:false,requiresReview:false,ready:false,beforePreview:null,afterPreview:null});}
 export function resetAssistant(host:Host){clearElasticTabs(host,'aiModeIndicatorStyle');const r=runtimes.get(host);if(r){r.sequence++;r.job?.cancel();runtimes.delete(host);}if(host.data.aiMode!=='write'||host.data.assistant?.summary||host.data.assistant?.instructions||host.data.assistant?.notes||host.data.assistant?.layoutOpen||host.data.assistant?.elements?.length||host.data.assistant?.goalTask&&host.data.assistant.goalTask!=='custom')host.setData({aiModeIndicatorStyle:elasticTabStyle(0,0,2,true),aiMode:'write',assistant:emptyAssistant()});}
-export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;r.layouts=null;set(host,{...emptyLocalLayouts(),sendReview:false,busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已停止等待，原稿仍保留。'}:{})});}
+export function suspendAssistant(host:Host){const r=runtimes.get(host);if(!r)return;const pending=!!r.job;r.sequence++;r.job?.cancel();r.job=null;r.layouts=null;set(host,{...emptyLocalLayouts(),sendReview:false,busy:false,loadingFonts:false,ready:false,...(pending?{notice:'已取消。'}:{})});}
 export function resumeAssistant(host:Host){const r=runtimes.get(host);if(!r||host.data.aiMode!=='adjust')return;if(r.session!==sessionRevision()){resetAssistant(host);host.setData({ai:false});return;}if(r.context&&r.proposal)void projectAssistant(host);}
 async function projectAssistant(host:Host){
  const r=runtime(host),sequence=++r.sequence,context=r.context,proposal=r.proposal,d=host.data.doc;if(!context||!proposal||!d)return;
@@ -34,13 +34,13 @@ async function projectAssistant(host:Host){
   if(!active(host,r,sequence))return;if(context.before!==journalFingerprint(host.data.doc)||context.pageId!==journalPageId(host.data.doc))throw Error('原稿或当前页已变化，请重新生成。');
   const available=previewHeight(host);
   set(host,{ready:true,loadingFonts:false,notice:'',beforePreview:journalThumbnail(d,available,host),afterPreview:journalThumbnail(applied.document,available,host)});
- }catch(error){if(active(host,r,sequence))set(host,{ready:false,loadingFonts:false,afterPreview:null,error:error instanceof Error?error.message:'页面预览未完成，原稿仍保留。'});}
+ }catch(error){if(active(host,r,sequence))set(host,{ready:false,loadingFonts:false,afterPreview:null,error:error instanceof Error?error.message:'页面预览失败。'});}
 }
 async function compareLocalLayouts(host:Host,storyId='',replace=false){
  const r=runtime(host);try{if(replace){if(!r.layouts)return;assertAssistOriginal(host.data.doc,r.layouts.context);}clearPlan(host);const sequence=++r.sequence;set(host,{layoutOpen:true,layoutBusy:true,layoutStoryId:storyId});
   await new Promise(resolve=>setTimeout(resolve,0));if(!active(host,r,sequence))return;
   const plan=prepareAssistLayouts(host.data.doc,storyId);if(!active(host,r,sequence))return;r.layouts=plan;const preview=projectAssistLayout(host.data.doc,plan,'current',previewHeight(host));set(host,{layoutBusy:false,layoutOptions:assistLayoutRows(plan),layoutStories:plan.stories,layoutBefore:preview.before,layoutAfter:preview.after,layoutChosen:'current',layoutReady:false,layoutUnavailable:plan.options.filter(o=>!o.valid).length});
- }catch(error){if(active(host,r))set(host,{layoutBusy:false,layoutReady:false,error:error instanceof Error?error.message:'本机排版对比未完成，原稿仍保留。'});}
+ }catch(error){if(active(host,r))set(host,{layoutBusy:false,layoutReady:false,error:error instanceof Error?error.message:'排版对比失败。'});}
 }
 export const assistantEditorMethods={
  chooseAiMode(this:Host,event:WechatMiniprogram.TouchEvent){
@@ -70,7 +70,7 @@ export const assistantEditorMethods={
   }
   if(action==='layoutApply'){
    if(!r.layouts||this.data.assistant.layoutBusy||!this.data.assistant.layoutReady)return;
-   try{this.finishAdjustment();this.endTextEdit();const option=r.layouts.options.find(e=>e.id===this.data.assistant.layoutChosen);if(!option?.valid||!option.changed||option.duplicate||!option.proposal)return;const result=applyAssist(this.data.doc,r.layouts.context,option.proposal,option.proposal.changes.map((_,i)=>i));if(!result.changed)return;const before=this.before();this.closeMedia?.();this.setData({doc:result.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);softHaptic();}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'本机排版未应用，原稿仍保留。'});}return;
+   try{this.finishAdjustment();this.endTextEdit();const option=r.layouts.options.find(e=>e.id===this.data.assistant.layoutChosen);if(!option?.valid||!option.changed||option.duplicate||!option.proposal)return;const result=applyAssist(this.data.doc,r.layouts.context,option.proposal,option.proposal.changes.map((_,i)=>i));if(!result.changed)return;const before=this.before();this.closeMedia?.();this.setData({doc:result.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);softHaptic();}catch(error){set(this,{layoutReady:false,error:error instanceof Error?error.message:'排版应用失败。'});}return;
   }
   if(action==='instructions'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}
   if(action==='example'){clearPlan(this);set(this,{instructions:String(value||'').slice(0,1200)});return;}
@@ -102,16 +102,16 @@ export const assistantEditorMethods={
    if(!this.data.assistant.sendReview||this.data.assistant.busy||this.data.assistant.loadingFonts||!r.context)return;
    const context=r.context;
    try{if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('原稿、参考页或当前页已变化，请重新核对发送范围。');
-    const sequence=++r.sequence;r.session=sessionRevision();set(this,{sendReview:false,busy:true,notice:'已按确认范围请求建议；不发送图片、音视频、原文件或未选页面。'});
+    const sequence=++r.sequence;r.session=sessionRevision();set(this,{sendReview:false,busy:true,notice:'正在生成建议…'});
     const job=requestAssist(context.brief);r.job=job;
     try{const raw=await job.result;if(!active(this,r,sequence)||r.job!==job)return;const proposal=parseAssist(raw,context.brief);if(context.before!==journalFingerprint(this.data.doc)||context.pageId!==journalPageId(this.data.doc))throw Error('生成期间原稿或参考页已变化，请重新生成。');r.proposal=proposal;r.job=null;set(this,{busy:false,summary:proposal.summary,warnings:proposal.warnings,notice:proposal.changes.length?'':'本次未提出可应用修改，原稿保持。',rows:assistRows(this.data.doc,proposal,proposal.changes.map((_,i)=>i),context.brief),chosen:proposal.changes.length});if(proposal.changes.length)await projectAssistant(this);
-    }catch(error){if(active(this,r,sequence))set(this,{busy:false,error:error instanceof Error?error.message:'页面建议未完成，原稿仍保留。'});}finally{if(r.job===job){r.job=null;if(active(this,r,sequence))set(this,{busy:false});else if(r.session!==sessionRevision()&&this._active!==false){resetAssistant(this);this.setData({ai:false});}}}
+    }catch(error){if(active(this,r,sequence))set(this,{busy:false,error:error instanceof Error?error.message:'页面建议生成失败。'});}finally{if(r.job===job){r.job=null;if(active(this,r,sequence))set(this,{busy:false});else if(r.session!==sessionRevision()&&this._active!==false){resetAssistant(this);this.setData({ai:false});}}}
    }catch(error){set(this,{busy:false,sendReview:false,error:error instanceof Error?error.message:'请重新选择页面范围。'});}return;
   }
   if(action==='apply'){
    const state=this.data.assistant;if(!r.context||!r.proposal||!state.ready||state.busy||state.loadingFonts)return;if(state.requiresReview&&!state.reviewed){set(this,{error:'请先核对新增文字与观察事实，再应用。'});return;}
    try{this.finishAdjustment();this.endTextEdit();const d=this.data.doc,applied=applyAssist(d,r.context,r.proposal,state.rows.filter((row:any)=>row.selected).map((row:any)=>row.index));if(!applied.changed){set(this,{notice:'当前没有实际更改，原稿保持。'});return;}const before=this.before();this.closeMedia?.();this.setData({doc:applied.document,ai:false,aiMode:'write',error:'',overview:true});this.commit(before);resetAssistant(this);
-   }catch(error){set(this,{ready:false,error:error instanceof Error?error.message:'页面修改未应用，原稿仍保留。'});}return;
+   }catch(error){set(this,{ready:false,error:error instanceof Error?error.message:'页面修改应用失败。'});}return;
   }
  }
 };

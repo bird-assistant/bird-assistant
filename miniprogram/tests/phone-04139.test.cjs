@@ -64,7 +64,7 @@ test('0.4.139 • reject missing, redirected and damaged media before committing
   await assert.rejects(backup.restoreLocalBackup(file,{restoreObservations:true,restorePosts:true}),/校验/);
   assert.equal(post.readPostDrafts().length,1);
   e.files.delete(post.readPostDrafts()[0].images[0].path);
-  await assert.rejects(backup.exportLocalBackup([],options()),/原件/);
+  await assert.rejects(backup.exportLocalBackup([],options()),/素材读取失败/);
 });
 test('0.4.139 • automatic checks need opt-in, foreground Wi-Fi, current owner/head, changes and no collection shrink',async t=>{
   const e=prepare();await seed(e);comm.setSession(true);

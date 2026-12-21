@@ -33,9 +33,9 @@ test('no advisor shortcut for protected species, cancelled or expired searches',
 test('provider authentication and quota remain distinct from login and absence of evidence',()=>{
  const {finderFailure:fail}=build('travel/services/finder-status');
  assert.match(fail({code:"FINDER_PROTECTED",statusCode:403}),/保护鸟种/);
- assert.match(fail({code:'PROVIDER_AUTH',statusCode:503}),/业务空间/);
+ assert.match(fail({code:'PROVIDER_AUTH',statusCode:503}),/暂未就绪/);
  assert.match(fail({code:'TIMEOUT'}),/超时/);assert.match(fail({statusCode:429}),/额度/);
- assert.match(fail({code:'PROVIDER_INPUT'}),/搜索选项/);
+ assert.match(fail({code:'PROVIDER_INPUT'}),/参数异常/);
 });
 function advisor(){
  const e=build('travel/services/finder-evidence'),p=host('travel/trip');

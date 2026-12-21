@@ -77,7 +77,7 @@ test('journal failures distinguish local image preparation, missing deployment a
   const local=journalGatewayTransport({endpoint:'https://team.example/api/v1/journal/suggestions',session:async()=> 'test-only',prepare:async()=>{throw new Error('画布初始化超时，请重试。');}});
   global.wx.request=()=>calls++;await assert.rejects(local.generate(input).result,error=>error.code==='IMAGE_PREPARATION'&&/画布初始化/.test(error.message));assert.equal(calls,0);
   const warnings=[];t.mock.method(console,'warn',(...value)=>warnings.push(value));
-  for(const [status,code,message] of [[404,undefined,/尚未部署/],[503,'PROVIDER_AUTH',/模型授权/],[503,'MODEL_UNAVAILABLE',/模型未启用/]]){
+  for(const [status,code,message] of [[404,undefined,/手帐 AI 服务暂不可用/],[503,'PROVIDER_AUTH',/服务授权不可用/],[503,'MODEL_UNAVAILABLE',/模型暂不可用/]]){
     global.wx.request=options=>{calls++;options.success({statusCode:status,data:{error:{code,message:'PRIVATE UPSTREAM BODY'}}});return {abort(){}};};
     const transport=journalGatewayTransport({endpoint:'https://team.example/api/v1/journal/suggestions',session:async()=> 'test-only',prepare:async()=>[]});await assert.rejects(transport.generate(input).result,error=>message.test(error.message)&&!/PRIVATE/.test(error.message));
   }

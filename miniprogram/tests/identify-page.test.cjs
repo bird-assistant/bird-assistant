@@ -81,7 +81,7 @@ test('late album acknowledgements cannot replace a different selected material s
   const p=page(),a=p.addEvidence('wxfile://photo.jpg','photo','camera');p.saveAlbum(a);
   p.addEvidence('wxfile://audio.mp3','audio','album');assert.equal(p.data.albumStatus,'保留设备原件');
   album.fail();assert.equal(p.data.albumStatus,'保留设备原件');
-  p.selectEvidence({currentTarget:{dataset:{id:a.id}}});assert.equal(p.data.albumStatus,'相册保存未完成 · 素材仍保留');
+  p.selectEvidence({currentTarget:{dataset:{id:a.id}}});assert.equal(p.data.albumStatus,'相册保存失败');
 });
 
 test('saving keeps its original draft even if another capture completes before filesystem acknowledgement',async()=>{

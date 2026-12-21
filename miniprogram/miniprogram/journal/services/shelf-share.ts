@@ -34,7 +34,7 @@ export async function shareImage(host:ShareHost,id:string,destination:number){
       }else if(typeof wx.showShareImageMenu==='function')await nativeOperation<void>((resolve,reject)=>wx.showShareImageMenu({path:output,needShowEntrance:false,success:()=>resolve(),fail:reject}),'图片分享未完成，请重试。','journal-image-share');
       else throw new Error('当前微信版本暂不支持图片分享菜单，可先保存到相册。');
       if(current())host.setData({shareStatus:destination===1?'所选页已加入帖子草稿，可继续分享。':'已返回，可继续选择分享方式。'});
-    }catch(error){if(current())host.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享未完成，原件仍保留。'});}
+    }catch(error){if(current())host.setData(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))?{shareStatus:'已取消，可继续选择分享方式。'}:{shareError:error instanceof Error?error.message:'分享失败。'});}
     finally{if(output){if(keepOutput)releaseJournalOutput(output);else discardJournalOutput(output);}if(host._active){host.setData({exporting:false});syncNavigation(host);}else host.data.exporting=false;}
   
 }

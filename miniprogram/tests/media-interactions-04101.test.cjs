@@ -39,8 +39,8 @@ test('a silent audio file read settles and does not add an unvalidated recording
  t.mock.timers.enable({apis:['setTimeout']});const e=H.setup();e.fs.getFileInfo=o=>o.success({size:128});e.fs.readFile=()=>{};let finished=false,result;const work=acceptPickedMedia([{path:'stalled.wav',kind:'audio'}]).then(v=>{finished=true;result=v;});await flush();t.mock.timers.tick(10000);await flush();assert.equal(finished,true);await work;assert.deepEqual(result,[]);
 });
 test('videos stay private materials and cannot be mistaken for completed recognition',async()=>{
- const p=page(),video=p.addEvidence('clip.mp4','video','album');p.toggleImportEvidence(tap(video.id));assert.equal(video.selected,false);assert.match(p.data.error,/视频.*私人保留/);await p.analyse();assert.equal(p.data.analysis,null);assert.equal(p.data.analyzing,false);assert.match(p.data.error,/视频.*私人保留/);
+ const p=page(),video=p.addEvidence('clip.mp4','video','album');p.toggleImportEvidence(tap(video.id));assert.equal(video.selected,false);assert.match(p.data.error,/请选择照片或录音/);await p.analyse();assert.equal(p.data.analysis,null);assert.equal(p.data.analyzing,false);assert.match(p.data.error,/请先选择照片或录音/);
 });
 for(const kind of ['throw','promise'])test('audio picker '+kind+' failure recovers without losing existing material',async()=>{
- const p=page();p.addEvidence('kept.wav','audio','album');p.data.importKind='audio';wx.chooseMessageFile=()=>{if(kind==='throw')throw Error('bridge unavailable');return Promise.reject(Error('bridge rejected'));};p.chooseFiles();await flush();assert.equal(p.data.picking,false);assert.match(p.data.error,/音频文件选择未完成/);assert.deepEqual(p.data.assets.map(a=>a.path),['kept.wav']);
+ const p=page();p.addEvidence('kept.wav','audio','album');p.data.importKind='audio';wx.chooseMessageFile=()=>{if(kind==='throw')throw Error('bridge unavailable');return Promise.reject(Error('bridge rejected'));};p.chooseFiles();await flush();assert.equal(p.data.picking,false);assert.match(p.data.error,/音频选择失败/);assert.deepEqual(p.data.assets.map(a=>a.path),['kept.wav']);
 });

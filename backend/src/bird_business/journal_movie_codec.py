@@ -307,8 +307,20 @@ def render_movie(settings, document, sources, directory: Path, guard, progress, 
         if not source:
             raise MovieInvalid("clip missing")
         duration, streams = movie_probe(settings, source, directory, guard)
-        if duration + 0.1 < clip["start"] + clip["span"]:
-            raise MovieInvalid("clip outside actual duration")
+        # Some phone pickers report the full video duration as rounded seconds.
+        # Only reconcile an untrimmed, whole-second end within that rounding error.
+        end = clip["start"] + clip["span"]
+        if duration + 0.1 < end:
+            if (
+                clip["kind"] == "video"
+                and not clip["start"]
+                and float(end).is_integer()
+                and end - duration <= 0.5
+                and not clip["loop"]
+            ):
+                clip["span"] = duration
+            else:
+                raise MovieInvalid("clip outside actual duration")
         clip["hasAudio"] = any(
             s.get("codec_type") == "audio" and not s.get("disposition", {}).get("attached_pic")
             for s in streams

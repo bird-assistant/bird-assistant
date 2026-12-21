@@ -259,3 +259,58 @@ def test_real_codec_cancellation_leaves_sources_untouched(tmp_path):
     with pytest.raises(MovieCancelled):
         render_movie(BusinessSettings(), source, {"frame": path}, tmp_path, cancel, lambda _: None)
     assert ticks and path.read_bytes() == original
+
+
+@pytest.mark.skipif(not CODECS, reason="ffmpeg required")
+@pytest.mark.parametrize("actual", [3, 2.8])
+def test_phone_landscape_recording_and_short_video(tmp_path, actual):
+    """A recording can outlast a short video on a five-second page."""
+    frame = tmp_path / "frame.png"
+    Image.new("RGB", (720, 540), "white").save(frame)
+    source = document()
+    source.update(width=900, height=675, ratio="4:3", playback={"version": 1, "mode": "layered"})
+    page = source["pages"][0]
+    source["pages"] = [page]
+    audio, video, _ = page["elements"]
+    page["elements"] = [video, audio]
+    video.update(x=75, y=90, w=521, h=293, rotation=0, opacity=0.83)
+    video["media"].update(duration=3, start=0, end=3, loop=False, muted=False)
+    audio["media"].update(duration=4.44, start=0, end=4.44, format="mp3")
+    sound = tmp_path / "record.mp3"
+    film = tmp_path / "clip.mp4"
+    for inputs, path in [
+        (["-f", "lavfi", "-i", "sine=frequency=430:duration=4.44:sample_rate=16000"], sound),
+        (
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=green:s=640x360:d={actual}",
+                "-f",
+                "lavfi",
+                "-i",
+                f"sine=frequency=550:duration={actual}",
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+            ],
+            film,
+        ),
+    ]:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", *inputs, "-threads", "1", str(path)],
+            capture_output=True,
+            check=True,
+            timeout=20,
+        )
+    movie, plan = render_movie(
+        BusinessSettings(),
+        source,
+        {"base-one": frame, "music": sound, "video": film},
+        tmp_path,
+        lambda: None,
+        lambda _: None,
+    )
+    assert plan["duration"] == 5
+    assert movie.stat().st_size > 1000

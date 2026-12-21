@@ -5,6 +5,7 @@ import binascii
 import hashlib
 import math
 import sqlite3
+import struct
 from contextlib import closing
 from typing import Annotated
 
@@ -253,7 +254,33 @@ def complete(book: BookID, database: DB, owner: Member):
 @router.get("/{book}")
 def metadata(book: BookID, database: DB, owner: Member):
     with database.transaction() as db:
-        return b.summary(db, b.readable(db, book, owner), owner)
+        return {**b.summary(db, b.readable(db, book, owner), owner), "binaryWindow": 4}
+
+
+@router.get("/{book}/windows/{position}")
+def get_window(book: BookID, position: Position, database: DB, owner: Member):
+    """At most 1 MiB of immutable content. Check the live grant for each request."""
+    with database.transaction() as db:
+        row = b.readable(db, book, owner)
+        remaining = math.ceil(row["bytes"] / b.CHUNK) - position
+        chunks = db.execute(
+            "SELECT position,payload FROM journal_book_chunks WHERE book=? AND position>=? "
+            "ORDER BY position LIMIT 4",
+            (book, position),
+        ).fetchall()
+        if remaining <= 0 or len(chunks) != min(4, remaining):
+            raise b.missing()
+    # Hash outside the community transaction. Preserve individual chunk checks
+    # and indices even though a single HTTP response carries up to four chunks.
+    data = bytearray()
+    for index, payload in chunks:
+        data.extend(struct.pack("<III", index, len(payload), b.checksum(payload)))
+        data.extend(payload)
+    return Response(
+        content=bytes(data),
+        media_type="application/octet-stream",
+        headers={"Cache-Control": "private, no-store", "Vary": "Authorization"},
+    )
 
 
 @router.get("/{book}/chunks/{position}")

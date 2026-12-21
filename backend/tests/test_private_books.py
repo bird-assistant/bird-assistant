@@ -122,7 +122,20 @@ def test_private_book_transport_is_authenticated_complete_and_byte_exact(room):
         for i in range(meta["chunks"])
     )
     assert downloaded == blob
-    for route in [f"{BOOK}/{book}", f"{BOOK}/{book}/chunks/0"]:
+    assert client.get(f"{BOOK}/{book}", headers=author).json()["binaryWindow"] == 4
+    window = client.get(f"{BOOK}/{book}/windows/0", headers=author)
+    assert window.headers["cache-control"] == "private, no-store"
+    assert window.headers["vary"] == "Authorization"
+    offset = 0
+    for i in range(2):
+        part = blob[i * books.CHUNK : (i + 1) * books.CHUNK]
+        assert window.content[offset : offset + 12] == struct.pack("<III", i, len(part), books.checksum(part))
+        offset += 12
+        assert window.content[offset : offset + len(part)] == part
+        offset += len(part)
+    assert len(window.content) == offset
+    assert client.get(f"{BOOK}/{book}/windows/2", headers=author).status_code == 404
+    for route in [f"{BOOK}/{book}", f"{BOOK}/{book}/chunks/0", f"{BOOK}/{book}/windows/0"]:
         assert client.get(route, headers=reader).status_code == 404
         assert client.get(route).status_code == 401
 
@@ -151,6 +164,7 @@ def test_actual_direct_message_grants_reading_but_never_redistribution(room):
     client.delete(f"{BOOK}/{book}", headers=author)
     assert client.get(f"{BOOK}/{book}", headers=reader).status_code == 404
     assert client.get(f"{BOOK}/{book}/chunks/0", headers=reader).status_code == 404
+    assert client.get(f"{BOOK}/{book}/windows/0", headers=reader).status_code == 404
     stale = client.get(BOOK + "/collected", headers=reader).json()["items"][0]
     assert not stale["available"] and stale["title"] == "共享手帐已不可访问" and "ownerName" not in stale
     assert client.delete(f"{BOOK}/{book}/collection", headers=reader).json()["collected"] is False

@@ -49,12 +49,13 @@ export class MapIconCache {
   private attempted=false;
   constructor(private canvas:()=>Promise<WechatMiniprogram.Canvas>,private remove:(path:string)=>void){}
   get(count:number,variant='public'){return this.files.get(variant+':'+count);}
-  prepare(counts:number[],variant='public'){
+  prepare(counts:number[],variant='public',current:()=>boolean=()=>true){
     const wanted=new Set(counts.filter(n=>Number.isSafeInteger(n)&&n>0).slice(0,256));
     const result=this.chain.then(async()=>{
+      let canvas:WechatMiniprogram.Canvas|undefined;
       for(const count of wanted){
-        if(this.closed)return;const key=variant+':'+count;if(this.files.has(key))continue;
-        const canvas=await this.canvas();if(this.closed)return;
+        if(this.closed||!current())return;const key=variant+':'+count;if(this.files.has(key))continue;
+        if(!canvas)canvas=await this.canvas();if(this.closed||!current())return;
         if(!this.attempted&&typeof canvas.createImage==='function'){
           this.attempted=true;
           try{this.sheet=await loadCanvasImage(canvas,MARKER_SHEET,1500);}catch{/* A missing ornament must not hide counts. */}

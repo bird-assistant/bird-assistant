@@ -20,7 +20,7 @@ test('region halos stay a quiet illustration; selection changes emphasis without
 test('finder reuses count PNGs from the home-map cache; late image preparation cannot replace a newer projection',async t=>{
  const images=new Map(),pending=[];t.mock.method(MapIconCache.prototype,'get',count=>images.get(count));t.mock.method(MapIconCache.prototype,'prepare',counts=>new Promise(resolve=>pending.push({counts,resolve})));
  const p=map(t);p.finderChange(change(9));assert.equal(p.data.finderMarkers[0].callout.display,'ALWAYS');p.finderChange(change(1));images.set(9,'count-9.png');pending[0].resolve();await tick();assert.equal(p.data.finderMarkers[0].callout.content,'1 条');assert.notEqual(p.data.finderMarkers[0].iconPath,'count-9.png');
- images.set(1,'count-1.png');pending[1].resolve();await tick();assert.equal(p.data.finderMarkers[0].iconPath,'count-1.png');assert.equal(p.data.finderMarkers[0].callout.display,'BYCLICK');const prepared=pending.length;p.finderChange(change(1));assert.equal(pending.length,prepared);
+ images.set(1,'count-1.png');pending[1].resolve();await tick();assert.equal(p.data.finderMarkers[0].iconPath,'count-1.png');assert.equal(p.data.finderMarkers[0].callout,undefined);assert.equal(p.data.finderMarkers[0].label,undefined);const prepared=pending.length;p.finderChange(change(1));assert.equal(pending.length,prepared);
 });
 test('PNG failure keeps a readable count; closing finder or hiding the map blocks an in-flight badge refresh',async t=>{
  let resolve,fail=true;const images=new Map();t.mock.method(MapIconCache.prototype,'get',count=>images.get(count));t.mock.method(MapIconCache.prototype,'prepare',()=>fail?Promise.reject(Error('canvas unavailable')):new Promise(done=>resolve=done));

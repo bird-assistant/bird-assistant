@@ -10,13 +10,13 @@ type PlaybackState={audio:WechatMiniprogram.InnerAudioContext|null;generation:nu
 const players=new WeakMap<object,PlaybackState>();
 function state(owner:object){let value=players.get(owner);if(!value){value={audio:null,generation:0,session:0,current:0,stop:null,lastTick:0,active:true,disposed:false};players.set(owner,value);}return value;}
 Component({
- properties:{clip:{type:Object,value:null},returnLabel:{type:String,value:'返回手帐'},group:{type:String,value:''},trackKey:{type:String,value:''}},
+ properties:{inline:{type:Boolean,value:false},clip:{type:Object,value:null},returnLabel:{type:String,value:'返回手帐'},group:{type:String,value:''},trackKey:{type:String,value:''}},
  data:{...themeData(),ready:false,playing:false,hasPlayed:false,videoSession:0,error:'',position:'0:00',duration:'0:00',range:'',percent:0,panelHeight:540,bodyHeight:440,compact:false,top:88},
- observers:{clip(){modalLayer(this,!!this.data.clip);this.reset();}},
- lifetimes:{attached(){const s=state(this);s.active=true;s.disposed=false;bindTheme(this);modalLayer(this,!!this.data.clip);this.reset();},detached(){modalLayer(this,false);const s=state(this);s.active=false;s.disposed=true;this.stop();unbindTheme(this);}},
+ observers:{clip(){modalLayer(this,!this.data.inline&&!!this.data.clip);this.reset();}},
+ lifetimes:{attached(){const s=state(this);s.active=true;s.disposed=false;bindTheme(this);modalLayer(this,!this.data.inline&&!!this.data.clip);this.reset();},detached(){modalLayer(this,false);const s=state(this);s.active=false;s.disposed=true;this.stop();unbindTheme(this);}},
  pageLifetimes:{hide(){state(this).active=false;this.stop();},show(){const s=state(this);if(!s.disposed)s.active=true;},resize(){this.fit();}},
  methods:{
-  fit(){this.setData(journalPanelLayout(600,102,78));},
+  fit(){if(this.data.inline)return;this.setData(journalPanelLayout(600,102,78));},
   reset(){if(state(this).disposed)return;this.stop();this.fit();const e=this.data.clip as unknown as JournalElement|null,ready=!!e&&validJournalClip(e.type,e.media),s=state(this);s.current=ready?e!.media!.start:0;s.lastTick=0;this.setData({ready,hasPlayed:false,videoSession:++s.session,error:ready?'':'片段读取失败。',position:'0:00',range:ready?clipDuration(e!.media!.start)+'—'+clipDuration(e!.media!.end):'',duration:ready?clipDuration(e!.media!.end-e!.media!.start):'0:00',percent:0});},
   stop(){const s=state(this),c=(this.data.clip as unknown as JournalElement|null)?.media;if(s.audio&&this.data.playing&&Number.isFinite(s.audio.currentTime)&&c)s.current=Math.max(c.start,Math.min(c.end,s.audio.currentTime));s.generation++;const stop=s.stop;s.stop=null;if(stop){if(this.data.group)bookAudioGroup(this.data.group)?.releaseVideo(stop);else releaseJournalPlayback(stop);}const audio=s.audio;s.audio=null;try{audio?.stop();}catch{}try{audio?.destroy();}catch{}try{wx.createVideoContext?.('journal-media-video',this).pause();}catch{}this.setData({playing:false,videoSession:++s.session});},
   control(event?:MediaEvent){const s=state(this),token=event?.currentTarget?.dataset?.session;return s.active&&!s.disposed&&(token===undefined||Number(token)===this.data.videoSession);},
@@ -32,6 +32,6 @@ Component({
   videoPlay(event?:MediaEvent){if(!this.currentVideo(event))return;const s=state(this),stop=s.stop||(()=>this.stop());s.stop=stop;try{if(this.data.group){const group=bookAudioGroup(this.data.group);if(!group)throw Error('group unavailable');group.claimVideo(this.data.trackKey,stop);}else claimJournalPlayback(stop);}catch{this.failed();return;}this.setData({playing:true,hasPlayed:true,error:''});},
   videoPause(event?:MediaEvent){if(this.currentVideo(event)){const stop=state(this).stop;if(stop){if(this.data.group)bookAudioGroup(this.data.group)?.releaseVideo(stop);else releaseJournalPlayback(stop);}this.setData({playing:false});}},
   ended(event?:MediaEvent){if(event&&!this.currentVideo(event))return;const e=this.data.clip as unknown as JournalElement|null,c=e?.media;if(!c)return;const s=state(this);if(c.loop&&this.data.playing){s.current=c.start;const audio=s.audio;if(audio){audio.seek(c.start);audio.play();}else try{const video=wx.createVideoContext('journal-media-video',this);video.seek(c.start);video.play();}catch{this.failed();}this.setData({position:'0:00',percent:0});}else{this.stop();s.current=c.end;this.setData({position:clipDuration(c.end-c.start),percent:100});}},
-  failed(event?:MediaEvent){if(event&&!this.currentVideo(event))return;this.stop();this.setData({error:'片段播放失败，请重试。'});}
+  failed(event?:MediaEvent){if(event&&!this.currentVideo(event))return;this.stop();this.setData({error:'片段播放失败，请重试。'});if(this.data.inline)this.triggerEvent('fallback');}
  }
 });

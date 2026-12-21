@@ -528,6 +528,25 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
     box.y=Math.max(opening(),pad+reserve+gap);box.h-=box.y-pad;
   }
   const {x,y,w,h}=box;
+  // In a short album spread a portrait lead loses most of its height if
+  // split across horizontal bands. Stack the two supporting prints beside it.
+  if(created&&dense&&n===3&&primary.iw<primary.ih&&plan.layout==='stack'){
+    const first=order[1],second=order[2],left=d.variant!==2;
+    const leadW=Math.min(w*.55,h*primary.iw/primary.ih+gap);
+    const column=Math.min(w-leadW-gap,h*.62),start=x+(w-leadW-gap-column)/2;
+    const rail=left?start+leadW+gap:start;
+    const fraction=Math.max(.36,Math.min(.64,(first.ih/first.iw)/(first.ih/first.iw+second.ih/second.iw)));
+    for(const split of [.5,fraction,.42,.58]){
+      const top=(h-gap)*split;
+      if(draw(primary,{x:left?start:start+column+gap,y,w:leadW,h},0)&&
+        draw(first,{x:rail,y,w:column,h:top},1)&&
+        draw(second,{x:rail,y:y+top+gap,w:column,h:h-top-gap},2)&&
+        primary.w*primary.h>Math.max(first.w*first.h,second.w*second.h)&&
+        Math.min(first.w,first.h,second.w,second.h)>=70){
+        fit(d);return true;
+      }
+    }
+  }
   // Offer a large lead opposite two supporting photos. Fit the real captions
   // and each rotated border before accepting the spread. Keep a strip for the
   // balanced variant and honor explicit row / column directions.

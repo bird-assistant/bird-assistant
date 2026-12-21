@@ -7,3 +7,8 @@
 @import "../../styles/close-control.wxss";
 
 .clip-audio-symbol{display:block;width:36px;height:36px;flex:none}.clip-action-symbol{display:block;width:18px;height:18px;flex:none;filter:brightness(0) invert(1)}.clip-action{gap:8px}.ui-dark .clip-audio-symbol{filter:brightness(0) invert(.88)}.ui-dark .clip-action-symbol{filter:brightness(0)}
+
+.inline-clip,.inline-film,.inline-poster{position:absolute;inset:0;width:100%;height:100%}
+.inline-clip{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px}
+.inline-control{position:relative;width:32px;height:32px;max-width:90%;max-height:90%;background:#fafbf5ed;box-sizing:border-box;padding:5px;border-radius:50%}
+.inline-control.inline-pause{position:absolute;right:4px;bottom:4px;width:24px;height:24px;opacity:.86}

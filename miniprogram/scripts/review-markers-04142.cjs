@@ -1,6 +1,6 @@
 // Run after npm test. This uses the compiled painter and packaged sprite in Chromium.
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
-const root=path.join(__dirname,'..'),out=path.join(root,'.test-output/markers-04142');
+const root=path.join(__dirname,'..'),out=path.join(root,'.test-output/markers-04143');
 fs.mkdirSync(out,{recursive:true});
 const source=name=>fs.readFileSync(path.join(root,'.test-build',name+'.js'),'utf8');
 const modules={'./marker-count':source('travel/services/marker-count'),'../../services/map-style':source('services/map-style'),icons:source('travel/services/map-icons')};
@@ -9,14 +9,14 @@ const png='data:image/png;base64,'+fs.readFileSync(path.join(root,'miniprogram/t
  const browser=await chromium.launch({executablePath:process.env.BIRD_CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
   const page=await browser.newPage({viewport:{width:840,height:642},deviceScaleFactor:1});
-  await page.setContent(`<style>*{box-sizing:border-box}body{margin:0;background:#f8f7f1;font:15px Arial,sans-serif;color:#214937}header{display:flex;justify-content:space-between;align-items:baseline;padding:22px 28px 14px}strong{font-size:21px}section{padding:9px 24px}section.dark{background:#172e2c;color:#f6f4dc}div{display:grid;grid-template-columns:146px repeat(6,1fr);align-items:center;justify-items:center;height:90px}label{justify-self:start;margin-left:5px}canvas{width:80px;height:80px}footer{padding:12px 28px;display:flex;align-items:center;gap:14px}footer canvas{width:40px;height:40px}</style><header><strong>羽迹　/　0.4.142</strong><span>Map counts　·　2× detail</span></header>`);
+  await page.setContent(`<style>*{box-sizing:border-box}body{margin:0;background:#f8f7f1;font:15px Arial,sans-serif;color:#214937}header{display:flex;justify-content:space-between;align-items:baseline;padding:22px 28px 14px}strong{font-size:21px}section{padding:9px 24px}section.dark{background:#172e2c;color:#f6f4dc}div{display:grid;grid-template-columns:146px repeat(6,1fr);align-items:center;justify-items:center;height:90px}label{justify-self:start;margin-left:5px}canvas{width:80px;height:80px}footer{padding:12px 28px;display:flex;align-items:center;gap:14px}footer canvas{width:40px;height:40px}</style><header><strong>羽迹　/　0.4.143</strong><span>Map counts　·　2× detail</span></header>`);
   const result=await page.evaluate(async({png,modules})=>{
    const lib={'../../services/canvas':{}};
    for(const k in modules){lib[k]={};Function('exports','require',modules[k])(lib[k],id=>lib[id]);}
    const {drawClusterIcon}=lib.icons,{markerBox,markerFrame,paintMarkerCount}=lib['./marker-count'];
    const img=new Image();img.src=png;await img.decode();
    const add=(tag,target=document.body,cls='')=>{const el=document.createElement(tag);target.append(el);el.className=cls;return el;};
-   const counts=[4,38,162,1000,8888,10000],styles=['public-swift','public-egret','private-white-eye'];
+   const counts=[3,8,38,138,3888,10000],styles=['public-swift','public-egret','private-white-eye'];
    for(const theme of ['','-dark']){
     const area=add('section',document.body,theme?'dark':'');
     for(const [i,style] of styles.entries()){
@@ -25,7 +25,7 @@ const png='data:image/png;base64,'+fs.readFileSync(path.join(root,'miniprogram/t
     }
    }
    const footer=add('footer');add('label',footer).textContent='40 px';
-   for(const n of [1,4,7,17,28,93,162,537,1001,3456,9999,54123])drawClusterIcon(add('canvas',footer),n,n===4?'private':n===93?'public-egret':'public',img);
+   for(const n of [3,8,4,38,83,93,138,838,3888,4074,9999,54123])drawClusterIcon(add('canvas',footer),n,n===4?'private':n===93?'public-egret':'public',img);
    let samples=0,overlap=0;const collisions=[];
    for(const [i,style] of styles.entries()){
     const frame=markerFrame(1,style),paper=document.createElement('canvas'),ink=document.createElement('canvas');

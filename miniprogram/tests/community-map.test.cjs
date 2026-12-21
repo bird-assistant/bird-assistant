@@ -17,7 +17,7 @@ test('a circle tap zooms a spread cluster and immediately opens a paged shared-l
   let cluster=group();const requests=[];
   t.mock.method(service,'api',async(_p,_m,q)=>{requests.push(q);return q.zoom?{total:320,clusters:[cluster]}:{items:[{id:q.cursor?'second':'first'}],nextCursor:q.cursor?'':'next',total:320};});
   const {instance}=mapInstance(t,{createMapContext:nativeMap()});await instance.load();
-  assert.equal(requests[0].zoom,8);assert.equal(instance.data.markers[0].callout.content,'320 条');assert.equal(instance.data.markers[0].label,undefined);
+  assert.equal(requests[0].zoom,8);assert.equal(instance.data.markers[0].callout,undefined);assert.equal(instance.data.markers[0].label.content,'320');
   let queued=0;instance.queueLoad=()=>queued++;
   instance.marker({detail:{markerId:instance.data.markers[0].id}});assert.equal(instance.data.scale,10);assert.equal(queued,1);
   cluster={...group(),minLongitude:116.4,maxLongitude:116.4};await instance.load();
@@ -178,4 +178,19 @@ test('cover-to-unfolded map resize retains filters and the selected observation 
   instance.data.selected=[{id:'keep'}];Object.assign(instance.data,{listOpen:true,period:2,origin:1,species:'duck',recordFocusLocked:true,focusedRecordId:'keep'});
   instance.previewDragStart({touches:[{clientX:120,clientY:600}]});instance.previewDragMove({touches:[{clientX:120,clientY:560}]});assert.match(instance.data.previewDragStyle,/translateY/);
   for(const dimensions of [[717,781],[1080,820],[346,781]]){[width,height]=dimensions;instance.resizeMap();assert.equal(instance.data.species,'duck');assert.equal(instance.data.period,2);assert.equal(instance.data.origin,1);assert.equal(instance.data.selected[0].id,'keep');assert.equal(instance.data.recordFocusLocked,true);assert.equal(instance.data.previewDragStyle,'');assert.equal(instance.data.wide,width>=680);}
+});
+
+test('count PNG replaces temporary text and selected point follows the measured record pane',async t=>{
+  const moves=[],offsets=[],cluster={...group(38),minLongitude:116.4,maxLongitude:116.4};
+  const map={...nativeMap()(),moveToLocation:o=>moves.push([o.latitude,o.longitude]),setCenterOffset:o=>offsets.push(o.offset)};
+  t.mock.method(service,'api',async(_p,_m,q)=>q.zoom?{total:38,clusters:[cluster]}:{items:[{id:'row'}],total:38});
+  const {instance:p}=mapInstance(t,{createMapContext:()=>map});
+  let ready=false;
+  p.markerIcons=()=>({get:()=>ready?'38.png':undefined,prepare:async()=>{ready=true;}});
+  p.resizeMap();await p.load();await settle();
+  const pin=p.data.markers[0];assert.equal(pin.iconPath,'38.png');assert.ok(!pin.label&&!pin.callout);
+  p.marker({detail:{markerId:pin.id}});await settle();
+  assert.deepEqual(moves,[[39.9,116.4]]);
+  const {mapCenterOffset}=require('../.test-build/travel/services/map-presentation');
+  assert.deepEqual(offsets.at(-1),mapCenterOffset(390,p.data.mapHeight,p.data.toolbarHeight+(p.data.compact?8:16),p.data.sheetHeight));
 });

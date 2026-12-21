@@ -101,3 +101,20 @@ test('extreme phone pairs and four full captions still admit a landscape brief',
   checkPage(v);
  }
 });
+
+test('phone 4:3 portrait lead stays full height beside two stacked support photos',()=>{
+ for(const style of ['nature','magazine','minimal'])for(const count of [33,72]){
+  const sizes=[[4096,3072],[3072,4096],[2676,5824]];
+  const d=model.makeJournal(photos(3).map((p,i)=>({...p,width:sizes[i][0],height:sizes[i][1]})),'冬日','4:3',style);
+  assert.ok(model.composePage(d,{},true));
+  const ids=d.elements.filter(e=>e.type==='photo').map(e=>e.id),before=structuredClone(d);
+  const {context}=writing.journalWritingBrief(d,{selectedId:'',purpose:'照片手帐',prompt:'第二张作为主图，上下排，不要旋转',destination:'overview',includeCaptions:true,includeTitle:true,placement:2,photoIds:ids,font:'serif',ink:'#753926'});
+  const suggestion={title:'冬日荷塘',body:'字'.repeat(count),captions:ids.map(id=>({id,text:'雪枝上的鸟儿'})),design:{style,variant:1,layout:'columns',lead:ids[0],tilt:4,paper:'ivory',font:'serif',ink:'#19473e'}};
+  const page=writing.applyJournalWriting(d,context,suggestion,true).document;
+  checkPage(page);assert.deepEqual(d,before);
+  const [a,lead,b]=page.elements.filter(e=>e.type==='photo');
+  assert.ok(a.y+a.h<b.y);
+  assert.ok(lead.h>page.height/2&&lead.w*lead.h>Math.max(a.w*a.h,b.w*b.h));
+  assert.deepEqual([a.rotation,lead.rotation,b.rotation],[0,0,0]);
+ }
+});

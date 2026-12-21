@@ -52,6 +52,10 @@ ACTIVE = ("queued", "running")
 ERRORS = {
     "INTERRUPTED": "服务中断，素材仍保留；可恢复制作。",
     "TIMEOUT": "制作超时，素材仍保留；可重试或减少片段。",
+    "MOVIE_INTERVAL": "片段结束时间超过原文件时长。请缩短末尾后重试。",
+    "MOVIE_RASTER": "页面图层尺寸或格式不匹配，请重新生成页面后制作。",
+    "MOVIE_MEDIA": "视频或音频格式无法读取。请换用普通 MP4 视频或 MP3 录音。",
+    "MOVIE_ENCODER": "服务未能处理音视频，请检查服务端编码器及素材兼容性。",
     "INPUT_INVALID": "素材或页面不符合视频限制，请调整原稿后重新制作。",
     "UNAVAILABLE": "制作暂未完成，原稿与素材仍保留。",
 }
@@ -304,6 +308,18 @@ class MovieEngine:
                 if isinstance(exc, (MovieInvalid, ServiceError, ValueError, KeyError, TypeError))
                 else "UNAVAILABLE"
             )
+            if isinstance(exc, MovieInvalid):
+                code = {
+                    "clip outside actual duration": "MOVIE_INTERVAL",
+                    "page raster dimensions": "MOVIE_RASTER",
+                    "page raster missing": "MOVIE_RASTER",
+                    "one full-page top raster required": "MOVIE_RASTER",
+                    "input format": "MOVIE_MEDIA",
+                    "audio stream missing": "MOVIE_MEDIA",
+                    "video stream missing": "MOVIE_MEDIA",
+                    "encoder refused input": "MOVIE_ENCODER",
+                    "output validation": "MOVIE_ENCODER",
+                }.get(str(exc), code)
             with self.store.transaction() as db:
                 db.execute(
                     "UPDATE journal_movie_jobs SET state='failed',error=?,runner='',lease=0,updated=? "

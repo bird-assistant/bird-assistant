@@ -1,5 +1,5 @@
 import {prepareOrnaments} from './journal-art';
-import {mediaElement,clipLabel} from './journal-media-model';
+import {mediaElement} from './journal-media-model';
 import {journalOutlines} from './journal-glyphs';
 import {journalFontCatalog} from './journal-font-catalog';
 import {drawJournalInk} from './journal-ink';
@@ -41,9 +41,23 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
           }
           ctx.drawImage(image,crop.sourceX,crop.sourceY,crop.sourceW,crop.sourceH,-e.w/2,-e.h/2,e.w,e.h);
         }else if(mediaElement(e.type)&&e.media){
-          ctx.fillStyle='#e2ecde';ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);
-          if(e.media.poster){try{const image=await loadCanvasImage(canvas,e.media.poster);ctx.drawImage(image,-e.w/2,-e.h/2,e.w,e.h);}catch{/* A missing derived poster never hides the retained clip label. */}}
-          const height=Math.min(e.h,58);ctx.fillStyle='#fffef9';ctx.fillRect(-e.w/2,e.h/2-height,e.w,height);ctx.fillStyle='#214c3b';ctx.font='400 18px sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(clipLabel(e.type,e.media)+' · 静态封面',-e.w/2+12,e.h/2-height/2,Math.max(1,e.w-24));
+          if(e.type==='video'){
+            ctx.fillStyle='#e2ecde';ctx.fillRect(-e.w/2,-e.h/2,e.w,e.h);
+            if(e.media.poster)try{
+              const image=await loadCanvasImage(canvas,e.media.poster),scale=Math.max(e.w/image.width,e.h/image.height);
+              const w=e.w/scale,h=e.h/scale;
+              ctx.drawImage(image,(image.width-w)/2,(image.height-h)/2,w,h,-e.w/2,-e.h/2,e.w,e.h);
+            }catch{/* A missing derived poster still leaves the play symbol. */}
+          }
+          const side=Math.min(e.w*.86,e.h*.86,88);
+          ctx.fillStyle='#fffef9';ctx.beginPath();ctx.arc(0,0,side/2,0,2*Math.PI);ctx.fill();
+          const symbol=e.type==='video'?'audio-play-04103':'sound';
+          try{
+            const icon=await loadCanvasImage(canvas,'/assets/icons/'+symbol+'.png');
+            ctx.drawImage(icon,-side*.32,-side*.32,side*.64,side*.64);
+          }catch{
+            ctx.fillStyle='#214c3b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='400 '+side*.4+'px sans-serif';ctx.fillText(e.type==='video'?'视频':'音频',0,0);
+          }
         }else if(e.type==='text'){
           ctx.textBaseline='top';
           for(const row of textLayout(e,d).rows){

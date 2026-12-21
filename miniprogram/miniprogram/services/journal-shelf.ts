@@ -1,7 +1,7 @@
 import {nativeDeadline} from './native-deadline';
 import {isJournalOutputActive,retainJournalOutput} from './journal-output-storage';
 import {disposableFileReferences} from './local-file-references';
-import {JournalDocument,journalContent,journalFingerprint,journalMedia,readJournals,validJournal,uid} from './journal-model';
+import {JournalDocument,journalContent,journalFingerprint,readJournals,validJournal,uid} from './journal-model';
 import {journalCoverPage,journalPages} from './journal-book';
 
 export const JOURNAL_PREVIEW_RENDERER='cover-04141-outlines';
@@ -82,7 +82,11 @@ export async function captureCover(canvas:WechatMiniprogram.Canvas,width:number,
 /** Decode small disposable derivatives for the shelf; editable photo sources never change. */
 export async function prepareThumbnailDocument(source:JournalDocument,maxEdge=640){
   const document=journalCoverPage(source),temporary:string[]=[];
-  try{for(const image of journalMedia(document).filter(e=>!e.src.startsWith('/journal/assets/papers/')&&!e.src.startsWith('/assets/'))){
+  // The archive includes playable tracks. Only downsample actual page images.
+  // A poster is optional and the renderer can handle a missing poster itself.
+  const photos=document.elements.filter(e=>e.type==='photo');
+  const images=document.backgroundImage?[...photos,document.backgroundImage]:photos;
+  try{for(const image of images.filter(e=>!e.src.startsWith('/journal/assets/papers/')&&!e.src.startsWith('/assets/'))){
     if(typeof wx.compressImage!=='function')continue;
     const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>wx.getImageInfo({src:image.src,success:resolve,fail:reject}),8000,'预览素材读取超时','journal-photo-info'),scale=Math.min(1,maxEdge/Math.max(info.width,info.height));if(scale===1)continue;
     const result=await nativeDeadline<WechatMiniprogram.CompressImageSuccessCallbackResult>((resolve,reject)=>wx.compressImage({src:image.src,quality:92,compressedWidth:Math.max(1,Math.round(info.width*scale)),compressedHeight:Math.max(1,Math.round(info.height*scale)),success:resolve,fail:reject}),8000,'预览素材准备超时','journal-photo-copy');

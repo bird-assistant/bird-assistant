@@ -17,7 +17,11 @@ article p {margin:8px 0;white-space:pre-wrap} .meta {color:#53675c;font-size:14p
 #sections {padding-bottom:16px;border-bottom:1px solid #c8d5ca;margin-bottom:18px}
 #search {display:flex;align-items:center;gap:10px;margin:18px 0;max-width:640px}
 #search label,#search button {flex:none;width:auto;margin:0} #search input {min-width:0}
-.metrics,.inventory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.metrics,.inventory,.service-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.service-summary {margin-top:12px}
+.service-summary section {display:grid;align-content:start;gap:6px;padding:16px 20px;background:white;border-radius:8px;font-variant-numeric:tabular-nums}
+.service-summary progress {width:100%;height:8px;accent-color:#276043}
+.service-summary small {color:#59695f}
 .metric {display:grid;text-align:left;background:#e5efe5;padding:16px 20px}.metric strong {font-size:30px}
 .inventory-row {display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:white;border-radius:8px}
 .inventory-row small {display:block;color:#59695f}.inventory-row strong,.metric strong {font-variant-numeric:tabular-nums}

@@ -33,7 +33,31 @@ function openView(view) {
   void refresh();
 }
 
-function showOverview(tables) {
+function serviceSummary({accountBackup: backup, writing}) {
+  const summary = element("div","","service-summary");
+  const storage = element("section");
+  const usage = element("progress");
+  usage.setAttribute("aria-label","备份空间用量");
+  usage.max = backup.limitBytes;
+  usage.value = backup.reservedBytes;
+  const mib = bytes => (bytes / 1048576).toLocaleString("zh-CN",{maximumFractionDigits:2});
+  storage.append(
+    element("strong","账号备份"),
+    element("span",`已完成 ${backup.ready} 份 · 未完成 ${backup.pending} 份`),
+    usage,
+    element("small",`已预留 ${mib(backup.reservedBytes)} / ${mib(backup.limitBytes)} MiB`)
+  );
+  const policy = element("section");
+  policy.append(
+    element("strong","AI 写作"),
+    element("span",`策略版本 ${writing.policyVersion}`),
+    element("small",writing.configured ? "已配置服务密钥" : "未配置服务密钥")
+  );
+  summary.append(storage,policy);
+  return summary;
+}
+
+function showOverview({tables, services}) {
   const cards = element("div","","metrics");
   const links = {members:"users",bird_groups:"groups",publications:"publications"};
   for (const [table,view] of Object.entries(links)) {
@@ -54,6 +78,7 @@ function showOverview(tables) {
     grid.append(row);
   }
   get("list").replaceChildren(cards,element("h2",`业务库 · ${tables.length} 张表`),grid);
+  if (services) cards.after(serviceSummary(services));
 }
 
 function dateLabel(value) {
@@ -114,7 +139,7 @@ async function refreshDirectory(version) {
   }
   if (state.view === "overview") {
     const result = await api("data/overview");
-    if (version === state.version) showOverview(result.tables);
+    if (version === state.version) showOverview(result);
     return;
   }
   const path = state.room ? `groups/${encodeURIComponent(state.room)}/${state.detail}` : state.view;

@@ -1,11 +1,13 @@
 import logging
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
+from bird_business.account_backup import GLOBAL_BYTES
 from bird_business.admin_session import authenticated
 from bird_business.community import DB
 from bird_business.community_store import missing, one
+from bird_business.writing import WRITING_POLICY_VERSION
 
 LOGGER = logging.getLogger(__name__)
 PAGE_SIZE = 20
@@ -48,6 +50,8 @@ TABLES = {
     "trip_requests": "出行请求",
     "trip_turns": "出行问答",
     "writing_usage": "写作用量记录",
+    "account_archives": "账号备份版本",
+    "account_archive_parts": "账号备份分片",
 }
 
 
@@ -67,7 +71,7 @@ VISIBLE_COLUMNS = {
 
 
 @router.get("/overview")
-def overview(database: DB):
+def overview(request: Request, database: DB):
     with database.transaction() as db:
         tables = db.execute(
             "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' ORDER BY name"
@@ -84,7 +88,26 @@ def overview(database: DB):
                     "browse": name in VISIBLE_COLUMNS,
                 }
             )
-        return {"tables": items}
+        # The upload quota includes unfinished archives. Never expose their contents or owners.
+        ready, pending, reserved = db.execute(
+            "SELECT count(*) FILTER (WHERE ready=1), count(*) FILTER (WHERE ready=0), "
+            "coalesce(sum(bytes),0) FROM account_archives"
+        ).fetchone()
+        return {
+            "tables": items,
+            "services": {
+                "accountBackup": {
+                    "ready": ready,
+                    "pending": pending,
+                    "reservedBytes": reserved,
+                    "limitBytes": GLOBAL_BYTES,
+                },
+                "writing": {
+                    "policyVersion": WRITING_POLICY_VERSION,
+                    "configured": bool(request.app.state.settings.qwen_api_key.get_secret_value()),
+                },
+            },
+        }
 
 
 def paginate(db, fields, source, order, params, page):

@@ -7,6 +7,8 @@ from PIL import Image
 
 from bird_business.app import create_app
 from bird_business.config import BusinessSettings
+from bird_business.journal_sync_store import GLOBAL_BYTES
+from bird_business.writing import WRITING_POLICY_VERSION
 
 ROOT = "/api/v1/community"
 ORIGIN = "https://testserver"
@@ -132,6 +134,33 @@ def test_observation_review_keeps_channel_feedback_private(console):
     assert client.get(reference, headers=outsider).json() == {"id": None, "channels": []}
     assert client.get("/api/v1/species/" + species + "/places").json()["recordCount"] == 0
     assert "reason" not in client.get(ROOT + "/publications/" + channels["post"]).json()
+
+
+def test_overview_shows_only_backup_totals_and_writing_status(console):
+    client, _ = console
+    sign_in(client)
+    root = "/admin/data/"
+    empty = client.get(root + "overview").json()["services"]
+    assert empty["accountBackup"]["reservedBytes"] == 0
+    assert empty["writing"] == {"policyVersion": WRITING_POLICY_VERSION, "configured": False}
+    with client.app.state.community.transaction() as db:
+        db.executemany(
+            "INSERT INTO account_archives VALUES(?, 'private-owner', '', ?, ?, 'private-digest', '')",
+            [("private-archive", 1, 2048), ("private-upload", 0, 4096)],
+        )
+        db.execute("INSERT INTO account_archive_parts VALUES('private-archive', 0, ?)", (b"private-data",))
+    result = client.get(root + "overview")
+    assert "private-" not in result.text
+    assert result.json()["services"]["accountBackup"] == {
+        "ready": 1,
+        "pending": 1,
+        "reservedBytes": 6144,
+        "limitBytes": GLOBAL_BYTES,
+    }
+    tables = {item["name"]: item for item in result.json()["tables"]}
+    for name in ("account_archives", "account_archive_parts"):
+        assert not tables[name]["browse"]
+        assert client.get(root + "tables/" + name).status_code == 404
 
 
 def test_directory_scopes_data_and_paginates(console):

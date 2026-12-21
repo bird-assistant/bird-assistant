@@ -47,3 +47,9 @@ button{min-height:44px!important;min-width:44px!important}
 .link-observation.note-video{margin-top:-6px;background:var(--ui-soft,#edf3e8);font-size:13px}
 .link-observation.note-video.note-video-press{opacity:.7}
 .video-notice{margin:-5px 3px 15px;line-height:1.55}
+
+.notebook .notes-empty .notes-empty-create+.text-button{margin-top:12px;min-height:44px;padding:8px 14px}
+.notebook .notes-empty .notes-empty-create{min-height:44px}
+.notebook .notes-backup-entry{margin:12px 0}
+
+.notebook .notes-recover-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0 auto 10px;padding:6px 16px;font-size:13px;line-height:20px;border-radius:12px;color:var(--ui-accent,#285b49);background:transparent}

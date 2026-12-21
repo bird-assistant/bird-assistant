@@ -48,3 +48,9 @@ button{min-height:44px!important;min-width:44px!important}
 .received-shelves.glide-track{position:relative;isolation:isolate;gap:0;padding:0}
 .received-shelves.glide-track>button{position:relative;z-index:1;flex:1;min-width:0;margin:0;color:var(--ui-ink,#213e31)!important;background:transparent!important;box-shadow:none}
 .received-shelves.glide-track>button.received-selected{font-weight:700}
+
+.book-delivery{padding:18px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-surface)}
+.book-delivery .received-kicker{color:var(--ui-accent);font-weight:600;font-size:13px}
+.book-delivery .received-hero{font-size:23px;overflow-wrap:anywhere}
+.book-delivery .received-muted{margin:10px 0 0;font-size:12px;line-height:1.7}
+.book-delivery .book-online,.book-delivery .received-primary{width:100%;min-height:46px;margin:18px 0 0;border-radius:12px}

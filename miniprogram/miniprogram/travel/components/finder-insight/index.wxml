@@ -1,4 +1,4 @@
-<scroll-view class="insight-scroll" scroll-y enhanced bounces="{{false}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" style="height:{{height}}">
+<scroll-view class="insight-scroll" scroll-y="{{height !== 'auto'}}" enhanced bounces="{{false}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" style="height:{{height}}">
 <view class="insight"><text wx:if="{{publicHint}}" class="insight-text insight-notice">{{publicHint}}</text>
  <view wx:if="{{busy}}" class="insight-status"><text class="insight-text">正在检索公开网页与季节线索…</text><button hover-class="insight-pressed" class="insight-button" data-action="cancel" bindtap="action">停止等待</button></view>
  <text wx:if="{{notice}}" class="insight-text insight-notice">{{notice}}</text>

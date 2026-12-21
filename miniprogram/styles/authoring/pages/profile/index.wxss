@@ -53,3 +53,7 @@
 
 .personal-page.ui-dark .observation-calendar .calendar-streak-actions>button,.personal-page.ui-dark .daily-checkin .checkin-stamp{background:#314e42;color:#f0faef;border:1px solid #5c806b}
 .personal-page.ui-dark .daily-checkin .checkin-action[disabled]{background:#425f51;color:#e0f7df;border:1px solid #719882;opacity:1}
+
+.personal-page .album-heading .album-link{border-radius:10px;padding:6px 10px;min-height:36px}
+.personal-page .observation-calendar .calendar-streak-actions>button{background:#f5f4e9;color:#244534;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;opacity:1}
+.personal-page.ui-dark .observation-calendar .calendar-streak-actions>button{background:#263f32;color:#e4f3db}

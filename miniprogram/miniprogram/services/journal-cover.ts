@@ -24,7 +24,7 @@ function extent(e:JournalElement){
   const angle=e.rotation*Math.PI/180,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
   return {x:e.x+e.w/2,y:e.y+e.h/2,w:(e.w*c+e.h*s)/2,h:(e.h*c+e.w*s)/2};
 }
-export async function previewLetters(page:JournalDocument,owner:object){
+export async function previewLetters(page:JournalDocument,owner:object,onReady?:()=>void,onUnavailable?:()=>void){
   const texts=page.elements.filter(e=>e.type==='text');
   if(!texts.length)return [];
   for(const text of texts){
@@ -42,10 +42,10 @@ export async function previewLetters(page:JournalDocument,owner:object){
   }
   // A slow subpackage must not block the shared shelf rendering queue.
   const ready=await new Promise<boolean>(resolve=>{
-    const timer=setTimeout(()=>resolve(false),2200);
-    void prepareJournalFonts(page,'webview',owner).then(ok=>{clearTimeout(timer);resolve(ok);},()=>{clearTimeout(timer);resolve(false);});
+    let late=false;const timer=setTimeout(()=>{late=true;resolve(false);},2200);
+    void prepareJournalFonts(page,'webview',owner).then(ok=>{clearTimeout(timer);resolve(ok);if(ok&&late)onReady?.();},()=>{clearTimeout(timer);resolve(false);});
   });
-  if(!ready)return [];
+  if(!ready){onUnavailable?.();return [];}
   const labels=journalThumbnail({...page,elements:texts},page.height*300/page.width,owner)
     .elements.map(({id,style,rows})=>({id,style,rows:rows.map(row=>({style:row.style,runs:row.runs.map(r=>({style:r.style,text:r.text}))}))}));
   // At most five on-screen pages, with headroom for the bitmap fallback.

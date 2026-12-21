@@ -47,9 +47,9 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
   const vault:Vault={version:1,revision,values:legacy,...(values.posts!==undefined?{posts:values.posts,postChecksum:stringChecksum(JSON.stringify(values.posts))}:{}),...(values.observations!==undefined?{observations:values.observations,observationChecksum:stringChecksum(JSON.stringify(values.observations))}:{}),checksum:stringChecksum(JSON.stringify(legacy)),...(Object.keys(extras).length?{extras,extraChecksum:stringChecksum(JSON.stringify(extras))}:{})},raw=JSON.stringify(vault);
   if(utf8Length(raw)>4*1024*1024)throw new Error('本地资料过大，请先导出备份后整理。');
   try{fs.mkdirSync(protectedDirectory(),true);}catch{/* The write reports a real filesystem failure. */}
-  // Preserve the last nonempty note snapshot through unrelated writes and startup migrations.
+  // Preserve the last nonempty note snapshot even when the first write after an empty list is a new note.
   // Recovery is opt-in and does not override the current collection or its Trash.
-  if(previous&&!(previous.values.notes as {items?:unknown[]})?.items?.length&&patch.notes===undefined){
+  if(previous&&!(previous.values.notes as {items?:unknown[]})?.items?.length){
     const earlier=scan.find(v=>v!==previous&&(v.values.notes as {items?:unknown[]})?.items?.length);
     let copy=earlier?.values.notes;
     if(!copy&&previous.values.notes)try{copy=wx.getStorageSync(keys.notes);}catch{}

@@ -6,7 +6,7 @@ import {audioDuration} from './media-import';
 import {verifyReadOnlyJournal,inspectReadOnlyJournal} from './read-only-file';
 import {inspectReadingBackup} from './reading-backup';
 import {removeReadingProgress} from './reading-progress';
-import {FileWork,tick,fileRoot,fileSystem,fileStat,fileNames,fileDirectory,fileCurrent,journalFileHash,pinJournalFile,journalFileInUse,pendingJournalCopies,releaseCopyCheckpoint} from './journal-file-io';
+import {journalFileBytes,FileWork,tick,fileRoot,fileSystem,fileStat,fileNames,fileDirectory,fileCurrent,journalFileHash,pinJournalFile,journalFileInUse,pendingJournalCopies,releaseCopyCheckpoint} from './journal-file-io';
 import {JournalFileEntry,JournalFileKind,journalFileLedger,writeFileLedger,rememberJournalFile,fileRelative,journalFileKind,originalFile,recycledFile,journalFilePlacement,journalSendMarkers,beginJournalFileSend,assertJournalFileIdle} from './journal-file-records';
 
 export type FileRow={id:string;name:string;kind:JournalFileKind;bytes:number;created:string;state:string;reason:string;canRecycle:boolean;canRestore:boolean;canPurge:boolean;canSend:boolean;canOpen:boolean;canAcknowledge:boolean;canAdopt:boolean};
@@ -49,7 +49,7 @@ export async function journalFileInventory(mode:'active'|'recycled'|'legacy',off
  if(mode==='legacy'&&!problem){const legacy=await oldCandidates(work);retained=legacy.retained;for(const c of legacy.candidates)rows.push({id:c.relative,name:c.name,kind:c.kind,bytes:c.bytes,created:'',state:'legacy',reason:c.proof==='journal'?'找到有效手帐引用；确认后再完整核对字节并登记。':'确认后完整核对文件格式与内容；不根据文件名直接认领。',canRecycle:false,canRestore:false,canPurge:false,canSend:false,canOpen:false,canAcknowledge:false,canAdopt:true});}
  rows.sort((a,b)=>b.created.localeCompare(a.created)||a.id.localeCompare(b.id));alive(work);const limit=Math.max(20,Math.min(500,offset+20));return {rows:rows.slice(0,limit),total:rows.length,more:rows.length>limit,bytes,recycledBytes,protectedCount,unavailable,retained,problem,copies:copies.map(c=>({id:c.checkpoint.path,name:c.checkpoint.path.split('/').pop()||'复制记录',live:c.live})),scope:'device-journal' as const};
 }
-function header(path:string){const s=fileStat(path);if(!s?.isFile()||s.size<4)throw Error('素材内容不完整。');const raw=fileSystem().readFileSync(path,undefined,0,Math.min(s.size,64));if(!(raw instanceof ArrayBuffer))throw Error('素材内容暂不可读。');return new Uint8Array(raw);}
+function header(path:string){const s=fileStat(path);if(!s?.isFile()||s.size<4)throw Error('素材内容不完整。');return journalFileBytes(path,0,Math.min(s.size,64));}
 export function journalImageExtension(path:string){const h=header(path),word=(start:number,n:number)=>String.fromCharCode(...h.slice(start,start+n));if(h[0]===255&&h[1]===216&&h[2]===255)return '.jpg';if(word(0,8)==='\x89PNG\r\n\x1a\n')return '.png';if(word(0,4)==='RIFF'&&word(8,4)==='WEBP')return '.webp';if(word(0,3)==='GIF')return '.gif';if(word(0,2)==='BM')return '.bmp';if(word(4,4)==='ftyp'&&/heic|heix|hevc|hevx|mif1|msf1/.test(word(8,48)))return '.heic';throw Error('图片格式尚不能核对，请换一张完整的原图。');}
 async function validateArchive(path:string,kind:JournalFileKind,work:FileWork){
  const bytes=fileStat(path)?.size;if(!bytes)throw Error('文件暂不能读取。');const before=await journalFileHash(path,bytes,work),checked=await validateContents(path,kind,work),after=await journalFileHash(path,bytes,work);
@@ -59,7 +59,7 @@ async function validateContents(path:string,kind:JournalFileKind,work:FileWork){
  if(kind==='book'||kind==='export'){const v=await verifyReadOnlyJournal(path,{current:work.current,progress:work.progress});return {name:v.title,bytes:v.bytes,checksum:v.checksum};}
  if(kind==='backup'){
   const info=inspectReadingBackup(path); // Inner books are checked before adoption, not just the outer header.
-  const raw=fileSystem().readFileSync(path,undefined,8,4) as ArrayBuffer,length=new DataView(raw).getUint32(0,true),manifest=JSON.parse(String(fileSystem().readFileSync(path,'utf8',12,length)));let position=16+length;
+  const raw=journalFileBytes(path,8,4),length=new DataView(raw.buffer,raw.byteOffset,4).getUint32(0,true),manifest=JSON.parse(String(fileSystem().readFileSync(path,'utf8',12,length)));let position=16+length;
   for(const item of manifest.items){alive(work);const dir=fileRoot()+'/journal-storage-v1/check',temp=dir+'/book-check.birdjournal';fileDirectory(dir);if(fileStat(temp))throw Error('有整本核对尚未结束，请稍后重试。');try{fileSystem().writeFileSync(temp,new ArrayBuffer(0));for(let at=0;at<item.bytes;at+=256*1024){alive(work);const count=Math.min(256*1024,item.bytes-at),part=fileSystem().readFileSync(path,undefined,position+at,count);if(!(part instanceof ArrayBuffer)||part.byteLength!==count)throw Error('阅读备份内容不完整。');fileSystem().appendFileSync(temp,part);}await verifyReadOnlyJournal(temp,{current:work.current});const crc=fileSystem().readFileSync(path,undefined,position+item.bytes,4) as ArrayBuffer;if(await journalFileHash(temp,item.bytes,work)!==new DataView(crc).getUint32(0,true))throw Error('阅读备份内文件校验失败。');}finally{try{fileSystem().unlinkSync(temp);}catch{}}position+=item.bytes+4;}
   return {name:'阅读备份 · '+info.books+' 本',bytes:info.bytes,checksum:await journalFileHash(path,info.bytes,work)};
  }

@@ -21,7 +21,7 @@ import {spacedClusters} from '../../services/map-clusters';
 import {mapPanes,mapToolbarHeight,mapCenterOffset,clusterMarker,speciesResultsHeight,speciesResultsSpace,recordPane} from '../../services/map-presentation';
 import {MapTargets} from '../../services/map-targets';
 import {getCanvas} from '../../../services/canvas';
-import {MapIconCache} from '../../services/map-icons';
+import {birdFrame,MapIconCache} from '../../services/map-icons';
 import {mapPreview,mapRecordView,MapRecordView} from '../../services/map-preview';
 import {resetSheetDrag} from '../../../services/sheet-gesture';
 
@@ -136,14 +136,16 @@ Component({
       targets.set(this,registry);
       const ids=registry.assign(groups,cellQueries.get(this)||this.data._query,scale);
       const cache=this.markerIcons();
-      const markers=groups.map((group,index)=>{const marker={...clusterMarker(group,index,scale,this.data.uiTheme),id:ids[index]};const image=marker.anchor&&cache!.get(group.count,mapIconVariant(group.visibility||'public',this.data.uiTheme));return image?{...marker,iconPath:image}:marker;});
+      const kind=birdFrame(this.data.species?this.data.speciesLabel:'');
+      const frame=(visibility:string)=>mapIconVariant(visibility,this.data.uiTheme).replace(/^(public|private)/,'$1-'+kind);
+      const markers=groups.map((group,index)=>{const marker={...clusterMarker(group,index,scale,this.data.uiTheme),id:ids[index]};const image=marker.anchor&&cache!.get(group.count,frame(group.visibility||'public'));return image?{...marker,iconPath:image}:marker;});
       const saved=savedTargets.get(this)||new BookmarkTargets();savedTargets.set(this,saved);
       markers.push(...saved.assign(bookmarkMarkers(this.data.showBookmarks?this.mapSavedPlaces():[],groups,scale,this.data.rotate,this.data.skew)));
       if(JSON.stringify(markers)!==JSON.stringify(this.data.markers))this.setData({markers});
       const variants=['public','private'];
-      if(groups.some(group=>!cache!.get(group.count,mapIconVariant(group.visibility||'public',this.data.uiTheme))))void Promise.all(variants.map(variant=>cache!.prepare(groups.filter(group=>(group.visibility||'public')===variant).map(group=>group.count),mapIconVariant(variant,this.data.uiTheme)))).then(()=>{
+      if(groups.some(group=>!cache!.get(group.count,frame(group.visibility||'public'))))void Promise.all(variants.map(variant=>cache!.prepare(groups.filter(group=>(group.visibility||'public')===variant).map(group=>group.count),frame(variant)))).then(()=>{
         if(!this.data._visible||version!==this.data._iconSeq)return;
-        this.setData({markers:markers.map((marker,index)=>groups[index]&&marker.anchor&&cache!.get(groups[index].count,mapIconVariant(groups[index].visibility||'public',this.data.uiTheme))?{...marker,iconPath:cache!.get(groups[index].count,mapIconVariant(groups[index].visibility||'public',this.data.uiTheme))!}:marker)});
+        this.setData({markers:markers.map((marker,index)=>groups[index]&&marker.anchor&&cache!.get(groups[index].count,frame(groups[index].visibility||'public'))?{...marker,iconPath:cache!.get(groups[index].count,frame(groups[index].visibility||'public'))!}:marker)});
       }).catch(()=>{});
     },
     resizeMap(){panelGestures.get(this)?.cancel();previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height,this.data.filtersExpanded);this.setData({previewDragStyle:'',sheetDragStyle:'',headerHeight:box.headerHeight,...panes,filtersExpanded:panes.compact&&this.data.filtersExpanded,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,speciesResultsSpace(panes.mapHeight,panes.toolbarHeight,panes.tiny))});this.sizeRecords?.();this.centerMap?.();},

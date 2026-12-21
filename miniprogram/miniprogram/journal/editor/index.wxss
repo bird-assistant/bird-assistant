@@ -217,6 +217,24 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor.editor-short .book-tools-heading{margin-bottom:0}
 .journal-editor.editor-short .book-page-strip{height:76px}
 .journal-editor.editor-short .book-action-row{margin-top:4px}
+
+.journal-editor .journal-name-row .editor-pan{margin-right:5px;border:1px solid var(--ui-accent,#285b49);background:var(--ui-soft,#e6f0e8)}
+.editor-pan .stick-base{display:flex;justify-content:center;align-items:center;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 1px 4px #0c271735;pointer-events:none}
+.stick-knob{height:15px;width:15px;background:var(--ui-accent,#285b49);border-radius:50%;box-shadow:0 2px 4px #06261942;transition:transform .26s cubic-bezier(.2,1.6,.4,1)}
+.stick-knob.held{transition:none}
+.journal-editor .journal-name-row .editor-pan.pan-active{background:var(--ui-accent,#285b49)}
+.pan-active .stick-knob{background:var(--ui-accent-ink,#fff)}
+.journal-editor .stage-caption.pan-caption{color:var(--ui-accent,#285b49);font-weight:600}
+/* Native scrolling owns every paper touch only while explicitly panning. */
+.journal-editor .pan-mode .canvas-document,.journal-editor .pan-mode .canvas-document .journal-element{pointer-events:none}
+.journal-editor.ui-dark .editor-quick-tools>button:not(.ai-button),.journal-editor.ui-dark .editor-control-body .choice-row>button:not(.ai-button):not(.active):not(.primary):not(.action-danger),.journal-editor.ui-dark .book-action-row>button,.journal-editor.ui-dark .book-read{background:#294839;color:#ebf6e6;box-shadow:inset 0 0 0 1px #658473}
+.journal-editor.ui-dark .inspector-tabs{border-bottom-color:#789781;box-shadow:0 1px 0 #678471}
+@media(prefers-reduced-motion:reduce){.stick-knob{transition:none}}
+
+.editor-pan .stick-axis{position:absolute;width:2px;height:29px;border-top:4px solid var(--ui-accent,#285b49);border-bottom:4px solid var(--ui-accent,#285b49);box-sizing:border-box;opacity:.78}
+.editor-pan .stick-axis.vertical{transform:rotate(90deg)}
+.editor-pan.pan-active .stick-axis{border-color:var(--ui-accent-ink,#fff)}
+
 .editor-import{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--ui-soft,#eef4ec);color:var(--ui-ink,#254737)}
 .editor-import-thumb{flex:none;width:60px;height:44px;border-radius:8px}
 .editor-import-progress{flex:1;min-width:0;line-height:19px;font-size:13px;font-variant-numeric:tabular-nums}

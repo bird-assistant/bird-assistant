@@ -2,7 +2,7 @@ import {OccurrenceArea,occurrenceMarkers} from './occurrence-map';
 import {mapPalette} from '../../services/map-style';
 type Cell={latitude:number;longitude:number;records:number;names:string[];areaIds:string[]};
 /** Bin disclosed public area centres, preserving counts. This is not an encounter probability. */
-export function occurrenceDensity(areas:OccurrenceArea[],theme='light',layer=theme){
+export function occurrenceDensity(areas:OccurrenceArea[],theme='light',layer=theme,selected=''){
  const valid=areas.filter(a=>Number.isFinite(a.latitude)&&Math.abs(a.latitude)<89&&Number.isFinite(a.longitude)&&Math.abs(a.longitude)<=180&&Number.isSafeInteger(a.records)&&a.records>0).slice(0,250);
  const latitude=valid[0]?.latitude||0,cos=Math.max(.15,Math.cos(latitude*Math.PI/180));let step=.02,cells=new Map<string,Cell>();
  for(let pass=0;pass<16;pass++){
@@ -15,8 +15,10 @@ export function occurrenceDensity(areas:OccurrenceArea[],theme='light',layer=the
  const byId=new Map(valid.map(a=>[a.id,a]));
  const polygons=[...cells.values()].map((cell,id)=>{
    const group=cell.areaIds.map(k=>byId.get(k)!).filter(Boolean);
-   const lat=group.reduce((n,a)=>n+a.latitude,0)/group.length,lon=group.reduce((n,a)=>n+a.longitude,0)/group.length;
-   const r=step*(.26+.055*band(cell.records));
+   // Use precisely the same representative as densityLocators, including selection.
+   const center=group.find(a=>a.id===selected)||group[0];
+   const lat=center.latitude,lon=center.longitude;
+   const r=step*(.21+.043*band(cell.records));
    const points=Array.from({length:24},(_,i)=>{
      const t=2*Math.PI*i/24;
      return {latitude:Math.max(-89.99,Math.min(89.99,lat+r*Math.sin(t))),longitude:Math.max(-180,Math.min(180,lon+r*Math.cos(t)/cos))};

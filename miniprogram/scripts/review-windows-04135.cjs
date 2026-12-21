@@ -16,7 +16,7 @@ function reportedProfile(){
 const profiles=fromReport?[reportedProfile()]:stress?suite.stressProfiles:suite.profiles;
 const crossApp=process.env.WINDOW_SET==='routes';
 const catalog=require('./routes-04138.json');
-const states=crossApp?[...new Set([...Object.values(catalog.routes),...catalog.additional])]:stress?suite.stressStates:suite.states;
+const states=process.env.WINDOW_SET==='sharing'?['forward','studioEmpty','studioPost','networkPublish','networkExportAllowed','receivedSend','receivedSendReady','finderRecords','finderDensity','finderAI','notesList','backupReady','personalCalendar','editorSquarePan','editorSquareSelected','editorSquareZoom','editorPages','journalDeck','flock','compose']:crossApp?[...new Set([...Object.values(catalog.routes),...catalog.additional])]:stress?suite.stressStates:suite.states;
 const root=path.resolve(__dirname,'..');
 const engine=process.env.BIRD_ENGINE||'chromium';
 if(!['chromium','webkit'].includes(engine))throw Error('Choose chromium or webkit');

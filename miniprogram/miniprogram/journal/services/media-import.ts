@@ -59,14 +59,26 @@ export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,r
    if(sourceBytes>LIMIT){
      if(typeof wx.compressVideo!=='function')throw Error('视频超过 24 MB 且当前微信不支持压缩，请先降低分辨率后重试。');
      progress?.('视频 '+(sourceBytes/1048576).toFixed(1)+' MB，正在本机压缩…');
-     const smaller=await nativeDeadline<WechatMiniprogram.CompressVideoSuccessCallbackResult>((success,fail)=>wx.compressVideo({
-       src:source,bitrate:Math.max(1800,Math.min(6500,Math.floor(155000/duration))),fps:30,resolution:Math.min(1,1280/Math.max(width,height)),success,fail
-     }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress').catch(error=>{
-       if(error instanceof Error||isJournalQuotaError(error)||/cancel/i.test(error?.errMsg||''))throw error;
-       throw Error('视频压缩失败，请在相册导出 720p 副本重试。');
-     });
-     check(active);source=smaller.tempFilePath;
-     if(!source||(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT)throw Error('压缩后仍超过 24 MB，请缩短视频或降低分辨率后重试。');
+     const original=source;
+     for(const retry of [false,true]){
+       check(active);
+       if(retry)progress?.('尝试更小的视频副本，原片不变…');
+       const candidate=await nativeDeadline<WechatMiniprogram.CompressVideoSuccessCallbackResult>((success,fail)=>wx.compressVideo({
+         src:original,bitrate:Math.floor(Math.min(retry?2600:6500,(retry?105000:155000)/duration)),
+         fps:retry?24:30,resolution:Math.min(1,(retry?854:1280)/Math.max(width,height)),...(retry?{quality:'low' as const}:{}),success,fail
+       }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress').catch(error=>{
+         if(isJournalQuotaError(error)||/cancel|超时/i.test(String(error?.errMsg||error?.message)))throw error;
+         if(!retry)return null;
+         throw Error('视频压缩失败，请在相册导出 720p 副本重试。原片未修改。');
+       });
+       check(active);
+       const path=candidate?.tempFilePath;
+       if(path&&path!==original){
+         const size=(wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats).size;
+         if(size>8&&size<=LIMIT){source=path;break;}
+       }
+       if(retry)throw Error('压缩后仍超过 24 MiB，请缩短或导出 720p 副本。原片未修改。');
+     }
      progress?.('正在检查压缩副本…');
      const saved=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((success,fail)=>wx.getVideoInfo({src:source,success,fail}),10000,'压缩副本信息读取超时。','journal-video-copy-info');
      check(active);if(Math.abs(saved.duration-duration)>Math.max(.5,duration*.04))throw Error('压缩副本时长不完整，请重新选择原片。');

@@ -45,11 +45,11 @@ test('C • reselecting AI keeps the active source, location and selected eviden
   assert.equal(f.data.origin.latitude,40);assert.equal(f.data.readingExpanded,true);
   f.foldResults();assert.equal(f.data.readingExpanded,false);assert.equal(f.data.resultsFolded,true);
 });
-test('C • map counts use a simple circle without decorative art',()=>{
+test('C • map counts remain visible when the frame image is invalid',()=>{
   setup();const {drawClusterIcon}=build('travel/services/map-icons');
   for(const count of [1,27,362,12637]){
     const calls=[];const g={beginPath(){},clearRect(){},fill(){},stroke(){},arc(){},moveTo(){},lineTo(){},drawImage(){calls.push('bird')},measureText:t=>({width:t.length*12}),fillText:(n,x,y)=>{calls.push(n);assert.ok(x>=0&&x<96&&y>0&&y<96)}};
-    drawClusterIcon({getContext:()=>g},count,'private-dark',{});assert.deepEqual(calls,[String(count)]);
+    drawClusterIcon({getContext:()=>g},count,'private-dark',{});assert.deepEqual(calls,[count>9999?'9999+':String(count)]);
   }
 });
 test('E • no image is sent until an explicit current-page action, which references only that page',async()=>{

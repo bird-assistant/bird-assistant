@@ -1,3 +1,4 @@
+import {takeJournalPage,JournalPageForward} from '../../services/journal-forward';
 import {navigate} from '../../services/navigation';
 import {takeBookForward} from '../../services/draft-navigation';
 import {takeNoteForward} from '../services/note-sharing';
@@ -55,7 +56,7 @@ function merged(history:ChatLine[], incoming:ChatLine[]) {
 Page({
   _messageMenuGeneration:0,_tapId:'',_tapAt:0,_tapTimer:0 as ReturnType<typeof setTimeout>,_reactionTimer:0 as ReturnType<typeof setTimeout>,_reactionSequence:0,_reactionLocal:{} as Record<string,{revision:number;reactions:ChatReaction[]}>,_thumbGeneration:0,_thumbs:null as Map<string,ObservationPhoto>|null,_thumbFailures:null as Set<string>|null,
   sheetDragStart(event:Tap){beginSheetDrag(this,event);},sheetDragMove(event:Tap){moveSheetDrag(this,event);},sheetDragEnd(){endSheetDrag(this);},sheetDragCancel(){resetSheetDrag(this);},
-  data:{...themeData(),chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;bookId?:string;pageId?:string;title:string;summary?:string;thumb?:string}[],moreChoices:false,
+  data:{...themeData(),forwardPage:null as JournalPageForward|null,chatKeyboard:false,unreadMessages:false,unreadActivity:false,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false},reactionChoices:chatReactions,replyTarget:null as QuoteDraft|null,messageMenuOpen:false,messageMenuMode:'actions',messageActionId:'',messageActionOwn:false,messageMenuStyle:'',messageMenuError:'',reactionBusy:'',reactionPulse:'',quoteFlash:'',cardThumbnails:{} as Record<string,string>,thumbnailErrors:{} as Record<string,boolean>,composerFocus:false,forwardTyped:false,forwardLabel:'公开内容',forwardPreview:'',...messagingLayout(390,650),groupSettingsTab:'info',settingsScrollTop:0,avatarCropOpen:false,avatarCropPath:'',groupAvatarBusy:false,groupAvatarError:'',inboxView:false,inboxSection:'groups',directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),friendListReady:false,filteredInbox:[] as any[],inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,inboxGroupRows:3,inboxGroupSectionHeight:239,inboxGroupViewport:204,indexGroupRows:2,indexGroupSectionHeight:171,groupFade:true,directFade:true,indexGroupFade:true,indexDirectFade:true,composerLines:1,composerHeight:22,groupsCollapsed:false,groupQuery:'',creatingGroup:false,shownGroups:[] as any[],socialBottomInset:0,speechScrollTop:0,speechOpen:false,speechApplied:'',socialHeaderHeight:68,threadView:false,threadSplit:false,chatScrollTarget:'',messageViewportHeight:300,atLatest:true,indexError:'',inboxIndicatorStyle:elasticTabStyle(0,0,2,true),inboxTab:'messages',cardLabels,cardTools:false,pickKind:'' as CardKind|'',choices:[] as {id:string;bookId?:string;pageId?:string;title:string;summary?:string;thumb?:string}[],moreChoices:false,
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
@@ -68,6 +69,7 @@ Page({
 
   _avatarChoice:0,_avatarChoosing:false,_avatarBase:'',_avatarContext:'',
   _speechContext:'',_speechDraft:'',_draftThread:'',_indexRequest:0,_indexPending:false,_stickToLatest:true,
+  _pageRequest:false,_pageMedia:'',
   _rawInbox:null as any[]|null,_rawActivity:null as any[]|null,_sessionSeen:0,_draftOwner:'',_draftRevision:0,_draftTimer:0,
   _reminderLoad:0,_rememberedConsent:false,_requestingConsent:false,
   _sharedPhoto:null as ObservationPhoto|null,_photoRequest:0,
@@ -77,9 +79,15 @@ Page({
     this._openEdit=options.screen==='account' && options.edit==='1';
     const screen=options.screen && screens[options.screen]?options.screen:'account';
     this.setData({screen,id:options.id || '',pageTitle:screens[screen],friendTab:['accepted','incoming','outgoing'].includes(options.tab||'')?options.tab!:'accepted'});
-    if(screen==='forward'&&options.book==='1'){const book=takeBookForward();if(book)this.setData({forwardBook:book,forwardLabel:'整本手帐'});else this.setData({localError:'这次共享已结束，请返回整本手帐重新选择。'});}
-    if(screen==='forward'&&options.note==='1'){const note=takeNoteForward();if(note)this.setData({forwardText:note.body,forwardTextTitle:note.title});else this.setData({localError:'这次文字分享已结束，请返回原内容重新选择。'});}
-    wx.setNavigationBarTitle({title:screens[screen]});this.resizeSocial();
+    if(screen==='forward'&&options.page!==undefined){
+      this._pageRequest=true;
+      const page=!options.book&&!options.note&&!options.id&&takeJournalPage(options.page);
+      if(page)this.setData({forwardPage:page,pageTitle:'发送单页手帐'});
+      else this.setData({localError:'这次图片分享已结束，请返回手帐重新选择。'});
+    }
+    if(!this._pageRequest&&screen==='forward'&&options.book==='1'){const book=takeBookForward();if(book)this.setData({forwardBook:book,forwardLabel:'整本手帐'});else this.setData({localError:'这次共享已结束，请返回整本手帐重新选择。'});}
+    if(!this._pageRequest&&screen==='forward'&&options.note==='1'){const note=takeNoteForward();if(note)this.setData({forwardText:note.body,forwardTextTitle:note.title});else this.setData({localError:'这次文字分享已结束，请返回原内容重新选择。'});}
+    wx.setNavigationBarTitle({title:this.data.pageTitle});this.resizeSocial();
   },
   _openEdit:false,
   _attentionStop:null as (()=>void)|null,
@@ -93,14 +101,19 @@ Page({
     }
   },
   onHide(){this.closeCard();this.saveDraft();this.stop();},
+  releasePageForward(){
+    if(this.data.forwardPage){discardJournalOutput(this.data.forwardPage.path);this.setData({forwardPage:null});}
+    this._pageMedia='';
+  },
   onUnload(){
+    this.releasePageForward();
     releaseJournalFonts(this);unbindTheme(this);
     if(this._visible){this.closeCard();this.saveDraft();this.stop();}
     stopAdaptiveSheets(this);
   },
   stop(){clearElasticTabs(this);this._composerFocused=false;this._composerKeyboard=0;keyboardLayoutMethods.viewportReset.call(this);this._attentionStop?.();this._attentionStop=null;this.closeMessageMenu();this.releaseThumbnails();clearTimeout(this._tapTimer);clearTimeout(this._reactionTimer);const index=this.data.inboxTab==='activity'?1:0;this.setData({inboxIndicatorStyle:elasticTabStyle(index,index,2,true)});invalidateAttention();if(!this._avatarChoosing)this.cancelGroupAvatar(true);this.closeSpeech();this._indexRequest++;this._indexPending=false;clearTimeout(this._draftTimer);resetSheetDrag(this);this.setData({settingsOpen:false});this._visible=false;this._generation++;this._operation++;this._pending=false;clearInterval(this._timer);this.setData({working:false,reactionBusy:'',composerFocus:false});},
   onPullDownRefresh(){if(this.data.settingsOpen){wx.stopPullDownRefresh();return;}void this.start().finally(()=>wx.stopPullDownRefresh());},
-  clearPrivate(){this.closeMessageMenu();this.releaseThumbnails();this._reactionLocal={};this._reactionSequence=0;this.setData({forwardBook:null,replyTarget:null,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false}});this.cancelGroupAvatar(true);this._avatarChoosing=false;this.closeSpeech();this._indexRequest++;this._indexPending=false;this._draftThread='';clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
+  clearPrivate(){this.releasePageForward();this.closeMessageMenu();this.releaseThumbnails();this._reactionLocal={};this._reactionSequence=0;this.setData({forwardBook:null,replyTarget:null,chatFeatures:{replies:false,reactions:false,thumbnails:false,typedForwards:false}});this.cancelGroupAvatar(true);this._avatarChoosing=false;this.closeSpeech();this._indexRequest++;this._indexPending=false;this._draftThread='';clearTimeout(this._draftTimer);this._draftOwner='';this._rawInbox=[];this._rawActivity=[];this._generation++;this._operation++;this._pending=false;this._reference='';this._groupReference='';this._seen='';
     this._reminderLoad++;this._rememberedConsent=false;
     this.setData({reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0});
     this.closeCard();this.setData({pendingCard:null,pendingTitle:'',choices:[],pickKind:'',moreChoices:false,cardTools:false,reminderTemplate:'',reminderArmed:false,reminderHint:''});
@@ -234,7 +247,7 @@ Page({
         }
       }
       if(screen==='forward'&&this.data.forwardBook){const book=await call('/books/'+encoded(this.data.forwardBook.id));if(!valid())return;if(!book.owned||!book.available)throw Error('当前账号不能授予这份手帐的访问权限。');this.setData({forwardBook:{id:book.id,title:String(book.title||'整本手帐')}});}
-      if(screen==='forward'&&!this.data.forwardText&&!this.data.forwardBook){const post=await call('/publications/'+peer);if(!valid())return;if(post.visibility!=='public')throw new Error('仅可转发公开内容。');const share:PublicShare={kind:'publication',id:post.id,title:String(post.title||post.speciesName||'羽迹公开内容')};publicShareBody(share);let typed=false;try{typed=(await call('/capabilities')).typedForwardCards===2;}catch{}if(!valid())return;const contentType=post.channel==='map'?'discovery':post.gallery?.length&&post.gallery.every((v:any)=>v.kind==='journal')?'journal':'post';this.setData({forwardShare:share,forwardTyped:typed,forwardLabel:forwardLabel({kind:'publication',contentType}),forwardPreview:imageUrl(post.image)});}
+      if(screen==='forward'&&!this._pageRequest&&!this.data.forwardText&&!this.data.forwardBook){const post=await call('/publications/'+peer);if(!valid())return;if(post.visibility!=='public')throw new Error('仅可转发公开内容。');const share:PublicShare={kind:'publication',id:post.id,title:String(post.title||post.speciesName||'羽迹公开内容')};publicShareBody(share);let typed=false;try{typed=(await call('/capabilities')).typedForwardCards===2;}catch{}if(!valid())return;const contentType=post.channel==='map'?'discovery':post.gallery?.length&&post.gallery.every((v:any)=>v.kind==='journal')?'journal':'post';this.setData({forwardShare:share,forwardTyped:typed,forwardLabel:forwardLabel({kind:'publication',contentType}),forwardPreview:imageUrl(post.image)});}
       if(screen==='blocked'){const result=await call('/blocks');if(valid())this.setData({blocked:result.items});}
       if(screen==='chat'||screen==='group'){
         const history=this.data.lines;
@@ -405,15 +418,32 @@ Page({
   saveAlias(){try{const prefs=saveConversationPrefs(this.data.self,this.data.screen as ConversationKind,this.data.id,{alias:this.data.aliasDraft.trim()});this.setData({prefs,localError:''});wx.showToast({title:'本机备注已保存',icon:'success'});}catch(error){this.setData({localError:explain(error)});}},
   projectMembers(){const q=this.data.memberQuery.trim().toLocaleLowerCase();this.setData({visibleMembers:(this.data.group?.members||[]).filter((m:Card)=>!q||(m.nickname+' '+(m.birdNumber||m.handle)).toLocaleLowerCase().includes(q))});},
   openShared(event:Tap){const line=this.data.lines.find(item=>item.id===event.currentTarget.dataset.id),share=line?readPublicShare(line.body):null;if(share)hub('record',share.id);},
-  chooseForward(event:Tap){const kind=String(event.currentTarget.dataset.kind),id=String(event.currentTarget.dataset.id);const item=kind==='chat'?this.data.accepted.find(m=>m.id===id):kind==='group'?this.data.groups.find(m=>m.id===id):null;if(!item)return;this.setData({forwardTarget:{id,kind:kind as ConversationKind,name:item.nickname||item.name},forwardReceipt:''});this._reference='';},
+  chooseForward(event:Tap){if(this.data.working||this._pageRequest&&!this.data.forwardPage)return;const kind=String(event.currentTarget.dataset.kind),id=String(event.currentTarget.dataset.id);const item=kind==='chat'?this.data.accepted.find(m=>m.id===id):kind==='group'?this.data.groups.find(m=>m.id===id):null;if(!item)return;if(this.data.forwardTarget?.id===id&&this.data.forwardTarget.kind===kind)return;this.setData({forwardTarget:{id,kind:kind as ConversationKind,name:item.nickname||item.name},forwardReceipt:''});this._reference='';},
   onShareAppMessage():{title:string;path:string;imageUrl:string}{
     const item=this.data.forwardShare;
     if(this.data.screen==='forward'&&item?.kind==='publication'&&!this.data.forwardBook&&!this.data.forwardText&&item.id)
       return {title:item.title.slice(0,80),path:'/field/hub/index?screen=record&id='+encodeURIComponent(item.id),imageUrl:this.data.forwardPreview||'/assets/brand/yuji.png'};
     return {title:'羽迹 · 一起去观鸟',path:'/pages/home/index',imageUrl:'/assets/brand/yuji.png'};
   },
-  async sendForward(){const share=this.data.forwardShare,target=this.data.forwardTarget;if(!target||(!share&&!this.data.forwardText&&!this.data.forwardBook))return;
+  async sendForward(){const share=this.data.forwardShare,target=this.data.forwardTarget;if(!target||(!share&&!this.data.forwardPage&&!this.data.forwardText&&!this.data.forwardBook))return;
     await this.run(async current=>{
+      if(this._pageRequest){
+        const page=this.data.forwardPage;
+        const valid=()=>current()&&page&&page.revision===sessionRevision()&&this.data.forwardPage?.path===page.path&&
+          this.data.forwardTarget?.kind===target.kind&&this.data.forwardTarget?.id===target.id&&
+          (target.kind==='group'?this.data.groups:this.data.accepted).some(row=>row.id===target.id);
+        if(!page||!valid())return;
+        if(!this._pageMedia){
+          const photo=await uploadPhoto(page.path);
+          if(!valid())return;
+          this._pageMedia=photo.id;
+        }
+        if(!this._reference)this._reference=key();
+        const path=target.kind==='group'?'/groups/'+encoded(target.id)+'/messages':'/messages/'+encoded(target.id);
+        await call(path,'POST',{body:'[手帐]',card:{kind:'journal',media:this._pageMedia,title:page.title},reference:this._reference});
+        if(valid()){this._reference='';this.setData({forwardReceipt:'已发送单页手帐给 '+target.name,forwardTarget:null});}
+        return;
+      }
       if(this.data.forwardBook){const book=this.data.forwardBook;if(!this._reference)this._reference=key();const path=target.kind==='group'?'/groups/'+encoded(target.id)+'/messages':'/messages/'+encoded(target.id);await call(path,'POST',{body:'[整本手帐]',card:{kind:'book',id:book.id},reference:this._reference});if(current()){this._reference='';this.setData({forwardReceipt:'已共享给 '+target.name,forwardTarget:null});}return;}
       if(this.data.forwardText){if(this.data.forwardText.length>2000)throw Error('笔记较长，请返回分享图片或复制文字。');if(!this._reference)this._reference=key();const path=target.kind==='group'?'/groups/'+encoded(target.id)+'/messages':'/messages/'+encoded(target.id);await call(path,'POST',{body:this.data.forwardText,reference:this._reference});if(current()){this._reference='';this.setData({forwardReceipt:'已发送给 '+target.name,forwardTarget:null});}return;}
       if(!share)return;

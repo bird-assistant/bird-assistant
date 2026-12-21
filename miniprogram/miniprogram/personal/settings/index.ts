@@ -13,8 +13,8 @@ import {errorText} from '../../services/media';
 Page({
   data:{...themeData(),error:'',
     cacheSize:'',guideSize:'',avatarSize:'',
-    themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},
-    speechChecking:false,speechStatus:'',
+    themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripReady:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},
+    speechReady:false,speechChecking:false,speechStatus:'',
     guideCacheInfo:null as {files:number;kilobytes:number}|null,guideCacheError:'',guideCacheNotice:'',
     storageKB:0,fileStorage:null as Awaited<ReturnType<typeof fileStorageInfo>>|null,fileStorageBusy:false,fileStorageError:'',
     cacheInfo:null as PreviewCacheInfo|null,cacheError:'',cacheNotice:'',writingChecking:false,writingStatus:'',writingReady:false,
@@ -59,8 +59,8 @@ Page({
     catch(error){this.setData({cacheInfo:null,cacheError:errorText(error)});}
   },
   appearanceSettings(){navigate({url:'/personal/appearance/index'});},
-  openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
-  async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechChecking:true,speechStatus:'正在检查…'});try{const result=await api('/api/v1/journal/capabilities');if(current())this.setData({speechStatus:result.version===1&&result.asrEnabled?'语音转写已就绪，使用时需联网。':'语音转写尚未启用，仍可直接输入文字。'});}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
+  openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechReady:false,speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
+  async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechReady:false,speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechReady:false,speechChecking:true,speechStatus:'正在检查语音转写服务…'});try{const result=await api('/api/v1/journal/capabilities');if(current()){const speechReady=result.version===1&&result.asrEnabled===true;this.setData({speechReady,speechStatus:speechReady?'语音转写已就绪，使用时需联网。':'语音转写尚未启用，仍可直接输入文字。'});}}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
   cleanGuideCache(){
     try{const result=clearPublicGuideCache();this.setData({guideCacheNotice:'已清理 '+result.removed+' 张公开图鉴照片'+(result.remaining?'，'+result.remaining+' 张稍后可重试清理':'')+'。',guideCacheError:''});this.refreshSettings();}
     catch(error){this.setData({guideCacheError:errorText(error)});}
@@ -75,14 +75,15 @@ Page({
   },
   toggleLocalWriting(event:WechatMiniprogram.CustomEvent<{value:boolean}>){
     if(wx.getDeviceInfo?.().platform!=='devtools')return;
-    try{wx.setStorageSync(LOCAL_WRITING_SETTING,event.detail.value===true);this._writingCheck++;this.setData({localWritingSelected:usesLocalWriting(),writingRoute:writingConnectionName(),writingChecking:false,writingReady:false,writingStatus:''});}catch{this.setData({writingStatus:'写作连接偏好未能保存，请重试。'});}
+    try{wx.setStorageSync(LOCAL_WRITING_SETTING,event.detail.value===true);this._writingCheck++;this.setData({localWritingSelected:usesLocalWriting(),writingRoute:writingConnectionName(),writingChecking:false,writingReady:false,writingStatus:''});}catch{this.setData({writingReady:false,writingStatus:'写作连接偏好未能保存，请重试。'});}
   },
   async checkTrip(){
-    if(this.data.tripChecking)return;if(sessionState()!=='active'){this.setData({tripStatus:'请先登录羽迹，再检查出行顾问。'});return;}const generation=++this._tripCheck,revision=sessionRevision();
+    if(this.data.tripChecking)return;if(sessionState()!=='active'){this.setData({tripReady:false,tripStatus:'请先登录羽迹，再检查出行顾问。'});return;}const generation=++this._tripCheck,revision=sessionRevision();
     const current=()=>generation===this._tripCheck&&this._visible&&revision===sessionRevision()&&sessionState()==='active';
-    this.setData({tripChecking:true,tripStatus:''});
+    this.setData({tripReady:false,tripChecking:true,tripStatus:'正在检查出行顾问…'});
     try{const result=await api('/api/v1/map/trip-capabilities');if(!current())return;
-      this.setData({tripStatus:result.version===1&&result.configured===true&&result.budgetedLookups===1?'出行顾问已就绪。':result.configured===false?'出行顾问暂未配置。':'出行顾问服务暂不可用。'});
+      const tripReady=result.version===1&&result.configured===true&&result.budgetedLookups===1;
+      this.setData({tripReady,tripStatus:tripReady?'出行顾问已就绪。':result.configured===false?'出行顾问暂未配置。':'出行顾问服务暂不可用。'});
     }catch(error){if(current())this.setData({tripStatus:'出行顾问检查未完成：'+errorText(error)});}
     finally{if(generation===this._tripCheck&&this._visible)this.setData({tripChecking:false});}
   },

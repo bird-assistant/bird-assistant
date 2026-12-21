@@ -34,9 +34,22 @@ export async function publishOnlineBook(document:JournalDocument,allowExport:boo
  }finally{if(output)remove(output);if(book&&!complete&&revision===sessionRevision())try{await withdrawOnlineBook(book);}catch{/* An unsent staging upload expires on the server. */}}
 }
 const activeFiles=new Set<string>();
-export async function downloadOnlineBook(id:string,work:BookWork){const revision=sessionRevision();active(work,revision);let meta=await onlineBook(id);active(work,revision);const fs=wx.getFileSystemManager(),dir=protectedDirectory()+'/online-books',path=dir+'/fetch-'+uid()+'.birdjournal';try{fs.mkdirSync(dir,true);}catch{}let keep=false;
- try{fs.writeFileSync(path,new ArrayBuffer(0));let hashed=2166136261,bytes=0;for(let index=0;index<meta.chunks;index++){active(work,revision);const part=await api(ONLINE_BOOK_ROOT+'/'+id+'/chunks/'+index);active(work,revision);const expected=Math.min(ONLINE_CHUNK,meta.bytes-bytes);if(part?.position!==index||part.bytes!==expected||typeof part.data!=='string'||part.data.length>349528||!uint(part.checksum,0xffffffff))throw Error('整本片段信息异常，未打开内容。');const data=wx.base64ToArrayBuffer(part.data);if(data.byteLength!==expected||checksum(new Uint8Array(data))!==part.checksum)throw Error('整本片段校验失败，请重试。');hashed=checksum(new Uint8Array(data),hashed);fs.appendFileSync(path,data);bytes+=data.byteLength;work.progress?.(Math.round(bytes/meta.bytes*100),'正在读取 '+(index+1)+' / '+meta.chunks+' 段');await tick();}
-  if(bytes!==meta.bytes||hashed!==meta.checksum)throw Error('整本文件校验失败。');const verified=await onlineBook(id);active(work,revision);if(verified.sha256!==meta.sha256||verified.bytes!==meta.bytes)throw Error('共享版本已变化，请重新打开。');meta=verified;keep=true;activeFiles.add(path);return {path,meta,release(){activeFiles.delete(path);remove(path);}};
+export async function downloadOnlineBook(id:string,work:BookWork){const revision=sessionRevision();active(work,revision);let meta=await onlineBook(id);active(work,revision);if(meta.id!==id||!meta.available)throw Error('共享版本已变化，请重新打开。');const fs=wx.getFileSystemManager(),dir=protectedDirectory()+'/online-books',path=dir+'/fetch-'+uid()+'.birdjournal';try{fs.mkdirSync(dir,true);}catch{}let keep=false;
+ try{fs.writeFileSync(path,new ArrayBuffer(0));let hashed=2166136261,bytes=0;
+  // Keep a bounded window. Replies can arrive out of order, but decoding, hashing,
+  // appending and progress always follow file order. Settle abandoned reads too.
+  const read=(index:number)=>api(ONLINE_BOOK_ROOT+'/'+id+'/chunks/'+index).then(
+    part=>({part}),error=>({error}));
+  const queue:ReturnType<typeof read>[]=[];
+  let next=0;
+  for(let index=0;index<meta.chunks;index++){
+    active(work,revision);
+    while(next<meta.chunks&&queue.length<3)queue.push(read(next++));
+    const result=await queue.shift()!;active(work,revision);
+    if('error' in result)throw result.error;
+    const part=result.part;
+    const expected=Math.min(ONLINE_CHUNK,meta.bytes-bytes);if(part?.position!==index||part.bytes!==expected||typeof part.data!=='string'||part.data.length>349528||!uint(part.checksum,0xffffffff))throw Error('整本片段信息异常，未打开内容。');const data=wx.base64ToArrayBuffer(part.data);if(data.byteLength!==expected||checksum(new Uint8Array(data))!==part.checksum)throw Error('整本片段校验失败，请重试。');hashed=checksum(new Uint8Array(data),hashed);fs.appendFileSync(path,data);bytes+=data.byteLength;work.progress?.(Math.round(bytes/meta.bytes*100),'正在读取 '+(index+1)+' / '+meta.chunks+' 段');await tick();}
+  active(work,revision);if(bytes!==meta.bytes||hashed!==meta.checksum)throw Error('整本文件校验失败。');const verified=await onlineBook(id);active(work,revision);if(verified.id!==id||verified.reader!==meta.reader||!verified.available||verified.sha256!==meta.sha256||verified.bytes!==meta.bytes)throw Error('共享版本已变化，请重新打开。');meta=verified;keep=true;activeFiles.add(path);return {path,meta,release(){activeFiles.delete(path);remove(path);}};
  }finally{if(!keep)remove(path);}
 }
 /** Only abandoned files in this feature's own temporary directory are considered. */

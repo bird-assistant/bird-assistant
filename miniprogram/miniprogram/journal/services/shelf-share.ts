@@ -1,3 +1,5 @@
+import {forwardJournalPage} from '../../services/journal-forward';
+import {sessionRevision} from '../../services/community';
 import {previewWithoutLetters} from '../../services/journal-cover';
 import {journalBitmap} from '../../services/journal-bitmap';
 import {journalPages,journalPageDocument} from '../../services/journal-book';
@@ -13,7 +15,8 @@ import {syncNavigation} from '../../services/tabs';
 export type ShareHost=WechatMiniprogram.Page.TrivialInstance & {_active:boolean;_shareGeneration:number;_shareBefore:string;data:{busy:boolean;exporting:boolean;shareOpen:boolean;sharePageIndex:number};};
 export async function shareImage(host:ShareHost,id:string,destination:number){
 
-    if(host.data.busy||host.data.exporting||![0,1,2].includes(destination))return;
+    if(host.data.busy||host.data.exporting||![0,1,2,3].includes(destination)||destination===3&&!host.data.shareOpen)return;
+    const revision=sessionRevision(),pageIndex=host.data.sharePageIndex||0;
     const generation=host._shareGeneration,current=()=>generation===host._shareGeneration&&host._active;
     host.setData({exporting:true,shareError:'',shareStatus:'',error:''});let output='',keepOutput=false;
     try{
@@ -27,6 +30,11 @@ export async function shareImage(host:ShareHost,id:string,destination:number){
       }
       if(hasJournalClips(document)&&!await confirmStaticMedia(document)||!current())return;
       output=await journalBitmap(host,'#journal-export',journalPageDocument(document,journalPages(document)[host.data.sharePageIndex||0]?.id));if(!current())return;
+      if(destination===3){
+        if(!host.data.shareOpen||pageIndex!==(host.data.sharePageIndex||0)||!journalPages(document)[pageIndex])return;
+        forwardJournalPage({revision,path:output,title:document.title.slice(0,80)+' · 第 '+(pageIndex+1)+' 页'});
+        output='';return;
+      }
       if(destination===1){
         const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title+' · 第 '+((host.data.sharePageIndex||0)+1)+' 页',document.id),journalPage:(host.data.sharePageIndex||0)+1,journalCapturedAt:document.updatedAt,journalRenderer:JOURNAL_CAPTURE}];
         keepOutput=true;const saved=await savePostDraft(draft);keepOutput=saved.images.some(item=>item.path===output)||postDraftMediaPaths().includes(output);if(!current())return;queuePostDraft(saved.id!);

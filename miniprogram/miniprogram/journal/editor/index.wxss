@@ -170,13 +170,13 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 
 .setup-aside .studio-type{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .setup-aside .studio-type>button{width:100%;padding:0 3px;min-height:40px;font-size:13px}
-@media(min-width:390px) and (max-width:599px){.setup-aside .studio-type{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:390px) and (max-width:599px){.setup-aside .studio-type{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .flow-split .setup-aside .studio-type{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 .revision-panel{margin:16px 0}
 .revision-actions{display:flex;gap:6px;margin:8px 0}
-.revision-actions button{flex:1;min-width:0;padding:8px 2px;line-height:1.5;min-height:44px;font-size:13px;background:var(--ui-soft,#edf3ed);color:var(--ui-text,#18372e);border-radius:12px}
-.ui-dark .revision-actions button{background:#294239;color:#e5f7ea}
+.revision-actions button{border:1px solid var(--ui-line,#a5b9ab);font-weight:600;flex:1;min-width:0;padding:8px 2px;line-height:1.5;min-height:44px;font-size:13px;background:var(--ui-soft,#edf3ed);color:var(--ui-text,#18372e);border-radius:12px}
+.ui-dark .revision-actions button{border-color:#638774;background:#294239;color:#e5f7ea}
 
 .journal-editor.ui-dark .editor-toolbar .tool,.journal-editor.ui-dark .studio-more,.journal-editor.ui-dark .editor-controls .quiet{background:#274238!important;color:#e8f4ed!important;border:1px solid #436253}
 .journal-editor .editor-controls .editor-control-body.ink-inspector>.inspector-tabs{margin-bottom:4px}

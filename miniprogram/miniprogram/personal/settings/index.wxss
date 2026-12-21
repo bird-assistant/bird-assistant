@@ -21,7 +21,10 @@
 .personal-page .settings-row{gap:8px}
 .settings-row>view>text{font-size:12px}
 }
-.personal-page .settings-status,.personal-page .settings-error{border-left:2px solid var(--ui-line,#b9c9b2);padding:6px 10px}
+.personal-page .settings-status,.personal-page .settings-error{padding:6px 10px}
+.personal-page .connection-result{display:flex;align-items:flex-start;gap:7px;min-height:22px;font-size:12px}
+.connection-result>image.ui-glyph{flex:none;width:16px;height:16px;margin-top:3px}
+.connection-result>text{min-width:0;overflow-wrap:anywhere}
 .ui-dark .personal-page,.ui-dark.personal-page{background:#101e19}
 .ui-dark .settings-row>image,.ui-dark.settings-row>image,.ui-dark .detail-audio>image,.ui-dark.detail-audio>image,.ui-dark .personal-quick-actions image,.ui-dark.personal-quick-actions image,.ui-dark .profile-quick-actions image,.ui-dark.profile-quick-actions image,.ui-dark .profile-shortcuts image,.ui-dark.profile-shortcuts image,.ui-dark .menu-row>image,.ui-dark.menu-row>image,.ui-dark .shortcut-row image,.ui-dark.shortcut-row image{filter:brightness(0) invert(1);opacity:.8}
 .personal-page .settings-row{min-height:76px;gap:14px;padding:16px 0}
@@ -82,3 +85,5 @@
 
 
 .personal-page.personal-subpage{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+
+.ui-dark .connection-result>image.ui-glyph{filter:brightness(0) invert(90%) sepia(15%) saturate(700%) hue-rotate(73deg)}

@@ -222,7 +222,7 @@ Component({
     resumeFinder(){const intent=takeFindBirdIntent();if(intent)this.openFinder(intent);},
     finderClose(){finderChoices.delete(this);this.data._finderSeq++;this.data._finderMarkerSeq++;this.setData({finderOpen:false,finderMarkers:[],finderCircles:[],finderPolygons:[]});this.queueLoad(0);},
     finderChange(event:WechatMiniprogram.CustomEvent<{markers:any[];circles:any[];polygons?:any[];counts?:number[]}>){
-      const version=++this.data._finderMarkerSeq,{markers,circles,polygons=[],counts=[]}=event.detail,cache=this.markerIcons(),variant=mapIconVariant('public',this.data.uiTheme);
+      const version=++this.data._finderMarkerSeq,{markers,circles,polygons=[],counts=[]}=event.detail,cache=this.markerIcons(),variant=mapIconVariant('public',this.data.uiTheme).replace('public','public-finder');
       const project=()=>markers.map((marker,i)=>{const path=cache.get(counts[i],variant);return path?{...marker,iconPath:path,callout:{...marker.callout,display:'BYCLICK'}}:marker;});
       this.setData({finderMarkers:project(),finderCircles:circles,finderPolygons:polygons});
       if(counts.some(count=>!cache.get(count,variant)))void cache.prepare(counts,variant).then(()=>{if(this.data._visible&&this.data.finderOpen&&version===this.data._finderMarkerSeq)this.setData({finderMarkers:project()});}).catch(()=>{/* The high-contrast native count callout remains available. */});

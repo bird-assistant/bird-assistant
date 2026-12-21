@@ -62,6 +62,7 @@
 .choice-panel.map-choice .choice-selected .choice-radio{border-color:var(--ui-accent)}
 
 .choice-panel.choice-actions{min-height:0!important;height:auto!important;padding-top:0}
+.choice-actions .sheet-grab-mark{transform:translateY(3px)}
 .choice-actions .choice-option{height:54px;min-height:54px;justify-content:flex-start;gap:14px}
 .choice-actions .choice-symbol{width:21px;height:21px;flex:none}
 .choice-actions.ui-dark .choice-symbol{filter:brightness(0) invert(1)}

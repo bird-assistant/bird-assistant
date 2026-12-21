@@ -1,3 +1,4 @@
+import {sessionRevision} from '../../services/community';
 import {softHaptic} from '../../services/touch-feedback';
 import {showAppModal} from '../../services/app-dialogs';
 import {releaseJournalFonts} from '../../services/journal-fonts';
@@ -520,7 +521,7 @@ sharePreviewFailed(){this.clearShareBitmap();this.setData({shareBitmap:'',shareP
 shareBookOnline(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/network/index?share='+encodeURIComponent(id)});},
 shareBookFile(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/received/index?share='+encodeURIComponent(id)});},
 sharePdf(){if(!this.data.shareOpen||this.data.exporting)return;const id=this.data.shareId;this.closeShare();navigate({url:'/journal/reader/index?id='+encodeURIComponent(id)+'&export=pdf'});},
-chooseShare(e:Touch){const destination=Number(e.currentTarget.dataset.destination);if(this.data.shareOpen&&[0,1,2].includes(destination))void this.shareJournalImage(this.data.shareId,destination);},
+chooseShare(e:Touch){const destination=Number(e.currentTarget.dataset.destination);if(this.data.shareOpen&&[0,1,2,3].includes(destination))void this.shareJournalImage(this.data.shareId,destination);},
 deckImageFailed(e:Touch){const id=String(e.currentTarget.dataset.doc),partId=String(e.currentTarget.dataset.id),preview=this.data.deckPreviews[id],part=preview?.elements.find(e=>e.id===partId);if(!part?.src)return;const key=id+':'+partId;(this._failedCovers||(this._failedCovers=new Map())).set(key,part.src);this.setData({deckPreviews:{...this.data.deckPreviews,[id]:{...preview,elements:preview.elements.map(e=>e.id===partId?{...e,src:''}:e)}}});},
 coverFailed(e:Touch){const id=String(e.currentTarget.dataset.id),row=this.data.libraryRows.find(row=>row.id===id);if(row?.cover&&this._failedCovers?.get(id)!==row.cover){(this._failedCovers||(this._failedCovers=new Map())).set(id,row.cover);this.filterLibrary(false);}},
 deleteJournal(e?:Touch,fromGesture=false){
@@ -560,9 +561,9 @@ noop(){},
     }catch(error){this.setData({error:errorText(error)});if(fromGesture)this.returnPaper();}
   },
   async shareJournalImage(id:string,destination:number){
-    if(this.data.busy||this.data.exporting||![0,1,2].includes(destination))return;
-    const generation=this._shareGeneration;this.setData({exporting:true,shareError:''});
-    try{const module=await this.loadJournalShare();if(!this._active||generation!==this._shareGeneration)return;this.data.exporting=false;await module.shareImage(this as unknown as import('../../journal/services/shelf-share').ShareHost,id,destination);}
+    if(this.data.busy||this.data.exporting||![0,1,2,3].includes(destination))return;
+    const generation=this._shareGeneration,revision=sessionRevision();this.setData({exporting:true,shareError:''});
+    try{const module=await this.loadJournalShare();if(!this._active||generation!==this._shareGeneration||destination===3&&revision!==sessionRevision())return;this.data.exporting=false;await module.shareImage(this as unknown as import('../../journal/services/shelf-share').ShareHost,id,destination);}
     catch(error){if(this._active&&generation===this._shareGeneration)this.setData({shareError:errorText(error)});}
     finally{if(generation===this._shareGeneration)this.setData({exporting:false});}
   },

@@ -1,5 +1,5 @@
 import {commitProtectedData,readProtectedData} from './protected-local-data';
-import {PostImage,checkPostImages,cleanPostImage,postImage} from './post-media';
+import {JOURNAL_CAPTURE,PostImage,checkPostImages,cleanPostImage,postImage} from './post-media';
 
 // Keep old keys readable and mirror the latest draft for legacy readers.
 export const POST_DRAFT_KEY='bird-assistant.post-draft.v2';
@@ -185,11 +185,13 @@ function deleteNow(id:string){
 }
 
 /** Upgrade one unchanged capture without replacing text or concurrent draft/recovery edits. */
-export function replacePostDraftCapture(id:string,imageId:string,expectedPath:string,path:string):Promise<boolean>{
+export function replacePostDraftCapture(id:string,imageId:string,expectedPath:string,path:string,captured:PostImage):Promise<boolean>{
   const task=writes.then(async()=>{
     const draft=readPostDraft(id),image=draft?.images.find(item=>item.id===imageId);
-    if(!draft||!image||image.path!==expectedPath||draft.missingMedia)return false;
-    const value={...draft,saveId:draft.saveId||uid(),images:draft.images.map(item=>item.id===imageId?{...item,path,journalRenderer:'bitmap-0439'}:item)};
+    if(!draft||!image||image.path!==expectedPath||draft.missingMedia||image.kind!=='journal'||
+      image.journalId!==captured.journalId||image.journalCapturedAt!==captured.journalCapturedAt||
+      image.journalPage!==captured.journalPage||image.journalRenderer!==captured.journalRenderer)return false;
+    const value={...draft,saveId:draft.saveId||uid(),images:draft.images.map(item=>item.id===imageId?{...item,path,journalRenderer:JOURNAL_CAPTURE}:item)};
     await saveNow(value);return true;
   });writes=task.then(()=>undefined,()=>undefined);return task;
 }

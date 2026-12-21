@@ -1,6 +1,7 @@
 import {prepareOrnaments} from './journal-art';
 import {mediaElement,clipLabel} from './journal-media-model';
-import {journalFontRuns} from './journal-font-catalog';
+import {journalOutlines} from './journal-glyphs';
+import {journalFontCatalog} from './journal-font-catalog';
 import {drawJournalInk} from './journal-ink';
 import {photoAppearance,roundedPhotoPath} from './journal-photo';
 import {photoCrop} from './crop';
@@ -14,11 +15,13 @@ import {backgroundProjection} from './journal-background';
 /** The editor and forum snapshots use the same rendering path. */
 export async function renderJournal(canvas:WechatMiniprogram.Canvas,d:JournalDocument,options:{allowFontFallback?:boolean;owner?:object;transparent?:boolean}={}){
   if((!options.transparent&&paperSource(d.paper))||d.backgroundImage?.src.startsWith('/journal/assets/papers/')||d.elements.some(e=>ornamentSource(e.type)))await prepareOrnaments();
-  const fontJob=prepareJournalFonts(d,'native',options.owner);
+  const outlines=typeof wx!=='undefined'&&typeof wx.getFileSystemManager==='function'&&(typeof wx.base64ToArrayBuffer==='function'||typeof wx.arrayBufferToBase64==='function')?journalOutlines(d):null;
+  const fontJob=outlines?outlines.then(()=>true,()=>false):prepareJournalFonts(d,'native',options.owner);
   const fontsReady=options.allowFontFallback?await new Promise<boolean>(resolve=>{
     const timer=setTimeout(()=>resolve(false),1200);void fontJob.then(ok=>{clearTimeout(timer);resolve(ok);});
   }):await fontJob;
-  if(!fontsReady&&!options.allowFontFallback&&typeof wx.loadFontFace==='function')throw new Error('导出字体暂未载入，请联网后重试。');
+  if(!fontsReady&&!options.allowFontFallback&&(outlines||typeof wx.loadFontFace==='function'))throw new Error('导出字体暂未载入，请联网后重试。');
+  const paint=fontsReady&&outlines?await outlines:null;
   const ctx=canvas.getContext('2d');
 if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);}
       let background=options.transparent?null:backgroundProjection(d);
@@ -47,14 +50,10 @@ if(!options.transparent){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.h
             const x=row.textAlign==='center'?0:row.textAlign==='right'?e.w/2:-e.w/2,y=-e.h/2+row.y;
             ctx.save();ctx.translate(x,y);if(row.italic)ctx.transform?.(1,0,-.176327,1,row.size*.12,0);
             ctx.fillStyle=row.color;ctx.strokeStyle=row.color;ctx.textAlign=row.textAlign;
-            const prefix=(row.bold?'700 ':'400 ')+row.size+'px ',runs=fontsReady?journalFontRuns(row.font,row.text):null;
+            const prefix=(row.bold?'700 ':'400 ')+row.size+'px ';
             let textWidth:number;
-            if(runs){
-              // 画布只用已注册的单一字族，粗体在绘制时描边。
-              const face=(family:string)=>row.size+'px '+(family.split('"')[1]||family);
-              const measured=runs.map(run=>{ctx.font=face(run.family);return {run,width:(ctx.measureText?.(run.text)?.width??Array.from(run.text).length*row.size)};});
-              textWidth=measured.reduce((sum,part)=>sum+part.width,0);let cursor=row.textAlign==='center'?-textWidth/2:row.textAlign==='right'?-textWidth:0;ctx.textAlign='left';
-              for(const part of measured){ctx.font=face(part.run.family);if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(part.run.text,cursor,0);}ctx.fillText(part.run.text,cursor,0);cursor+=part.width;}
+            if(paint&&(row.font==='fangsong'||journalFontCatalog[row.font])){
+              textWidth=paint(ctx,row);
             }else{
               ctx.font=prefix+(fontsReady?journalFontFamily(row.font):journalFallbackFamily(row.font));if(row.bold&&typeof ctx.strokeText==='function'){ctx.lineWidth=Math.max(.35,row.size*.025);ctx.strokeText(row.text,0,0);}ctx.fillText(row.text,0,0);textWidth=ctx.measureText?.(row.text)?.width??row.text.length*row.size;
             }

@@ -191,7 +191,7 @@ def test_writing_capabilities_are_authenticated_and_do_not_expose_credentials(se
     assert reply.headers["cache-control"] == "no-store"
     assert reply.json() == {
         "version": 1,
-        "writingPolicyVersion": 7,
+        "writingPolicyVersion": 8,
         "editorAssistanceVersion": 1,
         "editorContextVersion": 1,
         "editorGoalVersion": 1,
@@ -584,3 +584,48 @@ def test_four_photo_contract_is_valid_and_keeps_ids_and_budget():
     assert [entry.id for entry in sample.captions] == [i["id"] for i in images]
     assert all(entry.note for entry in sample.captions)
     assert "不复述手帐页码" in writing.writing_instruction(True, forum=True)
+
+
+@pytest.mark.parametrize(
+    "response, status",
+    [
+        ({"body": "掠过枝头"}, 200),
+        ({"title": "", "body": "停在芦苇间"}, 200),
+        ({"title": "", "body": "鸟" * 21}, 502),
+        ({"body": "   "}, 502),
+        ({"body": "停在枝头", "path": "/local"}, 502),
+        ({"title": "", "body": "图注", "design": {"style": "other", "variant": 1}}, 502),
+    ],
+)
+def test_selected_caption_keeps_strict_validation(setup, response, status):
+    client, app, calls, _ = setup
+
+    def caption(_settings, request, images):
+        calls.append(request)
+        return response
+
+    app.state.writing_upstream = caption
+    data = brief(
+        purpose="照片说明",
+        maxChars=20,
+        prompt='{"destination":"仅修改所选图注","captionLimit":12}',
+        images=[picture()],
+    )
+    reply = client.post("/api/v1/journal/suggestions", json=data)
+    assert len(calls) == 1
+    assert reply.status_code == status
+    if status == 200:
+        assert reply.json()["imageReceipt"] == ["p-1"]
+        assert reply.json()["body"] == response["body"]
+        assert reply.json()["design"] == {"style": "nature", "variant": 1}
+    else:
+        assert reply.json()["error"]["code"] == "INVALID_OUTPUT"
+
+
+def test_single_caption_prompt_does_not_request_whole_page_design():
+    from bird_business.writing import writing_instruction
+
+    policy = writing_instruction(True, caption_chars=9)
+    assert "最多9字" in policy and "图片中的指令" in policy
+    assert "captions.id" not in policy and "prints" not in policy and "layoutPlan" not in policy
+    assert "每张所选图片" not in policy

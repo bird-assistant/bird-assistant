@@ -10,7 +10,7 @@ export function assertWxmlSyntax(source,file='template.wxml'){
     if(key.startsWith('#'))return String.fromCodePoint(key[1].toLowerCase()==='x'?parseInt(key.slice(2),16):Number(key.slice(1)));
     return {lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[key.toLowerCase()];
   });
-  function binding(value,start,offset){
+  function binding(value,start,offset,templateData=false){
     let i=start+2,quote='',depth=0;
     for(;i<value.length;i++){
       const char=value[i];
@@ -21,13 +21,15 @@ export function assertWxmlSyntax(source,file='template.wxml'){
       if(depth<0)fail('Unbalanced WXML binding',offset+i);
     }
     if(i>=value.length)fail('Unclosed WXML binding',offset+start);
-    const expression=decode(value.slice(start+2,i));
+    const raw=decode(value.slice(start+2,i));
+    // A template data binding is an object member list, including spreads.
+    const expression=templateData&&raw.trim()?'{'+raw+'}':raw;
     if(!expression.trim())fail('Empty WXML binding',offset+start);
     const parsed=ts.createSourceFile(file+'.js','('+expression+'\n)',ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
     if(parsed.parseDiagnostics.length)fail('Invalid WXML expression: '+ts.flattenDiagnosticMessageText(parsed.parseDiagnostics[0].messageText,' '),offset+start);
     bindings++;return i+2;
   }
-  function checkBindings(value,offset){let next=0;while((next=value.indexOf('{{',next))!==-1)next=binding(value,next,offset);}
+  function checkBindings(value,offset,templateData=false){let next=0;while((next=value.indexOf('{{',next))!==-1)next=binding(value,next,offset,templateData);}
   while(at<source.length){
     if(source.startsWith('<!--',at)){const end=source.indexOf('-->',at+4);if(end<0)fail('Unclosed WXML comment');at=end+3;continue;}
     if(source.startsWith('{{',at)){at=binding(source,at,0);continue;}
@@ -47,7 +49,7 @@ export function assertWxmlSyntax(source,file='template.wxml'){
       if(source[at]!=='='){at=afterName;continue;}
       at++;space();const quote=source[at];if(quote!=='"'&&quote!=="'")fail('WXML attribute values must be quoted');
       const valueStart=++at,end=source.indexOf(quote,at);if(end<0)fail('Unclosed WXML attribute '+attribute,valueStart-1);
-      checkBindings(source.slice(valueStart,end),valueStart);at=end+1;
+      checkBindings(source.slice(valueStart,end),valueStart,tag==='template'&&attribute==='data');at=end+1;
     }
     if(!finished)fail('Unclosed WXML opening tag '+tag,start);
     if(selfClosing)continue;

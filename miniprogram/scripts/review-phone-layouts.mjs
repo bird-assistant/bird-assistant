@@ -304,6 +304,13 @@ function render(node,data,context){
   }
   if(node.tag==='slider'){const min=Number(a.min)||0,max=Number(a.max)||100,value=Number(a.value)||0,percent=Math.max(0,Math.min(100,(value-min)/Math.max(1,max-min)*100));return '<wx-slider class="projection-slider" style="display:block;position:relative;height:30px;margin:0 0 6px"><div style="position:absolute;left:8px;right:8px;top:14px;height:2px;background:#e0e8dd"></div><div style="position:absolute;left:8px;top:14px;width:calc((100% - 16px)*'+percent/100+');height:2px;background:#547e5d"></div><div style="position:absolute;left:calc(8px + (100% - 16px)*'+percent/100+');top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#547e5d"></div></wx-slider>';}
   if(node.tag==='wxs')return '';
+  if(node.tag==='template'&&node.attrs.name)return '';
+  if(node.tag==='template'&&node.attrs.is==='previewParts'){
+    const body=template('journal/editor/index').children.find(n=>n.tag==='template'&&n.attrs.name===node.attrs.is);
+    const scope=expr('({'+node.attrs.data.slice(2,-2)+'})',data);
+    if(!body||!scope)throw Error('Journal preview template is missing its data');
+    return children(body.children,scope,context);
+  }
   if(node.tag==='block')return children(node.children,data,context);
   if(node.tag==='camera'&&context.cameraPhoto)return '<img class="native-camera" src="'+context.cameraPhoto+'" style="object-fit:cover">';
   if(node.tag==='walkthrough-overlay')return context.tourState?'<div class="component-host projection-walkthrough-overlay">'+children(template('components/walkthrough-overlay/index').children,context.tourState,context)+'</div>':'';

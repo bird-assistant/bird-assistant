@@ -6,7 +6,7 @@ import {saveJournalPngs} from './journal-export';
 import {confirmStaticMedia,hasJournalClips} from './journal-static';
 import {discardJournalOutput,releaseJournalOutput} from '../../services/journal-output-storage';
 import {newPostDraft,savePostDraft,postDraftMediaPaths} from '../../services/post-draft';
-import {postImage} from '../../services/post-media';
+import {JOURNAL_CAPTURE,postImage} from '../../services/post-media';
 import {queuePostDraft} from '../../services/draft-navigation';
 import {nativeOperation} from '../../services/native-deadline';
 import {syncNavigation} from '../../services/tabs';
@@ -28,7 +28,7 @@ export async function shareImage(host:ShareHost,id:string,destination:number){
       if(hasJournalClips(document)&&!await confirmStaticMedia(document)||!current())return;
       output=await journalBitmap(host,'#journal-export',journalPageDocument(document,journalPages(document)[host.data.sharePageIndex||0]?.id));if(!current())return;
       if(destination===1){
-        const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title+' · 第 '+((host.data.sharePageIndex||0)+1)+' 页',document.id),journalPage:(host.data.sharePageIndex||0)+1,journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}];
+        const draft=newPostDraft();draft.title=document.title;draft.images=[{...postImage(output,'journal',document.title+' · 第 '+((host.data.sharePageIndex||0)+1)+' 页',document.id),journalPage:(host.data.sharePageIndex||0)+1,journalCapturedAt:document.updatedAt,journalRenderer:JOURNAL_CAPTURE}];
         keepOutput=true;const saved=await savePostDraft(draft);keepOutput=saved.images.some(item=>item.path===output)||postDraftMediaPaths().includes(output);if(!current())return;queuePostDraft(saved.id!);
         wx.switchTab({url:'/pages/community/index',fail:()=>{if(host._active)host.setData({error:'所选手帐页已放入帖子草稿，可从讨论页草稿箱继续。'});}});
       }else if(typeof wx.showShareImageMenu==='function')await nativeOperation<void>((resolve,reject)=>wx.showShareImageMenu({path:output,needShowEntrance:false,success:()=>resolve(),fail:reject}),'图片分享未完成，请重试。','journal-image-share');

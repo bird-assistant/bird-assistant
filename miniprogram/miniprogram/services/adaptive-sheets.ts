@@ -31,7 +31,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
       if(typeof query.selectAll!=='function'){measuring=false;return;}
       query.selectAll('.sheet-measure').fields({size:true,dataset:true});
       query.selectAll('.sheet-header-fixed').fields({size:true,dataset:true});
-      if(page.data.journalPicker)query.selectAll('.sheet-footer-fixed').fields({size:true,dataset:true});
+      if(page.data.journalPicker||page.data.aiPagePreview)query.selectAll('.sheet-footer-fixed').fields({size:true,dataset:true});
       query.exec((rows:Measured[][])=>{
         measuring=false;if(!schedules.has(page)||!visible())return;const bodies=rows?.[0]||[],headers=rows?.[1]||[];
         const window=wx.getWindowInfo();const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;

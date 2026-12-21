@@ -2,6 +2,7 @@ import {cleanLocalMetadata,LocalPhotoMetadata} from './photo-metadata';
 import {cleanPhotoDetails,PhotoDetails} from './photo-details';
 import {key} from './community';
 
+export const JOURNAL_CAPTURE='bitmap-04141';
 export const POST_IMAGE_LIMIT=9;
 export const POST_JOURNAL_LIMIT=3;
 export interface PostImage {id:string;path:string;kind:'photo'|'journal';label:string;journalId?:string;journalPage?:number;journalCapturedAt?:string;journalRenderer?:string;manualCamera:PhotoDetails;fileMetadata?:LocalPhotoMetadata;}

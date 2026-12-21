@@ -22,7 +22,7 @@ test('public areas aggregate distinct species, deduplicate repeated places and e
  const areas=model.occurrenceAreas([row('duck',[a,a,place('far',42,116,2,31),place('bad',NaN,116)]),row('swan',[b]),row('failed',[place('untrusted',41,116)],'offline')],30);
  assert.equal(areas.length,1);assert.equal(areas[0].records,10);assert.deepEqual(areas[0].birds.map(b=>b.id),['duck','swan']);assert.equal(areas[0].band,'5–19条');
  assert.equal(model.occurrenceAreas([row('duck',[a]),row('swan',[b])],30,'swan')[0].records,7);
- const circles=model.occurrenceCircles(areas);assert.equal(circles[0].latitude,40);assert.equal(circles[0].radius,900);assert.equal('probability' in circles[0],false);
+ const circles=model.occurrenceCircles(areas);assert.equal(circles[0].latitude,40);assert.equal(circles[0].radius,600);assert.equal('probability' in circles[0],false);
 });
 test('the renderer bounds each bird to 50 areas and the comparison to five birds',()=>{
  const rows=Array.from({length:6},(_,bird)=>row('b'+bird,Array.from({length:55},(_,i)=>place(String(i),30+i*.01,110+bird*.01))));

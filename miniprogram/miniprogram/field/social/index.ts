@@ -106,7 +106,7 @@ Page({
     this.closeCard();this.setData({pendingCard:null,pendingTitle:'',choices:[],pickKind:'',moreChoices:false,cardTools:false,reminderTemplate:'',reminderArmed:false,reminderHint:''});
     this.setData({active:false,ready:true,working:false,registered:false,self:'',account:null,editing:false,form:{...defaults},
       friends:[],incoming:[],outgoing:[],accepted:[],matches:[],blocked:[],inbox:[],activity:[],identifications:[],groups:[],invites:[],
-      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
+      settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardPreview:'',forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
   async start(){
     if(this._sessionSeen!==sessionRevision()){this._sessionSeen=sessionRevision();this.clearPrivate();this.setData({ready:false});}
     if(sessionState()!=='active'){this.clearPrivate();return;}
@@ -406,6 +406,12 @@ Page({
   projectMembers(){const q=this.data.memberQuery.trim().toLocaleLowerCase();this.setData({visibleMembers:(this.data.group?.members||[]).filter((m:Card)=>!q||(m.nickname+' '+(m.birdNumber||m.handle)).toLocaleLowerCase().includes(q))});},
   openShared(event:Tap){const line=this.data.lines.find(item=>item.id===event.currentTarget.dataset.id),share=line?readPublicShare(line.body):null;if(share)hub('record',share.id);},
   chooseForward(event:Tap){const kind=String(event.currentTarget.dataset.kind),id=String(event.currentTarget.dataset.id);const item=kind==='chat'?this.data.accepted.find(m=>m.id===id):kind==='group'?this.data.groups.find(m=>m.id===id):null;if(!item)return;this.setData({forwardTarget:{id,kind:kind as ConversationKind,name:item.nickname||item.name},forwardReceipt:''});this._reference='';},
+  onShareAppMessage():{title:string;path:string;imageUrl:string}{
+    const item=this.data.forwardShare;
+    if(this.data.screen==='forward'&&item?.kind==='publication'&&!this.data.forwardBook&&!this.data.forwardText&&item.id)
+      return {title:item.title.slice(0,80),path:'/field/hub/index?screen=record&id='+encodeURIComponent(item.id),imageUrl:this.data.forwardPreview||'/assets/brand/yuji.png'};
+    return {title:'羽迹 · 一起去观鸟',path:'/pages/home/index',imageUrl:'/assets/brand/yuji.png'};
+  },
   async sendForward(){const share=this.data.forwardShare,target=this.data.forwardTarget;if(!target||(!share&&!this.data.forwardText&&!this.data.forwardBook))return;
     await this.run(async current=>{
       if(this.data.forwardBook){const book=this.data.forwardBook;if(!this._reference)this._reference=key();const path=target.kind==='group'?'/groups/'+encoded(target.id)+'/messages':'/messages/'+encoded(target.id);await call(path,'POST',{body:'[整本手帐]',card:{kind:'book',id:book.id},reference:this._reference});if(current()){this._reference='';this.setData({forwardReceipt:'已共享给 '+target.name,forwardTarget:null});}return;}

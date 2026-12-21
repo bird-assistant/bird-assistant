@@ -8,3 +8,13 @@
 
 /* Feedback remains visible when the selected/accent fill already matches. */
 .network-content .network-control-pressed{opacity:.76}
+
+.network-content .network-permission-card{background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dce6da);padding:16px 14px}
+.network-content .network-permissions.glide-track{background:var(--ui-track,#e7efe6);--rail-bg:var(--ui-surface,#fff);border-radius:14px;gap:0}
+.network-page.ui-dark .network-permissions.glide-track{--rail-bg:var(--ui-selection,#355743)}
+.network-permissions.glide-track button{display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 4px;font-size:14px;line-height:21px;white-space:normal}
+.network-permissions.glide-track button[aria-pressed=true]{font-weight:700}
+.network-permission-card .network-small{min-height:42px;margin:12px 0 0;font-size:13px}
+.network-content .network-book{padding:14px;margin:16px 0;background:var(--ui-soft,#edf4eb);border:0}
+.network-content .network-section-title{font-weight:600}
+@media(max-width:350px){.network-permissions.glide-track button{font-size:12px}.network-content .network-permission-card{padding:14px 10px}}

@@ -217,7 +217,7 @@ filterLibrary(reset=true,arrival='',focusId=''){
     const d=this.data,rows=journalLibrary(this._documents,{text:d.libraryText,ratio:d.libraryRatio?d.libraryRatios[d.libraryRatio]:'',order:d.libraryOrder===1?'created':'updated',from:d.libraryFrom,to:d.libraryTo});
     const thumbnails:Record<string,string>={};for(const row of this._documents){
       const cached=this._sessionCovers[row.id];
-      if(this.data.deckThumbnails[row.id]!==row.thumbnail&&cached?.revision!==row.revision)delete this.data.deckLetters[row.id];
+      if(cached?.revision!==row.revision&&(this.data.deckThumbnails[row.id]!==row.thumbnail||!row.overlay))delete this.data.deckLetters[row.id];
       if(cached?.revision===row.revision){thumbnails[row.id]=cached.path;row.thumbnailRenderer=cached.renderer;}
       else if(row.thumbnail&&(row.ratio==='3:4'||row.thumbnailRenderer===JOURNAL_PREVIEW_RENDERER))thumbnails[row.id]=row.thumbnail;
     }
@@ -301,7 +301,18 @@ async prepareDeckThumbnail(){
         return {document:cover,release(){}};
       });release=prepared.release;
       if(!this._active||this.data.view!=='home'||this._paperTouch||this.data.deckSettling)return;
-      const labels=await previewLetters(cover,this);
+      // A time-limited WebView load may finish after Canvas has already succeeded.
+      // Recompose that revision as soon as the page owns the same glyphs as the reader.
+      let late=false,canvasOnly=false;
+      const labels=await previewLetters(cover,this,()=>{
+        late=true;
+        const rowNow=this._documents.find(r=>r.id===row.id&&r.revision===source.revision);
+        if(!rowNow)return;
+        rowNow.thumbnailRenderer='';
+        const entry=this._sessionCovers[row.id];
+        if(entry?.revision===source.revision)entry.renderer='';
+        if(this._active&&!this._thumbBusy)this.scheduleDeckThumbnail();
+      },()=>{canvasOnly=true;});
       if(!this._active||this.data.view!=='home'||!this.data.deckSlots.some(slot=>slot.id===row.id))return;
       const scene=labels.length?previewWithoutLetters(prepared.document):prepared.document;
       const scale=size.height/cover.height;
@@ -330,8 +341,8 @@ async prepareDeckThumbnail(){
       if(!this._active||this.data.view!=='home'||current?.revision!==source.revision||!this.data.deckSlots.some(d=>d.id===row.id))return;
       const old=this._sessionCovers[row.id],path=temporary;temporary='';
       this._sessionCovers[row.id]={path,revision:source.revision,renderer,diskRenderer:old?.revision===source.revision?old.diskRenderer??'':current.thumbnailRenderer||''};
-      current.thumbnailRenderer=renderer;
-      if(rendered.fontsReady){
+      current.thumbnailRenderer=late?'':renderer;if(late)this._sessionCovers[row.id].renderer='';
+      if(rendered.fontsReady&&!late&&!canvasOnly){
         const disk=rememberCover(row.id,source.revision,path,size.height,!!labels.length);
         if(disk){this._sessionCovers[row.id].diskRenderer=JOURNAL_PREVIEW_RENDERER;current.thumbnail=disk;current.overlay=!!labels.length;}
       }
@@ -448,8 +459,13 @@ deckTouchMove(e:Touch){
       return;
     }
     const drag=paperDrag(dx,dy,this._paperViewport);if(drag.cancel){this.returnPaper();return;}
-    if(drag.down)drag.style=paperDeletePose(drag.progress,this._paperDeleteX,this._paperDeleteY,this._paperCardWidth,this._paperCardHeight);const share=paperSharePose(drag.progress,this._paperOrigin,this._paperCardWidth,this._paperCardHeight,this.data.paperCloudTop,this._paperCloudBottom);if(drag.up)drag.style=share.style;if(dy<0&&(!drag.up||drag.progress<=.06))drag.style='';
-    this._paperFog=drag.up?share.fog:0;this._paperLatest=drag;
+    if(drag.down)drag.style=paperDeletePose(drag.progress,this._paperDeleteX,this._paperDeleteY,this._paperCardWidth,this._paperCardHeight);
+    // Reserve the final flight for release, even after reaching the gesture threshold.
+    const distance=Math.max(100,Math.abs(this._paperShareY));
+    // The pose reserves its first 13% for fog. Move the card from the first drag.
+    const lift=dy<0 ? .13+.87*Math.min(.96,-dy/distance) : 0;
+    const share=paperSharePose(lift,this._paperOrigin,this._paperCardWidth,this._paperCardHeight,this.data.paperCloudTop,this._paperCloudBottom);if(drag.up)drag.style=share.style;if(dy<0&&!drag.up)drag.style='';
+    this._paperFog=drag.up?Math.max(share.fog*Math.min(1,-dy/24),Math.min(.35,-dy/120)):0;this._paperLatest=drag;
     if(!this._paperPreviews)this._paperPreviews=previewQueue(()=>{const latest=this._paperLatest;if(latest&&this.data.paperArmedId)this.setData({paperFog:this._paperFog,paperDragStyle:latest.style,paperDragAction:latest.action,paperDragDown:latest.down,paperDragUp:latest.up,paperDragProgress:latest.progress});},20);
     this._paperPreviews.request();
   },
@@ -471,7 +487,8 @@ deckTouchEnd(event?:Touch){
       if(release.action==='share'&&this._paperLatest?.action!=='delete')this._paperLatest=release;
       else if(this._paperLatest?.action!==release.action)this._paperLatest=null;
     }
-    this._paperPreviews?.flush();const action=this._paperLatest?.action||'',id=start.id;this._paperTouch=null;this._paperSuppressTap=true;
+    // Never flush paperDrag's generic release transform over a measured pose.
+    this._paperPreviews?.cancel();const action=this._paperLatest?.action||'',id=start.id;this._paperTouch=null;this._paperSuppressTap=true;
     if(action)this.departPaper(id,action);
     else {this._paperLatest=null;this.setData({paperDragStyle:'',paperDragAction:'',paperDragDown:false,paperDragUp:false,paperDragProgress:0,paperFog:0});}
   },

@@ -27,12 +27,12 @@ export function occurrenceAreas(rows:OccurrenceRow[],radius:number,only=''):Occu
 /** Same centered count badges as the home map; the callout stays readable before PNG readiness. */
 export function occurrenceMarkers(areas:OccurrenceArea[],selected='',theme='light'){
   const palette=mapPalette(theme);
-  return areas.map((area,i)=>({...clusterMarker({...area,count:area.records},i,4,theme),id:5000+i,width:44,height:44,zIndex:area.id===selected?4:3,
+  return areas.map((area,i)=>({...clusterMarker({...area,count:area.records},i,4,theme),id:5000+i,width:40,height:40,zIndex:area.id===selected?4:3,
     callout:{content:area.records+' 条',display:'ALWAYS' as const,padding:8,borderRadius:16,fontSize:14,color:palette.count,bgColor:palette.publicFill}}));
 }
 export function occurrenceCircles(areas:OccurrenceArea[],selected='',theme='light'){
   const colour=mapPalette(theme).ripple;
-  return areas.map(area=>({latitude:area.latitude,longitude:area.longitude,radius:900,strokeWidth:area.id===selected?2:1,color:colour+(area.id===selected?'BD':'40'),fillColor:colour+(area.id===selected?'24':'0F')}));
+  return areas.map(area=>({latitude:area.latitude,longitude:area.longitude,radius:600,strokeWidth:area.id===selected?2:1,color:colour+(area.id===selected?'BD':'40'),fillColor:colour+(area.id===selected?'24':'0F')}));
 }
 export function occurrenceDates(days:number,today:string){
   if(![0,7,30,90,365].includes(days)||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!Number.isFinite(Date.parse(today)))throw new Error('请选择有效的观察日期范围。');

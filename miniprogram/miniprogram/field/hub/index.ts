@@ -123,7 +123,8 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     if(this.data.screen==='record' && record?.id && record.visibility==='public'){
       return {title:String(record.title||record.speciesName||'羽迹 · 鸟友讨论').slice(0,80),path:'/field/hub/index?screen=record&id='+encodeURIComponent(record.id)};
     }
-    return {title:'羽迹 · 外部社区鸟讯',path:'/field/hub/index?screen=external'};
+    if(this.data.screen==='external')return {title:'羽迹 · 外部社区鸟讯',path:'/field/hub/index?screen=external'};
+    return {title:'羽迹 · 一起去观鸟',path:'/pages/home/index',imageUrl:'/assets/brand/yuji.png'};
   },
   externalPage(event:Tap){const page=this.data.externalPage+Number(event.currentTarget.dataset.direction);
     if(this.data.busy||page<0)return;this.setData({externalPage:page});void this.load();},

@@ -1,4 +1,4 @@
-import {pinJournalFile} from './journal-file-io';
+import {journalFileBytes,pinJournalFile} from './journal-file-io';
 import {assertJournalFileIdle,rememberJournalFile} from './journal-file-records';
 import {mediaElement,cleanJournalClip} from '../../services/journal-media-model';
 import {removeReadingProgress} from './reading-progress';
@@ -22,7 +22,10 @@ const running=(work:Work)=>{if(work.current&&!work.current())throw Error('手帐
 const u32=(v:number)=>{const b=new ArrayBuffer(4);new DataView(b).setUint32(0,v,true);return b;};
 function fs(){const f=wx.getFileSystemManager();if(!wx.env?.USER_DATA_PATH||typeof f.appendFileSync!=='function'||typeof f.renameSync!=='function')throw Error('当前微信暂不支持整本手帐文件，请更新后重试。');return f;}
 function size(f:WechatMiniprogram.FileSystemManager,path:string){const s=f.statSync(path) as WechatMiniprogram.Stats;if(!s.isFile()||!Number.isSafeInteger(s.size))throw Error('请选择完整的手帐文件。');return s.size;}
-function exact(f:WechatMiniprogram.FileSystemManager,path:string,position:number,length:number){const b=f.readFileSync(path,undefined,position,length);if(!(b instanceof ArrayBuffer)||b.byteLength!==length)throw Error('手帐文件不完整。');return b;}
+function exact(_f:WechatMiniprogram.FileSystemManager,path:string,position:number,length:number){if(!Number.isSafeInteger(length)||length<1||length>MAX_META+16)throw Error('手帐文件不完整。');
+ const buffer=new Uint8Array(length);
+ for(let offset=0;offset<length;offset+=CHUNK)buffer.set(journalFileBytes(path,position+offset,Math.min(length-offset,CHUNK)),offset);
+ return buffer.buffer;}
 const remove=(f:WechatMiniprogram.FileSystemManager,path:string)=>{try{f.unlinkSync(path);}catch{}};
 function folder(f:WechatMiniprogram.FileSystemManager,path:string){try{f.mkdirSync(path,true);}catch{/* A following write reports a real failure. */}}
 /** Only public page content is portable. Undo, source paths and extracted metadata are not reader state. */

@@ -25,10 +25,20 @@ export function pinJournalDocument(document:JournalDocument){
 }
 export const journalDocumentInUse=(id:string)=>documents.has(id);
 /** The last block does not yield: callers can bind confirmation to these exact bytes. */
-export async function journalFileHash(path:string,bytes:number,work:FileWork){
+export async function journalFileHash(path:string,bytes:number,work:FileWork,videoProgress?:(read:number)=>void){
  const stat=fileStat(path);if(!stat?.isFile()||stat.size!==bytes||!Number.isSafeInteger(bytes)||bytes<1||bytes>128*1048576)throw Error('文件大小或位置已变化，原件继续保留。');
- let hash=2166136261;
- for(let at=0;at<bytes;at+=256*1024){fileCurrent(work);const count=Math.min(256*1024,bytes-at),data=journalFileBytes(path,at,count);hash=checksum(data,hash);if(at+count<bytes)await tick();}
+ let hash=2166136261,sliceStart=Date.now(),blocks=0;
+ for(let at=0;at<bytes;at+=256*1024){
+  fileCurrent(work);
+  const count=Math.min(256*1024,bytes-at),data=journalFileBytes(path,at,count);
+  hash=checksum(data,hash);
+  // A timer per block can cost a display frame on a phone. Keep the bounded
+  // reads and all three copy checks, yielding early on slower devices.
+  if(at+count<bytes&&(!videoProgress||++blocks>=8||Date.now()-sliceStart>=8)){
+   videoProgress?.(at+count);
+   await tick();blocks=0;sliceStart=Date.now();
+  }
+ }
  fileCurrent(work);const after=fileStat(path);if(!after?.isFile()||after.size!==bytes)throw Error('文件在读取时发生变化。');return hash;
 }
 const liveCopies=new Set<string>();
@@ -59,17 +69,25 @@ export async function copyJournalFile(source:string,folder:'journal-images'|'jou
  let released=false;const release=()=>{if(released)return;released=true;releaseSource();releaseTarget();if(path)liveCopies.delete(path);};
  const clean=()=>{if(path)removeCreated(path);if(marker)removeCreated(marker);if(key)try{if(wx.getStorageSync(key)===raw){if(typeof wx.removeStorageSync==='function')wx.removeStorageSync(key);else wx.setStorageSync(key,'');}}catch{}};
  try{
-  const expected=await journalFileHash(source,bytes,work),dir=fileRoot()+'/'+folder;fileDirectory(dir);fileCurrent(work);
+  const video=folder==='journal-clips'&&(extension==='.mp4'||extension==='.mov');
+  let last=-1;
+  const report=(pass:number)=>video?(read:number)=>{
+   const percent=Math.floor((pass+read/bytes)*100/3);
+   if(percent>=last+5){last=percent;work.progress?.('正在校验视频 · '+percent+'%');}
+  }:undefined;
+  if(video)work.progress?.('正在读取视频…');
+  const expected=await journalFileHash(source,bytes,work,report(0)),dir=fileRoot()+'/'+folder;fileDirectory(dir);fileCurrent(work);
   for(let i=0;i<20;i++){const id=uid(),candidate=dir+'/'+id+extension,reservation=candidate+'.copying',storage='bird-assistant.journal.copy.v1.'+id;if(fileStat(candidate)||fileStat(reservation)||wx.getStorageSync(storage))continue;path=candidate;marker=reservation;key=storage;break;}
   if(!path)throw Error('素材编号冲突。');
   const value:CopyCheckpoint={version:1,source,path,bytes,checksum:expected,created:new Date().toISOString(),key};raw=JSON.stringify({value,checksum:copyHash(JSON.stringify(value))});
   fileSystem().writeFileSync(marker,raw,'utf8');wx.setStorageSync(key,raw);if(fileSystem().readFileSync(marker,'utf8')!==raw||wx.getStorageSync(key)!==raw)throw Error('复制保留记录未能完整写入。');
   releaseTarget=pinJournalFile(path);liveCopies.add(path);
+  if(video)work.progress?.('正在保存到本机…');
   await nativeDeadline<void>((resolve,reject)=>{started=true;return fileSystem().copyFile({srcPath:source,destPath:path,
    success:()=>{callback=true;if(abandoned||!work.current()){clean();release();reject(Error('素材保存已暂停。'));}else resolve();},
    fail:error=>{callback=true;clean();release();reject(error);}
   });},15000,'素材复制未确认。','journal-owned-copy');
-  fileCurrent(work);const copied=await journalFileHash(path,bytes,work),current=await journalFileHash(source,bytes,work);
+  fileCurrent(work);const copied=await journalFileHash(path,bytes,work,report(1)),current=await journalFileHash(source,bytes,work,report(2));
   if(copied!==expected||current!==expected)throw Error('素材复制校验失败。');
   fileCurrent(work);removeCreated(marker);if(wx.getStorageSync(key)===raw){if(typeof wx.removeStorageSync==='function')wx.removeStorageSync(key);else wx.setStorageSync(key,'');}complete=true;return {path,bytes,checksum:expected};
  }finally{

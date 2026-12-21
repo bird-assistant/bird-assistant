@@ -1,6 +1,7 @@
 import {audioContainer} from '../../services/media-import';
+import {isJournalQuotaError} from '../../services/journal-output-storage';
 import {nativeOperation,nativeDeadline} from '../../services/native-deadline';
-import {copyJournalFile} from './journal-file-io';
+import {copyJournalFile,journalFileBytes,tick} from './journal-file-io';
 import {rememberJournalFile} from './journal-file-records';
 import {element,JournalElement} from '../../services/journal-model';
 import {JournalClip} from '../../services/journal-media-model';
@@ -8,7 +9,17 @@ import {JournalClip} from '../../services/journal-media-model';
 const LIMIT=24*1024*1024;
 function check(active:()=>boolean){if(!active())throw Error('已暂停添加素材。');}
 function stat(path:string){const value=wx.getFileSystemManager().statSync(path) as WechatMiniprogram.Stats;if(!value.isFile()||!Number.isSafeInteger(value.size)||value.size<4||value.size>LIMIT)throw Error('请选择 24 MB 以内的音视频文件。');return value.size;}
-function header(path:string){const size=stat(path),v=wx.getFileSystemManager().readFileSync(path,undefined,0,Math.min(size,64));if(!(v instanceof ArrayBuffer))throw Error('素材读取失败。');return new Uint8Array(v);}
+function header(path:string){return journalFileBytes(path,0,Math.min(stat(path),64));}
+type MediaProgress=(message:string,poster?:string)=>void;
+async function posterExtension(path:string){
+ const h=header(path);
+ if(h[0]===255&&h[1]===216&&h[2]===255)return '.jpg';
+ if(String.fromCharCode(...h.slice(0,8))==='\x89PNG\r\n\x1a\n')return '.png';
+ if(String.fromCharCode(...h.slice(0,4))==='RIFF'&&String.fromCharCode(...h.slice(8,12))==='WEBP')return '.webp';
+ const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>(
+  (success,fail)=>wx.getImageInfo({src:path,success,fail}),2000,'封面读取超时。','journal-video-poster');
+ return ['png','webp'].includes(info.type)?'.'+info.type:'.jpg';
+}
 export function audioDuration(path:string,active:()=>boolean=()=>true):Promise<number>{
  if(typeof wx.createInnerAudioContext!=='function')return Promise.reject(Error('当前微信暂不支持读取音频，请升级后重试。'));
  return new Promise((resolve,reject)=>{
@@ -18,28 +29,45 @@ export function audioDuration(path:string,active:()=>boolean=()=>true):Promise<n
   audio.autoplay=false;audio.onError(()=>finish(Error('音频暂不能解码，请选择 MP3、M4A、WAV、AAC 或 OGG 文件。')));audio.onCanplay(()=>{if(timer!==undefined)clearTimeout(timer);inspect();});audio.src=path;timer=setTimeout(inspect,200);
  });
 }
-async function preserve(path:string,extension:string,active:()=>boolean,name='手帐素材原件'){
- const saved=await copyJournalFile(path,'journal-clips',extension,{current:active});
+async function preserve(path:string,extension:string,active:()=>boolean,name='手帐素材原件',progress?:MediaProgress){
+ const saved=await copyJournalFile(path,'journal-clips',extension,{current:active,progress});
  try{rememberJournalFile(saved.path,name,saved.bytes,saved.checksum);}catch{/* Optional indexing cannot invalidate the preserved original. */}
  return saved.path;
 }
 /** Only this operation's acknowledged copies may be removed on a failed import. */
-export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,recording?:{path:string;durationMs:number}):Promise<JournalElement|null>{
+export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,recording?:{path:string;durationMs:number},progress?:MediaProgress):Promise<JournalElement|null>{
  const copied:string[]=[];
  try{
   let compressed=false,source='',name='',duration=0,width=720,height=405,poster='',format:JournalClip['format']='mp4';
   if(kind==='video'){
    if(typeof wx.chooseMedia!=='function'||typeof wx.getVideoInfo!=='function')throw Error('当前微信暂不支持选择视频，请升级后重试。');
-   const picked=await nativeOperation<WechatMiniprogram.ChooseMediaSuccessCallbackResult>((resolve,reject)=>wx.chooseMedia({count:1,mediaType:['video'],sourceType:['album'],maxDuration:60,success:resolve,fail:reject}),'视频选择未完成。','journal-video-picker');check(active);const file=picked.tempFiles[0];if(!file)return null;source=file.tempFilePath;poster=file.thumbTempFilePath||'';
-   const info=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((resolve,reject)=>wx.getVideoInfo({src:source,success:resolve,fail:reject}),10000,'视频信息读取超时。','journal-video-info');check(active);duration=info.duration;width=info.width;height=info.height;
+   const picked=await nativeOperation<WechatMiniprogram.ChooseMediaSuccessCallbackResult>((success,fail)=>wx.chooseMedia({
+    count:1,mediaType:['video'],sourceType:['album'],sizeType:['original'],maxDuration:60,success,fail
+   }),'视频选择未完成。','journal-video-picker');
+   check(active);const file=picked.tempFiles[0];if(!file)return null;
+   source=file.tempFilePath;poster=file.thumbTempFilePath||'';
+   if(!source)throw Error('没有取得视频，请重新选择。');
+   // Show the temporary thumbnail before compression. Never persist a temporary path in the journal.
+   if(progress){progress('正在读取视频信息…',poster);await tick();check(active);}
+   const complete=[file.width,file.height,file.duration].every(n=>Number.isFinite(n)&&n>0);
+   const info=complete&&file.duration>=.25&&file.duration<60?file:
+    await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((success,fail)=>wx.getVideoInfo({src:source,success,fail}),10000,'视频信息读取超时。','journal-video-info');
+   check(active);duration=info.duration;width=info.width;height=info.height;
    if(!Number.isFinite(duration)||duration<.25||duration>60)throw Error('视频需为 60 秒以内的完整文件。');
-   if((wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT){
+   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('视频尺寸读取失败，请重新选择。');
+   const sourceBytes=(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size;
+   if(sourceBytes>LIMIT){
      if(typeof wx.compressVideo!=='function')throw Error('视频超过 24 MB 且当前微信不支持压缩，请先降低分辨率后重试。');
+     progress?.('视频 '+(sourceBytes/1048576).toFixed(1)+' MB，正在本机压缩…');
      const smaller=await nativeDeadline<WechatMiniprogram.CompressVideoSuccessCallbackResult>((success,fail)=>wx.compressVideo({
        src:source,bitrate:Math.max(1800,Math.min(6500,Math.floor(155000/duration))),fps:30,resolution:Math.min(1,1280/Math.max(width,height)),success,fail
-     }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress');
+     }),90000,'视频压缩超时，请在相册导出 720p 副本重试。','journal-video-compress').catch(error=>{
+       if(error instanceof Error||isJournalQuotaError(error)||/cancel/i.test(error?.errMsg||''))throw error;
+       throw Error('视频压缩失败，请在相册导出 720p 副本重试。');
+     });
      check(active);source=smaller.tempFilePath;
      if(!source||(wx.getFileSystemManager().statSync(source) as WechatMiniprogram.Stats).size>LIMIT)throw Error('压缩后仍超过 24 MB，请缩短视频或降低分辨率后重试。');
+     progress?.('正在检查压缩副本…');
      const saved=await nativeDeadline<WechatMiniprogram.GetVideoInfoSuccessCallbackResult>((success,fail)=>wx.getVideoInfo({src:source,success,fail}),10000,'压缩副本信息读取超时。','journal-video-copy-info');
      check(active);if(Math.abs(saved.duration-duration)>Math.max(.5,duration*.04))throw Error('压缩副本时长不完整，请重新选择原片。');
      duration=saved.duration;width=saved.width;height=saved.height;compressed=true;
@@ -53,8 +81,14 @@ export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,r
    const picked=await nativeOperation<WechatMiniprogram.ChooseMessageFileSuccessCallbackResult>((resolve,reject)=>wx.chooseMessageFile({count:1,type:'file',extension:['mp3','m4a','aac','wav','ogg'],success:resolve,fail:reject}),'音频选择未完成。','journal-audio-picker');check(active);const file=picked.tempFiles[0];if(!file)return null;source=file.path;name=(file.name||'音频片段').replace(/\.[^.]+$/,'').slice(0,120);format=(file.name||source).split('.').pop()?.toLowerCase() as JournalClip['format'];const container=audioContainer(header(source));if(!['mp3','m4a','aac','wav','ogg'].includes(format)||container!==(format==='m4a'?'mp4':format))throw Error('音频内容与文件格式不符，请重新选择。');duration=await audioDuration(source,active);
   }
   if(!Number.isFinite(duration)||duration<.25||duration>(kind==='video'?60:300)||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error(kind==='video'?'视频需为 60 秒以内的完整文件。':'音频需为五分钟以内的完整文件。');
-  const path=await preserve(source,'.'+format,active,name);copied.push(path);let savedPoster='';
-  if(poster){try{const info=await nativeDeadline<WechatMiniprogram.GetImageInfoSuccessCallbackResult>((resolve,reject)=>wx.getImageInfo({src:poster,success:resolve,fail:reject}),8000,'封面读取超时。');const extension=['png','webp'].includes(info.type)?'.'+info.type:'.jpg';savedPoster=await preserve(poster,extension,active,'视频封面原件');copied.push(savedPoster);}catch{check(active);}}
+  const path=await preserve(source,'.'+format,active,name,progress);copied.push(path);let savedPoster='';
+  if(poster){
+   check(active);progress?.('正在保存封面…');
+   try{
+    const extension=await posterExtension(poster);check(active);
+    savedPoster=await preserve(poster,extension,active,'视频封面原件');copied.push(savedPoster);
+   }catch{check(active);}
+  }
   check(active);const media:JournalClip={version:1,duration,start:0,end:duration,loop:false,muted:false,title:name,format,...(savedPoster?{poster:savedPoster,posterPersisted:true}:{})};return element(kind,{src:path,persisted:true,x:100,y:300,w:520,h:kind==='video'?Math.max(180,Math.min(420,520*height/width)):180,iw:width,ih:height,media});
  }catch(error){for(const path of copied)try{wx.getFileSystemManager().unlinkSync(path);}catch{}if(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||'')))return null;throw error;}
 }

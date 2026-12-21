@@ -4,10 +4,12 @@ import {JournalDocument,JournalElement,Snapshot} from '../../services/journal-mo
 import {journalPageId,journalPages,switchJournalPage} from '../../services/journal-book';
 import {mediaElement,validJournalClip,clipLabel} from '../../services/journal-media-model';
 import {SpeechCapture,SpeechClip} from '../../services/speech-capture';
+import {isJournalQuotaError} from '../../services/journal-output-storage';
 import {pickJournalMedia} from './media-import';
 
 type Host={_voice:SpeechCapture|null;cancelVoice:()=>void;data:{doc:JournalDocument|null;view:string;busy:boolean;exporting:boolean;selectedId:string;mediaPicking:boolean};_mediaPick:number;selectComponent?:(id:string)=>WechatMiniprogram.Component.TrivialInstance;setData:(data:Record<string,unknown>)=>void;before:()=>Snapshot;commit:(before:Snapshot)=>void;importClip:(kind:'audio'|'video',recording?:SpeechClip)=>Promise<void>};
-export const mediaEditorData={voiceState:'idle',playbackPageId:'',mediaPicking:false,mediaNotice:'',playingClip:null as JournalElement|null};
+const idleImport={mediaPicking:false,mediaPreview:'',mediaProgress:''};
+export const mediaEditorData={voiceState:'idle',playbackPageId:'',...idleImport,mediaNotice:'',playingClip:null as JournalElement|null};
 export const mediaEditorMethods={
  _mediaPick:0,_voice:null as SpeechCapture|null,
  cancelVoice(this:Host){this._voice?.dispose();this._voice=null;this.setData({voiceState:'idle'});},
@@ -23,12 +25,30 @@ export const mediaEditorMethods={
   }catch{this.cancelVoice();this.setData({error:'当前微信无法打开麦克风。'});}
  },
  addAudio(this:Host){void this.importClip('audio');},addVideo(this:Host){void this.importClip('video');},
+ cancelMediaImport(this:Host){
+  if(!this.data.mediaPicking)return;
+  this._mediaPick++;
+  this.setData({...idleImport,mediaNotice:'已取消添加。'});
+ },
  async importClip(this:Host,kind:'audio'|'video',recording?:SpeechClip){
   if(this._voice)return;
   const d=this.data.doc;if(!d||this.data.view!=='editor'||this.data.busy||this.data.exporting||this.data.mediaPicking)return;
   if(journalPages(d).reduce((n,p)=>n+p.elements.filter(e=>mediaElement(e.type)).length,0)>=12){this.setData({error:'一本手帐最多添加 12 个音视频片段。'});return;}
-  const token=++this._mediaPick,id=d.id,pageId=journalPageId(d),active=()=>token===this._mediaPick&&this.data.doc?.id===id&&journalPageId(this.data.doc)===pageId&&this.data.view==='editor';this.setData({mediaPicking:true,mediaNotice:'',error:''});
-  try{const clip=await pickJournalMedia(kind,active,recording);if(!active()||!clip)return;const before=this.before();this.data.doc!.elements.push(clip);this.setData({selectedId:clip.id,inspectorTab:'element',mediaNotice:clip.media?.title==='视频片段 · 压缩副本'?'已添加压缩视频。':'已保存素材，点击「试听/播放」检查片段。'});this.commit(before);}catch(error){if(active())this.setData({error:error instanceof Error?error.message:'素材添加失败。'});}finally{if(token===this._mediaPick)this.setData({mediaPicking:false});}
+  const token=++this._mediaPick,id=d.id,pageId=journalPageId(d);
+  const active=()=>token===this._mediaPick&&this.data.doc?.id===id&&journalPageId(this.data.doc)===pageId&&this.data.view==='editor';
+  this.setData({mediaPicking:true,mediaPreview:'',mediaProgress:kind==='video'?'等待相册返回视频…':'正在添加音频…',mediaNotice:'',error:''});
+  const progress=(mediaProgress:string,poster?:string)=>{
+   if(active())this.setData({mediaProgress,...(poster?{mediaPreview:poster}:{})});
+  };
+  try{
+   const clip=await pickJournalMedia(kind,active,recording,progress);
+   if(!active()||!clip)return;
+   const before=this.before();this.data.doc!.elements.push(clip);
+   this.setData({selectedId:clip.id,inspectorTab:'element',mediaNotice:clip.media?.title==='视频片段 · 压缩副本'?'已添加压缩视频。':'已保存素材，点击「试听/播放」检查片段。'});
+   this.commit(before);
+  }catch(error){
+   if(active())this.setData({error:isJournalQuotaError(error)?'本机存储空间不足，请先备份手帐并检查可用空间。':error instanceof Error?error.message:'素材添加失败。'});
+  }finally{if(token===this._mediaPick)this.setData({...idleImport});}
  },
  openPlayback(this:Host){(this as any).finishAdjustment?.();(this as any).endTextEdit?.();const component=this.selectComponent?.('#journal-book-audio') as any;if(!this.data.doc||!bookTracks(this.data.doc).length&&!this.data.doc.playback){this.setData({error:'先添加音频或视频片段，再打开播放面板。'});return;}component?.show?.();},
  openMedia(this:Host,event?:WechatMiniprogram.TouchEvent){const id=String(event?.currentTarget?.dataset?.id||this.data.selectedId);(this.selectComponent?.('#journal-book-audio') as any)?.openMedia?.(id);},

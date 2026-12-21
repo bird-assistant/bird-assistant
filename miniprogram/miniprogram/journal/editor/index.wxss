@@ -217,3 +217,7 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .journal-editor.editor-short .book-tools-heading{margin-bottom:0}
 .journal-editor.editor-short .book-page-strip{height:76px}
 .journal-editor.editor-short .book-action-row{margin-top:4px}
+.editor-import{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--ui-soft,#eef4ec);color:var(--ui-ink,#254737)}
+.editor-import-thumb{flex:none;width:60px;height:44px;border-radius:8px}
+.editor-import-progress{flex:1;min-width:0;line-height:19px;font-size:13px;font-variant-numeric:tabular-nums}
+.editor-import>button{flex:none;min-height:44px;margin:0;padding:0 12px;line-height:44px;font-size:14px;color:inherit;background:var(--ui-surface,#fff)}

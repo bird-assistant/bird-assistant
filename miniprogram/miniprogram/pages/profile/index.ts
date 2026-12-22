@@ -21,6 +21,7 @@ import {beijingDate} from '../../services/observation-context';
 import { localRepository, Observation, isSampleObservation, observationStats } from '../../services/repository';
 import { choosePhoto, errorText, persistImage } from '../../services/media';
 import { selectTab, syncNavigation } from '../../services/tabs';
+import {profilePortraits as avatars,portraitPath} from '../../services/profile-portraits';
 import { avatarCrop } from '../../services/crop';
 import { round2, numberDraft, parseNumberDraft } from '../../services/numbers';
 import { clamp } from '../../services/map-model';
@@ -29,11 +30,6 @@ import { navigate,resetPageScroll,scrollPage } from '../../services/navigation';
 import { observationTimeLabel, beijingDateTime } from '../../services/observation-context';
 
 interface RecordView extends Observation {timeLabel:string;placeLabel:string;savedLabel:string;}
-
-const avatars = [
-  { id: 'owl', name: '夜枭' }, { id: 'finch', name: '林雀' }, { id: 'leaf', name: '绿叶' },
-  { id: 'mountain', name: '山岚' }, { id: 'water', name: '湖光' }, { id: 'letter', name: '字母 / 姓名' }
-];
 
 const menuGroups=[
   {title:'观鸟工具',ids:['library','help','notes','places','tripHistory','cloud']},
@@ -193,7 +189,7 @@ Page({
   changeName(event: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ draftName: event.detail.value }); },
   chooseDefault(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id);
-    if (avatars.some(avatar => avatar.id === id)) { this._pickToken++; this.setData({ draftAvatar: '/assets/avatars/' + id + '.png', avatarPersisted: true }); }
+    if (avatars.some(avatar => avatar.id === id)) { this._pickToken++; this.setData({ draftAvatar: portraitPath(id), avatarPersisted: true }); }
   },
   chooseAvatar(event: WechatMiniprogram.CustomEvent<{ avatarUrl?: string }>) {
     if (this.data.edit&&!this.data.busy&&event.detail.avatarUrl) { this._pickToken++; this.setData({ draftAvatar: event.detail.avatarUrl, avatarPersisted: false, error: '' }); }

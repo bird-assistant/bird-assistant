@@ -45,6 +45,7 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
           const visibleHeight=typing&&typeof page.data.aiAvailable==='number'
             ?page.data.aiAvailable+(window.statusBarHeight||0)+8:viewport.keyboardChanged(keyboard,window);
           const height=id==='socialSettings'&&page.data.group?groupSheetHeight(header,visibleHeight,window.statusBarHeight||0):
+            id==='profilePortraits'?sheetBodyHeight(body.height,header,visibleHeight,Number(page.data.socialHeaderHeight)||72,.82,8):
             id==='community2'?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.78,12):
             typing?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.98,8):
             id==='journal0'&&page.data.aiCreation&&!keyboard?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.86,16):

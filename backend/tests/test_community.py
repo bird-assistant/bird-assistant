@@ -2001,3 +2001,33 @@ def test_showcase_bird_frame_is_optional_and_kept_by_legacy_clients(field):
         assert "frame" not in json.loads(row[0])
     assert client.put(path, headers=author, json={"frame": ""}).is_success
     assert frame() == ""
+
+
+def test_portrait_presets_preserve_accounts_and_reject_unrecognized_values(field):
+    client, (owner, viewer, _), _, _db = field
+    endpoint = ROOT + "/account"
+    assert client.get(endpoint, headers=owner).json()["avatarSet"] == "birds-v1"
+    identity = client.put(endpoint + "/identity", headers=owner).json()
+    assert identity["avatarSet"] == "birds-v1"
+    member = ROOT + "/members/" + identity["id"]
+    choices = ["owl", "finch", "leaf", "mountain", "water", "letter"]
+    choices += [
+        "bird-whiteeye", "bird-snowtit", "bird-kingfisher", "bird-sparrow",
+        "bird-swallow", "bird-owlet", "bird-egret", "bird-robin",
+        "bird-magpie", "bird-bluetail", "bird-mandarin", "bird-barnowl",
+        "bird-greattit", "bird-duckling", "bird-crane", "bird-hoopoe",
+    ]
+    for avatar in choices:
+        profile = {"nickname": "湖边", "avatar": avatar, "discoverable": False, "bookmarks": "friends"}
+        client.put(endpoint, headers=owner, json=profile).raise_for_status()
+        saved = client.get(endpoint, headers=owner).json()["profile"]
+        assert saved["avatar"] == avatar and saved["handle"] == identity["birdNumber"]
+        assert saved["discoverable"] == 0 and saved["bookmarks"] == "friends"
+        assert client.get(member, headers=viewer).json()["profile"]["avatar"] == avatar
+    # Older profile editors may only send the name and omit the avatar entirely.
+    client.put(endpoint, headers=owner, json={"nickname": "林间"}).raise_for_status()
+    for invalid in ("bird-unknown", "../owl", "/assets/avatars/owl.png", "", None):
+        result = client.put(endpoint, headers=owner, json={"nickname": "无效", "avatar": invalid})
+        assert result.status_code == 422
+    saved = client.get(endpoint, headers=owner).json()["profile"]
+    assert saved["nickname"] == "林间" and saved["avatar"] == "bird-hoopoe"

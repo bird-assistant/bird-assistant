@@ -116,11 +116,21 @@ def subscribe_chat(
     return {"armed": True}
 
 
+# Versioned preset IDs only. Existing clients still submit the original six.
+AvatarPreset = Literal[
+    "owl", "finch", "leaf", "water", "mountain", "letter",
+    "bird-whiteeye", "bird-snowtit", "bird-kingfisher", "bird-sparrow",
+    "bird-swallow", "bird-owlet", "bird-egret", "bird-robin",
+    "bird-magpie", "bird-bluetail", "bird-mandarin", "bird-barnowl",
+    "bird-greattit", "bird-duckling", "bird-crane", "bird-hoopoe",
+]
+
+
 class Profile(Input):
     nickname: str = Field(min_length=1, max_length=24)
     handle: str | None = Field(default=None, validation_alias=AliasChoices("birdNumber", "handle"))
     bio: str = Field(default="", max_length=160)
-    avatar: Literal["owl", "finch", "leaf", "water", "mountain", "letter"] = "owl"
+    avatar: AvatarPreset = "owl"
     discoverable: bool = True
     dm: Literal["everyone", "friends"] = "friends"
     bookmarks: Literal["private", "friends", "public"] = "private"
@@ -142,7 +152,12 @@ def account(database: DB, owner: Member):
     with database.transaction() as db:
         row = db.execute("SELECT discoverable,dm,bookmarks FROM profiles WHERE member=?", (owner,)).fetchone()
         profile = {**member_card(db, owner), **dict(row), **public_progress(db, owner)} if row else None
-        return {"id": owner, "profile": profile, "birdNumber": profile["handle"] if profile else None}
+        return {
+            "id": owner,
+            "profile": profile,
+            "birdNumber": profile["handle"] if profile else None,
+            "avatarSet": "birds-v1",
+        }
 
 
 def ensure_profile(db, owner):
@@ -210,12 +225,12 @@ def save_account(body: Profile, database: DB, owner: Member):
                 raise ServiceError("INVALID_HANDLE", "鸟友号须为 3–24 位英文字母和数字，以字母开头", 422)
         try:
             db.execute(
-                "UPDATE profiles SET handle=coalesce(?,handle),nickname=?,avatar=?,bio=?,"
+                "UPDATE profiles SET handle=coalesce(?,handle),nickname=?,avatar=coalesce(?,avatar),bio=?,"
                 "discoverable=?,dm=?,bookmarks=? WHERE member=?",
                 (
                     handle,
                     body.nickname,
-                    body.avatar,
+                    body.avatar if "avatar" in body.model_fields_set else None,
                     body.bio,
                     body.discoverable,
                     body.dm,

@@ -350,11 +350,6 @@ button{min-height:44px!important;min-width:44px!important}
 
 
 
-.social .account-form>.avatar-grid{margin:10px auto 16px;max-width:396px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:8px 3px}
-.social .account-form>.avatar-grid>.avatar-choice{padding:0;margin:0;display:flex;align-items:center;justify-content:center;width:50px;height:50px;min-width:50px;line-height:normal;border-radius:50%;overflow:hidden;background:transparent}
-.avatar-choice>profile-avatar{display:block;flex:none;width:42px;height:42px}
-.social .avatar-grid>.avatar-choice.picked{box-shadow:inset 0 0 0 1px var(--ui-accent,#477651)}
-@media(max-width:369px){.social .account-form>.avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .social .forward-target{border-radius:15px;padding:12px;background:var(--ui-soft,#f2f6f0);margin:7px 0}
 .social .forward-target.target-picked{box-shadow:inset 0 0 0 1px var(--ui-accent,#417652)}
 
@@ -362,7 +357,7 @@ button{min-height:44px!important;min-width:44px!important}
 .social.social-account{background:var(--ui-background,#f7f9f4);padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
 .social .social-main .account-form{margin:0 auto}
 .identity-sample{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:600}
-.identity-sample>profile-avatar{display:block;width:78px;height:78px}
+
 .account-panel{margin:12px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--ui-line,#e1e9de);background:var(--ui-surface,#fff);font-size:14px}
 .account-panel .identity-field{display:flex;align-items:center;gap:6px}
 .account-panel .identity-field+.identity-field,.account-panel .bio-field{margin-top:12px}
@@ -386,3 +381,31 @@ button{min-height:44px!important;min-width:44px!important}
 .social .account-actions>.primary{flex:1.6}
 @media(max-width:359px){.social.social-account{padding-left:12px;padding-right:12px}.account-panel{padding:12px}.account-panel .identity-field>text{width:58px}.social .privacy-options>button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.social .privacy-options>button,.social .privacy-options>button.picked{transition:none}}
+/* Account portraits share the same fixed image, ring and tap bounds in both themes. */
+.social .identity-sample .portrait-current{display:flex;align-items:center;justify-content:center;padding:0;margin:0;width:78px;height:78px;min-width:78px;border-radius:50%;overflow:hidden;background:transparent}
+.social .account-form>.avatar-grid{margin:10px auto 14px;max-width:378px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:6px 0}
+.social .account-form>.avatar-grid>.avatar-choice,.portrait-picker .portrait-option{box-sizing:border-box;display:flex;justify-content:center;align-items:center;padding:0;margin:0;width:50px;min-width:0;height:50px;line-height:normal;border-radius:50%;overflow:hidden;background:transparent;transition:box-shadow .14s ease,background-color .14s ease}
+.social .avatar-choice::after,.portrait-picker .portrait-option::after,.portrait-current::after{border:0}
+.social .account-form>.avatar-grid>.avatar-choice.picked,.portrait-picker .portrait-option.picked{box-shadow:inset 0 0 0 2px var(--ui-accent,#285b49)}
+.social .account-form>.avatar-grid>.more-portraits{flex-direction:column;gap:0;font-size:11px;line-height:15px;color:var(--ui-ink,#214237);background:var(--ui-control,#e7efe5)}
+.portrait-notice{text-align:center;font-size:12px;line-height:18px;margin:0 auto 12px;color:var(--ui-muted,#506757)}
+.portrait-picker.sheet-frame.sheet-frame{position:fixed;z-index:182;left:0;right:0;bottom:0;width:100%;max-width:540px;margin:auto;border-radius:24px 24px 0 0;max-height:82vh!important;color:var(--ui-ink,#18382d)}
+.portrait-picker .sheet-header-fixed .row{justify-content:space-between}
+.portrait-picker .sheet-header-fixed .ui-close{margin:0;flex:none}
+.portrait-picker .portrait-body{padding:12px 18px 18px}
+.portrait-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:14px;line-height:22px;font-weight:600;margin:0 0 10px}
+.portrait-label>text{font-size:12px;font-weight:400;color:var(--ui-muted,#506757)}
+.portrait-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;gap:12px 0;padding:12px 6px;border-radius:18px;background:var(--ui-surface,#fff)}
+.portrait-options+.portrait-label{margin-top:16px}
+.portrait-picker .portrait-options:not(.classics)>.portrait-option{width:64px;height:64px}
+.portrait-options.classics{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:359px){
+ .portrait-picker .portrait-body{padding-left:10px;padding-right:10px}
+ .portrait-options,.portrait-options.classics{padding-left:0;padding-right:0}
+ .social .account-form>.avatar-grid>.avatar-choice,.portrait-options.classics>.portrait-option{width:48px;height:48px}
+}
+@media(max-width:319px){
+ .social .account-form>.avatar-grid,.portrait-options.classics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:279px){.portrait-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.social .account-form>.avatar-grid>.avatar-choice,.portrait-picker .portrait-option{transition:none}}

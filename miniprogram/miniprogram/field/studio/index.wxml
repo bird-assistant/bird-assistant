@@ -30,7 +30,11 @@
     </button>
   </view>
   <scroll-view wx:if="{{choices.length}}" scroll-x="{{!uiOverlayOpen}}" class="cover-strip"><button wx:for="{{choices}}" wx:key="id" wx:if="{{item.image}}" class="cover-option {{layout.cover === item.id ? 'chosen' : ''}}" aria-label="使用{{item.title}}作封面" data-field="cover" data-value="{{item.id}}" bindtap="choose"><image src="{{item.image}}" mode="aspectFill" lazy-load/></button></scroll-view>
-  <text class="label">封面上下取景</text><slider block-size="16" value="{{layout.focus}}" min="0" max="100" bindchange="focus" activeColor="#34674e"/>
+  <block wx:if="{{display.coverImage || !layout.coverPhoto}}">
+    <view class="studio-crop"><profile-cover landscape-only cover="{{layout.landscape}}" custom-image="{{display.coverImage}}" manual-framing="{{albumPath || layout.coverPhoto || layout.cover ? true : false}}" focus="{{layout.focus}}" bind:cropaxis="coverAxis"/></view>
+    <text class="label">{{horizontalCrop ? '封面左右取景' : '封面上下取景'}}</text>
+    <slider block-size="16" value="{{layout.focus}}" min="0" max="100" disabled="{{picking || saving}}" bindchanging="focus" bindchange="focus" activeColor="#34674e"/>
+  </block>
   </view><view class="studio-block">
   <view class="studio-head">主页配色</view><view class="chip-row theme-grid"><button wx:for="{{themes}}" wx:key="id" class="{{layout.theme === item.id ? 'selected' : ''}}" hover-class="press-feedback" aria-pressed="{{layout.theme === item.id}}" data-field="theme" data-value="{{item.id}}" bindtap="choose"><view class="dot dot-{{item.id}}"/>{{item.name}}</button></view>
   <view class="studio-head">我的标签</view><view class="chip-row tag-grid"><button wx:for="{{tags}}" wx:key="name" class="{{item.selected ? 'selected' : ''}}" hover-class="press-feedback" aria-pressed="{{item.selected}}" data-field="tags" data-value="{{item.name}}" bindtap="choose">{{item.name}}</button></view>

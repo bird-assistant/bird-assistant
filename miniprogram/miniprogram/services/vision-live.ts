@@ -177,6 +177,10 @@ private next=0;
 private sequence=0;
 private interval=500;
 private retries=0;
+private delayed=0;
+private misses=0;
+// One higher-detail VK sample after three misses. Retain normal pacing and a single outstanding frame.
+sampleSide(){return this.misses>0&&this.misses%3===0?896:640;}
 private stopped=false;
 private ready=false;
 private revision='';
@@ -247,7 +251,7 @@ if(typeof event.data!=='string'||event.data.length>1024*1024)throw new Error();
 const msg=JSON.parse(event.data);
 if(sessions+'/'+msg.session_id!==this.path)return;
 if(msg.type==='vision.session.started'){
-this.clearFrame();this.sampling=new LiveSampling();this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
+this.clearFrame();this.sampling=new LiveSampling();this.misses=0;this.ready=true;this.revision=msg.details?.model_revision||'';this.report('camera');
 this.status(msg.details?.latitude==null?'正在寻找鸟类 · 未提供定位，候选范围较广':'正在寻找鸟类');
 this.timeout=setTimeout(()=>this.fail('未收到相机画面，可拍照后分析。'),12000);
 if(!this.externallyFed&&!this.listener){this.listener=this.camera.onCameraFrame(frame=>this.frame(frame));this.listening=true;const listener=this.listener;nativeEffect(fail=>listener.start({success:()=>{},fail}),'live-frame-start',()=>this.fail('无法读取相机帧，可拍照后分析。'));}
@@ -258,9 +262,9 @@ const pending=this.pending;this.clearFrame();
 if(msg.type==='vision.frame.dropped'){this.cancelUpload();this.status('已跳过过期帧，等待新画面',true);this.scheduleWake();return;}
 if(msg.type==='vision.frame.error'){this.fail('云端处理此帧失败，可重新开启。');return;}
 if(msg.type!=='vision.frame.result'||!Array.isArray(msg.tracks)||msg.tracks.length>1000||![msg.image_width,msg.image_height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384))throw new Error();
-this.cancelUpload();this.retries=0;this.progress.lastRoundTripMs=Math.max(0,Date.now()-Date.parse(pending.capturedAt));this.progress.maxRoundTripMs=Math.max(this.progress.maxRoundTripMs||0,this.progress.lastRoundTripMs);
+this.cancelUpload();this.retries=0;this.delayed=0;this.progress.lastRoundTripMs=Math.max(0,Date.now()-Date.parse(pending.capturedAt));this.progress.maxRoundTripMs=Math.max(this.progress.maxRoundTripMs||0,this.progress.lastRoundTripMs);
 const context=msg.observation_context;
-const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.report('result');this.scheduleWake();
+const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.misses=this.progress.detected?0:this.misses+1;this.report('result');this.scheduleWake();
 const frame={...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
 context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}};
 if(this.reviews)this.reviews.receive(frame);else this.result(frame);
@@ -292,8 +296,19 @@ const connection=this.connection,path=this.path,{image,width,height}=encoded,ela
 this.progress.lastEncodeMs=elapsed;this.progress.maxEncodeMs=Math.max(this.progress.maxEncodeMs,elapsed);this.progress.totalEncodeMs+=elapsed;this.progress.encoder=encoded.encoder||(encoded.native?'native-async':'sync-fallback');this.progress.lastPrepareMs=encoded.prepareMs??elapsed;this.progress.maxPrepareMs=Math.max(this.progress.maxPrepareMs||0,this.progress.lastPrepareMs);
 try{
 const id='frame-'+(++this.sequence),capturedAt=new Date(captured).toISOString();
+if(this.sampling.sceneChanged()){
+  this.reviews?.clear();
+  this.misses=0;this.status('画面已变化，正在重新识别');
+}
 this.pending={id,capturedAt,image};this.progress.width=width;this.progress.height=height;this.progress.sent++;this.report('uploading');
-this.timeout=setTimeout(()=>this.fail('等待识别结果超时，请重新开启。'),45000);
+// A missing event must not hold the only frame slot for most of quick mode.
+this.timeout=setTimeout(()=>{
+  if(this.stopped||this.pending?.id!==id)return;
+  this.clearFrame();this.cancelUpload();this.reviews?.clear();
+  if(++this.delayed>2){this.fail('等待识别结果超时，请重新开启。');return;}
+  this.status('上一帧超时，正在重新取景');
+  this.scheduleWake();
+},8000);
 const generation=++this.uploadGeneration;let settled=false;
 const upload=sendImage(connection,path+'/frames','frame',image,{frame_id:id,captured_at:capturedAt,capture_time_precision:'exact'},res=>{
 if(this.stopped||generation!==this.uploadGeneration)return;
@@ -325,7 +340,7 @@ const current=()=>!this.stopped&&this.ready&&run===this.encodeGeneration;
 const failed=()=>{if(current()){this.encoding=false;this.fail('此设备无法编码取景画面，可重新开启或拍照分析。');}};
 const send=(encoded:EncodedCameraFrame)=>this.dispatchEncoded(encoded,captured,run);
 this.pauseStandalone();
-try{const quality=Math.max(frame.width,frame.height)>720?.85:.90,encoded=encodeCameraFrame(this.canvas,frame,quality,960,current);if(!encoded){this.encoding=false;return;}if(encoded instanceof Promise){this.report('encoding');return encoded.then(send,err=>{if(current()&&err instanceof Error&&(err.message==='worker-killed'||err.message==='worker-reset')){this.encoding=false;this.scheduleWake();return undefined;}failed();return undefined;});}return send(encoded);}catch{failed();}
+try{const quality=Math.max(frame.width,frame.height)>720?.85:.90,encoded=encodeCameraFrame(this.canvas,frame,quality,960,current);if(!encoded){this.encoding=false;this.scheduleWake();return;}if(encoded instanceof Promise){this.report('encoding');return encoded.then(send,err=>{if(current()&&err instanceof Error&&(err.message==='worker-killed'||err.message==='worker-reset')){this.encoding=false;this.scheduleWake();return undefined;}failed();return undefined;});}return send(encoded);}catch{failed();}
 }
 private clearFrame(){this.pending=undefined;if(this.timeout)clearTimeout(this.timeout);}
 private cancelUpload(){

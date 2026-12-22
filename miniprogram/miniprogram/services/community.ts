@@ -1,4 +1,4 @@
-import {invalidateIdentity} from './identity-cache';
+import {cachedIdentity,invalidateIdentity} from './identity-cache';
 import {cachedDisplayMedia,setDisplayMediaOwner} from './display-media-cache';
 import type {PostImage} from './post-media';
 import {nativeDeadline} from './native-deadline';
@@ -27,6 +27,9 @@ export function getDraft(){return draft;}
 export function key(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 const socialScreens = ['account','friends','member','inbox','chat','groups','group','forward','blocked'];
 let forumTab='';
+let bylineEpoch=0;
+export function bylineRevision(){return bylineEpoch;}
+export function invalidateByline(){bylineEpoch++;}
 let submitted:{draft:string;revision:number}|undefined;
 export function markForumSubmission(draft:string){submitted={draft,revision:sessionRevision()};}
 export function takeForumSubmission(){
@@ -43,8 +46,15 @@ const sessionKey='bird-assistant.community.session.v1';
 let revision=0;
 export function sessionRevision(){return revision;}
 export function sessionState(){return wx.getStorageSync?.(sessionKey) || '';}
+export async function forumSelf(){
+  const active=sessionRevision();
+  if(sessionState()!=='active')return null;
+  const user=await cachedIdentity(active,()=>api(community+'/account'));
+  if(active!==sessionRevision()||!user?.profile||!user.id)return null;
+  return {id:user.id,avatar:user.profile.avatar||'letter',frame:user.profile.frame||''};
+}
 export function setSession(active:boolean){
-  revision++;
+  revision++;savedCover=undefined;
   clearPrivatePreviews();invalidateIdentity();setDisplayMediaOwner('');
   wx.setStorageSync(sessionKey,active?'active':'out');
   if(!active){try{wx.removeStorageSync('bird-assistant.account-backup.v1');}catch{}forgetConnection();compose=null;draft=null;focus=null;}
@@ -114,8 +124,12 @@ function requestPhoto(connection: VisionConnection, endpoint:string, original: A
 async function uploadCommunityImage(path: string, endpoint:string, fields:Record<string,string>) {
   ensureSession();
   let original: ArrayBuffer | undefined;
+  const session=sessionRevision();
+  const check=()=>{if(session!==sessionRevision())throw new Error('账号已切换，请重新选择照片。');};
   for (const refresh of [false, true]) {
+    check();
     const connection = await connectBusiness(refresh);
+    check();
     let reply: UploadReply;
     if (original) reply = await requestPhoto(connection, endpoint, original, fields);
     else {
@@ -128,10 +142,11 @@ async function uploadCommunityImage(path: string, endpoint:string, fields:Record
         const detail = String((error as {errMsg?: string})?.errMsg || '');
         if (/cancel/i.test(detail)) throw new Error('照片上传已取消。');
         if (/auth deny|permission denied|privacy/i.test(detail)) throw new Error('微信未授权上传，请检查小程序的隐私授权后重试。');
-        original = await readOriginal(path);
+        original = await readOriginal(path);check();
         reply = await requestPhoto(connection, endpoint, original, fields);
       }
     }
+    check();
     if (reply.statusCode === 401 && !refresh) continue;
     let data;
     try { data = JSON.parse(reply.data); } catch { data = null; }
@@ -145,23 +160,41 @@ export async function uploadPhoto(path: string): Promise<{id: string; camera: Re
   if(typeof result?.id!=='string' || !result.id)throw new Error('上传凭证无效，请重试。');
   return result;
 }
-export async function saveAlbumCover(path:string,layout:object){
+// Keep only the owner's current temporary selection in memory. Never persist the original
+// (which may have EXIF) as a substitute for the server's sanitized JPEG.
+let savedCover:{revision:number;owner:string;version:string;path:string}|undefined;
+export async function saveAlbumCover(path:string,layout:object,owner=''){
+  const active=sessionRevision();
   const serialized=JSON.stringify(layout).replace(/[^\x00-\x7f]/g,letter=>'\\u'+letter.charCodeAt(0).toString(16).padStart(4,'0'));
   const result=await uploadCommunityImage(path,community+'/account/showcase/cover',{layout:serialized});
   invalidateIdentity();
   if(!result?.layout?.coverPhoto)throw new Error('封面保存结果异常，请重试。');
+  if(active===sessionRevision()&&owner)savedCover={revision:active,owner,version:result.layout.coverPhoto,path};
+}
+export function recentOwnerCover(member:string,version:string,error:unknown){
+  const local=savedCover,status=(error as {statusCode?:number})?.statusCode;
+  if(!local||local.owner!==member||local.version!==version||local.revision!==sessionRevision()||
+    sessionState()!=='active'||(status&&status<500))return '';
+  try{wx.getFileSystemManager().accessSync(local.path);return local.path;}catch{return '';}
 }
 export async function downloadMemberCover(member:string,version:string){return cachedDisplayMedia('member-cover:'+member+':'+version,()=>fetchMemberCover(member,version));}
 async function fetchMemberCover(member:string,version:string){
-  ensureSession();
+  const revision=sessionRevision();
+  const check=()=>{ensureSession();if(revision!==sessionRevision())throw new Error('羽迹账号已切换。');};
   const endpoint=community+'/members/'+encodeURIComponent(member)+'/cover/'+encodeURIComponent(version);
   for(const refresh of [false,true]){
-    const connection=await connectBusiness(refresh);
-    const result=await nativeDeadline<WechatMiniprogram.DownloadFileSuccessCallbackResult>((resolve,reject)=>wx.downloadFile({
-      url:connection.origin+endpoint,header:connection.header,timeout:15000,success:resolve,
-      fail:()=>reject(new Error('封面下载失败，请检查网络后重试。'))}),17000,'封面下载超时','member-cover');
-    if(result.statusCode===200)return result.tempFilePath;
-    if(result.statusCode!==401 || refresh)throw failure(result.statusCode,null);
+    check();
+    const {origin,header}=await connectBusiness(refresh);
+    check();
+    // Same authenticated byte transport as chat photos and group portraits.
+    const reply=await requestPhotoBytes(origin+endpoint,header);
+    check();
+    if(reply.statusCode===401&&!refresh)continue;
+    if(reply.statusCode!==200)throw failure(reply.statusCode,null);
+    const bytes=new Uint8Array(reply.data);
+    if(bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)
+      throw new Error('封面照片不完整。');
+    return reply.data;
   }
   throw new Error('请重新登录');
 }

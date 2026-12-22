@@ -63,3 +63,6 @@ button{min-height:44px!important;min-width:44px!important}
 @media(prefers-reduced-motion:reduce){.studio .frame-option,.studio .preset-tile,.studio .chip-row>button,.studio .work-choice{transition:none}}
 
 .studio .studio-preview-body{padding:22px 20px 24px}@media(max-width:350px){.studio .studio-control-body{padding:14px 14px 18px}}
+/* Match the cover outside the padded section so the focus preview uses the same proportions. */
+.studio-crop{margin:14px -15px 0}
+@media(max-width:374px){.studio-crop{margin-left:-11px;margin-right:-11px}}

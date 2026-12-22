@@ -26,7 +26,7 @@ api.auroraliu.cn:8080, api.auroraliu.cn {
 	handle @webBookReview {
 		respond 404
 	}
-	@media path /api/v1/community/media
+	@media path /api/v1/community/media /api/v1/community/account/showcase/cover
 	request_body @media {
 		max_size 25MiB
 	}
@@ -38,7 +38,7 @@ api.auroraliu.cn:8080, api.auroraliu.cn {
 	request_body @audioUpload {
 		max_size 11MiB
 	}
-	@other not path /api/v1/community/media /api/v1/audio/analyses /api/v1/community/clips/audio /api/v1/community/clips/video
+	@other not path /api/v1/community/media /api/v1/community/account/showcase/cover /api/v1/audio/analyses /api/v1/community/clips/audio /api/v1/community/clips/video
 	request_body @other {
 		max_size 7MB
 	}

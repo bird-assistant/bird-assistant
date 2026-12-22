@@ -14,7 +14,7 @@ const localPresets:CoverPreset[] = [
 Page({
   onLoad(){bindTheme(this,true);},
   data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
-    catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
+    catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), horizontalCrop:false,albumPath:'', picking:false,
     frames:profileFrames,frameSample:'',framesEnabled:false,themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
     studioAnchor:'',preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
@@ -33,13 +33,20 @@ Page({
       if(revision===sessionRevision() && account.id===this._owner)this.setData({profile:account.profile,bookmarksVisible:account.profile?.bookmarks==='public'});
     }catch{this.setData({error:'资料刷新失败，请重新进入主页。'});}
   },
-  onUnload(){unbindTheme(this);this._load++;},
+  _noticeTimer:0 as ReturnType<typeof setTimeout>,
+  coverHint(text:string){
+    clearTimeout(this._noticeTimer);
+    const run=this._load;
+    this.setData({error:text});
+    this._noticeTimer=setTimeout(()=>{if(this._load===run&&this.data.error===text)this.setData({error:''});},4500);
+  },
+  onUnload(){clearTimeout(this._noticeTimer);unbindTheme(this);this._load++;},
   async load(){
     const generation=++this._load, revision=sessionRevision();
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';
     this.setData({framesEnabled:false,frameSample:'',profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
       preview:false,dirty:false,saving:false,publicPosts:[],publicBookmarks:[],previewTab:'posts',
-      bookmarksVisible:false,previousOrder:[],dragId:'',albumPath:'',picking:false});
+      bookmarksVisible:false,previousOrder:[],dragId:'',horizontalCrop:false,albumPath:'',picking:false});
     const current=()=>generation===this._load && revision===sessionRevision();
     try{
       if(sessionState()!=='active')throw new Error('请先登录羽迹。');
@@ -62,7 +69,7 @@ Page({
       this._owner=account.id;this.setData({profile:account.profile,catalogue:Array.from(catalogue.values()),presets,
         publicPosts:result.posts,publicBookmarks:result.bookmarks,bookmarksVisible:account.profile.bookmarks==='public'});
       this.update(display.layout,false);
-      if(display.coverNotice)this.setData({error:display.coverNotice+'，可以重新选择照片。'});
+      if(display.coverNotice)this.coverHint(display.coverNotice+(display.coverImage?'，请稍后检查同步情况。':'，可以重新选择照片。'));
     }catch(error){if(current())this.setData({error:error instanceof Error?error.message:'主页读取失败'});}
     finally{if(current())this.setData({loading:false});}
   },
@@ -76,7 +83,7 @@ Page({
     if(this.data.saving)return;
     const {field,value}=event.currentTarget.dataset;
     if(field==='landscape' || field==='cover'){
-      this.setData({albumPath:''});
+      this.setData({albumPath:'',horizontalCrop:false});
       this.update({...this.data.layout,coverPhoto:null,...(field==='cover'?{cover:value}:{landscape:value,cover:null})});
     }
     if(field==='frame' && (value==='' || profileFrames.some(b=>b.id===value))){
@@ -100,8 +107,8 @@ Page({
     try{
       const path=await choosePhoto(['album']);
       if(!path || !current())return;
-      this.setData({albumPath:path});
-      this.update({...this.data.layout,coverPhoto:null,cover:null});
+      this.setData({albumPath:path,horizontalCrop:false});
+      this.update({...this.data.layout,coverPhoto:null,cover:null,focus:50});
     }catch(error){if(current())this.setData({error:error instanceof Error?error.message:'无法选择照片，请重试。'});}
     finally{if(current())this.setData({picking:false});}
   },
@@ -129,14 +136,23 @@ Page({
   dragCancel(){this.setData({dragId:''});},
   undoOrder(){if(!this.data.saving && this.data.previousOrder.length){this.update({...this.data.layout,works:this.data.previousOrder});this.setData({previousOrder:[]});}},
   previewSection(event:Tap){this.setData({previewTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.bookmarksVisible?'bookmarks':'posts'});},
-  focus(event:WechatMiniprogram.CustomEvent<{value:number}>){if(!this.data.saving)this.update({...this.data.layout,focus:event.detail.value});},
+  coverAxis(event:WechatMiniprogram.CustomEvent<{horizontal:boolean}>){
+    this.setData({horizontalCrop:event.detail.horizontal});
+  },
+  focus(event:WechatMiniprogram.CustomEvent<{value:number}>){
+    const focus=Math.round(event.detail.value);
+    if(this.data.saving||!Number.isFinite(focus)||focus<0||focus>100||focus===this.data.layout.focus)return;
+    // Keep the live slider update small and leave the catalogue and frame fitting intact.
+    const layout={...this.data.layout,focus};
+    this.setData({layout,dirty:true});
+  },
   togglePreview(){this.setData({preview:!this.data.preview,studioAnchor:''},()=>this.setData({studioAnchor:'studio-start'}));},
   back(){if(this.data.saving)return;if(this.data.preview){this.togglePreview();return;}wx.navigateBack();},
   async save(){
     if(this.data.saving || this.data.picking || !this._owner || this._revision!==sessionRevision())return;
     const generation=this._load;this.setData({saving:true,error:''});
     try{
-      if(this.data.albumPath)await saveAlbumCover(this.data.albumPath,this.data.layout);
+      if(this.data.albumPath)await saveAlbumCover(this.data.albumPath,this.data.layout,this._owner);
       else await api(community+'/account/showcase','PUT',this.data.layout);
       if(generation!==this._load || this._revision!==sessionRevision())return;
       this.setData({dirty:false});wx.showToast({title:!this.data.framesEnabled&&this.data.frameSample?'已保存，头像框仅供试戴':'主页已保存',icon:'success'});wx.navigateBack();

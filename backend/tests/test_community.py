@@ -2055,3 +2055,70 @@ def test_portrait_presets_preserve_accounts_and_reject_unrecognized_values(field
         assert result.status_code == 422
     saved = client.get(endpoint, headers=owner).json()["profile"]
     assert saved["nickname"] == "林间" and saved["avatar"] == "bird-hoopoe"
+
+
+def test_forum_portraits_and_explicit_byline_changes(field):
+    client, (author, reader, _), staff, store = field
+    profile = {"handle": "lake625", "nickname": "法棍", "avatar": "bird-owlet", "bio": "私人说明"}
+    owner = client.put(ROOT + "/account", headers=author, json=profile).json()["id"]
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": "egret"}).raise_for_status()
+    preview = client.post(
+        ROOT + "/previews", headers=author, json={"body": "一只鸟", "channels": ["post"], "anonymous": True}
+    ).json()
+    record = client.post(ROOT + "/publications", headers=author, json={"preview": preview["id"]}).json()
+    pid = record["items"][0]["id"]
+    url = ROOT + "/publications/" + pid
+    byline = url + "/byline"
+    signing = {"mode": "signed", "expected_name": "法棍"}
+
+    def approve():
+        client.post(
+            ROOT + "/moderation/" + pid, headers=staff, json={"status": "approved"}
+        ).raise_for_status()
+
+    def anonymous():
+        row = client.get(url, headers=reader).json()
+        assert row["memberId"] is None and row["publicName"] == "匿名鸟友"
+        assert not any(k in row for k in ("avatar", "frame", "publicBio"))
+        assert not row["canChangeByline"]
+
+    assert client.put(byline, headers=author, json=signing).status_code == 404
+    approve()
+    anonymous()
+    assert client.get(url, headers=author).json()["canChangeByline"]
+    assert client.put(byline, json=signing).status_code in (401, 403)
+    assert client.put(byline, headers=reader, json=signing).status_code == 404
+    assert client.put(byline, headers=author, json={**signing, "memberId": owner}).status_code == 422
+    assert client.put(byline, headers=author, json={"mode": "signed"}).status_code == 409
+    assert client.put(byline, headers=author, json={**signing, "expected_name": "旧名"}).status_code == 409
+    anonymous()
+    reply = client.post(url + "/replies", headers=author, json={"body": "测试", "reference": "a-reply"})
+    reply.raise_for_status()
+    pending = client.get(url, headers=author).json()["replies"][0]
+    assert pending["avatar"] == "bird-owlet" and pending["frame"] == "egret"
+    assert client.get(url, headers=reader).json()["replies"] == []
+    assert client.put(byline, headers=author, json=signing).json()["status"] == "pending"
+    assert client.get(url, headers=reader).status_code == 404
+    approve()
+    assert client.get(ROOT + "/posts").json()["items"][0]["frame"] == "egret"
+    profile.update(nickname="新昵称", avatar="owl")
+    client.put(ROOT + "/account", headers=author, json=profile).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": ""}).raise_for_status()
+    view = client.get(url, headers=reader).json()
+    assert view["memberId"] == owner and view["publicName"] == "法棍"
+    assert view["avatar"] == "owl" and view["frame"] == "" and "publicBio" not in view
+    with store.transaction() as db:
+        db.execute(
+            "UPDATE publications SET display=json_set(display,'$.publicBio','说明') WHERE id=?", (pid,)
+        )
+    assert client.put(byline, headers=author, json={"mode": "anonymous"}).json()["status"] == "approved"
+    anonymous()
+    for column, value in (("channel", "map"), ("channel", "post"), ("status", "withdrawn")):
+        with store.transaction() as db:
+            db.execute(f"UPDATE publications SET {column}=? WHERE id=?", (value, pid))
+            if value == "post":
+                db.execute(
+                    "UPDATE publications SET display=json_set(display,'$.book','book') WHERE id=?", (pid,)
+                )
+        expected = 409 if value == "post" else 404
+        assert client.put(byline, headers=author, json=signing).status_code == expected

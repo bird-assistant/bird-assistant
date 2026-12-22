@@ -5,7 +5,19 @@ export class LiveSampling {
   private stable=0;
   private confirming=false;
   private signature:number[]=[];
+  private sentSignature:number[]=[];
   private target='';
+  private changed=false;
+  sceneChanged(){return this.changed;}
+  private compareScene(){
+    const a=this.sentSignature,b=this.signature;
+    // Compare transmitted frames, including when the native camera skipped an intermediate sample.
+    this.changed=a.length>=16&&a.length===b.length&&
+      b.reduce((sum,v,i)=>sum+Math.abs(v-a[i]),0)/b.length>=27&&
+      b.filter((v,i)=>Math.abs(v-a[i])>=24).length>=b.length*.3;
+    this.sentSignature=b.slice();
+    if(this.changed){this.target='';this.stable=0;}
+  }
   private previousMode='';
   feedback(targets:Array<{id:number;appearance:string;state?:string}>){
     this.confirming=targets.some(track=>track.appearance==='tentative'||(track.appearance==='confirmed'&&track.state==='waiting_for_quality'));
@@ -22,7 +34,7 @@ export class LiveSampling {
     const motion=this.signature.length?signature.reduce((sum,n,i)=>sum+Math.abs(n-this.signature[i]),0)/signature.length:0;
     this.signature=signature;if(motion>12)this.stable=0;
     if(now-this.sent<this.interval(mode,server))return false;
-    this.sent=now;return true;
+    this.compareScene();this.sent=now;return true;
   }
   recordSignature(now:number,mode:string,signature?:number[]){
     if(mode!==this.previousMode){this.stable=0;this.previousMode=mode;}
@@ -31,7 +43,7 @@ export class LiveSampling {
       const motion=this.signature.length===signature.length?signature.reduce((sum,n,i)=>sum+Math.abs(n-this.signature[i]),0)/signature.length:0;
       this.signature=signature;if(motion>12)this.stable=0;
     }
-    this.sent=now;
+    this.compareScene();this.sent=now;
   }
 }
 

@@ -135,6 +135,11 @@ class Preview(Input):
         return self
 
 
+class PostByline(Input):
+    mode: Literal["anonymous", "signed"]
+    expected_name: str | None = Field(None, min_length=1, max_length=24)
+
+
 class Submit(Input):
     preview: Key
 

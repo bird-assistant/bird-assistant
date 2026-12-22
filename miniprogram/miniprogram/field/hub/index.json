@@ -3,6 +3,7 @@
   "navigationBarTitleText": "羽迹社区",
   "enablePullDownRefresh": true,
   "usingComponents": {
+    "profile-avatar": "/components/profile-avatar/index",
     "guide-card": "/components/guide-card/index",
     "species-search": "/components/species-search/index",
     "photo-editor": "/components/photo-editor/index",

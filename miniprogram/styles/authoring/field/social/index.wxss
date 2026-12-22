@@ -415,3 +415,7 @@ button{min-height:44px!important;min-width:44px!important}
 .social .account-panel .privacy-options>button,.social .account-panel .privacy-options>button.picked{position:relative;z-index:1;background:transparent;border-radius:12px}
 .social .portrait-current{overflow:visible}
 @media(prefers-reduced-motion:reduce){.social .privacy-indicator{transition:none}}
+
+/* A 32 px portrait has a 41 px frame. Leave room inside both edges of the scroll view. */
+.social.social-thread .message-line{box-sizing:border-box;padding:5px 7px;margin:6px 0;gap:11px}
+.social.social-thread .message-line>.message-avatar{overflow:visible}

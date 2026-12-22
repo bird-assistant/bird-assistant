@@ -24,6 +24,7 @@ from bird_business.community_models import (
     Decision,
     Message,
     MessageReaction,
+    PostByline,
     Preview,
     Reply,
     Report,
@@ -780,7 +781,8 @@ def discussion_summary(db, record, owner):
 
 def discussion_reply(db, row, viewer=None):
     result = dict(row)
-    result["publicName"] = member_card(db, result["memberId"])["nickname"]
+    card = member_card(db, result["memberId"])
+    result.update(publicName=card["nickname"], avatar=card["avatar"], frame=card.get("frame", ""))
     attached = db.execute(
         "SELECT position FROM reply_media WHERE reply=? ORDER BY position", (result["id"],)
     ).fetchall()
@@ -839,6 +841,10 @@ def pinned_discussion_reply(db, record, viewer):
 def discussion_post(db, row, viewer):
     item = {**public(row), **discussion_summary(db, row["id"], viewer)}
     if row["channel"] == "post":
+        # The approved nickname and optional bio remain snapshots. Only the preset art follows edits.
+        if item.get("anonymous") is False and item.get("memberId") == row["owner"]:
+            card = member_card(db, row["owner"])
+            item.update(avatar=card["avatar"], frame=card.get("frame", ""))
         item["speciesTags"] = [
             {"id": bird["id"], "name": species_name(dict(bird))}
             for bird in db.execute(
@@ -904,6 +910,11 @@ def detail(
                 "replyPinning": True,
                 "replyMedia": True,
             },
+            "canChangeByline": (
+                row["owner"] == owner
+                and row["channel"] == "post"
+                and not json.loads(row["display"]).get("book")
+            ),
             "canPinReplies": row["owner"] == owner,
             "pinnedReply": pinned_discussion_reply(db, record, owner),
             "related": dict(related) if related else None,
@@ -977,6 +988,39 @@ def mine(request: Request, database: DB, owner: Member):
                 )
             ],
         }
+
+
+@router.put(ROOT + "/publications/{record}/byline")
+def change_byline(record: str, body: PostByline, database: DB, owner: Member):
+    with database.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = one(
+            db,
+            "SELECT display FROM publications WHERE id=? AND owner=? "
+            "AND channel='post' AND status='approved'",
+            record,
+            owner,
+        )
+        display = json.loads(row["display"])
+        anonymous = body.mode == "anonymous"
+        if display.get("book") or display.get("anonymous") is None or display["anonymous"] == anonymous:
+            raise conflict()
+        # Only the server may supply the new byline. Never copy the bio or modify a paired map record.
+        if anonymous:
+            display.update(anonymous=True, memberId=None, publicName="匿名鸟友")
+            display.pop("publicBio", None)
+            status = "approved"
+        else:
+            profile = one(db, "SELECT nickname FROM profiles WHERE member=?", owner)
+            if not body.expected_name or profile["nickname"] != body.expected_name:
+                raise conflict()
+            display.update(anonymous=False, memberId=owner, publicName=profile["nickname"])
+            status = "pending"
+        db.execute(
+            "UPDATE publications SET display=?, status=? WHERE id=? AND owner=?",
+            (encode(display), status, record, owner),
+        )
+        return {"id": record, "anonymous": anonymous, "status": status}
 
 
 @router.delete(ROOT + "/publications/{record}", status_code=204)

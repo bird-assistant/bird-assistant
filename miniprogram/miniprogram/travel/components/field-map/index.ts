@@ -63,7 +63,7 @@ const panelGestures=new WeakMap<object,SheetSnap>();
 const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
   data:{...themeData(),pin:null as ReturnType<typeof pinPosition>,pinHeld:false,pinSaving:false,
-    restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,initialBearing:0,initialTilt:0,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
+    restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,initialBearing:0,initialTilt:0,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
     mapStyle,mapStyleEnabled:resolveMapStyle('light').configured||resolveMapStyle('dark').configured,mapLayerStyle:1,mapStyleDark:false,mapStyleRejected:false,
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
     markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
@@ -169,20 +169,35 @@ Component({
         const {latitude,longitude}=point;
         if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180)throw Error('无法读取该地点，请移动后重试。');
         const existing=readSavedPlaces().find(p=>Math.abs(p.latitude-latitude)<.00001&&Math.abs(p.longitude-longitude)<.00001);
-        const saved=existing||savePlace({latitude,longitude,name:'收藏点 '+latitude.toFixed(4)+' / '+longitude.toFixed(4),address:''});
-        this.cancelPin();this.savedPin(saved.name);
+        if(!existing)savePlace({latitude,longitude,name:'收藏点 '+latitude.toFixed(4)+' / '+longitude.toFixed(4),address:''});
+        this.cancelPin();this.savedPin();
       }catch(error){
         if(!current())return;
         pinRequests.delete(this);this.setData({pinSaving:false});
         wx.showToast({title:error instanceof Error?error.message:'无法收藏，请重试或轻点书签选点',icon:'none'});
       }
     },
-    savedPin(name:string){
+    async bookmarkOptions(){
+      if(this.data.pin||!this.data._visible||!this.data.nativeActive)return;
+      const {tapIndex}=await showAppActionSheet({
+        title:'收藏地点',content:'也可以长按金色书签，直接拖到地图上。',
+        itemList:['在地图上放置书签','搜索地点或地址'],
+        descriptions:['拖动调整位置，点勾确认','打开地点选择器']
+      });
+      const d=this.data;
+      if(!d._visible||!d.nativeActive||d.pin||![0,1].includes(tapIndex))return;
+      if(tapIndex===1)return this.saveMapPlace();
+      if(d._moving){wx.showToast({title:'请等地图停稳',icon:'none'});return;}
+      const pin=pinPosition(d.nativeWidth/2,d.headerHeight+d.mapHeight/2,d.nativeWidth,d.mapHeight,d.headerHeight);
+      if(!pin)return this.saveMapPlace();
+      this.setData({pin,pinHeld:false});
+    },
+    savedPin(){
       saveBookmarksVisible(true);
-      this.setData({showBookmarks:true,savedPlaceNotice:'已收藏 '+name+' · 在「我的 → 收藏地点」查看'});
+      this.setData({showBookmarks:true});
       this.renderClusters(this.data._zoom||this.data.scale);
       if(this.data.finderOpen)this.setData({finderMarkers:this.withFinderPlaces(finderBase.get(this)||[])});
-      wx.showToast({title:'已收藏地点',icon:'success'});
+      wx.showToast({title:'已收藏地点',icon:'success',duration:1600});
     },
     withFinderPlaces(markers:any[]){
       finderBase.set(this,markers);
@@ -191,7 +206,7 @@ Component({
       const bookmarks=saved.assign(bookmarkMarkers(this.mapSavedPlaces(),[],this.data._zoom||this.data.scale));
       return [...markers,...bookmarks];
     },
-    async saveMapPlace(){if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await wx.chooseLocation({latitude:point.latitude,longitude:point.longitude});const saved=savePlace({name:choice.name||'我的地点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin(saved.name);}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
+    async saveMapPlace(){if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await wx.chooseLocation({latitude:point.latitude,longitude:point.longitude});savePlace({name:choice.name||'我的地点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin();}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
 
     suspend(){this.cancelPin();this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){

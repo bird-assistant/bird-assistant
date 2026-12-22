@@ -74,7 +74,16 @@ const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找�
 Page({
   _attentionStop:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);this._attentionStop=watchAttention(value=>{if(this._visible&&this.data.galleryTab==='calendar'&&value.checkIn){acknowledgeCalendar();return;}const next=notificationTargets();if(JSON.stringify(next)!==JSON.stringify(this.data.moduleAttention))this.setData({moduleAttention:next});});},
+  _identityTimer:0 as ReturnType<typeof setTimeout>,
+  identityHint(text:string){
+    clearTimeout(this._identityTimer);
+    this.setData({identityNotice:text});
+    if(text)this._identityTimer=setTimeout(()=>{
+      if(this._visible&&this.data.identityNotice===text)this.setData({identityNotice:''});
+    },4500);
+  },
   async loadIdentity(generation:number, revision:number){
+    this.identityHint('');
     const current=()=>this._visible && this._profileGeneration===generation && sessionRevision()===revision;
     try {
       const account=await readIdentity();
@@ -86,9 +95,11 @@ Page({
       const member=await api(community+'/members/'+encodeURIComponent(account.id));
       if(!current())return;
       const showcase=await loadPresentation(account.id,member.showcase);
-      if(current())this.setData({showcase,communityAvatar:member.profile?.avatar||account.profile.avatar,
-        communityName:member.profile?.nickname||account.profile.nickname,identityNotice:showcase.coverNotice?'封面加载失败，点此重试':''});
-    }catch{if(current())this.setData({identity:this.data.communityName?'ready':'offline',identityNotice:'主页资料暂未加载，点此重试'});}
+      if(current()){this.setData({showcase,communityAvatar:member.profile?.avatar||account.profile.avatar,
+        communityName:member.profile?.nickname||account.profile.nickname});
+        this.identityHint(showcase.coverNotice?(showcase.coverImage?'暂时显示本机封面，点此重试':'封面加载失败，点此重试'):'');
+      }
+    }catch{if(current()){this.setData({identity:this.data.communityName?'ready':'offline'});this.identityHint('主页资料暂未加载，点此重试');}}
   },
   dailyQuiz(){if(sessionState()==='active')openQuiz();else hub('account');},
   openGrowth(){hub(sessionState()==='active'?'growth':'account');},
@@ -151,8 +162,8 @@ Page({
     } catch (error) { this.setData({ error: errorText(error) }); }
     if(this.data.view==='places')this.loadPlaces();
   },
-  onHide(){this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
-  onUnload() {this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
+  onHide(){clearTimeout(this._identityTimer);this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
+  onUnload() {clearTimeout(this._identityTimer);this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
   changeCover() {
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];

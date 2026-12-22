@@ -166,7 +166,7 @@ export class VkLiveCamera {
   if(!this.ready){this.ready=true;if(this.sTimer){clearTimeout(this.sTimer);this.sTimer=undefined;}if(this.rTimer){clearTimeout(this.rTimer);this.rTimer=undefined;}this.onReady();}
   if(this.job){if(this.job.state==='pending_fbo')this.job.state='reading';return;}
   if(this.waiter){const w=this.waiter;this.waiter=null;this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'photo',1280,.92,undefined,w);return;}
-  const tgt=this.getTarget();if(tgt)this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'live',Math.min(640,tgt.maxSide),.86,tgt);
+  const tgt=this.getTarget();if(tgt)this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'live',Math.min(896,tgt.maxSide),.86,tgt);
  }
  private fail(r:string){if(this.stopped)return;this.stats.fallbackReason=r;this.stop();this.onFallback(r);}
  stop(){

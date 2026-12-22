@@ -1,5 +1,5 @@
 import {profileFrames} from './profile-portraits';
-import {downloadMemberCover,imageUrl} from './community';
+import {downloadMemberCover,imageUrl,recentOwnerCover} from './community';
 
 export const profileThemes = [{id:'forest',name:'苔绿'},{id:'lake',name:'湖蓝'},{id:'sunset',name:'暮霞'}];
 export const profileTags = ['湿地观鸟','林间漫步','城市观鸟','鸟类摄影','手帐记录','观鸟新手'];
@@ -29,7 +29,11 @@ export async function loadPresentation(member:string,raw?:Partial<Presentation>)
   const display=present(raw);
   if(display.layout.coverPhoto){
     try{display.coverImage=await downloadMemberCover(member,display.layout.coverPhoto);}
-    catch{display.coverNotice='封面照片暂时无法加载';}
+    catch(error){
+      const local=recentOwnerCover(member,display.layout.coverPhoto,error);
+      display.coverImage=local;
+      display.coverNotice=local?'暂时显示本机封面':'封面照片暂时无法加载';
+    }
   }
   return display;
 }

@@ -261,7 +261,6 @@
 .finder.ui-dark .finder-area .finder-count{background:var(--ui-control);color:var(--ui-ink);border-radius:12px}
 .finder.ui-dark .finder-area.finder-selected .finder-count{color:var(--ui-accent-ink);background:var(--ui-accent)}
 .finder.ui-dark .finder-count .finder-small{color:inherit}
-.finder .finder-top.finder-panel.finder-searching{padding:6px 12px 12px}
 .finder .finder-top.finder-searching .finder-search{margin-bottom:0}
 .finder .finder-bottom .site-here{margin:0 0 6px;min-height:42px}
 

@@ -14,7 +14,7 @@ const localPresets:CoverPreset[] = [
 Page({
   onLoad(){bindTheme(this,true);},
   data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
-    catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), horizontalCrop:false,albumPath:'', picking:false,
+    catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), horizontalCrop:false,albumPath:'',albumTile:'',savedVersion:null as Layout['coverPhoto'],picking:false,
     frames:profileFrames,frameSample:'',framesEnabled:false,themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
     studioAnchor:'',preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
@@ -46,7 +46,7 @@ Page({
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';
     this.setData({framesEnabled:false,frameSample:'',profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
       preview:false,dirty:false,saving:false,publicPosts:[],publicBookmarks:[],previewTab:'posts',
-      bookmarksVisible:false,previousOrder:[],dragId:'',horizontalCrop:false,albumPath:'',picking:false});
+      bookmarksVisible:false,previousOrder:[],dragId:'',horizontalCrop:false,albumPath:'',albumTile:'',savedVersion:null,picking:false});
     const current=()=>generation===this._load && revision===sessionRevision();
     try{
       if(sessionState()!=='active')throw new Error('请先登录羽迹。');
@@ -66,7 +66,7 @@ Page({
         ...preset,image:profileImageUrl(preset.image),thumb:profileImageUrl(preset.thumb)
       }));
       const presets=[...localPresets,...remotePresets];
-      this._owner=account.id;this.setData({profile:account.profile,catalogue:Array.from(catalogue.values()),presets,
+      this._owner=account.id;this.setData({profile:account.profile,albumTile:this._savedCover,savedVersion:display.layout.coverPhoto,catalogue:Array.from(catalogue.values()),presets,
         publicPosts:result.posts,publicBookmarks:result.bookmarks,bookmarksVisible:account.profile.bookmarks==='public'});
       this.update(display.layout,false);
       if(display.coverNotice)this.coverHint(display.coverNotice+(display.coverImage?'，请稍后检查同步情况。':'，可以重新选择照片。'));
@@ -99,6 +99,12 @@ Page({
       this.update({...this.data.layout,[field]:selected.includes(value)?selected.filter(item=>item!==value):[...selected,value]});
     }
   },
+  restoreAlbum(){
+    const d=this.data;
+    if(!d.albumTile||d.saving||d.picking||d.albumPath||d.layout.coverPhoto)return;
+    this.setData({albumPath:d.savedVersion?'':d.albumTile,horizontalCrop:false});
+    this.update({...d.layout,cover:null,coverPhoto:d.savedVersion||null,focus:50});
+  },
   async chooseAlbum(){
     if(this.data.saving || this.data.picking)return;
     const generation=this._load;
@@ -107,7 +113,7 @@ Page({
     try{
       const path=await choosePhoto(['album']);
       if(!path || !current())return;
-      this.setData({albumPath:path,horizontalCrop:false});
+      this.setData({albumPath:path,albumTile:path,savedVersion:null,horizontalCrop:false});
       this.update({...this.data.layout,coverPhoto:null,cover:null,focus:50});
     }catch(error){if(current())this.setData({error:error instanceof Error?error.message:'无法选择照片，请重试。'});}
     finally{if(current())this.setData({picking:false});}

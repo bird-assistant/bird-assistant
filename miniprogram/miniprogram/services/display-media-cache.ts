@@ -13,7 +13,7 @@ export function clearDisplayMediaCache(){const current=entries();for(const e of 
 export function displayMediaCacheInfo(){const rows=entries();return {files:rows.length,kilobytes:Math.ceil(rows.reduce((sum,e)=>sum+e.bytes,0)/1024)};}
 /** Only versioned avatars/covers. Callers first authorize the account and group/member context. */
 export function cachedDisplayMedia(key:string,load:()=>Promise<string|ArrayBuffer>):Promise<string>{
-  if(!key||key.length>450||!(/^(group-avatar|member-cover):/.test(key)))return Promise.reject(new Error('头像缓存需要当前账号与有效版本。'));
+  if(!key||key.length>450||!(/^(group-avatar|member-cover|member-portrait):/.test(key)))return Promise.reject(new Error('头像缓存需要当前账号与有效版本。'));
   if(!owner){const token=epoch;return load().then(source=>{if(token!==epoch)throw new Error('账号已切换，头像读取已取消。');return typeof source==='string'?source:privateJpegFile(source).path;});}
   const identity=owner+'|'+key,token=epoch;
   if(jobs.has(identity))return jobs.get(identity)!;

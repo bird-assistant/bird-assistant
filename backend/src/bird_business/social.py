@@ -3,9 +3,11 @@ import json
 import re
 import secrets
 import sqlite3
+from io import BytesIO
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Query, Request, Response, UploadFile
+from PIL import Image
 from pydantic import AliasChoices, Field, ValidationError
 
 from bird_business.bird_polls import poll_summary
@@ -148,6 +150,8 @@ class Profile(Input):
     handle: str | None = Field(default=None, validation_alias=AliasChoices("birdNumber", "handle"))
     bio: str = Field(default="", max_length=160)
     avatar: AvatarPreset = "owl"
+    avatarMedia: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    expectedAvatar: str | None = Field(default=None, max_length=64)
     discoverable: bool = True
     dm: Literal["everyone", "friends"] = "friends"
     bookmarks: Literal["private", "friends", "public"] = "private"
@@ -174,6 +178,7 @@ def account(database: DB, owner: Member):
             "profile": profile,
             "birdNumber": profile["handle"] if profile else None,
             "avatarSet": "birds-v1",
+            "portraitUpload": True,
         }
 
 
@@ -229,6 +234,44 @@ def display_badges(body: BadgeSelection, database: DB, owner: Member):
         return progress(db, owner)
 
 
+@router.get("/portraits/{token}")
+def read_portrait(token: str, database: DB, owner: Member):
+    with database.transaction() as db:
+        row = one(db, "SELECT member,jpeg FROM member_portraits WHERE token=?", token)
+        if blocked(db, owner, row["member"]):
+            raise missing()
+        return Response(row["jpeg"], media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+def portrait_update(db, owner, body):
+    if not body.avatarMedia and "avatar" not in body.model_fields_set:
+        return None
+    current = one(db, "SELECT avatar FROM profiles WHERE member=?", owner)[0]
+    if (body.avatarMedia or body.expectedAvatar is not None) and current != body.expectedAvatar:
+        raise ServiceError("AVATAR_CHANGED", "头像已更新，请重新打开个人资料", 409)
+    if not body.avatarMedia:
+        db.execute("DELETE FROM member_portraits WHERE member=?", (owner,))
+        return body.avatar
+    if "avatar" in body.model_fields_set:
+        raise ServiceError("AVATAR_CONFLICT", "请选择一种头像来源", 422)
+    photo = one(db, "SELECT jpeg FROM photos WHERE id=? AND owner=?", body.avatarMedia, owner)[0]
+    with Image.open(BytesIO(photo)) as source:
+        if source.width != source.height:
+            raise ServiceError("AVATAR_SQUARE_REQUIRED", "请先裁切正方形头像", 422)
+        image = source.convert("RGB")
+        image.thumbnail((512, 512))
+        output = BytesIO()
+        image.save(output, "JPEG", quality=88, exif=b"")
+    # Do not disclose the private upload ID. Changing the picture retires the previous URL.
+    token = secrets.token_hex(16)
+    db.execute(
+        "INSERT INTO member_portraits VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET "
+        "token=excluded.token,jpeg=excluded.jpeg",
+        (owner, token, output.getvalue()),
+    )
+    return "portrait:" + token
+
+
 @router.put("/account")
 def save_account(body: Profile, database: DB, owner: Member):
     with database.transaction() as db:
@@ -247,7 +290,7 @@ def save_account(body: Profile, database: DB, owner: Member):
                 (
                     handle,
                     body.nickname,
-                    body.avatar if "avatar" in body.model_fields_set else None,
+                    portrait_update(db, owner, body),
                     body.bio,
                     body.discoverable,
                     body.dm,

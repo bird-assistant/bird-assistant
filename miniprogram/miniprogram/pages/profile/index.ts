@@ -1,3 +1,5 @@
+import {pagePull,stopPagePull} from '../../services/page-pull';
+import {invalidateIdentity} from '../../services/identity-cache';
 import {chinesePlace} from '../../services/place-names';
 import {originalHealth} from '../../services/original-health';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
@@ -103,6 +105,8 @@ Page({
   },
   dailyQuiz(){if(sessionState()==='active')openQuiz();else hub('account');},
   openGrowth(){hub(sessionState()==='active'?'growth':'account');},
+  _manualIdentity:undefined as Promise<void>|undefined,
+  onPullDownRefresh():Promise<void>{return pagePull(this,async()=>{invalidateIdentity();this.onShow();await this._manualIdentity;},this.data.view==='profile'&&!this.data.edit&&!this.data.crop);},
   retryIdentity(){this.onShow();},
   onPageScroll(event:{scrollTop:number}){this._scrollTop=event.scrollTop;const compactCover=event.scrollTop>180;if(compactCover!==this.data.compactCover)this.setData({compactCover});},
   changeShortcut(event:WechatMiniprogram.TouchEvent){
@@ -141,7 +145,7 @@ Page({
     if(recoveryHistory)resetPageScroll(this);
     const active=sessionState()==='active';
     if(!active||this._identityRevision!==revision||this.data.identity!=='ready'){this.setData({communityName:'',communityAvatar:'',communityMemberId:'',handle:'',level:0,featured:[],bio:'',identity:active?'loading':'guest',identityNotice:'',showcase:present(),checkIn:null,checkInAvailable:false,checkInReady:false,checkInError:'',checkInLoading:false,checkInBusy:false});}this._identityRevision=revision;
-    if(active)void this.loadIdentity(generation,revision);
+    this._manualIdentity=active?this.loadIdentity(generation,revision):undefined;
     if (this.data.edit) return;
     try {
       const repository = localRepository(), profile = repository.profile();
@@ -162,8 +166,8 @@ Page({
     } catch (error) { this.setData({ error: errorText(error) }); }
     if(this.data.view==='places')this.loadPlaces();
   },
-  onHide(){clearTimeout(this._identityTimer);this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
-  onUnload() {clearTimeout(this._identityTimer);this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
+  onHide(){stopPagePull(this);clearTimeout(this._identityTimer);this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
+  onUnload() {stopPagePull(this);clearTimeout(this._identityTimer);this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
   changeCover() {
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];

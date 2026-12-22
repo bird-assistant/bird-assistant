@@ -66,3 +66,8 @@ button{min-height:44px!important;min-width:44px!important}
 /* Match the cover outside the padded section so the focus preview uses the same proportions. */
 .studio-crop{margin:14px -15px 0}
 @media(max-width:374px){.studio-crop{margin-left:-11px;margin-right:-11px}}
+
+.album-square{position:relative;width:100%;height:0;padding-top:100%;overflow:hidden}
+.album-square .album-art{position:absolute;inset:0;width:100%;height:100%}
+.studio-block .crop-heading{margin:22px 0 10px}
+.studio-block .studio-crop{margin:0 0 14px;border-radius:14px;overflow:hidden}

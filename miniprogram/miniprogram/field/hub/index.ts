@@ -1,3 +1,4 @@
+import {pagePull,stopPagePull} from '../../services/page-pull';
 import {forumSelf,invalidateByline} from '../../services/community';
 import {audioTime} from '../../services/media-review';
 import {keyboardLayoutMethods} from '../../services/keyboard-layout';
@@ -109,13 +110,13 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     if(this.data.screen==='library')this.projectGuide();
     if(this._pollNeedsRefresh){this._pollNeedsRefresh=false;void this.load();}
   },
-  onHide(){this._restoreRun++;this.setData({restoringPhoto:false});this._replyInputFocused=false;this.viewportReset();this.setData({replyKeyboard:0,replyFocused:false});this.closeBadgeNow();this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
+  onHide(){stopPagePull(this);this._restoreRun++;this.setData({restoringPhoto:false});this._replyInputFocused=false;this.viewportReset();this.setData({replyKeyboard:0,replyFocused:false});this.closeBadgeNow();this.stopReactionMotion();this.stopSpeciesMotion();this.stopSpeciesAudio();
     this.storeReplyDraft();resetSheetDrag(this);
     this._pollNeedsRefresh=this.data.pollBusy;this._pollGeneration++;
     if(this.data.pollBusy)this.setData({pollBusy:false,pollOpen:false});
     this._mapGeneration++;this.setData({mapOpening:false});
   },
-  onUnload(){this.closeBadgeNow();this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.stopSpeciesAudio();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
+  onUnload(){stopPagePull(this);this.closeBadgeNow();this.stopReactionMotion();unbindTheme(this);this.stopSpeciesMotion();this.stopSpeciesAudio();this.storeReplyDraft();clearTimeout(this._replyTimer);stopAdaptiveSheets(this);this._pollGeneration++;this._mapGeneration++;this._closed=true;this._generation++;this.releaseRecordPhoto();},
   copyCredit(event:Tap){void wx.setClipboardData({data:event.currentTarget.dataset.url});},
   onShareAppMessage(){
     const record=this.data.record;
@@ -129,7 +130,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   },
   externalPage(event:Tap){const page=this.data.externalPage+Number(event.currentTarget.dataset.direction);
     if(this.data.busy||page<0)return;this.setData({externalPage:page});void this.load();},
-  async onPullDownRefresh(){try{await this.load();}finally{wx.stopPullDownRefresh();}},
+  onPullDownRefresh():Promise<void>{return pagePull(this,()=>this.load());},
   async load(){
     const {screen,id}=this.data;const generation=++this._generation,revision=sessionRevision();
     if(this.data.replyBusyId||Object.keys(this.data.replyLikeBusy).length)this.setData({replyBusyId:'',replyLikeBusy:{}});

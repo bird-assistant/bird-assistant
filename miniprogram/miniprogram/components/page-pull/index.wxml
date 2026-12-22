@@ -1,0 +1,8 @@
+<view class="pull-refresh {{dark ? 'ui-dark' : ''}} {{pullLeaving ? 'pull-leaving' : ''}}" style="top:{{inset}}px;height:64px" aria-role="status">
+  <view class="swan-lane is-swimming" aria-hidden="true">
+    <view class="swan-step swan-one"><image class="swan-art" mode="scaleToFill" src="{{dark ? '/assets/companion/swan-ivory.png' : '/assets/companion/swan-black.png'}}"/></view>
+    <view class="swan-step swan-two"><image class="swan-art" mode="scaleToFill" src="/assets/companion/swan-cygnet.png"/></view>
+    <view class="swan-step swan-three"><image class="swan-art" mode="scaleToFill" src="/assets/companion/swan-cygnet.png"/></view>
+  </view>
+  <text class="refresh-caption">正在刷新</text>
+</view>

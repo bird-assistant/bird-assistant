@@ -1,4 +1,5 @@
 <page-meta page-style="{{uiPageStyle}}{{mapDetail && uiTheme === 'light' ? 'background:#ffffff;' : ''}}{{badgeDetail || pollOpen ? 'overflow:hidden;' : 'overflow:auto;'}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
+<page-pull wx:if="{{pagePull}}" inset="{{hubHeaderHeight}}" dark="{{uiTheme === 'dark'}}" pull-leaving="{{pullLeaving}}"/>
 <app-header variant="map" title="{{hubTitle}}" back bindback="chromeBack"/>
 <view bindtouchstart="speciesTouched" class="page hub {{screen === 'library' ? 'guide-library' : ''}} {{screen === 'record' && !mapDetail ? 'discussion-detail' : screen === 'publish' ? 'discussion-publish' : ''}} {{screen === 'external' ? 'external-hub' : screen === 'growth' ? 'growth-hub' : ''}} {{mapDetail ? 'map-destination' : ''}} {{screen === 'species' ? 'map-species' : mapDetail ? 'map-record' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}{{replyKeyboard ? 'padding-bottom:'+(replyKeyboard+80)+'px;' : ''}}">
   <view wx:if="{{error}}" class="note error">{{error}} <button wx:if="{{screen !== 'publish'}}" class="text-button" bindtap="load">重新加载</button></view>

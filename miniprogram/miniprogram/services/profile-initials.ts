@@ -12,6 +12,6 @@ export function profileInitials(name:string){
 /** Keep missing avatar values out of the image loader. */
 export function profileAvatar(avatar:unknown,name:unknown){
   const key=typeof avatar==='string'?avatar.trim():'';
-  const letters=!key||key==='letter'||key==='/assets/avatars/letter.png';
+  const letters=!key||key.startsWith('portrait:')||key==='letter'||key==='/assets/avatars/letter.png';
   return {initials:profileInitials(typeof name==='string'?name:''),letters,path:letters?'':key.includes('/')?key:portraitPath(key)};
 }

@@ -634,7 +634,7 @@ if(wasVk)this.updateZoomView(this.data.zoom);
 createLiveSession(generation:number,canvas:WechatMiniprogram.Canvas,bounds:{width:number;height:number},externallyFed:boolean){
 this._viewport={width:bounds.width,height:bounds.height};
 // This memory is presentation-only. Never reuse an earlier prediction for a save.
-let last:{id:number;at:number;box:LiveTrack['box'];label:string}|undefined;
+let last:{id:number;at:number;box:LiveTrack['box'];label:string;appearanceRevision?:number}|undefined;
 const armStale=(frame:LiveFrame)=>{
  clearTimeout(this._staleTimer);
  const age=Math.max(0,Date.now()-Date.parse(frame.capturedAt)||0);
@@ -660,7 +660,7 @@ const tracks=trackOverlays(visibleTargets(frame),frame.width,frame.height,viewpo
 const primary=primaryLiveTrack(tracks),nextRecovery=this._recovery?.list().length||0;
 const at=Date.parse(frame.capturedAt);
 if(tracks.length!==1||!primary)last=undefined;
-else if(primary.appearance==='confirmed'&&primary.candidates.length)last={id:primary.id,at,box:primary.box,label:primary.label};
+else if(primary.appearance==='confirmed'&&primary.candidates.length)last={id:primary.id,at,box:primary.box,label:primary.label,appearanceRevision:primary.appearanceRevision};
 else if(last&&primary.appearance==='tentative'&&nearbyConfirmation(last,primary,at)){
   primary.label=last.label+' · 复核中';primary.labelText=primary.label;
 }else last=undefined;

@@ -268,3 +268,4 @@
 .finder .finder-pin::after{border:0}.finder-pin .place-pin-art{width:24px;height:28px}
 .finder .finder-top.finder-panel.finder-compact{width:240px;max-width:92%}
 @media(max-width:350px){.finder .finder-heading,.finder .finder-heading-actions{gap:2px}.finder .finder-heading .finder-title{padding:0 2px}}
+.finder-origin .finder-change-origin{display:block;flex:none;font-size:11px;padding:0 5px;font-weight:600;color:var(--ui-accent,#286249)}

@@ -12,7 +12,7 @@
    <button class="finder-origin" bindtap="chooseOrigin" aria-label="选择检索中心，{{originLabel}}，{{areaLabel || areaNotice}}">
     <image class="finder-location-icon" src="/assets/icons/locate.png"/>
     <view class="finder-origin-copy"><text class="finder-origin-label">{{originLabel || '地图中心'}}</text><text wx:if="{{areaLabel || areaBusy || areaNotice}}" class="finder-origin-status">{{areaLabel ? '所选中心区域 · '+areaLabel : areaBusy ? '正在补全区县…' : areaNotice}}</text></view>
-    <view class="finder-chevron"><art-icon kind="chevron" size="13"/></view>
+    <text class="finder-change-origin">更改中心</text><view class="finder-chevron"><art-icon kind="chevron" size="13"/></view>
    </button>
    <button wx:if="{{areaNotice && !areaBusy}}" class="finder-retry" bindtap="refreshArea" aria-label="重新查询所选中心的区县" hover-class="candidate-pressed">重试</button>
   </view>

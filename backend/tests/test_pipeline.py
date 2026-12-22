@@ -678,3 +678,25 @@ def test_same_box_new_appearance_and_duplicate_detector_output(test_settings):
     assert len({t.track_id for t in rows}) == 1
     assert [t.appearance_revision for t in rows] == [0, 0, 0, 1, 1]
     assert rows[0].detection_score == 0.95
+
+
+def test_colour_cut_retires_old_evidence_but_exposure_and_small_changes_do_not():
+    from types import SimpleNamespace
+
+    target = SimpleNamespace(
+        box=Box(0, 0, 120, 120),
+        appearance_sample=None,
+        appearance_revision=0,
+        release_best_crop=lambda: None,
+        species_history=[],
+        species_qualities=[],
+    )
+    scene = Image.new("RGB", (120, 120), (95, 92, 36))
+    VisionPipeline._check_appearance(target, scene)
+    scene.paste((125, 122, 66), (0, 0, 120, 120))
+    scene.paste((45, 108, 160), (0, 0, 32, 120))
+    VisionPipeline._check_appearance(target, scene)
+    assert target.appearance_revision == 0
+    scene.paste((70, 122, 130), (0, 0, 120, 120))
+    VisionPipeline._check_appearance(target, scene)
+    assert target.appearance_revision == 1

@@ -2237,3 +2237,38 @@ def test_cover_round_trip_is_versioned_and_authenticated(field):
         if previous:
             assert url != previous and client.get(previous, headers=owner).status_code == 404
         previous = url
+
+
+def test_personal_avatar_ownership_revision_and_retirement(field):
+    client, (owner, viewer, _), _, _store = field
+    route = ROOT + "/account"
+    account = client.put(route + "/identity", headers=owner).json()
+    assert account["portraitUpload"]
+    before = account["profile"]["avatar"]
+
+    def upload(user, size):
+        buf = BytesIO()
+        Image.new("RGB", size, "orange").save(buf, "PNG")
+        files = {"file": ("bird.png", buf.getvalue(), "image/png")}
+        return client.post(ROOT + "/media", headers=user, files=files).json()["id"]
+
+    def update(key, old=before):
+        data = {"nickname": "小林", "avatarMedia": key, "expectedAvatar": old}
+        return client.put(route, headers=owner, json=data)
+
+    assert update(upload(viewer, (640, 640))).status_code == 404
+    assert update(upload(owner, (640, 480))).status_code == 422
+    key = upload(owner, (640, 640))
+    update(key).raise_for_status()
+    avatar = client.get(route, headers=owner).json()["profile"]["avatar"]
+    assert avatar.startswith("portrait:") and key not in avatar
+    source = ROOT + "/portraits/" + avatar.split(":")[1]
+    assert client.get(source).status_code in (401, 403)
+    photo = client.get(source, headers=viewer)
+    with Image.open(BytesIO(photo.content)) as image:
+        assert image.size == (512, 512) and not image.getexif()
+    assert update(key).status_code == 409
+    client.put(route, headers=owner, json={"nickname": "小青"}).raise_for_status()
+    assert client.get(route, headers=owner).json()["profile"]["avatar"] == avatar
+    client.put(route, headers=owner, json={"nickname": "小青", "avatar": "owl"}).raise_for_status()
+    assert client.get(source, headers=viewer).status_code == 404

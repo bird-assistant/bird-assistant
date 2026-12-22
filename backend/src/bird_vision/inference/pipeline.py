@@ -266,7 +266,17 @@ class VisionPipeline:
             return
         differences = [abs(a - b) for a, b in zip(previous, sample, strict=True)]
         # Require widespread change. A moving branch or modest exposure shift is insufficient.
-        if sum(differences) < 52 * len(sample) or sum(d > 36 for d in differences) < len(sample) // 2:
+        large_cut = (
+            sum(differences) >= 52 * len(sample) and sum(d > 36 for d in differences) >= len(sample) // 2
+        )
+        # A different bird against the same foliage can have a similar luminance.
+        # Compare channel differences so uniform exposure changes cancel out.
+        chromatic = 0
+        for i in range(0, len(sample), 3):
+            delta = [sample[j] - previous[j] for j in range(i, i + 3)]
+            if max(delta) - min(delta) >= 65:
+                chromatic += 1
+        if not large_cut and chromatic < 14:
             return
         track.appearance_revision += 1
         track.release_best_crop()

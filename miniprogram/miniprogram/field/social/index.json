@@ -3,6 +3,7 @@
   "navigationBarTitleText": "鸟友社区",
   "enablePullDownRefresh": true,
   "usingComponents": {
+    "page-pull": "/components/page-pull/index",
     "app-header": "/components/app-header/index",
     "profile-cover": "/components/profile-cover/index",
     "profile-works": "/components/profile-works/index",

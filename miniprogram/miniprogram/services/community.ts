@@ -179,10 +179,14 @@ export function recentOwnerCover(member:string,version:string,error:unknown){
   try{wx.getFileSystemManager().accessSync(local.path);return local.path;}catch{return '';}
 }
 export async function downloadMemberCover(member:string,version:string){return cachedDisplayMedia('member-cover:'+member+':'+version,()=>fetchMemberCover(member,version));}
-async function fetchMemberCover(member:string,version:string){
+export function downloadPortrait(key:string){
+  if(!/^portrait:[0-9a-f]{32}$/.test(key))return Promise.reject(new Error('头像标识无效'));
+  return cachedDisplayMedia('member-portrait:'+key,()=>fetchMemberCover('',key.slice(9),true));
+}
+async function fetchMemberCover(member:string,version:string,portrait=false){
   const revision=sessionRevision();
   const check=()=>{ensureSession();if(revision!==sessionRevision())throw new Error('羽迹账号已切换。');};
-  const endpoint=community+'/members/'+encodeURIComponent(member)+'/cover/'+encodeURIComponent(version);
+  const endpoint=portrait?community+'/portraits/'+version:community+'/members/'+encodeURIComponent(member)+'/cover/'+encodeURIComponent(version);
   for(const refresh of [false,true]){
     check();
     const {origin,header}=await connectBusiness(refresh);
@@ -194,7 +198,7 @@ async function fetchMemberCover(member:string,version:string){
     if(reply.statusCode!==200)throw failure(reply.statusCode,null);
     const bytes=new Uint8Array(reply.data);
     if(bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)
-      throw new Error('封面照片不完整。');
+      throw new Error(portrait?'头像照片不完整。':'封面照片不完整。');
     return reply.data;
   }
   throw new Error('请重新登录');

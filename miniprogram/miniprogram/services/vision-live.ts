@@ -23,8 +23,8 @@ export function visibleTargets(frame:LiveFrame,now=Date.now()){
   .map((t,i,all)=>({...t,displayNumber:all.length>1?i+1:0}));
 }
 export const LIVE_OVERLAY_MS=1600;
-export function nearbyConfirmation(previous:{id:number;at:number;box:Box},current:{id:number;box:Box},at:number){
- if(previous.id!==current.id||!Number.isFinite(at-previous.at)||at<previous.at||at-previous.at>1150)return false;
+export function nearbyConfirmation(previous:{id:number;at:number;box:Box;appearanceRevision?:number},current:{id:number;box:Box;appearanceRevision?:number},at:number){
+ if(previous.appearanceRevision!==current.appearanceRevision||previous.id!==current.id||!Number.isFinite(at-previous.at)||at<previous.at||at-previous.at>1150)return false;
  const a=previous.box,b=current.box;
  const overlap=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
  return overlap>.55*Math.max((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1));
@@ -264,7 +264,7 @@ if(msg.type==='vision.frame.error'){this.fail('云端处理此帧失败，可重
 if(msg.type!=='vision.frame.result'||!Array.isArray(msg.tracks)||msg.tracks.length>1000||![msg.image_width,msg.image_height].every(n=>Number.isSafeInteger(n)&&n>0&&n<=16384))throw new Error();
 this.cancelUpload();this.retries=0;this.delayed=0;this.progress.lastRoundTripMs=Math.max(0,Date.now()-Date.parse(pending.capturedAt));this.progress.maxRoundTripMs=Math.max(this.progress.maxRoundTripMs||0,this.progress.lastRoundTripMs);
 const context=msg.observation_context;
-const tracks=msg.tracks.map(readTrack);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.misses=this.progress.detected?0:this.misses+1;this.report('result');this.scheduleWake();
+const tracks=msg.tracks.map(readTrack);this.sampling.roundTrip(this.progress.lastRoundTripMs!);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.misses=this.progress.detected?0:this.misses+1;this.report('result');this.scheduleWake();
 const frame={...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
 context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}};
 if(this.reviews)this.reviews.receive(frame);else this.result(frame);
@@ -332,7 +332,7 @@ if(this.stopped||!this.ready||!this.connection)return;
 this.progress.received++;
 if(!Number.isSafeInteger(frame.width)||!Number.isSafeInteger(frame.height)||frame.width<2||frame.height<2||frame.width*frame.height>8*1024*1024||frame.data.byteLength!==frame.width*frame.height*4){this.fail('相机画面数据不完整，请重启取景或拍原图识别。');return;}
 if(this.pending||this.upload||this.encoding||cameraEncoding(this.canvas)||Date.now()<this.next)return;
-if(!this.sampling.allow(Date.now(),this.mode(),this.interval,frame.data))return;
+if(!this.sampling.allow(Date.now(),this.mode(),this.interval,frame.data,frame.width,frame.height))return;
 this.next=Date.now()+Math.max(this.interval,250);
 if(this.timeout)clearTimeout(this.timeout);
 const captured=Date.now(),run=++this.encodeGeneration;this.encoding=true;this.progress.encodeAttempts=(this.progress.encodeAttempts||0)+1;

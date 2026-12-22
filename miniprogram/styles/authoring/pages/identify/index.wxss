@@ -206,3 +206,9 @@
 .media-review .retry-symbol{font-size:21px;line-height:22px}
 .media-review button.reanalyse-current[disabled]{opacity:.52}
 .media-review button.keep-unknown{min-height:44px}
+
+.media-review .review-evidence-strip .evidence-item.evidence-previewed{border:2px solid var(--ui-accent,#286249);box-shadow:none}
+.media-review .review-evidence-strip .evidence-item.evidence-previewed:not(.evidence-selected){border-color:#789cb5}
+.media-review button.analysis-cancel.action-danger,.media-review button.analyse-selected,.media-review button.import-mode{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 5px;line-height:20px}
+.media-review button.analysis-cancel.action-danger{width:100%;font-size:13px;margin:8px auto}
+.media-review .review-check text,.media-review .candidate-info,.media-review .review-check{display:flex;align-items:center;justify-content:center;line-height:18px;padding-top:0;padding-bottom:0}

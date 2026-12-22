@@ -83,8 +83,8 @@ import {journalShelfDefinition} from '../../pages/journal/shelf';
 export const TEXT_POSITIONS=['left-of-photos','right-of-photos','before-photos','after-photos','free'];
 export function textPositionIndex(value?:string){const index=TEXT_POSITIONS.indexOf(value||'free');return index<0?4:index;}
 Page({...journalShelfDefinition,...mediaEditorMethods,...loopMethods,...assistantEditorMethods,
-data:{...journalShelfDefinition.data,opacityPercent:100,aiKeyboardInset:0,aiAvailable:0,aiKeyboardOpen:false,aiFocused:'',panMode:false,padX:0,padY:0,padHeld:false,aiRevision:'',aiRetry:false,drawScale:1,selectedLayer:-1,setupSubtitle:'',photoTexts:{} as Record<string,{heading?:string;body?:string}>,detailPages:false,setupDetails:0,aiCreation:false,aiScroll:'',aiPagePreview:null as ReturnType<typeof journalThumbnail>|null,setupFont:'',setupInk:'',titleFonts:['','hand','brush','serif','sans'],fontLabels:['随版式','手写笔记','墨韵手书','书页宋体','简洁黑体'],pageInks:['',...inks],inkLabels:['随版式','松绿','赭石','靛蓝'],editorSafeBottom:0,mediaGap:12,ornamentGroups,startingPaper:false,checkingPhotos:false,aiDestination:'new' as WritingDestination,...mediaEditorData,...loopData,...assistantEditorData,bookPages:[] as Array<{id:string;number:number;active:boolean;cover:boolean}>,pagePosition:0,pageCount:1,pageIsCover:true,pageLimit:JOURNAL_PAGE_LIMIT,backgroundPresets:journalPresetOptions('3:4'),presetMatchInk:true,presetBusy:''},
-_workspaceRoute:false,
+data:{...journalShelfDefinition.data,opacityPercent:100,aiKeyboardInset:0,aiViewport:0,aiAvailable:0,aiKeyboardOpen:false,aiFocused:'',panMode:false,padX:0,padY:0,padHeld:false,aiRevision:'',aiRetry:false,drawScale:1,selectedLayer:-1,setupSubtitle:'',photoTexts:{} as Record<string,{heading?:string;body?:string}>,detailPages:false,setupDetails:0,aiCreation:false,aiScroll:'',aiPagePreview:null as ReturnType<typeof journalThumbnail>|null,setupFont:'',setupInk:'',titleFonts:['','hand','brush','serif','sans'],fontLabels:['随版式','手写笔记','墨韵手书','书页宋体','简洁黑体'],pageInks:['',...inks],inkLabels:['随版式','松绿','赭石','靛蓝'],editorSafeBottom:0,mediaGap:12,ornamentGroups,startingPaper:false,checkingPhotos:false,aiDestination:'new' as WritingDestination,...mediaEditorData,...loopData,...assistantEditorData,bookPages:[] as Array<{id:string;number:number;active:boolean;cover:boolean}>,pagePosition:0,pageCount:1,pageIsCover:true,pageLimit:JOURNAL_PAGE_LIMIT,backgroundPresets:journalPresetOptions('3:4'),presetMatchInk:true,presetBusy:''},
+_workspaceRoute:false,_aiBlurSequence:0,
 _aiContext:null as JournalWritingContext|null,
 loadJournalShare(){return Promise.resolve(shelfShare);},
 loadJournalTrash(){return Promise.resolve({prepareJournalTrash,applyJournalTrash});},
@@ -108,7 +108,7 @@ renderPreview(){
     else {patch.selected=original;patch.pixels=pixelValues(original);patch.dirty=true;patch.exportPath='';}
     this.setData(patch);
   },
-onUnload(){cancelLoop(this);this.clearShareBitmap();this._assetPickToken++;this.clearJournalUndo();this._trashRun++;clearElasticTabs(this);resetAssistant(this);this._mediaPick++;this.closeMedia();releaseJournalFonts(this);this._backgroundPick++;if(this._editorKeyboardListener)wx.offKeyboardHeightChange?.(this._editorKeyboardListener);this._editorKeyboardListener=null;this._editorViewport=null;unbindTheme(this);this.closePalette();this.closePaperAction();this._shareGeneration++;clearTimeout(this._thumbTimer);this._thumbGeneration++;stopAdaptiveSheets(this);this._assetPickToken++;this.selectComponent?.('#journal-speech')?.stopWork?.();this._active=false;clearTimeout(this._autosave);this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this._previews?.cancel();this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;},
+onUnload(){cancelLoop(this);this._aiBlurSequence++;this.clearShareBitmap();this._assetPickToken++;this.clearJournalUndo();this._trashRun++;clearElasticTabs(this);resetAssistant(this);this._mediaPick++;this.closeMedia();releaseJournalFonts(this);this._backgroundPick++;if(this._editorKeyboardListener)wx.offKeyboardHeightChange?.(this._editorKeyboardListener);this._editorKeyboardListener=null;this._editorViewport=null;unbindTheme(this);this.closePalette();this.closePaperAction();this._shareGeneration++;clearTimeout(this._thumbTimer);this._thumbGeneration++;stopAdaptiveSheets(this);this._assetPickToken++;this.selectComponent?.('#journal-speech')?.stopWork?.();this._active=false;clearTimeout(this._autosave);this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this._previews?.cancel();this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;},
 scheduleSave(){
     this._revision++;clearTimeout(this._autosave);
     if(this.data.saveStatus!=='更改待保存')this.setData({saveStatus:'更改待保存'});
@@ -197,7 +197,7 @@ onLoad(options?:Record<string,string|undefined>){bindTheme(this,true);resetSheet
     this._editorViewport=new EditorViewport();this._editorViewport.measure(wx.getWindowInfo());
     this._editorKeyboardListener=event=>{
       const win=wx.getWindowInfo(),visible=this._editorViewport?.keyboardChanged(event.height,win)??win.windowHeight;
-      if(this.data.ai||this.data.aiKeyboardOpen)this.updateAiKeyboard(visible,win,event.height>0);
+      if(this._active&&(this.data.ai||this.data.aiKeyboardOpen))this.updateAiKeyboard(visible,win,event.height>0);
       if(this.data.aiCreation&&this.data.aiPagePreview)this.previewDesign();
       if(this.data.view==='editor'&&!this.data.ai&&!this.data.cropOpen&&!this.data.aiHistoryOpen){
         this.setData({editorKeyboardOpen:event.height>0});this.resizeEditor();this.revealEditorInput();
@@ -215,7 +215,13 @@ resizeEditor(){const box=layout(),window=wx.getWindowInfo(),visible=this._editor
       assetImageHeight:workspace.flowImageHeight,editorSafeBottom:windowSafeInsets(window).bottom,editorHeight:focused.height,editorChromeHeight:editorChrome(focused.height),stageWidth,scale:stageWidth/900});this.refresh();this.projectSetup();if(this.data.backgroundOpen){this._backgroundFrame=null;this.projectBackground();}
   },
 onShow(){bindTheme(this,true);this.setData({writingConnection:writingConnectionName(),writingProbeBusy:false});this._active=true;resumeAssistant(this);this.closePaperAction();this.resizeEditor();this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});if(!this._workspaceRoute||this.data.shareOpen)this.loadDrafts();if(this.data.shareOpen){if(this.data.libraryRows.some(row=>row.id===this.data.shareId)||this.data.doc?.id===this.data.shareId)this.setData({paperVisualId:this.data.shareFromGesture?this.data.shareId:'',paperPhase:this.data.shareFromGesture?'hidden':''});else this.closeShare();}if(!this._workspaceRoute)selectTab(this,1);if(this.data.doc&&this.data.view==='editor')this.prepareTextFonts();if(this.data.shareOpen)void this.renderSharePreview();if(this.data.aiCreation&&this.data.aiPagePreview)this.previewDesign();},
-onHide(){cancelLoop(this);this.panCancel();this._startGeneration++;this.setData({startingPaper:false});this.clearShareBitmap();this.stopSheetExit();this.clearJournalUndo();this._trashRun++;this._trashPending=false;clearElasticTabs(this);suspendAssistant(this);this.closeMedia();this.closePalette();this._writingProbe++;this.data.writingProbeBusy=false;resetSheetDrag(this);this.setData({inspectorMotionTab:'',inspectorMotionStyle:'',filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this._shareGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);this._thumbGeneration++;this._active=false;clearTimeout(this._autosave);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({aiBusy:false});this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this.selectComponent?.('#journal-speech')?.stopWork?.();},
+onHide(){cancelLoop(this);
+  if(this.data.aiKeyboardOpen||this.data.aiFocused){
+    this._aiBlurSequence++;this._editorViewport?.blur();
+    this._editorViewport?.keyboardChanged(0,wx.getWindowInfo());
+    this.setData({aiFocused:'',aiKeyboardInset:0,aiKeyboardOpen:false});
+  }
+  this.panCancel();this._startGeneration++;this.setData({startingPaper:false});this.clearShareBitmap();this.stopSheetExit();this.clearJournalUndo();this._trashRun++;this._trashPending=false;clearElasticTabs(this);suspendAssistant(this);this.closeMedia();this.closePalette();this._writingProbe++;this.data.writingProbeBusy=false;resetSheetDrag(this);this.setData({inspectorMotionTab:'',inspectorMotionStyle:'',filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this._shareGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);this._thumbGeneration++;this._active=false;clearTimeout(this._autosave);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this.setData({aiBusy:false});this.finishAdjustment();this.endTextEdit();if(this._saveJob)this.cacheEditorState();void this.persistDraft();this.selectComponent?.('#journal-speech')?.stopWork?.();},
 chooseJournalChoice(e:WechatMiniprogram.CustomEvent<{value:number}>){const field=this.data.filterField,value=Number(e.detail.value);if(!Number.isInteger(value)||value<0||value>=this.data.filterOptions.length)return;this.closeJournalChoice();
     if(field==='metadataTarget'){const texts=this.data.doc?.elements.filter(e=>e.type==='text')||[],target=value?texts[value-1]:null;this.setData({metadataTarget:target?.id||'',metadataTargetLabel:target?elementLabel(target,this.data.doc!):'新增文字框'});}
     else if(field==='journalMore'){const event={currentTarget:{dataset:{id:this._moreJournalId}}} as unknown as Touch;this._moreJournalId='';if(value===0)void this.shareJournal(event);else if(value===1)this.renameJournal(event);else if(value===2)this.deleteJournal(event);else if(value===3)this.openPlayback();else if(value===4)void this.readJournalMovie();}
@@ -869,7 +875,7 @@ openAi(){
     const aiPhotos=d.elements.filter(e=>e.type==='photo').map((e,index)=>({id:e.id,src:e.src,label:elementLabel(e,d),selected:linked?e.id===linked:index<4}));
     this.setData({ai:true,aiFocused:'',aiRetry:false,aiRevision:'',aiScroll:'',aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],aiBusy:false,aiSuggestion:null,prompt:'',inputMode:'text',purpose:this.data.selected?.photoId?5:0,placement:1,speechApplied:'',bundleSummary:'',error:'',aiDestination,aiSelectedAvailable:!!this._aiOriginSelection,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotos,aiPhotoCount:aiPhotos.filter(p=>p.selected).length,aiCaptionPreviews:[],aiHistoryNotice:'',aiTargetLabel:writingDestinationLabel({destination:aiDestination,placement:1})});
   },
-closeAi(){resetAssistant(this);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this._editorViewport?.blur();this.setData({ai:false,aiFocused:'',aiKeyboardOpen:false,aiKeyboardInset:0,aiBusy:false,aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],error:'',aiRetry:false,bundleSummary:''});},
+closeAi(){this._aiBlurSequence++;resetAssistant(this);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this._editorViewport?.blur();this.setData({ai:false,aiFocused:'',aiKeyboardOpen:false,aiKeyboardInset:0,aiBusy:false,aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],error:'',aiRetry:false,bundleSummary:''});},
 usePromptExample(){
   if(this.data.prompt||!this.data.aiCreation||this.data.aiBusy)return;
   const value=(this.data.aiPhotoCount>1?'第二张作为主图，上下排，不要旋转。':'不要旋转。')+'写写鸟的姿态。';
@@ -886,22 +892,41 @@ aiPhotosAll(){this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;const 
 reviseAi(event:Input){this.setData({aiRevision:event.detail.value});},
 updateAiKeyboard(visible:number,win:{windowHeight:number;statusBarHeight?:number},open:boolean){
   const available=Math.max(0,Math.floor(visible-(win.statusBarHeight||0)-8));
-  this.setData({aiKeyboardOpen:open,aiAvailable:available,aiKeyboardInset:open?Math.max(0,win.windowHeight-visible):0},()=>{
+  // Reserve the entire WeChat capsule band. Keep the outer visible height for
+  // adaptive measurement, independently of the pixels already clipped by Android.
+  const aiViewport=Math.min(available,Math.max(0,Math.floor(visible-(this.data.headerHeight||0))));
+  this.setData({aiKeyboardOpen:open,aiAvailable:available,aiViewport,aiKeyboardInset:open?Math.max(0,win.windowHeight-visible):0},()=>{
     if(open&&this.data.aiFocused)this.revealAiField(this.data.aiFocused);
   });
 },
 aiFieldKeyboard(e:WechatMiniprogram.CustomEvent<{height:number}>){
   // Some phones deliver the textarea event before the global listener or resize.
-  if(this.data.ai&&Number.isFinite(e.detail.height))this._editorKeyboardListener?.({height:e.detail.height});
+  const field=e.currentTarget?.dataset?.field;
+  if(!this._active||(field&&field!==this.data.aiFocused))return;
+  if(this.data.ai&&Number.isFinite(e.detail.height)&&e.detail.height>=0)this._editorKeyboardListener?.({height:e.detail.height});
 },
 focusAiField(e:Input){
+  if(!this._active||!this.data.ai)return;
+  this._aiBlurSequence++;
   const field=String(e.currentTarget.dataset.field||'');
   if(this._editorViewport)this._editorViewport.focus(wx.getWindowInfo());
   this.setData({aiFocused:field});this.revealAiField(field);
   const height=Number((e.detail as {height?:number}).height);
   if(height>0)this._editorKeyboardListener?.({height});
 },
-blurAiField(){this._editorViewport?.blur();this.setData({aiFocused:''});},
+blurAiField(e?:Input){
+  const field=e?.currentTarget?.dataset?.field;
+  if(field&&this.data.aiFocused&&field!==this.data.aiFocused)return;
+  this._editorViewport?.blur();
+  const sequence=++this._aiBlurSequence;
+  this.setData({aiFocused:''});
+  // Some keyboards omit the closing height. Do not collapse a new field on
+  // a late blur from the previous input or a direct title-to-caption handoff.
+  if(this.data.aiKeyboardOpen)setTimeout(()=>{
+    if(sequence===this._aiBlurSequence&&this._active&&this.data.ai&&!this.data.aiFocused&&this.data.aiKeyboardOpen)
+      this._editorKeyboardListener?.({height:0});
+  },300);
+},
 revealAiField(field:string){
   if(!field)return;
   this.setData({aiScroll:''},()=>wx.nextTick?.(()=>{

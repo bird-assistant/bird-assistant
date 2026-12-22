@@ -12,22 +12,28 @@
   </view>
   <view wx:elif="{{error && !registered && !self}}" class="note">请重新加载账号资料。</view>
   <view wx:elif="{{!registered || editing}}" class="card account-form">
-    <view class="title">{{registered ? '编辑个人资料' : '创建鸟友账号'}}</view>
-    <view class="label">昵称</view><input placeholder-class="native-placeholder" class="native-input" maxlength="24" value="{{form.nickname}}" data-field="nickname" bindinput="formInput" placeholder="鸟友看到的名字" />
-    <view class="label">鸟友号</view><view class="line"><text>@</text><input placeholder-class="native-placeholder" class="native-input" maxlength="24" value="{{form.handle}}" data-field="handle" bindinput="formInput" placeholder="如 BlueTit27" aria-label="鸟友号" /></view>
-    <view class="tiny">3–24 位英文字母和数字，以字母开头，至少含一位数字。大小写视为同一个号。</view>
-    <view class="label">个人简介</view><textarea disable-default-padding placeholder-class="native-placeholder" class="native-textarea" maxlength="160" value="{{form.bio}}" data-field="bio" bindinput="formInput" placeholder="喜欢在哪里观鸟？" />
-    <view class="label">头像</view><view class="choices avatar-grid"><button wx:for="{{avatars}}" aria-pressed="{{form.avatar === item}}" aria-label="{{avatarLabels[index]}}" hover-class="press-feedback" wx:key="*this" class="avatar-choice {{form.avatar === item ? 'picked' : ''}}" data-field="avatar" data-value="{{item}}" bindtap="choice"><profile-avatar avatar="{{item}}" name="{{form.nickname}}" size="42"/></button></view>
-    <view class="line"><text>允许通过鸟友号或昵称搜索</text><switch checked="{{form.discoverable}}" bindchange="toggleSearch" color="#285b49" /></view>
-    <view class="label">允许谁发私信</view><view class="choices"><button class="{{form.dm === 'friends' ? 'picked' : ''}}" data-field="dm" data-value="friends" bindtap="choice">好友</button><button class="{{form.dm === 'everyone' ? 'picked' : ''}}" data-field="dm" data-value="everyone" bindtap="choice">所有鸟友</button></view>
-    <view class="label">谁能查看我收藏的公开内容</view><view class="choices"><button wx:for="{{visibilities}}" wx:key="*this" class="{{form.bookmarks === item ? 'picked' : ''}}" data-field="bookmarks" data-value="{{item}}" bindtap="choice">{{visibilityNames[index]}}</button></view>
-    <button class="primary" bindtap="save" loading="{{working}}">{{registered ? '保存修改' : '完成注册'}}</button>
-    <button class="action-danger" wx:if="{{editing}}" bindtap="cancel" hover-class="press-feedback">取消</button><button wx:else bindtap="logout">退出登录</button>
+    <view class="identity-sample"><profile-avatar avatar="{{form.avatar}}" name="{{form.nickname}}" size="78"/><text>{{registered ? '编辑个人资料' : '创建鸟友账号'}}</text></view>
+    <view class="choices avatar-grid"><button wx:for="{{avatars}}" aria-pressed="{{form.avatar === item}}" aria-label="{{avatarLabels[index]}}" hover-class="press-feedback" wx:key="*this" class="avatar-choice {{form.avatar === item ? 'picked' : ''}}" data-field="avatar" data-value="{{item}}" bindtap="choice"><profile-avatar avatar="{{item}}" name="{{form.nickname}}" size="42"/></button></view>
+    <view class="account-panel">
+      <view class="identity-field"><text>昵称</text><input aria-label="昵称" cursor-spacing="18" placeholder-class="native-placeholder" class="native-input" maxlength="24" value="{{form.nickname}}" data-field="nickname" bindinput="formInput" placeholder="鸟友看到的名字" /></view>
+      <view class="identity-field"><text>鸟友号</text><view class="line"><text>@</text><input cursor-spacing="18" placeholder-class="native-placeholder" class="native-input" maxlength="24" value="{{form.handle}}" data-field="handle" bindinput="formInput" placeholder="如 BlueTit27" aria-label="鸟友号" /></view></view>
+      <view class="tiny">3–24 位英文字母和数字，以字母开头，至少含一位数字。大小写视为同一个号。</view>
+      <view class="identity-field bio-field"><text>个人简介</text><textarea aria-label="个人简介" cursor-spacing="24" disable-default-padding placeholder-class="native-placeholder" class="native-textarea" maxlength="160" value="{{form.bio}}" data-field="bio" bindinput="formInput" placeholder="喜欢在哪里观鸟？" /></view>
+    </view>
+    <view class="account-panel">
+      <view class="line"><text>允许通过鸟友号或昵称搜索</text><switch aria-label="允许通过鸟友号或昵称搜索" checked="{{form.discoverable}}" bindchange="toggleSearch" color="#285b49" /></view>
+      <view class="label">允许谁发私信</view><view class="choices privacy-options"><button aria-pressed="{{form.dm === 'friends'}}" hover-class="press-feedback" class="{{form.dm === 'friends' ? 'picked' : ''}}" data-field="dm" data-value="friends" bindtap="choice">好友</button><button aria-pressed="{{form.dm === 'everyone'}}" hover-class="press-feedback" class="{{form.dm === 'everyone' ? 'picked' : ''}}" data-field="dm" data-value="everyone" bindtap="choice">所有鸟友</button></view>
+      <view class="label">谁能查看我收藏的公开内容</view><view class="choices privacy-options"><button wx:for="{{visibilities}}" wx:key="*this" aria-pressed="{{form.bookmarks === item}}" hover-class="press-feedback" class="{{form.bookmarks === item ? 'picked' : ''}}" data-field="bookmarks" data-value="{{item}}" bindtap="choice">{{visibilityNames[index]}}</button></view>
+    </view>
+    <view class="account-actions">
+      <button class="quiet" wx:if="{{editing}}" bindtap="cancel" disabled="{{working}}" hover-class="press-feedback">取消</button><button class="action-danger" wx:else bindtap="logout" disabled="{{working}}" hover-class="press-feedback">退出登录</button>
+      <button class="primary" bindtap="save" loading="{{working}}" disabled="{{working}}" hover-class="press-feedback">{{registered ? '保存修改' : '完成注册'}}</button>
+    </view>
   </view>
   <block wx:elif="{{screen === 'account'}}">
     <profile-cover cover="{{account.avatar === 'water' ? 'waterside' : 'woodland'}}" avatar="{{account.avatar}}" name="{{account.nickname}}" level="{{account.level}}" badges="{{account.featured}}" subtitle="{{account.birdNumber ? '@' + account.birdNumber : ''}}" bio="{{account.bio}}"/>
     <button class="primary" bindtap="edit">编辑个人资料与隐私</button>
-    <view class="choices account-shortcuts"><button data-screen="member" data-id="{{self}}" bindtap="go">我的主页</button><button data-screen="friends" bindtap="go">我的好友</button><button data-screen="inbox" bindtap="go">私信与通知</button><button data-screen="groups" bindtap="go">我的群聊</button><button data-screen="blocked" bindtap="go">屏蔽名单</button></view>
+    <view class="choices account-shortcuts"><button bindtap="openStudio" hover-class="press-feedback">布置主页</button><button data-screen="member" data-id="{{self}}" bindtap="go">我的主页</button><button data-screen="friends" bindtap="go">我的好友</button><button data-screen="inbox" bindtap="go">私信与通知</button><button data-screen="groups" bindtap="go">我的群聊</button><button data-screen="blocked" bindtap="go">屏蔽名单</button></view>
     <view class="note account-identity-note"><view>同一个微信，同一个鸟友号</view>换设备可同步账号资料、好友与聊天。匿名发布仅隐藏署名。</view><button class="quiet account-identity-copy" bindtap="copyAccountIdentity">复制账号核对信息</button><view class="tiny">两台设备的社区ID应一致，核对信息不含敏感隐私内容。</view><button class="account-logout" bindtap="logout">退出登录</button>
   </block>
   <block wx:elif="{{screen === 'friends'}}"><view class="my-friend-code"><profile-avatar avatar="{{account.avatar}}" name="{{account.nickname}}" size="36"/><view><text>我的鸟友号</text><text>{{account.birdNumber}}</text></view><button bindtap="copyHandle">复制，告诉新鸟友</button></view>

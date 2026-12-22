@@ -29,5 +29,7 @@
 
 .ui-dark .glide-track.glide-track{border-radius:14px}
 .ui-dark button[disabled]:not(.action-danger),.ui-dark button[disabled].primary{color:var(--ui-muted)!important;background-color:var(--ui-soft)!important;opacity:.76}
+/* These list items already share the surrounding surface. */
+.ui-dark.social-settings button.preference-row[disabled],.ui-dark button.backup-journal-row[disabled],.ui-dark button.note-context-row[disabled],.ui-dark button.note-location-button[disabled]{background-color:transparent!important}
 .ui-dark button[disabled] .ui-glyph{opacity:.78}
 .ui-dark button.button-hover{background-color:var(--ui-control);color:var(--ui-ink)}

@@ -15,7 +15,7 @@ Page({
   onLoad(){bindTheme(this,true);},
   data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
     catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
-    frames:profileFrames,framesEnabled:false,themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
+    frames:profileFrames,frameSample:'',framesEnabled:false,themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
     studioAnchor:'',preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
     publicPosts:[] as Work[], publicBookmarks:[] as Work[], previewTab:'posts',bookmarksVisible:false},
@@ -37,7 +37,7 @@ Page({
   async load(){
     const generation=++this._load, revision=sessionRevision();
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';
-    this.setData({framesEnabled:false,profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
+    this.setData({framesEnabled:false,frameSample:'',profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
       preview:false,dirty:false,saving:false,publicPosts:[],publicBookmarks:[],previewTab:'posts',
       bookmarksVisible:false,previousOrder:[],dragId:'',albumPath:'',picking:false});
     const current=()=>generation===this._load && revision===sessionRevision();
@@ -68,7 +68,7 @@ Page({
   },
   update(layout:Layout,dirty=true){
     const albumImage=this.data.albumPath || (layout.coverPhoto?this._savedCover:'');
-    this.setData({layout,dirty,framesEnabled:typeof layout.frame==='string',display:previewLayout(layout,this.data.catalogue,albumImage,this.data.presets),
+    this.setData({layout,dirty,frameSample:layout.frame??(dirty?this.data.frameSample:''),framesEnabled:typeof layout.frame==='string',display:previewLayout(layout,this.data.catalogue,albumImage,this.data.presets),
       tags:profileTags.map(name=>({name,selected:layout.tags.includes(name)})),
       choices:this.data.catalogue.map(item=>({...item,rank:layout.works.indexOf(item.id)+1})),error:''});
   },
@@ -79,7 +79,9 @@ Page({
       this.setData({albumPath:''});
       this.update({...this.data.layout,coverPhoto:null,...(field==='cover'?{cover:value}:{landscape:value,cover:null})});
     }
-    if(field==='frame' && this.data.framesEnabled && (value==='' || profileFrames.some(b=>b.id===value))){
+    if(field==='frame' && (value==='' || profileFrames.some(b=>b.id===value))){
+      // A legacy service has no frame field. A fitting must never dirty or change the PUT payload.
+      if(!this.data.framesEnabled){this.setData({frameSample:value});return;}
       this.update({...this.data.layout,frame:value});
     }
     if(field==='theme'||field==='status')this.update({...this.data.layout,[field]:value});
@@ -137,7 +139,7 @@ Page({
       if(this.data.albumPath)await saveAlbumCover(this.data.albumPath,this.data.layout);
       else await api(community+'/account/showcase','PUT',this.data.layout);
       if(generation!==this._load || this._revision!==sessionRevision())return;
-      this.setData({dirty:false});wx.showToast({title:'主页已保存',icon:'success'});wx.navigateBack();
+      this.setData({dirty:false});wx.showToast({title:!this.data.framesEnabled&&this.data.frameSample?'已保存，头像框仅供试戴':'主页已保存',icon:'success'});wx.navigateBack();
     }catch(error){if(generation===this._load)this.setData({error:error instanceof Error?error.message:'保存失败，请重试'});}
     finally{if(generation===this._load)this.setData({saving:false});}
   },

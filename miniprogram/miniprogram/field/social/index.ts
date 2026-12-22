@@ -147,6 +147,7 @@ Page({
       await this.start();}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
   async logout(){if(!await confirmAction('退出当前羽迹账号？'))return;setSession(false);this.clearPrivate();},
+  openStudio(){navigate({url:'/field/studio/index'});},
   edit(){this.setData({editing:true,form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},
   cancel(){this.setData({editing:false,error:''});},
   formInput(event:Input){const field=String(event.currentTarget.dataset.field);this.setData({['form.'+field]:event.detail.value});},

@@ -1,12 +1,10 @@
+import {profileFrames} from './profile-portraits';
 import {downloadMemberCover,imageUrl} from './community';
 
 export const profileThemes = [{id:'forest',name:'苔绿'},{id:'lake',name:'湖蓝'},{id:'sunset',name:'暮霞'}];
 export const profileTags = ['湿地观鸟','林间漫步','城市观鸟','鸟类摄影','手帐记录','观鸟新手'];
 export const profileStatuses = ['', '正在观鸟', '整理手帐', '等待鉴定'];
-export const profileFrames=[
-  {id:'whiteeye',name:'绣眼'}, {id:'egret',name:'白鹭'}, {id:'robin',name:'知更鸟'},
-  {id:'kingfisher',name:'翠鸟'}, {id:'swallow',name:'飞燕'}, {id:'finch',name:'金翅雀'}
-];
+export {profileFrames} from './profile-portraits';
 export interface Layout {
   frame?:string;
   theme:string; landscape:string; focus:number; cover:string|null; coverPhoto?:string|null; works:string[]; tags:string[]; status:string;

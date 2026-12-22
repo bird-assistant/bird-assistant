@@ -17,3 +17,8 @@ export const profilePortraits=[...birdPortraits,...classicPortraits];
 export function portraitPath(id:string){
   return '/assets/avatars/'+id+(birdPortraits.some(item=>item.id===id)?'.jpg':'.png');
 }
+
+export const profileFrames=[
+  {id:'whiteeye',name:'绣眼'}, {id:'egret',name:'白鹭'}, {id:'robin',name:'知更鸟'},
+  {id:'kingfisher',name:'翠鸟'}, {id:'swallow',name:'飞燕'}, {id:'finch',name:'金翅雀'}
+];

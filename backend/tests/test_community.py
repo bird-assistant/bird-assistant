@@ -551,6 +551,14 @@ def test_registered_friends_inbox_and_privacy(field):
     assert call("POST", "/messages/" + reader_id, author, payload, 201)["id"] == sent
     assert not call("GET", "/messages/" + author_id, outsider)["items"]
     assert call("GET", "/inbox", reader)["items"][0]["unread"] == 1
+    call("PUT", "/account", author, {**settings, "avatar": "bird-owlet"})
+    for frame in ("egret", ""):
+        call("PUT", "/account/showcase", author, {"frame": frame})
+        friend = call("GET", "/friends", reader)["items"][0]
+        sender = call("GET", "/inbox", reader)["items"][0]["profile"]
+        for card in (friend, sender):
+            assert card["avatar"] == "bird-owlet"
+            assert card["frame"] == frame
     call("PUT", "/messages/" + author_id + "/read/" + sent, outsider, status=404)
     call("PUT", "/messages/" + author_id + "/read/" + sent, reader)
     assert call("GET", "/inbox", reader)["items"][0]["unread"] == 0
@@ -1987,7 +1995,11 @@ def test_showcase_bird_frame_is_optional_and_kept_by_legacy_clients(field):
     path = ROOT + "/account/showcase"
 
     def frame():
-        return client.get(ROOT + "/members/" + owner, headers=viewer).json()["showcase"]["layout"]["frame"]
+        member = client.get(ROOT + "/members/" + owner, headers=viewer).json()
+        current = member["showcase"]["layout"]["frame"]
+        assert member["profile"]["frame"] == current
+        assert client.get(ROOT + "/account", headers=author).json()["profile"]["frame"] == current
+        return current
 
     assert frame() == ""
     for bird in ("whiteeye", "egret", "robin", "kingfisher", "swallow", "finch"):

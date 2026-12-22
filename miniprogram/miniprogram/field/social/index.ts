@@ -31,13 +31,13 @@ import {loadPresentation} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
 type Input = WechatMiniprogram.CustomEvent<{value:string}>;
-type Card = {id:string; nickname:string; handle:string; birdNumber?:string; avatar:string; bio:string};
+type Card = {id:string; nickname:string; handle:string; birdNumber?:string; avatar:string; frame?:string; bio:string};
 type Friend = Card & {relationship:string};
 type CardKind='media'|'observation'|'journal'|'location'|'post'|'publication'|'book';
 const cardLabels={media:'媒体附件',book:'整本手帐',observation:'私人观察',journal:'手帐',location:'地图位置',post:'讨论帖',publication:'公开内容'};
 type DraftCard={kind:CardKind;id?:string;media?:string;title?:string;latitude?:number;longitude?:number};
 type SharedCard=DraftCard & {title:string;note?:string;date?:string;hasPhoto?:boolean;available?:boolean;contentType?:string;canForward?:boolean};
-type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;avatar?:string;system?:string;card?:SharedCard;reply?:ChatQuote;reactions?:ChatReaction[]};
+type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;avatar?:string;frame?:string;system?:string;card?:SharedCard;reply?:ChatQuote;reactions?:ChatReaction[]};
 const screens:Record<string,string> = {account:'鸟友号与隐私', friends:'我的鸟友',member:'鸟友主页',
   inbox:'鸟友与消息',chat:'鸟友私信',groups:'观鸟群聊',group:'观鸟群聊',forward:'转发给鸟友',blocked:'屏蔽名单'};
 const defaults = {nickname:'',handle:'',avatar:'owl',bio:'',discoverable:true,dm:'friends',bookmarks:'private'};
@@ -67,7 +67,7 @@ Page({
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
-    registered:false,form:{...defaults},account:null as (Card & typeof defaults)|null,
+    registered:false,form:{...defaults},dmIndicator:elasticTabStyle(0,0,2,true),bookmarkIndicator:elasticTabStyle(0,0,3,true),account:null as (Card & typeof defaults)|null,
     portraitsOpen:false,birdAvatarsEnabled:false,portraitSample:'',quickPortraits:portraitShortcuts(defaults.avatar),
     birdPortraits,classicPortraits,visibilities:['private','friends','public'],
     visibilityNames:['仅自己','好友','公开'], term:'', searched:false, matches:[] as Card[],friends:[] as (Friend & {alias?:string})[],
@@ -126,7 +126,7 @@ Page({
     this.setData({reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0});
     this.closeCard();this.setData({pendingCard:null,pendingTitle:'',choices:[],pickKind:'',moreChoices:false,cardTools:false,reminderTemplate:'',reminderArmed:false,reminderHint:''});
     this.setData({portraitsOpen:false,birdAvatarsEnabled:false,portraitSample:'',quickPortraits:portraitShortcuts(defaults.avatar),
-      active:false,ready:true,working:false,registered:false,self:'',account:null,editing:false,form:{...defaults},
+      active:false,ready:true,working:false,registered:false,self:'',account:null,editing:false,form:{...defaults},dmIndicator:elasticTabStyle(0,0,2,true),bookmarkIndicator:elasticTabStyle(0,0,3,true),
       friends:[],incoming:[],outgoing:[],accepted:[],matches:[],blocked:[],inbox:[],activity:[],identifications:[],groups:[],invites:[],
       settingsOpen:false,prefs:{alias:'',pinned:false,quiet:false},aliasDraft:'',memberQuery:'',showHidden:false,localError:'',forwardShare:null,forwardPreview:'',forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardTarget:null,forwardReceipt:'',threadView:false,threadSplit:false,inboxView:false,filteredInbox:[],shownGroups:[],friendListReady:false,directFilter:'all',directIndicatorStyle:elasticTabStyle(0,0,3,true),groupQuery:'',inboxGroupScroll:0,inboxDirectScroll:0,indexGroupScroll:0,indexDirectScroll:0,indexError:'',visibleMembers:[],member:null,memberTab:'posts',relationshipMenu:false,group:null,invitees:[],lines:[],earlier:false,text:'',groupName:'',term:'',searched:false,error:''});},
   async start(){
@@ -135,7 +135,7 @@ Page({
     const generation=++this._generation,revision=sessionRevision();
     this._pending=false;this.setData({active:true,error:''});
     try{
-      const account=await readIdentity();
+      const account=await readIdentity(this.data.screen==='account');
       if(!this._visible||generation!==this._generation||revision!==sessionRevision()||sessionState()!=='active')return;
       const enabled=account.avatarSet==='birds-v1';
       this.setData({self:account.id,account:account.profile,registered:!!account.profile,ready:true,
@@ -184,10 +184,23 @@ Page({
       ...(!preview?{form:{...this.data.form,avatar:selected.id}}:{})});
     this.closePortraits();
   },
-  edit(){this.setData({editing:true,portraitSample:'',quickPortraits:portraitShortcuts(this.data.account?.avatar||defaults.avatar),form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},
+  edit(){
+    clearElasticTabs(this);
+    const dm=this.data.account?.dm==='everyone'?1:0;
+    const visibility=this.data.visibilities.indexOf(this.data.account?.bookmarks||defaults.bookmarks);
+    this.setData({editing:true,dmIndicator:elasticTabStyle(dm,dm,2,true),
+      bookmarkIndicator:elasticTabStyle(visibility,visibility,3,true),portraitSample:'',quickPortraits:portraitShortcuts(this.data.account?.avatar||defaults.avatar),form:{...defaults,...this.data.account,handle:this.data.account?.birdNumber||this.data.account?.handle||''},error:''});},
   cancel(){this.closePortraits();this.setData({editing:false,portraitSample:'',error:''});},
   formInput(event:Input){const field=String(event.currentTarget.dataset.field);this.setData({['form.'+field]:event.detail.value});},
-  choice(event:Tap){this.setData({['form.'+event.currentTarget.dataset.field]:event.currentTarget.dataset.value});},
+  choice(event:Tap){
+    const {field,value}=event.currentTarget.dataset;
+    if(this.data.working||(field!=='dm'&&field!=='bookmarks'))return;
+    const choices=field==='dm'?['friends','everyone']:this.data.visibilities;
+    const key=field==='dm'?'dmIndicator':'bookmarkIndicator';
+    const from=choices.indexOf(this.data.form[field as 'dm'|'bookmarks']),to=choices.indexOf(value);
+    if(to<0||to===from)return;
+    this.setData({['form.'+field]:value,[key]:elasticDestination(this,key,from,to,choices.length)});
+  },
   toggleSearch(event:WechatMiniprogram.CustomEvent<{value:boolean}>){this.setData({'form.discoverable':event.detail.value});},
   async save(){
     if(this.data.portraitsOpen)return;
@@ -200,6 +213,10 @@ Page({
     const birdNumber=form.handle.trim();
     const currentHandle=this.data.account?.birdNumber||this.data.account?.handle||'';
     const changed=birdNumber!==currentHandle;
+    if(preview&&!changed&&this.data.account&&
+      (['nickname','bio','avatar','dm','bookmarks','discoverable'] as const).every(key=>form[key]===(this.data.account?.[key]??defaults[key]))){
+      wx.showToast({title:'小鸟仅供预览，请选经典或文字头像',icon:'none'});return;
+    }
     if(changed && (!/^[A-Za-z][A-Za-z0-9]{2,23}$/.test(birdNumber) || !/[0-9]/.test(birdNumber))){
       this.setData({error:'鸟友号需为 3–24 位，以英文字母开头，只能用字母和数字，至少含一位数字。'});return;
     }
@@ -300,8 +317,15 @@ Page({
         const cursor=older && history.length?'?before='+encoded(history[0].created)+'&before_id='+encoded(history[0].id):'';
         const path=(screen==='chat'?'/messages/':'/groups/')+peer;
         const result=await call(path+cursor);if(!valid())return;
+        // Resolve every line, including earlier pages, against the current roster.
+        const roster=new Map<string,Card>((result.members||[]).map((card:Card)=>[card.id,card]));
+        const portrait=(sender:string)=>{
+          const peer=screen==='chat'&&sender!==this.data.self;
+          const card=roster.get(sender) || (peer?this.data.member?.profile:sender===this.data.self?this.data.account:null);
+          return {...(card?.nickname?{nickname:card.nickname}:{}),avatar:card?.avatar||'letter',frame:card?.frame??(peer?this.data.member?.showcase?.layout?.frame:'')??''};
+        };
         const incoming:ChatLine[]=result.items.map((line:ChatLine)=>{const local=this._reactionLocal[line.id];if(local&&local.revision>reactionVersion)return {...line,reactions:local.reactions};if(local)delete this._reactionLocal[line.id];return line;});this.setData({chatFeatures:{replies:result.features?.messageReplies===1,reactions:result.features?.messageReactions===1,thumbnails:result.features?.chatThumbnails===1,typedForwards:result.features?.typedForwardCards===2}});
-        this.setData({...(older?{chatScrollTarget:''}:{}),lines:merged(history,incoming).map(line=>({...line,avatar:line.sender===this.data.self?this.data.account?.avatar:screen==='chat'?this.data.member?.profile?.avatar:result.members?.find((m:Card)=>m.id===line.sender)?.avatar||'letter'})),earlier:older||!history.length?(typeof result.hasMore==='boolean'?result.hasMore:incoming.length===60):this.data.earlier},()=>{
+        this.setData({...(older?{chatScrollTarget:''}:{}),lines:merged(history,incoming).map(line=>({...line,...portrait(line.sender)})),earlier:older||!history.length?(typeof result.hasMore==='boolean'?result.hasMore:incoming.length===60):this.data.earlier},()=>{
           if(valid()){void this.refreshThumbnails();this.measureMessages();if(older&&history.length)this.setData({chatScrollTarget:'chat-line-'+history[0].id});else if(this._stickToLatest&&incoming.length)this.latestMessages();}
         });
         if(screen==='group'){

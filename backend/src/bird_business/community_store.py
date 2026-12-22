@@ -147,7 +147,9 @@ def missing() -> ServiceError:
 
 def member_card(db, member):
     profile = db.execute(
-        "SELECT member id,nickname,handle,handle AS birdNumber,avatar,bio FROM profiles WHERE member=?",
+        "SELECT p.member id,p.nickname,p.handle,p.handle AS birdNumber,p.avatar,p.bio,"
+        "COALESCE(f.frame,'') AS frame FROM profiles p "
+        "LEFT JOIN profile_frames f ON f.member=p.member WHERE p.member=?",
         (member,),
     ).fetchone()
     return (

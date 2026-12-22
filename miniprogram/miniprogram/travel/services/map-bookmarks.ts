@@ -43,3 +43,14 @@ export class BookmarkTargets {
   }
   get(id:number){return this.targets.get(id);}
 }
+
+
+/** Touch coordinates are window CSS pixels. The native map fills the field from
+ * x=0, y=headerHeight on phones and wide layouts. Keep the whole action rail on screen. */
+export function pinPosition(clientX:number,clientY:number,width:number,height:number,header:number){
+  if(![clientX,clientY,width,height,header].every(Number.isFinite)||width<112||height<112)return null;
+  const x=Math.round(Math.max(18,Math.min(width-18,clientX)));
+  const y=Math.round(Math.max(20,Math.min(height-20,clientY-header)));
+  const railX=Math.max(4,Math.min(width-108,x-52));
+  return {x,y,railX,railY:y>=78?y-74:Math.min(height-48,y+24)};
+}

@@ -24,6 +24,11 @@ Component({
  pageLifetimes:{hide(){this.closeSchedulePickers();},show(){if(this.data._active&&this.data._sessionRevision!==sessionRevision())this.close();else refreshFinderDates(this,true);}},
  lifetimes:{attached(){this.data._active=true;this.data._sessionRevision=sessionRevision();refreshFinderDates(this,true);bindTheme(this);const intent=this.data.intent as {originLabel?:string;point?:{latitude:number;longitude:number};bird?:WatchBird};if(intent.bird)watchNearby(intent.bird);const origin=intent.point||{latitude:this.data.centerLatitude,longitude:this.data.centerLongitude};const birds=nearbyWatch();this.setData({birds,birdIds:birds.map(bird=>bird.id),topFolded:!!birds.length&&this.data.height<560});this.fit();this.setOrigin(origin,intent.originLabel||'地图中心');},detached(){this.data._locationSequence++;this.data._geoSequence++;this.data._contextSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;unbindTheme(this);}},
  methods:{
+  pinGesture(event:WechatMiniprogram.TouchEvent){
+    const copy=(points:WechatMiniprogram.TouchEvent['touches'])=>points?.map(({clientX,clientY})=>({clientX,clientY}));
+    this.triggerEvent('pin',{type:event.type,touches:copy(event.touches),changedTouches:copy(event.changedTouches)});
+  },
+  choosePin(){this.triggerEvent('pickplace');},
   close(){this.closeSchedulePickers();this.data._locationSequence++;this.data._geoSequence++;this.data._contextSequence++;this.data._active=false;this.data._sequence++;this.data._adviceSequence++;this.triggerEvent('close');},
   foldFinder(){this.setData({topFolded:!(this.data.topFolded||this.data.exploring),exploring:false,filterOpen:false,searchOpen:false,originOpen:false});},
   foldResults(){this.setData({resultsFolded:!(this.data.resultsFolded||this.data.exploring),readingExpanded:false,exploring:false});},

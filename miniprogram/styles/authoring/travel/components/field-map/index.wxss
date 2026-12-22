@@ -104,3 +104,17 @@
 
 .field .map-dock,.field .record-sheet{transition:height .25s cubic-bezier(.2,.76,.26,1),transform .2s ease-out}
 @media(prefers-reduced-motion:reduce){.field .map-dock,.field .record-sheet{transition:none}}
+
+.map-action .place-pin-art,.pin-anchor .place-pin-art{display:block;flex:none;width:24px;height:28px}
+.placing-pin>.map-toolbar,.placing-pin>.map-dock,.placing-pin>.record-sheet,.placing-pin>.map-context,.placing-pin .map-actions,.pin-finder-muted{opacity:0;pointer-events:none}
+.pin-stage{position:fixed;left:0;right:0;z-index:970;overflow:hidden}
+.pin-anchor,.pin-options,.pin-options .component-button{display:flex;align-items:center;justify-content:center}
+.pin-anchor{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px}
+.pin-anchor .place-pin-art{width:30px;height:36px;filter:drop-shadow(0 2px 3px #14281e66)}
+.pin-options{position:absolute;width:104px;gap:12px}
+.pin-options .component-button{position:relative;flex:none;width:46px;height:46px;padding:0;margin:0;border-radius:50%;box-shadow:0 2px 10px #102c2238}
+.pin-options .pin-cancel{background:var(--ui-surface,#fff);color:var(--ui-danger,#b13630)}
+.pin-cancel .pin-symbol,.pin-cancel .pin-symbol::after{display:block;width:21px;height:3px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
+.pin-cancel .pin-symbol::after{content:"";transform:rotate(90deg)}
+.pin-options .pin-accept{background:var(--ui-accent,#235d46);color:var(--ui-accent-ink,#fff)}
+.pin-accept .pin-symbol{width:9px;height:17px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-2px) rotate(45deg)}

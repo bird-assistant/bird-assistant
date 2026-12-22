@@ -84,7 +84,7 @@ export const TEXT_POSITIONS=['left-of-photos','right-of-photos','before-photos',
 export function textPositionIndex(value?:string){const index=TEXT_POSITIONS.indexOf(value||'free');return index<0?4:index;}
 Page({...journalShelfDefinition,...mediaEditorMethods,...loopMethods,...assistantEditorMethods,
 data:{...journalShelfDefinition.data,opacityPercent:100,aiKeyboardInset:0,aiViewport:0,aiAvailable:0,aiKeyboardOpen:false,aiFocused:'',panMode:false,padX:0,padY:0,padHeld:false,aiRevision:'',aiRetry:false,drawScale:1,selectedLayer:-1,setupSubtitle:'',photoTexts:{} as Record<string,{heading?:string;body?:string}>,detailPages:false,setupDetails:0,aiCreation:false,aiScroll:'',aiPagePreview:null as ReturnType<typeof journalThumbnail>|null,setupFont:'',setupInk:'',titleFonts:['','hand','brush','serif','sans'],fontLabels:['随版式','手写笔记','墨韵手书','书页宋体','简洁黑体'],pageInks:['',...inks],inkLabels:['随版式','松绿','赭石','靛蓝'],editorSafeBottom:0,mediaGap:12,ornamentGroups,startingPaper:false,checkingPhotos:false,aiDestination:'new' as WritingDestination,...mediaEditorData,...loopData,...assistantEditorData,bookPages:[] as Array<{id:string;number:number;active:boolean;cover:boolean}>,pagePosition:0,pageCount:1,pageIsCover:true,pageLimit:JOURNAL_PAGE_LIMIT,backgroundPresets:journalPresetOptions('3:4'),presetMatchInk:true,presetBusy:''},
-_workspaceRoute:false,_aiBlurSequence:0,
+_workspaceRoute:false,_aiBlurSequence:0,_aiRestingHeight:0,
 _aiContext:null as JournalWritingContext|null,
 loadJournalShare(){return Promise.resolve(shelfShare);},
 loadJournalTrash(){return Promise.resolve({prepareJournalTrash,applyJournalTrash});},
@@ -875,7 +875,7 @@ openAi(){
     const aiPhotos=d.elements.filter(e=>e.type==='photo').map((e,index)=>({id:e.id,src:e.src,label:elementLabel(e,d),selected:linked?e.id===linked:index<4}));
     this.setData({ai:true,aiFocused:'',aiRetry:false,aiRevision:'',aiScroll:'',aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],aiBusy:false,aiSuggestion:null,prompt:'',inputMode:'text',purpose:this.data.selected?.photoId?5:0,placement:1,speechApplied:'',bundleSummary:'',error:'',aiDestination,aiSelectedAvailable:!!this._aiOriginSelection,aiIncludeTitle:false,aiIncludeCaptions:false,aiPhotos,aiPhotoCount:aiPhotos.filter(p=>p.selected).length,aiCaptionPreviews:[],aiHistoryNotice:'',aiTargetLabel:writingDestinationLabel({destination:aiDestination,placement:1})});
   },
-closeAi(){this._aiBlurSequence++;resetAssistant(this);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this._editorViewport?.blur();this.setData({ai:false,aiFocused:'',aiKeyboardOpen:false,aiKeyboardInset:0,aiBusy:false,aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],error:'',aiRetry:false,bundleSummary:''});},
+closeAi(){this._aiRestingHeight=0;this._aiBlurSequence++;resetAssistant(this);this._aiGeneration++;this._aiJob?.cancel();this._aiJob=null;this._aiContext=null;this.selectComponent?.('#journal-speech')?.stopWork?.();this._editorViewport?.blur();this.setData({ai:false,aiFocused:'',aiKeyboardOpen:false,aiKeyboardInset:0,aiBusy:false,aiCreation:false,aiPagePreview:null,aiHistoryOpen:false,aiHistory:[],error:'',aiRetry:false,bundleSummary:''});},
 usePromptExample(){
   if(this.data.prompt||!this.data.aiCreation||this.data.aiBusy)return;
   const value=(this.data.aiPhotoCount>1?'第二张作为主图，上下排，不要旋转。':'不要旋转。')+'写写鸟的姿态。';
@@ -895,7 +895,15 @@ updateAiKeyboard(visible:number,win:{windowHeight:number;statusBarHeight?:number
   // Reserve the entire WeChat capsule band. Keep the outer visible height for
   // adaptive measurement, independently of the pixels already clipped by Android.
   const aiViewport=Math.min(available,Math.max(0,Math.floor(visible-(this.data.headerHeight||0))));
-  this.setData({aiKeyboardOpen:open,aiAvailable:available,aiViewport,aiKeyboardInset:open?Math.max(0,win.windowHeight-visible):0},()=>{
+  const aiKeyboardInset=open?Math.max(0,win.windowHeight-visible):0;
+  if(this.data.aiKeyboardOpen===open&&this.data.aiViewport===aiViewport&&this.data.aiKeyboardInset===aiKeyboardInset&&this.data.aiAvailable===available)return;
+  // The native scroll-view keeps its small typing height until the next selector
+  // measurement. Restore its resting box in the same paint that drops the IME tail.
+  const sizes=this.data.sheetHeights as Record<string,number>;
+  if(open&&!this.data.aiKeyboardOpen)this._aiRestingHeight=sizes?.journal0||0;
+  const restore=!open&&this.data.aiKeyboardOpen&&this._aiRestingHeight>0;
+  this.setData({aiKeyboardOpen:open,aiAvailable:available,aiViewport,aiKeyboardInset,
+    ...(restore?{sheetHeights:{...sizes,journal0:this._aiRestingHeight},aiScroll:''}:{})},()=>{
     if(open&&this.data.aiFocused)this.revealAiField(this.data.aiFocused);
   });
 },
@@ -925,7 +933,7 @@ blurAiField(e?:Input){
   if(this.data.aiKeyboardOpen)setTimeout(()=>{
     if(sequence===this._aiBlurSequence&&this._active&&this.data.ai&&!this.data.aiFocused&&this.data.aiKeyboardOpen)
       this._editorKeyboardListener?.({height:0});
-  },300);
+  },160);
 },
 revealAiField(field:string){
   if(!field)return;

@@ -116,6 +116,13 @@ def verify_cloud(root, proof):
     return len(old) - len(new)
 
 
+CLASSIC = {f"miniprogram/assets/avatars/{key}.png" for key in ("finch", "leaf", "mountain", "owl", "water")}
+
+
+def classic_archive(root, name):
+    return root / "docs/design/review-0.4.147/before/avatars" / Path(name).name
+
+
 def audited_path(root, name, repacked_04124):
     """Resolve archived originals without rewriting historical proofs."""
     if name == CLOUD:
@@ -136,7 +143,7 @@ def audited_path(root, name, repacked_04124):
         return root / PREVIOUS / name[len(DECORATIONS) :]
     if name in repacked_04124:
         return root / BEFORE / name.removeprefix("miniprogram/assets/")
-    return root / name
+    return classic_archive(root, name) if name in CLASSIC else root / name
 
 
 def png_payload(raw, path):
@@ -177,7 +184,7 @@ def verify_recompression(root):
     for row in rows:
         name = row["path"]
         original = before / name.removeprefix("miniprogram/assets/")
-        current = root / name
+        current = classic_archive(root, name) if name in CLASSIC else root / name
         old, new = original.read_bytes(), current.read_bytes()
         assert (len(old), git_blob(old)) == (row["beforeBytes"], row["beforeBlob"]), original
         assert (len(new), git_blob(new)) == (row["afterBytes"], row["afterBlob"]), current

@@ -148,6 +148,7 @@ export async function uploadPhoto(path: string): Promise<{id: string; camera: Re
 export async function saveAlbumCover(path:string,layout:object){
   const serialized=JSON.stringify(layout).replace(/[^\x00-\x7f]/g,letter=>'\\u'+letter.charCodeAt(0).toString(16).padStart(4,'0'));
   const result=await uploadCommunityImage(path,community+'/account/showcase/cover',{layout:serialized});
+  invalidateIdentity();
   if(!result?.layout?.coverPhoto)throw new Error('封面保存结果异常，请重试。');
 }
 export async function downloadMemberCover(member:string,version:string){return cachedDisplayMedia('member-cover:'+member+':'+version,()=>fetchMemberCover(member,version));}

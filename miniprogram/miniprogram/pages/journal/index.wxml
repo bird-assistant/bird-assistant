@@ -1,23 +1,17 @@
 <page-meta page-style="{{uiPageStyle}}{{colorOpen || view === 'home' || view === 'picker' || view === 'setup' || view === 'editor' || shareOpen || calendarOpen || filterOpen || libraryToolsOpen || ai || aiHistoryOpen || cropOpen || backgroundOpen || layersOpen || templateOpen ? 'overflow:hidden;' : 'overflow:auto;'}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <app-header variant="map" title="{{headerTitle}}" back="{{view !== 'home'}}" bindback="back" />
 <view wx:if="{{view === 'home'}}" class="page journal-home journal-studio {{journalSplit ? 'library-split' : ''}} {{homeCompact ? 'library-compact' : ''}} {{homeTiny ? 'library-tiny' : ''}} {{uiThemeClass}}" style="{{uiThemeStyle}}top:{{headerHeight}}px;height:{{homeHeight}}px">
-  <view wx:if="{{paperArmedId || paperPhase === 'depart-share' || (paperPhase === 'hidden' && paperFog) || paperPhase === 'returning'}}" class="paper-cloud" style="top:{{paperCloudTop}}px;height:{{paperCloudHeight}}px;opacity:{{paperFog}}" aria-hidden="true">
-    <image class="cloud-outline cloud-outline-left" src="/assets/cloud-scroll-left.png" mode="aspectFit"/>
-    <image class="cloud-outline cloud-outline-right" src="/assets/cloud-scroll-right.png" mode="aspectFit"/>
-    <view wx:for="{{paperBirds}}" wx:key="id" class="cloud-bird cloud-bird-{{item.id}}" style="{{item.style}}"/>
-    <view class="cloud-whisper" style="opacity:{{paperFog > 0.5 ? paperFog * 2 - 1 : 0}}"><image src="/assets/sharing-whisper.png" mode="aspectFit" aria-label="让这一页，乘风去见鸟友"/></view>
-  </view>
-  <view class="library-side">
+  <view class="library-side" style="pointer-events:{{paperFog ? 'none' : 'auto'}}">
     <view aria-hidden="true" class="shelf-backing" style="opacity:{{1 - (paperFog || 0)}};--veil-end:{{100 - (paperFog || 0) * 62}}%"/>
     <view aria-hidden="true" class="library-mist" style="opacity:{{paperFog || 0}}"/>
     <view style="opacity:{{paperFog < 0.5 ? 1 - paperFog * 2 : 0}}" class="library-heading {{paperFog >= 0.5 ? 'shelf-under-cloud' : ''}}">
-      <view class="library-title">我的手帐<text class="library-count-seal">{{libraryTotal}} 份</text></view>
-      <button id="tour-journal-tools" class="library-mini-filter library-tools-button" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image class="ui-glyph" src="/assets/icons/settings-field.png"/></button>
-      <button id="tour-journal-new" class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70" aria-label="新建手帐">
+      <view class="library-title">我的手帐<text wx:if="{{!paperFog || paperFog < 0.5}}" class="library-count-seal">{{libraryTotal}} 份</text></view>
+      <button wx:if="{{!paperFog || paperFog < 0.5}}" id="tour-journal-tools" class="library-mini-filter library-tools-button" bindtap="openLibraryTools" aria-label="查找与筛选手帐"><image class="ui-glyph" src="/assets/icons/settings-field.png"/></button>
+      <button wx:if="{{!paperFog || paperFog < 0.5}}" id="tour-journal-new" class="button-with-icon primary library-new" bindtap="newJournal" hover-class="press-feedback" hover-start-time="0" hover-stay-time="70" aria-label="新建手帐">
         <image class="ui-glyph inline-symbol" src="/assets/icons/plus.png"/><text>新建</text>
       </button>
     </view>
-  <view class="library-shelf-links {{paperFog >= 0.5 ? 'shelf-under-cloud' : ''}}" style="opacity:{{paperFog < 0.5 ? 1 - paperFog * 2 : 0}}"><button wx:if="{{resumeRow}}" class="library-resume" bindtap="resume" aria-label="继续编辑{{resumeRow.title}}"><art-icon kind="pen" size="19"/>继续上次编辑</button><text wx:else>我的创作</text><button class="sync-entry" bindtap="openJournalSync" hover-class="press-feedback">原稿同步 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button><button id="tour-journal-received" bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
+  <view class="library-shelf-links {{paperFog >= 0.5 ? 'shelf-under-cloud' : ''}}" style="opacity:{{paperFog < 0.5 ? 1 - paperFog * 2 : 0}}"><button wx:if="{{resumeRow}}" class="library-resume" bindtap="resume" aria-label="继续编辑{{resumeRow.title}}"><art-icon kind="pen" size="19"/>继续上次编辑</button><text wx:else>我的创作</text><button class="sync-entry" bindtap="openJournalSync" hover-class="press-feedback">原稿同步 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button><button wx:if="{{!paperFog || paperFog < 0.5}}" id="tour-journal-received" bindtap="openJournalCollection">收录手帐 <image class="ui-glyph" src="/assets/icons/arrow.png"/></button></view>
   <view wx:if="{{libraryFrom && libraryTo && libraryFrom > libraryTo}}" class="notice-error">开始日期不能晚于结束日期。</view>
   </view><view class="library-gallery {{paperArmedId || paperPhase ? 'gallery-gesture' : ''}} {{paperPhase === 'returning' ? 'gallery-returning' : ''}}"><view wx:if="{{libraryRows.length}}" class="deck-position {{paperDragDown ? 'deck-delete-position' : ''}}"><text wx:if="{{homeTiny && !paperArmedId && !paperPhase}}" class="short-journal-title" data-id="{{deckCurrent.id}}" bindlongpress="renameJournal">{{deckCurrent.title}}</text><text wx:else>{{paperDragDown ? (paperDragAction === 'delete' ? '松手，放入回收桶' : '向下送入回收桶') : ''}}</text></view>
   <view wx:if="{{paperArmedId || paperPhase === 'depart-share' || paperPhase === 'depart-delete'}}" class="paper-dismiss" catchtap="cancelPaper"/>
@@ -37,8 +31,14 @@
   <view wx:if="{{!libraryRows.length}}" class="library-empty studio-empty"><view class="empty-pages" aria-hidden="true"><view/><view/><view><image class="ui-glyph" src="/assets/icons/journal.png"/></view></view><view class="empty-title">{{libraryTotal ? '换个条件，再找找' : '把一次相遇，留在纸上'}}</view><view>{{libraryTotal ? '也可以清除筛选，查看全部手帐。' : '从照片或观察开始，慢慢写成自己的手帐。'}}</view><button class="primary" bindtap="newJournal">新建手帐</button><button class="text-button" data-count="2" bindtap="sample">先试试示例构图</button></view>
 
   <view class="library-bottom {{(paperArmedId || paperPhase) && paperPhase !== 'returning' ? 'paper-armed-bottom' : ''}}"><text>封面预览 · 左右切换 · 长按操作</text><button class="text-button" data-count="2" bindtap="sample" hover-class="press-feedback"><text>示例构图</text></button></view>
-</view></view>
-
+</view>
+  <view wx:if="{{paperArmedId || paperPhase === 'depart-share' || (paperPhase === 'hidden' && paperFog) || paperPhase === 'returning'}}" class="paper-cloud" style="top:{{paperCloudTop}}px;height:{{paperCloudHeight}}px;opacity:{{paperFog}}" aria-hidden="true">
+    <image class="cloud-outline cloud-outline-left" src="/assets/cloud-scroll-left.png" mode="aspectFit"/>
+    <image class="cloud-outline cloud-outline-right" src="/assets/cloud-scroll-right.png" mode="aspectFit"/>
+    <view wx:for="{{paperBirds}}" wx:key="id" class="cloud-bird cloud-bird-{{item.id}}" style="{{item.style}}"/>
+    <view class="cloud-whisper" style="opacity:{{paperFog > 0.5 ? paperFog * 2 - 1 : 0}}"><image src="/assets/sharing-whisper.png" mode="aspectFit" aria-label="让这一页，乘风去见鸟友"/></view>
+  </view>
+</view>
 
 <button wx:if="{{undoJournalKey && !shareOpen && !libraryToolsOpen}}" class="journal-recover {{uiThemeClass}}" style="{{uiThemeStyle}}" aria-live="polite" catchtap="undoJournal" data-id="{{undoJournalKey}}" hover-class="press-feedback"><art-icon kind="restore" size="21"/><view><text>手帐已移入回收站</text><text>点此恢复</text></view></button>
 <canvas id="journal-export" type="2d" class="export-canvas" style="width:{{journalExportWidth || 900}}px;height:{{journalExportHeight || 1200}}px"/><canvas id="journal-thumbnail-export" type="2d" class="export-canvas" style="width:{{journalThumbnailExportWidth || 900}}px;height:{{journalThumbnailExportHeight || 1200}}px"/>

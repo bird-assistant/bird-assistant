@@ -27,13 +27,16 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
     if(measuring){again=true;return;}if(queued)return;queued=true;
     wx.nextTick(()=>{
       queued=false;if(!schedules.has(page)||!visible())return;measuring=true;
+      const keyboardAtQuery=page.data.aiKeyboardOpen;
       const query=wx.createSelectorQuery().in(page as WechatMiniprogram.Page.Instance<WechatMiniprogram.IAnyObject,WechatMiniprogram.IAnyObject>);
       if(typeof query.selectAll!=='function'){measuring=false;return;}
       query.selectAll('.sheet-measure').fields({size:true,dataset:true});
       query.selectAll('.sheet-header-fixed').fields({size:true,dataset:true});
       if(page.data.journalPicker||page.data.aiPagePreview)query.selectAll('.sheet-footer-fixed').fields({size:true,dataset:true});
       query.exec((rows:Measured[][])=>{
-        measuring=false;if(!schedules.has(page)||!visible())return;const bodies=rows?.[0]||[],headers=rows?.[1]||[];
+        measuring=false;if(!schedules.has(page)||!visible())return;
+        if(keyboardAtQuery!==page.data.aiKeyboardOpen){again=false;schedule();return;}
+        const bodies=rows?.[0]||[],headers=rows?.[1]||[];
         const window=wx.getWindowInfo();const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;
         for(const body of bodies){const id=body.dataset?.sheetId;if(!id)continue;
           // Fixed chrome may include an action row after the scroll-view.

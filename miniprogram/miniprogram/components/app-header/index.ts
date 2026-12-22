@@ -2,7 +2,7 @@ import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme,setThemeChoice} from '../../services/theme';
 import { windowHeader } from '../../services/layout';
 Component({
-  properties: { title: { type: String, value: '羽迹' }, back: { type: Boolean, value: false }, portrait:String,variant:String },
+  properties: { title: { type: String, value: '羽迹' }, back: { type: Boolean, value: false }, portraitFrame:String,portrait:String,variant:String },
   data:{...themeData(), headerHeight: 88, status: 24, left:18, right: 100 },
   lifetimes:{detached(){unbindTheme(this);}, attached() {bindTheme(this); this.resizeHeader(); } },
   pageLifetimes:{resize(){this.resizeHeader();}},

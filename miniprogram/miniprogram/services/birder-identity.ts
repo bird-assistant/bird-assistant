@@ -1,9 +1,11 @@
-import {cachedIdentity} from './identity-cache';
+import {cachedIdentity,invalidateIdentity} from './identity-cache';
 import {setDisplayMediaOwner} from './display-media-cache';
 import {api, community, sessionRevision, sessionState} from './community';
 import {navigate} from './navigation';
 
-export async function readIdentity(){
+export async function readIdentity(fresh=false){
+  // Refresh the account editor's server capabilities even after a recent profile view.
+  if(fresh)invalidateIdentity();
   const revision=sessionRevision();
   const account=await cachedIdentity(revision,()=>api(community+'/account'));
   if(!account.profile && 'birdNumber' in account && revision===sessionRevision() && sessionState()==='active'){

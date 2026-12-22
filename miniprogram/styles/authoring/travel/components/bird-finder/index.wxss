@@ -264,3 +264,8 @@
 .finder .finder-top.finder-panel.finder-searching{padding:6px 12px 12px}
 .finder .finder-top.finder-searching .finder-search{margin-bottom:0}
 .finder .finder-bottom .site-here{margin:0 0 6px;min-height:42px}
+
+.finder .finder-pin{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-height:44px;min-width:44px;margin:0;padding:0;background:transparent;border:0}
+.finder .finder-pin::after{border:0}.finder-pin .place-pin-art{width:24px;height:28px}
+.finder .finder-top.finder-panel.finder-compact{width:240px;max-width:92%}
+@media(max-width:350px){.finder .finder-heading,.finder .finder-heading-actions{gap:2px}.finder .finder-heading .finder-title{padding:0 2px}}

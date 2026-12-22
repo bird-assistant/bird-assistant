@@ -86,7 +86,8 @@ Page({
       const member=await api(community+'/members/'+encodeURIComponent(account.id));
       if(!current())return;
       const showcase=await loadPresentation(account.id,member.showcase);
-      if(current())this.setData({showcase,identityNotice:showcase.coverNotice?'封面加载失败，点此重试':''});
+      if(current())this.setData({showcase,communityAvatar:member.profile?.avatar||account.profile.avatar,
+        communityName:member.profile?.nickname||account.profile.nickname,identityNotice:showcase.coverNotice?'封面加载失败，点此重试':''});
     }catch{if(current())this.setData({identity:this.data.communityName?'ready':'offline',identityNotice:'主页资料暂未加载，点此重试'});}
   },
   dailyQuiz(){if(sessionState()==='active')openQuiz();else hub('account');},

@@ -94,8 +94,32 @@ def verify_palette(root, legacy_paths):
     return saved, round(worst_rms, 4)
 
 
+# The PNG filter bytes changed after 0.4.138. Preserve the exact input of the
+# historical IDAT proofs and also verify the current packaged file independently.
+CLOUD = "miniprogram/assets/cloud-scroll-left.png"
+CLOUD_BEFORE = "docs/design/review-0.4.146/before/cloud-scroll-left.png"
+
+
+def verify_cloud(root, proof):
+    """Check the archived 0.4.138 bytes, current encoding and every decoded pixel."""
+    original, shipped = root / CLOUD_BEFORE, root / CLOUD
+    old, new = original.read_bytes(), shipped.read_bytes()
+    assert hashlib.sha256(old).hexdigest() == proof["repackedSHA256"], original
+    expected = "be7f6d0ab63b675468c1413b0d1287557c6a275f22bb9dd96fd811b30c2309be"
+    assert hashlib.sha256(new).hexdigest() == expected, shipped
+    assert len(new) < len(old), shipped
+    # Refiltering affects inflated IDAT. All other chunks must be byte-identical.
+    assert png_payload(old, original)[1] == png_payload(new, shipped)[1], shipped
+    with Image.open(original) as before, Image.open(shipped) as after:
+        assert before.format == after.format == "PNG" and before.size == after.size, shipped
+        assert before.convert("RGBA").tobytes() == after.convert("RGBA").tobytes(), shipped
+    return len(old) - len(new)
+
+
 def audited_path(root, name, repacked_04124):
     """Resolve archived originals without rewriting historical proofs."""
+    if name == CLOUD:
+        return root / CLOUD_BEFORE
     if name.startswith("miniprogram/assets/papers/"):
         # The nine papers moved to the journal subpackage. Check the original
         # proofs against the shipped bytes and reject a second main copy.
@@ -272,6 +296,7 @@ def main():
     audit = json.loads((root / "docs/design/appearance-0.4.87/lossless-png.json").read_text())
     repacked_04124, saved_04124 = verify_recompression(root)
     repacked = repacked_pngs(root, repacked_04124)
+    cloud_saved = verify_cloud(root, repacked[CLOUD])
     saved = 0
     legacy_paths = set()
     for row in audit["files"]:
@@ -319,6 +344,7 @@ def main():
                 "verifiedJournalPNGs": journal_count,
                 "repacked04124PNGs": len(repacked_04124),
                 "repacked04124BytesSaved": saved_04124,
+                "cloudRefilterBytesSaved": cloud_saved,
                 "legacyAuditVersion": "0.4.87",
                 "repackedPNGs": len(repacked),
                 "existingPNGs": len(audit["files"]),
@@ -328,7 +354,9 @@ def main():
                 "maxCompositeChannelRMS": rms,
                 "bytesSaved": saved,
                 "archivedTransparentSprites": len(packed),
-                "refreshStrips": len(json.loads((root / "design/refresh-04138/sprites.json").read_text())["sheets"]),
+                "refreshStrips": len(
+                    json.loads((root / "design/refresh-04138/sprites.json").read_text())["sheets"]
+                ),
                 "runtimeBytesMatch": True,
             }
         )

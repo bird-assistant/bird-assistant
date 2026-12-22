@@ -211,7 +211,7 @@
 @media(prefers-reduced-motion:reduce){.finder .finder-top.finder-panel,.finder .finder-bottom.finder-panel{transition:none!important}}
 /* Results scroll below a fixed heading. A scrolled wrapper otherwise keeps
    its old offset on fold and leaves the reopen control outside the viewport. */
-.finder .finder-bottom.finder-panel{overflow:hidden}
+.finder .finder-bottom.finder-panel{overflow:hidden;border:0}
 .finder .finder-detail{display:flex;flex-direction:column;flex:0 1 auto;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .finder .finder-detail>.candidate-area-legend,.finder .finder-detail>.density-legend{flex:none}
 .finder .finder-top.finder-filtering .finder-filter-body{max-height:none;overflow:visible}

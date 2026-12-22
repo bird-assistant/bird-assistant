@@ -101,6 +101,6 @@ export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,r
     savedPoster=await preserve(poster,extension,active,'视频封面原件');copied.push(savedPoster);
    }catch{check(active);}
   }
-  check(active);const media:JournalClip={version:1,duration,start:0,end:duration,loop:false,muted:false,title:name,format,...(savedPoster?{poster:savedPoster,posterPersisted:true}:{})};return element(kind,{src:path,persisted:true,x:100,y:300,w:520,h:kind==='video'?Math.max(180,Math.min(420,520*height/width)):180,iw:width,ih:height,media});
+  check(active);const media:JournalClip={version:1,duration,start:0,end:duration,loop:false,muted:false,title:name,format,...(savedPoster?{poster:savedPoster,posterPersisted:true}:{})};return element(kind,{src:path,persisted:true,x:100,y:300,w:kind==='video'?520:112,h:kind==='video'?Math.max(180,Math.min(420,520*height/width)):112,iw:width,ih:height,media});
  }catch(error){for(const path of copied)try{wx.getFileSystemManager().unlinkSync(path);}catch{}if(/cancel/i.test(String((error as {errMsg?:string})?.errMsg||'')))return null;throw error;}
 }

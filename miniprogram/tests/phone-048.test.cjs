@@ -53,7 +53,7 @@ test('clue panels support taps as well as swipes without a swipe being toggled t
   p.clueStart({touches:[{clientX:100,clientY:100}]});p.clueEnd();p.toggleClues();assert.equal(p.data.clueCollapsed,false);
 });
 test('cluster digits are drawn into the same image as the circle and long counts fit the image',()=>{
-  for(const count of [1,29,17773,987654321]){const {canvas,ctx,calls}=pictureContext();drawClusterIcon(canvas,count);assert.equal(canvas.width,96);assert.equal(canvas.height,96);assert.deepEqual(calls[0].slice(0,4),['circle',48,48,44]);const text=calls[1];assert.deepEqual(text.slice(0,4),['text',String(count),48,49]);assert.equal(text.at(-2),'center');assert.equal(text.at(-1),'middle');assert.ok(ctx.measureText(String(count)).width<=72);}
+  for(const count of [1,29,17773,987654321]){const {canvas,ctx,calls}=pictureContext();drawClusterIcon(canvas,count);assert.equal(canvas.width,96);assert.equal(canvas.height,96);assert.deepEqual(calls[0].slice(0,4),['circle',48,48,44]);const text=calls[1];assert.deepEqual(text.slice(0,4),['text',count>9999?'9999+':String(count),48,49]);assert.equal(text.at(-2),'center');assert.equal(text.at(-1),'middle');assert.ok(ctx.measureText(text[1]).width<=70);}
 });
 test('marker images are serialized, reused and cleaned up when their owning map closes',async t=>{
   const {canvas:node}=pictureContext(),removed=[];let exports=0;

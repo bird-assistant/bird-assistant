@@ -12,7 +12,7 @@ import {takePostDraft} from '../../services/draft-navigation';
 import {installAdaptiveSheets,fitAdaptiveSheets,stopAdaptiveSheets} from '../../services/adaptive-sheets';
 import {acceptPickedMedia} from '../../services/media-import';
 import {readLocalPhotoMetadata,LocalPhotoMetadata} from '../../services/photo-metadata';
-import {composePhotoHeight,PostImage,postImage,postGallery,checkPostImages,POST_IMAGE_LIMIT,POST_JOURNAL_LIMIT} from '../../services/post-media';
+import {JOURNAL_CAPTURE,composePhotoHeight,PostImage,postImage,postGallery,checkPostImages,POST_IMAGE_LIMIT,POST_JOURNAL_LIMIT} from '../../services/post-media';
 import {discardJournalOutput,releaseJournalOutput} from '../../services/journal-output-storage';
 import {postDraftMediaPaths,readPostDraft,readPostDrafts,replacePostDraftCapture,savePostDraft,cachePostDraft,deletePostDraft,newPostDraft,PostDraft} from '../../services/post-draft';
 import {readWritingHistory,rememberWriting,markWritingApplied,deleteWritingRecord,writingInstructions} from '../../services/writing-history';
@@ -263,11 +263,18 @@ Page({
     try{const documents=readJournals();for(const draft of readPostDrafts())for(const image of draft.images){
       if(!this._visible||this.data.view!=='drafts')return;
       const source=documents.find(item=>item.id===image.journalId),stamp=draft.id+'|'+image.id+'|'+image.path;
-      if(image.kind!=='journal'||image.journalRenderer==='bitmap-0439'||!source||this._draftUpgradeTried.has(stamp))continue;
-      // Legacy captures have no fingerprint. Rebuild only if the source predates this draft.
-      if(image.journalCapturedAt?source.updatedAt!==image.journalCapturedAt:!(Date.parse(source.updatedAt)<=Date.parse(draft.createdAt||'')))continue;
-      this._draftUpgradeTried.add(stamp);const path=await journalBitmap(this,'#post-journal-export',journalFirstPage(source));
-      try{if(this._visible&&this.data.view==='drafts')await replacePostDraftCapture(draft.id!,image.id,image.path,path);}finally{discardJournalOutput(path);}
+      if(image.kind!=='journal'||image.journalRenderer===JOURNAL_CAPTURE||!source||this._draftUpgradeTried.has(stamp))continue;
+      if(image.journalRenderer&&image.journalRenderer!=='bitmap-0439')continue;
+      // Never guess which page an older, unversioned multi-page snapshot depicts.
+      const pages=journalPages(source),number=image.journalPage??(pages.length===1?1:0);
+      if(!Number.isInteger(number)||!pages[number-1])continue;
+      if(image.journalCapturedAt?source.updatedAt!==image.journalCapturedAt:!(pages.length===1&&Date.parse(source.updatedAt)<=Date.parse(draft.createdAt||'')))continue;
+      this._draftUpgradeTried.add(stamp);
+      const path=await journalBitmap(this,'#post-journal-export',journalPageDocument(source,pages[number-1].id));
+      try{
+        if(this._visible&&this.data.view==='drafts'&&readJournals().some(d=>d.id===source.id&&d.updatedAt===source.updatedAt))
+          await replacePostDraftCapture(draft.id!,image.id,image.path,path,image);
+      }finally{discardJournalOutput(path);}
     }}catch{/* Keep the saved snapshot on source/canvas/storage failure. */}finally{this._draftUpgrade=false;if(this._visible&&this.data.view==='drafts'){
       try{
         const drafts=readPostDrafts();
@@ -366,7 +373,7 @@ Page({
     try{for(const choice of this.data.journalChoices.filter(item=>item.selected)){
       const document=this._journalDocuments.find(item=>item.id===(choice.bookId||choice.id));if(!document)continue;
       const path=await journalBitmap(this,'#post-journal-export',choice.pageId?journalPageDocument(document,choice.pageId):journalFirstPage(document));
-      if(generation!==this._composeGeneration){discardJournalOutput(path);return;}this._postRenders=[...this._postRenders,path];this.setImages([...this.data.attachments,{...postImage(path,'journal',choice.title,document.id),journalPage:choice.number||1,journalCapturedAt:document.updatedAt,journalRenderer:'bitmap-0439'}]);this.updateBookChoices(this.data.journalChoices.map(item=>item.id===choice.id?{...item,attached:true,selected:false}:item));
+      if(generation!==this._composeGeneration){discardJournalOutput(path);return;}this._postRenders=[...this._postRenders,path];this.setImages([...this.data.attachments,{...postImage(path,'journal',choice.title,document.id),journalPage:choice.number||1,journalCapturedAt:document.updatedAt,journalRenderer:JOURNAL_CAPTURE}]);this.updateBookChoices(this.data.journalChoices.map(item=>item.id===choice.id?{...item,attached:true,selected:false}:item));
     }this.setData({journalPicker:false,journalChosen:0});
     }catch(error){if(generation===this._composeGeneration)this.setData({error:errorText(error)});}finally{if(generation===this._composeGeneration)this.setData({busy:false});}
   },

@@ -551,3 +551,26 @@ def test_all_journal_ornaments_have_readable_files_and_preserve_geometry():
         assert all(projected[key] == value for key, value in item.items())
     with pytest.raises(ValueError):
         book_web_model.element({**item, "type": "unknown-bird"}, {})
+
+
+def test_web_manifest_keeps_independent_heading_and_body_styles():
+    title = {"font": "brush", "fontSize": 49, "color": "#1e3652", "bold": True, "textAlign": "center"}
+    body = {"font": "hand", "fontSize": 23, "color": "#214535", "italic": True, "underline": True}
+    item = book_web_model.element(
+        {
+            "id": "heading",
+            "type": "text",
+            "x": 20,
+            "y": 40,
+            "w": 620,
+            "h": 180,
+            "title": "一池新绿",
+            "text": "湖面泛起一道浅浅的波纹。",
+            "font": "sans",
+            "titleStyle": title,
+            "bodyStyle": body,
+        },
+        {},
+    )
+    assert title.items() <= item["titleStyle"].items()
+    assert body.items() <= item["bodyStyle"].items()

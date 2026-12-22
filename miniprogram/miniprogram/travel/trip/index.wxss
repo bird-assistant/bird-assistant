@@ -261,3 +261,14 @@ button{min-height:44px!important;min-width:44px!important}
 @media(max-height:645px){
  .trip-photo-layout .trip-hero{display:none}
 }
+
+.trip .trip-settings{background:var(--ui-soft,#f1f6f3);border:1px solid var(--ui-line,#dce6dd)}
+.trip .trip-examples{gap:6px 10px;margin-top:10px}
+.trip .trip-examples button{border-radius:16px;padding:6px 10px;min-height:32px;background:var(--ui-soft,#edf3e9);color:var(--ui-accent,#285b49)}
+.trip .trip-workspace-answer .trip-open-form{box-sizing:border-box;padding:14px 16px 18px;border:1px solid var(--ui-line,#dce6dd);border-radius:20px;background:var(--ui-surface,#fff);margin-bottom:14px}
+.trip .trip-open-form .trip-collapse-conditions{margin:0 0 8px auto;padding:4px 9px;min-height:32px;width:auto;font-size:12px;line-height:20px;border-radius:14px;background:var(--ui-soft,#edf3e9);color:var(--ui-accent,#285b49)}
+.trip .trip-results .card .nearby-stop{margin-top:12px}
+.trip .trip-results .source-line{align-items:center;min-height:36px}
+.trip-results .source-line>text:nth-child(2){flex:1}
+.trip .trip-section-heading .weather-symbol{flex:none;width:23px;height:23px}
+@media(max-width:350px){.trip .trip-workspace-answer .trip-open-form{padding:12px 10px 16px}.trip .trip-open-form .trip-settings{padding:0 8px}}

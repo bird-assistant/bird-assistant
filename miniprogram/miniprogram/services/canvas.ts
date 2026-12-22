@@ -25,13 +25,13 @@ export function getCanvas(page:WechatMiniprogram.Page.TrivialInstance|WechatMini
   }),'画布初始化超时，请重试。');
 }
 
-export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string):Promise<WechatMiniprogram.Image> {
+export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string,timeout=12000):Promise<WechatMiniprogram.Image> {
   return deadline(new Promise<WechatMiniprogram.Image>((resolve,reject)=>{
     const image=canvas.createImage();
     image.onload=()=>resolve(image);
     image.onerror=error=>{console.warn('[Bird Assistant] canvas image failed',source,error);reject(new Error('有素材读取失败，导出中断。'));};
     image.src=canvasImagePath(source);
-  }),'图片读取超时，导出失败。');
+  }),'图片读取超时，导出失败。',timeout);
 }
 
 export async function exportCanvas(canvas:WechatMiniprogram.Canvas,purpose:'document'|'marker'='document'):Promise<string> {

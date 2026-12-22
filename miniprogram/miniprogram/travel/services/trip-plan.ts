@@ -11,7 +11,7 @@ export type TripPlan={trace?:TripTrace;reasonLabel?:string;stageLabel?:string;en
   targetCoverage?:{id:string;name:string;hasRecords:boolean}[];
   sources:{id:string;label:string;url?:string;record?:string}[];guideCards:{id:string;name:string}[];referenceMap?:TripReference[];visits?:TripVisit[];
   communityCards?:{id:string;record:string;title:string;published:string;observed:string;excerpt:string;basis:string}[];
-  weatherCards:{id:string;area:string;available:boolean;source:string;hours:{hour:string;wind:number;temp:number;rain:number|null}[]}[];
+  weatherCards:{symbol?:string;id:string;area:string;available:boolean;source:string;hours:{hour:string;wind:number;temp:number;rain:number|null}[]}[];
   stops:TripStop[];parks:TripPark[];stages:{time:string;action:string}[]};
 
 /** Resolve explicit references only. Never guess an A-number from a card's array position. */
@@ -36,12 +36,19 @@ function tripDiagnostics(raw:TripPlan){
   const stageLabel=collect&&plan?'本次生成 · 资料收集 '+collect+' 秒 · 整理建议 '+plan+' 秒':'';
   return {reasonLabel,stageLabel};
 }
+// Weather data has a local hour and precipitation but no cloud or sky condition.
+export function forecastSymbol(first?:{hour:string;rain:number|null}){
+  if(!first)return '';
+  if(first.rain!=null&&first.rain>0)return 'rain';
+  const hour=Number(/^(\d{1,2}):/.exec(first.hour)?.[1]);
+  return hour>=0&&hour<24?(hour<6||hour>=18?'moon':'sun'):'';
+}
 export function presentTrip(raw:TripPlan,origin?:TripPoint|null):TripPlan{
   const names=new Map((raw.sources||[]).map(row=>[row.id,chinesePlace(row.label)]));
   for(const row of raw.referenceMap||[])names.set(row.id,chinesePlace(row.name));
   const text=(value:string)=>value.replace(/\b[AP]\d{1,3}\b/g,id=>names.get(id)||'公开参考区域');
   const brief=raw.brief?{headline:text(raw.brief.headline),reasons:raw.brief.reasons.map(text),watchFor:raw.brief.watchFor.map(text),preparation:raw.brief.preparation.map(text),uncertainty:raw.brief.uncertainty.map(text)}:null;
-  return {...raw,...tripDiagnostics(raw),answer:text(raw.answer),brief,sources:raw.sources||[],guideCards:raw.guideCards||[],weatherCards:raw.weatherCards||[],
+  return {...raw,...tripDiagnostics(raw),answer:text(raw.answer),brief,sources:raw.sources||[],guideCards:raw.guideCards||[],weatherCards:(raw.weatherCards||[]).map(card=>({...card,symbol:forecastSymbol(card.hours?.[0])})),
     stages:(raw.stages||[]).map(row=>({...row,action:text(row.action)})),
     stops:(raw.stops||[]).map(row=>({...row,name:chinesePlace(row.name),relation:publicAreaDirection(origin,row.point)})),parks:(raw.parks||[]).map(row=>({...row,name:chinesePlace(row.name)})),
     visits:(raw.visits||[]).map(row=>({...row,name:chinesePlace(row.name)})),

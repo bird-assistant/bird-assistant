@@ -18,7 +18,27 @@ export interface JournalEditHistory {version:1;past:Snapshot[];future:Snapshot[]
 export const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value)) as T;
 export const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 export function element(type:string,values:Partial<JournalElement>={}):JournalElement {return {id:uid(),type,x:80,y:260,w:300,h:200,rotation:0,color:'#285b49',title:'',text:'',fontSize:24,font:'serif',src:'',photoNumber:0,zoom:1,cropX:50,cropY:50,persisted:false,iw:600,ih:450,...values};}
-export function textLines(value:string,width:number,size:number) {const rows:string[]=[];for(const p of String(value).split('\n')){let line='',used=0;for(const c of p){const n=/[\u2e80-\uffff]/.test(c)?size:size*.56;if(line&&used+n>width){rows.push(line);line='';used=0;}line+=c;used+=n;}rows.push(line);}return rows;}
+export function textLines(value:string,width:number,size:number) {
+  const rows:string[]=[],units=(c:string)=>/[\u2e80-\uffff]/.test(c)?size:size*.56;
+  for(const paragraph of String(value).split('\n')){
+    let line:string[]=[],used=0;
+    for(const c of paragraph){
+      if(line.length&&used+units(c)>width){
+        // Keep Chinese closing punctuation with its preceding word. Move two
+        // characters where possible so a centered last line has a readable tail.
+        let move=0,carry=0;
+        if(/[。！？，、：；）》」』】”’…]/.test(c)){
+          while(move<2&&line.length>move+1&&carry+units(line[line.length-1-move])+units(c)<=width)
+            carry+=units(line[line.length-1-move++]);
+        }
+        rows.push(line.splice(0,line.length-move).join(''));used=carry;
+      }
+      line.push(c);used+=units(c);
+    }
+    rows.push(line.join(''));
+  }
+  return rows;
+}
 export function textLayout(e:JournalElement,d:JournalDocument) {
   const rows:Array<{text:string;size:number;bold:boolean;italic:boolean;underline:boolean;font:string;color:string;textAlign:'left'|'center'|'right';y:number}>=[];let y=0;
   for(const part of ['title','body'] as const){
@@ -350,7 +370,7 @@ export function journalFingerprint(d:JournalDocument){const value=journalContent
 // Adaptive starting pages. Legacy documents keep their original layout rules.
 
 type Box={x:number;y:number;w:number;h:number};
-type Plan={prints?:import('./journal-ai').PrintDirection[];lead?:string;layout?:string;tilt?:number;font?:string;ink?:string;paper?:string};
+type Plan={creation?:boolean;prints?:import('./journal-ai').PrintDirection[];lead?:string;layout?:string;tilt?:number;font?:string;ink?:string;paper?:string};
 const labels=['野外手记','观鸟札记','影像图鉴'];
 export const inks=['#19473e','#753926','#1e3652'];
 const stocks:Record<string,string>={ivory:'#fcf5e7',mist:'#e9f2ee',white:'#fffefd'};
@@ -384,6 +404,8 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   const wild=d.style==='nature',story=d.style==='magazine',index=wild?0:story?1:2;
   const color=inks.includes(plan.ink||'')?plan.ink!:inks[index],font=plan.font||['hand','serif','sans'][index];
   const dense=n>=3&&d.height<800;
+  const created=plan.creation&&!!head.text.trim();
+  const triptych=created&&n===3&&dense&&head.text.length<=85;
   const pad=dense?29:d.height<800?38:52,gap=dense?14:wild?22:story?16:28,W=d.width-2*pad,H=d.height-2*pad;
   if(fresh){
     head.text='';k.id=head.id+'-folio';
@@ -406,14 +428,14 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
   Object.assign(k,{x:pad+inset,y:pad,w:W-reserve*(align==='center'?2:1),text:fresh||labels.some(v=>k.text===v+folio.slice(labels[index].length))?folio:k.text});
   applyTextStyle(k,{font:story?'serif':'sans',fontSize:dense?18:22,color:story?'#98401f':color,textAlign:align},'both');
   Object.assign(head,{x:k.x,y:pad+fullTextHeight(k,d)+6,w:k.w,maxLines:0});
-  const sizeTitle=Math.max(36,Math.min((wild?83:story?74:61)-(dense?23:d.height<800?16:0),Math.floor(k.w/Math.min(12,head.title.length||1))));
+  const sizeTitle=Math.max(36,Math.min(created&&dense?48:100,(wild?83:story?74:61)-(dense?23:d.height<800?16:0),Math.floor(k.w/Math.min(12,head.title.length||1))));
   applyTextStyle(head,{font,color,fontSize:sizeTitle,textAlign:align},'title');
   const body=font==='brush'?'hand':font;
-  applyTextStyle(head,{font:body,color,fontSize:dense?21:26,textAlign:head.text.length>65||align==='right'&&head.text.length>22?'left':align},'body');
+  applyTextStyle(head,{font:body,color,fontSize:dense?(created?23:21):26,textAlign:head.text.length>65||align==='right'&&head.text.length>22?'left':align},'body');
   for(const e of d.elements.filter(e=>e.photoId)){
     if(fresh&&e.text.includes('\n')){const i=e.text.indexOf('\n');e.title=e.text.slice(0,i);e.text=e.text.slice(i+1);}
     const small=dense||n>4;
-    applyTextStyle(e,{font:body,fontSize:small?18:n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
+    applyTextStyle(e,{font:body,fontSize:small?(created?20:18):n>2?21:24,color,textAlign:index===2&&!e.title?'center':'left',bold:story&&!e.title},'body');
     applyTextStyle(e,{font:story?'serif':body,fontSize:small?21:30,color,textAlign:'left'},'title');
     e.maxLines=0;
   }
@@ -428,13 +450,13 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
     Object.assign(p,{borderWidth:border,borderColor:'#fffefa',cornerRadius:wild?2:0,photoShadow:wild?'soft':'none'});
     const print=plan.prints?.find(row=>row.id===p.id);
     if(print){
-      const scale=print.size/100,at=print.anchor==='start'?0:print.anchor==='end'?1:.5;
+      const scale=created?Math.max(.96,print.size/100):print.size/100,at=created?.5:print.anchor==='start'?0:print.anchor==='end'?1:.5;
       const cell={x:b.x+b.w*(1-scale)*at,y:b.y+b.h*(1-scale)*at,w:b.w*scale,h:b.h*scale};
-      if(plate(d,p,cell,print.rotation,at,border+2,at))return true;
+      if(plate(d,p,cell,created?Math.min(2,Math.max(-2,print.rotation)):print.rotation,at,border+2,at))return true;
     }
     const compact=n===4&&d.height<=900&&b.w<d.width*.75;
-    const anchor=compact?(b.x+b.w/2<d.width*.48 ? .84 : b.x+b.w/2>d.width*.52 ? .16 : .5):wild&&n>1?(i%2 ? .78 : .22):.5;
-    return plate(d,p,b,i%2?tilt:-tilt,wild&&n>1?(i%2 ? .68 : .32):.5,border+2,anchor);
+    const anchor=created?.5:compact?(b.x+b.w/2<d.width*.48 ? .84 : b.x+b.w/2>d.width*.52 ? .16 : .5):wild&&n>1?(i%2 ? .78 : .22):.5;
+    return plate(d,p,b,i%2?tilt:-tilt,created?.5:wild&&n>1?(i%2 ? .68 : .32):.5,border+2,anchor);
   };
   const auto=!plan.layout&&!requested.length&&!plan.lead&&d.variant===1;
   const box:Box={x:pad,y:pad,w:W,h:H};
@@ -506,6 +528,40 @@ export function composePage(d:JournalDocument,plan:Plan={},fresh=false){
     box.y=Math.max(opening(),pad+reserve+gap);box.h-=box.y-pad;
   }
   const {x,y,w,h}=box;
+  // In a short album spread a portrait lead loses most of its height if
+  // split across horizontal bands. Stack the two supporting prints beside it.
+  if(created&&dense&&n===3&&primary.iw<primary.ih&&plan.layout==='stack'){
+    const first=order[1],second=order[2],left=d.variant!==2;
+    const leadW=Math.min(w*.55,h*primary.iw/primary.ih+gap);
+    const column=Math.min(w-leadW-gap,h*.62),start=x+(w-leadW-gap-column)/2;
+    const rail=left?start+leadW+gap:start;
+    const fraction=Math.max(.36,Math.min(.64,(first.ih/first.iw)/(first.ih/first.iw+second.ih/second.iw)));
+    for(const split of [.5,fraction,.42,.58]){
+      const top=(h-gap)*split;
+      if(draw(primary,{x:left?start:start+column+gap,y,w:leadW,h},0)&&
+        draw(first,{x:rail,y,w:column,h:top},1)&&
+        draw(second,{x:rail,y:y+top+gap,w:column,h:h-top-gap},2)&&
+        primary.w*primary.h>Math.max(first.w*first.h,second.w*second.h)&&
+        Math.min(first.w,first.h,second.w,second.h)>=70){
+        fit(d);return true;
+      }
+    }
+  }
+  // Offer a large lead opposite two supporting photos. Fit the real captions
+  // and each rotated border before accepting the spread. Keep a strip for the
+  // balanced variant and honor explicit row / column directions.
+  if(triptych&&d.variant!==3&&(!plan.layout||plan.layout==='columns')){
+    const right=d.variant===1,smallH=(h-gap)/2;
+    for(const fraction of [.63,.58,.55]){
+      const large=(w-gap)*fraction,small=w-gap-large,rail=right?x:x+large+gap;
+      if(draw(primary,{x:right?x+small+gap:x,y,w:large,h},0)&&primary.w>w*.42&&
+        draw(order[1],{x:rail,y,w:small,h:smallH},1)&&
+        draw(order[2],{x:rail,y:y+smallH+gap,w:small,h:smallH},2)&&
+        order.slice(1).every(p=>Math.min(p.w,p.h)>=82)){
+        fit(d);return true;
+      }
+    }
+  }
   let ok=true;
   if(n===1){
     const inset=d.variant===3 ? .06 : 0;

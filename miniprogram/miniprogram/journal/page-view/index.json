@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
+    "journal-media-player": "../media-player/index",
     "journal-background": "/journal/page-background/index",
     "journal-ink": "/journal/journal-ink/index"
   }

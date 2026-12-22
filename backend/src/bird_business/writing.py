@@ -142,7 +142,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-WRITING_POLICY_VERSION = 7
+WRITING_POLICY_VERSION = 8
 
 
 def detailed_pages(brief: Brief) -> bool:
@@ -156,7 +156,7 @@ def detailed_pages(brief: Brief) -> bool:
     return isinstance(plan, dict) and plan.get("detailPages") is True
 
 
-def writing_instruction(has_images: bool, *, forum: bool = False) -> str:
+def writing_instruction(has_images: bool, *, forum: bool = False, caption_chars: int | None = None) -> str:
     evidence = (
         "本次只允许使用实际发送的selectedPictures。可以描述清楚可见的静态外观和位置；"
         "图片与selectedPictures按顺序对应。写帖子时把能看清的具体细节写进正文，"
@@ -191,6 +191,12 @@ def writing_instruction(has_images: bool, *, forum: bool = False) -> str:
         "新段落不改写整本手帐的名称。"
         "不要用分号，也不要用‘第一张里’‘第二张是’逐张报幕。可以直接从水边、枝头或鸟的姿态写起。"
     )
+    if caption_chars:
+        return common + (
+            f"本次只需要一条图注。body 含标点最多{caption_chars}字，只写一句，避免添加主观推断。"
+            "不返回图片列表、图注数组或排版。仅在用户需要小标题时填写 title。"
+            '仅返回 JSON {"title":"","body":"简短图注"}。'
+        )
     if forum:
         return common + (
             "这次写论坛帖子。只返回以下结构的 JSON，替换标题和正文，保留固定的兼容字段。"
@@ -248,8 +254,25 @@ def journal_contract(brief: Brief) -> str:
     )
 
 
+def caption_limit(brief: Brief) -> int | None:
+    """Only the standalone selected-caption editor uses this narrow contract."""
+    if brief.purpose != "照片说明":
+        return None
+    try:
+        data = json.loads(brief.prompt)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict) or data.get("destination") != "仅修改所选图注":
+        return None
+    limit = data.get("captionLimit")
+    return limit if type(limit) is int and 1 <= limit <= min(20, brief.maxChars) else None
+
+
 def generate(settings, brief: Brief, images: list[str]) -> dict:
-    instruction = writing_instruction(bool(images), forum=brief.purpose.startswith("论坛："))
+    limit = caption_limit(brief)
+    instruction = writing_instruction(
+        bool(images), forum=brief.purpose.startswith("论坛："), caption_chars=limit
+    )
     if detailed_pages(brief) and images:
         instruction += (
             "每条captions除id和text外，还需note作为该张的独立内页段落。"
@@ -258,6 +281,10 @@ def generate(settings, brief: Brief, images: list[str]) -> dict:
         )
     if brief.purpose == "照片手帐" and images:
         instruction += journal_contract(brief)
+        instruction += (
+            "首页正文根据内容写一到两句，优先保留用户选择的纸张与风格。"
+            "有三张图时选一张作主图，不要按图片编号重复图注。"
+        )
     content = [
         {
             "type": "text",
@@ -371,6 +398,11 @@ async def suggest(
         try:
             result = request.app.state.writing_upstream(settings, brief, images)
             stage = "schema"
+            # A standalone caption has no layout to generate. Shape only the
+            # exact text responses, never discard extra keys or invalid designs.
+            limit = caption_limit(brief)
+            if limit and isinstance(result, dict) and set(result) in ({"body"}, {"title", "body"}):
+                result = {"title": "", **result, "design": {"style": "nature", "variant": 1}}
             # The forum consumes text only. Keep validation for any supplied design.
             if (
                 brief.purpose.startswith("论坛：")
@@ -379,6 +411,8 @@ async def suggest(
             ):
                 result = {**result, "design": {"style": "minimal", "variant": 1}}
             suggestion = Suggestion.model_validate(result)
+            if limit and suggestion.captions:
+                raise ValueError()
             stage = "detail_note"
             if any(
                 c.note is not None and (not detailed_pages(brief) or not c.note.strip())
@@ -386,7 +420,9 @@ async def suggest(
             ):
                 raise ValueError()
             stage = "body_length"
-            if not suggestion.body.strip() or len(suggestion.body) > brief.maxChars:
+            if not suggestion.body.strip() or len(suggestion.body) > (
+                min(brief.maxChars, 20) if limit else brief.maxChars
+            ):
                 raise ValueError()
             stage = "design_reference"
             selected = {p.id for p in brief.images}

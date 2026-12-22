@@ -39,10 +39,12 @@ export async function prepareMovieInput(source:JournalDocument,host:WechatMinipr
    active();work.progress?.(Math.round(i/plan.scenes.length*100),'正在绘制第 '+(i+1)+' / '+plan.scenes.length+' 页');
    const scene=plan.scenes[i],page=journalPageDocument(document,scene.id),video=page.elements.findIndex(e=>e.type==='video');
    const under=clone(page);if(video>=0){under.elements=under.elements.slice(0,video);delete under.strokes;}
+   // Sound is mixed separately. Playback buttons do not belong in rendered video.
+   under.elements=under.elements.filter(e=>e.type!=='audio');
    const base=await journalBitmap(host,'#book-export',under,plan);files.push(base);active();
    const elements:JournalElement[]=scene.clips.map(e=>{const c=e.media!;return element(e.type,{id:e.id,src:e.src,x:e.x,y:e.y,w:e.w,h:e.h,rotation:e.rotation,opacity:e.opacity??1,persisted:true,media:{version:1,format:c.format,duration:c.duration,start:c.start,end:c.end,loop:c.loop,muted:c.muted,title:''}});});
-   if(video>=0&&(page.elements.length>video+1||page.strokes?.length)){
-    const over=clone(page);over.elements=over.elements.slice(video+1).filter(e=>e.type!=='video');
+   if(video>=0&&(page.elements.slice(video+1).some(e=>e.type!=='audio')||page.strokes?.length)){
+    const over=clone(page);over.elements=over.elements.slice(video+1).filter(e=>e.type!=='video'&&e.type!=='audio');
     const top=await journalBitmap(host,'#book-export',over,{...plan,transparent:true});files.push(top);active();
     elements.push(element('photo',{id:'movie-overlay-'+i,src:top,x:0,y:0,w:document.width,h:document.height,iw:plan.width,ih:plan.height,persisted:true,cornerRadius:0,borderWidth:0,photoShadow:'none'}));
    }

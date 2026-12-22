@@ -165,9 +165,9 @@ async function turn(index) {
   $('bookmark').setAttribute('aria-pressed', String(marks.has(page.id))); $('bookmark').textContent = marks.has(page.id) ? '取消这一页书签' : '记住这一页'; contents(); fit(); saveProgress();
   const current = () => data && run === generation && frame === paint && !document.hidden;
   try {
-    await render($('page'), page, id => root + 'media/' + id, current);
+    const fontsReady = await render($('page'), page, id => root + 'media/' + id, current);
     if (!current()) return;
-    $('viewport').scrollTop = 0; $('viewport').scrollLeft = 0; pageMedia(page); $('page-loading').textContent = '';
+    $('viewport').scrollTop = 0; $('viewport').scrollLeft = 0; pageMedia(page); $('page-loading').textContent = fontsReady ? '' : '部分手帐字体暂时无法载入，当前使用替代字体。请联网后重新打开。';
   } catch (error) { if (current()) { $('page').width = 1; $('page').height = 1; $('page-loading').textContent = error.message; message('这一页没有完整显示，请重试或回小程序阅读；没有用空白页代替成功。'); } }
 }
 async function checkAccess() {

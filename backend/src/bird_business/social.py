@@ -118,11 +118,28 @@ def subscribe_chat(
 
 # Versioned preset IDs only. Existing clients still submit the original six.
 AvatarPreset = Literal[
-    "owl", "finch", "leaf", "water", "mountain", "letter",
-    "bird-whiteeye", "bird-snowtit", "bird-kingfisher", "bird-sparrow",
-    "bird-swallow", "bird-owlet", "bird-egret", "bird-robin",
-    "bird-magpie", "bird-bluetail", "bird-mandarin", "bird-barnowl",
-    "bird-greattit", "bird-duckling", "bird-crane", "bird-hoopoe",
+    "owl",
+    "finch",
+    "leaf",
+    "water",
+    "mountain",
+    "letter",
+    "bird-whiteeye",
+    "bird-snowtit",
+    "bird-kingfisher",
+    "bird-sparrow",
+    "bird-swallow",
+    "bird-owlet",
+    "bird-egret",
+    "bird-robin",
+    "bird-magpie",
+    "bird-bluetail",
+    "bird-mandarin",
+    "bird-barnowl",
+    "bird-greattit",
+    "bird-duckling",
+    "bird-crane",
+    "bird-hoopoe",
 ]
 
 

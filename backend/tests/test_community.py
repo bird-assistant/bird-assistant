@@ -2012,10 +2012,22 @@ def test_portrait_presets_preserve_accounts_and_reject_unrecognized_values(field
     member = ROOT + "/members/" + identity["id"]
     choices = ["owl", "finch", "leaf", "mountain", "water", "letter"]
     choices += [
-        "bird-whiteeye", "bird-snowtit", "bird-kingfisher", "bird-sparrow",
-        "bird-swallow", "bird-owlet", "bird-egret", "bird-robin",
-        "bird-magpie", "bird-bluetail", "bird-mandarin", "bird-barnowl",
-        "bird-greattit", "bird-duckling", "bird-crane", "bird-hoopoe",
+        "bird-whiteeye",
+        "bird-snowtit",
+        "bird-kingfisher",
+        "bird-sparrow",
+        "bird-swallow",
+        "bird-owlet",
+        "bird-egret",
+        "bird-robin",
+        "bird-magpie",
+        "bird-bluetail",
+        "bird-mandarin",
+        "bird-barnowl",
+        "bird-greattit",
+        "bird-duckling",
+        "bird-crane",
+        "bird-hoopoe",
     ]
     for avatar in choices:
         profile = {"nickname": "湖边", "avatar": avatar, "discoverable": False, "bookmarks": "friends"}

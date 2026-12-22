@@ -1173,7 +1173,9 @@ def test_full_pipeline_counts_missed_and_duplicate_detections(scripts, pipeline_
         "predict",
         lambda image: DetectorOutput(
             (
-                RawDetection(Box(50, 40, 150, 160), 0.9),
+                # Offset the second box enough to survive the near-identical box filter.
+                # Both still match one bird, so the evaluator must count the extra prediction.
+                RawDetection(Box(65, 40, 165, 160), 0.9),
                 RawDetection(Box(50, 40, 150, 160), 0.9),
             )
         ),

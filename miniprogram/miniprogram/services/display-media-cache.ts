@@ -21,9 +21,10 @@ export function cachedDisplayMedia(key:string,load:()=>Promise<string|ArrayBuffe
     let rows=entries(),hit=rows.find(e=>e.key===key);
     if(hit){try{wx.getFileSystemManager().accessSync(hit.path);if(Date.now()-hit.used>60000){hit.used=Date.now();wx.setStorageSync(KEY,rows);}return hit.path;}catch{rows=rows.filter(e=>e!==hit);}}
     const source=await load();if(token!==epoch)throw new Error('账号已切换，头像读取已取消。');
-    const fs=wx.getFileSystemManager(),folder=directory();try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
+    const fs=wx.getFileSystemManager(),folder=directory();
     const path=folder+Date.now().toString(36)+'-'+(++sequence).toString(36)+'.jpg';
     try{
+      try{fs.accessSync(folder);}catch{fs.mkdirSync(folder,true);}
       if(typeof source==='string')await nativeDeadline<void>((resolve,reject)=>fs.copyFile({srcPath:source,destPath:path,success:()=>resolve(),fail:reject}),12000,'头像缓存保存超时','display-cache-save');
       else {const bytes=new Uint8Array(source);if(bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)throw new Error('头像副本不完整。');fs.writeFileSync(path,source);}
       if(token!==epoch){remove(path);throw new Error('账号已切换，头像读取已取消。');}

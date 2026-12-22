@@ -4,7 +4,8 @@ import {overlaps} from './capture-review';
 
 export type ReviewReason = 'below_similarity_threshold'|'ambiguous_candidates'|'species_backend_disabled';
 type ReviewJob = {result:Promise<RecognitionResult>;cancel():void};
-type Target = {box:LiveFrame['tracks'][number]['box'];seen:number;since:number;species:string;after:number;pending:boolean;candidates?:RecognitionCandidate[];photoAt?:number};
+const REVIEW_LIFETIME=6500;
+type Target = {revision?:number;box:LiveFrame['tracks'][number]['box'];seen:number;since:number;species:string;after:number;pending:boolean;candidates?:RecognitionCandidate[];photoAt?:number};
 
 export class LiveReview {
   private targets=new Map<number,Target>();
@@ -24,15 +25,21 @@ export class LiveReview {
       const prev=this.targets.get(track.id);
       // A server id can outlive the animal. Keep a brief occlusion, but reject a jump,
       // a new confident local ID, a long absence or an indefinitely reused prediction.
-      const species=track.state==='candidate'&&!track.reviewReason?track.candidates[0]?.name||'':'';
-      const continuous=prev&&now-prev.seen<=4500&&(!prev.candidates||now-prev.since<9500)&&
+      const top=track.candidates[0];
+      const species=top?.speciesId||top?.scientificName||top?.name||'';
+      const continuous=prev&&prev.revision===track.appearanceRevision&&now-prev.seen<=4500&&
         overlaps(prev.box,track.box)&&!(species&&prev.species&&species!==prev.species);
       if(track.appearance==='confirmed'){
-        const target=prev&&continuous?prev:{box:track.box,seen:now,since:now,species,after:0,pending:false};
+        const target=prev&&continuous?prev:{box:track.box,seen:now,since:now,species,revision:track.appearanceRevision,after:0,pending:false};
+        // Let a result expire without erasing the request cooldown on a stable bird.
+        if(target.candidates && now-target.since>=REVIEW_LIFETIME){
+          target.candidates=undefined;
+          target.photoAt=undefined;
+        }
         target.box=track.box;target.seen=now;
         if(species)target.species=species;
         current.set(track.id,target);
-      }else if(track.appearance==='lost'&&prev&&continuous&&now-prev.seen<=2200)current.set(track.id,prev);
+      }else if(track.appearance==='lost'&&prev&&continuous&&!prev.pending&&now-prev.seen<=1100)current.set(track.id,prev);
     }
     if(this.job&&![...current.values()].some(target=>target.pending)){
       const old=this.job;this.job=undefined;old.cancel();
@@ -91,7 +98,7 @@ export class LiveReview {
       const check=()=>{
         const found=new Map<number,RecognitionCandidate[]>();
         for(const {id,target} of targets){
-          if(target.candidates && target.photoAt===undefined)found.set(id,target.candidates);
+          if(this.targets.get(id)===target && target.candidates && target.photoAt===undefined)found.set(id,target.candidates);
         }
         if(found.size || !targets.some(entry=>this.targets.get(entry.id)===entry.target))finish(found);
       };
@@ -101,10 +108,12 @@ export class LiveReview {
   }
 
   private matchResult(eligible:Set<number>,photoAt?:number){
+    const submitted=Date.now();
     const anchors=this.frame!.tracks.filter(track=>track.appearance!=='lost').map(track=>({
       id:track.id,box:track.box,target:this.targets.get(track.id)
     }));
     return (result:RecognitionResult)=>{
+      if(Date.now()-submitted>=REVIEW_LIFETIME)return false;
       let changed=false;
       for(const subject of result.subjects){
         if(subject.state!=='candidate' || subject.candidates[0]?.scoreType!=='dongniao_confidence')continue;
@@ -114,7 +123,7 @@ export class LiveReview {
         if(!eligible.has(id) || !target || this.targets.get(id)!==target||Date.now()-target.seen>4500)continue;
         if(result.subjects.some(other=>other!==subject && overlaps(box,other.box)))continue;
         if(target.photoAt!==undefined && (photoAt===undefined || photoAt<target.photoAt))continue;
-        target.candidates=subject.candidates;target.since=Date.now();
+        target.candidates=subject.candidates;target.since=submitted;
         target.photoAt=photoAt;
         changed=true;
       }
@@ -127,7 +136,7 @@ export class LiveReview {
     if(!this.frame)return;
     const tracks=this.frame.tracks.map(track=>{
       const target=this.targets.get(track.id), candidates=target?.candidates;
-      if(candidates && target && Date.now()-target.since<9500){
+      if(candidates && target && Date.now()-target.since<REVIEW_LIFETIME){
         const top=candidates[0];
         return {...track,state:'candidate',model:'懂鸟',scope:'',catalogVersion:'',candidates,label:track.appearance==='lost'?`${top.name}（预测）`:`${top.name} · ${top.scoreText}`};
       }

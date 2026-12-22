@@ -8,7 +8,7 @@ import {nativeEffect} from './native-deadline';
 const sessions='/api/v1/vision/sessions';
 type Box = {x1:number;y1:number;x2:number;y2:number};
 export interface LiveTrack {
-id:number; box:Box; style:string; appearance:string; label:string; state:string;
+id:number; appearanceRevision?:number; box:Box; style:string; appearance:string; label:string; state:string;
 candidates:RecognitionCandidate[]; model:string; scope:string; catalogVersion:string; reviewReason?:ReviewReason;
 }
 export interface LiveFrame {width:number;height:number; tracks:LiveTrack[]; id:string; capturedAt:string; image:ArrayBuffer;
@@ -122,7 +122,7 @@ else if(Number.isFinite(decision.top_similarity) && Number.isFinite(decision.min
 reviewReason='below_similarity_threshold';
 }
 }
-return {id:raw.track_id,box,style:'',appearance,label,state,candidates,reviewReason,model:species.model||'',
+return {id:raw.track_id,appearanceRevision:Number.isSafeInteger(raw.appearance_revision)?raw.appearance_revision:undefined,box,style:'',appearance,label,state,candidates,reviewReason,model:species.model||'',
 scope:scope==='local_seasonal'?'当地时节':scope==='country'?'国家范围':scope==='global'?'全球范围':'',catalogVersion:species.decision?.catalog_version||''};
 }
 

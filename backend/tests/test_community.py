@@ -2122,3 +2122,118 @@ def test_forum_portraits_and_explicit_byline_changes(field):
                 )
         expected = 409 if value == "post" else 404
         assert client.put(byline, headers=author, json=signing).status_code == expected
+
+
+def test_revision_privacy_queue_and_account_boundaries(field):
+    client, (author, reader, other), staff, _ = field
+    profile = {"handle": "birder8", "nickname": "林间客", "bio": "湖边散步", "avatar": "owl"}
+    client.put(ROOT + "/account", headers=author, json=profile).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": "finch"}).raise_for_status()
+    client.put(
+        ROOT + "/account", headers=reader, json={"handle": "bird09", "nickname": "读者"}
+    ).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=reader, json={"frame": "robin"}).raise_for_status()
+    data = BytesIO()
+    Image.new("RGB", (90, 50), "green").save(data, "PNG")
+    media = client.post(
+        ROOT + "/media", headers=author, files={"file": ("bird.png", data.getvalue())}
+    ).json()["id"]
+    draft = {
+        "channels": ["post"],
+        "body": "请问是什么鸟",
+        "anonymous": False,
+        "share_profile": True,
+        "identification_help": True,
+        "share_photo": True,
+        "media": media,
+        "gallery": [{"media": media}],
+    }
+    preview = client.post(ROOT + "/previews", headers=author, json=draft).json()
+    pid = client.post(ROOT + "/publications", headers=author, json={"preview": preview["id"]}).json()[
+        "items"
+    ][0]["id"]
+    path = ROOT + "/publications/" + pid
+    edit = path + "/edit"
+    review = ROOT + "/moderation/" + pid
+
+    def version():
+        q = client.get(ROOT + "/moderation", headers=staff).json()["publications"]
+        return next(i for i in q if i["id"] == pid)["reviewVersion"]
+
+    def approve(**extra):
+        return client.post(review, headers=staff, json={"status": "approved", **extra})
+
+    approve().raise_for_status()
+    assert client.get(edit, headers=other).status_code == 404
+    assert not client.get(edit).is_success
+    assert client.get(path, headers=author).json()["canEditPost"]
+    assert client.get(ROOT + "/mine", headers=author).json()["items"][0]["canEditPost"]
+    before = client.get(path, headers=reader).json()
+    assert "canEditPost" not in before
+    assert before["avatar"] == "owl" and before["frame"] == "finch" and before["publicBio"] == profile["bio"]
+    original = client.get(path + "/photos/0").content
+    bird = client.get("/api/v1/species", params={"limit": 1}).json()["items"][0]["id"]
+    client.put(path + "/identification/vote", headers=reader, json={"species": bird}).raise_for_status()
+    root = approved_reply(field, pid, reader, "root")
+    approved_reply(field, pid, reader, "nested", root)
+    state = client.get(edit, headers=author).json()
+    change = {"version": state["version"], "title": "已更正", "body": "湖边见到的鸟", "anonymous": True}
+    assert client.put(edit, headers=other, json=change).status_code == 404
+    assert client.put(edit, headers=author, json={**change, "body": "  "}).status_code == 422
+    assert client.put(edit, headers=author, json=change).json()["status"] == "pending"
+    assert client.get(path, headers=reader).status_code == 404
+    assert client.get(path + "/photos/0").status_code == 404
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    stale = version()
+    change.update(version=client.get(edit, headers=author).json()["version"], title="水边")
+    client.put(edit, headers=author, json=change).raise_for_status()
+    assert approve().status_code == approve(reviewVersion=stale).status_code == 409
+    approve(reviewVersion=version()).raise_for_status()
+    after = client.get(path, headers=reader).json()
+    assert after["memberId"] is None and after["anonymous"] and after["publicName"] == "匿名鸟友"
+    assert not {"avatar", "frame", "publicBio", "_reviewVersion", "reviewVersion"}.intersection(after)
+    assert len(after["replies"]) == 2 and all(r["frame"] == "robin" for r in after["replies"])
+    assert after["poll"]["total"] == 1 and client.get(path + "/photos/0").content == original
+    change.update(version=client.get(edit, headers=author).json()["version"], anonymous=False)
+    assert client.put(edit, headers=author, json=change).status_code == 422
+    change["confirm_attribution"] = True
+    client.put(ROOT + "/account", headers=author, json={**profile, "nickname": "新署名"}).raise_for_status()
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    change.update(version=client.get(edit, headers=author).json()["version"])
+    client.put(edit, headers=author, json=change).raise_for_status()
+    approve(reviewVersion=version()).raise_for_status()
+    restored = client.get(path, headers=other).json()
+    assert restored["publicName"] == "新署名" and "publicBio" not in restored
+    client.delete(path, headers=author).raise_for_status()
+    assert client.get(edit, headers=author).status_code == 404
+
+
+def test_cover_round_trip_is_versioned_and_authenticated(field):
+    client, (owner, reader, _), _, _ = field
+    member = client.put(
+        ROOT + "/account", headers=owner, json={"handle": "bird16", "nickname": "测试"}
+    ).json()["id"]
+    path = ROOT + "/account/showcase/cover"
+    previous = None
+    for colour in ["orange", "red"]:
+        data = BytesIO()
+        Image.new("RGB", (250, 160), colour).save(data, "PNG")
+        saved = client.post(
+            path,
+            headers=owner,
+            data={"layout": '{"focus":67}'},
+            files={"file": ("cover.png", data.getvalue())},
+        )
+        assert saved.status_code == 201
+        show = client.get(ROOT + "/members/" + member, headers=owner).json()["showcase"]
+        assert show == saved.json() and show["layout"]["focus"] == 67
+        url = show["coverImage"]
+        assert url.endswith("/cover/" + show["layout"]["coverPhoto"])
+        assert not client.get(url).is_success
+        for headers in (owner, reader):
+            photo = client.get(url, headers=headers)
+            assert photo.status_code == 200 and photo.headers["content-type"] == "image/jpeg"
+            assert photo.content[:2] == bytes([255, 216]) and photo.content[-2:] == bytes([255, 217])
+        if previous:
+            assert url != previous and client.get(previous, headers=owner).status_code == 404
+        previous = url

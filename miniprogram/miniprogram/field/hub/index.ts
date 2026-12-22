@@ -191,6 +191,11 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){this.setData({manualCamera:cleanPhotoDetails(event.detail),preview:null});},
   mapChrome(){wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#ffffff',fail:()=>{}});},
   resizeChrome(){const title=this.data.screen==='record'&&this.data.record?(this.data.record.channel==='post'?'帖子详情':'观察详情'):names[this.data.screen]||'羽迹';this.setData({hubTitle:title,...(typeof wx.getWindowInfo==='function'?{hubHeaderHeight:layout(true).headerHeight,atlasRailHeight:Math.max(80,layout(true).height-16)}:{})});},
+  editPost(){
+    if(!this.data.record?.canEditPost||this.data.busy)return;
+    this.storeReplyDraft();
+    navigate({url:'/field/post-edit/index?id='+encodeURIComponent(this.data.id)});
+  },
   chromeBack(){if(this.data.pollOpen){this.closePoll();return;}this.storeReplyDraft();wx.navigateBack({delta:1,fail:()=>wx.switchTab({url:'/pages/community/index'})});},
   onResize(){this.resizeChrome();this.fitRecordPhoto();fitAdaptiveSheets(this);this.measureAtlasOrders();},
   fitRecordPhoto(){const size=this._photoSize;if(!size)return;const available=Math.max(0,Math.min(this.data.mapDetail?680:620,wx.getWindowInfo().windowWidth)-(this.data.mapDetail?40:32));this.setData({photoHeight:Math.max(60,Math.min(420,available*size.height/size.width)),photoWidth:Math.min(available,420*size.width/size.height)});},

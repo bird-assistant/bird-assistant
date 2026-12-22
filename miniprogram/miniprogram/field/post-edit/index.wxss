@@ -1,0 +1,11 @@
+.post-edit .heading,.post-edit .byline{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:600}
+.post-edit .hint{display:block;font-size:13px;line-height:21px;font-weight:400;color:var(--ui-muted,#65746c)}
+.post-edit .byline,.post-edit .paper{box-sizing:border-box;width:100%;margin:14px 0 9px;border-radius:18px;background:var(--ui-control,#eef4ec);color:var(--ui-ink,#243e33);padding:14px 16px;text-align:left;line-height:26px}
+.post-edit .native-input{height:42px;font-size:17px;font-weight:600;border-bottom:1px solid var(--ui-line,#cedacc)}
+.post-edit .native-textarea{width:100%;height:28vh;min-height:140px;padding:12px;margin-top:8px;font-size:16px;line-height:26px}
+.post-edit .count{text-align:right}
+.post-edit .rail{width:40px;padding:3px;border-radius:22px;background:var(--ui-muted,#828c84);flex:none}
+.post-edit .rail view{width:20px;height:20px;background:#fff;border-radius:50%}
+.post-edit .rail.on{background:var(--ui-accent,#3d7352)}
+.post-edit .rail.on view{transform:translateX(20px)}
+.post-edit .wide,.post-edit .error{margin:18px 0 0}

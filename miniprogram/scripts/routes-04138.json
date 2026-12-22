@@ -28,6 +28,7 @@
     "journal/collection/index": "collectionOffline",
     "journal/discussion/index": "bookDiscussionEdit",
     "field/trip/index": "legacyTripFailure",
+    "field/post-edit/index": "editSignedPost",
     "field/post-clip/index": "clipPostEmpty",
     "journal/storage/index": "storageEmpty",
     "portable/transfer/index": "originalsStudio",

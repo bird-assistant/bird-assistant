@@ -135,6 +135,14 @@ class Preview(Input):
         return self
 
 
+class PostRevision(Input):
+    version: Key
+    title: Label
+    body: str = Field(max_length=2000)
+    anonymous: bool = Field(strict=True)
+    confirm_attribution: bool = Field(default=False, strict=True)
+
+
 class PostByline(Input):
     mode: Literal["anonymous", "signed"]
     expected_name: str | None = Field(None, min_length=1, max_length=24)
@@ -231,6 +239,7 @@ class Report(Input):
 
 
 class Decision(Input):
+    reviewVersion: Key | None = None
     status: Literal["approved", "rejected"]
 
 

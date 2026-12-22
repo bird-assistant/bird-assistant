@@ -170,6 +170,7 @@ export async function saveAlbumCover(path:string,layout:object,owner=''){
   invalidateIdentity();
   if(!result?.layout?.coverPhoto)throw new Error('封面保存结果异常，请重试。');
   if(active===sessionRevision()&&owner)savedCover={revision:active,owner,version:result.layout.coverPhoto,path};
+  return String(result.layout.coverPhoto);
 }
 export function recentOwnerCover(member:string,version:string,error:unknown){
   const local=savedCover,status=(error as {statusCode?:number})?.statusCode;

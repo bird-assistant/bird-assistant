@@ -1,7 +1,7 @@
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {layout,windowSafeInsets} from '../../services/layout';
 import {personalLayout} from '../../services/personal-layout';
-import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
+import {api,community,imageUrl,downloadMemberCover,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
 import {choosePhoto} from '../../services/media';
 import {navigate} from '../../services/navigation';
 import {CoverPreset,freshLayout,Layout,loadPresentation,present,previewLayout,profileImageUrl,profileFrames,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
@@ -152,10 +152,16 @@ Page({
     if(this.data.saving || this.data.picking || !this._owner || this._revision!==sessionRevision())return;
     const generation=this._load;this.setData({saving:true,error:''});
     try{
-      if(this.data.albumPath)await saveAlbumCover(this.data.albumPath,this.data.layout,this._owner);
+      let unreadable=false;
+      if(this.data.albumPath){
+        const version=await saveAlbumCover(this.data.albumPath,this.data.layout,this._owner);
+        if(generation!==this._load || this._revision!==sessionRevision())return;
+        try{await downloadMemberCover(this._owner,version);}
+        catch{unreadable=true;}
+      }
       else await api(community+'/account/showcase','PUT',this.data.layout);
       if(generation!==this._load || this._revision!==sessionRevision())return;
-      this.setData({dirty:false});wx.showToast({title:!this.data.framesEnabled&&this.data.frameSample?'已保存，头像框仅供试戴':'主页已保存',icon:'success'});wx.navigateBack();
+      this.setData({dirty:false});wx.showToast({title:unreadable?'已保存，封面暂未加载':!this.data.framesEnabled&&this.data.frameSample?'已保存，头像框仅供试戴':'主页已保存',icon:unreadable?'none':'success'});wx.navigateBack();
     }catch(error){if(generation===this._load)this.setData({error:error instanceof Error?error.message:'保存失败，请重试'});}
     finally{if(generation===this._load)this.setData({saving:false});}
   },

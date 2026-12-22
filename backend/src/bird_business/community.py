@@ -25,6 +25,7 @@ from bird_business.community_models import (
     Message,
     MessageReaction,
     PostByline,
+    PostRevision,
     Preview,
     Reply,
     Report,
@@ -694,6 +695,7 @@ def publish(body: Submit, request: Request, database: DB, owner: Member):
 
 def public(row: sqlite3.Row) -> dict:
     info = json.loads(row["display"])
+    info.pop("_reviewVersion", None)
     media = info.pop("media", None)
     if "clip" in info:
         from bird_business.post_clips import public_metadata
@@ -845,6 +847,8 @@ def discussion_post(db, row, viewer):
         if item.get("anonymous") is False and item.get("memberId") == row["owner"]:
             card = member_card(db, row["owner"])
             item.update(avatar=card["avatar"], frame=card.get("frame", ""))
+        if viewer == row["owner"] and row["status"] in ("pending", "approved"):
+            item["canEditPost"] = True
         item["speciesTags"] = [
             {"id": bird["id"], "name": species_name(dict(bird))}
             for bird in db.execute(
@@ -914,6 +918,12 @@ def detail(
                 row["owner"] == owner
                 and row["channel"] == "post"
                 and not json.loads(row["display"]).get("book")
+                and not (
+                    json.loads(row["display"]).get("anonymous")
+                    and db.execute(
+                        "SELECT 1 FROM publications WHERE channel='map' AND preview=?", (row["preview"],)
+                    ).fetchone()
+                )
             ),
             "canPinReplies": row["owner"] == owner,
             "pinnedReply": pinned_discussion_reply(db, record, owner),
@@ -990,6 +1000,89 @@ def mine(request: Request, database: DB, owner: Member):
         }
 
 
+def editable_post(db, record, owner):
+    row = one(
+        db,
+        "SELECT * FROM publications WHERE id=? AND owner=? AND channel='post' "
+        "AND status IN ('pending','approved')",
+        record,
+        owner,
+    )
+    display = json.loads(row["display"])
+    # A linked map record has a shared attribution. Do not de-anonymize it indirectly.
+    paired = db.execute(
+        "SELECT 1 FROM publications WHERE preview=? AND channel='map'", (row["preview"],)
+    ).fetchone()
+    lock = "整本手帐须署名" if display.get("book") else "与地图鸟讯共用署名" if paired else ""
+    version = identifier(
+        owner, encode([record, row["status"], display, member_card(db, owner)["nickname"]]).encode()
+    )
+    return row, display, lock, version
+
+
+@router.get(ROOT + "/publications/{record}/edit")
+def edit_post(record: str, database: DB, owner: Member, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    with database.transaction() as db:
+        row, display, lock, version = editable_post(db, record, owner)
+        return {
+            "id": record,
+            "title": display.get("title", ""),
+            "body": display.get("body", ""),
+            "anonymous": display.get("anonymous", True),
+            "attributionLock": lock,
+            "canEmptyBody": bool(row["sighting"]),
+            "publishedName": display.get("publicName", ""),
+            "version": version,
+            "status": row["status"],
+            "nickname": member_card(db, owner)["nickname"],
+        }
+
+
+@router.put(ROOT + "/publications/{record}/edit")
+def revise_post(record: str, body: PostRevision, database: DB, owner: Member):
+    with database.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row, display, lock, version = editable_post(db, record, owner)
+        if body.version != version:
+            raise conflict()
+        if not row["sighting"] and not body.body:
+            raise ServiceError("EMPTY_POST", "请填写正文", 422)
+        if body.anonymous != display.get("anonymous", True):
+            if lock:
+                raise conflict()
+            if body.anonymous:
+                display.update(anonymous=True, publicName="匿名鸟友", memberId=None)
+                display.pop("publicBio", None)
+            else:
+                if not body.confirm_attribution:
+                    raise ServiceError("CONFIRM_ATTRIBUTION", "请确认公开署名", 422)
+                one(db, "SELECT 1 FROM profiles WHERE member=?", owner)
+                display.update(anonymous=False, publicName=member_card(db, owner)["nickname"], memberId=owner)
+        display.update(title=body.title, body=body.body)
+        if display == json.loads(row["display"]):
+            return {"id": record, "status": row["status"], "changed": False}
+        display["_reviewVersion"] = uid("edit")
+        # Hiding a byline alone retains the 0.4.148 privacy action. Any text
+        # change or public attribution must pass moderation before appearing.
+        previous = json.loads(row["display"])
+        hide_only = (
+            row["status"] == "approved"
+            and body.anonymous
+            and not previous.get("anonymous", True)
+            and body.title == previous.get("title", "")
+            and body.body == previous.get("body", "")
+        )
+        status = "approved" if hide_only else "pending"
+        if hide_only:
+            display.pop("_reviewVersion", None)
+        db.execute(
+            "UPDATE publications SET display=?,status=? WHERE id=? AND owner=?",
+            (encode(display), status, record, owner),
+        )
+        return {"id": record, "status": status, "changed": True}
+
+
 @router.put(ROOT + "/publications/{record}/byline")
 def change_byline(record: str, body: PostByline, database: DB, owner: Member):
     with database.transaction() as db:
@@ -1005,6 +1098,17 @@ def change_byline(record: str, body: PostByline, database: DB, owner: Member):
         anonymous = body.mode == "anonymous"
         if display.get("book") or display.get("anonymous") is None or display["anonymous"] == anonymous:
             raise conflict()
+        # The legacy client may hide its byline, but cannot disclose the owner of a linked map.
+        if (
+            not anonymous
+            and db.execute(
+                "SELECT 1 FROM publications WHERE channel='map' AND preview="
+                "(SELECT preview FROM publications WHERE id=?)",
+                (record,),
+            ).fetchone()
+        ):
+            raise conflict()
+        display.pop("_reviewVersion", None)
         # Only the server may supply the new byline. Never copy the bio or modify a paired map record.
         if anonymous:
             display.update(anonymous=True, memberId=None, publicName="匿名鸟友")
@@ -1542,11 +1646,16 @@ def reviewer(principal: Annotated[Principal, Depends(require_principal)]):
     return principal.subject
 
 
+def review_version(display):
+    token = display.get("_reviewVersion")
+    return {"reviewVersion": token} if token else {}
+
+
 @router.get(ROOT + "/moderation")
 def queue(database: DB, staff: Annotated[str, Depends(reviewer)]):
     with database.transaction() as db:
         photos = [
-            public(row)
+            {**public(row), **review_version(json.loads(row["display"]))}
             for row in db.execute(
                 "SELECT * FROM publications WHERE status='pending' ORDER BY created LIMIT 100"
             )
@@ -1587,20 +1696,24 @@ def moderate(record: str, body: Decision, database: DB, staff: Annotated[str, De
     with database.transaction() as db:
         if record.startswith(("msg_", "gmsg_")):
             return decide_report(db, record, body.status, staff)
-        return decide_publication(db, record, body.status, staff)
+        return decide_publication(db, record, body.status, staff, version=body.reviewVersion)
 
 
 def log_decision(db, record, status, staff):
     db.execute("INSERT INTO decisions VALUES(?,?,?,?,?)", (uid("review"), record, staff, status, now()))
 
 
-def decide_publication(db, record, status, staff, *, pending_only=False):
+def decide_publication(db, record, status, staff, *, pending_only=False, version=None):
     table = "replies" if record.startswith("reply_") else "publications"
     row = one(db, f"SELECT status FROM {table} WHERE id=?", record)
     if row["status"] == "withdrawn" or (
         (pending_only or status == "approved") and row["status"] != "pending"
     ):
         raise conflict()
+    if table == "publications" and row["status"] == "pending":
+        current = json.loads(one(db, "SELECT display FROM publications WHERE id=?", record)[0])
+        if current.get("_reviewVersion") != version:
+            raise conflict()
     if table == "publications" and status == "approved":
         source = one(db, "SELECT owner,display FROM publications WHERE id=?", record)
         display = json.loads(source["display"])

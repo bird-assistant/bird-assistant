@@ -81,7 +81,7 @@ Page({
   _rawInbox:null as any[]|null,_rawActivity:null as any[]|null,_sessionSeen:0,_draftOwner:'',_draftRevision:0,_draftTimer:0,
   _reminderLoad:0,_rememberedConsent:false,_requestingConsent:false,
   _sharedPhoto:null as ObservationPhoto|null,_photoRequest:0,
-  _composerFocused:false,_composerKeyboard:0,_timer:0,_generation:0,_operation:0,_pending:false,_visible:false,_reference:'',_groupReference:'',_seen:'',
+  _composerFocused:false,_composerKeyboard:0,_timer:0,_coverTimer:0,_generation:0,_operation:0,_pending:false,_visible:false,_reference:'',_groupReference:'',_seen:'',
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
     this._thumbs=new Map();this._thumbFailures=new Set();this._sessionSeen=sessionRevision();this._rawInbox=[];this._rawActivity=[];installAdaptiveSheets(this,()=>this.data.settingsOpen||this.data.portraitsOpen);
     this._openEdit=options.screen==='account' && options.edit==='1';
@@ -113,7 +113,7 @@ Page({
     if(this.data.forwardPage){discardJournalOutput(this.data.forwardPage.path);this.setData({forwardPage:null});}
     this._pageMedia='';
   },
-  onUnload(){
+  onUnload(){clearTimeout(this._coverTimer);
     this.releasePageForward();
     releaseJournalFonts(this);unbindTheme(this);
     if(this._visible){this.closeCard();this.saveDraft();this.stop();}
@@ -294,6 +294,10 @@ Page({
         if(screen==='member') {
           member.showcase=await loadPresentation(this.data.id,member.showcase);
           if(!valid())return;
+          clearTimeout(this._coverTimer);
+          if(member.showcase.coverNotice)this._coverTimer=setTimeout(()=>{
+            if(this.data.member===member || valid())this.setData({'member.showcase.coverNotice':''});
+          },5000);
           const withPhoto=(item:{image?:string})=>({...item,thumb:imageUrl(item.image)});
           member.posts=(member.posts || []).map(withPhoto);
           member.bookmarks=member.showBookmarks ? (member.bookmarks || []).map(withPhoto) : [];

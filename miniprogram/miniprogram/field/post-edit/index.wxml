@@ -1,0 +1,22 @@
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
+<app-header variant="map" title="编辑帖子" back bindback="back"/>
+<view class="page post-edit {{uiThemeClass}}" style="{{uiThemeStyle}}">
+  <text wx:if="{{loading}}" class="hint">正在读取帖子…</text>
+  <block wx:elif="{{ready}}">
+    <view class="heading"><text>帖子内容</text><text class="hint">{{approved ? '已发布' : '审核中'}}</text></view>
+    <view class="paper">
+      <input class="native-input" placeholder-class="native-placeholder" placeholder="标题（选填）" value="{{title}}" maxlength="100" disabled="{{saving}}" bindinput="titleInput" aria-label="帖子标题"/>
+      <textarea class="native-textarea" placeholder-class="native-placeholder" placeholder="{{emptyAllowed ? '补充观察笔记' : '写下你想分享的内容'}}" value="{{body}}" maxlength="{{limit}}" disabled="{{saving}}" bindinput="bodyInput" disable-default-padding cursor-spacing="36" aria-label="帖子正文"/>
+      <view class="hint count">{{body.length}} / {{limit}}</view>
+    </view>
+    <text class="hint">已有的附件、摄影参数、投票和回复会保留。</text>
+    <button class="byline" bindtap="toggle" disabled="{{lock || saving}}" hover-class="press-feedback" aria-label="切换匿名发布" aria-pressed="{{anonymous}}">
+      <view><text>匿名发布</text><text class="hint">{{lock || (anonymous ? '显示为「匿名鸟友」' : '署名为「'+signature+'」')}}</text></view>
+      <view class="rail {{anonymous ? 'on' : ''}}"><view/></view>
+    </button>
+    <text class="hint">{{approved ? '修改文字或公开署名需要重新审核，期间原帖暂时隐藏。仅改为匿名会立即生效。' : '修改后将重新送审。'}}</text>
+  </block>
+  <view wx:if="{{error}}" class="error" aria-role="alert">{{error}}</view>
+  <button wx:if="{{conflict || (!ready && !loading && error)}}" class="quiet wide" bindtap="reload">重新读取</button>
+  <button wx:if="{{ready && !conflict}}" class="primary wide" disabled="{{!dirty || loading || saving}}" loading="{{saving}}" hover-class="press-feedback" bindtap="save">提交修改</button>
+</view>

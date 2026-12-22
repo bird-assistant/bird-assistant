@@ -642,3 +642,39 @@ def test_aggregate_top1_uses_latest_margin_and_respects_latest_rejection(test_se
     assert aggregate.margin == 0.02
     assert rejected_aggregate.accepted is False
     assert rejected_aggregate.reason == "ambiguous_candidates"
+
+
+def test_same_box_new_appearance_and_duplicate_detector_output(test_settings):
+    class DuplicateDetector(MockDetector):
+        def predict(self, image):
+            return DetectorOutput(
+                (
+                    RawDetection(Box(30, 30, 160, 150), 0.7),
+                    RawDetection(Box(31, 31, 160, 150), 0.95),
+                    RawDetection(Box(190, 30, 300, 150), 0.88),
+                )
+            )
+
+    detector = DuplicateDetector()
+    detector.load()
+    species = MockSpeciesProvider()
+    species.load()
+    pipeline = VisionPipeline(test_settings, detector, species)
+    tracker = pipeline.new_tracker()
+    rows = []
+    for i, colour in enumerate((40, 42, 44, 215, 210)):
+        now = datetime.now(UTC)
+        image = Image.new("RGB", (320, 240), (colour, colour, colour))
+        job = FrameJob(
+            frame_id=str(i),
+            image=image,
+            captured_at=now,
+            received_at=now,
+            received_monotonic=time.monotonic(),
+        )
+        result = pipeline.process(session_id="phone", job=job, tracker=tracker, queue_ms=0, decode_ms=0)
+        assert len(result.tracks) == 2
+        rows.append(min(result.tracks, key=lambda t: t.bbox.x1))
+    assert len({t.track_id for t in rows}) == 1
+    assert [t.appearance_revision for t in rows] == [0, 0, 0, 1, 1]
+    assert rows[0].detection_score == 0.95

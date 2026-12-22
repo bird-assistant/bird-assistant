@@ -10,6 +10,7 @@ def main():
     parser = argparse.ArgumentParser(description="羽迹社区审核，仅供服务器管理员使用")
     parser.add_argument("operation", choices=["list", "photo", "approve", "reject"])
     parser.add_argument("record", nargs="?")
+    parser.add_argument("--review-version", help="修改过的帖子需传入审核列表中的 reviewVersion")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.operation != "list" and not args.record:
@@ -30,7 +31,10 @@ def main():
     if args.operation == "photo":
         path += "/photo"
     if args.operation in {"approve", "reject"}:
-        body = json.dumps({"status": "approved" if args.operation == "approve" else "rejected"}).encode()
+        decision = {"status": "approved" if args.operation == "approve" else "rejected"}
+        if args.review_version:
+            decision["reviewVersion"] = args.review_version
+        body = json.dumps(decision).encode()
     with request.urlopen(request.Request(path, data=body, headers=headers), timeout=10) as response:
         if args.operation == "photo":
             with args.output.open("xb") as output:

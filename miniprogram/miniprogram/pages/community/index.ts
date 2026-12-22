@@ -235,6 +235,10 @@ Page({
     feedCache(this).set(this.data.feedTab,{posts:this.data.remotePosts,more:this.data.more,total:this.data.feedTotal,top:this.data.feedScrollTop});const cached=feedCache(this).get(tab);this._feedSeq++;
     this.setData({feedReady:false,feedTab:tab,feedTabIndex:index,remotePosts:cached?.posts.map(row=>({...row,...forumPost(knownForumPost(row)),reactionMotion:''}))||[],feedTotal:cached?.total||0,more:cached?.more||false,feedScrollTop:cached?.top||0,feedLoading:false,error:''});void this.loadFeed(false,true);
   },
+  editPost(event:WechatMiniprogram.TouchEvent){
+    const id=String(event.currentTarget.dataset.id);
+    if(this.data.remotePosts.some((post:any)=>post.id===id&&post.canEditPost))navigate({url:'/field/post-edit/index?id='+encodeURIComponent(id)});
+  },
   openPostPoll(event:WechatMiniprogram.TouchEvent){const id=String(event.currentTarget.dataset.id);navigate({url:'/field/hub/index?screen=record&poll=1&id='+encodeURIComponent(id)});},
   refreshFeed(){void this.loadFeed(false,true);},nextPage(){void this.loadFeed(true);},
   patchPost(id:string,patch:Record<string,unknown>){

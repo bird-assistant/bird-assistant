@@ -3,7 +3,12 @@ import {downloadMemberCover,imageUrl} from './community';
 export const profileThemes = [{id:'forest',name:'苔绿'},{id:'lake',name:'湖蓝'},{id:'sunset',name:'暮霞'}];
 export const profileTags = ['湿地观鸟','林间漫步','城市观鸟','鸟类摄影','手帐记录','观鸟新手'];
 export const profileStatuses = ['', '正在观鸟', '整理手帐', '等待鉴定'];
+export const profileFrames=[
+  {id:'whiteeye',name:'绣眼'}, {id:'egret',name:'白鹭'}, {id:'robin',name:'知更鸟'},
+  {id:'kingfisher',name:'翠鸟'}, {id:'swallow',name:'飞燕'}, {id:'finch',name:'金翅雀'}
+];
 export interface Layout {
+  frame?:string;
   theme:string; landscape:string; focus:number; cover:string|null; coverPhoto?:string|null; works:string[]; tags:string[]; status:string;
 }
 export interface Work {id:string; title:string; image?:string; date?:string; speciesName?:string; speciesId?:string}
@@ -17,7 +22,9 @@ export function freshLayout():Layout {
   return {theme:'forest',landscape:'woodland',focus:25,cover:null,works:[],tags:[],status:''};
 }
 export function present(raw?:Partial<Presentation>):Presentation {
-  return {layout:{...freshLayout(),...raw?.layout},coverImage:profileImageUrl(raw?.coverImage),
+  const layout={...freshLayout(),...raw?.layout};
+  if(layout.frame!==''&&!profileFrames.some(b=>b.id===layout.frame))delete layout.frame;
+  return {layout,coverImage:profileImageUrl(raw?.coverImage),
     items:(raw?.items || []).map(item=>({...item,image:imageUrl(item.image)}))};
 }
 export async function loadPresentation(member:string,raw?:Partial<Presentation>):Promise<Presentation>{

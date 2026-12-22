@@ -59,7 +59,7 @@ const previewTouches=new WeakMap<object,{x:number;y:number;dy:number}>();
 const panelGestures=new WeakMap<object,SheetSnap>();
 const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
-  data:{...themeData(),restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
+  data:{...themeData(),restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,initialBearing:0,initialTilt:0,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,savedPlaceNotice:'',_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
     mapStyle,mapStyleEnabled:resolveMapStyle('light').configured||resolveMapStyle('dark').configured,mapLayerStyle:1,mapStyleDark:false,mapStyleRejected:false,
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
     markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
@@ -80,12 +80,16 @@ Component({
     resumeMap(){
     const reload=this.data._ready;
     this.data._shown=true;this.data._visible=true;if(this.data.listOpen&&this.data._rowsOwner!==sessionRevision())this.closeList();this.resumeFinder();this.renderClusters(this.data._zoom||this.data.scale);hints.delete(this);const choice=placeChoices.get(this),focus=choice?choice.point:takeMapFocus();
-    this.setData({nativeActive:true,restoredSheet:this.data.listOpen},()=>{
+    // Restore the last native camera in the mount patch. A second patch while
+    // the native view is attaching can race a pending species/record focus.
+    const restored=focus||focuses.has(this)?null:readMapView();
+    this.setData({nativeActive:true,restoredSheet:this.data.listOpen,...(restored||{}),
+      ...(!this.data.nativeActive?{initialBearing:this.data.rotate,initialTilt:this.data.skew}:{})},()=>{
       if(!this.data._visible)return;this.centerMap?.();
       if(choice&&!choice.point){this.watchViewport();this.queueLoad(0);return;} // A chooser return must not stop ordinary map updates.
       if(choice)placeChoices.delete(this);
-      if(focus){this.closeList();if('species' in focus)this.setData({species:focus.species,speciesLabel:focus.speciesLabel,keyword:focus.species?focus.speciesLabel:'',scope:focus.scope,origin:0,period:0});this.focusMap({...focus,label:'label' in focus?String(focus.label):focus.focusLabel||focus.speciesLabel||'',until:Date.now()+5000});}
-      else if(!focuses.has(this)){const view=readMapView();if(view)this.setData(view);this.watchViewport();if(reload){const load=()=>{if(this.data._visible&&!focuses.has(this))void this.load();};if(wx.nextTick)wx.nextTick(load);else load();}}
+      if(focus){this.closeList();if('species' in focus)this.setData({species:focus.species,speciesLabel:focus.speciesLabel,keyword:focus.species?focus.speciesLabel:'',scope:focus.scope,origin:0,period:0});this.focusMap({...focus,label:'label' in focus?String(focus.label):focus.focusLabel||focus.speciesLabel||'',until:Date.now()+5000},!!choice);}
+      else if(!focuses.has(this)){this.watchViewport();if(reload){const load=()=>{if(this.data._visible&&!focuses.has(this))void this.load();};if(wx.nextTick)wx.nextTick(load);else load();}}
     });
     },
     onAppThemeChange(){const result=resolveMapStyle(this.data.uiTheme,this.data.mapStyleRejected,this.data.mapStyle);this.setData({mapLayerStyle:result.layerStyle,mapStyleDark:false});this.stopMapRipple();if(this.data._visible)this.renderClusters(this.data._zoom||this.data.scale);},
@@ -168,18 +172,18 @@ Component({
     resizeMap(){panelGestures.get(this)?.cancel();previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height,this.data.filtersExpanded);this.setData({previewDragStyle:'',sheetDragStyle:'',headerHeight:box.headerHeight,...panes,filtersExpanded:panes.compact&&this.data.filtersExpanded,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,speciesResultsSpace(panes.mapHeight,panes.toolbarHeight,panes.tiny))});this.sizeRecords?.();this.centerMap?.();},
     sizeRecords(){const panes=mapPanes(wx.getWindowInfo().windowWidth,this.data.fieldHeight);this.setData(this.data.wide?{sheetHeight:panes.sheetHeight,listHeight:panes.listHeight}:recordPane(panes.sheetHeight,this.data.sheetHeaderHeight,this.data.selected.length,!!this.data.cursor,this.data.recordsLoading));},
     centerMap(){
-      if(!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
+      if(this.data.finderOpen||!this.data.nativeActive||!this.data._visible||typeof wx.getWindowInfo!=='function')return;
       const width=wx.getWindowInfo().windowWidth,side=this.data.wide&&!!(this.data.detailId||this.data.listOpen&&!this.data.sheetCollapsed),right=side?this.data.drawerWidth+16:0;
       const top=(this.data.compact?8:16)+this.data.toolbarHeight;
       const lower=this.data.listOpen?(this.data.sheetCollapsed?this.data.collapsedSheetHeight:this.data.sheetHeight):this.data.previewCollapsed?this.data.collapsedDockHeight:this.data.dockHeight;
       const bottom=side?0:lower;
       const offset=mapCenterOffset(width,this.data.mapHeight,top,bottom,right);
-      const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;
+      const key=offset.join(',');if(key===this.data._centerKey)return;this.data._centerKey=key;settling.set(this,Date.now()+400);
       nativeEffect(fail=>wx.createMapContext('field-map',this).setCenterOffset?.({offset,fail}),'map-center-offset');
     },
-    focusMap(point:Focus){
+    focusMap(point:Focus,fromChooser=false){
       if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)return;
-      this.centerMap?.();hints.delete(this);this.data._viewRead++;this.data._seq++;this.data._viewKey='';
+      settling.set(this,Date.now()+550);this.centerMap?.();hints.delete(this);this.data._viewRead++;this.data._seq++;this.data._viewKey='';
       const focus={...point,until:Date.now()+5000};
       focuses.set(this,focus);
       this.data._zoom=point.scale;
@@ -189,7 +193,7 @@ Component({
         const move=()=>{if(!this.data._visible||focuses.get(this)!==focus)return;
         // Row/preview locations already set the map's center and scale together.
         // A second native camera move can reset the zoom and race the data binding.
-        const map=wx.createMapContext('field-map',this);if(!point.id)nativeEffect(fail=>map.moveToLocation?.({latitude:point.latitude,longitude:point.longitude,fail,complete:()=>this.queueLoad(0)}),'map-move');this.watchViewport();this.queueLoad(0);};
+        const map=wx.createMapContext('field-map',this);if(fromChooser)nativeEffect(fail=>map.moveToLocation?.({latitude:point.latitude,longitude:point.longitude,fail,complete:()=>this.queueLoad(0)}),'map-move');this.watchViewport();this.queueLoad(0);};
         if(wx.nextTick)wx.nextTick(move);else move();
       });
     },
@@ -237,7 +241,7 @@ Component({
     },
     async finderOrigin(){const sequence=++this.data._finderSeq;try{const actual=await nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>wx.createMapContext('field-map',this).getCenterLocation({success:resolve,fail:reject}),1200,'地图中心暂未读取','finder-current-center');const point=departurePoint(actual);if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq&&point){this.setData({finderIntent:{...this.data.finderIntent,point,originLabel:'选定的地图中心'}});this.selectComponent('#bird-finder')?.setOrigin(point,'选定的地图中心');}}catch{if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq)this.selectComponent('#bird-finder')?.setData({notice:'地图中心暂未取得。'});}},
     resumeFinder(){const intent=takeFindBirdIntent();if(intent)this.openFinder(intent);},
-    finderClose(){settling.set(this,Date.now()+450);finderChoices.delete(this);this.data._finderSeq++;this.data._finderMarkerSeq++;this.setData({finderOpen:false,finderMarkers:[],finderCircles:[],finderPolygons:[]});this.queueLoad(0);},
+    finderClose(){settling.set(this,Date.now()+450);finderChoices.delete(this);this.data._finderSeq++;this.data._finderMarkerSeq++;this.setData({finderOpen:false,finderMarkers:[],finderCircles:[],finderPolygons:[]});this.centerMap?.();this.queueLoad(0);},
     finderChange(event:WechatMiniprogram.CustomEvent<{markers:any[];circles:any[];polygons?:any[];counts?:number[]}>){
       const version=++this.data._finderMarkerSeq,{markers,circles,polygons=[],counts=[]}=event.detail,cache=this.markerIcons(),variant=mapIconVariant('public',this.data.uiTheme).replace('public','public-finder');
       const project=()=>markers.map((marker,i)=>{if(!counts[i])return marker;const path=cache.get(counts[i],variant);
@@ -247,14 +251,31 @@ Component({
     },
     finderFocus(event:WechatMiniprogram.CustomEvent<{latitude:number;longitude:number;points?:Array<{latitude:number;longitude:number}>}>){
       const point=departurePoint(event.detail);if(!point||!this.data.finderOpen||!this.data._visible)return;
-      const token=++this.data._finderSeq,points=(event.detail.points||[]).filter(p=>departurePoint(p));this.setData(point);
-      if(points.length<2)return;const finder=this.selectComponent('#bird-finder');if(!finder?.createSelectorQuery)return;
+      const token=++this.data._finderSeq,points=(event.detail.points||[]).filter(p=>departurePoint(p));
+      const current=()=>this.data._visible&&this.data.finderOpen&&token===this.data._finderSeq;
+      const focus=()=>{if(current()){settling.set(this,Date.now()+500);this.setData(point);}};
+      const finder=this.selectComponent('#bird-finder');if(!finder?.createSelectorQuery){focus();return;}
       finder.createSelectorQuery().select('.finder').boundingClientRect().select('.finder-top').boundingClientRect().select('.finder-bottom').boundingClientRect().exec((rows:any[])=>{
-        if(!this.data._visible||!this.data.finderOpen||token!==this.data._finderSeq||rows.length!==3||rows.some(row=>!row))return;
+        if(!current())return;
+        if(rows?.length!==3||rows.some(row=>!row)){focus();return;}
         const frame=rows[0],top=rows[1],bottom=rows[2],height=frame.height,width=frame.width,sideBySide=top.right<bottom.left;
-        const padding=sideBySide?[16,Math.max(16,frame.right-bottom.left+8),16,16]:[Math.max(16,top.bottom-frame.top+8),20,Math.max(16,frame.bottom-bottom.top+8),20];
-        if(height-padding[0]-padding[2]<30||width-padding[1]-padding[3]<30)return;
-        nativeEffect(fail=>wx.createMapContext('field-map',this).includePoints?.({points,padding,fail}),'finder-include-points');
+        // nextTick can run during the 260 ms fold. The compact panel ends at
+        // 48 px, even if the native selector still reports its expanded height.
+        const topEdge=(finder.data as {topFolded?:boolean}|undefined)?.topFolded && Number.isFinite(top.top)?Math.min(top.bottom,top.top+48):top.bottom;
+        const padding=sideBySide?[16,Math.max(16,frame.right-bottom.left+8),16,16]:[Math.max(16,topEdge-frame.top+8),20,Math.max(16,frame.bottom-bottom.top+8),20];
+        if(height-padding[0]-padding[2]<30||width-padding[1]-padding[3]<30){focus();return;}
+        const map=wx.createMapContext('field-map',this);
+        // A single result must use the gap left by the live finder panels.
+        // includePoints already accounts for padding when fitting an area.
+        const offset=points.length>1?[.5,.5]:mapCenterOffset(width,height,padding[0],padding[2],padding[1]-padding[3]);
+        const key=offset.join(',');
+        settling.set(this,Date.now()+550);
+        if(key!==this.data._centerKey&&map.setCenterOffset){
+          this.data._centerKey=key;
+          nativeEffect(fail=>map.setCenterOffset({offset,fail}),'finder-center');
+        }
+        if(points.length<2||!map.includePoints){focus();return;}
+        nativeEffect(fail=>map.includePoints({points,padding,fail}),'finder-include-points',focus);
       });
     },
     async planTrip(){
@@ -298,7 +319,7 @@ Component({
         if(focus&&viewport[2]&&(Math.abs(viewport[2].latitude-focus.latitude)>.003||Math.abs(viewport[2].longitude-focus.longitude)>.003)){
           if(Date.now()<focus.until)return;focuses.delete(this);this.setData({error:'地图移动失败。'});return;
         }
-        if(focus)focus.until=0;
+        if(focus)focuses.delete(this);
         const hint=hints.get(this),region=hint?.region||viewport[0],scale=hint?.scale??viewport[1],center=hint?.center||viewport[2];
         if(hint&&Math.abs(viewport[1]-scale)<.001)hints.delete(this);
         if(this.data._groups.length&&scale!==this.data._zoom)this.renderClusters(scale);
@@ -352,7 +373,7 @@ Component({
       this.queueLoad(0);
       this.data._motionTimer=setTimeout(()=>this.pollMotion(),160);
     },
-    resetPerspective(){this.setData({rotate:0,skew:0});},
+    resetPerspective(){this.setData({initialBearing:0,initialTilt:0,rotate:0,skew:0});},
     moved(event:WechatMiniprogram.CustomEvent){
       if(!this.data._ready||!this.data._visible)return;
       const type=event.detail?.type||event.type,cause=event.detail?.causedBy||(event as unknown as {causedBy?:string}).causedBy;
@@ -367,9 +388,10 @@ Component({
       if(type==='begin'){
         if(this.panelGesture().active()||this.panelGesture().consumesTap())return;
         const userMove=['drag','scale','gesture','rotate','skew'].includes(cause||'');
-        if(!userMove&&(!this.data._touchActive&&Date.now()<(settling.get(this)||0)||this.data.searchActive||cause==='update'))return;
-        if(userMove){this.data._focusSeq++;this.closeSearch();if(this.data.finderOpen)this.selectComponent?.('#bird-finder')?.explore?.(true);}
-        if(cause!=='update'&&(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||userMove)){
+        if(cause==='update'||(!userMove&&(!this.data._touchActive||this.data.searchActive||Date.now()<(settling.get(this)||0))))return;
+        if(this.data._moving)return;
+        if(userMove){this.data._focusSeq++;this.closeSearch();if(this.data.finderOpen){this.data._finderSeq++;this.selectComponent?.('#bird-finder')?.explore?.(true);}}
+        if(!(focuses.get(this)?.until&&Date.now()<focuses.get(this)!.until)||userMove){
           focuses.delete(this);this.setData({focusLabel:''});
           previews.get(this)?.close();this.setData({mapMoving:true,previewCollapsed:true});
           this.data._moving=true;this.data._viewRead++;this.data._seq++;this.data._viewKey='';this.data._recordSeq++;
@@ -379,7 +401,12 @@ Component({
       }else if(type==='end'){
         const rotate=Number(detail.rotate),skew=Number(detail.skew);
         const angle=Number.isFinite(rotate)?((rotate%360)+360)%360:this.data.rotate,tilt=Number.isFinite(skew)?Math.max(0,Math.min(60,skew)):this.data.skew;
-        if(angle!==this.data.rotate||tilt!==this.data.skew)this.setData({rotate:angle,skew:tilt});
+        // Observations only. Echoing native fractional rotation/tilt into
+        // bound camera attributes can cause another regionchange on phones.
+        const changed=angle!==this.data.rotate||tilt!==this.data.skew;
+        this.data.rotate=angle;this.data.skew=tilt;
+        if(changed&&this.data.showBookmarks&&this.data._groups.length)this.renderClusters(this.data._zoom);
+        if(this.data._moving&&cause==='update')return;
         if(this.data._moving)this.finishMotion();else this.queueLoad(0);
       }else if(hints.has(this))this.queueLoad(0);
     },
@@ -416,6 +443,7 @@ Component({
       const target=targets.get(this)?.get(event.detail.markerId);
       if(!target)return;
       const {group,query,zoom}=target;
+      this.startMapRipple(group);
       this.closeSearch();
       const {minLatitude,maxLatitude,minLongitude,maxLongitude}=group;
       this.data._restoreExpanded=true;this.data._recordQuery=query;this.data._bounds={minLatitude,maxLatitude,minLongitude,maxLongitude};
@@ -486,7 +514,7 @@ Component({
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude))throw new Error('invalid location');
         choice.point={latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.name||point.address||'所选地点',until:Date.now()+5000};
         // chooseLocation legitimately hides the page. Keep its result until show.
-        if(this.data._visible){placeChoices.delete(this);this.closeList();this.focusMap(choice.point);}
+        if(this.data._visible){placeChoices.delete(this);this.closeList();this.focusMap(choice.point,true);}
       }catch(error){if(placeChoices.get(this)===choice){placeChoices.delete(this);if(this.data._visible){this.watchViewport();this.queueLoad(0);}if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点选择未完成，可重试或拖动地图选区。'});}}
     }
   }

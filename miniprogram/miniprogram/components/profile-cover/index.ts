@@ -4,6 +4,7 @@ Component({
   data:themeData(),
   properties: {
     cover: {type: String, value: 'woodland'},
+    frame: String,
     avatar: {type: String, value: 'owl'},
     name: String,
     level: Number,

@@ -54,3 +54,7 @@ button{min-height:44px!important;min-width:44px!important}
 .book-delivery .received-hero{font-size:23px;overflow-wrap:anywhere}
 .book-delivery .received-muted{margin:10px 0 0;font-size:12px;line-height:1.7}
 .book-delivery .book-online,.book-delivery .received-primary{width:100%;min-height:46px;margin:18px 0 0;border-radius:12px}
+
+.received-reader-heading .received-pin{width:64px;min-width:64px;padding:5px 2px;white-space:nowrap}
+.received-reader-heading .received-pin-on{background:var(--ui-selection,#dceee2)!important;color:var(--ui-ink,#21583d);box-shadow:inset 0 0 0 1px var(--ui-accent,#417652)}
+.received-pin-on>art-icon{transform:rotate(-35deg)}

@@ -257,3 +257,10 @@
 .finder .finder-result-heading .finder-ai-fold{width:44px;height:44px;flex:none;padding:0;display:flex;align-items:center;justify-content:center}
 .finder .finder-detail .finder-footnote{display:block;padding:12px 2px 18px}
 .finder .finder-top.finder-panel.finder-compact .finder-fold{flex-wrap:nowrap;white-space:nowrap}
+
+.finder.ui-dark .finder-area .finder-count{background:var(--ui-control);color:var(--ui-ink);border-radius:12px}
+.finder.ui-dark .finder-area.finder-selected .finder-count{color:var(--ui-accent-ink);background:var(--ui-accent)}
+.finder.ui-dark .finder-count .finder-small{color:inherit}
+.finder .finder-top.finder-panel.finder-searching{padding:6px 12px 12px}
+.finder .finder-top.finder-searching .finder-search{margin-bottom:0}
+.finder .finder-bottom .site-here{margin:0 0 6px;min-height:42px}

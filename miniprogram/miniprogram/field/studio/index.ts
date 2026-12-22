@@ -3,8 +3,8 @@ import {layout,windowSafeInsets} from '../../services/layout';
 import {personalLayout} from '../../services/personal-layout';
 import {api,community,imageUrl,saveAlbumCover,sessionRevision,sessionState} from '../../services/community';
 import {choosePhoto} from '../../services/media';
-import {navigate,scrollPage} from '../../services/navigation';
-import {CoverPreset,freshLayout,Layout,loadPresentation,present,previewLayout,profileImageUrl,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
+import {navigate} from '../../services/navigation';
+import {CoverPreset,freshLayout,Layout,loadPresentation,present,previewLayout,profileImageUrl,profileFrames,profileStatuses,profileTags,profileThemes,Work} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
 const localPresets:CoverPreset[] = [
@@ -15,9 +15,9 @@ Page({
   onLoad(){bindTheme(this,true);},
   data:{...themeData(),...personalLayout(390,650),studioHeaderHeight:68,studioPaneHeight:588,studioFooterHeight:62,profile:null as {nickname:string;birdNumber:string;level:number;featured:string[];avatar:string;bio:string}|null,
     catalogue:[] as Work[], presets:[] as CoverPreset[], layout:freshLayout(), display:present(), albumPath:'', picking:false,
-    themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
+    frames:profileFrames,framesEnabled:false,themes:profileThemes, tags:[] as {name:string;selected:boolean}[], statuses:profileStatuses,
     choices:[] as {id:string;title:string;image?:string;rank:number}[],
-    preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
+    studioAnchor:'',preview:false, loading:true, saving:false, error:'', dirty:false,dragId:'',previousOrder:[] as string[],
     publicPosts:[] as Work[], publicBookmarks:[] as Work[], previewTab:'posts',bookmarksVisible:false},
   _owner:'',_revision:-1,_load:0,_syncIdentity:false,_rows:[] as number[],_savedCover:'',
   resizeStudio(){if(typeof wx.getWindowInfo!=='function')return;const box=layout(true),panes=personalLayout(box.width,box.height),info=wx.getWindowInfo(),safe=windowSafeInsets(info).bottom,footer=(panes.personalShort?52:62)+safe;this.setData({...panes,studioHeaderHeight:box.headerHeight,studioFooterHeight:footer,studioPaneHeight:Math.max(0,box.height-footer),studioPreviewWidth:Math.round(box.width>=1000?box.width*2/3:box.width/2)});},
@@ -37,7 +37,7 @@ Page({
   async load(){
     const generation=++this._load, revision=sessionRevision();
     this._owner='';this._revision=revision;this._syncIdentity=false;this._rows=[];this._savedCover='';
-    this.setData({profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
+    this.setData({framesEnabled:false,profile:null,catalogue:[],presets:[],choices:[],display:present(),layout:freshLayout(),error:'',loading:true,
       preview:false,dirty:false,saving:false,publicPosts:[],publicBookmarks:[],previewTab:'posts',
       bookmarksVisible:false,previousOrder:[],dragId:'',albumPath:'',picking:false});
     const current=()=>generation===this._load && revision===sessionRevision();
@@ -68,7 +68,7 @@ Page({
   },
   update(layout:Layout,dirty=true){
     const albumImage=this.data.albumPath || (layout.coverPhoto?this._savedCover:'');
-    this.setData({layout,dirty,display:previewLayout(layout,this.data.catalogue,albumImage,this.data.presets),
+    this.setData({layout,dirty,framesEnabled:typeof layout.frame==='string',display:previewLayout(layout,this.data.catalogue,albumImage,this.data.presets),
       tags:profileTags.map(name=>({name,selected:layout.tags.includes(name)})),
       choices:this.data.catalogue.map(item=>({...item,rank:layout.works.indexOf(item.id)+1})),error:''});
   },
@@ -78,6 +78,9 @@ Page({
     if(field==='landscape' || field==='cover'){
       this.setData({albumPath:''});
       this.update({...this.data.layout,coverPhoto:null,...(field==='cover'?{cover:value}:{landscape:value,cover:null})});
+    }
+    if(field==='frame' && this.data.framesEnabled && (value==='' || profileFrames.some(b=>b.id===value))){
+      this.update({...this.data.layout,frame:value});
     }
     if(field==='theme'||field==='status')this.update({...this.data.layout,[field]:value});
     if(field==='tags'||field==='works'){
@@ -125,7 +128,7 @@ Page({
   undoOrder(){if(!this.data.saving && this.data.previousOrder.length){this.update({...this.data.layout,works:this.data.previousOrder});this.setData({previousOrder:[]});}},
   previewSection(event:Tap){this.setData({previewTab:event.currentTarget.dataset.tab==='bookmarks' && this.data.bookmarksVisible?'bookmarks':'posts'});},
   focus(event:WechatMiniprogram.CustomEvent<{value:number}>){if(!this.data.saving)this.update({...this.data.layout,focus:event.detail.value});},
-  togglePreview(){this.setData({preview:!this.data.preview});scrollPage({scrollTop:0,duration:180});},
+  togglePreview(){this.setData({preview:!this.data.preview,studioAnchor:''},()=>this.setData({studioAnchor:'studio-start'}));},
   back(){if(this.data.saving)return;if(this.data.preview){this.togglePreview();return;}wx.navigateBack();},
   async save(){
     if(this.data.saving || this.data.picking || !this._owner || this._revision!==sessionRevision())return;

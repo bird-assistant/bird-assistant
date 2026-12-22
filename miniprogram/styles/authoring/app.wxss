@@ -26,3 +26,8 @@
 .ui-dark .glide-track.glide-track {background:var(--ui-track);--rail-bg:var(--ui-selection)}
 
 @media(prefers-reduced-motion:reduce){.elastic-indicator{transition:none!important}}
+
+.ui-dark .glide-track.glide-track{border-radius:14px}
+.ui-dark button[disabled]:not(.action-danger),.ui-dark button[disabled].primary{color:var(--ui-muted)!important;background-color:var(--ui-soft)!important;opacity:.76}
+.ui-dark button[disabled] .ui-glyph{opacity:.78}
+.ui-dark button.button-hover{background-color:var(--ui-control);color:var(--ui-ink)}

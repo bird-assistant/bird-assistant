@@ -101,3 +101,6 @@
 /* The map remounts on tab return. Its existing rows must appear on an opaque sheet from frame one. */
 .field .record-sheet.sheet-restored{animation:none;background-color:var(--ui-surface,#fafbf5);transition-property:height}
 .field .sheet-restored .record-scroll{background:inherit}
+
+.field .map-dock,.field .record-sheet{transition:height .25s cubic-bezier(.2,.76,.26,1),transform .2s ease-out}
+@media(prefers-reduced-motion:reduce){.field .map-dock,.field .record-sheet{transition:none}}

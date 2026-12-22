@@ -393,7 +393,19 @@ function plate(d:JournalDocument,p:JournalElement,b:Box,angle:number,align:numbe
   Object.assign(p,{w:width,h:height,lockedRatio:a,x:b.x+margin+(lane-width*c-height*s)*anchor+(width*(c-1)+height*s)/2,y:top+(rh-height)/2,rotation:angle});
   if(cap){
     const narrow=fullTextHeight({...cap,w:width-.1},d)>ch-13;
-    Object.assign(cap,{x:narrow?b.x+margin:p.x,y:top+rh+12,w:narrow?lane:width,rotation:0});
+    // Keep the caption under its own print. Expand towards the remaining
+    // margin only as far as measured line wrapping actually requires.
+    let w=width;
+    if(narrow){
+      let lo=width,hi=lane;
+      for(let i=0;i<7;i++){
+        const mid=(lo+hi)/2;
+        if(fullTextHeight({...cap,w:mid-.1},d)>ch-13)lo=mid;else hi=mid;
+      }
+      w=hi;
+    }
+    const x=Math.max(b.x+margin,Math.min(p.x,b.x+margin+lane-w));
+    Object.assign(cap,{x,y:top+rh+12,w,rotation:0});
   }
   return true;
 }

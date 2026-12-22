@@ -28,6 +28,10 @@ export const pixelValues=(e:JournalElement|null)=>e?{w:Math.round(e.w),h:Math.ro
 
 export function isOrnament(e:JournalElement){return !['photo','text','audio','video'].includes(e.type);}
 export function resizeOrnament(e:JournalElement,key:'w'|'h',value:number,d:JournalDocument){
+  if(e.type==='audio'){
+    const size=round2(Math.max(1,Math.min(value,d.width-e.x,d.height-e.y)));
+    e.w=size;e.h=size;return;
+  }
   if(!e.ornamentRatioLocked){e[key]=round2(Math.max(1,Math.min(value,key==='w'?d.width-e.x:d.height-e.y)));return;}
   const ratio=e.ornamentOriginalRatio||1,limit=Math.min(d.width-e.x,(d.height-e.y)*ratio);
   const w=Math.min(Math.max(50,key==='w'?value:value*ratio),Math.max(1,limit));

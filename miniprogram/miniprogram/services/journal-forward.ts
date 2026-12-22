@@ -26,3 +26,11 @@ export function takeJournalPage(token:string){
   }
   pending.delete(token);clearTimeout(entry.timer);return entry.page;
 }
+
+export function expireJournalForwards(){
+  const now=Date.now(),revision=sessionRevision();
+  for(const pair of pending){
+    const token=pair[0],entry=pair[1];
+    if(now>=entry.expires||entry.page.revision!==revision)cancel(token);
+  }
+}

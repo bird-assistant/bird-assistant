@@ -99,6 +99,7 @@ CREATE INDEX IF NOT EXISTS friends_second ON friendships(second,state);
 CREATE TABLE IF NOT EXISTS chat_reads(owner TEXT, peer TEXT, stamp TEXT NOT NULL, PRIMARY KEY(owner,peer));
 CREATE TABLE IF NOT EXISTS profile_showcases(member TEXT PRIMARY KEY, layout TEXT NOT NULL,
  expires TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS profile_frames(member TEXT PRIMARY KEY,frame TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS profile_covers(member TEXT PRIMARY KEY,version TEXT NOT NULL,jpeg BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS group_avatars(room TEXT PRIMARY KEY,jpeg BLOB NOT NULL,
  version TEXT NOT NULL,updated TEXT NOT NULL);

@@ -103,8 +103,9 @@ Component({
    this.triggerEvent('change',{markers,counts:records&&!densityOnly?areas.map(area=>area.records):[],circles:records?(this.data.mode!=='density'||!densityAvailable?occurrenceCircles(areas.filter(area=>area.id===this.data.selected),this.data.selected,layer):[]):candidate.circles,polygons:this.data.mode==='density'&&densityAvailable?density.polygons:!records?candidate.polygons:[]});
   },
   selectArea(event:Tap){const area=this.data.areas.find(row=>row.id===String(event.currentTarget.dataset.id));if(area){this.setData({selected:area.id,areaAnchor:'',siteAnchor:'',readingExpanded:false,topFolded:true,filterOpen:false,searchOpen:false});
-    this.project();this.triggerEvent('focus',area);
+    this.project();
     const glide=()=>{if(!this.data._active||this.data.selected!==area.id)return;
+      this.triggerEvent('focus',area);
       const index=this.data.areas.findIndex(a=>a.id===area.id),site=this.data.comparison?.sites.findIndex(a=>a.id===area.id)??-1;
       this.setData({areaAnchor:index<0?'':'area-'+index,siteAnchor:site<0?'':'site-'+site});
     };

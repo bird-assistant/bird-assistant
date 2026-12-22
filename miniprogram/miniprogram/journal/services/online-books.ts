@@ -49,8 +49,12 @@ export async function downloadOnlineBook(id:string,work:BookWork,metadata?:Onlin
     while(next<meta.chunks&&queue.length<(binary?2:3)){queue.push(read(next));next+=step;}
     const result=await queue.shift()!;active(work,revision);
     if('error' in result)throw result.error;
+    // Refill as soon as the head resolves so network time overlaps local
+    // verification and appends. The same bound applies to queued requests.
+    if(next<meta.chunks){queue.push(read(next));next+=step;}
     const part=result.part,stop=Math.min(index+step,meta.chunks);
     const view=binary&&part instanceof ArrayBuffer?new DataView(part):null;
+    const windowStart=bytes,decoded=binary?new Uint8Array(Math.min(meta.bytes-bytes,(stop-index)*ONLINE_CHUNK)):null;
     let offset=0;
     for(let i=index;i<stop;i++){
       const expected=Math.min(ONLINE_CHUNK,meta.bytes-bytes);
@@ -65,10 +69,15 @@ export async function downloadOnlineBook(id:string,work:BookWork,metadata?:Onlin
           throw Error('整本片段信息异常，未打开内容。');
         data=wx.base64ToArrayBuffer(part.data);digest=part.checksum;
       }
-      if(data.byteLength!==expected||checksum(new Uint8Array(data))!==digest)throw Error('整本片段校验失败，请重试。');
-      hashed=checksum(new Uint8Array(data),hashed);fs.appendFileSync(path,data);bytes+=data.byteLength;
+      const chunk=new Uint8Array(data);
+      if(data.byteLength!==expected||checksum(chunk)!==digest)throw Error('整本片段校验失败，请重试。');
+      hashed=checksum(chunk,hashed);
+      if(!binary)fs.appendFileSync(path,data);
+      else decoded!.set(chunk,bytes-windowStart);
+      bytes+=data.byteLength;
     }
     if(view&&offset!==view.byteLength)throw Error('整本片段信息异常，未打开内容。');
+    if(decoded)fs.appendFileSync(path,decoded.buffer);
     work.progress?.(Math.round(bytes/meta.bytes*100),'正在读取 '+stop+' / '+meta.chunks+' 段 · '+(bytes/1048576).toFixed(1)+' MB');
     await tick();
   }

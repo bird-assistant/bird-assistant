@@ -3,12 +3,12 @@
     <image class="component-image cover-photo" style="top:{{-focus * .08}}%;height:108%" src="{{cover === 'waterside' ? '/assets/covers/waterside.jpg' : '/assets/covers/woodland.jpg'}}" mode="aspectFill" aria-hidden="true"/>
     <image wx:if="{{customImage}}" class="component-image cover-photo" style="top:{{-focus * (manualFraming ? .45 : .08)}}%;height:{{manualFraming ? 145 : 108}}%" src="{{customImage}}" mode="aspectFill" aria-hidden="true"/>
     <view class="cover-shade"/>
-    <button wx:if="{{editable && showCoverButton}}" class="component-button cover-control" bindtap="changeCover" hover-class="pressed" aria-label="更换主页封面">
-      <text class="cover-control-label">换封面</text>
+    <button wx:if="{{editable && showCoverButton}}" class="component-button cover-control" bindtap="changeCover" hover-class="pressed" aria-label="布置主页和更换封面">
+      <text class="cover-control-label">布置主页</text>
     </button>
   </view>
   <view class="identity-body">
-    <view class="identity-top"><view class="portrait"><profile-avatar avatar="{{avatar}}" name="{{name}}" size="72"/></view>
+    <view class="identity-top"><view class="portrait"><profile-avatar avatar="{{avatar}}" name="{{name}}" size="72"/><image wx:if="{{frame}}" class="portrait-frame" src="/assets/frames/{{frame}}.png" mode="aspectFit" aria-hidden="true"/></view>
       <button wx:if="{{editable}}" class="component-button edit-control" bindtap="editProfile" hover-class="pressed">{{action}}</button>
     </view>
     <view class="identity-name">{{name}} <text wx:if="{{level}}" class="level-chip">Lv.{{level}}</text></view><view wx:if="{{subtitle}}" class="identity-sub">{{subtitle}}</view>

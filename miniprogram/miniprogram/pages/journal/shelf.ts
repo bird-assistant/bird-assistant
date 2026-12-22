@@ -1,3 +1,4 @@
+import {expireJournalForwards} from '../../services/journal-forward';
 import {sessionRevision} from '../../services/community';
 import {softHaptic} from '../../services/touch-feedback';
 import {showAppModal} from '../../services/app-dialogs';
@@ -534,7 +535,7 @@ noop(){},
 
   _unsubscribeJournal:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);installAdaptiveSheets(this,()=>this.data.libraryToolsOpen||this.data.shareOpen);this._failedCovers=new Map();this._coverTypeJobs={};this._sessionCovers={};this._documents=[];setTimeout(()=>{if(this._active)retireLargeCovers();},80);this._unsubscribeJournal=subscribeJournalChanges(()=>{if(this._active)this.loadDrafts();});this.resizeEditor();},
-  onShow(){bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);if(this.data.shareOpen)void this.renderSharePreview();},
+  onShow(){expireJournalForwards();bindTheme(this,true);this._active=true;this.closePaperAction();this.resizeEditor();this.setData({view:'home',doc:null,filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});this.loadDrafts();selectTab(this,1);if(this.data.shareOpen)void this.renderSharePreview();},
   onHide(){if(this.trimCovers(this.data.deckSlots.map(row=>row.id)))this.setData({deckLetters:this.data.deckLetters,deckThumbnails:this.data.deckThumbnails,deckReady:this.data.deckReady});this.clearShareBitmap();this.stopSheetExit();this._active=false;this._trashRun++;this._trashPending=false;this.clearJournalUndo();this._shareGeneration++;this._thumbGeneration++;this.closePaperAction();clearTimeout(this._thumbTimer);resetSheetDrag(this);this.setData({filterOpen:false,calendarOpen:false,libraryToolsOpen:false,exporting:false});},
   onUnload(){releaseJournalFonts(this);this._active=false;this._unsubscribeJournal?.();this._unsubscribeJournal=null;this.onHide();this.trimCovers();unbindTheme(this);stopAdaptiveSheets(this);},
   onResize(){

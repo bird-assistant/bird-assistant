@@ -1977,3 +1977,27 @@ def test_guest_bio_requires_explicit_signed_post_and_review(field):
         viewed = client.get(url, headers=headers).json()
         assert viewed["publicBio"] == profile["bio"] and viewed["publicName"] == "山雀"
         assert "handle" not in viewed and "bookmarks" not in viewed
+
+
+def test_showcase_bird_frame_is_optional_and_kept_by_legacy_clients(field):
+    client, (author, viewer, _), _, store = field
+    owner = client.put(
+        ROOT + "/account", headers=author, json={"handle": "bird27", "nickname": "观鸟"}
+    ).json()["id"]
+    path = ROOT + "/account/showcase"
+
+    def frame():
+        return client.get(ROOT + "/members/" + owner, headers=viewer).json()["showcase"]["layout"]["frame"]
+
+    assert frame() == ""
+    for bird in ("whiteeye", "egret", "robin", "kingfisher", "swallow", "finch"):
+        assert client.put(path, headers=author, json={"frame": bird}).is_success
+        assert frame() == bird
+    assert client.put(path, headers=author, json={"theme": "lake"}).is_success
+    assert not client.put(path, headers=author, json={"frame": "../cover"}).is_success
+    assert frame() == "finch"
+    with store.transaction() as db:
+        row = db.execute("SELECT layout FROM profile_showcases WHERE member=?", (owner,)).fetchone()
+        assert "frame" not in json.loads(row[0])
+    assert client.put(path, headers=author, json={"frame": ""}).is_success
+    assert frame() == ""

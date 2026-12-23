@@ -8,6 +8,6 @@ export function resolveMapStyle(theme:string,rejected=false,configuration:MapSty
  return {layerStyle:!rejected&&configured?Number(style):1,darkRequested:theme==='dark'&&configured&&!rejected,configured:configured&&!rejected};
 }
 export function mapPalette(theme='light'){
- return theme==='dark'?{publicFill:'#abd5bb',privateFill:'#9ecedb',count:'#112e25',outline:'#284e40',callout:'#20382e',calloutInk:'#e4eee5',ripple:'#a7d2b5',privateRipple:'#9ecedb',density:['#a3d6b13d','#8dcca65c','#6ebb9180','#43a877b3'],densityStroke:'#b2e2bd99'}:{publicFill:'#285b49',privateFill:'#467f88',count:'#ffffff',outline:'#fffef9',callout:'#fffef9',calloutInk:'#285b49',ripple:'#477e65',privateRipple:'#467f88',density:['#9cc5aa50','#69a88166','#397e5d80','#185a4099'],densityStroke:'#2c6c4a66'};
+ return theme==='dark'?{publicFill:'#abd5bb',privateFill:'#9ecedb',count:'#112e25',outline:'#284e40',callout:'#20382e',calloutInk:'#e4eee5',ripple:'#a7d2b5',privateRipple:'#9ecedb',density:['#9bd6ba50','#50ac928a','#197a93c9','#143467ec'],densityStroke:'#b2e2bd99'}:{publicFill:'#285b49',privateFill:'#467f88',count:'#ffffff',outline:'#fffef9',callout:'#fffef9',calloutInk:'#285b49',ripple:'#477e65',privateRipple:'#467f88',density:['#cde78467','#63c0849e','#16a3a3ac','#4986b4b7'],densityStroke:'#2c6c4a66'};
 }
 export const mapIconVariant=(visibility:string,theme:string)=>(visibility==='private'?'private':'public')+(theme==='dark'?'-dark':'');

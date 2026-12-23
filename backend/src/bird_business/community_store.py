@@ -99,6 +99,9 @@ CREATE INDEX IF NOT EXISTS friends_second ON friendships(second,state);
 CREATE TABLE IF NOT EXISTS chat_reads(owner TEXT, peer TEXT, stamp TEXT NOT NULL, PRIMARY KEY(owner,peer));
 CREATE TABLE IF NOT EXISTS profile_showcases(member TEXT PRIMARY KEY, layout TEXT NOT NULL,
  expires TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS profile_frames(member TEXT PRIMARY KEY,frame TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS member_portraits(
+ member TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, jpeg BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS profile_covers(member TEXT PRIMARY KEY,version TEXT NOT NULL,jpeg BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS group_avatars(room TEXT PRIMARY KEY,jpeg BLOB NOT NULL,
  version TEXT NOT NULL,updated TEXT NOT NULL);
@@ -146,7 +149,9 @@ def missing() -> ServiceError:
 
 def member_card(db, member):
     profile = db.execute(
-        "SELECT member id,nickname,handle,handle AS birdNumber,avatar,bio FROM profiles WHERE member=?",
+        "SELECT p.member id,p.nickname,p.handle,p.handle AS birdNumber,p.avatar,p.bio,"
+        "COALESCE(f.frame,'') AS frame FROM profiles p "
+        "LEFT JOIN profile_frames f ON f.member=p.member WHERE p.member=?",
         (member,),
     ).fetchone()
     return (

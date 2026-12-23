@@ -51,6 +51,10 @@ def test_proxy_preserves_media_limits_and_isolates_audio():
     assert "@clips path " + clips in caddy
     assert "max_size 17MiB" in caddy.split("request_body @clips {")[1].split("}")[0]
     assert clips in caddy.split("@other not path ")[1].splitlines()[0]
+    cover = "/api/v1/community/account/showcase/cover"
+    assert cover in caddy.split("@media path ")[1].splitlines()[0].split()
+    assert cover in caddy.split("@other not path ")[1].splitlines()[0].split()
+    assert "max_size 25MiB" in caddy.split("request_body @media {")[1].split("}")[0]
     assert "max_size 7MB" in caddy and "max_size 11MiB" in caddy
 
 

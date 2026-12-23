@@ -1,3 +1,5 @@
+import {portraitPath} from './profile-portraits';
+
 /** English names use one initial; Chinese names use up to two leading Han characters. */
 export function profileInitials(name:string){
   const text=Array.from(name.trim());
@@ -10,6 +12,6 @@ export function profileInitials(name:string){
 /** Keep missing avatar values out of the image loader. */
 export function profileAvatar(avatar:unknown,name:unknown){
   const key=typeof avatar==='string'?avatar.trim():'';
-  const letters=!key||key==='letter'||key==='/assets/avatars/letter.png';
-  return {initials:profileInitials(typeof name==='string'?name:''),letters,path:letters?'':key.includes('/')?key:'/assets/avatars/'+key+'.png'};
+  const letters=!key||key.startsWith('portrait:')||key==='letter'||key==='/assets/avatars/letter.png';
+  return {initials:profileInitials(typeof name==='string'?name:''),letters,path:letters?'':key.includes('/')?key:portraitPath(key)};
 }

@@ -87,3 +87,9 @@
 .personal-page.personal-subpage{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
 .ui-dark .connection-result>image.ui-glyph{filter:brightness(0) invert(90%) sepia(15%) saturate(700%) hue-rotate(73deg)}
+
+/* Disabled list items belong to the same surface as their neighbours. */
+.personal-page .settings-content .settings-row-group button.settings-row[disabled]{background:transparent!important;color:var(--ui-ink,#314e42)!important;opacity:1}
+.personal-page .settings-content .settings-row-group button.settings-row[disabled]>.settings-row-value{color:var(--ui-muted,#59695d)}
+.personal-page .settings-content .settings-row-group button.settings-row.button-hover,.personal-page .settings-content .settings-row-group button.settings-row.settings-storage-pressed{transform:none;background:transparent;opacity:.78}
+@media(max-width:350px){.settings-content .settings-row-group{padding:0 10px}.personal-page .settings-row{gap:8px}.settings-content .cache-row>.settings-row-value{padding-left:4px}}

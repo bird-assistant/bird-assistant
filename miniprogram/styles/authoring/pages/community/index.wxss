@@ -154,3 +154,7 @@
 .field-feed.compose-view .post-media-label,.field-feed.compose-view .post-media-details{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0;line-height:16px;width:100%;margin:0;box-sizing:border-box;text-align:center;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(min-width:320px) and (max-width:327px){.writing-scroll .field-feed.compose-view .post-media-grid{column-gap:9px}.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 18px)/3);width:calc((100% - 18px)/3)}}
 @media(max-width:319px){.writing-scroll .field-feed.compose-view .post-media-grid>.post-media-item{flex-basis:calc((100% - 12px)/2);width:calc((100% - 12px)/2)}}
+
+.field-feed button.author-avatar.author-profile{overflow:visible;padding:0;margin:0 3px;background:transparent}
+
+.post-card .edit-own-post{display:flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;margin:4px 0 6px auto;line-height:22px;font-size:13px;border-radius:20px;background:var(--ui-control,#edf4e8);color:var(--ui-accent,#345b43);width:96px}

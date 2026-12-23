@@ -204,6 +204,7 @@ class SpeciesCatalogInfo(BaseModel):
 
 class TrackResponse(BaseModel):
     track_id: int
+    appearance_revision: int = 0
     state: Literal["tentative", "confirmed"]
     visibility: Literal["detected", "temporarily_lost"]
     bbox: NormalizedBox

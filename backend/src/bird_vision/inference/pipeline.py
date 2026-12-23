@@ -58,7 +58,17 @@ class VisionPipeline:
             job.image, detector_output.detections, tracker
         )
         observed_at = job.captured_at or job.received_at
-        tracks = tracker.update(detections, observed_at)
+        # Keep the highest-scoring copy of a near-identical detector box. Preserve
+        # partially overlapping birds and the original order of distinct detections.
+        kept: list[int] = []
+        for i in sorted(range(len(detections)), key=lambda i: -detections[i].score):
+            if not any(
+                detections[i].class_id == detections[j].class_id
+                and intersection_over_union(detections[i].box, detections[j].box) >= 0.85
+                for j in kept
+            ):
+                kept.append(i)
+        tracks = tracker.update(tuple(detections[i] for i in sorted(kept)), observed_at)
 
         species_started = time.perf_counter()
         classify_tracks: list[Track] = []
@@ -67,6 +77,7 @@ class VisionPipeline:
         for track in tracks:
             if track.missed_frames:
                 continue
+            self._check_appearance(track, job.image)
             track.best_detection_score = max(track.best_detection_score, track.detection_score)
             quality = self._quality(job.image, track.box, track.detection_score)
             track.best_quality = max(track.best_quality, quality)
@@ -232,6 +243,53 @@ class VisionPipeline:
                 ):
                     combined.append(replace(det, box=projected))
         return tuple(combined), roi_ms
+
+    @staticmethod
+    def _check_appearance(track: Track, image: Image.Image) -> None:
+        """Invalidate old species evidence on large visual cuts at the same coordinates."""
+        box = track.box
+        if box.short_side < 16:
+            return
+        dx, dy = box.width * 0.15, box.height * 0.15
+        inner = (
+            max(0, box.x1 + dx),
+            max(0, box.y1 + dy),
+            min(image.width, box.x2 - dx),
+            min(image.height, box.y2 - dy),
+        )
+        if inner[0] >= inner[2] or inner[1] >= inner[3]:
+            return
+        with image.resize((6, 6), Image.Resampling.BOX, box=inner) as thumbnail:
+            sample = thumbnail.convert("RGB").tobytes()
+        previous, track.appearance_sample = track.appearance_sample, sample
+        if not previous:
+            return
+        differences = [abs(a - b) for a, b in zip(previous, sample, strict=True)]
+        # Require widespread change. A moving branch or modest exposure shift is insufficient.
+        large_cut = (
+            sum(differences) >= 52 * len(sample) and sum(d > 36 for d in differences) >= len(sample) // 2
+        )
+        # A different bird against the same foliage can have a similar luminance.
+        # Compare channel differences so uniform exposure changes cancel out.
+        chromatic = 0
+        for i in range(0, len(sample), 3):
+            delta = [sample[j] - previous[j] for j in range(i, i + 3)]
+            if max(delta) - min(delta) >= 65:
+                chromatic += 1
+        if not large_cut and chromatic < 14:
+            return
+        track.appearance_revision += 1
+        track.release_best_crop()
+        track.species_history.clear()
+        track.species_qualities.clear()
+        track.species_prediction = None
+        track.species_model = None
+        track.species_candidates = ()
+        track.pending_species_id = None
+        track.pending_species_hits = 0
+        track.species_stability = "stable"
+        track.last_classified_monotonic = None
+        track.last_classified_quality = track.best_quality = track.best_detection_score = 0.0
 
     def _recognizable(self, track: Track) -> bool:
         effective_score = max(track.detection_score, track.best_detection_score * 0.85)
@@ -587,6 +645,7 @@ class VisionPipeline:
             )
         return TrackResponse(
             track_id=track.track_id,
+            appearance_revision=track.appearance_revision,
             state="confirmed" if track.hits >= self.settings.track_confirm_hits else "tentative",
             visibility="temporarily_lost" if track.missed_frames else "detected",
             bbox=NormalizedBox(x1=normalized[0], y1=normalized[1], x2=normalized[2], y2=normalized[3]),

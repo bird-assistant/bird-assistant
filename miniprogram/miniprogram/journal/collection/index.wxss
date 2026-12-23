@@ -22,3 +22,6 @@ button{min-height:44px!important;min-width:44px!important}
 .collection-item .collection-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .collection-item button.collection-remove{background:#faece8;color:#a33f35}.ui-dark .collection-item button.collection-remove{background:#472925;color:#ffb4a8}
+
+.collection-filters.glide-track{border-radius:14px;min-height:42px}
+.collection-pagination button{min-height:42px;border-radius:13px;background:var(--ui-soft,#edf3ed);color:var(--ui-ink,#2d513d)}

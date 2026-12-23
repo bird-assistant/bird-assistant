@@ -1,7 +1,7 @@
 import {delivery073Fixture} from './delivery-0473-fixtures.mjs';
 import {delivery072Fixture} from './delivery-0472-fixtures.mjs';
 const owner='bird_'+'a'.repeat(32),post='post_'+'d'.repeat(32),preview='preview_'+'c'.repeat(32);
-const images=['/assets/samples/field-0.png','/assets/samples/field-1.png','/assets/samples/field-2.png','/assets/samples/field-3.png','/assets/samples/live-scene.png','/assets/covers/waterside.jpg','/assets/covers/woodland.jpg','/assets/brand/bird-day.png','/assets/brand/owl-night.png'];
+const images=['/assets/samples/field-0.png','/assets/samples/field-1.png','/assets/samples/field-2.png','/assets/samples/field-3.png','/assets/samples/live-scene.png','/assets/covers/waterside.jpg','/assets/covers/woodland.jpg','/assets/brand/yuji.png'];
 export const delivery074Kinds=['mixedEmpty','mixedOne','mixedNine','mixedLong','mixedLast','mixedPressed','mixedPicker','mixedPartial','mixedWriteError','mixedOlder','mixedKeyboard','mixedPreview','mixedVideoPreview','mixedPreviewFailure','mixedPending','mixedReceipt','mixedTransfer','mixedTransferLong','mixedTransferOther','mixedTransferConsent','mixedTransferBusy','mixedTransferV1','mixedFeed','mixedThread'];
 export function delivery074Fixture(kind,defaults,module,width,height,profile,project){
  if(kind==='mixedFeed'){const r=delivery072Fixture('forumClipFeed',defaults,module,width,height,profile,project);for(const row of r.data.remotePosts){row.gallery=images.slice(0,3).map((image,i)=>({image,kind:'photo',label:'照片 '+(i+1)}));row.image=images[0];row.title='同一段水岸观察，把声音和照片放在一起';}return r;}

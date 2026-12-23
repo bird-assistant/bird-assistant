@@ -260,3 +260,45 @@ def test_review_publication_reply_photo_and_report(console):
         assert not client.get("/admin/queue?tab=reports").json()["items"]
     assert not client.get(ROOT + "/posts").json()["items"]
     assert client.get("/admin/queue?tab=history").json()["items"][0]["status"] == "report_removed"
+
+
+def test_pending_edit_keeps_paired_byline_and_requires_the_reviewed_version(console):
+    client, member = console
+    reference = "paired-edit"
+    sighting = client.put(
+        "/api/v2/observations/by-reference/" + reference,
+        headers=member,
+        json={
+            "reference": reference,
+            "species": "avibase-C22FBF8D",
+            "point": {"latitude": 40, "longitude": 116, "system": "GCJ-02"},
+        },
+    ).json()["id"]
+    preview = client.post(
+        ROOT + "/previews", headers=member, json={"sighting": sighting, "channels": ["post", "map"]}
+    ).json()["id"]
+    rows = client.post(ROOT + "/publications", headers=member, json={"preview": preview}).json()["items"]
+    ids = {r["channel"]: r["id"] for r in rows}
+    url = ROOT + "/publications/" + ids["post"] + "/edit"
+    form = client.get(url, headers=member).json()
+    assert form["attributionLock"] and form["canEmptyBody"]
+    assert client.get(ROOT + "/publications/" + ids["map"] + "/edit", headers=member).status_code == 404
+    update = {
+        "version": form["version"],
+        "title": "新标题",
+        "body": "",
+        "anonymous": False,
+        "confirm_attribution": True,
+    }
+    assert client.put(url, headers=member, json=update).status_code == 409
+    client.put(url, headers=member, json={**update, "anonymous": True}).raise_for_status()
+    headers = sign_in(client)
+    row = client.get("/admin/queue?tab=post").json()["items"][0]
+    group = client.get("/admin/queue?tab=observation").json()["items"][0]
+    item = next(r for r in group["channels"] if r["channel"] == "post")
+    assert item["reviewVersion"] == row["reviewVersion"] and row["title"] == "新标题"
+    endpoint = "/admin/actions/pending/" + row["id"]
+    assert client.post(endpoint, headers=headers, json={"status": "approved"}).status_code == 409
+    client.post(
+        endpoint, headers=headers, json={"status": "approved", "reviewVersion": row["reviewVersion"]}
+    ).raise_for_status()

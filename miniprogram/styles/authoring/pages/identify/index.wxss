@@ -196,3 +196,19 @@
 .review-evidence-strip .evidence-item .review-check.review-checked{color:var(--ui-accent-ink,#fff);background:var(--ui-accent,#265e48);border-color:var(--ui-accent,#265e48);font-weight:600}
 .review-evidence-strip .review-check.review-checked .ui-glyph{filter:brightness(0) invert(1)}
 .ui-dark .review-evidence-strip .review-check.review-checked .ui-glyph{filter:brightness(0)}
+
+/* Reserve room for the full 44 px remove target before clipping at the scroll boundary. */
+.media-import .evidence-strip,.media-review .evidence-strip{height:222px;padding:0}
+.media-import .evidence-item,.media-review .evidence-item{margin:22px 24px 10px 0;overflow:visible}
+.media-import .evidence-item button.evidence-remove,.media-review .evidence-item button.evidence-remove{top:-21px;right:-21px}
+.media-review .score-guide{display:flex;flex-direction:column;gap:4px;margin:9px 0 12px;padding:10px 12px;background:var(--ui-soft,#edf4ea);color:var(--ui-ink,#264937);font-size:12px;line-height:1.55;border-radius:10px}
+.media-review button.reanalyse-current,.ui-dark .media-review button.reanalyse-current{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:14px;font-weight:600;border:1px solid var(--ui-accent,#276849);background:var(--ui-soft,#edf5ea);color:var(--ui-accent,#22593e)}
+.media-review .retry-symbol{font-size:21px;line-height:22px}
+.media-review button.reanalyse-current[disabled]{opacity:.52}
+.media-review button.keep-unknown{min-height:44px}
+
+.media-review .review-evidence-strip .evidence-item.evidence-previewed{border:2px solid var(--ui-accent,#286249);box-shadow:none}
+.media-review .review-evidence-strip .evidence-item.evidence-previewed:not(.evidence-selected){border-color:#789cb5}
+.media-review button.analysis-cancel.action-danger,.media-review button.analyse-selected,.media-review button.import-mode{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 5px;line-height:20px}
+.media-review button.analysis-cancel.action-danger{width:100%;font-size:13px;margin:8px auto}
+.media-review .review-check text,.media-review .candidate-info,.media-review .review-check{display:flex;align-items:center;justify-content:center;line-height:18px;padding-top:0;padding-bottom:0}

@@ -21,3 +21,53 @@ button{min-height:44px!important;min-width:44px!important}
 /* 0.4.106: coherent action roles and content spacing. */
 .studio .preset-check{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;padding:0;background:#285b49}.preset-check-art{display:block;width:12px;height:12px;filter:brightness(0) invert(1)}.studio .selected-work>text,.studio .work-choice>text:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.studio .selected-work>button{flex:none;min-height:44px}.studio .selected-work{flex-wrap:wrap;gap:8px;padding:12px}.studio .work-choice{min-height:48px;justify-content:space-between;gap:12px}.studio .work-rank{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--ui-soft,#e7f1e7);font-weight:600}.studio .chip-row>button{min-height:44px;font-size:13px;color:var(--ui-ink,#385b43);background:var(--ui-soft,#edf3e9)}.studio .chip-row>.selected{background:var(--ui-accent,#285b49);color:var(--ui-accent-ink,#fff);border-color:transparent}.studio-footer>button{font-size:13px}.studio-footer>button:not(.primary):not(.action-danger){color:var(--ui-ink,#385b43);border:1px solid var(--ui-line,#d8e3d2)}
 .studio .cover-option>image{display:block}
+
+.frame-heading{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:600;margin:14px 0 6px}
+.studio .frame-clear{background:transparent;color:var(--ui-accent,#366843);padding:10px 0 10px 12px;font-size:13px;margin:0}
+.frame-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio .frame-option{width:100%;min-width:0;margin:0;padding:8px 0 6px;display:flex;align-items:center;flex-direction:column;gap:4px;font-size:12px;line-height:18px;border:1px solid var(--ui-line,#dbe5dc);border-radius:15px;background:var(--ui-soft,#f5f8f3);color:var(--ui-ink,#274336)}
+.frame-sample{position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center}
+.frame-art{position:absolute;left:0;top:0;width:60px;height:60px}
+.studio .frame-active{background:var(--ui-selection,#e2efdf);border-color:var(--ui-accent,#366843);box-shadow:inset 0 0 0 1px var(--ui-accent,#366843);font-weight:600}
+@media(max-width:299px){.frame-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the same outline and hit area in every selection state. */
+.studio{background:var(--ui-background,#f7f9f4)}
+.studio .studio-control-body{padding:18px 18px 24px;box-sizing:border-box}
+.studio-block{margin-top:14px;padding:14px;background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#e1e9de);border-radius:18px}
+.studio-split .frame-block{margin-top:0}
+.studio-block .studio-head,.studio .frame-heading{margin:18px 0 10px;line-height:24px;font-size:16px;font-weight:600}
+.studio-block .studio-head:first-child{margin-top:0}
+.studio .frame-heading{margin:-6px 0 4px}
+.studio .frame-clear{font-size:12px;padding:8px 0 8px 8px}
+.frame-hint{color:var(--ui-muted,#58705c);line-height:19px;font-size:12px;margin:0 0 10px}
+.studio .frame-option{border-radius:12px;padding:6px 0;gap:2px}
+.studio .frame-option,.studio .preset-tile,.studio .chip-row>button,.studio .work-choice{transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.studio .frame-active,.studio .preset-active,.studio .work-choice.selected,.studio .chip-row>.selected{background:var(--ui-selection,#dfeddb);border-color:var(--ui-accent,#285b49);color:var(--ui-ink,#244c33);box-shadow:inset 0 0 0 1px var(--ui-accent,#285b49)}
+.studio .chip-row,.studio .preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio .status-grid,.studio .preview-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio .chip-row>button{width:100%;padding:6px 2px;display:flex;justify-content:center;align-items:center;border-radius:12px;font-weight:500}
+.studio .preset-caption>text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.studio .preset-grid{margin:10px 0}
+.studio .preset-grid.preset-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio .preset-grid .preset-tile{font-size:12px}
+.studio .studio-block>.wide,.studio .studio-control-body>.wide{font-size:14px}
+.studio-footer>button{padding:8px 3px;font-weight:500}
+@media(max-width:374px){
+ .studio .studio-control-body{padding-bottom:18px}
+ .studio-block{padding:10px}
+ .studio .preset-grid,.studio .tag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio .chip-row>button{font-size:12px;gap:4px}
+}
+@media(min-width:540px){.studio .status-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.studio .frame-option,.studio .preset-tile,.studio .chip-row>button,.studio .work-choice{transition:none}}
+
+.studio .studio-preview-body{padding:22px 20px 24px}@media(max-width:350px){.studio .studio-control-body{padding:14px 14px 18px}}
+/* Match the cover outside the padded section so the focus preview uses the same proportions. */
+.studio-crop{margin:14px -15px 0}
+@media(max-width:374px){.studio-crop{margin-left:-11px;margin-right:-11px}}
+
+.album-square{position:relative;width:100%;height:0;padding-top:100%;overflow:hidden}
+.album-square .album-art{position:absolute;inset:0;width:100%;height:100%}
+.studio-block .crop-heading{margin:22px 0 10px}
+.studio-block .studio-crop{margin:0 0 14px;border-radius:14px;overflow:hidden}

@@ -15,7 +15,14 @@ from bird_business.admin_session import (
     authorized_write,
     same_origin,
 )
-from bird_business.community import DB, decide_publication, decide_report, moderation_photo, photo_type
+from bird_business.community import (
+    DB,
+    decide_publication,
+    decide_report,
+    moderation_photo,
+    photo_type,
+    review_version,
+)
 from bird_business.community_models import Decision
 from bird_business.community_store import one
 
@@ -127,6 +134,7 @@ def publication_row(row):
     return {
         "id": row["id"],
         "created": row["created"],
+        **review_version(display),
         "title": display.get("title"),
         "body": display.get("body"),
         "species": display.get("speciesName"),
@@ -301,7 +309,9 @@ def decide(
         if kind == "report":
             result = decide_report(db, record, body.status, STAFF)
         else:
-            result = decide_publication(db, record, body.status, STAFF, pending_only=True)
+            result = decide_publication(
+                db, record, body.status, STAFF, pending_only=True, version=body.reviewVersion
+            )
             if body.status == "rejected" and body.reason.strip():
                 db.execute(
                     "INSERT OR REPLACE INTO review_feedback VALUES(?,?)", (record, body.reason.strip())

@@ -1,1 +1,4 @@
-<view class="profile-avatar {{uiThemeClass}}" style="{{uiThemeStyle}}width:{{size}}px;height:{{size}}px" aria-label="{{name}}的头像"><view wx:if="{{letters}}" class="avatar-initials" style="font-size:{{size * (initials.length > 1 ? .32 : .44)}}px">{{initials}}</view><image wx:else class="component-image avatar-image" src="{{path}}" data-path="{{path}}" binderror="imageFailed" mode="aspectFill"/></view>
+<view class="portrait-wrap" style="width:{{size}}px;height:{{size}}px">
+<view class="profile-avatar {{uiThemeClass}}" style="{{uiThemeStyle}}width:{{size}}px;height:{{size}}px" aria-label="{{name}}的头像"><view wx:if="{{letters}}" class="avatar-initials" style="font-size:{{size * (initials.length > 1 ? .32 : .44)}}px">{{initials}}</view><image wx:else class="component-image avatar-image" style="width:{{size}}px;height:{{size}}px" src="{{path}}" data-path="{{path}}" binderror="imageFailed" mode="aspectFill"/></view>
+<image wx:if="{{ring}}" class="component-image avatar-ring" src="/assets/frames/{{ring}}.png" mode="aspectFit" aria-hidden="true"/>
+</view>

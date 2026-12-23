@@ -15,7 +15,7 @@ type Job={kind:'live'|'photo';state:'pending_fbo'|'reading'|'encoding';w:number;
 export function canUseVkLiveCamera():boolean{return isIosCameraHost()&&typeof wx!=='undefined'&&typeof wx.createVKSession==='function';}
 function capSize(cw:number,ch:number,maxS:number){const vw=Math.max(1,cw),vh=Math.max(1,ch),s=Math.min(1,maxS/Math.max(vw,vh));return {w:Math.max(16,Math.round(vw*s)&~3),h:Math.max(16,Math.round(Math.round(vh*s)/STRIPS)*STRIPS)};}
 function hasPix(b:Uint8Array){const l=b.byteLength;if(l<64)return false;const s=Math.max(4,Math.floor(l/64)&~3);for(let i=0;i<l-3;i+=s)if(b[i]||b[i+1]||b[i+2])return true;return false;}
-function motionSig(b:Uint8Array){const s:number[]=[],mp=Math.max(0,b.byteLength/4-1);for(let i=0;i<64;i++){const p=Math.floor(i*mp/63)*4;s.push(((b[p]||0)*3+(b[p+1]||0)*6+(b[p+2]||0))/10);}return s;}
+import {sceneGrid} from './live-sampling';
 function dpr(){try{const d=wx.getWindowInfo?.()?.pixelRatio??wx.getSystemInfoSync?.()?.pixelRatio??2;return Number.isFinite(d)?Math.min(2,Math.max(1,d)):2;}catch{return 2;}}
 
 export class VkLiveCamera {
@@ -148,7 +148,7 @@ export class VkLiveCamera {
   if(job.fb){
    job.fb.set(view,off);if(!fin)return;job.state='encoding';
    if(!hasPix(job.fb)||!this.fbCanvas){this.job=null;if(job.kind==='photo')job.waiter?.reject(Error('当前取景画面暂不可用，请重试'));return;}
-   const msig=job.kind==='live'?motionSig(job.fb):undefined,st=Date.now(),fo={width:job.w,height:job.h,data:job.fb.buffer} as WechatMiniprogram.OnCameraFrameCallbackResult;
+   const msig=job.kind==='live'?sceneGrid(job.fb,job.w,job.h):undefined,st=Date.now(),fo={width:job.w,height:job.h,data:job.fb.buffer} as WechatMiniprogram.OnCameraFrameCallbackResult;
    const ok=(e:EncodedCameraFrame)=>{if(this.stopped||this.job!==job)return;this.job=null;const em=Math.max(0,Date.now()-st);this.stats.maxEncodeMs=Math.max(this.stats.maxEncodeMs,em);if(job.kind==='photo'){this.stats.photos++;job.waiter?.resolve({image:e.image,width:e.width,height:e.height});}else{this.stats.captures++;job.target?.accept({...e,prepareMs:job.maxMs,encodeMs:em,encoder:'vk-canvas-pipelined'},msig);}};
    try{const enc=encodeCameraFrame(this.fbCanvas,fo,job.q,Math.max(job.w,job.h),()=>!this.stopped);if(enc instanceof Promise)void enc.then(ok,e=>{if(this.job===job)this.job=null;if(job.kind==='photo')job.waiter?.reject(e instanceof Error?e:Error('照片保存失败'));});else if(enc)ok(enc);else{this.job=null;if(job.kind==='photo')job.waiter?.reject(Error('照片保存失败'));}}
    catch(e){this.job=null;if(job.kind==='photo')job.waiter?.reject(e instanceof Error?e:Error('照片保存失败'));}
@@ -166,7 +166,7 @@ export class VkLiveCamera {
   if(!this.ready){this.ready=true;if(this.sTimer){clearTimeout(this.sTimer);this.sTimer=undefined;}if(this.rTimer){clearTimeout(this.rTimer);this.rTimer=undefined;}this.onReady();}
   if(this.job){if(this.job.state==='pending_fbo')this.job.state='reading';return;}
   if(this.waiter){const w=this.waiter;this.waiter=null;this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'photo',1280,.92,undefined,w);return;}
-  const tgt=this.getTarget();if(tgt)this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'live',Math.min(640,tgt.maxSide),.86,tgt);
+  const tgt=this.getTarget();if(tgt)this.startJob(gl,tx.yTexture,tx.uvTexture,dt,'live',Math.min(896,tgt.maxSide),.86,tgt);
  }
  private fail(r:string){if(this.stopped)return;this.stats.fallbackReason=r;this.stop();this.onFallback(r);}
  stop(){

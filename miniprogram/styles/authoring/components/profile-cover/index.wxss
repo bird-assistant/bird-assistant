@@ -72,3 +72,7 @@
 .edit-control{min-height:44px;padding:10px 14px}
 
 .identity-name .level-chip{margin-left:10px;white-space:nowrap}
+
+.portrait{position:relative;flex:none}.portrait-frame{position:absolute;top:-6px;left:-6px;width:92px;height:92px;pointer-events:none}
+.identity-card:not(.preset-identity) .identity-top{margin-top:-24px}
+.identity-card:not(.preset-identity) .edit-control{margin-bottom:0}

@@ -27,13 +27,16 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
     if(measuring){again=true;return;}if(queued)return;queued=true;
     wx.nextTick(()=>{
       queued=false;if(!schedules.has(page)||!visible())return;measuring=true;
+      const keyboardAtQuery=page.data.aiKeyboardOpen;
       const query=wx.createSelectorQuery().in(page as WechatMiniprogram.Page.Instance<WechatMiniprogram.IAnyObject,WechatMiniprogram.IAnyObject>);
       if(typeof query.selectAll!=='function'){measuring=false;return;}
       query.selectAll('.sheet-measure').fields({size:true,dataset:true});
       query.selectAll('.sheet-header-fixed').fields({size:true,dataset:true});
       if(page.data.journalPicker||page.data.aiPagePreview)query.selectAll('.sheet-footer-fixed').fields({size:true,dataset:true});
       query.exec((rows:Measured[][])=>{
-        measuring=false;if(!schedules.has(page)||!visible())return;const bodies=rows?.[0]||[],headers=rows?.[1]||[];
+        measuring=false;if(!schedules.has(page)||!visible())return;
+        if(keyboardAtQuery!==page.data.aiKeyboardOpen){again=false;schedule();return;}
+        const bodies=rows?.[0]||[],headers=rows?.[1]||[];
         const window=wx.getWindowInfo();const heights={...(page.data.sheetHeights as Record<string,number>||{})};let changed=false;
         for(const body of bodies){const id=body.dataset?.sheetId;if(!id)continue;
           // Fixed chrome may include an action row after the scroll-view.
@@ -41,15 +44,25 @@ export function installAdaptiveSheets(page:SheetPage,visible:()=>boolean=()=>tru
             +(rows?.[2]?.find(item=>item.dataset?.sheetId===id)?.height||0);
           // Some Android versions resize windowHeight for the keyboard, others overlay it.
           // Never subtract the keyboard twice, and include the body's safe-area padding.
-          const visibleHeight=viewport.keyboardChanged(keyboard,window);
+          const typing=id==='journal0'&&page.data.aiKeyboardOpen===true;
+          const visibleHeight=typing&&typeof page.data.aiAvailable==='number'
+            ?page.data.aiAvailable+(window.statusBarHeight||0)+8:viewport.keyboardChanged(keyboard,window);
           const height=id==='socialSettings'&&page.data.group?groupSheetHeight(header,visibleHeight,window.statusBarHeight||0):
+            id==='profilePortraits'?sheetBodyHeight(body.height,header,visibleHeight,Number(page.data.socialHeaderHeight)||72,.82,8):
             id==='community2'?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.78,12):
+            typing?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.98,8):
             id==='journal0'&&page.data.aiCreation&&!keyboard?sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,.86,16):
             id==='journal0'?assistantSheetHeight(body.height,header,visibleHeight,window.statusBarHeight||0,keyboard>0):sheetBodyHeight(body.height,header,visibleHeight,window.statusBarHeight||0,id==='journal2'&&page.data.cropOpen?.82:visibleHeight<420?.62:.52,12);
           if(heights[id]!==height){heights[id]=height;changed=true;}
         }
         const finish=()=>{if(again){again=false;schedule();}};
-        if(changed)original({sheetHeights:heights},finish);else finish();
+        if(changed)original({sheetHeights:heights},()=>{
+          const field=page.data.aiFocused;
+          if(page.data.aiKeyboardOpen&&typeof field==='string'&&field&&schedules.has(page)){
+            original({aiScroll:''},()=>{if(schedules.has(page)&&page.data.aiFocused===field)original({aiScroll:field});});
+          }
+          finish();
+        });else finish();
       });
     });
   };

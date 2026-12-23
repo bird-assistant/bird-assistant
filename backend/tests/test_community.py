@@ -551,6 +551,14 @@ def test_registered_friends_inbox_and_privacy(field):
     assert call("POST", "/messages/" + reader_id, author, payload, 201)["id"] == sent
     assert not call("GET", "/messages/" + author_id, outsider)["items"]
     assert call("GET", "/inbox", reader)["items"][0]["unread"] == 1
+    call("PUT", "/account", author, {**settings, "avatar": "bird-owlet"})
+    for frame in ("egret", ""):
+        call("PUT", "/account/showcase", author, {"frame": frame})
+        friend = call("GET", "/friends", reader)["items"][0]
+        sender = call("GET", "/inbox", reader)["items"][0]["profile"]
+        for card in (friend, sender):
+            assert card["avatar"] == "bird-owlet"
+            assert card["frame"] == frame
     call("PUT", "/messages/" + author_id + "/read/" + sent, outsider, status=404)
     call("PUT", "/messages/" + author_id + "/read/" + sent, reader)
     assert call("GET", "/inbox", reader)["items"][0]["unread"] == 0
@@ -1977,3 +1985,290 @@ def test_guest_bio_requires_explicit_signed_post_and_review(field):
         viewed = client.get(url, headers=headers).json()
         assert viewed["publicBio"] == profile["bio"] and viewed["publicName"] == "山雀"
         assert "handle" not in viewed and "bookmarks" not in viewed
+
+
+def test_showcase_bird_frame_is_optional_and_kept_by_legacy_clients(field):
+    client, (author, viewer, _), _, store = field
+    owner = client.put(
+        ROOT + "/account", headers=author, json={"handle": "bird27", "nickname": "观鸟"}
+    ).json()["id"]
+    path = ROOT + "/account/showcase"
+
+    def frame():
+        member = client.get(ROOT + "/members/" + owner, headers=viewer).json()
+        current = member["showcase"]["layout"]["frame"]
+        assert member["profile"]["frame"] == current
+        assert client.get(ROOT + "/account", headers=author).json()["profile"]["frame"] == current
+        return current
+
+    assert frame() == ""
+    for bird in ("whiteeye", "egret", "robin", "kingfisher", "swallow", "finch"):
+        assert client.put(path, headers=author, json={"frame": bird}).is_success
+        assert frame() == bird
+    assert client.put(path, headers=author, json={"theme": "lake"}).is_success
+    assert not client.put(path, headers=author, json={"frame": "../cover"}).is_success
+    assert frame() == "finch"
+    with store.transaction() as db:
+        row = db.execute("SELECT layout FROM profile_showcases WHERE member=?", (owner,)).fetchone()
+        assert "frame" not in json.loads(row[0])
+    assert client.put(path, headers=author, json={"frame": ""}).is_success
+    assert frame() == ""
+
+
+def test_portrait_presets_preserve_accounts_and_reject_unrecognized_values(field):
+    client, (owner, viewer, _), _, _db = field
+    endpoint = ROOT + "/account"
+    assert client.get(endpoint, headers=owner).json()["avatarSet"] == "birds-v1"
+    identity = client.put(endpoint + "/identity", headers=owner).json()
+    assert identity["avatarSet"] == "birds-v1"
+    member = ROOT + "/members/" + identity["id"]
+    choices = ["owl", "finch", "leaf", "mountain", "water", "letter"]
+    choices += [
+        "bird-whiteeye",
+        "bird-snowtit",
+        "bird-kingfisher",
+        "bird-sparrow",
+        "bird-swallow",
+        "bird-owlet",
+        "bird-egret",
+        "bird-robin",
+        "bird-magpie",
+        "bird-bluetail",
+        "bird-mandarin",
+        "bird-barnowl",
+        "bird-greattit",
+        "bird-duckling",
+        "bird-crane",
+        "bird-hoopoe",
+    ]
+    for avatar in choices:
+        profile = {"nickname": "湖边", "avatar": avatar, "discoverable": False, "bookmarks": "friends"}
+        client.put(endpoint, headers=owner, json=profile).raise_for_status()
+        saved = client.get(endpoint, headers=owner).json()["profile"]
+        assert saved["avatar"] == avatar and saved["handle"] == identity["birdNumber"]
+        assert saved["discoverable"] == 0 and saved["bookmarks"] == "friends"
+        assert client.get(member, headers=viewer).json()["profile"]["avatar"] == avatar
+    # Older profile editors may only send the name and omit the avatar entirely.
+    client.put(endpoint, headers=owner, json={"nickname": "林间"}).raise_for_status()
+    for invalid in ("bird-unknown", "../owl", "/assets/avatars/owl.png", "", None):
+        result = client.put(endpoint, headers=owner, json={"nickname": "无效", "avatar": invalid})
+        assert result.status_code == 422
+    saved = client.get(endpoint, headers=owner).json()["profile"]
+    assert saved["nickname"] == "林间" and saved["avatar"] == "bird-hoopoe"
+
+
+def test_forum_portraits_and_explicit_byline_changes(field):
+    client, (author, reader, _), staff, store = field
+    profile = {"handle": "lake625", "nickname": "法棍", "avatar": "bird-owlet", "bio": "私人说明"}
+    owner = client.put(ROOT + "/account", headers=author, json=profile).json()["id"]
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": "egret"}).raise_for_status()
+    preview = client.post(
+        ROOT + "/previews", headers=author, json={"body": "一只鸟", "channels": ["post"], "anonymous": True}
+    ).json()
+    record = client.post(ROOT + "/publications", headers=author, json={"preview": preview["id"]}).json()
+    pid = record["items"][0]["id"]
+    url = ROOT + "/publications/" + pid
+    byline = url + "/byline"
+    signing = {"mode": "signed", "expected_name": "法棍"}
+
+    def approve():
+        client.post(
+            ROOT + "/moderation/" + pid, headers=staff, json={"status": "approved"}
+        ).raise_for_status()
+
+    def anonymous():
+        row = client.get(url, headers=reader).json()
+        assert row["memberId"] is None and row["publicName"] == "匿名鸟友"
+        assert not any(k in row for k in ("avatar", "frame", "publicBio"))
+        assert not row["canChangeByline"]
+
+    assert client.put(byline, headers=author, json=signing).status_code == 404
+    approve()
+    anonymous()
+    assert client.get(url, headers=author).json()["canChangeByline"]
+    assert client.put(byline, json=signing).status_code in (401, 403)
+    assert client.put(byline, headers=reader, json=signing).status_code == 404
+    assert client.put(byline, headers=author, json={**signing, "memberId": owner}).status_code == 422
+    assert client.put(byline, headers=author, json={"mode": "signed"}).status_code == 409
+    assert client.put(byline, headers=author, json={**signing, "expected_name": "旧名"}).status_code == 409
+    anonymous()
+    reply = client.post(url + "/replies", headers=author, json={"body": "测试", "reference": "a-reply"})
+    reply.raise_for_status()
+    pending = client.get(url, headers=author).json()["replies"][0]
+    assert pending["avatar"] == "bird-owlet" and pending["frame"] == "egret"
+    assert client.get(url, headers=reader).json()["replies"] == []
+    assert client.put(byline, headers=author, json=signing).json()["status"] == "pending"
+    assert client.get(url, headers=reader).status_code == 404
+    approve()
+    assert client.get(ROOT + "/posts").json()["items"][0]["frame"] == "egret"
+    profile.update(nickname="新昵称", avatar="owl")
+    client.put(ROOT + "/account", headers=author, json=profile).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": ""}).raise_for_status()
+    view = client.get(url, headers=reader).json()
+    assert view["memberId"] == owner and view["publicName"] == "法棍"
+    assert view["avatar"] == "owl" and view["frame"] == "" and "publicBio" not in view
+    with store.transaction() as db:
+        db.execute(
+            "UPDATE publications SET display=json_set(display,'$.publicBio','说明') WHERE id=?", (pid,)
+        )
+    assert client.put(byline, headers=author, json={"mode": "anonymous"}).json()["status"] == "approved"
+    anonymous()
+    for column, value in (("channel", "map"), ("channel", "post"), ("status", "withdrawn")):
+        with store.transaction() as db:
+            db.execute(f"UPDATE publications SET {column}=? WHERE id=?", (value, pid))
+            if value == "post":
+                db.execute(
+                    "UPDATE publications SET display=json_set(display,'$.book','book') WHERE id=?", (pid,)
+                )
+        expected = 409 if value == "post" else 404
+        assert client.put(byline, headers=author, json=signing).status_code == expected
+
+
+def test_revision_privacy_queue_and_account_boundaries(field):
+    client, (author, reader, other), staff, _ = field
+    profile = {"handle": "birder8", "nickname": "林间客", "bio": "湖边散步", "avatar": "owl"}
+    client.put(ROOT + "/account", headers=author, json=profile).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=author, json={"frame": "finch"}).raise_for_status()
+    client.put(
+        ROOT + "/account", headers=reader, json={"handle": "bird09", "nickname": "读者"}
+    ).raise_for_status()
+    client.put(ROOT + "/account/showcase", headers=reader, json={"frame": "robin"}).raise_for_status()
+    data = BytesIO()
+    Image.new("RGB", (90, 50), "green").save(data, "PNG")
+    media = client.post(
+        ROOT + "/media", headers=author, files={"file": ("bird.png", data.getvalue())}
+    ).json()["id"]
+    draft = {
+        "channels": ["post"],
+        "body": "请问是什么鸟",
+        "anonymous": False,
+        "share_profile": True,
+        "identification_help": True,
+        "share_photo": True,
+        "media": media,
+        "gallery": [{"media": media}],
+    }
+    preview = client.post(ROOT + "/previews", headers=author, json=draft).json()
+    pid = client.post(ROOT + "/publications", headers=author, json={"preview": preview["id"]}).json()[
+        "items"
+    ][0]["id"]
+    path = ROOT + "/publications/" + pid
+    edit = path + "/edit"
+    review = ROOT + "/moderation/" + pid
+
+    def version():
+        q = client.get(ROOT + "/moderation", headers=staff).json()["publications"]
+        return next(i for i in q if i["id"] == pid)["reviewVersion"]
+
+    def approve(**extra):
+        return client.post(review, headers=staff, json={"status": "approved", **extra})
+
+    approve().raise_for_status()
+    assert client.get(edit, headers=other).status_code == 404
+    assert not client.get(edit).is_success
+    assert client.get(path, headers=author).json()["canEditPost"]
+    assert client.get(ROOT + "/mine", headers=author).json()["items"][0]["canEditPost"]
+    before = client.get(path, headers=reader).json()
+    assert "canEditPost" not in before
+    assert before["avatar"] == "owl" and before["frame"] == "finch" and before["publicBio"] == profile["bio"]
+    original = client.get(path + "/photos/0").content
+    bird = client.get("/api/v1/species", params={"limit": 1}).json()["items"][0]["id"]
+    client.put(path + "/identification/vote", headers=reader, json={"species": bird}).raise_for_status()
+    root = approved_reply(field, pid, reader, "root")
+    approved_reply(field, pid, reader, "nested", root)
+    state = client.get(edit, headers=author).json()
+    change = {"version": state["version"], "title": "已更正", "body": "湖边见到的鸟", "anonymous": True}
+    assert client.put(edit, headers=other, json=change).status_code == 404
+    assert client.put(edit, headers=author, json={**change, "body": "  "}).status_code == 422
+    assert client.put(edit, headers=author, json=change).json()["status"] == "pending"
+    assert client.get(path, headers=reader).status_code == 404
+    assert client.get(path + "/photos/0").status_code == 404
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    stale = version()
+    change.update(version=client.get(edit, headers=author).json()["version"], title="水边")
+    client.put(edit, headers=author, json=change).raise_for_status()
+    assert approve().status_code == approve(reviewVersion=stale).status_code == 409
+    approve(reviewVersion=version()).raise_for_status()
+    after = client.get(path, headers=reader).json()
+    assert after["memberId"] is None and after["anonymous"] and after["publicName"] == "匿名鸟友"
+    assert not {"avatar", "frame", "publicBio", "_reviewVersion", "reviewVersion"}.intersection(after)
+    assert len(after["replies"]) == 2 and all(r["frame"] == "robin" for r in after["replies"])
+    assert after["poll"]["total"] == 1 and client.get(path + "/photos/0").content == original
+    change.update(version=client.get(edit, headers=author).json()["version"], anonymous=False)
+    assert client.put(edit, headers=author, json=change).status_code == 422
+    change["confirm_attribution"] = True
+    client.put(ROOT + "/account", headers=author, json={**profile, "nickname": "新署名"}).raise_for_status()
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    change.update(version=client.get(edit, headers=author).json()["version"])
+    client.put(edit, headers=author, json=change).raise_for_status()
+    approve(reviewVersion=version()).raise_for_status()
+    restored = client.get(path, headers=other).json()
+    assert restored["publicName"] == "新署名" and "publicBio" not in restored
+    client.delete(path, headers=author).raise_for_status()
+    assert client.get(edit, headers=author).status_code == 404
+
+
+def test_cover_round_trip_is_versioned_and_authenticated(field):
+    client, (owner, reader, _), _, _ = field
+    member = client.put(
+        ROOT + "/account", headers=owner, json={"handle": "bird16", "nickname": "测试"}
+    ).json()["id"]
+    path = ROOT + "/account/showcase/cover"
+    previous = None
+    for colour in ["orange", "red"]:
+        data = BytesIO()
+        Image.new("RGB", (250, 160), colour).save(data, "PNG")
+        saved = client.post(
+            path,
+            headers=owner,
+            data={"layout": '{"focus":67}'},
+            files={"file": ("cover.png", data.getvalue())},
+        )
+        assert saved.status_code == 201
+        show = client.get(ROOT + "/members/" + member, headers=owner).json()["showcase"]
+        assert show == saved.json() and show["layout"]["focus"] == 67
+        url = show["coverImage"]
+        assert url.endswith("/cover/" + show["layout"]["coverPhoto"])
+        assert not client.get(url).is_success
+        for headers in (owner, reader):
+            photo = client.get(url, headers=headers)
+            assert photo.status_code == 200 and photo.headers["content-type"] == "image/jpeg"
+            assert photo.content[:2] == bytes([255, 216]) and photo.content[-2:] == bytes([255, 217])
+        if previous:
+            assert url != previous and client.get(previous, headers=owner).status_code == 404
+        previous = url
+
+
+def test_personal_avatar_ownership_revision_and_retirement(field):
+    client, (owner, viewer, _), _, _store = field
+    route = ROOT + "/account"
+    account = client.put(route + "/identity", headers=owner).json()
+    assert account["portraitUpload"]
+    before = account["profile"]["avatar"]
+
+    def upload(user, size):
+        buf = BytesIO()
+        Image.new("RGB", size, "orange").save(buf, "PNG")
+        files = {"file": ("bird.png", buf.getvalue(), "image/png")}
+        return client.post(ROOT + "/media", headers=user, files=files).json()["id"]
+
+    def update(key, old=before):
+        data = {"nickname": "小林", "avatarMedia": key, "expectedAvatar": old}
+        return client.put(route, headers=owner, json=data)
+
+    assert update(upload(viewer, (640, 640))).status_code == 404
+    assert update(upload(owner, (640, 480))).status_code == 422
+    key = upload(owner, (640, 640))
+    update(key).raise_for_status()
+    avatar = client.get(route, headers=owner).json()["profile"]["avatar"]
+    assert avatar.startswith("portrait:") and key not in avatar
+    source = ROOT + "/portraits/" + avatar.split(":")[1]
+    assert client.get(source).status_code in (401, 403)
+    photo = client.get(source, headers=viewer)
+    with Image.open(BytesIO(photo.content)) as image:
+        assert image.size == (512, 512) and not image.getexif()
+    assert update(key).status_code == 409
+    client.put(route, headers=owner, json={"nickname": "小青"}).raise_for_status()
+    assert client.get(route, headers=owner).json()["profile"]["avatar"] == avatar
+    client.put(route, headers=owner, json={"nickname": "小青", "avatar": "owl"}).raise_for_status()
+    assert client.get(source, headers=viewer).status_code == 404

@@ -248,3 +248,22 @@ button.journal-recover.ui-dark{background:#482c1b;color:#ffe3b6;border-color:#d9
 .element-editor .clip-heading-row{margin:6px 0 14px;gap:8px}.editor-media-settings .row{margin-bottom:8px}.editor-media-settings .choice-row{margin-top:12px;gap:10px}.editor-media-settings .editor-clip-time{min-width:0;flex:1}
 .opacity-row slider{min-width:0;flex:1;margin:10px 2px}.opacity-row text:last-child{min-width:36px;text-align:right}
 .editor-media-card.clip-audio{background:transparent}.editor-media-symbol{position:relative;width:30px;height:30px;max-width:84%;max-height:84%;box-sizing:border-box;padding:5px;background:#fafbf5eb;border-radius:50%}
+
+/* The scrollport continues behind an overlay keyboard. The tail is outside
+   sheet-measure so the measured content cannot grow on repeated resizes. */
+.ai-sheet.sheet-frame.keyboard-up{max-height:calc(var(--available) + var(--ime))!important;top:auto!important;transition:none}
+.ai-sheet.keyboard-up .sheet-header-fixed{padding:0 14px 5px}
+.ai-sheet.keyboard-up .sheet-header-fixed .sheet-grab{height:22px;min-height:22px}
+.ai-sheet.keyboard-up .ai-history-entry{min-height:32px;height:32px}
+.ai-sheet.keyboard-up .sheet-scroll{max-height:calc(var(--available) + var(--ime) - 62px);background:var(--ui-sheet-body,#edf3e8)}
+.ai-sheet.writing-now .ai-destination-help,.ai-sheet.writing-now .ai-prompt-help,.ai-sheet.writing-now .prompt-example{display:none}
+.ai-sheet.writing-now .prompt-row{margin-top:0;padding-top:5px}
+.ai-sheet.writing-now .prompt-row .writing-request-input{margin-top:0;min-height:46px;height:clamp(46px,calc(var(--available) - 88px),100px);line-height:21px;padding:6px 9px}
+.flow-picker.ui-dark .picked-row .reorder[disabled]{opacity:.65;background:var(--ui-soft)!important}
+.flow-picker.ui-dark .reorder[disabled] .ui-glyph{filter:brightness(0) invert(1);opacity:.86}
+.sample-help{margin:8px 0 12px}
+.editor-media-card:not(.clip-audio) .editor-media-symbol{padding-left:6px;padding-right:4px}
+
+.ai-sheet.keyboard-up .ai-scroll-tail{pointer-events:none;width:100%;flex:none}
+.ai-sheet.sheet-frame.keyboard-up.ime-compact .sheet-header-fixed{display:none}
+.ai-sheet.keyboard-up.ime-compact .sheet-scroll{max-height:calc(var(--available) + var(--ime))}

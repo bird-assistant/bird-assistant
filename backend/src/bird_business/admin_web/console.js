@@ -73,7 +73,7 @@ async function decide(item,status,label,kind) {
   } else if (!window.confirm(`确定${label}「${item.title || item.id}」？`)) return;
   state.saving = true;
   try {
-    await api(`actions/${kind}/${encodeURIComponent(item.id)}`, {status,reason});
+    await api(`actions/${kind}/${encodeURIComponent(item.id)}`, {status,reason,reviewVersion:item.reviewVersion});
     notice(`处理成功，已${label}。`);
     await refresh();
   } catch(error) { notice(error.message); }

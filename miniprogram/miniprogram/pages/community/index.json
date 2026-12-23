@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "讨论",
   "usingComponents": {
+    "profile-avatar": "/components/profile-avatar/index",
     "app-header": "/components/app-header/index",
     "photo-editor": "/components/photo-editor/index",
     "speech-note": "../../components/speech-note/index",

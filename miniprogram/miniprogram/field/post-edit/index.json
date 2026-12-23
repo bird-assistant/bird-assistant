@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "编辑帖子",
+  "usingComponents": {
+    "app-header": "/components/app-header/index"
+  }
+}

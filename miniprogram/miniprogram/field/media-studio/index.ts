@@ -1,5 +1,5 @@
 import {fileNameParts} from '../../services/media-review';
-import {keyboardBodyHeight,keyboardLayoutMethods} from '../../services/keyboard-layout';
+import {formFields,formGeometry,formKeyboard,keyboardLayoutMethods} from '../../services/keyboard-layout';
 import {beginForumFileShare} from '../services/forum-storage';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {softHaptic} from '../../services/touch-feedback';
@@ -15,14 +15,14 @@ const explain=(e:unknown)=>e instanceof Error?e.message:'操作失败。';
 const scopeLabel=(c:StudioContext)=>c.kind==='post'?'公开讨论':c.kind==='reply'?'公开回复':c.kind==='group'?'群聊附件':'私信附件';
 const amount=(n:number)=>(n/1048576).toFixed(1)+' MiB';
 Page({
- ...keyboardLayoutMethods,
- data:{...themeData(),height:500,keyboard:0,bodyLength:0,interactionSession:0,detailPath:'',screen:'compose',ready:false,busy:false,loading:false,disabled:false,owner:'',ownerLabel:'',title:'',body:'',anonymous:false,contextLabel:'',audience:'',publicAudience:false,items:[] as any[],prepared:false,pending:false,receipt:null as StudioDraft['receipt'],clipsEnabled:false,error:'',notice:'',storageWarning:'',sent:[] as any[],more:false,viewer:[] as StudioMedia[],viewerOwned:false,message:'',photoPaths:{} as Record<string,string>},
+ ...keyboardLayoutMethods,...formFields,
+ data:{...themeData(),height:500,keyboard:0,focusTarget:'',overlap:0,bodyLength:0,interactionSession:0,detailPath:'',screen:'compose',ready:false,busy:false,loading:false,disabled:false,owner:'',ownerLabel:'',title:'',body:'',anonymous:false,contextLabel:'',audience:'',publicAudience:false,items:[] as any[],prepared:false,pending:false,receipt:null as StudioDraft['receipt'],clipsEnabled:false,error:'',notice:'',storageWarning:'',sent:[] as any[],more:false,viewer:[] as StudioMedia[],viewerOwned:false,message:'',photoPaths:{} as Record<string,string>},
  _active:false,_native:false,_generation:0,_revision:-1,_owner:'',_origin:'',_draft:null as StudioDraft|null,_requested:{kind:'post',target:'',parent:''} as StudioContext,_message:'',_screen:'compose',_temp:[] as string[],_timer:0 as unknown as ReturnType<typeof setTimeout>,_offset:0,
  onLoad(options:Record<string,string>){this._screen=options.screen==='sent'?'sent':options.message?'viewer':'compose';this._message=options.message||'';this._requested={kind:(['post','reply','chat','group'].includes(options.kind)?options.kind:'post') as StudioContext['kind'],target:options.target||'',parent:options.parent||''};this.setData({screen:this._screen,message:this._message});this.resize();},
  onShow(){this.resize();this._active=true;bindTheme(this,true);if(!this._native)void this.load();},
  onHide(){this.viewportReset();clearTimeout(this._timer);this.persist();this.setData({keyboard:0,detailPath:''});this.resize();this._active=false;if(!this._native){this._generation++;this.clearTemps();this.setData({ready:false,busy:false,loading:false,owner:'',ownerLabel:'',title:'',body:'',bodyLength:0,contextLabel:'',audience:'',items:[],prepared:false,pending:false,receipt:null,sent:[],viewer:[],viewerOwned:false,photoPaths:{},notice:'',error:'',storageWarning:''});}},
  onUnload(){clearTimeout(this._timer);this.persist();this._active=false;this._generation++;this.clearTemps();unbindTheme(this);},onResize(){this.resize();},
- resize(){this.setData({height:keyboardBodyHeight(this,this.data.keyboard)});},keyboardChanged(e:WechatMiniprogram.CustomEvent<{height:number}>){const token=e.currentTarget?.dataset?.session;if(!this._active||(token!==undefined&&Number(token)!==this._generation))return;this.setData({keyboard:Math.max(0,e.detail.height||0)});this.resize();},
+ resize(){this.setData(formGeometry(this));},keyboardChanged(e:WechatMiniprogram.CustomEvent<{height:number}>){const token=e.currentTarget?.dataset?.session;if(!this._active||(token!==undefined&&Number(token)!==this._generation))return;formKeyboard(this,e);},
  valid(g?:number){return (g??this._generation)===this._generation&&this._revision===sessionRevision()&&this._origin===businessOrigin()&&(this._active||this._native);},
  control(event?:WechatMiniprogram.CustomEvent){const token=event?.currentTarget?.dataset?.session;return this._active&&this.valid()&&(token===undefined||Number(token)===this._generation);},
  item(event:WechatMiniprogram.TouchEvent){const index=Number(event.currentTarget.dataset.index),item=this._draft?.items[index],path=event.currentTarget.dataset.path;return this.control(event)&&Number.isInteger(index)&&item&&(path===undefined||path===item.path)?{index,item}:null;},

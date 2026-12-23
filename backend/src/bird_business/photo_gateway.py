@@ -78,7 +78,38 @@ def overlap(first: dict, second: dict) -> float:
     return intersection / (area(first) + area(second) - intersection)
 
 
+def nested_match(first: dict, second: dict) -> bool:
+    """A tight head box and a wider body crop can have low IoU. Require the same top taxon."""
+    a, b = first.get("candidates"), second.get("candidates")
+    if not a or not b:
+        return False
+    key = a[0].get("scientific_name") or a[0].get("species_id")
+    if not key or key != (b[0].get("scientific_name") or b[0].get("species_id")):
+        return False
+    x, y = first["bbox"], second["bbox"]
+    w = max(0.0, min(x["x2"], y["x2"]) - max(x["x1"], y["x1"]))
+    h = max(0.0, min(x["y2"], y["y2"]) - max(x["y1"], y["y1"]))
+    smaller = min((b["x2"] - b["x1"]) * (b["y2"] - b["y1"]) for b in (x, y))
+    return smaller > 0 and w * h >= 0.9 * smaller
+
+
+def distinct_subjects(subjects: list) -> list:
+    # Preserve original ranks for downstream references. Do not collapse adjacent same-species birds.
+    kept = []
+    for bird in subjects:
+        for index, other in enumerate(kept):
+            if overlap(bird["bbox"], other["bbox"]) < 0.85 and not nested_match(bird, other):
+                continue
+            if bird.get("state") == "candidate" and other.get("state") != "candidate":
+                kept[index] = {**bird, "rank": other["rank"]}
+            break
+        else:
+            kept.append(bird)
+    return kept
+
+
 def merge_subjects(local: list, external: list) -> list:
+    external = distinct_subjects(external)
     if not local:
         return external
     result = list(local)
@@ -112,7 +143,7 @@ def merge_subjects(local: list, external: list) -> list:
             continue
         result.append({**bird, "rank": next_rank})
         next_rank += 1
-    return result
+    return distinct_subjects(result)[:32]
 
 
 class PhotoGateway:
@@ -150,6 +181,7 @@ class PhotoGateway:
             (None, live_review_reason) if live_review_reason else self.primary(data, mime, fields, headers)
         )
         if local is not None:
+            local["subjects"] = distinct_subjects(local["subjects"])
             if local["model"]["device"] == "cpu":
                 reason = "gpu_unavailable"
             else:

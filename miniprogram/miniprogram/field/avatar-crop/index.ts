@@ -7,7 +7,7 @@ type State={generation:number;active:boolean;drag:null|{x:number;y:number;startX
 const states=new WeakMap<object,State>();
 function runtime(host:object){let s=states.get(host);if(!s){s={generation:0,active:true,drag:null,exporting:false};states.set(host,s);}return s;}
 Component({
-  properties:{headerInset:{type:Number,value:68},src:{type:String,value:''},busy:{type:Boolean,value:false},error:{type:String,value:''}},
+  properties:{personal:Boolean,headerInset:{type:Number,value:68},src:{type:String,value:''},busy:{type:Boolean,value:false},error:{type:String,value:''}},
   data:{...themeData(),ready:false,loadError:'',imagePath:'',iw:1,ih:1,side:220,wide:false,safeBottom:0,zoom:1,rotation:0,x:0,y:0,displayW:220,displayH:220},
   observers:{headerInset(){if(this.data.ready)this.resize();},src(){void this.load();}},
   lifetimes:{created(){runtime(this);},attached(){bindTheme(this);this.resize();if(!this.data.ready)void this.load();},detached(){unbindTheme(this);runtime(this).active=false;runtime(this).generation++;}},

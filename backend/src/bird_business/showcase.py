@@ -13,6 +13,7 @@ Tag = Literal["湿地观鸟", "林间漫步", "城市观鸟", "鸟类摄影", "�
 
 
 class Showcase(Input):
+    frame: Literal["", "whiteeye", "egret", "robin", "kingfisher", "swallow", "finch"] = ""
     theme: Literal["forest", "lake", "sunset"] = "forest"
     landscape: str = "woodland"
     focus: int = Field(default=25, ge=0, le=100)
@@ -58,6 +59,9 @@ def read_showcase(db, owner):
         (owner,),
     ).fetchone()
     layout = Showcase.model_validate_json(row[0]) if row else Showcase()
+    decoration = db.execute("SELECT frame FROM profile_frames WHERE member=?", (owner,)).fetchone()
+    if decoration:
+        layout.frame = decoration[0]
     if row:
         layout.coverPhoto = row[2]
     if row and row[1] <= datetime.now(UTC).isoformat():
@@ -94,11 +98,21 @@ def save_showcase(db, owner, layout):
     now = datetime.now(UTC)
     previous = db.execute("SELECT layout,expires FROM profile_showcases WHERE member=?", (owner,)).fetchone()
     expires = (now + timedelta(hours=24)).isoformat()
+    # An older client can still change the cover without resetting the frame.
+    if "frame" in layout.model_fields_set:
+        if layout.frame:
+            db.execute(
+                "INSERT INTO profile_frames VALUES(?,?) ON CONFLICT(member) "
+                "DO UPDATE SET frame=excluded.frame",
+                (owner, layout.frame),
+            )
+        else:
+            db.execute("DELETE FROM profile_frames WHERE member=?", (owner,))
     if previous and previous[1] > now.isoformat() and json.loads(previous[0]).get("status") == layout.status:
         expires = previous[1]
     db.execute(
         "INSERT INTO profile_showcases VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET "
         "layout=excluded.layout,expires=excluded.expires",
-        (owner, layout.model_dump_json(exclude={"coverPhoto"}), expires),
+        (owner, layout.model_dump_json(exclude={"coverPhoto", "frame"}), expires),
     )
     return read_showcase(db, owner)

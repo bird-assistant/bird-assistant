@@ -1,3 +1,5 @@
+import {pagePull,stopPagePull} from '../../services/page-pull';
+import {invalidateIdentity} from '../../services/identity-cache';
 import {chinesePlace} from '../../services/place-names';
 import {originalHealth} from '../../services/original-health';
 import {showAppModal,showAppActionSheet} from '../../services/app-dialogs';
@@ -21,6 +23,7 @@ import {beijingDate} from '../../services/observation-context';
 import { localRepository, Observation, isSampleObservation, observationStats } from '../../services/repository';
 import { choosePhoto, errorText, persistImage } from '../../services/media';
 import { selectTab, syncNavigation } from '../../services/tabs';
+import {profilePortraits as avatars,portraitPath} from '../../services/profile-portraits';
 import { avatarCrop } from '../../services/crop';
 import { round2, numberDraft, parseNumberDraft } from '../../services/numbers';
 import { clamp } from '../../services/map-model';
@@ -29,11 +32,6 @@ import { navigate,resetPageScroll,scrollPage } from '../../services/navigation';
 import { observationTimeLabel, beijingDateTime } from '../../services/observation-context';
 
 interface RecordView extends Observation {timeLabel:string;placeLabel:string;savedLabel:string;}
-
-const avatars = [
-  { id: 'owl', name: '夜枭' }, { id: 'finch', name: '林雀' }, { id: 'leaf', name: '绿叶' },
-  { id: 'mountain', name: '山岚' }, { id: 'water', name: '湖光' }, { id: 'letter', name: '字母 / 姓名' }
-];
 
 const menuGroups=[
   {title:'观鸟工具',ids:['library','help','notes','places','tripHistory','cloud']},
@@ -78,7 +76,16 @@ const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找�
 Page({
   _attentionStop:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);this._attentionStop=watchAttention(value=>{if(this._visible&&this.data.galleryTab==='calendar'&&value.checkIn){acknowledgeCalendar();return;}const next=notificationTargets();if(JSON.stringify(next)!==JSON.stringify(this.data.moduleAttention))this.setData({moduleAttention:next});});},
+  _identityTimer:0 as ReturnType<typeof setTimeout>,
+  identityHint(text:string){
+    clearTimeout(this._identityTimer);
+    this.setData({identityNotice:text});
+    if(text)this._identityTimer=setTimeout(()=>{
+      if(this._visible&&this.data.identityNotice===text)this.setData({identityNotice:''});
+    },4500);
+  },
   async loadIdentity(generation:number, revision:number){
+    this.identityHint('');
     const current=()=>this._visible && this._profileGeneration===generation && sessionRevision()===revision;
     try {
       const account=await readIdentity();
@@ -90,11 +97,16 @@ Page({
       const member=await api(community+'/members/'+encodeURIComponent(account.id));
       if(!current())return;
       const showcase=await loadPresentation(account.id,member.showcase);
-      if(current())this.setData({showcase,identityNotice:showcase.coverNotice?'封面加载失败，点此重试':''});
-    }catch{if(current())this.setData({identity:this.data.communityName?'ready':'offline',identityNotice:'主页资料暂未加载，点此重试'});}
+      if(current()){this.setData({showcase,communityAvatar:member.profile?.avatar||account.profile.avatar,
+        communityName:member.profile?.nickname||account.profile.nickname});
+        this.identityHint(showcase.coverNotice?(showcase.coverImage?'暂时显示本机封面，点此重试':'封面加载失败，点此重试'):'');
+      }
+    }catch{if(current()){this.setData({identity:this.data.communityName?'ready':'offline'});this.identityHint('主页资料暂未加载，点此重试');}}
   },
   dailyQuiz(){if(sessionState()==='active')openQuiz();else hub('account');},
   openGrowth(){hub(sessionState()==='active'?'growth':'account');},
+  _manualIdentity:undefined as Promise<void>|undefined,
+  onPullDownRefresh():Promise<void>{return pagePull(this,async()=>{invalidateIdentity();this.onShow();await this._manualIdentity;},this.data.view==='profile'&&!this.data.edit&&!this.data.crop);},
   retryIdentity(){this.onShow();},
   onPageScroll(event:{scrollTop:number}){this._scrollTop=event.scrollTop;const compactCover=event.scrollTop>180;if(compactCover!==this.data.compactCover)this.setData({compactCover});},
   changeShortcut(event:WechatMiniprogram.TouchEvent){
@@ -133,7 +145,7 @@ Page({
     if(recoveryHistory)resetPageScroll(this);
     const active=sessionState()==='active';
     if(!active||this._identityRevision!==revision||this.data.identity!=='ready'){this.setData({communityName:'',communityAvatar:'',communityMemberId:'',handle:'',level:0,featured:[],bio:'',identity:active?'loading':'guest',identityNotice:'',showcase:present(),checkIn:null,checkInAvailable:false,checkInReady:false,checkInError:'',checkInLoading:false,checkInBusy:false});}this._identityRevision=revision;
-    if(active)void this.loadIdentity(generation,revision);
+    this._manualIdentity=active?this.loadIdentity(generation,revision):undefined;
     if (this.data.edit) return;
     try {
       const repository = localRepository(), profile = repository.profile();
@@ -154,8 +166,8 @@ Page({
     } catch (error) { this.setData({ error: errorText(error) }); }
     if(this.data.view==='places')this.loadPlaces();
   },
-  onHide(){this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
-  onUnload() {this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
+  onHide(){stopPagePull(this);clearTimeout(this._identityTimer);this._calendarPhotoToken++;this.stopRecordAudio();this._visible=false;this._detailCheck++;if(this.data.detailFailure)this.setData({detailFailure:''});this._profileGeneration++;},
+  onUnload() {stopPagePull(this);clearTimeout(this._identityTimer);this._calendarPhotoToken++;this._attentionStop?.();this._attentionStop=null;unbindTheme(this); this.stopRecordAudio();this._visible=false;this._profileGeneration++;this._pickToken++; },
   changeCover() {
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];
@@ -193,7 +205,7 @@ Page({
   changeName(event: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ draftName: event.detail.value }); },
   chooseDefault(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id);
-    if (avatars.some(avatar => avatar.id === id)) { this._pickToken++; this.setData({ draftAvatar: '/assets/avatars/' + id + '.png', avatarPersisted: true }); }
+    if (avatars.some(avatar => avatar.id === id)) { this._pickToken++; this.setData({ draftAvatar: portraitPath(id), avatarPersisted: true }); }
   },
   chooseAvatar(event: WechatMiniprogram.CustomEvent<{ avatarUrl?: string }>) {
     if (this.data.edit&&!this.data.busy&&event.detail.avatarUrl) { this._pickToken++; this.setData({ draftAvatar: event.detail.avatarUrl, avatarPersisted: false, error: '' }); }

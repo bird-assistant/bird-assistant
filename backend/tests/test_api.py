@@ -63,6 +63,29 @@ def test_production_readiness_requires_real_cuda_backends(test_settings) -> None
         assert ready.json()["status"] == "ready"
 
 
+def test_production_cpu_readiness_requires_explicit_recovery_and_both_real_models(test_settings) -> None:
+    with TestClient(create_app(test_settings)) as client:
+        state = client.app.state
+        state.settings.environment = "production"
+        state.settings.device = "cpu"
+        state.detector.device = state.species.device = "cpu"
+        state.detector.backend = "ultralytics-yolo"
+        state.species.backend = "open-clip"
+        assert client.get("/readyz").status_code == 503
+        state.settings.allow_production_cpu = True
+        response = client.get("/readyz")
+        assert response.status_code == 200
+        assert all(model["device"] == "cpu" for model in response.json()["models"])
+        state.settings.device = "cuda"
+        assert client.get("/readyz").status_code == 503
+        state.settings.device = "cpu"
+        state.species.device = "cuda:0"
+        assert client.get("/readyz").status_code == 503
+        state.species.device = "cpu"
+        state.species.backend = "mock"
+        assert client.get("/readyz").status_code == 503
+
+
 def test_untrusted_request_id_is_replaced(test_settings) -> None:
     with TestClient(create_app(test_settings)) as client:
         response = client.get("/healthz", headers={"X-Request-ID": "bad request id"})

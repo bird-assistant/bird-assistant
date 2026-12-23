@@ -9,7 +9,10 @@ export PYTHONPATH=/root/.local/share/bird-personal/src HF_HUB_OFFLINE=1 TRANSFOR
 if [[ -r /sys/fs/cgroup/cpu.max ]]; then
     read -r quota period < /sys/fs/cgroup/cpu.max
     if [[ $quota =~ ^[0-9]+$ ]] && (( quota <= period )); then
-        export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+        # Ultralytics resets the PyTorch worker count from the host CPU count.
+        # Keep OpenMP inside the container's quota even after that reset.
+        export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OMP_WAIT_POLICY=PASSIVE
+        export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
     fi
 fi
 exec bash "$runner" \

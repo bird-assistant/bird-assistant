@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import time
 from pathlib import Path
 from typing import Any, Protocol
@@ -128,6 +129,10 @@ class YoloDetector:
                     self.predict(warmup)
                 finally:
                     warmup.close()
+                # The first YOLO prediction selects the host CPU count. Restore
+                # the container limit before the shared BioCLIP worker runs.
+                if self.device == "cpu" and os.getenv("OMP_THREAD_LIMIT") == "1":
+                    torch.set_num_threads(1)
             self.ready = True
         except Exception:
             self.close()

@@ -151,12 +151,18 @@ async def readiness(request: Request) -> Response:
         ),
     ]
     ready = all(model.ready for model in models)
-    if request.app.state.settings.environment == "production":
+    settings = request.app.state.settings
+    if settings.environment == "production":
+        cuda_ready = detector.device.startswith("cuda") and species.device.startswith("cuda")
+        cpu_recovery = (
+            settings.device == "cpu"
+            and settings.allow_production_cpu
+            and detector.device == species.device == "cpu"
+        )
         ready = ready and (
             detector.backend == "ultralytics-yolo"
             and species.backend == "open-clip"
-            and detector.device.startswith("cuda")
-            and species.device.startswith("cuda")
+            and (cuda_ready or cpu_recovery)
         )
     body = ReadyResponse(status="ready" if ready else "not_ready", models=models)
     return JSONResponse(status_code=200 if ready else 503, content=body.model_dump(mode="json"))

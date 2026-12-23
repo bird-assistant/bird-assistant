@@ -116,6 +116,18 @@ def test_yolo_high_resolution_warmup_uses_configured_size(yolo_detector, monkeyp
     assert sizes == [(960, 960)]
 
 
+def test_cpu_warmup_restores_container_limit(yolo_detector, monkeypatch) -> None:
+    detector, _, _, _, torch = yolo_detector
+    detector.settings.device = "cpu"
+    detector.settings.warmup_on_start = True
+    thread_counts = []
+    torch.set_num_threads = thread_counts.append
+    monkeypatch.setenv("OMP_THREAD_LIMIT", "1")
+    monkeypatch.setattr(detector, "predict", lambda image: torch.set_num_threads(8))
+    detector.load()
+    assert thread_counts == [8, 1]
+
+
 @pytest.mark.parametrize("automatic", [False, True])
 @pytest.mark.parametrize("matches", [False, True])
 def test_yolo_verifies_hash_before_model_deserialization(

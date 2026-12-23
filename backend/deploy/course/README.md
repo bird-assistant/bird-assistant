@@ -14,6 +14,8 @@ DNS 生效前可在 WSL 用 `curl --noproxy '*' --resolve api.auroraliu.cn:8080:
 
 ## 2.4 GB vGPU 与照片复核
 
+启动时先用视觉服务的 Python 环境实际分配并读取一个 CUDA 张量。若平台暂时无法提供 CUDA，服务以 CPU 和 FP32 运行同一套权重，下次启动时自动重新检测。此情况不写入 SIGBUS 标记。文本向量缓存兼容旧版和带图像增强标志的版本，仍校验模型指纹、名录、提示词版本、精度及向量有效性。
+
 2.4 GB RTX 4090 上使用一个推理进程。BioCLIP 以 FP16 加载权重，照片和实时帧共用一个推理名额。GPU 原生进程因 `SIGBUS` 退出后，`vision-device-guard.sh` 记录 `/root/.local/share/bird-personal/vision-cpu-after-sigbus`，重启真实模型并切换到 CPU。`/api/v1/vision/readyz` 显示实际设备。平台修复 vGPU 后，管理员可清除该标记并用项目 Supervisor 重启 `vision`。并行云容器使用 `/root/supervisord/bird-recognition.conf` 随平台 Supervisor 启动项目模型和隧道。安装后用平台的 `supervisorctl reread` 和 `update bird-recognition` 加载。
 
 课程机的 `bird-photo.service` 监听 `127.0.0.1:8210`。服务从 `/opt/bird-assistant/photo/src` 加载代码，从同目录树的 `config/catalog` 加载名录，沿用业务机的微信签名配置。懂鸟密钥仅在课程机 `/etc/bird-assistant/dongniao.env` 配置为 `BIRD_DONGNIAO_API_KEY`，文件权限为 `0600`。轮换密钥后重启 `bird-photo`。

@@ -13,5 +13,5 @@ if [[ -r /sys/fs/cgroup/cpu.max ]]; then
     fi
 fi
 exec bash "$runner" \
-    /root/.local/share/bird-personal/vision-cpu-after-sigbus \
+    /root/.local/share/bird-personal/vision-cpu-after-sigbus --probe-cuda \
     /root/venvs/bird-vision/bin/python -m bird_vision.cli --host 127.0.0.1 --port 8000 --workers 1

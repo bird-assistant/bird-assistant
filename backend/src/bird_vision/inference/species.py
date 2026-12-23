@@ -503,7 +503,6 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
             "taxa_sha256": taxa_hash,
             "prompt_version": PROMPT_VERSION,
             "precision": self._resolved_precision,
-            "tta_enabled": self._use_tta(),
             "taxon_count": len(self._active_taxa),
         }
         precisions = [self._resolved_precision]
@@ -539,10 +538,13 @@ class BioClipSpeciesProvider(CatalogBackedProvider):
         if path.is_file():
             try:
                 cached = self._torch.load(path, map_location="cpu", weights_only=True)
-                if (
-                    isinstance(cached, dict)
-                    and cached.get("metadata") == expected_metadata
-                    and self._valid_text_features(cached.get("features"), len(self._active_taxa))
+                # Only image views use TTA. Text vectors predate this optional
+                # metadata field and are identical across the two image modes.
+                metadata = cached.get("metadata") if isinstance(cached, dict) else None
+                if isinstance(metadata, dict) and isinstance(metadata.get("tta_enabled"), bool):
+                    metadata = {k: v for k, v in metadata.items() if k != "tta_enabled"}
+                if metadata == expected_metadata and self._valid_text_features(
+                    cached.get("features"), len(self._active_taxa)
                 ):
                     return cached["features"]
                 LOGGER.warning("ignoring incompatible BioCLIP text feature cache")

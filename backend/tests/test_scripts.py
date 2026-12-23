@@ -37,6 +37,23 @@ def test_vision_device_guard_latches_only_native_bus_error(tmp_path):
         assert marker.is_file()
 
 
+def test_vision_cuda_probe_retries_without_latching_or_hiding_errors(tmp_path):
+    guard = SCRIPTS.parent / "deploy/course/vision-device-guard.sh"
+    marker = tmp_path / "cpu-marker"
+    probe = tmp_path / "runtime"
+    command = ["bash", str(guard), str(marker), "--probe-cuda", str(probe), "run"]
+    for status, expected in ((75, "cpu fp32"), (0, "gpu auto"), (23, "")):
+        probe.write_text(
+            f"#!/bin/bash\nif [[ $1 == -c ]]; then exit {status}; fi\n"
+            'echo "${BIRD_VISION_DEVICE:-gpu} ${BIRD_VISION_SPECIES_PRECISION:-auto}"\n'
+        )
+        probe.chmod(0o700)
+        result = subprocess.run(command, text=True, capture_output=True, env={"PATH": "/bin:/usr/bin"})
+        assert result.stdout.strip() == expected
+        assert result.returncode == (23 if status == 23 else 0)
+        assert not marker.exists()
+
+
 @pytest.fixture
 def scripts(monkeypatch):
     monkeypatch.syspath_prepend(str(SCRIPTS))

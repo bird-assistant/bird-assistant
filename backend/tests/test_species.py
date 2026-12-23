@@ -255,13 +255,16 @@ def test_directory_fingerprint_requires_config_and_checkpoint(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize("compatible", [True, False])
-def test_recovery_cpu_only_uses_validated_gpu_cache(bioclip_provider, compatible) -> None:
+@pytest.mark.parametrize("image_tta", [None, True, False])
+def test_recovery_cpu_only_uses_validated_gpu_cache(bioclip_provider, compatible, image_tta) -> None:
     provider, *_ = bioclip_provider
     provider.load()
     original = provider._text_cache_path
     cached = provider._torch.load(original, weights_only=True)
     original.unlink()
     cached["metadata"]["precision"] = "fp16"
+    if image_tta is not None:
+        cached["metadata"]["tta_enabled"] = image_tta
     if not compatible:
         cached["metadata"]["model_fingerprint"] = "old-model"
     path = provider._feature_cache_path("fp16")

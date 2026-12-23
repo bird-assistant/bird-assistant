@@ -25,12 +25,27 @@ export function getCanvas(page:WechatMiniprogram.Page.TrivialInstance|WechatMini
   }),'画布初始化超时，请重试。');
 }
 
-export function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string,timeout=12000):Promise<WechatMiniprogram.Image> {
+// Only the release build hosts these built-in decorations. Never download
+// authored paths, personal photos or arbitrary URLs on behalf of a journal.
+const artFiles=new Map<string,Promise<string>>();
+async function canvasArt(source:string) {
+  if(!/^https:\/\/api\.auroraliu\.cn:8080\/journal-assets\/v1\/ui-[a-f0-9]{16}\/(?:journal|field)\/assets\/(?:decorations|textures|badges|badges-v2)\/[a-z0-9-]+\.png$/.test(source))return source;
+  const pending=artFiles.get(source);
+  if(pending)return pending;
+  const job=nativeDeadline<string>((resolve,reject)=>wx.getImageInfo({
+    src:source,success:info=>info.path?resolve(info.path):reject(Error('未能读取内置素材。')),fail:reject
+  }),10000,'内置素材下载超时，请联网后重试。','canvas-art');
+  artFiles.set(source,job);
+  try{return await job;}catch(error){artFiles.delete(source);throw error;}
+}
+
+export async function loadCanvasImage(canvas:WechatMiniprogram.Canvas,source:string,timeout=12000):Promise<WechatMiniprogram.Image> {
+  const path=source.startsWith('https://')?await canvasArt(source):source;
   return deadline(new Promise<WechatMiniprogram.Image>((resolve,reject)=>{
     const image=canvas.createImage();
     image.onload=()=>resolve(image);
-    image.onerror=error=>{console.warn('[Bird Assistant] canvas image failed',source,error);reject(new Error('有素材读取失败，导出中断。'));};
-    image.src=canvasImagePath(source);
+    image.onerror=()=>{artFiles.delete(source);reject(new Error('有素材读取失败，导出中断。'));};
+    image.src=canvasImagePath(path);
   }),'图片读取超时，导出失败。',timeout);
 }
 

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "build:wechat": "node scripts/build-wechat.mjs",
     "preflight": "node scripts/release-preflight.mjs",
     "check": "node scripts/check.mjs",
     "typecheck": "tsc --noEmit --module Node16 --moduleResolution Node16",
@@ -24,6 +25,7 @@
     "clean-css": "5.3.3",
     "miniprogram-api-typings": "5.2.3",
     "miniprogram-compiler": "0.2.3",
+    "terser": "5.44.1",
     "typescript": "6.0.3"
   },
   "overrides": {

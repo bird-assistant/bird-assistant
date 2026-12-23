@@ -25,7 +25,9 @@ export function inspectProject(root=projectRoot){
   const local=read('project.config.json',true),privateConfig=read('project.private.config.json',true);
   const version=typeof pkg?.version==='string'?pkg.version:null;
   let runtimeVersion=null,cloudBackup='unknown';
-  try{runtimeVersion=readFileSync(join(root,'miniprogram/services/build.ts'),'utf8').match(/APP_VERSION\s*=\s*['"]([0-9.]+)['"]/)?.[1]||null;}
+  // Read metadata from either the editable project or its DevTools payload.
+  const extension=existsSync(join(root,'miniprogram/app.js'))&&!existsSync(join(root,'miniprogram/app.ts'))?'js':'ts';
+  try{runtimeVersion=readFileSync(join(root,'miniprogram/services/build.'+extension),'utf8').match(/APP_VERSION\s*=\s*['"]([0-9.]+)['"]/)?.[1]||null;}
   catch{errors.push('Cannot read runtime version.');}
   if(!version||runtimeVersion!==version||lock?.version!==version||lock?.packages?.['']?.version!==version)errors.push('Package, lockfile and startup versions must agree.');
   const identity=local?/^wx[0-9a-f]{16}$/.test(local.appid||'')?'configured':local.appid==='touristappid'?'tourist':'invalid':'missing';
@@ -37,7 +39,7 @@ export function inspectProject(root=projectRoot){
   if(urlChecks!==true)warnings.push('Domain checks are disabled or unspecified locally; a simulator bypass does not validate phone domains.');
   const minified=local?.setting?.minified===true;
   if(!minified)warnings.push('Local JavaScript minification is disabled or unspecified; inspect the actual native upload package.');
-  try{const config=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.ts'),'utf8');cloudBackup=/enabled\s*:\s*false/.test(config)?'disabled':/enabled\s*:\s*true/.test(config)?'enabled-needs-native-verification':'unknown';}
+  try{const config=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.'+extension),'utf8');cloudBackup=/enabled\s*:\s*(?:false|!1)\b/.test(config)?'disabled':/enabled\s*:\s*(?:true|!0)\b/.test(config)?'enabled-needs-native-verification':'unknown';}
   catch{warnings.push('Cloud backup configuration could not be inspected.');}
   const client=join(root,'miniprogram');
   const subpackages=Array.isArray(app?.subpackages)?app.subpackages:[];

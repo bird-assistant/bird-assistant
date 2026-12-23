@@ -1,3 +1,20 @@
+# 羽迹 · 0.4.150 微信开发者工具构建
+
+在仓库的 `miniprogram/` 目录使用 Node 24。日常开发保留 TypeScript 源码和本地图像。真机预览使用下面生成的独立目录，每次选择一个不存在的输出路径。
+
+```sh
+npm ci --ignore-scripts
+npm run setup
+npm run verify
+npm run build:wechat -- .test-output/preview
+```
+
+1. 先将 `preview/public/ui-…/` 原样复制到业务服务器的 `/srv/bird-journal-assets/v1/` 下。保留旧版本目录和字体。检查 `preview/report.json` 中的 HTTPS 地址能读取图片，并确认业务域名在小程序下载白名单内。
+2. 备份微信工程的 `miniprogram/`，用 `preview/miniprogram/` 整目录替换它。保留工程根目录的 AppID 和私有配置。不要把 `compiled/` 和 `public/` 复制进代码包。后续修改和重新构建在仓库源码中进行。
+3. 构建检查主包 1.5 MiB、各分包 2 MiB、媒体合计 200 KiB，并校验动态头像、手帐素材和原生模板。实际上传大小由微信工具测量。首次加载头像、封面、贴纸和部分插图需要联网，导航图标、取景示例及纸张缩略图仍在包内。
+
+---
+
 # 羽迹 · 0.4.135 多窗口适配与手帐重试
 
 [录屏复测、样张、测量与部署核对](../docs/recordings-0.4.135/README.md)

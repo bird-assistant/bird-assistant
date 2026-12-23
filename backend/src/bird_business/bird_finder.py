@@ -345,6 +345,7 @@ def capabilities(request: Request, response: Response, owner: Member):
         "evidenceLedger": 1,
         "habitatContext": True,
         "placeActions": True,
+        "districtLookupConfigured": request.app.state.place_labels.configured,
         "placeLookupConfigured": bool(request.app.state.settings.tencent_map_key.get_secret_value()),
         "candidateAreaLayer": 1,
         "shortResultCache": 1,

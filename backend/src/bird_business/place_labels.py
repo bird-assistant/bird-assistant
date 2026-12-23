@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from collections import OrderedDict, deque
 from datetime import UTC, datetime
 from threading import BoundedSemaphore, RLock
@@ -17,6 +18,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from bird_business.community import Member
+from bird_business.offline_districts import DistrictIndex
 from bird_business.trip_harness import NoRedirect
 from bird_common.errors import ServiceError
 
@@ -103,9 +105,19 @@ class PlaceLabels:
         self.slots = BoundedSemaphore(4)
         self.cache = OrderedDict()
         self.visits = OrderedDict()
+        self.offline = None
+        if getattr(settings, "offline_districts", False) and not settings.tencent_map_key.get_secret_value():
+            try:
+                self.offline = DistrictIndex()
+            except (ImportError, OSError, ValueError, KeyError):
+                logging.getLogger(__name__).exception("Offline district data unavailable")
+
+    @property
+    def configured(self):
+        return self.offline is not None or bool(self.settings.tencent_map_key.get_secret_value())
 
     def lookup(self, owner, point):
-        if not self.settings.tencent_map_key.get_secret_value():
+        if not self.configured:
             return {"version": 1, "available": False, "code": "PLACE_NOT_CONFIGURED"}
         now = monotonic()
         # Keep only the chosen-point administrative response in bounded process memory.
@@ -127,7 +139,7 @@ class PlaceLabels:
         if not self.slots.acquire(blocking=False):
             raise ServiceError("PLACE_BUSY", "区县查询正忙，所选地点仍保留。", 503)
         try:
-            value = provider_label(self.settings, point)
+            value = self.offline.lookup(point) if self.offline else provider_label(self.settings, point)
             with self.lock:
                 self.cache[key] = (monotonic() + 21600, value)
                 self.cache.move_to_end(key)

@@ -45,6 +45,7 @@ class BusinessSettings(BaseSettings):
     mobile_signing_key: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     qwen_api_key: SecretStr = SecretStr("")
     tencent_map_key: SecretStr = SecretStr("")
+    offline_districts: bool = False
     tencent_map_secret: SecretStr = SecretStr("")
     qwen_base_url: str = Field(
         default="https://dashscope.aliyuncs.com/compatible-mode/v1",

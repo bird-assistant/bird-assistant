@@ -158,3 +158,50 @@ def test_http_route_exposes_only_readiness_without_requiring_a_model_call(busine
             ).status_code
             == 422
         )
+
+
+def test_offline_labels_are_opt_in_and_do_not_override_tencent(monkeypatch):
+    def unexpected():
+        pytest.fail("no offline dependencies should load")
+
+    monkeypatch.setattr(place_labels, "DistrictIndex", unexpected)
+    configured = settings()
+    configured.offline_districts = True
+    assert PlaceLabels(configured).configured
+    assert not PlaceLabels(settings(key="")).configured
+
+
+def test_missing_optional_data_does_not_break_other_routes(monkeypatch, business_settings):
+    def unavailable():
+        raise ImportError("not installed")
+
+    monkeypatch.setattr(place_labels, "DistrictIndex", unavailable)
+    business_settings.offline_districts = True
+    with TestClient(create_app(business_settings)) as client:
+        assert client.get("/readyz").status_code == 200
+        assert not client.get("/api/v1/map/find-birds-capabilities").json()["districtLookupConfigured"]
+
+
+def test_offline_districts_do_not_enable_geocoding_or_send_coordinates(monkeypatch, business_settings):
+    pytest.importorskip("fast_geocn")
+    monkeypatch.setattr(place_labels, "build_opener", lambda *_: pytest.fail("external request"))
+    business_settings.offline_districts = True
+    with TestClient(create_app(business_settings)) as client:
+        caps = client.get("/api/v1/map/find-birds-capabilities").json()
+        assert caps["districtLookupConfigured"] is True
+        assert caps["placeLookupConfigured"] is False
+        url = "/api/v1/map/place-label"
+        for latitude, longitude, system, label, code in (
+            (39.999, 116.304, "GCJ-02", "北京市 · 海淀区", "110108"),
+            (31.2304, 121.4737, "WGS84", "上海市 · 黄浦区", "310101"),
+            (23.131, 113.324, "GCJ-02", "广东省 · 广州市 · 天河区", "440106"),
+        ):
+            query = dict(latitude=latitude, longitude=longitude, system=system)
+            result = client.post(url, json=query).json()
+            assert result["available"] and result["label"] == label and result["adcode"] == code
+            assert result["precision"] == "district" and result["scope"] == "selected-centre"
+            assert not result["cached"] and "离线" in result["source"]["provider"]
+            assert not {"latitude", "longitude", "poi", "street"}.intersection(result)
+            assert client.post(url, json=query).json()["cached"]
+        miss = client.post(url, json=dict(latitude=0, longitude=0, system="WGS84")).json()
+        assert not miss["available"] and miss["code"] == "PLACE_NOT_FOUND" and "district" not in miss

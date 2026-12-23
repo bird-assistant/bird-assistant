@@ -82,3 +82,13 @@ bash backend/deploy/course/deploy.sh gpu
 cd /home/ljc/bird-assistant
 bash backend/deploy/course/deploy.sh server
 ```
+
+## 选中地点的区县标签
+
+业务服务可以离线查询区县。仅为业务服务安装项目的 `districts` 可选依赖，设置 `BIRD_BUSINESS_OFFLINE_DISTRICTS=true` 后重启 `bird-business`。使用独立的依赖目录时，请在切换版本后保留该目录的 Python 导入路径。无需更改 GPU 服务或把地图数据打进小程序。
+
+数据来自 [Fast-GeoCN 1.1.3](https://pypi.org/project/fast-geocn/1.1.3/) 随包提供的行政区划。服务启动时在内存中建立索引，不需要写入用户主目录。标签仅供参考。边界数据有时效和精度限制，落在边界上、匹配多个区县或未覆盖的坐标不返回猜测结果。更新数据时请复测 GCJ-02 和 WGS84。
+
+登录后检查 `/api/v1/map/find-birds-capabilities` 的 `districtLookupConfigured`。再向 `/api/v1/map/place-label` POST `{"latitude":39.999,"longitude":116.304,"system":"GCJ-02"}`，应返回海淀区及来源。若离线依赖未安装且没有密钥，服务仍可启动，区县功能不可用。
+
+如配置 `BIRD_BUSINESS_TENCENT_MAP_KEY`，区县查询优先使用腾讯位置服务。另一个字段 `placeLookupConfigured` 对应将地名解析为坐标，只有腾讯服务配置后才启用。未配置时可手动选点。

@@ -132,7 +132,26 @@ export function applyJournalWriting(document:JournalDocument,context:JournalWrit
     if(plan.lead&&plan.layout==='stack'&&d.ratio==='4:3'&&d.elements.filter(e=>e.type==='photo').length===3&&!context.directions?.layout&&d.variant!==3)
       plan.layout=undefined;
     if(context.directions?.tilt===0)plan.prints=plan.prints?.map(p=>({...p,rotation:0}));
-    if(!composePage(d,plan)&&!composePage(d,{...plan,layout:undefined,tilt:0,prints:undefined}))throw new Error('图文放不下，请缩短正文或图注。');
+    const pair=d.elements.filter(e=>e.type==='photo');
+    if(!context.directions?.layout&&d.ratio==='4:3'&&pair.length===2&&pair.every(p=>p.iw>p.ih)){
+      // A valid stack below a paragraph can shrink both prints to thumbnails.
+      // Compare measured prints on isolated copies before committing the first preview.
+      let best:JournalDocument|undefined,score=0;
+      for(const layout of new Set([plan.layout,'side','columns',undefined])){
+        const trial={...d,elements:d.elements.map(e=>({...e}))};
+        if(!composePage(trial,{...plan,layout}))continue;
+        const images=trial.elements.filter(e=>e.type==='photo');
+        const words=trial.elements.filter(e=>e.type==='text');
+        if(words.some(e=>textLayout(e,trial).overflow||images.some(p=>
+          e.x<p.x+p.w&&p.x<e.x+e.w&&e.y<p.y+p.h&&p.y<e.y+e.h)))continue;
+        const areas=images.map(p=>p.w*p.h);
+        const value=Math.min(...areas)+.2*(areas[0]+areas[1]);
+        if(value>score){best=trial;score=value;}
+        if(layout===plan.layout&&Math.min(...areas)>=d.width*d.height*.115)break;
+      }
+      if(best)Object.assign(d,best);
+      else if(!composePage(d,{...plan,layout:undefined,tilt:0,prints:undefined}))throw new Error('图文放不下，请缩短正文或图注。');
+    }else if(!composePage(d,plan)&&!composePage(d,{...plan,layout:undefined,tilt:0,prints:undefined}))throw new Error('图文放不下，请缩短正文或图注。');
   }else if(reflow)reflowJournalPhotos(d);else fit(d);
   // A suggestion never renames the saved journal or changes its source image bytes.
   d.title=document.title;

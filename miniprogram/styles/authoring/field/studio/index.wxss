@@ -7,7 +7,7 @@ page{background:var(--ui-surface,#fff)}.studio{position:fixed;left:0;right:0;max
 @media(max-width:330px) { .preset-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .studio .preset-tile { display:block; width:100%; min-width:0; margin:0; padding:0; overflow:hidden; border:1px solid var(--ui-line,#dce6de); border-radius:12px; background:var(--ui-surface,#fff); color:var(--ui-ink,#264836); text-align:left; }
 .preset-tile::after { border:0; }
-.preset-frame { position:relative; height:0; padding-top:75%; background:var(--ui-soft,#edf3ed); }
+.preset-frame { position:relative; width:100%; height:0; padding-top:75%; overflow:hidden; background:var(--ui-soft,#edf3ed); }
 .preset-thumb { position:absolute; inset:0; display:block; width:100%; height:100%; }
 .preset-caption { display:flex; justify-content:space-between; align-items:center; gap:2px; padding:6px; font-size:12px; line-height:18px; white-space:nowrap; }
 .preset-check { visibility:hidden; flex:none; width:16px; line-height:16px; border-radius:50%; text-align:center; color:#fff; background:#285b49; font-size:10px; }
@@ -67,7 +67,5 @@ button{min-height:44px!important;min-width:44px!important}
 .studio-crop{margin:14px -15px 0}
 @media(max-width:374px){.studio-crop{margin-left:-11px;margin-right:-11px}}
 
-.album-square{position:relative;width:100%;height:0;padding-top:100%;overflow:hidden}
-.album-square .album-art{position:absolute;inset:0;width:100%;height:100%}
 .studio-block .crop-heading{margin:22px 0 10px}
 .studio-block .studio-crop{margin:0 0 14px;border-radius:14px;overflow:hidden}

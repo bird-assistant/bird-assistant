@@ -510,3 +510,15 @@ button{min-height:44px!important;min-width:44px!important}
 
 .discussion-detail .framed-byline{overflow:visible;margin:4px;background:transparent}
 .discussion-detail .record-menu.byline-action{min-width:46px;min-height:40px;color:var(--ui-accent,#286249);font-weight:600;padding:6px}
+.hub.map-species .species-save.atlas-save{box-sizing:border-box;width:56px;padding:7px 4px;white-space:nowrap;color:var(--ui-ink,#234e3e)}
+.hub.map-species .species-save.atlas-save.marked{color:var(--ui-ink,#214f3e);background:var(--ui-selection,#e4f1e6)}
+.hub .species-save .guide-ribbon{width:21px;height:21px;flex:none;transform-origin:50% 20%}
+.species-save.motion-add .guide-ribbon{animation:field-bookmark-seat .52s ease-out}
+.species-save.motion-release .guide-ribbon{animation:field-reaction-release .44s ease-out}
+.hub.discussion-publish .publish-print{display:block;width:100%;max-width:420px;margin:0 auto 14px;border-radius:14px}
+.hub.discussion-publish .publish-pick{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-height:46px;margin:0 0 14px;padding:11px 14px;border-radius:12px;background:var(--ui-soft,#eaf3ed);color:var(--ui-ink,#275944);font-size:14px;line-height:22px}
+.publish-pick .ui-glyph{width:18px;height:18px}
+.hub.discussion-publish>.native-input,.hub.discussion-publish>.native-textarea{display:block;box-sizing:border-box;width:100%;margin:0 0 14px;padding:12px 14px}
+.hub.discussion-publish>.native-input{height:48px;font-weight:600}
+.hub.discussion-publish>.native-textarea{height:168px;line-height:24px}
+.hub.discussion-publish>.topic-banner{margin:14px 0}

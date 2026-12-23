@@ -18,8 +18,7 @@ export function bookmarkMarkers(places:SavedPlace[],groups:Cluster[],zoom:number
     places:entry.items,cluster:entry.cluster,marker:{id:2147483000+index,latitude:entry.point.latitude,longitude:entry.point.longitude,
       iconPath:entry.cluster>=0?'/assets/icons/map-bookmark-badge.png':'/assets/icons/map-bookmark-gold.png',width:entry.cluster>=0?32:26,height:entry.cluster>=0?40:32,
       anchor:entry.cluster>=0?{x:0,y:1}:{x:.5,y:.5},zIndex:entry.cluster>=0?10:2,
-      callout:{content:'收藏 · '+entry.items.map(place=>place.name).join('、'),display:'BYCLICK' as const,padding:6,borderRadius:10,color:'#604400',bgColor:'#fff9e9'},
-      ...(entry.items.length>1?{label:{content:String(entry.items.length),color:'#604400',fontSize:10,bgColor:'#fff9e9',borderRadius:5,padding:2,anchorX:10,anchorY:-34}}:{})
+      callout:{content:'收藏 · '+entry.items.map(place=>place.name).join('、'),display:'BYCLICK' as const,padding:6,borderRadius:10,color:'#604400',bgColor:'#fff9e9'}
     }
   }));
 }

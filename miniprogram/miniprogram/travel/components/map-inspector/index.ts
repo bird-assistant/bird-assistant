@@ -13,7 +13,7 @@ function releasePreview(owner:object){
 /** One replaceable detail surface. The parent owns its back stack and the map camera. */
 Component({
   properties:{screen:String,recordId:String,paneWidth:{type:Number,value:360},paneHeight:{type:Number,value:600}},
-  data:{...themeData(),busy:false,error:'',record:null as any,photo:'',photoLoading:false,photoError:'',photoWidth:280,photoHeight:200,tab:'identity',places:[] as any[],photoInfo:null as ReturnType<typeof photoInfo>,_seq:0,_alive:true,_iw:0,_ih:0},
+  data:{...themeData(),savingPhoto:false,busy:false,error:'',record:null as any,photo:'',photoLoading:false,photoError:'',photoWidth:280,photoHeight:200,tab:'identity',places:[] as any[],photoInfo:null as ReturnType<typeof photoInfo>,_seq:0,_alive:true,_iw:0,_ih:0},
   observers:{'screen,recordId':function(){void this.load();},'paneWidth,paneHeight':function(){this.fit();}},
   lifetimes:{attached(){bindTheme(this);this.data._alive=true;},detached(){unbindTheme(this);this.data._alive=false;this.data._seq++;releasePreview(this);}},
   methods:{
@@ -71,8 +71,16 @@ Component({
     copySource(){const url=this.data.record?.sourceUrl||this.data.record?.guide?.photo?.sourceUrl;if(url)void wx.setClipboardData({data:url});},
     async savePhoto(){
       const record=this.data.record;
-      if(!this.data.photo||record?.visibility!=='public')return;
-      try{await savePublishedPhoto(record.image);}catch{wx.showToast({title:'未能保存，可放大后长按保存',icon:'none'});}
+      if(this.data.savingPhoto||!this.data.photo||record?.visibility!=='public')return;
+      const seq=this.data._seq,revision=sessionRevision();
+      const current=()=>this.data._alive&&this.data._seq===seq&&sessionRevision()===revision;
+      this.setData({savingPhoto:true});
+      try{
+        await savePublishedPhoto(record.image);
+        if(current())wx.showToast({title:'已保存公开图片',icon:'success'});
+      }catch(error){
+        if(current())wx.showToast({title:error instanceof Error?error.message:'未能保存，请稍后重试。',icon:'none'});
+      }finally{if(this.data._alive)this.setData({savingPhoto:false});}
     }
   }
 });

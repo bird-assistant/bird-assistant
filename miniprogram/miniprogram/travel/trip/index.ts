@@ -33,7 +33,7 @@ function targetFields(watchBirds:WatchBird[]){
 }
 
 Page({
-  data:{...themeData(),progress:'',elapsed:0,planningElapsed:0,targetSource:'本次咨询',placeArea:'',placeSource:'',placeLookupNotice:'',placeLookupBusy:false,requestedPlace:null as FinderAdvice|null,conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
+  data:{...themeData(),progress:'',elapsed:0,planningElapsed:0,targetSource:'本次咨询',placeArea:'',placeSource:'',placeLookupNotice:'',placeLookupBusy:false,requestedPlace:null as FinderAdvice|null,conditionsOpen:false,scene:'dawn',nearbyOpen:false,watchBirds:[] as WatchBird[],evidenceRows:[] as Array<{id:string;name:string;places:any[];expanded?:boolean;error:string;limited:boolean}>,evidenceBusy:false,evidenceError:'',regionLabel:'',filterMaxBody:270,filterOpen:false,filterField:'',filterOptions:[] as string[],filterSelected:0,filterTitle:'',calendarOpen:false,answerExpanded:false,tripExpanded:{} as Record<string,boolean>,accountChecking:false,showHistory:false,historyLoading:false,historyRows:[] as {id:string;question:string;place:string;updated:string;date:string;conditions:string;excerpt:string;turns:number}[],historyNotice:'',historySaved:'',point:null as Point|null,locationAccuracy:null as number|null,place:'还未选择起点',today:'',lastDay:'',date:'',hour:7,times,
     finderDraft:false,finderTime:'',hours:2,durations:[1,2,3,4],radius:30,ranges,species:'',speciesLabel:'所有鸟种',question:'',
     resultHeading:adviceHeading(undefined),sections:[] as {title:string;lines:string[]}[],paragraphs:[] as string[],sourcesOpen:false,detailOpen:false,historyOpen:false,exchanges:[] as {turn:string;question:string;answer:string}[],answer:null as Plan|null,asked:'',busy:false,error:'',windowLabel:''},
   _evidenceSequence:0,_owner:'',_accountVersion:0,_version:0,_conversation:null as TripConversation|null,
@@ -85,6 +85,12 @@ Page({
   },
   removeWatch(event:Tap){this.updateTargets(this.data.watchBirds.filter(bird=>bird.id!==String(event.currentTarget.dataset.id)));},
   compareMap(){const p=this.data.point;navigate({url:'/field/nearby/index'+(p?'?lat='+p.latitude+'&lon='+p.longitude+'&radius='+this.data.radius:'')});},
+  toggleNearbyBird(event:Tap){
+    const id=String(event.currentTarget.dataset.id);
+    const row=this.data.evidenceRows.find(bird=>bird.id===id);
+    if(!row||row.places.length<=3)return;
+    this.setData({evidenceRows:this.data.evidenceRows.map(bird=>bird===row?{...bird,expanded:!row.expanded}:bird)});
+  },
   watchMap(event:Tap){const row=this.data.evidenceRows.find(bird=>bird.id===event.currentTarget.dataset.bird),place=row?.places.find(item=>item.id===event.currentTarget.dataset.id);if(row&&place)this.openTripMap(place.displayLocation,row.id,row.name,1);},
   async loadNearby(){
     const sequence=++this._evidenceSequence,point=this.data.point,radius=this.data.radius,birds=this.data.watchBirds.slice();

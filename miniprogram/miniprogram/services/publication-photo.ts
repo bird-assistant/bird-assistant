@@ -1,5 +1,6 @@
 import {businessOrigin} from './vision-network';
-import {jpegPreview,requestPhotoBytes} from './observation-photo';
+import {nativeDeadline,nativeOperation} from './native-deadline';
+import {jpegPreview,privateJpegFile,requestPhotoBytes,ObservationPhoto} from './observation-photo';
 
 export function imageUrl(path?:string){return path?.startsWith('/api/v1/community'+'/publications/')?businessOrigin()+path:'';}
 
@@ -15,22 +16,34 @@ export async function readPublishedPhoto(value:string){
   return jpegPreview(reply.data);
 }
 
-export function downloadPublishedPhoto(value:string):Promise<string> {
-  const url=publishedPhotoUrl(value);
-  return new Promise((resolve,reject)=>wx.downloadFile({url,timeout:30000,success:result=>{
-    if(result.statusCode===404||result.statusCode===403){reject(new Error('图片已撤回或暂不可见，未保存到相册。'));return;}
-    if(result.statusCode!==200||!result.tempFilePath){reject(new Error('图片下载未完成，请稍后重试。'));return;}
-    resolve(result.tempFilePath);
-  },fail:()=>reject(new Error('图片下载未完成，请检查网络后重试。'))}));
+function checkStatus(status:number){
+  if(status===404||status===403)throw new Error('图片已撤回或暂不可见，未保存到相册。');
+  if(status!==200)throw new Error('图片下载未完成，请稍后重试。');
 }
-export async function savePublishedPhoto(value:string):Promise<void> {
-  const filePath=await downloadPublishedPhoto(value);
+
+async function albumCopy(value:string):Promise<ObservationPhoto>{
+  const url=publishedPhotoUrl(value);
+  let file:{statusCode:number;tempFilePath:string};
   try{
-    await new Promise<void>((resolve,reject)=>wx.saveImageToPhotosAlbum({filePath,success:()=>resolve(),fail:error=>{
-      reject(new Error(/auth deny|authorize|permission|授权|拒绝/i.test(error.errMsg)?'尚未允许保存照片，可在微信设置中开启相册权限后重试。':'相册保存未完成，图片仍可查看。'));
-    }}));
-  }finally{
-    // The downloaded temporary copy is owned by this action; originals and draft files are untouched.
-    try{wx.getFileSystemManager().unlink({filePath,success:()=>{},fail:()=>{}});}catch{}
+    file=await nativeDeadline<typeof file>((success,fail)=>wx.downloadFile({url,timeout:12000,success,fail}),14000,'公开照片下载超时。');
+  }catch(error){
+    if(/cancel|abort/i.test(String((error as {errMsg?:string})?.errMsg||error)))throw Error('已取消下载。');
+    // Same redacted endpoint and validation as the viewer. Never retry an HTTP denial.
+    const reply=await requestPhotoBytes(url);
+    checkStatus(reply.statusCode);
+    return privateJpegFile(reply.data);
   }
+  checkStatus(file.statusCode);
+  const path=file.tempFilePath;
+  if(!path)throw new Error('图片下载未完成，请稍后重试。');
+  return {path,release(){try{wx.getFileSystemManager().unlink({filePath:path,success:()=>{},fail:()=>{}});}catch{}}};
+}
+export async function savePublishedPhoto(value:string):Promise<void>{
+  const copy=await albumCopy(value);
+  try{
+    await nativeOperation<void>((resolve,fail)=>wx.saveImageToPhotosAlbum({filePath:copy.path,success:()=>resolve(),fail}),'相册保存未完成。');
+  }catch(error){
+    const message=String((error as {errMsg?:string})?.errMsg||error);
+    throw new Error(/auth deny|authorize|permission|授权|拒绝/i.test(message)?'尚未允许保存照片，可在微信设置中开启相册权限后重试。':'相册保存未完成，图片仍可查看。');
+  }finally{copy.release?.();}
 }

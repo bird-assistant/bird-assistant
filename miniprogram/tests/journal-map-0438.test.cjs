@@ -58,7 +58,7 @@ test('the stopped sharing cover fits below the eight-pixel fade and becomes whol
 });
 test('nearby bookmarks badge the top-right of native circles without changing counts or saved targets',()=>{
  const cells=[group()],places=[place('lake'),place('park',116.0001,40.0001),place('far',117,40)];const before=structuredClone({cells,places});
- const marks=bookmarkMarkers(places,cells,14);assert.equal(marks.length,2);const badge=marks.find(m=>m.cluster===0);assert.equal(badge.places.length,2);assert.deepEqual(badge.marker.anchor,{x:0,y:1});assert.equal(badge.marker.latitude,40);assert.equal(badge.marker.longitude,116);assert.ok(badge.marker.width<40);assert.equal(badge.marker.label.content,'2');assert.deepEqual({cells,places},before);
+ const marks=bookmarkMarkers(places,cells,14);assert.equal(marks.length,2);const badge=marks.find(m=>m.cluster===0);assert.equal(badge.places.length,2);assert.deepEqual(badge.marker.anchor,{x:0,y:1});assert.equal(badge.marker.latitude,40);assert.equal(badge.marker.longitude,116);assert.ok(badge.marker.width<40);assert.equal('label' in badge.marker,false);assert.match(badge.marker.callout.content,/lake、park/);assert.deepEqual({cells,places},before);
  const alone=marks.find(m=>m.cluster===-1);assert.equal(alone.marker.longitude,117);assert.deepEqual(alone.marker.anchor,{x:.5,y:.5});
 });
 test('bookmark badge collision is recalculated at zoom, with bearing/tilt and antimeridian wrapping',()=>{

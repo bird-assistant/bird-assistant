@@ -88,7 +88,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     installAdaptiveSheets(this,()=>this.data.pollOpen);this.setData({pollOpen:options.poll==='1'});this._galleryUploads=new Map();
     const screen=options.screen&&names[options.screen]?options.screen:'feed';
     this._submitKey=key();
-    const placePoint=readMapView();this.setData({screen,id:options.id||'',placePoint,placeSort:'recent',mapDetail:screen==='species'||screen==='record'&&String(options.id||'').startsWith('obs_')});if(this.data.mapDetail)this.mapChrome();this.resizeChrome();wx.setNavigationBarTitle({title:names[screen]});
+    const placePoint=readMapView();this.setData({screen,id:options.id||'',placePoint,placeSort:'recent',mapDetail:screen==='species'||screen==='record'&&String(options.id||'').startsWith('obs_')});if(this.data.mapDetail)this.mapChrome();this.resizeChrome();wx.setNavigationBarTitle({title:this.data.hubTitle});
     if(screen==='publish'){
       const draft=options.id==='compose'?null:getDraft();
       this._media=draft?.storedMedia||'';this._path=draft?.path||'';
@@ -191,7 +191,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
   },
   photoDetails(event:WechatMiniprogram.CustomEvent<PhotoDetails>){this.setData({manualCamera:cleanPhotoDetails(event.detail),preview:null});},
   mapChrome(){wx.setNavigationBarColor?.({frontColor:'#000000',backgroundColor:'#ffffff',fail:()=>{}});},
-  resizeChrome(){const title=this.data.screen==='record'&&this.data.record?(this.data.record.channel==='post'?'帖子详情':'观察详情'):names[this.data.screen]||'羽迹';this.setData({hubTitle:title,...(typeof wx.getWindowInfo==='function'?{hubHeaderHeight:layout(true).headerHeight,atlasRailHeight:Math.max(80,layout(true).height-16)}:{})});},
+  resizeChrome(){const title=this.data.screen==='publish'&&this.data.id==='compose'?'发布讨论':this.data.screen==='record'&&this.data.record?(this.data.record.channel==='post'?'帖子详情':'观察详情'):names[this.data.screen]||'羽迹';this.setData({hubTitle:title,...(typeof wx.getWindowInfo==='function'?{hubHeaderHeight:layout(true).headerHeight,atlasRailHeight:Math.max(80,layout(true).height-16)}:{})});},
   editPost(){
     if(!this.data.record?.canEditPost||this.data.busy)return;
     this.storeReplyDraft();
@@ -305,7 +305,11 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     const atlasActive=atlas.index.some(item=>item.id===this.data.atlasActive)?this.data.atlasActive:atlas.index[0]?.id || '';
     this.setData({...patch,guideShelf,guideLocalError,atlas,atlasActive,atlasRailMotion:'',atlasRailTarget:atlasActive?'rail-'+atlasActive:'',atlasRailStyle:libraryIndicator(Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),Math.max(0,atlas.index.findIndex(item=>item.id===atlasActive)),true,true)},()=>this.measureAtlasOrders());
   },
-  bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));this.setData({guideBookmarked:active,guideLocalError:''});}catch(error){this.setData({guideLocalError:message(error)});}},
+  bookmarkBird(){if(!this.data.record||this.data.screen!=='species')return;try{const active=bookmarkGuide(guideSummary(this.data.record));
+      clearTimeout(this._reactionTimers.bookmark);
+      this.setData({guideBookmarked:active,guideLocalError:'',reactionMotion:{...this.data.reactionMotion,bookmark:active?'add':'release'}});
+      this._reactionTimers.bookmark=setTimeout(()=>this.setData({reactionMotion:{...this.data.reactionMotion,bookmark:''}}),560);
+    }catch(error){this.setData({guideLocalError:message(error)});}},
   stopSpeciesAudio(){this._audioPlayer?.stop();this._audioPlayer=null;if(this.data.audioPlaying)this.setData({audioPlaying:false});},
   speciesAudioTracks(){
     if(this.data.screen!=='species')return [];
@@ -650,7 +654,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       if(origin)markForumSubmission(origin);
       const screen=this._sighting?'record':'mine';
       this.setData({preview:null,screen,id:this._sighting,notice:'已提交审核，各渠道独立更新。'});
-      this.resizeChrome();wx.setNavigationBarTitle({title:names[screen]});await this.load();}
+      this.resizeChrome();wx.setNavigationBarTitle({title:this.data.hubTitle});await this.load();}
     catch(error){this.setData({error:message(error)});}finally{this.setData({busy:false});}},
   async react(event:Tap){
     const op=event.currentTarget.dataset.op as 'like'|'bookmark',id=this.data.id,generation=this._generation,revision=sessionRevision();

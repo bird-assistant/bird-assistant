@@ -81,7 +81,7 @@ export async function downloadOnlineBook(id:string,work:BookWork,metadata?:Onlin
     work.progress?.(Math.round(bytes/meta.bytes*100),'正在读取 '+stop+' / '+meta.chunks+' 段 · '+(bytes/1048576).toFixed(1)+' MB');
     await tick();
   }
-  active(work,revision);if(bytes!==meta.bytes||hashed!==meta.checksum)throw Error('整本文件校验失败。');const verified=await onlineBook(id);active(work,revision);if(verified.id!==id||verified.reader!==meta.reader||!verified.available||verified.sha256!==meta.sha256||verified.bytes!==meta.bytes)throw Error('共享版本已变化，请重新打开。');meta=verified;keep=true;activeFiles.add(path);return {path,meta,release(){activeFiles.delete(path);remove(path);}};
+  active(work,revision);if(bytes!==meta.bytes||hashed!==meta.checksum)throw Error('整本文件校验失败。');const verified=await onlineBook(id);active(work,revision);if(verified.id!==id||verified.reader!==meta.reader||!verified.available||verified.sha256!==meta.sha256||verified.bytes!==meta.bytes)throw Error('共享版本已变化，请重新打开。');meta=verified;keep=true;activeFiles.add(path);return {path,meta,release(){if(activeFiles.delete(path))remove(path);}};
  }finally{if(!keep)remove(path);}
 }
 /** Only abandoned files in this feature's own temporary directory are considered. */

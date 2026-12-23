@@ -305,8 +305,8 @@ def test_tentative_best_crop_retained_and_lowres_consensus_stabilizes(
     blurry = Image.new("RGB", (320, 240), (120, 120, 120))
 
     # Clocks: 0/1/2 (1st -> unknown), 3.6 (1.5s retry -> 2nd), 5.2 (3rd -> consensus).
-    clocks = iter((0.0, 1.0, 2.0, 3.6, 5.2))
-    monkeypatch.setattr(pipeline_module.time, "monotonic", lambda: next(clocks))
+    clocks = (0.0, 1.0, 2.0, 3.6, 5.2)
+    monkeypatch.setattr(pipeline_module.time, "monotonic", lambda: clocks[idx])
     now = datetime.now(UTC)
 
     results = []

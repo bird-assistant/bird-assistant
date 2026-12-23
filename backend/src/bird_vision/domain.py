@@ -142,6 +142,7 @@ class Track:
     pending_species_id: str | None = None
     pending_species_hits: int = 0
     appearance_sample: bytes = field(default=b"", repr=False)
+    scene_sample: bytes = field(default=b"", repr=False)
     appearance_revision: int = 0
     pending_best_crop: Image.Image | None = None
     pending_best_quality: float = 0.0

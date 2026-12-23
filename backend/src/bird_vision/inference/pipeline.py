@@ -74,10 +74,11 @@ class VisionPipeline:
         classify_tracks: list[Track] = []
         crops: list[Image.Image] = []
         now_mono = time.monotonic()
+        scene = self._scene_sample(job.image) if tracks else b""
         for track in tracks:
             if track.missed_frames:
                 continue
-            self._check_appearance(track, job.image)
+            self._check_appearance(track, job.image, scene)
             track.best_detection_score = max(track.best_detection_score, track.detection_score)
             quality = self._quality(job.image, track.box, track.detection_score)
             track.best_quality = max(track.best_quality, quality)
@@ -100,6 +101,9 @@ class VisionPipeline:
                     region_code=job.region_code,
                     context=job.observation_context,
                 )
+                # A slow classification can otherwise consume the entire retry
+                # interval and leave no frame available to display its result.
+                classified_at = time.monotonic()
                 for track, prediction in zip(classify_tracks, predictions, strict=True):
                     self._reset_species_evidence_for_context_change(track, prediction)
                     track.species_history.append(prediction)
@@ -111,7 +115,7 @@ class VisionPipeline:
                     track.species_candidates = track.species_prediction.candidates
                     track.species_model = self.species.name
                     track.last_classified_quality = track.pending_best_quality
-                    track.last_classified_monotonic = now_mono
+                    track.last_classified_monotonic = classified_at
             finally:
                 # Classification consumes crops synchronously. Do not retain an
                 # image after an attempt, including when classification fails.
@@ -245,7 +249,23 @@ class VisionPipeline:
         return tuple(combined), roi_ms
 
     @staticmethod
-    def _check_appearance(track: Track, image: Image.Image) -> None:
+    def _scene_sample(image: Image.Image) -> bytes:
+        with image.resize((8, 8), Image.Resampling.BOX) as grid:
+            return grid.convert("L").tobytes()
+
+    @staticmethod
+    def _scene_changed(previous: bytes, current: bytes) -> bool:
+        # Same broad structure change as the camera's LiveSampling.compareScene.
+        # Subtract the exposure shift before checking how many tiles changed.
+        if not previous or len(previous) != len(current):
+            return False
+        delta = [new - old for old, new in zip(previous, current, strict=True)]
+        shift = sum(delta) / len(delta)
+        structure = [abs(value - shift) for value in delta]
+        return sum(structure) >= 24 * len(delta) and sum(d >= 22 for d in structure) >= 0.3 * len(delta)
+
+    @staticmethod
+    def _check_appearance(track: Track, image: Image.Image, scene: bytes = b"") -> None:
         """Invalidate old species evidence on large visual cuts at the same coordinates."""
         box = track.box
         if box.short_side < 16:
@@ -262,6 +282,10 @@ class VisionPipeline:
         with image.resize((6, 6), Image.Resampling.BOX, box=inner) as thumbnail:
             sample = thumbnail.convert("RGB").tobytes()
         previous, track.appearance_sample = track.appearance_sample, sample
+        scene_cut = False
+        if scene:
+            scene_cut = VisionPipeline._scene_changed(track.scene_sample, scene)
+            track.scene_sample = scene
         if not previous:
             return
         differences = [abs(a - b) for a, b in zip(previous, sample, strict=True)]
@@ -276,7 +300,10 @@ class VisionPipeline:
             delta = [sample[j] - previous[j] for j in range(i, i + 3)]
             if max(delta) - min(delta) >= 65:
                 chromatic += 1
-        if not large_cut and chromatic < 14:
+        # A moving background alone must not erase a stationary bird. When
+        # the entire scene cuts, also check the mean change inside its box.
+        subject_cut = scene_cut and sum(differences) >= 36 * len(sample)
+        if not large_cut and chromatic < 14 and not subject_cut:
             return
         track.appearance_revision += 1
         track.release_best_crop()

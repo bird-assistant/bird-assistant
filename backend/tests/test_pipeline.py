@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 from PIL import Image
 
@@ -522,11 +523,11 @@ def test_pipeline_reclassifies_after_refresh_and_uses_recent_species_evidence(
     pipeline = VisionPipeline(settings, detector, species)
     tracker = pipeline.new_tracker()
     image = Image.new("RGB", (320, 240), (100, 120, 80))
-    monotonic_values = iter((0.0, 1.0, 2.0, 3.0, 13.0))
-    monkeypatch.setattr(pipeline_module.time, "monotonic", lambda: next(monotonic_values))
+    clocks = (0.0, 1.0, 2.0, 3.0, 13.0)
+    monkeypatch.setattr(pipeline_module.time, "monotonic", lambda: clocks[index])
 
     result = None
-    for index in range(5):
+    for index in range(len(clocks)):
         now = datetime.now(UTC)
         result = pipeline.process(
             session_id="vs_test",
@@ -678,6 +679,42 @@ def test_same_box_new_appearance_and_duplicate_detector_output(test_settings):
     assert len({t.track_id for t in rows}) == 1
     assert [t.appearance_revision for t in rows] == [0, 0, 0, 1, 1]
     assert rows[0].detection_score == 0.95
+
+
+def test_scene_cut_retires_evidence_for_overlapping_birds_from_camera_replay():
+    # Normalized ByteTrack boxes from replaying the two project covers at 640 px.
+    covers = Path(__file__).resolve().parents[1] / "src/bird_business/preset_covers"
+    now = datetime.now(UTC)
+    track = Track(1, Box(0, 0, 1, 1), 0.96, now, now)
+    scenes = [
+        ("golden-perch", (0.297, 0.166, 0.522, 0.902)),
+        ("forest-tail", (0.217, 0.146, 0.456, 0.909)),
+    ]
+    for index, (name, box) in enumerate(scenes):
+        with Image.open(covers / name / "cover.jpg") as image:
+            track.box = Box(*(x * size for x, size in zip(box, image.size * 2, strict=True)))
+            if index:
+                track.species_model = "previous"
+                track.last_classified_monotonic = 10.0
+            scene = VisionPipeline._scene_sample(image)
+            VisionPipeline._check_appearance(track, image, scene)
+            VisionPipeline._check_appearance(track, image, scene)
+            assert track.appearance_revision == index
+    assert track.species_model is None
+    assert track.last_classified_monotonic is None
+
+
+def test_background_changes_alone_do_not_invalidate_the_bird():
+    now = datetime.now(UTC)
+    track = Track(1, Box(0, 0, 80, 80), 0.95, now, now)
+    with Image.new("RGB", (160, 160), "grey") as image:
+        before = VisionPipeline._scene_sample(image)
+        VisionPipeline._check_appearance(track, image, before)
+        image.paste("black", (80, 0, 160, 160))
+        after = VisionPipeline._scene_sample(image)
+        assert VisionPipeline._scene_changed(before, after)
+        VisionPipeline._check_appearance(track, image, after)
+        assert track.appearance_revision == 0
 
 
 def test_colour_cut_retires_old_evidence_but_exposure_and_small_changes_do_not():

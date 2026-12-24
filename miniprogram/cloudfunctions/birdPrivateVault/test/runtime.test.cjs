@@ -16,7 +16,7 @@ test('maintained Lodash adapters preserve ordinary SDK paths and block string/ar
 test('patched legacy Axios keeps Node request/response behavior for the SDK transport',async t=>{
  const http=require('node:http'),axios=require('axios'),server=http.createServer((req,res)=>{let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{res.setHeader('content-type','application/json');res.end(JSON.stringify({method:req.method,payload:JSON.parse(body)}));});});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
- const result=await axios.post('http://127.0.0.1:'+server.address().port+'/sdk-fixture',{safe:'owned local test'},{proxy:false,timeout:2000});assert.deepEqual(result.data,{method:'POST',payload:{safe:'owned local test'}});assert.equal(require('axios/package.json').version,'0.34.0');
+ const result=await axios.post('http://127.0.0.1:'+server.address().port+'/sdk-fixture',{safe:'owned local test'},{proxy:false,timeout:2000});assert.deepEqual(result.data,{method:'POST',payload:{safe:'owned local test'}});assert.equal(require('axios/package.json').version,'0.36.0');
 });
 test('the pinned Node SDK serializes the store adapter into bounded document reads and conditional writes',async t=>{
  const {Db}=require('@cloudbase/database'),previous=Db.reqClass,requests=[];

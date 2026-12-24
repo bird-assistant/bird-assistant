@@ -353,7 +353,7 @@ async prepareDeckThumbnail(){
       if(!rendered.fontsReady)void rendered.fontJob?.then(ok=>{
         if(ok&&this._active&&this._sessionCovers[row.id]?.path===path){this.setData({previewErrors:{...this.data.previewErrors,[row.id]:false}});this.scheduleDeckThumbnail();}
       });
-    }catch(error){console.warn('[journal-deck]',row.id,error);if(this._active)this.setData({previewErrors:{...this.data.previewErrors,[row.id]:true}});}
+    }catch(error){console.warn('[journal-deck] preview failed');if(this._active)this.setData({previewErrors:{...this.data.previewErrors,[row.id]:true}});}
     finally{discardJournalOutput(temporary);release();if(canvas){canvas.width=1;canvas.height=1;}this._thumbBusy=false;this.scheduleDeckThumbnail();}
   },
 thumbnailLoaded(e:Touch){const id=String(e.currentTarget.dataset.id),path=String(e.currentTarget.dataset.path||'');if(this._active&&this.data.view==='home'&&this.data.deckSlots.some(row=>row.id===id)&&path&&this.data.deckThumbnails[id]===path){this.setData({deckReady:{...this.data.deckReady,[id]:path}});}},

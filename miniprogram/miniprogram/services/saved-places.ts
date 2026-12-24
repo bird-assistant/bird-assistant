@@ -11,7 +11,7 @@ export function readSavedPlaces():SavedPlace[]{
   if(!validSavedPlaces(value))throw new Error('收藏地点读取失败。');
   return ((value as {items:SavedPlace[]}).items).map(item=>({...item})).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
 }
-/** chooseLocation returns GCJ-02 coordinates, the same system as the native map. */
+/** Manual pins use the native map coordinate system (GCJ-02). */
 export function savePlace(input:Pick<SavedPlace,'name'|'address'|'latitude'|'longitude'>):SavedPlace{
   if(!validPoint(input)||!input.name.trim())throw new Error('请选择有名称的有效地点。');
   const items=readSavedPlaces(),previous=items.find(item=>Math.abs(item.latitude-input.latitude)<.00001&&Math.abs(item.longitude-input.longitude)<.00001),now=new Date().toISOString();

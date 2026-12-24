@@ -63,9 +63,11 @@ test('marker images are serialized, reused and cleaned up when their owning map 
 test('an image export finishing after the map closes is removed and never cached',async t=>{
   const {canvas:node}=pictureContext(),removed=[];let done;t.mock.method(canvas,'exportCanvas',()=>new Promise(resolve=>done=resolve));const cache=new MapIconCache(async()=>node,path=>removed.push(path));const work=cache.prepare([10]);await settle();cache.close();done('late.png');await work;assert.equal(cache.get(10),undefined);assert.deepEqual(removed,['late.png']);
 });
-test('locating requests GCJ02 high accuracy, restores a neighborhood zoom, and cannot move a hidden map',async()=>{
-  const saved=environment(),p=map();let options,resolve;global.wx.getLocation=o=>{options=o;return new Promise(r=>resolve=r);};const work=p.position();assert.equal(options.type,'gcj02');assert.equal(options.isHighAccuracy,true);resolve({latitude:40.000123,longitude:116.300456,accuracy:12});await work;assert.equal(p.data.scale,15);assert.equal(p.data.longitude,116.300456);assert.equal(p.data.showUserLocation,true);assert.equal(saved.get('bird-assistant.map-view.v1').latitude,40.000123);
-  const late=p.position();p.suspend();resolve({latitude:20,longitude:100,accuracy:10});await late;assert.equal(p.data.latitude,40.000123);assert.equal(p.data.locating,false);
+test('manual map centering accepts a valid pin and refuses invalid coordinates',async()=>{
+  const saved=environment(),p=map();p.watchViewport=()=>{};p.startMapRipple=()=>{};let request;wx.navigateTo=o=>{request=o;};
+  const work=p.place();assert.equal(request.url,'/field/picker/index');request.events.point({latitude:40.000123,longitude:116.300456});
+  await work;assert.equal(p.data.longitude,116.300456);assert.equal(saved.get('bird-assistant.map-view.v1').latitude,40.000123);
+  const bad=p.place();request.events.point({latitude:91,longitude:0});await bad;assert.equal(p.data.latitude,40.000123);
 });
 test('the adviser handoff preserves the private map origin for distance calculations',async()=>{
   environment();const p=map();let url;global.getCurrentPages=()=>[];global.wx.navigateTo=o=>url=o.url;global.wx.createMapContext=()=>({getCenterLocation:o=>o.success({latitude:40.000123,longitude:116.300456})});await p.planTrip();
@@ -81,5 +83,5 @@ test('journal failures distinguish local image preparation, missing deployment a
     global.wx.request=options=>{calls++;options.success({statusCode:status,data:{error:{code,message:'PRIVATE UPSTREAM BODY'}}});return {abort(){}};};
     const transport=journalGatewayTransport({endpoint:'https://team.example/api/v1/journal/suggestions',session:async()=> 'test-only',prepare:async()=>[]});await assert.rejects(transport.generate(input).result,error=>message.test(error.message)&&!/PRIVATE/.test(error.message));
   }
-  assert.equal(calls,3);assert.doesNotMatch(JSON.stringify(warnings),/test-only|PRIVATE UPSTREAM BODY|只整理原稿/);assert.match(JSON.stringify(warnings),/phone-diagnostic/);
+  assert.equal(calls,3);assert.doesNotMatch(JSON.stringify(warnings),/test-only|PRIVATE UPSTREAM BODY|只整理原稿/);assert.doesNotMatch(JSON.stringify(warnings),/phone-diagnostic/);assert.deepEqual(warnings.map(row=>row[1].status),[404,503,503]);
 });

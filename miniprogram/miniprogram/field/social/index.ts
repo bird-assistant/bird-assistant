@@ -41,7 +41,7 @@ type SharedCard=DraftCard & {title:string;note?:string;date?:string;hasPhoto?:bo
 type ChatLine = {id:string; created:string; sender:string; body:string; nickname?:string;avatar?:string;frame?:string;system?:string;card?:SharedCard;reply?:ChatQuote;reactions?:ChatReaction[]};
 const screens:Record<string,string> = {account:'鸟友号与隐私', friends:'我的鸟友',member:'鸟友主页',
   inbox:'鸟友与消息',chat:'鸟友私信',groups:'观鸟群聊',group:'观鸟群聊',forward:'转发给鸟友',blocked:'屏蔽名单'};
-const defaults = {nickname:'',handle:'',avatar:'owl',bio:'',discoverable:true,dm:'friends',bookmarks:'private'};
+const defaults = {nickname:'',handle:'',avatar:'owl',bio:'',discoverable:false,dm:'friends',bookmarks:'private'};
 const call = (path:string, method:'GET'|'POST'|'PUT'|'DELETE'='GET', body?:object) => api(community+path,method,body);
 const encoded = encodeURIComponent;
 const explain = (error:unknown) => error instanceof Error ? error.message : '请求失败，请重试。';
@@ -159,7 +159,11 @@ Page({
       }catch{this.setData({error:'登录状态未能保存在本机。请检查微信存储空间后重试，切勿清除小程序数据。'});return;}
       await this.start();}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
-  async logout(){if(!await confirmAction('退出当前羽迹账号？'))return;setSession(false);this.clearPrivate();},
+  async logout(){
+    if(!await confirmAction('退出羽迹账号？本机手帐、笔记和观察记录会保留，在当前微信下仍可查看。'))return;
+    try{setSession(false);this.clearPrivate();}
+    catch{this.clearPrivate();this.setData({error:'当前会话已关闭，但退出状态未能保存。请检查微信存储空间，重新打开后确认账号状态。'});}
+  },
   openStudio(){navigate({url:'/field/studio/index'});},
   openPortraits(){
     if(!this._visible||!this.data.active||this.data.working||this.data.portraitsOpen||

@@ -1,3 +1,4 @@
+import {pickMapPoint} from '../../services/manual-place';
 import {pagePull,stopPagePull} from '../../services/page-pull';
 import {invalidateIdentity} from '../../services/identity-cache';
 import {chinesePlace} from '../../services/place-names';
@@ -257,8 +258,8 @@ Page({
   loadPlaces(){try{this.setData({savedPlaces:readSavedPlaces().map(place=>({...place,dateLabel:beijingDateTime(place.updatedAt)})),error:''});}catch(error){this.setData({error:errorText(error)});}},
   async addPlace(){
     if(this.data.placesBusy)return;const token=++this._pickToken;this.setData({placesBusy:true,error:''});
-    try{const place=await wx.chooseLocation({});if(token!==this._pickToken||this.data.view!=='places')return;
-      savePlace({name:place.name,address:place.address||'',latitude:place.latitude,longitude:place.longitude});this.loadPlaces();wx.showToast({title:'地点已收藏',icon:'success'});
+    try{const place=await pickMapPoint({});if(token!==this._pickToken||this.data.view!=='places')return;
+      savePlace({name:place.name||'地图选点',address:place.address||'',latitude:place.latitude,longitude:place.longitude});this.loadPlaces();wx.showToast({title:'地点已收藏',icon:'success'});
     }catch(error){if(token===this._pickToken&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||'')))this.setData({error:errorText(error)});}
     finally{if(token===this._pickToken)this.setData({placesBusy:false});}
   },

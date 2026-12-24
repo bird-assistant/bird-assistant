@@ -83,7 +83,7 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
     }else fs.writeFileSync(target,raw,'utf8');
   }catch(error){
     try{fs.unlinkSync(temporary);}catch{}
-    console.warn('[protected-data] snapshot write failed',String((error as {errMsg?:string})?.errMsg||(error as Error)?.message||error));
+    console.warn('[protected-data] snapshot write failed');
     throw new ProtectedWriteError(error);
   }
   mirror(values);

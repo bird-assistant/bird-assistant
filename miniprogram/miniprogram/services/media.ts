@@ -26,8 +26,12 @@ export function persistImage(tempFilePath: string): Promise<string> {
 }
 
 export function errorText(error: unknown): string {
-  // Local diagnostics retain native errMsg/errno; nothing is uploaded or reported remotely.
-  console.warn('[Bird Assistant] operation failed', error);
-  if(isJournalQuotaError(error))return '存储空间不足，请清理缓存后重试。';
+  // Raw platform errors can contain URLs, draft text or file paths.
+  const quota=isJournalQuotaError(error);
+  const message=error instanceof Error?error.message:'';
+  const category=quota?'storage-full':/已有草稿未覆盖|手帐资料读取失败/.test(message)?'draft-protected':
+    /offline|network|网络/i.test(message)?'network':'operation';
+  console.warn('[Bird Assistant] operation failed',{category});
+  if(quota)return '存储空间不足，请清理缓存后重试。';
   return error instanceof Error ? error.message : '操作失败。';
 }

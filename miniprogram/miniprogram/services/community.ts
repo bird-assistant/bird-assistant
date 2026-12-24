@@ -44,8 +44,9 @@ export function hub(screen:string,id=''){
 }
 const sessionKey='bird-assistant.community.session.v1';
 let revision=0;
+let logoutPending=false;
 export function sessionRevision(){return revision;}
-export function sessionState(){return wx.getStorageSync?.(sessionKey) || '';}
+export function sessionState(){return logoutPending?'out':wx.getStorageSync?.(sessionKey) || '';}
 export async function forumSelf(){
   const active=sessionRevision();
   if(sessionState()!=='active')return null;
@@ -56,8 +57,18 @@ export async function forumSelf(){
 export function setSession(active:boolean){
   revision++;savedCover=undefined;
   clearPrivatePreviews();invalidateIdentity();setDisplayMediaOwner('');
-  wx.setStorageSync(sessionKey,active?'active':'out');
-  if(!active){try{wx.removeStorageSync('bird-assistant.account-backup.v1');}catch{}forgetConnection();compose=null;draft=null;focus=null;}
+  compose=null;draft=null;focus=null;submitted=undefined;forumTab='';
+  // Invalidate the old session even if the device cannot persist the logout.
+  logoutPending=true;
+  if(!active){
+    forgetConnection();
+    try{wx.removeStorageSync('bird-assistant.account-backup.v1');}catch{}
+    try{wx.removeStorageSync('bird-assistant.map-view.v1');}catch{}
+  }
+  try{
+    wx.setStorageSync(sessionKey,active?'active':'out');
+    logoutPending=false;
+  }catch(error){if(active)forgetConnection();throw error;}
 }
 function ensureSession(){if(sessionState()==='out')throw new Error('请到「我的 → 鸟友号与隐私」重新登录。');}
 
@@ -79,12 +90,20 @@ export async function api(path:string,method:Method='GET',data?:object,options:{
   const binary=options.binaryBook===true&&method==='GET'&&/^\/api\/v1\/community\/books\/book_[0-9a-f]{32}\/windows\/\d+$/.test(path);
   const publicRead=options.publicRead===true&&/^\/api\/v1\/community\/publications\/[^/]+$/.test(path);
   const guest=method==='GET' && (publicRead || path.startsWith('/api/v1/species') || (path===community+'/posts' && data && 'species' in data) || (sessionState()==='out' && (path===community+'/posts'||path===community+'/external'||path.startsWith(community+'/publications/'))));
-  if(!guest)ensureSession();
+  const started=sessionRevision();
+  const checkOwner=()=>{
+    if(guest)return;
+    if(started!==sessionRevision())throw new Error('账号已切换，请重新打开页面。');
+    ensureSession();
+  };
   for(const refresh of [false,true]){
+    checkOwner();
     const connection=guest?{origin:businessOrigin(),header:{}}:await connectBusiness(refresh);
+    checkOwner();
     const timeout=(path==='/api/v1/map/trip-plan'||path==='/api/v1/map/find-birds'||/^\/api\/v1\/community\/books\/book_[0-9a-f]{32}\/complete$/.test(path))?60000:15000;
     const reply=await nativeDeadline<{statusCode:number;data:any}>((resolve,reject)=>wx.request({url:connection.origin+path,
       method,data,header:connection.header,...(binary?{responseType:'arraybuffer' as const}:{}),timeout,success:resolve,fail:()=>reject(new Error('网络连接失败，请重试。'))}),timeout+2000,'网络响应超时，请重试。');
+    checkOwner();
     if(reply.statusCode>=200&&reply.statusCode<300){if(method!=='GET'&&path.startsWith(community+'/account'))invalidateIdentity();return reply.data;}
     if(reply.statusCode!==401||refresh)throw failure(reply.statusCode,reply.data);
   }

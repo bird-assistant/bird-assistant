@@ -152,7 +152,7 @@ class Profile(Input):
     avatar: AvatarPreset = "owl"
     avatarMedia: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     expectedAvatar: str | None = Field(default=None, max_length=64)
-    discoverable: bool = True
+    discoverable: bool = False
     dm: Literal["everyone", "friends"] = "friends"
     bookmarks: Literal["private", "friends", "public"] = "private"
 
@@ -283,18 +283,22 @@ def save_account(body: Profile, database: DB, owner: Member):
             existing = one(db, "SELECT handle FROM profiles WHERE member=?", owner)[0]
             if existing != handle:
                 raise ServiceError("INVALID_HANDLE", "鸟友号须为 3–24 位英文字母和数字，以字母开头", 422)
+        # Preserve the owner's choices on partial profile saves, including older clients.
+        # ensure_profile supplies the private defaults for a newly created account.
+        supplied = body.model_fields_set
         try:
             db.execute(
                 "UPDATE profiles SET handle=coalesce(?,handle),nickname=?,avatar=coalesce(?,avatar),bio=?,"
-                "discoverable=?,dm=?,bookmarks=? WHERE member=?",
+                "discoverable=coalesce(?,discoverable),dm=coalesce(?,dm),"
+                "bookmarks=coalesce(?,bookmarks) WHERE member=?",
                 (
                     handle,
                     body.nickname,
                     portrait_update(db, owner, body),
                     body.bio,
-                    body.discoverable,
-                    body.dm,
-                    body.bookmarks,
+                    body.discoverable if "discoverable" in supplied else None,
+                    body.dm if "dm" in supplied else None,
+                    body.bookmarks if "bookmarks" in supplied else None,
                     owner,
                 ),
             )

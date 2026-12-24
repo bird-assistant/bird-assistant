@@ -13,6 +13,6 @@ App({
     setTimeout(()=>{try{require('./services/startup-protection').protectLocalCollections();}catch(error){faultSummary('local-data-protection',error);}},0);
     console.info('[Bird Assistant] native local checkpoint '+APP_VERSION+' · book sharing, pan controls and finder review');
   },
-  onError(message){faultSummary('app-error',message);console.error('[Bird Assistant] uncaught',message);},
-  onUnhandledRejection(event){faultSummary('unhandled-promise',event.reason);console.error('[Bird Assistant] unhandled rejection',event.reason);}
+  onError(message){faultSummary('app-error',message);console.error('[Bird Assistant] uncaught');},
+  onUnhandledRejection(event){faultSummary('unhandled-promise',event.reason);console.error('[Bird Assistant] unhandled rejection');}
 });

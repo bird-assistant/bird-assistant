@@ -42,6 +42,8 @@ export function inspectProject(root=projectRoot){
   try{const config=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.'+extension),'utf8');cloudBackup=/enabled\s*:\s*(?:false|!1)\b/.test(config)?'disabled':/enabled\s*:\s*(?:true|!0)\b/.test(config)?'enabled-needs-native-verification':'unknown';}
   catch{warnings.push('Cloud backup configuration could not be inspected.');}
   const client=join(root,'miniprogram');
+  if(app?.permission?.['scope.userLocation']||Array.isArray(app?.requiredPrivateInfos)&&app.requiredPrivateInfos.some(key=>/^(getLocation|chooseLocation|getFuzzyLocation|startLocationUpdate|startLocationUpdateBackground|onLocationChange|choosePoi)$/.test(key)))
+    errors.push('Manual map selection only. Review the location permission declarations before release.');
   const subpackages=Array.isArray(app?.subpackages)?app.subpackages:[];
   const roots=subpackages.map(item=>item.root).filter(item=>typeof item==='string'&&item&&!item.split('/').includes('..'));
   if(roots.length!==subpackages.length)errors.push('Subpackage roots are missing or invalid.');
@@ -53,6 +55,8 @@ export function inspectProject(root=projectRoot){
       if(entry.isDirectory()){walk(path);continue;}
       if(!entry.isFile())continue;
       const name=relative(client,path).replaceAll('\\','/'),bytes=statSync(path).size;
+      if(/\.(?:ts|js|wxml)$/.test(name)&&/wx\s*\.\s*(?:getLocation|chooseLocation|getFuzzyLocation|startLocationUpdate(?:Background)?|onLocationChange|choosePoi)\b|scope\.userLocation|\bshow-location\s*=/.test(readFileSync(path,'utf8')))
+        errors.push('Unexpected device location access in '+name);
       const owner=roots.filter(prefix=>name.startsWith(prefix+'/')).sort((a,b)=>b.length-a.length)[0]||'main';
       const bucket=buckets.get(owner);bucket.files++;bucket.sourceBytes+=bytes;bucket.largest.push({path:name,bytes});
     }

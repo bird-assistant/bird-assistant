@@ -28,10 +28,10 @@ test('map-to-adviser handoff retains the selected centre instead of shifting it 
  assert.deepEqual(page.data.point,origin);assert.equal(page.data.locationAccuracy,null);
 });
 
-test('GPS precision and accuracy survive request/history; manual changes clear stale accuracy and answers',async t=>{
+test('historical point precision and accuracy survive request/history; manual changes clear stale accuracy and answers',async t=>{
  environment();
  const origin={latitude:39.95001,longitude:116.35001};
- wx.getLocation=async()=>({...origin,accuracy:18.2});
+
  const watches=require('../.test-build/travel/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const sent=[];
  t.mock.method(require('../.test-build/services/community.js'),'api',async(url,_method,body)=>{
@@ -40,7 +40,7 @@ test('GPS precision and accuracy survive request/history; manual changes clear s
   sent.push(body);
   return {turn:'precision-turn',answer:'回答',start:'2026-12-02T07:00:00+08:00',end:'2026-12-02T09:00:00+08:00'};
  });
- const page=host('travel/trip');page.onLoad({});await page.locate();
+ const page=host('travel/trip');page.onLoad({});page.setPoint({...origin,accuracy:18.2},'历史起点');
  assert.deepEqual(page.data.point,origin);assert.equal(page.data.locationAccuracy,19);
  await page.ask();
  assert.equal(sent[0].latitude,origin.latitude);assert.equal(sent[0].longitude,origin.longitude);

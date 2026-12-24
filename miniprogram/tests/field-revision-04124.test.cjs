@@ -10,16 +10,16 @@ test('map update or unknown resize preserves a focused keyboard, a drag dismisse
  p.moved({detail:{type:'begin',causedBy:'drag'}});assert.equal(p.data.searchActive,false);assert.equal(hides,1);
  p.closeSearch();assert.equal(hides,1);
 });
-test('row and preview use a single camera update and preserve the fractional zoom, GPS recovers neighborhood scale',async t=>{
+test('row and preview use a single camera update and preserve the fractional zoom, manual selection preserves zoom',async t=>{
  setup();t.mock.timers.enable({apis:['setTimeout']});const p=host('travel/components/field-map',true);
  p.data._visible=p.data._ready=true;p.startMapRipple=()=>{};p.watchViewport=()=>{};p.queueLoad=()=>{};p.closeList=()=>{};
  const row={id:'test',placeName:'示意区域',visibility:'public',displayLocation:{latitude:31,longitude:119}};
  let moves=0;wx.createMapContext=()=>({getScale:o=>o.success({scale:15.625}),moveToLocation(){moves++;}});
  p.data.mapPreview=row;p.data.selected=[row];await p.locatePreview();await p.focusRecord(tap('id','test'));
  assert.equal(moves,0);assert.equal(p.data.scale,15.625);assert.equal(p.data.recordAnchor,'map-record-0');assert.match(p.data.focusLabel,/非精确/);
- wx.getLocation=o=>o.success({latitude:31,longitude:119,accuracy:20});const scales=[];p.focusMap=f=>scales.push(f.scale);
- for(const scale of [6,17.25]){wx.setStorageSync('bird-assistant.map-view.v1',{version:1,latitude:31,longitude:119,scale});await p.position();}
- assert.deepEqual(scales,[15,17.25]);
+ wx.navigateTo=o=>o.events.point({latitude:31,longitude:119});const scales=[];p.focusMap=f=>scales.push(f.scale);
+ for(const scale of [6,17.25]){wx.setStorageSync('bird-assistant.map-view.v1',{version:1,latitude:31,longitude:119,scale});await p.place();}
+ assert.deepEqual(scales,[6,17.25]);
 });
 test('sort failures and repeated taps never relabel old rows',async t=>{
  setup();const p=host('field/hub'),old=[{id:'recent'}];p._closed=false;Object.assign(p.data,{placePoint:{latitude:31,longitude:119},places:old,placeSort:'recent'});

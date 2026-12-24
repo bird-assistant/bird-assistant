@@ -138,24 +138,6 @@ candidates:first?.candidates||[],frameContext:frame.context,model:{name:reviewed
 example:subjects.some(subject=>subject.candidates.some(candidate=>candidate.scoreType==='mock'))};
 }
 
-export async function liveLocation():Promise<Record<string,number>> {
-let timer:ReturnType<typeof setTimeout> | undefined;
-let expired = false;
-const deadline = new Promise<Record<string,number>>(resolve => {
-timer = setTimeout(() => { expired = true; resolve({}); }, 2500);
-});
-const locate = async ():Promise<Record<string,number>> => {
-const settings = await wx.getSetting({});
-if (expired || !settings.authSetting['scope.userLocation']) return {};
-const {latitude, longitude, accuracy} = await wx.getLocation({type:'wgs84'});
-if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return {};
-return Number.isFinite(accuracy) && accuracy > 0 && accuracy <= 1000 ? {latitude, longitude} : {};
-};
-try { return await Promise.race([locate(), deadline]); }
-catch { return {}; }
-finally { if (timer !== undefined) clearTimeout(timer); }
-}
-
 export class LiveVision {
 private sampling=new LiveSampling();
 private reviews?:LiveReview;
@@ -218,9 +200,7 @@ if(connection.origin.startsWith('https://')){
 this.reviews=new LiveReview((image,reason)=>startRecognition(photoTransport(connection,image,{live_review_reason:reason}),
 {kind:'photo',filePath:'memory://live-frame',reference:'live-frame'}),this.result);
 }
-const location=await liveLocation();
-if(this.stopped)return;
-const session=await sessionRequest(this.connection,sessions,'POST',{observation_mode:'live',...location});
+const session=await sessionRequest(this.connection,sessions,'POST',{observation_mode:'live'});
 if(typeof session?.session_id!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(session.session_id)) throw new Error('视觉会话响应无效。');
 this.path=sessions+'/'+session.session_id;
 if(this.stopped){this.release();return;}

@@ -150,7 +150,7 @@ test('photo-only AI waits for Generate and includes only explicitly checked phot
 });
 test('a failed autosave retains the current journal instead of replacing it',async t=>{
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
-  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存失败/);assert.ok(warnings.some(e=>e.cause?.message==='quota'));p.onUnload();
+  const {p}=page('journal',390,844,{setStorageSync:()=>{throw Error('quota');}});p.sample();p.generate();const id=p.data.doc.id;p.setData({view:'home'});p.newJournal();await new Promise(resolve=>setImmediate(resolve));assert.equal(p.data.doc.id,id);assert.equal(p.data.view,'home');assert.match(p.data.error,/自动保存失败/);assert.ok(warnings.some(e=>e?.category==='storage-full'));p.onUnload();
 });
 test('canvas and layer selection identify the same element without changing the journal or undo history',()=>{
   const {p}=page('journal/editor');p.sample();p.generate();const photo=p.data.doc.elements.find(e=>e.type==='photo');
@@ -321,5 +321,5 @@ test('legacy free frames retain their crop, while saved stretch zoom and pan sta
     assert.ok(Math.abs(sample.sourceW/sample.sourceH-photo.iw/photo.ih)<1e-8);
   }
   photo.photoFit='contain';wx.setStorageSync(journal.JOURNAL_KEY,[d]);assert.throws(()=>journal.readJournals(),/读取失败/);
-  p.onUnload();await p._saveJob;assert.ok(warnings.some(e=>/手帐资料读取失败/.test(e.message)));assert.deepEqual(wx.getStorageSync(journal.JOURNAL_KEY),[d]);
+  p.onUnload();await p._saveJob;assert.ok(warnings.some(e=>e?.category==='draft-protected'));assert.deepEqual(wx.getStorageSync(journal.JOURNAL_KEY),[d]);
 });

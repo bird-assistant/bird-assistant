@@ -301,7 +301,7 @@ this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:true,ca
 this.startCaptureBuffer();
 const desired=cameraZoom(this.data.zoom,this.data.maxZoom);this.updateZoomView(desired);if(desired>1&&this.data.zoomEnabled){this._zoomPending=desired;this.flushZoom();}
 },
-cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机不可用，可导入素材或查看示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
+cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera');this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机不可用，可导入素材或查看示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
 cameraStopped(){if(this.data.paused||this.data.vkActive)return;this.stopCaptureBuffer();this.stopVision();this.resetZoomRequests();this.setData({cameraReady:false,paused:true},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
 zoom(e:WechatMiniprogram.TouchEvent){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
 zoomPreset(e:WechatMiniprogram.TouchEvent){if(this._presetSwiped){this._presetSwiped=false;return;}this._zoomSuppressTap=false;if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
@@ -451,7 +451,7 @@ const metadata=await readPhotoMetadata(asset.path);
 if(!current())return;
 if(!metadata.date&&metadata.latitude===undefined){this.setData({error:'未读到拍摄时间或 GPS，可手动填写。'});return;}
 const location=metadata.latitude===undefined?'地点未知':`${metadata.latitude.toFixed(5)}, ${metadata.longitude?.toFixed(5)}`;
-const reply=await showAppModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' '),confirmText:'采用'});
+const reply=await showAppModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' ')+(metadata.latitude===undefined?'':'。采用后，识别时会将坐标发送给识别服务，可在识别前清空。'),confirmText:'采用'});
 if(!reply.confirm||!current())return;
 const input={observedDate:metadata.date||this.data.observedDate,observedTime:metadata.date?metadata.time||'':this.data.observedTime,placeName:this.data.placeName};
 observationContext(input,new Date().toISOString());

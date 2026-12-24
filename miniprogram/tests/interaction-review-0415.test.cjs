@@ -82,7 +82,7 @@ test('an unreadable saved-place collection is preserved instead of overwritten',
 });
 
 test('a location picker may finish while hidden, but cannot update a page that has been unloaded',async()=>{
-  for(const unloaded of [false,true]){let resolve;const e=environment({chooseLocation:()=>new Promise(done=>resolve=done)}),p=page('pages/profile');p.data.view='places';p._visible=true;const work=p.addPlace();if(unloaded)p.onUnload();else p.onHide();resolve({name:'Wetland',address:'Park',latitude:40,longitude:116});await work;assert.equal(e.values.has('bird-assistant.saved-places.v1'),!unloaded);}
+  for(const unloaded of [false,true]){let resolve;const e=environment({navigateTo:o=>{resolve=o.events.point;}}),p=page('pages/profile');p.data.view='places';p._visible=true;const work=p.addPlace();if(unloaded)p.onUnload();else p.onHide();resolve({name:'Wetland',address:'Park',latitude:40,longitude:116});await work;assert.equal(e.values.has('bird-assistant.saved-places.v1'),!unloaded);}
 });
 
 test('opening a saved location uses the real map handoff with the exact point and label',()=>{

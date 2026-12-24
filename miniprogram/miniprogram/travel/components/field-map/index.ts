@@ -1,3 +1,4 @@
+import {pickMapPoint} from '../../../services/manual-place';
 import {showAppActionSheet,showAppModal} from '../../../services/app-dialogs';
 import {takeFindBirdIntent,FindBirdIntent} from '../../../services/find-birds-navigation';
 import {themeData,bindTheme,unbindTheme} from '../../../services/theme';
@@ -38,7 +39,7 @@ const pinRequests=new WeakMap<object,object>();
 const finderBase=new WeakMap<object,any[]>();
 type PinTouch={type:string;touches?:{clientX:number;clientY:number}[];changedTouches?:{clientX:number;clientY:number}[]};
 const savedTargets=new WeakMap<object,BookmarkTargets>();
-const placeChoices=new WeakMap<object,{point?:Focus}>();
+const placeChoices=new WeakMap<object,{revision:number;point?:Focus}>();
 const finderChoices=new WeakMap<object,object>();
 const observations='/api/v1/map/observations';
 const searches=new WeakMap<object,ReturnType<typeof speciesSearch>>();
@@ -63,7 +64,7 @@ const panelGestures=new WeakMap<object,SheetSnap>();
 const previews=new WeakMap<object,ReturnType<typeof mapPreview>>();
 Component({
   data:{...themeData(),pin:null as ReturnType<typeof pinPosition>,pinHeld:false,pinSaving:false,
-    restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,initialBearing:0,initialTilt:0,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,_iconSeq:0,_locationSeq:0,locating:false,showUserLocation:false,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
+    restoredSheet:false,finderOpen:false,_finderSeq:0,_finderMarkerSeq:0,finderIntent:{} as FindBirdIntent,finderMarkers:[] as any[],finderCircles:[] as any[],finderPolygons:[] as any[],showBookmarks:true,detailStack:[] as Array<{screen:string;id:string}>,detailScreen:'',detailId:'',_centerKey:'',_recordRefresh:false,_touchActive:false,previewCollapsed:false,filtersExpanded:false,_settleTimer:0,_gestureTimer:0,_lastMapUpdate:0,previewDragStyle:'',tiny:false,short:false,nativeLeft:0,nativeWidth:0,mapPreview:null as MapRecordView|null,previewState:'loading',sheetDragStyle:'',filterDescriptions:[] as string[],filterSubtitle:'',searchActive:false,dockHeight:186,collapsedDockHeight:72,nativeHeight:444,initialBearing:0,initialTilt:0,rotate:0,skew:0,circles:[] as ReturnType<typeof mapRippleCircles>,_rippleTimer:0,_focusSeq:0,locatePulse:0,recordFocusLocked:false,recordAnchor:'',focusedRecordId:'',filterOpen:false,filterField:'',filterOptions:[] as string[],filterTitle:'',filterSelected:0,_iconSeq:0,recordOrder:'recent',previousRegion:false,_rowsOwner:-1,orderingNotice:'',focusLabel:'',nativeActive:true,_tripSeq:0,_watchTimer:0,mapMoving:false,_restoreExpanded:true,sheetCollapsed:false,recordsLoading:false,recordsError:'',_recordSeq:0,_moving:false,_motionTimer:0,_recordQuery:{} as Record<string,unknown>,searchHeight:176,drawerWidth:366,searchMore:false,headerHeight:88,fieldHeight:600,toolbarHeight:112,mapHeight:488,sheetHeight:224,sheetHeaderHeight:88,collapsedHeaderHeight:70,collapsedSheetHeight:94,creditReserve:0,compact:false,listHeight:136,listTotal:0,listTitle:'本区域观察',wide:false,searching:false,searchError:'',_searchSeq:0,_visible:true,_shown:false,_seq:0,_viewRead:0,_viewKey:'',_ready:false,_timer:0,_zoom:12,_groups:[] as Cluster[],_query:{} as Record<string,unknown>,_bounds:{} as Partial<Bounds>,cursor:'',listOpen:false,latitude:39.92,longitude:116.4,scale:12,scope:0,scopes:['公开与我的','公开鸟讯','我的观察与收藏'],
     mapStyle,mapStyleEnabled:resolveMapStyle('light').configured||resolveMapStyle('dark').configured,mapLayerStyle:1,mapStyleDark:false,mapStyleRejected:false,
     origin:0,origins:['全部来源','羽迹鸟友','外部鸟讯'],period:0,periods:['所有日期','近一周','近一月','近一季','近一年'],keyword:'',species:'',speciesLabel:'所有鸟种',matches:[] as any[],
     markers:[] as Array<{id:number;latitude:number;longitude:number;iconPath:string;width:number;height:number}>,selected:[] as Pin[],total:0,error:'',loading:false,dirty:false},
@@ -83,7 +84,7 @@ Component({
   methods:{
     resumeMap(){
     const reload=this.data._ready;
-    this.data._shown=true;this.data._visible=true;if(this.data.listOpen&&this.data._rowsOwner!==sessionRevision())this.closeList();this.resumeFinder();if(this.data.finderOpen)this.setData({finderMarkers:this.withFinderPlaces(finderBase.get(this)||[])});this.renderClusters(this.data._zoom||this.data.scale);hints.delete(this);const choice=placeChoices.get(this),focus=choice?choice.point:takeMapFocus();
+    this.data._shown=true;this.data._visible=true;if(this.data.listOpen&&this.data._rowsOwner!==sessionRevision())this.closeList();this.resumeFinder();if(this.data.finderOpen)this.setData({finderMarkers:this.withFinderPlaces(finderBase.get(this)||[])});this.renderClusters(this.data._zoom||this.data.scale);hints.delete(this);if(placeChoices.get(this)?.revision!==sessionRevision())placeChoices.delete(this);const choice=placeChoices.get(this),focus=choice?choice.point:takeMapFocus();
     // Restore the last native camera in the mount patch. A second patch while
     // the native view is attaching can race a pending species/record focus.
     const restored=focus||focuses.has(this)?null:readMapView();
@@ -206,9 +207,9 @@ Component({
       const bookmarks=saved.assign(bookmarkMarkers(this.mapSavedPlaces(),[],this.data._zoom||this.data.scale));
       return [...markers,...bookmarks];
     },
-    async saveMapPlace(){if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await wx.chooseLocation({latitude:point.latitude,longitude:point.longitude});savePlace({name:choice.name||'我的地点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin();}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
+    async saveMapPlace(){if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await pickMapPoint({latitude:point.latitude,longitude:point.longitude});savePlace({name:choice.name||'地图选点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin();}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
 
-    suspend(){this.cancelPin();this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._locationSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({locating:false,nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
+    suspend(){this.cancelPin();this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){
       if(!this.data._visible||this.data._watchTimer)return;
       // Keep the phone watchdog for missed native region events. In DevTools,
@@ -245,7 +246,7 @@ Component({
         }).catch(()=>{/* Keep the readable fallback on canvas failure. */});
       }
     },
-    explainMarkers(){void showAppModal({title:'怎样看地图',content:'数字是当前位置的观察记录数，放大地图可拆分相邻地点。绿色表示公开鸟讯，蓝色表示仅自己可见。鸟饰随筛选的鸟种和记录分组变化，不代表稀有程度。',showCancel:false,confirmText:'知道了'});},
+    explainMarkers(){void showAppModal({title:'怎样看地图',content:'数字是该区域的观察记录数，放大地图可拆分相邻地点。绿色表示公开鸟讯，蓝色表示仅自己可见。鸟饰随筛选的鸟种和记录分组变化，不代表稀有程度。',showCancel:false,confirmText:'知道了'});},
     resizeMap(){if(this.data.pin)this.cancelPin();panelGestures.get(this)?.cancel();previewTouches.delete(this);const box=layout(),panes=mapPanes(box.width,box.height,this.data.filtersExpanded);this.setData({previewDragStyle:'',sheetDragStyle:'',headerHeight:box.headerHeight,...panes,filtersExpanded:panes.compact&&this.data.filtersExpanded,searchHeight:speciesResultsHeight(this.data.matches.length,this.data.searchMore,speciesResultsSpace(panes.mapHeight,panes.toolbarHeight,panes.tiny))});this.sizeRecords?.();this.centerMap?.();},
     sizeRecords(){const panes=mapPanes(wx.getWindowInfo().windowWidth,this.data.fieldHeight);this.setData(this.data.wide?{sheetHeight:panes.sheetHeight,listHeight:panes.listHeight}:recordPane(panes.sheetHeight,this.data.sheetHeaderHeight,this.data.selected.length,!!this.data.cursor,this.data.recordsLoading));},
     centerMap(){
@@ -311,10 +312,10 @@ Component({
       if(!this.data._visible||sequence!==this.data._finderSeq)return;this.closeSearch();this.closeList();this.cancelPin();this.setData({finderOpen:true,finderIntent:{...intent,point},finderMarkers:this.withFinderPlaces([]),finderCircles:[],finderPolygons:[]});},
     finderChooseOrigin(event:WechatMiniprogram.CustomEvent<{kind:string;point:{latitude:number;longitude:number}}>){
       if(!this.data.finderOpen||finderChoices.has(this))return;const choice={};finderChoices.set(this,choice);
-      const finish=(point:{latitude:number;longitude:number;name?:string})=>{if(finderChoices.get(this)!==choice||!this.data.finderOpen)return;finderChoices.delete(this);const valid=departurePoint(point);if(!valid)return;const label=event.detail.kind==='gps'?'我的位置':point.name||'手动选点';this.setData({finderIntent:{...this.data.finderIntent,point:valid,originLabel:label},...valid});if(this.data._visible)this.selectComponent('#bird-finder')?.setOrigin(valid,label);};
+      const finish=(point:{latitude:number;longitude:number;name?:string})=>{if(finderChoices.get(this)!==choice||!this.data.finderOpen)return;finderChoices.delete(this);const valid=departurePoint(point);if(!valid)return;const label=point.name||'手动选点';this.setData({finderIntent:{...this.data.finderIntent,point:valid,originLabel:label},...valid});if(this.data._visible)this.selectComponent('#bird-finder')?.setOrigin(valid,label);};
       const fail=(error:unknown)=>{if(finderChoices.get(this)!==choice)return;finderChoices.delete(this);if(this.data._visible&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.selectComponent('#bird-finder')?.setData({notice:'检索中心未能取得。'});};
-      // Native location selection legitimately hides the page; the parent retains its result.
-      try{if(event.detail.kind==='gps')wx.getLocation({type:'gcj02',success:finish,fail});else if(event.detail.kind==='manual')wx.chooseLocation({...event.detail.point,success:finish,fail});else finderChoices.delete(this);}catch(error){fail(error);}
+      if(event.detail.kind==='manual')void pickMapPoint(event.detail.point).then(finish,fail);
+      else finderChoices.delete(this);
     },
     async finderOrigin(){const sequence=++this.data._finderSeq;try{const actual=await nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>wx.createMapContext('field-map',this).getCenterLocation({success:resolve,fail:reject}),1200,'地图中心暂未读取','finder-current-center');const point=departurePoint(actual);if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq&&point){this.setData({finderIntent:{...this.data.finderIntent,point,originLabel:'选定的地图中心'}});this.selectComponent('#bird-finder')?.setOrigin(point,'选定的地图中心');}}catch{if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq)this.selectComponent('#bird-finder')?.setData({notice:'地图中心暂未取得。'});}},
     resumeFinder(){const intent=takeFindBirdIntent();if(intent)this.openFinder(intent);},
@@ -576,26 +577,14 @@ Component({
     inspectorLocate(event:WechatMiniprogram.CustomEvent<{point:{latitude:number;longitude:number};label:string;scope:number}>){this.closeDetail();this.setData({scope:event.detail.scope});this.focusMap({...event.detail.point,label:event.detail.label,scale:readMapView()?.scale??this.data.scale,until:0});},
     guide(event:WechatMiniprogram.TouchEvent){if(this.data.previousRegion)return;this.openDetail('species',event.currentTarget.dataset.id||this.data.species);},
     go(event:WechatMiniprogram.TouchEvent){if(this.data.previousRegion)return;this.openDetail('record',event.currentTarget.dataset.id);},
-    async position(){
-      if(this.data.locating)return;const token=++this.data._locationSeq;this.setData({locating:true,error:''});
-      try{const point=await nativeDeadline<WechatMiniprogram.GetLocationSuccessCallbackResult>((resolve,reject)=>{
-        const result=wx.getLocation({type:'gcj02',isHighAccuracy:true,highAccuracyExpireTime:6000,success:resolve,fail:reject}) as unknown as Promise<WechatMiniprogram.GetLocationSuccessCallbackResult>|undefined;
-        if(result&&typeof result.then==='function')void result.then(resolve,reject);
-      },10000,'定位请求超时，请重试。');
-        if(token!==this.data._locationSeq||!this.data._visible)return;
-        if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('invalid native location');
-        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:Math.max(15,hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale),label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
-      }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用。'});}
-      finally{if(token===this.data._locationSeq&&this.data._visible)this.setData({locating:false});}
-    },
     async place(){
-      if(placeChoices.has(this))return;this.closeSearch();const choice:{point?:Focus}={};placeChoices.set(this,choice);
+      if(placeChoices.has(this))return;this.closeSearch();const choice:{revision:number;point?:Focus}={revision:sessionRevision()};placeChoices.set(this,choice);
       try{
-        const point=await wx.chooseLocation({latitude:this.data.latitude,longitude:this.data.longitude});
+        const point=await pickMapPoint({latitude:this.data.latitude,longitude:this.data.longitude});
         if(placeChoices.get(this)!==choice)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude))throw new Error('invalid location');
         choice.point={latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.name||point.address||'所选地点',until:Date.now()+5000};
-        // chooseLocation legitimately hides the page. Keep its result until show.
+        // The picker covers this page. Keep its result until show.
         if(this.data._visible){placeChoices.delete(this);this.closeList();this.focusMap(choice.point,true);}
       }catch(error){if(placeChoices.get(this)===choice){placeChoices.delete(this);if(this.data._visible){this.watchViewport();this.queueLoad(0);}if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点选择未完成，可重试或拖动地图选区。'});}}
     }

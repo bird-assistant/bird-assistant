@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {LiveVision,overlay,frozenResult,liveLocation}=require('../.test-build/services/vision-live.js');
+const {LiveVision,overlay,frozenResult}=require('../.test-build/services/vision-live.js');
 const {historicalFields,jpegMetadata}=require('../.test-build/services/photo-context.js');
 const {photoBytes}=require('../.test-build/services/vision-network.js');
 const {LiveReview}=require('../.test-build/services/live-review.js');
@@ -84,24 +84,23 @@ test('a shutter can receive a later decision on its own continuous track, even i
   assert.deepEqual((await waiting).get(8),[reviewed]);review.clear();
 });
 
-test('live location falls back on denial, invalid coordinates or failure and accepts zero coordinates',async()=>{
-  global.wx={getSetting:async()=>({authSetting:{}}),getLocation:()=>assert.fail('unexpected location request')};
-  assert.deepEqual(await liveLocation(),{});
-  wx.getSetting=async()=>({authSetting:{'scope.userLocation':true}});
-  for(const point of [{latitude:91,longitude:1,accuracy:50},{latitude:1,longitude:NaN,accuracy:50},{latitude:0,longitude:0,accuracy:2000}]){
-    wx.getLocation=async()=>point;assert.deepEqual(await liveLocation(),{});
-  }
-  wx.getLocation=async()=>{throw new Error('unavailable');};assert.deepEqual(await liveLocation(),{});
-  wx.getLocation=async()=>({latitude:0,longitude:0,accuracy:20});assert.deepEqual(await liveLocation(),{latitude:0,longitude:0});
+test('a past location grant cannot attach coordinates to a new live session',async t=>{
+ const network=require('../.test-build/services/vision-network.js');
+ let inspected=0,called=0,body;
+ global.wx={getSetting:async()=>{inspected++;return {authSetting:{'scope.userLocation':true}};},getLocation:async()=>{called++;return {latitude:40,longitude:116,accuracy:8};}};
+ t.mock.method(network,'connectVision',async()=>({origin:'https://test.invalid',header:{}}));
+ t.mock.method(network,'sessionRequest',async(_connection,_endpoint,method,data)=>{if(method==='POST')body=data;throw Error('stop after request');});
+ const live=new LiveVision({},null,()=>'fast',()=>{},()=>{},()=>{});
+ await live.start();assert.deepEqual(body,{observation_mode:'live'});assert.equal(inspected,0);assert.equal(called,0);
 });
 
-test('a stalled permission check cannot delay recognition or start GPS after the deadline',async t=>{
-  t.mock.timers.enable({apis:['setTimeout']});
-  let finish, calls=0;
-  global.wx={getSetting:()=>new Promise(resolve=>{finish=resolve;}),getLocation:()=>{calls++;}};
-  const location=liveLocation();t.mock.timers.tick(2500);
-  assert.deepEqual(await location,{});
-  finish({authSetting:{'scope.userLocation':true}});await Promise.resolve();assert.equal(calls,0);
+test('even a stalled permission bridge cannot stall opening the live session',async t=>{
+ const network=require('../.test-build/services/vision-network.js');let opened=false;
+ global.wx={getSetting:()=>new Promise(()=>{})};
+ t.mock.method(network,'connectVision',async()=>({origin:'https://test.invalid',header:{}}));
+ t.mock.method(network,'sessionRequest',async()=>{opened=true;throw Error('stop after request');});
+ const live=new LiveVision({},null,()=>'fast',()=>{},()=>{},()=>{});
+ const task=live.start();await flushReview();assert.equal(opened,true);await task;
 });
 
 test('photo cleanup releases compression output after read errors and preserves the original',async()=>{

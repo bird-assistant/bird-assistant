@@ -8,7 +8,7 @@ const directory=()=>wx.env.USER_DATA_PATH+'/display-media-cache/';
 const owns=(path:string)=>path.startsWith(directory())&&/^[a-z0-9-]+\.jpg$/.test(path.slice(directory().length));
 function entries():Entry[]{const v=wx.getStorageSync(KEY);return Array.isArray(v)?v.filter(e=>e&&e.owner===owner&&typeof e.key==='string'&&e.key.length<500&&typeof e.path==='string'&&owns(e.path)&&Number.isFinite(e.bytes)&&e.bytes>0&&e.bytes<=MAX_BYTES&&Number.isFinite(e.used)).slice(0,MAX_FILES):[];}
 function remove(path:string){if(owns(path))try{wx.getFileSystemManager().unlinkSync(path);}catch{}}
-export function setDisplayMediaOwner(next:string){if(next===owner)return;try{const old=wx.getStorageSync(KEY);if(Array.isArray(old)&&old.some(e=>e.owner!==next)){for(const e of old)if(typeof e?.path==='string')remove(e.path);wx.removeStorageSync(KEY);}}catch{}owner=next;epoch++;jobs.clear();}
+export function setDisplayMediaOwner(next:string){if(next&&next===owner)return;try{const old=wx.getStorageSync(KEY);if(Array.isArray(old)&&old.some(e=>e.owner!==next)){for(const e of old)if(typeof e?.path==='string')remove(e.path);wx.removeStorageSync(KEY);}}catch{}owner=next;epoch++;jobs.clear();}
 export function clearDisplayMediaCache(){const current=entries();for(const e of current)remove(e.path);try{wx.removeStorageSync(KEY);}catch{}epoch++;jobs.clear();return current.length;}
 export function displayMediaCacheInfo(){const rows=entries();return {files:rows.length,kilobytes:Math.ceil(rows.reduce((sum,e)=>sum+e.bytes,0)/1024)};}
 /** Only versioned avatars/covers. Callers first authorize the account and group/member context. */

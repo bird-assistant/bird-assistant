@@ -17,9 +17,9 @@ test('row and preview use a single camera update and preserve the fractional zoo
  let moves=0;wx.createMapContext=()=>({getScale:o=>o.success({scale:15.625}),moveToLocation(){moves++;}});
  p.data.mapPreview=row;p.data.selected=[row];await p.locatePreview();await p.focusRecord(tap('id','test'));
  assert.equal(moves,0);assert.equal(p.data.scale,15.625);assert.equal(p.data.recordAnchor,'map-record-0');assert.match(p.data.focusLabel,/非精确/);
- wx.getLocation=o=>o.success({latitude:31,longitude:119,accuracy:20});const scales=[];p.focusMap=f=>scales.push(f.scale);
+ wx.getFuzzyLocation=o=>o.success({latitude:31,longitude:119});const scales=[];p.focusMap=f=>scales.push(f.scale);
  for(const scale of [6,17.25]){wx.setStorageSync('bird-assistant.map-view.v1',{version:1,latitude:31,longitude:119,scale});await p.position();}
- assert.deepEqual(scales,[15,17.25]);
+ assert.deepEqual(scales,[13,17.25]);
 });
 test('sort failures and repeated taps never relabel old rows',async t=>{
  setup();const p=host('field/hub'),old=[{id:'recent'}];p._closed=false;Object.assign(p.data,{placePoint:{latitude:31,longitude:119},places:old,placeSort:'recent'});

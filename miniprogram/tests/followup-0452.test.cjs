@@ -72,7 +72,7 @@ test('brush selection preserves its actual font ID in the inspector',()=>{
  const text=require('../.test-build/services/journal-text.js');const e=model.element('text',{font:'brush',text:'冬日清华园'});assert.equal(text.textStyleView(e,'body').font,'brush');assert.equal(text.textStyleView({...e,font:'fangsong'},'body').font,'serif');
 });
 test('fixed finder origin is independent of later map pans and GPS is requested only by explicit choice',async t=>{
- const api=require('../.test-build/services/community.js');let gps=0;environment({getLocation:o=>{gps++;o.success({latitude:41,longitude:117});}});t.mock.method(api,'api',async()=>({items:[]}));
+ const api=require('../.test-build/services/community.js');let gps=0;environment({getFuzzyLocation:o=>{gps++;o.success({latitude:41,longitude:117});}});t.mock.method(api,'api',async()=>({items:[]}));
  const {p,def}=component('travel/components/bird-finder',{height:600,centerLatitude:40,centerLongitude:116,intent:{}});def.lifetimes.attached.call(p);assert.deepEqual(p.data.origin,{latitude:40,longitude:116});p.data.centerLatitude=42;assert.equal(p.data.origin.latitude,40);assert.equal(gps,0);p.chooseOrigin();assert.equal(p.data.originOpen,true);p.originChanged({detail:{value:1}});assert.equal(gps,0);assert.equal(p.events.at(-1).name,'chooseorigin');assert.equal(p.events.at(-1).value.kind,'gps');assert.equal(p.data.origin.latitude,40);def.lifetimes.detached.call(p);await tick();
 });
 test('AI finder sends selected targets, date, time and fixed origin; stale suggestions cannot repopulate a new search',async t=>{

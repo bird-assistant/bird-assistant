@@ -31,7 +31,7 @@ test('map-to-adviser handoff retains the selected centre instead of shifting it 
 test('GPS precision and accuracy survive request/history; manual changes clear stale accuracy and answers',async t=>{
  environment();
  const origin={latitude:39.95001,longitude:116.35001};
- wx.getLocation=async()=>({...origin,accuracy:18.2});
+ wx.getFuzzyLocation=async()=>({...origin,accuracy:18.2});
  const watches=require('../.test-build/travel/services/nearby-watch.js');watches.replaceNearbyWatch([]);t.after(()=>watches.replaceNearbyWatch([]));
  const sent=[];
  t.mock.method(require('../.test-build/services/community.js'),'api',async(url,_method,body)=>{

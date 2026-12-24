@@ -3,7 +3,7 @@ import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFa
 import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
 import {LiveReview, ReviewReason} from './live-review';
-import {nativeEffect} from './native-deadline';
+import {fuzzyLocation,nativeEffect} from './native-deadline';
 
 const sessions='/api/v1/vision/sessions';
 type Box = {x1:number;y1:number;x2:number;y2:number};
@@ -146,10 +146,10 @@ timer = setTimeout(() => { expired = true; resolve({}); }, 2500);
 });
 const locate = async ():Promise<Record<string,number>> => {
 const settings = await wx.getSetting({});
-if (expired || !settings.authSetting['scope.userLocation']) return {};
-const {latitude, longitude, accuracy} = await wx.getLocation({type:'wgs84'});
+if (expired || !settings.authSetting['scope.userFuzzyLocation']) return {};
+const {latitude, longitude} = await fuzzyLocation('wgs84');
 if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return {};
-return Number.isFinite(accuracy) && accuracy > 0 && accuracy <= 1000 ? {latitude, longitude} : {};
+return {latitude, longitude};
 };
 try { return await Promise.race([locate(), deadline]); }
 catch { return {}; }

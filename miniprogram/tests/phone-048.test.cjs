@@ -63,9 +63,9 @@ test('marker images are serialized, reused and cleaned up when their owning map 
 test('an image export finishing after the map closes is removed and never cached',async t=>{
   const {canvas:node}=pictureContext(),removed=[];let done;t.mock.method(canvas,'exportCanvas',()=>new Promise(resolve=>done=resolve));const cache=new MapIconCache(async()=>node,path=>removed.push(path));const work=cache.prepare([10]);await settle();cache.close();done('late.png');await work;assert.equal(cache.get(10),undefined);assert.deepEqual(removed,['late.png']);
 });
-test('locating requests GCJ02 high accuracy, restores a neighborhood zoom, and cannot move a hidden map',async()=>{
-  const saved=environment(),p=map();let options,resolve;global.wx.getLocation=o=>{options=o;return new Promise(r=>resolve=r);};const work=p.position();assert.equal(options.type,'gcj02');assert.equal(options.isHighAccuracy,true);resolve({latitude:40.000123,longitude:116.300456,accuracy:12});await work;assert.equal(p.data.scale,15);assert.equal(p.data.longitude,116.300456);assert.equal(p.data.showUserLocation,true);assert.equal(saved.get('bird-assistant.map-view.v1').latitude,40.000123);
-  const late=p.position();p.suspend();resolve({latitude:20,longitude:100,accuracy:10});await late;assert.equal(p.data.latitude,40.000123);assert.equal(p.data.locating,false);
+test('locating requests GCJ02 fuzzy location, restores a district zoom without enabling user-location blue dot, and cannot move a hidden map',async()=>{
+  const saved=environment(),p=map();let options,resolve;global.wx.getFuzzyLocation=o=>{options=o;return new Promise(r=>resolve=r);};const work=p.position();assert.equal(options.type,'gcj02');assert.equal('isHighAccuracy' in options,false);resolve({latitude:40.000123,longitude:116.300456});await work;assert.equal(p.data.scale,13);assert.equal(p.data.longitude,116.300456);assert.equal(p.data.showUserLocation,false);assert.equal(saved.get('bird-assistant.map-view.v1').latitude,40.000123);
+  const late=p.position();p.suspend();resolve({latitude:20,longitude:100});await late;assert.equal(p.data.latitude,40.000123);assert.equal(p.data.locating,false);
 });
 test('the adviser handoff preserves the private map origin for distance calculations',async()=>{
   environment();const p=map();let url;global.getCurrentPages=()=>[];global.wx.navigateTo=o=>url=o.url;global.wx.createMapContext=()=>({getCenterLocation:o=>o.success({latitude:40.000123,longitude:116.300456})});await p.planTrip();

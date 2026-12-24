@@ -1,6 +1,7 @@
 import {keepTripSession,takeTripSession,clearTripSession} from '../services/trip-session';
 import {takeFinderIntent,FinderAdvice} from '../services/finder-evidence';
 import {lookupPlaceLabel,coarseSelection} from '../services/place-label';
+import {fuzzyLocation} from '../../services/native-deadline';
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint,departureAccuracy} from '../services/departure-origin';
@@ -117,7 +118,7 @@ Page({
     if(!origin){this.setData({error:'未取得有效位置，请重新定位或在地图选点。'});return;}
     this._geoSequence++;this.changed();this.setData({placeArea:'',placeSource:'',placeLookupNotice:'',point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:departureRegionLabel(origin,place)});void this.refreshPlaceLabel();if(this.data.nearbyOpen)void this.loadNearby();
   },
-  async locate(){try{const point=await wx.getLocation({type:'gcj02'});this.setPoint(point,'我的位置附近');}
+  async locate(){try{const point=await fuzzyLocation('gcj02');this.setPoint(point,'我的位置附近');}
     catch{this.setData({error:'未取得定位，可以使用地图中心或手动选点。'});}},
   pick(){navigate({url:'/field/picker/index',events:{point:(point:Point&{name?:string;address?:string})=>this.setPoint(point,chosenPlace(point))}});},
   openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.setData({filterMaxBody:270,calendarOpen:false,filterOpen:true,filterField:field,filterTitle:'选择出发区域',filterOptions:['使用我的位置','在地图选点'],filterSelected:-1});return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},

@@ -133,12 +133,12 @@
   },
   "lazyCodeLoading": "requiredComponents",
   "permission": {
-    "scope.userLocation": {
-      "desc": "已授权时，使用观测位置筛选当地鸟种候选"
+    "scope.userFuzzyLocation": {
+      "desc": "已授权时，使用模糊位置展示周边鸟讯与筛选当地鸟种候选"
     }
   },
   "requiredPrivateInfos": [
-    "getLocation",
+    "getFuzzyLocation",
     "chooseLocation"
   ],
   "sitemapLocation": "sitemap.json",

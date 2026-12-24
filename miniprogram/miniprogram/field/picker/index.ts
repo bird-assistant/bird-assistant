@@ -1,3 +1,4 @@
+import {fuzzyLocation} from '../../services/native-deadline';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {mapStyle,resolveMapStyle} from '../../services/map-style';
 import {readMapView} from '../../services/map-view';
@@ -21,7 +22,7 @@ Page({
       markers:[{id:1,latitude,longitude,iconPath:'/assets/icons/pin.png',width:26,height:30}]});
   },
   pick(event:WechatMiniprogram.CustomEvent<{latitude:number;longitude:number}>){this._locate++;this.select(event.detail.latitude,event.detail.longitude);},
-  async locate(){const token=++this._locate;try{const pos=await wx.getLocation({type:'gcj02'});if(this._visible&&token===this._locate)this.select(pos.latitude,pos.longitude);}catch{if(this._visible&&token===this._locate)this.setData({error:'未取得定位，可直接在地图上点选。'});}},
+  async locate(){const token=++this._locate;try{const pos=await fuzzyLocation('gcj02');if(this._visible&&token===this._locate)this.select(pos.latitude,pos.longitude);}catch{if(this._visible&&token===this._locate)this.setData({error:'未取得定位，可直接在地图上点选。'});}},
   back(){this._locate++;wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/home/index'})});},
   done(){if(this.data.point){this.getOpenerEventChannel?.().emit?.('point',this.data.point);this.back();}}
 });

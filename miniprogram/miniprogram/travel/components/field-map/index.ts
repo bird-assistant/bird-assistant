@@ -9,7 +9,7 @@ import {MapViewportWork} from '../../services/map-viewport-work';
 import {faultSummary} from '../../../services/diagnostics';
 import {readBookmarksVisible,saveBookmarksVisible} from '../../services/map-layers';
 import {mapDateRange,mapRippleCircles,MapRipple} from '../../services/map-effects';
-import {nativeDeadline,nativeEffect} from '../../../services/native-deadline';
+import {FuzzyLocationResult,nativeDeadline,nativeEffect} from '../../../services/native-deadline';
 import {readSavedPlaces,savePlace} from '../../../services/saved-places';
 import {navigate} from '../../../services/navigation';
 import {api,hub,takeMapFocus,sessionRevision} from '../../../services/community';
@@ -314,7 +314,7 @@ Component({
       const finish=(point:{latitude:number;longitude:number;name?:string})=>{if(finderChoices.get(this)!==choice||!this.data.finderOpen)return;finderChoices.delete(this);const valid=departurePoint(point);if(!valid)return;const label=event.detail.kind==='gps'?'我的位置':point.name||'手动选点';this.setData({finderIntent:{...this.data.finderIntent,point:valid,originLabel:label},...valid});if(this.data._visible)this.selectComponent('#bird-finder')?.setOrigin(valid,label);};
       const fail=(error:unknown)=>{if(finderChoices.get(this)!==choice)return;finderChoices.delete(this);if(this.data._visible&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.selectComponent('#bird-finder')?.setData({notice:'检索中心未能取得。'});};
       // Native location selection legitimately hides the page; the parent retains its result.
-      try{if(event.detail.kind==='gps')wx.getLocation({type:'gcj02',success:finish,fail});else if(event.detail.kind==='manual')wx.chooseLocation({...event.detail.point,success:finish,fail});else finderChoices.delete(this);}catch(error){fail(error);}
+      try{if(event.detail.kind==='gps')wx.getFuzzyLocation({type:'gcj02',success:finish,fail});else if(event.detail.kind==='manual')wx.chooseLocation({...event.detail.point,success:finish,fail});else finderChoices.delete(this);}catch(error){fail(error);}
     },
     async finderOrigin(){const sequence=++this.data._finderSeq;try{const actual=await nativeDeadline<WechatMiniprogram.GetCenterLocationSuccessCallbackResult>((resolve,reject)=>wx.createMapContext('field-map',this).getCenterLocation({success:resolve,fail:reject}),1200,'地图中心暂未读取','finder-current-center');const point=departurePoint(actual);if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq&&point){this.setData({finderIntent:{...this.data.finderIntent,point,originLabel:'选定的地图中心'}});this.selectComponent('#bird-finder')?.setOrigin(point,'选定的地图中心');}}catch{if(this.data._visible&&this.data.finderOpen&&sequence===this.data._finderSeq)this.selectComponent('#bird-finder')?.setData({notice:'地图中心暂未取得。'});}},
     resumeFinder(){const intent=takeFindBirdIntent();if(intent)this.openFinder(intent);},
@@ -578,13 +578,13 @@ Component({
     go(event:WechatMiniprogram.TouchEvent){if(this.data.previousRegion)return;this.openDetail('record',event.currentTarget.dataset.id);},
     async position(){
       if(this.data.locating)return;const token=++this.data._locationSeq;this.setData({locating:true,error:''});
-      try{const point=await nativeDeadline<WechatMiniprogram.GetLocationSuccessCallbackResult>((resolve,reject)=>{
-        const result=wx.getLocation({type:'gcj02',isHighAccuracy:true,highAccuracyExpireTime:6000,success:resolve,fail:reject}) as unknown as Promise<WechatMiniprogram.GetLocationSuccessCallbackResult>|undefined;
+      try{const point=await nativeDeadline<FuzzyLocationResult>((resolve,reject)=>{
+        const result=wx.getFuzzyLocation({type:'gcj02',success:resolve,fail:reject}) as unknown as Promise<FuzzyLocationResult>|undefined;
         if(result&&typeof result.then==='function')void result.then(resolve,reject);
       },10000,'定位请求超时，请重试。');
         if(token!==this.data._locationSeq||!this.data._visible)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('invalid native location');
-        this.closeList();this.setData({showUserLocation:true});this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:Math.max(15,hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale),label:point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'我的位置',until:0});
+        this.closeList();this.focusMap({latitude:point.latitude,longitude:point.longitude,scale:Math.max(13,hints.get(this)?.scale??readMapView()?.scale??this.data._zoom??this.data.scale),label:point.accuracy&&point.accuracy>100?'定位精度约'+Math.ceil(point.accuracy)+'米，可重试':'大致位置附近',until:0});
       }catch{if(token===this.data._locationSeq&&this.data._visible)this.setData({error:'定位不可用。'});}
       finally{if(token===this.data._locationSeq&&this.data._visible)this.setData({locating:false});}
     },

@@ -85,23 +85,23 @@ test('a shutter can receive a later decision on its own continuous track, even i
 });
 
 test('live location falls back on denial, invalid coordinates or failure and accepts zero coordinates',async()=>{
-  global.wx={getSetting:async()=>({authSetting:{}}),getLocation:()=>assert.fail('unexpected location request')};
+  global.wx={getSetting:async()=>({authSetting:{}}),getFuzzyLocation:()=>assert.fail('unexpected location request')};
   assert.deepEqual(await liveLocation(),{});
-  wx.getSetting=async()=>({authSetting:{'scope.userLocation':true}});
-  for(const point of [{latitude:91,longitude:1,accuracy:50},{latitude:1,longitude:NaN,accuracy:50},{latitude:0,longitude:0,accuracy:2000}]){
-    wx.getLocation=async()=>point;assert.deepEqual(await liveLocation(),{});
+  wx.getSetting=async()=>({authSetting:{'scope.userFuzzyLocation':true}});
+  for(const point of [{latitude:91,longitude:1},{latitude:1,longitude:NaN},{latitude:-91,longitude:0},{latitude:0,longitude:181}]){
+    wx.getFuzzyLocation=async()=>point;assert.deepEqual(await liveLocation(),{});
   }
-  wx.getLocation=async()=>{throw new Error('unavailable');};assert.deepEqual(await liveLocation(),{});
-  wx.getLocation=async()=>({latitude:0,longitude:0,accuracy:20});assert.deepEqual(await liveLocation(),{latitude:0,longitude:0});
+  wx.getFuzzyLocation=async()=>{throw new Error('unavailable');};assert.deepEqual(await liveLocation(),{});
+  wx.getFuzzyLocation=async()=>({latitude:0,longitude:0});assert.deepEqual(await liveLocation(),{latitude:0,longitude:0});
 });
 
-test('a stalled permission check cannot delay recognition or start GPS after the deadline',async t=>{
+test('a stalled permission check cannot delay recognition or start fuzzy location after the deadline',async t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   let finish, calls=0;
-  global.wx={getSetting:()=>new Promise(resolve=>{finish=resolve;}),getLocation:()=>{calls++;}};
+  global.wx={getSetting:()=>new Promise(resolve=>{finish=resolve;}),getFuzzyLocation:()=>{calls++;}};
   const location=liveLocation();t.mock.timers.tick(2500);
   assert.deepEqual(await location,{});
-  finish({authSetting:{'scope.userLocation':true}});await Promise.resolve();assert.equal(calls,0);
+  finish({authSetting:{'scope.userFuzzyLocation':true}});await Promise.resolve();assert.equal(calls,0);
 });
 
 test('photo cleanup releases compression output after read errors and preserves the original',async()=>{

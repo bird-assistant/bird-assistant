@@ -584,10 +584,10 @@ Component({
     async place(){
       if(placeChoices.has(this))return;this.closeSearch();const choice:{revision:number;point?:Focus}={revision:sessionRevision()};placeChoices.set(this,choice);
       try{
-        const point=await pickMapPoint({latitude:this.data.latitude,longitude:this.data.longitude});
+        const point=await pickMapPoint({latitude:this.data.latitude,longitude:this.data.longitude},true,true);
         if(placeChoices.get(this)!==choice)return;
         if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude))throw new Error('invalid location');
-        choice.point={latitude:point.latitude,longitude:point.longitude,scale:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.name||point.address||'所选地点',until:Date.now()+5000};
+        choice.point={latitude:point.latitude,longitude:point.longitude,scale:point.approximate?12:readMapView()?.scale??this.data._zoom??this.data.scale,label:point.name||point.address||'所选地点',until:Date.now()+5000};
         // The picker covers this page. Keep its result until show.
         if(this.data._visible){placeChoices.delete(this);this.closeList();this.focusMap(choice.point,true);}
       }catch(error){if(placeChoices.get(this)===choice){placeChoices.delete(this);if(this.data._visible){this.watchViewport();this.queueLoad(0);}if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地点选择未完成，可重试或拖动地图选区。'});}}

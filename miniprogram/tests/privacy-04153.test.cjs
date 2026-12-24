@@ -15,15 +15,18 @@ function env(){
   };
   return store;
 }
-test('release client has no device location declarations, calls or user markers',()=>{
+test('release client restricts location access to one fuzzy bridge with no precise markers',()=>{
   const manifest=JSON.parse(fs.readFileSync('miniprogram/app.json','utf8'));
   assert.ok(!manifest.permission?.['scope.userLocation']);
-  const restricted=/getLocation|chooseLocation|getFuzzyLocation|startLocationUpdate|onLocationChange|choosePoi|chooseAddress/;
+  assert.deepEqual(manifest.requiredPrivateInfos,['getFuzzyLocation']);
+  assert.ok(manifest.permission['scope.userFuzzyLocation'].desc.includes('附近'));
+  const restricted=/getLocation|chooseLocation|startLocationUpdate|onLocationChange|choosePoi|chooseAddress/;
   assert.equal((manifest.requiredPrivateInfos||[]).filter(key=>restricted.test(key)).length,0);
   for(const file of fs.readdirSync('miniprogram',{recursive:true})){
     if(!/\.(ts|js|wxml|json)$/.test(file))continue;
     const data=fs.readFileSync('miniprogram/'+file,'utf8');
-    assert.doesNotMatch(data,/wx\s*\.\s*(?:getLocation|chooseLocation|getFuzzyLocation|startLocationUpdate|onLocationChange|choosePoi)\b|scope\.userLocation|\bshow-location\s*=/,file);
+    if(/wx\s*\.\s*getFuzzyLocation\b/.test(data))assert.equal(file.replaceAll('\\','/'),'services/approximate-area.ts');
+    assert.doesNotMatch(data,/wx\s*\.\s*(?:getLocation|chooseLocation|startLocationUpdate|onLocationChange|choosePoi)\b|scope\.userLocation|\bshow-location\s*=/,file);
   }
 });
 test('only selected fields cross the picker channel and a hidden session cannot reuse a pending pin',async()=>{

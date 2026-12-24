@@ -85,6 +85,12 @@
       ]
     }
   ],
+  "permission": {
+    "scope.userFuzzyLocation": {
+      "desc": "按你的选择查找附近鸟讯和出行区域，或在开启区域辅助后筛选实时识别候选。"
+    }
+  },
+  "requiredPrivateInfos": ["getFuzzyLocation"],
   "window": {
     "navigationBarTitleText": "羽迹",
     "navigationBarBackgroundColor": "@surface",

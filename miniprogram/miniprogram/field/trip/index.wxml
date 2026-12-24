@@ -1,1 +1,15 @@
-<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/><view class="trip-bridge {{uiThemeClass}}" style="{{uiThemeStyle}}"><app-header title="观鸟出行顾问" back bindback="back"/><view class="bridge-body"><text>{{error || '正在打开出行顾问…'}}</text><button wx:if="{{error}}" class="primary" bindtap="open">重新打开</button></view></view>
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
+<app-header variant="map" title="出行顾问" back bindback="back"/>
+<view class="trip-bridge {{uiThemeClass}}" style="{{uiThemeStyle}}">
+  <view class="bridge-body">
+    <image class="ui-glyph" src="/assets/icons/pin.png"/>
+    <text class="bridge-title">{{error ? '暂时无法跳转' : '正在打开出行顾问…'}}</text>
+    <block wx:if="{{error}}">
+      <text class="bridge-copy">{{error}}</text>
+      <view class="bridge-actions">
+        <button class="bridge-open" bindtap="open" disabled="{{opening}}" hover-class="press-feedback">重新打开</button>
+        <button bindtap="home" hover-class="press-feedback">返回地图</button>
+      </view>
+    </block>
+  </view>
+</view>

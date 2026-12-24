@@ -15,7 +15,7 @@
       <image class="ui-glyph component-image search-symbol" src="/assets/icons/search.png" aria-hidden="true"/>
       <view class="species-input"><input placeholder-class="native-placeholder" class="native-input bird-input" placeholder="搜索鸟种" value="{{keyword}}" bindinput="input" bindfocus="searchFocus" bindconfirm="search" confirm-type="search" maxlength="80" aria-label="搜索鸟种名称"/><button wx:if="{{keyword || species}}" class="ui-close component-button clear-search" bindtap="clearSpecies" aria-label="清除鸟种筛选"><image class="ui-glyph component-image close-icon clear-icon" src="/assets/icons/close.png"/></button></view>
 
-      <button class="component-button place-button" bindtap="place" aria-label="在地图上选点" hover-class="map-pressed"><image class="ui-glyph component-image place-icon" src="/assets/icons/pin.png"/><text class="place-label">地点</text></button>
+      <button class="component-button place-button" bindtap="place" aria-label="地点，查找附近或手动选点" hover-class="map-pressed"><image class="ui-glyph component-image place-icon" src="/assets/icons/pin.png"/><text class="place-label">地点</text></button>
     </view>
     <button wx:if="{{compact}}" class="component-button filters-toggle {{uiTheme === 'dark' && !filtersExpanded && (period || scope || origin) ? 'filter-active' : ''}}" bindtap="toggleFilters" aria-label="展开或收起筛选">{{filtersExpanded ? '收起' : (period || scope || origin ? '已筛选' : '筛选')}}<view class="filter-arrow"><art-icon kind="chevron" size="12"/></view></button>
     <view class="filter-row">

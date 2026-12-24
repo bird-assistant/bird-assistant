@@ -119,7 +119,7 @@ Page({
     this._geoSequence++;this.changed();this.setData({placeArea:'',placeSource:'',placeLookupNotice:'',point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:departureRegionLabel(origin,place)});void this.refreshPlaceLabel();if(this.data.nearbyOpen)void this.loadNearby();
   },
   async pick(){
-    try{const point=await pickMapPoint(this.data.point||undefined);this.setPoint(point,chosenPlace(point));}
+    try{const point=await pickMapPoint(this.data.point||undefined,true,true);this.setPoint(point,point.approximate?'附近区域（大致位置）':chosenPlace(point));}
     catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地图未能打开，请重试。'});}
   },
   openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.closeCondition();void this.pick();return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},

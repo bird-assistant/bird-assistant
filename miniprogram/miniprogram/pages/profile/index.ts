@@ -44,7 +44,9 @@ const coverKey = 'bird-assistant.profile.cover.v1';
 const coverOptions = [{id:'woodland',name:'林间枝影'},{id:'waterside',name:'水岸鸟踪'}];
 const quickActions = [{id:'journal',name:'手帐',icon:'journal'},{id:'chat',name:'私信',icon:'chat'},{id:'groups',name:'群聊',icon:'user'}];
 const shortcutChoices = [...quickActions,{id:'identify',name:'记观察',icon:'camera'},
-  {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'}];
+  {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'},
+  {id:'notes',name:'随手记',icon:'pen'},{id:'tripHistory',name:'出行记录',icon:'clock'},
+  {id:'quiz',name:'每日问答',icon:'leaf'},{id:'appearance',name:'小鸟外观',icon:'settings'}];
 const shortcutKey='bird-assistant.profile.shortcuts.v1';
 function readShortcuts(){
   const ids:unknown=spaceStorage.getStorageSync(shortcutKey);
@@ -111,15 +113,37 @@ Page({
   onPullDownRefresh():Promise<void>{return pagePull(this,async()=>{invalidateIdentity();this.onShow();await this._manualIdentity;},this.data.view==='profile'&&!this.data.edit&&!this.data.crop);},
   retryIdentity(){this.onShow();},
   onPageScroll(event:{scrollTop:number}){this._scrollTop=event.scrollTop;const compactCover=event.scrollTop>180;if(compactCover!==this.data.compactCover)this.setData({compactCover});},
-  changeShortcut(event:WechatMiniprogram.TouchEvent){
-    const index=Number(event.currentTarget.dataset.index),current=this.data.quickActions;
+  async manageShortcuts(){
+    if(!this._visible||this._arranging)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    const revision=sessionRevision(),generation=this._profileGeneration,items=this.data.quickActions;
+    this._arranging=true;
+    try{
+      const result=await showAppActionSheet({title:'调整主页快捷入口',itemList:[...items.map((item,i)=>['左侧','中间','右侧'][i]+' · '+item.name),'恢复默认排序']});
+      if(!this._visible||generation!==this._profileGeneration||revision!==sessionRevision()||result.tapIndex<0)return;
+      if(result.tapIndex===3)this.persistShortcuts(quickActions);
+      else await this.replaceShortcut(result.tapIndex);
+    }finally{this._arranging=false;}
+  },
+  _arranging:false,
+  async changeShortcut(event:WechatMiniprogram.TouchEvent){
+    if(!this._visible||this._arranging)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    this._arranging=true;
+    try{await this.replaceShortcut(Number(event.currentTarget.dataset.index));}finally{this._arranging=false;}
+  },
+  async replaceShortcut(index:number){
+    const current=this.data.quickActions,revision=sessionRevision(),generation=this._profileGeneration;
+    if(!Number.isInteger(index)||!current[index])return;
     const choices=shortcutChoices.filter(item=>!current.some(action=>action.id===item.id));
-    showAppActionSheet({itemList:choices.map(item=>'替换为'+item.name),success:result=>{
-      if(!choices[result.tapIndex])return;
-      const next=current.slice();next[index]=choices[result.tapIndex];
-      try{spaceStorage.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next});}
-      catch(error){this.setData({error:errorText(error)});}
-    }});
+    const result=await showAppActionSheet({title:'替换「'+current[index].name+'」',itemList:choices.map(item=>item.name)});
+    if(!this._visible||revision!==sessionRevision()||this._profileGeneration!==generation||!choices[result.tapIndex])return;
+    const next=current.slice();next[index]=choices[result.tapIndex];this.persistShortcuts(next);
+  },
+  persistShortcuts(next:typeof quickActions){
+    if(sessionState()!=='active'||!this._visible)return;
+    try{spaceStorage.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next,error:''});}
+    catch(error){this.setData({error:errorText(error)});}
   },
   monthStep(event:WechatMiniprogram.TouchEvent){
     const month=calendarMonth(this.data.month,Number(event.currentTarget.dataset.delta));
@@ -242,6 +266,8 @@ Page({
   },
   menu(e:WechatMiniprogram.TouchEvent){this.stopRecordAudio();
     const view=String(e.currentTarget.dataset.id);
+    if(view==='quiz'){this.dailyQuiz();return;}
+    if(view==='appearance'){navigate({url:'/personal/appearance/index'});return;}
     if(view==='settings'){navigate({url:'/personal/settings/index'});return;}
     if(view==='help'){navigate({url:'/field/help/index'});return;}
     if(view==='backup'){navigate({url:'/field/backup/index'});return;}

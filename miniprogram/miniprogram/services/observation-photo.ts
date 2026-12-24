@@ -44,9 +44,9 @@ export function privateJpegFile(data:ArrayBuffer):ObservationPhoto{
     }
     files.writeFileSync(path,data);
     activePreviews.add(path);
-  }catch{
+  }catch(cause){
     removePreview(path);
-    throw new Error('照片预览保存失败，请检查存储空间。');
+    throw Object.assign(new Error('照片预览保存失败，请检查存储空间。'),{cause});
   }
   const size=bytes.byteLength;
   return {

@@ -5,7 +5,14 @@ import {disposableFileReferences,journalCacheKey} from './local-file-references'
 /** Disposable outputs have explicit names. Originals, backups and arbitrary user files are never candidates. */
 const active=new Map<string,number>();
 const missing=(error:unknown)=>/no such file|not exist|ENOENT/i.test(String((error as {errMsg?:string})?.errMsg||error));
-export const isJournalQuotaError=(error:unknown):boolean=>/maximum.*(?:size|storage)|storage.*(?:limit|exceed|full)|quota|ENOSPC|file storage limit|空间不足/i.test(String((error as {errMsg?:string})?.errMsg||(error as Error)?.message||error))||!!(error&&typeof error==='object'&&'cause' in error&&(error as {cause:unknown}).cause!==error&&isJournalQuotaError((error as {cause:unknown}).cause));
+export function isJournalQuotaError(error:unknown):boolean{
+ for(let i=0;i<5&&error;i++){
+  const e=error as {code?:string;errMsg?:string;message?:string;cause?:unknown;detail?:unknown};
+  if(/maximum.*(?:size|storage)|storage.*(?:limit|exceed|full)|quota|ENOSPC|no space left|disk full|file storage limit|空间不足|存储已满/i.test((e.code||'')+' '+(e.errMsg||e.message||error)))return true;
+  error=e.cause??e.detail;
+ }
+ return false;
+}
 export function retainJournalOutput(path:string){active.set(path,(active.get(path)||0)+1);return path;}
 export function releaseJournalOutput(path:string){const count=active.get(path)||0;if(count>1)active.set(path,count-1);else active.delete(path);}
 export const isJournalOutputActive=(path:string)=>active.has(path);
@@ -42,8 +49,8 @@ export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[],cover
   return {removed,bytes};
 }
 /** Retry the same write once after a real quota failure; all source references remain protected. */
-export async function withJournalQuotaRecovery<T>(write:()=>Promise<T>,keep:string[]=[]):Promise<T>{
-  try{return await write();}catch(error){if(!isJournalQuotaError(error)||!reclaimJournalOutputs(true,keep).removed)throw error;return write();}
+export async function withJournalQuotaRecovery<T>(write:()=>Promise<T>,keep:string[]=[],coversOnly=false,current:()=>boolean=()=>true):Promise<T>{
+  try{return await write();}catch(error){if(!current()||!isJournalQuotaError(error)||!reclaimJournalOutputs(true,keep,coversOnly).removed)throw error;return write();}
 }
 
 // Once per session, retire legacy shelf PNGs only when over budget. No exports or originals.

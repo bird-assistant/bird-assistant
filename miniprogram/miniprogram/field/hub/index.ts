@@ -181,9 +181,11 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
     finally{if(generation===this._generation)this.setData({busy:false});}
   },
   async saveRecordImage(){if(this.data.savingPhoto||this.data.record?.visibility!=='public'||!this.data.photo)return;
-    const generation=this._generation,photo=this._publicPhotoUrl;this.setData({savingPhoto:true,error:''});
-    try{await savePublishedPhoto(photo);if(!this._closed&&generation===this._generation)wx.showToast({title:'已保存公开图片',icon:'success'});}
-    catch(error){if(!this._closed&&generation===this._generation)this.setData({error:message(error)});}finally{if(!this._closed)this.setData({savingPhoto:false});}
+    const generation=this._generation,photo=this._publicPhotoUrl,seq=this._photoSequence,revision=sessionRevision();
+    const current=()=>!this._closed&&generation===this._generation&&seq===this._photoSequence&&revision===sessionRevision();
+    this.setData({savingPhoto:true,error:''});
+    try{await savePublishedPhoto(photo,current);if(current())wx.showToast({title:'已保存公开图片',icon:'success'});}
+    catch(error){if(current())this.setData({error:message(error)});}finally{if(!this._closed)this.setData({savingPhoto:false});}
   },
   previewGallery(event:Tap){const index=Number(event.currentTarget.dataset.index)||0,urls=this.data.publishAttachments.map(item=>item.path);if(urls[index])previewMedia(urls,urls[index]);},
   readRecordJournal(event:Tap){const index=Number(event.currentTarget.dataset.index)||0;if(!this.data.record?.id||this.data.recordGallery[index]?.kind!=='journal')return;wx.navigateTo({url:'/journal/shared/index?publication='+encodeURIComponent(this.data.record.id)+'&index='+index});},

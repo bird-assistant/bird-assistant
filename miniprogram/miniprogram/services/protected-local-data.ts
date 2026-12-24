@@ -1,14 +1,15 @@
+import {spaceStorage,userRoot,privateSpace} from './local-space';
 /** Original records live in user files; wx storage is a compatibility mirror, never the only copy. */
 export type ProtectedKind='places'|'journals'|'notes'|'folders'|'observations'|'posts';
 type Vault={version:1;revision:number;values:Partial<Record<ProtectedKind,unknown>>;checksum:number;extras?:Partial<Record<'notes'|'folders',unknown>>;extraChecksum?:number;observations?:unknown;observationChecksum?:number;posts?:unknown;postChecksum?:number};
 export class ProtectedWriteError extends Error {constructor(public readonly cause:unknown){super('本地资料保存失败。');this.name='ProtectedWriteError';}}
 const keys:Record<ProtectedKind,string>={posts:'bird-assistant.post-drafts.v3',observations:'bird-assistant.records.v1',places:'bird-assistant.saved-places.v1',journals:'bird-assistant.journals.v1',notes:'bird-assistant.field-notes.v1',folders:'bird-assistant.note-folders.v1'};
-export const protectedDirectory=()=>wx.env.USER_DATA_PATH+'/bird-assistant-originals';
+export const protectedDirectory=()=>userRoot()+'/bird-assistant-originals';
 export function checksum(bytes:Uint8Array,initial=2166136261){let hash=initial;for(let i=0;i<bytes.length;i++)hash=Math.imul(hash^bytes[i],16777619)>>>0;return hash;}
 export function utf8Length(value:string){let size=0;for(const c of value){const n=c.codePointAt(0)!;size+=n<128?1:n<2048?2:n<65536?3:4;}return size;}
 function stringChecksum(value:string){let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;return hash;}
 function fileSystem(){
-  if(!wx.env?.USER_DATA_PATH||typeof wx.getFileSystemManager!=='function')return null;
+  if(!userRoot()||typeof wx.getFileSystemManager!=='function')return null;
   const fs=wx.getFileSystemManager();return typeof fs.readFileSync==='function'&&typeof fs.writeFileSync==='function'&&typeof fs.statSync==='function'&&typeof fs.accessSync==='function'?fs:null;
 }
 function latest(fs:WechatMiniprogram.FileSystemManager,slot?:number,scan?:Vault[]):Vault|null{
@@ -32,9 +33,10 @@ function latest(fs:WechatMiniprogram.FileSystemManager,slot?:number,scan?:Vault[
   if(scan)scan.push(...valid);
   return valid.sort((a,b)=>b.revision-a.revision)[0]||null;
 }
-function mirror(values:Vault['values']){for(const kind of Object.keys(values) as ProtectedKind[])try{wx.setStorageSync(keys[kind],values[kind]);}catch{/* The verified user file remains authoritative. */}}
+function mirror(values:Vault['values']){for(const kind of Object.keys(values) as ProtectedKind[])try{spaceStorage.setStorageSync(keys[kind],values[kind]);}catch{/* The verified user file remains authoritative. */}}
 export function commitProtectedData(patch:Vault['values']){
-  const fs=fileSystem();if(!fs){try{for(const kind of Object.keys(patch) as ProtectedKind[])wx.setStorageSync(keys[kind],patch[kind]);}catch(error){throw new ProtectedWriteError(error);}return;}
+  if(!privateSpace())throw Error('请先登录羽迹，再保存私人资料。');
+  const fs=fileSystem();if(!fs){try{for(const kind of Object.keys(patch) as ProtectedKind[])spaceStorage.setStorageSync(keys[kind],patch[kind]);}catch(error){throw new ProtectedWriteError(error);}return;}
   const scan:Vault[]=[];
   writeSnapshot(fs,latest(fs,undefined,scan),patch,scan);
 }
@@ -52,7 +54,7 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
   if(previous&&!(previous.values.notes as {items?:unknown[]})?.items?.length){
     const earlier=scan.find(v=>v!==previous&&(v.values.notes as {items?:unknown[]})?.items?.length);
     let copy=earlier?.values.notes;
-    if(!copy&&previous.values.notes)try{copy=wx.getStorageSync(keys.notes);}catch{}
+    if(!copy&&previous.values.notes)try{copy=spaceStorage.getStorageSync(keys.notes);}catch{}
     if((copy as {items?:unknown[]})?.items?.length){
       const path=protectedDirectory()+'/note-recovery-v1.json';
       const body=JSON.stringify(copy);
@@ -90,23 +92,26 @@ function writeSnapshot(fs:WechatMiniprogram.FileSystemManager,previous:Vault|nul
 }
 /** One scan/commit for launch migration; domain reads remain synchronous and independently safe. */
 export function migrateProtectedCollections(validators:Partial<Record<ProtectedKind,(value:unknown)=>boolean>>){
+  if(!privateSpace())return;
   const fs=fileSystem();if(!fs)return;const scan:Vault[]=[],previous=latest(fs,undefined,scan),patch:Vault['values']={};
   for(const kind of Object.keys(keys) as ProtectedKind[]){
     if(previous&&Object.prototype.hasOwnProperty.call(previous.values,kind))continue;
-    const value=wx.getStorageSync(keys[kind]);if(value!==''&&value!=null&&validators[kind]?.(value))patch[kind]=value;
+    const value=spaceStorage.getStorageSync(keys[kind]);if(value!==''&&value!=null&&validators[kind]?.(value))patch[kind]=value;
   }
   if(Object.keys(patch).length)writeSnapshot(fs,previous,patch,scan);
 }
 export function readProtectedData(kind:ProtectedKind,valid:(value:unknown)=>boolean):unknown{
+  if(!privateSpace())return '';
   const fs=fileSystem(),vault=fs?latest(fs):null;
   if(vault&&Object.prototype.hasOwnProperty.call(vault.values,kind))return vault.values[kind];
-  const value=wx.getStorageSync(keys[kind]);
+  const value=spaceStorage.getStorageSync(keys[kind]);
   if(fs&&value!==''&&value!=null&&valid(value))try{commitProtectedData({[kind]:value});}catch{/* A failed migration must not make the existing durable mirror unreadable. */}
   return value;
 }
 
 /** Explicit recovery only. Never treat an older snapshot as the current collection. */
 export function localNoteCopies(){
+  if(!privateSpace())return [];
   const fs=fileSystem(),copies:Array<{notes?:unknown;folders?:unknown}>=[];
   if(fs)for(const slot of [0,1]){
     try{const data=latest(fs,slot)?.values;if(data?.notes)copies.push({notes:data.notes,folders:data.folders});}
@@ -119,7 +124,7 @@ export function localNoteCopies(){
       if(v.notes&&v.checksum===stringChecksum(JSON.stringify(v.notes)))copies.push({notes:v.notes});
     }
   }catch{/* Missing or damaged recovery files are never merged. */}
-  const notes=wx.getStorageSync(keys.notes);
-  if(notes)copies.push({notes,folders:wx.getStorageSync(keys.folders)});
+  const notes=spaceStorage.getStorageSync(keys.notes);
+  if(notes)copies.push({notes,folders:spaceStorage.getStorageSync(keys.folders)});
   return copies;
 }

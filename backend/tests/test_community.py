@@ -1500,6 +1500,20 @@ def test_map_clusters_distinguish_the_owners_private_records_without_exposing_th
     ]
     assert other["total"] == 1
     assert all(group["visibility"] == "public" for group in other["clusters"])
+    public = {"scope": "public"}
+    guest = client.get(MAP, params={**public, "zoom": 3}).json()
+    assert guest == other
+    page = client.get(MAP, params={**public, "sort": "recent"}).json()
+    assert len(page["items"]) == 1 and page["items"][0]["visibility"] == "public"
+    assert "private location" not in json.dumps(page)
+    assert client.get(MAP, params={"scope": "mine"}).status_code == 401
+    assert client.get(MAP).status_code == 401
+    assert client.get(MAP + "/" + response.json()["id"]).status_code == 401
+    assert client.get(MAP, headers={"Authorization": "Bearer invalid"}, params=public).status_code == 401
+    with store.transaction() as db:
+        db.execute("UPDATE taxa SET sensitive=1 WHERE id=?", (species,))
+    assert client.get(MAP, params=public).json()["items"] == []
+    assert client.get(MAP, params={**public, "zoom": 3}).json()["total"] == 0
 
 
 def test_selected_public_location_keeps_the_chosen_point_and_legacy_previews_stay_approximate(field):

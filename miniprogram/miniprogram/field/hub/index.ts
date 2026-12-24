@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {pickMapPoint} from '../../services/manual-place';
 import {pagePull,stopPagePull} from '../../services/page-pull';
 import {forumSelf,invalidateByline} from '../../services/community';
@@ -582,7 +583,7 @@ Page({...badgeDetailMethods,...keyboardLayoutMethods,
       if(!answer.confirm||!current())return;
       temp=await privatePhoto(id);
       if(!current()||duplicate())return;
-      const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/restored-observations';
+      const fs=wx.getFileSystemManager(),folder=userRoot()+'/restored-observations';
       try{fs.mkdirSync(folder,true);}catch{/* Existing directory. */}
       const path=folder+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+(temp.path.endsWith('.png')?'.png':'.jpg');
       fs.copyFileSync(temp.path,path);staged=path;

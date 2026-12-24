@@ -1138,7 +1138,7 @@ def withdraw(record: str, database: DB, owner: Member):
 @router.get("/api/v1/map/observations")
 def map_records(
     database: DB,
-    owner: Member,
+    owner: Annotated[str | None, Depends(public_reader)],
     minLatitude: float = Query(-90, ge=-90, le=90),
     maxLatitude: float = Query(90, ge=-90, le=90),
     minLongitude: float = Query(-180, ge=-180, le=180),
@@ -1156,15 +1156,20 @@ def map_records(
 ):
     if minLatitude > maxLatitude or (startDate and endDate and startDate > endDate):
         raise ServiceError("INVALID_BOUNDS", "invalid map filters", 422)
+    # A guest can request only the published layer. No private rows may affect counts,
+    # cluster centres, bounds, cursors or detail lists. Invalid credentials still fail.
+    if owner is None and scope != "public":
+        raise ServiceError("AUTH_REQUIRED", "sign in to include personal observations", 401)
     source = """WITH records AS (
         SELECT id,created,lat,lon,species,day,'public' visibility FROM publications
         WHERE status='approved' AND channel='map' AND :scope!='mine'
+        AND (:owner IS NOT NULL OR species IN (SELECT id FROM taxa WHERE sensitive=0))
         AND (:origin='all' OR (:origin='external' AND owner='gbif') OR (:origin='local' AND owner!='gbif'))
         UNION ALL SELECT id,created,json_extract(payload,'$.mapPoint.latitude'),
         json_extract(payload,'$.mapPoint.longitude'),
         coalesce(json_extract(payload,'$.species'),''),coalesce(json_extract(payload,'$.date'),''),'private'
         FROM sightings
-        WHERE owner=:owner AND :scope!='public' AND :origin!='external')
+        WHERE :owner IS NOT NULL AND owner=:owner AND :scope!='public' AND :origin!='external')
         SELECT * FROM records WHERE lat BETWEEN :south AND :north AND
         ((:west<=:east AND lon BETWEEN :west AND :east) OR (:west>:east AND (lon>=:west OR lon<=:east)))
         AND (:species='' OR species=:species OR (:species='__unknown__' AND species=''))

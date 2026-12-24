@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {api,sessionRevision} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
 import {checksum} from '../../services/protected-local-data';
@@ -24,7 +25,7 @@ export async function cancelMovie(id:string){if(!validId(id))throw Error('制作
 export async function downloadMovie(job:MovieJob,work:BookWork){
  job=checkedMovie(job);if(job.state!=='ready')throw Error('视频尚未制作完成。');
  const revision=sessionRevision(),origin=businessOrigin(),active=()=>{if(!work.current()||sessionRevision()!==revision||businessOrigin()!==origin)throw Error('视频读取已暂停，请重新打开。');};
- const fs=wx.getFileSystemManager(),folder=wx.env.USER_DATA_PATH+'/journal-exports';try{fs.mkdirSync(folder,true);}catch{}
+ const fs=wx.getFileSystemManager(),folder=userRoot()+'/journal-exports';try{fs.mkdirSync(folder,true);}catch{}
  const path=retainJournalOutput(folder+'/'+journalExportName(job.title,journalExportStamp()).replace(/\.pdf$/, '-'+uid()+'.mp4'));let keep=false;
  try{active();await withJournalQuotaRecovery(async()=>fs.writeFileSync(path,new ArrayBuffer(0)),[path]);let bytes=0,hash=2166136261;
   for(let position=0;position<job.chunks;position++){

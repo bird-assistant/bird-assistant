@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {api,community,sessionRevision,sessionState} from '../../services/community';
 import {connectBusiness} from '../../services/vision-network';
 import {nativeDeadline,nativeOperation} from '../../services/native-deadline';
@@ -55,7 +56,7 @@ async function downloadClipCopy(clip:{path:string;kind:ClipKind;bytes:number;dur
   const c=await connectBusiness(refresh);current(active);if(revision!==sessionRevision())throw stopped();let receiving=true;let r:WechatMiniprogram.DownloadFileSuccessCallbackResult;
   try{r=await nativeDeadline<WechatMiniprogram.DownloadFileSuccessCallbackResult>((success,fail)=>wx.downloadFile({url:c.origin+clip.path,header:c.header,timeout:30000,success:v=>{if(receiving)success(v);else remove(v.tempFilePath);},fail}),32000,'媒体下载尚未完成。','post-clip-download');}finally{receiving=false;}
   try{current(active);if(revision!==sessionRevision())throw stopped();if(r.statusCode!==200){if(r.statusCode===401&&!refresh)continue;throw Error('媒体已不可用，或本次下载失败。');}if(bytes(r.tempFilePath)!==clip.bytes||String.fromCharCode(...header(r.tempFilePath).slice(4,8))!=='ftyp')throw Error('媒体下载不完整，请重试。');
-   const fs=wx.getFileSystemManager(),dir=wx.env.USER_DATA_PATH+'/bird-post-clips-temp';try{fs.mkdirSync(dir,true);}catch{}let target='';for(let i=0;i<20;i++){const value=dir+'/'+uid()+(clip.kind==='video'?'.mp4':'.m4a');try{fs.accessSync(value);}catch{target=value;break;}}if(!target)throw Error('媒体缓存编号暂冲突，请重试。');await copyPostClipFile(r.tempFilePath,target,()=>active()&&revision===sessionRevision());return {path:target,kind:clip.kind,duration:clip.duration};
+   const fs=wx.getFileSystemManager(),dir=userRoot()+'/bird-post-clips-temp';try{fs.mkdirSync(dir,true);}catch{}let target='';for(let i=0;i<20;i++){const value=dir+'/'+uid()+(clip.kind==='video'?'.mp4':'.m4a');try{fs.accessSync(value);}catch{target=value;break;}}if(!target)throw Error('媒体缓存编号暂冲突，请重试。');await copyPostClipFile(r.tempFilePath,target,()=>active()&&revision===sessionRevision());return {path:target,kind:clip.kind,duration:clip.duration};
   }finally{remove(r.tempFilePath);}
  }throw Error('请重新登录社区账号。');
 }

@@ -1,3 +1,4 @@
+import {sessionKey,privateSpace,lockLocalSpace,removeSpaceTicket,revokeBackupConsent,spaceStorage,managedSpace} from './local-space';
 import {cachedIdentity,invalidateIdentity} from './identity-cache';
 import {cachedDisplayMedia,setDisplayMediaOwner} from './display-media-cache';
 import type {PostImage} from './post-media';
@@ -42,11 +43,13 @@ export function hub(screen:string,id=''){
   const page=socialScreens.includes(screen)?'social':'hub';
   navigate({url:'/field/'+page+'/index?screen='+encodeURIComponent(screen)+'&id='+encodeURIComponent(id)});
 }
-const sessionKey='bird-assistant.community.session.v1';
 let revision=0;
 let logoutPending=false;
 export function sessionRevision(){return revision;}
-export function sessionState(){return logoutPending?'out':wx.getStorageSync?.(sessionKey) || '';}
+export function sessionState(){
+  if(logoutPending||!privateSpace())return 'out';
+  try{return wx.getStorageSync?.(sessionKey)||(managedSpace()?'out':'');}catch{return 'out';}
+}
 export async function forumSelf(){
   const active=sessionRevision();
   if(sessionState()!=='active')return null;
@@ -62,11 +65,14 @@ export function setSession(active:boolean){
   logoutPending=true;
   if(!active){
     forgetConnection();
-    try{wx.removeStorageSync('bird-assistant.account-backup.v1');}catch{}
-    try{wx.removeStorageSync('bird-assistant.map-view.v1');}catch{}
+    revokeBackupConsent();
+    try{spaceStorage.removeStorageSync('bird-assistant.map-view.v1');}catch{}
+    lockLocalSpace();
+    try{removeSpaceTicket();}catch{/* The separate session flag also closes the library. */}
   }
   try{
     wx.setStorageSync(sessionKey,active?'active':'out');
+    if(managedSpace()&&wx.getStorageSync(sessionKey)!==(active?'active':'out'))throw Error('登录状态写入失败。');
     logoutPending=false;
   }catch(error){if(active)forgetConnection();throw error;}
 }
@@ -89,7 +95,12 @@ function failure(status:number,body:any){
 export async function api(path:string,method:Method='GET',data?:object,options:{publicRead?:boolean;binaryBook?:boolean}={}):Promise<any>{
   const binary=options.binaryBook===true&&method==='GET'&&/^\/api\/v1\/community\/books\/book_[0-9a-f]{32}\/windows\/\d+$/.test(path);
   const publicRead=options.publicRead===true&&/^\/api\/v1\/community\/publications\/[^/]+$/.test(path);
-  const guest=method==='GET' && (publicRead || path.startsWith('/api/v1/species') || (path===community+'/posts' && data && 'species' in data) || (sessionState()==='out' && (path===community+'/posts'||path===community+'/external'||path.startsWith(community+'/publications/'))));
+  const guestMap=method==='GET'&&path==='/api/v1/map/observations'&&sessionState()==='out';
+  if(guestMap){
+    if((data as {scope?:string}|undefined)?.scope==='mine')ensureSession();
+    data={...data,scope:'public'};
+  }
+  const guest=method==='GET' && (guestMap || publicRead || path.startsWith('/api/v1/species') || (path===community+'/posts' && data && 'species' in data) || (sessionState()==='out' && (path===community+'/posts'||path===community+'/external'||path.startsWith(community+'/publications/'))));
   const started=sessionRevision();
   const checkOwner=()=>{
     if(guest)return;
@@ -104,6 +115,11 @@ export async function api(path:string,method:Method='GET',data?:object,options:{
     const reply=await nativeDeadline<{statusCode:number;data:any}>((resolve,reject)=>wx.request({url:connection.origin+path,
       method,data,header:connection.header,...(binary?{responseType:'arraybuffer' as const}:{}),timeout,success:resolve,fail:()=>reject(new Error('网络连接失败，请重试。'))}),timeout+2000,'网络响应超时，请重试。');
     checkOwner();
+    if(guestMap&&reply.statusCode===401)throw Error('请登录羽迹查看地图，或稍后重试。');
+    if(guestMap&&reply.statusCode===200){
+      const layer=reply.data as {items?:{visibility:string}[];clusters?:{visibility:string}[]};
+      for(const rows of [layer?.items,layer?.clusters])if(rows&&(!Array.isArray(rows)||rows.some(r=>r?.visibility!=='public')))throw Error('地图数据范围无法核对。');
+    }
     if(reply.statusCode>=200&&reply.statusCode<300){if(method!=='GET'&&path.startsWith(community+'/account'))invalidateIdentity();return reply.data;}
     if(reply.statusCode!==401||refresh)throw failure(reply.statusCode,reply.data);
   }

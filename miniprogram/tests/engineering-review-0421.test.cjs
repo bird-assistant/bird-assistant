@@ -19,7 +19,10 @@ test('every native ripple ring sends a positive whole-pixel stroke throughout pa
 });
 test('launch defers original protection and migrates both legacy collections in one complete write',t=>{
  t.mock.timers.enable({apis:['setTimeout']});const files=new Map(),doc=m.makeJournal([],'Legacy');let writes=0,reads=0;const kv=storage({env:{USER_DATA_PATH:'/user'},getFileSystemManager:()=>({accessSync:p=>{if(!files.has(p))throw Error('ENOENT');},statSync:p=>({size:files.get(p).length}),readFileSync:p=>{reads++;return files.get(p);},writeFileSync:(p,v)=>{writes++;files.set(p,v);},mkdirSync(){}})});
- kv.set(m.JOURNAL_KEY,[doc]);kv.set(places.SAVED_PLACES_KEY,{version:1,items:[sample]});let app;global.App=v=>app=v;const file=require.resolve('../.test-build/app.js');delete require.cache[file];require(file);app.onLaunch();assert.equal(writes,0);assert.equal(reads,0);t.mock.timers.tick(0);assert.equal(writes,1);const v=JSON.parse([...files.values()][0]);assert.equal(v.values.journals[0].id,doc.id);assert.equal(v.values.places.items[0].id,sample.id);
+ const owner={id:'bird_'+'a'.repeat(32),origin:require('../.test-build/services/vision-network.js').businessOrigin()};
+ kv.set('bird-assistant.community.session.v1','active');kv.set('bird-assistant.space.v1',{...owner,legacy:true});
+ files.set('/user/bird-assistant-originals/owner-v1.json',JSON.stringify(owner));
+ kv.set(m.JOURNAL_KEY,[doc]);kv.set(places.SAVED_PLACES_KEY,{version:1,items:[sample]});let app;global.App=v=>app=v;const file=require.resolve('../.test-build/app.js');delete require.cache[file];require(file);app.onLaunch();assert.equal(writes,0);assert.equal(reads,1);t.mock.timers.tick(0);assert.equal(writes,1);const v=JSON.parse(files.get('/user/bird-assistant-originals/records-1.json'));assert.equal(v.values.journals[0].id,doc.id);assert.equal(v.values.places.items[0].id,sample.id);
 });
 test('window width and available height choose one or two panes while fold/rotation preserves the active draft',t=>{
  t.mock.timers.enable({apis:['setTimeout']});let width=1024,height=768;storage({getWindowInfo:()=>({windowWidth:width,windowHeight:height})});const p=page('field/notes');p.onLoad();p.create();p.input(input('Keep this draft through folding'));

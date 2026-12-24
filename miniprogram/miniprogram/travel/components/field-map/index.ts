@@ -13,6 +13,7 @@ import {mapDateRange,mapRippleCircles,MapRipple} from '../../services/map-effect
 import {nativeDeadline,nativeEffect} from '../../../services/native-deadline';
 import {readSavedPlaces,savePlace} from '../../../services/saved-places';
 import {navigate} from '../../../services/navigation';
+import {privateSpace} from '../../../services/local-space';
 import {api,hub,takeMapFocus,sessionRevision} from '../../../services/community';
 import {beijingDate} from '../../../services/observation-context';
 import {isSimulator,layout} from '../../../services/layout';
@@ -155,6 +156,7 @@ Component({
       if(this.data.pin)this.setData({pin:null,pinHeld:false,pinSaving:false});
     },
     async confirmPin(){
+      if(!privateSpace()){this.cancelPin();hub('account');return;}
       const pin=this.data.pin;
       if(!pin||this.data.pinHeld||this.data.pinSaving||!this.data._visible||!this.data.nativeActive)return;
       const request={};pinRequests.set(this,request);this.setData({pinSaving:true});
@@ -207,7 +209,7 @@ Component({
       const bookmarks=saved.assign(bookmarkMarkers(this.mapSavedPlaces(),[],this.data._zoom||this.data.scale));
       return [...markers,...bookmarks];
     },
-    async saveMapPlace(){if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await pickMapPoint({latitude:point.latitude,longitude:point.longitude});savePlace({name:choice.name||'地图选点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin();}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
+    async saveMapPlace(){if(!privateSpace()){hub('account');return;}if(this.data.pin)return;try{const point=readMapView()||this.data;const choice=await pickMapPoint({latitude:point.latitude,longitude:point.longitude});savePlace({name:choice.name||'地图选点',address:choice.address||'',latitude:choice.latitude,longitude:choice.longitude});if(this.data._visible)this.savedPin();}catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||''))&&this.data._visible)this.setData({error:error instanceof Error?error.message:'未能收藏地点，请重试。'});}},
 
     suspend(){this.cancelPin();this.data._finderSeq++;this.data._finderMarkerSeq++;viewportWork.get(this)?.clear();clearTimeout(this.data._settleTimer);clearTimeout(this.data._gestureTimer);this.previewDragCancel();previews.get(this)?.close();resetSheetDrag(this);this.stopMapRipple();this.data._focusSeq++;this.closeFilter();this.data._iconSeq++;this.data._tripSeq++;clearTimeout(this.data._watchTimer);this.data._watchTimer=0;hints.delete(this);this.data._centerKey='';this.data._touchActive=false;this.data._visible=false;this.data._moving=false;searches.get(this)?.close();this.data._viewRead++;this.data._seq++;this.data._recordSeq++;this.data._searchSeq++;clearTimeout(this.data._timer);clearTimeout(this.data._motionTimer);this.data._timer=0;this.data._motionTimer=0;this.setData({nativeActive:false,mapMoving:false,loading:false,recordsLoading:false,searching:false,matches:[],searchError:'',searchActive:false,mapPreview:null,previewState:'loading'});},
     watchViewport(){
@@ -427,7 +429,7 @@ Component({
         this.data._groups=res.clusters.map((group:Cluster)=>({...group,...(this.data.scope===2?{visibility:'private' as const}:{})}));cellQueries.set(this,data);
         this.renderClusters(scale);
         this.setData({total:res.total,dirty:false});this.refreshPreview();
-      }catch{
+      }catch(error){
         if(seq ? seq===this.data._seq : read===this.data._viewRead){
           if(!seq){
             this.data._seq++;
@@ -436,7 +438,7 @@ Component({
               this.setData({previousRegion:false,selected:[],listTotal:0,cursor:'',recordsError:'视野读取失败，请重新加载。'});
             }
           }
-          previews.get(this)?.close();this.setData({loading:false,dirty:true,mapPreview:null,previewState:'error',error:'地图记录加载失败，请重试。'});
+          previews.get(this)?.close();this.setData({loading:false,dirty:true,mapPreview:null,previewState:'error',error:error instanceof Error&&error.message.startsWith('请登录羽迹查看地图')?error.message:'地图记录加载失败，请重试。'});
         }
       }finally{if(seq&&seq===this.data._seq)this.setData({loading:false});}
     },
@@ -504,7 +506,9 @@ Component({
       // Native render events also fire for our own overlays/circles. They are not gestures.
       if(this.data._ready&&this.data._visible&&!this.data.error&&!ripples.has(this)&&Date.now()-this.data._lastMapUpdate>1000){this.data._lastMapUpdate=Date.now();this.queueLoad();}
     },
-    filter(event:Input){const key=event.currentTarget.dataset.field;this.closeList();this.setData({[key]:Number(event.detail.value)});void this.load();},
+    filter(event:Input){const key=event.currentTarget.dataset.field;
+      if(key==='scope'&&Number(event.detail.value)===2&&!privateSpace()){hub('account');return;}
+      this.closeList();this.setData({[key]:Number(event.detail.value)});void this.load();},
     input(event:Input){this.setData({keyword:event.detail.value});this.query().input(event.detail.value);},
     search(){if(!this.data.keyword.trim()){this.clearSpecies();return;}return this.query().search(this.data.keyword);},
     species(event:WechatMiniprogram.TouchEvent){this.closeSearch();this.closeList();this.setData({species:event.currentTarget.dataset.id,speciesLabel:event.currentTarget.dataset.name,keyword:event.currentTarget.dataset.id?event.currentTarget.dataset.name:''});void this.load();},

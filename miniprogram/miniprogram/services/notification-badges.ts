@@ -1,3 +1,4 @@
+import {spaceStorage} from './local-space';
 import {readIdentity} from './birder-identity';
 import {api,community,sessionRevision,sessionState} from './community';
 import {localCheckInSummary} from './local-checkins';
@@ -19,12 +20,12 @@ function reset(){epoch++;owner='';revision=sessionRevision();pending=null;at=0;d
 export function attentionSnapshot(){if(revision!==sessionRevision()||sessionState()!=='active')return empty();return {...state};}
 export function watchAttention(listener:(value:Attention)=>void){listeners.add(listener);listener(attentionSnapshot());return ()=>listeners.delete(listener);}
 export function invalidateAttention(){at=0;}
-function seen(id:string,key=seenKey):string[]{try{const value=wx.getStorageSync(key(id));return Array.isArray(value)?value.filter(v=>typeof v==='string').slice(-200):[];}catch{return [];}}
+function seen(id:string,key=seenKey):string[]{try{const value=spaceStorage.getStorageSync(key(id));return Array.isArray(value)?value.filter(v=>typeof v==='string').slice(-200):[];}catch{return [];}}
 function activityKeys(items:any[],identifications:any[]=[]){return [...items.map(item=>typeof item.id==='string'?'reply:'+item.id:''),...identifications.map(item=>typeof item.id==='string'?'poll:'+item.id+':'+String(item.result||item.updated||''):'')].filter(Boolean);}
 export function acknowledgeActivity(id:string,items:any[],identifications:any[]=[]){
   if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
   const keys=[...new Set([...seen(id),...activityKeys(items,identifications)])].slice(-200);
-  try{wx.setStorageSync(seenKey(id),keys);}catch{/* Notification receipts never block reading content. */}
+  try{spaceStorage.setStorageSync(seenKey(id),keys);}catch{/* Notification receipts never block reading content. */}
   const known=new Set(keys);state.activity=pendingActivity.some(key=>!known.has(key));emit();
 }
 /** Only the successfully displayed latest feed acknowledges posts, never messages. */
@@ -32,7 +33,7 @@ export async function acknowledgePosts(items:any[]){
   const session=sessionRevision();if(sessionState()!=='active')return;
   const account=await readIdentity();if(session!==sessionRevision()||sessionState()!=='active'||!account?.id)return;
   const id=account.id,keys=[...new Set([...seen(id,postsKey),...items.map(item=>item?.id).filter((value:unknown):value is string=>typeof value==='string'&&!!value)])].slice(-200);
-  try{wx.setStorageSync(postsKey(id),keys);}catch{return;}
+  try{spaceStorage.setStorageSync(postsKey(id),keys);}catch{return;}
   if(owner===id&&revision===session){const known=new Set(keys);state.posts=postIds.some(key=>!known.has(key));emit();}
 }
 export function updateCheckInAttention(id:string,value:CheckInSummary){
@@ -41,10 +42,10 @@ export function updateCheckInAttention(id:string,value:CheckInSummary){
   day=summary.today;state.checkIn=!summary.checkedIn&&!calendarSeen(id,day);emit();
 }
 
-function calendarSeen(id:string,today:string){try{return wx.getStorageSync('bird-assistant.checkin-seen.v1.'+id)===today;}catch{return false;}}
+function calendarSeen(id:string,today:string){try{return spaceStorage.getStorageSync('bird-assistant.checkin-seen.v1.'+id)===today;}catch{return false;}}
 export function acknowledgeCalendar(){
  if(!owner||revision!==sessionRevision()||sessionState()!=='active')return;
- try{wx.setStorageSync('bird-assistant.checkin-seen.v1.'+owner,beijingDate());}catch{return;}
+ try{spaceStorage.setStorageSync('bird-assistant.checkin-seen.v1.'+owner,beijingDate());}catch{return;}
  state.checkIn=false;emit();
 }
 const badgeKey=(id:string)=>'bird-assistant.badges-seen.v1.'+id;
@@ -55,7 +56,7 @@ export function updateBadgeAttention(id:string,labels:string[]){
 export function acknowledgeCurrentBadges(labels:string[]){acknowledgeBadges(owner,labels);}
 export function acknowledgeBadges(id:string,labels:string[]){
  if(id!==owner||revision!==sessionRevision()||sessionState()!=='active')return;
- try{wx.setStorageSync(badgeKey(id),Array.from(new Set([...seen(id,badgeKey),...labels.filter(v=>typeof v==='string')])).slice(-200));}catch{return;}
+ try{spaceStorage.setStorageSync(badgeKey(id),Array.from(new Set([...seen(id,badgeKey),...labels.filter(v=>typeof v==='string')])).slice(-200));}catch{return;}
  const known=new Set(seen(id,badgeKey));state.badges=earnedBadgeIds.some(label=>!known.has(label));emit();
 }
 /** Every parent dot points to the concrete destination that still has unread work. */

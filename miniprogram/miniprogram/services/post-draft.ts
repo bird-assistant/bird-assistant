@@ -1,3 +1,4 @@
+import {spaceStorage,userRoot} from './local-space';
 import {commitProtectedData,readProtectedData} from './protected-local-data';
 import {JOURNAL_CAPTURE,PostImage,checkPostImages,cleanPostImage,postImage} from './post-media';
 
@@ -28,9 +29,9 @@ export function newPostDraft():PostDraft {
   return {version:2,id:uid(),createdAt:now,updatedAt:now,title:'',body:'',images:[],writing:{purpose:1,instructions:'',includeImage:false,imageIds:[]}};
 }
 function legacy():PostDraft|null {
-  const current=wx.getStorageSync(POST_DRAFT_KEY);
+  const current=spaceStorage.getStorageSync(POST_DRAFT_KEY);
   if(current)return {...checked(current),id:current.id||'legacy-post-draft'};
-  const old=wx.getStorageSync(LEGACY);if(!old)return null;
+  const old=spaceStorage.getStorageSync(LEGACY);if(!old)return null;
   if(typeof old.title!=='string'||typeof old.body!=='string'||typeof old.image!=='string')throw new Error('旧帖子草稿读取失败。');
   const image=old.image?postImage(old.image):null;if(image)image.manualCamera=old.manualCamera||{};
   return checked({version:2,id:'legacy-post-draft',title:old.title,body:old.body,images:image?[image]:[],writing:old.writing||{purpose:1,instructions:'',includeImage:false}});
@@ -50,7 +51,7 @@ function shelf():Shelf {
   const old=legacy();return {version:3,items:old?[old]:[],lastId:old?.id||''};
 }
 function recoveries():PostDraft[] {
-  const value=wx.getStorageSync(POST_RECOVERIES_KEY);
+  const value=spaceStorage.getStorageSync(POST_RECOVERIES_KEY);
   if(value!==''&&value!=null){
     if(value.version!==3||!Array.isArray(value.items))throw new Error('草稿恢复记录读取失败。');
     const items=value.items.map(checked);
@@ -58,7 +59,7 @@ function recoveries():PostDraft[] {
     return items;
   }
   // A matching complete save is preferable if clearing the recovery key failed.
-  const old=wx.getStorageSync(POST_RECOVERY_KEY);
+  const old=spaceStorage.getStorageSync(POST_RECOVERY_KEY);
   return old?[{...checked(old),id:old.id||'legacy-post-draft'}]:[];
 }
 /** Protect both complete saves and newer recovery copies during disposable-frame cleanup. */
@@ -90,7 +91,7 @@ export function readPostDraft(id?:string):PostDraft|null {
   const base=shelf(),items=readPostDrafts();
   return items.find(item=>item.id===(id||base.lastId))||(!id?items[0]:null)||null;
 }
-function prefix(){return wx.env?.USER_DATA_PATH?wx.env.USER_DATA_PATH+'/bird-post-draft/':'';}
+function prefix(){return userRoot()?userRoot()+'/bird-post-draft/':'';}
 function removeOwned(paths:string[]) {
   const dir=prefix();if(!dir)return;
   const owned=[...new Set(paths)].filter(path=>path.startsWith(dir)&&/^[a-z0-9-]+\.(?:jpe?g|png|webp)$/i.test(path.slice(dir.length)));
@@ -113,7 +114,7 @@ function identity(input:PostDraft,base:Shelf):PostDraft {
   return {...checkedInput,id,createdAt:previous?.createdAt||input.createdAt||(previous?undefined:now),updatedAt:now,saveId:uid()};
 }
 function restoredImage(path:string){
-  const root=wx.env?.USER_DATA_PATH;
+  const root=userRoot();
   return !!root&&path.startsWith(root+'/bird-assistant-originals/restored-')&&!path.includes('..');
 }
 function recoveryFor(value:PostDraft):PostDraft {
@@ -123,8 +124,8 @@ function recoveryFor(value:PostDraft):PostDraft {
 }
 function putRecovery(value:PostDraft){
   const recovery=recoveryFor(value),items=recoveries().filter(item=>item.id!==value.id);
-  wx.setStorageSync(POST_RECOVERY_KEY,recovery);
-  wx.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:[recovery,...items]});
+  spaceStorage.setStorageSync(POST_RECOVERY_KEY,recovery);
+  spaceStorage.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:[recovery,...items]});
 }
 /** Synchronous text recovery also survives unloading before a media copy finishes. */
 export function cachePostDraft(input:PostDraft):PostDraft {
@@ -142,7 +143,7 @@ export function savePostDraft(input:PostDraft):Promise<PostDraft> {
   const task=writes.then(()=>saveNow(snapshot));writes=task.then(()=>undefined,()=>undefined);return task;
 }
 async function saveNow(input:PostDraft):Promise<PostDraft> {
-  const base=shelf(),value=checked(input),previousRaw=wx.getStorageSync(POST_DRAFT_KEY);
+  const base=shelf(),value=checked(input),previousRaw=spaceStorage.getStorageSync(POST_DRAFT_KEY);
   const created:string[]=[];
   try{
     if(value.images.some(image=>!image.path.startsWith('/assets/'))){
@@ -160,14 +161,14 @@ async function saveNow(input:PostDraft):Promise<PostDraft> {
     delete value.missingMedia;
     const items=[value,...base.items.filter(item=>item.id!==value.id)];
     // Commit the collection last. Roll back the compatibility mirror if it fails.
-    wx.setStorageSync(POST_DRAFT_KEY,value);
+    spaceStorage.setStorageSync(POST_DRAFT_KEY,value);
     try{commitProtectedData({posts:{version:3,items,lastId:value.id}});}
-    catch(error){try{if(previousRaw)wx.setStorageSync(POST_DRAFT_KEY,previousRaw);else wx.removeStorageSync(POST_DRAFT_KEY);}catch{}throw error;}
+    catch(error){try{if(previousRaw)spaceStorage.setStorageSync(POST_DRAFT_KEY,previousRaw);else spaceStorage.removeStorageSync(POST_DRAFT_KEY);}catch{}throw error;}
   }catch{
     removeOwned(created);throw new Error('照片草稿保存失败，请检查存储空间后重试。');
   }
-  try{wx.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:recoveries().filter(item=>item.id!==value.id||item.saveId!==value.saveId)});}catch{}
-  try{if(wx.getStorageSync(POST_RECOVERY_KEY)?.saveId===value.saveId)wx.removeStorageSync(POST_RECOVERY_KEY);}catch{}
+  try{spaceStorage.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:recoveries().filter(item=>item.id!==value.id||item.saveId!==value.saveId)});}catch{}
+  try{if(spaceStorage.getStorageSync(POST_RECOVERY_KEY)?.saveId===value.saveId)spaceStorage.removeStorageSync(POST_RECOVERY_KEY);}catch{}
   const retained=new Set(pathsIn([value,...base.items.filter(item=>item.id!==value.id),...recoveries()]));
   removeOwned(pathsIn(base.items).filter(path=>!retained.has(path)));
   return value;
@@ -178,8 +179,8 @@ export function deletePostDraft(id:string):Promise<void>{
 function deleteNow(id:string){
   const base=shelf(),items=base.items.filter(item=>item.id!==id),pending=recoveries().filter(item=>item.id!==id);
   commitProtectedData({posts:{version:3,items,lastId:base.lastId===id?(items[0]?.id||''):base.lastId}});
-  wx.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:pending});
-  const latest=items[0];try{if(latest)wx.setStorageSync(POST_DRAFT_KEY,latest);else wx.removeStorageSync(POST_DRAFT_KEY);if(wx.getStorageSync(POST_RECOVERY_KEY)?.id===id)wx.removeStorageSync(POST_RECOVERY_KEY);}catch{}
+  spaceStorage.setStorageSync(POST_RECOVERIES_KEY,{version:3,items:pending});
+  const latest=items[0];try{if(latest)spaceStorage.setStorageSync(POST_DRAFT_KEY,latest);else spaceStorage.removeStorageSync(POST_DRAFT_KEY);if(spaceStorage.getStorageSync(POST_RECOVERY_KEY)?.id===id)spaceStorage.removeStorageSync(POST_RECOVERY_KEY);}catch{}
   const retained=new Set(pathsIn([...items,...pending]));
   removeOwned(pathsIn(base.items.filter(item=>item.id===id)).filter(path=>!retained.has(path)));
 }

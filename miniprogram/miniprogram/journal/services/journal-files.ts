@@ -1,3 +1,4 @@
+import {spaceStorage} from '../../services/local-space';
 import {disposableFileReferences} from '../../services/local-file-references';
 import {JournalDocument,validJournal,journalMedia,element} from '../../services/journal-model';
 import {nativeOperation,nativeDeadline} from '../../services/native-deadline';
@@ -23,8 +24,8 @@ function sourceReferences(){
   const d=value as JournalDocument;if((d.version===1||d.version===2)&&validJournal(d))for(const e of journalMedia(d)){try{const relative=fileRelative(e.src);if(journalFileKind(relative))paths.set(relative,d.title.slice(0,100));}catch{}}
   for(const item of Object.values(value))visit(item,depth+1);
  }};
- const keys=wx.getStorageInfoSync().keys;if(!Array.isArray(keys)||keys.length>2000)throw Error('来源目录读取失败。');
- for(const key of keys)if(key==='bird-assistant.journals.v1'||key.startsWith('bird-assistant.journal.recovery.v1.')||key.startsWith('bird-assistant.journal.trash.v1.'))visit(wx.getStorageSync(key));
+ const keys=spaceStorage.getStorageInfoSync().keys;if(!Array.isArray(keys)||keys.length>2000)throw Error('来源目录读取失败。');
+ for(const key of keys)if(key==='bird-assistant.journals.v1'||key.startsWith('bird-assistant.journal.recovery.v1.')||key.startsWith('bird-assistant.journal.trash.v1.'))visit(spaceStorage.getStorageSync(key));
  for(const directory of [fileRoot(),fileRoot()+'/journal-trash-v1'])for(let i=0;i<2;i++){const path=directory+'/records-'+i+'.json',s=fileStat(path);if(!s)continue;if(!s.isFile()||s.size>4*1048576)throw Error('原稿来源读取失败。');const raw=fileSystem().readFileSync(path,'utf8');if(typeof raw!=='string')throw Error('原稿来源读取失败。');visit(JSON.parse(raw));}
  return paths;
 }

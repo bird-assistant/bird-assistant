@@ -1,3 +1,4 @@
+import {spaceStorage} from '../../services/local-space';
 import {pickMapPoint} from '../../services/manual-place';
 import {pagePull,stopPagePull} from '../../services/page-pull';
 import {invalidateIdentity} from '../../services/identity-cache';
@@ -46,7 +47,7 @@ const shortcutChoices = [...quickActions,{id:'identify',name:'记观察',icon:'c
   {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'}];
 const shortcutKey='bird-assistant.profile.shortcuts.v1';
 function readShortcuts(){
-  const ids:unknown=wx.getStorageSync(shortcutKey);
+  const ids:unknown=spaceStorage.getStorageSync(shortcutKey);
   if(!Array.isArray(ids) || ids.length!==3 || new Set(ids).size!==3)return quickActions;
   const choices=ids.map(id=>shortcutChoices.find(item=>item.id===id)).filter((item):item is typeof quickActions[number]=>!!item);
   return choices.length===3 ? choices : quickActions;
@@ -116,7 +117,7 @@ Page({
     showAppActionSheet({itemList:choices.map(item=>'替换为'+item.name),success:result=>{
       if(!choices[result.tapIndex])return;
       const next=current.slice();next[index]=choices[result.tapIndex];
-      try{wx.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next});}
+      try{spaceStorage.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next});}
       catch(error){this.setData({error:errorText(error)});}
     }});
   },
@@ -155,9 +156,9 @@ Page({
         targetConfirmations:r.targetConfirmations?.map(c=>({...c,key:(c.analysis||'local')+'-'+c.rank})),
         communityDraft:r.communityDraft&&r.analysis&&r.communityDraft.analysis!==r.analysis.analysisId
           ?{...r.communityDraft,analysis:r.analysis.analysisId,species:null,speciesName:'待鉴定',target:null}:r.communityDraft,
-        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=wx.getStorageSync('bird-assistant.favorites.v1')||[];
+        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=spaceStorage.getStorageSync('bird-assistant.favorites.v1')||[];
       if(!Array.isArray(favorites)||!favorites.every(id=>typeof id==='string'))throw new Error('收藏读取失败。');
-      const cover = wx.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
+      const cover = spaceStorage.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
       const listView=this.data.view==='detail'?this._detailReturn?.view:this.data.view;
       const filteredIds=this._filteredIds;
       const shownRecords=listView==='collection'?records.filter(record=>favorites.includes(record.id)):
@@ -173,7 +174,7 @@ Page({
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];
       if (!option || this.data.view !== 'profile') return;
-      try { wx.setStorageSync(coverKey,option.id); this.setData({cover:option.id}); }
+      try { spaceStorage.setStorageSync(coverKey,option.id); this.setData({cover:option.id}); }
       catch (error) { this.setData({error:errorText(error)}); }
     }});
   },
@@ -318,7 +319,7 @@ Page({
   },
   retryDetailPhoto(){this._detailCheck++;this.setData({detailFailure:''});},
   openRecord(e:WechatMiniprogram.TouchEvent){const detail=this.data.records.find(r=>r.id===e.currentTarget.dataset.id);if(detail){this._detailReturn={view:this.data.view,title:this.data.pageTitle,scrollTop:this._scrollTop};this._detailCheck++;this.setData({detail,detailFailure:'',detailPixels:'',detailFavorite:this.data.favorites.includes(detail.id),view:'detail',pageTitle:'观察详情'});void this.loadLocalStatus(detail);resetPageScroll(this);}},
-  favorite(){const r=this.data.detail;if(!r)return;const favorites=this.data.favorites.includes(r.id)?this.data.favorites.filter(id=>id!==r.id):[...this.data.favorites,r.id];try{wx.setStorageSync('bird-assistant.favorites.v1',favorites);this.setData({favorites,detailFavorite:favorites.includes(r.id),gallery:galleryItems(this.data.records,favorites,this.data.galleryTab),...observationStats(this.data.records,favorites)});wx.showToast({title:favorites.includes(r.id)?'已加入我的收藏':'已移除收藏',icon:'none'});}catch(error){this.setData({error:errorText(error)});}},
+  favorite(){const r=this.data.detail;if(!r)return;const favorites=this.data.favorites.includes(r.id)?this.data.favorites.filter(id=>id!==r.id):[...this.data.favorites,r.id];try{spaceStorage.setStorageSync('bird-assistant.favorites.v1',favorites);this.setData({favorites,detailFavorite:favorites.includes(r.id),gallery:galleryItems(this.data.records,favorites,this.data.galleryTab),...observationStats(this.data.records,favorites)});wx.showToast({title:favorites.includes(r.id)?'已加入我的收藏':'已移除收藏',icon:'none'});}catch(error){this.setData({error:errorText(error)});}},
   back(){this.stopRecordAudio();
     if(this.data.crop){this.setData({crop:false});return;}
     if(this.data.edit){this.cancel();return;}

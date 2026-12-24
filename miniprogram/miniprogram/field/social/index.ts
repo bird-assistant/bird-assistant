@@ -1,3 +1,5 @@
+import {finishFloatingNote} from '../../services/floating-note';
+import {legacyAvailable,legacySelected,managedSpace,stageSignIn,switchLibrary,checkOwner,lockLocalSpace,switchingSpace,restartSpace} from '../../services/local-space';
 import {pagePull,stopPagePull} from '../../services/page-pull';
 import {takeJournalPage,JournalPageForward} from '../../services/journal-forward';
 import {navigate} from '../../services/navigation';
@@ -27,7 +29,7 @@ import {beginSheetDrag,moveSheetDrag,endSheetDrag,resetSheetDrag} from '../../se
 import {installAdaptiveSheets,stopAdaptiveSheets,fitAdaptiveSheets} from '../../services/adaptive-sheets';
 import {ConversationKind,conversationPrefs,saveConversationPrefs,localInbox,localGroups,localActivity,inboxFingerprint,dismissActivity,restoreActivity,readPublicShare,publicShareBody,PublicShare} from '../../services/social-local';
 import {beijingDateTime} from '../../services/observation-context';
-import {businessOrigin,connectBusiness} from '../../services/vision-network';
+import {businessOrigin,connectBusiness,authenticatedOwner,forgetConnection} from '../../services/vision-network';
 import {loadPresentation} from '../../services/profile-showcase';
 
 type Tap = WechatMiniprogram.TouchEvent;
@@ -68,7 +70,7 @@ Page({
     pendingCard:null as DraftCard|null,pendingTitle:'',openedCard:null as SharedCard|null,cardImage:'',imageError:'',openedId:'',
     reminderReady:false,reminderMuted:false,reminderAuthorized:false,reminderCredits:0,
     reminderTemplate:'',reminderArmed:false,reminderHint:'',memberTab:'posts',relationshipMenu:false,settingsOpen:false,sheetDragStyle:'',sheetHeights:{} as Record<string,number>,localError:'',showHidden:false,aliasDraft:'',memberQuery:'',visibleMembers:[] as Card[],prefs:{alias:'',pinned:false,quiet:false},forwardBook:null as {id:string;title:string}|null,forwardText:'',forwardTextTitle:'',forwardShare:null as PublicShare|null,forwardTarget:null as {id:string;name:string;kind:ConversationKind}|null,forwardReceipt:'',friendTab:'accepted',pageTitle:'社区账号',screen:'account',id:'',self:'',active:false,ready:false,working:false,editing:false,error:'',
-    registered:false,form:{...defaults},dmIndicator:elasticTabStyle(0,0,2,true),bookmarkIndicator:elasticTabStyle(0,0,3,true),account:null as (Card & typeof defaults)|null,
+    logoutError:false,hasOriginals:false,usingOriginals:false,registered:false,form:{...defaults},dmIndicator:elasticTabStyle(0,0,2,true),bookmarkIndicator:elasticTabStyle(0,0,3,true),account:null as (Card & typeof defaults)|null,
     portraitUpload:false,personalCrop:false,portraitDraft:'',portraitBase:'',portraitsOpen:false,birdAvatarsEnabled:false,portraitSample:'',quickPortraits:portraitShortcuts(defaults.avatar),
     birdPortraits,classicPortraits,visibilities:['private','friends','public'],
     visibilityNames:['仅自己','好友','公开'], term:'', searched:false, matches:[] as Card[],friends:[] as (Friend & {alias?:string})[],
@@ -84,6 +86,7 @@ Page({
   _sharedPhoto:null as ObservationPhoto|null,_photoRequest:0,
   _composerFocused:false,_composerKeyboard:0,_timer:0,_coverTimer:0,_generation:0,_operation:0,_pending:false,_visible:false,_reference:'',_groupReference:'',_seen:'',
   onLoad(options:Record<string,string|undefined>){bindTheme(this,true);
+    if(options.logoutError==='1')this.setData({logoutError:true});
     this._thumbs=new Map();this._thumbFailures=new Set();this._sessionSeen=sessionRevision();this._rawInbox=[];this._rawActivity=[];installAdaptiveSheets(this,()=>this.data.settingsOpen||this.data.portraitsOpen);
     this._openEdit=options.screen==='account' && options.edit==='1';
     const screen=options.screen && screens[options.screen]?options.screen:'account';
@@ -138,6 +141,11 @@ Page({
     try{
       const account=await readIdentity(this.data.screen==='account');
       if(!this._visible||generation!==this._generation||revision!==sessionRevision()||sessionState()!=='active')return;
+      checkOwner(account.id,businessOrigin());
+      if(this.data.screen==='account'){
+        try{this.setData({hasOriginals:legacyAvailable(),usingOriginals:legacySelected()});}
+        catch{this.setData({hasOriginals:false,localError:'暂时无法核对旧版资料，请保留原件。'});}
+      }
       const enabled=account.avatarSet==='birds-v1';
       this.setData({self:account.id,account:account.profile,registered:!!account.profile,ready:true,
         portraitUpload:account.portraitUpload===true,birdAvatarsEnabled:enabled,...(enabled&&this.data.portraitSample?
@@ -150,19 +158,57 @@ Page({
       }
     }catch(error){if(this._visible&&generation===this._generation&&revision===sessionRevision())this.setData({error:explain(error),ready:true});}
   },
-  async login(){if(this.data.working)return;this.setData({working:true});
+  async changeLibrary(){
+    if(this.data.working||!this.data.hasOriginals||sessionState()!=='active')return;
+    const revision=sessionRevision(),old=legacySelected();
+    this.setData({working:true});
+    try{
+      const reply=await showAppModal({title:old?'切回账号资料库？':'打开旧版资料库？',
+        content:old?'旧版资料仍保留在本机。重新打开后显示你在新版中保存的内容。':'请确认旧版手帐、笔记和观察记录都属于你。关联后只有当前鸟友号可打开旧版库，不能转给其他账号。两套资料分开保留，不会自动合并或上传。羽迹将重新打开。',
+        confirmText:old?'切回新版':'确认关联',cancelText:'取消'});
+      if(!reply.confirm||!this._visible||revision!==sessionRevision()||sessionState()!=='active')return;
+      // The cold token check verifies the account before the library can be bound.
+      const connection=await connectBusiness(true);
+      if(!this._visible||revision!==sessionRevision()||sessionState()!=='active')return;
+      checkOwner(this.data.self,connection.origin);
+      if(!finishFloatingNote())throw Error('请先保存浮动笔记。');
+      switchLibrary();forgetConnection();this.clearPrivate();restartSpace();
+    }catch{this.setData({localError:'切换未完成。请检查网络、笔记和本机空间，原件仍保留。'});}
+    finally{this.setData({working:false});}
+  },
+  async login(){if(this.data.working)return;
+    if(switchingSpace()){restartSpace();return;}
+    this.setData({working:true,error:''});
     const revision=sessionRevision();
-    try{await connectBusiness(true);
+    try{const connection=await connectBusiness(true,true);
       if(!this._visible||revision!==sessionRevision())return;
-      try{setSession(true);
+      const id=managedSpace()?await authenticatedOwner(connection):'';
+      if(!this._visible||revision!==sessionRevision())return;
+      try{
+        if(managedSpace()){
+          if(connection.origin!==businessOrigin())throw Error();
+          stageSignIn(id,connection.origin);
+        }
+        setSession(true);
+        if(managedSpace()){lockLocalSpace();restartSpace();return;}
         if(sessionState()!=='active')throw Error();
       }catch{this.setData({error:'登录状态未能保存在本机。请检查微信存储空间后重试，切勿清除小程序数据。'});return;}
       await this.start();}
     catch(error){this.setData({error:explain(error)});}finally{this.setData({working:false});}},
   async logout(){
-    if(!await confirmAction('退出羽迹账号？本机手帐、笔记和观察记录会保留，在当前微信下仍可查看。'))return;
-    try{setSession(false);this.clearPrivate();}
-    catch{this.clearPrivate();this.setData({error:'当前会话已关闭，但退出状态未能保存。请检查微信存储空间，重新打开后确认账号状态。'});}
+    if(this.data.working)return;
+    const before=sessionRevision();
+    if(!await confirmAction('退出后将重新打开羽迹并隐藏本机资料。再次登录同一鸟友号可查看。手机相册和已导出的文件仍保留。'))return;
+    if(this.data.working||!this._visible||before!==sessionRevision())return;
+    if(!finishFloatingNote()){this.setData({localError:'浮动笔记尚未保存，请先保存再退出。'});return;}
+    try{setSession(false);this.clearPrivate();if(managedSpace())restartSpace();}
+    catch{
+      this.clearPrivate();
+      if(managedSpace()){
+        try{wx.reLaunch({url:'/field/social/index?screen=account&logoutError=1'});}catch{/* Already locked. */}
+      }
+      this.setData({error:'当前会话已关闭，但退出状态未能保存。请检查微信存储空间，重新打开后确认账号状态。'});
+    }
   },
   openStudio(){navigate({url:'/field/studio/index'});},
   openPortraits(){

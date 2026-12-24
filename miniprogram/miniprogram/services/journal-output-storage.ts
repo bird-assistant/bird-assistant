@@ -1,3 +1,4 @@
+import {spaceStorage,userRoot} from './local-space';
 import {notifyJournalChanges} from './journal-events';
 import {readJournals} from './journal-model';
 import {disposableFileReferences,journalCacheKey} from './local-file-references';
@@ -9,7 +10,7 @@ export function retainJournalOutput(path:string){active.set(path,(active.get(pat
 export function releaseJournalOutput(path:string){const count=active.get(path)||0;if(count>1)active.set(path,count-1);else active.delete(path);}
 export const isJournalOutputActive=(path:string)=>active.has(path);
 function owned(path:string){
-  const root=wx.env?.USER_DATA_PATH;if(!root||!path.startsWith(root+'/'))return false;
+  const root=userRoot();if(!root||!path.startsWith(root+'/'))return false;
   return /^(?:canvas-[\w-]+\.(?:png|jpg)|journal-exports\/(?:bird-book-[\w-]+\.pdf|yuji-[^/\\\0]+\.(?:png|pdf|mp4))|journal-previews\/(?:[^/\\\0]+\.png|cover-[\w-]+\.jpg))$/.test(path.slice(root.length+1));
 }
 /** The caller must own this generated file; temporary native captures are also disposable. */
@@ -21,9 +22,9 @@ export function discardJournalOutput(path:string){
 export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[],coversOnly=false){
   let removed=0,bytes=0;
   try{
-    if(!wx.env?.USER_DATA_PATH||typeof wx.getStorageInfoSync!=='function')return {removed,bytes};
+    if(!userRoot()||typeof spaceStorage.getStorageInfoSync!=='function')return {removed,bytes};
     const fs=wx.getFileSystemManager();if(typeof fs.readdirSync!=='function'||typeof fs.statSync!=='function')return {removed,bytes};
-    const root=wx.env.USER_DATA_PATH,references=disposableFileReferences([readJournals()]),keys=references.keys;
+    const root=userRoot(),references=disposableFileReferences([readJournals()]),keys=references.keys;
     const candidates:Array<{path:string;size:number;preview:boolean}>=[];
     for(const directory of coversOnly?['/journal-previews']:['', '/journal-exports',...(evictPreviews?['/journal-previews']:[])]){
       let names:string[];try{names=fs.readdirSync(root+directory);}catch(error){if(missing(error))continue;return {removed,bytes};}
@@ -33,7 +34,7 @@ export function reclaimJournalOutputs(evictPreviews=false,keep:string[]=[],cover
       }
     }
     // Invalidate a rebuildable index before evicting its derivatives. Never invalidate source collections.
-    references.confirm();if(candidates.some(f=>f.preview))for(const key of keys.filter(journalCacheKey))wx.removeStorageSync(key);
+    references.confirm();if(candidates.some(f=>f.preview))for(const key of keys.filter(journalCacheKey))spaceStorage.removeStorageSync(key);
     references.confirm();
     let previewRemoved=false;for(const file of candidates)try{fs.unlinkSync(file.path);removed++;bytes+=file.size;previewRemoved ||= file.preview;}catch{}
     if(previewRemoved)notifyJournalChanges();
@@ -50,7 +51,7 @@ let checked=false;
 export function retireLargeCovers(){
   if(checked)return;
   try{
-    const fs=wx.getFileSystemManager(),dir=wx.env.USER_DATA_PATH+'/journal-previews/';
+    const fs=wx.getFileSystemManager(),dir=userRoot()+'/journal-previews/';
     const paths=fs.readdirSync(dir.slice(0,-1)).filter(n=>/^[\w%.-]+\.png$/.test(n)).map(n=>dir+n);
     if(paths.length>2000||!paths.length)return;
     let bytes=0;

@@ -1,3 +1,4 @@
+import {userRoot,privateSpace} from './local-space';
 import {localRepository,Observation} from './repository';
 import {observationContext} from './observation-context';
 import {nativeDeadline} from './native-deadline';
@@ -9,12 +10,12 @@ export type CaptureRecoveryRow={id:string;path:string;name:string;date:string;st
 const MAX=100,MAX_JSON=12000;
 let recoveredThisSession=0;
 const inFlight=new Set<string>();
-export const captureReceiptDirectory=()=>wx.env.USER_DATA_PATH+'/capture-recovery-v1';
+export const captureReceiptDirectory=()=>userRoot()+'/capture-recovery-v1';
 const validId=(id:string)=>/^[A-Za-z0-9_-]{1,100}$/.test(id);
 const photo=(id:string)=>captureReceiptDirectory()+'/'+id+'.jpg';
 const file=(id:string)=>captureReceiptDirectory()+'/'+id+'.json';
 function hash(s:string){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h;}
-function fs(){if(!wx.env?.USER_DATA_PATH||typeof wx.getFileSystemManager!=='function')throw Error('照片恢复暂不可用，请重试。');return wx.getFileSystemManager();}
+function fs(){if(!userRoot()||typeof wx.getFileSystemManager!=='function')throw Error('照片恢复暂不可用，请重试。');return wx.getFileSystemManager();}
 function size(path:string){try{const value=fs().statSync(path) as WechatMiniprogram.Stats;return Number.isFinite(value.size)&&value.size>0?value.size:0;}catch{return 0;}}
 function valid(value:CaptureReceipt){
  if(!value||value.version!==1||!validId(value.id)||typeof value.created!=='string'||!Number.isFinite(Date.parse(value.created))||typeof value.temporary!=='string'||value.temporary.length>2000||!Number.isSafeInteger(value.bytes)||value.bytes<1||value.bytes>100*1024*1024)return false;
@@ -43,6 +44,7 @@ function finish(id:string){for(const path of [file(id),file(id)+'.pending'])try{
 function acknowledged(receipt:CaptureReceipt){return localRepository().list().find(r=>r.source==='camera'&&r.mediaKind!=='video'&&r.mediaKind!=='audio'&&r.communityDraft?.reference===receipt.id);}
 /** Persist the intent before copying. Its deterministic destination also recovers a late native copy. */
 async function prepare(id:string,temporary:string,metadata:CaptureMetadata){
+ if(!privateSpace())throw Error('请先登录羽迹，再保存照片。');
  if(!validId(id))throw Error('照片恢复标识无效。');const manager=fs();
  if(typeof manager.copyFile!=='function'||typeof manager.writeFileSync!=='function'||typeof manager.renameSync!=='function')throw Error('当前环境无法保存照片恢复记录。');
  let receipt:CaptureReceipt|null=null;try{receipt=intent(id);}catch{}

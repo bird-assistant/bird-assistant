@@ -8,10 +8,10 @@
   <view wx:if="{{error}}" class="note error social-load-error"><text>{{error}}</text><button size="mini" bindtap="start">重试</button></view>
   <view wx:if="{{!ready}}" class="note">正在获取账号…</view>
   <view wx:elif="{{!active}}" class="card auth-card">
-    <view class="title">登录羽迹</view><view class="muted">首次登录会分配鸟友号。登录状态保存在本机，同一微信和小程序下次会自动恢复。</view>
+    <view class="title">登录羽迹</view><view wx:if="{{logoutError}}" class="note error">退出状态未能保存，请检查微信存储空间，重新打开后确认账号状态。</view><view class="muted">登录后，羽迹会重新打开。你可以离线查看本机资料，也可以在这里关联旧版资料库。</view>
     <button class="primary" loading="{{working}}" bindtap="login">微信登录 / 注册</button>
   </view>
-  <view wx:elif="{{error && !registered && !self}}" class="note">请重新加载账号资料。</view>
+  <view wx:elif="{{error && !registered && !self}}" class="note">账号资料暂时无法加载。<button wx:if="{{screen === 'account'}}" class="account-logout" bindtap="logout" disabled="{{working}}">退出登录</button></view>
   <view wx:elif="{{!registered || editing}}" class="card account-form">
     <view class="identity-sample">
       <button class="portrait-current" bindtap="openPortraits" aria-label="选择头像" hover-class="press-feedback" disabled="{{working}}"><profile-avatar avatar="{{portraitSample || portraitDraft || form.avatar}}" frame="{{account.frame}}" name="{{form.nickname}}" size="78"/></button>
@@ -46,7 +46,7 @@
     <profile-cover cover="{{account.avatar === 'water' ? 'waterside' : 'woodland'}}" avatar="{{account.avatar}}" frame="{{account.frame}}" name="{{account.nickname}}" level="{{account.level}}" badges="{{account.featured}}" subtitle="{{account.birdNumber ? '@' + account.birdNumber : ''}}" bio="{{account.bio}}"/>
     <button class="primary" bindtap="edit">编辑个人资料与隐私</button>
     <view class="choices account-shortcuts"><button bindtap="openStudio" hover-class="press-feedback">布置主页</button><button data-screen="member" data-id="{{self}}" bindtap="go">我的主页</button><button data-screen="friends" bindtap="go">我的好友</button><button data-screen="inbox" bindtap="go">私信与通知</button><button data-screen="groups" bindtap="go">我的群聊</button><button data-screen="blocked" bindtap="go">屏蔽名单</button></view>
-    <view class="note account-identity-note"><view>同一个微信，同一个鸟友号</view>换设备可同步账号资料、好友与聊天。匿名发布仅隐藏署名。退出后，本机手帐、笔记和观察记录仍可在当前微信下查看。</view><button class="quiet account-identity-copy" bindtap="copyAccountIdentity">复制账号核对信息</button><view class="tiny">两台设备的社区ID应一致，核对信息不含敏感隐私内容。</view><button class="account-logout" bindtap="logout">退出登录</button>
+    <view class="note account-identity-note"><view>同一个微信，同一个鸟友号</view>换设备可同步账号资料、好友与聊天。匿名发布仅隐藏署名。退出后隐藏本机资料，手机相册和已导出的文件仍保留。</view><button class="quiet account-identity-copy" bindtap="copyAccountIdentity">复制账号核对信息</button><view class="tiny">两台设备的社区ID应一致，核对信息不含敏感隐私内容。</view><button wx:if="{{hasOriginals}}" class="quiet account-identity-copy" bindtap="changeLibrary" disabled="{{working}}" hover-class="press-feedback">{{usingOriginals ? '切回账号资料库' : '打开旧版资料库'}}</button><button class="account-logout" disabled="{{working}}" bindtap="logout">退出登录</button>
   </block>
   <block wx:elif="{{screen === 'friends'}}"><view class="my-friend-code"><profile-avatar avatar="{{account.avatar}}" frame="{{account.frame}}" name="{{account.nickname}}" size="36"/><view><text>我的鸟友号</text><text>{{account.birdNumber}}</text></view><button bindtap="copyHandle">复制，告诉新鸟友</button></view>
     <view class="line"><input placeholder-class="native-placeholder" class="native-input" maxlength="64" value="{{term}}" data-field="term" bindinput="input" bindconfirm="search" placeholder="搜索昵称或完整鸟友号"/><button bindtap="search" disabled="{{working || !term}}" loading="{{working}}">搜索</button></view>

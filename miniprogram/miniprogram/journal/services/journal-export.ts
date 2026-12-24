@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {confirmStaticMedia,hasJournalClips} from './journal-static';
 import {journalExportStamp,journalExportName} from './journal-export-name';
 import {retainJournalOutput,withJournalQuotaRecovery} from '../../services/journal-output-storage';
@@ -32,7 +33,7 @@ export async function saveJournalPngs(source:JournalDocument,page:WechatMiniprog
 }
 
 async function namedAlbumPage(source:string,name:string){
- const fs=wx.getFileSystemManager?.(),root=wx.env?.USER_DATA_PATH;if(!root||typeof fs?.copyFile!=='function')return source;
+ const fs=wx.getFileSystemManager?.(),root=userRoot();if(!root||typeof fs?.copyFile!=='function')return source;
  const folder=root+'/journal-exports';try{fs.mkdirSync(folder,true);}catch{}
  const path=retainJournalOutput(folder+'/'+name);
  try{await withJournalQuotaRecovery(()=>nativeOperation<void>((resolve,reject)=>fs.copyFile({srcPath:source,destPath:path,success:()=>resolve(),fail:reject}),'图片命名未完成，请重试。','journal-export-name'),[source,path]);return path;}

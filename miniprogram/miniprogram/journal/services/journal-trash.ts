@@ -1,3 +1,4 @@
+import {spaceStorage} from '../../services/local-space';
 import {JournalDocument,journalContent,journalMedia,validJournal,readJournals,uid} from '../../services/journal-model';
 import {journalPageId,switchJournalPage} from '../../services/journal-book';
 import {deleteJournalState,saveJournalState,restoreEditorHistory} from '../../services/journal-storage';
@@ -18,7 +19,7 @@ export function journalTrash(){
  const valid:Envelope[]=[];let damaged=false;
  for(let i=0;i<2;i++){
   const files=durableFiles(),path=files?home()+'/records-'+i+'.json':'';let raw:unknown;
-  try{if(files){if(fileStat(path+'.pending'))damaged=true;const stat=fileStat(path);if(!stat)continue;if(!stat.isFile()||stat.size>4*1048576)throw Error('size');raw=fileSystem().readFileSync(path,'utf8');}else{const value=wx.getStorageSync(nativeKey(i));if(value===''||value==null)continue;raw=typeof value==='string'?value:JSON.stringify(value);}if(typeof raw!=='string')throw Error('format');const v=JSON.parse(raw);
+  try{if(files){if(fileStat(path+'.pending'))damaged=true;const stat=fileStat(path);if(!stat)continue;if(!stat.isFile()||stat.size>4*1048576)throw Error('size');raw=fileSystem().readFileSync(path,'utf8');}else{const value=spaceStorage.getStorageSync(nativeKey(i));if(value===''||value==null)continue;raw=typeof value==='string'?value:JSON.stringify(value);}if(typeof raw!=='string')throw Error('format');const v=JSON.parse(raw);
    if(v.version!==1||!Number.isSafeInteger(v.revision)||v.revision<1||!v.values||Object.keys(v.values).join()!=='journals'||!Array.isArray(v.values.journals)||v.values.journals.length>40||v.checksum!==textHash(JSON.stringify(v.values))||!v.values.journals.every((e:any)=>e&&typeof e.id==='string'&&e.id.length<120&&validJournal(e.document)&&Number.isFinite(Date.parse(e.created))))throw Error('integrity');
    for(const e of v.values.journals)restoreEditorHistory(e.document);if(new Set(v.values.journals.map((e:TrashEntry)=>e.id)).size!==v.values.journals.length)throw Error('duplicates');valid.push(v);
   }catch{damaged=true;}
@@ -28,7 +29,7 @@ export function journalTrash(){
 }
 function write(items:TrashEntry[],revision:number){
  if(items.length>40)throw Error('原稿回收站已有 40 份，请先恢复或核对整理。');const values={journals:items},record:Envelope={version:1,revision,values,checksum:textHash(JSON.stringify(values))},raw=JSON.stringify(record);
- if(raw.length*3>(durableFiles()?4*1048576:900000))throw Error('原稿回收站空间不足，原手帐未移除。');if(!durableFiles()){wx.setStorageSync(nativeKey(revision%2),record);const checked=wx.getStorageSync(nativeKey(revision%2));if(JSON.stringify(checked)!==JSON.stringify(record))throw Error('原稿回收站写入未确认，原手帐保留。');return;}fileDirectory(home());const path=home()+'/records-'+revision%2+'.json',pending=path+'.pending';
+ if(raw.length*3>(durableFiles()?4*1048576:900000))throw Error('原稿回收站空间不足，原手帐未移除。');if(!durableFiles()){spaceStorage.setStorageSync(nativeKey(revision%2),record);const checked=spaceStorage.getStorageSync(nativeKey(revision%2));if(JSON.stringify(checked)!==JSON.stringify(record))throw Error('原稿回收站写入未确认，原手帐保留。');return;}fileDirectory(home());const path=home()+'/records-'+revision%2+'.json',pending=path+'.pending';
  try{fileSystem().writeFileSync(pending,raw,'utf8');if(fileSystem().readFileSync(pending,'utf8')!==raw)throw Error('verification');fileSystem().renameSync(pending,path);}catch{throw Error('原稿回收站未完整写入，原手帐与旧目录保留。');}
 }
 export function prepareJournalTrash(id:string,operation:TrashAction['operation']):TrashAction{

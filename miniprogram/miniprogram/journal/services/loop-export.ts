@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {JournalDocument,JournalElement} from '../../services/journal-model';
 import {nativeDeadline,nativeOperation} from '../../services/native-deadline';
 import {pinJournalFile,removeCreated} from './journal-file-io';
@@ -25,7 +26,7 @@ export function cancelLoop(host:Host){
 }
 export function checkLoop(host:Host){const job=jobs.get(host);if(job&&!job.current())cancelLoop(host);}
 function gifFile(bytes:ArrayBuffer){
- const path=wx.env.USER_DATA_PATH+'/bird-loop-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'.gif';
+ const path=userRoot()+'/bird-loop-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'.gif';
  const fs=wx.getFileSystemManager();
  try{fs.accessSync(path);throw Error('occupied');}catch(e){if(!/ENOENT|not exist|no such/i.test(String((e as Error)?.message||(e as {errMsg?:string})?.errMsg)))throw Error('无法确认文件名可用，请重试。');}
  try{fs.writeFileSync(path,bytes);return path;}catch{removeCreated(path);throw Error('无法写入动图，请检查可用空间。');}

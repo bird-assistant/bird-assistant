@@ -1,3 +1,4 @@
+import {userRoot} from './local-space';
 import {nativeDeadline} from './native-deadline';
 
 export type ObservationPhoto={path:string;release?:()=>void;inlinePreview?:()=>string};
@@ -11,7 +12,7 @@ export function requestPhotoBytes(url:string,header?:Record<string,string>){
 
 const activePreviews=new Set<string>();
 let fileSequence=0;
-const previewDirectory=()=>wx.env.USER_DATA_PATH+'/bird-private-photo-previews';
+const previewDirectory=()=>userRoot()+'/bird-private-photo-previews';
 
 function removePreview(path:string){
   try{wx.getFileSystemManager().unlinkSync(path);}catch{}

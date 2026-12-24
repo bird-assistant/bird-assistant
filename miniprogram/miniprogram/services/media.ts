@@ -1,3 +1,4 @@
+import {userRoot} from './local-space';
 import {acceptPickedMedia} from './media-import';
 import {isJournalQuotaError,withJournalQuotaRecovery} from './journal-output-storage';
 import {nativeOperation,nativeDeadline} from './native-deadline';
@@ -15,10 +16,11 @@ export async function choosePhoto(sourceType: Array<'album' | 'camera'>): Promis
 
 export function persistImage(tempFilePath: string): Promise<string> {
   // Direct canvas exports already reside in the durable app data directory.
-  if(wx.env?.USER_DATA_PATH&&tempFilePath.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))return Promise.resolve(tempFilePath);
+  if(userRoot()&&tempFilePath.startsWith(userRoot()+'/canvas-'))return Promise.resolve(tempFilePath);
   return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve, reject) => {
     return wx.getFileSystemManager().saveFile({
       tempFilePath,
+      ...(userRoot()&&userRoot()!==wx.env.USER_DATA_PATH?{filePath:userRoot()+'/asset-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+(/\.[a-z0-9]{1,6}$/i.exec(tempFilePath)?.[0]||'.jpg')}:{}),
       success: result => resolve(result.savedFilePath),
       fail: reject
     });

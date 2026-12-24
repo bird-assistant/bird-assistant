@@ -1,10 +1,11 @@
+import {userRoot} from '../../services/local-space';
 import {nativeDeadline,nativeOperation} from '../../services/native-deadline';
 import {protectedDirectory,checksum} from '../../services/protected-local-data';
 import {connectBusiness} from '../../services/vision-network';
 import {community,sessionRevision,sessionState} from '../../services/community';
 export type LocalPostPhoto={path:string;name:string;extension:string;bytes:number;width:number;height:number};
 export const PHOTO_LIMIT=24*1024*1024,ORIGINAL_LIMIT=64*1024*1024,PHOTO_COUNT=9;
-const folder=()=>protectedDirectory()+'/forum-clips/photos',temp=()=>wx.env.USER_DATA_PATH+'/bird-post-photos-temp';
+const folder=()=>protectedDirectory()+'/forum-clips/photos',temp=()=>userRoot()+'/bird-post-photos-temp';
 const fs=()=>wx.getFileSystemManager(),uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
 function current(active:()=>boolean,revision=sessionRevision()){if(!active()||revision!==sessionRevision()||sessionState()==='out')throw Error('操作已暂停。');}
 export function validPostPhoto(v:any):v is LocalPostPhoto{return !!v&&typeof v.path==='string'&&v.path.startsWith(folder()+'/')&&/^[a-z0-9-]+\.(jpg|png|webp)$/.test(v.path.slice(folder().length+1))&&typeof v.name==='string'&&v.name.length<=100&&['jpg','png','webp'].includes(v.extension)&&v.path.endsWith('.'+v.extension)&&Number.isSafeInteger(v.bytes)&&v.bytes>=16&&v.bytes<=PHOTO_LIMIT&&Number.isSafeInteger(v.width)&&Number.isSafeInteger(v.height)&&v.width>0&&v.height>0&&v.width*v.height<=52000000;}

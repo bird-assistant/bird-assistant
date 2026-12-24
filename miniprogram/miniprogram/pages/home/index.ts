@@ -1,3 +1,4 @@
+import {spaceStorage} from '../../services/local-space';
 import {pendingFindBirds} from '../../services/find-birds-navigation';
 import {mapPalette} from '../../services/map-style';
 import {showAppModal} from '../../services/app-dialogs';
@@ -57,7 +58,7 @@ Page({
   },
   visibleRecords(){return mapRecords.filter(r=>(this.data.visibility!==1||!r.private)&&(this.data.visibility!==2||r.private)&&(!this.data.date||r.date==='2026-10-21')&&(!this.data.species||r.name===this.data.speciesOptions[this.data.species]));},
   updateMap(){const d=this.data,region=regionAt(centerAt(d.x,d.y,d.worldW,d.worldH,d.zoom),d.region),focused=places.find(p=>p.id===d.focused),key=focused?.id||region;
-    let activity:Record<string,{saved?:boolean;checked?:boolean}>={};try{activity=wx.getStorageSync('bird-assistant.place-demo.v1')||{};}catch{/* Map remains usable without activity storage. */}
+    let activity:Record<string,{saved?:boolean;checked?:boolean}>={};try{activity=spaceStorage.getStorageSync('bird-assistant.place-demo.v1')||{};}catch{/* Map remains usable without activity storage. */}
     const records=this.visibleRecords().filter(r=>!r.private&&(d.selectedMarkerIds.length?d.selectedMarkerIds.includes(r.id):r.region===(focused?.region||region)));
     const groups=markers(this.visibleRecords(),d.worldW,d.worldH,d.zoom);
     const project=(p:{x:number;y:number})=>({screenX:round2(d.viewportW/2+d.x+(p.x/100-.5)*d.worldW*d.zoom),screenY:round2(d.height/2+d.y+(p.y/100-.5)*d.worldH*d.zoom)});
@@ -81,6 +82,6 @@ Page({
   openRecord(e:Touch){this.setData({detail:mapRecords.find(r=>r.id===e.currentTarget.dataset.id)||null});},closeSheet(){this.resetGesture();this.stopFlight();this.setData({sheet:false,detail:null});syncNavigation(this);},
   back(){if(this.data.sheet&&this.data.detail){this.backToPlace();return;}if(this.data.sheet)this.closeSheet();else this.closeSearch();},
   backToPlace(){this.setData({detail:null});},
-  activity(e:Touch){const kind=e.currentTarget.dataset.kind==='saved'?'saved':'checked',key=this.data.focused||this.data.region;showAppModal({title:kind==='saved'?'公开收藏这个地点？':'公开打卡这个地点？',content:'当前是本机交互演示。',success:r=>{if(!r.confirm)return;try{const all=wx.getStorageSync('bird-assistant.place-demo.v1')||{};all[key]={...all[key],[kind]:!this.data[kind]};wx.setStorageSync('bird-assistant.place-demo.v1',all);this.updateMap();}catch{wx.showToast({title:'保存未完成，请重试',icon:'none'});}}});},
+  activity(e:Touch){const kind=e.currentTarget.dataset.kind==='saved'?'saved':'checked',key=this.data.focused||this.data.region;showAppModal({title:kind==='saved'?'公开收藏这个地点？':'公开打卡这个地点？',content:'当前是本机交互演示。',success:r=>{if(!r.confirm)return;try{const all=spaceStorage.getStorageSync('bird-assistant.place-demo.v1')||{};all[key]={...all[key],[kind]:!this.data[kind]};spaceStorage.setStorageSync('bird-assistant.place-demo.v1',all);this.updateMap();}catch{wx.showToast({title:'保存未完成，请重试',icon:'none'});}}});},
   noop(){}
 });

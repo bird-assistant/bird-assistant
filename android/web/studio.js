@@ -122,17 +122,17 @@ const Studio=(()=>{
   if(i==null)i=Math.max(0,pages.findIndex(p=>p.id===d.coverPageId));
   sharing={id:d.id,index:i};
   sheet('分享手帐','只发送画面上的文字和图片。音视频保留静态封面，请先检查私人内容。',
-   '<div class="send-leaf"><canvas id="send-preview" width="360"></canvas><div><b>'+esc(d.title)+'</b>'+
+   '<div class="send-leaf">'+paperFace('send-preview',360,Math.round(360*d.height/d.width))+'<div><b>'+esc(d.title)+'</b>'+
    '<div class="folio-links">'+(i?circle('sd:offer.'+(i-1),'back','上一页'):'')+'<small>第 '+(i+1)+' / '+pages.length+' 页</small>'+
    (i+1<pages.length?circle('sd:offer.'+(i+1),'right','下一页'):'')+'</div></div></div>'+
    b('deliver.page','分享这一页','primary','share')+
    (pages.length>1?b('deliver.all','分享整本 · '+pages.length+' 张图片','secondary top','journal'):'')+
    b('deliver.save','保存这一页','secondary top','image'));
-  const c=$('#send-preview');
+  const face=$('#send-preview'),c=paperBuffer(face);
   c.height=Math.round(c.width*d.height/d.width);
   c.getContext('2d').scale(c.width/d.width,c.width/d.width);
-  P.renderJournal(c,P.journalPageDocument(d,pages[i].id)).then(()=>c.dataset.ready='yes').catch(()=>{
-   if(c.isConnected){c.hidden=true;toast('本页预览加载失败，请检查手帐素材。');}
+  P.renderJournal(c,P.journalPageDocument(d,pages[i].id)).then(()=>showPaper(face,c)).then(()=>face.dataset.ready='yes').catch(()=>{
+   if(face.isConnected){face.hidden=true;toast('本页预览加载失败，请检查手帐素材。');}
   });
  }
  async function deliver(mode){
@@ -164,7 +164,7 @@ const Studio=(()=>{
  function count(){return doc.version===1?1:doc.pages.length;}
  function sheetPage(){
   return '<div class="kit-paper" style="--wide:'+Math.round(doc.width/doc.height*67)+'vh;--page-fit:'+Math.round(doc.width/doc.height*(page==='studio'?42:56))+'vh;max-width:'+Math.round(doc.width/doc.height*(page==='studio'?51:62))+'vh">'+
-   '<canvas id="artboard" aria-label="手帐画布" width="'+doc.width+'" height="'+doc.height+'"></canvas><div id="bounds" hidden></div></div>'+
+   paperFace('artboard',doc.width,doc.height)+'<div id="bounds" hidden></div></div>'+
    '<div id="kit-status" role="status"></div>';
  }
  function paginate(){
@@ -250,7 +250,7 @@ const Studio=(()=>{
   pad.onpointerdown=ev=>{
    if(!ev.isPrimary)return;
    drag={x:ev.clientX,y:ev.clientY,held:false};
-   pad.setPointerCapture(ev.pointerId);
+   capturePaper(pad,ev);
   };
   pad.onpointermove=ev=>{
    if(!drag||!ev.isPrimary)return;
@@ -265,6 +265,7 @@ const Studio=(()=>{
   function toggle(){pan=!pan;viewport();context();}
   pad.onpointerup=ev=>{if(drag&&ev.isPrimary&&!drag.held)toggle();release();};
   pad.onpointercancel=release;
+  paperTouches(pad);
   pad.onclick=ev=>{if(!ev.detail)toggle();};
  }
  window.addEventListener('resize',()=>viewport());
@@ -290,7 +291,9 @@ const Studio=(()=>{
    if(scratch.width!==d.width||scratch.height!==d.height){scratch.width=d.width;scratch.height=d.height;}
    await P.renderJournal(scratch,d);
    if(id===ticket&&c.isConnected){
-    c.getContext('2d').drawImage(scratch,0,0);c.dataset.ready='yes';
+    await showPaper(c,scratch);
+    if(id!==ticket||!c.isConnected)return;
+    c.dataset.ready='yes';
     $('#kit-status').textContent=d.elements.some(e=>e.type==='text'&&P.textLayout(e,d).overflow)?'有文字未显示完整，请调整位置或字号':'';
    }
   }catch(e){
@@ -326,7 +329,7 @@ const Studio=(()=>{
   }
   grip.onpointerdown=ev=>{
    if(!ev.isPrimary||!sel())return;
-   grip.setPointerCapture(ev.pointerId);
+   capturePaper(grip,ev);
    const e=sel(),mid={x:e.x+e.w/2,y:e.y+e.h/2},[x,y]=measure(ev,mid);
    start={mid,old:snapshot(),base:P.copy(e),angle:Math.atan2(y,x),radius:Math.max(1,Math.hypot(x,y))};
   };
@@ -339,6 +342,7 @@ const Studio=(()=>{
   };
   grip.onpointerup=ev=>{if(start&&ev.isPrimary){commit(start.old);start=null;context();draw();}};
   grip.onpointercancel=()=>{if(start){restore(start.old);start=null;context();draw();}};
+  paperTouches(grip);
  }
  function gestures(c){
   let drag=null;
@@ -366,10 +370,10 @@ const Studio=(()=>{
   c.onpointerdown=ev=>{
    if(points.size>=2||tool&&points.size)return;
    if(pan){
-    if(ev.isPrimary){c.setPointerCapture(ev.pointerId);drag=[ev.clientX,ev.clientY];}
+    if(ev.isPrimary){capturePaper(c,ev);drag=[ev.clientX,ev.clientY];}
     return;
    }
-   const p=point(ev);c.setPointerCapture(ev.pointerId);
+   const p=point(ev);capturePaper(c,ev);
    if(page==='readBook'){startX=ev.clientX;return;}
    if(!points.size){
     if(tool&&tool!=='erase'&&tool!=='rub'&&(doc.strokes||[]).length>=P.INK_STROKE_LIMIT)return toast('这一页已有 64 笔，请先擦除部分笔迹。');
@@ -424,7 +428,7 @@ const Studio=(()=>{
     $('#viewport').after($('#kit-status'));
     viewport();stick();resizeLayer();
    }
-   context();draw();gestures(c);
+   context();draw();gestures(c);paperTouches(c,page==='readBook');
   }
  }
  function select(id,label,options,value){
@@ -722,7 +726,7 @@ const Studio=(()=>{
    case 'export':case 'share':{
     const c=$('#artboard');
     if(c.dataset.ready!=='yes')return toast('请等待页面绘制完成');
-    try{native.send(c.toDataURL('image/jpeg',.95).split(',')[1],key==='share');}catch(err){toast('请稍后再试');}
+    try{native.send(paperJpeg(c,.95).split(',')[1],key==='share');}catch(err){toast('请稍后再试');}
     return;
    }
    case 'play':{

@@ -3,14 +3,16 @@ import os
 from playwright.sync_api import sync_playwright
 from fixtures import assets, handler, mock
 
-out = assets.parent / 'deck'
+legacy = os.environ.get('YUJI_LEGACY') == '1'
+options = {'user_agent':'Mozilla/5.0 (Linux; Android 9; wv) AppleWebKit/537.36 Chrome/66.0.3359.158 Mobile Safari/537.36'} if legacy else {}
+out = assets.parent / ('legacy' if legacy else 'deck')
 out.mkdir(exist_ok=True)
 sizes = [(320,568),(360,720),(393,852),(432,960),(540,720),
          (720,600),(812,375),(640,320),(1024,768)]
 with sync_playwright() as engine:
     browser=engine.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),
         args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
-    p=browser.new_page(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,locale='zh-CN')
+    p=browser.new_page(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True,locale='zh-CN',**options)
     p.set_default_timeout(12000)
     p.route('**/*',handler)
     errors=[]
@@ -44,6 +46,20 @@ with sync_playwright() as engine:
     def ready():wait('#artboard[data-ready=yes]')
     def covers():
         until("document.querySelectorAll('.leaf-card[data-ready=yes]').length===document.querySelectorAll('.leaf-card').length && !!document.querySelector('.front')")
+    def assert_painted(selector):
+        # The placeholder disappearing alone cannot prove a picture was drawn.
+        p.wait_for_function("""selector => {
+          const face=document.querySelector(selector);
+          if(!face||face.tagName==='IMG'&&!face.naturalWidth)return false;
+          const tile=document.createElement('canvas');
+          tile.width=tile.height=32;
+          const ctx=tile.getContext('2d');
+          ctx.drawImage(face,0,0,32,32);
+          const pixels=ctx.getImageData(0,0,32,32).data;
+          return pixels.filter((v,i)=>i%4===3&&v>240).length>=1000 &&
+                 new Set(pixels.filter((v,i)=>i%4===1)).size>25;
+        }""",arg=selector)
+        assert p.locator(selector).evaluate('e=>e.tagName')==('IMG' if legacy else 'CANVAS')
     def shot(name):
         p.wait_for_timeout(285)
         assert not errors,errors
@@ -75,6 +91,7 @@ with sync_playwright() as engine:
     wait('.hero')
     click('journal')
     covers()
+    assert_painted('.front > :first-child')
     shot('examples')
     sd('copySample');click('close')
     assert ev('!data.books')
@@ -83,6 +100,7 @@ with sync_playwright() as engine:
         sd('at.'+str(j))
         until('i=>Number(document.querySelector(".front").dataset.index)===i',arg=j)
         sd('copySample');sd('sample');ready()
+        assert_painted('#artboard')
         if j==1:
             sd('pages');sd('duplicate');ready()
             sd('paper');sd('preset.0');ready()
@@ -113,7 +131,7 @@ with sync_playwright() as engine:
     wait('[data-act="sd:dropBook"]');shot('delete');click('close')
     assert ev('localStorage.data')==previous
     x,y=hold();touch('Move',(x,y-105));touch('End')
-    wait('#send-preview[data-ready=yes]');shot('share')
+    wait('#send-preview[data-ready=yes]');assert_painted('#send-preview');shot('share')
     assert ev('!window.sent&&!batch.length')
     sd('offer.1');wait('#send-preview[data-ready=yes]')
     sd('deliver.page');until('window.sent && !busy')

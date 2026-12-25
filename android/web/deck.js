@@ -78,12 +78,13 @@ const Deck=(()=>{
    while(valid()){
     const next=Array.from(nodes).filter(([,card])=>!card.dataset.ready).sort(([i],[j])=>Math.abs(i-index)-Math.abs(j-index))[0];
     if(!next)break;
-    const [i,card]=next,c=card.firstChild;
+    const [i,card]=next,face=card.firstChild,c=paperBuffer(face);
     try{
      const d=P.journalCoverPage(items[i]),size=P.journalThumbnailSize(d.width,d.height,devicePixelRatio);
      c.width=size.width;c.height=size.height;
      c.getContext('2d').scale(c.width/d.width,c.height/d.height);
      await P.renderJournal(c,d);
+     if(valid()&&nodes.get(i)===card)await showPaper(face,c);
      card.dataset.ready='yes';
     }catch(err){card.dataset.ready='failed';card.querySelector('span').textContent='封面加载失败，点按重试';}
    }
@@ -96,7 +97,7 @@ const Deck=(()=>{
     if(!nodes.has(i)){
      const card=document.createElement('div');
      card.className='leaf-card';card.dataset.index=i;
-     card.innerHTML='<canvas></canvas><span>正在绘制封面…</span><div class="foil"></div>';
+     card.innerHTML=paperFace()+'<span>正在绘制封面…</span><div class="foil"></div>';
      lane.appendChild(card);nodes.set(i,card);
     }
     nodes.get(i).classList.toggle('front',i===index);
@@ -167,7 +168,7 @@ const Deck=(()=>{
    if(locked||!ev.isPrimary||ev.button!==0||busy||overlay.firstChild)return;
    const card=ev.target.closest('.leaf-card');
    state={id:ev.pointerId,x:ev.clientX,y:ev.clientY,at:card?Number(card.dataset.index):-1,scroll:scrollY,delta:0};
-   lane.setPointerCapture(ev.pointerId);
+   capturePaper(lane,ev);
    if(!demo&&state.at===index)hold=setTimeout(arm,P.PAPER_HOLD_MS);
   };
   lane.onpointermove=ev=>{
@@ -211,6 +212,7 @@ const Deck=(()=>{
   };
   lane.onpointercancel=reset;
   lane.onlostpointercapture=()=>{if(state)reset();};
+  paperTouches(lane);
   active={reset,step,current:()=>items[index],dispose(){reset();disposed=true;}};
   project();
  }
@@ -233,4 +235,3 @@ const Deck=(()=>{
  return {html,mount,select,library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
   step:i=>active&&active.step(i),demo:enabled=>{exampleMode=enabled;render();}};
 })();
-

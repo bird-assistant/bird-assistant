@@ -124,7 +124,7 @@ function saveForm(){
 function detail(){
  const r=byId(current);
  return bar('手帐详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
- `<canvas id="journal" width="1080" height="1440"></canvas>`+
+ `${paperFace('journal',1080,1440)}`+
  `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
  btn('sd:record','用这条观察制作手帐','secondary top','journal')+
  section('完整记录')+`<div class="panel"><h3>${esc(r.name)}</h3><p>${esc([r.date,r.place].filter(Boolean).join(' · '))}</p><div class="line"></div><div class="wrap">${esc(r.note||'还没有笔记。')}</div></div>`+
@@ -134,7 +134,7 @@ function detail(){
 function share(){
  const r=byId(current);
  return bar('分享预览')+`<div class="columns shareLayout"><div><p>只发送下方这张图片。长笔记会截短，原记录保留在本机。</p>
- <canvas id="journal" width="1080" height="1440"></canvas></div><div>
+ ${paperFace('journal',1080,1440)}</div><div>
  ${r.note?'<label class="row"><input type="checkbox" id="includeNote">附上笔记节选</label>':''}
  ${r.place?'<label class="row"><input type="checkbox" id="includePlace">附上地点</label>':''}
  <div class="pairs top">${btn('send','分享图片','primary','share')+btn('saveImage','保存到文件','secondary','image')}</div></div></div>`;
@@ -195,7 +195,7 @@ function stats(){
  <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.1','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.3','journal')}</div></div></div>`;
 }
 function coverPicker(){
  sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>
@@ -390,7 +390,7 @@ function take(i){
 function send(share){
  const c=$('#journal');
  if(c.dataset.ready!=='yes')return toast('图片还在生成，请稍候。');
- try{native.send(c.toDataURL('image/jpeg',.94).split(',')[1],share);}catch(e){toast('没有生成图片。');}
+ try{native.send(paperJpeg(c,.94).split(',')[1],share);}catch(e){toast('没有生成图片。');}
 }
 function act(action){
  if(busy)return;

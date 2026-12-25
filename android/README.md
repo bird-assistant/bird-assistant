@@ -1,8 +1,12 @@
-# 羽迹 Android 0.4.1 · 手帐卡组与编辑器
+# 羽迹 Android 0.4.3 · 手帐卡组与编辑器
 
-内部测试版，支持 Android 9 及以上，目标 API 35。包名 cn.yuji.field.camera，版本号 5。测试包 SHA-256 为 `d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e56692`。与 0.2.0、0.3.0、0.4.0 测试包签名一致，可直接首次安装。若提示签名冲突，请先保留原应用及其数据。0.1.0 为独立应用。小程序数据不会自动迁移。
+内部测试版，支持 Android 9 及以上，目标 API 35。包名 cn.yuji.field.camera，版本号 7。测试包 SHA-256 为 `b3e8679d98f1760e420d735e72eefde48791c87e84c728585a485035f4aff293`。与 0.2.0、0.3.0、0.4.0、0.4.1、0.4.2 测试包签名一致，可直接首次安装。若提示签名冲突，请先保留原应用及其数据。0.1.0 为独立应用。小程序数据不会自动迁移。
 
 [卡组、上滑分享与编辑器的六张界面截图](evidence/studio/deck.jpg)
+
+[Android 9 模拟器截图 · 0.4.3 · 封面、分享预览、阅读与编辑](evidence/studio/android9.jpg)
+
+0.4.3 修复了 Android 9 模拟器中 WebView 66 的空白画布。建议直接安装此版。旧内核用同一份分层文档绘制，再把预览显示为图片。图层、素材和撤销记录仍由编辑器管理。较新的内核继续直接显示画布。旧内核上的封面、阅读翻页、画布、角点和摇杆使用触摸事件。新旧两条路径沿用相同的交互判定。
 
 ## 从封面到分享
 
@@ -19,12 +23,13 @@
 ## 验证范围
 
 - 使用随包界面代码、示例素材和模拟的 Android 接口在 Chromium 中执行触摸测试。覆盖切换封面、回拖、横向取消、触摸中断、删除确认、导出中断、整本分享顺序、翻页、平移、角点变换、局部擦除、撤销与保存失败。在 24 本手帐中连续切换和跳转时，界面只保留最多五个封面画布。第二个手指或返回操作可中断上滑，不改变已保存的内容。卡组及编辑器覆盖九种窗口，包含 320 × 568、640 × 320 横屏和 1024 × 768，新增 30 张测试截图。其余页面及编辑测试另生成 401 张截图。
-- 通过 54 组自动排版、共用照片保留和 0.2.0、0.3.0、0.4.0 旧包数据回放。两种输入尺寸下测试两张鸟图和一张空景。安装包校验、61 组检索对照和 26,460 组相机测光及旋转计算均通过。
-- 上面的手势测试使用浏览器加载随包界面代码。首个 Android 9 模拟器安装时系统服务发生重启。 华为真机手势、相机性能、系统分享面板和接收端仍需验证。AI 文案、可编辑备份和应用内消息待开发。
+- 通过 54 组自动排版、共用照片保留和 0.2.0、0.3.0、0.4.0、0.4.1、0.4.2 旧包数据回放。两种输入尺寸下测试两张鸟图和一张空景。安装包校验、61 组检索对照和 26,460 组相机测光及旋转计算均通过。
+- 自动化手势测试使用浏览器加载随包界面代码。两种绘制方式均通过了手势测试和图片像素检查。
+- 在 Android 9 模拟器上，从 0.4.0 经 0.4.1、0.4.2 覆盖安装到 0.4.3。在 0.4.2 中打开升级前保存的《一池秋光》，对照检查封面、编辑与分享预览。确认分享本页后进入系统分享面板，随后取消。0.4.3 中通过模拟器触摸输入，长按封面向上拖动，松手后出现正确的手帐缩略图。取消后点按封面可打开阅读页。 华为真机手势、相机性能和接收端仍需验证。AI 文案、可编辑备份和应用内消息待开发。
 
 ## 复现方法
 
-在完整团队集成分支的 android 目录执行。设置 ANDROID_HOME 和 CHROME，准备 Node 18 以上、npm、Python 3.11、JDK 17 或 21、Android SDK Platform 35、Build Tools 35.0.0、Pillow、NumPy、ai-edge-litert、Playwright 和 Chromium。把以下旧包路径替换为本机文件。构建结果位于 .build/Yuji-0.4.1.apk，本机独立构建会使用自己的密钥。
+在完整团队集成分支的 android 目录执行。设置 ANDROID_HOME 和 CHROME，准备 Node 18 以上、npm、Python 3.11、JDK 17 或 21、Android SDK Platform 35、Build Tools 35.0.0、Pillow、NumPy、ai-edge-litert、Playwright 和 Chromium。把以下旧包路径替换为本机文件。构建结果位于 .build/Yuji-0.4.3.apk，本机独立构建会使用自己的密钥。
 
 ~~~sh
 npm ci --prefix renderer --ignore-scripts
@@ -36,12 +41,15 @@ javac -encoding UTF-8 -d .build/test src/Optics.java tests/OpticsTest.java src/B
 java -cp .build/test cn.yuji.field.OpticsTest
 java -cp .build/test cn.yuji.field.BirdBoxesTest
 python tests/deck.py
+python -c "import os,runpy,sys; sys.path.insert(0,'tests'); os.environ['YUJI_LEGACY']='1'; runpy.run_path('tests/deck.py')"
 python tests/studio.py
 python tests/ui.py
 python tests/windows.py
 python tests/upgrade.py /path/to/Yuji-0.2.0.apk
 python tests/upgrade.py /path/to/Yuji-0.3.0.apk
 python tests/upgrade.py /path/to/Yuji-0.4.0.apk
+python tests/upgrade.py /path/to/Yuji-0.4.1.apk
+python tests/upgrade.py /path/to/Yuji-0.4.2.apk
 ~~~
 
 ---

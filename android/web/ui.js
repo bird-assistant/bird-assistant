@@ -53,8 +53,82 @@ function dateNow(){
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
 const palettes=[['#fffaf0','#133f36','#936137'],['#103e35','#fffcda','#f4cc7a'],['#f4f5fa','#253659','#546693']];
+// Some early Android WebViews composite a transparent on-screen canvas even
+// after successful drawing. Keep the document and exporter unchanged. Only
+// these engines use a decoded image for the visible surface.
+const legacyPaper=(()=>{
+ const v=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent);
+ return !!v&&Number(v[1])<80;
+})();
+// A WebView can display pointer-handler properties yet deliver only touch
+// events. Route one stream into the same gesture state machines. A Touch
+// stays bound to its original element, even after crossing the edge.
+function capturePaper(node,event){
+ if(!event.fromTouch)node.setPointerCapture(event.pointerId);
+}
+function paperTouches(node,read=false){
+ if(!legacyPaper&&window.PointerEvent&&node.setPointerCapture)return;
+ const phases={start:'down',move:'move',end:'up',cancel:'cancel'};
+ let primary=null,origin;
+ node.onlostpointercapture=null;
+ for(const phase of Object.keys(phases)){
+  const key='onpointer'+phases[phase],handle=node[key];
+  node[key]=null;
+  node.addEventListener('touch'+phase,event=>{
+   if(event.cancelable)event.preventDefault();
+   for(const touch of Array.from(event.changedTouches)){
+    const id=touch.identifier,x=touch.clientX,y=touch.clientY;
+    if(phase==='start'&&primary===null){
+     primary=id;origin={x,y,top:window.scrollY,scrolling:false};
+    }
+    if(read&&id!==primary)continue;
+    if(read&&origin){
+     const dy=origin.y-y;
+     if(phase==='move'&&Math.abs(dy)>9&&Math.abs(dy)>Math.abs(origin.x-x))origin.scrolling=true;
+     if(origin.scrolling){
+      window.scrollTo(0,origin.top+dy);
+      continue;
+     }
+    }
+    handle({fromTouch:true,button:0,pointerId:id,isPrimary:id===primary,
+     target:touch.target||node,clientX:x,clientY:y});
+   }
+   if(!event.touches.length){primary=null;origin=null;}
+  },{passive:false});
+ }
+}
+function paperFace(id='',width=300,height=150){
+ const attrs=(id?' id="'+id+'"':'')+' width="'+width+'" height="'+height+'"'+
+  (id==='artboard'?' aria-label="手帐画布"':'');
+ return legacyPaper?'<img draggable="false" alt=""'+attrs+'>':'<canvas'+attrs+'></canvas>';
+}
+function paperBuffer(face){
+ if(face.tagName==='CANVAS')return face;
+ const buffer=document.createElement('canvas');
+ buffer.width=Number(face.getAttribute('width'));
+ buffer.height=Number(face.getAttribute('height'));
+ return buffer;
+}
+function paperJpeg(face,quality){
+ return face.tagName==='IMG'?face.src:face.toDataURL('image/jpeg',quality);
+}
+async function showPaper(face,buffer,quality=.95){
+ if(face===buffer)return;
+ if(face.tagName==='CANVAS'){
+  face.getContext('2d').drawImage(buffer,0,0);
+  return;
+ }
+ const url=buffer.toDataURL('image/jpeg',quality);
+ if(!url.startsWith('data:image/jpeg;base64,'))throw Error('无法生成页面预览');
+ const token=face.decodeToken=Symbol();
+ const image=new Image();
+ await new Promise((resolve,reject)=>{
+  image.onload=resolve;image.onerror=reject;image.src=url;
+ });
+ if(face.decodeToken===token&&face.isConnected)face.src=url;
+}
 function journal(r){
- const canvas=$('#journal'),c=canvas.getContext('2d'),colors=palettes[r.theme||0];
+ const canvas=$('#journal'),buffer=paperBuffer(canvas),c=buffer.getContext('2d'),colors=palettes[r.theme||0];
  const token=canvas.renderToken=Symbol();
  let image=new Image();
  function draw(){
@@ -86,7 +160,9 @@ function journal(r){
   while(words.length&&c.measureText(first+words[0]).width<=926)first+=words.shift();
   line(first,'38px serif',1232,930);line(words.join(''),'38px serif',1291,880);
   line(where||'Y U J I   ·   F I E L D   N O T E S','30px sans-serif',1374,875,2);
-  canvas.dataset.ready='yes';
+  showPaper(canvas,buffer,.94).then(()=>{
+   if(token===canvas.renderToken&&canvas.isConnected)canvas.dataset.ready='yes';
+  }).catch(()=>toast('图片生成失败，请重试。'));
  }
  if(r.photo){image.onload=draw;image.onerror=()=>toast('照片未能读取，请返回手帐检查。');image.src=r.photo;}else draw();
 }

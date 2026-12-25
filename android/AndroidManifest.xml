@@ -1,18 +1,23 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.yuji.field" android:versionCode="1" android:versionName="0.1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.yuji.field.camera" android:versionCode="2" android:versionName="0.2.0">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
-    <application android:label="羽迹" android:icon="@drawable/yuji" android:theme="@style/Field"
+    <application android:label="羽迹 · 相机" android:icon="@drawable/yuji" android:theme="@style/Field"
         android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false"
         android:extractNativeLibs="true" android:enableOnBackInvokedCallback="false">
-        <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize"
+        <activity android:name="cn.yuji.field.Viewfinder" android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|orientation"/>
+        <activity android:name="cn.yuji.field.Main" android:exported="true" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <provider android:name=".Transfers" android:authorities="cn.yuji.field.files"
+        <provider android:name="cn.yuji.field.Transfers" android:authorities="cn.yuji.field.camera.files"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>
 </manifest>

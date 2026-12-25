@@ -9,8 +9,9 @@ import java.io.*;
 
 // Only two disposable kinds of URI ever leave the app. No access to the journal directory.
 public final class Transfers extends ContentProvider {
+    static final String AUTH="cn.yuji.field.camera.files";
     static Uri uri(String name) {
-        return Uri.parse("content://cn.yuji.field.files/"+name);
+        return Uri.parse("content://"+AUTH+"/"+name);
     }
     public boolean onCreate() {return true;}
     private File checked(Uri u) throws FileNotFoundException {

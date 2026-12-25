@@ -30,7 +30,7 @@ function back(){
  if(page==='edit'&&!saveForm()){
   sheet('没有保存草稿','可返回编辑重试，或放弃未写入的更改。',btn('drop','放弃本次草稿','danger'));return true;
  }
- 
+
  if(historyStack.length){
   const [p,scroll]=historyStack.pop();page=p;
   if(online&&p==='chat'&&netPage!=='posts'){requestID++;pending=failed=false;netPage='posts';if(!network.posts)fetchPublic('posts');}
@@ -105,6 +105,7 @@ function saveForm(){
  clearTimeout(autosave);
  if(page!=='edit'||!$('#name'))return true;
  const name=$('#name').value, prev=data.draft;
+ if(name===prev.name&&$('#note').value===prev.note&&$('#day').value===prev.date&&$('#place').value===prev.place)return true;
  return draft({name,latin:name===prev.name?prev.latin:'',note:$('#note').value,date:$('#day').value,place:$('#place').value});
 }
 function detail(){
@@ -124,13 +125,19 @@ function share(){
  ${r.place?'<label class="row"><input type="checkbox" id="includePlace">附上地点</label>':''}
  <div class="pairs top">${btn('send','分享图片','primary','share')+btn('saveImage','保存到文件','secondary','image')}</div>`;
 }
+// Prepare the static catalogue once, only if the field guide is opened.
+let catalogue;
 function results(){
  const q=search.trim().toLowerCase();
- let list=[];
- for(let i=0;i<birds.length;i++){
-  if(birds[i].slice(0,3).join(' ').toLowerCase().includes(q))list.push(i);
+ if(!catalogue)catalogue=birds.map((b,i)=>({
+    i,text:b.slice(0,3).join(' ').toLowerCase(),
+    priority:2*Number(!!birdPhoto(b[1]))+Number(/[一-龥]/.test(b[0]))
+ })).sort((a,b)=>b.priority-a.priority||a.i-b.i);
+ const exact=[],others=[];
+ for(const item of catalogue){
+  if(item.text.includes(q))(birds[item.i][0]===q?exact:others).push(item.i);
  }
- list.sort((i,j)=>Number(birds[j][0]===q)-Number(birds[i][0]===q)||Number(!!birdPhoto(birds[j][1]))-Number(!!birdPhoto(birds[i][1]))||Number(/[一-龥]/.test(birds[j][0]))-Number(/[一-龥]/.test(birds[i][0])));
+ const list=exact.concat(others);
  return `<small>找到 ${list.length} 个条目</small>`+list.slice(0,40+pageOffset).map(i=>birdRow(i)).join('')+
  (list.length>40+pageOffset?btn('moreBirds','显示更多','secondary top'):'');
 }
@@ -153,7 +160,7 @@ function stats(){
  return head()+`<div class="field"><small class="eyebrow">本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div><p>不需要登录，数据保存在这台设备。</p></div>
  <div class="row panel top">${[[records().length,'观察'],[kinds,'鸟种'],[data.stars.length,'收藏鸟种']].map(([n,t])=>`<div class="metric"><b>${n}</b><small>${t}</small></div>`).join('')}</div>
  ${section('偏好')}<div class="box">${row('stars','收藏鸟种','','mark')+row('switch','首页封面',data.cover?'普通翠鸟':'鸳鸯','image')+row('dark','深色模式',data.dark?'已开启':'已关闭','moon')}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.1.0','journal')}</div>`;
+ ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.2.0','journal')}</div>`;
 }
 function plan(){
  const p=data.plan||{where:'',date:dateNow(),goal:'',done:[]};
@@ -209,7 +216,7 @@ function publicPage(){
  (d.hasMore?btn('morePosts','下一页','secondary top'):'')+(d.offset?btn('prevPosts','上一页','secondary top'):'');
 }
 function privacy(){
- return bar('本机数据与联网')+`<div class="panel"><h3>你的记录留在本机</h3><p class="top">使用手机系统的图片选择器或相机。导入时生成一份最长边 1800 像素以内的副本并移除原始照片元数据。不读取 GPS。识别由设备完成。</p>
+ return bar('本机数据与联网')+`<div class="panel"><h3>你的记录留在本机</h3><p class="top">仅在你选择拍摄时请求相机权限。选图无需相机权限。导入时生成一份最长边 1800 像素以内的副本并移除原始照片元数据。不读取 GPS。识别由设备完成。羽迹相机的「保存原图」会在你选择的位置另存原始 JPEG，可能包含相机元数据，不随手帐删除。</p>
  <p class="top">同一系统用户下，任何能打开本应用的人都能查看手帐。卸载或清除应用数据会丢失本地记录。重要内容请先导出。导出的图片和其他应用收到的副本不会随记录删除。</p>
  <p class="top">只有允许后才向 api.auroraliu.cn 读取公开内容，不使用微信身份。关闭后不再发起新请求，正在进行的请求可能仍会完成。</p></div>`+
  (online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top'))+
@@ -238,6 +245,12 @@ function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:
 function start(action){
  if(data.draft&&action==='modify'&&data.draft.id===current)return go('edit');
  if(data.draft)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
+ if(action==='camera'){
+  return sheet('拍照识别','照片只在本机识别。拍摄需要相机权限，也可以只从相册选择。',
+   '<div class="box cameraMenu">'+row('photo:finder','羽迹相机','点按对焦、变焦和曝光，按设备能力显示','focus')+
+   row('photo:system','系统相机','使用手机自带的拍摄界面','camera')+
+   row('photo:album','从相册选取','也可导入手机相机拍下的高清照片','image')+'</div>');
+ }
  if(action==='manual'){
   if(patch({draft:fresh()})) go('edit');
  }else if(action==='modify'){
@@ -378,6 +391,8 @@ window.receive=(type,value)=>{
  }
  busy=false;$('#toast').textContent='';
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
+ if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
+  btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
  if(type==='error')return toast(value);
  if(type==='saved')return toast('图片已保存');
  if(type==='photo'){

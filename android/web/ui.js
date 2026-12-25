@@ -31,7 +31,7 @@ function circle(action,k,label,fill=false){
  return `<button aria-label="${label}" class="round" data-act="${esc(action)}">${icon(k,23,fill)}</button>`;
 }
 function row(action,title,small='',k='',photo=''){
- return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${icon('right',16)}</button>`;
+ return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" loading="lazy" decoding="async" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${icon('right',16)}</button>`;
 }
 function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
 function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}

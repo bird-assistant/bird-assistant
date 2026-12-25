@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.1.0.apk'
+apk=base/'.build/Yuji-0.2.0.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -23,7 +23,25 @@ with ZipFile(apk) as z:
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-assert "package: name='cn.yuji.field' versionCode='1' versionName='0.1.0'" in info
+assert "package: name='cn.yuji.field.camera' versionCode='2' versionName='0.2.0'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
-assert [line for line in info.splitlines() if line.startswith('uses-permission:')]==["uses-permission: name='android.permission.INTERNET'"]
+assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.INTERNET","android.permission.CAMERA"}
 print('Passed packaged files, model label mapping, platform and permission checks')
+
+# Validate the actual compiled manifest. The capture screen and temporary URI
+# provider must remain private and coexist with the older pilot on the same phone.
+import re
+tree=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),
+                              'dump','xmltree',str(apk),'AndroidManifest.xml']).decode()
+components=re.split(r'(?m)^\s*E: (?:activity|provider) \(line=',tree)[1:]
+def component(name):
+    matches=[block for block in components if '"cn.yuji.field.'+name+'"' in block]
+    assert len(matches)==1
+    return matches[0]
+for name in ('Viewfinder','Transfers'):
+    assert re.search(r'android:exported\([^\n]*\)0x0\s',component(name)),name
+assert '"cn.yuji.field.camera.files"' in component('Transfers')
+assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
+with ZipFile(apk) as z:
+    assert b'Lcn/yuji/field/Viewfinder;' in z.read('classes.dex')
+print('Passed private viewfinder and provider manifest checks')

@@ -21,7 +21,9 @@ import org.json.*;
 public final class Main extends Activity {
     static final String APP="https://appassets.androidplatform.net/";
     static final String PHOTO="[a-f0-9-]{36}\\.jpg";
-    static final int SELECT=31,CAMERA=32,EXPORT=33;
+    static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
+    private String requested;
+    private final Recognizer model=new Recognizer();
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
     private WebView view;
     private String capture,export;
@@ -65,13 +67,13 @@ public final class Main extends Activity {
         } catch(IOException|JSONException ignored) {}
     }
     @Override protected void onSaveInstanceState(Bundle state){
-        super.onSaveInstanceState(state);
+        super.onSaveInstanceState(state);state.putString("requested",requested);
         state.putString("capture",capture); state.putString("export",export);
     }
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
-        if(state!=null){capture=state.getString("capture");export=state.getString("export");}
+        if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
@@ -132,9 +134,32 @@ public final class Main extends Activity {
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
-        internet.shutdownNow();worker.shutdown();
+        internet.shutdownNow();worker.execute(model::close);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
+    }
+    @Override public void onTrimMemory(int level){
+        super.onTrimMemory(level);
+        if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(model::close);
+    }
+    private void select(String action){
+        if("album".equals(action)){pick(false);return;}
+        if(checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+            requested=action;
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA},PERMIT);return;
+        }
+        if("system".equals(action)){pick(true);return;}
+        try{
+            capture="capture-"+UUID.randomUUID()+".jpg";
+            startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture),FINDER);
+        }catch(Exception ex){capture=null;error("无法打开取景器，请选择系统相机或相册。");}
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code!=PERMIT)return;
+        String action=requested;requested=null;
+        if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
+        else event("denied","");
     }
     private void pick(boolean camera){
         try{
@@ -181,7 +206,7 @@ public final class Main extends Activity {
                     path="local/"+name;
                 }
                 JSONArray ranks;
-                try{ranks=Recognizer.rank(getAssets(),bitmap);}
+                try{ranks=model.rank(getAssets(),bitmap);}
                 catch(Exception|LinkageError ex){ranks=null;}
                 JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks);
                 event("photo",result);
@@ -193,6 +218,17 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==FINDER){
+            if(capture==null){error("拍摄已中断，请重试。");return;}
+            File f=new File(getCacheDir(),capture);capture=null;
+            if(status==RESULT_OK&&f.isFile()){
+                process(ImageDecoder.createSource(f),null);worker.execute(f::delete);return;
+            }
+            f.delete();
+            if(status==Viewfinder.SYSTEM){select("system");return;}
+            if(status==Viewfinder.PICKER){pick(false);return;}
+            event("cancel","");return;
+        }
         Uri src=data==null?null:data.getData();
         if(code==CAMERA && capture!=null) revokeUriPermission(Transfers.uri(capture),3);
         if(status!=RESULT_OK){
@@ -206,7 +242,7 @@ public final class Main extends Activity {
             worker.execute(f::delete);
             capture=null;return;
         }
-        if(src==null||!"content".equals(src.getScheme())||"cn.yuji.field.files".equals(src.getAuthority())){
+        if(src==null||!"content".equals(src.getScheme())||Transfers.AUTH.equals(src.getAuthority())){
             error("无法使用该文件。");return;
         }
         if(code==SELECT){
@@ -269,8 +305,8 @@ public final class Main extends Activity {
             }
         }
         @JavascriptInterface public void photo(String which){
-            if("camera".equals(which)||"album".equals(which)){
-                runOnUiThread(()->pick(which.equals("camera")));
+            if("finder".equals(which)||"system".equals(which)||"album".equals(which)){
+                runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }

@@ -58,3 +58,7 @@
 .personal-page .observation-calendar .calendar-streak-actions>button{background:#f5f4e9;color:#244534;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;opacity:1}
 .personal-page.ui-dark .observation-calendar .calendar-streak-actions>button{background:#263f32;color:#e4f3db}
 .profile-identity-body .identity-retry{display:flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;min-height:44px;padding:6px 12px;margin:10px auto;line-height:1.5;white-space:normal;color:var(--ui-accent,#285b49)}
+
+.profile-shortcuts+.shortcut-hint{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 10px;text-align:left;font-size:11px;color:var(--ui-muted)}
+.shortcut-hint>.shortcut-manage{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;margin:0;padding:0 3px 0 6px;line-height:20px;min-height:44px;border:0;background:transparent;color:var(--ui-accent,#215744);font-size:13px;font-weight:500}
+.shortcut-manage::after{border:0}

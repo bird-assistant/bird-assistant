@@ -1,0 +1,77 @@
+{
+  "tool": "scripts/repack-png-idat.py",
+  "identical": [
+    "dimensions",
+    "RGBA",
+    "decoded IDAT",
+    "non-IDAT chunks"
+  ],
+  "files": [
+    {
+      "path": "miniprogram/assets/avatars/finch.png",
+      "before": 11898,
+      "after": 11062,
+      "rgbaSHA256": "5362dc7e93f96367e2b8c5289673f38b73a6c0660efb2c428e821f8abb1efd55"
+    },
+    {
+      "path": "miniprogram/assets/avatars/leaf.png",
+      "before": 8472,
+      "after": 7828,
+      "rgbaSHA256": "a3c951be4ddfc74cb4e1f4e03b83d98509331ddeace3fa603665f4ed4bcd42bc"
+    },
+    {
+      "path": "miniprogram/assets/avatars/mountain.png",
+      "before": 6705,
+      "after": 6003,
+      "rgbaSHA256": "caf7cfcd55d555d74b0022674f625a07129f98a4f0c9bf1a7493895b8afaa58b"
+    },
+    {
+      "path": "miniprogram/assets/avatars/owl.png",
+      "before": 12954,
+      "after": 12198,
+      "rgbaSHA256": "2228b5c64f6ee703135c45253bd0628f9d74ae16b5bf8a7d5a8746d06dc0c9ec"
+    },
+    {
+      "path": "miniprogram/assets/avatars/water.png",
+      "before": 10367,
+      "after": 9488,
+      "rgbaSHA256": "74d2fa96c27a0392692e7fc6f9a5a51058fe9245af0a6cd1595e39b9ba116877"
+    },
+    {
+      "path": "miniprogram/assets/frames/egret.png",
+      "before": 19482,
+      "after": 18816,
+      "rgbaSHA256": "00cfa6c43439fd6c1c6e4db7db451b9c8d86f36d1ca106f2ab976eaad6d61164"
+    },
+    {
+      "path": "miniprogram/assets/frames/finch.png",
+      "before": 22006,
+      "after": 21676,
+      "rgbaSHA256": "0203f83e27df609d300fe350b8c0098a402ace07b14d5260f6afdccff9f232b7"
+    },
+    {
+      "path": "miniprogram/assets/frames/kingfisher.png",
+      "before": 18932,
+      "after": 18302,
+      "rgbaSHA256": "74226b24aa884c3c2b09eb9b9eb5147dae520116b33ded6ab05668fa215ab693"
+    },
+    {
+      "path": "miniprogram/assets/frames/robin.png",
+      "before": 19130,
+      "after": 18483,
+      "rgbaSHA256": "cd8ff17b4740a93319e15da2e7b6d33e7c5daa05f0b7bb70fdda96be6d43e44f"
+    },
+    {
+      "path": "miniprogram/assets/frames/swallow.png",
+      "before": 15934,
+      "after": 15780,
+      "rgbaSHA256": "43a70f838f511e18ef07a64ddecc99c64647eee31f957eb4d969e521ca7fff3b"
+    },
+    {
+      "path": "miniprogram/assets/frames/whiteeye.png",
+      "before": 18460,
+      "after": 17900,
+      "rgbaSHA256": "d9aa4467ea2768b2c7dddabd21d4d063edd1f2297993906b7ff0d7f6473cdf8a"
+    }
+  ]
+}

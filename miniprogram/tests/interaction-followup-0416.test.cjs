@@ -48,7 +48,7 @@ test('map custom choices apply the selected scope and dismiss without changing a
 });
 
 test('map save-place entry stores the actual chosen GCJ02 point and does not invent a check-in',async()=>{
-  const values=environment({chooseLocation:async()=>({name:'湿地公园',address:'入口',latitude:31.15,longitude:121.67})});const {p}=component('field-map');await p.saveMapPlace();const saved=require('../.test-build/services/saved-places.js').readSavedPlaces();assert.equal(saved.length,1);assert.equal(saved[0].longitude,121.67);assert.equal('checked' in saved[0],false);assert.equal(values.has('bird-assistant.place-demo.v1'),false);
+  const values=environment({navigateTo:o=>o.events.point({name:'湿地公园',address:'入口',latitude:31.15,longitude:121.67})});const {p}=component('field-map');await p.saveMapPlace();const saved=require('../.test-build/services/saved-places.js').readSavedPlaces();assert.equal(saved.length,1);assert.equal(saved[0].longitude,121.67);assert.equal('checked' in saved[0],false);assert.equal(values.has('bird-assistant.place-demo.v1'),false);
 });
 
 test('journal filter sheets and confirmed ranges use the existing library without native pickers',t=>{

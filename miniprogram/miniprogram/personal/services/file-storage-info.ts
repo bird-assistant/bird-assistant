@@ -5,7 +5,7 @@ const detail=[['runtimeLogs','运行日志目录'],['drafts','帖子草稿素材
 const MAX_FILES=20000;
 function category(path:string,root:string){
  if(!path.startsWith(root+'/'))return /^(?:wxfile|https?):\/\/store[\/_]/.test(path)?'saved':'other';
- const relative=path.slice(root.length+1),p=relative.replace(/^bird-assistant-originals\//,'');
+ const relative=path.slice(root.length+1).replace(/^yuji1_[\w.-]+\//,''),p=relative.replace(/^bird-assistant-originals\//,'');
  if(/^(forum-storage\/[^/]+\/recycle|journal-storage-v1\/recycle|received-books-v1\/later|journal-trash-v1)\//.test(p))return 'recycle';
  if(/^(exports|readonly-exports|clip-transfers|book-post-transfer)\//.test(p)||/^reading-backups-v1\/exports\//.test(p))return 'backups';
  if(/^(received-books-v1|online-books|reading-backups-v1)\//.test(p))return 'reading';

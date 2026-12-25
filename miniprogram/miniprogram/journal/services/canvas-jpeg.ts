@@ -1,3 +1,4 @@
+import {userRoot} from '../../services/local-space';
 import {jpegDimensions} from '../../services/jpeg-dimensions';
 export {jpegDimensions} from '../../services/jpeg-dimensions';
 import {nativeDeadline} from '../../services/native-deadline';
@@ -15,7 +16,7 @@ export async function exportCanvasJpeg(canvas:WechatMiniprogram.Canvas){
     const data=canvas.toDataURL('image/jpeg',.94);if(!data.startsWith('data:image/jpeg;base64,'))throw error;
     const encoded=data.slice(23),size=jpegDimensions(new Uint8Array(wx.base64ToArrayBuffer(encoded)));
     if(size.width<canvas.width||size.height<canvas.height)throw new Error('该页图片清晰度不足，请重试。');
-    const path=retainJournalOutput(wx.env.USER_DATA_PATH+'/canvas-'+Date.now().toString(36)+'-jpg'+(++sequence).toString(36)+'.jpg');
+    const path=retainJournalOutput(userRoot()+'/canvas-'+Date.now().toString(36)+'-jpg'+(++sequence).toString(36)+'.jpg');
     try{await withJournalQuotaRecovery(()=>nativeDeadline<void>((resolve,reject)=>wx.getFileSystemManager().writeFile({filePath:path,data:encoded,encoding:'base64',success:()=>resolve(),fail:reject}),12000,'该页保存超时。','book-page-save'),[path]);return path;}
     catch(failure){discardJournalOutput(path);throw failure;}
   }

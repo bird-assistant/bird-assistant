@@ -1,3 +1,4 @@
+import {spaceStorage} from '../../services/local-space';
 import {finderPoint,FinderAdvice} from './finder-evidence';
 import {api,community} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
@@ -17,13 +18,13 @@ function validConversation(row:TripConversation){
   return typeof row?.id==='string'&&!!row.id&&Number.isFinite(Date.parse(row.updated))&&!!c&&typeof c.place==='string'&&typeof c.date==='string'&&typeof c.species==='string'&&typeof c.speciesLabel==='string'&&Number.isInteger(c.hour)&&c.hour>=0&&c.hour<=23&&[1,2,3,4].includes(c.hours)&&[10,30,50,80].includes(c.radius)&&!!c.point&&Number.isFinite(c.point.latitude)&&Math.abs(c.point.latitude)<=90&&Number.isFinite(c.point.longitude)&&Math.abs(c.point.longitude)<=180&&Array.isArray(row.turns)&&row.turns.length>=1&&row.turns.length<=6&&row.turns.every(turn=>typeof turn?.question==='string'&&Number.isFinite(Date.parse(turn.saved))&&typeof turn.plan?.answer==='string'&&typeof turn.plan.turn==='string'&&typeof turn.plan.start==='string'&&typeof turn.plan.end==='string');
 }
 export function readTripHistory(owner:string):TripConversation[]{
-  const stored=wx.getStorageSync(storageKey(owner));if(stored===''||stored==null)return [];
+  const stored=spaceStorage.getStorageSync(storageKey(owner));if(stored===''||stored==null)return [];
   if(stored.version!==1||!Array.isArray(stored.items)||stored.items.length>20||!stored.items.every(validConversation))throw new Error('咨询记录读取失败。');
   return JSON.parse(JSON.stringify(stored.items));
 }
 export function saveTripHistory(owner:string,row:TripConversation){
   const items=readTripHistory(owner).filter(item=>item.id!==row.id);
-  wx.setStorageSync(storageKey(owner),{version:1,items:[{...row,turns:row.turns.slice(-6)},...items].slice(0,20)});
+  spaceStorage.setStorageSync(storageKey(owner),{version:1,items:[{...row,turns:row.turns.slice(-6)},...items].slice(0,20)});
 }
 
-export function removeTripHistory(owner:string,id:string){const items=readTripHistory(owner);wx.setStorageSync(storageKey(owner),{version:1,items:items.filter(row=>row.id!==id)});}
+export function removeTripHistory(owner:string,id:string){const items=readTripHistory(owner);spaceStorage.setStorageSync(storageKey(owner),{version:1,items:items.filter(row=>row.id!==id)});}

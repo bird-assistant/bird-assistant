@@ -94,13 +94,16 @@ test('wide observation details display private photo paths, release stale previe
 });
 function hubPage(){let definition;global.Page=v=>definition=v;const file=require.resolve('../.test-build/field/hub/index.js');delete require.cache[file];require(file);const p={data:structuredClone(definition.data),setData(v,done){Object.assign(this.data,v);done?.();}};for(const[k,v]of Object.entries(definition))if(k!=='data')p[k]=typeof v==='function'?v.bind(p):structuredClone(v);p.data.draft={reference:'keep',species:'bird',point:{latitude:39.997513,longitude:116.329087,system:'GCJ-02'}};p.data.map=true;p.data.post=false;p._sighting='obs_keep';return p;}
 test('an old service cannot silently publish a displaced public location and the draft remains editable',async t=>{
- const requests=[];t.mock.method(api,'api',async path=>{requests.push(path);return {postGallery:1};});const p=hubPage(),draft=p.data.draft;await p.prepare({currentTarget:{dataset:{}}});assert.match(p.data.error,/位置服务暂不可用/);assert.equal(p.data.preview,null);assert.equal(p.data.draft,draft);assert.equal(p.data.busy,false);assert.deepEqual(requests,[api.community+'/capabilities']);
+ const requests=[];t.mock.method(api,'api',async path=>{requests.push(path);return {postGallery:1};});const p=hubPage(),draft=p.data.draft;p.flag({currentTarget:{dataset:{field:'exactPin'}}});await p.prepare({currentTarget:{dataset:{}}});assert.match(p.data.error,/位置服务暂不可用/);assert.equal(p.data.preview,null);assert.equal(p.data.draft,draft);assert.equal(p.data.busy,false);assert.deepEqual(requests,[api.community+'/capabilities']);
 });
 test('a capable service receives explicit selected-location consent without rounding or changing the private point',async t=>{
- const requests=[];t.mock.method(api,'api',async(path,method,body)=>{requests.push({path,method,body});return path.endsWith('/capabilities')?{mapSelectedLocation:1}:{id:'preview',display:{map:{locationPrecision:'selected',displayLocation:{latitude:39.997513,longitude:116.329087}}}};});const p=hubPage(),point=structuredClone(p.data.draft.point);await p.prepare({currentTarget:{dataset:{}}});assert.equal(p.data.error,'');assert.equal(requests.at(-1).body.location_precision,'selected');assert.deepEqual(p.data.draft.point,point);assert.match(p.data.previewLines[0],/所选位置/);assert.equal(p.data.busy,false);
+ const requests=[];t.mock.method(api,'api',async(path,method,body)=>{requests.push({path,method,body});return path.endsWith('/capabilities')?{mapSelectedLocation:1}:{id:'preview',display:{map:{locationPrecision:'selected',displayLocation:{latitude:39.997513,longitude:116.329087}}}};});const p=hubPage(),point=structuredClone(p.data.draft.point);p.flag({currentTarget:{dataset:{field:'exactPin'}}});await p.prepare({currentTarget:{dataset:{}}});assert.equal(p.data.error,'');assert.equal(requests.at(-1).body.location_precision,'selected');assert.deepEqual(p.data.draft.point,point);assert.match(p.data.previewLines[0],/所选位置/);assert.equal(p.data.busy,false);
 });
-test('a missing native GPS callback releases the locating button and permits a later attempt',async t=>{
- t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);let calls=0;global.wx.getFuzzyLocation=()=>{calls++;return new Promise(()=>{});};const first=p.position();assert.equal(p.data.locating,true);t.mock.timers.tick(10000);await first;assert.equal(p.data.locating,false);const second=p.position();assert.equal(calls,2);t.mock.timers.tick(10000);await second;assert.equal(p.data.locating,false);
+test('a picker cancellation or open failure releases the map action for another attempt',async t=>{
+ const {p}=map(t);let requests=0,route;wx.navigateTo=o=>{requests++;route=o;};
+ const first=p.place();await p.place();assert.equal(requests,1);
+ route.events.cancel();await first;const second=p.place();assert.equal(requests,2);route.fail({errMsg:'failed'});await second;
+ const third=p.place();assert.equal(requests,3);route.events.cancel();await third;
 });
 test('map operation always collapses a focused record list while retaining its row order',t=>{
  t.mock.timers.enable({apis:['setTimeout']});const {p}=map(t);p.queueLoad=()=>{};p.refreshPreview=()=>{};p.data.listOpen=true;p.data.recordFocusLocked=true;p.data.selected=[{id:'first'},{id:'focused'}];p.moved(event());assert.equal(p.data.sheetCollapsed,true);assert.equal(p.data.recordFocusLocked,true);p.moved(event('end'));assert.equal(p.data.sheetCollapsed,false);assert.deepEqual(p.data.selected.map(row=>row.id),['first','focused']);
@@ -182,4 +185,32 @@ test('compact maps with only a button row reach the list in one gesture even aft
   p.togglePreview();
   assert.equal(opened,1);
  }
+});
+
+test('public map defaults to an area, keeps the private point and resets precise consent when toggled',async t=>{
+ const p=hubPage(),original=structuredClone(p.data.draft.point),bodies=[];
+ const map={displayLocation:{latitude:40,longitude:116.3},placeName:'约十公里范围'};
+ t.mock.method(api,'api',async(path,method,body)=>{bodies.push(body);return {id:'preview',display:{map}};});
+ await p.prepare({currentTarget:{dataset:{}}});assert.equal(bodies[0].location_precision,'approximate');
+ assert.deepEqual(p.data.draft.point,original);assert.match(p.data.previewLines[0],/约略区域中心/);
+ const toggle=field=>p.flag({currentTarget:{dataset:{field}}});
+ toggle('exactPin');assert.equal(p.data.exactPin,true);assert.equal(p.data.preview,null);
+ toggle('map');toggle('map');assert.equal(p.data.exactPin,false);
+});
+test('a mismatched public map preview cannot be submitted, even when anonymous',async t=>{
+ const p=hubPage();let map,calls=0;
+ t.mock.method(api,'api',async()=>{calls++;return {id:'preview',display:{map}};});
+ for(map of [{locationPrecision:'selected',displayLocation:{latitude:40,longitude:116.3}},
+  {placeName:'约十公里范围',displayLocation:{latitude:40.002,longitude:116.3}},
+  {placeName:'private nesting site',displayLocation:{latitude:40,longitude:116.3}}]){
+  await p.prepare({currentTarget:{dataset:{}}});assert.equal(p.data.preview,null);assert.match(p.data.error,/公开范围/);await p.submit();
+ }
+ assert.equal(calls,3);
+});
+
+test('changing the selected point revokes precise sharing and drops the earlier preview',async()=>{
+ const p=hubPage();p.data.exactPin=true;p.data.preview={id:'previous'};
+ global.wx.navigateTo=o=>o.events.point({latitude:39.95,longitude:116.32,name:'must not replace the private point fields'});
+ await p.choosePoint();assert.equal(p.data.exactPin,false);assert.equal(p.data.preview,null);
+ assert.deepEqual(p.data.draft.point,{latitude:39.95,longitude:116.32,system:'GCJ-02'});
 });

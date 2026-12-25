@@ -1,3 +1,4 @@
+import {isJournalQuotaError} from '../../services/journal-output-storage';
 import {journalFileBytes,pinJournalFile} from './journal-file-io';
 import {assertJournalFileIdle,rememberJournalFile} from './journal-file-records';
 import {mediaElement,cleanJournalClip} from '../../services/journal-media-model';
@@ -62,13 +63,16 @@ function inspect(path:string){
  return {f,m,total,start:16+length};
 }
 export function inspectReadOnlyJournal(path:string){const s=inspect(path);return {title:s.m.document.title,author:s.m.author,created:s.m.created,pages:journalPages(s.m.document).length,bytes:s.total};}
-/** Sequential 256 KiB frames bound the JS working set. No base64 image archive is built. */
-async function frames(path:string,work:Work={},destination?:string,extract?:string,digest=false){
- running(work);const s=inspect(path),{f,m}=s;let position=s.start,fileChecksum=digest?checksum(new Uint8Array(exact(f,path,0,s.start))):0;const mapping=new Map<string,string>(),staged:string[]=[];
+type BufferedBook={info:ReturnType<typeof inspect>;data:Uint8Array};
+/** Keep normal reads streaming. Only a quota failure on a disposable online download may use RAM. */
+async function frames(path:string,work:Work={},destination?:string,extract?:string,digest=false,buffered?:BufferedBook){
+ running(work);const s=buffered?.info??inspect(path),{f,m}=s;
+ const read=(at:number,n:number)=>buffered?buffered.data.slice(at,at+n).buffer:exact(f,path,at,n);
+ let position=s.start,fileChecksum=digest?checksum(new Uint8Array(exact(f,path,0,s.start))):0;const mapping=new Map<string,string>(),staged:string[]=[];
  try{for(let index=0;index<m.media.length;index++){
   const e=m.media[index],target=extract?extract+'/'+e.id+e.extension:'';if(target){staged.push(target);f.writeFileSync(target,new ArrayBuffer(0));mapping.set(token(e.id),target);}let hash=2166136261;work.progress?.('正在校验素材 '+(index+1)+' / '+m.media.length);
-  for(let offset=0;offset<e.size;offset+=CHUNK){running(work);const b=exact(f,path,position,Math.min(CHUNK,e.size-offset));position+=b.byteLength;hash=checksum(new Uint8Array(b),hash);if(digest)fileChecksum=checksum(new Uint8Array(b),fileChecksum);if(destination)f.appendFileSync(destination,b);if(target)f.appendFileSync(target,b);await tick();}
-  const expected=exact(f,path,position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败。');if(digest)fileChecksum=checksum(new Uint8Array(expected),fileChecksum);if(destination)f.appendFileSync(destination,expected);
+  for(let offset=0;offset<e.size;offset+=CHUNK){running(work);const b=read(position,Math.min(CHUNK,e.size-offset));position+=b.byteLength;hash=checksum(new Uint8Array(b),hash);if(digest)fileChecksum=checksum(new Uint8Array(b),fileChecksum);if(destination)f.appendFileSync(destination,b);if(target)f.appendFileSync(target,b);await tick();}
+  const expected=read(position,4);position+=4;if(hash!==new DataView(expected).getUint32(0,true))throw Error('手帐照片校验失败。');if(digest)fileChecksum=checksum(new Uint8Array(expected),fileChecksum);if(destination)f.appendFileSync(destination,expected);
  }
  running(work);return {...s,mapping,staged,fileChecksum};}catch(error){for(const p of staged)remove(f,p);throw error;}
 }
@@ -114,9 +118,29 @@ export async function openReadOnlyJournal(id:string,archived=false,work:Work={})
  return {document:result.m.document,author:result.m.author,release(){releaseFile();for(const p of result.staged)remove(f,p);try{f.rmdirSync(cache);}catch{}}};
 }
 /** Online reads extract into a disposable view; no durable received-file copy is created. */
-export async function openTransientReadOnlyJournal(path:string,work:Work={}){
+export async function openTransientReadOnlyJournal(path:string,work:Work={},releaseDownload?:()=>void){
  const f=fs(),cache=directory()+'/views/online-'+uid();folder(f,cache);let result:Awaited<ReturnType<typeof frames>>;
- try{result=await frames(path,work,undefined,cache);}catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
+ try{
+  try{result=await frames(path,work,undefined,cache);}
+  catch(error){
+   // frames has removed the partial view. Only the owner can relinquish its active download.
+   const dir=protectedDirectory()+'/online-books/';
+   if(!releaseDownload||!isJournalQuotaError(error)||!path.startsWith(dir)||!/^fetch-[a-z0-9-]+\.birdjournal$/.test(path.slice(dir.length)))throw error;
+   running(work);
+   const info=inspect(path);
+   if(info.total>16*1024*1024)throw error;
+   let data:Uint8Array;
+   try{data=new Uint8Array(info.total);}catch{throw error;}
+   for(let offset=0;offset<info.total;offset+=CHUNK){
+    running(work);
+    data.set(journalFileBytes(path,offset,Math.min(CHUNK,info.total-offset)),offset);
+    await tick();
+   }
+   running(work);
+   releaseDownload();
+   result=await frames(path,work,undefined,cache,false,{info,data});
+  }
+ }catch(error){try{f.rmdirSync(cache);}catch{}throw error;}
  for(const media of journalMedia(result.m.document))media.src=result.mapping.get(media.src)!;
  return {document:result.m.document,author:result.m.author,release(){for(const file of result.staged)remove(f,file);try{f.rmdirSync(cache);}catch{}}};
 }

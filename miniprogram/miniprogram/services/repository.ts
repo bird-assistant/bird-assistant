@@ -1,3 +1,4 @@
+import {spaceStorage} from './local-space';
 import {readProtectedData,commitProtectedData} from './protected-local-data';
 import { ContextInput, ObservationContext, observationContext, validStoredContext } from './observation-context';
 import type {Draft} from './community';
@@ -110,7 +111,7 @@ export function localRepository() {
   return createRepository({
     read:key=>key===RECORDS_KEY?readProtectedData('observations',value=>{
       try{createRepository({read:()=>value,write:()=>{}}).list();return true;}catch{return false;}
-    }):wx.getStorageSync(key),
-    write:(key,value)=>{if(key===RECORDS_KEY)commitProtectedData({observations:value});else wx.setStorageSync(key,value);}
+    }):spaceStorage.getStorageSync(key),
+    write:(key,value)=>{if(key===RECORDS_KEY)commitProtectedData({observations:value});else spaceStorage.setStorageSync(key,value);}
   });
 }

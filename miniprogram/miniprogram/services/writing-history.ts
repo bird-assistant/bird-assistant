@@ -1,3 +1,4 @@
+import {spaceStorage} from './local-space';
 import {JournalAiInput,JournalAiSuggestion,parseJournalSuggestion} from './journal-ai';
 import {journalDateTime} from './journal-library';
 
@@ -16,7 +17,7 @@ function clean(value:any):WritingRecord {
   return {id:value.id,feature:value.feature,scope:value.scope,createdAt:value.createdAt,prompt:value.prompt,purpose:value.purpose,maxChars:value.maxChars,images,suggestion,applied:value.applied===true};
 }
 function all():WritingRecord[]{
-  const value=wx.getStorageSync(WRITING_HISTORY_KEY);if(value===''||value==null)return [];
+  const value=spaceStorage.getStorageSync(WRITING_HISTORY_KEY);if(value===''||value==null)return [];
   if(value.version!==1||!Array.isArray(value.items)||value.items.length>MAX_RECORDS)throw new Error('写作记录读取失败。');
   return value.items.map(clean);
 }
@@ -31,15 +32,15 @@ export function readWritingHistory(feature:WritingFeature,scope:string){
 export function rememberWriting(feature:WritingFeature,scope:string,input:JournalAiInput,suggestion:JournalAiSuggestion){
   const item=clean({id:input.requestId,feature,scope,createdAt:new Date().toISOString(),prompt:input.prompt,purpose:input.purpose,maxChars:input.maxChars,
     images:input.images.map(p=>({id:p.id,label:p.label})),suggestion,applied:false});
-  wx.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:[item,...all().filter(old=>!(old.feature===feature&&old.scope===scope&&old.id===item.id))].slice(0,MAX_RECORDS)});
+  spaceStorage.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:[item,...all().filter(old=>!(old.feature===feature&&old.scope===scope&&old.id===item.id))].slice(0,MAX_RECORDS)});
 }
 export function markWritingApplied(feature:WritingFeature,scope:string,id:string){
-  wx.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().map(item=>item.feature===feature&&item.scope===scope&&item.id===id?{...item,applied:true}:item)});
+  spaceStorage.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().map(item=>item.feature===feature&&item.scope===scope&&item.id===id?{...item,applied:true}:item)});
 }
 export function deleteWritingRecord(feature:WritingFeature,scope:string,id:string){
-  wx.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().filter(item=>!(item.feature===feature&&item.scope===scope&&item.id===id))});
+  spaceStorage.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().filter(item=>!(item.feature===feature&&item.scope===scope&&item.id===id))});
 }
 
 export function deleteWritingScope(feature:WritingFeature,scope:string){
-  wx.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().filter(item=>!(item.feature===feature&&item.scope===scope))});
+  spaceStorage.setStorageSync(WRITING_HISTORY_KEY,{version:1,items:all().filter(item=>!(item.feature===feature&&item.scope===scope))});
 }

@@ -35,7 +35,7 @@ function map(t,extra={}){
 test('location picker results survive hide/show in either native callback order and stale viewport reads cannot replace the destination',async t=>{
  for(const beforeShow of [false,true]){
   let choose,center={latitude:40,longitude:116.3};const moves=[];
-  const {p,definition,values}=map(t,{chooseLocation:()=>new Promise(resolve=>choose=resolve),createMapContext:()=>({moveToLocation:o=>{moves.push(o);},getCenterLocation:o=>o.success(center),getScale:o=>o.success({scale:16}),getRegion:o=>o.success({southwest:{latitude:center.latitude-.01,longitude:center.longitude-.01},northeast:{latitude:center.latitude+.01,longitude:center.longitude+.01}})})});
+  const {p,definition,values}=map(t,{navigateTo:o=>{choose=o.events.point;},createMapContext:()=>({moveToLocation:o=>{moves.push(o);},getCenterLocation:o=>o.success(center),getScale:o=>o.success({scale:16}),getRegion:o=>o.success({southwest:{latitude:center.latitude-.01,longitude:center.longitude-.01},northeast:{latitude:center.latitude+.01,longitude:center.longitude+.01}})})});
   const selected={latitude:31.14,longitude:121.66,name:'上海迪士尼乐园'};
   const task=p.place();definition.pageLifetimes.hide.call(p);
   if(beforeShow){choose(selected);await task;definition.pageLifetimes.show.call(p);}else{definition.pageLifetimes.show.call(p);choose(selected);await task;}

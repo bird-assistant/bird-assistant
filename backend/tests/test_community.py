@@ -510,7 +510,7 @@ def test_registered_friends_inbox_and_privacy(field):
 
     first = call("GET", "/account")
     assert first["profile"] is None
-    settings = {"handle": "Tit001", "nickname": "山雀", "bookmarks": "friends"}
+    settings = {"handle": "Tit001", "nickname": "山雀", "bookmarks": "friends", "discoverable": True}
     author_id = call("PUT", "/account", author, settings)["id"]
     assert author_id == first["id"]
     call("PUT", "/account", reader, {**settings, "handle": "tit001"}, 409)
@@ -1043,7 +1043,9 @@ def test_handle_registration_rename_and_competing_claims(field, monkeypatch):
 
     def claim(user, handle):
         start.wait(timeout=5)
-        return client.put(account, headers=user, json={"nickname": "候鸟", "birdNumber": handle})
+        return client.put(
+            account, headers=user, json={"nickname": "候鸟", "birdNumber": handle, "discoverable": True}
+        )
 
     with ThreadPoolExecutor(max_workers=2) as workers:
         replies = list(workers.map(claim, [first, second], ["BlueTit27", "bluetit27"]))
@@ -1498,6 +1500,20 @@ def test_map_clusters_distinguish_the_owners_private_records_without_exposing_th
     ]
     assert other["total"] == 1
     assert all(group["visibility"] == "public" for group in other["clusters"])
+    public = {"scope": "public"}
+    guest = client.get(MAP, params={**public, "zoom": 3}).json()
+    assert guest == other
+    page = client.get(MAP, params={**public, "sort": "recent"}).json()
+    assert len(page["items"]) == 1 and page["items"][0]["visibility"] == "public"
+    assert "private location" not in json.dumps(page)
+    assert client.get(MAP, params={"scope": "mine"}).status_code == 401
+    assert client.get(MAP).status_code == 401
+    assert client.get(MAP + "/" + response.json()["id"]).status_code == 401
+    assert client.get(MAP, headers={"Authorization": "Bearer invalid"}, params=public).status_code == 401
+    with store.transaction() as db:
+        db.execute("UPDATE taxa SET sensitive=1 WHERE id=?", (species,))
+    assert client.get(MAP, params=public).json()["items"] == []
+    assert client.get(MAP, params={**public, "zoom": 3}).json()["total"] == 0
 
 
 def test_selected_public_location_keeps_the_chosen_point_and_legacy_previews_stay_approximate(field):
@@ -2272,3 +2288,32 @@ def test_personal_avatar_ownership_revision_and_retirement(field):
     assert client.get(route, headers=owner).json()["profile"]["avatar"] == avatar
     client.put(route, headers=owner, json={"nickname": "小青", "avatar": "owl"}).raise_for_status()
     assert client.get(source, headers=viewer).status_code == 404
+
+
+def test_search_is_opt_in_and_unrelated_saves_preserve_the_owners_choices(field):
+    client, (owner, viewer, _), _, _store = field
+
+    def save(user, **fields):
+        reply = client.put(ROOT + "/account", headers=user, json=fields)
+        assert reply.status_code == 200
+
+    def visible():
+        result = client.get(ROOT + "/members", headers=viewer, params={"q": "Lake987"})
+        assert result.status_code == 200
+        return bool(result.json()["items"])
+
+    def privacy():
+        profile = client.get(ROOT + "/account", headers=owner).json()["profile"]
+        return bool(profile["discoverable"]), profile["dm"], profile["bookmarks"]
+
+    save(viewer, nickname="旁观者")
+    save(owner, handle="Lake987", nickname="湖畔")
+    assert privacy() == (False, "friends", "private")
+    assert not visible()
+    save(owner, nickname="湖畔", discoverable=True, dm="everyone", bookmarks="friends")
+    save(owner, nickname="改名")
+    assert visible()
+    assert privacy() == (True, "everyone", "friends")
+    save(owner, nickname="改名", discoverable=False)
+    assert not visible()
+    assert privacy() == (False, "everyone", "friends")

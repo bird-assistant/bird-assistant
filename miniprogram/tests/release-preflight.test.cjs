@@ -114,3 +114,12 @@ test('the raw size reserve catches the Windows 0.4.130 Preview regression below 
   assert.equal(result.sourceStatus,'blocked');
   assert.ok(result.errors.some(message=>message.includes('journal')&&message.includes('64 KiB')));
 });
+
+test('release preflight refuses reintroduced GPS permissions and runtime shortcuts',async t=>{
+  const {inspectProject}=await moduleUnderTest,{root,put}=fixture(t);
+  put('miniprogram/app.json',{pages:['pages/home/index'],requiredPrivateInfos:['getLocation']});
+  assert.ok(inspectProject(root).errors.some(line=>line.includes('location permission')));
+  put('miniprogram/app.json',{pages:['pages/home/index']});
+  put('miniprogram/pages/home/index.ts','wx.getLocation({})');
+  assert.ok(inspectProject(root).errors.some(line=>line.includes('pages/home/index.ts')));
+});

@@ -1,3 +1,4 @@
+import {currentOwner,checkOwner,invalidateMismatchedOwner,restartSpace,switchingSpace,privateSpace} from './local-space';
 import { RecognitionResponse, RecognitionTransport, recognitionFailure } from './recognition';
 import {nativeDeadline} from './native-deadline';
 
@@ -19,7 +20,7 @@ function endpoint():string {
 }
 
 class LoginReset extends Error {}
-function requestJson(url:string, method:'POST'|'DELETE', header:Record<string,string>, data?:object,connection?:VisionConnection):Promise<any> {
+function requestJson(url:string, method:'POST'|'DELETE'|'GET', header:Record<string,string>, data?:object,connection?:VisionConnection):Promise<any> {
   return nativeDeadline((resolve,reject)=>wx.request({url,method,header,data,timeout:15000,
     success:res=>{
       if(res.statusCode>=200 && res.statusCode<300) return resolve(res.data);
@@ -44,10 +45,21 @@ async function login(origin:string):Promise<{connection:VisionConnection;expires
   }
   if(typeof reply?.access_token!=='string'||!Number.isFinite(reply.expires_in)||reply.expires_in<=0) throw new Error('视觉服务授权失败。');
   const connection={origin,header:{Authorization:'Bearer '+reply.access_token}};
+  // Verify the server principal once per newly issued token before a private upload.
+  if(currentOwner()&&origin===businessOrigin()){
+    const account=await requestJson(origin+'/api/v1/community/account','GET',connection.header);
+    if(invalidateMismatchedOwner(account?.id,origin)){
+      forgetConnection();
+      restartSpace();
+      throw Error('登录账号已变化，本机资料归属需重新核对。');
+    }
+    checkOwner(account?.id,origin);
+  }
   return {connection,expires:Date.now()+(reply.expires_in-30)*1000};
 }
 
 function connect(origin:string,refresh=false):Promise<VisionConnection>{
+  if(switchingSpace())return Promise.reject(Error('正在切换账号，请重新打开羽迹。'));
   const saved=cached.get(origin);
   if(!refresh&&saved&&Date.now()<saved.expires)return Promise.resolve(saved.connection);
   if(refresh)cached.delete(origin);
@@ -66,7 +78,10 @@ function connect(origin:string,refresh=false):Promise<VisionConnection>{
   }).finally(()=>{if(authenticating.get(origin)===pending)authenticating.delete(origin);});
   authenticating.set(origin,pending);return pending;
 }
-export async function connectVision():Promise<VisionConnection>{return connect(endpoint());}
+export async function connectVision():Promise<VisionConnection>{
+  if(!privateSpace())throw Error('请先登录羽迹。');
+  return connect(endpoint());
+}
 export function forgetConnection(expected?:VisionConnection){
   if(!expected){cached.clear();authenticating.clear();authenticationEpoch++;return;}
   if(cached.get(expected.origin)?.connection===expected)cached.delete(expected.origin);
@@ -75,7 +90,14 @@ export function forgetConnection(expected?:VisionConnection){
 export function forgetBusinessSession(origin:string,token:string){
   if(cached.get(origin)?.connection.header.Authorization==='Bearer '+token)cached.delete(origin);
 }
-export async function connectBusiness(refresh=false):Promise<VisionConnection>{return connect(businessOrigin(),refresh);}
+export async function authenticatedOwner(connection:VisionConnection):Promise<string>{
+  const account=await requestJson(connection.origin+'/api/v1/community/account','GET',connection.header);
+  return account?.id;
+}
+export async function connectBusiness(refresh=false,signIn=false):Promise<VisionConnection>{
+  if(!privateSpace()&&!signIn)throw Error('请先登录羽迹。');
+  return connect(businessOrigin(),refresh);
+}
 
 export function businessOrigin():string{
   const origin=wx.getExtConfigSync?.()?.visionOrigin || VISION_ORIGIN;

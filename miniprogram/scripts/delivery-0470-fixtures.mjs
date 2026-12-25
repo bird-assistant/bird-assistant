@@ -3,7 +3,7 @@ import {delivery069Fixture} from './delivery-0469-fixtures.mjs';
 export const delivery070Kinds=['bookDiscussionEdit','bookDiscussionPreview','bookDiscussionLong','bookDiscussionKeyboard','bookDiscussionPending','bookDiscussionReceipt','bookDiscussionUnavailable','bookDiscussionOlder','bookDiscussionStorageError','bookDiscussionBusy','bookDiscussionConsent','feedBook','feedBookPressed','feedBookUnavailable','feedBookLogin','threadBook','threadBookUnavailable','networkBookPost','legacyTripFailure'];
 export function delivery070Fixture(kind,defaults,module,width,height,profile,project){
  const id='book_'+'a'.repeat(32),card=module('services/forum').forumBook({id,title:'荷清园，沿着水岸慢慢走',available:true,pages:8,allowExport:false}),post=module('services/forum').forumPost({id:'post_'+'d'.repeat(32),title:'把水岸的一天，留在八页手帐里',body:'从晨光里的水鸟，到傍晚最后一声啼鸣。\n\n这本手帐记录了走走停停的一天，也想听听你们的发现。',anonymous:false,publicName:'林间拾羽',updatedAt:'2026-12-05T02:13Z',channel:'post',visibility:'public',book:card,likes:3,replyCount:0,gallery:[],speciesTags:[]});
- if(kind==='legacyTripFailure'){const path='field/trip/index';return {path,data:{...defaults(path),error:'出行顾问暂未打开，请重试。原有咨询记录仍保留。'}};}
+ if(kind==='legacyTripFailure'){const path='field/trip/index';return {path,data:{...defaults(path),error:'出行顾问打开失败，已有咨询记录仍保留。请重试或返回地图。'}};}
  if(kind==='networkBookPost'){const r=delivery069Fixture('publicApproved',defaults,module,width,height,profile,project);r.data.supportsPosts=true;return r;}
  if(kind.startsWith('feedBook')||kind.startsWith('threadBook')){
   if(kind.endsWith('Unavailable'))post.book=module('services/forum').forumBook({...card,available:false});if(kind.endsWith('Login'))post.book=module('services/forum').forumBook({...card,available:false,loginRequired:true});

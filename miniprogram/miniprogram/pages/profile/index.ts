@@ -1,3 +1,5 @@
+import {spaceStorage} from '../../services/local-space';
+import {pickMapPoint} from '../../services/manual-place';
 import {pagePull,stopPagePull} from '../../services/page-pull';
 import {invalidateIdentity} from '../../services/identity-cache';
 import {chinesePlace} from '../../services/place-names';
@@ -42,10 +44,12 @@ const coverKey = 'bird-assistant.profile.cover.v1';
 const coverOptions = [{id:'woodland',name:'林间枝影'},{id:'waterside',name:'水岸鸟踪'}];
 const quickActions = [{id:'journal',name:'手帐',icon:'journal'},{id:'chat',name:'私信',icon:'chat'},{id:'groups',name:'群聊',icon:'user'}];
 const shortcutChoices = [...quickActions,{id:'identify',name:'记观察',icon:'camera'},
-  {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'}];
+  {id:'library',name:'鸟种资料库',icon:'journal'},{id:'places',name:'收藏地点',icon:'pin'},{id:'activity',name:'鉴定动态',icon:'leaf'},
+  {id:'notes',name:'随手记',icon:'pen'},{id:'tripHistory',name:'出行记录',icon:'clock'},
+  {id:'quiz',name:'每日问答',icon:'leaf'},{id:'appearance',name:'小鸟外观',icon:'settings'}];
 const shortcutKey='bird-assistant.profile.shortcuts.v1';
 function readShortcuts(){
-  const ids:unknown=wx.getStorageSync(shortcutKey);
+  const ids:unknown=spaceStorage.getStorageSync(shortcutKey);
   if(!Array.isArray(ids) || ids.length!==3 || new Set(ids).size!==3)return quickActions;
   const choices=ids.map(id=>shortcutChoices.find(item=>item.id===id)).filter((item):item is typeof quickActions[number]=>!!item);
   return choices.length===3 ? choices : quickActions;
@@ -109,15 +113,37 @@ Page({
   onPullDownRefresh():Promise<void>{return pagePull(this,async()=>{invalidateIdentity();this.onShow();await this._manualIdentity;},this.data.view==='profile'&&!this.data.edit&&!this.data.crop);},
   retryIdentity(){this.onShow();},
   onPageScroll(event:{scrollTop:number}){this._scrollTop=event.scrollTop;const compactCover=event.scrollTop>180;if(compactCover!==this.data.compactCover)this.setData({compactCover});},
-  changeShortcut(event:WechatMiniprogram.TouchEvent){
-    const index=Number(event.currentTarget.dataset.index),current=this.data.quickActions;
+  async manageShortcuts(){
+    if(!this._visible||this._arranging)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    const revision=sessionRevision(),generation=this._profileGeneration,items=this.data.quickActions;
+    this._arranging=true;
+    try{
+      const result=await showAppActionSheet({title:'调整主页快捷入口',itemList:[...items.map((item,i)=>['左侧','中间','右侧'][i]+' · '+item.name),'恢复默认排序']});
+      if(!this._visible||generation!==this._profileGeneration||revision!==sessionRevision()||result.tapIndex<0)return;
+      if(result.tapIndex===3)this.persistShortcuts(quickActions);
+      else await this.replaceShortcut(result.tapIndex);
+    }finally{this._arranging=false;}
+  },
+  _arranging:false,
+  async changeShortcut(event:WechatMiniprogram.TouchEvent){
+    if(!this._visible||this._arranging)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    this._arranging=true;
+    try{await this.replaceShortcut(Number(event.currentTarget.dataset.index));}finally{this._arranging=false;}
+  },
+  async replaceShortcut(index:number){
+    const current=this.data.quickActions,revision=sessionRevision(),generation=this._profileGeneration;
+    if(!Number.isInteger(index)||!current[index])return;
     const choices=shortcutChoices.filter(item=>!current.some(action=>action.id===item.id));
-    showAppActionSheet({itemList:choices.map(item=>'替换为'+item.name),success:result=>{
-      if(!choices[result.tapIndex])return;
-      const next=current.slice();next[index]=choices[result.tapIndex];
-      try{wx.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next});}
-      catch(error){this.setData({error:errorText(error)});}
-    }});
+    const result=await showAppActionSheet({title:'替换「'+current[index].name+'」',itemList:choices.map(item=>item.name)});
+    if(!this._visible||revision!==sessionRevision()||this._profileGeneration!==generation||!choices[result.tapIndex])return;
+    const next=current.slice();next[index]=choices[result.tapIndex];this.persistShortcuts(next);
+  },
+  persistShortcuts(next:typeof quickActions){
+    if(sessionState()!=='active'||!this._visible)return;
+    try{spaceStorage.setStorageSync(shortcutKey,next.map(item=>item.id));this.setData({quickActions:next,error:''});}
+    catch(error){this.setData({error:errorText(error)});}
   },
   monthStep(event:WechatMiniprogram.TouchEvent){
     const month=calendarMonth(this.data.month,Number(event.currentTarget.dataset.delta));
@@ -154,9 +180,9 @@ Page({
         targetConfirmations:r.targetConfirmations?.map(c=>({...c,key:(c.analysis||'local')+'-'+c.rank})),
         communityDraft:r.communityDraft&&r.analysis&&r.communityDraft.analysis!==r.analysis.analysisId
           ?{...r.communityDraft,analysis:r.analysis.analysisId,species:null,speciesName:'待鉴定',target:null}:r.communityDraft,
-        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=wx.getStorageSync('bird-assistant.favorites.v1')||[];
+        sample:isSampleObservation(r),timeLabel:observationTimeLabel(r),placeLabel:chinesePlace(r.placeName)||'未添加',savedLabel:beijingDateTime(r.createdAt)})),favorites=spaceStorage.getStorageSync('bird-assistant.favorites.v1')||[];
       if(!Array.isArray(favorites)||!favorites.every(id=>typeof id==='string'))throw new Error('收藏读取失败。');
-      const cover = wx.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
+      const cover = spaceStorage.getStorageSync(coverKey) === 'waterside' ? 'waterside' : 'woodland';
       const listView=this.data.view==='detail'?this._detailReturn?.view:this.data.view;
       const filteredIds=this._filteredIds;
       const shownRecords=listView==='collection'?records.filter(record=>favorites.includes(record.id)):
@@ -172,7 +198,7 @@ Page({
     showAppActionSheet({itemList:coverOptions.map(option=>option.name + (option.id===this.data.cover?' · 当前':'')), success:result=>{
       const option = coverOptions[result.tapIndex];
       if (!option || this.data.view !== 'profile') return;
-      try { wx.setStorageSync(coverKey,option.id); this.setData({cover:option.id}); }
+      try { spaceStorage.setStorageSync(coverKey,option.id); this.setData({cover:option.id}); }
       catch (error) { this.setData({error:errorText(error)}); }
     }});
   },
@@ -240,6 +266,8 @@ Page({
   },
   menu(e:WechatMiniprogram.TouchEvent){this.stopRecordAudio();
     const view=String(e.currentTarget.dataset.id);
+    if(view==='quiz'){this.dailyQuiz();return;}
+    if(view==='appearance'){navigate({url:'/personal/appearance/index'});return;}
     if(view==='settings'){navigate({url:'/personal/settings/index'});return;}
     if(view==='help'){navigate({url:'/field/help/index'});return;}
     if(view==='backup'){navigate({url:'/field/backup/index'});return;}
@@ -257,8 +285,8 @@ Page({
   loadPlaces(){try{this.setData({savedPlaces:readSavedPlaces().map(place=>({...place,dateLabel:beijingDateTime(place.updatedAt)})),error:''});}catch(error){this.setData({error:errorText(error)});}},
   async addPlace(){
     if(this.data.placesBusy)return;const token=++this._pickToken;this.setData({placesBusy:true,error:''});
-    try{const place=await wx.chooseLocation({});if(token!==this._pickToken||this.data.view!=='places')return;
-      savePlace({name:place.name,address:place.address||'',latitude:place.latitude,longitude:place.longitude});this.loadPlaces();wx.showToast({title:'地点已收藏',icon:'success'});
+    try{const place=await pickMapPoint({});if(token!==this._pickToken||this.data.view!=='places')return;
+      savePlace({name:place.name||'地图选点',address:place.address||'',latitude:place.latitude,longitude:place.longitude});this.loadPlaces();wx.showToast({title:'地点已收藏',icon:'success'});
     }catch(error){if(token===this._pickToken&&!/cancel/i.test(String((error as {errMsg?:string})?.errMsg||'')))this.setData({error:errorText(error)});}
     finally{if(token===this._pickToken)this.setData({placesBusy:false});}
   },
@@ -317,7 +345,7 @@ Page({
   },
   retryDetailPhoto(){this._detailCheck++;this.setData({detailFailure:''});},
   openRecord(e:WechatMiniprogram.TouchEvent){const detail=this.data.records.find(r=>r.id===e.currentTarget.dataset.id);if(detail){this._detailReturn={view:this.data.view,title:this.data.pageTitle,scrollTop:this._scrollTop};this._detailCheck++;this.setData({detail,detailFailure:'',detailPixels:'',detailFavorite:this.data.favorites.includes(detail.id),view:'detail',pageTitle:'观察详情'});void this.loadLocalStatus(detail);resetPageScroll(this);}},
-  favorite(){const r=this.data.detail;if(!r)return;const favorites=this.data.favorites.includes(r.id)?this.data.favorites.filter(id=>id!==r.id):[...this.data.favorites,r.id];try{wx.setStorageSync('bird-assistant.favorites.v1',favorites);this.setData({favorites,detailFavorite:favorites.includes(r.id),gallery:galleryItems(this.data.records,favorites,this.data.galleryTab),...observationStats(this.data.records,favorites)});wx.showToast({title:favorites.includes(r.id)?'已加入我的收藏':'已移除收藏',icon:'none'});}catch(error){this.setData({error:errorText(error)});}},
+  favorite(){const r=this.data.detail;if(!r)return;const favorites=this.data.favorites.includes(r.id)?this.data.favorites.filter(id=>id!==r.id):[...this.data.favorites,r.id];try{spaceStorage.setStorageSync('bird-assistant.favorites.v1',favorites);this.setData({favorites,detailFavorite:favorites.includes(r.id),gallery:galleryItems(this.data.records,favorites,this.data.galleryTab),...observationStats(this.data.records,favorites)});wx.showToast({title:favorites.includes(r.id)?'已加入我的收藏':'已移除收藏',icon:'none'});}catch(error){this.setData({error:errorText(error)});}},
   back(){this.stopRecordAudio();
     if(this.data.crop){this.setData({crop:false});return;}
     if(this.data.edit){this.cancel();return;}

@@ -1,3 +1,4 @@
+import {userRoot} from './local-space';
 import {acceptPickedMedia} from './media-import';
 import {isJournalQuotaError,withJournalQuotaRecovery} from './journal-output-storage';
 import {nativeOperation,nativeDeadline} from './native-deadline';
@@ -15,10 +16,11 @@ export async function choosePhoto(sourceType: Array<'album' | 'camera'>): Promis
 
 export function persistImage(tempFilePath: string): Promise<string> {
   // Direct canvas exports already reside in the durable app data directory.
-  if(wx.env?.USER_DATA_PATH&&tempFilePath.startsWith(wx.env.USER_DATA_PATH+'/canvas-'))return Promise.resolve(tempFilePath);
+  if(userRoot()&&tempFilePath.startsWith(userRoot()+'/canvas-'))return Promise.resolve(tempFilePath);
   return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve, reject) => {
     return wx.getFileSystemManager().saveFile({
       tempFilePath,
+      ...(userRoot()&&userRoot()!==wx.env.USER_DATA_PATH?{filePath:userRoot()+'/asset-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+(/\.[a-z0-9]{1,6}$/i.exec(tempFilePath)?.[0]||'.jpg')}:{}),
       success: result => resolve(result.savedFilePath),
       fail: reject
     });
@@ -26,8 +28,12 @@ export function persistImage(tempFilePath: string): Promise<string> {
 }
 
 export function errorText(error: unknown): string {
-  // Local diagnostics retain native errMsg/errno; nothing is uploaded or reported remotely.
-  console.warn('[Bird Assistant] operation failed', error);
-  if(isJournalQuotaError(error))return '存储空间不足，请清理缓存后重试。';
+  // Raw platform errors can contain URLs, draft text or file paths.
+  const quota=isJournalQuotaError(error);
+  const message=error instanceof Error?error.message:'';
+  const category=quota?'storage-full':/已有草稿未覆盖|手帐资料读取失败/.test(message)?'draft-protected':
+    /offline|network|网络/i.test(message)?'network':'operation';
+  console.warn('[Bird Assistant] operation failed',{category});
+  if(quota)return '存储空间不足，请清理缓存后重试。';
   return error instanceof Error ? error.message : '操作失败。';
 }

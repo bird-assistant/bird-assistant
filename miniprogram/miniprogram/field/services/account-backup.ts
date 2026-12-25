@@ -1,3 +1,4 @@
+import {spaceStorage,checkOwner} from '../../services/local-space';
 import {sessionRevision,sessionState} from '../../services/community';
 import {businessOrigin} from '../../services/vision-network';
 import {localRepository,isSampleObservation} from '../../services/repository';
@@ -25,6 +26,7 @@ export async function directory(work:Work={}){
   const scope:SyncScope={owner:'',name:'',origin:businessOrigin(),revision:sessionRevision()};
   const account=await accountRequest(scope,'/api/v1/community/account','GET',undefined,work);
   if(!/^bird_[0-9a-f]{32}$/.test(account?.id)||!account.profile)throw Error('请先登录原鸟友号。');
+  checkOwner(account.id,scope.origin);
   scope.owner=account.id;scope.name=String(account.profile.nickname||account.birdNumber||'当前鸟友');
   const value=await accountRequest(scope,root,'GET',undefined,work);
   if(value?.version!==1||value.owner!==scope.owner||!Array.isArray(value.items)||value.items.length>2)throw Error('当前服务暂不支持账号备份。');
@@ -40,16 +42,17 @@ function local(){
     ids:journals.map(j=>j.id),observationIds:observations.map(o=>o.id)};
 }
 export function preference():Receipt|null{
-  const v=wx.getStorageSync(key) as Receipt;
+  const v=spaceStorage.getStorageSync(key) as Receipt;
   return v&&archiveId(v.head)&&v.origin===businessOrigin()&&Array.isArray(v.counts)&&v.counts.length===6&&
     v.counts.every(n=>Number.isSafeInteger(n)&&n>=0)&&typeof v.owner==='string'?v:null;
 }
-export function disableAuto(){wx.removeStorageSync(key);}
+export function disableAuto(){spaceStorage.removeStorageSync(key);}
 export function removeTransfer(path:string){
   if(!path.startsWith(protectedDirectory()+'/exports/')&&!path.startsWith(protectedDirectory()+'/account-transfer/'))return;
   try{wx.getFileSystemManager().unlinkSync(path);}catch{/* Only this task's staging file. */}
 }
 export function assertAccount(scope:SyncScope){
+  checkOwner(scope.owner,scope.origin);
   if(sessionRevision()!==scope.revision||sessionState()==='out'||scope.origin!==businessOrigin())throw Error('账号或服务已变化，请重新打开备份。');
 }
 export async function forget(scope:SyncScope,id:string,work:Work){
@@ -89,7 +92,7 @@ export async function upload(dir:Directory,enable:boolean,work:Work={}){
     }
     const head=checked(await accountRequest(scope,route+'/complete','POST',{},task));
     if(head.id!==begin.id||head.bytes!==digest.bytes||head.sha256!==digest.sha256)throw Error('云端回执不匹配，请重新检查。');
-    if(enable&&current())wx.setStorageSync(key,{owner:scope.owner,origin:scope.origin,head:head.id,created:head.created,
+    if(enable&&current())spaceStorage.setStorageSync(key,{owner:scope.owner,origin:scope.origin,head:head.id,created:head.created,
       signature:state.signature,counts:state.counts,lastCheck:Date.now(),warning:''});
     else if(!work.automatic&&pref)disableAuto();
     return true;
@@ -117,7 +120,7 @@ export async function checkAutomatically(visible:()=>boolean){
   const pref=preference();
   if(!pref||!visible()||transferring||sessionState()!=='active'||Date.now()-pref.lastCheck<cadence)return;
   const current=()=>visible()&&sessionState()==='active'&&preference()?.owner===pref.owner&&preference()?.head===pref.head;
-  const result=(warning:string)=>{if(current())wx.setStorageSync(key,{...pref,lastCheck:Date.now(),warning});};
+  const result=(warning:string)=>{if(current())spaceStorage.setStorageSync(key,{...pref,lastCheck:Date.now(),warning});};
   try{
     const wifi=await new Promise<boolean>(resolve=>{
       const t=setTimeout(()=>resolve(false),4000);

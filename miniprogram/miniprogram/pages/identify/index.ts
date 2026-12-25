@@ -1,3 +1,4 @@
+import {privateSpace} from '../../services/local-space';
 import {originalHealth} from '../../services/original-health';
 import type {Observation} from '../../services/repository';
 import {elasticTabStyle,moveElasticTab,clearElasticTabs} from '../../services/elastic-tabs';
@@ -144,7 +145,7 @@ for(const item of this.data.assets)item.included=!!(item.selected&&!item.sample&
 const patch:Record<string,unknown>={includedCount:this.data.assets.filter(a=>a.included).length,comparisonCount:this.data.assets.filter(a=>a.selected&&!a.sample&&a.kind!=='video').length};this.data.assets.forEach((item,index)=>{patch['assets['+index+'].included']=item.included;});
 this.setData(patch);this.projectCombined();
 },
-choose(event: WechatMiniprogram.TouchEvent) {
+choose(event: WechatMiniprogram.TouchEvent) {if(!privateSpace()){hub('account');return;}
 if (this.data.busy || this.data.picking) return;
 const source = event.currentTarget.dataset.source === 'camera' ? 'camera' : 'album';
 const collecting = this.data.view === 'import';
@@ -209,7 +210,7 @@ void originalHealth(path).then(message=>{if(check===this._imageCheck&&this.revie
 }},
 retryReviewImage(){this._imageCheck++;if(this.data.mediaKind==='photo'&&this._visible&&!this._unloaded)this.setData({reviewImageFailed:false,reviewImageReady:false});},
 reviewImageLoaded(e:WechatMiniprogram.CustomEvent<{width:number;height:number}>){const a=this.reviewPhotoEvent(e);if(a&&Number.isFinite(e.detail.width)&&Number.isFinite(e.detail.height)&&e.detail.width>0&&e.detail.height>0){a.resolution=Math.round(e.detail.width)+' × '+Math.round(e.detail.height)+' px';this._reviewPhotoSize={width:e.detail.width,height:e.detail.height};this.setData({assets:this.data.assets,reviewImageReady:true,reviewImageFailed:false});this.fitReviewPhoto();}},
-save() {
+save() {if(!privateSpace()){hub('account');return;}
 if (this.data.busy || this.data.batching || this.data.picking || this.data.analyzing || !this.data.imagePath) return;
 try{observationContext(this.data,new Date().toISOString());historicalFields(this.data.observedDate,this.data.observedTime,this.data.latitude,this.data.longitude);}
 catch(error){this.setData({contextOpen:true,error:error instanceof Error?error.message:'请检查观察信息。'});return;}
@@ -301,7 +302,7 @@ this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:true,ca
 this.startCaptureBuffer();
 const desired=cameraZoom(this.data.zoom,this.data.maxZoom);this.updateZoomView(desired);if(desired>1&&this.data.zoomEnabled){this._zoomPending=desired;this.flushZoom();}
 },
-cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera',e.detail);this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机不可用，可导入素材或查看示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
+cameraError(e:WechatMiniprogram.CustomEvent<{errMsg:string}>){if(!this._visible||this._unloaded||this.data.vkActive)return;const unsupported=/not supported.*developer tools/i.test(e.detail?.errMsg||'');if(unsupported&&this.data.cameraUnavailable)return;if(unsupported)this.setData({cameraUnavailable:true});this.stopCaptureBuffer();this.stopVision();console.warn('[Bird Assistant] camera');this.resetZoomRequests();this._zoomConfirmed=1;this.setData({cameraReady:false,maxZoom:1,cameraError:'相机不可用，可导入素材或查看示例。'},()=>this.measureClues?.());this.updateZoomView(1);},
 cameraStopped(){if(this.data.paused||this.data.vkActive)return;this.stopCaptureBuffer();this.stopVision();this.resetZoomRequests();this.setData({cameraReady:false,paused:true},()=>this.measureClues?.());this.updateZoomView(this.data.zoom);},
 zoom(e:WechatMiniprogram.TouchEvent){if(this._zoomSuppressTap){this._zoomSuppressTap=false;return;}if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
 zoomPreset(e:WechatMiniprogram.TouchEvent){if(this._presetSwiped){this._presetSwiped=false;return;}this._zoomSuppressTap=false;if(!this.data.zoomGlide)this.setData({zoomGlide:true});this.setZoom(Number(e.currentTarget.dataset.zoom));},
@@ -356,7 +357,7 @@ focus(e:WechatMiniprogram.TouchEvent){
  moveElasticTab(this,'focusIndicatorStyle',this.data.focus==='audio'?1:0,next==='audio'?1:0,2);
  this.setData({focus:next},()=>this.measureClues());
 },expand(){this._clueToggled=true;const expanded=!this.data.expanded;this.setData({expanded,...visibleProgress(this,expanded&&!this.data.clueCollapsed)},()=>this.measureClues());},toggleAudio(){this.setData({audio:!this.data.audio});},
-import(){this.releaseCapture();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({view:'import',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},importKind(e:WechatMiniprogram.TouchEvent){moveElasticTab(this,'sourceIndicatorStyle',this.data.importKind==='audio'?1:0,e.currentTarget.dataset.id==='audio'?1:0,2);this.setData({importKind:String(e.currentTarget.dataset.id)});},
+import(){if(!privateSpace()){hub('account');return;}this.releaseCapture();this.stopVision();this.cancelAnalysis();this.resetZoomRequests();this.setData({view:'import',paused:true,cameraReady:false,error:''});this.resizeMedia();this.updateZoomView(this.data.zoom);resetPageScroll(this);},importKind(e:WechatMiniprogram.TouchEvent){moveElasticTab(this,'sourceIndicatorStyle',this.data.importKind==='audio'?1:0,e.currentTarget.dataset.id==='audio'?1:0,2);this.setData({importKind:String(e.currentTarget.dataset.id)});},
 async receiveFiles(files:PickedMedia[],token:number){
 try{const accepted=await acceptPickedMedia(files,()=>token===this._pickToken&&!this._unloaded);
 if(token!==this._pickToken||this._unloaded)return;
@@ -365,6 +366,7 @@ this.setData({picking:false,photoFallback:false});
 }catch{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:'素材验证失败，请重新选择。'});}
 },
 chooseFiles(){
+if(!privateSpace()){hub('account');return;}
 if(this.data.picking||this.data.busy||this.data.batching)return;const token=++this._pickToken;this.setData({picking:true,error:''});
 if(this.data.importKind==='audio'){
 nativeCallbacks(wx.chooseMessageFile,{count:6,type:'file',extension:['mp3','wav','m4a','aac','mp4','ogg'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.path,kind:'audio',name:f.name,size:f.size})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({error:'音频选择失败。'});}},'media-picker');return;
@@ -375,7 +377,7 @@ nativeCallbacks(wx.chooseImage,{count:6,sizeType:['original'],sourceType:['album
 if(typeof wx.chooseMedia!=='function'){this.setData({picking:false,photoFallback:true,error:'媒体选择器不可用，请使用下方照片选择。'});return;}
 nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['image','video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:f.fileType==='video'?'video':'photo',size:f.size,duration:f.duration})),token);},fail:e=>{if(token!==this._pickToken||this._unloaded)return;this.setData({picking:false});if(!/cancel/i.test(e.errMsg))this.setData({photoFallback:true,error:'素材选择失败，请使用下方照片选择。'});}},'media-picker');
 },
-captureImport(){
+captureImport(){if(!privateSpace()){hub('account');return;}
  if(!this._visible||this._unloaded||this.data.view!=='import'||this.data.importKind==='audio'||this.data.picking||this.data.busy||this.data.batching)return;
  if(typeof wx.chooseMedia!=='function'){this.setData({error:'此设备暂不能直接拍照导入，请用系统相机拍摄后选择原照片。'});return;}
  const token=++this._pickToken;
@@ -390,6 +392,7 @@ captureImport(){
  },'media-picker');
 },
 chooseVideos(){
+if(!privateSpace()){hub('account');return;}
 if(this.data.picking||this.data.busy||this.data.batching)return;const token=++this._pickToken;this.setData({picking:true,error:''});
 nativeCallbacks(wx.chooseMedia,{count:6,mediaType:['video'],sizeType:['original'],sourceType:['album'],success:r=>{void this.receiveFiles(r.tempFiles.map(f=>({path:f.tempFilePath,kind:'video',size:f.size,duration:f.duration})),token);},fail:e=>{if(token===this._pickToken&&!this._unloaded)this.setData({picking:false,error:/cancel/i.test(e.errMsg)?'':'视频选择失败。'});}},'media-picker');
 },
@@ -451,7 +454,7 @@ const metadata=await readPhotoMetadata(asset.path);
 if(!current())return;
 if(!metadata.date&&metadata.latitude===undefined){this.setData({error:'未读到拍摄时间或 GPS，可手动填写。'});return;}
 const location=metadata.latitude===undefined?'地点未知':`${metadata.latitude.toFixed(5)}, ${metadata.longitude?.toFixed(5)}`;
-const reply=await showAppModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' '),confirmText:'采用'});
+const reply=await showAppModal({title:'使用照片的拍摄信息？',content:[metadata.date||'日期未知',metadata.time||'',location].join(' ')+(metadata.latitude===undefined?'':'。采用后，识别时会将坐标发送给识别服务，可在识别前清空。'),confirmText:'采用'});
 if(!reply.confirm||!current())return;
 const input={observedDate:metadata.date||this.data.observedDate,observedTime:metadata.date?metadata.time||'':this.data.observedTime,placeName:this.data.placeName};
 observationContext(input,new Date().toISOString());
@@ -717,6 +720,7 @@ void live.start();
 });
 },
 toggleVision(){
+if(!privateSpace()){hub('account');return;}
 if(this.data.mode==='wait')return;
 if(this.data.liveActive){this.stopVision();return;}
 if(!this.data.cameraReady||this.data.paused||this.data.demo||!this._camera)return;
@@ -859,6 +863,7 @@ if(this._unloaded||!this._visible||this.data.view!=='live')return;
 if(this._suppressTap){this._suppressTap=false;return;}
 if(this.data.paused||this.data.busy)return;
 if(this.data.demo){this.addSample();wx.showToast({title:'已保留示例，点击复核素材',icon:'none'});return;}
+if(!privateSpace()){hub('account');return;}
 if(!this.data.cameraReady&&!this.data.vkActive)return;
 this.clearSampleGroup(true);
 const waiting=this.data.mode==='wait';
@@ -971,7 +976,7 @@ this.setData({recording:false,busy:false});
 if(path){const asset=this.addEvidence(path,'video','camera');this.saveAlbum(asset);}
 else this.setData({error:error?errorText(error):'未取得录像文件，请重试。'});
 },
-startVideo(){
+startVideo(){if(!privateSpace()){hub('account');return;}
 if(this._unloaded||!this._visible||this.data.view!=='live'||this.data.demo||this.data.recording||this.data.busy||this._recordPending)return;
 if(this.data.vkActive){this.stopVision();this.setData({error:'已切回普通相机，请再次长按录像'});return;}
 if(!this.data.cameraReady)return;
@@ -995,7 +1000,7 @@ if(a.observationId)try{localRepository().update(a.observationId,{albumExported:s
 }
 a.album=album;if(!this._unloaded)this.setData({assets:this.data.assets,...(this.data.currentId===a.id?{albumStatus:album}:{})});};const done=()=>update('已保存到手机相册'),fail=()=>update('相册保存失败');if(a.kind==='video')wx.saveVideoToPhotosAlbum({filePath:a.path,success:done,fail});else wx.saveImageToPhotosAlbum({filePath:a.path,success:done,fail});},
 retryAlbum(){const a=this.data.assets.find(a=>a.id===this.data.currentId);if(a&&!a.sample&&a.source==='camera')this.saveAlbum(a);},
-recordAudio(){
+recordAudio(){if(!privateSpace()){hub('account');return;}
 if(this._unloaded||!this._visible||this.data.view!=='live'||this.data.paused)return;if(this.data.audioRecording){this._audioCapture?.release();return;}if(this.data.recording||this.data.busy)return;
 this.stopCaptureBuffer();this.stopVision();if(!this._audioCapture)this._audioCapture=new SpeechCapture(state=>{clearInterval(this._audioTimer);if(this._unloaded||!this._visible)return;this.setData({audioRecording:state!=='idle',audioPhase:state,...(state==='starting'?{audioSeconds:0}:{})});if(state==='recording'){const start=Date.now();this._audioTimer=setInterval(()=>{if(this._visible&&!this._unloaded)this.setData({audioSeconds:Math.min(60,Math.floor((Date.now()-start)/1000))});},1000);}},clip=>{if(!this._unloaded&&this._visible&&this.data.view==='live'&&!this.data.paused)this.addEvidence(clip.path,'audio','album',false,{name:'现场录音 '+(this.data.assets.length+1)+'.mp3',duration:clip.durationMs/1000});},error=>{if(!this._unloaded)this.setData({error});},'bird');
 this.setData({error:''});this._audioCapture.start();

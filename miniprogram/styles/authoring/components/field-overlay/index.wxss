@@ -81,3 +81,5 @@
 .memo-fading .fold-bird{width:38%;height:42%}
 @keyframes fold-panel{from{transform:translate(0,0) scale(1);opacity:.95}to{transform:translate(var(--fold-x),var(--fold-y)) scale(.15);opacity:0}}
 @media(prefers-reduced-motion:reduce){.memo-fading{display:none}.field-overlay .app-sheet.dialog-placed.sheet-leaving{animation:none;opacity:0}}
+
+@media(max-height:680px){.app-sheet .dialog-option{padding:11px 2px}}

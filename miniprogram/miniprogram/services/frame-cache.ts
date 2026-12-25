@@ -1,3 +1,4 @@
+import {userRoot} from './local-space';
 import { getDraft } from './community';
 import { readJournals,journalMedia } from './journal-model';
 import {restoreEditorHistory} from './journal-storage';
@@ -12,7 +13,7 @@ let sequence = 0;
 export class FrameCapacityError extends Error {}
 
 function collect(activePaths: string[]) {
-  const root = wx.env.USER_DATA_PATH;
+  const root = userRoot();
   const files = wx.getFileSystemManager();
   const names = new Set(files.readdirSync(root).filter(name => ownedName.test(name)));
   let count = 0, bytes = 0;
@@ -60,7 +61,7 @@ export function storeFrame(image: ArrayBuffer, activePaths: string[]): string {
   const stamp = Date.now();
   let name: string;
   do { name = `vision-${stamp}-${++sequence}.${suffix}`; } while (names.has(name));
-  const path = wx.env.USER_DATA_PATH + '/' + name;
+  const path = userRoot() + '/' + name;
   try { files.writeFileSync(path, image); }
   catch (error) { try { files.unlinkSync(path); } catch {} throw error; }
   return path;

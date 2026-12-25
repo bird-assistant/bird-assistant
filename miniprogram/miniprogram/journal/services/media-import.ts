@@ -1,5 +1,6 @@
 import {audioContainer} from '../../services/media-import';
-import {isJournalQuotaError} from '../../services/journal-output-storage';
+import {selectedRecording} from './audio-source';
+import {isJournalQuotaError,withJournalQuotaRecovery} from '../../services/journal-output-storage';
 import {nativeOperation,nativeDeadline} from '../../services/native-deadline';
 import {copyJournalFile,journalFileBytes,tick} from './journal-file-io';
 import {rememberJournalFile} from './journal-file-records';
@@ -25,17 +26,18 @@ export function audioDuration(path:string,active:()=>boolean=()=>true):Promise<n
  return new Promise((resolve,reject)=>{
   const audio=wx.createInnerAudioContext();let done=false,timer:ReturnType<typeof setTimeout>|undefined,attempts=0;
   const finish=(error?:Error,n=0)=>{if(done)return;done=true;if(timer!==undefined)clearTimeout(timer);try{audio.destroy();}catch{}error?reject(error):resolve(n);};
-  const inspect=()=>{if(done)return;if(!active()){finish(Error('素材添加已暂停。'));return;}const n=audio.duration;if(Number.isFinite(n)&&n>0){finish(n>300?Error('音频最长五分钟，请先裁剪再添加。'):undefined,n);return;}if(++attempts>=40){finish(Error('暂未读到音频时长，请换一个受支持的文件重试。'));return;}timer=setTimeout(inspect,200);};
-  audio.autoplay=false;audio.onError(()=>finish(Error('音频暂不能解码，请选择 MP3、M4A、WAV、AAC 或 OGG 文件。')));audio.onCanplay(()=>{if(timer!==undefined)clearTimeout(timer);inspect();});audio.src=path;timer=setTimeout(inspect,200);
+  const inspect=()=>{if(done)return;if(!active()){finish(Error('素材添加已暂停。'));return;}let n=0;try{n=audio.duration;}catch{finish(Error('音频时长读取失败。'));return;}if(Number.isFinite(n)&&n>0){finish(n>300?Error('音频最长五分钟，请先裁剪再添加。'):undefined,n);return;}if(++attempts>=40){finish(Error('暂未读到音频时长，请换一个受支持的文件重试。'));return;}timer=setTimeout(inspect,200);};
+  audio.autoplay=false;audio.onError(()=>finish(Error('音频暂不能解码，请选择 MP3、M4A、WAV、AAC 或 OGG 文件。')));audio.onCanplay(()=>{if(timer!==undefined)clearTimeout(timer);inspect();});timer=setTimeout(inspect,200);
+  try{audio.src=path;}catch{finish(Error('音频打开失败，请检查录音文件。'));}
  });
 }
 async function preserve(path:string,extension:string,active:()=>boolean,name='手帐素材原件',progress?:MediaProgress){
- const saved=await copyJournalFile(path,'journal-clips',extension,{current:active,progress});
+ const saved=await withJournalQuotaRecovery(()=>copyJournalFile(path,'journal-clips',extension,{current:active,progress}),[path],true,active);
  try{rememberJournalFile(saved.path,name,saved.bytes,saved.checksum);}catch{/* Optional indexing cannot invalidate the preserved original. */}
  return saved.path;
 }
 /** Only this operation's acknowledged copies may be removed on a failed import. */
-export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,recording?:{path:string;durationMs:number},progress?:MediaProgress):Promise<JournalElement|null>{
+export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,recording?:{path:string;durationMs:number},progress?:MediaProgress,observationId?:string):Promise<JournalElement|null>{
  const copied:string[]=[];
  try{
   let compressed=false,source='',name='',duration=0,width=720,height=405,poster='',format:JournalClip['format']='mp4';
@@ -89,8 +91,30 @@ export async function pickJournalMedia(kind:'audio'|'video',active:()=>boolean,r
    source=recording.path;duration=recording.durationMs/1000;name='现场录音';format='mp3';
    if(audioContainer(header(source))!=='mp3')throw Error('录音文件格式不可读，请重新录制。');
   }else{
-   if(typeof wx.chooseMessageFile!=='function')throw Error('当前微信暂不支持选择音频文件，请升级后重试。');
-   const picked=await nativeOperation<WechatMiniprogram.ChooseMessageFileSuccessCallbackResult>((resolve,reject)=>wx.chooseMessageFile({count:1,type:'file',extension:['mp3','m4a','aac','wav','ogg'],success:resolve,fail:reject}),'音频选择未完成。','journal-audio-picker');check(active);const file=picked.tempFiles[0];if(!file)return null;source=file.path;name=(file.name||'音频片段').replace(/\.[^.]+$/,'').slice(0,120);format=(file.name||source).split('.').pop()?.toLowerCase() as JournalClip['format'];const container=audioContainer(header(source));if(!['mp3','m4a','aac','wav','ogg'].includes(format)||container!==(format==='m4a'?'mp4':format))throw Error('音频内容与文件格式不符，请重新选择。');duration=await audioDuration(source,active);
+   check(active);
+   let extension='';
+   if(observationId){
+    const file=selectedRecording(observationId);
+    source=file.path;name=file.name;extension=file.extension;
+   }else{
+    if(typeof wx.chooseMessageFile!=='function')throw Error('当前微信无法选择聊天文件，请改用观察录音。');
+    const picked=await nativeOperation<WechatMiniprogram.ChooseMessageFileSuccessCallbackResult>(
+     (success,fail)=>wx.chooseMessageFile({count:1,type:'file',extension:['mp3','m4a','aac','wav','ogg'],success,fail}),
+     '音频选择未完成。','journal-audio-picker');
+    check(active);const file=picked.tempFiles[0];if(!file)return null;
+    source=file.path;name=(file.name||'音频片段').replace(/\.[^.]+$/,'').slice(0,120);
+    extension=(file.name||source).split('.').pop()?.toLowerCase()||'';
+   }
+   progress?.('正在核对音频格式和时长…');
+   let container='';
+   try{container=audioContainer(header(source));}
+   catch{throw Error('无法读取音频，请确认原件仍在且不超过 24 MB。');}
+   const kind=extension||(container==='mp4'?'m4a':container);
+   if(!['mp3','m4a','aac','wav','ogg'].includes(kind)||container!==(kind==='m4a'?'mp4':kind))
+    throw Error('音频内容与格式不符，请选择 MP3、M4A、WAV、AAC 或 OGG 文件。');
+   format=kind as JournalClip['format'];
+   duration=await audioDuration(source,active);check(active);
+   if(observationId&&selectedRecording(observationId).path!==source)throw Error('所选录音已变化，请重新选择。');
   }
   if(!Number.isFinite(duration)||duration<.25||duration>(kind==='video'?60:300)||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error(kind==='video'?'视频需为 60 秒以内的完整文件。':'音频需为五分钟以内的完整文件。');
   const path=await preserve(source,'.'+format,active,name,progress);copied.push(path);let savedPoster='';

@@ -1,3 +1,4 @@
+import {spaceStorage} from './local-space';
 import {clearJournalRecovery} from './journal-recovery';
 import {isJournalQuotaError,reclaimJournalOutputs} from './journal-output-storage';
 import {commitProtectedData} from './protected-local-data';
@@ -55,13 +56,13 @@ export function saveJournalState(document:JournalDocument,history:JournalEditHis
   clearJournalRecovery(content.id);
   updateJournalShelf(saved);
   notifyJournalChanges();
-  try{wx.setStorageSync(LAST_JOURNAL,content.id);}catch{/* This navigation hint is independent of the saved content. */}
+  try{spaceStorage.setStorageSync(LAST_JOURNAL,content.id);}catch{/* This navigation hint is independent of the saved content. */}
   return journalContent(saved);
 }
 /** Delete the document and its embedded history; media can be shared elsewhere. */
 export function deleteJournalState(id:string){
   const items=readJournals().filter(item=>item.id!==id);commitProtectedData({journals:items});
   clearJournalRecovery(id);removeJournalShelf(id);
-  try{if(wx.getStorageSync(LAST_JOURNAL)===id){if(items.length)wx.setStorageSync(LAST_JOURNAL,items[0].id);else wx.removeStorageSync(LAST_JOURNAL);}}catch{}
+  try{if(spaceStorage.getStorageSync(LAST_JOURNAL)===id){if(items.length)spaceStorage.setStorageSync(LAST_JOURNAL,items[0].id);else spaceStorage.removeStorageSync(LAST_JOURNAL);}}catch{}
   notifyJournalChanges();
 }

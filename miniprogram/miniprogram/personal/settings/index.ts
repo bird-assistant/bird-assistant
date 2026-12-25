@@ -9,9 +9,10 @@ import {showAppModal} from '../../services/app-dialogs';
 import {api,hub,sessionState,sessionRevision} from '../../services/community';
 import {navigate} from '../../services/navigation';
 import {errorText} from '../../services/media';
+import {liveAreaEnabled,setLiveArea} from '../../services/approximate-area';
 
 Page({
-  data:{...themeData(),error:'',
+  data:{...themeData(),error:'',areaEnabled:false,areaWorking:false,
     cacheSize:'',guideSize:'',avatarSize:'',
     themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripReady:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},
     speechReady:false,speechChecking:false,speechStatus:'',
@@ -20,7 +21,7 @@ Page({
     cacheInfo:null as PreviewCacheInfo|null,cacheError:'',cacheNotice:'',writingChecking:false,writingStatus:'',writingReady:false,
   },
   _visible:false,_fileStorageToken:0,_tripCheck:0,_writingCheck:0,_speechCheck:0,
-  onShow(){this._visible=true;bindTheme(this,true);this.scheduleSettings();},
+  onShow(){this._visible=true;bindTheme(this,true);this.setData({areaEnabled:liveAreaEnabled(),areaWorking:false});this.scheduleSettings();},
   onHide(){
     this.invalidate();
     this.setData({fileStorageBusy:false,tripChecking:false,writingChecking:false,speechChecking:false,
@@ -29,7 +30,7 @@ Page({
       ...(this.data.speechChecking?{speechStatus:'检查已暂停，可返回后重试。'}:{})});
   },
   invalidate(){
-    this._visible=false;clearTimeout(this._settingsTimer);this._fileStorageToken++;
+    this._visible=false;this._areaSeq++;clearTimeout(this._settingsTimer);this._fileStorageToken++;
     this._tripCheck++;this._writingCheck++;this._speechCheck++;
   },
   onUnload(){this.invalidate();unbindTheme(this);},
@@ -59,6 +60,23 @@ Page({
     catch(error){this.setData({cacheInfo:null,cacheError:errorText(error)});}
   },
   appearanceSettings(){navigate({url:'/personal/appearance/index'});},
+  _areaSeq:0,
+  async toggleArea(){
+    if(!this._visible||this.data.areaWorking)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    const turn=++this._areaSeq,revision=sessionRevision(),enable=!this.data.areaEnabled;
+    const current=()=>this._visible&&turn===this._areaSeq&&revision===sessionRevision();
+    this.setData({areaWorking:true,error:''});
+    try{
+      if(enable){
+        const answer=await showAppModal({title:'按附近鸟种筛选候选？',content:'开启后，每次开始实时识别时，羽迹会尝试获取微信模糊位置，将按经纬度一位小数取整的区域中心传给识别服务。不会自动标记观测点。可随时关闭。',confirmText:'允许辅助',cancelText:'暂不开启'});
+        if(!answer.confirm||!current())return;
+      }
+      await setLiveArea(enable,current);
+      if(current())this.setData({areaEnabled:liveAreaEnabled()});
+    }catch{if(current())this.setData({error:'设置未保存，请检查存储空间或微信定位权限。实时识别仍可用。',areaEnabled:liveAreaEnabled()});}
+    finally{if(current())this.setData({areaWorking:false});}
+  },
   openMicrophoneSettings(){wx.openSetting({fail:()=>this.setData({speechReady:false,speechStatus:'未能打开权限设置，可在微信中手动管理麦克风权限。'})});},
   async checkSpeech(){if(this.data.speechChecking)return;if(sessionState()!=='active'){this.setData({speechReady:false,speechStatus:'请先登录社区账号，再检查语音服务。'});return;}const revision=sessionRevision(),token=++this._speechCheck,current=()=>this._visible&&revision===sessionRevision()&&token===this._speechCheck;this.setData({speechReady:false,speechChecking:true,speechStatus:'正在检查语音转写服务…'});try{const result=await api('/api/v1/journal/capabilities');if(current()){const speechReady=result.version===1&&result.asrEnabled===true;this.setData({speechReady,speechStatus:speechReady?'语音转写已就绪，使用时需联网。':'语音转写尚未启用，仍可直接输入文字。'});}}catch(error){if(current())this.setData({speechStatus:errorText(error)});}finally{if(current())this.setData({speechChecking:false});}},
   cleanGuideCache(){

@@ -22,11 +22,11 @@ test('target additions keep the five-bird bound, reject duplicates and removals 
  p.addBird({detail:{id:'0',name:'鸟0'}});assert.equal(p.data.birds.length,5);p.addBird({detail:{id:'6',name:'鸟6'}});assert.equal(p.data.birds.length,5);assert.equal(notices,1);
  p.removeBird({currentTarget:{dataset:{id:'2'}}});p.addBird({detail:{id:'6',name:'鸟6'}});assert.deepEqual(p.data.birdIds,['0','1','3','4','6']);watch.replaceNearbyWatch([]);
 });
-test('origin choices use the in-app sheet, cancel without changing the fixed origin and route all three choices',()=>{
+test('origin choices use the in-app sheet, cancel without changing the fixed origin and route both manual choices',()=>{
  environment();wx.showActionSheet=()=>assert.fail('native action sheet must not be opened');const {p}=component('travel/components/bird-finder',{_active:true,origin:{latitude:40,longitude:116}});
  p.chooseOrigin();assert.equal(p.data.originOpen,true);p.closeOrigin();assert.deepEqual(p.data.origin,{latitude:40,longitude:116});assert.equal(p.events.length,0);
- for(const value of [0,1,2]){p.chooseOrigin();p.originChanged({detail:{value}});assert.equal(p.data.originOpen,false);}
- assert.deepEqual(p.events.map(e=>[e.name,e.detail?.kind]),[['originrequest',undefined],['chooseorigin','gps'],['chooseorigin','manual']]);p.data._active=false;p.originChanged({detail:{value:1}});assert.equal(p.events.length,3);
+ for(const value of [0,1]){p.chooseOrigin();p.originChanged({detail:{value}});assert.equal(p.data.originOpen,false);}
+ assert.deepEqual(p.events.map(e=>[e.name,e.detail?.kind]),[['originrequest',undefined],['chooseorigin','manual']]);p.data._active=false;p.originChanged({detail:{value:1}});assert.equal(p.events.length,2);
 });
 test('finder resize caps contained search results and keeps origin sheet above the safe-area tab and raised scan circle',()=>{
  environment();const {p}=component('travel/components/bird-finder',{height:414});p.fit();assert.equal(p.data.searchLimit,54);assert.equal(p.data.sheetBottom,132);p.data.height=690;p.fit();assert.equal(p.data.searchLimit,216);

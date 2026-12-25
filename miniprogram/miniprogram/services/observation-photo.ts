@@ -1,3 +1,4 @@
+import {userRoot} from './local-space';
 import {nativeDeadline} from './native-deadline';
 
 export type ObservationPhoto={path:string;release?:()=>void;inlinePreview?:()=>string};
@@ -11,7 +12,7 @@ export function requestPhotoBytes(url:string,header?:Record<string,string>){
 
 const activePreviews=new Set<string>();
 let fileSequence=0;
-const previewDirectory=()=>wx.env.USER_DATA_PATH+'/bird-private-photo-previews';
+const previewDirectory=()=>userRoot()+'/bird-private-photo-previews';
 
 function removePreview(path:string){
   try{wx.getFileSystemManager().unlinkSync(path);}catch{}
@@ -43,9 +44,9 @@ export function privateJpegFile(data:ArrayBuffer):ObservationPhoto{
     }
     files.writeFileSync(path,data);
     activePreviews.add(path);
-  }catch{
+  }catch(cause){
     removePreview(path);
-    throw new Error('照片预览保存失败，请检查存储空间。');
+    throw Object.assign(new Error('照片预览保存失败，请检查存储空间。'),{cause});
   }
   const size=bytes.byteLength;
   return {

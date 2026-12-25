@@ -1,3 +1,4 @@
+import {spaceStorage,userRoot} from './local-space';
 import {nativeDeadline} from './native-deadline';
 import {isJournalOutputActive,retainJournalOutput} from './journal-output-storage';
 import {disposableFileReferences} from './local-file-references';
@@ -14,11 +15,11 @@ const metadata=(d:JournalDocument):ShelfRow=>({id:d.id,title:d.title,ratio:d.rat
 
 /** A disposable index, separate from the atomic document + Undo/Redo source. */
 export function readJournalShelf():ShelfRow[]{
-  const value=wx.getStorageSync(JOURNAL_SHELF_KEY) as Shelf;
+  const value=spaceStorage.getStorageSync(JOURNAL_SHELF_KEY) as Shelf;
   if(value?.version===1&&Array.isArray(value.rows)&&value.rows.every(row=>typeof row.id==='string'&&typeof row.title==='string'&&typeof row.updatedAt==='string'&&typeof row.thumbnail==='string'))return value.rows;
   // One migration pass for older installations; never rewrite or evict their journals.
   const documents=readJournals(),rows=documents.map(metadata);
-  try{for(const d of documents)wx.setStorageSync(previewKey(d.id),journalContent(d));wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows});}catch{/* A full cache must never hide the editable originals. */}
+  try{for(const d of documents)spaceStorage.setStorageSync(previewKey(d.id),journalContent(d));spaceStorage.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows});}catch{/* A full cache must never hide the editable originals. */}
   return rows;
 }
 export function updateJournalShelf(document:JournalDocument){
@@ -26,31 +27,31 @@ export function updateJournalShelf(document:JournalDocument){
     const rows=readJournalShelf(),previous=rows.find(row=>row.id===document.id),before=previous?readJournalPreview(document.id):null;
     const unchanged=!!before&&journalFingerprint(before)===journalFingerprint(document);
     const next=unchanged&&previous?{...previous,...metadata(document),revision:previous.revision,thumbnail:previous.thumbnail,thumbnailHeight:previous.thumbnailHeight,thumbnailRenderer:previous.thumbnailRenderer}:metadata(document);
-    wx.setStorageSync(previewKey(document.id),journalContent(document));
-    wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:[next,...rows.filter(row=>row.id!==document.id)]});
+    spaceStorage.setStorageSync(previewKey(document.id),journalContent(document));
+    spaceStorage.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:[next,...rows.filter(row=>row.id!==document.id)]});
     if(!unchanged)discardThumbnail(previous?.thumbnail||'');
-  }catch{try{wx.removeStorageSync(JOURNAL_SHELF_KEY);}catch{/* Source content is already safely saved. */}}
+  }catch{try{spaceStorage.removeStorageSync(JOURNAL_SHELF_KEY);}catch{/* Source content is already safely saved. */}}
 }
 export function removeJournalShelf(id:string){
-  try{const rows=readJournalShelf();wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.filter(row=>row.id!==id)});wx.removeStorageSync(previewKey(id));discardThumbnail(rows.find(row=>row.id===id)?.thumbnail||'');}catch{try{wx.removeStorageSync(JOURNAL_SHELF_KEY);}catch{}}
+  try{const rows=readJournalShelf();spaceStorage.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.filter(row=>row.id!==id)});spaceStorage.removeStorageSync(previewKey(id));discardThumbnail(rows.find(row=>row.id===id)?.thumbnail||'');}catch{try{spaceStorage.removeStorageSync(JOURNAL_SHELF_KEY);}catch{}}
 }
 export function readJournalPreview(id:string):JournalDocument|null{
-  const value=wx.getStorageSync(previewKey(id));if(validJournal(value)&&value.id===id)return value as JournalDocument;
+  const value=spaceStorage.getStorageSync(previewKey(id));if(validJournal(value)&&value.id===id)return value as JournalDocument;
   const original=readJournals().find(d=>d.id===id);return original?journalContent(original):null;
 }
 export function saveJournalThumbnail(id:string,revision:string,path:string,height=0,renderer=JOURNAL_PREVIEW_RENDERER,overlay=false){
   const rows=readJournalShelf(),row=rows.find(item=>item.id===id);if(!row||row.revision!==revision)return false;
-  wx.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:renderer,overlay}:item)});return true;
+  spaceStorage.setStorageSync(JOURNAL_SHELF_KEY,{version:1,rows:rows.map(item=>item.id===id?{...item,thumbnail:path,thumbnailHeight:height,thumbnailRenderer:renderer,overlay}:item)});return true;
 }
 export function discardThumbnail(path:string){
-  const prefix=wx.env?.USER_DATA_PATH+'/journal-previews/';
+  const prefix=userRoot()+'/journal-previews/';
   if(path&&path.startsWith(prefix)&&/^(?:[^/\\\0]+\.png|cover-[\w-]+\.jpg)$/.test(path.slice(prefix.length))&&!isJournalOutputActive(path))try{const references=disposableFileReferences();if(references.has(path))return;references.confirm();wx.getFileSystemManager().unlinkSync(path);}catch{/* An uncertain source reference keeps the derivative. */}
 }
 // Store one derivative per committed revision. Never evict user data for a cache write.
 // A failed or over-budget copy leaves the verified temporary capture usable in memory.
 export function rememberCover(id:string,revision:string,temporary:string,height:number,overlay:boolean){
-  if(!wx.env?.USER_DATA_PATH||!temporary||temporary.startsWith('data:'))return '';
-  const dir=wx.env.USER_DATA_PATH+'/journal-previews';
+  if(!userRoot()||!temporary||temporary.startsWith('data:'))return '';
+  const dir=userRoot()+'/journal-previews';
   let copied=false;
   const path=dir+'/cover-'+uid().replace(/[^\w-]/g,'')+'.jpg';
   try{

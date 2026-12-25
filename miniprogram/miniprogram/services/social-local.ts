@@ -1,3 +1,4 @@
+import {spaceStorage} from './local-space';
 /** Device preferences only. Server membership, messages and unread state remain authoritative. */
 export type ConversationKind='chat'|'group';
 export interface ConversationPrefs {alias:string;pinned:boolean;quiet:boolean;hidden:string;draft:string;reference:string;reply?:{id:string;name:string;excerpt:string}|null;}
@@ -7,7 +8,7 @@ const storageKey=(owner:string)=>'bird-assistant.social-local.v1.'+encodeURIComp
 const conversation=(kind:ConversationKind,id:string)=>kind+':'+id;
 function read(owner:string):Store {
   if(!owner||owner.length>160)throw new Error('请先加载社区账号。');
-  const v=wx.getStorageSync(storageKey(owner));if(v===''||v==null)return {version:1,conversations:{},dismissed:[]};
+  const v=spaceStorage.getStorageSync(storageKey(owner));if(v===''||v==null)return {version:1,conversations:{},dismissed:[]};
   const valid=(p:any)=>p&&typeof p.alias==='string'&&p.alias.length<=40&&typeof p.pinned==='boolean'&&typeof p.quiet==='boolean'
     &&typeof p.hidden==='string'&&p.hidden.length<=2400&&typeof p.draft==='string'&&p.draft.length<=2000&&typeof p.reference==='string'&&p.reference.length<=160&&
     (p.reply==null||(typeof p.reply.id==='string'&&p.reply.id.length>0&&p.reply.id.length<=128&&typeof p.reply.name==='string'&&p.reply.name.length<=100&&typeof p.reply.excerpt==='string'&&p.reply.excerpt.length<=160));
@@ -23,7 +24,7 @@ export function saveConversationPrefs(owner:string,kind:ConversationKind,id:stri
   const v=read(owner),k=conversation(kind,id),next={...(v.conversations[k]||defaults()),...patch};
   if(next.alias.length>40||next.draft.length>2000||next.reference.length>160||next.reply&&(next.reply.id.length>128||!next.reply.id||next.reply.name.length>100||next.reply.excerpt.length>160))throw new Error('本机会话内容超出长度限制。');
   if(!v.conversations[k]&&Object.keys(v.conversations).length>=120)throw new Error('会话设置已达上限。');
-  v.conversations[k]=next;wx.setStorageSync(storageKey(owner),v);return {...next};
+  v.conversations[k]=next;spaceStorage.setStorageSync(storageKey(owner),v);return {...next};
 }
 export function inboxFingerprint(item:{created?:string;body?:string}){return JSON.stringify([item.created||'',item.body||'']);}
 export function localInbox(owner:string,items:any[],showHidden=false){
@@ -32,9 +33,9 @@ export function localInbox(owner:string,items:any[],showHidden=false){
     .filter(item=>showHidden||!item.hidden).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.created||'').localeCompare(String(a.created||''))||String(a.peer).localeCompare(String(b.peer)));
 }
 export function localGroups(owner:string,items:any[]){return items.map(item=>{const p=conversationPrefs(owner,'group',item.id);return {...item,alias:p.alias,pinned:p.pinned,quiet:p.quiet,hasDraft:!!p.draft,...(p.draft?{excerpt:'草稿 · '+p.draft}:{})};}).sort((a,b)=>Number(b.pinned)-Number(a.pinned));}
-export function dismissActivity(owner:string,id:string){const v=read(owner);v.dismissed=Array.from(new Set([id,...v.dismissed])).slice(0,120);wx.setStorageSync(storageKey(owner),v);}
+export function dismissActivity(owner:string,id:string){const v=read(owner);v.dismissed=Array.from(new Set([id,...v.dismissed])).slice(0,120);spaceStorage.setStorageSync(storageKey(owner),v);}
 export function localActivity(owner:string,items:any[],showHidden=false){const v=read(owner);return items.map(item=>({...item,hidden:v.dismissed.includes(item.id)})).filter(item=>showHidden||!item.hidden);}
-export function restoreActivity(owner:string){const v=read(owner);v.dismissed=[];wx.setStorageSync(storageKey(owner),v);}
+export function restoreActivity(owner:string){const v=read(owner);v.dismissed=[];spaceStorage.setStorageSync(storageKey(owner),v);}
 
 export interface PublicShare {kind:'publication';id:string;title:string;}
 const SHARE_PREFIX='[羽迹公开内容] ';

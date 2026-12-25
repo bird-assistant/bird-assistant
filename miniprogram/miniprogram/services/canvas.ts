@@ -56,9 +56,9 @@ export async function exportCanvas(canvas:WechatMiniprogram.Canvas,purpose:'docu
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
     success:r=>r.tempFilePath?resolve(r.tempFilePath):reject(Error('地图图标为空')),fail:reject
   }),6000,'地图图标生成超时','map-icon');
-  try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export',error instanceof Error?error.message:'native export');}
+  try{const path=await backingPng(canvas);if(path)return path;}catch(error){console.warn('[Bird Assistant] backing PNG unavailable; checking native export');}
   return withJournalQuotaRecovery(()=>nativeDeadline<string>((resolve,reject)=>wx.canvasToTempFilePath({
     canvas,width:canvas.width,height:canvas.height,destWidth:canvas.width,destHeight:canvas.height,fileType:'png',
-    success:r=>resolve(retainJournalOutput(r.tempFilePath)),fail:error=>{console.warn('[Bird Assistant] canvas export failed',error);const failure=new Error('图片导出失败，请重试。') as Error&{errMsg?:string};failure.errMsg=error?.errMsg;reject(failure);}
+    success:r=>resolve(retainJournalOutput(r.tempFilePath)),fail:error=>{console.warn('[Bird Assistant] canvas export failed');const failure=new Error('图片导出失败，请重试。') as Error&{errMsg?:string};failure.errMsg=error?.errMsg;reject(failure);}
   }),12000,'图片导出超时，请重试。','journal-export'));
 }

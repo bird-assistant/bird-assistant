@@ -42,6 +42,11 @@ export function inspectProject(root=projectRoot){
   try{const config=readFileSync(join(root,'miniprogram/field/services/cloud-vault-config.'+extension),'utf8');cloudBackup=/enabled\s*:\s*(?:false|!1)\b/.test(config)?'disabled':/enabled\s*:\s*(?:true|!0)\b/.test(config)?'enabled-needs-native-verification':'unknown';}
   catch{warnings.push('Cloud backup configuration could not be inspected.');}
   const client=join(root,'miniprogram');
+  if(app?.permission?.['scope.userLocation']||Array.isArray(app?.requiredPrivateInfos)&&app.requiredPrivateInfos.some(key=>/^(getLocation|chooseLocation|startLocationUpdate|startLocationUpdateBackground|onLocationChange|choosePoi)$/.test(key)))
+    errors.push('Unexpected precise location permission. Only coarse, optional location may be declared.');
+  const fuzzy=Array.isArray(app?.requiredPrivateInfos)&&app.requiredPrivateInfos.includes('getFuzzyLocation');
+  if(Boolean(app?.permission?.['scope.userFuzzyLocation']?.desc?.trim())!==fuzzy)
+    errors.push('Fuzzy location permission and its purpose must be declared together.');
   const subpackages=Array.isArray(app?.subpackages)?app.subpackages:[];
   const roots=subpackages.map(item=>item.root).filter(item=>typeof item==='string'&&item&&!item.split('/').includes('..'));
   if(roots.length!==subpackages.length)errors.push('Subpackage roots are missing or invalid.');
@@ -53,6 +58,10 @@ export function inspectProject(root=projectRoot){
       if(entry.isDirectory()){walk(path);continue;}
       if(!entry.isFile())continue;
       const name=relative(client,path).replaceAll('\\','/'),bytes=statSync(path).size;
+      if(/\.(?:ts|js|wxml)$/.test(name)&&/wx\s*\.\s*(?:getLocation|chooseLocation|startLocationUpdate(?:Background)?|onLocationChange|choosePoi)\b|scope\.userLocation|\bshow-location\s*=/.test(readFileSync(path,'utf8')))
+        errors.push('Unexpected device location access in '+name);
+      if(/\.(?:ts|js)$/.test(name)&&/wx\s*\.\s*getFuzzyLocation\b/.test(readFileSync(path,'utf8'))&&(!fuzzy||!/^services\/approximate-area\.(ts|js)$/.test(name)))
+        errors.push('Unexpected fuzzy location call in '+name);
       const owner=roots.filter(prefix=>name.startsWith(prefix+'/')).sort((a,b)=>b.length-a.length)[0]||'main';
       const bucket=buckets.get(owner);bucket.files++;bucket.sourceBytes+=bytes;bucket.largest.push({path:name,bytes});
     }

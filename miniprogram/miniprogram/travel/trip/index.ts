@@ -1,7 +1,7 @@
+import {pickMapPoint} from '../../services/manual-place';
 import {keepTripSession,takeTripSession,clearTripSession} from '../services/trip-session';
 import {takeFinderIntent,FinderAdvice} from '../services/finder-evidence';
 import {lookupPlaceLabel,coarseSelection} from '../services/place-label';
-import {fuzzyLocation} from '../../services/native-deadline';
 import {showAppModal} from '../../services/app-dialogs';
 import {themeData,bindTheme,unbindTheme} from '../../services/theme';
 import {departurePoint,departureAccuracy} from '../services/departure-origin';
@@ -115,15 +115,16 @@ Page({
   listHistory(){this.setData({showHistory:true});void this.loadHistory();},
   setPoint(point:Point,place:string){
     const origin=departurePoint(point);
-    if(!origin){this.setData({error:'未取得有效位置，请重新定位或在地图选点。'});return;}
+    if(!origin){this.setData({error:'未取得有效位置，请重新在地图选点。'});return;}
     this._geoSequence++;this.changed();this.setData({placeArea:'',placeSource:'',placeLookupNotice:'',point:origin,locationAccuracy:departureAccuracy(point.accuracy),place,regionLabel:departureRegionLabel(origin,place)});void this.refreshPlaceLabel();if(this.data.nearbyOpen)void this.loadNearby();
   },
-  async locate(){try{const point=await fuzzyLocation('gcj02');this.setPoint(point,'我的位置附近');}
-    catch{this.setData({error:'未取得定位，可以使用地图中心或手动选点。'});}},
-  pick(){navigate({url:'/field/picker/index',events:{point:(point:Point&{name?:string;address?:string})=>this.setPoint(point,chosenPlace(point))}});},
-  openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.setData({filterMaxBody:270,calendarOpen:false,filterOpen:true,filterField:field,filterTitle:'选择出发区域',filterOptions:['使用我的位置','在地图选点'],filterSelected:-1});return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},
+  async pick(){
+    try{const point=await pickMapPoint(this.data.point||undefined,true,true);this.setPoint(point,point.approximate?'附近区域（大致位置）':chosenPlace(point));}
+    catch(error){if(!/cancel/i.test(String((error as {errMsg?:string})?.errMsg)))this.setData({error:'地图未能打开，请重试。'});}
+  },
+  openCondition(event:Tap){const field=String(event.currentTarget.dataset.field);if(field==='date'){this.setData({calendarOpen:true,filterOpen:false});return;}if(field==='origin'){this.closeCondition();void this.pick();return;}const options=field==='hour'?this.data.times:field==='hours'?this.data.durations.map(value=>String(value)+' 小时'):this.data.ranges.map(value=>String(value)+' 公里');this.setData({calendarOpen:false,filterMaxBody:270,filterOpen:true,filterField:field,filterTitle:field==='hour'?'出发时间':field==='hours'?'停留时长':'搜索范围',filterOptions:options,filterSelected:field==='hour'?this.data.hour:field==='hours'?this.data.hours-1:this.data.ranges.indexOf(this.data.radius)});},
   closeCondition(){this.setData({filterOpen:false,calendarOpen:false});},
-  chooseCondition(event:WechatMiniprogram.CustomEvent<{value:number}>){if(this.data.filterField==='origin'){this.closeCondition();if(event.detail.value===0)void this.locate();else if(event.detail.value===1)this.pick();return;}this.filters({currentTarget:{dataset:{field:this.data.filterField}},detail:{value:String(event.detail.value)}} as unknown as Input);this.closeCondition();},
+  chooseCondition(event:WechatMiniprogram.CustomEvent<{value:number}>){this.filters({currentTarget:{dataset:{field:this.data.filterField}},detail:{value:String(event.detail.value)}} as unknown as Input);this.closeCondition();},
   chooseDate(event:WechatMiniprogram.CustomEvent<{from:string}>){if(event.detail.from)this.filters({currentTarget:{dataset:{field:'date'}},detail:{value:event.detail.from}} as unknown as Input);this.closeCondition();},
   filters(event:Input){
     const field=event.currentTarget.dataset.field,value=event.detail.value;
@@ -146,7 +147,7 @@ Page({
   async ask(){
     const data={...this.data},baseConversation=this._conversation?JSON.parse(JSON.stringify(this._conversation)) as TripConversation:null;
     if(data.busy)return;
-    if(!data.point){this.setData({error:'请先定位或选择出发区域。'});return;}
+    if(!data.point){this.setData({error:'请先在地图上选择出发区域。'});return;}
     const selected=data.watchBirds;
     const question=data.question.trim()||(selected.length?`这个时段去哪里找${data.speciesLabel}？有哪些公开记录？`:'这个时段去哪儿观鸟，可以留意哪些鸟？');
     const version=++this._version,revision=sessionRevision();

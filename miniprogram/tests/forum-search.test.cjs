@@ -112,7 +112,7 @@ test('forum pagination retains existing posts on failure, deduplicates and ignor
   const warnings=[];t.mock.method(console,'warn',(_message,error)=>warnings.push(error));
   const calls=[];t.mock.method(service,'api',(_p,_m,q)=>new Promise((resolve,reject)=>calls.push({q,resolve,reject})));
   const p=page('pages/community');let load=p.loadFeed();calls[0].resolve({items:[{id:'a',body:'one'}],hasMore:true,total:2});await load;
-  load=p.loadFeed(true);calls[1].reject(Error('offline'));await load;assert.equal(p.data.remotePosts[0].id,'a');assert.ok(p.data.error);assert.equal(warnings[0].message,'offline');
+  load=p.loadFeed(true);calls[1].reject(Error('offline'));await load;assert.equal(p.data.remotePosts[0].id,'a');assert.ok(p.data.error);assert.equal(warnings[0].category,'network');
   load=p.loadFeed(true);assert.equal(calls[2].q.offset,1);calls[2].resolve({items:[{id:'a'},{id:'b'}],hasMore:false,total:2});await load;assert.deepEqual(p.data.remotePosts.map(x=>x.id),['a','b']);
   load=p.loadFeed(false,true);p.onHide();calls[3].resolve({items:[{id:'late'}]});await load;assert.deepEqual(p.data.remotePosts.map(x=>x.id),['a','b']);p.onUnload();
 });

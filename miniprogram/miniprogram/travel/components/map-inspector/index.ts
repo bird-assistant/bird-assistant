@@ -76,7 +76,7 @@ Component({
       const current=()=>this.data._alive&&this.data._seq===seq&&sessionRevision()===revision;
       this.setData({savingPhoto:true});
       try{
-        await savePublishedPhoto(record.image);
+        await savePublishedPhoto(record.image,current);
         if(current())wx.showToast({title:'已保存公开图片',icon:'success'});
       }catch(error){
         if(current())wx.showToast({title:error instanceof Error?error.message:'未能保存，请稍后重试。',icon:'none'});

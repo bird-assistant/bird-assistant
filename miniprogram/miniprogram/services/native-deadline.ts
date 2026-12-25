@@ -24,14 +24,6 @@ export function nativeCallbacks<F extends (options:any)=>unknown>(start:F,option
   const original=options as {success?:(value:unknown)=>unknown;fail?:(error:WechatMiniprogram.GeneralCallbackResult)=>unknown};
   nativeEffect(fail=>start.call(wx,{...options,fail,success:(value:unknown)=>{try{const result=original.success?.(value);observe(result,fail);return result;}catch(error){fail(error);}}}),stage,error=>{observe(original.fail?.(error),failure=>faultSummary('native-recovery',failure));});
 }
-export type FuzzyLocationResult=WechatMiniprogram.GetFuzzyLocationSuccessCallbackResult&{accuracy?:number};
-/** Call wx.getFuzzyLocation via callbacks while tolerating Promise-returning bridges/mocks. */
-export function fuzzyLocation(type:'gcj02'|'wgs84'='gcj02'):Promise<FuzzyLocationResult>{
-  return new Promise((resolve,reject)=>{
-    const result=wx.getFuzzyLocation({type,success:resolve,fail:reject}) as unknown as Promise<FuzzyLocationResult>|undefined;
-    if(result&&typeof result.then==='function')void result.then(resolve,reject);
-  });
-}
 /** Native timeout options are not a guarantee that a suspended bridge calls back. */
 export function nativeDeadline<T>(start:(resolve:(value:T)=>void,reject:(error:unknown)=>void)=>unknown,milliseconds:number,message:string,stage='native-deadline'):Promise<T>{
   return new Promise((resolve,reject)=>{

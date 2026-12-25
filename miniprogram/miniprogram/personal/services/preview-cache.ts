@@ -1,3 +1,4 @@
+import {spaceStorage,userRoot} from '../../services/local-space';
 import {readJournals} from '../../services/journal-model';
 import {readPostDrafts} from '../../services/post-draft';
 import {localRepository} from '../../services/repository';
@@ -11,7 +12,7 @@ function snapshot(){
   // Raw manifests below also protect older complete drafts hidden by a recovery.
   const journals=readJournals();readPostDrafts();localRepository().list();localRepository().profile();
   const references=disposableFileReferences([journals,getDraft()]),cacheKeys=references.keys.filter(journalCacheKey);
-  const folder=wx.env.USER_DATA_PATH+'/journal-previews',prefix=folder+'/';
+  const folder=userRoot()+'/journal-previews',prefix=folder+'/';
   const fs=wx.getFileSystemManager();let names:string[]=[];
   try{names=fs.readdirSync(folder);}catch(error){if(!/no such file|not exist|ENOENT/i.test(String((error as {errMsg?:string})?.errMsg||error)))throw new Error('预览缓存目录暂不能读取，请稍后重试。');}
   const files:Array<{path:string;size:number}>=[];let protectedFiles=0;
@@ -30,7 +31,7 @@ export function previewCacheInfo():PreviewCacheInfo{
 export function clearPreviewCache(){
   const {fs,files,cacheKeys,protectedFiles,references}=snapshot();let removed=0,failed=0;
   // Drop the index first so a failed unlink can only leave an orphan, never a broken row.
-  for(const key of cacheKeys)try{wx.removeStorageSync(key);}catch{failed++;}
+  for(const key of cacheKeys)try{spaceStorage.removeStorageSync(key);}catch{failed++;}
   references.confirm();if(!failed)for(const file of files)try{if(isJournalOutputActive(file.path))continue;fs.unlinkSync(file.path);removed++;}catch{failed++;}
   return {removed,failed,protectedFiles};
 }

@@ -16,9 +16,14 @@ test('unfolded map windows keep the whole native map with proportional overlays'
  const {mapPanes}=require('../.test-build/travel/services/map-presentation.js');for(const w of [680,690,717,720,900,1080,1200]){const p=mapPanes(w,650);assert.equal(p.wide,true);assert.equal(p.nativeLeft,0);assert.equal(p.nativeLeft+p.nativeWidth,w);assert.ok(p.nativeWidth>=p.drawerWidth);assert.equal(p.drawerWidth,Math.round(w/(w>=1000?3:2)));assert.ok(p.nativeWidth>=300);}const tiny=mapPanes(327,173);assert.equal(tiny.sheetHeight,119);assert.ok(tiny.listHeight>=55);
 });
 
-test('the origin action sheet routes to location/map picking without interpreting its index as a condition value',()=>{
- global.wx={};const p=page('travel/trip'),calls=[];p.data.date='2026-11-29';p.data.hour=7;p.data.hours=2;p.data.radius=30;p.locate=()=>calls.push('locate');p.pick=()=>calls.push('pick');
- p.openCondition({currentTarget:{dataset:{field:'origin'}}});assert.equal(p.data.filterField,'origin');assert.equal(p.data.filterSelected,-1);assert.deepEqual(p.data.filterOptions,['使用我的位置','在地图选点']);p.chooseCondition({detail:{value:1}});assert.deepEqual(calls,['pick']);assert.equal(p.data.filterOpen,false);assert.deepEqual([p.data.date,p.data.hour,p.data.hours,p.data.radius],['2026-11-29',7,2,30]);p.openCondition({currentTarget:{dataset:{field:'origin'}}});p.chooseCondition({detail:{value:0}});assert.deepEqual(calls,['pick','locate']);
+test('the origin action opens the map directly without changing other trip filters',async()=>{
+ global.wx={};const p=page('travel/trip');Object.assign(p.data,{date:'2026-11-29',hour:7,hours:2,radius:30});
+ let route;wx.navigateTo=o=>{route=o;};
+ p.openCondition({currentTarget:{dataset:{field:'origin'}}});
+ assert.equal(route.url,'/field/picker/index');assert.equal(p.data.filterOpen,false);
+ route.events.point({latitude:40,longitude:116});await Promise.resolve();
+ assert.deepEqual(p.data.point,{latitude:40,longitude:116});
+ assert.deepEqual([p.data.date,p.data.hour,p.data.hours,p.data.radius],['2026-11-29',7,2,30]);
 });
 
 test('planner date and time controls are independent and never leave two sheets open',()=>{

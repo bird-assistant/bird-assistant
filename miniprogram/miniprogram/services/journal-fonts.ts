@@ -22,7 +22,7 @@ export const customFont=(id:string)=>id==='fangsong'?'serif':id;
 type FontScope='webview'|'native';
 export function journalFontReady(id:string,scope:FontScope='webview',owner?:object){const key=customFont(id);return !faces[key]||pageState(ownerPage(owner)).ready.has(key+':'+scope);}
 export function journalFontIssue(id:string,owner:object){return pages.get(owner)?.errors.get(customFont(id)+':webview')||'字体加载中断，请点按重试。';}
-function diagnostic(key:string,stage:string,error:unknown){console.warn('[journal-font]',key,stage,error);}
+function diagnostic(key:string,stage:string,_error:unknown){console.warn('[journal-font]',key,stage);}
 export function fontSource(key:string,part:number):Promise<string>{
  const sourceKey=key+':'+part,old=sources.get(sourceKey);if(old){sources.delete(sourceKey);sources.set(sourceKey,old);return old;}const face=faces[key];
  const read=(path:string)=>new Promise<ArrayBuffer|null>(resolve=>{

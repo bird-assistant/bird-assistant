@@ -3,7 +3,8 @@ import { RecognitionCandidate, RecognitionResult, trackCandidates, recognitionFa
 import { connectVision, photoTransport, sendImage, sessionRequest, VisionConnection } from './vision-network';
 import {LiveSampling} from './live-sampling';
 import {LiveReview, ReviewReason} from './live-review';
-import {fuzzyLocation,nativeEffect} from './native-deadline';
+import {nativeEffect} from './native-deadline';
+import {liveArea} from './approximate-area';
 
 const sessions='/api/v1/vision/sessions';
 type Box = {x1:number;y1:number;x2:number;y2:number};
@@ -138,24 +139,6 @@ candidates:first?.candidates||[],frameContext:frame.context,model:{name:reviewed
 example:subjects.some(subject=>subject.candidates.some(candidate=>candidate.scoreType==='mock'))};
 }
 
-export async function liveLocation():Promise<Record<string,number>> {
-let timer:ReturnType<typeof setTimeout> | undefined;
-let expired = false;
-const deadline = new Promise<Record<string,number>>(resolve => {
-timer = setTimeout(() => { expired = true; resolve({}); }, 2500);
-});
-const locate = async ():Promise<Record<string,number>> => {
-const settings = await wx.getSetting({});
-if (expired || !settings.authSetting['scope.userFuzzyLocation']) return {};
-const {latitude, longitude} = await fuzzyLocation('wgs84');
-if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return {};
-return {latitude, longitude};
-};
-try { return await Promise.race([locate(), deadline]); }
-catch { return {}; }
-finally { if (timer !== undefined) clearTimeout(timer); }
-}
-
 export class LiveVision {
 private sampling=new LiveSampling();
 private reviews?:LiveReview;
@@ -218,9 +201,9 @@ if(connection.origin.startsWith('https://')){
 this.reviews=new LiveReview((image,reason)=>startRecognition(photoTransport(connection,image,{live_review_reason:reason}),
 {kind:'photo',filePath:'memory://live-frame',reference:'live-frame'}),this.result);
 }
-const location=await liveLocation();
+const area=await liveArea(()=>!this.stopped);
 if(this.stopped)return;
-const session=await sessionRequest(this.connection,sessions,'POST',{observation_mode:'live',...location});
+const session=await sessionRequest(this.connection,sessions,'POST',{observation_mode:'live',...area});
 if(typeof session?.session_id!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(session.session_id)) throw new Error('视觉会话响应无效。');
 this.path=sessions+'/'+session.session_id;
 if(this.stopped){this.release();return;}
@@ -266,7 +249,7 @@ this.cancelUpload();this.retries=0;this.delayed=0;this.progress.lastRoundTripMs=
 const context=msg.observation_context;
 const tracks=msg.tracks.map(readTrack);this.sampling.roundTrip(this.progress.lastRoundTripMs!);this.sampling.feedback(tracks);this.progress.returned++;this.progress.detected=tracks.filter((track:LiveTrack)=>track.appearance!=='lost').length;this.misses=this.progress.detected?0:this.misses+1;this.report('result');this.scheduleWake();
 const frame={...pending,width:msg.image_width,height:msg.image_height,tracks,revision:this.revision,
-context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:context?.latitude??null,longitude:context?.longitude??null,regionCode:context?.region_code??null}};
+context:{sessionId:msg.session_id,capturedAt:pending.capturedAt,latitude:null,longitude:null,regionCode:context?.region_code??null}};
 if(this.reviews)this.reviews.receive(frame);else this.result(frame);
 }
 }catch{this.fail('实时结果无法读取，可重新开启或拍照复核。');}

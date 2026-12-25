@@ -1,0 +1,306 @@
+package cn.yuji.field;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
+import android.util.*;
+import android.util.Base64;
+import android.view.*;
+import android.webkit.*;
+import android.widget.FrameLayout;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+import org.json.*;
+
+public final class Main extends Activity {
+    static final String APP="https://appassets.androidplatform.net/";
+    static final String PHOTO="[a-f0-9-]{36}\\.jpg";
+    static final int SELECT=31,CAMERA=32,EXPORT=33;
+    final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
+    private WebView view;
+    private String capture,export;
+    private boolean ready;
+    private final List<String> queue=new ArrayList<>();
+    private volatile boolean online;
+    private AtomicFile store;
+    static byte[] read(InputStream stream,int limit) throws IOException {
+        try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] buf=new byte[32768];
+            for(int n;(n=in.read(buf))!=-1;){
+                if(out.size()+n>limit) throw new IOException();
+                out.write(buf,0,n);
+            }
+            return out.toByteArray();
+        }
+    }
+    private void event(String type,Object value) {
+        String js="window.receive("+JSONObject.quote(type)+","+JSONObject.quote(String.valueOf(value))+")";
+        runOnUiThread(()->{
+            if(isDestroyed()||isFinishing())return;
+            if(ready)view.evaluateJavascript(js,null);else queue.add(js);
+        });
+    }
+    private void error(String message){event("error",message);}
+    // A process may be stopped after importing a photo but before a draft is written.
+    // Never remove media after a parse/read failure or a different data format.
+    private synchronized void cleanupUnreferenced(){
+        try {
+            String raw=new String(store.readFully(),StandardCharsets.UTF_8);
+            JSONObject obj=new JSONObject(raw);
+            JSONArray rows=obj.getJSONArray("records");
+            Set<String> used=new HashSet<>();
+            for(int i=0;i<rows.length();i++) used.add(rows.getJSONObject(i).optString("photo"));
+            if(obj.optJSONObject("draft")!=null)used.add(obj.getJSONObject("draft").optString("photo"));
+            File[] list=getFilesDir().listFiles();
+            if(list!=null) for(File file:list) {
+                if(file.getName().matches(PHOTO)&&!used.contains("local/"+file.getName())&&
+                        System.currentTimeMillis()-file.lastModified()>86400000L)file.delete();
+            }
+        } catch(IOException|JSONException ignored) {}
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        state.putString("capture",capture); state.putString("export",export);
+    }
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override protected void onCreate(Bundle state){
+        super.onCreate(state);
+        if(state!=null){capture=state.getString("capture");export=state.getString("export");}
+        store=new AtomicFile(new File(getFilesDir(),"field.json"));
+        worker.execute(this::cleanupUnreferenced);
+        File[] cached=getCacheDir().listFiles();
+        if(cached!=null) for(File f:cached)
+            if(f.getName().matches("(yuji|capture)-"+PHOTO)&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+        FrameLayout root=new FrameLayout(this);
+        view=new WebView(this);
+        root.addView(view);
+        if(Build.VERSION.SDK_INT>=35){
+            root.setOnApplyWindowInsetsListener((v,in)->{
+                Insets p=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(p.left,p.top,p.right,p.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
+        view.setBackgroundColor(0xfff9f8f2);
+        WebSettings s=view.getSettings();
+        s.setAllowContentAccess(false);s.setAllowFileAccess(false);
+        s.setJavaScriptEnabled(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setSaveFormData(false);
+        view.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){return true;}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
+                String url=req.getUrl().toString();
+                try{
+                    if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
+                    String path=url.substring(APP.length());
+                    if(path.matches("local/"+PHOTO))
+                        return response("image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
+                    if(path.startsWith("api/") && online){
+                        byte[] bytes=Community.picture(path.substring(3));
+                        return response("image/jpeg",new ByteArrayInputStream(bytes));
+                    }
+                    if(!path.matches("[a-z0-9-]+\\.(js|html|css|txt|jpg|json|png)")) throw new IOException();
+                    String mime=path.endsWith("png")?"image/png":path.endsWith("jpg")?"image/jpeg":
+                            path.endsWith("css")?"text/css":path.endsWith("js")?"application/javascript":
+                            path.endsWith("json")?"application/json":path.endsWith("html")?"text/html":"text/plain";
+                    return response(mime,getAssets().open(path));
+                }catch(Exception e){
+                    return new WebResourceResponse("text/plain","UTF-8",404,"Unavailable",null,new ByteArrayInputStream(new byte[0]));
+                }
+            }
+        });
+        view.addJavascriptInterface(new Bridge(),"Field");
+        view.loadUrl(APP+"index.html");
+    }
+    static WebResourceResponse response(String mime,InputStream in){
+        Map<String,String> h=new HashMap<>();
+        h.put("Cache-Control","no-store"); h.put("X-Content-Type-Options","nosniff");
+        return new WebResourceResponse(mime,mime.startsWith("image/")?null:"UTF-8",200,"OK",h,in);
+    }
+    @Override public void onBackPressed(){
+        if(!ready) {finish();return;}
+        view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
+    }
+    @Override protected void onDestroy(){
+        internet.shutdownNow();worker.shutdown();
+        view.removeJavascriptInterface("Field");
+        view.destroy();super.onDestroy();
+    }
+    private void pick(boolean camera){
+        try{
+            if(!camera){
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),SELECT);
+                return;
+            }
+            capture="capture-"+UUID.randomUUID()+".jpg";
+            if(!new File(getCacheDir(),capture).createNewFile())throw new IOException();
+            Uri dest=Transfers.uri(capture);
+            Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,dest)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("拍摄",dest));
+            startActivityForResult(i,CAMERA);
+        }catch(Exception e){
+            if(camera&&capture!=null)new File(getCacheDir(),capture).delete();
+            error("无法打开系统应用，请尝试从相册选择。");
+        }
+    }
+    private Bitmap decode(ImageDecoder.Source source) throws IOException {
+        return ImageDecoder.decodeBitmap(source,(decoder,info,src)->{
+            Size size=info.getSize();
+            int w=size.getWidth(),h=size.getHeight(),max=Math.max(w,h);
+            if(w<1||h<1||max>40000) throw new IllegalArgumentException();
+            if(max>1800)decoder.setTargetSize(Math.max(1,w*1800/max),Math.max(1,h*1800/max));
+            decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+        });
+    }
+    private void process(ImageDecoder.Source src,String sample) {
+        event("busy","");
+        worker.execute(()->{
+            Bitmap bitmap=null;
+            File out=null;
+            try {
+                bitmap=decode(src);
+                String path=sample;
+                if(path==null){
+                    String name=UUID.randomUUID()+".jpg";
+                    out=new File(getFilesDir(),name);
+                    try(FileOutputStream stream=new FileOutputStream(out)){
+                        if(!bitmap.compress(Bitmap.CompressFormat.JPEG,90,stream)) throw new IOException();
+                    }
+                    path="local/"+name;
+                }
+                JSONArray ranks;
+                try{ranks=Recognizer.rank(getAssets(),bitmap);}
+                catch(Exception|LinkageError ex){ranks=null;}
+                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks);
+                event("photo",result);
+            } catch(Exception|OutOfMemoryError e){
+                if(out!=null)out.delete();
+                error("照片读取或保存失败。请检查存储空间，或换一张照片。");
+            } finally {if(bitmap!=null)bitmap.recycle();}
+        });
+    }
+    @Override protected void onActivityResult(int code,int status,Intent data){
+        super.onActivityResult(code,status,data);
+        Uri src=data==null?null:data.getData();
+        if(code==CAMERA && capture!=null) revokeUriPermission(Transfers.uri(capture),3);
+        if(status!=RESULT_OK){
+            if(code==CAMERA&&capture!=null)new File(getCacheDir(),capture).delete();
+            if(code==EXPORT&&export!=null)new File(getCacheDir(),export).delete();
+            event("cancel","");return;
+        }
+        if(code==CAMERA&&capture!=null){
+            File f=new File(getCacheDir(),capture);
+            process(ImageDecoder.createSource(f),null);
+            worker.execute(f::delete);
+            capture=null;return;
+        }
+        if(src==null||!"content".equals(src.getScheme())||"cn.yuji.field.files".equals(src.getAuthority())){
+            error("无法使用该文件。");return;
+        }
+        if(code==SELECT){
+            try{process(ImageDecoder.createSource(getContentResolver(),src),null);}
+            catch(RuntimeException ex){error("无法读取这张照片，请重新选择。");}
+        }
+        if(code==EXPORT&&export!=null){
+            File f=new File(getCacheDir(),export);
+            worker.execute(()->{
+                try(InputStream in=new FileInputStream(f); OutputStream out=getContentResolver().openOutputStream(src,"wt")){
+                    byte[] buf=new byte[32768];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
+                }catch(Exception ex){error("导出失败，请换一个保存位置。");return;}
+                finally{f.delete();}
+                event("saved","");
+            });
+        }
+    }
+    private void give(File file,boolean share){
+        try {
+            if(share){
+                Uri uri=Transfers.uri(file.getName());
+                Intent i=new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM,uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri("羽迹手帐",uri));
+                startActivity(Intent.createChooser(i,"分享手帐"));
+                event("cancel","");
+            }else{
+                export=file.getName();
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/jpeg")
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"羽迹手帐.jpg"),EXPORT);
+            }
+        }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
+    }
+    public final class Bridge {
+        @JavascriptInterface public void start(){
+            runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
+        }
+        @JavascriptInterface public String load(){
+            synchronized(Main.this){
+                try{return new String(store.readFully(),StandardCharsets.UTF_8);}
+                catch(IOException ex){return store.getBaseFile().exists()?"!":"{}";}
+            }
+        }
+        @JavascriptInterface public boolean save(String json){
+            synchronized(Main.this){
+                FileOutputStream out=null;
+                try{
+                    if(json.length()>4000000) return false;
+                    new JSONObject(json).getJSONArray("records");
+                    out=store.startWrite();
+                    out.write(json.getBytes(StandardCharsets.UTF_8));store.finishWrite(out);
+                    return true;
+                } catch(Exception e){if(out!=null) store.failWrite(out);return false;}
+            }
+        }
+        @JavascriptInterface public void remove(String path){
+            if(path!=null&&path.matches("local/"+PHOTO)) {
+                File f=new File(getFilesDir(),path.substring(6));
+                if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
+            }
+        }
+        @JavascriptInterface public void photo(String which){
+            if("camera".equals(which)||"album".equals(which)){
+                runOnUiThread(()->pick(which.equals("camera")));
+            }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
+                process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
+            }
+        }
+        @JavascriptInterface public void clearExports(){
+            File[] files=getCacheDir().listFiles();
+            if(files!=null)for(File file:files)if(file.getName().matches("(yuji|capture)-"+PHOTO)){
+                revokeUriPermission(Transfers.uri(file.getName()),3);
+                file.delete();
+            }
+        }
+        @JavascriptInterface public void send(String jpg,boolean share){
+            worker.execute(()->{
+                File file=new File(getCacheDir(),"yuji-"+UUID.randomUUID()+".jpg");
+                try(FileOutputStream dest=new FileOutputStream(file)){
+                    if(jpg.length()>8000000)throw new IOException();
+                    dest.write(Base64.decode(jpg,Base64.DEFAULT));
+                } catch(Exception e){file.delete();error("图片生成失败，请检查存储空间。");return;}
+                runOnUiThread(()->give(file,share));
+            });
+        }
+        @JavascriptInterface public void permission(boolean active){online=active;}
+        @JavascriptInterface public void query(String mode,int offset,int ticket){
+            if(!online)return;
+            internet.execute(()->{
+                try{
+                    JSONObject data=Community.query(mode,offset);
+                    if(online)event("net"+ticket,data);
+                }catch(Exception ex){if(online)event("net"+ticket,"");}
+            });
+        }
+    }
+}

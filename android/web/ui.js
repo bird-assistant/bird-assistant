@@ -1,0 +1,90 @@
+'use strict';
+const paths={
+ home:'M3 10l9-7 9 7v11H3z M9 21v-7h6v7',
+ journal:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 3v18 M11 8h6 M11 12h4',
+ focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5 M8 12h8m-4-4v8',
+ chat:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4z M8 9h8 M8 13h5',
+ user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',
+ camera:'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ image:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1 M3 17l5-5 4 4 4-6 5 6 M10 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+ right:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',forward:'M4 12h16m-7-7 7 7-7 7',
+ mark:'M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z',
+ edit:'M4 16L16 4l4 4L8 20l-5 1z M13 7l4 4',
+ pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ share:'M4 12v9h16v-9M12 16V3m-5 5 5-5 5 5',
+ check:'M4 13l5 5L20 6',plus:'M4 12h16M12 4v16',
+ moon:'M19 16A9 9 0 0 1 8 4a9 9 0 1 0 11 12z',
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ list:'M3 6h2m3 0h13M3 12h2m3 0h13M3 18h2m3 0h13'
+};
+const $=s=>document.querySelector(s);
+const root=$('#root'),nav=$('nav'),overlay=$('#overlay');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function icon(k,n=22,fill=false){
+ return `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="${fill?'currentColor':'none'}"><path d="${paths[k]}"/></svg>`;
+}
+function btn(action,label,cls='primary',ico){
+ return `<button class="${cls}" data-act="${esc(action)}">${ico?icon(ico,20):''}<span>${esc(label)}</span></button>`;
+}
+function circle(action,k,label,fill=false){
+ return `<button aria-label="${label}" class="round" data-act="${esc(action)}">${icon(k,23,fill)}</button>`;
+}
+function row(action,title,small='',k='',photo=''){
+ return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${icon('right',16)}</button>`;
+}
+function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
+function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}
+function empty(k,title,hint,action=''){return `<div class="empty panel">${icon(k,31)}<h3>${esc(title)}</h3><p>${esc(hint)}</p>${action}</div>`;}
+function head(){return `<header><div class="brand"><img src="yuji.png" alt="">羽迹</div><div>${circle('guide','search','搜索鸟种')+circle('stars','mark','我的收藏')}</div></header>`;}
+function choices(){return `<div class="pairs top">${btn('photo:camera','拍照识别','primary','camera')+btn('photo:album','相册选图','secondary','image')}</div>`;}
+let timer;
+function toast(s){
+ clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000);
+}
+function sheet(title,desc,actions){
+ overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
+}
+function closeSheet(){overlay.innerHTML='';}
+function dateNow(){
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+const palettes=[['#fffaf0','#133f36','#936137'],['#103e35','#fffcda','#f4cc7a'],['#f4f5fa','#253659','#546693']];
+function journal(r){
+ const canvas=$('#journal'),c=canvas.getContext('2d'),colors=palettes[r.theme||0];
+ const token=canvas.renderToken=Symbol();
+ let image=new Image();
+ function draw(){
+  if(token!==canvas.renderToken||canvas!==$('#journal'))return;
+  c.fillStyle=colors[0];c.fillRect(0,0,1080,1440);
+  function line(value,font,y,max,cl=1,x=75){
+   c.fillStyle=colors[cl];c.font=font;
+   const chars=Array.from(value);
+   while(chars.length&&c.measureText(chars.join('')).width>max)chars.pop();
+   c.fillText(chars.join('')+(chars.length<Array.from(value).length?'…':''),x,y);
+  }
+  line('羽 迹    /    观 鸟 手 帐','bold 32px sans-serif',100,630);
+  line(r.date.replace(/-/g,' . '),'32px Georgia,serif',100,295,2,765);
+  if(image.naturalWidth){
+   const w=image.naturalWidth,h=image.naturalHeight,f=Math.max(930/w,768/h);
+   c.drawImage(image,(w-930/f)/2,(h-768/f)/2,930/f,768/f,75,149,930,768);
+  }else{
+   c.fillStyle=colors[1];c.fillRect(75,149,930,768);
+   line('一次相遇','bold 110px serif',580,860,0,304);
+  }
+  line(r.name,'bold 76px serif',1042,850);
+  line(r.latin||'野外观察','italic 39px Georgia,serif',1110,880,2);
+  c.fillStyle=colors[2];c.fillRect(75,1160,930,2);
+  const note=$('#includeNote')&&$('#includeNote').checked?r.note.replace(/\s+/g,' '):'';
+  const where=$('#includePlace')&&$('#includePlace').checked?r.place:'';
+  const words=Array.from(note||'今天，和它有过一面之缘。');
+  c.font='38px serif';
+  let first='';
+  while(words.length&&c.measureText(first+words[0]).width<=926)first+=words.shift();
+  line(first,'38px serif',1232,930);line(words.join(''),'38px serif',1291,880);
+  line(where||'Y U J I   ·   F I E L D   N O T E S','30px sans-serif',1374,875,2);
+  canvas.dataset.ready='yes';
+ }
+ if(r.photo){image.onload=draw;image.onerror=()=>toast('照片未能读取，请返回手帐检查。');image.src=r.photo;}else draw();
+}

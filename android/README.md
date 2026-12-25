@@ -42,6 +42,8 @@ python tests/upgrade.py /path/to/Yuji-0.2.0.apk
 
 [Android 9 模拟器安装后首页](evidence/windows/android9-home.png) 是原生安装截图。包管理器确认从 0.2.0 覆盖更新至版本号 3。重启后首页能看到旧的相机测试草稿和缩略图。系统界面多次无响应，安装重试也导致应用进程重启，因此不据此判断启动速度和稳定性。下方相机演示为 0.2.0 历史结果。请在真机复核其他旧数据、深色状态栏、键盘和拍摄。
 
+安装重试完成后，在同一台模拟器上从底部导航进入[我的](evidence/windows/android9-profile.png)，切换[深色模式](evidence/windows/android9-dark.png)，再点击中间的统计数字，进入[观察过的鸟种](evidence/windows/android9-seen.png)。未确认的相机草稿没有计入鸟种数量。
+
 ---
 
 # 羽迹 Android 0.2.0 · 相机内测

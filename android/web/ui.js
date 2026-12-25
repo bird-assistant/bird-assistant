@@ -1,5 +1,6 @@
 'use strict';
 const paths={
+ refresh:'M21 3v6h-6 M20 9A8.5 8.5 0 1 0 20 16',
  home:'M3 10l9-7 9 7v11H3z M9 21v-7h6v7',
  journal:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 3v18 M11 8h6 M11 12h4',
  focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5 M8 12h8m-4-4v8',
@@ -30,8 +31,8 @@ function btn(action,label,cls='primary',ico){
 function circle(action,k,label,fill=false){
  return `<button aria-label="${label}" class="round" data-act="${esc(action)}">${icon(k,23,fill)}</button>`;
 }
-function row(action,title,small='',k='',photo=''){
- return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" loading="lazy" decoding="async" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${icon('right',16)}</button>`;
+function row(action,title,small='',k='',photo='',saved=false){
+ return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" loading="lazy" decoding="async" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${saved?'<span class="saved" aria-label="已收藏">'+icon('mark',18,true)+'</span>':''}${icon('right',16)}</button>`;
 }
 function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
 function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}
@@ -43,9 +44,10 @@ function toast(s){
  clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000);
 }
 function sheet(title,desc,actions){
- overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
+ document.body.classList.add('hasSheet');
+ overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
 }
-function closeSheet(){overlay.innerHTML='';}
+function closeSheet(){document.body.classList.remove('hasSheet');overlay.innerHTML='';}
 function dateNow(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

@@ -1,36 +1,8 @@
-"""Offline UI tests. Android bridge fixtures are synthetic and never packaged."""
-from pathlib import Path
-import os, json, mimetypes
+"""Offline regression tests over the bundled interface."""
+import os
 from playwright.sync_api import sync_playwright
+from fixtures import out, mock, handler
 
-assets=Path(__file__).resolve().parents[1]/'.build/assets'
-out=assets.parent/'previews'
-out.mkdir(exist_ok=True)
-def handler(route):
-    url=route.request.url
-    f=assets/url.split('/')[-1]
-    if not f.is_file():
-        route.abort()
-    else: route.fulfill(path=f,content_type=mimetypes.guess_type(f.name)[0] or 'text/plain')
-
-mock="""
-window.Field={
- load:()=>localStorage.data||'{}',
- save:s=>{if(window.fail)return false;localStorage.data=s;return true;},
- start:()=>{},permission:b=>window.permission=b,
- photo:k=>{
-    window.selection=k;
-    if(k==='finder'||k==='system')return window.receive(window.behaviour||'cancel','');
-    window.receive('photo',JSON.stringify({photo:'mandarin-water.jpg',ranks:[[166,252]]}))},
- query:(k,o,i)=>setTimeout(()=>{
- const post={id:'post_'+'a'.repeat(32),title:'<b>鸳鸯</b>',body:'湖面上的光',publicName:'匿名鸟友',replyCount:1,
-  replies:[{publicName:'鸟友',body:'冬天也有！',status:'approved'},{body:'hidden',status:'pending'}]};
- const map={speciesName:'苍鹭',date:'2026-12-24',placeName:'公开示例',displayLocation:{latitude:40,longitude:116}};
- receive('net'+i,JSON.stringify(k==='map'?{items:[map]}:k==='posts'?{items:[post]}:post));
- },1),
- remove:()=>{},clearExports:()=>{},send:(x,s)=>window.sent=[x.length,s]
-}
-"""
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"),args=["--no-sandbox","--disable-gpu","--disable-features=UseDBus","--disable-software-rasterizer","--disable-dev-shm-usage"])
     for w,h in [(320,568),(360,740),(393,852),(432,960),(720,560),(812,375)]:

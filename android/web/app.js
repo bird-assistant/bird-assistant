@@ -24,9 +24,13 @@ function go(to,clear=false){
  else if(page!==to)historyStack.push([page,window.scrollY]);
  page=to;render();
 }
-function back(){
+function back(skipPlan=false){
  if(overlay.firstChild){closeSheet();return true;}
  if(busy){toast('请稍候，正在处理照片。');return true;}
+ if(page==='plan'&&!skipPlan&&changedPlan()){
+  sheet('清单还没保存','保存后可以在首页继续查看。取消会回到清单。',btn('savePlan','保存并返回')+btn('leavePlan','不保存，返回','danger top'));
+  return true;
+ }
  if(page==='edit'&&!saveForm()){
   sheet('没有保存草稿','可返回编辑重试，或放弃未写入的更改。',btn('drop','放弃本次草稿','danger'));return true;
  }
@@ -42,33 +46,34 @@ function back(){
 window.back=back;
 function birdRow(i,act='bird',note=''){
  const b=birds[i];
- return row(act+':'+i,b[0],note||b[1],star(i)?'mark':'',birdPhoto(b[1]));
+ return row(act+':'+i,b[0],note||b[1],'',birdPhoto(b[1]),star(i));
 }
 function recordRow(r){
  return row('open:'+r.id,r.name,[r.date,r.place].filter(Boolean).join(' · '),'journal',r.photo);
 }
-function resume(){return data.draft?row('resume','继续上次的记录',data.draft.name||'还有一张照片待确认','edit',data.draft.photo):'';}
+function resume(){return data.draft?row('resume','继续上次的记录',data.draft.name||(data.draft.photo?'还有一张照片待确认':'未命名的观察'),'edit',data.draft.photo):'';}
 function sample(id,title){return `<button class="spot" data-act="photo:${id}"><img src="${id}.jpg" alt=""><b>${title}</b><small>试试离线识别</small></button>`;}
 function home(){
  const king=data.cover===1,id=king?'common-kingfisher':'mandarin-water',latin=king?'Alcedo atthis':'Aix galericulata',i=birds.findIndex(b=>b[1]===latin);
  return head()+`<div class="hero"><img src="${id}.jpg" alt=""><div class="cover"></div>
  <span class="eyebrow">观鸟日历　${dateNow().slice(5).replace('-',' / ')}</span><div><h1>${birds[i][0]}</h1><div class="latin">${latin}</div></div>
  ${circle('bird:'+i,'forward','鸟种资料')}</div>`+choices()+resume()
- +section('我的观察',btn('journal','全部 '+records().length+'  ›',''))
+ +section('我的观察',btn('journal','全部 '+records().length,'','right'))
  +(records().length?records().slice(0,3).map(recordRow).join(''):
  row('manual','记下第一次相遇','没拍到照片？也可以直接写下观察。','edit'))
- +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('map','公开鸟讯','查看鸟友分享的观测地点','pin')}${row('plan','出行清单',data.plan?data.plan.where:'选好时间和目的地','list')}</div>`;
+ +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('map','公开鸟讯','查看鸟友分享的观测地点','pin')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'选好时间和目的地','list')}</div>`;
 }
 function focus(){
  return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>尽量让一只鸟占满画面中央。结果只作参考，确认后才会存入手帐。</p></div>`+choices()+btn('manual','手动记录','','edit')+resume()
  +section('用样片试一试')+`<div class="pairs">${sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')}</div>
  <div class="notice">在本机比对 964 种鸟类，不上传照片。模型可能把背景或未收录的鸟误判成其他种类。</div>`;
 }
+let exactSpecies='';
 function album(){
- const list=records().filter(r=>(!showOnly||r.fav)&&[r.name,r.latin,r.place,r.note,r.date].join(' ').toLowerCase().includes(filter.toLowerCase()));
- return head()+`<div class="between"><h1>观鸟手帐</h1>${circle('manual','plus','新建记录')}</div>`+resume()+
- `<div class="top"><input placeholder="搜索鸟名、地点或笔记" id="filter" value="${esc(filter)}"></div>
- <div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
+ const list=records().filter(r=>(!exactSpecies||r.name===exactSpecies)&&(!showOnly||r.fav)&&[r.name,r.latin,r.place,r.note,r.date].join(' ').toLowerCase().includes(filter.toLowerCase()));
+ return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+`<div class="between"><h1>观鸟手帐</h1>${circle('manual','plus','新建记录')}</div>`+resume())+
+ `<div class="top"><input aria-label="搜索手帐" placeholder="搜索鸟名、地点或笔记" id="filter" value="${esc(filter)}"></div>
+ ${exactSpecies?btn('clearSpecies','查看全部鸟种','secondary top','back'):''}<div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
  (list.length?list.map(recordRow).join(''):empty('journal',records().length?'没有匹配的记录':'从一声鸟鸣开始','',records().length?btn('reset','重置筛选'):btn('focus','开始识别')))+`</div>`;
 }
 function identify(){
@@ -119,11 +124,11 @@ function detail(){
 }
 function share(){
  const r=byId(current);
- return bar('分享预览')+`<p>只发送下方这张图片。长笔记会截短，原记录保留在本机。</p>
- <canvas id="journal" width="1080" height="1440"></canvas>
+ return bar('分享预览')+`<div class="columns shareLayout"><div><p>只发送下方这张图片。长笔记会截短，原记录保留在本机。</p>
+ <canvas id="journal" width="1080" height="1440"></canvas></div><div>
  ${r.note?'<label class="row"><input type="checkbox" id="includeNote">附上笔记节选</label>':''}
  ${r.place?'<label class="row"><input type="checkbox" id="includePlace">附上地点</label>':''}
- <div class="pairs top">${btn('send','分享图片','primary','share')+btn('saveImage','保存到文件','secondary','image')}</div>`;
+ <div class="pairs top">${btn('send','分享图片','primary','share')+btn('saveImage','保存到文件','secondary','image')}</div></div></div>`;
 }
 // Prepare the static catalogue once, only if the field guide is opened.
 let catalogue;
@@ -138,42 +143,80 @@ function results(){
   if(item.text.includes(q))(birds[item.i][0]===q?exact:others).push(item.i);
  }
  const list=exact.concat(others);
- return `<small>找到 ${list.length} 个条目</small>`+list.slice(0,40+pageOffset).map(i=>birdRow(i)).join('')+
+ return `<small>找到 ${list.length} 个条目</small>`+(!list.length?empty('search','没有找到这个名字','换个关键词，或试试英文名和学名。',btn('clearSearch','清空搜索','secondary')):'')+list.slice(0,40+pageOffset).map(i=>birdRow(i)).join('')+
  (list.length>40+pageOffset?btn('moreBirds','显示更多','secondary top'):'');
 }
 function guide(){
- return bar('鸟种资料')+`<div class="searchbar"><input type="search" placeholder="输入鸟名或学名" id="search" value="${esc(search)}"></div><div id="results">${results()}</div>`;
+ return bar('鸟种资料')+`<div class="searchbar"><input type="search" aria-label="搜索鸟种" placeholder="输入鸟名或学名" id="search" value="${esc(search)}"></div><div id="results">${results()}</div>`;
 }
 function species(){
  const b=birds[chosen],photo=birdPhoto(b[1]),picking=historyStack.some(t=>['edit','identify'].includes(t[0]));
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
  (photo?`<img class="scene" src="${photo}" alt="">`:'')+
- `<div class="intro"><h1>${esc(b[0])}</h1><div class="date">${esc(b[1])}</div><p>${esc(b[2])}</p></div>
+ `<div class="intro"><h1>${esc(b[0])}</h1><div class="date">${esc(b[1])}</div>${b[2]!==b[0]?'<p>'+esc(b[2])+'</p>':''}</div>
  <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(b[3])}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
- btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top','mark')+
+ btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top'+(star(chosen)?' bookmarked':''),'mark')+
  (photo&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
 }
-function stats(){
- const kinds=new Set(records().filter(r=>r.name!=='待辨认').map(r=>r.name)).size;
- return head()+`<div class="field"><small class="eyebrow">本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div><p>不需要登录，数据保存在这台设备。</p></div>
- <div class="row panel top">${[[records().length,'观察'],[kinds,'鸟种'],[data.stars.length,'收藏鸟种']].map(([n,t])=>`<div class="metric"><b>${n}</b><small>${t}</small></div>`).join('')}</div>
- ${section('偏好')}<div class="box">${row('stars','收藏鸟种','','mark')+row('switch','首页封面',data.cover?'普通翠鸟':'鸳鸯','image')+row('dark','深色模式',data.dark?'已开启':'已关闭','moon')}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.2.0','journal')}</div>`;
+const covers=[['mandarin-water','鸳鸯'],['common-kingfisher','普通翠鸟']];
+function lifeList(){
+ const kinds=new Map();
+ for(const r of records()){
+  if(r.name==='待辨认'||!r.name)continue;
+  if(!kinds.has(r.name))kinds.set(r.name,{latest:r,count:0});
+  const entry=kinds.get(r.name);
+  entry.count++;
+  if(r.date>entry.latest.date)entry.latest=r;
+ }
+ return Array.from(kinds.values()).sort((a,b)=>b.latest.date.localeCompare(a.latest.date));
 }
+function sightings(){
+ const seen=lifeList();
+ return bar('观察过的鸟种')+(seen.length?
+  section('共 '+seen.length+' 种','<small>按最近观察日期排列</small>')+
+  seen.map(({latest:r,count})=>row('speciesRecords:'+r.id,r.name,count+' 次观察 · 最近在 '+r.date,'journal',r.photo||birdPhoto(r.latin))).join(''):
+  empty('journal','还没有确定鸟种','给观察记录填上鸟名，就会收录在这里。',btn('journal','去手帐看看')));
+}
+function stats(){
+ const total=records().length;
+ return head()+`<div class="profileGrid"><div><section class="portrait"><img src="${covers[data.cover][0]}.jpg" alt="">
+ <div class="identity"><small>本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div></div></section>
+ <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
+ ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
+ `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>`}</div>
+ ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.3.0','journal')}</div></div></div>`;
+}
+function coverPicker(){
+ sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>
+  `<button data-act="cover:${i}" aria-pressed="${data.cover===i}"><img src="${src}.jpg" alt=""><span>${title}</span>${data.cover===i?icon('check',18):''}</button>`).join('')}</div>`);
+}
+const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
+function planProgress(done){
+ const count=done.filter(Boolean).length;
+ return `<div class="between"><b>${count===tasks.length?'准备好了，出发吧':'出发前确认'}</b><span>${count} / ${tasks.length}</span></div>
+ <div class="progress" aria-hidden="true">${tasks.map((_,i)=>`<i class="${i<count?'filled':''}"></i>`).join('')}</div>`;
+}
+let planBaseline;
+function planForm(){
+ return {where:$('#where').value,date:$('#when').value,goal:$('#goal').value,done:Array.from(document.querySelectorAll('.task'),v=>v.checked)};
+}
+function changedPlan(){return JSON.stringify(planForm())!==planBaseline;}
 function plan(){
  const p=data.plan||{where:'',date:dateNow(),goal:'',done:[]};
- return bar('出行清单')+`<img class="scene" src="honghu-lotus.jpg" alt="">
+ return bar('出行清单',btn('savePlan','保存','save'))+`<div class="columns">
+ <div><div class="trip"><img src="honghu-lotus.jpg" alt=""><div><small>下次去哪里？</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2></div></div>
  <label for="where">目的地</label><input id="where" maxlength="60" value="${esc(p.where)}" placeholder="想去哪里看鸟？">
  <label for="when">出发日期</label><input id="when" type="date" value="${esc(p.date)}">
- <label for="goal">想找的鸟</label><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭">
- ${section('出发前确认')}
- ${['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'].map((s,i)=>`<label class="row"><input type="checkbox" class="task" ${p.done[i]?'checked':''}>${s}</label>`).join('')}
- ${btn('savePlan','保存清单','primary top')}`;
+ <label for="goal">想找的鸟 · 选填</label><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭"></div>
+ <div><div class="box tasks"><div id="progress" aria-live="polite">${planProgress(p.done)}</div>
+ ${tasks.map((s,i)=>`<label class="row"><input type="checkbox" class="task" ${p.done[i]?'checked':''}><span>${s}</span></label>`).join('')}</div>
+ ${btn('savePlan','保存清单','primary top')}</div></div>`;
 }
 
 function fetchPublic(mode,offset=0){
+ if(mode==='map')mapPick=0;
  lastOffset=offset; netPage=mode; pending=true; failed=false;
  native.query(mode,offset,++requestID);
 }
@@ -181,64 +224,102 @@ function publicPage(){
  const mode=page==='chat'?'posts':page==='map'?'map':netPage;
  const t=page==='chat'?'鸟友讨论':page==='map'?'公开鸟讯':'讨论详情';
  const title=page==='chat'?head()+`<div class="between"><h1>${t}</h1>${btn('map','鸟讯','secondary','pin')}</div>`:
- bar(t,online?circle('reload','list','重新加载'):'');
- if(!online)return title+`<div class="top"><img class="scene" src="summer-palace.jpg" alt=""></div><div class="intro">
+ bar(t,online?circle('reload','refresh','重新加载'):'');
+ if(!online)return title+`<div class="top"><img class="scene consent" src="summer-palace.jpg" alt=""></div><div class="intro">
  <h2>看看鸟友的发现</h2><p>是否连接羽迹服务器，读取公开鸟讯、讨论和回复？服务端会收到网络地址和浏览请求。你的相册、位置、手帐不会随请求发出。</p>
  <p>本次打开期间有效，可在「我的」中关闭。暂不支持发帖或私信。</p></div>`+
- btn('connect','允许本次读取')+btn('home','暂不联网','secondary top');
+ btn('connect','允许本次读取')+btn(page==='map'?'back':'home','暂不联网','secondary top');
  const d=network[mode];
  if(pending)return title+empty('chat','正在读取…','可以先离开此页。');
  if(failed||!d)return title+empty('chat','暂时无法读取','请检查网络或稍后再试。本机记录仍可用。',btn('reload','再试一次'));
  if(page==='post'){
-  const replies=(d.replies||[]).filter(r=>r.status==='approved');
-  const pics=(d.gallery&&d.gallery.length?d.gallery:[d]).map(p=>preview(p.image)).filter(Boolean);
-  return title+`<h1>${esc(d.title||d.speciesName||'鸟友分享')}</h1><p>${esc(d.publicName||'匿名鸟友')}　${esc(d.date||'')}</p>
-  <div class="top wrap">${esc(d.body)}</div>${pics.map(src=>`<img class="top scene" src="${src}" alt="公开图片暂不可用">`).join('')}
-  ${section('公开回复 · '+replies.length)}${replies.map(r=>`<div class="panel top"><b>${esc(r.publicName||'鸟友')}</b><div class="wrap">${esc(r.body)}</div></div>`).join('')||'<p>还没有公开回复。</p>'}`;
+  const replies=Array.isArray(d.replies)?d.replies.filter(r=>r&&r.status==='approved'):[];
+  const pics=(Array.isArray(d.gallery)&&d.gallery.length?d.gallery:[d]).map(p=>p&&preview(p.image)).filter(Boolean);
+  return title+`<article class="story"><h1>${esc(d.title||d.speciesName||'鸟友分享')}</h1><p>${esc(d.publicName||'匿名鸟友')}　${esc(d.date||'')}</p>
+  <div class="top wrap">${esc(d.body)}</div>${pics.map(src=>`<img class="top scene" src="${src}" loading="lazy" alt="公开图片暂不可用">`).join('')}
+  </article>${section('公开回复 · '+replies.length)}${replies.map(r=>`<div class="panel reply"><b>${esc(r.publicName||'鸟友')}</b><div class="wrap">${esc(r.body)}</div></div>`).join('')||'<p>还没有公开回复。</p>'}`;
  }
- if(!d.items.length)return title+empty('pin','暂无公开内容','',btn('reload','刷新'));
+ if(!d.items.length)return title+empty('pin','暂无公开内容','',d.offset?btn('prevPosts','上一页'):btn('reload','刷新'));
  if(page==='map'){
-  const sites=d.items.filter(v=>v.displayLocation&&Number.isFinite(v.displayLocation.longitude)&&Number.isFinite(v.displayLocation.latitude));
+  const sites=d.items.filter(({displayLocation:v})=>v&&Number.isFinite(v.longitude)&&Number.isFinite(v.latitude)&&Math.abs(v.longitude)<=180&&Math.abs(v.latitude)<=90);
   if(!sites.length)return title+empty('pin','暂无可展示地点','',btn('reload','刷新'));
   const x=sites.map(v=>v.displayLocation.longitude),y=sites.map(v=>v.displayLocation.latitude);
-  function pos(a,v){const min=Math.min(...a),span=Math.max(...a)-min;return span>0?10+80*(v-min)/span:50;}
   if(!sites[mapPick])mapPick=0;
   const item=sites[mapPick];
-  return title+`<p>近期公开记录的相对分布 · 上北右东</p><div class="graph top">
-  ${sites.map((r,i)=>`<button aria-label="${esc(r.speciesName)}" data-act="site:${i}" style="left:${pos(x,x[i])}%;top:${100-pos(y,y[i])}%"><i class="dot ${i===mapPick?'pick':''}"></i></button>`).join('')}</div>
-  <div class="panel top"><b>${esc(item.speciesName)}</b><p>${esc(item.placeName||item.source)} · ${esc(item.date||'未标日期')}</p><small>公开坐标　${y[mapPick].toFixed(2)}，${x[mapPick].toFixed(2)}（GCJ-02）</small>
-  <small>${esc([item.precisionLabel,item.source,item.attribution,item.licence,item.sourceUrl].filter(Boolean).join(' · '))}</small></div>
-  ${section('本次读取 · '+sites.length+' 条')}${sites.map((r,i)=>row('site:'+i,r.speciesName||'待辨认',[r.placeName,r.date].filter(Boolean).join(' · '),'pin')).join('')}`;
+  // Each group keeps a single touch target. All records remain selectable below.
+  const centerX=(Math.min(...x)+Math.max(...x))/2, centerY=(Math.min(...y)+Math.max(...y))/2;
+  const aspect=Math.cos(centerY*Math.PI/180);
+  const groups=[];
+  const width=(Math.max(...x)-Math.min(...x))*aspect,height=Math.max(...y)-Math.min(...y);
+  const ratio=1/Math.max(width/190,height/148,1e-9);
+  sites.forEach((site,i)=>{
+   const X=(x[i]-centerX)*aspect*ratio,Y=(centerY-y[i])*ratio;
+   let group=groups.find(g=>Math.abs(g.X-X)<48&&Math.abs(g.Y-Y)<48);
+   if(!group){group={X,Y,indices:[]};groups.push(group);}
+   group.indices.push(i);
+  });
+  const pins=groups.map(({X,Y,indices})=>{
+   const active=indices.includes(mapPick),n=indices.length;
+   const next=indices[(indices.indexOf(mapPick)+1)%n];
+   const label=n>1?n+' 条相邻鸟讯，切换到下一条':sites[next].speciesName||'待辨认';
+   return `<button aria-label="${esc(label)}" aria-pressed="${active}" data-act="site:${next}" style="left:calc(50% + ${X}px);top:calc(50% + ${Y}px)"><i class="dot ${active?'pick':''} ${n>1?'cluster':''}">${n>1?n:''}</i></button>`;
+  }).join('');
+  return title+`<div class="columns sites"><div><div class="between"><b>公开记录分布</b><small>上北右东 · 相对位置</small></div><div class="graph top">${pins}</div>
+  <div class="panel top selectedSite"><h3>${esc(item.speciesName||'待辨认')}</h3><p>${esc(item.placeName||item.source||'未标地点')} · ${esc(item.date||'未标日期')}</p><small>公开坐标　${y[mapPick].toFixed(2)}，${x[mapPick].toFixed(2)}（GCJ-02）</small>
+  <small>${esc([item.precisionLabel,item.source,item.attribution,item.licence,item.sourceUrl].filter(Boolean).join(' · '))}</small></div></div>
+  <div>${section('本次读取 · '+sites.length+' 条')}${groups.length<sites.length?'<small>轻点数字切换相邻鸟讯，也可以从下方选择。</small>':''}
+  ${sites.map((r,i)=>row('site:'+i,r.speciesName||'待辨认',[r.placeName,r.date].filter(Boolean).join(' · '),i===mapPick?'check':'pin')).join('')}</div></div>`;
  }
- return title+`<div class="between"><p>只读 · 公开讨论</p>${btn('reload','刷新')}</div>`+
+ return title+`<div class="between feedTools"><p>公开讨论 · 仅浏览</p>${btn('reload','刷新','','refresh')}</div>`+
  d.items.map((r,i)=>`<button class="card" data-act="post:${i}">${preview(r.image)?`<img loading="lazy" src="${preview(r.image)}" alt="公开图片暂不可用">`:''}
  <div><h3>${esc(r.title||r.speciesName||'鸟友分享')}</h3><p>${esc(r.body)}</p><small>${esc(r.publicName||'匿名鸟友')}　·　${Number(r.replyCount)||0} 条回复</small></div></button>`).join('')+
  (d.hasMore?btn('morePosts','下一页','secondary top'):'')+(d.offset?btn('prevPosts','上一页','secondary top'):'');
 }
 function privacy(){
- return bar('本机数据与联网')+`<div class="panel"><h3>你的记录留在本机</h3><p class="top">仅在你选择拍摄时请求相机权限。选图无需相机权限。导入时生成一份最长边 1800 像素以内的副本并移除原始照片元数据。不读取 GPS。识别由设备完成。羽迹相机的「保存原图」会在你选择的位置另存原始 JPEG，可能包含相机元数据，不随手帐删除。</p>
- <p class="top">同一系统用户下，任何能打开本应用的人都能查看手帐。卸载或清除应用数据会丢失本地记录。重要内容请先导出。导出的图片和其他应用收到的副本不会随记录删除。</p>
- <p class="top">只有允许后才向 api.auroraliu.cn 读取公开内容，不使用微信身份。关闭后不再发起新请求，正在进行的请求可能仍会完成。</p></div>`+
- (online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top'))+
- btn('wipe','清空本机资料和记录','danger top');
+ const privacyCards=[
+  ['focus','识别与相机','识别在本机完成，不读取 GPS。选择拍摄时才申请相机权限，从相册选图无需相机权限。'],
+  ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
+  ['lock','谁能看到手帐？','同一系统用户下，能打开羽迹的人都能查看手帐。卸载或清除应用数据会丢失本机记录，请提前导出重要内容。'],
+  ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。原图、导出的图片和发给其他应用的副本不会随手帐删除。']
+ ];
+ return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
+ <h2>${online?'本次已允许联网':'当前离线'}</h2>
+ <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯和讨论，不使用微信身份。关闭后不再发起新请求，已开始的请求可能仍会完成。</p>
+ ${online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top')}</div>
+ ${section('你的记录留在本机')}<div class="box">${privacyCards.map(([k,title,hint])=>`<div class="info">${icon(k,20)}<div><b>${title}</b><p>${hint}</p></div></div>`).join('')}</div>
+ <div class="panel top erase">${btn('wipe','清空本机资料和记录','danger')}</div>`;
 }
 function credits(){
- return bar('资源与许可')+`<div class="panel"><p>Google Coral · MobileNet V2 iNat Birds<br>google-coral/test_data · 104342d2<br>Google LiteRT 1.2.0 · Apache 2.0</p>
- <p class="top">名录节选与名称匹配 · AviList Core Team, 2026. The Global Avian Checklist, v2026. DOI 10.2173/avilist.v2026 · CC BY 4.0。中文名称及区域信息来自团队整理的 eBird/Clements 数据。部分鸟种仅显示英文名。</p>
- ${photos.map(p=>`<div class="line"></div><b>${esc(p.title)}</b><p>${esc(p.credit)}</p><small>${esc(p.source)}</small>`).join('')}</div>
- <details class="top"><summary>Apache License 2.0</summary><pre id="license"></pre></details>`;
+ return bar('资源与许可')+section('摄影作品')+`<div class="box">
+ ${photos.map(p=>`<details class="credit"><summary><img src="${p.id}.jpg" alt=""><span>${esc(p.title)}<small>${esc(p.credit)}</small></span>${icon('right',18)}</summary><p>${esc(p.caption)}</p><small>${esc(p.source)}</small><small>${esc(p.license)}</small></details>`).join('')}</div>
+ ${section('鸟种名录与离线识别')}<div class="panel sources"><b>AviList Core Team, 2026</b>
+ <p>名录节选与名称匹配 · The Global Avian Checklist, v2026. DOI 10.2173/avilist.v2026 · CC BY 4.0。中文名称及区域信息来自团队整理的 eBird/Clements 数据。部分鸟种仅显示英文名。</p>
+ <div class="line"></div><b>Google Coral · MobileNet V2 iNat Birds</b><p>google-coral/test_data · 104342d2<br>Google LiteRT 1.2.0 · Apache 2.0</p>
+ <details class="top"><summary>Apache License 2.0</summary><pre id="license"></pre></details></div>`;
 }
+let lastDark;
 function render(scroll=0){
+ if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
  document.body.classList.toggle('dark',!!data.dark);
- nav.hidden=!menu[page];
+ nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
+ root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={home,focus,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:publicPage,privacy,credits,
   stars:()=>bar('收藏鸟种')+(data.stars.map(i=>birdRow(i)).join('')||empty('mark','尚未收藏鸟种','从鸟种资料页轻点书签。',btn('guide','查鸟种')))};
  root.innerHTML=screens[page]();
+ if(page==='plan')planBaseline=JSON.stringify(planForm());
+ if(page==='map'&&$('.sites')){
+  const active=$('.sites .cell[data-act="site:'+mapPick+'"]');
+  if(active)active.setAttribute('aria-current','true');
+ }
+ if(page==='bird')document.querySelectorAll('[data-act="star"]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(star(chosen)));
+  if(star(chosen))button.setAttribute('aria-label','取消收藏');
+ });
  if(page==='record')journal(byId(current));
  if(page==='export')journal(byId(current));
- if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;});
+ if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
  window.scrollTo(0,scroll);
 }
 function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:'',theme:0};}
@@ -265,7 +346,7 @@ function removeDraft(){
  const d=data.draft;
  if(patch({draft:null})){
   if(!d.id&&d.photo)native.remove(d.photo);
-  go('journal',true);
+  exactSpecies='';go('journal',true);
  }
 }
 function commit(){
@@ -275,7 +356,7 @@ function commit(){
  const record=Object.assign({},d,{id:d.id||Date.now().toString(),name:d.name.trim()||'待辨认',note:d.note.trim(),place:d.place.trim()});
  delete record.ranks;
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
- current=record.id;filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
+ current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
 }
 function findPage(){
  const name=data.draft;
@@ -304,7 +385,11 @@ function act(action){
  if(key==='nickSave'&&!patch({nick:$('#nick').value.trim()}))return;
  closeSheet();
  if(menu[key]){
-  if(key==='chat'&&online&&(!network.posts||netPage!=='posts'))fetchPublic('posts');
+  if(key==='journal'){showOnly=false;filter='';exactSpecies='';}
+  if(key==='chat'&&online&&netPage!=='posts'){
+   requestID++;pending=failed=false;netPage='posts';
+   if(!network.posts)fetchPublic('posts');
+  }else if(key==='chat'&&online&&!network.posts&&!pending)fetchPublic('posts');
   return go(key,true);
  }
  switch(key){
@@ -314,14 +399,30 @@ function act(action){
  case 'guide':
   if(page==='edit'&&!saveForm())return;
   search='';pageOffset=0;return go('guide');
- case 'stars':case 'plan':case 'privacy':case 'credits':case 'export':return go(key);
+ case 'clearSearch':search='';pageOffset=0;render();$('#search').focus();return;
+ case 'speciesRecords':exactSpecies=byId(arg).name;filter='';showOnly=false;return go('journal');
+ case 'seen':case 'stars':case 'plan':case 'privacy':case 'credits':case 'export':return go(key);
  case 'only':showOnly=!showOnly;return render();
- case 'reset':showOnly=false;filter='';return render();
+ case 'clearSpecies':case 'reset':{
+  const change=!!exactSpecies;
+  exactSpecies='';showOnly=false;filter='';if(change)historyStack=[];return render();
+ }
  case 'bird':chosen=i;return go('bird');
  case 'moreBirds':pageOffset+=40;$('#results').innerHTML=results();return;
  case 'star':
   if(patch({stars:star(chosen)?data.stars.filter(n=>n!==chosen):[chosen,...data.stars]})){
-   render(window.scrollY);toast(star(chosen)?'已收藏':'已取消收藏');
+   const saved=star(chosen);
+   document.querySelectorAll('[data-act="star"]').forEach(button=>{
+    button.classList.toggle('bookmarked',saved);
+    button.setAttribute('aria-pressed',String(saved));
+    button.setAttribute('aria-label',saved?'取消收藏':'收藏鸟种');
+    const caption=button.querySelector('span');
+    if(caption)caption.textContent=saved?'已收藏':'收藏鸟种';
+    const mark=button.querySelector('svg');
+    mark.setAttribute('fill',saved?'currentColor':'none');
+    mark.classList.remove('wiggle');void mark.getBoundingClientRect();mark.classList.add('wiggle');
+   });
+
   }return;
  case 'pick':return take(i);
  case 'unknown':return take(-1);
@@ -332,44 +433,49 @@ function act(action){
  case 'open':current=arg;return go('record');
  case 'fav':{
   const r=byId(current);
-  if(patch({records:records().map(v=>v.id===current?Object.assign({},v,{fav:!r.fav}):v)})){
-   if(data.draft&&data.draft.id===current)draft({fav:!r.fav});
-   render();toast(r.fav?'已取消珍藏':'已珍藏这页手帐');
+  const linked=data.draft&&data.draft.id===current;
+  if(patch({draft:linked?Object.assign({},data.draft,{fav:!r.fav}):data.draft,records:records().map(v=>v.id===current?Object.assign({},v,{fav:!r.fav}):v)})){
+   render(window.scrollY);
   }return;
  }
  case 'delete':return sheet('删除这条观察？','本机手帐和对应的照片副本将一并删除。此操作无法撤销。',btn('erase','确认删除','danger'));
  case 'erase':{
   const r=byId(current);
   if(patch({records:records().filter(v=>v.id!==current),draft:data.draft&&data.draft.id===current?null:data.draft})){
-   if(r.photo)native.remove(r.photo);go('journal',true);
+   if(r.photo)native.remove(r.photo);exactSpecies='';go('journal',true);
   }return;
  }
  case 'send':case 'saveImage':return send(key==='send');
+ case 'leavePlan':return back(true);
  case 'savePlan':{
   const where=$('#where').value.trim(),date=$('#when').value;
-  if(!where||!date)return toast('请先填写目的地和出发日期。');
-  if(patch({plan:{where,date,goal:$('#goal').value,done:Array.from(document.querySelectorAll('.task'),v=>v.checked)}})){
-   back();toast('清单已保存');
+  if(!where||!date){$(!where?'#where':'#when').focus();return toast('请先填写目的地和出发日期。');}
+  if(patch({plan:Object.assign(planForm(),{where})})){
+   back(true);toast('清单已保存');
   }return;
  }
  case 'nickname':
   sheet('怎么称呼你？','只在本机显示。',`<input id="nick" maxlength="18" value="${esc(data.nick)}">`+btn('nickSave','保存','primary top'));return;
  case 'nickSave':return render();
- case 'switch':if(patch({cover:data.cover?0:1}))render(window.scrollY);return;
+ case 'switch':return coverPicker();
+ case 'cover':if(covers[i]&&patch({cover:i}))render(window.scrollY);return;
  case 'dark':if(patch({dark:!data.dark}))render(window.scrollY);return;
  case 'wipe':return sheet('清空羽迹？','本机记录、照片副本、草稿、收藏与偏好都会删除。此操作无法撤销。',btn('doWipe','永久删除','danger'));
  case 'doWipe':{
   const all=records().concat(data.draft||[]);
   if(!write(blank()))return;
   all.forEach(r=>{if(r.photo)native.remove(r.photo);});
-  native.clearExports();stopNetwork();filter='';showOnly=false;go('home',true);toast('已清空本机记录');return;
+  native.clearExports();stopNetwork();exactSpecies='';filter='';showOnly=false;go('home',true);toast('已清空本机记录');return;
  }
  case 'offline':stopNetwork();return render();
  case 'map':if(online)fetchPublic('map');return go('map');
  case 'connect':online=true;native.permission(true);fetchPublic(page==='map'?'map':'posts');return render();
- case 'reload':fetchPublic(page==='map'?'map':page==='chat'?'posts':netPage);return render();
+ case 'reload':fetchPublic(page==='map'?'map':page==='chat'?'posts':netPage,failed?lastOffset:0);return render();
  case 'morePosts':case 'prevPosts':fetchPublic('posts',Math.max(0,network.posts.offset+(key==='morePosts'?20:-20)));return render();
- case 'site':mapPick=i;return render();
+ case 'site':
+  mapPick=i;render();
+  if($('.selectedSite')&&$('.selectedSite').getBoundingClientRect().bottom>innerHeight)$('.selectedSite').scrollIntoView({block:'nearest'});
+  return;
  case 'post':fetchPublic(network.posts.items[i].id);return go('post');
  }
 }
@@ -382,9 +488,13 @@ window.receive=(type,value)=>{
   if(!online||type!=='net'+requestID)return;
   pending=false;failed=!value;
   if(value){
-   const d=JSON.parse(value);
-   if(netPage==='posts')d.offset=lastOffset;
-   network[netPage]=d;
+   try{
+    const d=JSON.parse(value),list=netPage==='posts'||netPage==='map';
+    if(!d||typeof d!=='object'||(list&&!Array.isArray(d.items))||(!list&&d.id!==netPage))throw Error();
+    if(list)d.items=d.items.filter(item=>item&&typeof item==='object');
+    if(netPage==='posts')d.offset=lastOffset;
+    network[netPage]=d;
+   }catch(e){failed=true;}
   }
   if(['chat','map','post'].includes(page))render();
   return;
@@ -408,6 +518,7 @@ document.addEventListener('click',e=>{
  act(b.dataset.act);
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
  if(e.target.id==='search'){
   search=e.target.value;pageOffset=0;$('#results').innerHTML=results();window.scrollTo(0,0);
  }else if(e.target.id==='filter'){
@@ -417,6 +528,7 @@ document.addEventListener('input',e=>{
  }else if(page==='edit')scheduleSave();
 });
 document.addEventListener('change',e=>{
+ if(e.target.classList.contains('task'))$('#progress').innerHTML=planProgress(planForm().done);
  if(page==='export'){delete $('#journal').dataset.ready;journal(byId(current));}
 });
 async function init(){

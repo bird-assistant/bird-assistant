@@ -277,6 +277,32 @@ public final class Main extends Activity {
         }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
     }
     public final class Bridge {
+        // Keep the bars and the inset areas outside the WebView in the same
+        // palette. The camera activity has its own always-dark window.
+        @JavascriptInterface public void appearance(boolean dark){
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                int shade=dark?0xff101f1d:0xfff8f8f1;
+                Window win=getWindow();
+                view.setBackgroundColor(shade);
+                ((View)view.getParent()).setBackgroundColor(shade);
+                if(Build.VERSION.SDK_INT<35){
+                    win.setStatusBarColor(shade);
+                    win.setNavigationBarColor(shade);
+                }
+                if(Build.VERSION.SDK_INT>=30){
+                    WindowInsetsController controls=win.getInsetsController();
+                    int bits=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            |WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    if(controls!=null)controls.setSystemBarsAppearance(dark?0:bits,bits);
+                }else{
+                    View decor=win.getDecorView();
+                    int flags=decor.getSystemUiVisibility();
+                    int bits=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    decor.setSystemUiVisibility(dark?flags&~bits:flags|bits);
+                }
+            });
+        }
         @JavascriptInterface public void start(){
             runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
         }

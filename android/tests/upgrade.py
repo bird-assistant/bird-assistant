@@ -1,0 +1,97 @@
+"""Replay a real old APK's web assets then the new ones using the same local mock store.
+
+Usage: python tests/upgrade.py /path/to/Yuji-0.2.0.apk
+This checks document compatibility, not Android PackageManager or filesystem migration.
+"""
+import hashlib
+import json
+import mimetypes
+import os
+import sys
+from pathlib import Path
+from zipfile import ZipFile
+from playwright.sync_api import sync_playwright
+from fixtures import assets, mock
+
+old=Path(sys.argv[1])
+assert hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
+new=assets.parent/'Yuji-0.3.0.apk'
+url='https://appassets.androidplatform.net/index.html'
+with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
+    current=before
+    def serve(route):
+        resource=route.request.url.split('/')[-1]
+        if 'assets/'+resource not in current.namelist():
+            route.abort()
+            return
+        route.fulfill(body=current.read('assets/'+resource),content_type=mimetypes.guess_type(resource)[0] or 'text/plain')
+    browser=engine.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),
+                                   args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
+    p=browser.new_page(viewport={'width':360,'height':720},locale='zh-CN',is_mobile=True)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('**/*',serve)
+    p.add_init_script(mock)
+    def click(action):
+        p.locator('[data-act="'+action+'"]').first.click(timeout=8000)
+    p.goto(url)
+    click('focus')
+    click('photo:mandarin-water')
+    click('pick:166')
+    p.fill('#note','湖边的一对鸳鸯')
+    p.fill('#place','水木清华')
+    click('commit')
+    click('fav')
+    click('back')
+    click('guide')
+    click('bird:166')
+    click('star')
+    click('back')
+    click('back')
+    click('home')
+    click('plan')
+    p.fill('#where','圆明园')
+    p.locator('.task').first.check()
+    click('savePlan')
+    click('user')
+    click('dark')
+    click('switch')
+    click('nickname')
+    p.fill('#nick','小羽')
+    click('nickSave')
+    click('journal')
+    click('manual')
+    p.fill('#name','苍鹭')
+    p.fill('#note','这篇草稿还没写完')
+    click('back')
+    original=p.evaluate('localStorage.data')
+    state=json.loads(original)
+    assert state['draft']['name']=='苍鹭' and state['records'][0]['fav']
+    current=after
+    p.reload()
+    p.wait_for_selector('.hero')
+    assert p.evaluate('localStorage.data')==original
+    click('user')
+    assert p.locator('.identity h1').inner_text()=='小羽'
+    assert p.evaluate('darkBar && data.cover===1 && data.stars[0]===166')
+    click('seen')
+    click('speciesRecords:'+state['records'][0]['id'])
+    click('open:'+state['records'][0]['id'])
+    p.wait_for_selector('#journal[data-ready]')
+    assert p.locator('.wrap').inner_text()=='湖边的一对鸳鸯'
+    click('export')
+    assert not p.is_checked('#includeNote') and not p.is_checked('#includePlace')
+    p.reload()
+    click('plan')
+    assert p.input_value('#where')=='圆明园' and p.locator('.task').first.is_checked()
+    click('back')
+    click('resume')
+    assert p.input_value('#note')=='这篇草稿还没写完'
+    assert p.evaluate('localStorage.data')==original
+    click('commit')
+    p.reload()
+    p.wait_for_selector('.hero')
+    assert p.evaluate('records().length===2 && data.draft===null')
+    assert not errors,errors
+    print('0.2.0 -> 0.3.0 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    browser.close()

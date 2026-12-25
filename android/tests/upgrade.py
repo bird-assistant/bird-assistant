@@ -14,8 +14,9 @@ from playwright.sync_api import sync_playwright
 from fixtures import assets, mock
 
 old=Path(sys.argv[1])
-assert hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.3.0.apk'
+v3=hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
+assert v3 or hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
+new=assets.parent/'Yuji-0.4.0.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -56,6 +57,7 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     click('user')
     click('dark')
     click('switch')
+    if v3:click('cover:1')
     click('nickname')
     p.fill('#nick','小羽')
     click('nickSave')
@@ -93,5 +95,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print('0.2.0 -> 0.3.0 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.4.0 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

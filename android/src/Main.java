@@ -23,6 +23,25 @@ public final class Main extends Activity {
     static final String PHOTO="[a-f0-9-]{36}\\.jpg";
     static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
     private String requested;
+    private Clips.Player playback;
+    void closedPlayer(Clips.Player old){if(playback==old)playback=null;}
+    static final int PICTURE=36,AUDIO=37,VIDEO=38;
+    static boolean privateMedia(String name){return name.matches(PHOTO)||name.matches(Clips.NAME);}
+    static void references(Object value,Set<String> used)throws JSONException{
+        if(value instanceof JSONObject){
+            JSONObject row=(JSONObject)value;
+            for(Iterator<String> it=row.keys();it.hasNext();)references(row.get(it.next()),used);
+        }else if(value instanceof JSONArray){
+            JSONArray list=(JSONArray)value;
+            for(int i=0;i<list.length();i++)references(list.get(i),used);
+        }else if(value instanceof String&&((String)value).startsWith("local/"))used.add((String)value);
+    }
+    @Override protected void onStop(){
+        if(playback!=null){playback.dismiss();playback=null;}
+        super.onStop();
+    }
+    private final BirdDetector detector=new BirdDetector();
+    private void releaseModels(){model.close();detector.close();}
     private final Recognizer model=new Recognizer();
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
     private WebView view;
@@ -55,13 +74,12 @@ public final class Main extends Activity {
         try {
             String raw=new String(store.readFully(),StandardCharsets.UTF_8);
             JSONObject obj=new JSONObject(raw);
-            JSONArray rows=obj.getJSONArray("records");
+            obj.getJSONArray("records");
             Set<String> used=new HashSet<>();
-            for(int i=0;i<rows.length();i++) used.add(rows.getJSONObject(i).optString("photo"));
-            if(obj.optJSONObject("draft")!=null)used.add(obj.getJSONObject("draft").optString("photo"));
+            references(obj,used);
             File[] list=getFilesDir().listFiles();
             if(list!=null) for(File file:list) {
-                if(file.getName().matches(PHOTO)&&!used.contains("local/"+file.getName())&&
+                if(privateMedia(file.getName())&&!used.contains("local/"+file.getName())&&
                         System.currentTimeMillis()-file.lastModified()>86400000L)file.delete();
             }
         } catch(IOException|JSONException ignored) {}
@@ -111,8 +129,8 @@ public final class Main extends Activity {
                         byte[] bytes=Community.picture(path.substring(3));
                         return response("image/jpeg",new ByteArrayInputStream(bytes));
                     }
-                    if(!path.matches("[a-z0-9-]+\\.(js|html|css|txt|jpg|json|png)")) throw new IOException();
-                    String mime=path.endsWith("png")?"image/png":path.endsWith("jpg")?"image/jpeg":
+                    if(!path.matches("[a-z0-9-]+\\.(js|html|css|txt|jpg|json|png|ttf)")) throw new IOException();
+                    String mime=path.endsWith("ttf")?"font/ttf":path.endsWith("png")?"image/png":path.endsWith("jpg")?"image/jpeg":
                             path.endsWith("css")?"text/css":path.endsWith("js")?"application/javascript":
                             path.endsWith("json")?"application/json":path.endsWith("html")?"text/html":"text/plain";
                     return response(mime,getAssets().open(path));
@@ -130,17 +148,18 @@ public final class Main extends Activity {
         return new WebResourceResponse(mime,mime.startsWith("image/")?null:"UTF-8",200,"OK",h,in);
     }
     @Override public void onBackPressed(){
+        if(playback!=null&&playback.isShown()){playback.dismiss();return;}
         if(!ready) {finish();return;}
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
-        internet.shutdownNow();worker.execute(model::close);worker.shutdown();
+        internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
     }
     @Override public void onTrimMemory(int level){
         super.onTrimMemory(level);
-        if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(model::close);
+        if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(this::releaseModels);
     }
     private void select(String action){
         if("album".equals(action)){pick(false);return;}
@@ -151,7 +170,9 @@ public final class Main extends Activity {
         if("system".equals(action)){pick(true);return;}
         try{
             capture="capture-"+UUID.randomUUID()+".jpg";
-            startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture),FINDER);
+            worker.execute(this::releaseModels);
+            startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture)
+                .putExtra("live","live".equals(action)),FINDER);
         }catch(Exception ex){capture=null;error("无法打开取景器，请选择系统相机或相册。");}
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
@@ -190,7 +211,10 @@ public final class Main extends Activity {
         });
     }
     private void process(ImageDecoder.Source src,String sample) {
-        event("busy","");
+        process(src,sample,false);
+    }
+    private void process(ImageDecoder.Source src,String sample,boolean insert){
+        event(insert?"importing":"busy","");
         worker.execute(()->{
             Bitmap bitmap=null;
             File out=null;
@@ -205,10 +229,18 @@ public final class Main extends Activity {
                     }
                     path="local/"+name;
                 }
-                JSONArray ranks;
-                try{ranks=model.rank(getAssets(),bitmap);}
-                catch(Exception|LinkageError ex){ranks=null;}
-                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks);
+                if(insert){
+                    event("insert",new JSONObject().put("type","photo").put("src",path)
+                        .put("width",bitmap.getWidth()).put("height",bitmap.getHeight()));return;
+                }
+                JSONArray targets=null,ranks=null;
+                try{targets=detector.inspect(getAssets(),bitmap,model);}
+                catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
+                try{
+                    ranks=targets!=null&&targets.length()>0?targets.getJSONObject(0).getJSONArray("ranks"):model.rank(getAssets(),bitmap);
+                }catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
+                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks)
+                  .put("targets",targets).put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
                 event("photo",result);
             } catch(Exception|OutOfMemoryError e){
                 if(out!=null)out.delete();
@@ -244,6 +276,19 @@ public final class Main extends Activity {
         }
         if(src==null||!"content".equals(src.getScheme())||Transfers.AUTH.equals(src.getAuthority())){
             error("无法使用该文件。");return;
+        }
+        if(code==AUDIO||code==VIDEO){
+            event("importing","");
+            worker.execute(()->{
+                try{event("insert",Clips.copy(this,src,code==VIDEO));}
+                catch(Exception|OutOfMemoryError e){error("未能导入。请检查格式、时长和剩余空间，文件应在 48 MB 以内。");}
+            });
+            return;
+        }
+        if(code==PICTURE){
+            try{process(ImageDecoder.createSource(getContentResolver(),src),null,true);}
+            catch(RuntimeException e){error("无法读取这张照片");}
+            return;
         }
         if(code==SELECT){
             try{process(ImageDecoder.createSource(getContentResolver(),src),null);}
@@ -325,13 +370,32 @@ public final class Main extends Activity {
             }
         }
         @JavascriptInterface public void remove(String path){
-            if(path!=null&&path.matches("local/"+PHOTO)) {
+            if(path!=null&&path.startsWith("local/")&&privateMedia(path.substring(6))) {
                 File f=new File(getFilesDir(),path.substring(6));
                 if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
             }
         }
+        @JavascriptInterface public void insert(String kind){
+            int code="photo".equals(kind)?PICTURE:"audio".equals(kind)?AUDIO:"video".equals(kind)?VIDEO:0;
+            if(code==0)return;
+            runOnUiThread(()->{
+                try{
+                    String mime=code==PICTURE?"image/*":code==AUDIO?"audio/*":"video/*";
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime),code);
+                }catch(Exception e){error("无法打开系统文件选择器");}
+            });
+        }
+        @JavascriptInterface public void play(String path,boolean video){
+            if(path==null||!path.matches("local/"+Clips.NAME))return;
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing())return;
+                if(playback!=null)playback.dismiss();
+                try{playback=Clips.show(Main.this,new File(getFilesDir(),path.substring(6)),video);}
+                catch(RuntimeException e){error("片段播放失败");}
+            });
+        }
         @JavascriptInterface public void photo(String which){
-            if("finder".equals(which)||"system".equals(which)||"album".equals(which)){
+            if("live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
                 runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");

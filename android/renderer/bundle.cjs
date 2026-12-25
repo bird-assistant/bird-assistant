@@ -1,0 +1,57 @@
+// Compile the shared pure TypeScript. Android owns its own file access and storage.
+const fs=require('node:fs'), {join}=require('node:path'), {createHash}=require('node:crypto')
+const [mp,out]=process.argv.slice(2), dir=join(out,'../shared'), src=join(mp,'miniprogram')
+const read=p=>fs.readFileSync(p,'utf8'), put=(p,v)=>fs.writeFileSync(join(dir,p+'.ts'),v)
+const sha=b=>createHash('sha256').update(b).digest('hex')
+fs.mkdirSync(dir,{recursive:true})
+const units='model appearance paper photo text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers'])
+function cut(s,begin,end){
+  let a=s.indexOf(begin),b=end?s.indexOf(end,a):s.length
+  if(a<0||b<a)throw Error('Shared module changed near '+begin)
+  return s.slice(0,a)+s.slice(b)
+}
+for(const id of units){
+  let s=read(join(src,'services',id+'.ts'))
+  if(id==='journal-model')s=cut(s,'export function readJournals','export function journalFingerprint').replace(/^import .*from '\.\/(journal-recovery|protected-local-data)';/gm,'')
+  if(id==='journal-photo')s=cut(s,'export function journalSelection').replace(/^import .*from '\.\/color';/gm,'')
+  if(id==='journal-metadata')s=cut(s.slice(s.indexOf('export interface JournalPhotoMetadata')),'export function journalPhotoMetadata')
+  if(id==='journal-render'){
+    // Canvas uses Android WebView font faces instead of mini-program vector outlines.
+    s=cut(s,'  const outlines=','  const ctx=')
+      .replace(/^import .*from '\.\/journal-(glyphs|art)';/gm,'')
+      .replace(/^  if\(.*await prepareOrnaments\(\);/m,
+       "  const paint=null, fontJob=prepareJournalFonts(d), fontsReady=await fontJob;")
+  }
+  put(id,s)
+}
+put('map-model','export const clamp=(x:number,min:number,max:number)=>Math.min(max,Math.max(min,x));')
+put('presets',read(join(src,'journal/services/journal-presets-data.ts')))
+for(const f of ['journal-fonts','canvas'])put(f,read(join(__dirname,f+'.js')))
+put('index',units.concat(['canvas','presets']).map(x=>"export * from './"+x+"'").join('\n'))
+require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
+for(const kind of ['textures','decorations']){
+  let base=join(src,'journal/assets',kind)
+  for(const f of fs.readdirSync(base))if(f.endsWith('.png'))fs.copyFileSync(join(base,f),join(out,'art-'+f))
+}
+const art=join(mp,'design/bundled-art')
+// The full repository also contains lower-resolution thumb-* previews.
+const presets=read(join(dir,'presets.ts'))
+const masters=new Set([...presets.matchAll(/"file"\s*:\s*"([a-z0-9-]+-(?:portrait|square|landscape)\.jpg)"/g)].map(hit=>hit[1]))
+if(masters.size!==30)throw Error('Unexpected paper inventory')
+for(const name of masters)
+  fs.writeFileSync(join(out,'art-'+name),Buffer.from(read(join(art,name+'.b64')),'base64'))
+let notices=[]
+for(const pack of ['typography','typography-brush','typography-hand','typography-running','typography-cursive']){
+  const root=join(mp,'design/journal-fonts',pack), base=join(root,'assets')
+  const manifest=JSON.parse(read(join(base,'manifest.json')))
+  for(const font of manifest.parts){
+    const blob=fs.readFileSync(join(base,font.asset))
+    if(sha(blob)!==font.sha256)throw Error(font.asset)
+    const bytes=require('node:zlib').brotliDecompressSync(blob)
+    if(sha(bytes)!==font.decodedSha256)throw Error(font.family)
+    fs.writeFileSync(join(out,'font-'+font.family.toLowerCase()+'.ttf'),bytes)
+  }
+  const license=fs.readdirSync(base).find(f=>f.endsWith('.txt'))
+  notices.push(manifest.family+'\n'+manifest.source+'\n'+read(license?join(base,license):join(root,'OFL.txt')))
+}
+fs.writeFileSync(join(out,'font-notices.txt'),notices.join('\n\n'))

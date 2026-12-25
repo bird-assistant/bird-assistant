@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.3.0.apk'
+apk=base/'.build/Yuji-0.4.0.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -14,6 +14,12 @@ with ZipFile(apk) as z:
     for unsafe in ['.jks','.keystore','.env','.py','.ts','.wxml']:
         assert not any(f.endswith(unsafe) for f in z.namelist())
     assert hashlib.sha256(z.read('assets/bird.tflite')).hexdigest()=='350fcd8cf1df1560060d464595dfed8b174b05792788052896004848d9ad04f9'
+    assert hashlib.sha256(z.read('assets/detector.tflite')).hexdigest()=='020d9f0a3e8b84e13cb1dbe70a756ef4dd5884bfc50e77f43c7bac84e791dd9d'
+    assert b'renderJournal' in z.read('assets/paper.js')
+    assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.jpg')])==30
+    assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.png')])==33
+    assert len([n for n in z.namelist() if n.startswith('assets/font-') and n.endswith('.ttf')])==48
+    assert b'YujiBrush' in z.read('assets/font-notices.txt')
     labels=json.loads(z.read('assets/birds.json'))
     assert labels[166][:2]==['鸳鸯','Aix galericulata']
     assert labels[567][:2]==['苍鹭','Ardea cinerea']
@@ -23,7 +29,7 @@ with ZipFile(apk) as z:
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-assert "package: name='cn.yuji.field.camera' versionCode='3' versionName='0.3.0'" in info
+assert "package: name='cn.yuji.field.camera' versionCode='4' versionName='0.4.0'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.INTERNET","android.permission.CAMERA"}
 print('Passed packaged files, model label mapping, platform and permission checks')

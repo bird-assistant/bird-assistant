@@ -29,6 +29,14 @@ public final class Viewfinder extends Activity {
     ImageReader reader;
     Surface surface;
     TextureView preview;
+    LiveOverlay overlay;
+    boolean live;
+    TextView toggle;
+    void liveButton(){
+        toggle.setText(live?"实时 · 开":"实时 · 关");
+        toggle.setTextColor(live?GOLD:WHITE);
+        toggle.setContentDescription(live?"关闭实时识别":"打开实时识别");
+    }
     FrameLayout frame;
     LinearLayout controls,toolbar,root;
     FrameLayout host;
@@ -91,6 +99,8 @@ public final class Viewfinder extends Activity {
         frame=new FrameLayout(this);host.addView(frame);
         preview=new TextureView(this);
         frame.addView(preview,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+        live=state!=null?state.getBoolean("live"):getIntent().getBooleanExtra("live",false);
+        overlay=new LiveOverlay(this);frame.addView(overlay);
         reticle=label("",1,GOLD);reticle.setVisibility(View.GONE);
         GradientDrawable ring=new GradientDrawable();ring.setStroke(dp(2),GOLD);
         ring.setCornerRadius(dp(14));reticle.setBackground(ring);
@@ -109,7 +119,7 @@ public final class Viewfinder extends Activity {
             public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){open();}
             public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){transform();}
             public boolean onSurfaceTextureDestroyed(SurfaceTexture t){if(surface!=null)closeCamera();return true;}
-            public void onSurfaceTextureUpdated(SurfaceTexture t){}
+            public void onSurfaceTextureUpdated(SurfaceTexture t){overlay.updated();}
         });
         host.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
             if(r-l!=or-ol||b-t!=ob-ot)fit();
@@ -137,6 +147,14 @@ public final class Viewfinder extends Activity {
         if(standard.equals(maximum)){size.setEnabled(false);size.setBackground(null);}
         else size.setText((full?"高清 ":"标准 ")+size.getText());
         spread(top,size);
+        toggle=button("",v->{
+            if(shooting)return;
+            live=!live;
+            if(!live)overlay.release();
+            liveButton();
+            message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
+        });
+        liveButton();spread(top,toggle);
         zoomValue=label("",15,GOLD);zoomValue.setMinWidth(dp(50));
 
         controls.addView(top);
@@ -160,7 +178,7 @@ public final class Viewfinder extends Activity {
                 public void onStopTrackingTouch(SeekBar s){}
                 public void onProgressChanged(SeekBar s,int p,boolean user){
                     if(shooting)return;
-                    evStep=p+lowEv;exposure.setText(String.format(Locale.US,"EV %+.1f",evStep*evUnit));schedule();
+                    overlay.reset();evStep=p+lowEv;exposure.setText(String.format(Locale.US,"EV %+.1f",evStep*evUnit));schedule();
                 }
             });
             adjustments.addView(exposure);adjustments.addView(ev,new LinearLayout.LayoutParams(0,dp(44),1));
@@ -186,6 +204,7 @@ public final class Viewfinder extends Activity {
     void leave(int code){if(!shooting&&!saving){setResult(code);finish();}}
     void restart(){closeCamera();broken=false;open();}
     @Override protected void onSaveInstanceState(Bundle b){
+        b.putBoolean("live",live);
         b.putBoolean("review",review.getVisibility()==View.VISIBLE);b.putBoolean("saving",saving);
         super.onSaveInstanceState(b);
     }
@@ -204,8 +223,9 @@ public final class Viewfinder extends Activity {
             restart();
         else fit();
     }
-    @Override protected void onDestroy(){thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
+        if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
         main.removeCallbacks(timedOut);main.removeCallbacks(captureNow);
         main.removeCallbacks(resetFocus);main.removeCallbacks(change);changeQueued=false;
@@ -288,6 +308,7 @@ public final class Viewfinder extends Activity {
             preview.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
     }
     void transform(){
+        overlay.reset();
         int w=preview.getWidth(),h=preview.getHeight();
         if(w==0||h==0)return;
         Matrix t=new Matrix();
@@ -315,7 +336,7 @@ public final class Viewfinder extends Activity {
                             public void onConfigured(CameraCaptureSession s){
                                 if(g!=generation){s.close();return;}
                                 session=s;main.removeCallbacks(timedOut);
-                                message(standardFallback?"高清不可用，已切回标准拍摄":hasAF?"轻点画面，对焦到鸟儿身上":hasAE?"轻点画面调整测光":"将鸟儿放在画面中央");
+                                message(standardFallback?"高清不可用，已切回标准拍摄":live?"实时识别中 · 靠近鸟儿，稍作停留":hasAF?"轻点画面，对焦到鸟儿身上":hasAE?"轻点画面调整测光":"将鸟儿放在画面中央");
                                 standardFallback=false;
                                 shutter.setEnabled(true);update();
                             }
@@ -335,7 +356,7 @@ public final class Viewfinder extends Activity {
     String multiple(){return String.format(Locale.US,"%.1f×",zoom);}
     void setZoom(float z){
         if(session==null||shooting||max==min)return;
-        zoom=Optics.clamp(z,min,max);zoomValue.setText(multiple());
+        overlay.reset();zoom=Optics.clamp(z,min,max);zoomValue.setText(multiple());
         focused=false;region=null;reticle.setVisibility(View.GONE);schedule();
     }
     void schedule(){

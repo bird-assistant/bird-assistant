@@ -10,8 +10,11 @@ import java.util.*;
 
 final class Recognizer {
     // The verified Coral model takes uint8 RGB and returns 964 labels then background.
-    // Owned by Main.worker. Reuse only on that executor, release when memory is tight.
+    // Confined to one worker. Reuse only on that executor, release when memory is tight.
     private Interpreter net;
+    private final Bitmap tile=Bitmap.createBitmap(224,224,Bitmap.Config.ARGB_8888);
+    private final Canvas canvas=new Canvas(tile);
+    private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private ByteBuffer model;
     private final int[] pixels=new int[224*224];
     private final ByteBuffer rgb=ByteBuffer.allocateDirect(224*224*3).order(ByteOrder.nativeOrder());
@@ -26,13 +29,13 @@ final class Recognizer {
         net=new Interpreter(model,new Interpreter.Options().setNumThreads(2));
     }
     JSONArray rank(AssetManager assets,Bitmap photo) throws Exception {
-        if(net==null)load(assets);
         int w=photo.getWidth(),h=photo.getHeight(),s=Math.min(w,h);
-        Bitmap tile=Bitmap.createBitmap(224,224,Bitmap.Config.ARGB_8888);
-        new Canvas(tile).drawBitmap(photo,new Rect((w-s)/2,(h-s)/2,(w-s)/2+s,(h-s)/2+s),
-                    new Rect(0,0,224,224),new Paint(Paint.FILTER_BITMAP_FLAG));
+        return rank(assets,photo,new int[]{(w-s)/2,(h-s)/2,(w-s)/2+s,(h-s)/2+s});
+    }
+    JSONArray rank(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
+        if(net==null)load(assets);
+        canvas.drawBitmap(photo,new Rect(bounds[0],bounds[1],bounds[2],bounds[3]),new Rect(0,0,224,224),paint);
         tile.getPixels(pixels,0,224,0,0,224,224);
-        tile.recycle();
         rgb.clear();
         for(int p:pixels) rgb.put((byte)(p>>16)).put((byte)(p>>8)).put((byte)p);
         rgb.rewind();

@@ -1,4 +1,4 @@
-"""Build the Android pilot without npm, a remote web frontend or a backend login."""
+"""Build the Android pilot without a remote web frontend or a backend login."""
 import base64, csv, hashlib, json, os, secrets, shutil, subprocess, zipfile
 from pathlib import Path
 
@@ -37,6 +37,7 @@ def stage():
         shutil.rmtree(B)
     D.mkdir(exist_ok=True)
     shutil.copytree("web", A)
+    run("node","renderer/bundle.cjs",MP.resolve(),A.resolve())
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
     shutil.copy("theme.xml", B/"res/values/theme.xml")
@@ -51,6 +52,7 @@ def stage():
     assert len(credits)==4
     (A/"photos.json").write_text(json.dumps(credits), encoding="utf8")
     coral = "https://raw.githubusercontent.com/google-coral/test_data/104342d2d3480b3e66203073dac24f4e2dbb4c41/"
+    shutil.copy(fetch("detector.tflite",coral+"ssd_mobilenet_v1_coco_quant_postprocess.tflite","020d9f0a3e8b84e13cb1dbe70a756ef4dd5884bfc50e77f43c7bac84e791dd9d"),A)
     shutil.copy(fetch("bird.tflite",coral+"mobilenet_v2_1.0_224_inat_bird_quant.tflite","350fcd8cf1df1560060d464595dfed8b174b05792788052896004848d9ad04f9"),A)
     rows = fetch("birds.txt",coral+"inat_bird_labels.txt","a16108dfe3f8daff015b87a97ab6a17e717b9b1bccd719f6d8f747746d7b9277").read_text(encoding="utf8").splitlines()
     assert len(rows)==965 and rows[-1]=="background"
@@ -101,7 +103,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.3.0.apk"
+    out = B/"Yuji-0.4.0.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

@@ -6,3 +6,5 @@
 *.idsig
 
 __pycache__/
+
+renderer/node_modules/

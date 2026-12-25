@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽迹 · 小程序标志提案</title>
+<style>
+:root{--paper:#f7f8f3;--card:#fff;--ink:#153d33;--line:#dce3da;--sub:#597268;--accent:#19654e;--soft:#e8eee6;--radius:50%;color-scheme:light}
+body.dark{--paper:#11221e;--ink:#f0f4e8;--card:#1b302b;--line:#364942;--sub:#b3cabe;--accent:#99d5b4;--soft:#294239;color-scheme:dark}
+body.square{--radius:0}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 "PingFang SC","Microsoft YaHei","Droid Sans Fallback",sans-serif}
+main{width:min(1350px,93%);margin:auto;padding:40px 0 22px}
+header,footer,.group,.tabs,.sample,h2,.sizes,.title{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:0 0 24px}
+h1,h2,figure,p{margin:0}
+h1{font-size:33px;line-height:1.3;font-weight:750;letter-spacing:2px}
+.title small{font-size:16px;letter-spacing:.14em;color:var(--sub);border-left:1px solid var(--line);padding-left:20px;margin-left:20px}
+.group{gap:10px}
+.tabs{padding:4px;border-radius:24px;background:var(--soft)}
+button{border:none;font:inherit;cursor:pointer;color:var(--sub);font-size:14px;padding:6px 17px;border-radius:24px;background:none}
+button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 4px #071c1312;font-weight:600}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#theme{padding:9px 15px;border:1px solid var(--line);display:flex;gap:7px;align-items:center;color:var(--ink)}
+#theme:before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.4%;padding:43px 0 32px}
+article{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.full{display:block;width:88%;border-radius:var(--radius)}
+img{display:block;object-fit:contain;border-radius:var(--radius)}
+.mark{width:100%;aspect-ratio:1}
+h2{margin:23px 0 4px;justify-content:center;gap:12px;font-size:21px;font-weight:650;letter-spacing:.06em}
+h2 span{font:italic 19px Georgia,serif;letter-spacing:0;color:var(--accent)}
+p{font-size:13px;color:var(--sub);margin-bottom:24px;text-wrap:balance}
+.sample{width:100%;gap:11px;background:var(--card);padding:13px 16px;border:1px solid var(--line);border-radius:14px;margin-top:auto}
+.sample b{font-size:18px;letter-spacing:1px}
+.sample i{font:700 15px Arial,sans-serif;letter-spacing:.7px;line-height:1;display:flex;align-items:center;gap:11px;padding:6px 10px;border-radius:34px;border:1px solid var(--line);margin-left:auto}
+.sample em{margin-left:8px;position:relative;width:15px;height:15px;border:2px solid currentColor;border-radius:50%}
+.sample em:after{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor}
+.sample em:before{content:"";position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--line);left:-12px}
+.sizes{align-items:flex-end;justify-content:space-evenly;width:100%;margin-top:24px}
+figure{display:grid;justify-items:center;gap:8px}
+figcaption{font:12px/1.4 Arial,sans-serif;color:var(--sub)}
+footer{border-top:1px solid var(--line);color:var(--sub);padding-top:16px;font-size:13px}
+a{color:inherit;text-underline-offset:4px}
+@media(max-width:1050px){main{max-width:820px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 6%}.full{max-width:276px}}
+@media(max-width:640px){main{padding-top:23px;width:91%}header{padding-bottom:16px}.group{width:100%;justify-content:space-between}.grid{gap:32px 4%;padding:26px 0}.title small{font-size:15px;letter-spacing:.08em}.sample{padding:9px;gap:8px}.sample b{font-size:16px}.sample i{padding:3px 5px;gap:0;font-size:12px}.sample em,.sample em:before{display:none}.sizes{margin-top:13px;justify-content:space-between}.sizes figure:nth-child(3){display:none}.sizes{justify-content:space-evenly}h2{font-size:17px;gap:6px;letter-spacing:0;margin-top:14px}h2 span{font-size:15px}p{font-size:12px;margin-bottom:12px}h1{font-size:27px}button{padding:5px 11px;font-size:13px}#theme{padding:8px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="title"><h1>羽迹</h1><small>小程序标志提案</small></div>
+  <div class="group">
+    <div class="tabs" role="group" aria-label="预览形状">
+      <button id="round" aria-pressed="true">圆形头像</button><button id="square" aria-pressed="false">方形原图</button>
+    </div>
+    <button id="theme" aria-pressed="false">深色界面</button>
+  </div>
+</header>
+<div class="grid">
+    <article>
+      <a class="full" href="01-ginkgo.png" download="01-ginkgo.png" aria-label="下载银杏飞羽原图">
+        <img class="mark" src="01-ginkgo.png" alt="银杏飞羽">
+      </a>
+      <h2><span>01</span>银杏飞羽</h2>
+      <p>把银杏叶的扇形轮廓藏进飞鸟的翅膀。</p>
+      <div class="sample"><img src="01-ginkgo.png" width="32" height="32" alt=""><b>羽迹</b><i aria-hidden="true">•••<em></em></i></div>
+      <div class="sizes"><figure><img src="01-ginkgo.png" width="24" height="24" alt=""><figcaption>24 px</figcaption></figure><figure><img src="01-ginkgo.png" width="40" height="40" alt=""><figcaption>40 px</figcaption></figure><figure><img src="01-ginkgo.png" width="56" height="56" alt=""><figcaption>56 px</figcaption></figure></div>
+    </article>
+    <article>
+      <a class="full" href="02-white-eye.png" download="02-white-eye.png" aria-label="下载枝头绣眼原图">
+        <img class="mark" src="02-white-eye.png" alt="枝头绣眼">
+      </a>
+      <h2><span>02</span>枝头绣眼</h2>
+      <p>一圈白眼眶，一只停在枝头的小鸟。</p>
+      <div class="sample"><img src="02-white-eye.png" width="32" height="32" alt=""><b>羽迹</b><i aria-hidden="true">•••<em></em></i></div>
+      <div class="sizes"><figure><img src="02-white-eye.png" width="24" height="24" alt=""><figcaption>24 px</figcaption></figure><figure><img src="02-white-eye.png" width="40" height="40" alt=""><figcaption>40 px</figcaption></figure><figure><img src="02-white-eye.png" width="56" height="56" alt=""><figcaption>56 px</figcaption></figure></div>
+    </article>
+    <article>
+      <a class="full" href="03-kingfisher.png" download="03-kingfisher.png" aria-label="下载翠鸟寻踪原图">
+        <img class="mark" src="03-kingfisher.png" alt="翠鸟寻踪">
+      </a>
+      <h2><span>03</span>翠鸟寻踪</h2>
+      <p>用翠鸟的蓝背和橙胸勾出地图定位点。</p>
+      <div class="sample"><img src="03-kingfisher.png" width="32" height="32" alt=""><b>羽迹</b><i aria-hidden="true">•••<em></em></i></div>
+      <div class="sizes"><figure><img src="03-kingfisher.png" width="24" height="24" alt=""><figcaption>24 px</figcaption></figure><figure><img src="03-kingfisher.png" width="40" height="40" alt=""><figcaption>40 px</figcaption></figure><figure><img src="03-kingfisher.png" width="56" height="56" alt=""><figcaption>56 px</figcaption></figure></div>
+    </article>
+    <article>
+      <a class="full" href="04-owl.png" download="04-owl.png" aria-label="下载夜观鸮眼原图">
+        <img class="mark" src="04-owl.png" alt="夜观鸮眼">
+      </a>
+      <h2><span>04</span>夜观鸮眼</h2>
+      <p>把望远镜的两枚镜片变成猫头鹰的眼睛。</p>
+      <div class="sample"><img src="04-owl.png" width="32" height="32" alt=""><b>羽迹</b><i aria-hidden="true">•••<em></em></i></div>
+      <div class="sizes"><figure><img src="04-owl.png" width="24" height="24" alt=""><figcaption>24 px</figcaption></figure><figure><img src="04-owl.png" width="40" height="40" alt=""><figcaption>40 px</figcaption></figure><figure><img src="04-owl.png" width="56" height="56" alt=""><figcaption>56 px</figcaption></figure></div>
+    </article>
+</div>
+<footer><span>点击大图保存原图　·　1254 × 1254 px　PNG</span><span>下方模拟小程序顶栏及不同尺寸的显示效果</span></footer>
+</main>
+<script>
+const round=document.getElementById('round'),square=document.getElementById('square'),theme=document.getElementById('theme');
+function form(isSquare){
+  document.body.classList.toggle('square',isSquare);
+  round.setAttribute('aria-pressed',String(!isSquare));
+  square.setAttribute('aria-pressed',String(isSquare));
+}
+round.onclick=()=>form(false);
+square.onclick=()=>form(true);
+theme.onclick=()=>{
+  const active=document.body.classList.toggle('dark');
+  theme.setAttribute('aria-pressed',String(active));
+  theme.textContent=active?'浅色界面':'深色界面';
+};
+</script>
+</body>
+</html>

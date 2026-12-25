@@ -5,7 +5,7 @@ import numpy as np
 from ai_edge_litert.interpreter import Interpreter
 from PIL import Image, ImageOps
 
-apk=Path(__file__).resolve().parents[1]/'.build/Yuji-0.4.0.apk'
+apk=Path(__file__).resolve().parents[1]/'.build/Yuji-0.4.1.apk'
 with zipfile.ZipFile(apk) as z:
     labels=json.loads(z.read("assets/birds.json"))
     net=Interpreter(model_content=z.read('assets/bird.tflite'))

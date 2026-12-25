@@ -153,6 +153,7 @@ public final class Main extends Activity {
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
+        clearStagedBook();
         internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
@@ -321,6 +322,36 @@ public final class Main extends Activity {
             }
         }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
     }
+    // Only app-generated, short-lived JPEGs are staged. The bridge serializes
+    // pages so the Java heap does not need to hold the whole book in memory.
+    private final ArrayList<File> stagedBook=new ArrayList<>();
+    private void clearStagedBook(){
+        synchronized(stagedBook){
+            for(File file:stagedBook)file.delete();
+            stagedBook.clear();
+        }
+    }
+    private void shareBook(ArrayList<File> files){
+        try{
+            if(isFinishing()||isDestroyed())throw new IOException();
+            ArrayList<Uri> uris=new ArrayList<>();
+            for(File f:files){
+                if(!f.isFile())throw new IOException();
+                uris.add(Transfers.uri(f.getName()));
+            }
+            ClipData grant=ClipData.newRawUri("羽迹手帐",uris.get(0));
+            for(int i=1;i<uris.size();i++)grant.addItem(new ClipData.Item(uris.get(i)));
+            Intent share=new Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/jpeg")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            share.setClipData(grant);
+            startActivity(Intent.createChooser(share,"分享整本手帐"));
+            event("cancel","");
+        }catch(Exception e){
+            for(File f:files)f.delete();
+            error("无法打开分享窗口。");
+        }
+    }
     public final class Bridge {
         // Keep the bars and the inset areas outside the WebView in the same
         // palette. The camera activity has its own always-dark window.
@@ -406,6 +437,33 @@ public final class Main extends Activity {
             if(files!=null)for(File file:files)if(file.getName().matches("(yuji|capture)-"+PHOTO)){
                 revokeUriPermission(Transfers.uri(file.getName()),3);
                 file.delete();
+            }
+        }
+        @JavascriptInterface public void cancelBook(){clearStagedBook();}
+        @JavascriptInterface public boolean stagePage(int index,String jpeg){
+            synchronized(stagedBook){
+                if(index==0)clearStagedBook();
+                if(index!=stagedBook.size()||index>=8||jpeg==null||jpeg.length()>8000000){
+                    clearStagedBook();return false;
+                }
+                File file=new File(getCacheDir(),"yuji-"+UUID.randomUUID()+".jpg");
+                stagedBook.add(file);
+                try(FileOutputStream stream=new FileOutputStream(file)){
+                    byte[] image=Base64.decode(jpeg,Base64.DEFAULT);
+                    if(image.length<4||(image[0]&255)!=255||(image[1]&255)!=216)throw new IOException();
+                    stream.write(image);
+                    return true;
+                }catch(Exception e){clearStagedBook();return false;}
+            }
+        }
+        @JavascriptInterface public void sendBook(int count){
+            synchronized(stagedBook){
+                if(count<2||count!=stagedBook.size()){
+                    clearStagedBook();error("未能绘制整本手帐。");return;
+                }
+                ArrayList<File> files=new ArrayList<>(stagedBook);
+                stagedBook.clear();
+                runOnUiThread(()->shareBook(files));
             }
         }
         @JavascriptInterface public void send(String jpg,boolean share){

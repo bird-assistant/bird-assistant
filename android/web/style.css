@@ -311,15 +311,9 @@ nav:not([hidden])~#toast{bottom:98px}
 .target-frame button[aria-pressed=true]{border:3px solid #ffd980}
 .targets{display:flex;flex-wrap:wrap;gap:8px}
 /* Paper tools */
-.book-portal,.kit-bar,.kit-context,.kit-pagination,#kit-context,.kit-flags,.kit-color,.kit-flags label{display:flex;align-items:center}
-.book-portal{margin-top:12px;background:var(--pale);border-radius:18px;justify-content:space-between;padding:16px;gap:8px}
-.book-portal small,.kit-shelf small{display:block;margin-top:3px}
-.book-portal b{font-size:18px}
+.kit-bar,.kit-pagination,#kit-context,.kit-flags,.kit-color,.kit-flags label{display:flex;align-items:center}
 .kit-new{background:var(--action);color:white;flex:none}
-.kit-shelf{display:flex;overflow-x:auto;gap:15px;padding:16px 3px 6px;scroll-snap-type:x proximity}
-.kit-shelf button{flex:0 0 126px;flex-direction:column;justify-content:flex-end;align-items:start;min-width:0;padding:0;text-align:left;scroll-snap-align:start}
-.kit-shelf canvas{width:100%;display:block;margin-bottom:10px;border-radius:3px 9px 9px 3px;box-shadow:0 4px 10px #12292320}
-.kit-shelf b,.kit-picks span,.kit-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.kit-picks span,.kit-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 .kit-bar{position:sticky;top:0;background:var(--bg);z-index:2;padding:5px 0;min-height:58px}
 .kit-title{flex:1;min-width:0;text-align:left;padding:6px}
 .kit-bar .round{padding:0}
@@ -379,7 +373,7 @@ nav:not([hidden])~#toast{bottom:98px}
 }
 @media(max-width:360px){
  #kit-context button,#kit-context .chip{padding:5px;font-size:13px}
- .kit-bar .round{min-width:41px;width:41px}
+ .kit-bar .round{min-width:44px;width:44px}
  .kit-bar .kit-new{padding:6px 9px}
  .kit-dock{padding:0 5px 6px}
 }

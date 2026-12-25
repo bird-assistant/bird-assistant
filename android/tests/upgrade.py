@@ -14,9 +14,10 @@ from playwright.sync_api import sync_playwright
 from fixtures import assets, mock
 
 old=Path(sys.argv[1])
-v3=hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
+v4=hashlib.sha256(old.read_bytes()).hexdigest()=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
+v3=v4 or hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.4.0.apk'
+new=assets.parent/'Yuji-0.4.1.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -62,6 +63,13 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.fill('#nick','小羽')
     click('nickSave')
     click('journal')
+    if v4:
+        click('sd:new')
+        p.fill('#bookTitle','保留原稿')
+        click('sd:check.0')
+        click('sd:create')
+        p.wait_for_selector('#artboard[data-ready=yes]')
+        click('back')
     click('manual')
     p.fill('#name','苍鹭')
     p.fill('#note','这篇草稿还没写完')
@@ -73,6 +81,13 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.reload()
     p.wait_for_selector('.hero')
     assert p.evaluate('localStorage.data')==original
+    if v4:
+        click('journal')
+        click('sd:read.0')
+        p.wait_for_selector('#artboard[data-ready=yes]')
+        assert '保留原稿' in p.locator('.kit-heading').inner_text()
+        assert p.evaluate('localStorage.data')==original
+        click('back')
     click('user')
     assert p.locator('.identity h1').inner_text()=='小羽'
     assert p.evaluate('darkBar && data.cover===1 && data.stars[0]===166')
@@ -95,5 +110,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.4.0 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.4.1 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

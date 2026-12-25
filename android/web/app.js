@@ -27,6 +27,8 @@ function go(to,clear=false){
 function back(skipPlan=false){
  if(overlay.firstChild){closeSheet();return true;}
  if(busy){toast('请稍候，正在处理照片。');return true;}
+ if(page==='journal'&&Deck.cancel())return true;
+ if(page==='studio'&&Studio.overview())return true;
  if(page==='plan'&&!skipPlan&&changedPlan()){
   sheet('清单还没保存','保存后可以在首页继续查看。取消会回到清单。',btn('savePlan','保存并返回')+btn('leavePlan','不保存，返回','danger top'));
   return true;
@@ -72,7 +74,7 @@ function focus(){
 let exactSpecies='';
 function album(){
  const list=records().filter(r=>(!exactSpecies||r.name===exactSpecies)&&(!showOnly||r.fav)&&[r.name,r.latin,r.place,r.note,r.date].join(' ').toLowerCase().includes(filter.toLowerCase()));
- return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+`<div class="between"><h1>观鸟手帐</h1>${circle('manual','plus','新建记录')}</div>`+resume()+Studio.portal())+
+ return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+Studio.portal()+'<div class="between" id="logbook"><h2>观察记录</h2>'+circle('manual','plus','新建记录')+'</div>'+resume())+
  `<div class="top"><input aria-label="搜索手帐" placeholder="搜索鸟名、地点或笔记" id="filter" value="${esc(filter)}"></div>
  ${exactSpecies?btn('clearSpecies','查看全部鸟种','secondary top','back'):''}<div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
  (list.length?list.map(recordRow).join(''):empty('journal',records().length?'没有匹配的记录':'从一声鸟鸣开始','',records().length?btn('reset','重置筛选'):btn('focus','开始识别')))+`</div>`;
@@ -193,7 +195,7 @@ function stats(){
  <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.0','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.1','journal')}</div></div></div>`;
 }
 function coverPicker(){
  sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>

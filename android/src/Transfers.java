@@ -34,7 +34,7 @@ public final class Transfers extends ContentProvider {
             MatrixCursor c=new MatrixCursor(columns==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:columns);
             MatrixCursor.RowBuilder r=c.newRow();
             for(String col:c.getColumnNames()) {
-                if(OpenableColumns.DISPLAY_NAME.equals(col)) r.add("羽迹手帐.jpg");
+                if(OpenableColumns.DISPLAY_NAME.equals(col)) r.add("羽迹手帐-"+f.getName().substring(5,13)+".jpg");
                 else if(OpenableColumns.SIZE.equals(col)) r.add(f.length());
                 else r.add(null);
             }

@@ -1,3 +1,53 @@
+# 羽迹 Android 0.4.1 · 手帐卡组与编辑器
+
+内部测试版，支持 Android 9 及以上，目标 API 35。包名 cn.yuji.field.camera，版本号 5。测试包 SHA-256 为 `d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e56692`。与 0.2.0、0.3.0、0.4.0 测试包签名一致，可直接首次安装。若提示签名冲突，请先保留原应用及其数据。0.1.0 为独立应用。小程序数据不会自动迁移。
+
+[卡组、上滑分享与编辑器的六张界面截图](evidence/studio/deck.jpg)
+
+## 从封面到分享
+
+1. 首次进入「手帐」可左右滑动三本示例。轻点「以此为底稿 → 创建副本」，或使用「新建」选择自己的素材。示例不会自动保存。退出编辑器，再点「示例构图」即可添加第二本。
+2. 左右滑动切换封面，轻点中间的封面阅读，阅读时左右滑动翻页。可按名称和画幅筛选手帐。「观察记录」仍可访问原来的记录列表。
+3. 在已保存的封面上按住一秒，向上拖入云层后松手。可切换预览页、保存本页或通过系统分享本页和整本图片。拖回原处或横向移出可取消。下滑删除仍需二次确认。也可直接使用封面下方的按钮。
+4. 点击「编辑」。上方第一行是标题、放大和管理，第二行是撤销、重做、版式与保存。画布下方保留「页面、元素、装饰、画笔」。选中照片后拖动角点可旋转和缩放。放大后可拖动摇杆平移视野，轻点摇杆切换平移和编辑。返回时先退出放大。
+5. 调整笔刷柔和度，用「局部擦」擦过笔画中间，撤销后再与「整笔擦」对比。重启后核对封面和内页。检查接收端的图片，避免分享私人内容。
+
+## 功能边界
+
+移植小程序原有的封面布局、手势判定、纸张飞行动画、云纹、题字和局部擦除逻辑。最多保留五个封面画布，封面与正文使用同一套页面渲染代码。整本分享按页依次生成 JPEG，生成中断时清理本批临时文件。确认分享后才会打开 Android 系统分享面板。接收应用可能会改变显示顺序。画面中的文字和照片会出现在图片里，音视频仅显示静态封面，原件留在本机。暂未接入应用内私信、群聊投递、云同步或可编辑手帐传输。
+
+## 验证范围
+
+- 使用随包界面代码、示例素材和模拟的 Android 接口在 Chromium 中执行触摸测试。覆盖切换封面、回拖、横向取消、触摸中断、删除确认、导出中断、整本分享顺序、翻页、平移、角点变换、局部擦除、撤销与保存失败。在 24 本手帐中连续切换和跳转时，界面只保留最多五个封面画布。第二个手指或返回操作可中断上滑，不改变已保存的内容。卡组及编辑器覆盖九种窗口，包含 320 × 568、640 × 320 横屏和 1024 × 768，新增 30 张测试截图。其余页面及编辑测试另生成 401 张截图。
+- 通过 54 组自动排版、共用照片保留和 0.2.0、0.3.0、0.4.0 旧包数据回放。两种输入尺寸下测试两张鸟图和一张空景。安装包校验、61 组检索对照和 26,460 组相机测光及旋转计算均通过。
+- 上面的手势测试使用浏览器加载随包界面代码。首个 Android 9 模拟器安装时系统服务发生重启。 华为真机手势、相机性能、系统分享面板和接收端仍需验证。AI 文案、可编辑备份和应用内消息待开发。
+
+## 复现方法
+
+在完整团队集成分支的 android 目录执行。设置 ANDROID_HOME 和 CHROME，准备 Node 18 以上、npm、Python 3.11、JDK 17 或 21、Android SDK Platform 35、Build Tools 35.0.0、Pillow、NumPy、ai-edge-litert、Playwright 和 Chromium。把以下旧包路径替换为本机文件。构建结果位于 .build/Yuji-0.4.1.apk，本机独立构建会使用自己的密钥。
+
+~~~sh
+npm ci --prefix renderer --ignore-scripts
+python build.py
+python tests/artifact.py
+python tests/model.py
+node tests/guide.cjs
+javac -encoding UTF-8 -d .build/test src/Optics.java tests/OpticsTest.java src/BirdBoxes.java tests/BirdBoxesTest.java
+java -cp .build/test cn.yuji.field.OpticsTest
+java -cp .build/test cn.yuji.field.BirdBoxesTest
+python tests/deck.py
+python tests/studio.py
+python tests/ui.py
+python tests/windows.py
+python tests/upgrade.py /path/to/Yuji-0.2.0.apk
+python tests/upgrade.py /path/to/Yuji-0.3.0.apk
+python tests/upgrade.py /path/to/Yuji-0.4.0.apk
+~~~
+
+---
+
+## 早期版本与对应的测试记录
+
 # 羽迹 Android 0.4.0 · 实时识别与多页手帐
 
 本次提供内部测试包 **羽迹 · 相机**，支持 Android 9 及以上，目标 API 35。包名为 cn.yuji.field.camera，版本号 4。测试包 SHA-256 为 `b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd`。与 0.2.0 和 0.3.0 测试包签名一致，可直接更新。若签名冲突，请保留原应用及数据。0.1.0 为独立应用。小程序数据不会自动迁移。

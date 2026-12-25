@@ -1,0 +1,236 @@
+'use strict';
+// The mini program owns the projection, paper flight paths and intent thresholds.
+// This adapter owns the Android pointer stream and a bounded window of real covers.
+const Deck=(()=>{
+ const P=PaperKit, books=()=>data.books||[], reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const b=(key,title,css,icon)=>btn('sd:'+key,title,css,icon);
+ const count=d=>d.pages?d.pages.length:1;
+ let focus='',active=null,examples=null,exampleIndex=0,exampleMode=false;
+ Object.assign(paths,{
+  bin:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  tune:'M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z'
+ });
+ function samples(){
+  if(!examples)examples=[
+   ['水上绮色','鸳鸯','mandarin-water',675,0],
+   ['枝头的蓝','普通翠鸟','common-kingfisher',800,1],
+   ['一池秋光','荷塘','honghu-lotus',800,2]
+  ].map(([title,label,src,height,preset])=>{
+   const d=P.makeJournal([{src:src+'.jpg',label,width:1200,height,persisted:true}],title);
+   P.composePage(d,{},true);
+   d.paper='plain';
+   d.backgroundImage=P.newJournalBackground('/journal/assets/papers/'+P.journalPresets[preset].variants[d.ratio].file,d.width,d.height,true);
+   return d;
+  });
+  return examples;
+ }
+ function select(id){focus=id;exampleMode=false;}
+ function html(){
+  const n=books().length,demo=!n||exampleMode;
+  return '<section id="folio" aria-label="我的手帐"><div class="folio-head"><div class="between"><h1>我的手帐<small>'+n+' 册</small></h1>'+
+   '<div class="folio-links">'+(n?circle('sd:library','tune','查找与筛选手帐'):'')+b('new','新建','kit-new','plus')+'</div></div>'+
+   '<div class="folio-links sublinks">'+(n?(demo?b('mine','返回我的手帐','','back'):b('resumeBook','继续上次编辑','','edit')):'<span>把一次相遇，留在纸上</span>')+
+   b('records','观察记录','','journal')+'</div></div>'+
+   '<div class="folio-gallery"><div id="carousel" role="group" aria-label="'+(demo?'示例构图':'手帐封面')+'"></div>'+
+   '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
+   '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'左右切换 · 长按上滑分享')+'</small>'+
+   (!demo?b('samples','示例构图',''):b('new','用自己的照片',''))+'</div></div>'+
+   '<div class="drop-bin" aria-hidden="true">'+icon('bin',29)+'</div><div id="flight" aria-live="polite"></div></div>'+
+   '<div class="fog" aria-hidden="true"><img src="cloud-scroll-left.png" alt=""><img src="cloud-scroll-right.png" alt=""><img src="sharing-whisper.png" alt=""></div></section>';
+ }
+ function mount(){
+  if(active){active.dispose();P.clearImages();}
+  active=null;
+  const host=$('#folio');if(!host)return;
+  const demo=!books().length||exampleMode,items=demo?samples():books(),lane=$('#carousel');
+  const dots=$('#pager'),prompt=$('#flight'),fog=host.querySelector('.fog');
+  const nodes=new Map();
+  let index=demo?exampleIndex:Math.max(0,items.findIndex(d=>d.id===focus));
+  let state,hold,flight,motion,layout,locked=false,disposed=false,rendering=false;
+  const valid=()=>!disposed&&host.isConnected;
+  function arrange(){
+   const w=lane.clientWidth,h=lane.clientHeight;
+   layout=P.journalDeckLayout(w,h);
+   for(const [i,card] of nodes){
+    const d=items[i],width=layout.deckPaperWidth,height=width*d.height/d.width;
+    card.dataset.base='width:'+width+'px;height:'+height+'px;left:'+((w-width)/2)+'px;top:'+((h-height)/2)+'px;';
+   }
+   pose(0);
+  }
+  function pose(delta){
+   for(const [i,card] of nodes){
+    const slot=i-index,dist=Math.abs(slot+delta/layout.deckPitch);
+    card.style.cssText=card.dataset.base+P.journalDeckPose(slot,delta,layout.deckPitch);
+    card.style.visibility=dist>1.65?'hidden':'';
+    card.lastChild.style.opacity=Math.min(1,dist)*.26;
+   }
+   const slots=P.journalDeckDots(index,items.length,delta,layout.deckPitch).filter(t=>t.available&&(delta||t.visible));
+   if(!delta)dots.innerHTML=slots.map(t=>'<button aria-label="手帐 '+(t.index+1)+'" aria-current="'+(t.index===index)+'" data-act="sd:at.'+t.index+'"><i></i></button>').join('');
+   for(const child of dots.children){
+    const t=slots.find(t=>t.index===Number(child.dataset.act.split('.')[1]));
+    if(t){child.style.cssText=t.style;child.firstChild.style.cssText=t.dotStyle;}
+    else child.style.opacity=0;
+   }
+  }
+  async function paint(){
+   if(rendering)return;
+   rendering=true;
+   while(valid()){
+    const next=Array.from(nodes).filter(([,card])=>!card.dataset.ready).sort(([i],[j])=>Math.abs(i-index)-Math.abs(j-index))[0];
+    if(!next)break;
+    const [i,card]=next,c=card.firstChild;
+    try{
+     const d=P.journalCoverPage(items[i]),size=P.journalThumbnailSize(d.width,d.height,devicePixelRatio);
+     c.width=size.width;c.height=size.height;
+     c.getContext('2d').scale(c.width/d.width,c.height/d.height);
+     await P.renderJournal(c,d);
+     card.dataset.ready='yes';
+    }catch(err){card.dataset.ready='failed';card.querySelector('span').textContent='封面加载失败，点按重试';}
+   }
+   rendering=false;
+  }
+  function project(){
+   if(demo)exampleIndex=index;else focus=items[index].id;
+   for(const [i,card] of nodes)if(Math.abs(i-index)>2){card.remove();nodes.delete(i);}
+   for(let i=Math.max(0,index-2);i<=Math.min(items.length-1,index+2);i++){
+    if(!nodes.has(i)){
+     const card=document.createElement('div');
+     card.className='leaf-card';card.dataset.index=i;
+     card.innerHTML='<canvas></canvas><span>正在绘制封面…</span><div class="foil"></div>';
+     lane.appendChild(card);nodes.set(i,card);
+    }
+    nodes.get(i).classList.toggle('front',i===index);
+   }
+   const d=items[index];
+   $('#folio-title').innerHTML='<b>'+esc(d.title)+'</b><small>'+(demo?'示例构图 · 不会自动保存':(index+1)+' / '+items.length+'　·　'+count(d)+' 页　·　'+esc(d.ratio))+'</small>';
+   $('#folio-actions').innerHTML=demo?b('copySample','以此为底稿','primary','edit'):
+    b('read.'+index,'阅读','primary')+b('revise.'+index,'编辑','secondary')+b('offer','分享','secondary','share')+
+    circle('sd:discard','bin','删除这本手帐');
+   arrange();paint();
+  }
+  function step(i,from=0){
+   if(locked||state||i<0||i>=items.length)return;
+   const to=(index-i)*layout.deckPitch;
+   if(Math.abs(index-i)>1||reduce()||from===to){index=i;project();return;}
+   const start=performance.now();
+   locked=true;
+   function frame(now){
+    if(!valid())return;
+    const f=Math.min(1,Math.max(0,(now-start)/265));
+    if(f<1){pose(to+(from-to)*Math.pow(1-f,3));motion=requestAnimationFrame(frame);}
+    else{locked=false;index=i;project();}
+   }
+   motion=requestAnimationFrame(frame);
+  }
+  function reset(){
+   const used=!!(state||locked);
+   clearTimeout(hold);clearTimeout(flight);cancelAnimationFrame(motion);
+   state=null;locked=false;
+   if(valid()){
+    host.classList.remove('lift','flying','down');
+    fog.style.opacity=0;prompt.textContent='';
+    nodes.get(index).firstChild.style.cssText='';
+    arrange();
+   }
+   return used;
+  }
+  function arm(){
+   if(!state||!valid()||overlay.firstChild||document.hidden||busy)return reset();
+   const r=nodes.get(index).getBoundingClientRect(),h=host.getBoundingClientRect(),bar=host.querySelector('.folio-head').getBoundingClientRect();
+   const origin=r.top+r.height*.6;
+   const top=Math.max(h.top,0),wide=bar.right<=r.left;
+   const zone=P.paperCloudBounds(top,wide?top+72:bar.bottom,wide?top+72:bar.bottom,Math.max(top+68,r.top));
+   if(wide){zone.height=Math.min(105,Math.max(58,h.height*.37));zone.bottom=top+zone.height*.61;}
+   if(zone.height<12)return reset();
+   Object.assign(state,{armed:true,origin,zone,w:r.width,h:r.height,bin:Math.min(h.bottom-40,origin+r.height*.52)-origin,viewport:innerHeight});
+   fog.style.height=zone.height+'px';fog.style.top=(zone.top-h.top)+'px';
+   host.classList.add('lift');
+   prompt.textContent='上滑分享 · 下滑删除';
+  }
+  function lift(dx,dy,depart=false){
+   const s=state,drag=P.paperDrag(dx,dy,s.viewport);
+   if(drag.cancel){reset();return;}
+   const going=drag.down;
+   s.intent=drag.action;
+   host.classList.toggle('down',going);
+   const fraction=depart?1:.13+.87*Math.min(.96,Math.max(0,-dy)/Math.max(100,s.origin-s.zone.bottom));
+   const pose=P.paperSharePose(fraction,s.origin,s.w,s.h,s.zone.top,s.zone.bottom,depart);
+   fog.style.opacity=going||dy>=0?0:pose.fog;
+   const paper=nodes.get(index).firstChild;
+   if(going)paper.style.cssText=P.paperDeletePose(depart?1:drag.progress,0,s.bin,s.w,s.h,depart);
+   else paper.style.cssText=dy<0?pose.style:'';
+   prompt.textContent=going?(drag.action?'松手，确认是否删除':'下滑移入回收桶'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
+  }
+  lane.oncontextmenu=ev=>ev.preventDefault();
+  lane.onpointerdown=ev=>{
+   if(state)return reset();
+   if(locked||!ev.isPrimary||ev.button!==0||busy||overlay.firstChild)return;
+   const card=ev.target.closest('.leaf-card');
+   state={id:ev.pointerId,x:ev.clientX,y:ev.clientY,at:card?Number(card.dataset.index):-1,scroll:scrollY,delta:0};
+   lane.setPointerCapture(ev.pointerId);
+   if(!demo&&state.at===index)hold=setTimeout(arm,P.PAPER_HOLD_MS);
+  };
+  lane.onpointermove=ev=>{
+   if(!state||ev.pointerId!==state.id)return;
+   const dx=ev.clientX-state.x,dy=ev.clientY-state.y;
+   if(state.armed)return lift(dx,dy);
+   if(!state.axis){
+    if(Math.hypot(dx,dy)<=P.PAPER_HOLD_SLOP)return;
+    clearTimeout(hold);state.axis=Math.abs(dx)>Math.abs(dy)*1.25?'x':'y';
+   }
+   if(state.axis==='y'){window.scrollTo(0,state.scroll-dy);return;}
+   const edge=dx>0?index===0:index===items.length-1,pitch=layout.deckPitch;
+   state.delta=Math.max(-pitch,Math.min(pitch,dx*(edge ? .22 : .85)));
+   pose(state.delta);
+  };
+  lane.onpointerup=ev=>{
+   if(!state||ev.pointerId!==state.id)return;
+   clearTimeout(hold);
+   const s=state,dx=ev.clientX-s.x,dy=ev.clientY-s.y;
+   if(s.armed){
+    const action=P.paperDrag(dx,dy,s.viewport).action;
+    if(!action||(action==='delete'&&s.intent!=='delete'))return reset();
+    host.classList.add('flying');lift(dx,dy,true);locked=true;state=null;
+    flight=setTimeout(()=>{
+     if(!valid())return;
+     reset();
+     if(!overlay.firstChild&&!document.hidden&&!busy)act(action==='share'?'sd:offer':'sd:discard');
+    },reduce()?0:360);
+    return;
+   }
+   state=null;
+   if(!s.axis&&Math.hypot(dx,dy)<=P.PAPER_HOLD_SLOP){
+    if(s.at!==index)return step(s.at);
+    const card=nodes.get(index);
+    if(card.dataset.ready==='failed'){delete card.dataset.ready;paint();return;}
+    return act(demo?'sd:copySample':'sd:read.'+index);
+   }
+   const i=index+(dx<0?1:-1);
+   if(s.axis!=='y'&&Math.abs(dx)>=Math.max(54,lane.clientWidth*.16)&&Math.abs(dx)>Math.abs(dy)*1.3&&i>=0&&i<items.length)step(i,s.delta);
+   else step(index,s.delta);
+  };
+  lane.onpointercancel=reset;
+  lane.onlostpointercapture=()=>{if(state)reset();};
+  active={reset,step,current:()=>items[index],dispose(){reset();disposed=true;}};
+  project();
+ }
+ function library(){
+  sheet('我的创作','选择一本手帐，回到它的封面。','<input type="search" id="lookup" aria-label="查找手帐" placeholder="输入手帐名">'+
+   '<div class="folio-links">'+['全部','3:4','1:1','4:3'].map((a,i)=>'<button class="chip" data-ratio="'+i+'">'+a+'</button>').join('')+'</div><div id="matches"></div>');
+  let ratio=0;
+  function filter(){
+   const q=$('#lookup').value.toLowerCase().trim();
+   const hits=books().map((d,i)=>!d.title.toLowerCase().includes(q)||ratio&&d.ratio!==['','3:4','1:1','4:3'][ratio]?'':row('sd:choose.'+i,d.title,d.ratio+' · '+count(d)+' 页','journal')).join('');
+   $('#matches').innerHTML=hits||'<p>没有找到这本手帐。</p>';
+   overlay.querySelectorAll('[data-ratio]').forEach((el,i)=>el.setAttribute('aria-pressed',i===ratio));
+  }
+  $('#lookup').oninput=filter;
+  overlay.querySelectorAll('[data-ratio]').forEach((el,i)=>el.onclick=()=>{ratio=i;filter();});
+  filter();
+ }
+ window.addEventListener('resize',()=>{if(active)active.reset();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)active.reset();});
+ return {html,mount,select,library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
+  step:i=>active&&active.step(i),demo:enabled=>{exampleMode=enabled;render();}};
+})();
+

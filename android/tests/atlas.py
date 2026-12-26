@@ -1,0 +1,78 @@
+"""Exercise the shipped map, with offline fixtures by default. Optional visible tiles for manual review."""
+import os, math, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import fixtures
+
+out=fixtures.assets.parent/'atlas';out.mkdir(exist_ok=True)
+example="""()=>{
+ const spots=[['鸳鸯',39.994,116.303],['苍鹭',40.002,116.313],['大山雀',40.002,116.313],['白鹭',39.993,116.313],['燕雀',40.001,116.3],['普通翠鸟',39.996,116.298],['绿头鸭',39.991,116.31]];
+ network.map={items:spots.map(([speciesName,latitude,longitude],i)=>({speciesName,placeName:'圆明园',displayLocation:{latitude,longitude},date:dateNow(),source:'样例',id:'map_'+String(i+1).repeat(32),image:i?'':'/api/v1/community/publications/map_'+'1'.repeat(32)+'/photo'}))};
+ Field.locate=()=>setTimeout(()=>receive('fix','[39.993,116.30,40]'),40);
+ window.tilePermission=false;Field.streets=b=>window.tilePermission=b;
+ Field.nearby=(s,n,w,e,t)=>{window.bounds=[s,n,w,e];receive('area'+t,JSON.stringify(network.map));};
+ online=true;netPage='map';Atlas.enter();
+}"""
+live=os.environ.get('REVIEW_MAP')
+if live:
+ import subprocess
+ store=Path(live);store.mkdir(exist_ok=True)
+def serve(route):
+ url=route.request.url
+ if '/tiles/' in url:
+    if not live:
+        route.abort();return
+    key=url.split('/tiles/')[1]
+    f=store/key.replace('/','-')
+    if not f.exists():
+        r=subprocess.run(['curl','-sf','--max-time','12','-A','YujiField/0.5.2 (+https://github.com/bird-assistant/bird-assistant)','https://tile.openstreetmap.org/'+key],capture_output=True)
+        if r.returncode or r.stdout[:4]!=b'\x89PNG':
+            route.abort();return
+        f.write_bytes(r.stdout)
+    route.fulfill(path=f,content_type='image/png')
+ else:fixtures.handler(route)
+with sync_playwright() as engine:
+ b=engine.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox'])
+ for w,h,dark in ([(393,852,False),(393,852,True)] if live else [(393,852,False),(320,568,True),(812,375,False),(680,791,True)]):
+    errors=[];p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN')
+    p.set_default_timeout(3500);p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('**/*',serve);p.add_init_script(fixtures.mock)
+    p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
+    ev=p.evaluate
+    if dark:ev('patch({dark:true});render()')
+    def tap(a):p.locator('[data-act="'+a+'"]').first.tap()
+    def shot(n):
+        p.wait_for_timeout(270)
+        assert ev("document.documentElement.scrollWidth<=innerWidth+1"),n
+        assert not errors, errors
+        p.screenshot(path=out/(str(w)+('-dark-' if dark else '-')+n+'.png'))
+    ev(example);shot('offline')
+    assert ev("!window.tilePermission && !document.querySelector('.atlas-tiles img')")
+    assert ev('Atlas.distance(Atlas.inverse(Atlas.gcj([39.97,116.3])),[39.97,116.3])<0.0001')
+    assert ev('Atlas.distance(Atlas.unproject(Atlas.project([-40,179.999])),[-40,179.999])<0.0001')
+    assert ev('Atlas.distance(Atlas.gcj([39.99,116.3]),[39.99126376334438,116.30608416468297])<0.0001')
+    assert p.locator('.map-dot').count()>0
+    tap('geo:tiles');tap('geo:enable');p.wait_for_timeout(320)
+    p.wait_for_load_state('networkidle',timeout=60000);shot('street')
+    if live:
+        print('Rendered',w,ev("Array.from(document.querySelectorAll('.atlas-tiles img')).filter(i=>i.naturalWidth).length"),flush=True)
+        p.close(); continue
+    assert p.is_visible('.atlas-no')
+    p.locator('.map-dot').first.tap()
+    tap('geo:fit') if p.locator('[data-act="geo:fit"]').count() else ev("Atlas.act('fit')")
+    p.locator('[data-act^="geo:save,"]').first.tap();assert ev('data.siteMarks.length===1')
+    tap('geo:expand');shot('expanded')
+    tap('geo:record,1');tap('geo:record,1');shot('record')
+    tap('close');tap('geo:minus');tap('geo:plus')
+    p.fill('#place-search','鸳鸯');p.locator('#place-search').blur();shot('find')
+    assert p.locator('.map-dot').count()==1
+    p.fill('#place-search','');tap('geo:locate');tap('geo:fix,0');p.wait_for_selector('.geo-me')
+    tap('geo:radius');tap('geo:setRadius,5');tap('geo:layers');tap('geo:area');tap('geo:bounds')
+    assert ev('bounds[0]<bounds[1] && bounds[2]<bounds[3]')
+    ev("go('home',true);start('manual')");p.fill('#note','保持草稿')
+    tap('geo:pickEdit');tap('geo:use');assert p.input_value('#note')=='保持草稿' and ev('data.draft.point.length===2')
+    ev("go('plan',true)");p.fill('#goal','看鸟');tap('geo:pickPlan');tap('geo:use')
+    assert p.input_value('#goal')=='看鸟' and ev('planForm().point.length===2')
+    assert not errors,errors
+    print(w,'passed',flush=True);p.close()
+ b.close()

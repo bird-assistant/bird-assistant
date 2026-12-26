@@ -45,7 +45,10 @@ final class Community {
         return get(path,6000000,null);
     }
     static JSONObject query(String mode,int offset,String ticket) throws Exception {
-        String path=route(mode,offset);
+        return query(mode,offset,ticket,"");
+    }
+    static JSONObject query(String mode,int offset,String ticket,String bounds) throws Exception {
+        String path=route(mode,offset)+bounds;
         JSONObject obj=ticket==null||mode.equals("map")
                 ?new JSONObject(new String(get(path,2000000,null), StandardCharsets.UTF_8))
                 :Social.list(path.substring(ROOT.length()),ticket);

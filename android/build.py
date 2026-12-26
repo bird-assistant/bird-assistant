@@ -37,6 +37,11 @@ def stage():
         shutil.rmtree(B)
     D.mkdir(exist_ok=True)
     shutil.copytree("web", A)
+    for name in ("locate","map-bookmark-gold","minus","plus","map-cluster"):
+        shutil.copy(MP/("miniprogram/assets/icons/"+name+".png"),A/("geo-"+name+".png"))
+    for name in ("count-frames.png","trip-dawn.jpg","trip-day.jpg","trip-dusk.jpg","trip-night.jpg"):
+        shutil.copy(MP/("miniprogram/travel/assets/"+name),A/name)
+    shutil.copy(MP/"miniprogram/assets/companion/warbler.png",A/"warbler.png")
     run("node","renderer/bundle.cjs",MP.resolve(),A.resolve())
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
@@ -109,7 +114,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.1.apk"
+    out = B/"Yuji-0.5.2.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

@@ -44,12 +44,14 @@ public final class Main extends Activity {
     }
     @Override protected void onStop(){
         if(playback!=null){playback.dismiss();playback=null;}
+        if(geo!=null)geo.finish("cancel");
         super.onStop();
     }
     private final BirdDetector detector=new BirdDetector();
     private void releaseModels(){model.close();detector.close();}
     private final Recognizer model=new Recognizer();
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
+    private MapAccess geo;
     private WebView view;
     private String capture,export;
     private boolean ready;
@@ -105,6 +107,7 @@ public final class Main extends Activity {
         if(cached!=null) for(File f:cached)
             if(f.getName().startsWith("forum-")||f.getName().matches("(yuji|capture)-"+PHOTO)&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
+        geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
         root.addView(view);
         if(Build.VERSION.SDK_INT>=35){
@@ -130,6 +133,8 @@ public final class Main extends Activity {
                 try{
                     if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
                     String path=url.substring(APP.length());
+                    if(path.startsWith("tiles/")&&geo.enabled)
+                        return response("image/png",new ByteArrayInputStream(geo.tile(path)));
                     if(path.matches("local/"+PHOTO))
                         return response("image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
                     if(online&&path.matches("staged/"+PHOTO)){
@@ -166,6 +171,7 @@ public final class Main extends Activity {
     }
     @Override protected void onDestroy(){
         clearStagedBook();clearClip();
+        geo.enabled=false;geo.finish(null);
         online=false;social.forget();
         internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
@@ -191,6 +197,7 @@ public final class Main extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
+        if(code==MapAccess.PERMISSION){geo.listen();return;}
         if(code!=PERMIT)return;
         String action=requested;requested=null;
         if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
@@ -435,6 +442,24 @@ public final class Main extends Activity {
                 catch(IOException ex){return store.getBaseFile().exists()?"!":"{}";}
             }
         }
+        @JavascriptInterface public void nearby(double south,double north,double west,double east,int stamp){
+            if(!online)return;
+            int gen=social.epoch();
+            internet.execute(()->{
+                String result="";
+                try{
+                    String bounds=String.format(Locale.US,"&minLatitude=%.6f&maxLatitude=%.6f&minLongitude=%.6f&maxLongitude=%.6f",
+                            south,north,west,east);
+                    result=Community.query("map",0,null,bounds).toString();
+                }catch(Exception ignored){}
+                if(online&&gen==social.epoch())event("area"+stamp,result);
+            });
+        }
+        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
+        @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
+        @JavascriptInterface public void osmCredit(){runOnUiThread(geo::attribution);}
+        @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
+        @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
         @JavascriptInterface public boolean save(String json){
             synchronized(Main.this){
                 FileOutputStream out=null;

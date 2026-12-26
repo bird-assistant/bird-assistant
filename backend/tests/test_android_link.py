@@ -14,13 +14,20 @@ SESSION = ROOT + "android/session"
 
 @pytest.fixture
 def devices(tmp_path):
-    app = create_app(BusinessSettings(
-        database_path=tmp_path / "test.sqlite", api_keys="local-reviewer",
-        allow_anonymous=False, android_link=True, mobile_signing_key="a" * 64,
-    ))
+    app = create_app(
+        BusinessSettings(
+            database_path=tmp_path / "test.sqlite",
+            api_keys="local-reviewer",
+            allow_anonymous=False,
+            android_link=True,
+            mobile_signing_key="a" * 64,
+        )
+    )
     with TestClient(app) as client:
+
         def sign(name):
             return {"Authorization": "Bearer " + app.state.auth.issue(name)}
+
         yield client, sign("one"), sign("two"), app.state.community
 
 
@@ -132,8 +139,10 @@ def test_forum_and_group_from_android(devices):
         ROOT + "account", headers=first, json={"handle": "forest01", "nickname": "林间"}
     ).raise_for_status()
     room = "groups/" + send("groups", {"reference": "local-group", "name": "观鸟"}, first)["id"]
-    msg = send(room + "/messages", {"reference": "forward-id", "body": "清晨",
-                                    "card": {"kind": "post", "id": post["id"]}})
+    msg = send(
+        room + "/messages",
+        {"reference": "forward-id", "body": "清晨", "card": {"kind": "post", "id": post["id"]}},
+    )
     assert client.get(ROOT + room, headers=android).json()["items"][0]["card"]["id"] == post["id"]
     client.put(ROOT + room + "/read/" + msg["id"], headers=android).raise_for_status()
     assert client.get(ROOT + room, headers=peer).status_code in (403, 404)
@@ -145,110 +154,156 @@ def test_paired_photos_and_appearance(devices):
     from PIL import Image
 
     client, first, second, _ = devices
-    client.put(ROOT+"account", headers=first, json={"nickname":"湖畔","handle":"lake567"}).raise_for_status()
+    client.put(
+        ROOT + "account", headers=first, json={"nickname": "湖畔", "handle": "lake567"}
+    ).raise_for_status()
     device, peer = pair(client, first), pair(client, second)
-    profile = client.get(ROOT+"account", headers=device).json()["profile"]
-    change = {"expectedAvatar":profile["avatar"],"expectedFrame":profile["frame"],
-              "avatar":"bird-egret","frame":"finch"}
+    profile = client.get(ROOT + "account", headers=device).json()["profile"]
+    change = {
+        "expectedAvatar": profile["avatar"],
+        "expectedFrame": profile["frame"],
+        "avatar": "bird-egret",
+        "frame": "finch",
+    }
+
     def update(data):
-        return client.put(ROOT+"android/appearance", headers=device, json=data)
+        return client.put(ROOT + "android/appearance", headers=device, json=data)
+
     assert update(change).json()["frame"] == "finch"
     assert update(change).status_code == 409
-    assert client.put(ROOT+"account", headers=device, json={"nickname":"no"}).status_code == 403
+    assert client.put(ROOT + "account", headers=device, json={"nickname": "no"}).status_code == 403
     buf = BytesIO()
-    Image.new("RGB", (64,64), "teal").save(buf, "JPEG")
-    file = client.post(ROOT+"media",headers=device,files={"file":("photo.jpg", buf.getvalue(), "image/jpeg")})
+    Image.new("RGB", (64, 64), "teal").save(buf, "JPEG")
+    file = client.post(
+        ROOT + "media", headers=device, files={"file": ("photo.jpg", buf.getvalue(), "image/jpeg")}
+    )
     file.raise_for_status()
     media = file.json()["id"]
+
     def preview(auth, photos, anonymous=True, manual=None):
-        return client.post(ROOT+"android/post-preview",headers=auth,json={
-            "title":"湖畔","body":"一只白鹭","anonymous":anonymous,"media":photos,"manual":manual or []})
-    assert preview(peer,[media]).status_code == 404
-    assert preview(device,[media,media]).status_code == 422
-    staff = {"X-API-Key":"local-reviewer"}
+        return client.post(
+            ROOT + "android/post-preview",
+            headers=auth,
+            json={
+                "title": "湖畔",
+                "body": "一只白鹭",
+                "anonymous": anonymous,
+                "media": photos,
+                "manual": manual or [],
+            },
+        )
+
+    assert preview(peer, [media]).status_code == 404
+    assert preview(device, [media, media]).status_code == 422
+    staff = {"X-API-Key": "local-reviewer"}
+
     def publish(draft, auth):
-        return client.post(ROOT+"android/post",headers=auth,json={"preview":draft["id"]})
-    draft = preview(device,[media],False).json()
+        return client.post(ROOT + "android/post", headers=auth, json={"preview": draft["id"]})
+
+    draft = preview(device, [media], False).json()
     assert draft["display"]["post"]["publicName"] == "湖畔"
-    device = pair(client,first)
-    assert publish(draft,device).status_code == 403
-    assert preview(device,[media],False,[{"gps":"hidden"}]).status_code == 422
-    assert preview(device,[media],False,[{},{}]).status_code == 422
-    specs = {"device":"OM-1","aperture":"f/5.6","iso":"640"}
-    draft = preview(device,[media],False,[specs]).json()
+    device = pair(client, first)
+    assert publish(draft, device).status_code == 403
+    assert preview(device, [media], False, [{"gps": "hidden"}]).status_code == 422
+    assert preview(device, [media], False, [{}, {}]).status_code == 422
+    specs = {"device": "OM-1", "aperture": "f/5.6", "iso": "640"}
+    draft = preview(device, [media], False, [specs]).json()
     assert draft["display"]["post"]["gallery"][0]["manualCamera"] == specs
-    post = publish(draft,device).json()["items"][0]
-    path = ROOT+"publications/"+post["id"]
+    post = publish(draft, device).json()["items"][0]
+    path = ROOT + "publications/" + post["id"]
+
     def approve(record):
-        client.post(ROOT+"moderation/"+record,headers=staff,json={"status":"approved"}).raise_for_status()
+        client.post(
+            ROOT + "moderation/" + record, headers=staff, json={"status": "approved"}
+        ).raise_for_status()
+
     approve(post["id"])
-    data = client.get(path,headers=peer).json()
+    data = client.get(path, headers=peer).json()
     assert data["avatar"] == "bird-egret" and data["frame"] == "finch"
     assert data["gallery"][0]["manualCamera"] == specs
     assert not data["gallery"][0]["camera"] and "media" not in data["gallery"][0]
     assert client.get(data["gallery"][0]["image"]).status_code == 200
-    send = {"reference":"photo-only","body":"","media":[media]}
-    assert client.post(path+"/replies",headers=peer,json=send).status_code == 404
-    reply = client.post(path+"/replies",headers=device,json=send).json()
+    send = {"reference": "photo-only", "body": "", "media": [media]}
+    assert client.post(path + "/replies", headers=peer, json=send).status_code == 404
+    reply = client.post(path + "/replies", headers=device, json=send).json()
     assert reply["status"] == "pending"
-    assert client.post(path+"/replies",headers=device,json=send).json()["id"] == reply["id"]
-    assert not client.get(path,headers=peer).json()["replies"]
+    assert client.post(path + "/replies", headers=device, json=send).json()["id"] == reply["id"]
+    assert not client.get(path, headers=peer).json()["replies"]
     approve(reply["id"])
-    item = client.get(path,headers=peer).json()["replies"][0]
+    item = client.get(path, headers=peer).json()["replies"][0]
     assert item["frame"] == "finch" and client.get(item["gallery"][0]["image"]).status_code == 200
-    change.update(expectedAvatar="bird-egret",expectedFrame="finch",avatar="bird-robin",frame="")
+    change.update(expectedAvatar="bird-egret", expectedFrame="finch", avatar="bird-robin", frame="")
     update(change).raise_for_status()
-    data = client.get(path,headers=peer).json()
+    data = client.get(path, headers=peer).json()
     assert data["avatar"] == data["replies"][0]["avatar"] == "bird-robin"
     assert not data["frame"] and not data["replies"][0]["frame"]
 
 
 def test_paired_audio_preview_reply_and_chat(devices, audio):
     from bird_business.post_clips import enabled
+
     client, first, second, _ = devices
     author, peer = pair(client, first), pair(client, second)
-    client.put(ROOT+"account",headers=first,json={"handle":"bird1234","nickname":"南枝"}).raise_for_status()
-    client.put(ROOT+"account",headers=second,json={"handle":"bird5678","nickname":"林间","dm":"everyone"}).raise_for_status()
-    me, other = [client.get(ROOT+"account",headers=x).json()["id"] for x in (author,peer)]
+    client.put(
+        ROOT + "account", headers=first, json={"handle": "bird1234", "nickname": "南枝"}
+    ).raise_for_status()
+    client.put(
+        ROOT + "account", headers=second, json={"handle": "bird5678", "nickname": "林间", "dm": "everyone"}
+    ).raise_for_status()
+    me, other = [client.get(ROOT + "account", headers=x).json()["id"] for x in (author, peer)]
+
     def capabilities():
-        return client.get(ROOT+"media-studio/capabilities",headers=author).json()
+        return client.get(ROOT + "media-studio/capabilities", headers=author).json()
+
     assert not capabilities()["clipsEnabled"]
     client.app.state.settings.post_clips_enabled = True
     if not enabled(client.app.state.settings):
         pytest.skip("ffmpeg audio encoder unavailable")
     assert capabilities()["clipsEnabled"] and capabilities()["owner"] == me
-    media = client.post(ROOT+"clips/audio",headers=author,files={"file":("a.wav",audio,"audio/wav")})
+    media = client.post(ROOT + "clips/audio", headers=author, files={"file": ("a.wav", audio, "audio/wav")})
     media.raise_for_status()
     key = media.json()["id"]
-    args = {"body":"听听湖边的声音","title":"湖边","clips":[key],"media_owner":me}
-    assert client.post(ROOT+"android/post-preview",headers=author,json=args).status_code == 422
+    args = {"body": "听听湖边的声音", "title": "湖边", "clips": [key], "media_owner": me}
+    assert client.post(ROOT + "android/post-preview", headers=author, json=args).status_code == 422
     args["clip_consent"] = True
-    assert client.post(ROOT+"android/post-preview",headers=peer,json=args).status_code == 422
-    preview = client.post(ROOT+"android/post-preview",headers=author,json=args)
+    assert client.post(ROOT + "android/post-preview", headers=peer, json=args).status_code == 422
+    preview = client.post(ROOT + "android/post-preview", headers=author, json=args)
     preview.raise_for_status()
-    result = client.post(ROOT+"android/post",headers=author,json={"preview":preview.json()["id"]})
+    result = client.post(ROOT + "android/post", headers=author, json={"preview": preview.json()["id"]})
     result.raise_for_status()
     post = result.json()["items"][0]["id"]
-    path = ROOT+"publications/"+post
+    path = ROOT + "publications/" + post
+
     def approve(record):
-        client.post(ROOT+"moderation/"+record,headers={"X-API-Key":"local-reviewer"},json={"status":"approved"}).raise_for_status()
+        client.post(
+            ROOT + "moderation/" + record,
+            headers={"X-API-Key": "local-reviewer"},
+            json={"status": "approved"},
+        ).raise_for_status()
+
     approve(post)
-    item = client.get(path,headers=peer).json()["clips"][0]
-    assert client.get(item["path"],headers=peer).status_code == 200
+    item = client.get(path, headers=peer).json()["clips"][0]
+    assert client.get(item["path"], headers=peer).status_code == 200
     args.pop("title")
     args.update(reference="sound-reply", body="")
-    reply = client.post(path+"/replies",headers=author,json=args)
+    reply = client.post(path + "/replies", headers=author, json=args)
     reply.raise_for_status()
     approve(reply.json()["id"])
-    item = client.get(path,headers=peer).json()["replies"][0]["clips"][0]
-    assert client.get(item["path"],headers=peer).status_code == 200
-    msg = client.post(ROOT+"messages/"+other,headers=author,json={
-        "body":"听听","reference":"sound-direct",
-        "card":{"kind":"media","owner":me,"items":[{"kind":"audio","id":key}]}})
+    item = client.get(path, headers=peer).json()["replies"][0]["clips"][0]
+    assert client.get(item["path"], headers=peer).status_code == 200
+    msg = client.post(
+        ROOT + "messages/" + other,
+        headers=author,
+        json={
+            "body": "听听",
+            "reference": "sound-direct",
+            "card": {"kind": "media", "owner": me, "items": [{"kind": "audio", "id": key}]},
+        },
+    )
     msg.raise_for_status()
-    path = ROOT+"media-studio/messages/"+msg.json()["id"]
-    media = client.get(path,headers=peer).json()["items"][0]
-    assert client.get(media["path"],headers=peer).status_code == 200
+    path = ROOT + "media-studio/messages/" + msg.json()["id"]
+    media = client.get(path, headers=peer).json()["items"][0]
+    assert client.get(media["path"], headers=peer).status_code == 200
     assert client.get(media["path"]).status_code != 200
 
 

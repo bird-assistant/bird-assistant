@@ -181,8 +181,12 @@ def join_or_leave(
 
 def group_line(db, row, owner):
     card = member_card(db, row["sender"])
-    return {**history_line(db, row, owner), "nickname": card["nickname"],
-            "avatar": card["avatar"], "frame": card.get("frame", "")}
+    return {
+        **history_line(db, row, owner),
+        "nickname": card["nickname"],
+        "avatar": card["avatar"],
+        "frame": card.get("frame", ""),
+    }
 
 
 @router.get("/{room}")
@@ -209,10 +213,7 @@ def history(room: str, database: DB, owner: Member, before: str = "", before_id:
             "hasMore": len(rows) > 60,
             "canEditAvatar": group["owner"] == owner,
             "members": [member_card(db, row[0]) for row in members],
-            "items": [
-                group_line(db, row, owner)
-                for row in reversed(rows[:60])
-            ],
+            "items": [group_line(db, row, owner) for row in reversed(rows[:60])],
         }
 
 

@@ -1,4 +1,5 @@
 """Optional single-device link. The existing authenticated mini program grants access."""
+
 import hashlib
 import re
 import secrets
@@ -125,22 +126,37 @@ def android_preview(body: AndroidPost, request: Request, database: DB, owner: Me
         raise ServiceError("INVALID_IMAGE", "invalid or duplicate photo", 422)
     if body.manual and len(body.manual) != len(body.media):
         raise ServiceError("INVALID_IMAGE", "one set of settings per photo required", 422)
-    if body.clips and (not body.clip_consent or body.media_owner != owner
-                       or len(body.clips) + len(body.media) > 3
-                       or len(set(body.clips)) != len(body.clips)
-                       or not all(re.fullmatch("clip_[0-9a-f]{32}", key) for key in body.clips)):
+    if body.clips and (
+        not body.clip_consent
+        or body.media_owner != owner
+        or len(body.clips) + len(body.media) > 3
+        or len(set(body.clips)) != len(body.clips)
+        or not all(re.fullmatch("clip_[0-9a-f]{32}", key) for key in body.clips)
+    ):
         raise ServiceError("INVALID_CLIP", "confirm the account and selected media", 422)
     if not body.anonymous:
         with database.transaction() as db:
             registered(db, owner)
     result = build_preview(
-        Preview(title=body.title, body=body.body, channels={"post"}, anonymous=body.anonymous,
-                clips=body.clips, clip_consent=bool(body.clips), media_owner=owner if body.clips else None,
-                share_photo=bool(body.media), share_camera=False, gallery=[
-                    GalleryImage(media=m, manual_camera=body.manual[i] if body.manual else Camera())
-                    for i, m in enumerate(body.media)
-                ]),
-        request, database, owner, manual_only=True,
+        Preview(
+            title=body.title,
+            body=body.body,
+            channels={"post"},
+            anonymous=body.anonymous,
+            clips=body.clips,
+            clip_consent=bool(body.clips),
+            media_owner=owner if body.clips else None,
+            share_photo=bool(body.media),
+            share_camera=False,
+            gallery=[
+                GalleryImage(media=m, manual_camera=body.manual[i] if body.manual else Camera())
+                for i, m in enumerate(body.media)
+            ],
+        ),
+        request,
+        database,
+        owner,
+        manual_only=True,
     )
     with database.transaction() as db:
         db.execute("INSERT INTO android_previews VALUES(?,?)", (result["id"], key))
@@ -154,7 +170,8 @@ def android_post(body: Submit, request: Request, database: DB, owner: Member):
     with database.transaction() as db:
         if not db.execute(
             "SELECT 1 FROM previews p JOIN android_previews a ON p.id=a.id "
-            "WHERE p.id=? AND p.owner=? AND a.device=?", (body.preview, owner, key)
+            "WHERE p.id=? AND p.owner=? AND a.device=?",
+            (body.preview, owner, key),
         ).fetchone():
             raise ServiceError("FORBIDDEN", "preview belongs to another session", 403)
     return publish(body, request, database, owner)
@@ -168,7 +185,7 @@ class CommunityAuth(MobileAuth):
         enabled(request)
         path = request.url.path
         if not path.startswith(ROOT) or not re.fullmatch(
-            ALLOWED.get(request.method, r"(?!)"), path[len(ROOT):]
+            ALLOWED.get(request.method, r"(?!)"), path[len(ROOT) :]
         ):
             raise ServiceError("FORBIDDEN", "outside Android session", 403)
         with request.app.state.community.transaction() as db:

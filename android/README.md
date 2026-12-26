@@ -1,3 +1,17 @@
+# 羽迹 Android 0.5.4 · 手帐排版与逐页核对
+
+[手帐排版与卡组](evidence/field/editor-054.jpg) · [地图、讨论与本机存储](evidence/field/field-054.jpg) · [安卓 9 键盘与预览](evidence/field/android9-054.jpg) · [41 个小程序入口与迁移缺口](evidence/field/routes.md)
+
+内部测试包 `Yuji-0.5.4.apk` 沿用包名 `cn.yuji.field.studio` 和原测试签名。版本号 13，最低 Android 9，目标 API 35。分发文件 SHA-256 为 `b7aa11fb21b143350bfbc256c862a878f8ca06df80abbc2cf326a9a82791aefe`。未合并或部署到正式服务。
+
+1. 在「手帐 → 编辑 → 排版 · AI」切换原稿、主图、错落、对照。千问只接收选中的最多四张缩图和排版提示等必要参数。先预览，再选「只排版」或「采用图文」。一次撤销恢复本页。自由画布保留手动图层，整册生成尚未接入。画幅选项标为整册设置。
+2. 封面计入最多三层卡纸。左右滑动切换手帐。长按上滑选单页、整册图片、只读文件或在线共享。下滑需确认删除。分享器关闭后再显示卡组。私信、群聊、收录、讨论审核、网页阅读和同步授权沿用上版流程。离线副本无法远程收回。
+3. 地图蓝色箭头定位本人。选中鸟讯后出现放大、金圈和双波纹。腾讯地图采用静态底图和地名接口，未授权时保留离线坐标。讨论列表下拉播放黑白天鹅动画。另可核对随手记文件夹、版本冲突副本、识别候选并排对比、草稿照片顺序和「本机存储」分类。
+4. 使用本分支的后台、授权小程序和原服务配置。腾讯地图需要服务端密钥和账号授权。排版通过 `/api/v1/community/android/journal/suggestions` 复用原千问服务，需手帐权限。默认文字模型为 `qwen-plus`，图片模型为 `qwen3-vl-plus`。勿将服务端密钥打进 APK。线上地图、模型回复和跨账号授权仍待联调。
+5. 在下方构建环境运行 `python build.py` 和 `python tests/artifact.py`。用 `python tests/routes.py` 核对 41 个入口，`python tests/field.py` 生成 32 个安卓界面及 5 个补充状态的浅深色截图。五种窗口共 370 张。浏览器使用模拟接口。排版、卡组、收发、地图、下拉刷新和关联操作分别见 `tests/layout.py`、`deck.py`、`reading.py`、`atlas.py`、`swans.py`、`continuity.py`。检查两个版本时运行 `python tests/review.py 旧截图目录 新截图目录 对比.html 缓存目录`，每次换版本请新建缓存目录。
+
+下方为历史记录。旧版地图说明仅适用于相应版本。
+
 # 羽迹 Android 0.5.3 · 整本手帐、定位与私人同步
 
 [手帐实测](evidence/field/journals-053.jpg) · [地图与找鸟](evidence/field/atlas-053.jpg) · [逐页核对和限制](evidence/field/routes.md)

@@ -108,7 +108,23 @@ with sync_playwright() as engine:
     p.fill('#pairCode','ABCD EFGH JKLM')
     click('so:pair')
     p.wait_for_selector('#planWords')
-    p.fill('#planWords','翠鸟作主图')
+    prompt=p.locator('#planWords')
+    prompt.focus()
+    p.set_viewport_size({'width':393,'height':370})
+    p.wait_for_selector('body.typing')
+    first=prompt.bounding_box()['height']
+    prompt.fill('留住水面的细节和远处的芦苇。' * 20)
+    p.wait_for_function("""() => {
+        const box=$('#planWords'),r=box.getBoundingClientRect();
+        return r.height>65 && r.height<=101 && r.top>=0 && r.bottom<=innerHeight && box.scrollHeight>box.clientHeight;
+    }""")
+    assert prompt.bounding_box()['height']>first
+    prompt.fill('翠鸟作主图')
+    p.set_viewport_size({'width':393,'height':852})
+    p.wait_for_selector('body.typing',state='detached')
+    assert prompt.input_value()=='翠鸟作主图'
+    p.wait_for_function("() => $('#planWords').getBoundingClientRect().height<=65")
+    visible_proof()
     sd('plan.ask')
     p.wait_for_selector('#planAnswer b')
     p.wait_for_selector('[data-act="sd:plan.apply"]:enabled')

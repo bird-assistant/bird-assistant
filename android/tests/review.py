@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 import subprocess
+from routes import android, inventory
 
 names = {
  'map':'鸟讯地图','received':'收到的整本','receivedRead':'只读手帐','sharedRead':'静态分享页','vault':'私人同步','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
@@ -28,17 +29,43 @@ button{cursor:pointer;font-size:19px;background:#105945;color:white}button:hover
 figure{margin:20px 0 0;min-width:0}figure>div{margin-bottom:8px;font-weight:bold}img{display:block;border-radius:11px;box-shadow:0 3px 16px #12332422;max-width:44vw;width:auto;height:auto;max-height:74vh}
 p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{color:#fffaea;background:#11251f}.night select{background:#19382f}.night p,.night small{color:#b2cebf}
 @media(max-width:650px){h1{font-size:19px}header small{font-size:10px}header{margin-bottom:10px}.tools{gap:6px}select{padding:0 6px}figure>div{font-size:12px}.pair{gap:9px}p{font-size:13px}}
+#path{margin:0 0 9px;text-align:center}#path select{width:100%;max-width:510px;font-size:14px}
+#limits{margin:12px auto 0;max-width:820px;text-align:left;font-size:14px}
+#limits strong{display:block;margin-bottom:4px}
+#proof{display:block;margin:12px auto;max-height:68vh;max-width:94%;height:auto}
+#limits[hidden],#proof[hidden]{display:none}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>32 ROUTES  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  32 SCREENS  +  5 STATES</small></header>
+<div id="path"><select aria-label="Mini-program route" id="mini"></select>
+<div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
 <div class="pair"><figure><div>0.5.3 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.4 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
-<p id="caption"></p><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Open a capture in a separate tab for its full resolution. Use the arrow keys to step through screens.</p>
+<p id="caption"></p>
+<details id="focus" hidden><summary>Related Android interaction · sample capture at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Open a capture in a separate tab for its full resolution. Use the arrow keys to step through screens.</p>
 <script>
+const routes=MINIROUTES,art=ACTIONSHOTS;
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
 Object.keys(names).forEach((k,i)=>$('route').add(new Option(String(i+1).padStart(2,'0')+'　'+names[k],k)));
 Object.keys(sizes).forEach(w=>$('size').add(new Option(w+' × '+sizes[w],w)));$('size').value='360';
+$('mini').add(new Option('Choose a mini-program entry · 41 routes',''));
+Object.keys(routes).forEach((key,i)=>$('mini').add(new Option(String(i+1).padStart(2,'0')+'　'+key,key)));
+function choose(){
+ const r=routes[$('mini').value];
+ if(r)$('route').value=r[0];
+ $('focus').open=false;
+ show();
+}
 function show(){
+ const r=routes[$('mini').value];
+ if(r&&r[0]!==$('route').value)$('mini').value='';
+ const entry=routes[$('mini').value];
+ $('limits').hidden=!entry;$('focus').hidden=!entry||!entry[1];
+ if(entry){
+  $('pathway').textContent=entry[2];
+  $('boundary').textContent=entry[3];
+  if(entry[1])$('proof').src='data:image/webp;base64,'+art[entry[1]];
+ }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
  $('before').textContent='BEFORE';
  document.body.classList.toggle('night',mode==='dark');
@@ -53,7 +80,7 @@ function show(){
  user:'Open private sync through 私人同步.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
 function move(d){const el=$('route');el.selectedIndex=(el.selectedIndex+d+el.length)%el.length;show()}
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelectorAll('select').forEach(s=>s.onchange=show);
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelectorAll('select').forEach(s=>s.onchange=s.id==='mini'?choose:show);
 document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
 </script></body></html>"""
 
@@ -73,7 +100,18 @@ def build(old,new,out,cache):
                         subprocess.run(['magick',str(png),'-quality','81','-define','webp:method=2',str(webp)],check=True)
                     assert webp.read_bytes()[8:12]==b'WEBP'
                     shots[key][label]=base64.b64encode(webp.read_bytes()).decode()
-    out.write_text(source.replace('NAMES',json.dumps(names)).replace('SIZES',json.dumps(sizes)).replace('SHOTS',json.dumps(shots)),encoding='utf8')
+    routes=inventory()
+    art={}
+    for entry,focus,_,_ in routes.values():
+        assert entry in names
+        if not focus or focus in art:
+            continue
+        png=android/'.build'/(focus+'.png')
+        assert png.is_file(), f'Generate the {focus} action capture before building the comparison'
+        result=subprocess.check_output(['magick',str(png),'-resize','720x1600>','-quality','84','webp:-'])
+        art[focus]=base64.b64encode(result).decode()
+    template=source.replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
+    out.write_text(template.replace('NAMES',json.dumps(names)).replace('SIZES',json.dumps(sizes)).replace('SHOTS',json.dumps(shots)),encoding='utf8')
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

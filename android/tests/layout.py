@@ -3,11 +3,13 @@ import os
 from playwright.sync_api import sync_playwright
 from fixtures import assets, mock, handler
 
-out=assets.parent/'layout'
+legacy = os.getenv('YUJI_LEGACY') == '1'
+options = {'user_agent':'Mozilla/5.0 (Linux; Android 9; wv) AppleWebKit/537.36 Chrome/66.0.3359.158 Mobile Safari/537.36'} if legacy else {}
+out=assets.parent/('layout-legacy' if legacy else 'layout')
 out.mkdir(exist_ok=True)
 with sync_playwright() as engine:
     browser=engine.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
-    p=browser.new_page(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,locale='zh-CN')
+    p=browser.new_page(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,locale='zh-CN',**options)
     p.set_default_timeout(7800)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -87,6 +89,19 @@ with sync_playwright() as engine:
     before=ev("data.books[0]")
     sd('layout')
     p.wait_for_selector('#proof[data-ready]')
+    def visible_proof():
+        face=p.locator('#proof[data-ready]')
+        assert face.evaluate('n=>n.tagName')==('IMG' if legacy else 'CANVAS')
+        assert face.is_visible()
+        assert face.evaluate('''async n=>{
+            if(n.tagName==='IMG'){
+                if(!n.src)return false;
+                await n.decode();
+                return n.naturalWidth>0 && n.naturalHeight>0;
+            }
+            return n.getContext('2d').getImageData(n.width/2,n.height/2,1,1).data[3]>0;
+        }'''), 'Page preview has no rendered pixels'
+    visible_proof()
     sd('plan.v2')
     p.wait_for_selector('[data-act="sd:plan.apply"]:enabled')
     sd('plan.ask')
@@ -97,6 +112,7 @@ with sync_playwright() as engine:
     sd('plan.ask')
     p.wait_for_selector('#planAnswer b')
     p.wait_for_selector('[data-act="sd:plan.apply"]:enabled')
+    visible_proof()
     assert ev("upload.images.length===2&&upload.images.every(x=>x.dataUrl.startsWith('data:image/jpeg;'))&&!/私人|冬日|[.]jpg|path|latitude/.test(JSON.stringify(upload,(k,v)=>k==='dataUrl'?'':v))")
     assert before==ev('data.books[0]')
     sd('plan.words')

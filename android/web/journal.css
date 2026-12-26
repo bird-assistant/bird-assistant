@@ -315,7 +315,10 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 .plan-actions{background:var(--bg);padding:6px 0}
 .plan-sheet #planWords{scroll-margin-bottom:108px}
 .thinking #planNote{color:var(--green);font-weight:600}
-body.typing .plan-preview,body.typing .plan-variants{display:none}
+body.typing .plan-preview,body.typing .plan-variants,body.typing .plan-variants+.plan-line,body.typing #plan details{display:none}
+body.typing #plan{display:block}
+body.typing .plan-sheet h2{margin:0}
+body.typing .plan-sheet{padding-top:9px}
 body.typing .plan-actions{position:static}
 @media(min-width:640px) and (max-height:560px){
  #plan{display:grid;grid-template-columns:43% 54%;column-gap:3%}

@@ -15,13 +15,13 @@ const Layout=(()=>{
    '<div class="plan-variants">'+options+'</div><div class="plan-line"><b>整册画幅</b>'+ratios+'</div>'+
    '<div class="plan-line"><b>AI 排版</b><small>通义千问 · 最多选四张</small></div>'+
    (photos.length?'<div class="plan-photos">'+photos.map((e,i)=>'<button data-act="sd:plan.p'+i+'" aria-label="照片 '+(i+1)+'" aria-pressed="'+(i<4)+'"><img src="'+esc(e.src)+'" alt=""></button>').join('')+'</div>':'')+
-   '<textarea id="planWords" rows="1" maxlength="400" placeholder="第二张作主图，写两句水面的细节" aria-label="给千问的要求"></textarea>'+
+   '<textarea id="planWords" rows="1" maxlength="400" placeholder="'+(photos.length>1?'第二张作主图，写两句水面的细节':photos.length?'突出主图，写两句观察细节':'写下观察细节，整理成一段手记')+'" aria-label="给千问的要求"></textarea>'+
    '<small id="planNote">生成时仅发送勾选照片的缩图、排版参数和输入的要求。原稿留在本机。</small>'+
    '<div id="planAnswer"></div><div class="pairs plan-actions">'+button('ask',SocialUI.own()?'生成建议':'连接鸟友号')+button('apply','应用本页','primary')+'</div>'+
    '<details><summary>更多排版操作</summary>'+btn('sd:arrange','直接切换本页排版','secondary top')+'</details></section>');
   state.root=$('#plan');
   state.root.parentNode.classList.add('plan-sheet');
-  $('#planWords').oninput=()=>{const box=$('#planWords');box.style.height='auto';box.style.height=Math.min(100,box.scrollHeight+2)+'px';};
+  $('#planWords').oninput=Typing.schedule;
 
   preview(state,leaf);
  }

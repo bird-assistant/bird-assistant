@@ -135,12 +135,14 @@ async function showPaper(face,buffer,quality=.95){
  }
  const url=buffer.toDataURL('image/jpeg',quality);
  if(!url.startsWith('data:image/jpeg;base64,'))throw Error('无法生成页面预览');
- const token=face.decodeToken=Symbol();
+ // A layout proof is decoded offscreen, then swapped in after a revision check.
+ // Skip a mounted face removed during decode, but allow a staged one to load.
+ const staged=!face.isConnected,token=face.decodeToken=Symbol();
  const image=new Image();
  await new Promise((resolve,reject)=>{
   image.onload=resolve;image.onerror=reject;image.src=url;
  });
- if(face.decodeToken===token&&face.isConnected)face.src=url;
+ if(face.decodeToken===token&&(staged||face.isConnected))face.src=url;
 }
 function journal(r){
  const canvas=$('#journal'),buffer=paperBuffer(canvas),c=buffer.getContext('2d'),colors=palettes[r.theme||0];

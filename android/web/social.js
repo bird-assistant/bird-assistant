@@ -321,9 +321,10 @@ const SocialUI=(()=>{
  }
  function strip(d,editable=true){
   return '<div class="film">'+(d.images||[]).map((m,i)=>
-   '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):player(m.kind,m.key,kinds[m.kind]))+
+   '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):clipTile(m))+
    (editable&&d===postDraft&&m.kind==='photo'?btn('so:specs,'+i,Object.keys(m.specs||{}).length?'已填参数':'填参数','edit-specs'):'')+
-   (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
+   (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+
+   (editable&&d.images&&d.images.length>1&&mixed(d)?btn('so:inspect,0','排序','film-order'):'')+'</div>';
  }
  function dock(){
   if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
@@ -408,7 +409,16 @@ const SocialUI=(()=>{
   if(!/^[a-f0-9-]{36}$/.test(key))return toast(pickType==='photo'?'无法导入照片，请更换图片或移除部分草稿附件':'无法导入，请检查格式、时长和文件大小');
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
   if(!d.images)d.images=[];
-  d.images.push({key,kind:pickType});d.ref=d.preview=null;updateStrip(d);
+  const item={key,kind:pickType};
+  if(pickType!=='photo'&&native.clipPreview){
+   try{
+    const info=JSON.parse(native.clipPreview(key));
+    if(info&&info.ms>0&&info.ms<=60000)item.seconds=Math.ceil(info.ms/100)/10;
+    if(info&&info.jpeg&&info.jpeg.length<=128000&&/^[a-z0-9+/]+=*$/i.test(info.jpeg))
+     item.poster='data:image/jpeg;base64,'+info.jpeg;
+   }catch(err){/* Playback stays available if Android cannot decode a cover. */}
+  }
+  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
  }
  function updateStrip(d){
   if(d===postDraft)render(window.scrollY);
@@ -441,9 +451,9 @@ const SocialUI=(()=>{
    d.ref=d.preview=null;updateStrip(d);
   }
   const choice=(dir,text)=>items[i+dir]?btn('so:inspect,'+i+','+dir,text,'secondary'):'';
-  sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':'调整附件顺序后请重新预览。',
-   (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
-   '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
+  sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':(d===postDraft||page==='post'?'发布时照片和音视频会分组展示，组内按选择顺序排列。':'点按预览，移动可调整发送顺序。'),
+   (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':clipTile(m))+
+   '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':a.poster?'<img alt="视频" src="'+a.poster+'">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
    (m.kind==='photo'?'<div class="frame-item">'+btn('so:crop,'+i,'裁剪与留白','','image')+(m.source?btn('so:revert,'+i,'恢复原图',''):'')+'</div>':'')+
    '<div class="move-options">'+choice(-1,'前移')+choice(1,'后移')+btn('so:discardMedia,'+i,'移除','danger')+'</div>');
   $('#overlay .order-list [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
@@ -465,9 +475,14 @@ const SocialUI=(()=>{
   }
   return {items,publication:clips.length?{clips,clip_consent:true,media_owner:me.id,media}:{media}};
  }
- function player(kind,path,title){
+ function clipTile(m){
+  const label=m.seconds?m.seconds+' 秒':kinds[m.kind];
+  return player(m.kind,m.key,label,m.poster);
+ }
+ function player(kind,path,title,poster){
   if(!['audio','video'].includes(kind)||!/^([0-9a-f-]{36}|\/api\/v1\/community\/[a-z0-9_/-]+)$/.test(path))return '';
-  return '<button class="play-clip" data-act="so:play,'+kind+','+path+'">'+icon(kind==='audio'?'mic':'video',19)+'<span>'+esc(title)+'</span></button>';
+  const preview=poster?'<img alt="" src="'+poster+'">':'';
+  return '<button class="play-clip'+(poster?' with-frame':'')+'" aria-label="播放'+kinds[kind]+' '+esc(title)+'" data-act="so:play,'+kind+','+path+'">'+preview+icon(kind==='audio'?'mic':'video',19)+'<span>'+esc(title)+'</span></button>';
  }
  function players(d){
   return (d.clips&&d.clips.length?d.clips:d.clip?[d.clip]:[]).map(c=>

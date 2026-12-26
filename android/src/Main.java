@@ -307,12 +307,13 @@ public final class Main extends Activity {
                 Bitmap bitmap=null;
                 try{
                     if(!"photo".equals(kind)){
-                        File f=DiscussionMedia.readClip(this,selected,kind);
+                        JSONObject preview=new JSONObject();
+                        File f=DiscussionMedia.readClip(this,selected,kind,preview);
                         boolean kept=false;
                         try{
                             synchronized(social){
                                 if(online&&social.epoch()==generation){
-                                    event("attachment",social.media.addClip(f,kind));kept=true;
+                                    event("attachment",social.media.addClip(f,kind,preview.toString()));kept=true;
                                 }
                             }
                         }finally{if(!kept)f.delete();}
@@ -699,6 +700,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public String draftInventory(){return social.media.inventory();}
+        @JavascriptInterface public String clipPreview(String key){return online?social.media.preview(key):null;}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;

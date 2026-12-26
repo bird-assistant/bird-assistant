@@ -34,6 +34,7 @@ sample=r"""
    const k=(++pick).toString(16).repeat(36);
    files[k]=kind;setTimeout(()=>receive('attachment',k),8);
  };
+ Field.clipPreview=k=>JSON.stringify({ms:files[k]==='audio'?4315:5700,jpeg:files[k]==='video'?window.fixtureJpeg:null});
  Field.playDiscussion=(key,v)=>window.played=[key,v];
  Field.dropPhoto=k=>dropped.push(k);
  Field.saveFrame=(src,jpeg)=>{
@@ -204,11 +205,19 @@ with sync_playwright() as engine:
             assert not p.locator('[data-act="so:pick,video"]').count()
             tap('close');ev("window.noClips=false")
             tap('so:attach');wait('[data-act="so:pick,video"]');capture('options')
+            ev("window.fixtureJpeg='"+__import__('base64').b64encode((fixtures.assets/'summer-palace.jpg').read_bytes()).decode()+"'")
             tap('so:pick,audio');wait('.film .play-clip')
             tap('so:attach');tap('so:pick,video')
             p.locator('.film .play-clip').nth(1).wait_for()
             tap('so:attach');tap('so:pick,photo');wait('.film img')
+            assert p.locator('.film .with-frame img').count()==1
+            assert p.locator('.film .play-clip').first.inner_text()=='4.4 秒'
             capture('mixed')
+            tap('so:inspect,0');tap('so:inspect,0,1');tap('close')
+            assert p.locator('.film .play-clip').first.inner_text()=='5.7 秒'
+            p.locator('.film .play-clip').first.click()
+            assert ev("played[1]===true")
+
             tap('so:submit,');tap('so:uploadReply')
             p.wait_for_selector('.film img',state='detached')
             assert ev("ops[ops.length-1][1].clips.length===2 && ops[ops.length-1][1].clip_consent && ops[ops.length-1][1].media.length===1")

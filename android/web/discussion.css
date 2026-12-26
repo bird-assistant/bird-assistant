@@ -222,3 +222,17 @@ body.finger button:focus{outline:none}
 .order-list img{width:48px;height:48px;object-fit:cover;border-radius:8px}
 .move-options button{flex:1;min-width:0}
 .move-options button+button{margin-left:8px}
+
+/* Selected clips are local drafts. Keep the time readable over any poster. */
+.film .film-order{min-height:44px;min-width:44px;color:var(--green);padding:4px;font-size:14px}
+.film .play-clip.with-frame,.sheet .play-clip.with-frame{position:relative;overflow:hidden;isolation:isolate;background:#183c35;color:white;border-radius:12px}
+.play-clip.with-frame img{position:absolute;left:0;top:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+.play-clip.with-frame:before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(transparent,#0d221fdd);z-index:-1}
+.film .play-clip.with-frame svg{color:white}
+.sheet>.play-clip.with-frame{width:100%;height:26vh;max-height:245px;align-items:flex-end;justify-content:center}
+.sheet>.play-clip.with-frame img{object-fit:contain}
+@media(max-height:460px){
+ .film .play-clip.with-frame img{width:100%;height:100%}
+ .send-box .film .play-clip{min-height:48px;min-width:73px}
+ .send-box .film .play-clip span{margin:0}
+}

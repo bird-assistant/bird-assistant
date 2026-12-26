@@ -1,0 +1,37 @@
+.measure-text{position:fixed;left:-200vw;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none;contain:layout style}
+textarea{resize:none;overflow-y:auto;overscroll-behavior:contain}
+body.typing nav{display:none}
+body.typing .reply-dock,.typing .shade,.typing .atlas{bottom:var(--covered,0px)}
+body.typing main[data-page=thread]{height:calc(100vh - var(--covered,0px))}
+body.typing .sheet{max-height:calc(100vh - var(--covered,0px) - 14px)}
+body.typing input,body.typing textarea{scroll-margin:12px 0}
+body.typing .audit-note{display:none}
+body.typing .responding,body.typing .reply-context{margin-top:0}
+body.typing .reply-dock .film img,body.typing .send-box .film img{height:45px;width:48px}
+body.typing .reply-dock{padding-top:5px;padding-bottom:6px}
+body.typing main[data-page=post]>.bar,body.typing .social-head,body.typing [data-page=composePost]>.bar,body.typing [data-page=inbox]>.bar{position:relative}
+@media(max-height:360px){
+ .typing .reply-dock,.typing .send-box{max-height:70vh;overflow-y:auto}
+ .typing .reply-dock .film,.typing .send-box .film{margin:0}
+ .typing .responding{min-height:32px}
+}
+.story .plate,.story.illustrated .album-strip .plate{height:var(--frame,63vw);max-height:none}
+.story .front-photo:before,.spec-back:before,.spec-back:after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:0;right:0}
+.story .front-photo:before,.spec-back:before{background:var(--scene) center/cover no-repeat;transform:scale(1.08);filter:blur(3px)}
+.story .front-photo:before{filter:blur(13px) brightness(.46);transform:scale(1.18)}
+.story .front-photo>img{position:relative;object-fit:contain}
+.spec-back:after{background:linear-gradient(115deg,rgba(5,26,23,.8),rgba(6,20,20,.49) 70%,rgba(3,19,17,.66))}
+.spec-back .spec-scroll,.spec-back .scroll-hint,.spec-back .turn-label{z-index:1;text-shadow:0 1px 3px #0009}
+.spec-grid small{color:#e5f4ec}
+.spec-grid b{font-weight:600}
+.spec-label em{color:#ffdc8d}
+.reply-pic:only-child{width:auto;max-width:90%;height:auto;max-height:none}
+.reply-pic:only-child img{display:block;width:auto;max-width:100%;height:auto;max-height:32vh;object-fit:contain}
+
+.spec-scroll{top:9px;bottom:43px;line-height:1.32}
+.spec-grid{padding:6px 0;grid-row-gap:4px}
+.spec-grid b{font-size:17px;line-height:1.16}
+.spec-label{padding-bottom:5px}
+.spec-grid+.spec-label{margin-top:6px}
+.spec-back .scroll-hint{left:110px;right:50px}
+@media(max-width:352px){.spec-back .scroll-hint{font-size:11px;left:108px;right:44px}}

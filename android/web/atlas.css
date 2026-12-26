@@ -10,8 +10,8 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-head,.atlas-dock,.atlas-tools{position:absolute;background:var(--bg);box-shadow:0 2px 13px #192b2326;overflow:hidden}
 .atlas-head{top:0;left:0;right:0;padding:4px 8px 6px;border-radius:0 0 19px 19px}
 .atlas-query,.atlas-filters,.atlas-query label,.atlas-item,.atlas-foot,.pick-actions{display:flex;align-items:center}
-.atlas-query label{flex:1;min-width:0;padding-left:12px;background:var(--paper);border-radius:20px;border:1px solid var(--line);height:40px}
-.atlas-query input{border:none;min-width:0;margin:0;padding:6px 9px;height:38px;background:transparent;outline:none}
+.atlas-query label{flex:1;min-width:0;padding-left:12px;background:var(--paper);border-radius:20px;border:1px solid var(--line);height:44px}
+.atlas-query input{border:none;min-width:0;margin:0;padding:6px 9px;height:44px;background:transparent;outline:none}
 .atlas-query label:focus-within{border-color:var(--green)}
 .atlas-filters{border-radius:12px;background:var(--pale);margin-top:3px}
 .atlas-filters button{position:relative;flex:1;min-width:0;font-size:14px;padding:5px 3px}

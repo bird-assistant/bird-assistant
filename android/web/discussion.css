@@ -66,9 +66,6 @@ body.finger button:focus{outline:none}
 .spec-back{background:linear-gradient(135deg,#173f35,#0f2823);transform:rotateY(180deg) translateZ(.1px);pointer-events:none}
 .flip-target[aria-pressed=true] .spec-back{pointer-events:auto}
 .flip-target[aria-pressed=true] .front-photo{pointer-events:none}
-.spec-back:before{content:"";pointer-events:none;position:absolute;right:0;bottom:0;width:60%;height:95%;background:url(reeds.jpg) left 57%/auto 160% no-repeat;
- transform:scaleX(-1);filter:invert(1) grayscale(1) sepia(.8);mix-blend-mode:screen;opacity:.43;
- -webkit-mask-image:linear-gradient(90deg,#000,transparent 92%);mask-image:linear-gradient(90deg,#000,transparent 92%)}
 .spec-scroll{display:block;position:absolute;top:12px;left:19px;right:14px;bottom:46px;overflow:auto;scrollbar-color:#a7c8b6 #19382e}
 .scroll-hint{position:absolute;left:98px;right:44px;bottom:16px;text-align:center;font-size:12px;color:#f5d592}
 .spec-label{display:flex;align-items:center;padding:0 0 8px;border-bottom:1px solid #ffffff55;font-size:16px;font-weight:600;letter-spacing:1px}

@@ -343,7 +343,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- Atlas.mount();Library.bind();SocialUI.bind();Motion.ready(oldPage);
+ Atlas.mount();Library.bind();SocialUI.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -565,6 +565,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  if(e.target.id==='where')planPoint=null;
  if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
+ if(e.isComposing&&['search','filter'].includes(e.target.id))return;
  if(e.target.id==='search'){
   search=e.target.value;pageOffset=0;$('#results').innerHTML=results();window.scrollTo(0,0);
  }else if(e.target.id==='filter'){
@@ -585,3 +586,6 @@ async function init(){
  }catch(e){root.innerHTML=empty('lock','没有打开本机手帐','请重新打开羽迹，保留应用数据。');}
 }
 init();
+document.addEventListener('compositionend',e=>{
+ if(['search','filter'].includes(e.target.id))e.target.dispatchEvent(new Event('input',{bubbles:true}));
+});

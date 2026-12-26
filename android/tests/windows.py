@@ -113,14 +113,15 @@ def run(browser,w,h):
     press('post:0');ev('respond(fixture.post)');shot('post')
     assert p.locator('.reply').count()==1 and not p.locator('text=not-public').count()
     press('back');press('map');ev("respond(fixture.map)");shot('map')
-    assert p.locator('.graph button').count()==3
-    p.locator('.graph .cluster').click()
-    assert p.locator('.selectedSite h3').inner_text()=='苍鹭'
+    assert p.locator('.map-dot').count()==3
+    p.locator('[data-act="geo:pin,0,1"]').click()
+    assert p.locator('.atlas-item b').inner_text()=='苍鹭'
     shot('cluster')
-    press('site:3','.columns>div:nth-child(2)')
-    assert ev("mapPick===3 && document.querySelector('.sites [aria-current]').innerText.includes('黑天鹅')")
-    press('reload');ev('receive("net"+query[2],"bad-data")');shot('retry')
-    press('reload');ev('window.stale=query[2]');press('back')
+    press('geo:expand');press('geo:record,3')
+    assert p.locator('.atlas-item b').inner_text()=='黑天鹅'
+    press('geo:layers');press('geo:retry');ev('receive("net"+query[2],"bad-data")');shot('retry')
+    assert ev('failed')
+    press('geo:layers');press('geo:retry');ev('window.stale=query[2]');press('back')
     ev("receive('net'+stale,JSON.stringify(fixture.map))")
     assert ev("page==='chat' && document.querySelectorAll('.card').length===1")
     press('morePosts');ev('respond({items:[]})');press('prevPosts');assert ev('query[1]===0')

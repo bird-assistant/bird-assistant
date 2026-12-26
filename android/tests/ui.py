@@ -81,7 +81,7 @@ with sync_playwright() as p:
         click('chat');shot('opt-in');click('connect');page.wait_for_selector('.card')
         shot('feed-fixture');click('post:0');page.wait_for_selector('text=冬天也有！');shot('post-fixture')
         assert not page.locator('text=hidden').count()
-        click('back');click('map');page.wait_for_selector('.graph');shot('map-fixture')
+        click('back');click('map');page.wait_for_selector('.atlas-surface');shot('map-fixture')
         click('back');click('user');click('dark');shot('profile')
         click('nickname');page.fill('#nick','飞羽');click('nickSave')
         click('privacy');shot('privacy');click('offline');click('back')

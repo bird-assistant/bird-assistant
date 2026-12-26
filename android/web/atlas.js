@@ -77,7 +77,9 @@ const Atlas=(()=>{
    l=Math.min(l,dx);r=Math.max(r,dx);u=Math.min(u,y);d=Math.max(d,y);
   }
   center=[wrap(first+(l+r)/2),(u+d)/2];
-  z=clamp(Math.floor(Math.log2(Math.min(Math.max(width-124,64)/Math.max(r-l,1e-7),Math.max(bottom-top-110,54)/Math.max(d-u,1e-7))/256)),2,15);
+  z=clamp(Math.floor(Math.log2(Math.min(Math.max(width-124,64)/Math.max(r-l,1e-7),Math.max(bottom-top-130,48)/Math.max(d-u,1e-7))/256)),2,15);
+  if(bottom-top<242&&bottom-top>=159)center[1]+=35/scale();
+  else if(r-l>1e-7&&(r-l)*scale()>width-158)center[0]=wrap(center[0]+24/scale());
  }
  function streetLayer(){
   if(!stage||!stage.isConnected||!streets)return;
@@ -105,7 +107,7 @@ const Atlas=(()=>{
   const pins=[],s=scale(),near=[];
   for(let i=0;i<shown.length;i++){
    const v=shown[i],[x,y]=xy(v.p);
-   if(x<23||x>width-23||y<top+23||y>bottom-23)continue;
+   if(x<25||x>width-25||y<top+23||y>bottom-23)continue;
    if(y>bottom-57&&(x>width-150||x<90))continue;
    if(x>width-(bottom-top<242?167:77)&&y>bottom-(bottom-top<242?106:196)&&bottom-top>=159)continue;
    const g=pins.find(a=>Math.hypot(x-a.x,y-a.y)<49);

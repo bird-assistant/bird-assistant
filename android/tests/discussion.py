@@ -114,6 +114,10 @@ with sync_playwright() as engine:
         assert p.locator('.plate').bounding_box()==a
         assert p.get_attribute('.flip-target','aria-pressed')=='true'
         capture('reverse')
+        assert ev('''()=>{const b=document.querySelector('.spec-back'),f=document.querySelector('.front-photo img');
+           const s=getComputedStyle(b,'::before');return s.filter.includes("blur")&&s.backgroundImage.includes(f.src)
+             &&getComputedStyle(f).objectFit==='contain'&&getComputedStyle(b,'::after').backgroundImage.includes('gradient')}''')
+
         assert '作者填写' in p.inner_text('.spec-scroll')
         ev("document.querySelector('.spec-scroll').scrollTop=999")
         capture('manual')
@@ -132,6 +136,18 @@ with sync_playwright() as engine:
         ev("document.querySelector('.discussion').scrollIntoView({block:'start'})")
         capture('chain')
         if w==393:
+            p.focus('#replyText')
+            ev("window.originalField=document.activeElement")
+            previous=p.input_value('#replyText')
+            p.fill('#replyText','湖边这几天还看见了好多绿头鸭。\n' * 16 + '打字中的最后一行')
+            for h2 in [715,620,520,422,340,316,375,418,452,852]:
+                p.set_viewport_size({'width':393,'height':h2});p.wait_for_timeout(72)
+                assert ev("""()=>{const el=originalField,r=el.getBoundingClientRect();
+                   return el===document.activeElement&&r.height<=96&&r.y>=0&&r.bottom<=innerHeight&&
+                     el.selectionStart===el.value.length&&el.scrollHeight>el.clientHeight}"""),h2
+                if h2==418:capture('typing')
+            p.fill('#replyText',previous);p.wait_for_timeout(80)
+            assert ev("originalField.getBoundingClientRect().height<96")
             for width,height in [(393,416),(852,393),(393,852)]:
                 p.set_viewport_size({'width':width,'height':height})
                 p.wait_for_timeout(280)

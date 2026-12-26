@@ -319,7 +319,7 @@ const SocialUI=(()=>{
   if(!el){fitDock();return;}
   const d=replyDraft(),dock=$('.reply-dock');
   function fit(){
-   el.style.height='44px';el.style.height=Math.min(96,Math.max(44,el.scrollHeight+2))+'px';
+   Typing.fit(el);
    $('.send-reply').disabled=d.sending||(!d.body.trim()&&!d.images.length);
    dock.classList.toggle('filled',!!d.body||!!d.images.length);
    fitDock();
@@ -723,9 +723,9 @@ const SocialUI=(()=>{
    body.disabled=!!draftFor().sending;
    body.oninput=()=>{
     const d=draftFor();d.body=body.value;d.ref='';
-    $('.send-button').disabled=!body.value.trim()&&!(d.images||[]).length;body.style.height='44px';body.style.height=Math.max(44,Math.min(92,body.scrollHeight+2))+'px';
+    $('.send-button').disabled=!body.value.trim()&&!(d.images||[]).length;Typing.fit(body);
    };
-   body.style.height=Math.max(44,Math.min(92,body.scrollHeight+2))+'px';
+   Typing.fit(body);
   }
  }
  function actLocal(action){

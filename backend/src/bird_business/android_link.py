@@ -30,6 +30,14 @@ REPLY_LIKE = rf"{POST}/replies/reply_[0-9a-f]{{32}}/like"
 REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
 PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0-2]/media"
+BOOK = r"books/book_[0-9a-f]{32}"
+PUBLIC_BOOK = r"book-publications/book_[0-9a-f]{32}"
+BOOK_ACCESS = {
+    "GET": rf"books/(?:owned|collected)|book-publications|{BOOK}(?:/web|/chunks/[0-9]{{1,3}})?",
+    "POST": rf"books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
+    "PUT": rf"{BOOK}/(?:collection|chunks/[0-9]{{1,3}})",
+    "DELETE": rf"{BOOK}(?:/collection|/web-sessions)?|{PUBLIC_BOOK}",
+}
 ALLOWED = {
     "GET": (
         rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
@@ -66,6 +74,9 @@ def install(store):
         )
 
         db.execute(
+            "CREATE TABLE IF NOT EXISTS android_book_access(subject TEXT PRIMARY KEY, code TEXT, ticket TEXT)"
+        )
+        db.execute(
             "CREATE TABLE IF NOT EXISTS android_previews(id TEXT PRIMARY KEY REFERENCES previews(id) "
             "ON DELETE CASCADE, device TEXT NOT NULL)"
         )
@@ -99,6 +110,7 @@ def appearance(body: Appearance, database: DB, owner: Member):
 
 
 class AndroidPost(Input):
+    book: str | None = Field(default=None, pattern=r"^book_[0-9a-f]{32}$")
     title: Label
     body: Text
     media: list[str] = Field(default_factory=list, max_length=9)
@@ -120,6 +132,11 @@ def device_key(request):
 @router.post("/post-preview")
 def android_preview(body: AndroidPost, request: Request, database: DB, owner: Member):
     key = device_key(request)
+    if body.book:
+        if not getattr(request.state, "android_books", False):
+            raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
+        if body.anonymous or body.media or body.clips:
+            raise ServiceError("BOOK_POST", "signed standalone book required", 422)
     if len(set(body.media)) != len(body.media) or not all(
         re.fullmatch("[0-9a-f]{64}", m) for m in body.media
     ):
@@ -139,6 +156,7 @@ def android_preview(body: AndroidPost, request: Request, database: DB, owner: Me
             registered(db, owner)
     result = build_preview(
         Preview(
+            book=body.book,
             title=body.title,
             body=body.body,
             channels={"post"},
@@ -184,8 +202,11 @@ class CommunityAuth(MobileAuth):
             return super().verify_request(request)
         enabled(request)
         path = request.url.path
-        if not path.startswith(ROOT) or not re.fullmatch(
-            ALLOWED.get(request.method, r"(?!)"), path[len(ROOT) :]
+        needs_books = bool(re.fullmatch(BOOK_ACCESS.get(request.method, r"(?!)"), path[len(ROOT) :]))
+        if (
+            not path.startswith(ROOT)
+            or not needs_books
+            and not re.fullmatch(ALLOWED.get(request.method, r"(?!)"), path[len(ROOT) :])
         ):
             raise ServiceError("FORBIDDEN", "outside Android session", 403)
         with request.app.state.community.transaction() as db:
@@ -195,6 +216,15 @@ class CommunityAuth(MobileAuth):
             ).fetchone()
         if not row:
             raise ServiceError("AUTH_INVALID", "session expired", 401)
+        with request.app.state.community.transaction() as db:
+            request.state.android_books = bool(
+                db.execute(
+                    "SELECT 1 FROM android_book_access WHERE subject=? AND ticket=?",
+                    (row["subject"], digest(token)),
+                ).fetchone()
+            )
+        if needs_books and not request.state.android_books:
+            raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
         return Principal(row["subject"])
 
 
@@ -212,8 +242,12 @@ class Code(BaseModel):
     code: str = Field(pattern=r"^[A-Z2-9]{12}$")
 
 
+class LinkOptions(Input):
+    journals: Literal[True]
+
+
 @router.post("/link")
-def issue(request: Request, response: Response):
+def issue(request: Request, response: Response, options: LinkOptions | None = None):
     subject = grantor(request)
     code = "".join(secrets.choice(ALPHABET) for _ in range(12))
     response.headers["Cache-Control"] = "no-store"
@@ -222,6 +256,11 @@ def issue(request: Request, response: Response):
             "INSERT INTO android_link(subject,code,until) VALUES(?,?,?) "
             "ON CONFLICT(subject) DO UPDATE SET code=excluded.code,until=excluded.until",
             (subject, digest(code), int(time.time()) + 120),
+        )
+        db.execute(
+            "INSERT INTO android_book_access(subject,code) VALUES(?,?) "
+            "ON CONFLICT(subject) DO UPDATE SET code=excluded.code",
+            (subject, digest(code) if options else None),
         )
     return {"code": code, "expires_in": 120}
 
@@ -239,6 +278,11 @@ def redeem(body: Code, request: Request, response: Response):
         )
         if changed.rowcount != 1:
             raise ServiceError("INVALID_CODE", "link unavailable", 401)
+        db.execute(
+            "UPDATE android_book_access SET ticket=CASE WHEN code=? THEN ? ELSE NULL END,code=NULL "
+            "WHERE subject=(SELECT subject FROM android_link WHERE ticket=?)",
+            (digest(body.code), digest(secret), digest(secret)),
+        )
     return {"token": secret, "expires_in": TTL}
 
 
@@ -257,5 +301,6 @@ def revoke_device(request: Request):
 def revoke_all(request: Request):
     subject = grantor(request)
     with request.app.state.community.transaction() as db:
+        db.execute("DELETE FROM android_book_access WHERE subject=?", (subject,))
         db.execute("DELETE FROM android_link WHERE subject=?", (subject,))
     return {"ok": True}

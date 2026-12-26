@@ -25,7 +25,7 @@ def serve(route):
     key=url.split('/tiles/')[1]
     f=store/key.replace('/','-')
     if not f.exists():
-        r=subprocess.run(['curl','-sf','--max-time','12','-A','YujiField/0.5.2 (+https://github.com/bird-assistant/bird-assistant)','https://tile.openstreetmap.org/'+key],capture_output=True)
+        r=subprocess.run(['curl','-sf','--max-time','12','-A','YujiField/0.5.3 (+https://github.com/bird-assistant/bird-assistant)','https://tile.openstreetmap.org/'+key],capture_output=True)
         if r.returncode or r.stdout[:4]!=b'\x89PNG':
             route.abort();return
         f.write_bytes(r.stdout)

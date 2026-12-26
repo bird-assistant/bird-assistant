@@ -28,7 +28,16 @@ put('erase-part',read(join(src,'journal/services/erase-part.ts')).replace('../..
 put('map-model','export const clamp=(x:number,min:number,max:number)=>Math.min(max,Math.max(min,x));')
 put('presets',read(join(src,'journal/services/journal-presets-data.ts')))
 for(const f of ['journal-fonts','canvas'])put(f,read(join(__dirname,f+'.js')))
-put('index',units.concat(['canvas','presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
+// Reuse the portable projection without importing any wx filesystem APIs.
+const ro=read(join(src,'journal/services/read-only-file.ts'))
+const projection=ro.slice(ro.indexOf('function clean(source:'),ro.indexOf('function inspect(path:'))
+if(!projection.includes('journalContent(source)'))throw Error('Read-only journal projection moved')
+put('portable',`import {journalContent,validJournal} from './journal-model'
+import {journalPages} from './journal-book'
+import {journalFonts,journalDecorations} from './journal-appearance'
+import {mediaElement,cleanJournalClip} from './journal-media-model'
+export `+projection.replace('function clean(', 'function portableJournal('))
+put('index',units.concat(['portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
 require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
 for(const kind of ['textures','decorations']){
   let base=join(src,'journal/assets',kind)

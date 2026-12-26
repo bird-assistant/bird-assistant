@@ -204,7 +204,7 @@ function stats(){
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.2','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.3','journal')}</div></div></div>`;
 }
 function coverPicker(){
  sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>

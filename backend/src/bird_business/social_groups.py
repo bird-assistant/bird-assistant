@@ -2,7 +2,7 @@ from hashlib import sha256
 from io import BytesIO
 from typing import Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from PIL import Image
 from pydantic import Field
 
@@ -229,7 +229,9 @@ def mark_read(room: str, message: str, database: DB, owner: Member):
 
 
 @router.post("/{room}/messages", status_code=201)
-def send(room: str, body: Message, database: DB, owner: Member):
+def send(room: str, body: Message, database: DB, owner: Member, request: Request):
+    if body.card and body.card.kind == "book" and getattr(request.state, "android_books", True) is False:
+        raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
     with database.transaction() as db:
         membership(db, room, owner)
         old = db.execute(

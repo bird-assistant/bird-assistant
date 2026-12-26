@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from fixtures import assets, mock
 
 old=Path(sys.argv[1])
-v50=hashlib.sha256(old.read_bytes()).hexdigest()=="3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c" or hashlib.sha256(old.read_bytes()).hexdigest()=="9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b"
+v50=hashlib.sha256(old.read_bytes()).hexdigest()=="9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7" or hashlib.sha256(old.read_bytes()).hexdigest()=="3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c" or hashlib.sha256(old.read_bytes()).hexdigest()=="9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b"
 v44=v50 or hashlib.sha256(old.read_bytes()).hexdigest()=="6f524c33eec6263fb26e1f41e8d1dc92850cb7bcb7ac4518ff3284db4c8de9b7"
 v43=v44 or hashlib.sha256(old.read_bytes()).hexdigest()=="b3e8679d98f1760e420d735e72eefde48791c87e84c728585a485035f4aff293"
 v42=v43 or hashlib.sha256(old.read_bytes()).hexdigest()=="114f857cb9ee773c722335fedd7668b4fae667a5945765b58e759e89f00e81f8"
@@ -22,7 +22,7 @@ v41=v42 or hashlib.sha256(old.read_bytes()).hexdigest()=="d67c3b54d63378d99eb19d
 v4=v41 or hashlib.sha256(old.read_bytes()).hexdigest()=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
 v3=v4 or hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.2.apk'
+new=assets.parent/'Yuji-0.5.3.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -115,5 +115,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.2 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.3 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

@@ -1572,7 +1572,9 @@ def unreact_message(message: str, database: DB, owner: Member):
 
 
 @router.post(ROOT + "/messages/{peer}", status_code=201)
-def send(peer: str, body: Message, database: DB, owner: Member):
+def send(peer: str, body: Message, database: DB, owner: Member, request: Request):
+    if body.card and body.card.kind == "book" and getattr(request.state, "android_books", True) is False:
+        raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
     with database.transaction() as db:
         one(db, "SELECT id FROM members WHERE id=?", peer)
         if (

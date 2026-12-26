@@ -94,6 +94,30 @@ final class Social {
                 if(choice<0||choice>3)throw new Failure(400);
                 return request("PUT","me/quiz",secret,new JSONObject().put("day",day).put("choice",choice));
             }
+            case "bookList":{
+                String kind=segment(p.getString("kind"),"owned|collected|public");
+                String path=kind.equals("public")?"book-publications":"books/"+kind;
+                return list(path+"?offset="+Math.min(10000,Math.max(p.optInt("offset"),0)),secret);
+            }
+            case "bookAction":{
+                String id=segment(p.getString("id"),BookHub.BOOK),path="books/"+id;
+                switch(p.getString("action")){
+                    case "info":return list(path,secret);
+                    case "collect":return request("PUT",path+"/collection",secret,null);
+                    case "remove":return request("DELETE",path+"/collection",secret,null);
+                    case "withdraw":return request("DELETE",path,secret,null);
+                    case "web":return list(path+"/web",secret);
+                    case "endWeb":return request("DELETE",path+"/web-sessions",secret,null);
+                    case "unlist":return request("DELETE","book-publications/"+id,secret,null);
+                    case "review":case "webPair":{
+                        boolean pair=p.getString("action").equals("webPair");
+                        JSONObject consent=new JSONObject().put("sha256",segment(p.getString("sha256"),"[a-f0-9]{64}")).put("consent",true);
+                        if(pair)consent.put("code",segment(p.getString("code"),"[2-9A-HJ-NP-Z]{8}"));
+                        return request("POST",pair?path+"/web-pair":"book-publications/"+id,secret,consent);
+                    }
+                    default:throw new Failure(400);
+                }
+            }
             case "account":return list("account",secret);
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";
@@ -114,6 +138,7 @@ final class Social {
                     draft.put("manual",manual);
                 }
                 DiscussionMedia.clips(p,draft,member);
+                if(p.has("book"))draft.put("book",segment(p.getString("book"),BookHub.BOOK));
                 return request("POST","android/post-preview",secret,draft);
             }
             case "publish":
@@ -160,6 +185,10 @@ final class Social {
                 if(photos.length()>0)post.put("media",photos);
                 if(op.equals("send")){
                     if(group)target+="/messages";
+                    if(p.has("book")){
+                        if(p.has("post")||p.has("items"))throw new Failure(400);
+                        post.put("card",new JSONObject().put("kind","book").put("id",segment(p.getString("book"),BookHub.BOOK)));
+                    }
                     if(p.has("items")){
                         JSONArray items=p.getJSONArray("items");
                         if(items.length()<1||items.length()>3||p.has("post")||!member.equals(p.getString("owner")))throw new Failure(400);

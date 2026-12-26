@@ -11,7 +11,7 @@ export function loadCanvasImage(canvas,src){
     return Promise.resolve(tile)
   }
   const path=src.startsWith('/journal/assets/')?'art-'+src.split('/').pop():src
-  if(!/^(local\/)?[a-z0-9-]+\.(jpg|png)$/.test(path))return Promise.reject(Error('无法读取图片'))
+  if(!/^reader\/[a-f0-9-]{36}\/media-[0-9]{1,3}\.(jpg|png|webp|gif|bmp|heic|heif)$/.test(path)&&!/^(local\/)?[a-z0-9-]+\.(jpg|png)$/.test(path))return Promise.reject(Error('无法读取图片'))
   let task=cache.get(path)
   if(task)cache.delete(path)
   else task=new Promise((resolve,reject)=>{

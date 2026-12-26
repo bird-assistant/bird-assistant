@@ -60,6 +60,7 @@ public final class Main extends Activity {
     private volatile boolean online;
     private AtomicFile store;
     private FieldShelf shelf;
+    private BookHub hub;
     private volatile boolean shelfBusy;
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -71,7 +72,7 @@ public final class Main extends Activity {
             return out.toByteArray();
         }
     }
-    private void event(String type,Object value) {
+    void event(String type,Object value) {
         String js="window.receive("+JSONObject.quote(type)+","+JSONObject.quote(String.valueOf(value))+")";
         runOnUiThread(()->{
             if(isDestroyed()||isFinishing())return;
@@ -103,12 +104,13 @@ public final class Main extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
+        hub=new BookHub(this,social);
         shelf=new FieldShelf(getFilesDir());
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||f.getName().matches("(yuji|capture)-"+PHOTO)&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -138,6 +140,11 @@ public final class Main extends Activity {
                     String path=url.substring(APP.length());
                     if(path.startsWith("tiles/")&&geo.enabled)
                         return response("image/png",new ByteArrayInputStream(geo.tile(path)));
+                    if(path.startsWith("reader/")){
+                        File f=hub.resource(path,false);
+                        String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
+                        return response(mime==null?"image/jpeg":mime,new FileInputStream(f));
+                    }
                     if(path.matches("local/"+PHOTO))
                         return response("image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
                     if(online&&path.matches("staged/"+PHOTO)){
@@ -176,7 +183,7 @@ public final class Main extends Activity {
         clearStagedBook();clearClip();
         geo.enabled=false;geo.finish(null);
         online=false;social.forget();
-        internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
+        hub.close();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
     }
@@ -274,6 +281,7 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
         if(code==SHELF){
             Uri dest=data==null?null:data.getData();
             if(status!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
@@ -378,19 +386,21 @@ public final class Main extends Activity {
             });
         }
     }
-    private void give(File file,boolean share){
+    void give(File file,boolean share){
+        boolean whole=file.getName().matches(BookFile.NAME);
+        String type=whole?"application/octet-stream":"image/jpeg";
         try {
             if(share){
                 Uri uri=Transfers.uri(file.getName());
-                Intent i=new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM,uri)
+                Intent i=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newRawUri("羽迹手帐",uri));
                 startActivity(Intent.createChooser(i,"分享手帐"));
                 event("cancel","");
             }else{
                 export=file.getName();
-                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/jpeg")
-                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"羽迹手帐.jpg"),EXPORT);
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type)
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,whole?"羽迹手帐.birdjournal":"羽迹手帐.jpg"),EXPORT);
             }
         }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
     }
@@ -544,13 +554,17 @@ public final class Main extends Activity {
                 }catch(Exception e){error("无法打开系统文件选择器");}
             });
         }
+        @JavascriptInterface public void book(String op,String body){
+            if(op!=null&&body!=null&&body.length()<=2000000)hub.command(op,body);
+            else event("bookError","整本内容过大，请分册分享。");
+        }
         @JavascriptInterface public void play(String path,boolean video){
-            if(path==null||!path.matches("local/"+Clips.NAME))return;
+            if(path==null||(!path.matches("local/"+Clips.NAME)&&!path.startsWith("reader/")))return;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
                 if(playback!=null)playback.dismiss();
-                try{playback=Clips.show(Main.this,new File(getFilesDir(),path.substring(6)),video);}
-                catch(RuntimeException e){error("片段播放失败");}
+                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video);}
+                catch(Exception e){error("片段播放失败");}
             });
         }
         @JavascriptInterface public void photo(String which){
@@ -576,7 +590,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void clearExports(){
             File[] files=getCacheDir().listFiles();
-            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)){
+            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)||file.getName().matches(BookFile.NAME)){
                 revokeUriPermission(Transfers.uri(file.getName()),3);
                 file.delete();
             }

@@ -37,7 +37,9 @@ def stage():
         shutil.rmtree(B)
     D.mkdir(exist_ok=True)
     shutil.copytree("web", A)
-    for name in ("locate","map-bookmark-gold","minus","plus","map-cluster"):
+    for name in ("swan-ivory.png","swan-black.png","swan-cygnet.png"):
+        shutil.copy(MP/"miniprogram/assets/companion"/name,A/name)
+    for name in ("map-bookmark-gold","minus","plus","map-cluster"):
         shutil.copy(MP/("miniprogram/assets/icons/"+name+".png"),A/("geo-"+name+".png"))
     for name in ("count-frames.png","trip-dawn.jpg","trip-day.jpg","trip-dusk.jpg","trip-night.jpg"):
         shutil.copy(MP/("miniprogram/travel/assets/"+name),A/name)

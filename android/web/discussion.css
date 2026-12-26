@@ -175,3 +175,18 @@ body.finger button:focus{outline:none}
 .setting-fields label{min-width:0;font-size:14px;color:var(--sub)}
 .setting-fields input{display:block;width:100%;min-width:0;margin-top:4px;padding:10px;font-size:16px}
 .setting-photo{display:block;max-width:100%;height:90px;object-fit:contain;border-radius:10px;margin:0 auto 12px}
+.swim{display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;pointer-events:none;background:linear-gradient(0deg,var(--bg),transparent 58%),url(reeds.jpg) center 62% / cover;border-radius:15px;margin-top:4px}
+.dark .swim{background:linear-gradient(0deg,var(--bg),#0e2725b5 64%),url(reeds.jpg) center 62% / cover}
+.swim small{font-size:12px;padding:1px 12px;border-radius:20px;background:var(--bg);color:var(--green)}
+.swan-lane{position:relative;flex:none;width:192px;height:44px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 19%,#000 81%,transparent)}
+.swan-lane i{position:absolute;top:0;left:0;width:66px;height:44px;overflow:hidden;animation:swanCross 3840ms linear infinite}
+.swan-lane .bird-0{animation-delay:-2480ms}
+.swan-lane .bird-1,.swan-lane .bird-2{width:39px;height:26px;top:12px;left:12px;animation-delay:-1510ms}
+.swan-lane .bird-2{animation-delay:-861ms}
+.swan-lane img{width:1200%;max-width:none;height:100%;display:block;animation:swanPaddle 960ms steps(12,end) infinite}
+.swan-lane .bird-1 img{animation-duration:640ms;animation-delay:-80ms}
+.swan-lane .bird-2 img{animation-duration:640ms;animation-delay:-346.667ms}
+@keyframes swanCross{0%{transform:translateX(192px);opacity:0}18%,82%{opacity:1}100%{transform:translateX(-66px);opacity:0}}
+@keyframes swanPaddle{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.still .swan-lane i,.still .swan-lane img{animation:none}
+.still .bird-0{left:15px}.still .bird-1{left:90px}.still .bird-2{left:138px}

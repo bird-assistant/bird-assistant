@@ -55,11 +55,15 @@ const Library=(()=>{
  function storage(){
   const s=sizes(),books=data.books||[];
   const bytes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
-  return bar('本机存储')+'<div class="panel summary-card"><small>观察和手帐</small><h1>'+
-    records().length+' 条 · '+books.length+' 册</h1><p>共用同一个素材文件时，只计算一次。</p></div>'+
-    (s?section('空间使用')+'<div class="box">'+
-    [['照片',s.photos],['音频和视频',s.clips],['记录和版式',s.index],['分享临时图片',s.exports]].map(([name,n])=>
-     '<div class="usage-row"><span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'</div>'+
+  const usage=s?[['照片',s.photos,'image'],['音频和视频',s.clips,'film'],['记录和版式',s.index,'journal'],['分享临时图片',s.exports,'share']]:[];
+  const total=usage.reduce((sum,item)=>sum+item[1],0);
+  return bar('本机存储')+'<div class="library-metrics">'+
+    '<button data-act="lib:recordsHere">观察记录<b>'+records().length+'<small> 条</small></b></button>'+
+    '<button data-act="journal">我的手帐<b>'+books.length+'<small> 册</small></b></button></div>'+
+    (s?'<div class="between usage-title">'+section('空间使用')+'<b>'+bytes(total)+'</b></div><div class="box library-usage">'+
+    '<div class="usage-chart" aria-hidden="true">'+usage.map(([,n])=>'<i style="flex:'+n+'"></i>').join('')+'</div>'+
+    usage.map(([name,n,ico])=>
+     '<div class="usage-row">'+icon(ico,18)+'<span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'<small>共用素材只计算一次。</small></div>'+
      (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
      '<p class="top">暂时无法读取文件大小。</p>')+
     section('管理内容')+'<div class="box">'+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
@@ -100,6 +104,7 @@ const Library=(()=>{
    case 'date':day=v===day?'':v;break;
    case 'today':month=today();day='';break;
    case 'month':day='';break;
+   case 'recordsHere':go('journal');return Studio.act('records');
    case 'storage':return go('storage');
    case 'help':return go('help');
    case 'tidy':return sheet('清理分享图片？','未被其他应用接收的图片将无法继续分享。已保存的观察和手帐不受影响。',btn('lib:confirmed','确认清理'));

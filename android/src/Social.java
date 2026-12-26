@@ -126,6 +126,9 @@ final class Social {
             }
             case "originals":return list("journal-sync?offset="+Math.min(10000,Math.max(0,p.optInt("offset"))),secret);
             case "versions":return list("journal-sync/"+segment(p.getString("document"),"syncdoc_"+HEX)+"/versions",secret);
+            case "mapView":return request("POST","android/map/viewport",secret,p);
+            case "geocode":return request("POST","android/map/place",secret,p);
+            case "district":return request("POST","android/map/district",secret,p);
             case "journalAI":return request("POST","android/journal/suggestions",secret,p);
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);

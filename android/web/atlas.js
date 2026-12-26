@@ -31,9 +31,9 @@ const Atlas=(()=>{
  let stage,w,h,ox,oy,width,base,top,bottom,west,area=[],filtering=false;
  const scale=()=>256*2**z;
  function xy(p){
-  const v=project(p);return [ox+east(v[0]-center[0])*scale(),oy+(v[1]-center[1])*scale()];
+  const v=project(streets?gcj(p):p),a=displayCenter();return [ox+east(v[0]-a[0])*scale(),oy+(v[1]-a[1])*scale()];
  }
- function point(x,y){return unproject([center[0]+(x-ox)/scale(),clamp(center[1]+(y-oy)/scale(),0,1)]);}
+ function point(x,y){const c=displayCenter(),p=unproject([c[0]+(x-ox)/scale(),clamp(c[1]+(y-oy)/scale(),0,1)]);return streets?inverse(p):p;}
  function collect(){
   const pub=((network.map||{}).items||[]).concat(area),ids=new Set();
   rows=[];
@@ -82,26 +82,63 @@ const Atlas=(()=>{
   if(bottom-top<318&&bottom-top>=159)center[1]+=35/scale();
   else if(r-l>1e-7&&(r-l)*scale()>width-158)center[0]=wrap(center[0]+24/scale());
  }
- function streetLayer(){
+ let frameId=0,pulseUntil=0;
+ function displayCenter(){
+  return streets?project(gcj(unproject(center))):center;
+ }
+ // Use one attributed view, requested only after movement stops. Never join
+ // or persist provider images. A stale response cannot replace a newer area.
+ async function streetLayer(){
   if(!stage||!stage.isConnected||!streets)return;
-  const layer=$('.atlas-tiles'),n=2**z,sx=center[0]*scale()-ox,sy=center[1]*scale()-oy;
-  const keep=new Set();
-  for(let j=Math.max(0,Math.floor(sy/256));j<Math.min(n,Math.ceil((sy+bottom+4)/256));j++){
-   for(let i=Math.floor(sx/256);i<Math.ceil((sx+width)/256);i++){
-    const key=z+'-'+i+'-'+j;
-    let img=layer.querySelector('[data-key="'+key+'"]');
-    if(!img){
-     img=new Image();img.alt='';img.dataset.key=key;
-     img.onerror=()=>{if(img.isConnected){img.hidden=true;$('.atlas-no').hidden=false;}};
-     img.src='tiles/'+z+'/'+((i%n+n)%n)+'/'+j+'.png';layer.appendChild(img);
-    }
-    img.style.transform='translate('+Math.round(i*256-sx)+'px,'+Math.round(j*256-sy)+'px)';
-    keep.add(img);
-   }
+  const layer=$('.atlas-tiles'),warning=$('.atlas-no'),token=++frameId;
+  const fresh=()=>token===frameId&&streets&&layer.isConnected;
+  const W=Math.floor(width),H=Math.floor(bottom-top),[latitude,longitude]=gcj(unproject(center));
+  if(W<64||H<64||z<3){layer.textContent='';base=null;warning.hidden=false;warning.textContent='请放大地图或收起列表';return;}
+  const factor=Math.min(1,960/W,960/H);
+  const rw=Math.floor(W*factor),rh=Math.floor(H*factor);
+  const spec={latitude,longitude,width:rw,height:rh,zoom:z};
+  const key=JSON.stringify(spec);
+  if(layer.dataset.key===key&&base&&base.ox===ox&&base.oy===oy)return;
+  try{
+   const r=await SocialUI.call('mapView',spec);
+   if(!fresh())return;
+   if(!/^data:image\/(png|jpeg);base64,/.test(r.image))throw Error();
+   const img=new Image();
+   img.alt='腾讯地图';
+   await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=r.image;});
+   if(!fresh())return;
+   if(img.naturalWidth!==rw||img.naturalHeight!==rh)throw Error();
+   img.style.cssText='left:'+(ox-rw/2)+'px;top:'+(oy-rh/2)+'px;width:'+rw+'px;height:'+rh+'px';
+   layer.textContent='';layer.appendChild(img);layer.style.transform='';
+   layer.dataset.key=key;warning.hidden=true;
+   base={x:center[0],y:center[1],z,ox,oy};
+  }catch(code){
+   if(!fresh())return;
+   layer.textContent='';base=null;
+   warning.hidden=false;
+   warning.textContent=code===429?'请求较多，稍后再试':code===503?'腾讯地图尚未启用':'底图暂缺 · 已显示坐标网格';
   }
-  Array.from(layer.children).forEach(el=>{if(!keep.has(el))el.remove();});
-  $('.atlas-no').hidden=![...keep].some(img=>img.hidden);
-  layer.style.transform='';base={x:center[0],y:center[1],z,ox,oy};
+ }
+ async function lookup(reverse){
+  const input=$(reverse?'#place-label':'#place-finder'),name=input.value.trim();
+  if(!reverse&&name.length<2)return toast('请填写完整地名');
+  if(!SocialUI.own())return toast('请在「我的」连接鸟友号后使用腾讯地图');
+  const original=input.value,node=$('#geo-answer');
+  node.textContent='正在查询…';
+  try{
+   const r=await SocialUI.call(reverse?'district':'geocode',reverse?
+    {latitude:savedPoint[0],longitude:savedPoint[1],system:'WGS84'}:{name});
+   if(!node.isConnected||input.value!==original)return;
+   if(!r.available){node.textContent='暂未匹配，可手动选点。';return;}
+   if(reverse){
+    node.innerHTML=btn('geo:district',r.label,'secondary top','pin');
+    node.firstChild.onclick=ev=>{ev.stopPropagation();input.value=r.label.slice(0,45);node.textContent='';};
+    return;
+   }
+   const p=inverse([r.latitude,r.longitude]);
+   if(!good(p))throw Error();
+   node.innerHTML=row('geo:coords,'+p.join(','),r.title,r.areaLabel+' · 腾讯地图','pin');
+  }catch{if(node.isConnected)node.textContent='服务暂不可用，可手动输入。';}
  }
  function draw(live=false){
   if(!stage||!stage.isConnected||!center)return;
@@ -136,6 +173,11 @@ const Atlas=(()=>{
   $('.tile-toggle').hidden=fresh;
   if(fresh)hint.style.cssText='left:'+((width-44)/2)+'px;top:'+(oy-6)+'px';
   $('.atlas-pins').innerHTML=html;
+  const selected=$('.map-dot.selected');
+  if(selected&&!Motion.less()&&Date.now()<pulseUntil){
+   selected.classList.add('echo');
+   selected.style.setProperty('--elapsed',(pulseUntil-Date.now()-1550)+'ms');
+  }
   $('.atlas-coord').textContent=a.map(n=>n.toFixed(4)+'°').join('　');
   $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';
   const km=distance(point(ox,oy),point(ox+62,oy));
@@ -143,7 +185,7 @@ const Atlas=(()=>{
   const label=$('.view-total');if(label)label.textContent=near.length+' / '+shown.length;
   if(mode)$('.pick-cursor').style.cssText='left:'+ox+'px;top:'+oy+'px';
   if(streets){
-   clearTimeout(tilesTimer);
+   clearTimeout(tilesTimer);frameId++;
    if(base){
     const ratio=2**(z-base.z);
     $('.atlas-tiles').style.transform='translate('+(ox-base.ox*ratio+east(base.x-center[0])*s)+'px,'+(oy-base.oy*ratio+(base.y-center[1])*s)+'px) scale('+ratio+')';
@@ -199,14 +241,14 @@ const Atlas=(()=>{
    (mode?'<span class="pick-cursor">'+icon('pin',34,true)+'</span>':'')+'</div>'+
    '<div class="atlas-head"><div class="atlas-query">'+circle('back','back','返回')+'<label>'+icon('search',18)+'<input type="search" id="place-search" aria-label="搜索已读地点或鸟种" placeholder="搜索鸟种" maxlength="48" value="'+esc(q)+'"></label>'+
     btn('geo:places','地点','geo-place','pin')+'</div><div class="atlas-filters"></div></div>'+
-   '<div class="atlas-tools">'+iconBtn('locate','locate','定位我')+circle('geo:places','mark','收藏地点')+btn('geo:finder','找鸟','find-clue','leaf')+iconBtn('plus','plus','放大地图')+iconBtn('minus','minus','缩小地图')+'</div>'+
-   '<button hidden class="atlas-begin" data-act="geo:tiles"><img src="reeds.jpg" alt=""><b>载入街道底图 '+icon('right',15)+'</b><small>当前仅显示离线坐标网格</small></button>'+
+   '<div class="atlas-tools">'+circle('geo:locate','navigate','定位我',true)+circle('geo:places','mark','收藏地点')+btn('geo:finder','找鸟','find-clue','leaf')+iconBtn('plus','plus','放大地图')+iconBtn('minus','minus','缩小地图')+'</div>'+
+   '<button hidden class="atlas-begin" data-act="geo:tiles"><img src="reeds.jpg" alt=""><b>载入腾讯地图 '+icon('right',15)+'</b><small>当前仅显示离线坐标网格</small></button>'+
    '<span class="atlas-coord"></span><span class="atlas-scale"></span>'+
-   '<button class="tile-toggle" data-act="geo:tiles">'+(streets?'© OpenStreetMap':'载入街道底图')+'</button>'+
+   '<button class="tile-toggle" data-act="geo:tiles">'+(streets?'腾讯地图':'载入腾讯地图')+'</button>'+
    '<span class="atlas-no" hidden>底图暂缺</span><div class="atlas-dock"></div></section>';
  }
  const scopes={all:'全部鸟讯',community:'鸟友发布',external:'GBIF',mine:'我的观察',saved:'已收藏'};
- Object.assign(paths,{targetSite:'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 1-.01 0M12 9a3 3 0 1 1-.01 0'});
+ Object.assign(paths,{navigate:'M3.4 10.2 21 3l-7.2 17.6-2.5-7.9z',targetSite:'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 1-.01 0M12 9a3 3 0 1 1-.01 0'});
  function tabs(){
   $('.atlas-filters').innerHTML=[['time',period?(period===1?'今天':'近 '+period+' 天'):'观察日期'],['scope',scopes[scope]]].map(([a,s])=>'<button data-act="geo:'+a+'">'+(a==='time'?icon('calendar',17):'')+s+icon('right',14)+'</button>').join('')+
    '<button class="extra-filter" aria-label="地图与筛选" data-act="geo:layers">'+icon('tune',20)+'</button>';
@@ -279,7 +321,7 @@ const Atlas=(()=>{
    if(stage){stage=null;clearTimeout(tilesTimer);waiting=false;if(native.cancelFix)native.cancelFix();}
    return;
   }
-  stage=$('.atlas');base=null;
+  stage=$('.atlas');stage.classList.toggle('tencent',streets);base=null;
   update();gesture();
   const input=$('#place-search');
   input.oninput=e=>{if(e.isComposing||q===input.value)return;q=input.value;filterRows();refresh(true);};
@@ -308,7 +350,7 @@ const Atlas=(()=>{
  }
  function choose(i){
   const v=shown[i];if(!v)return;
-  spot=null;wanted=false;picked=v;pinName=v.place;center=project(v.p);open=1;refresh();
+  pulseUntil=Date.now()+1550;spot=null;wanted=false;picked=v;pinName=v.place;center=project(v.p);open=1;refresh();
  }
  function detail(i){
   const v=shown[i];if(!v)return;
@@ -360,7 +402,7 @@ const Atlas=(()=>{
  }
  function namePlace(p){
   savedPoint=p;
-  sheet('收藏地点','仅本机保存 · '+coords(p),'<input id="place-label" placeholder="地点名称" maxlength="45" value="'+esc(spot&&distance(spot.p,p)<.01?spot.name:'')+'">'+btn('geo:savePlace','确认收藏','primary top'));
+  sheet('收藏地点','仅本机保存 · '+coords(p),'<input id="place-label" placeholder="地点名称" maxlength="45" value="'+esc(spot&&distance(spot.p,p)<.01?spot.name:'')+'">'+btn('geo:reverse','发送中心点查询所在区县','secondary top','pin')+'<div id="geo-answer"></div>'+btn('geo:savePlace','确认收藏','primary top'));
  }
  function placesPanel(){
   placeOptions=[];
@@ -369,9 +411,10 @@ const Atlas=(()=>{
   sheet('地点','搜索已读地点，或输入纬度、经度（WGS84）。',
    '<input type="search" id="place-finder" maxlength="64" aria-label="查找地点" placeholder="地点或坐标">'+
    '<div class="geo-grid">'+btn('geo:markCenter','收藏地图中心','secondary','mark')+
-   btn('geo:locate',here?'回到我的位置':'定位我','secondary','pin')+'</div><div id="place-found"></div>');
+   btn('geo:locate',here?'回到我的位置':'定位我','secondary','pin')+'</div>'+btn('geo:look','将地名发往腾讯地图查询','secondary top','search')+'<div id="geo-answer"></div><div id="place-found"></div>');
   const input=$('#place-finder');
   const update=()=>{
+   $('#geo-answer').textContent='';
    const q=input.value.trim().toLowerCase(),parts=q.split(/[，,\s]+/);
    const a=parts.length===2&&parts.every(s=>/^-?\d+(\.\d+)?$/.test(s))?parts.map(Number):null;
    const saved=places().map((p,i)=>p.name.toLowerCase().includes(q)?'<div class="place-row">'+row('geo:place,'+i,p.name,coords(p.p),'mark')+circle('geo:dropPlace,'+i,'bin','移除地点')+'</div>':'').join('');
@@ -413,12 +456,13 @@ const Atlas=(()=>{
   sheet(name,desc,'<div class="geo-grid">'+opts.map(([n,label])=>btn('geo:'+op+','+n,label,n===key?'primary':'secondary')).join('')+'</div>');
  }
  function toggle(on){
-  streets=on;if(native.streets)native.streets(on);
+  frameId++;streets=on;if(native.streets)native.streets(on);
   if(stage)render();
  }
  function actLocal(arg){
   const [k,...args]=arg.split(','),v=args[0],i=Number(v);
   if(k==='pin'&&Date.now()<ignore)return;
+  if(k==='look'||k==='reverse')return lookup(k==='reverse');
   const placeTitle=$('#place-label')?$('#place-label').value.trim():'';
   if(!['fix','setRadius'].includes(k)&&!waiting)pendingKm=0;
   closeSheet();
@@ -503,14 +547,16 @@ const Atlas=(()=>{
      (here?btn('geo:refreshFix','重新定位','secondary')+btn('geo:forgetFix','清除定位','secondary'):'')+
      btn('geo:places','收藏地点','secondary','mark')+
      btn(streets?'geo:hide':'geo:tiles',streets?'关闭底图':'街道底图','secondary')+'</div>'+
-     '<div class="atlas-foot">'+(online?btn('geo:retry','刷新鸟讯','','refresh'):'')+btn('geo:clear','清理底图缓存','','storage')+'</div>'+
+     '<div class="atlas-foot">'+(online?btn('geo:retry','刷新鸟讯','','refresh'):'')+btn('geo:clear','清理旧版底图缓存','','storage')+'</div>'+
      btn(online?'geo:area':'geo:online',online?'搜索此区域':'读取公开鸟讯','primary top'));
    case 'tiles':
-    if(streets){if(native.osmCredit)native.osmCredit();return;}
-    return sheet('载入街道底图','OpenStreetMap 将收到网络地址和所看区域，可能推断所在位置。仅请求可见图块，保留本机缓存，可在地图菜单清理。关闭后仍可按坐标查看点位。',btn('geo:enable','本次允许','primary'));
+    if(streets)return sheet('腾讯地图','底图来自腾讯位置服务。关闭后仍可使用离线网格和定位。',btn('geo:hide','关闭底图','secondary')+btn('geo:enable','重新载入','primary top'));
+    if(!SocialUI.own())return sheet('连接腾讯地图','通过鸟友号使用地图服务。联网后，载入当前视野前会单独确认。',btn('geo:mapPair','连接鸟友号'));
+    return sheet('载入腾讯地图','鸟友服务会向腾讯位置服务发送地图中心和显示范围，可能推断所在位置。仅用于显示本次底图，关闭后保留坐标网格。',btn('geo:enable','本次允许','primary'));
+   case 'mapPair':if(!online){online=true;native.permission(true);}return SocialUI.act('account');
    case 'enable':return toggle(true);
    case 'hide':return toggle(false);
-   case 'clear':toggle(false);if(native.clearStreets)native.clearStreets();return toast('已请求清理底图缓存');
+   case 'clear':toggle(false);if(native.clearStreets)native.clearStreets();return toast('已请求清理旧版底图缓存');
    case 'fit':spot=null;open=1;break;
    default:return;
   }

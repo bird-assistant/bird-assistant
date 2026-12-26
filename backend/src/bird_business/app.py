@@ -11,6 +11,8 @@ from bird_business.admin_session import AdminSessions
 from bird_business.android_link import CommunityAuth
 from bird_business.android_link import install as install_android_link
 from bird_business.android_link import router as android_router
+from bird_business.android_map import MapBudget
+from bird_business.android_map import router as android_map_router
 from bird_business.api import router
 from bird_business.bird_finder import router as bird_finder_router
 from bird_business.book_web import install_headers as install_book_web_headers
@@ -63,6 +65,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         observations = store or ObservationStore(resolved)
         metrics.stored.set(observations.count())
         app.state.settings = resolved
+        app.state.android_map_budget = MapBudget()
         app.state.place_labels = PlaceLabels(resolved)
         app.state.finder_places = FinderPlaces(resolved)
         app.state.finder_results = FinderResults()
@@ -116,6 +119,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     )
     service.include_router(mobile_router)
     service.include_router(android_router)
+    service.include_router(android_map_router)
     service.include_router(admin_router)
     service.include_router(community_router)
     service.include_router(clips_router)

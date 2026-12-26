@@ -310,7 +310,7 @@ function publicPage(){
 }
 function privacy(){
  const privacyCards=[
-  ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。街道底图单独授权，OpenStreetMap 会收到所看区域和网络地址，地图菜单可清缓存。区域搜索需发送地图范围。'],
+  ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。街道底图单独授权，鸟友服务向腾讯地图请求当前视野。查询地名时发送输入的地名或所选中心点。区域搜索需发送地图范围。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。连接码只用于登录，账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销连接。'],
   ['focus','识别与相机','识别在本机完成，不读取 GPS。选择拍摄时才申请相机权限，从相册选图无需相机权限。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
@@ -335,6 +335,7 @@ function credits(){
 }
 let lastDark;
 function render(scroll=0){
+ Swans.clear();
  const oldPage=root.dataset.page;
  if(root.getAnimations)root.getAnimations().forEach(a=>a.cancel());
  if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
@@ -535,7 +536,7 @@ function act(action){
  case 'offline':stopNetwork();return render();
  case 'map':return Atlas.enter();
  case 'connect':online=true;native.permission(true);fetchPublic(page==='map'?'map':'posts');return render();
- case 'reload':fetchPublic(page==='map'?'map':page==='chat'?'posts':netPage,failed?lastOffset:0);return render();
+ case 'reload':if(Swans.begin())return;fetchPublic(page==='map'?'map':page==='chat'?'posts':netPage,failed?lastOffset:0);return render();
  case 'morePosts':case 'prevPosts':fetchPublic('posts',Math.max(0,network.posts.offset+(key==='morePosts'?20:-20)));return render();
  case 'feed':feedMode=arg==='photos'?'photos':'list';return render();
  case 'post':return SocialUI.open(i);
@@ -571,6 +572,7 @@ window.receive=(type,value)=>{
     network[netPage]=d;
    }catch(e){failed=true;}
   }
+  if(netPage==='posts'&&Swans.finish('latest',failed,requestID))return;
   if(page==='map'&&netPage==='map')return Atlas.update();
   if(page===({posts:'chat',map:'map'}[netPage]||'post')&&(page!=='chat'||SocialUI.view()==='latest'))render();
   return;

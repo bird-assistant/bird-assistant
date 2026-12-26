@@ -83,7 +83,7 @@ const SocialUI=(()=>{
   try{
    const result=await call('pair',{code});
    if(!input.isConnected){native.logout();return;}
-   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';if(page==='studio')Studio.act('layout');else{fetchPublic('posts');go('chat',true);}
+   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');else{fetchPublic('posts');go('chat',true);}
    toast('已连接 · 私信仅保留在本次会话');
   }catch(n){
    if(input.isConnected){input.disabled=false;$('.pair-note').textContent=n===401?'连接码已失效，请生成新码。':errorText(n);}
@@ -117,18 +117,18 @@ const SocialUI=(()=>{
  function status(){
   return problem?empty('chat','暂时无法打开',problem,btn('so:retry','重新加载')):empty('chat','正在读取…','');
  }
- async function switchList(key,offset=0){
+ async function switchList(key,offset=0,refresh=false){
   if(key==='bookmarks'&&!me)key='local';
-  view=key;feedMode='list';problem='';waiting=false;
+  view=key;if(!refresh)feedMode='list';problem='';waiting=false;
   const token=++seq;
   if(key==='latest'||key==='local'||!me){render();return;}
-  waiting=true;render();
+  waiting=true;if(!refresh)render();
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
    Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
-  if(token===seq){waiting=false;if(page==='chat')render();}
+  if(token===seq){waiting=false;if(refresh&&Swans.finish(key,!!problem)){problem='';return;}if(page==='chat')render();}
  }
  function toggled(r,key){
   if((!me||view==='local')&&key==='bookmark')return bookmarks().some(p=>p.id===r.id);
@@ -840,7 +840,7 @@ const SocialUI=(()=>{
     scope='all';searchText='';go('inbox');return loadRooms();
    case 'all':case 'direct':case 'groups':scope=cmd;return render();
    case 'room':active=rooms[i];lines=[];more=false;go('thread');return loadThread();
-   case 'retry':if(page==='chat')return switchList(view);return page==='thread'?loadThread():loadRooms();
+   case 'retry':if(page==='chat')return Swans.begin()||switchList(view);return page==='thread'?loadThread():loadRooms();
    case 'older':return once('older',()=>loadThread(true));
    case 'menu':return menuFor(i);
    case 'quote':{
@@ -872,5 +872,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from fixtures import assets, mock
 
 old=Path(sys.argv[1])
-v50=hashlib.sha256(old.read_bytes()).hexdigest()=="9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7" or hashlib.sha256(old.read_bytes()).hexdigest()=="3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c" or hashlib.sha256(old.read_bytes()).hexdigest()=="9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b"
+v50=hashlib.sha256(old.read_bytes()).hexdigest()=='2edc746f5f4c28ac365d9a5c5ab5badf478497646e10ecb4b830f262763b9e27' or hashlib.sha256(old.read_bytes()).hexdigest()=="9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7" or hashlib.sha256(old.read_bytes()).hexdigest()=="3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c" or hashlib.sha256(old.read_bytes()).hexdigest()=="9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b"
 v44=v50 or hashlib.sha256(old.read_bytes()).hexdigest()=="6f524c33eec6263fb26e1f41e8d1dc92850cb7bcb7ac4518ff3284db4c8de9b7"
 v43=v44 or hashlib.sha256(old.read_bytes()).hexdigest()=="b3e8679d98f1760e420d735e72eefde48791c87e84c728585a485035f4aff293"
 v42=v43 or hashlib.sha256(old.read_bytes()).hexdigest()=="114f857cb9ee773c722335fedd7668b4fae667a5945765b58e759e89f00e81f8"

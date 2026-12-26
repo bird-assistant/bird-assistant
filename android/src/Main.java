@@ -138,8 +138,6 @@ public final class Main extends Activity {
                 try{
                     if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
                     String path=url.substring(APP.length());
-                    if(path.startsWith("tiles/")&&geo.enabled)
-                        return response("image/png",new ByteArrayInputStream(geo.tile(path)));
                     if(path.startsWith("reader/")){
                         File f=hub.resource(path,false);
                         String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
@@ -488,7 +486,6 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
         @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
-        @JavascriptInterface public void osmCredit(){runOnUiThread(geo::attribution);}
         @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
         @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
         @JavascriptInterface public boolean save(String json){
@@ -703,6 +700,7 @@ public final class Main extends Activity {
             internet.execute(()->{
                 JSONObject response=new JSONObject();
                 try{
+                    if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
                     response.put("result",social.call(op,args,generation));
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}

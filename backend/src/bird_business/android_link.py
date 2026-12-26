@@ -57,7 +57,7 @@ ALLOWED = {
         rf"bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}"
     ),
     "POST": (
-        rf"clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|"
+        rf"android/map/(?:viewport|place|district)|clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|"
         rf"{POST}/replies|messages/{PEER}|{GROUP}/messages"
     ),
     "PUT": (

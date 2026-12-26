@@ -17,7 +17,7 @@ with ZipFile(apk) as z:
     assert hashlib.sha256(z.read('assets/detector.tflite')).hexdigest()=='020d9f0a3e8b84e13cb1dbe70a756ef4dd5884bfc50e77f43c7bac84e791dd9d'
     for fn in (b'paperSharePose', b'paperDeletePose', b'journalDeckPose'):
         assert fn in z.read('assets/paper.js')
-    for asset in ['cloud-scroll-left','cloud-scroll-right','sharing-whisper']:
+    for asset in ['cloud-scroll-left','cloud-scroll-right','sharing-whisper','swan-black','swan-ivory','swan-cygnet']:
         assert Image.open(BytesIO(z.read('assets/'+asset+'.png'))).width > 80
     assert b'renderJournal' in z.read('assets/paper.js')
     assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.jpg')])==30

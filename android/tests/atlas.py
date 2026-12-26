@@ -1,6 +1,5 @@
-"""Exercise the shipped map, with offline fixtures by default. Optional visible tiles for manual review."""
-import os, math, sys
-from pathlib import Path
+"""Exercise the shipped map, with simulated Tencent responses, permissions and native location."""
+import os
 from playwright.sync_api import sync_playwright
 import fixtures
 
@@ -13,30 +12,12 @@ example="""()=>{
  Field.nearby=(s,n,w,e,t)=>{window.bounds=[s,n,w,e];receive('area'+t,JSON.stringify(network.map));};
  online=true;netPage='map';Atlas.enter();
 }"""
-live=os.environ.get('REVIEW_MAP')
-if live:
- import subprocess
- store=Path(live);store.mkdir(exist_ok=True)
-def serve(route):
- url=route.request.url
- if '/tiles/' in url:
-    if not live:
-        route.abort();return
-    key=url.split('/tiles/')[1]
-    f=store/key.replace('/','-')
-    if not f.exists():
-        r=subprocess.run(['curl','-sf','--max-time','12','-A','YujiField/0.5.3 (+https://github.com/bird-assistant/bird-assistant)','https://tile.openstreetmap.org/'+key],capture_output=True)
-        if r.returncode or r.stdout[:4]!=b'\x89PNG':
-            route.abort();return
-        f.write_bytes(r.stdout)
-    route.fulfill(path=f,content_type='image/png')
- else:fixtures.handler(route)
 with sync_playwright() as engine:
  b=engine.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox'])
- for w,h,dark in ([(393,852,False),(393,852,True)] if live else [(393,852,False),(320,568,True),(812,375,False),(680,791,True)]):
+ for w,h,dark in ([(393,852,False),(320,568,True),(812,375,False),(680,791,True)]):
     errors=[];p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN')
     p.set_default_timeout(3500);p.on('pageerror',lambda e:errors.append(str(e)))
-    p.route('**/*',serve);p.add_init_script(fixtures.mock)
+    p.route('**/*',fixtures.handler);p.add_init_script(fixtures.mock)
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
     ev=p.evaluate
     if dark:ev('patch({dark:true});render()')
@@ -56,13 +37,41 @@ with sync_playwright() as engine:
     assert ev('Atlas.distance(Atlas.unproject(Atlas.project([-40,179.999])),[-40,179.999])<0.0001')
     assert ev('Atlas.distance(Atlas.gcj([39.99,116.3]),[39.99126376334438,116.30608416468297])<0.0001')
     assert p.locator('.map-dot').count()>0
-    tap('geo:tiles');tap('geo:enable');p.wait_for_timeout(320)
+    tap('geo:tiles')
+    assert p.locator('[data-act="geo:mapPair"]').count()
+    tap('close')
+    ev("""()=>{
+      SocialUI.own=()=>true;
+      SocialUI.call=async (op,args)=>{
+        if(op==='district')return {available:true,label:'北京市 · 海淀区'};
+        if(op==='geocode')return {available:true,title:args.name,areaLabel:'海淀区',latitude:39.996,longitude:116.31};
+        window.lastRequest=args;
+        if(!window.readyMap)throw 503;
+        const canvas=document.createElement('canvas');canvas.width=args.width;canvas.height=args.height;
+        return {image:canvas.toDataURL()};
+      };
+    }""")
+    tap('geo:tiles');tap('geo:enable');p.wait_for_timeout(450)
     p.wait_for_load_state('networkidle',timeout=60000);shot('street')
-    if live:
-        print('Rendered',w,ev("Array.from(document.querySelectorAll('.atlas-tiles img')).filter(i=>i.naturalWidth).length"),flush=True)
-        p.close(); continue
     assert p.is_visible('.atlas-no')
+    if w==393:
+        ev("window.readyMap=true")
+        tap('geo:tiles');tap('geo:enable')
+        p.wait_for_selector('.atlas-tiles img')
+        assert ev("lastRequest.width===393&&lastRequest.zoom>2&&tilePermission")
+        tap('geo:places')
+        p.fill('#place-finder','颐和园')
+        tap('geo:look')
+        assert '颐和园' in p.locator('#geo-answer').inner_text()
+        tap('close')
+        tap('geo:places');tap('geo:markCenter');tap('geo:reverse')
+        tap('geo:district');assert '海淀区' in p.input_value('#place-label')
+        tap('close')
+    tap('geo:tiles');tap('geo:hide')
+    assert not ev("tilePermission")
     p.locator('.map-dot').first.tap()
+    assert p.locator('.map-dot.selected.echo').count()
+    shot('ripple')
     tap('geo:fit') if p.locator('[data-act="geo:fit"]').count() else ev("Atlas.act('fit')")
     p.locator('[data-act^="geo:save,"]').first.tap();assert ev('data.siteMarks.length===1')
     tap('geo:expand');shot('expanded')

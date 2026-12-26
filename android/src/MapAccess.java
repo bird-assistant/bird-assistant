@@ -4,15 +4,12 @@ import android.app.Activity;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.location.*;
-import android.net.Uri;
 import android.os.*;
 import java.io.*;
-import java.net.*;
 import java.util.*;
-import java.util.concurrent.Semaphore;
 import static android.Manifest.permission.*;
 
-// Foreground, one-shot fixes and visible XYZ tiles only. No account cookie or bearer token.
+// Foreground fixes. Retain cleanup for the old street cache during upgrades.
 final class MapAccess implements LocationListener {
     static final int PERMISSION=58;
     final Activity activity;
@@ -23,7 +20,6 @@ final class MapAccess implements LocationListener {
     boolean locating=false,precise;
     final Runnable deadline=()->finish("timeout");
     volatile boolean enabled;
-    private final Semaphore slots=new Semaphore(2,true);
     private final File directory;
     MapAccess(Activity screen,Listener callback){
         activity=screen;listener=callback;
@@ -69,48 +65,6 @@ final class MapAccess implements LocationListener {
     @Override public void onStatusChanged(String provider,int status,Bundle extras){}
     @Override public void onProviderEnabled(String provider){}
     @Override public void onProviderDisabled(String provider){}
-    void attribution(){
-        try{activity.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/copyright")));}
-        catch(ActivityNotFoundException ignored){}
-    }
-    byte[] tile(String path)throws Exception{
-        if(!enabled||!path.matches("tiles/[0-9]{1,2}/[0-9]{1,6}/[0-9]{1,6}\\.png"))throw new IOException();
-        String[] xyz=path.substring(6,path.length()-4).split("/");
-        int z=Integer.parseInt(xyz[0]);
-        if(z<2||z>18||Integer.parseInt(xyz[1])>=1<<z||Integer.parseInt(xyz[2])>=1<<z)throw new IOException();
-        slots.acquire();
-        try{
-            if(!enabled)throw new IOException();
-            File file=new File(directory,path.substring(6).replace('/','_'));
-            if(file.isFile()&&file.lastModified()>System.currentTimeMillis())return Main.read(new FileInputStream(file),600000);
-            HttpURLConnection c=(HttpURLConnection)new URL("https://tile.openstreetmap.org/"+path.substring(6)).openConnection();
-            c.setRequestProperty("User-Agent","YujiField/0.5.4 (cn.yuji.field.studio; +https://github.com/bird-assistant/bird-assistant)");
-            c.setConnectTimeout(4500);c.setReadTimeout(6500);c.setInstanceFollowRedirects(false);
-            try{
-                if(c.getResponseCode()!=200||!"image/png".equalsIgnoreCase(c.getContentType()))throw new IOException();
-                byte[] bytes=Main.read(c.getInputStream(),600000);
-                if(bytes.length<8||bytes[0]!=(byte)137||!enabled)throw new IOException();
-                cache(file,bytes,c.getExpiration());
-                return bytes;
-            }finally{c.disconnect();}
-        }finally{slots.release();}
-    }
-    private synchronized void cache(File file,byte[] bytes,long expiry){
-        if(!enabled)return;
-        directory.mkdirs();
-        File[] files=directory.listFiles();
-        if(files==null)return;
-        if(files.length>=560){
-            Arrays.sort(files,Comparator.comparingLong(File::lastModified));
-            for(int i=0;i<files.length-500;i++)files[i].delete();
-        }
-        try{
-            File temp=File.createTempFile("new","tmp",directory);
-            try(FileOutputStream out=new FileOutputStream(temp)){out.write(bytes);}
-            temp.setLastModified(Math.max(expiry,System.currentTimeMillis()+604800000L));
-            if(!temp.renameTo(file))temp.delete();
-        }catch(IOException ignored){}
-    }
     synchronized void clear(){
         File[] files=directory.listFiles();
         if(files!=null)for(File f:files)f.delete();

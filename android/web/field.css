@@ -168,3 +168,22 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .compare-detail em,.compare-detail small{display:block;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
 .compare-card>small{display:block;line-height:1.6;margin-top:10px}
 @media(min-width:540px){.compare-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.month-grid{margin:0}}
+.library-metrics{border-radius:20px;background:linear-gradient(90deg,#e4ede6 6%,#edf3e9ab 60%,transparent),url(art-wetland-mist-landscape.jpg) center 67% / cover;display:flex;padding:22px 24% 22px 0;border:1px solid var(--line)}
+.dark .library-metrics{background:linear-gradient(90deg,#23473e 10%,#23473ed6 66%,#172c2877),url(art-wetland-mist-landscape.jpg) center 67% / cover}
+.library-metrics button{display:flex;flex-direction:column;padding:2px 0;flex:1;min-width:0;font-size:14px;color:var(--text)}
+.library-metrics button+button{border-left:1px solid var(--sub);border-radius:0}
+.library-metrics b{font:650 28px/1.3 system-ui;margin-top:3px;font-variant-numeric:tabular-nums}
+.library-metrics small{font:500 13px system-ui;color:inherit}
+.usage-title{align-items:baseline}
+.usage-title>b,.library-usage b{font-size:14px;font-variant-numeric:tabular-nums}
+.library-usage .usage-row{padding:11px 0;justify-content:flex-start}
+.library-usage span{flex:1;margin:0 10px;font-size:15px;font-weight:550}
+.library-usage small{display:block;padding-bottom:10px;font-size:12px}
+.library-usage{--a:#268567;--b:#ac7929;--c:#44799d;--d:#926b9e}
+.dark .library-usage{--a:#8fdbaf;--b:#edc16e;--c:#8dcdeb;--d:#e0aaf0}
+.usage-chart{display:flex;height:8px;overflow:hidden;border-radius:8px;margin:17px 0 5px}
+.usage-chart i{background:currentColor}
+.usage-chart i:nth-child(1),.library-usage :nth-child(2) svg{color:var(--a)}
+.usage-chart i:nth-child(2),.library-usage :nth-child(3) svg{color:var(--b)}
+.usage-chart i:nth-child(3),.library-usage :nth-child(4) svg{color:var(--c)}
+.usage-chart i:nth-child(4),.library-usage :nth-child(5) svg{color:var(--d)}

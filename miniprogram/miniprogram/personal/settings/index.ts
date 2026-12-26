@@ -33,15 +33,15 @@ Page({
   async androidLink(e:WechatMiniprogram.TouchEvent){
     if(this.data.pairBusy)return;
     if(sessionState()!=='active'){hub('account');return;}
-    const revision=sessionRevision(), revoke=e.currentTarget.dataset.id==='revoke';
+    const revision=sessionRevision(), revoke=e.currentTarget.dataset.id==='revoke',privateData=e.currentTarget.dataset.id==='originals';
     const current=()=>this._visible&&sessionRevision()===revision;
     const answer=await showAppModal(revoke?
       {title:'断开安卓端？',content:'将同时撤销当前连接和未使用的连接码。',confirmText:'断开'}:
-      {title:'连接自己的安卓设备？',content:'仅在自己的羽迹应用输入。连接一小时，可收发私信、发帖、答题和更换内置头像。也可读取、保存、分享和撤回在线手帐，授权网页阅读。不会自动上传本机原稿。请勿转发连接码。',confirmText:'生成连接码'});
+      {title:privateData?'允许安卓访问私人原稿？':'连接自己的安卓设备？',content:(privateData?'额外允许读取和上传私人原稿、备份安卓收藏地点。仅连接自己的设备。':'')+'仅在自己的羽迹应用输入。连接一小时，可收发私信、发帖、答题和更换内置头像。也可读取、保存、分享和撤回在线手帐，授权网页阅读。不会自动上传本机原稿。请勿转发连接码。',confirmText:'生成连接码'});
     if(!answer.confirm||!current())return;
     this.setData({pairBusy:true,androidCode:''});
     try{
-      const result=await api('/api/v1/community/android/link',revoke?'DELETE':'POST',revoke?undefined:{journals:true});
+      const result=await api('/api/v1/community/android/link',revoke?'DELETE':'POST',revoke?undefined:{journals:true,privateData});
       if(!current())return;
       if(revoke){await showAppModal({title:'已断开',content:'连接码与安卓会话均已失效。',showCancel:false});return;}
       if(!/^[A-Z2-9]{12}$/.test(result.code))throw Error();

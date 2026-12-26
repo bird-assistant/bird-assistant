@@ -1,13 +1,14 @@
 """Optional single-device link. The existing authenticated mini program grants access."""
 
 import hashlib
+import json
 import re
 import secrets
 import time
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from bird_business.community import DB, Member, build_preview, publish
 from bird_business.community_models import Camera, GalleryImage, Input, Label, Preview, Submit, Text
@@ -38,6 +39,14 @@ BOOK_ACCESS = {
     "POST": rf"books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
     "PUT": rf"{BOOK}/(?:collection|chunks/[0-9]{{1,3}})",
     "DELETE": rf"{BOOK}(?:/collection|/web-sessions)?|{PUBLIC_BOOK}",
+}
+SYNC_UPLOAD = r"journal-sync/uploads/sync_[0-9a-f]{32}"
+PRIVATE_ACCESS = {
+    "GET": rf"android/places|journal-sync(?:/syncdoc_[0-9a-f]{{32}}/versions)?|"
+    rf"{SYNC_UPLOAD}(?:/chunks/[0-9]{{1,3}})?",
+    "POST": rf"journal-sync/uploads|{SYNC_UPLOAD}/complete",
+    "PUT": rf"android/places|{SYNC_UPLOAD}/chunks/[0-9]{{1,3}}",
+    "DELETE": rf"{SYNC_UPLOAD}",
 }
 ALLOWED = {
     "GET": (
@@ -78,9 +87,54 @@ def install(store):
             "CREATE TABLE IF NOT EXISTS android_book_access(subject TEXT PRIMARY KEY, code TEXT, ticket TEXT)"
         )
         db.execute(
+            "CREATE TABLE IF NOT EXISTS android_private_access("
+            "subject TEXT PRIMARY KEY, code TEXT, ticket TEXT)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS android_places("
+            "owner TEXT PRIMARY KEY, revision INTEGER, payload TEXT)"
+        )
+        db.execute(
             "CREATE TABLE IF NOT EXISTS android_previews(id TEXT PRIMARY KEY REFERENCES previews(id) "
             "ON DELETE CASCADE, device TEXT NOT NULL)"
         )
+
+
+class Place(Input):
+    name: str = Field(min_length=1, max_length=45)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class PlaceCopy(Input):
+    revision: int = Field(ge=0)
+    places: list[Place] = Field(max_length=150)
+
+
+@router.get("/places")
+def saved_places(response: Response, database: DB, owner: Member):
+    response.headers["Cache-Control"] = "private, no-store"
+    with database.transaction() as db:
+        row = db.execute("SELECT revision,payload FROM android_places WHERE owner=?", (owner,)).fetchone()
+        return {"revision": row[0], "places": json.loads(row[1])} if row else {"revision": 0, "places": []}
+
+
+@router.put("/places")
+def replace_places(body: PlaceCopy, request: Request, response: Response, database: DB, owner: Member):
+    if request.headers.get("X-Sync-Owner") != owner:
+        raise ServiceError("SYNC_ACCOUNT_CHANGED", "confirm owner", 409)
+    response.headers["Cache-Control"] = "private, no-store"
+    with database.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT revision FROM android_places WHERE owner=?", (owner,)).fetchone()
+        if (row[0] if row else 0) != body.revision:
+            raise ServiceError("SYNC_CONFLICT", "refresh the remote copy", 409)
+        payload = body.model_dump()["places"]
+        db.execute(
+            "INSERT OR REPLACE INTO android_places VALUES(?,?,?)",
+            (owner, body.revision + 1, json.dumps(payload, ensure_ascii=False)),
+        )
+        return {"revision": body.revision + 1, "places": payload}
 
 
 class Appearance(Input):
@@ -203,10 +257,12 @@ class CommunityAuth(MobileAuth):
             return super().verify_request(request)
         enabled(request)
         path = request.url.path
+        private = bool(re.fullmatch(PRIVATE_ACCESS.get(request.method, r"(?!)"), path[len(ROOT) :]))
         needs_books = bool(re.fullmatch(BOOK_ACCESS.get(request.method, r"(?!)"), path[len(ROOT) :]))
         if (
             not path.startswith(ROOT)
-            or not needs_books
+            or not private
+            and not needs_books
             and not re.fullmatch(ALLOWED.get(request.method, r"(?!)"), path[len(ROOT) :])
         ):
             raise ServiceError("FORBIDDEN", "outside Android session", 403)
@@ -218,6 +274,14 @@ class CommunityAuth(MobileAuth):
         if not row:
             raise ServiceError("AUTH_INVALID", "session expired", 401)
         with request.app.state.community.transaction() as db:
+            if (
+                private
+                and not db.execute(
+                    "SELECT 1 FROM android_private_access WHERE subject=? AND ticket=?",
+                    (row["subject"], digest(token)),
+                ).fetchone()
+            ):
+                raise ServiceError("PRIVATE_CONSENT", "pair again with private access", 403)
             request.state.android_books = bool(
                 db.execute(
                     "SELECT 1 FROM android_book_access WHERE subject=? AND ticket=?",
@@ -245,6 +309,7 @@ class Code(BaseModel):
 
 class LinkOptions(Input):
     journals: Literal[True]
+    privateData: StrictBool = False
 
 
 @router.post("/link")
@@ -262,6 +327,11 @@ def issue(request: Request, response: Response, options: LinkOptions | None = No
             "INSERT INTO android_book_access(subject,code) VALUES(?,?) "
             "ON CONFLICT(subject) DO UPDATE SET code=excluded.code",
             (subject, digest(code) if options else None),
+        )
+        db.execute(
+            "INSERT INTO android_private_access(subject,code) VALUES(?,?) "
+            "ON CONFLICT(subject) DO UPDATE SET code=excluded.code",
+            (subject, digest(code) if options and options.privateData else None),
         )
     return {"code": code, "expires_in": 120}
 
@@ -284,6 +354,11 @@ def redeem(body: Code, request: Request, response: Response):
             "WHERE subject=(SELECT subject FROM android_link WHERE ticket=?)",
             (digest(body.code), digest(secret), digest(secret)),
         )
+        db.execute(
+            "UPDATE android_private_access SET ticket=CASE WHEN code=? THEN ? ELSE NULL END,code=NULL "
+            "WHERE subject=(SELECT subject FROM android_link WHERE ticket=?)",
+            (digest(body.code), digest(secret), digest(secret)),
+        )
     return {"token": secret, "expires_in": TTL}
 
 
@@ -302,6 +377,7 @@ def revoke_device(request: Request):
 def revoke_all(request: Request):
     subject = grantor(request)
     with request.app.state.community.transaction() as db:
+        db.execute("DELETE FROM android_private_access WHERE subject=?", (subject,))
         db.execute("DELETE FROM android_book_access WHERE subject=?", (subject,))
         db.execute("DELETE FROM android_link WHERE subject=?", (subject,))
     return {"ok": True}

@@ -57,3 +57,35 @@ def test_scope_delivery_and_revocation(devices):
         ).status_code
         == 403
     )
+
+
+def test_private_data_is_opt_in_and_user_bound(devices):
+    from test_journal_sync import finish, stage
+
+    client, first, second, _ = devices
+    owner = client.put(
+        ROOT + "account", headers=first, json={"handle": "private53", "nickname": "水鸟"}
+    ).json()["id"]
+    path = ROOT + "android/places"
+    sync = ROOT + "journal-sync"
+    limited = journal_device(client, first)
+    for url in (path, sync):
+        assert client.get(url, headers=limited).status_code == 403
+    code = client.post(LINK, headers=first, json={"journals": True, "privateData": True}).json()["code"]
+    token = client.post(SESSION, json={"code": code}).json()["token"]
+    headers = {"Authorization": "Bearer " + token, "X-Sync-Owner": owner}
+    body = {"revision": 0, "places": [{"name": "荷塘", "latitude": 40, "longitude": 116}]}
+    assert client.put(path, headers={**headers, "X-Sync-Owner": "wrong"}, json=body).status_code in (403, 409)
+    assert client.put(path, headers=headers, json=body).json()["revision"] == 1
+    assert client.put(path, headers=headers, json=body).status_code == 409
+    assert client.get(path, headers=headers).json()["places"] == body["places"]
+    staged, _ = stage(client, headers)
+    result = finish(client, headers, staged)
+    assert result.status_code == 200, result.text
+    assert client.get(sync, headers=headers).json()["items"][0]["id"] == staged["id"]
+    assert (
+        client.get(sync + "/" + result.json()["document"] + "/versions", headers=headers).status_code == 200
+    )
+    assert client.get(sync + "/uploads/" + staged["id"] + "/chunks/0", headers=headers).status_code == 200
+    pair(client, first)
+    assert client.get(path, headers=headers).status_code == 401

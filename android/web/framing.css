@@ -45,3 +45,9 @@ body.framing{overflow:hidden}
  .frame-line:first-child,.adjust{margin:0;padding:0}
  .frame-top{padding:3px 8px}
 }
+
+.pick-record{display:flex;width:100%;background:var(--pale);color:var(--green);min-height:54px}
+.record-image{position:relative;border-radius:16px;background:var(--pale);overflow:hidden}
+.record-image>div{display:flex;justify-content:center}
+.record-image button{font-size:14px;color:var(--green)}
+.record-image .scene{max-height:230px}

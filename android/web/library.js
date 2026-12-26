@@ -4,6 +4,49 @@ const Library=(()=>{
  let month='',day='',pair=[],query='';
  const today=()=>dateNow().slice(0,7);
  const pad=n=>String(n).padStart(2,'0');
+ function banner(rows,heading,stats,caption){
+  const record=rows.find(r=>r.photo);
+  const src=record?record.photo:'reeds.jpg';
+  return '<div class="life-cover"><img alt="" src="'+esc(src)+'"><span>'+heading+'</span><strong>'+
+   stats.map(([n,label])=>'<b>'+n+'</b> <small>'+label+'</small>').join('　')+
+   '</strong><span>'+esc(caption)+'</span></div>';
+ }
+ let listQuery='',order=0,limited=false;
+ function enterList(key){listQuery='';order=0;limited=false;go(key);}
+ function entries(){
+  const list=lifeList();
+  const favorites=new Set(data.stars.filter(i=>birds[i]).map(i=>birds[i][0]));
+  if(page==='stars'){
+   const names=new Map(list.map(v=>[v.latest.name,v]));
+   return data.stars.filter(i=>birds[i]).map(i=>({i,...(names.get(birds[i][0])||{latest:{name:birds[i][0],latin:birds[i][1]},count:0})}));
+  }
+  return list.map(v=>({...v,saved:favorites.has(v.latest.name)}));
+ }
+ function filtered(rows){
+  const term=listQuery.trim().toLowerCase(),bookmarks=page==='stars';
+  const items=rows.filter(({latest:r,count,saved})=>(!limited||(bookmarks?count:saved))&&
+   [r.name,r.latin,r.place,r.date].join(' ').toLowerCase().includes(term));
+  if(order===1)items.sort((a,b)=>b.count-a.count);
+  if(order===2)items.sort((a,b)=>a.latest.name.localeCompare(b.latest.name,'zh-CN'));
+  return '<div class="life-nav" role="group" aria-label="排序与筛选">'+
+   [bookmarks?'收藏顺序':'最近','次数','名称',bookmarks?'已观察':'仅看收藏'].map((s,i)=>'<button data-act="lib:sort,'+i+'" aria-pressed="'+(i===3?limited:order===i)+'">'+s+'</button>').join('')+'</div>'+
+   (items.map(({latest:r,count,i})=>bookmarks?birdRow(i,'bird',count?count+' 次观察 · '+r.date:''):
+     row('speciesRecords:'+r.id,r.name,count+' 次观察 · 最近在 '+r.date,'journal',r.photo||birdPhoto(r.latin))).join('')||
+    '<p class="list-missing">没有匹配的鸟种</p>'+btn('lib:resetList','清除筛选','secondary'));
+ }
+ function birdList(){
+  const rows=entries(),bookmarks=page==='stars';
+  const heading=bar(bookmarks?'收藏鸟种':'观察过的鸟种',rows.length?circle('lib:findList','search','在当前列表中查找'):'');
+  if(!rows.length)return heading+(bookmarks?
+   empty('mark','尚未收藏鸟种','从鸟种资料页轻点书签。',btn('guide','查鸟种')):
+   empty('journal','还没有确定鸟种','给观察记录填上鸟名，就会收录在这里。',btn('journal','去手帐看看')));
+  const confirmed=records().filter(r=>r.name&&r.name!=='待辨认');
+  const caption=bookmarks?'已观察 '+rows.filter(v=>v.count).length+' 种 · 其余留待寻访':
+    confirmed.length+' 次相遇 · '+new Set(confirmed.map(r=>r.date)).size+' 天';
+  return heading+banner(rows.map(v=>v.latest),bookmarks?'我的收藏':'观察足迹',[[rows.length,'种鸟']],caption)+
+   '<input id="life-search" type="search" aria-label="查找鸟种、最近地点或日期" placeholder="鸟名、最近地点或日期" maxlength="64" value="'+esc(listQuery)+'" '+(listQuery||rows.length>6?'':'hidden')+'>'+
+   '<div id="life-results">'+filtered(rows)+'</div>';
+ }
  function calendar(){
   const [year,m]=month.split('-').map(Number);
   const offset=(new Date(year,m-1,1).getDay()+6)%7,total=new Date(year,m,0).getDate();
@@ -22,12 +65,18 @@ const Library=(()=>{
    grid+='<button aria-label="'+title+'" data-hint="'+title+'" data-act="lib:date,'+stamp+'" aria-pressed="'+(stamp===day)+'" '+
     (count?'':'disabled')+' class="'+(stamp===dateNow()?'today':'')+'"><span>'+n+'</span>'+(count?'<i></i>':'')+'</button>';
   }
-  return bar('观察日历',circle('lib:today','calendar','回到本月'))+
-   '<div class="month-strip">'+circle('lib:prev','back','上个月')+'<h2>'+year+' 年 '+m+' 月</h2>'+
+  const kinds=new Set(selected.map(r=>r.name).filter(n=>n&&n!=='待辨认'));
+  const hasMonths=records().some(r=>/^\d{4}-\d{2}-/.test(r.date));
+  const pictured=selected.find(r=>r.photo);
+  const summary=selected.length?banner(selected,day?Number(day.slice(8))+' 日观察':'本月观察',
+   [[kinds.size,'种鸟'],[selected.length,'次相遇']],pictured?'照片 · '+pictured.name:'最近记录 · '+selected[0].name):'';
+  const jump=hasMonths?'<button data-act="lib:jump" class="pick-month" aria-label="跳到有记录的月份">'+year+' 年 '+m+' 月'+icon('right',14)+'</button>':'<h2>'+year+' 年 '+m+' 月</h2>';
+  return bar('观察日历',circle('lib:today','calendar','回到本月'))+'<div class="calendar-page">'+summary+'<div class="month-box">'+
+   '<div class="month-strip">'+circle('lib:prev','back','上个月')+jump+
    (month<today()?circle('lib:next','right','下个月'):'<span></span>')+'</div>'+
-   '<div class="month-grid">'+weeks+grid+'</div>'+
+   '<div class="month-grid">'+weeks+grid+'</div></div><div class="month-list">'+
    section((day?Number(day.slice(8))+' 日':'本月')+' · '+selected.length+' 条',day?btn('lib:month','全部日期',''):'')+
-   (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')));
+   (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')))+'</div></div>';
  }
  function matches(){
   const q=query.toLowerCase().trim();
@@ -89,12 +138,40 @@ const Library=(()=>{
    ].map(([title,body,action,label])=>'<details class="faq"><summary>'+title+'</summary><p>'+body+'</p>'+btn(action,label,'','forward')+'</details>').join('');
  }
  function bind(){
+  const search=$('#life-search');
+  if(search){
+   const update=()=>{listQuery=search.value;$('#life-results').innerHTML=filtered(entries());};
+   search.oninput=e=>{if(!e.isComposing)update();};
+   search.oncompositionend=update;
+  }
   const input=$('#compareFind');
   if(input)input.oninput=()=>{query=input.value;$('#compareResults').innerHTML=matches();};
  }
  function act(code){
   const [k,v]=code.split(',');
   switch(k){
+   case 'findList':{
+    const s=$('#life-search');s.hidden=false;s.focus();return;
+   }
+   case 'sort':case 'resetList':{
+    if(k==='resetList'){order=0;limited=false;listQuery='';$('#life-search').value='';}
+    else if(+v===3)limited=!limited;
+    else order=+v;
+    $('#life-results').innerHTML=filtered(entries());
+    const focus=$('[data-act="lib:sort,'+(v||0)+'"]');if(focus)focus.focus({preventScroll:true});
+    return;
+   }
+   case 'jump':{
+    const dates=new Map();
+    for(const r of records()){
+     const t=(r.date||'').slice(0,7);
+     if(/^\d{4}-\d{2}$/.test(t))dates.set(t,(dates.get(t)||0)+1);
+    }
+    return sheet('有记录的月份','选择月份，查看当月的观察记录。','<div class="month-jump">'+
+     Array.from(dates).sort((a,b)=>b[0].localeCompare(a[0])).map(([t,n])=>
+      '<button data-act="lib:jumpTo,'+t+'" aria-pressed="'+(t===month)+'">'+t+'<small>'+n+' 条</small></button>').join('')+'</div>');
+   }
+   case 'jumpTo':month=v;day='';closeSheet();break;
    case 'shortlist':pair=data.draft.ranks.slice(0,3).map(([i])=>i);query='';return go('compare');
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
@@ -107,7 +184,14 @@ const Library=(()=>{
     if(d.getFullYear()<1000)return;
     month=d.getFullYear()+'-'+pad(d.getMonth()+1);day='';break;
    }
-   case 'date':day=v===day?'':v;break;
+   case 'date':{
+    day=v===day?'':v;
+    render();
+    const row=$('.month-list .cell');
+    if(day&&row&&row.getBoundingClientRect().bottom>innerHeight-10)
+     window.scrollBy(0,Math.min(row.getBoundingClientRect().bottom-innerHeight+12,$('.month-box').offsetTop));
+    return;
+   }
    case 'today':month=today();day='';break;
    case 'month':day='';break;
    case 'recordsHere':exactSpecies='';filter='';showOnly=false;go('journal');return Studio.act('records');
@@ -125,5 +209,5 @@ const Library=(()=>{
   }
   render();
  }
- return {calendar,compare,storage,help,act,bind};
+ return {calendar,birdList,enterList,compare,storage,help,act,bind};
 })();

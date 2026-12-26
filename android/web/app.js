@@ -105,7 +105,7 @@ function identify(){
 function editor(){
  const d=data.draft;
  return bar(d.id?'编辑观察':'记录相遇',btn('commit','保存','save'))+
- (d.photo?`<img class="scene" style="max-height:230px" src="${esc(d.photo)}" alt="">`:'')+
+ RecordPhoto.view(d)+
  row('guide',d.name||'待辨认',d.latin||'选择或输入鸟名','search')+
  `<label for="name">鸟名</label><input id="name" maxlength="42" placeholder="待辨认" value="${esc(d.name)}">
  <label for="day">观察日期</label><input id="day" type="date" value="${esc(d.date)}" max="${dateNow()}">
@@ -194,13 +194,6 @@ function lifeList(){
   if(r.date>entry.latest.date)entry.latest=r;
  }
  return Array.from(kinds.values()).sort((a,b)=>b.latest.date.localeCompare(a.latest.date));
-}
-function sightings(){
- const seen=lifeList();
- return bar('观察过的鸟种')+(seen.length?
-  section('共 '+seen.length+' 种','<small>按最近观察日期排列</small>')+
-  seen.map(({latest:r,count})=>row('speciesRecords:'+r.id,r.name,count+' 次观察 · 最近在 '+r.date,'journal',r.photo||birdPhoto(r.latin))).join(''):
-  empty('journal','还没有确定鸟种','给观察记录填上鸟名，就会收录在这里。',btn('journal','去手帐看看')));
 }
 function stats(){
  const total=records().length;
@@ -346,9 +339,9 @@ function render(scroll=0){
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
-  stars:()=>bar('收藏鸟种')+(data.stars.map(i=>birdRow(i)).join('')||empty('mark','尚未收藏鸟种','从鸟种资料页轻点书签。',btn('guide','查鸟种')))};
+  stars:Library.birdList};
  root.innerHTML=screens[page]();Studio.mount();Reading.paint();SharedPages.mount();
  if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
  if(page==='bird')document.querySelectorAll('[data-act="star"]').forEach(button=>{
@@ -391,7 +384,7 @@ function start(action){
 function removeDraft(){
  const d=data.draft;
  if(patch({draft:null})){
-  if(!d.id&&d.photo)Studio.release([d.photo]);
+  Studio.release(RecordPhoto.sources(d));
   exactSpecies='';go('journal',true);
  }
 }
@@ -400,8 +393,11 @@ function commit(){
  const d=data.draft;
  if(!d.date||d.date>dateNow())return toast('请填写有效的观察日期。');
  const record=Object.assign({},d,{id:d.id||Date.now().toString(),name:d.name.trim()||'待辨认',note:d.note.trim(),place:d.place.trim()});
+ const previous=RecordPhoto.sources(byId(d.id));
+ RecordPhoto.commit(record);
  delete record.ranks;delete record.targets;delete record.target;
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
+ Studio.release(previous.concat(RecordPhoto.sources(d)));
  current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
 }
 function findPage(){
@@ -462,7 +458,8 @@ function act(action){
   search='';pageOffset=0;return go('guide');
  case 'clearSearch':search='';pageOffset=0;render();$('#search').focus();return;
  case 'speciesRecords':exactSpecies=byId(arg).name;filter='';showOnly=false;return go('journal');
- case 'seen':case 'stars':case 'plan':case 'privacy':case 'credits':case 'export':return go(key);
+ case 'seen':case 'stars':return Library.enterList(key);
+ case 'plan':case 'privacy':case 'credits':case 'export':return go(key);
  case 'only':showOnly=!showOnly;return render();
  case 'clearSpecies':case 'reset':{
   const change=!!exactSpecies;
@@ -488,6 +485,7 @@ function act(action){
  case 'pick':return take(i);
  case 'unknown':return take(-1);
  case 'theme':if(saveForm()&&draft({theme:i}))render(window.scrollY);return;
+ case 'addRecordPhoto':case 'resetRecord':case 'frameRecord':return RecordPhoto.act(key);
  case 'commit':return commit();
  case 'discard':return sheet('放弃这次更改？','本次未保存的文字和新导入的照片会被移除。',btn('drop','放弃更改','danger'));
  case 'drop':return removeDraft();
@@ -501,9 +499,9 @@ function act(action){
  }
  case 'delete':return sheet('删除这条观察？','删除后无法恢复。已用于手帐本的照片会保留。',btn('erase','确认删除','danger'));
  case 'erase':{
-  const r=byId(current);
+  const r=byId(current),linked=data.draft&&data.draft.id===current?data.draft:null;
   if(patch({records:records().filter(v=>v.id!==current),draft:data.draft&&data.draft.id===current?null:data.draft})){
-   if(r.photo)Studio.release([r.photo]);exactSpecies='';go('journal',true);
+   Studio.release(RecordPhoto.sources(r).concat(RecordPhoto.sources(linked)));exactSpecies='';go('journal',true);
   }return;
  }
  case 'send':case 'saveImage':return send(key==='send');
@@ -582,7 +580,7 @@ window.receive=(type,value)=>{
   return;
  }
  busy=false;$('#toast').textContent='';
- if(Look.picked(type,value))return;
+ if(Look.picked(type,value)||RecordPhoto.picked(type,value))return;
  if(type==='insert')return Studio.imported(JSON.parse(value));
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}

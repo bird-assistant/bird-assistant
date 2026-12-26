@@ -15,7 +15,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().map(r=>r.photo).concat(data.draft&&data.draft.photo,...Look.files(data.look),...books().map(mediaFiles)).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles)).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -559,6 +559,9 @@ const Studio=(()=>{
    (bg?pair(b('bgcrop','裁剪底图')+b('backdrop','明暗与纸纹')):'')+
    section('画纸')+'<div class="kit-picks papers">'+presets+'</div>'+section('纸纹')+grid(P.papers.map((p,i)=>chip('texture.'+i,p.name,p.id===doc.paper)).join('')));
  }
+ // Reframing must not silently grow a photo over a caption. Remember the
+ // available slot across consecutive crops until the author resizes the element.
+ const frameSlots=new WeakMap();
  function composePhoto(e,background){
   if(!e||!e.src)return;
   const current=doc;
@@ -577,7 +580,10 @@ const Studio=(()=>{
      const cx=e.x+e.w/2,cy=e.y+e.h/2;
      if(index){
       e.ratioLock=index===1?'original':'current';e.lockedRatio=ratio;
-      e.h=Math.min(doc.height,e.w/ratio);e.w=e.h*ratio;
+      const slot=frameSlots.get(e);
+      const pool=slot&&slot.w===e.w&&slot.h===e.h?slot:{maxW:e.w,maxH:e.h};
+      e.h=Math.min(pool.maxH,pool.maxW/ratio);e.w=e.h*ratio;
+      frameSlots.set(e,{maxW:pool.maxW,maxH:pool.maxH,w:e.w,h:e.h});
      }
      e.photoFit='cover';
      if(result&&spec.rim)e.borderWidth=0;

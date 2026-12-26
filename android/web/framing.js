@@ -192,3 +192,56 @@ const Framing=(()=>{
  }
  return {open,cancel:()=>dismiss?dismiss():false,validLocal};
 })();
+
+// Keep the evidence sent to the recognizer unchanged while a record is a draft.
+// The presentation image becomes the primary photo only when the user saves.
+const RecordPhoto=(()=>{
+ let picking=false;
+ const sources=d=>d?[d.photo,d.sourcePhoto,d.composition&&d.composition.src].filter(Boolean):[];
+ const source=d=>({src:d.sourcePhoto||d.photo,width:d.sourceWidth||d.width,height:d.sourceHeight||d.height});
+ function view(d){
+  const preview=d.composition&&d.composition.src||d.photo;
+  return preview?'<div class="record-image"><img class="scene" src="'+esc(preview)+'" alt="本次观察照片">'+
+    '<div>'+btn('frameRecord','裁剪','', 'edit')+
+    (d.composition&&preview!==source(d).src||!d.composition&&d.sourcePhoto?btn('resetRecord','恢复原图',''):'')+'</div></div>':
+    btn('addRecordPhoto','添加观察照片 · 选填','pick-record','image');
+ }
+ function accept(item,next){
+  const old=sources(data.draft);
+  const update={composition:next};
+  if(!data.draft.photo)Object.assign(update,{photo:item.src,width:item.width,height:item.height});
+  if(!draft(update)){Studio.release([item.src,next.src]);return;}
+  Studio.release(old);render(scrollY);
+ }
+ function open(item,added){
+  const d=data.draft;
+  if(page!=='edit'||!d||!item.src){if(added)Studio.release([item.src]);return;}
+  Framing.open({title:'观察照片',src:item.src,valid:()=>d===data.draft,
+   abort:()=>{if(added)Studio.release([item.src]);},
+   apply:result=>accept(item,result?{src:result.path,width:result.w,height:result.h}:item)});
+ }
+ function picked(type,value){
+  if(!picking||!['insert','cancel','error'].includes(type))return false;
+  picking=false;if(type!=='insert')return false;
+  open(JSON.parse(value),true);return true;
+ }
+ function act(k){
+  if(page!=='edit'||!data.draft||!saveForm())return;
+  const item=source(data.draft);
+  if(k==='resetRecord')return accept(item,item);
+  if(k==='frameRecord')return open(item,false);
+  if(!native.insert)return toast('请更新安卓客户端');
+  busy=true;picking=true;native.insert('photo');
+ }
+ function commit(record){
+  const selected=record.composition;
+  if(!selected)return;
+  const item=source(record);
+  delete record.composition;
+  if(item.src===selected.src){
+   delete record.sourcePhoto;delete record.sourceWidth;delete record.sourceHeight;
+  }else Object.assign(record,{sourcePhoto:item.src,sourceWidth:item.width,sourceHeight:item.height});
+  Object.assign(record,{photo:selected.src,width:selected.width,height:selected.height});
+ }
+ return {act,picked,sources,view,commit};
+})();

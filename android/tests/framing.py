@@ -126,6 +126,17 @@ with sync_playwright() as pw:
     frame('cancel');look('reset');look('apply')
     assert ev('data.look.face===2&&Look.files(data.look).length===4&&removed.length===4')
     print('Passed private crop, picker cancellation, deferred save, reset, reload, original retention and cleanup',flush=True)
+    ev("act('manual')")
+    p.fill('#note','花园里见到一只翠鸟')
+    press('addRecordPhoto');ready();frame('shape1');complete()
+    original=ev('data.draft.photo')
+    assert original!=ev('data.draft.composition.src') and ev("$('#note').value==='花园里见到一只翠鸟'")
+    shot('observation')
+    press('commit')
+    assert ev('data.records[0].photo!==data.records[0].sourcePhoto&&data.records[0].width===data.records[0].height')
+    press('modify');press('resetRecord');press('commit')
+    assert ev('data.records[0].photo')==original and ev('!data.records[0].sourcePhoto')
+    ev("go('home',true)")
     ev("act('journal')");p.wait_for_selector('.leaf-card.front[data-ready=yes]')
     sd('copySample');sd('sample');p.wait_for_selector('#artboard[data-ready=yes]')
     sd('quick.layers')
@@ -134,6 +145,8 @@ with sync_playwright() as pw:
     frame('shape2');frame('mode1');frame('rim1');complete()
     p.wait_for_selector('#artboard[data-ready=yes]')
     new=ev("data.books[0].elements.find(e=>e.type==='photo')")
+    assert new['w']<=photo['w']+.001 and new['h']<=photo['h']+.001
+    assert abs(new['x']+new['w']/2-photo['x']-photo['w']/2)<.01
     assert new['w']==new['h'] and new['src']!=photo['src'] and new['src'].startswith('local/')
     sd('undo')
     assert ev("data.books[0].elements.find(e=>e.type==='photo').src")==photo['src']

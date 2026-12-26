@@ -64,6 +64,11 @@ def run(browser,w,h):
     ev(seed);ev(posts);ev('render()');shot('profile')
     press('seen');shot('life')
     assert p.locator('.cell').count()==3
+    press('lib:sort,1');assert p.locator('.cell').first.get_attribute('data-act')=='speciesRecords:3'
+    press('lib:findList');p.fill('#life-search','翠鸟')
+    assert p.locator('.cell').count()==1
+    p.fill('#life-search','找不到');press('lib:resetList')
+    assert p.locator('.cell').count()==3
     press('speciesRecords:3');shot('filtered')
     assert p.locator('#items .cell').count()==2
     press('open:1');press('export');p.wait_for_selector('#journal[data-ready]');shot('share')
@@ -130,6 +135,13 @@ def run(browser,w,h):
     press('user');press('privacy');press('offline')
     ev("respond({items:fixture.items})");assert ev("!permission && !online && !network.posts")
     press('back');press('stars');shot('collection')
+    press('lib:sort,3');press('lib:sort,3')
+    press('back');press('lib:calendar')
+    press('lib:jump');press('lib:jumpTo,2026-12','.sheet')
+    shot('month')
+    press('lib:date,2026-12-22')
+    assert p.locator('.month-list .cell').count()==1
+    press('lib:month');press('back');press('stars')
     press('back');press('nickname');p.fill('#nick','湖畔观鸟人');press('nickSave')
     # Synthetic 130% text stress. This does not emulate Android's text renderer.
     ev("""() => {

@@ -131,6 +131,18 @@ with sync_playwright() as engine:
         assert not ev("ops.some(x=>x[0]==='upload')")
         ev("document.querySelector('.discussion').scrollIntoView({block:'start'})")
         capture('chain')
+        if w==393:
+            for width,height in [(393,416),(852,393),(393,852)]:
+                p.set_viewport_size({'width':width,'height':height})
+                p.wait_for_timeout(280)
+                assert ev("document.documentElement.scrollWidth<=innerWidth+1")
+                assert ev("""()=>['#replyText','.send-reply','[data-act="so:attach"]'].every(s=>{
+                    const r=document.querySelector(s).getBoundingClientRect();
+                    return r.y>=0&&r.bottom<=innerHeight+1&&r.x>=0&&r.right<=innerWidth+1&&r.height>=43;
+                })""")
+                assert p.input_value('#replyText').startswith('我上周')
+                assert p.locator('.film img').count()==1
+                if height==416:capture('reduced-height')
         tap('so:reply')
         assert p.input_value('#replyText')=='第一份草稿'
         tap('so:reply,6')
@@ -191,7 +203,16 @@ with sync_playwright() as engine:
         tap('so:preview');wait('.preview-post')
         assert 'OM-1' in p.inner_text('.preview-post')
         assert ev("ops[ops.length-1][1].manual[0].iso==='640' && ops[ops.length-1][1].media.length===1&&!ops[ops.length-1][1].anonymous")
-        tap('close');tap('back');tap('so:account');tap('so:logout')
+        tap('close')
+        if w==393:
+            tap('so:attach');tap('so:pick,photo');wait('[data-act="so:specs,1"]')
+            tap('so:specs,1');p.fill('#spec-device','X-T5');tap('so:saveSpecs,1')
+            tap('so:preview');wait('.preview-post')
+            assert ev("ops[ops.length-1][1].manual.map(c=>c.device).join(',')==='OM-1,X-T5'")
+            tap('close');tap('so:remove,0');tap('so:preview');wait('.preview-post')
+            assert ev("ops[ops.length-1][1].manual.length===1&&ops[ops.length-1][1].manual[0].device==='X-T5'")
+            tap('close')
+        tap('back');tap('so:account');tap('so:logout')
         assert ev("!(localStorage.data||'').includes('湖边的新朋友')&&!SocialUI.own()")
         assert not errors,errors
         print(w,'passed',flush=True)

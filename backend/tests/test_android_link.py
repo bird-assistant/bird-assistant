@@ -1,8 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from test_post_clips import audio  # noqa: F401
 from fastapi.testclient import TestClient
+from test_post_clips import audio as audio
 
 from bird_business.app import create_app
 from bird_business.config import BusinessSettings
@@ -61,7 +61,9 @@ def test_pairing_and_chat(devices):
     msg = client.post(to, headers=device, json={"reference": "a", "body": "荷塘见"}).json()["id"]
     partner = pair(client, second)
     assert client.get(other, headers=partner).json()["items"][0]["body"] == "荷塘见"
-    client.post(other, headers=partner, json={"reference": "b", "body": "好", "replyTo": msg}).raise_for_status()
+    client.post(
+        other, headers=partner, json={"reference": "b", "body": "好", "replyTo": msg}
+    ).raise_for_status()
     action = ROOT + "chat-messages/" + msg + "/reaction"
     assert client.put(action, headers=partner, json={"emoji": "bird"}).json()["reactions"][0]["mine"]
     thread = client.get(to, headers=device).json()["items"]
@@ -106,7 +108,8 @@ def test_forum_and_group_from_android(devices):
 
     assert client.post(ROOT + "publications", headers=android, json={"preview": "x"}).status_code == 403
     foreign = send("previews", {"channels": ["post"], "body": "私下预览", "anonymous": False}, first)
-    assert client.post(ROOT + "android/post", headers=android, json={"preview": foreign["id"]}).status_code == 403
+    rejected = client.post(ROOT + "android/post", headers=android, json={"preview": foreign["id"]})
+    assert rejected.status_code == 403
     draft = send("android/post-preview", {"title": "清晨", "body": "一起看鸟"})
     assert draft["display"]["post"]["anonymous"]
     assert client.post(ROOT + "android/post", headers=peer, json={"preview": draft["id"]}).status_code == 403
@@ -125,7 +128,9 @@ def test_forum_and_group_from_android(devices):
     assert client.put(like, headers=android).json()["liked"]
     assert not client.delete(like, headers=android).json()["liked"]
     send("reports/" + post["id"], {"reason": "检查"}, peer)
-    client.put(ROOT + "account", headers=first, json={"handle": "forest01", "nickname": "林间"}).raise_for_status()
+    client.put(
+        ROOT + "account", headers=first, json={"handle": "forest01", "nickname": "林间"}
+    ).raise_for_status()
     room = "groups/" + send("groups", {"reference": "local-group", "name": "观鸟"}, first)["id"]
     msg = send(room + "/messages", {"reference": "forward-id", "body": "清晨",
                                     "card": {"kind": "post", "id": post["id"]}})
@@ -136,6 +141,7 @@ def test_forum_and_group_from_android(devices):
 
 def test_paired_photos_and_appearance(devices):
     from io import BytesIO
+
     from PIL import Image
 
     client, first, second, _ = devices

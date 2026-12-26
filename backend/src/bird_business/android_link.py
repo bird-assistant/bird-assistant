@@ -1,18 +1,17 @@
 """Optional single-device link. The existing authenticated mini program grants access."""
 import hashlib
-from typing import Literal
 import re
 import secrets
 import time
+from typing import Literal
 
 from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel, Field
 
 from bird_business.community import DB, Member, build_preview, publish
 from bird_business.community_models import Camera, GalleryImage, Input, Label, Preview, Submit, Text
 from bird_business.community_store import member_card
 from bird_business.social import AvatarPreset, registered
-from pydantic import BaseModel, Field
-
 from bird_common.auth import Principal
 from bird_common.errors import ServiceError
 from bird_common.mobile_auth import MobileAuth
@@ -31,9 +30,19 @@ REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
 PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0-2]/media"
 ALLOWED = {
-    "GET": rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
-    "POST": rf"clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
-    "PUT": rf"me/quiz|android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
+    "GET": (
+        rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
+        rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|"
+        rf"bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}"
+    ),
+    "POST": (
+        rf"clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|"
+        rf"{POST}/replies|messages/{PEER}|{GROUP}/messages"
+    ),
+    "PUT": (
+        rf"me/quiz|android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|"
+        rf"messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}"
+    ),
     "DELETE": rf"{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
 }
 
@@ -110,7 +119,9 @@ def device_key(request):
 @router.post("/post-preview")
 def android_preview(body: AndroidPost, request: Request, database: DB, owner: Member):
     key = device_key(request)
-    if len(set(body.media)) != len(body.media) or not all(re.fullmatch("[0-9a-f]{64}", m) for m in body.media):
+    if len(set(body.media)) != len(body.media) or not all(
+        re.fullmatch("[0-9a-f]{64}", m) for m in body.media
+    ):
         raise ServiceError("INVALID_IMAGE", "invalid or duplicate photo", 422)
     if body.manual and len(body.manual) != len(body.media):
         raise ServiceError("INVALID_IMAGE", "one set of settings per photo required", 422)

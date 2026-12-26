@@ -8,7 +8,9 @@ from fastapi import FastAPI
 from bird_business.account_backup import router as backup_router
 from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
-from bird_business.android_link import CommunityAuth, install as install_android_link, router as android_router
+from bird_business.android_link import CommunityAuth
+from bird_business.android_link import install as install_android_link
+from bird_business.android_link import router as android_router
 from bird_business.api import router
 from bird_business.bird_finder import router as bird_finder_router
 from bird_business.book_web import install_headers as install_book_web_headers

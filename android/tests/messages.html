@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>羽迹 · 消息交互预览</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e4ede7;color:#193a30;font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+main{margin:auto;max-width:480px;height:100vh;height:100dvh;background:#fafbf7;display:flex;flex-direction:column;box-shadow:0 0 36px #12352d13}
+button,input{color:inherit;font:inherit;background:none;border:0;padding:0}
+button{cursor:pointer;min-height:44px}
+button:active{opacity:.75}
+header,footer,.row,.line,.bar,label,nav,.msg,.logo{display:flex;align-items:center}
+header{justify-content:space-between;padding:8px 16px;background:#fff;min-height:56px;border-bottom:1px solid #dfe8e0}
+header button{width:44px;margin-left:-10px}
+header .logo{gap:10px;font-weight:700;font-size:17px}
+.logo img{width:34px;border-radius:50%}
+header small{background:#eef5ee;color:#34604f;padding:4px 10px;border-radius:14px}
+header b{font-size:17px}
+small,time,.note{color:#60776f;font-size:12px}
+small{display:block;font-weight:400}
+section{overflow:auto;flex:auto;min-height:0;overscroll-behavior:contain}
+.intro{padding:18px 18px 0}
+h1{font-size:25px;margin:0}
+.line{justify-content:space-between;gap:8px}
+label{padding:0 12px;gap:10px;background:#eaf1eb;border-radius:14px;margin-top:14px;color:#527066}
+input{height:44px;min-width:0;flex:1;width:100%;font-size:15px}
+svg{display:block;margin:auto}
+nav{gap:25px;margin:10px 18px 0;border-bottom:1px solid #dde6dd}
+nav button{font-size:14px;color:#526b60;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:#00624a;border-color:#00624a;font-weight:bold}
+.row{width:100%;text-align:left;gap:12px;padding:0 18px}
+.face{flex:none;width:46px;height:46px;border-radius:50%;background:#dcecdf;color:#24634e;object-fit:cover;display:grid;place-items:center;font-size:17px}
+.face.group{border-radius:15px;background:#e7ebf6;color:#465e78}
+.info{padding:18px 0;border-bottom:1px solid #e2e9e2;min-width:0;flex:1}
+.info .line+.line{margin-top:5px}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#567069;font-size:14px}
+.unread{border-radius:15px;background:#b4492b;color:white;min-width:21px;text-align:center;font:600 12px/21px system-ui}
+.note{text-align:center;padding:18px 14px}
+.thread{background:#f0f4ee}
+.msg{gap:10px;align-items:flex-start;margin:0 15px 18px}
+.msg .face{width:36px;height:36px;font-size:15px}
+.box{border-radius:5px 17px 17px 17px;padding:11px 14px;background:white;max-width:77%;overflow-wrap:anywhere;box-shadow:0 1px 2px #23473209}
+.me{justify-content:flex-end}
+.me .box{border-radius:17px 5px 17px 17px;background:#11604b;color:white}
+.page{text-align:left;background:#fff;border:1px solid #d7e0d4;border-radius:16px 5px 16px 16px;padding:12px;display:flex;align-items:center;gap:13px;width:232px;max-width:90%}
+.page img{width:82px;border-radius:4px;box-shadow:1px 3px 8px #13372820}
+.page b{display:block;margin:4px 0 14px;font-size:17px}
+.page .go{color:#006549;font-size:13px;display:flex;gap:6px;align-items:center}
+.go svg{margin:0}
+footer{border-top:1px solid #dfe8e0;background:white;padding:10px 15px max(10px,env(safe-area-inset-bottom));gap:10px}
+footer input{background:#f0f4ee;border-radius:13px;padding:0 15px}
+footer button{background:#075943;color:white;border-radius:12px;padding:0 14px}
+footer button:disabled{color:#627c71;background:#e0ebe3;cursor:default}
+.reader{padding:24px 20px;background:#ebf1ea}
+.reader img{display:block;width:100%;box-shadow:2px 8px 20px #17332820}
+@media(prefers-color-scheme:dark){
+ body{background:#0b1815;color:#e2f2e9}
+ main,header,footer,.box,.page{background:#172f27;border-color:#365348}
+ .thread,.reader,label,footer input{background:#10241e}
+ .clip,small,time,.note,nav button,label{color:#b6cbc2}
+ nav,.info{border-color:#2c473d}
+ nav button[aria-pressed=true],.page .go{color:#94e0c1;border-color:#94e0c1}
+}
+</style>
+<main></main>
+<script>
+// Local design study. No bridge, network calls, device storage or account.
+const sheet="__PAPER__",mark="__BRAND__",duck="__DUCK__",bird="__BIRD__",icons=__ICONS__;
+function icon(name,n=20){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>'}
+const people=[
+ ['林间','17:22','你拍到荷塘那束光了吗？','好喜欢这页。明早一起去？',1,'',false],
+ ['清华园观鸟小队','16:40','今天有谁去了荷塘？','南枝说，桥边有一对鸳鸯。',3,duck,true],
+ ['南枝','15:03','翠鸟飞到哪儿去了？','我在北岸，靠近木栈道这边。',0,bird,false],
+ ['周末去看鸟','昨天','大家周末有空吗？','周六九点，圆明园南门见。',0,'',true],
+ ['听风','周三','前天拍的照片整理好了吗？','谢谢你分享的手帐！',0,'',false]
+];
+const root=document.querySelector('main'),drafts={},lines={};
+let id=0,tab=0,query='';
+const face=p=>p[5]?'<img alt="" class="face '+(p[6]?'group':'')+'" src="'+p[5]+'">':'<span class="face '+(p[6]?'group':'')+'">'+p[0][0]+'</span>';
+const small='<small>交互预览</small>';
+function list(){
+ const rows=people.map((p,i)=>[p,i]).filter(([p])=>(!tab||tab===1&&!p[6]||tab===2&&p[6])&&p[0].includes(query.trim()));
+ document.querySelector('#inbox').innerHTML=rows.map(([p,i])=>'<button class="row" data-id="'+i+'">'+face(p)+'<span class="info"><span class="line"><b>'+p[0]+'</b><time>'+p[1]+'</time></span><span class="line"><span class="clip">'+(drafts[i]?'[草稿]':lines[i]?'[预览] 本地消息':p[3])+'</span>'+(p[4]?'<span class="unread">'+p[4]+'</span>':'')+'</span></span></button>').join('')||'<div class="note">没有找到会话</div>';
+ document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{id=Number(el.dataset.id);people[id][4]=0;thread()});
+ document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',tab===i));
+ document.querySelector('#num').textContent=people.reduce((n,p)=>p[4]+n,0)+' 条未读';
+}
+function inbox(){
+ root.innerHTML='<header><span class="logo"><img alt="" src="'+mark+'">羽迹</span>'+small+'</header><section><div class="intro"><div class="line"><h1>消息</h1><small id="num"></small></div><label>'+icon('search')+'<input aria-label="搜索会话" type="search" placeholder="搜索鸟友或群聊"></label></div><nav><button>全部</button><button>私信</button><button>群聊</button></nav><div id="inbox"></div><div class="note">示例会话 · 消息仅在本次预览中保留</div></section>';
+ const field=document.querySelector('input');field.value=query;field.oninput=()=>{query=field.value;list()};
+ document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{tab=i;list()});list();
+}
+function head(title){return '<header><button id="back" aria-label="返回">'+icon('back',24)+'</button><b>'+title+'</b>'+small+'</header>'}
+function thread(){
+ const p=people[id];
+ root.innerHTML=head(p[0])+'<section class="thread"><div class="note">'+(p[6]?'群聊':'鸟友私信')+'　·　'+p[1]+'</div><div class="msg">'+face(p)+'<div class="box">'+p[2]+'</div></div>'+(id===0?'<div class="msg me"><div class="box">拍到了，还做成了一页手帐。</div></div><div class="msg me"><button class="page"><img alt="" src="'+sheet+'"><span><small>单页手帐</small><b>一池秋光</b><span class="go">阅读手帐'+icon('forward',16)+'</span></span></button></div>':'')+'<div class="msg">'+face(p)+'<div class="box">'+p[3]+'</div></div></section><footer><input aria-label="消息内容" maxlength="400" placeholder="写消息，仅本地预览"><button disabled>预览</button></footer>';
+ document.querySelector('#back').onclick=inbox;
+ if(id===0)document.querySelector('.page').onclick=reader;
+ const field=document.querySelector('input'),button=document.querySelector('footer button'),feed=document.querySelector('section');
+ field.value=drafts[id]||'';
+ field.oninput=()=>{drafts[id]=field.value;button.disabled=!field.value.trim()};field.oninput();
+ function append(s){let node=document.createElement('div');node.className='msg me';node.innerHTML='<div class="box"></div>';node.firstChild.textContent=s;feed.append(node);feed.scrollTop=feed.scrollHeight}
+ (lines[id]||[]).forEach(append);
+ button.onclick=()=>{if(!field.value.trim())return;const s=field.value.trim();(lines[id]||(lines[id]=[])).push(s);append(s);field.value='';field.oninput();field.focus()};
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)button.click()};
+}
+function reader(){
+ root.innerHTML=head('一池秋光')+'<section class="reader"><img alt="一池秋光手帐" src="'+sheet+'"><div class="note">单页手帐 · 只读预览</div></section>';
+ document.querySelector('#back').onclick=thread;
+}
+inbox();
+</script>
+</html>

@@ -107,74 +107,135 @@
  #flight{width:39%;bottom:38%}
  #folio.lift.down .drop-bin{width:39%;bottom:calc(38% + 26px)}
 }
-/* Keep the drawing stage still when the inspector switches tabs. */
-main[data-page=studio]{padding:0 0 10px!important;max-width:760px}
-.kit-bar,.studio-bar,.tabs,.page-line,.item-line{display:flex;align-items:center}
-.kit-bar,.studio-bar{padding:0 10px;min-height:50px;background:var(--paper);border-bottom:1px solid var(--line)}
-.kit-bar{position:static}
-.kit-bar .kit-title{justify-content:flex-start;font-size:18px;line-height:1.6}
-.kit-title svg{order:1;width:16px;height:16px;color:var(--green);margin-left:6px}
+/* Keep the paper fixed during selection. Only the controls below the tabs scroll. */
+main[data-page=studio]{--ground:#edf3ed;--inset:16px;--tray:204px;padding:0!important;max-width:760px;height:100vh;display:flex;flex-direction:column;background:var(--ground)}
+.dark main[data-page=studio]{--ground:#112923}
+.kit-bar,.studio-bar,.tabs,.page-line,.item-line,.ink-line,.font-row,.page-turn{display:flex;align-items:center}
+.kit-bar,.studio-bar{flex:none;padding:0 8px;height:52px}
+.kit-bar{position:static;min-height:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.kit-bar button,.studio-bar button,.tabs button{font-size:14px;padding:0;min-width:44px;min-height:44px;height:44px}
+.kit-bar .round,.studio-bar .round{width:44px}
+.kit-bar .kit-title{justify-content:flex-start;font-size:17px;line-height:1.5;padding:0 6px;min-width:0}
+.kit-title svg{order:1;width:15px;height:15px;color:var(--green);margin-left:7px}
 .kit-title span{width:auto;margin:0}
-.studio-bar button{padding:6px 10px;color:var(--green);font-size:14px}
-.studio-bar .kit-new{color:white;min-width:56px;margin-left:4px}
-.studio-bar button:disabled{opacity:.35}
-.studio-bar small{flex:1;text-align:center}
+.studio-bar{padding:0 var(--inset) 0 8px;color:var(--green)}
+.studio-bar .round svg,.studio-bar button span{background:var(--paper);border-radius:10px;box-shadow:0 1px 3px #0a302009;display:block}
+.studio-bar .round svg{padding:7px;width:34px;height:34px}
+.studio-bar button span{line-height:34px;padding:0 11px;font-weight:500}
+.studio-bar .save-paper{margin-left:8px}
+.studio-bar .save-paper span{background:var(--action);color:white;padding:0 15px;font-weight:600}
+.studio-bar button:disabled svg{color:var(--sub);opacity:.56}
+.studio-bar small{flex:1;text-align:center;color:var(--sub);white-space:nowrap;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #stick{touch-action:none;color:var(--green);min-width:44px;padding:0}
 #stick[aria-pressed=true],.kit-bar [aria-pressed=true]{background:var(--pale);color:var(--green)}
-#viewport{position:relative;overflow:hidden;background:var(--pale);height:calc(100vh - 348px);min-height:190px;max-height:128vw}
+[data-page=studio] .kit-work{display:flex;flex-direction:column;flex:1;min-height:0;gap:0;align-items:stretch}
+.stage{min-width:0;position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+#viewport{position:relative;overflow:hidden;flex:1;min-height:0}
 #viewport .kit-paper{position:absolute;margin:0;max-width:none!important;overflow:visible}
 #viewport #artboard{position:relative}
 img#artboard,img#journal,img#send-preview{height:auto}
 img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;-webkit-touch-callout:none}
 #kit-status:not(:empty){padding:4px 8px}
-#caption{min-height:34px;text-align:center;color:var(--sub);padding:6px 14px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#caption{height:32px;line-height:28px;flex:none;text-align:center;color:var(--sub);padding:0 12px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #grip{pointer-events:auto;position:absolute;right:-22px;bottom:-22px;width:44px;height:44px;touch-action:none;cursor:nwse-resize}
-#grip:after{content:"";display:block;width:14px;height:14px;border:2px solid white;border-radius:50%;background:#075943;margin:13px;box-shadow:0 1px 5px #183b2933}
-.kit-dock{border:none;border-radius:0;margin:0;padding:0 15px 8px;background:var(--paper)}
-.tabs{border-bottom:1px solid var(--line)}
-.tabs button{flex:1;min-height:47px;color:var(--sub);font-weight:500;border-radius:0;border-bottom:3px solid transparent}
-.tabs button[aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:700}
-#kit-context{flex-wrap:wrap;min-height:58px;gap:4px;padding:4px 0}
-#kit-context .chip{margin:0 2px}
-#kit-context button{color:var(--green)}
-#kit-context button.on{color:white}
+#grip:after{content:"";display:block;width:13px;height:13px;border:2px solid white;border-radius:50%;background:#075943;margin:13.5px;box-shadow:0 1px 5px #183b2933}
+.kit-dock{flex:none;display:flex;flex-direction:column;height:var(--tray);border:none;border-radius:18px 18px 0 0;margin:0;padding:0;background:var(--paper);box-shadow:0 -2px 10px #112c2206}
+.tabs{padding:0 10px;flex:none;border-bottom:1px solid var(--line);height:46px}
+.tabs button{flex:1;font-size:15px;color:var(--sub);font-weight:500;border-radius:0;position:relative}
+.tabs button[aria-pressed=true]{color:var(--green);font-weight:700}
+.tabs button[aria-pressed=true]:after{content:"";width:36px;height:3px;position:absolute;bottom:-1px;left:calc(50% - 18px);background:var(--green);border-radius:2px}
+.inspector{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:0 var(--inset) 14px;min-height:0;scroll-padding:4px 0}
+#kit-context{display:block;margin:0;border:none;padding:0;min-height:0}
+#kit-context button{min-width:44px;min-height:44px;font-weight:500;color:var(--green);font-size:14px;padding:0 6px;line-height:1.35;scroll-margin:0}
 #kit-context .kit-red{color:var(--red)}
-.page-line,.item-line{width:100%;justify-content:space-between}
-#kit-context .page-line button{min-width:44px;padding:6px 4px}
-.page-line svg{height:17px;width:17px}
+.item-line,.page-line,.ink-line,.font-row{justify-content:space-between;min-height:52px}
+.item-line b{margin-right:auto;font-size:15px;flex:none}
+.item-line button{flex:0 1 54px}
+.item-line button:last-child{margin-right:-5px}
+.mode-row,.dimensions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;min-height:48px;align-items:center}
+.mode-row.two{margin-top:10px}
+.mode-row.two,.dimensions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#kit-context .mode-row button{padding:0;min-width:0;font-size:13px}
+.mode-row button span{display:block;width:100%;background:var(--pale);padding:10px 0;border-radius:10px}
+.mode-row button[aria-pressed=true] span{background:var(--action);color:white}
+#kit-context .dimensions button{color:var(--text);font-size:13px;justify-content:space-between;font-variant-numeric:tabular-nums}
+.dimensions button svg{width:15px;height:15px;order:2;color:var(--sub)}
+.dimensions button span,.page-turn button span{margin:0}
+.page-line{min-height:56px}
 .page-line button:last-child{flex-direction:row-reverse}
 .page-line button:last-child span{margin:0 5px 0 0}
-.ink-swatch{width:20px;height:20px;border-radius:50%}
-.kit-tools button{min-height:59px;background:var(--pale);color:var(--green);font-weight:500}
+.page-line button svg{height:17px;width:17px}
+.page-turn button svg{margin:0 5px 0 0}
+.page-turn button:last-child svg{order:1}
+#kit-context .page-turn .round svg{display:block;margin:0;width:22px;height:22px}
+.inspector[data-view^="item:"] .page-line:last-child{border-top:1px solid var(--line);margin-top:8px}
+.ink-swatch{width:20px;height:20px;border-radius:50%;border:1px solid var(--line)}
+.kit-tools{grid-gap:8px;padding:6px 0 0;border-top:1px solid var(--line)}
+.kit-tools button{min-height:62px;min-width:0;background:var(--pale);color:var(--green);font-weight:500;scroll-margin:4px;border-radius:12px}
 .kit-tools button svg{width:21px;height:21px}
+.page-actions{display:flex;justify-content:space-around;margin-top:22px;border-top:1px solid var(--line);padding-top:4px;flex-wrap:wrap}
+.page-actions button{font-size:13px;font-weight:500;color:var(--green);padding:0 6px;min-height:44px;scroll-margin:0}
+.inspector:not([data-view^="page:"]) .page-actions{display:none}
+.kit-tools button:active,.mode-row button:active{box-shadow:inset 0 0 0 1px var(--green)}
+/* Tighter sheet rhythm leaves the actions accessible on short windows. */
+.sheet .kit-slider{margin:6px 0;min-height:44px}
+.sheet .kit-slider input{min-height:44px}
+.sheet .kit-pair label,.sheet .kit-flags label{margin:5px 0}
+.sheet .kit-flags{gap:5px}
+.sheet .kit-color{margin:8px 0}
+.sheet .kit-style summary{line-height:44px;min-height:44px}
 @media(max-width:350px){
- .studio-bar,.kit-bar{padding:0 4px}
- .studio-bar .round{padding:0}
- .studio-bar button{padding:5px}
+ main[data-page=studio]{--inset:12px}
+ .studio-bar,.kit-bar{padding-left:4px}
+ .studio-bar button span{padding:0 7px;font-size:13px}
+ .studio-bar .save-paper{margin-left:5px}
+ .studio-bar .save-paper span{padding:0 11px}
  .studio-bar small{font-size:11px}
- .kit-dock{padding:0 8px 8px}
- #kit-context .page-line button{font-size:13px}
+ #kit-context button{font-size:13px;padding:0 3px}
+ #kit-context .mode-row button{font-size:12px}
+ .mode-row{grid-gap:6px}
+ .item-line b{font-size:14px}
+}
+@media(min-height:785px){
+ main[data-page=studio]{--tray:263px}
+ .page-actions{margin-top:14px}
+}
+@media(max-height:620px){
+ .kit-bar,.studio-bar{height:46px}
+ #caption{height:27px;line-height:24px}
+}
+@media(max-height:510px){
+ main[data-page=studio]{--tray:153px}
+}
+@media(max-height:380px) and (max-width:559px){
+ main[data-page=studio]{--tray:98px;min-height:310px}
 }
 @media(min-width:680px),(orientation:landscape) and (min-width:560px){
- main[data-page=studio]{max-width:1100px}
- .kit-work .stage{min-width:0}
- [data-page=studio] .kit-work{grid-template-columns:minmax(310px,1.45fr) minmax(248px,1fr);gap:0;align-items:start}
- .kit-dock{padding:0 10px 14px;min-height:calc(100vh - 50px);border-left:1px solid var(--line)}
- #viewport{height:calc(100vh - 136px);min-height:160px}
- .studio-bar,.kit-bar{padding:0 4px}
- .studio-bar button{padding:5px}
- .studio-bar small{font-size:11px}
- .tabs button{padding:6px 4px}
- #kit-context button{font-size:13px;padding:5px}
- .page-line button svg{display:none}
- .page-line button span{margin:0}
+ main[data-page=studio]{max-width:1100px;--inset:12px}
+ [data-page=studio] .kit-work{display:grid;grid-template-columns:minmax(310px,1.45fr) minmax(248px,1fr);grid-template-rows:minmax(0,1fr)}
+ .kit-dock{height:100%;border-left:1px solid var(--line);border-radius:0;box-shadow:none}
  .kit-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-actions{margin-top:16px}
+ .studio-bar{padding:0 8px 0 4px}
+ .studio-bar button span{padding:0 8px;font-size:13px}
+ .studio-bar small{font-size:11px}
+ .studio-bar .save-paper{margin-left:5px}
+ #kit-context button{font-size:13px;padding:0 2px}
+ #kit-context .mode-row button{font-size:12px}
+ .mode-row,.dimensions{grid-gap:4px}
+ .item-line b{font-size:13px;white-space:nowrap}
+ .item-line button{flex:0 1 46px}
+ .page-line button>svg{display:none}
+ #kit-context .page-line button>span{margin:0}
+ .page-turn .round{width:44px}
+ .dimensions button svg{display:none}
 }
-.page-turn{display:flex;align-items:center}
-#kit-context .page-turn button{min-width:44px}
-#kit-context .page-turn button span{margin:0}
-.page-turn button svg{display:block;margin:0 4px}
-#kit-context .page-turn .round svg{display:block;margin:0;width:22px;height:22px}
+@media(min-width:680px) and (max-width:770px),(min-width:560px) and (max-width:679px) and (orientation:landscape){
+ .mode-row button span{letter-spacing:-.5px}
+ #kit-context .mode-row button{font-size:11px}
+ .dimensions button span{letter-spacing:-.4px}
+ .kit-dock{--inset:9px}
+}
 @media(max-height:690px) and (orientation:portrait){
  .folio-tip{margin:0 auto}
  .folio-tip button{padding:0}

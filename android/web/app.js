@@ -195,7 +195,7 @@ function stats(){
  <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.3','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.4','journal')}</div></div></div>`;
 }
 function coverPicker(){
  sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>
@@ -229,25 +229,74 @@ function fetchPublic(mode,offset=0){
  lastOffset=offset; netPage=mode; pending=true; failed=false;
  native.query(mode,offset,++requestID);
 }
+// Read-only feed. Keep original server indices when switching to the photo grid.
+let feedMode='list';
+function publicPhotos(post){
+ const pics=(Array.isArray(post.gallery)?post.gallery:[]).filter(p=>p&&preview(p.image));
+ return pics.length?pics:preview(post.image)?[post]:[];
+}
+function byline(r){
+ const name=String(r.anonymous?'匿名鸟友':r.publicName||'匿名鸟友');
+ return '<span class="author"><span class="initial" aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
+  '<b>'+esc(name)+'</b>'+(r.date?'<small>'+esc(r.date)+'</small>':'')+'</span>';
+}
+function feedCard(r,i){
+ const pics=publicPhotos(r),first=pics[0],title=esc(r.title||r.speciesName||'鸟友分享');
+ if(!first&&feedMode==='photos')return '';
+ const photo=first?'<span class="post-photo"><img loading="lazy" decoding="async" src="'+preview(first.image)+'" alt="公开照片">'+
+  (pics.length>1?'<span>'+icon('image',14)+' '+pics.length+'</span>':'')+'</span>':'';
+ const count=Number.isInteger(r.replyCount)&&r.replyCount>0?r.replyCount:0;
+ const tail='<span class="post-stats">'+icon('chat',16)+count+' 条回复'+icon('right',16)+'</span>';
+ return '<button class="card" data-act="post:'+i+'">'+(feedMode==='photos'?photo:byline(r))+
+  '<strong>'+title+'</strong>'+(feedMode==='photos'?'':(r.body?'<span class="excerpt">'+esc(r.body)+'</span>':'')+photo)+tail+'</button>';
+}
+function feed(d){
+ const mode=(value,label)=>'<button data-act="feed:'+value+'" aria-pressed="'+(feedMode===value)+'">'+label+'</button>';
+ const cards=d.items.map(feedCard).join('');
+ return '<div class="feedTools">'+mode('list','最新分享')+mode('photos','看照片')+
+  '<small>仅浏览</small>'+circle('reload','refresh','刷新讨论')+'</div>'+
+  (cards?'<div class="feed-list '+feedMode+'">'+cards+'</div>':empty('image','本页没有照片','可以切回最新分享，或查看其他页。'))+
+  (d.hasMore?btn('morePosts','下一页','secondary top'):'')+(d.offset?btn('prevPosts','上一页','secondary top'):'');
+}
+function cameraSpecs(camera){
+ if(!camera||typeof camera!=='object')return '';
+ const fields={model:'机型',lens:'镜头',focal:'焦距',aperture:'光圈',exposure:'曝光时间',iso:'ISO',exposureBias:'曝光补偿',whiteBalance:'白平衡',metering:'测光',flash:'闪光灯',resolution:'分辨率'};
+ const rows=Object.keys(fields).map(k=>{
+  const v=camera[k];
+  if(!['string','number'].includes(typeof v)||!String(v).trim())return '';
+  return '<dt>'+fields[k]+'</dt><dd>'+esc(v)+'</dd>';
+ }).join('');
+ return rows?'<details class="photo-info"><summary>'+icon('camera',18)+'拍摄参数'+icon('right',16)+'</summary><dl>'+rows+'</dl></details>':'';
+}
+function discussion(d){
+ const replies=Array.isArray(d.replies)?d.replies.filter(r=>r&&r.status==='approved'):[];
+ const pics=publicPhotos(d);
+ const total=Number.isInteger(d.replyCount)&&d.replyCount>replies.length&&d.replyHasMore?d.replyCount:replies.length;
+ const gallery=pics.map((item,i)=>'<figure><img src="'+preview(item.image)+'" loading="lazy" decoding="async" alt="公开照片 '+(i+1)+'">'+
+  cameraSpecs(item.camera||(i===0?d.camera:null))+'</figure>').join('');
+ const thread=replies.map(r=>'<div class="reply">'+byline(r)+
+  (r.pinned?'<small class="pinned">置顶</small>':'')+
+  '<div class="wrap">'+(r.replyToName?'<span>回复 '+esc(r.replyToName)+'　</span>':'')+esc(r.body||'')+
+  (!r.body&&(r.mediaCount||r.clipCount)?'<small>此回复包含媒体，当前版本仅显示文字。</small>':'')+'</div></div>').join('');
+ return '<article class="story">'+byline(d)+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
+  (d.body?'<div class="wrap">'+esc(d.body)+'</div>':'')+(gallery||cameraSpecs(d.camera))+'</article>'+
+  '<div class="discussion"><h2>公开回复 <span>'+total+'</span></h2>'+
+  (thread||'<p>还没有公开回复。</p>')+
+  (d.replyHasMore?'<small>当前显示最近 '+replies.length+' 条公开回复</small>':'')+'</div>';
+}
 function publicPage(){
  const mode=page==='chat'?'posts':page==='map'?'map':netPage;
  const t=page==='chat'?'鸟友讨论':page==='map'?'公开鸟讯':'讨论详情';
- const title=page==='chat'?head()+`<div class="between"><h1>${t}</h1>${btn('map','鸟讯','secondary','pin')}</div>`:
+ const title=page==='chat'?head()+`<div class="between"><h1>${t}</h1>${btn('map','公开鸟讯','forum-map','pin')}</div>`:
  bar(t,online?circle('reload','refresh','重新加载'):'');
  if(!online)return title+`<div class="top"><img class="scene consent" src="summer-palace.jpg" alt=""></div><div class="intro">
- <h2>看看鸟友的发现</h2><p>是否连接羽迹服务器，读取公开鸟讯、讨论和回复？服务端会收到网络地址和浏览请求。你的相册、位置、手帐不会随请求发出。</p>
- <p>本次打开期间有效，可在「我的」中关闭。暂不支持发帖或私信。</p></div>`+
+ <h2>看看鸟友的发现</h2><p>允许本次联网后，可浏览公开鸟讯、讨论和回复。服务器会收到网络地址和浏览请求，你的相册、位置和手帐不会随请求发出。</p>
+ <p>可随时在「我的」中关闭。暂不支持发帖或私信。</p></div>`+
  btn('connect','允许本次读取')+btn(page==='map'?'back':'home','暂不联网','secondary top');
  const d=network[mode];
  if(pending)return title+empty('chat','正在读取…','可以先离开此页。');
  if(failed||!d)return title+empty('chat','暂时无法读取','请检查网络或稍后再试。本机记录仍可用。',btn('reload','再试一次'));
- if(page==='post'){
-  const replies=Array.isArray(d.replies)?d.replies.filter(r=>r&&r.status==='approved'):[];
-  const pics=(Array.isArray(d.gallery)&&d.gallery.length?d.gallery:[d]).map(p=>p&&preview(p.image)).filter(Boolean);
-  return title+`<article class="story"><h1>${esc(d.title||d.speciesName||'鸟友分享')}</h1><p>${esc(d.publicName||'匿名鸟友')}　${esc(d.date||'')}</p>
-  <div class="top wrap">${esc(d.body)}</div>${pics.map(src=>`<img class="top scene" src="${src}" loading="lazy" alt="公开图片暂不可用">`).join('')}
-  </article>${section('公开回复 · '+replies.length)}${replies.map(r=>`<div class="panel reply"><b>${esc(r.publicName||'鸟友')}</b><div class="wrap">${esc(r.body)}</div></div>`).join('')||'<p>还没有公开回复。</p>'}`;
- }
+ if(page==='post')return title+discussion(d);
  if(!d.items.length)return title+empty('pin','暂无公开内容','',d.offset?btn('prevPosts','上一页'):btn('reload','刷新'));
  if(page==='map'){
   const sites=d.items.filter(({displayLocation:v})=>v&&Number.isFinite(v.longitude)&&Number.isFinite(v.latitude)&&Math.abs(v.longitude)<=180&&Math.abs(v.latitude)<=90);
@@ -279,10 +328,7 @@ function publicPage(){
   <div>${section('本次读取 · '+sites.length+' 条')}${groups.length<sites.length?'<small>轻点数字切换相邻鸟讯，也可以从下方选择。</small>':''}
   ${sites.map((r,i)=>row('site:'+i,r.speciesName||'待辨认',[r.placeName,r.date].filter(Boolean).join(' · '),i===mapPick?'check':'pin')).join('')}</div></div>`;
  }
- return title+`<div class="between feedTools"><p>公开讨论 · 仅浏览</p>${btn('reload','刷新','','refresh')}</div>`+
- d.items.map((r,i)=>`<button class="card" data-act="post:${i}">${preview(r.image)?`<img loading="lazy" src="${preview(r.image)}" alt="公开图片暂不可用">`:''}
- <div><h3>${esc(r.title||r.speciesName||'鸟友分享')}</h3><p>${esc(r.body)}</p><small>${esc(r.publicName||'匿名鸟友')}　·　${Number(r.replyCount)||0} 条回复</small></div></button>`).join('')+
- (d.hasMore?btn('morePosts','下一页','secondary top'):'')+(d.offset?btn('prevPosts','上一页','secondary top'):'');
+ return title+feed(d);
 }
 function privacy(){
  const privacyCards=[
@@ -494,11 +540,12 @@ function act(action){
   mapPick=i;render();
   if($('.selectedSite')&&$('.selectedSite').getBoundingClientRect().bottom>innerHeight)$('.selectedSite').scrollIntoView({block:'nearest'});
   return;
+ case 'feed':feedMode=arg==='photos'?'photos':'list';return render();
  case 'post':fetchPublic(network.posts.items[i].id);return go('post');
  }
 }
 function stopNetwork(){
- requestID++;pending=failed=online=false;native.permission(false);network={};
+ requestID++;pending=failed=online=false;native.permission(false);network={};feedMode='list';
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
 window.receive=(type,value)=>{

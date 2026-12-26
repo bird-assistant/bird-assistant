@@ -4,7 +4,7 @@ const [mp,out]=process.argv.slice(2), dir=join(out,'../shared'), src=join(mp,'mi
 const read=p=>fs.readFileSync(p,'utf8'), put=(p,v)=>fs.writeFileSync(join(dir,p+'.ts'),v)
 const sha=b=>createHash('sha256').update(b).digest('hex')
 fs.mkdirSync(dir,{recursive:true})
-const units='model appearance paper photo text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
+const units='model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
 function cut(s,begin,end){
   let a=s.indexOf(begin),b=end?s.indexOf(end,a):s.length
   if(a<0||b<a)throw Error('Shared module changed near '+begin)

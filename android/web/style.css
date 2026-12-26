@@ -100,10 +100,6 @@ input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--action);margi
 .graph button{position:absolute;transform:translate(-50%,-50%);width:44px;padding:0}
 .graph button:active{background:none}
 .actions{margin-top:25px;display:grid;grid-gap:10px}
-.card{display:block;width:100%;padding:0 0 10px;text-align:left;border-radius:18px;overflow:hidden;background:var(--paper);margin:14px 0}
-.card img{width:100%;height:210px;object-fit:cover}
-.card div{padding:10px 15px 0}
-.card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:5px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 sans-serif}
 @media(max-width:350px){main{padding:0 13px 105px}.hero{min-height:205px}.pairs{gap:8px}.pairs button{font-size:14px;padding:10px 6px}.section{margin-top:17px}}
 @media(min-width:640px){.hero{height:360px}.spot img{height:200px}}
@@ -214,19 +210,67 @@ nav:not([hidden])~#toast{bottom:98px}
 .credit[open] svg{transform:rotate(90deg)}
 .credit>small{margin:6px 0 12px;word-break:break-all}
 .sources summary{padding:12px 0;color:var(--green);font-weight:600}
-.story h1{font-size:24px;line-height:1.4;margin:4px 0 9px}
+/* Forum is a reading surface. Cards retain their original post number in both views. */
+main[data-page=chat],main[data-page=post]{--edge:16px;padding-left:var(--edge);padding-right:var(--edge)}
+[data-page=chat] header{min-height:54px}
+[data-page=chat] header .brand{font-size:22px}
+[data-page=chat] .brand img{width:33px}
+[data-page=chat] .between h1{font-size:24px}
+.forum-map{padding:0 10px;font-size:14px;color:var(--green);min-height:44px}
+.forum-map svg{width:17px;height:17px}
+.feedTools,.author,.post-stats,.photo-info summary{display:flex;align-items:center}
+.feedTools{height:52px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.feedTools button{font-size:14px;color:var(--sub);padding:0;margin-right:22px;min-height:44px}
+.feedTools button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 -3px var(--green);border-radius:0}
+.feedTools small{margin-left:auto}
+.feedTools .round{margin:0 -8px 0 5px;color:var(--green)}
+.feedTools svg{width:20px;height:20px}
+.author{min-width:0;color:var(--text);font-size:14px;line-height:1.5}
+.initial{background:var(--pale);border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;margin-right:10px;color:var(--green);flex:none;font-weight:600}
+.author b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.author small{margin-left:auto;padding-left:8px;font-weight:400;flex:none}
+.card{display:block;width:100%;min-width:0;text-align:left;border-radius:0;padding:16px 0;border-bottom:1px solid var(--line);font-weight:400}
+.card:active{transform:none}
+.card strong,.excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.card strong{margin-top:9px;font-size:18px;line-height:1.45}
+.excerpt{font-size:14px;line-height:1.6;margin-top:4px}
+.post-photo{display:block;position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:var(--pale);padding-top:56.25%}
+.post-photo>img{position:absolute;width:100%;height:100%;left:0;top:0;object-fit:cover}
+.post-photo>span{position:absolute;bottom:9px;right:9px;padding:4px 8px;background:#10231dc9;color:#fff;border-radius:8px;font-size:12px}
+.post-stats{margin-top:13px;font-size:13px;color:var(--sub)}
+.post-stats svg:first-child{margin-right:6px}
+.post-stats svg:last-child{margin-left:auto}
+.feed-list.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:4px 12px;align-items:start}
+.photos .card{padding:12px 0}
+.photos .post-photo{margin:0;padding-top:90%}
+.photos strong{font-size:15px}
+.photos .post-stats{margin-top:8px}
+.story h1{font-size:22px;line-height:1.45;margin:16px 0 10px}
 .story .wrap{line-height:1.8}
-.reply{margin-bottom:10px}
-.reply b{font-size:13px;color:var(--green)}
-.reply .wrap{margin-top:4px}
-.consent{height:25vh;min-height:125px;max-height:255px}
-.feedTools{margin:12px 0 3px}
-.feedTools button{color:var(--green);padding-right:0}
-.feedTools+.card{margin-top:0}
-.card img{display:block}
-.card{padding-bottom:15px;border:1px solid var(--line)}
-.card div{padding:15px 16px 0}
-.card p{font-size:14px;margin-bottom:8px}
+.story figure{margin:16px 0 0}
+.story figure img{border-radius:14px;display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto}
+.photo-info summary{font-size:13px;color:var(--green);min-height:46px;list-style:none}
+.photo-info summary::-webkit-details-marker{display:none}
+.photo-info summary svg:first-child{margin-right:7px}
+.photo-info summary svg:last-child{margin-left:auto}
+.photo-info[open] summary svg:last-child{transform:rotate(90deg)}
+.photo-info dl{display:grid;grid-template-columns:1fr 2fr;font-size:14px;background:var(--paper);border-radius:12px;margin:0;padding:14px;grid-gap:8px}
+.photo-info dt{color:var(--sub)}
+.photo-info dd{margin:0;text-align:right;word-break:break-word}
+.discussion{border-top:1px solid var(--line);padding:16px 0;margin-top:16px}
+.discussion h2{font-size:17px;margin-bottom:5px}
+.discussion h2 span{font-weight:500;color:var(--sub);margin-left:6px}
+.reply{padding:12px 0;position:relative}
+.reply+.reply{border-top:1px solid var(--line)}
+.reply .wrap{margin:2px 0 0 42px;font-size:15px;line-height:1.7}
+.reply .wrap span,.pinned{color:var(--green);font-weight:500;font-size:13px}
+.pinned{margin-left:42px}
+.consent{height:23vh;min-height:112px;max-height:228px}
+@media(min-width:660px){
+ main[data-page=chat],main[data-page=post]{--edge:24px}
+ .feed-list.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:0 24px;align-items:start}
+ .feed-list.photos{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:6px 16px}
+}
 .graph{height:210px;background-position:center}
 .graph button{width:48px;height:48px}
 .graph .dot{position:static;transform:none;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:white;font-size:14px;transition:background .16s}
@@ -314,7 +358,7 @@ nav:not([hidden])~#toast{bottom:98px}
 .kit-bar,.kit-pagination,#kit-context,.kit-flags,.kit-color,.kit-flags label{display:flex;align-items:center}
 .kit-new{background:var(--action);color:white;flex:none}
 .kit-picks span,.kit-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.kit-bar{position:sticky;top:0;background:var(--bg);z-index:2;padding:5px 0;min-height:58px}
+.kit-bar{z-index:2}
 .kit-title{flex:1;min-width:0;text-align:left;padding:6px}
 .kit-bar .round{padding:0}
 .kit-bar button:disabled{opacity:.33}

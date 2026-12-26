@@ -1,11 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.yuji.field.camera" android:versionCode="7" android:versionName="0.4.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.yuji.field.studio" android:versionCode="8" android:versionName="0.4.4">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
-    <application android:label="羽迹 · 相机" android:icon="@drawable/yuji" android:theme="@style/Field"
+    <application android:label="羽迹 · 手帐" android:icon="@drawable/yuji" android:theme="@style/Field"
         android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false"
         android:extractNativeLibs="true" android:enableOnBackInvokedCallback="false">
         <activity android:name="cn.yuji.field.Viewfinder" android:exported="false"
@@ -17,7 +17,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <provider android:name="cn.yuji.field.Transfers" android:authorities="cn.yuji.field.camera.files"
+        <provider android:name="cn.yuji.field.Transfers" android:authorities="cn.yuji.field.studio.files"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>
 </manifest>

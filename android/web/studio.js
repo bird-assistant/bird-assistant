@@ -45,13 +45,18 @@ const Studio=(()=>{
  function change(fn){
   const old=snapshot();
   try{fn();commit(old);}catch(e){restore(old);toast(e.message);}
-  render();
+  if(!tool&&sel())inspector='item';
+  if(page==='studio'&&$('#artboard')&&old.document.ratio===doc.ratio&&old.document.coverPageId===doc.coverPageId&&
+     old.document.activePageId===doc.activePageId&&old.document.title===doc.title){
+   context();draw();
+  }else render();
  }
  function replay(from,to){
   if(!from.length)return;
   const old=snapshot();restore(from.pop());
   if(updateBook())to.push(old);
   else{from.push(snapshot());restore(old);}
+  if(!tool)inspector=sel()?'item':'page';
   render();
  }
  function launch(book,mode){
@@ -184,6 +189,7 @@ const Studio=(()=>{
  Object.assign(paths,{
   type:'M4 7V4h16v3M12 4v16m-4 0h8',leaf:'M20 3C11 3 2 6 5 16c10 5 16-3 15-13ZM3 21l11-11',
   pen:'M4 20l2-7L17 2l5 5L11 18zM6 13l5 5m-7 2h16',
+  dots:'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
   grid:'M3 3h18v18H3zM11 3v18m0-9h10',paper:'M5 2h10l4 4v16H5zM15 2v5h4M9 12h6m-6 4h4',
   layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   film:'M3 5h13v14H3zM16 10l6-4v12l-6-4z',undo:'M4 11l5-5M4 11l5 5M4 11h10a6 6 0 016 6',
@@ -199,14 +205,36 @@ const Studio=(()=>{
   return '<div class="kit-bar">'+circle('back','back','返回')+b('rename',doc.title,'kit-title','edit')+
    '<button id="stick" hidden aria-label="摇杆，点击切换平移或拖动查看画布" aria-pressed="false">'+
    '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="16"/><path d="M5 18h26M18 5v26"/><circle id="knob" cx="18" cy="18" r="7" fill="currentColor"/></svg></button>'+
-   circle('sd:zoom','focus','放大画布')+circle('sd:more','tune','更多手帐操作')+'</div>'+
+   circle('sd:zoom','focus','放大画布')+circle('sd:more','dots','更多手帐操作')+'</div>'+
    '<div class="kit-work"><div class="stage"><div class="studio-bar">'+circle('sd:undo','undo','撤销')+circle('sd:redo','redo','重做')+
-   '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','选择版式','')+b('save','保存','kit-new')+'</div>'+
+   '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','选择版式','layout-pick')+b('save','保存','save-paper')+'</div>'+
    '<div id="viewport">'+sheetPage()+'</div><div id="caption"></div></div>'+
    '<div class="kit-dock"><div class="tabs">'+b('panel.page','页面','')+b('panel.item','元素','')+
-   b('ornament','装饰','')+b('ink','画笔','')+'</div><div id="kit-context"></div>'+
-   '<div class="kit-tools">'+[['photo','照片','image'],['text','文字','type'],['paper','纸张','paper'],['clips','音视频','film']].map(([k,t,i])=>b(k,t,'',i)).join('')+
-   '</div></div></div>';
+   b('ornament','装饰','')+b('ink','画笔','')+'</div><div class="inspector">'+
+   '<div id="kit-context"></div><div class="kit-tools">'+
+   [['photo','照片','image'],['text','文字','type'],['paper','纸张','paper'],['clips','音视频','film']].map(([k,t,i])=>b(k,t,'',i)).join('')+
+   '</div><div class="page-actions">'+(count()<P.JOURNAL_PAGE_LIMIT?b('quick.duplicate','复制此页',''):'')+
+   b('quick.layers','图层','')+(count()>1&&doc.activePageId!==doc.coverPageId?b('quick.cover','设为封面',''):'')+
+   b('quick.arrange','照片排版','')+'</div></div></div></div>';
+ }
+ const toggle=(key,title,active)=>'<button data-act="sd:'+key+'" aria-pressed="'+active+'"><span>'+esc(title)+'</span></button>';
+ function itemControls(e){
+  const photo=e.type==='photo',text=e.type==='text';
+  const name=text?'文字':photo?'图片':e.media?'片段':'装饰';
+  const first=text?b('type','编辑',''):photo?b('crop','裁剪',''):e.media?b('play.'+e.id,'播放',''):b('copy','复制','');
+  let html='<div class="item-line"><b>'+name+'设置</b>'+first+b('adjust','调整','')+b('layers','图层','')+b('remove','移除','kit-red')+'</div>';
+  if(photo){
+   html+='<div class="mode-row" role="group" aria-label="画框比例">'+P.ratioLocks.map(r=>toggle('lock.'+r.id,r.name,P.ratioLock(e)===r.id)).join('')+'</div>'+
+    '<div class="dimensions">'+b('dimensions.w','宽度　'+Math.round(e.w)+' px','','edit')+b('dimensions.h','高度　'+Math.round(e.h)+' px','','edit')+'</div>'+
+    '<div class="mode-row two">'+toggle('fit.cover','裁剪填充',e.photoFit!=='stretch')+toggle('fit.stretch','拉伸画面',e.photoFit==='stretch')+'</div>';
+  }else if(text){
+   const part=e.title?'title':'body',style=P.textStyle(e,part);
+   html+='<div class="mode-row">'+['bold','italic','underline'].map((k,i)=>toggle('format.'+k,['粗体','斜体','下划线'][i],!!style[k])).join('')+'</div>'+
+    '<div class="font-row"><small>'+(e.title?'标题':'正文')+'字号</small>'+b('font.smaller','A−','')+b('type',style.fontSize+' px','')+b('font.larger','A＋','')+'</div>';
+  }else{
+   html+='<div class="mode-row">'+b('lower','下移一层','')+b('raise','上移一层','')+b('straight','旋转归零','')+'</div>';
+  }
+  return html;
  }
  function context(){
   const box=$('#kit-context');if(!box)return;
@@ -214,28 +242,32 @@ const Studio=(()=>{
   const names={pen:'钢笔',marker:'荧光笔',erase:'整笔擦',rub:'局部擦'};
   const location=e?P.elementLabel(e,doc):'';
   $('#caption').textContent=pan?'平移中 · 轻点摇杆恢复编辑':tool?'在纸上画 · 可撤销上一笔':e?
-    '已选 · '+location+'　拖动或双指缩放旋转':'轻点选中 · 拖动位置 · 双指缩放旋转';
+    location+' · 拖动位置，双指缩放或旋转':'点选纸上的元素，拖动或双指缩放旋转';
   root.querySelectorAll('.tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',['page','item','ornament','ink'][i]===tab));
+  const reading=b('done','阅读手帐','','forward');
   const navPages='<div class="page-turn">'+(num()?circle('sd:prev','back','上一页'):'')+
-   b('pages',count()===1?'第 1 / 1 页':(num()+1)+' / '+count(),'',count()===1?'journal':'')+
+   b('pages',count()===1?'第 1 / 1 页':(num()+1)+' / '+count(),'','journal')+
    (num()+1<count()?circle('sd:next','right','下一页'):'')+'</div>';
-  box.innerHTML=tool?'<b>'+names[tool]+'</b><span class="ink-swatch" style="background:'+color+'"></span><small>'+weight+' px</small>'+b('ink','笔触','chip')+b('stop','完成','chip on'):
-   tab==='page'?'<div class="page-line">'+navPages+
-    (count()<P.JOURNAL_PAGE_LIMIT?b('quickPage','加页','','plus'):'')+b('done','阅读手帐','', 'forward')+'</div>':
-    !e?'<div class="page-line"><small>点选纸上的元素</small>'+b('layers','打开图层','chip','layers')+'</div>':
-    '<div class="item-line">'+(e.type==='text'?b('type','改文字','chip on'):e.media?b('play.'+e.id,'播放','chip on'):e.type==='photo'?b('crop','裁剪','chip on'):b('copy','复制','chip on'))+
-    b('adjust','调整','chip')+b('layers','图层','chip')+b('remove','移除','kit-red')+'</div>';
-  // A single consistent destination for preview even with a layer selected.
-  if(tab!=='page')box.innerHTML+='<div class="page-line extra">'+navPages+
-    b('done','阅读手帐','','forward')+'</div>';
+  const pageLine='<div class="page-line">'+navPages+
+    (tab==='page'&&count()<P.JOURNAL_PAGE_LIMIT?b('quickPage','加页','','plus'):'')+reading+'</div>';
+  let content='';
+  if(tool){
+   content='<div class="ink-line"><b>'+names[tool]+'</b><span class="ink-swatch" style="background:'+color+'"></span><small>'+weight+' px</small>'+b('ink','笔触','')+b('stop','完成','')+'</div>';
+  }else if(tab==='item'){
+   content=e?itemControls(e):'<div class="page-line"><small>点选纸上的元素</small>'+b('layers','打开图层','','layers')+'</div>';
+  }
+  box.innerHTML=content+pageLine;
+  const pane=box.parentNode,view=tab+':'+(e?e.id:'');
+  if(pane.dataset.view!==view)pane.scrollTop=0;
+  pane.dataset.view=view;
   $('[data-act="sd:undo"]').disabled=!past.length;
   $('[data-act="sd:redo"]').disabled=!future.length;
  }
  function viewport(dx=0,dy=0){
   const space=$('#viewport');if(!space)return;
   const frame=space.querySelector('.kit-paper'),w=space.clientWidth,h=space.clientHeight;
-  const width=Math.min(w-16,(h-16)*doc.width/doc.height)*(zoomed?2:1),height=width*doc.height/doc.width;
-  const mx=Math.max(0,(width-w)/2+8),my=Math.max(0,(height-h)/2+8);
+  const width=Math.max(1,Math.min(w-28,(h-24)*doc.width/doc.height))*(zoomed?2:1),height=width*doc.height/doc.width;
+  const mx=Math.max(0,(width-w)/2+14),my=Math.max(0,(height-h)/2+12);
   panX=clamp(panX+dx,-mx,mx);panY=clamp(panY+dy,-my,my);
   Object.assign(frame.style,{width:width+'px',left:(w-width)/2+'px',top:(h-height)/2+'px',transform:'translate('+panX+'px,'+panY+'px)'});
   const zoom=$('[data-act="sd:zoom"]'),stick=$('#stick');
@@ -528,6 +560,23 @@ const Studio=(()=>{
  function cropPatch(){return {zoom:n('mag'),cropX:n('panX'),cropY:n('panY')};}
  function editorActions(key,i,arg,e){
   switch(key){
+   case 'lock':return change(()=>{
+    if(P.ratioLocks.some(r=>r.id===arg))P.setRatioLock(e,arg,doc);
+   });
+   case 'fit':return change(()=>{e.photoFit=arg;});
+   case 'dimensions':{
+    const w=arg==='w',label=w?'宽度':'高度',max=Math.floor(w?doc.width-e.x:doc.height-e.y);
+    return sheet('图片'+label,P.ratioLock(e)==='free'?'只调整这一边，保持另一边不变。':'保持比例，另一边会随之调整，最大不超过画纸。',
+     '<label>原稿像素<input type="number" inputmode="numeric" id="edgeSize" min="1" max="'+max+'" value="'+Math.round(e[arg])+'"></label>'+
+     b('resized.'+arg,'应用'+label,'primary top'));
+   }
+   case 'straight':return change(()=>{e.rotation=0;});
+   case 'format':case 'font':return change(()=>{
+    const part=e.title?'title':'body',style=P.textStyle(e,part),cy=e.y+e.h/2;
+    const patch=key==='format'?{[arg]:!style[arg]}:{fontSize:clamp(style.fontSize+(arg==='larger'?2:-2),12,128)};
+    e.textStyleLinked=false;
+    P.applyTextStyle(e,patch,part);place(e,e.x+e.w/2,cy);
+   });
    case 'panel':
     tool='';inspector=arg;
     if(arg==='page')selected='';
@@ -538,7 +587,7 @@ const Studio=(()=>{
     return;
    case 'undo':return replay(past,future);
    case 'redo':return replay(future,past);
-   case 'stop':tool='';inspector='page';context();bounds();return;
+   case 'stop':selected='';tool='';inspector='page';context();bounds();return;
    case 'rename':return sheet('手帐名','封面下的名字与画布内的文字分别保存。','<input id="bookName" maxlength="45" value="'+esc(doc.title)+'">'+b('named','保存名称','primary top'));
    case 'photo':return sheet('添加照片','从本机照片或观察记录添加一张。',b('import.photo','从相册选图','primary','image')+
     '<div class="box top">'+photoAssets().map((r,j)=>row('sd:observation.'+j,r.name,r.date,'image',r.photo)).join('')+'</div>');
@@ -620,6 +669,7 @@ const Studio=(()=>{
     if(P.composePage(composed))doc=composed;
     else P.reflowJournalPhotos(doc);
    });
+   case 'quick':return editorActions(arg,0,null,e);
    case 'quickPage':return editorActions('add');
    case 'add':case 'duplicate':case 'erasePage':case 'earlier':case 'later':case 'cover':
     return change(()=>{
@@ -627,7 +677,7 @@ const Studio=(()=>{
      if(key==='erasePage')doc=P.removeJournalPage(doc);
      if(key==='earlier'||key==='later')doc=P.moveJournalPage(doc,key==='earlier'?-1:1);
      if(key==='cover')doc=P.setJournalCoverPage(doc);
-     selected='';tool='';
+     selected='';tool='';inspector='page';
     });
    case 'removePage':return sheet('删除这一页？','返回手帐卡组前可以撤销。',b('erasePage','删除当前页','danger'));
   }
@@ -653,6 +703,16 @@ const Studio=(()=>{
    pan=false;viewport();
    color=val('pigment');weight=n('weight');softness=n('soft')/100;selected='';tool=arg;closeSheet();bounds();context();return true;
   }
+  if(key==='resized'){
+   const input=$('#edgeSize'),value=n('edgeSize');
+   if(!Number.isInteger(value)||value<1||value>Number(input.max)){
+    toast('请输入 1 到 '+input.max+' 之间的整数');return true;
+   }
+   const before=snapshot();
+   P.resizePhoto(e,arg,value,doc);
+   if(commit(before)){closeSheet();context();draw();}
+   return true;
+  }
   const actions={
    named:()=>{doc.title=val('bookName').trim()||doc.title;},
    write:()=>{
@@ -672,7 +732,11 @@ const Studio=(()=>{
    },
    cropped:()=>{
     const cx=e.x+e.w/2,cy=e.y+e.h/2;
-    const ratio=[e.w/e.h,e.iw/e.ih,1,4/3,3/4][n('frame')];
+    const index=n('frame'),ratio=[e.w/e.h,e.iw/e.ih,1,4/3,3/4][index];
+    if(index){
+     e.ratioLock=index===1?'original':'current';e.lockedRatio=ratio;
+    }
+    if(index)e.photoFit='cover';
     e.h=Math.min(doc.height,e.w/ratio);e.w=e.h*ratio;
     Object.assign(e,cropPatch());place(e,cx,cy);
    },

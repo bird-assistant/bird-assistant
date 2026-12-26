@@ -164,6 +164,9 @@ with sync_playwright() as engine:
     covers()
     sd('revise.1');ready()
     shot('editor')
+    paper=p.locator('#artboard').bounding_box()
+    aspect=ev('data.books[0].width/data.books[0].height')
+    assert abs(paper['width']/paper['height']-aspect)<.002,paper
     old=ev('localStorage.data')
     sd('zoom')
     p.touchscreen.tap(*center('#stick'))

@@ -117,20 +117,23 @@ const Studio=(()=>{
  function discard(){
   const d=Deck.current();
   pendingRemoval=d.id;
-  sheet('删除《'+d.title+'》？','原始观察记录会保留。只有这本手帐使用的素材也会移除。',b('dropBook','删除这本手帐','danger'));
+  sheet('删除这本手帐？','原始观察记录仍会保留。删除后无法恢复手帐和仅用于本册的素材。',
+   '<div class="send-leaf"><img id="send-preview" alt=""><div><b>'+esc(d.title)+'</b><small>'+P.journalPages(d).length+' 页 · '+esc(d.ratio)+' · 本机原稿</small></div></div>'+b('dropBook','删除这本手帐','danger remove-book','bin'));
+  const cover=$('.leaf-card.front > :first-child');
+  if(cover)$('#send-preview').src=paperJpeg(cover);
  }
  // Do not pass an editable book, file paths, or metadata to another app.
  // Render only the pages selected in the confirmation sheet.
  let sharing=null;
  function offer(i){
-  const d=Deck.current(),pages=P.journalPages(d);
+  const d=page==='journal'?Deck.current():doc,pages=P.journalPages(d);
   if(i==null)i=Math.max(0,pages.findIndex(p=>p.id===d.coverPageId));
   sharing={id:d.id,index:i};
   sheet('分享手帐','图片只保留画面。分享整本可保留绘画和音视频。',
    '<div class="send-leaf">'+paperFace('send-preview',360,Math.round(360*d.height/d.width))+'<div><b>'+esc(d.title)+'</b>'+
    '<div class="folio-links">'+(i?circle('sd:offer.'+(i-1),'back','上一页'):'')+'<small>第 '+(i+1)+' / '+pages.length+' 页</small>'+
    (i+1<pages.length?circle('sd:offer.'+(i+1),'right','下一页'):'')+'</div></div></div>'+
-   btn('bk:share','分享整本 · '+pages.length+' 页','primary','journal')+
+   btn(page==='journal'?'bk:share':'sd:whole','分享整本 · '+pages.length+' 页','primary','journal')+
    '<div class="pairs top">'+b('deliver.page','分享这一页','secondary','share')+b('deliver.save','保存这一页','secondary','image')+'</div>'+
    (pages.length>1?b('deliver.all','分享全部图片 · '+pages.length+' 张','secondary top'):''));
   const face=$('#send-preview'),c=paperBuffer(face);
@@ -141,8 +144,8 @@ const Studio=(()=>{
   });
  }
  async function deliver(mode){
-  const d=Deck.current(),request=sharing;
-  if(!request||request.id!==d.id||!books().includes(d))return;
+  const origin=page,d=origin==='journal'?Deck.current():doc,request=sharing;
+  if(!request||request.id!==d.id||!books().some(b=>b.id===d.id))return;
   const pages=P.journalPages(d),all=mode==='all',targets=all?pages:[pages[request.index]];
   const canvas=document.createElement('canvas');
   canvas.width=d.width;canvas.height=d.height;
@@ -152,7 +155,7 @@ const Studio=(()=>{
     toast('正在绘制第 '+(i+1)+' / '+targets.length+' 页');
     const leaf=P.journalPageDocument(d,targets[i].id);
     await P.renderJournal(canvas,leaf);
-    if(document.hidden||request!==sharing||page!=='journal')throw Error();
+    if(document.hidden||request!==sharing||page!==origin)throw Error();
     const jpeg=canvas.toDataURL('image/jpeg',.95).split(',')[1];
     if(!jpeg)throw Error();
     if(all){
@@ -787,7 +790,7 @@ const Studio=(()=>{
    case 'read':return launch(books()[i],'readBook');
    case 'edit':inspector='page';page='studio';tool='';render();return;
    case 'done':resetView();page='readBook';tool='';selected='';render();return;
-   case 'more':return sheet('管理手帐',doc.title,b('rename','修改手帐名')+(page==='studio'?b('layers','图层','secondary top')+b('done','阅读手帐','primary top'):'')+b('delete','删除这本手帐','danger top'));
+   case 'more':return sheet('管理手帐',doc.title,b('rename','修改手帐名')+b('offer.'+num(),'分享与导出','secondary top','share')+(page==='studio'?b('layers','图层','secondary top')+b('done','阅读手帐','primary top'):'')+b('delete','删除这本手帐','danger top'));
    case 'delete':return sheet('删除这本手帐？','原始观察记录仍会保留。仅用于这本手帐的本机素材也会删除。',b('deleted','确认删除','danger'));
    case 'deleted':if(patch({books:books().filter(d=>d.id!==doc.id)})){finish();go('journal',true);}return;
    case 'whole':return Reading.send(doc);

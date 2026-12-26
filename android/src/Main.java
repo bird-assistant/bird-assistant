@@ -25,7 +25,7 @@ public final class Main extends Activity {
     private String requested;
     private Clips.Player playback;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41;
     private int pickSession=-1;
     private String pickKind;
     private File playingCopy;
@@ -281,6 +281,7 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==SHARE_JOURNAL){event("cancel","");return;}
         if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
         if(code==SHELF){
             Uri dest=data==null?null:data.getData();
@@ -395,8 +396,7 @@ public final class Main extends Activity {
                 Intent i=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newRawUri("羽迹手帐",uri));
-                startActivity(Intent.createChooser(i,"分享手帐"));
-                event("cancel","");
+                startActivityForResult(Intent.createChooser(i,"分享手帐"),SHARE_JOURNAL);
             }else{
                 export=file.getName();
                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type)
@@ -427,8 +427,7 @@ public final class Main extends Activity {
                 .putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             share.setClipData(grant);
-            startActivity(Intent.createChooser(share,"分享整本手帐"));
-            event("cancel","");
+            startActivityForResult(Intent.createChooser(share,"分享整本手帐"),SHARE_JOURNAL);
         }catch(Exception e){
             for(File f:files)f.delete();
             error("无法打开分享窗口。");

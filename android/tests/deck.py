@@ -107,6 +107,8 @@ with sync_playwright() as engine:
         click('back')
         covers()
     assert ev('data.books.length===3')
+    assert p.locator('.front .inner-page').count()==0
+    assert p.locator('.leaf-card[data-index="1"] .inner-page').count()==1
     previous=ev('localStorage.data')
     x,y=center('.front')
     touch('Start',(x,y));touch('Move',(x+125,y));touch('End')
@@ -128,13 +130,17 @@ with sync_playwright() as engine:
     x,y=hold();touch('Move',(x+64,y));touch('End')
     assert not p.locator('[role=dialog]').count()
     x,y=hold();touch('Move',(x,y+210));shot('down');touch('End')
-    wait('[data-act="sd:dropBook"]');shot('delete');click('close')
+    wait('[data-act="sd:dropBook"]');shot('delete')
+    assert ev("document.body.classList.contains('deck-away')")
+    click('close');until("!document.body.classList.contains('deck-away')")
     assert ev('localStorage.data')==previous
     x,y=hold();touch('Move',(x,y-105));touch('End')
     wait('#send-preview[data-ready=yes]');assert_painted('#send-preview');shot('share')
-    assert ev('!window.sent&&!batch.length')
+    assert ev("!window.sent&&!batch.length && document.body.classList.contains('deck-cloud')")
     sd('offer.1');wait('#send-preview[data-ready=yes]')
+    assert ev("getComputedStyle(document.querySelector('.folio-gallery')).opacity==='0'")
     sd('deliver.page');until('window.sent && !busy')
+    until("!document.body.classList.contains('deck-away')")
     assert ev("sent[0]>10000&&sent[1]")
     sd('offer');sd('deliver.save');until('!busy')
     assert ev('!sent[1]&&sent[0]>10000')
@@ -228,6 +234,15 @@ with sync_playwright() as engine:
     p.wait_for_timeout(460)
     assert ev('page==="journal" && !overlay.firstChild && !document.querySelector("#folio.lift")')
     assert ev('localStorage.data')==old
+    ev("""()=>{
+      window.deckOriginal=data.books
+      let d=PaperKit.copy(data.books[0]);
+      for(let i=PaperKit.journalPages(d).length;i<5;i++)d=PaperKit.addJournalPage(d,true);
+      patch({books:[d,...data.books.slice(1)]});Deck.select(d.id);render()
+    }""")
+    covers();shot('five-pages')
+    assert p.locator('.front .inner-page').count()==2
+    ev("patch({books:window.deckOriginal});render()");covers()
     # Seed many books in the isolated mock store. Compare mounted canvases to
     # the current five-slot window, even at both ends and after a long jump.
     ev("""() => {

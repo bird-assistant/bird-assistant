@@ -14,8 +14,18 @@
 .sublinks button svg{width:17px}
 .folio-gallery{position:relative;overflow:hidden;padding-bottom:12px}
 #carousel{height:calc(100vh - 436px);min-height:212px;max-height:103vw;position:relative;touch-action:none;-webkit-touch-callout:none;z-index:1}
-.leaf-card{position:absolute}
-.leaf-card > :first-child,.foil,.leaf-card span{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:5px 12px 12px 5px}
+.leaf-card{position:absolute;isolation:isolate;--corner:6.5% / 5%}
+.inner-page{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner);background-size:cover;transform-origin:12% 96%;box-shadow:0 3px 8px #0c271741,inset 0 0 0 1px #71522529;pointer-events:none;transition:transform .23s,opacity .2s}
+.page-0{z-index:-1;transform:translate(.6%,0) rotate(1.65deg);filter:brightness(.96)}
+.page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
+.lift .front .inner-page{opacity:0;transform:none}
+.deck-away #folio:before{opacity:1;transition:none}
+.deck-away #folio .folio-gallery,.deck-away #folio .folio-head{opacity:0;pointer-events:none;transition:none}
+.deck-cloud #folio .fog{opacity:1!important}
+@keyframes deckHome{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.deck-return .folio-gallery,.deck-return .folio-head{animation:deckHome .37s cubic-bezier(.21,.74,.24,1) both}
+@media(prefers-reduced-motion:reduce){.inner-page,.fog,#folio:before{transition:none}}
+.leaf-card > :first-child,.foil,.leaf-card span{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner)}
 .leaf-card > :first-child{background:#fffdf5;box-shadow:0 10px 21px #102c2526,0 2px 3px #19241b10;display:block;transform-origin:50% 60%}
 .leaf-card span{display:flex;align-items:center;justify-content:center;color:#315843;font-size:13px}
 .leaf-card[data-ready=yes] span{display:none}
@@ -40,6 +50,7 @@
 #lookup+.folio-links button{min-height:44px;flex:1;padding:4px}
 .send-leaf{background:var(--paper);padding:12px;border:1px solid var(--line);border-radius:16px;margin:14px 0}
 .send-leaf #send-preview{width:31%;border-radius:5px;box-shadow:0 5px 12px #152b2521;margin-right:12px}
+.sheet .remove-book{background:var(--red);color:var(--paper);font-weight:600}
 .send-leaf b{display:block;font-size:17px;margin-bottom:6px}
 .send-leaf .folio-links small{white-space:nowrap}
 #flight{position:absolute;bottom:12%;width:100%;text-align:center;visibility:hidden;pointer-events:none;font-weight:650;color:#fcfaeb;z-index:2}

@@ -10,6 +10,37 @@ const Deck=(()=>{
   bin:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   tune:'M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z'
  });
+ // Keep the departure backdrop through sheet replacements, saves and Android's chooser.
+ let waitForReturn;
+ function depart(share){
+  const body=document.body;
+  body.classList.add('deck-away');
+  body.classList.toggle('deck-cloud',share);
+  clearTimeout(waitForReturn);
+  function resume(){
+   if(page==='journal'&&(overlay.firstChild||document.hidden||busy)){
+    waitForReturn=setTimeout(resume,90);
+    return;
+   }
+   const host=$('#folio');
+   body.classList.remove('deck-away','deck-cloud');
+   if(host&&!reduce()){
+    host.classList.add('deck-return');
+    setTimeout(()=>host.classList.remove('deck-return'),390);
+   }
+  }
+  waitForReturn=setTimeout(resume,60);
+ }
+ // Only two narrow page edges are exposed. Use the inner paper colour/stock
+ // without decoding two more full-resolution photo sets per card.
+ function leaves(d){
+  return (d.pages||[]).filter(p=>p.id!==d.coverPageId).slice(0,2).map((p,i)=>{
+   const stock=p.backgroundImage&&p.backgroundImage.src||'';
+   const art=/^[/]journal[/]assets[/]papers[/]([a-z0-9-]+[.]jpg)$/.exec(stock);
+   const color=/^#[a-f0-9]{6}$/i.test(p.background)?p.background:'#f6edd8';
+   return '<i aria-hidden="true" class="inner-page page-'+i+'" style="background-color:'+color+(art?';background-image:url(art-'+art[1]+')':'')+'"></i>';
+  }).join('');
+ }
  function samples(){
   if(!examples)examples=[
    ['水上绮色','鸳鸯','mandarin-water',675,0],
@@ -33,7 +64,7 @@ const Deck=(()=>{
    btn('bk:shelf','鸟友手帐','','inbook')+b('records','观察记录','','journal')+'</div></div>'+
    '<div class="folio-gallery"><div id="carousel" role="group" aria-label="'+(demo?'示例构图':'手帐封面')+'"></div>'+
    '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
-   '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'左右切换 · 长按上滑分享')+'</small>'+
+   '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'长按封面 · 上滑分享 / 下滑删除')+'</small>'+
    (!demo?b('samples','示例构图',''):b('new','用自己的照片',''))+'</div></div>'+
    '<div class="drop-bin" aria-hidden="true">'+icon('bin',29)+'</div><div id="flight" aria-live="polite"></div></div>'+
    '<div class="fog" aria-hidden="true"><img src="cloud-scroll-left.png" alt=""><img src="cloud-scroll-right.png" alt=""><img src="sharing-whisper.png" alt=""></div></section>';
@@ -61,6 +92,7 @@ const Deck=(()=>{
    for(const [i,card] of nodes){
     const slot=i-index,dist=Math.abs(slot+delta/layout.deckPitch);
     card.style.cssText=card.dataset.base+P.journalDeckPose(slot,delta,layout.deckPitch);
+    if(slot>0&&count(items[index])>1)card.style.left=parseFloat(card.style.left)+Math.min(2,count(items[index])-1)*9*Math.min(1,dist)+'px';
     card.style.visibility=dist>1.65?'hidden':'';
     card.lastChild.style.opacity=Math.min(1,dist)*.26;
    }
@@ -97,7 +129,7 @@ const Deck=(()=>{
     if(!nodes.has(i)){
      const card=document.createElement('div');
      card.className='leaf-card';card.dataset.index=i;
-     card.innerHTML=paperFace()+'<span>正在绘制封面…</span><div class="foil"></div>';
+     card.innerHTML=paperFace()+leaves(items[i])+'<span>正在绘制封面…</span><div class="foil"></div>';
      lane.appendChild(card);nodes.set(i,card);
     }
     nodes.get(i).classList.toggle('front',i===index);
@@ -145,7 +177,7 @@ const Deck=(()=>{
    if(zone.height<12)return reset();
    Object.assign(state,{armed:true,origin,zone,w:r.width,h:r.height,bin:Math.min(h.bottom-40,origin+r.height*.52)-origin,viewport:innerHeight});
    fog.style.height=zone.height+'px';fog.style.top=(zone.top-h.top)+'px';
-   host.classList.add('lift');
+   host.classList.remove('deck-return');host.classList.add('lift');
    prompt.textContent='上滑分享 · 下滑删除';
   }
   function lift(dx,dy,depart=false){
@@ -194,8 +226,10 @@ const Deck=(()=>{
     host.classList.add('flying');lift(dx,dy,true);locked=true;state=null;
     flight=setTimeout(()=>{
      if(!valid())return;
+     const ok=!overlay.firstChild&&!document.hidden&&!busy;
+     if(ok)depart(action==='share');
      reset();
-     if(!overlay.firstChild&&!document.hidden&&!busy)act(action==='share'?'sd:offer':'sd:discard');
+     if(ok)act(action==='share'?'sd:offer':'sd:discard');
     },reduce()?0:360);
     return;
    }

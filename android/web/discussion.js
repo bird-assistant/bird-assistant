@@ -102,7 +102,7 @@ const PhotoCards=(()=>{
    (total>1?'<span class="number">'+(i+1)+' / '+total+'</span>':'')+
    (details?'<span class="turn-label">'+icon('refresh',15)+'拍摄参数</span>':'<span class="turn-label">'+icon('expand',15)+'放大查看</span>')+'</span>';
   const reverse=details?'<span class="spec-back photo-info" aria-hidden="true"><span class="spec-scroll">'+details+
-   '</span><span class="turn-label">'+icon('refresh',15)+'返回照片</span></span>':'';
+   '</span><span class="scroll-hint" hidden>上滑查看更多</span><span class="turn-label">'+icon('refresh',15)+'返回照片</span></span>':'';
   return '<div class="plate"><button class="flip-target" aria-label="'+title+'" data-act="pc:'+(details?'turn':'zoom')+'"'+
    (details?' aria-pressed="false"':'')+'><span class="pivot">'+front+reverse+'</span></button>'+
    (details?circle('pc:zoom','expand','放大查看照片'):'')+'</div>';
@@ -115,7 +115,13 @@ const PhotoCards=(()=>{
   b.setAttribute('aria-label',flipped?'轻点返回照片':'轻点查看拍摄参数');
   b.querySelector('.spec-back').setAttribute('aria-hidden',!flipped);
   b.querySelector('.front-photo').setAttribute('aria-hidden',flipped);
-  if(flipped)b.querySelector('.spec-scroll').scrollTop=0;
+  if(flipped){
+   const area=b.querySelector('.spec-scroll');
+   area.scrollTop=0;
+   const hint=area.nextElementSibling;
+   area.onscroll=()=>{hint.hidden=area.scrollTop+area.clientHeight>=area.scrollHeight-3;};
+   area.onscroll();
+  }
  }
  function zoom(img){
   document.body.classList.add('hasSheet');
@@ -143,12 +149,17 @@ const PhotoCards=(()=>{
   lens.ontouchend=lens.ontouchcancel=()=>{origin=null;};
  }
  let start;
+ document.addEventListener('keydown',()=>document.body.classList.remove('finger'));
  document.addEventListener('pointerdown',e=>{
+  document.body.classList.toggle('finger',e.pointerType==='touch');
   const b=e.target.closest('.flip-target');
-  start=b&&{b,x:e.clientX,y:e.clientY};
+  start=b&&{b,x:e.clientX,y:e.clientY,id:e.pointerId};
  });
  document.addEventListener('pointermove',e=>{
-  if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)start.b.ignoreUntil=Date.now()+260;
+  if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)start.b.ignoreUntil=Date.now()+260;
+ });
+ for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{
+  if(start&&start.id===e.pointerId)start=null;
  });
  document.addEventListener('scroll',e=>{
   if(e.target.classList&&e.target.classList.contains('spec-scroll'))e.target.closest('button').ignoreUntil=Date.now()+180;
@@ -200,7 +211,7 @@ const Threads=(()=>{
    (r.pinned?'<em>置顶</em>':'')+'<time>'+esc(SocialUI.time(r.created))+'</time></div>'+
    '<div class="wrap">'+targetTag+esc(r.body)+'</div>'+
    (media.length?'<div class="reply-gallery">'+media.map(m=>'<button class="reply-pic" aria-label="放大回复图片" data-act="pc:zoom"><img loading="lazy" src="'+preview(m.image)+'" alt="回复图片"></button>').join('')+'</div>':'')+
-   (r.clipCount?'<small>音视频请在小程序查看</small>':'')+
+   SocialUI.players(r)+
    (r.id?'<div class="reply-tools">'+SocialUI.replyLike(r,i)+btn('so:reply,'+i,'回复','respond')+
    (target?btn('th:jump,'+target.i,'原回复','trace'):'')+'</div>':'')+'</div></div>';
  }

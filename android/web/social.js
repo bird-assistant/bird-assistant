@@ -28,7 +28,7 @@ const SocialUI=(()=>{
   const d=new Date(s);
   return !s||isNaN(d.getTime())?'':d.toDateString()===new Date().toDateString()?d.toTimeString().slice(0,5):[d.getMonth()+1,d.getDate()].join('月')+'日';
  }
- const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'图片过大，请换一张',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
+ const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
   parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);deadline=0;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
@@ -44,7 +44,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},op==='upload'?75000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -209,10 +209,10 @@ const SocialUI=(()=>{
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
    '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
-   strip(postDraft)+btn('so:attach','添加照片','attach-post','image')+
+   strip(postDraft)+btn('so:attach','添加附件','attach-post','image')+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
      '<span>'+esc(postDraft.signed?'署名 · '+me.profile.nickname:'匿名发布')+'</span><span class="toggle"><i></i></span></button>':'<p>匿名发布</p>')+
-   '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时会上传照片副本，不带原文件的定位信息。':'')+'提交后需审核。</p>'+
+   '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时上传照片副本及所选音视频源文件。':'')+'提交后需审核。</p>'+
    btn('so:preview',(postDraft.images||[]).length?'上传并预览':'预览讨论','primary top')+'</div>';
  }
  async function previewPost(){
@@ -224,7 +224,7 @@ const SocialUI=(()=>{
   try{
    const media=await upload(d);
    if(!media||!el.isConnected||stamp!==epoch)return;
-   const res=await call('preview',{title,body,anonymous:!d.signed,media});
+   const res=await call('preview',{title,body,anonymous:!d.signed,...media.publication});
    if(!el.isConnected||d!==postDraft)return;
    d.preview=res.id;
    const sample=res.display.post;
@@ -254,7 +254,7 @@ const SocialUI=(()=>{
   const id=i==='post'?network[netPage].id:lines[i].id;
   await call('report',{id,reason});if(field.isConnected)closeSheet();toast('举报已提交');
  }
- // Per-post and per-parent drafts stay in session memory. Native holds only re-encoded images.
+ // Per-post and per-parent drafts stay in session memory. Clips are scoped to the native session.
  let parent=null,selection=null,profileJob=0;
  const replyPost=()=>network[netPage];
  const parentFor=p=>parent&&parent.post===p.id?Threads.approved(p).find(r=>r.id===parent.id):null;
@@ -268,14 +268,14 @@ const SocialUI=(()=>{
  }
  function strip(d,editable=true){
   return '<div class="film">'+(d.images||[]).map((m,i)=>
-   '<div><img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 张图片'):'')+'</div>').join('')+'</div>';
+   '<div>'+(m.kind==='photo'?'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+(editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
  }
  function dock(){
   if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
   const p=replyPost(),r=parentFor(p),d=replyDraft(),i=r?Threads.approved(p).indexOf(r):'';
   return '<div class="reply-dock">'+(r?'<div class="responding"><b>回复 '+esc(r.publicName||'鸟友')+'</b>'+circle('so:reply','cross','取消指定回复')+'</div>':'')+
    strip(d)+'<div class="write-line"><textarea id="replyText" rows="1" maxlength="2000" aria-label="回复内容" placeholder="写下回复…">'+esc(d.body)+'</textarea>'+
-   circle('so:attach','image','添加照片，最多三张')+circle('so:emoji','smile','插入表情')+
+   circle('so:attach','image','添加照片、视频或音频')+circle('so:emoji','smile','插入表情')+
    '<button class="send-reply" aria-label="提交回复审核" data-act="so:submit,'+i+'">'+icon('plane',21)+'</button></div>'+
    '<small class="audit-note">审核后公开 · 请隐去敏感鸟点</small></div>';
  }
@@ -311,28 +311,53 @@ const SocialUI=(()=>{
   parent=r?{post:p.id,id:r.id}:null;
   replaceDock(true);
  }
+ const kinds={photo:'照片',video:'视频',audio:'音频'};
+ const mixed=d=>(d.images||[]).some(m=>m.kind!=='photo');
+ let pickType='photo';
  function currentDraft(){
   if(page==='composePost')return postDraft;
   if(page==='post'&&$('.reply-dock')&&me)return replyDraft();
+  if(page==='thread'&&active&&me)return draftFor();
  }
- function attach(){
+ function mediaChoices(){
   const d=currentDraft();
   if(!d||selection||d.sending)return;
-  const max=d===postDraft?9:3;
-  if((d.images||[]).length>=max)return toast('最多添加 '+max+' 张照片');
-  if(!native.pickDiscussionPhoto)return toast('请使用支持相册的安卓版本');
-  selection=d;native.pickDiscussionPhoto();
+  if(!native.pickMedia)return attach('photo');
+  const many=(d.images||[]).length>=3;
+  if(many&&(d!==postDraft||mixed(d)))return toast('最多添加三份附件');
+  if(many)return attach('photo');
+  sheet('添加附件',d===postDraft?'最多九张照片。含音视频时合计最多三份。':'照片、视频和音频合计最多三份。可以只发附件。',
+   '<div class="media-menu">'+btn('so:pick,photo','照片','secondary','image')+
+   '<small role="status">正在检查服务端音视频支持…</small></div>');
+  const area=$('.media-menu');
+  call('capabilities').then(c=>{
+   if(!area.isConnected||!me||c.owner!==me.id)return;
+   if(c.clipsEnabled)area.querySelector('small').outerHTML=btn('so:pick,video','视频 · 10 秒内','secondary','video')+
+    btn('so:pick,audio','音频 · 60 秒内','secondary','mic')+'<small>每份音视频上限 16 MiB，确认上传时将发送源文件供服务器转码。</small>';
+   else area.querySelector('small').textContent='当前服务未开启音视频，仍可添加照片。';
+  }).catch(()=>{if(area.isConnected)area.querySelector('small').textContent='无法确认音视频支持，请稍后重试。';});
+ }
+ function attach(kind){
+  const d=currentDraft();
+  if(!d||selection||d.sending||!kinds[kind])return;
+  const max=d===postDraft&&!mixed(d)&&kind==='photo'?9:3;
+  if((d.images||[]).length>=max)return toast('最多添加 '+max+' 份附件');
+  closeSheet();selection=d;pickType=kind;
+  if(native.pickMedia)native.pickMedia(kind);
+  else if(kind==='photo'&&native.pickDiscussionPhoto)native.pickDiscussionPhoto();
+  else{selection=null;toast('请更新安卓版本');}
  }
  function attached(key){
   const d=selection;selection=null;
   if(!key)return;
-  if(!/^[a-f0-9-]{36}$/.test(key))return toast('无法导入图片，请删除部分草稿图片或换一张');
+  if(!/^[a-f0-9-]{36}$/.test(key))return toast(pickType==='photo'?'无法导入照片，请更换图片或移除部分草稿附件':'无法导入，请检查格式、时长和文件大小');
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
   if(!d.images)d.images=[];
-  d.images.push({key});d.ref=d.preview=null;updateStrip(d);
+  d.images.push({key,kind:pickType});d.ref=d.preview=null;updateStrip(d);
  }
  function updateStrip(d){
   if(d===postDraft)render(window.scrollY);
+  else if(page==='thread')refreshThread(true);
   else replaceDock(false);
  }
  function remove(i){
@@ -341,14 +366,34 @@ const SocialUI=(()=>{
   native.dropPhoto(d.images.splice(i,1)[0].key);d.ref=d.preview=null;updateStrip(d);
  }
  async function upload(d){
-  const ids=[];
+  const items=[],media=[],clips=[];
   for(const m of d.images||[]){
    if(!m.id)m.id=(await call('upload',{key:m.key})).id;
-   if(!/^[a-f0-9]{64}$/.test(m.id))throw 422;
-   if(ids.includes(m.id)){toast('选中了重复照片，请移除其中一张');return;}
-   ids.push(m.id);
+   const photo=m.kind==='photo';
+   if(!(photo?/^[a-f0-9]{64}$/:/^clip_[a-f0-9]{32}$/).test(m.id))throw 422;
+   if(items.some(x=>x.id===m.id)){toast('选中了重复附件，请移除其中一份');return;}
+   items.push({kind:m.kind,id:m.id});(photo?media:clips).push(m.id);
   }
-  return ids;
+  return {items,publication:clips.length?{clips,clip_consent:true,media_owner:me.id,media}:{media}};
+ }
+ function player(kind,path,title){
+  if(!['audio','video'].includes(kind)||!/^([0-9a-f-]{36}|\/api\/v1\/community\/[a-z0-9_/-]+)$/.test(path))return '';
+  return '<button class="play-clip" data-act="so:play,'+kind+','+path+'">'+icon(kind==='audio'?'mic':'video',19)+'<span>'+esc(title)+'</span></button>';
+ }
+ function players(d){
+  return (d.clips&&d.clips.length?d.clips:d.clip?[d.clip]:[]).map(c=>
+   player(c.kind,c.path,'播放'+kinds[c.kind]+' · '+Math.ceil(c.duration||0)+' 秒')).join('');
+ }
+ async function showAttachments(i){
+  const line=lines[i],r=active;
+  const info=await call('mediaInfo',{id:line.id});
+  if(r!==active||page!=='thread')return;
+  const content=info.items.map(m=>{
+   if(m.kind!=='photo')return player(m.kind,m.path,'播放'+kinds[m.kind]+' · '+Math.ceil(m.duration||0)+' 秒');
+   if(!/^\/api\/v1\/community\/media-studio\/messages\/g?msg_[a-f0-9]{32}\/items\/[0-2]\/media$/.test(m.path))return '';
+   return '<button data-act="pc:zoom" class="reply-pic chat-pic" aria-label="放大照片"><img src="api'+m.path+'" alt="消息照片"></button>';
+  }).join('');
+  sheet('消息附件',line.body,content||'<p>附件已撤回或不可用</p>');
  }
  function confirmReply(){
   if(!me)return connect();
@@ -356,7 +401,7 @@ const SocialUI=(()=>{
   if(d.sending)return;
   if(!d.images.length)return once('submit',()=>submit(d));
   const r=parentFor(replyPost());
-  sheet(r?'回复 '+r.publicName:'确认回复','将上传所选照片和文字，审核通过后公开。请检查画面中的个人信息与鸟点。',
+  sheet(r?'回复 '+r.publicName:'确认回复','将上传文字、照片副本及所选音视频源文件。审核通过后公开，请检查隐私与敏感鸟点。',
    '<div class="wrap">'+esc(d.body)+'</div>'+strip(d,false)+btn('so:uploadReply','上传并提交审核','primary top'));
  }
  async function submit(d){
@@ -367,7 +412,7 @@ const SocialUI=(()=>{
    const media=await upload(d);
    if(!media||stamp!==epoch)return;
    const args={id:p.id,body,reference:d.ref||(d.ref=ref())};
-   if(media.length)args.media=media;
+   if(media.items.length)Object.assign(args,media.publication);
    if(r)args.parentId=r.id;
    await call('reply',args);
    const visible=currentDraft()===d;
@@ -449,12 +494,13 @@ const SocialUI=(()=>{
   Portraits.remember(m,m.sender);
   const reactions=(m.reactions||[]).filter(r=>icons[r.emoji]).map(r=>
    '<button aria-label="'+names[r.emoji]+' '+r.count+'" aria-pressed="'+!!r.mine+'" data-act="so:react,'+i+','+r.emoji+'">'+icons[r.emoji]+' '+Number(r.count)+'</button>').join('');
+  const media=m.card&&m.card.kind==='media'&&m.card.available!==false;
   const post=m.card&&m.card.available!==false&&publicID(m.card.id);
   return '<div class="message-line'+(mine?' self':'')+'" id="line-'+i+'">'+Portraits.face(m,nick)+
    '<div class="bubble-group"><small>'+esc(nick)+'　'+time(m.created)+'</small>'+
    (m.reply?quote(m.reply,'so:jump,'+i):'')+
-   '<button class="bubble" data-act="so:'+(post?'read':'menu')+','+i+'" data-hold="so:menu,'+i+'">'+
-   (m.card?icon('journal',18)+' '+esc(m.card.available===false?'此分享已不可用':snippet(m))+'<small>'+ (post?'查看讨论':'其他分享类型请在小程序查看')+'</small>':esc(m.body))+
+   '<button class="bubble" data-act="so:'+(media?'media':post?'read':'menu')+','+i+'" data-hold="so:menu,'+i+'">'+
+   (media?icon('image',18)+' '+esc(m.body)+'<small>查看附件 · '+Number(m.card.count||0)+' 份</small>':m.card?icon('journal',18)+' '+esc(m.card.available===false?'此分享已不可用':snippet(m))+'<small>'+ (post?'查看讨论':'其他分享类型请在小程序查看')+'</small>':esc(m.body))+
    '</button>'+(reactions?'<div class="emoji-chips">'+reactions+'</div>':'')+'</div></div>';
  }
  function chat(){
@@ -464,8 +510,8 @@ const SocialUI=(()=>{
   return title+'<div class="stream"><div class="stamp">'+(active.group?'群聊':'好友私信')+' · 长按消息可回复、回应或转发</div>'+
    (more?btn('so:older','查看更早的消息','previous'):'')+(lines.map(bubble).join('')||'<p class="stamp">和鸟友打个招呼吧</p>')+
    '</div><div class="send-box">'+(d.quote?'<div class="reply-context">'+quote(d.quote,'so:find')+circle('so:clear','cross','取消引用')+'</div>':'')+
-   '<div class="send-row">'+circle('so:emoji','smile','插入表情')+'<textarea rows="1" id="compose" aria-label="消息" maxlength="2000" placeholder="写消息…">'+esc(d.body)+'</textarea>'+
-    '<button class="send-button" data-act="so:send" '+(d.body.trim()?'':'disabled')+'>发送</button></div></div>';
+   strip(d)+'<div class="send-row">'+circle('so:attach','image','添加消息附件')+circle('so:emoji','smile','插入表情')+'<textarea rows="1" id="compose" aria-label="消息" maxlength="2000" placeholder="写消息…">'+esc(d.body)+'</textarea>'+
+    '<button class="send-button" data-act="so:send" '+(d.body.trim()||(d.images||[]).length?'':'disabled')+'>发送</button></div></div>';
  }
  function refreshThread(shift){
   if(page!=='thread')return;
@@ -597,23 +643,38 @@ const SocialUI=(()=>{
    toast('已转发给'+target.name);
   }finally{button.disabled=false;}
  }
+ function confirmSend(){
+  const d=draftFor();
+  if(d.sending)return;
+  if(!(d.images||[]).length)return once('send'+active.id,send);
+  sheet('发送给「'+active.name+'」？','将向该会话发送文字及附件。上传的音视频源文件将由服务器转码。',
+    '<div class="wrap">'+esc(d.body)+'</div>'+strip(d,false)+btn('so:deliver','上传并发送','primary top'));
+ }
  async function send(){
-  const room=active,d=draftFor(),text=d.body.trim();
-  if(!text)return;
+  const room=active,d=draftFor(),text=d.body.trim()||((d.images||[]).length?'媒体附件':'');
+  if(!text||d.sending)return;
   const body=$('#compose');
   const args={id:room.id,body:text,reference:d.ref||(d.ref=ref())};
   if(d.quote)args.replyTo=d.quote.id;
   body.disabled=true;$('.send-button').disabled=true;$('.send-button').textContent='发送中';
   try{
+   d.sending=true;
+   const media=await upload(d);
+   if(!media||!me||d!==drafts[room.id])return;
+   if(media.items.length){args.owner=me.id;args.items=media.items;}
    const result=await call('send',args);
+   clearImages(d);
    const next={...args,id:result.id,sender:me.id,created:new Date().toISOString(),reply:d.quote};
+   if(media.items.length)next.card={kind:'media',title:'媒体附件',available:true,count:media.items.length};
    room.last=next;room.stamp=next.created;
    if(drafts[room.id]===d&&d.ref===args.reference)delete drafts[room.id];
    if(page==='thread'&&active===room&&!lines.some(m=>m.id===next.id)){
     lines.push(next);refreshThread(true);
    }
   }finally{
-   if(body.isConnected){body.disabled=false;$('.send-button').textContent='发送';$('.send-button').disabled=!body.value.trim();}
+   d.sending=false;
+   if(currentDraft()===d&&!body.isConnected)refreshThread(true);
+   if(body.isConnected){body.disabled=false;$('.send-button').textContent='发送';$('.send-button').disabled=!body.value.trim()&&!(d.images||[]).length;}
   }
  }
  function bind(){
@@ -629,9 +690,10 @@ const SocialUI=(()=>{
   if(field)field.oninput=()=>{searchText=field.value;$('#roomRows').innerHTML=roomRows();};
   const body=$('#compose');
   if(body){
+   body.disabled=!!draftFor().sending;
    body.oninput=()=>{
     const d=draftFor();d.body=body.value;d.ref='';
-    $('.send-button').disabled=!body.value.trim();body.style.height='44px';body.style.height=Math.max(44,Math.min(92,body.scrollHeight+2))+'px';
+    $('.send-button').disabled=!body.value.trim()&&!(d.images||[]).length;body.style.height='44px';body.style.height=Math.max(44,Math.min(92,body.scrollHeight+2))+'px';
    };
    body.style.height=Math.max(44,Math.min(92,body.scrollHeight+2))+'px';
   }
@@ -656,14 +718,20 @@ const SocialUI=(()=>{
    case 'reply':return answer(i);
    case 'submit':return confirmReply();
    case 'uploadReply':return once('submit',()=>submit(replyDraft()));
-   case 'attach':return attach();
+   case 'attach':return mediaChoices();
+   case 'pick':return attach(i);
+   case 'play':
+    if(native.playDiscussion){native.playDiscussion(k,i==='video');toast('正在打开'+kinds[i]+'…');}
+    return;
+   case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
    case 'remove':return remove(Number(i));
    case 'byline':postDraft.signed=!postDraft.signed;postDraft.preview=null;return render(window.scrollY);
    case 'sync':return once('sync',()=>syncProfile(true));
    case 'appearance':return Portraits.chooser(me.profile);
    case 'portrait':case 'rim':return Portraits.choose(cmd,Number(i));
    case 'saveFace':return once('saveFace',saveFace);
-   case 'send':return once('send'+active.id,send);
+   case 'send':return confirmSend();
+   case 'deliver':closeSheet();return once('send'+active.id,send);
    case 'inbox':
     if(!me)return connect();
     scope='all';searchText='';go('inbox');return loadRooms();
@@ -681,7 +749,7 @@ const SocialUI=(()=>{
    case 'jump':return jump(lines[i].reply.id);
    case 'clear':delete draftFor().quote;draftFor().ref='';refreshThread();return;
    case 'react':return once('react'+i,()=>react(i,k));
-   case 'emoji':return sheet('插入表情','', '<div class="reaction-picker">'+
+   case 'emoji':if(currentDraft()&&currentDraft().sending)return;return sheet('插入表情','', '<div class="reaction-picker">'+
     ['🐦','🦆','🦢','🦉','🌿','📷','☀️','🌧️','❄️','👍','❤️','😄','😮','😢','🎉','👏','✨','🙏'].map((s,x)=>'<button data-act="so:insert,'+x+'">'+s+'</button>').join('')+'</div>');
    case 'insert':{
     const symbol=overlay.querySelectorAll('.reaction-picker button')[i].textContent;
@@ -701,5 +769,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

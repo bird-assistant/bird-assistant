@@ -11,11 +11,30 @@ final class Social {
     private static final String HEX="[0-9a-f]{32}";
     static final String BIRD="bird_"+HEX, GROUP="group_"+HEX, MSG="(?:gmsg|msg)_"+HEX;
     final DiscussionMedia media=new DiscussionMedia();
-    private volatile String ticket;
+    private volatile String ticket,member;
     private volatile int epoch;
     int epoch(){return epoch;}
     String token(){return ticket;}
-    synchronized void forget(){ticket=null;epoch++;media.clear();}
+    synchronized void forget(){ticket=null;member=null;epoch++;media.clear();photos.evictAll();}
+    // Share approved photo bytes across feed, detail and zoom. Never cache private media.
+    private static final class Photo {
+        final long at=android.os.SystemClock.elapsedRealtime();
+        final byte[] data;
+        Photo(byte[] bytes){data=bytes;}
+    }
+    private final android.util.LruCache<String,Photo> photos=new android.util.LruCache<String,Photo>(4*1024*1024){
+        @Override protected int sizeOf(String key,Photo value){return value.data.length;}
+    };
+    byte[] picture(String path,int generation)throws IOException{
+        if(!path.matches(Community.PIC))return Community.picture(path,token());
+        Photo cached=photos.get(path);
+        if(cached!=null&&android.os.SystemClock.elapsedRealtime()-cached.at<20000)return cached.data;
+        byte[] bytes=Community.picture(path,null);
+        synchronized(this){
+            if(generation==epoch&&bytes.length<=photos.maxSize())photos.put(path,new Photo(bytes));
+        }
+        return bytes;
+    }
     static final class Failure extends IOException {
         final int status;
         Failure(int code){status=code;}
@@ -57,13 +76,15 @@ final class Social {
             segment(account.getString("id"),BIRD);
             synchronized(this){
                 if(generation!=epoch)throw new Failure(401);
-                ticket=secret;
+                member=account.getString("id");ticket=secret;
             }
             return account;
         }
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "mediaInfo":return list("media-studio/messages/"+segment(p.getString("id"),MSG),secret);
+            case "capabilities":return list("media-studio/capabilities",secret);
             case "upload":return media.upload(p.getString("key"),secret);
             case "appearance":return request("PUT","android/appearance",secret,p);
             case "account":return list("account",secret);
@@ -78,9 +99,10 @@ final class Social {
             case "preview":{
                 String title=p.getString("title").trim(),body=p.getString("body").trim();
                 if(title.length()>100||body.isEmpty()||body.length()>2000)throw new Failure(400);
-                return request("POST","android/post-preview",secret,
-                        new JSONObject().put("title",title).put("body",body)
-                        .put("anonymous",p.optBoolean("anonymous",true)).put("media",DiscussionMedia.photos(p,9)));
+                JSONObject draft=new JSONObject().put("title",title).put("body",body)
+                        .put("anonymous",p.optBoolean("anonymous",true)).put("media",DiscussionMedia.photos(p,9));
+                DiscussionMedia.clips(p,draft,member);
+                return request("POST","android/post-preview",secret,draft);
             }
             case "publish":
                 return request("POST","android/post",secret,
@@ -119,11 +141,23 @@ final class Social {
                 }
                 String body=p.getString("body").trim();
                 JSONArray photos=DiscussionMedia.photos(p,op.equals("reply")?3:0);
-                if((body.isEmpty()&&photos.length()==0)||body.length()>2000)throw new Failure(400);
+                if(body.length()>2000)throw new Failure(400);
                 JSONObject post=new JSONObject().put("body",body).put("reference",segment(p.getString("reference"),"[a-zA-Z0-9_-]{8,100}"));
+                int clips=op.equals("reply")?DiscussionMedia.clips(p,post,member):0;
+                if((body.isEmpty()&&photos.length()+clips==0)||photos.length()+clips>3)throw new Failure(400);
                 if(photos.length()>0)post.put("media",photos);
                 if(op.equals("send")){
                     if(group)target+="/messages";
+                    if(p.has("items")){
+                        JSONArray items=p.getJSONArray("items");
+                        if(items.length()<1||items.length()>3||p.has("post")||!member.equals(p.getString("owner")))throw new Failure(400);
+                        for(int n=0;n<items.length();n++){
+                            JSONObject media=items.getJSONObject(n);
+                            String type=segment(media.getString("kind"),"photo|video|audio");
+                            segment(media.getString("id"),type.equals("photo")?"[a-f0-9]{64}":"clip_"+HEX);
+                        }
+                        post.put("card",new JSONObject().put("kind","media").put("owner",member).put("items",items));
+                    }
                     if(p.has("replyTo"))post.put("replyTo",segment(p.getString("replyTo"),MSG));
                     if(p.has("post"))post.put("card",new JSONObject().put("kind","post")
                             .put("id",segment(p.getString("post"),"post_"+HEX)));

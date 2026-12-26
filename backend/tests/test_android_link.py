@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from test_post_clips import audio  # noqa: F401
 from fastapi.testclient import TestClient
 
 from bird_business.app import create_app
@@ -188,3 +189,52 @@ def test_paired_photos_and_appearance(devices):
     data = client.get(path,headers=peer).json()
     assert data["avatar"] == data["replies"][0]["avatar"] == "bird-robin"
     assert not data["frame"] and not data["replies"][0]["frame"]
+
+
+def test_paired_audio_preview_reply_and_chat(devices, audio):
+    from bird_business.post_clips import enabled
+    client, first, second, _ = devices
+    author, peer = pair(client, first), pair(client, second)
+    client.put(ROOT+"account",headers=first,json={"handle":"bird1234","nickname":"南枝"}).raise_for_status()
+    client.put(ROOT+"account",headers=second,json={"handle":"bird5678","nickname":"林间","dm":"everyone"}).raise_for_status()
+    me, other = [client.get(ROOT+"account",headers=x).json()["id"] for x in (author,peer)]
+    def capabilities():
+        return client.get(ROOT+"media-studio/capabilities",headers=author).json()
+    assert not capabilities()["clipsEnabled"]
+    client.app.state.settings.post_clips_enabled = True
+    if not enabled(client.app.state.settings):
+        pytest.skip("ffmpeg audio encoder unavailable")
+    assert capabilities()["clipsEnabled"] and capabilities()["owner"] == me
+    media = client.post(ROOT+"clips/audio",headers=author,files={"file":("a.wav",audio,"audio/wav")})
+    media.raise_for_status()
+    key = media.json()["id"]
+    args = {"body":"听听湖边的声音","title":"湖边","clips":[key],"media_owner":me}
+    assert client.post(ROOT+"android/post-preview",headers=author,json=args).status_code == 422
+    args["clip_consent"] = True
+    assert client.post(ROOT+"android/post-preview",headers=peer,json=args).status_code == 422
+    preview = client.post(ROOT+"android/post-preview",headers=author,json=args)
+    preview.raise_for_status()
+    result = client.post(ROOT+"android/post",headers=author,json={"preview":preview.json()["id"]})
+    result.raise_for_status()
+    post = result.json()["items"][0]["id"]
+    path = ROOT+"publications/"+post
+    def approve(record):
+        client.post(ROOT+"moderation/"+record,headers={"X-API-Key":"local-reviewer"},json={"status":"approved"}).raise_for_status()
+    approve(post)
+    item = client.get(path,headers=peer).json()["clips"][0]
+    assert client.get(item["path"],headers=peer).status_code == 200
+    args.pop("title")
+    args.update(reference="sound-reply", body="")
+    reply = client.post(path+"/replies",headers=author,json=args)
+    reply.raise_for_status()
+    approve(reply.json()["id"])
+    item = client.get(path,headers=peer).json()["replies"][0]["clips"][0]
+    assert client.get(item["path"],headers=peer).status_code == 200
+    msg = client.post(ROOT+"messages/"+other,headers=author,json={
+        "body":"听听","reference":"sound-direct",
+        "card":{"kind":"media","owner":me,"items":[{"kind":"audio","id":key}]}})
+    msg.raise_for_status()
+    path = ROOT+"media-studio/messages/"+msg.json()["id"]
+    media = client.get(path,headers=peer).json()["items"][0]
+    assert client.get(media["path"],headers=peer).status_code == 200
+    assert client.get(media["path"]).status_code != 200

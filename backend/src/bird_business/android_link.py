@@ -28,9 +28,11 @@ GROUP = r"groups/group_[0-9a-f]{32}"
 REACTION = r"chat-messages/(?:msg|gmsg)_[0-9a-f]{32}/reaction"
 REPLY_LIKE = rf"{POST}/replies/reply_[0-9a-f]{{32}}/like"
 REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
+CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
+PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0-2]/media"
 ALLOWED = {
-    "GET": rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
-    "POST": rf"media|android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
+    "GET": rf"media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
+    "POST": rf"clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
     "PUT": rf"android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
     "DELETE": rf"{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
 }
@@ -91,6 +93,9 @@ class AndroidPost(Input):
     body: Text
     media: list[str] = Field(default_factory=list, max_length=9)
     anonymous: bool = True
+    clips: list[str] = Field(default_factory=list, max_length=3)
+    media_owner: str | None = None
+    clip_consent: bool = False
 
 
 def device_key(request):
@@ -106,11 +111,17 @@ def android_preview(body: AndroidPost, request: Request, database: DB, owner: Me
     key = device_key(request)
     if len(set(body.media)) != len(body.media) or not all(re.fullmatch("[0-9a-f]{64}", m) for m in body.media):
         raise ServiceError("INVALID_IMAGE", "invalid or duplicate photo", 422)
+    if body.clips and (not body.clip_consent or body.media_owner != owner
+                       or len(body.clips) + len(body.media) > 3
+                       or len(set(body.clips)) != len(body.clips)
+                       or not all(re.fullmatch("clip_[0-9a-f]{32}", key) for key in body.clips)):
+        raise ServiceError("INVALID_CLIP", "confirm the account and selected media", 422)
     if not body.anonymous:
         with database.transaction() as db:
             registered(db, owner)
     result = preview(
         Preview(title=body.title, body=body.body, channels={"post"}, anonymous=body.anonymous,
+                clips=body.clips, clip_consent=bool(body.clips), media_owner=owner if body.clips else None,
                 share_photo=bool(body.media), gallery=[GalleryImage(media=m) for m in body.media]),
         request, database, owner,
     )

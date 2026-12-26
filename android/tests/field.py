@@ -95,6 +95,8 @@ with sync_playwright() as engine:
             p.on('pageerror',lambda err:errors.append((label,str(err))))
             p.route('**/*',serve)
             p.add_init_script(fixtures.mock)
+            # The poll is triggered explicitly below so the real timer cannot pre-empt the fixture.
+            p.add_init_script("const origTimer=window.setInterval;window.setInterval=(fn,ms,...rest)=>ms===12000?0:origTimer(fn,ms,...rest)")
             p.goto('https://appassets.androidplatform.net/index.html')
             p.wait_for_selector('.hero')
             ev=p.evaluate
@@ -105,7 +107,7 @@ with sync_playwright() as engine:
             def wait(selector):p.wait_for_selector(selector)
             def shot(name,extra=False):
                 ev('document.fonts.ready')
-                p.wait_for_timeout(370 if w==360 else 65)
+                p.wait_for_timeout(370 if w==360 else 190)
                 m=ev(check)
                 m['screen']=name
                 rows.append(m)

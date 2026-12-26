@@ -104,17 +104,17 @@ final class Clips {
             ((Main)getContext()).closedPlayer(this);
             if(getParent()!=null)((ViewGroup)getParent()).removeView(this);
         }
-        Player(Activity owner,View old,boolean video){
+        Player(Activity owner,View old,boolean video,boolean community){
             super(owner);previous=old;setOrientation(VERTICAL);setBackgroundColor(Viewfinder.INK);
             setClickable(true);setPadding(dp(16),dp(8),dp(16),dp(12));
             LinearLayout top=new LinearLayout(owner);
             TextView title=label(video?"现场视频":"现场声音");
             title.setGravity(Gravity.CENTER_VERTICAL);title.setTextSize(18);
-            top.addView(title,new LayoutParams(0,-2,1));top.addView(button("返回手帐",v->dismiss()));
+            top.addView(title,new LayoutParams(0,-2,1));top.addView(button(community?"返回":"返回手帐",v->dismiss()));
             addView(top,new LayoutParams(-1,-2));
             FrameLayout well=new FrameLayout(owner);
             player=new VideoView(owner);well.addView(player,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
-            if(!video)well.addView(label("手帐录音"),new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
+            if(!video)well.addView(label(community?"声音附件":"手帐录音"),new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
             addView(well,new LayoutParams(-1,0,1));
             seek=new SeekBar(owner);seek.setEnabled(false);seek.setContentDescription("播放进度");
             android.content.res.ColorStateList gold=android.content.res.ColorStateList.valueOf(Viewfinder.GOLD);
@@ -153,10 +153,13 @@ final class Clips {
         }
     }
     static Player show(Activity owner,File file,boolean video){
+        return show(owner,file,video,false);
+    }
+    static Player show(Activity owner,File file,boolean video,boolean community){
         FrameLayout content=owner.findViewById(android.R.id.content);
         FrameLayout root=(FrameLayout)content.getChildAt(0);
         View previous=root.getChildAt(0);
-        Player layer=new Player(owner,previous,video);
+        Player layer=new Player(owner,previous,video,community);
         root.addView(layer,new FrameLayout.LayoutParams(-1,-1));
         previous.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         try{layer.player.setVideoPath(file.getAbsolutePath());}

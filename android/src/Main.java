@@ -24,9 +24,14 @@ public final class Main extends Activity {
     static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
     private String requested;
     private Clips.Player playback;
-    void closedPlayer(Clips.Player old){if(playback==old)playback=null;}
+    void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
     static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39;
     private int pickSession=-1;
+    private String pickKind;
+    private File playingCopy;
+    private void clearClip(){
+        if(playingCopy!=null){playingCopy.delete();playingCopy=null;}
+    }
     static boolean privateMedia(String name){return name.matches(PHOTO)||name.matches(Clips.NAME);}
     static void references(Object value,Set<String> used)throws JSONException{
         if(value instanceof JSONObject){
@@ -98,7 +103,7 @@ public final class Main extends Activity {
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().matches("(yuji|capture)-"+PHOTO)&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||f.getName().matches("(yuji|capture)-"+PHOTO)&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         view=new WebView(this);
         root.addView(view);
@@ -132,7 +137,7 @@ public final class Main extends Activity {
                     }
                     if(path.startsWith("api/") && online){
                         int generation=social.epoch();
-                        byte[] bytes=Community.picture(path.substring(3),social.token());
+                        byte[] bytes=social.picture(path.substring(3),generation);
                         if(generation!=social.epoch()||!online)throw new IOException();
                         return response("image/jpeg",new ByteArrayInputStream(bytes));
                     }
@@ -160,7 +165,7 @@ public final class Main extends Activity {
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
-        clearStagedBook();
+        clearStagedBook();clearClip();
         online=false;social.forget();
         internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
@@ -260,7 +265,7 @@ public final class Main extends Activity {
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
         if(code==DISCUSSION_PHOTO){
-            int generation=pickSession;pickSession=-1;
+            int generation=pickSession;pickSession=-1;String kind=pickKind;
             if(generation!=social.epoch()||!online)return;
             Uri selected=data==null?null:data.getData();
             if(status!=RESULT_OK||selected==null||!"content".equals(selected.getScheme())){
@@ -269,6 +274,18 @@ public final class Main extends Activity {
             worker.execute(()->{
                 Bitmap bitmap=null;
                 try{
+                    if(!"photo".equals(kind)){
+                        File f=DiscussionMedia.readClip(this,selected,kind);
+                        boolean kept=false;
+                        try{
+                            synchronized(social){
+                                if(online&&social.epoch()==generation){
+                                    event("attachment",social.media.addClip(f,kind));kept=true;
+                                }
+                            }
+                        }finally{if(!kept)f.delete();}
+                        return;
+                    }
                     bitmap=decode(ImageDecoder.createSource(getContentResolver(),selected));
                     ByteArrayOutputStream out=new ByteArrayOutputStream();
                     if(!bitmap.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
@@ -539,15 +556,45 @@ public final class Main extends Activity {
                 catch(Exception ignored){}
             });
         }
-        @JavascriptInterface public void pickDiscussionPhoto(){
+        @JavascriptInterface public void pickDiscussionPhoto(){pickMedia("photo");}
+        @JavascriptInterface public void pickMedia(String kind){
+            if(kind==null||!kind.matches("photo|audio|video"))return;
             int generation=social.epoch();
             runOnUiThread(()->{
                 if(!online||social.token()==null||generation!=social.epoch()||pickSession>=0)return;
-                pickSession=generation;
+                pickSession=generation;pickKind=kind;
                 try{
                     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("image/*"),DISCUSSION_PHOTO);
+                        .setType(("photo".equals(kind)?"image":kind)+"/*"),DISCUSSION_PHOTO);
                 }catch(Exception e){pickSession=-1;event("attachment","error");}
+            });
+        }
+        @JavascriptInterface public void playDiscussion(String path,boolean video){
+            if(!online||path==null||path.length()>220)return;
+            int generation=social.epoch();String token=social.token();
+            internet.execute(()->{
+                File temp=null;
+                try{
+                    File local=social.media.local(path);
+                    if(local==null){
+                        byte[] data=Community.clip(path,token);
+                        temp=File.createTempFile("forum-",video?".mp4":".m4a",getCacheDir());
+                        try(FileOutputStream out=new FileOutputStream(temp)){out.write(data);}
+                    }
+                    final File copy=temp;
+                    runOnUiThread(()->{
+                        if(!online||generation!=social.epoch()||isFinishing()||isDestroyed()||!view.hasWindowFocus()){
+                            if(copy!=null)copy.delete();return;
+                        }
+                        if(playback!=null)playback.dismiss();
+                        playingCopy=copy;
+                        try{playback=Clips.show(Main.this,local==null?copy:local,video,true);}
+                        catch(Exception e){clearClip();error("无法播放附件");}
+                    });
+                }catch(Exception|OutOfMemoryError e){
+                    if(temp!=null)temp.delete();
+                    if(generation==social.epoch())error("附件已失效或暂时无法播放");
+                }
             });
         }
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}

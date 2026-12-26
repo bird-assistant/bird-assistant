@@ -31,7 +31,14 @@ final class Community {
             return Main.read(conn.getInputStream(),max);
         } finally {conn.disconnect();}
     }
+    static final String MESSAGE="media-studio/messages/"+Social.MSG+"/items/[0-2]/media";
+    static byte[] clip(String path,String token)throws IOException{
+        if(!path.matches(ROOT+"(?:publications/post_[a-f0-9]{32}/clip|media-studio/(?:posts/post|replies/reply)_[a-f0-9]{32}/items/[0-2]/media|"+MESSAGE+")"))throw new IOException();
+        if(token==null&&!path.startsWith(ROOT+"media-studio/posts/")&&!path.startsWith(ROOT+"media-studio/replies/"))throw new IOException();
+        return get(path,8*1024*1024,token);
+    }
     static byte[] picture(String path,String token) throws IOException {
+        if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
             return get(path,1000000,token);
         if(!path.matches(PIC)) throw new IOException();

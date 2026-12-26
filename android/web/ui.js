@@ -1,5 +1,7 @@
 'use strict';
 const paths={
+ video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',
+ mic:'M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
  plane:'M3 4l18 8-18 8 3-8zM6 12h15',
  calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1',

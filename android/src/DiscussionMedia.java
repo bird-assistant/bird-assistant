@@ -6,12 +6,57 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.json.*;
 
-// Only photos explicitly selected by the user in this session can be attached.
-// Drafts have no path on disk. Never interpret a WebView argument as a file or a URL.
+// Only files explicitly selected by the user in this session can be attached.
+// Photos stay in memory, clips use short-lived cache files. Never interpret a WebView argument as a file or a URL.
 final class DiscussionMedia {
     private final Map<String,byte[]> staged=new HashMap<>();
-    synchronized void clear(){staged.clear();}
-    synchronized void drop(String key){staged.remove(key);}
+    private final Map<String,File> clips=new HashMap<>();
+    private final Map<String,String> types=new HashMap<>();
+    synchronized void clear(){
+        staged.clear();types.clear();
+        for(File f:clips.values())f.delete();
+        clips.clear();
+    }
+    synchronized void drop(String key){
+        staged.remove(key);types.remove(key);
+        File f=clips.remove(key);
+        if(f!=null)f.delete();
+    }
+    synchronized String addClip(File path,String kind)throws IOException{
+        if(clips.size()>=6)throw new IOException();
+        String key=UUID.randomUUID().toString();
+        clips.put(key,path);types.put(key,kind);
+        return key;
+    }
+    synchronized File local(String key){return clips.get(key);}
+    static void boundedCopy(InputStream input,OutputStream output,long max)throws IOException{
+        byte[] buffer=new byte[32768];
+        long sum=0;
+        for(int n;(n=input.read(buffer))!=-1;){
+            sum+=n;
+            if(sum>max)throw new IOException();
+            output.write(buffer,0,n);
+        }
+        if(sum<16)throw new IOException();
+    }
+    static File readClip(Main owner,android.net.Uri uri,String kind)throws Exception{
+        boolean video=kind.equals("video");
+        String ext=Clips.format(owner.getContentResolver().getType(uri),video);
+        File path=File.createTempFile("forum-","."+ext,owner.getCacheDir());
+        try{
+            try(InputStream in=owner.getContentResolver().openInputStream(uri);
+                OutputStream out=new FileOutputStream(path)){
+                boundedCopy(in,out,16*1024*1024);
+            }
+            android.media.MediaMetadataRetriever info=new android.media.MediaMetadataRetriever();
+            try{
+                info.setDataSource(path.getAbsolutePath());
+                long duration=Long.parseLong(info.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));
+                if(duration<250||duration>(video?10000:60000))throw new IOException();
+            }finally{info.release();}
+            return path;
+        }catch(Exception e){path.delete();throw e;}
+    }
     synchronized String add(byte[] bytes)throws IOException {
         int size=bytes.length;
         for(byte[] img:staged.values())size+=img.length;
@@ -26,27 +71,45 @@ final class DiscussionMedia {
         return bytes;
     }
     JSONObject upload(String id,String ticket)throws Exception{
-        byte[] photo=get(id);
+        File file;
+        String kind;
+        synchronized(this){file=clips.get(id);kind=types.get(id);}
+        byte[] photo=file==null?get(id):null;
+        String target=file==null?"media":"clips/"+kind;
+        String name=file==null?"field.jpg":"field"+file.getName().substring(file.getName().lastIndexOf('.'));
+        String mime=file==null?"image/jpeg":"application/octet-stream";
         String boundary="Yuji"+UUID.randomUUID().toString();
-        byte[] start=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"field.jpg\"\r\n"
-          +"Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
+        byte[] start=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\""+name+"\"\r\n"
+          +"Content-Type: "+mime+"\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
         byte[] end=("\r\n--"+boundary+"--\r\n").getBytes(StandardCharsets.US_ASCII);
-        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+"media").openConnection();
+        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+target).openConnection();
         try{
             http.setInstanceFollowRedirects(false);
-            http.setConnectTimeout(8000);http.setReadTimeout(15000);
+            http.setConnectTimeout(8000);http.setReadTimeout(55000);
             http.setRequestMethod("POST");http.setUseCaches(false);
             http.setRequestProperty("Authorization","Bearer "+ticket);
             http.setRequestProperty("Content-Type","multipart/form-data; boundary="+boundary);
-            http.setDoOutput(true);http.setFixedLengthStreamingMode(start.length+photo.length+end.length);
+            http.setDoOutput(true);http.setFixedLengthStreamingMode(start.length+(photo!=null?photo.length:file.length())+end.length);
             try(OutputStream stream=http.getOutputStream()){
-                stream.write(start);stream.write(photo);stream.write(end);
+                stream.write(start);
+                if(file==null)stream.write(photo);
+                else try(InputStream in=new FileInputStream(file)){boundedCopy(in,stream,16*1024*1024);}
+                stream.write(end);
             }
             int code=http.getResponseCode();
             if(code!=201)throw new Social.Failure(code);
             JSONObject obj=new JSONObject(new String(Main.read(http.getInputStream(),24000),StandardCharsets.UTF_8));
-            return new JSONObject().put("id",Social.segment(obj.getString("id"),"[0-9a-f]{64}"));
+            return new JSONObject().put("id",Social.segment(obj.getString("id"),file==null?"[0-9a-f]{64}":"clip_[0-9a-f]{32}"));
         }finally{http.disconnect();}
+    }
+    static int clips(JSONObject input,JSONObject out,String member)throws Exception{
+        JSONArray ids=input.optJSONArray("clips");
+        if(ids==null||ids.length()==0)return 0;
+        if(ids.length()>3||!input.optBoolean("clip_consent")||!member.equals(input.getString("media_owner")))
+            throw new Social.Failure(400);
+        for(int i=0;i<ids.length();i++)Social.segment(ids.getString(i),"clip_[0-9a-f]{32}");
+        out.put("clips",ids).put("clip_consent",true).put("media_owner",member);
+        return ids.length();
     }
     static JSONArray photos(JSONObject payload,int limit)throws Exception{
         JSONArray ids=payload.optJSONArray("media");

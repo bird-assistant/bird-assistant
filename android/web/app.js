@@ -241,7 +241,7 @@ function publicPhotos(post){
 }
 function byline(r){
  const name=String(r.anonymous?'匿名鸟友':r.publicName||'匿名鸟友');
- const date=r.created?SocialUI.time(r.created):r.date;
+ const date=SocialUI.time(r.created||r.updatedAt)||r.date;
  return '<span class="author">'+Portraits.face(r,name)+'<b>'+esc(name)+'</b>'+(date?'<small>'+esc(date)+'</small>':'')+'</span>';
 }
 function feedCard(r,i){
@@ -266,7 +266,7 @@ function discussion(d){
  const gallery=pics.map((item,i)=>PhotoCards.card(item,i,d,info,pics.length)).join('');
  return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+byline(d)+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
   (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="album-strip">'+gallery+'</div>':'')+
-  (d.clip||(d.clips||[]).length?'<p>音视频请在小程序查看</p>':'')+SocialUI.actions(d,'detail')+'</article>'+
+  SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
   '<div class="discussion">'+Threads.body(d)+'</div>'+SocialUI.dock();
 }
 function publicPage(){

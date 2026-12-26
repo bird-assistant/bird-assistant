@@ -7,8 +7,8 @@ import time
 
 from fastapi import APIRouter, Request, Response
 
-from bird_business.community import DB, Member, preview, publish
-from bird_business.community_models import GalleryImage, Input, Label, Preview, Submit, Text
+from bird_business.community import DB, Member, build_preview, publish
+from bird_business.community_models import Camera, GalleryImage, Input, Label, Preview, Submit, Text
 from bird_business.community_store import member_card
 from bird_business.social import AvatarPreset, registered
 from pydantic import BaseModel, Field
@@ -92,6 +92,7 @@ class AndroidPost(Input):
     title: Label
     body: Text
     media: list[str] = Field(default_factory=list, max_length=9)
+    manual: list[Camera] = Field(default_factory=list, max_length=9)
     anonymous: bool = True
     clips: list[str] = Field(default_factory=list, max_length=3)
     media_owner: str | None = None
@@ -111,6 +112,8 @@ def android_preview(body: AndroidPost, request: Request, database: DB, owner: Me
     key = device_key(request)
     if len(set(body.media)) != len(body.media) or not all(re.fullmatch("[0-9a-f]{64}", m) for m in body.media):
         raise ServiceError("INVALID_IMAGE", "invalid or duplicate photo", 422)
+    if body.manual and len(body.manual) != len(body.media):
+        raise ServiceError("INVALID_IMAGE", "one set of settings per photo required", 422)
     if body.clips and (not body.clip_consent or body.media_owner != owner
                        or len(body.clips) + len(body.media) > 3
                        or len(set(body.clips)) != len(body.clips)
@@ -119,11 +122,14 @@ def android_preview(body: AndroidPost, request: Request, database: DB, owner: Me
     if not body.anonymous:
         with database.transaction() as db:
             registered(db, owner)
-    result = preview(
+    result = build_preview(
         Preview(title=body.title, body=body.body, channels={"post"}, anonymous=body.anonymous,
                 clips=body.clips, clip_consent=bool(body.clips), media_owner=owner if body.clips else None,
-                share_photo=bool(body.media), gallery=[GalleryImage(media=m) for m in body.media]),
-        request, database, owner,
+                share_photo=bool(body.media), share_camera=False, gallery=[
+                    GalleryImage(media=m, manual_camera=body.manual[i] if body.manual else Camera())
+                    for i, m in enumerate(body.media)
+                ]),
+        request, database, owner, manual_only=True,
     )
     with database.transaction() as db:
         db.execute("INSERT INTO android_previews VALUES(?,?)", (result["id"], key))

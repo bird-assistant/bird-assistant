@@ -154,9 +154,9 @@ def test_paired_photos_and_appearance(devices):
     file = client.post(ROOT+"media",headers=device,files={"file":("photo.jpg", buf.getvalue(), "image/jpeg")})
     file.raise_for_status()
     media = file.json()["id"]
-    def preview(auth, photos, anonymous=True):
+    def preview(auth, photos, anonymous=True, manual=None):
         return client.post(ROOT+"android/post-preview",headers=auth,json={
-            "title":"湖畔","body":"一只白鹭","anonymous":anonymous,"media":photos})
+            "title":"湖畔","body":"一只白鹭","anonymous":anonymous,"media":photos,"manual":manual or []})
     assert preview(peer,[media]).status_code == 404
     assert preview(device,[media,media]).status_code == 422
     staff = {"X-API-Key":"local-reviewer"}
@@ -166,13 +166,19 @@ def test_paired_photos_and_appearance(devices):
     assert draft["display"]["post"]["publicName"] == "湖畔"
     device = pair(client,first)
     assert publish(draft,device).status_code == 403
-    post = publish(preview(device,[media],False).json(),device).json()["items"][0]
+    assert preview(device,[media],False,[{"gps":"hidden"}]).status_code == 422
+    assert preview(device,[media],False,[{},{}]).status_code == 422
+    specs = {"device":"OM-1","aperture":"f/5.6","iso":"640"}
+    draft = preview(device,[media],False,[specs]).json()
+    assert draft["display"]["post"]["gallery"][0]["manualCamera"] == specs
+    post = publish(draft,device).json()["items"][0]
     path = ROOT+"publications/"+post["id"]
     def approve(record):
         client.post(ROOT+"moderation/"+record,headers=staff,json={"status":"approved"}).raise_for_status()
     approve(post["id"])
     data = client.get(path,headers=peer).json()
     assert data["avatar"] == "bird-egret" and data["frame"] == "finch"
+    assert data["gallery"][0]["manualCamera"] == specs
     assert not data["gallery"][0]["camera"] and "media" not in data["gallery"][0]
     assert client.get(data["gallery"][0]["image"]).status_code == 200
     send = {"reference":"photo-only","body":"","media":[media]}

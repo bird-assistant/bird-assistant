@@ -150,6 +150,7 @@ const PhotoCards=(()=>{
  }
  let start;
  document.addEventListener('keydown',()=>document.body.classList.remove('finger'));
+ document.addEventListener('touchstart',()=>document.body.classList.add('finger'),{passive:true});
  document.addEventListener('pointerdown',e=>{
   document.body.classList.toggle('finger',e.pointerType==='touch');
   const b=e.target.closest('.flip-target');

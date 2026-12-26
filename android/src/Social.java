@@ -101,6 +101,11 @@ final class Social {
                 if(title.length()>100||body.isEmpty()||body.length()>2000)throw new Failure(400);
                 JSONObject draft=new JSONObject().put("title",title).put("body",body)
                         .put("anonymous",p.optBoolean("anonymous",true)).put("media",DiscussionMedia.photos(p,9));
+                if(p.has("manual")){
+                    JSONArray manual=p.getJSONArray("manual");
+                    if(manual.length()!=draft.getJSONArray("media").length())throw new Failure(400);
+                    draft.put("manual",manual);
+                }
                 DiscussionMedia.clips(p,draft,member);
                 return request("POST","android/post-preview",secret,draft);
             }

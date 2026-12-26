@@ -224,12 +224,14 @@ const SocialUI=(()=>{
   try{
    const media=await upload(d);
    if(!media||!el.isConnected||stamp!==epoch)return;
+   const manual=(d.images||[]).filter(m=>m.kind==='photo').map(m=>m.specs||{});
+   if(manual.some(row=>Object.keys(row).length))media.publication.manual=manual;
    const res=await call('preview',{title,body,anonymous:!d.signed,...media.publication});
    if(!el.isConnected||d!==postDraft)return;
    d.preview=res.id;
    const sample=res.display.post;
    sheet('确认发布？',(sample.anonymous===false?'署名 · '+sample.publicName:'匿名鸟友')+' · 审核通过后公开',
-    '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+'</div>'+btn('so:publish','提交审核','primary top'));
+    '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+specSummary(d)+'</div>'+btn('so:publish','提交审核','primary top'));
   }finally{d.sending=false;controls.forEach(b=>b.disabled=false);}
  }
  async function publishPost(){
@@ -266,9 +268,37 @@ const SocialUI=(()=>{
   for(const m of d.images||[])if(native.dropPhoto)native.dropPhoto(m.key);
   d.images=[];
  }
+ const settingFields={device:'机身',lens:'镜头',focal:'焦距',aperture:'光圈',exposure:'快门',iso:'ISO',focusMode:'对焦模式',lighting:'光线'};
+ function editSpecs(i){
+  const m=(postDraft.images||[])[i];
+  if(page!=='composePost'||!m||m.kind!=='photo'||postDraft.sending)return;
+  const fields=Object.entries(settingFields).map(([k,label])=>
+   '<label>'+label+'<input id="spec-'+k+'" maxlength="48" value="'+esc((m.specs||{})[k]||'')+'"></label>').join('');
+  sheet('拍摄参数 · 附件 '+(i+1),'选填。仅公开手填内容，请勿填写地点。留空保存可清除。',
+   '<img alt="当前照片" class="setting-photo" src="staged/'+m.key+'.jpg"><div class="setting-fields">'+fields+'</div>'+btn('so:saveSpecs,'+i,'保存到照片','primary top'));
+ }
+ function saveSpecs(i){
+  const m=(postDraft.images||[])[i];
+  if(!m||m.kind!=='photo'||!$('.setting-fields'))return;
+  m.specs={};
+  for(const k of Object.keys(settingFields)){
+   const value=$('#spec-'+k).value.trim();
+   if(value)m.specs[k]=value;
+  }
+  postDraft.preview=null;
+  closeSheet();updateStrip(postDraft);
+ }
+ function specSummary(d){
+  return (d.images||[]).map((m,i)=>{
+   const rows=Object.entries(m.specs||{}).map(([k,v])=>settingFields[k]+' '+esc(v));
+   return rows.length?'<p class="wrap"><b>附件 '+(i+1)+' · 作者填写</b><br>'+rows.join(' · ')+'</p>':'';
+  }).join('');
+ }
  function strip(d,editable=true){
   return '<div class="film">'+(d.images||[]).map((m,i)=>
-   '<div>'+(m.kind==='photo'?'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+(editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
+   '<div>'+(m.kind==='photo'?'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
+   (editable&&d===postDraft&&m.kind==='photo'?btn('so:specs,'+i,Object.keys(m.specs||{}).length?'已填参数':'填参数','edit-specs'):'')+
+   (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
  }
  function dock(){
   if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
@@ -724,6 +754,8 @@ const SocialUI=(()=>{
     if(native.playDiscussion){native.playDiscussion(k,i==='video');toast('正在打开'+kinds[i]+'…');}
     return;
    case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
+   case 'specs':return editSpecs(Number(i));
+   case 'saveSpecs':return saveSpecs(Number(i));
    case 'remove':return remove(Number(i));
    case 'byline':postDraft.signed=!postDraft.signed;postDraft.preview=null;return render(window.scrollY);
    case 'sync':return once('sync',()=>syncProfile(true));

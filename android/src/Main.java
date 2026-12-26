@@ -644,7 +644,7 @@ public final class Main extends Activity {
             if(!active)social.forget();
         }
         @JavascriptInterface public void copyText(String text){
-            if(text==null||text.length()>4000)return;
+            if(text==null||text.length()>8192)return;
             runOnUiThread(()->{
                 android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
                 clip.setPrimaryClip(ClipData.newPlainText("羽迹",text));

@@ -445,3 +445,7 @@ body.typing .plan-options{flex:1 1 auto}
 #cue-panel .cue-label{display:flex}
 #cue-panel .cue-label input{min-width:0}
 @media(max-height:460px){.cue-view{height:92px;min-height:0}}
+
+.cue-label input[type=range]{-webkit-appearance:none;appearance:none;cursor:pointer;border:0;box-shadow:none}
+.cue-label input::-webkit-slider-runnable-track{height:5px;background:var(--line);border-radius:5px}
+.cue-label input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--green);box-shadow:0 1px 4px #16352836}

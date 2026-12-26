@@ -3,9 +3,11 @@
 const SocialUI=(()=>{
  let me=null,epoch=0,serial=0,view='latest',scope='all',rooms=[],active=null,lines=[],more=false,
      cache={},drafts={},jobs=new Map(),busyKeys=new Set(),waiting=false,problem='',searchText='',seq=0;
+ let noteText='';
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
+  noteText='';
   ++seq;waiting=false;problem='';
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
@@ -31,7 +33,7 @@ const SocialUI=(()=>{
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
   Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
-  clearTimeout(expiry);deadline=0;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
+  clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
  function signOut(msg){
@@ -567,8 +569,20 @@ const SocialUI=(()=>{
     '<span class="brief">'+esc(preview)+'</span>'+(r.unread>0?'<span class="counter">'+Math.min(r.unread,99)+'</span>':'')+'</span></span></button>';
   }).join('')||empty('chat',searchText?'没有匹配的会话':'暂无会话','在这里查看私信和已加入的群聊。');
  }
+ // Carry text into a draft only. Neither a note id nor linked location enters the payload.
+ function fromNote(target,title,body){
+  if(!me)return connect();
+  if(target==='post'){
+   if(postDraft.title||postDraft.body||(postDraft.images||[]).length||postDraft.sending||postDraft.book)
+    return toast('已有发帖草稿，请先处理原草稿，或复制笔记文字');
+   postDraft={title,body};closeSheet();go('composePost');return;
+  }
+  noteText=[title,body].filter(Boolean).join('\n');
+  closeSheet();scope='all';searchText='';go('inbox');return loadRooms();
+ }
  function inbox(){
-  return bar('消息',circle('so:retry','refresh','刷新会话'))+
+  return bar(noteText?'选择会话':'消息',circle('so:retry','refresh','刷新会话'))+
+   (noteText?'<div class="note-forward"><small>只放入草稿，确认后再发送</small><b>'+esc(words(noteText,48))+'</b></div>':'')+
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
     tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+'<div id="roomRows">'+roomRows()+'</div>');
  }
@@ -896,7 +910,14 @@ const SocialUI=(()=>{
     if(!me)return connect();
     scope='all';searchText='';go('inbox');return loadRooms();
    case 'all':case 'direct':case 'groups':scope=cmd;return render();
-   case 'room':active=rooms[i];lines=[];more=false;go('thread');return loadThread();
+   case 'room':
+    if(!rooms[i])return;
+    if(noteText){
+     const d=drafts[rooms[i].id];
+     if(d&&(d.body||d.quote||d.sending||(d.images||[]).length))return toast('此会话已有草稿，已保留原内容');
+     drafts[rooms[i].id]={body:noteText};noteText='';
+    }
+    active=rooms[i];lines=[];more=false;go('thread');return loadThread();
    case 'retry':if(page==='chat')return Swans.begin()||switchList(view);return page==='thread'?loadThread():loadRooms();
    case 'older':return once('older',()=>loadThread(true));
    case 'menu':return menuFor(i);
@@ -929,5 +950,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

@@ -684,7 +684,7 @@ const Studio=(()=>{
     return change(()=>addAsset({type:'photo',src:r.photo,width:r.width||600,height:r.height||450}));
    }
    case 'clips':return sheet('让这一页动起来','从系统文件中选择一段录音或视频。原文件的副本仅存本机，单个文件不超过 48 MB。音视频请在阅读页点按播放。',
-    row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','forward')+
+    row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
     row('sd:import.video','导入视频','最长 1 分钟 · MP4、MOV','film'));
    case 'import':
     if(!native.insert)return toast('请更新安卓客户端。');

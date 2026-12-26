@@ -36,6 +36,23 @@ with sync_playwright() as engine:
     tap('memo:new');p.fill('#memoBody','周末去荷塘\n记得带相机和备用电池。')
     ev('window.fail=true');tap('memo:close');assert p.is_visible('#memoBody')
     ev('window.fail=false');tap('memo:close');tap('memo:toggle');shot('notes')
+    tap('memo:tag,0')
+    assert p.locator('.field-note').count()==1
+    p.locator('[data-act^="memo:share,"]').first.tap()
+    p.wait_for_selector('#memoPrint[data-ready=yes] img')
+    shot('share')
+    assert ev("!$('#memoPrint img').alt.includes('越冬')&&!$('#memoPrint img').alt.includes('荷塘西岸')")
+    ev("Field.copyText=v=>window.copiedNote=v;Field.send=(v,s)=>window.printed=[v.length,s];true")
+    p.locator('[data-act^="memo:copy,"]').tap();assert ev("copiedNote.startsWith('冬季水鸟小记')&&!copiedNote.includes('越冬')")
+    tap('memo:output');assert ev("printed[0]>12000&&!printed[1]")
+    tap('close');tap('memo:tag,0')
+    if w==393:
+        ev("window.keep=data.memos[1].body;data.memos[1].body='岸边观鸟。\\n'.repeat(21)+'最后一行'")
+        p.locator('[data-act^="memo:share,"]').first.tap()
+        p.locator('[data-act^="memo:next,"]').tap()
+        p.wait_for_selector('#memoPrint[data-ready=yes] img')
+        assert ev("$('#memoPrint img').alt.includes('最后一行')")
+        tap('close');ev("data.memos[1].body=keep")
     p.fill('#memoFind','周末');assert p.locator('.field-note').count()==1
     p.locator('.memo-card').first.tap();tap('memo:remove');tap('lib:bin')
     p.locator('.memo-card').first.tap();p.locator('[data-act^="memo:restore,"]').tap()

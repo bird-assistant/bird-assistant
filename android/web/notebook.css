@@ -63,3 +63,17 @@
 .memo-folders button{flex:none;max-width:80%;margin-right:6px;color:var(--sub);font-size:14px;line-height:1.4}
 .memo-folders [aria-pressed=true]{background:var(--pale);color:var(--green);border-radius:13px}
 #tripGoals button.goal-picked{background:var(--action);color:white}
+
+.memo-entry{position:relative}
+.memo-entry .memo-card{padding-right:48px}
+.memo-entry .round{color:var(--green);position:absolute;top:4px;right:3px}
+.memo-entry em,.memo-entry small{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.memo-folders button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#memoCount{display:block;text-align:right;color:var(--sub);font-size:12px;padding-right:8px}
+#memoPrint{margin:12px auto}
+#memoPrint img,#memoPrint canvas{display:block;max-height:41vh;max-width:100%;height:auto;object-fit:contain;border-radius:12px;margin:auto;box-shadow:0 3px 12px #19373215}
+.memo-pages{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;text-align:center;font-size:14px;margin-bottom:6px}
+.memo-pages button{font-size:14px;color:var(--green);padding:0}
+.note-forward{border-left:3px solid #bd8c3a;border-radius:6px;background:var(--pale);padding:10px 12px;margin:6px 0;font-size:14px;overflow-wrap:anywhere}
+.note-forward b{display:block;margin-top:4px}
+@media(min-width:670px){#memoResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column-gap:12px}#memoResults .empty{grid-column:1/-1}}

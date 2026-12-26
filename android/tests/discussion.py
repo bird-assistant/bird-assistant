@@ -233,7 +233,16 @@ with sync_playwright() as engine:
         capture('faces');tap('so:saveFace');wait('.avatar-entry img[src="avatar-bird-robin.jpg"]')
         assert p.locator('.feed-entry').first.locator('.rim[src="frame-egret.png"]').count()==1
         if w==393:
-            tap('so:inbox');wait('.room-row');tap('so:room,0');wait('#compose')
+            ev("SocialUI.fromNote('message','岸边手记','雁群从头顶飞过。')")
+            wait('.room-row');capture('note-room');tap('so:room,0');wait('#compose')
+            assert p.input_value('#compose')=='岸边手记\n雁群从头顶飞过。'
+            assert ev("!ops.some(x=>x[0]==='send')")
+            tap('back');tap('back')
+            ev("SocialUI.fromNote('message','另一篇','保留原草稿')")
+            wait('.room-row');tap('so:room,0')
+            assert ev("page==='inbox'")
+            tap('back');tap('so:inbox');wait('.room-row');tap('so:room,0');wait('#compose')
+            assert p.input_value('#compose').startswith('岸边手记')
             tap('so:attach');tap('so:pick,photo');wait('.film img')
             p.fill('#compose','留一张照片')
             crop_attachment()
@@ -252,7 +261,15 @@ with sync_playwright() as engine:
             assert ev("played[0].includes('messages/msg_')")
             tap('close');tap('back');tap('back')
         tap('user');wait('.linked-profile');capture('user')
-        tap('chat');tap('so:compose');p.fill('#discussionText','湖边的新朋友')
+        tap('chat')
+        ev("SocialUI.fromNote('post','岸边手记','雨后天晴。')")
+        assert p.input_value('#discussionText')=='雨后天晴。'
+        tap('back')
+        ev("SocialUI.fromNote('post','不该覆盖','另一篇笔记')")
+        assert ev("page==='chat'")
+        tap('so:compose');assert p.input_value('#discussionTitle')=='岸边手记'
+        p.fill('#discussionTitle','')
+        p.fill('#discussionText','湖边的新朋友')
         tap('so:attach');tap('so:pick,photo');wait('.film img');tap('so:byline');tap('so:specs,0')
         p.fill('#spec-device','OM-1');p.fill('#spec-exposure','1/1250 s');p.fill('#spec-iso','640')
         capture('settings');tap('so:saveSpecs,0');capture('compose')

@@ -187,10 +187,10 @@ with sync_playwright() as engine:
         shot('post')
         if not baseline:
             assert '回复 林间' in p.locator('.reply').last.inner_text()
-            p.locator('.photo-info summary').click()
+            p.locator('.flip-target').click()
             assert 'Pura 70' in p.locator('.photo-info').inner_text()
             assert not p.locator('text=hide-secret').count()
-            p.locator('.photo-info').scroll_into_view_if_needed()
+            p.locator('.flip-target').scroll_into_view_if_needed();p.wait_for_timeout(500)
             shot('camera')
             assert not p.locator('.card').count()
         p.close()

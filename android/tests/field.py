@@ -10,8 +10,8 @@ out = Path(os.getenv('FIELD_OUT', '.build/field'))
 out.mkdir(parents=True, exist_ok=True)
 here = Path(__file__).parent
 seed = (here/'visual.py').read_text().split('seed = """')[1].split('"""')[0]
-seed = seed.replace("post.camera=", """post.channel='post';post.status='approved';post.camera=""").replace(
-    "{publicName:'林间'", "{id:'reply_'+'4'.repeat(32),publicName:'林间'").replace(
+seed = seed.replace("post.camera=", """post.channel='post';post.avatar='bird-kingfisher';post.frame='whiteeye';post.memberId='bird_'+'2'.repeat(32);post.status='approved';post.camera=""").replace(
+    "{publicName:'林间'", "{id:'reply_'+'4'.repeat(32),avatar:'bird-greattit',publicName:'林间'").replace(
     'Field.query=', 'window.publicSample=post; Field.query=')
 account = """
 () => {
@@ -30,8 +30,8 @@ account = """
  Field.social=(op,q,t)=>{
    const v=JSON.parse(q);window.logOps.push([op,v]);
    const value={
-    pair:{id:me,profile:{nickname:'听风'}},
-    inbox:{items:[{...d,peer,profile:{nickname:'南枝'},unread:2}]},
+    pair:{id:me,profile:{nickname:'听风',avatar:'bird-robin',frame:'finch'}},
+    inbox:{items:[{...d,peer,profile:{nickname:'南枝',avatar:'bird-kingfisher',frame:'whiteeye'},unread:2}]},
     groups:{items:[{state:'joined',name:'水木清华 · 周末观鸟',id:room,lastMessage:note(1,me,'明早在南门集合。'),unread:3}]},
     friends:{items:[{id:'bird_'+'d'.repeat(32),nickname:'沿着荷塘走到图书馆的小小观鸟人',relationship:'friends'}]},
     mine:{items:[publicSample]},bookmarks:{items:[{...publicSample,bookmarked:true}]},
@@ -159,7 +159,7 @@ with sync_playwright() as engine:
             so('like,0');wait('[data-act="so:like,0"][aria-pressed=true]')
             press('post:0');wait('.story');shot('post')
             so('replyLike,0');wait('[data-act="so:replyLike,0"][aria-pressed=true]')
-            so('reply,0');p.fill('#replyText','我也看到了！');so('submit,0');p.wait_for_selector('#replyText',state='detached')
+            so('reply,0');p.fill('#replyText','我也看到了！');so('submit,0');p.wait_for_selector('.responding',state='detached');assert not p.input_value('#replyText')
             assert ev("logOps.some(([o,v])=>o==='reply'&&v.parentId===publicSample.replies[0].id)")
             press('back');so('inbox');wait('.room-row');shot('inbox')
             so('direct');assert p.locator('.room-row').count()==2

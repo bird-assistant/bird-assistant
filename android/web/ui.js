@@ -1,5 +1,7 @@
 'use strict';
 const paths={
+ expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
+ plane:'M3 4l18 8-18 8 3-8zM6 12h15',
  calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1',
  compare:'M3 5h7v14H3zM14 5h7v14h-7z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.4',

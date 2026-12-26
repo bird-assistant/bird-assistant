@@ -53,7 +53,7 @@ const Motion=(()=>{
    swallow=null;e.stopImmediatePropagation();e.preventDefault();return;
   }
   const b=e.target.closest('button');
-  if(!b||less()||!b.animate||b.closest('#folio')||b.id==='stick')return;
+  if(!b||b.classList.contains('flip-target')||less()||!b.animate||b.closest('#folio')||b.id==='stick')return;
   b.animate([{opacity:.63},{opacity:1}],{duration:190,easing:'ease-out'});
  },true);
  document.addEventListener('keydown',e=>{
@@ -95,7 +95,7 @@ const Motion=(()=>{
   document.body.classList.toggle('quiet',!!data.quiet);
   if(old!==page){
    dismiss();previous.clear();
-   if(!less()&&root.animate&&old&&page!=='studio'&&page!=='journal')
+   if(!less()&&root.animate&&old&&page!=='post'&&page!=='studio'&&page!=='journal')
     root.animate([{opacity:.66,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:155,easing:'ease-out'});
   }
   nav.querySelectorAll('button').forEach(b=>{

@@ -47,6 +47,10 @@ def stage():
     for name in ("mandarin-water", "common-kingfisher", "summer-palace", "honghu-lotus"):
         f = MP/("design/bundled-art/calendar-"+name+".jpg.b64")
         (A/(name+".jpg")).write_bytes(base64.b64decode(f.read_bytes()))
+    for group,prefix in (("avatars","avatar-"),("frames","frame-")):
+        for src in (MP/"miniprogram/assets"/group).iterdir():
+            if src.suffix in (".jpg",".png"):
+                shutil.copy(src,A/(prefix+src.name))
     for name in ("heart","heart-filled","collection","collection-filled","chat"):
         shutil.copy(MP/"miniprogram/assets/icons"/(name+".png"), A/("mini-"+name+".png"))
     photos = (MP/"miniprogram/services/calendar-photo-catalog.ts").read_text(encoding="utf8")
@@ -105,7 +109,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.0.apk"
+    out = B/"Yuji-0.5.1.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

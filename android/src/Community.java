@@ -11,16 +11,17 @@ final class Community {
     static final String ORIGIN="https://api.auroraliu.cn:8080";
     static final String ROOT="/api/v1/community/";
     static final String ID="(?:post|map)_[a-f0-9]{32}";
-    static final String PIC="/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2})";
+    static final String PIC="/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2}|replies/reply_[0-9a-f]{32}/photos/[0-2])";
     static String route(String mode,int offset) throws IOException {
         if(offset<0 || offset>10000) throw new IOException();
         if(mode.equals("posts")) return ROOT+"posts?limit=20&offset="+offset;
         if(mode.equals("map")) return "/api/v1/map/observations?scope=public&sort=recent&limit=80";
-        if(mode.matches(ID)) return ROOT+"publications/"+mode;
+        if(mode.matches(ID)) return ROOT+"publications/"+mode+(offset>0?"?replyOffset="+offset:"");
         throw new IOException();
     }
-    private static byte[] get(String path,int max) throws IOException {
+    private static byte[] get(String path,int max,String token) throws IOException {
         HttpURLConnection conn=(HttpURLConnection)new URL(ORIGIN+path).openConnection();
+        if(token!=null)conn.setRequestProperty("Authorization","Bearer "+token);
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(9000);
         conn.setUseCaches(false);
@@ -30,14 +31,16 @@ final class Community {
             return Main.read(conn.getInputStream(),max);
         } finally {conn.disconnect();}
     }
-    static byte[] picture(String path) throws IOException {
+    static byte[] picture(String path,String token) throws IOException {
+        if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
+            return get(path,1000000,token);
         if(!path.matches(PIC)) throw new IOException();
-        return get(path,6000000);
+        return get(path,6000000,null);
     }
     static JSONObject query(String mode,int offset,String ticket) throws Exception {
         String path=route(mode,offset);
         JSONObject obj=ticket==null||mode.equals("map")
-                ?new JSONObject(new String(get(path,2000000), StandardCharsets.UTF_8))
+                ?new JSONObject(new String(get(path,2000000,null), StandardCharsets.UTF_8))
                 :Social.list(path.substring(ROOT.length()),ticket);
         if(mode.matches(ID)){
             if(!mode.equals(obj.optString("id")) || !isPublic(obj)) throw new IOException();

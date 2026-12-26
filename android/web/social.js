@@ -10,7 +10,10 @@ const SocialUI=(()=>{
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
  document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&me&&Date.now()>=deadline)expire();
+  if(!document.hidden&&me){
+   if(Date.now()>=deadline)expire();
+   else if(!selection&&!busyKeys.has('saveFace'))syncProfile(false).catch(()=>{});
+  }
  });
  const icons={like:'👍',love:'❤️',laugh:'😄',wow:'😮',sad:'😢',bird:'🐦'};
  const names={like:'赞',love:'喜爱',laugh:'开心',wow:'惊讶',sad:'难过',bird:'小鸟'};
@@ -25,8 +28,9 @@ const SocialUI=(()=>{
   const d=new Date(s);
   return !s||isNaN(d.getTime())?'':d.toDateString()===new Date().toDateString()?d.toTimeString().slice(0,5):[d.getMonth()+1,d.getDate()].join('月')+'日';
  }
- const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
+ const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'图片过大，请换一张',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
+  parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);deadline=0;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
@@ -64,7 +68,8 @@ const SocialUI=(()=>{
  }
  function connect(){
   if(me){
-   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',btn('so:logout','断开连接','danger top'));
+   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',(me.profile?profileRow().replace('so:account','so:appearance'):'')+
+    btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout','断开连接','danger top'));
    return;
   }
   sheet('连接鸟友号','在小程序「我的 → 设置与缓存 → 连接羽迹安卓端」生成连接码。仅在自己的手机上输入，有效期两分钟。连接后可收发消息、发帖、回复与收藏。无需上传手帐或位置。',
@@ -78,7 +83,7 @@ const SocialUI=(()=>{
   try{
    const result=await call('pair',{code});
    if(!input.isConnected){native.logout();return;}
-   closeSheet();reset();me=result;deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';fetchPublic('posts');go('chat',true);
+   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';fetchPublic('posts');go('chat',true);
    toast('已连接 · 私信仅保留在本次会话');
   }catch(n){
    if(input.isConnected){input.disabled=false;$('.pair-note').textContent=n===401?'连接码已失效，请生成新码。':errorText(n);}
@@ -91,7 +96,7 @@ const SocialUI=(()=>{
  function heading(){
   if(!online)return head()+'<h1>鸟友讨论</h1>';
   return '<header class="social-head"><div class="brand"><img src="yuji.png" alt="">鸟友讨论</div><div>'+
-   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')+'</div></header>'+
+   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号'))+'</div></header>'+
    tabs('forum',[['latest','最新讨论'],['mine','我的发布'],['bookmarks','我的收藏']],view==='local'?'bookmarks':view);
  }
  function tools(){
@@ -99,7 +104,7 @@ const SocialUI=(()=>{
   const description=view==='local'?'本机收藏':view==='mine'?'我的发布':view==='bookmarks'?'账号收藏':me?'已连接':'访客浏览';
   return '<div class="feedTools">'+(view==='latest'||view==='mine'?btn('so:compose',postDraft.body||postDraft.title?'继续写':'发帖','new-post','edit'):'<small>'+description+'</small>')+
    (view==='bookmarks'&&me?btn('so:local','本机收藏','','mark'):view==='local'&&me?btn('so:bookmarks','账号收藏','','mark'):'')+
-   (view==='local'?'':btn(photos?'feed:list':'feed:photos',photos?'看列表':'看照片','',photos?'list':'image'))+
+   (view==='local'?'':btn(photos?'feed:list':'feed:photos',photos?'讨论列表':'本页图集','',photos?'list':'image'))+
    (view==='local'?'':circle(view==='latest'?'reload':'so:retry','refresh','刷新讨论'))+'</div>';
  }
  function alternate(){
@@ -121,7 +126,7 @@ const SocialUI=(()=>{
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
-   cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
+   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
   if(token===seq){waiting=false;if(page==='chat')render();}
  }
@@ -143,7 +148,7 @@ const SocialUI=(()=>{
   const p=locate(index);
   if(!p||!publicID(p.id))return toast('这条记录已不可用');
   if(p.status&&p.status!=='approved'){sheet(p.title||'未公开的帖子',p.body||'暂无正文','');return;}
-  jumpReplies=reply;fetchPublic(p.id);go('post');
+  parent=null;jumpReplies=reply;fetchPublic(p.id);go('post');
  }
  let jumpReplies=false;
  function after(){
@@ -204,19 +209,28 @@ const SocialUI=(()=>{
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
    '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
-   '<div class="author">'+icon('lock',17)+' 匿名发布 · 审核通过后公开</div><p>请隐去联系方式和敏感鸟点。退出账号会清除未提交的草稿。</p>'+
-   btn('so:preview','预览讨论','primary top')+'</div>';
+   strip(postDraft)+btn('so:attach','添加照片','attach-post','image')+
+   (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
+     '<span>'+esc(postDraft.signed?'署名 · '+me.profile.nickname:'匿名发布')+'</span><span class="toggle"><i></i></span></button>':'<p>匿名发布</p>')+
+   '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时会上传照片副本，不带原文件的定位信息。':'')+'提交后需审核。</p>'+
+   btn('so:preview',(postDraft.images||[]).length?'上传并预览':'预览讨论','primary top')+'</div>';
  }
  async function previewPost(){
   const d=postDraft,title=d.title.trim(),body=d.body.trim();
   if(!body)return toast('请先写下讨论内容');
-  const el=$('#discussionText');
-  const res=await call('preview',{title,body});
-  if(!el.isConnected||d!==postDraft||title!==d.title.trim()||body!==d.body.trim())return;
-  d.preview=res.id;
-  const sample=res.display.post;
-  sheet('确认发布？','匿名鸟友 · 仅发送下方文字，审核通过后公开。',
-   '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div></div>'+btn('so:publish','提交审核','primary top'));
+  const el=$('#discussionText'),stamp=epoch;
+  const controls=root.querySelectorAll('.post-form button,.post-form input,.post-form textarea');
+  controls.forEach(b=>b.disabled=true);d.sending=true;
+  try{
+   const media=await upload(d);
+   if(!media||!el.isConnected||stamp!==epoch)return;
+   const res=await call('preview',{title,body,anonymous:!d.signed,media});
+   if(!el.isConnected||d!==postDraft)return;
+   d.preview=res.id;
+   const sample=res.display.post;
+   sheet('确认发布？',(sample.anonymous===false?'署名 · '+sample.publicName:'匿名鸟友')+' · 审核通过后公开',
+    '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+'</div>'+btn('so:publish','提交审核','primary top'));
+  }finally{d.sending=false;controls.forEach(b=>b.disabled=false);}
  }
  async function publishPost(){
   const draft=postDraft;
@@ -224,7 +238,7 @@ const SocialUI=(()=>{
   const el=overlay.querySelector('.primary');el.disabled=true;
   try{
    await call('publish',{preview:draft.preview});
-   if(postDraft===draft)postDraft={title:'',body:''};
+   if(postDraft===draft){clearImages(draft);postDraft={title:'',body:''};}
    if(el.isConnected){closeSheet();back();switchList('mine');}
    toast('已提交审核，可在「我的发布」查看');
   }finally{el.disabled=false;}
@@ -240,38 +254,166 @@ const SocialUI=(()=>{
   const id=i==='post'?network[netPage].id:lines[i].id;
   await call('report',{id,reason});if(field.isConnected)closeSheet();toast('举报已提交');
  }
+ // Per-post and per-parent drafts stay in session memory. Native holds only re-encoded images.
+ let parent=null,selection=null,profileJob=0;
+ const replyPost=()=>network[netPage];
+ const parentFor=p=>parent&&parent.post===p.id?Threads.approved(p).find(r=>r.id===parent.id):null;
+ function replyDraft(){
+  const p=replyPost(),r=parentFor(p),key='post-'+p.id+(r?r.id:'');
+  return drafts[key]||(drafts[key]={body:'',images:[],key});
+ }
+ function clearImages(d){
+  for(const m of d.images||[])if(native.dropPhoto)native.dropPhoto(m.key);
+  d.images=[];
+ }
+ function strip(d,editable=true){
+  return '<div class="film">'+(d.images||[]).map((m,i)=>
+   '<div><img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 张图片'):'')+'</div>').join('')+'</div>';
+ }
+ function dock(){
+  if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
+  const p=replyPost(),r=parentFor(p),d=replyDraft(),i=r?Threads.approved(p).indexOf(r):'';
+  return '<div class="reply-dock">'+(r?'<div class="responding"><b>回复 '+esc(r.publicName||'鸟友')+'</b>'+circle('so:reply','cross','取消指定回复')+'</div>':'')+
+   strip(d)+'<div class="write-line"><textarea id="replyText" rows="1" maxlength="2000" aria-label="回复内容" placeholder="写下回复…">'+esc(d.body)+'</textarea>'+
+   circle('so:attach','image','添加照片，最多三张')+circle('so:emoji','smile','插入表情')+
+   '<button class="send-reply" aria-label="提交回复审核" data-act="so:submit,'+i+'">'+icon('plane',21)+'</button></div>'+
+   '<small class="audit-note">审核后公开 · 请隐去敏感鸟点</small></div>';
+ }
+ function fitDock(){
+  const dock=$('.reply-dock');
+  if(dock)root.style.setProperty('--dock-height',dock.offsetHeight+'px');
+ }
+ window.addEventListener('resize',fitDock);
+ function bindDock(){
+  const el=$('#replyText');
+  if(!el){fitDock();return;}
+  const d=replyDraft(),dock=$('.reply-dock');
+  function fit(){
+   el.style.height='44px';el.style.height=Math.min(96,Math.max(44,el.scrollHeight+2))+'px';
+   $('.send-reply').disabled=d.sending||(!d.body.trim()&&!d.images.length);
+   dock.classList.toggle('filled',!!d.body||!!d.images.length);
+   fitDock();
+  }
+  el.oninput=()=>{d.body=el.value;d.ref=null;fit();};
+  el.disabled=!!d.sending;
+  dock.querySelectorAll('button').forEach(b=>b.disabled=!!d.sending);
+  fit();
+ }
+ function replaceDock(focus){
+  const box=$('.reply-dock');
+  if(!box)return;
+  box.outerHTML=dock();bindDock();
+  if(focus&&$('#replyText'))$('#replyText').focus({preventScroll:true});
+ }
  function answer(i){
   if(!me)return connect();
-  const post=network[netPage],parent=i==null?null:post.replies.filter(r=>r&&r.status==='approved')[Number(i)];
-  const k='post-'+post.id+(parent?parent.id:'');
-  const draft=drafts[k]||(drafts[k]={body:''});
-  sheet(parent?'回复 '+(parent.publicName||'鸟友'):'写回复','公开回复会先提交审核。不要填写私人联系方式或精确鸟点。','<textarea id="replyText" rows="4" maxlength="2000" placeholder="写下你的观察…">'+esc(draft.body)+'</textarea>'+btn('so:submit,'+(i==null?'':i),'提交审核','primary top'));
-  $('#replyText').oninput=e=>{draft.body=e.target.value;draft.ref=null;};
-  $('#replyText').focus();
+  const p=replyPost(),r=i==null?null:Threads.approved(p)[Number(i)];
+  parent=r?{post:p.id,id:r.id}:null;
+  replaceDock(true);
  }
- async function submit(i){
-  const p=network[netPage],r=i?p.replies.filter(x=>x&&x.status==='approved')[Number(i)]:null;
-  const key='post-'+p.id+(r?r.id:''),box=$('#replyText'),d=drafts[key],body=box.value.trim();
-  if(!body)return toast('先写一点内容');
-  box.disabled=true;
+ function currentDraft(){
+  if(page==='composePost')return postDraft;
+  if(page==='post'&&$('.reply-dock')&&me)return replyDraft();
+ }
+ function attach(){
+  const d=currentDraft();
+  if(!d||selection||d.sending)return;
+  const max=d===postDraft?9:3;
+  if((d.images||[]).length>=max)return toast('最多添加 '+max+' 张照片');
+  if(!native.pickDiscussionPhoto)return toast('请使用支持相册的安卓版本');
+  selection=d;native.pickDiscussionPhoto();
+ }
+ function attached(key){
+  const d=selection;selection=null;
+  if(!key)return;
+  if(!/^[a-f0-9-]{36}$/.test(key))return toast('无法导入图片，请删除部分草稿图片或换一张');
+  if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
+  if(!d.images)d.images=[];
+  d.images.push({key});d.ref=d.preview=null;updateStrip(d);
+ }
+ function updateStrip(d){
+  if(d===postDraft)render(window.scrollY);
+  else replaceDock(false);
+ }
+ function remove(i){
+  const d=currentDraft();
+  if(!d||d.sending||!d.images[i])return;
+  native.dropPhoto(d.images.splice(i,1)[0].key);d.ref=d.preview=null;updateStrip(d);
+ }
+ async function upload(d){
+  const ids=[];
+  for(const m of d.images||[]){
+   if(!m.id)m.id=(await call('upload',{key:m.key})).id;
+   if(!/^[a-f0-9]{64}$/.test(m.id))throw 422;
+   if(ids.includes(m.id)){toast('选中了重复照片，请移除其中一张');return;}
+   ids.push(m.id);
+  }
+  return ids;
+ }
+ function confirmReply(){
+  if(!me)return connect();
+  const d=replyDraft();
+  if(d.sending)return;
+  if(!d.images.length)return once('submit',()=>submit(d));
+  const r=parentFor(replyPost());
+  sheet(r?'回复 '+r.publicName:'确认回复','将上传所选照片和文字，审核通过后公开。请检查画面中的个人信息与鸟点。',
+   '<div class="wrap">'+esc(d.body)+'</div>'+strip(d,false)+btn('so:uploadReply','上传并提交审核','primary top'));
+ }
+ async function submit(d){
+  const p=replyPost(),r=parentFor(p),body=d.body.trim(),stamp=epoch;
+  if(d.sending||d!==replyDraft()||(!body&&!d.images.length))return;
+  closeSheet();d.sending=true;bindDock();
   try{
+   const media=await upload(d);
+   if(!media||stamp!==epoch)return;
    const args={id:p.id,body,reference:d.ref||(d.ref=ref())};
+   if(media.length)args.media=media;
    if(r)args.parentId=r.id;
-   await call('reply',args);delete drafts[key];
-   if(box.isConnected)closeSheet();
+   await call('reply',args);
+   const visible=currentDraft()===d;
+   clearImages(d);delete drafts[d.key];
+   if(visible){parent=null;replaceDock(false);}
    toast('已提交，审核通过后可见');
-  }finally{box.disabled=false;}
+  }finally{
+   d.sending=false;
+   if(currentDraft()===d)bindDock();
+  }
  }
-
- function avatar(label,group){
-  return '<span class="face '+(group?'flock':'')+'">'+(group?icon('group',23):esc(words(label,1)))+'</span>';
+ function profileRow(){
+  if(!me||!me.profile)return '';
+  return '<button class="linked-profile" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+
+   '<span>'+esc(me.profile.nickname)+'<small>已连接鸟友号 · 头像与头像框</small></span>'+icon('right',18)+'</button>';
+ }
+ function redrawFaces(){
+  if(['user','chat','inbox'].includes(page)&&!overlay.firstChild&&!$('#roomFind:focus'))render(window.scrollY);
+ }
+ async function syncProfile(show){
+  if(!me)return;
+  const job=++profileJob;
+  const next=await call('account');
+  if(!me||next.id!==me.id||job!==profileJob)return;
+  const changed=JSON.stringify(me.profile)!==JSON.stringify(next.profile);
+  me=next;Portraits.remember(next.profile,next.id);
+  if(show){closeSheet();redrawFaces();connect();toast('已更新鸟友号资料');}
+  else if(changed)redrawFaces();
+ }
+ async function saveFace(){
+  const next=Portraits.changes(me.profile),el=overlay.querySelector('.primary');
+  el.disabled=true;profileJob++;
+  try{
+   const card=await call('appearance',next);
+   if(card.id!==me.id)throw 409;
+   Object.assign(me.profile,card);Portraits.remember(card,me.id);
+   if(el.isConnected)closeSheet();
+   redrawFaces();toast('已同步头像与头像框');
+  }finally{el.disabled=false;}
  }
  function roomRows(){
   const matches=rooms.map((r,i)=>[r,i]).filter(([r])=>(scope==='all'||(scope==='groups')===r.group)&&r.name.includes(searchText.trim()));
   return matches.map(([r,i])=>{
    const d=drafts[r.id];
    const preview=d&&d.body?'[草稿] '+d.body:r.last?snippet(r.last):'开始聊天';
-   return '<button class="room-row" data-act="so:room,'+i+'">'+avatar(r.name,r.group)+
+   return '<button class="room-row" data-act="so:room,'+i+'">'+Portraits.face(r,r.name,r.group)+
     '<span class="room-info"><span class="room-title"><b>'+esc(r.name)+'</b><time>'+time(r.stamp)+'</time></span><span class="room-title">'+
     '<span class="brief">'+esc(preview)+'</span>'+(r.unread>0?'<span class="counter">'+Math.min(r.unread,99)+'</span>':'')+'</span></span></button>';
   }).join('')||empty('chat',searchText?'没有匹配的会话':'暂无会话','在这里查看私信和已加入的群聊。');
@@ -286,8 +428,10 @@ const SocialUI=(()=>{
   try{
    const [dm,group,friends]=await Promise.all([call('inbox'),call('groups'),me.profile?call('friends'):{items:[]}]);
    if(seq!==job)return;
+   for(const m of dm.items)Portraits.remember(m.profile,m.peer);
+   for(const p of friends.items)Portraits.remember(p,p.id);
    rooms=dm.items.map(m=>({id:m.peer,name:m.profile.nickname,last:m,unread:m.unread,stamp:m.created,group:false}));
-   for(const r of group.items)if(r.state==='joined')rooms.push({id:r.id,name:r.name,group:true,unread:r.unread,last:r.lastMessage,stamp:(r.lastMessage||r).created});
+   for(const r of group.items)if(r.state==='joined')rooms.push({id:r.id,name:r.name,avatarVersion:r.avatarVersion,group:true,unread:r.unread,last:r.lastMessage,stamp:(r.lastMessage||r).created});
    for(const p of friends.items)if(p.relationship==='friends'&&!rooms.some(r=>r.id===p.id))
     rooms.push({id:p.id,name:p.nickname,group:false,stamp:''});
    rooms.sort((a,b)=>String(b.stamp).localeCompare(String(a.stamp)));
@@ -302,10 +446,11 @@ const SocialUI=(()=>{
  function bubble(m,i){
   if(m.system)return '<p class="stamp">'+esc(m.body)+'</p>';
   const mine=m.sender===me.id,nick=mine?'我':m.nickname||active.name;
+  Portraits.remember(m,m.sender);
   const reactions=(m.reactions||[]).filter(r=>icons[r.emoji]).map(r=>
    '<button aria-label="'+names[r.emoji]+' '+r.count+'" aria-pressed="'+!!r.mine+'" data-act="so:react,'+i+','+r.emoji+'">'+icons[r.emoji]+' '+Number(r.count)+'</button>').join('');
   const post=m.card&&m.card.available!==false&&publicID(m.card.id);
-  return '<div class="message-line'+(mine?' self':'')+'" id="line-'+i+'">'+(!mine?avatar(nick,false):'')+
+  return '<div class="message-line'+(mine?' self':'')+'" id="line-'+i+'">'+Portraits.face(m,nick)+
    '<div class="bubble-group"><small>'+esc(nick)+'　'+time(m.created)+'</small>'+
    (m.reply?quote(m.reply,'so:jump,'+i):'')+
    '<button class="bubble" data-act="so:'+(post?'read':'menu')+','+i+'" data-hold="so:menu,'+i+'">'+
@@ -472,9 +617,10 @@ const SocialUI=(()=>{
   }
  }
  function bind(){
+  bindDock();
   if(page==='composePost'){
    const update=()=>{
-    postDraft={title:$('#discussionTitle').value,body:$('#discussionText').value};
+    postDraft.title=$('#discussionTitle').value;postDraft.body=$('#discussionText').value;postDraft.preview=null;
     $('#limit').textContent=postDraft.body.length+' / 2000';
    };
    $('#discussionTitle').oninput=update;$('#discussionText').oninput=update;
@@ -508,7 +654,15 @@ const SocialUI=(()=>{
    case 'like':case 'bookmark':return once(cmd+locate(i).id,()=>toggle(cmd,i));
    case 'respond':return page==='post'?answer():open(i,true);
    case 'reply':return answer(i);
-   case 'submit':return once('submit',()=>submit(i));
+   case 'submit':return confirmReply();
+   case 'uploadReply':return once('submit',()=>submit(replyDraft()));
+   case 'attach':return attach();
+   case 'remove':return remove(Number(i));
+   case 'byline':postDraft.signed=!postDraft.signed;postDraft.preview=null;return render(window.scrollY);
+   case 'sync':return once('sync',()=>syncProfile(true));
+   case 'appearance':return Portraits.chooser(me.profile);
+   case 'portrait':case 'rim':return Portraits.choose(cmd,Number(i));
+   case 'saveFace':return once('saveFace',saveFace);
    case 'send':return once('send'+active.id,send);
    case 'inbox':
     if(!me)return connect();
@@ -531,7 +685,7 @@ const SocialUI=(()=>{
     ['🐦','🦆','🦢','🦉','🌿','📷','☀️','🌧️','❄️','👍','❤️','😄','😮','😢','🎉','👏','✨','🙏'].map((s,x)=>'<button data-act="so:insert,'+x+'">'+s+'</button>').join('')+'</div>');
    case 'insert':{
     const symbol=overlay.querySelectorAll('.reaction-picker button')[i].textContent;
-    closeSheet();const t=$('#compose');
+    closeSheet();const t=$('#replyText')||$('#compose');
     if(t.value.length+symbol.length<=2000)t.setRangeText(symbol,t.selectionStart,t.selectionEnd,'end');
     t.oninput();t.focus();return;
    }
@@ -547,5 +701,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

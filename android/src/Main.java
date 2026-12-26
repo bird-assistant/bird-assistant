@@ -25,7 +25,8 @@ public final class Main extends Activity {
     private String requested;
     private Clips.Player playback;
     void closedPlayer(Clips.Player old){if(playback==old)playback=null;}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39;
+    private int pickSession=-1;
     static boolean privateMedia(String name){return name.matches(PHOTO)||name.matches(Clips.NAME);}
     static void references(Object value,Set<String> used)throws JSONException{
         if(value instanceof JSONObject){
@@ -126,8 +127,13 @@ public final class Main extends Activity {
                     String path=url.substring(APP.length());
                     if(path.matches("local/"+PHOTO))
                         return response("image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
+                    if(online&&path.matches("staged/"+PHOTO)){
+                        return response("image/jpeg",new ByteArrayInputStream(social.media.get(path.substring(7,path.length()-4))));
+                    }
                     if(path.startsWith("api/") && online){
-                        byte[] bytes=Community.picture(path.substring(3));
+                        int generation=social.epoch();
+                        byte[] bytes=Community.picture(path.substring(3),social.token());
+                        if(generation!=social.epoch()||!online)throw new IOException();
                         return response("image/jpeg",new ByteArrayInputStream(bytes));
                     }
                     if(!path.matches("[a-z0-9-]+\\.(js|html|css|txt|jpg|json|png|ttf)")) throw new IOException();
@@ -253,6 +259,28 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==DISCUSSION_PHOTO){
+            int generation=pickSession;pickSession=-1;
+            if(generation!=social.epoch()||!online)return;
+            Uri selected=data==null?null:data.getData();
+            if(status!=RESULT_OK||selected==null||!"content".equals(selected.getScheme())){
+                event("attachment","");return;
+            }
+            worker.execute(()->{
+                Bitmap bitmap=null;
+                try{
+                    bitmap=decode(ImageDecoder.createSource(getContentResolver(),selected));
+                    ByteArrayOutputStream out=new ByteArrayOutputStream();
+                    if(!bitmap.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                    synchronized(social){
+                        if(online&&social.epoch()==generation)event("attachment",social.media.add(out.toByteArray()));
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    if(generation==social.epoch())event("attachment","error");
+                }finally{if(bitmap!=null)bitmap.recycle();}
+            });
+            return;
+        }
         if(code==FINDER){
             if(capture==null){error("拍摄已中断，请重试。");return;}
             File f=new File(getCacheDir(),capture);capture=null;
@@ -511,6 +539,18 @@ public final class Main extends Activity {
                 catch(Exception ignored){}
             });
         }
+        @JavascriptInterface public void pickDiscussionPhoto(){
+            int generation=social.epoch();
+            runOnUiThread(()->{
+                if(!online||social.token()==null||generation!=social.epoch()||pickSession>=0)return;
+                pickSession=generation;
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("image/*"),DISCUSSION_PHOTO);
+                }catch(Exception e){pickSession=-1;event("attachment","error");}
+            });
+        }
+        @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;
             int generation=social.epoch();

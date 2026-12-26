@@ -10,11 +10,12 @@ import org.json.*;
 final class Social {
     private static final String HEX="[0-9a-f]{32}";
     static final String BIRD="bird_"+HEX, GROUP="group_"+HEX, MSG="(?:gmsg|msg)_"+HEX;
+    final DiscussionMedia media=new DiscussionMedia();
     private volatile String ticket;
     private volatile int epoch;
     int epoch(){return epoch;}
     String token(){return ticket;}
-    synchronized void forget(){ticket=null;epoch++;}
+    synchronized void forget(){ticket=null;epoch++;media.clear();}
     static final class Failure extends IOException {
         final int status;
         Failure(int code){status=code;}
@@ -63,6 +64,9 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "upload":return media.upload(p.getString("key"),secret);
+            case "appearance":return request("PUT","android/appearance",secret,p);
+            case "account":return list("account",secret);
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";
                 return list(op+suffix,secret);
@@ -75,7 +79,8 @@ final class Social {
                 String title=p.getString("title").trim(),body=p.getString("body").trim();
                 if(title.length()>100||body.isEmpty()||body.length()>2000)throw new Failure(400);
                 return request("POST","android/post-preview",secret,
-                        new JSONObject().put("title",title).put("body",body));
+                        new JSONObject().put("title",title).put("body",body)
+                        .put("anonymous",p.optBoolean("anonymous",true)).put("media",DiscussionMedia.photos(p,9)));
             }
             case "publish":
                 return request("POST","android/post",secret,
@@ -113,8 +118,10 @@ final class Social {
                     return list(target,secret);
                 }
                 String body=p.getString("body").trim();
-                if(body.isEmpty()||body.length()>2000)throw new Failure(400);
+                JSONArray photos=DiscussionMedia.photos(p,op.equals("reply")?3:0);
+                if((body.isEmpty()&&photos.length()==0)||body.length()>2000)throw new Failure(400);
                 JSONObject post=new JSONObject().put("body",body).put("reference",segment(p.getString("reference"),"[a-zA-Z0-9_-]{8,100}"));
+                if(photos.length()>0)post.put("media",photos);
                 if(op.equals("send")){
                     if(group)target+="/messages";
                     if(p.has("replyTo"))post.put("replyTo",segment(p.getString("replyTo"),MSG));

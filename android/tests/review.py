@@ -6,7 +6,7 @@ import json
 import subprocess
 
 names = {
- 'map':'鸟讯地图','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
+ 'map':'鸟讯地图','received':'收到的整本','receivedRead':'只读手帐','sharedRead':'静态分享页','vault':'私人同步','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
  'chat':'鸟友','inbox':'消息','thread':'会话','quote':'引用回复','actions':'消息操作','saved':'本机收藏',
  'consent':'联网选择','pair':'连接鸟友号','journal':'手帐','studio':'编辑手帐','readBook':'阅读手帐',
  'record':'观察详情','edit':'编辑观察','export':'分享观察','focus':'识别入口','identify':'识别结果',
@@ -29,10 +29,10 @@ figure{margin:20px 0 0;min-width:0}figure>div{margin-bottom:8px;font-weight:bold
 p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{color:#fffaea;background:#11251f}.night select{background:#19382f}.night p,.night small{color:#b2cebf}
 @media(max-width:650px){h1{font-size:19px}header small{font-size:10px}header{margin-bottom:10px}.tools{gap:6px}select{padding:0 6px}figure>div{font-size:12px}.pair{gap:9px}p{font-size:13px}}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>28 ROUTES  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>32 ROUTES  +  5 STATES</small></header>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
-<div class="pair"><figure><div>0.5.2 <small>BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.3 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<div class="pair"><figure><div>0.5.2 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.3 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Open a capture in a separate tab for its full resolution. Use the arrow keys to step through screens.</p>
 <script>
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
@@ -40,9 +40,11 @@ Object.keys(names).forEach((k,i)=>$('route').add(new Option(String(i+1).padStart
 Object.keys(sizes).forEach(w=>$('size').add(new Option(w+' × '+sizes[w],w)));$('size').value='360';
 function show(){
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
+ const added=['received','receivedRead','sharedRead','vault'].includes(k);
+ $('before').textContent=added?'RELATED SCREEN':'BEFORE';
  document.body.classList.toggle('night',mode==='dark');
  for(const v of ['old','new'])$(v).src='data:image/webp;base64,'+data[v][id];
- $('caption').textContent=({map:'The location and sighting controls are separate. The drawer has a single handle. Street tiles are opt-in.',
+ $('caption').textContent=added?'New in 0.5.3. The left image shows the closest earlier screen for context.':({map:'The location and sighting controls are separate. The drawer has a single handle. Street tiles are opt-in.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
  notes:'An independent notebook now sits alongside observation notes. Floating access starts off.',
  plan:'The trip accepts a point from the map and suggests nearby observations or saved species.',
@@ -66,7 +68,9 @@ def build(old,new,out,cache):
             for width in sizes:
                 for theme in ['light','dark']:
                     label=f'{width}-{theme}-{name}'
-                    png=path/(label+'.png');webp=folder/(label+'.webp')
+                    prior={'received':'journal','receivedRead':'readBook','vault':'storage','sharedRead':'export'}
+                    route=prior.get(name,name) if key=='old' else name
+                    png=path/(f'{width}-{theme}-{route}.png');webp=folder/(label+'.webp')
                     if not webp.exists() or webp.stat().st_mtime < png.stat().st_mtime:
                         subprocess.run(['magick',str(png),'-quality','81','-define','webp:method=2',str(webp)],check=True)
                     assert webp.read_bytes()[8:12]==b'WEBP'

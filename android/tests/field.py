@@ -1,5 +1,6 @@
 """Actual packaged web screens, offline synthetic native transport. No production accounts."""
 import json
+import base64
 import os
 import re
 from pathlib import Path
@@ -61,7 +62,7 @@ local = """
  network.map={items:['鸳鸯','绿头鸭','苍鹭','黑天鹅'].map((speciesName,i)=>({speciesName,placeName:'圆明园',date:'2026-12-23',displayLocation:{longitude:116.3+[0,.01,.02,.02][i],latitude:40+[0,.03,.02,.02][i]}}))};
 }
 """
-dimensions = [(360,696),(412,850),(320,568),(812,375),(673,791)]
+dimensions = [(320,568),(812,375),(673,791),(360,696),(412,850)]
 errors = []
 rows = []
 expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
@@ -77,7 +78,11 @@ check = """() => {
  return {page,width:innerWidth,height:innerHeight,dark:data.dark,overflow:document.documentElement.scrollWidth-innerWidth,issues};
 }"""
 def serve(route):
-    if '/publications/post_cc' in route.request.url:
+    if '/reader/' in route.request.url:
+        route.fulfill(path=fixtures.assets/'common-kingfisher.jpg',content_type='image/jpeg')
+    elif '/chat-media/msg_aa' in route.request.url:
+        route.fulfill(body=shared_jpeg,content_type='image/jpeg')
+    elif '/publications/post_cc' in route.request.url:
         route.fulfill(path=fixtures.assets/'common-kingfisher.jpg', content_type='image/jpeg')
     else:
         fixtures.handler(route)
@@ -111,13 +116,27 @@ with sync_playwright() as engine:
                 m=ev(check)
                 m['screen']=name
                 rows.append(m)
+                if m['issues'] or m['width']!=w or m['dark']!=dark:print('check',label,m,flush=True)
+                if m['width']!=w: errors.append((label,name,'resized layout',m['width']))
                 if m['overflow']>1: errors.append((label,name,'overflow',m['overflow']))
                 if not extra: assert m['page']==name,(name,m)
                 p.screenshot(path=out/f'{label}-{name}.png')
             press('journal');wait('.front[data-ready=yes]');press('sd:at.2')
             wait('.front[data-index="2"][data-ready=yes]');shot('journal')
             press('sd:copySample');press('sd:sample');wait('#artboard[data-ready=yes]')
-            shot('studio');press('sd:done');shot('readBook');press('back')
+            shot('studio');press('sd:done');wait('#artboard[data-ready=yes]');shot('readBook')
+            shared_jpeg=base64.b64decode(ev("paperJpeg(document.querySelector('#artboard'),.9).split(',')[1]"))
+            press('back')
+            ev("""()=>{
+             const P=PaperKit,d=P.makeJournal([{src:'common-kingfisher.jpg',label:'普通翠鸟',width:1200,height:800,persisted:true}],'荷塘手记');
+             P.composePage(d,{},true);
+             const book={id:'f'.repeat(36),manifest:Reading.pack(d,'林间拾羽').manifest};
+             Field.book=(op,key)=>{if(op==='commit')receive('bookStored',key);if(op==='open')receive('bookOpened',JSON.stringify(book));};
+             receive('bookImport',JSON.stringify(book));
+            }""")
+            shot('received');press('bk:open,'+'f'*36);wait('#reading-paper[data-ready=yes]');shot('receivedRead');press('back')
+            ev("SharedPages.message({id:'msg_'+'a'.repeat(32)})");shot('sharedRead');press('back')
+            ev("PrivateBooks.act('open')");shot('vault')
             ev(local)
             for name in ['home','focus','identify','edit','record','export','seen','guide','bird','stars','user','plan','privacy','credits']:
                 ev("go('"+name+"',true)");shot(name)
@@ -205,7 +224,7 @@ with sync_playwright() as engine:
             ev('window.deny=true');so('retry')
             wait('.social-head');assert ev('window.disconnected && !SocialUI.own()')
             assert ev('!historyStack.length && !document.body.innerText.includes("还没发")')
-            assert len(expected)==28,expected
+            assert len(expected)==32,expected
             assert expected.issubset({m['page'] for m in rows if m['dark']==dark and m['width']==w}),expected
             p.close()
     browser.close()

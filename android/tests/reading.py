@@ -57,7 +57,7 @@ with sync_playwright() as engine:
         p.wait_for_timeout(265)
         p.screenshot(path=out/(str(w)+('-dark' if dark else '')+'-'+k+'.png'))
         assert not errors,errors
-        assert ev('document.documentElement.scrollWidth<=innerWidth'),k
+        assert ev('document.documentElement.scrollWidth<=innerWidth') and ev('innerWidth')==w,(w,k)
     def book(k):tap('bk:'+k)
     ev("""()=>{
      window.realOwn=SocialUI.own;window.realId=SocialUI.memberId;window.realCall=SocialUI.call;window.realBook=Field.book;

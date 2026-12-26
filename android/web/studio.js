@@ -244,6 +244,7 @@ const Studio=(()=>{
   $('#caption').textContent=pan?'平移中 · 轻点摇杆恢复编辑':tool?'在纸上画 · 可撤销上一笔':e?
     location+' · 拖动位置，双指缩放或旋转':'点选纸上的元素，拖动或双指缩放旋转';
   root.querySelectorAll('.tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',['page','item','ornament','ink'][i]===tab));
+  Motion.reflow();
   const reading=b('done','阅读手帐','','forward');
   const navPages='<div class="page-turn">'+(num()?circle('sd:prev','back','上一页'):'')+
    b('pages',count()===1?'第 1 / 1 页':(num()+1)+' / '+count(),'','journal')+

@@ -1,5 +1,15 @@
 'use strict';
 const paths={
+ calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1',
+ compare:'M3 5h7v14H3zM14 5h7v14h-7z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.4',
+ storage:'M4 4h16l2 10v6H2v-6zM2 14h20M16 17h2',
+ flag:'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1',
+ smile:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 9v1M16 9v1M8 14q4.2 5 8 0',
+ cross:'M6 6l12 12M18 6L6 18',
+ copy:'M9 9h11v12H9zM5 15H3V3h11v2',
+ group:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q1-6 8-6t8 6M17 5q5 3 0 6M19 14q3 1 3 5',
+ reply:'M10 5L3 12l7 7v-4c5 0 8 1 11 5 0-9-4-11-11-11z',
  refresh:'M21 3v6h-6 M20 9A8.5 8.5 0 1 0 20 16',
  home:'M3 10l9-7 9 7v11H3z M9 21v-7h6v7',
  journal:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 3v18 M11 8h6 M11 12h4',

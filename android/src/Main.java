@@ -48,6 +48,7 @@ public final class Main extends Activity {
     private String capture,export;
     private boolean ready;
     private final List<String> queue=new ArrayList<>();
+    private final Social social=new Social();
     private volatile boolean online;
     private AtomicFile store;
     static byte[] read(InputStream stream,int limit) throws IOException {
@@ -154,6 +155,7 @@ public final class Main extends Activity {
     }
     @Override protected void onDestroy(){
         clearStagedBook();
+        online=false;social.forget();
         internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
@@ -432,9 +434,23 @@ public final class Main extends Activity {
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
         }
+        @JavascriptInterface public String storageSummary(){
+            try{
+                long photos=0,clips=0,cache=0;
+                File[] media=getFilesDir().listFiles(),exports=getCacheDir().listFiles();
+                if(media==null||exports==null)return "null";
+                for(File f:media){
+                    if(f.getName().matches(PHOTO))photos+=f.length();
+                    else if(f.getName().matches(Clips.NAME))clips+=f.length();
+                }
+                for(File f:exports)if(f.getName().matches("yuji-"+PHOTO))cache+=f.length();
+                return new JSONObject().put("photos",photos).put("clips",clips)
+                        .put("index",store.getBaseFile().length()).put("exports",cache).toString();
+            }catch(Exception ignored){return "null";}
+        }
         @JavascriptInterface public void clearExports(){
             File[] files=getCacheDir().listFiles();
-            if(files!=null)for(File file:files)if(file.getName().matches("(yuji|capture)-"+PHOTO)){
+            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)){
                 revokeUriPermission(Transfers.uri(file.getName()),3);
                 file.delete();
             }
@@ -476,14 +492,53 @@ public final class Main extends Activity {
                 runOnUiThread(()->give(file,share));
             });
         }
-        @JavascriptInterface public void permission(boolean active){online=active;}
+        @JavascriptInterface public void permission(boolean active){
+            online=active;
+            if(!active)social.forget();
+        }
+        @JavascriptInterface public void copyText(String text){
+            if(text==null||text.length()>4000)return;
+            runOnUiThread(()->{
+                android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                clip.setPrimaryClip(ClipData.newPlainText("羽迹",text));
+                if(Build.VERSION.SDK_INT<33)event("copied","");
+            });
+        }
+        @JavascriptInterface public void logout(){
+            String token=social.token();social.forget();
+            if(token!=null&&online)internet.execute(()->{
+                try{Social.request("DELETE","android/session",token,null);}
+                catch(Exception ignored){}
+            });
+        }
+        @JavascriptInterface public void social(String op,String args,int ticket){
+            if(!online)return;
+            int generation=social.epoch();
+            internet.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    response.put("result",social.call(op,args,generation));
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("account"+ticket,response);
+            });
+        }
         @JavascriptInterface public void query(String mode,int offset,int ticket){
             if(!online)return;
+            int generation=social.epoch();
+            String token=social.token();
             internet.execute(()->{
                 try{
-                    JSONObject data=Community.query(mode,offset);
-                    if(online)event("net"+ticket,data);
-                }catch(Exception ex){if(online)event("net"+ticket,"");}
+                    JSONObject data=Community.query(mode,offset,token);
+                    if(online&&social.epoch()==generation)event("net"+ticket,data);
+                }catch(Exception ex){
+                    if(online&&social.epoch()==generation){
+                        boolean expired=token!=null&&ex instanceof Social.Failure&&((Social.Failure)ex).status==401;
+                        event("net"+ticket,expired?"expired":"");
+                    }
+                }
             });
         }
     }

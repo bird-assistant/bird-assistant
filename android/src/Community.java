@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.json.*;
 
-// Public reads only. Never forward credentials, arbitrary URLs or device coordinates.
+// Only public cards are rendered here. Images and map queries remain anonymous.
 final class Community {
     static final String ORIGIN="https://api.auroraliu.cn:8080";
     static final String ROOT="/api/v1/community/";
@@ -34,8 +34,11 @@ final class Community {
         if(!path.matches(PIC)) throw new IOException();
         return get(path,6000000);
     }
-    static JSONObject query(String mode,int offset) throws Exception {
-        JSONObject obj=new JSONObject(new String(get(route(mode,offset),2000000), StandardCharsets.UTF_8));
+    static JSONObject query(String mode,int offset,String ticket) throws Exception {
+        String path=route(mode,offset);
+        JSONObject obj=ticket==null||mode.equals("map")
+                ?new JSONObject(new String(get(path,2000000), StandardCharsets.UTF_8))
+                :Social.list(path.substring(ROOT.length()),ticket);
         if(mode.matches(ID)){
             if(!mode.equals(obj.optString("id")) || !isPublic(obj)) throw new IOException();
         } else {

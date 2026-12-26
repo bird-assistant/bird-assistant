@@ -1,0 +1,117 @@
+'use strict';
+// The calendar and the notebook are two indexes on the same local observations.
+const Library=(()=>{
+ let month='',day='',pair=[],query='',range='all';
+ const today=()=>dateNow().slice(0,7);
+ const pad=n=>String(n).padStart(2,'0');
+ function calendar(){
+  const [year,m]=month.split('-').map(Number);
+  const offset=(new Date(year,m-1,1).getDay()+6)%7,total=new Date(year,m,0).getDate();
+  const grouped={};
+  for(const r of records()){
+   if(!r.date||r.date.slice(0,7)!==month)continue;
+   (grouped[r.date]||(grouped[r.date]=[])).push(r);
+  }
+  const dates=Object.keys(grouped).sort().reverse();
+  const selected=day?grouped[day]||[]:dates.reduce((all,date)=>all.concat(grouped[date]),[]);
+  const weeks=['一','二','三','四','五','六','日'].map(v=>'<small>'+v+'</small>').join('');
+  let grid='<i></i>'.repeat(offset);
+  for(let n=1;n<=total;n++){
+   const stamp=month+'-'+pad(n),count=(grouped[stamp]||[]).length;
+   const title=m+'月'+n+'日 · '+count+' 条观察';
+   grid+='<button aria-label="'+title+'" data-hint="'+title+'" data-act="lib:date,'+stamp+'" aria-pressed="'+(stamp===day)+'" '+
+    (count?'':'disabled')+' class="'+(stamp===dateNow()?'today':'')+'"><span>'+n+'</span>'+(count?'<i></i>':'')+'</button>';
+  }
+  return bar('观察日历',circle('lib:today','calendar','回到本月'))+
+   '<div class="month-strip">'+circle('lib:prev','back','上个月')+'<h2>'+year+' 年 '+m+' 月</h2>'+
+   (month<today()?circle('lib:next','right','下个月'):'<span></span>')+'</div>'+
+   '<div class="month-grid">'+weeks+grid+'</div>'+
+   section((day?Number(day.slice(8))+' 日':'本月')+' · '+selected.length+' 条',day?btn('lib:month','全部日期',''):'')+
+   (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')));
+ }
+ function notes(){
+  const entries=records().filter(r=>(r.note||'').trim());
+  return bar('随手记',circle('manual','plus','写一条带笔记的观察'))+
+   '<div class="note-filter">'+btn('lib:all','全部 '+entries.length,range==='all'?'on':'')+
+   btn('lib:fav','已珍藏',range==='fav'?'on':'','mark')+'</div>'+
+   (entries.filter(r=>range==='all'||r.fav).map(r=>'<button class="field-note" data-act="open:'+esc(r.id)+'"><small>'+
+    esc([r.date,r.place].filter(Boolean).join(' · '))+'</small><b>'+esc(r.name)+'</b><span>'+esc(r.note)+'</span></button>').join('')||
+    empty('edit',range==='all'?'写下第一次相遇':'暂无珍藏笔记','在观察记录中填写随手记，保存后会收录在这里。',btn('manual','写随手记')));
+ }
+ function matches(){
+  const q=query.toLowerCase().trim();
+  const rows=birds.map((b,i)=>i).filter(i=>!pair.includes(i)&&birds[i].slice(0,3).join(' ').toLowerCase().includes(q));
+  if(!q)rows.sort((a,b)=>(Number(star(b))*2+Number(!!birdPhoto(birds[b][1])))-(Number(star(a))*2+Number(!!birdPhoto(birds[a][1]))));
+  return rows.slice(0,15).map(i=>birdRow(i,'addBird')).join('')||'<p class="top">换个鸟名试试。</p>';
+ }
+ function compare(){
+  const cards=pair.map(i=>{
+   const [name,latin,en,family]=birds[i],image=birdPhoto(latin);
+   return '<div class="compare-card"><div class="between"><small>鸟种 '+(pair.indexOf(i)+1)+'</small>'+
+    circle('lib:drop,'+i,'cross','移出对比')+'</div>'+
+    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+image+'" alt="">':'<span class="no-photo">暂无离线照片</span>')+
+    '<b>'+esc(name)+'</b><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></button>'+
+    '<small>科名</small><div>'+esc(family||'未收录')+'</div><small>离线识别</small><div>'+(i<964?'已收录':'仅手动')+'</div></div>';
+  }).join('');
+  return bar('鸟种对比')+'<div class="compare-grid">'+cards+'</div>'+
+   (pair.length===3?'<p class="top">已选 3 种，移除一项后可继续添加。</p>':
+    section('添加鸟种','<small>'+pair.length+' / 3</small>')+
+    '<input type="search" id="compareFind" aria-label="添加鸟种" placeholder="输入鸟名或学名" value="'+esc(query)+'"><div id="compareResults">'+matches()+'</div>');
+ }
+ function sizes(){
+  try{return native.storageSummary?JSON.parse(native.storageSummary()):null;}catch{return null;}
+ }
+ function storage(){
+  const s=sizes(),books=data.books||[];
+  const bytes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+  return bar('本机存储')+'<div class="panel summary-card"><small>观察和手帐</small><h1>'+
+    records().length+' 条 · '+books.length+' 册</h1><p>共用同一个素材文件时，只计算一次。</p></div>'+
+    (s?section('空间使用')+'<div class="box">'+
+    [['照片',s.photos],['音频和视频',s.clips],['记录和版式',s.index],['分享临时图片',s.exports]].map(([name,n])=>
+     '<div class="usage-row"><span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'</div>'+
+     (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
+     '<p class="top">暂时无法读取文件大小。</p>')+
+    section('管理内容')+'<div class="box">'+row('journal','手帐和观察','查看、导出或删除','journal')+
+    row('privacy','数据与隐私','查看保存范围','lock')+'</div>'+
+    '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
+ }
+ function help(){
+  return bar('操作指南')+[
+    ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。也能直接点分享。','journal','我的手帐'],
+    ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。用页面、装饰和画笔切换工具。','journal','去手帐'],
+    ['识别','实时取景会框出鸟儿。拍摄后轻点目标，核对离线候选。系统相机可使用手机本身支持的模式。','focus','去识别'],
+    ['讨论和消息','访客可以在本机收藏讨论。连接已有鸟友号后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
+    ['轻按和长按','长按工具栏图标查看说明，松开不会执行。想减少动效，可在「我的」关闭过渡动画。','user','去设置'],
+    ['草稿和存储','请先导出重要手帐。清理分享图片不会删除原记录。','lib:storage','检查空间']
+   ].map(([title,body,action,label])=>'<details class="faq"><summary>'+title+'</summary><p>'+body+'</p>'+btn(action,label,'','forward')+'</details>').join('');
+ }
+ function bind(){
+  const input=$('#compareFind');
+  if(input)input.oninput=()=>{query=input.value;$('#compareResults').innerHTML=matches();};
+ }
+ function act(code){
+  const [k,v]=code.split(',');
+  switch(k){
+   case 'compare':pair=[chosen];query='';return go('compare');
+   case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
+   case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
+   case 'calendar':month=today();day='';return go('calendar');
+   case 'notes':range='all';return go('notes');
+   case 'all':case 'fav':range=k;break;
+   case 'prev':case 'next':{
+    const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+(k==='prev'?-1:1),1);
+    if(d.getFullYear()<1000)return;
+    month=d.getFullYear()+'-'+pad(d.getMonth()+1);day='';break;
+   }
+   case 'date':day=v===day?'':v;break;
+   case 'today':month=today();day='';break;
+   case 'month':day='';break;
+   case 'storage':return go('storage');
+   case 'help':return go('help');
+   case 'tidy':return sheet('清理分享图片？','未被其他应用接收的图片将无法继续分享。已保存的观察和手帐不受影响。',btn('lib:confirmed','确认清理'));
+   case 'confirmed':closeSheet();native.clearExports();render();return toast(sizes()&&sizes().exports===0?'已清理临时图片':'请重新检查空间');
+  }
+  render();
+ }
+ return {calendar,compare,notes,storage,help,act,bind};
+})();

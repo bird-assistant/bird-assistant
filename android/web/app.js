@@ -21,7 +21,7 @@ function patch(change){return write(Object.assign({},data,change));}
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
 function go(to,clear=false){
  if(clear)historyStack=[];
- else if(page!==to)historyStack.push([page,window.scrollY]);
+ else if(page!==to)historyStack.push([page,window.scrollY,chosen]);
  page=to;render();
 }
 function back(skipPlan=false){
@@ -38,8 +38,9 @@ function back(skipPlan=false){
  }
 
  if(page==='studio'||page==='readBook')Studio.finish();
+ if(page==='thread'||page==='inbox')SocialUI.leave();
  if(historyStack.length){
-  const [p,scroll]=historyStack.pop();page=p;
+  const [p,scroll,prior]=historyStack.pop();page=p;if(p==='bird'&&Number.isInteger(prior))chosen=prior;
   if(online&&p==='chat'&&netPage!=='posts'){requestID++;pending=failed=false;netPage='posts';if(!network.posts)fetchPublic('posts');}
   render();window.scrollTo(0,scroll);
  }else if(page!=='home')go('home',true);
@@ -166,6 +167,7 @@ function species(){
  <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(b[3])}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
+ btn('lib:compare','对比鸟种','secondary top','compare')+
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top'+(star(chosen)?' bookmarked':''),'mark')+
  (photo&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
 }
@@ -193,9 +195,11 @@ function stats(){
  return head()+`<div class="profileGrid"><div><section class="portrait"><img src="${covers[data.cover][0]}.jpg" alt="">
  <div class="identity"><small>本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div></div></section>
  <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
+ ${section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')}</div>
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
- `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.4.4','journal')}</div></div></div>`;
+ `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
+ <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
+ ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.0','journal')}</div></div></div>`;
 }
 function coverPicker(){
  sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>
@@ -229,7 +233,7 @@ function fetchPublic(mode,offset=0){
  lastOffset=offset; netPage=mode; pending=true; failed=false;
  native.query(mode,offset,++requestID);
 }
-// Read-only feed. Keep original server indices when switching to the photo grid.
+// Public feed. Keep original server indices when switching to the photo grid.
 let feedMode='list';
 function publicPhotos(post){
  const pics=(Array.isArray(post.gallery)?post.gallery:[]).filter(p=>p&&preview(p.image));
@@ -245,18 +249,16 @@ function feedCard(r,i){
  if(!first&&feedMode==='photos')return '';
  const photo=first?'<span class="post-photo"><img loading="lazy" decoding="async" src="'+preview(first.image)+'" alt="公开照片">'+
   (pics.length>1?'<span>'+icon('image',14)+' '+pics.length+'</span>':'')+'</span>':'';
- const count=Number.isInteger(r.replyCount)&&r.replyCount>0?r.replyCount:0;
- const tail='<span class="post-stats">'+icon('chat',16)+count+' 条回复'+icon('right',16)+'</span>';
- return '<button class="card" data-act="post:'+i+'">'+(feedMode==='photos'?photo:byline(r))+
-  '<strong>'+title+'</strong>'+(feedMode==='photos'?'':(r.body?'<span class="excerpt">'+esc(r.body)+'</span>':'')+photo)+tail+'</button>';
+ const open='<button class="card" data-act="post:'+i+'">'+(feedMode==='photos'?photo:byline(r))+
+  '<strong>'+title+'</strong>'+(feedMode==='photos'?'':(r.body?'<span class="excerpt">'+esc(r.body)+'</span>':'')+photo);
+ if(feedMode==='photos')return open+'<span class="post-stats">'+icon('chat',16)+Number(r.replyCount||0)+' 条回复'+icon('right',16)+'</span></button>';
+ return '<article class="feed-entry">'+open+'</button>'+SocialUI.actions(r,i)+'</article>';
 }
 function feed(d){
- const mode=(value,label)=>'<button data-act="feed:'+value+'" aria-pressed="'+(feedMode===value)+'">'+label+'</button>';
- const cards=d.items.map(feedCard).join('');
- return '<div class="feedTools">'+mode('list','最新分享')+mode('photos','看照片')+
-  '<small>仅浏览</small>'+circle('reload','refresh','刷新讨论')+'</div>'+
-  (cards?'<div class="feed-list '+feedMode+'">'+cards+'</div>':empty('image','本页没有照片','可以切回最新分享，或查看其他页。'))+
-  (d.hasMore?btn('morePosts','下一页','secondary top'):'')+(d.offset?btn('prevPosts','上一页','secondary top'):'');
+ const cards=d.items.map(feedCard).join(''),main=SocialUI.view()==='latest';
+ return SocialUI.tools()+
+  (cards?'<div class="feed-list '+feedMode+'">'+cards+'</div>':empty('image','本页没有照片','切回列表，或查看其他页。'))+
+  (d.hasMore?btn(main?'morePosts':'so:next','下一页','secondary top'):'')+(d.offset?btn(main?'prevPosts':'so:prev','上一页','secondary top'):'');
 }
 function cameraSpecs(camera){
  if(!camera||typeof camera!=='object')return '';
@@ -274,30 +276,33 @@ function discussion(d){
  const total=Number.isInteger(d.replyCount)&&d.replyCount>replies.length&&d.replyHasMore?d.replyCount:replies.length;
  const gallery=pics.map((item,i)=>'<figure><img src="'+preview(item.image)+'" loading="lazy" decoding="async" alt="公开照片 '+(i+1)+'">'+
   cameraSpecs(item.camera||(i===0?d.camera:null))+'</figure>').join('');
- const thread=replies.map(r=>'<div class="reply">'+byline(r)+
+ const thread=replies.map((r,i)=>'<div class="reply">'+byline(r)+
   (r.pinned?'<small class="pinned">置顶</small>':'')+
   '<div class="wrap">'+(r.replyToName?'<span>回复 '+esc(r.replyToName)+'　</span>':'')+esc(r.body||'')+
-  (!r.body&&(r.mediaCount||r.clipCount)?'<small>此回复包含媒体，当前版本仅显示文字。</small>':'')+'</div></div>').join('');
+  (!r.body&&(r.mediaCount||r.clipCount)?'<small>此回复包含媒体，当前版本仅显示文字。</small>':'')+'</div>'+
+  (r.id?'<div class="reply-tools">'+btn('so:reply,'+i,'回复','respond','reply')+SocialUI.replyLike(r,i)+'</div>':'')+'</div>').join('');
  return '<article class="story">'+byline(d)+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
-  (d.body?'<div class="wrap">'+esc(d.body)+'</div>':'')+(gallery||cameraSpecs(d.camera))+'</article>'+
+  (d.body?'<div class="wrap">'+esc(d.body)+'</div>':'')+(gallery||cameraSpecs(d.camera))+SocialUI.actions(d,'detail')+'</article>'+
   '<div class="discussion"><h2>公开回复 <span>'+total+'</span></h2>'+
   (thread||'<p>还没有公开回复。</p>')+
-  (d.replyHasMore?'<small>当前显示最近 '+replies.length+' 条公开回复</small>':'')+'</div>';
+  (d.replyHasMore?'<small>当前显示最近 '+replies.length+' 条公开回复</small>':'')+
+  btn('so:report,post','举报此帖','report-post','flag')+'</div>';
 }
 function publicPage(){
  const mode=page==='chat'?'posts':page==='map'?'map':netPage;
  const t=page==='chat'?'鸟友讨论':page==='map'?'公开鸟讯':'讨论详情';
- const title=page==='chat'?head()+`<div class="between"><h1>${t}</h1>${btn('map','公开鸟讯','forum-map','pin')}</div>`:
+ const title=page==='chat'?SocialUI.heading():
  bar(t,online?circle('reload','refresh','重新加载'):'');
  if(!online)return title+`<div class="top"><img class="scene consent" src="summer-palace.jpg" alt=""></div><div class="intro">
  <h2>看看鸟友的发现</h2><p>允许本次联网后，可浏览公开鸟讯、讨论和回复。服务器会收到网络地址和浏览请求，你的相册、位置和手帐不会随请求发出。</p>
- <p>可随时在「我的」中关闭。暂不支持发帖或私信。</p></div>`+
+ <p>可随时在「我的」中关闭。访客可在本机收藏。连接鸟友号后可回复和收发消息。</p></div>`+
  btn('connect','允许本次读取')+btn(page==='map'?'back':'home','暂不联网','secondary top');
+ if(page==='chat'&&SocialUI.view()!=='latest')return title+SocialUI.alternate();
  const d=network[mode];
  if(pending)return title+empty('chat','正在读取…','可以先离开此页。');
  if(failed||!d)return title+empty('chat','暂时无法读取','请检查网络或稍后再试。本机记录仍可用。',btn('reload','再试一次'));
  if(page==='post')return title+discussion(d);
- if(!d.items.length)return title+empty('pin','暂无公开内容','',d.offset?btn('prevPosts','上一页'):btn('reload','刷新'));
+ if(!d.items.length)return title+(page==='chat'?SocialUI.tools():'')+empty('pin','暂无公开内容','',d.offset?btn('prevPosts','上一页'):btn('reload','刷新'));
  if(page==='map'){
   const sites=d.items.filter(({displayLocation:v})=>v&&Number.isFinite(v.longitude)&&Number.isFinite(v.latitude)&&Math.abs(v.longitude)<=180&&Math.abs(v.latitude)<=90);
   if(!sites.length)return title+empty('pin','暂无可展示地点','',btn('reload','刷新'));
@@ -332,6 +337,7 @@ function publicPage(){
 }
 function privacy(){
  const privacyCards=[
+  ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。连接码只用于登录，账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销连接。'],
   ['focus','识别与相机','识别在本机完成，不读取 GPS。选择拍摄时才申请相机权限，从相册选图无需相机权限。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
   ['journal','手帐素材','实时取景帧仅供本机分析。手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
@@ -340,7 +346,7 @@ function privacy(){
  ];
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
- <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯和讨论，不使用微信身份。关闭后不再发起新请求，已开始的请求可能仍会完成。</p>
+ <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯和讨论，访客无需连接账号。停止联网会清除本次账号与消息缓存，已发出的请求仍可能完成。</p>
  ${online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top')}</div>
  ${section('你的记录留在本机')}<div class="box">${privacyCards.map(([k,title,hint])=>`<div class="info">${icon(k,20)}<div><b>${title}</b><p>${hint}</p></div></div>`).join('')}</div>
  <div class="panel top erase">${btn('wipe','清空本机资料和记录','danger')}</div>`;
@@ -355,12 +361,13 @@ function credits(){
 }
 let lastDark;
 function render(scroll=0){
+ const oldPage=root.dataset.page;
  if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
  document.body.classList.toggle('dark',!!data.dark);
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={studio:Studio.editor,readBook:Studio.reader,home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={calendar:Library.calendar,notes:Library.notes,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:publicPage,privacy,credits,
   stars:()=>bar('收藏鸟种')+(data.stars.map(i=>birdRow(i)).join('')||empty('mark','尚未收藏鸟种','从鸟种资料页轻点书签。',btn('guide','查鸟种')))};
  root.innerHTML=screens[page]();Studio.mount();
@@ -382,7 +389,9 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
+ Library.bind();SocialUI.bind();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
+ SocialUI.after();
 }
 function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:'',theme:0};}
 function start(action){
@@ -430,7 +439,7 @@ function take(i){
   return start('manual');
  }
  if(!patch({draft:Object.assign({},data.draft||fresh(),{name:b[0],latin:b[1]})}))return;
- while(historyStack.length&&['bird','guide','identify','edit'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
+ while(historyStack.length&&['bird','guide','identify','edit','compare'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
  page='edit';render();
 }
 function send(share){
@@ -442,6 +451,9 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='lib')return Library.act(arg);
+ if(key==='addBird')return Library.act('add,'+arg);
+ if(key==='so')return SocialUI.act(arg);
  if(key==='sd')return Studio.act(arg);
  if(key==='close')return closeSheet();
  if(key==='back')return back();
@@ -523,6 +535,7 @@ function act(action){
  case 'nickSave':return render();
  case 'switch':return coverPicker();
  case 'cover':if(covers[i]&&patch({cover:i}))render(window.scrollY);return;
+ case 'quiet':if(patch({quiet:!data.quiet}))render(window.scrollY);return;
  case 'dark':if(patch({dark:!data.dark}))render(window.scrollY);return;
  case 'wipe':return sheet('清空羽迹？','本机记录、手帐本、导入的素材、草稿、收藏与偏好都会删除。此操作无法撤销。',btn('doWipe','永久删除','danger'));
  case 'doWipe':{
@@ -541,16 +554,20 @@ function act(action){
   if($('.selectedSite')&&$('.selectedSite').getBoundingClientRect().bottom>innerHeight)$('.selectedSite').scrollIntoView({block:'nearest'});
   return;
  case 'feed':feedMode=arg==='photos'?'photos':'list';return render();
- case 'post':fetchPublic(network.posts.items[i].id);return go('post');
+ case 'post':return SocialUI.open(i);
  }
 }
 function stopNetwork(){
+ SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post'].includes(p));
  requestID++;pending=failed=online=false;native.permission(false);network={};feedMode='list';
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
 window.receive=(type,value)=>{
+ if(type.startsWith('account'))return SocialUI.receive(type,value);
+ if(type==='copied')return toast('已复制');
  if(type.startsWith('net')){
   if(!online||type!=='net'+requestID)return;
+  if(value==='expired')return SocialUI.expire();
   pending=false;failed=!value;
   if(value){
    try{
@@ -561,7 +578,7 @@ window.receive=(type,value)=>{
     network[netPage]=d;
    }catch(e){failed=true;}
   }
-  if(['chat','map','post'].includes(page))render();
+  if(page===({posts:'chat',map:'map'}[netPage]||'post')&&(page!=='chat'||SocialUI.view()==='latest'))render();
   return;
  }
  busy=false;$('#toast').textContent='';

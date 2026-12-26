@@ -12,7 +12,7 @@ import {errorText} from '../../services/media';
 import {liveAreaEnabled,setLiveArea} from '../../services/approximate-area';
 
 Page({
-  data:{...themeData(),error:'',areaEnabled:false,areaWorking:false,
+  data:{androidCode:'',pairBusy:false,...themeData(),error:'',areaEnabled:false,areaWorking:false,
     cacheSize:'',guideSize:'',avatarSize:'',
     themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripReady:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},
     speechReady:false,speechChecking:false,speechStatus:'',
@@ -29,7 +29,31 @@ Page({
       ...(this.data.writingChecking?{writingStatus:'检查已暂停，可返回后重试。'}:{}),
       ...(this.data.speechChecking?{speechStatus:'检查已暂停，可返回后重试。'}:{})});
   },
+  _pairTimer:0,
+  async androidLink(e:WechatMiniprogram.TouchEvent){
+    if(this.data.pairBusy)return;
+    if(sessionState()!=='active'){hub('account');return;}
+    const revision=sessionRevision(), revoke=e.currentTarget.dataset.id==='revoke';
+    const current=()=>this._visible&&sessionRevision()===revision;
+    const answer=await showAppModal(revoke?
+      {title:'断开安卓端？',content:'将同时撤销当前连接和未使用的连接码。',confirmText:'断开'}:
+      {title:'连接自己的安卓设备？',content:'仅在自己的羽迹应用输入。连接后可查看私信、以你的身份发送消息、回复讨论并提交匿名文字帖，有效期一小时。请勿转发连接码。',confirmText:'生成连接码'});
+    if(!answer.confirm||!current())return;
+    this.setData({pairBusy:true,androidCode:''});
+    try{
+      const result=await api('/api/v1/community/android/link',revoke?'DELETE':'POST');
+      if(!current())return;
+      if(revoke){await showAppModal({title:'已断开',content:'连接码与安卓会话均已失效。',showCancel:false});return;}
+      if(!/^[A-Z2-9]{12}$/.test(result.code))throw Error();
+      clearTimeout(this._pairTimer);
+      this.setData({androidCode:result.code.match(/.{4}/g).join(' ')});
+      this._pairTimer=setTimeout(()=>this.setData({androidCode:''}),120000);
+    }catch{
+      if(current())await showAppModal({title:'连接服务暂不可用',content:'请检查登录状态和网络，并确认服务器已启用安卓连接。',showCancel:false});
+    }finally{if(this._visible)this.setData({pairBusy:false});}
+  },
   invalidate(){
+    clearTimeout(this._pairTimer);this.setData({androidCode:'',pairBusy:false});
     this._visible=false;this._areaSeq++;clearTimeout(this._settingsTimer);this._fileStorageToken++;
     this._tripCheck++;this._writingCheck++;this._speechCheck++;
   },

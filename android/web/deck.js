@@ -2,7 +2,7 @@
 // The mini program owns the projection, paper flight paths and intent thresholds.
 // This adapter owns the Android pointer stream and a bounded window of real covers.
 const Deck=(()=>{
- const P=PaperKit, books=()=>data.books||[], reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const P=PaperKit, books=()=>data.books||[], reduce=()=>Motion.less();
  const b=(key,title,css,icon)=>btn('sd:'+key,title,css,icon);
  const count=d=>d.pages?d.pages.length:1;
  let focus='',active=null,examples=null,exampleIndex=0,exampleMode=false;

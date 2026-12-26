@@ -76,8 +76,11 @@ function show(){
  plan:'The trip accepts a point from the map and suggests nearby observations or saved species.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
  storage:'Open private originals, local backup, observation photo recovery and draft attachment checks here.',
- journal:'Open the received shelf from 鸟友手帐. Hold a book to share it.',
- user:'Open private sync through 私人同步.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
+ journal:'Hold a cover and slide up for sharing or down to review deletion. Two leaves at most trail the moving cover.',
+ studio:'Open 排版 · AI. The preview remains visible while you change the options. Applying a new aspect ratio changes the whole book.',
+ chat:'Pull at the top. The swan family swims in the landscape above the tabs. Reduced motion keeps the refresh status visible.',
+ thread:'Use the palette beside refresh. A wallpaper change applies to all chats on this device and preserves drafts.',
+ user:'Open 装扮 for a local avatar and cover, observed species or observation counts, colors, density and chat backgrounds.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
 function move(d){const el=$('route');el.selectedIndex=(el.selectedIndex+d+el.length)%el.length;show()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelectorAll('select').forEach(s=>s.onchange=s.id==='mini'?choose:show);

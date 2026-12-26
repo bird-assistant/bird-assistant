@@ -94,7 +94,7 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
         assert p.evaluate('localStorage.data')==original
         click('back')
     click('user')
-    assert p.locator('.identity h1').inner_text()=='小羽'
+    assert p.locator('.calling strong').inner_text()=='小羽'
     assert p.evaluate('darkBar && data.cover===1 && data.stars[0]===166')
     click('seen')
     click('speciesRecords:'+state['records'][0]['id'])

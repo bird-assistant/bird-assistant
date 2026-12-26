@@ -8,14 +8,14 @@ mp = android.parent / "miniprogram" / "miniprogram"
 # Entry view used for width and theme comparison, and a related interaction capture.
 links = {
     'pages/home': ('map','atlas/393-ripple'),
-    'pages/journal': ('journal','deck/five-pages'),
+    'pages/journal': ('journal','deck/up-393'),
     'pages/identify': ('identify','continuity/393-compare'),
     'pages/community': ('chat','swans/393-pull'),
-    'pages/profile': ('user','discussion/393-user'),
+    'pages/profile': ('user','appearance/393-saved'),
     'field/hub': ('chat','discussion/393-feed'),
     'field/picker': ('map','atlas/393-places'),
-    'field/social': ('thread','discussion/393-message'),
-    'field/studio': ('user','windows/393-covers'),
+    'field/social': ('thread','appearance/393-thread'),
+    'field/studio': ('user','appearance/393-cover'),
     'field/post-edit': ('composePost','discussion/393-manual'),
     'field/compare': ('compare','continuity/393-compare'),
     'field/trip': ('plan','notebook/393-trip'),

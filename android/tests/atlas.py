@@ -40,7 +40,9 @@ with sync_playwright() as engine:
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
     ev=p.evaluate
     if dark:ev('patch({dark:true});render()')
-    def tap(a):p.locator('[data-act="'+a+'"]').first.tap()
+    def tap(a):
+        prefix='.sheet ' if p.locator('.sheet').count() else ''
+        p.locator(prefix+'[data-act="'+a+'"]:visible').first.tap()
     def shot(n):
         p.wait_for_timeout(270)
         assert ev("document.documentElement.scrollWidth<=innerWidth+1"),n
@@ -67,8 +69,27 @@ with sync_playwright() as engine:
     p.fill('#place-search','鸳鸯');p.locator('#place-search').blur();shot('find')
     assert p.locator('.map-dot').count()==1
     p.fill('#place-search','');tap('geo:locate');tap('geo:fix,0');p.wait_for_selector('.geo-me')
-    tap('geo:radius');tap('geo:setRadius,5');tap('geo:layers');tap('geo:area');tap('geo:bounds')
+    tap('geo:layers');tap('geo:radius');tap('geo:setRadius,5');tap('geo:layers');tap('geo:area');tap('geo:bounds')
     assert ev('bounds[0]<bounds[1] && bounds[2]<bounds[3]')
+    assert not p.locator('.dock-grip svg').count()
+    tap('geo:layers');tap('geo:forgetFix')
+    tap('geo:layers');tap('geo:radius');tap('geo:setRadius,5');tap('geo:fix,0')
+    p.wait_for_selector('.geo-me');assert '5 km' in p.locator('.atlas-watch').inner_text()
+    tap('geo:locate');assert not p.locator('.sheet').count()
+    tap('geo:clearWatch');ev("Atlas.act('fit')");p.locator('[data-act^="geo:focus,"]').first.tap()
+    shot('position')
+    tap('geo:places');tap('geo:markCenter')
+    p.fill('#place-label','荷塘东岸');tap('geo:savePlace');tap('geo:places');shot('places')
+    assert ev("data.places[0].name==='荷塘东岸'")
+    tap('geo:place,0');tap('geo:layers');tap('geo:finder')
+    p.locator('[data-taxon]').nth(0).tap();p.locator('[data-taxon]').nth(1).tap()
+    shot('finder');tap('geo:watch')
+    assert p.locator('.atlas-watch [data-act="geo:finder"]').count()==2
+    tap('geo:clearWatch')
+    ev('''Field.nearby=(s,n,w,e,t,cursor)=>{window.sentCursor=cursor;
+      receive('area'+t,JSON.stringify({items:network.map.items,nextCursor:cursor?'':'v2|recent|date',total:14}));}''')
+    tap('geo:layers');tap('geo:area');tap('geo:bounds');tap('geo:expand');tap('geo:more')
+    assert ev("window.sentCursor==='v2|recent|date' && !document.querySelector('[data-act=\"geo:more\"]')")
     ev("go('home',true);start('manual')");p.fill('#note','保持草稿')
     tap('geo:pickEdit');tap('geo:use');assert p.input_value('#note')=='保持草稿' and ev('data.draft.point.length===2')
     ev("go('plan',true)");p.fill('#goal','看鸟');tap('geo:pickPlan');tap('geo:use')

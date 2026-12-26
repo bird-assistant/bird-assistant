@@ -470,7 +470,7 @@ public final class Main extends Activity {
                 catch(IOException ex){return store.getBaseFile().exists()?"!":"{}";}
             }
         }
-        @JavascriptInterface public void nearby(double south,double north,double west,double east,int stamp){
+        @JavascriptInterface public void nearby(double south,double north,double west,double east,int stamp,String cursor){
             if(!online)return;
             int gen=social.epoch();
             internet.execute(()->{
@@ -478,6 +478,10 @@ public final class Main extends Activity {
                 try{
                     String bounds=String.format(Locale.US,"&minLatitude=%.6f&maxLatitude=%.6f&minLongitude=%.6f&maxLongitude=%.6f",
                             south,north,west,east);
+                    if(cursor!=null&&!cursor.isEmpty()){
+                        if(cursor.length()>300)throw new IOException();
+                        bounds+="&cursor="+java.net.URLEncoder.encode(cursor,"UTF-8");
+                    }
                     result=Community.query("map",0,null,bounds).toString();
                 }catch(Exception ignored){}
                 if(online&&gen==social.epoch())event("area"+stamp,result);

@@ -223,6 +223,10 @@ with sync_playwright() as engine:
         if w==393:
             tap('so:attach');tap('so:pick,photo');wait('[data-act="so:specs,1"]')
             tap('so:specs,1');p.fill('#spec-device','X-T5');tap('so:saveSpecs,1')
+            tap('so:inspect,1');tap('so:inspect,1,-1');capture('reorder')
+            tap('close');tap('so:preview');wait('.preview-post')
+            assert ev("ops[ops.length-1][1].manual.map(c=>c.device).join(',')==='X-T5,OM-1'")
+            tap('close');tap('so:inspect,0');tap('so:inspect,0,1');tap('close')
             tap('so:preview');wait('.preview-post')
             assert ev("ops[ops.length-1][1].manual.map(c=>c.device).join(',')==='OM-1,X-T5'")
             tap('close');tap('so:remove,0');tap('so:preview');wait('.preview-post')

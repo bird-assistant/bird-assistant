@@ -37,14 +37,19 @@ const Library=(()=>{
  }
  function compare(){
   const cards=pair.map(i=>{
-   const [name,latin,en,family]=birds[i],image=birdPhoto(latin);
+   const [name,latin,en,family]=birds[i],seen=records().filter(r=>r.name===name),image=birdPhoto(latin)||(seen.find(r=>r.photo)||{}).photo;
+   const fromDraft=data.draft&&historyStack.some(r=>r[0]==='identify');
+   const rank=fromDraft&&(data.draft.ranks||[]).find(r=>r[0]===i);
    return '<div class="compare-card"><div class="between"><small>鸟种 '+(pair.indexOf(i)+1)+'</small>'+
     circle('lib:drop,'+i,'cross','移出对比')+'</div>'+
-    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+image+'" alt="">':'<span class="no-photo">暂无离线照片</span>')+
+    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="">':'<span class="no-photo">暂无离线照片</span>')+
     '<b>'+esc(name)+'</b><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></button>'+
-    '<small>科名</small><div>'+esc(family||'未收录')+'</div><small>离线识别</small><div>'+(i<964?'已收录':'仅手动')+'</div></div>';
+    '<small>科名</small><div>'+esc(family||'未收录')+'</div><small>离线识别</small><div>'+(i<964?'已收录':'仅手动')+'</div>'+
+    (rank?'<small>候选分值</small><b>'+(rank[1]/256*100).toFixed(1)+'</b>':'')+
+    (seen.length?'<small>我的观察</small><div>'+seen.length+' 条</div>':'')+
+    (fromDraft?btn('pick:'+i,'选这只','secondary top'):'')+'</div>';
   }).join('');
-  return bar('鸟种对比')+'<div class="compare-grid">'+cards+'</div>'+
+  return bar('鸟种对比')+'<div class="compare-grid'+(pair.length===3?' triple':'')+'">'+cards+'</div>'+
    (pair.length===3?'<p class="top">已选 3 种，移除一项后可继续添加。</p>':
     section('添加鸟种','<small>'+pair.length+' / 3</small>')+
     '<input type="search" id="compareFind" aria-label="添加鸟种" placeholder="输入鸟名或学名" value="'+esc(query)+'"><div id="compareResults">'+matches()+'</div>');
@@ -71,9 +76,9 @@ const Library=(()=>{
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }
  function help(){
-  return bar('操作指南')+[
-    ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。也能直接点分享。','journal','我的手帐'],
-    ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。用页面、装饰和画笔切换工具。','journal','去手帐'],
+  return bar('操作指南',circle('lib:device','help','设备与版本'))+[
+    ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑进入删除确认。也能直接点分享。','journal','我的手帐'],
+    ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。点「排版 · AI」预览本机版式。千问只在连接后点生成时接收所选缩图、排版参数和要求。','journal','去手帐'],
     ['识别','实时取景会框出鸟儿。拍摄后轻点目标，核对离线候选。系统相机可使用手机本身支持的模式。','focus','去识别'],
     ['讨论和消息','访客可以在本机收藏讨论。连接已有鸟友号后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
     ['鸟讯地图','从首页打开地图。绿点是公开鸟讯，蓝点是本机观察。可拖动或捏合，点数字切换记录。街道、定位和公开数据均可分别开启。','map','打开地图'],
@@ -90,6 +95,7 @@ const Library=(()=>{
  function act(code){
   const [k,v]=code.split(',');
   switch(k){
+   case 'shortlist':pair=data.draft.ranks.slice(0,3).map(([i])=>i);query='';return go('compare');
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
@@ -104,8 +110,15 @@ const Library=(()=>{
    case 'date':day=v===day?'':v;break;
    case 'today':month=today();day='';break;
    case 'month':day='';break;
-   case 'recordsHere':go('journal');return Studio.act('records');
+   case 'recordsHere':exactSpecies='';filter='';showOnly=false;go('journal');return Studio.act('records');
    case 'storage':return go('storage');
+   case 'device':{
+    const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
+    const info=['羽迹 Android 0.5.4','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+     'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
+    sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top'));return;
+   }
+   case 'copyDevice':if(native.copyText)native.copyText($('#screen-info').textContent);else toast('当前无法复制');return;
    case 'help':return go('help');
    case 'tidy':return sheet('清理分享图片？','未被其他应用接收的图片将无法继续分享。已保存的观察和手帐不受影响。',btn('lib:confirmed','确认清理'));
    case 'confirmed':closeSheet();native.clearExports();render();return toast(sizes()&&sizes().exports===0?'已清理临时图片':'请重新检查空间');

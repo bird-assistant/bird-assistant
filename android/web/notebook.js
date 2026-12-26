@@ -4,22 +4,38 @@ const Notebook=(()=>{
  const rows=()=>data.memos||[],byKey=id=>rows().find(r=>r.id===id);
  const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
  const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
- let query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
+ let folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
  const badge=document.createElement('button');
  badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
  badge.innerHTML='<img alt="" src="warbler.png" draggable="false">';
  document.body.appendChild(badge);
  const qmatch=(...values)=>values.join(' ').toLowerCase().includes(query.trim().toLowerCase());
+ function folders(){
+  return Array.from(new Set(rows().filter(n=>!n.removed&&n.folder).map(n=>n.folder))).sort((a,b)=>a.localeCompare(b,'zh'));
+ }
+ function groups(){
+  if(tab==='bin')return '';
+  const names=folders();
+  if(!names.includes(folder))folder='';
+  if(!names.length)return '';
+  return '<div class="memo-folders">'+['',...names].map((name,i)=>
+   '<button data-act="memo:folder,'+i+'" aria-pressed="'+(folder===name)+'">'+esc(name||'全部文件夹')+'</button>').join('')+'</div>';
+ }
+ function refresh(){
+  if(!$('#memoResults'))return;
+  $('#memoGroups').innerHTML=groups();
+  $('#memoResults').innerHTML=contents();
+ }
  function contents(){
-  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&qmatch(n.title,n.body,n.tags,(byId(n.link)||{}).name))
+  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&(!folder||tab==='bin'||folder===n.folder)&&qmatch(n.folder,n.title,n.body,n.tags,(byId(n.link)||{}).name))
    .sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||b.time-a.time);
   let html=free.map(n=>{
    const link=n.link&&((byId(n.link)||{}).name||'记录已移除');
    return '<button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
-    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(link?'　'+esc(link):'')+'</small><b>'+esc(title(n))+'</b>'+
-    '<span>'+esc(n.body.slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>';
+    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+'</small><b>'+esc(title(n))+'</b>'+
+    '<span>'+esc((n.title.trim()?n.body:n.body.trim().split('\n').slice(1).join('\n')).slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>';
   }).join('');
-  if(tab==='all'||tab==='fav')html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
+  if(!folder&&(tab==='all'||tab==='fav'))html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
    '<button class="field-note" data-act="open:'+esc(r.id)+'"><small>观察 · '+esc([r.date,r.place].filter(Boolean).join(' · '))+'</small>'+
    '<b>'+esc(r.name)+'</b><span>'+esc(r.note)+'</span></button>').join('');
   return html||empty('edit',query?'没有匹配的笔记':tab==='bin'?'回收站为空':tab==='fav'?'暂无珍藏':'写下第一次相遇',
@@ -30,13 +46,18 @@ const Notebook=(()=>{
    '<input type="search" id="memoFind" autocomplete="off" placeholder="搜索鸟种、地点或笔记" aria-label="搜索笔记" value="'+esc(query)+'">'+
    '<div class="note-filter">'+[['all','全部'],['free','笔记'],['fav','已珍藏'],['bin','回收站']].map(([k,t])=>btn('lib:'+k,t,k===tab?'on':'')).join('')+'</div>'+
    '<button class="cell memo-pref" data-act="memo:toggle" role="switch" aria-checked="'+!!data.floatMemo+'"><img src="warbler.png" alt=""><span class="body">悬浮随手记</span><span class="toggle"><i></i></span></button>'+
-   '<div id="memoResults">'+contents()+'</div>';
+   '<div id="memoGroups">'+groups()+'</div><div id="memoResults">'+contents()+'</div>';
  }
  function save(){
   clearTimeout(timer);
   if(!edit||!changed)return true;
   const n=edit,found=byKey(n.id);
-  if(found&&found.rev!==n.rev){toast('笔记已变化，请保留当前文字');return false;}
+  if(n.rev&&(!found||found.rev!==n.rev)){
+   // Never overwrite the newer revision or revive a deleted note under its old id.
+   const copy={...n,id:'n'+PaperKit.uid(),title:('冲突副本 · '+title(n)).slice(0,64),rev:1,time:Date.now(),date:dateNow()};
+   if(!patch({memos:[copy,...rows()],activeNote:copy.id})){toast('无法另存冲突副本，请先保留当前文字');return false;}
+   edit=copy;changed=false;$('#memoTitle').value=copy.title;$('#memoStatus').textContent='已另存副本';toast('原笔记已有变化，已另存当前文字');return true;
+  }
   if(!found&&!n.title.trim()&&!n.body.trim()&&!n.tags.trim()&&!n.link){changed=false;return true;}
   const next={...n,time:Date.now(),date:dateNow(),rev:n.rev+1};
   const ok=patch({memos:[next,...rows().filter(m=>m.id!==n.id)],activeNote:n.id});
@@ -47,7 +68,7 @@ const Notebook=(()=>{
  function dismiss(){
   if(!save())return false;
   edit=null;drag=null;closeSheet();
-  if($('#memoResults'))$('#memoResults').innerHTML=contents();
+  refresh();
   place();return true;
  }
  function bounds(){
@@ -124,7 +145,7 @@ const Notebook=(()=>{
  grab(badge,'badge');
  function open(note){
   if(edit&&!save())return;
-  edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',pin:false,link:'',rev:0};
+  edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',folder,pin:false,link:'',rev:0};
   if(note&&!note.removed&&data.activeNote!==note.id)patch({activeNote:note.id});
   pose={};const n=edit;
   document.body.classList.add('hasSheet');
@@ -134,12 +155,14 @@ const Notebook=(()=>{
    '<div class="memo-content"><input id="memoTitle" maxlength="64" placeholder="标题 · 默认使用首行" aria-label="标题" value="'+esc(n.title)+'">'+
    '<textarea id="memoBody" rows="6" maxlength="8000" placeholder="记下此刻…" aria-label="笔记正文">'+esc(n.body)+'</textarea>'+
    '<input id="memoTags" placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
+   '<input id="memoFolder" maxlength="24" list="known-folders" placeholder="文件夹 · 输入名称或留空移出" aria-label="文件夹" value="'+esc(n.folder||'')+'">'+
+   '<datalist id="known-folders">'+folders().map(f=>'<option value="'+esc(f)+'"></option>').join('')+'</datalist>'+
    '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select></div>'+
    '<div class="memo-bottom"><div class="memo-size" aria-label="调整大小"></div><button id="memoStatus" data-act="memo:save">'+(n.rev?'已保存':'自动保存到本机')+'</button>'+
    btn('memo:list','切换','')+btn('memo:remove','回收','warn')+'</div></section>';
   const box=$('.memo-pad');
   const update=()=>{
-   edit.title=$('#memoTitle').value;edit.body=$('#memoBody').value;edit.tags=$('#memoTags').value;edit.link=$('#memoLink').value;
+   edit.title=$('#memoTitle').value;edit.body=$('#memoBody').value;edit.folder=$('#memoFolder').value.trim();edit.tags=$('#memoTags').value;edit.link=$('#memoLink').value;
    changed=true;$('#memoStatus').textContent='保存中…';clearTimeout(timer);
    if(!Typing.composing())timer=setTimeout(save,400);
   };
@@ -153,11 +176,12 @@ const Notebook=(()=>{
   if(mode!=='purge')list.push({...n,removed:mode==='remove',rev:n.rev+1});
   if(!patch({memos:list,activeNote:data.activeNote===n.id?'':data.activeNote}))return;
   if(edit)dismiss();else closeSheet();
-  if($('#memoResults'))$('#memoResults').innerHTML=contents();
+  refresh();
  }
  function actLocal(arg){
   const [key,id]=arg.split(','),n=byKey(id);
   switch(key){
+   case 'folder':folder=folders()[+id-1]||'';refresh();return;
    case 'toggle':if(patch({floatMemo:!data.floatMemo}))render(scrollY);return;
    case 'new':return open();
    case 'open':return open(n);
@@ -176,7 +200,7 @@ const Notebook=(()=>{
   if(search)search.oninput=()=>{query=search.value;$('#memoResults').innerHTML=contents();};
   place();
  }
- function filter(k){tab=k||'all';if(!k)query='';}
+ function filter(k){tab=k||'all';folder='';if(!k)query='';}
  addEventListener('resize',()=>requestAnimationFrame(place));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  return {screen,bind,filter,act:actLocal,dismiss,active:()=>!!edit};

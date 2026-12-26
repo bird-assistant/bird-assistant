@@ -6,12 +6,12 @@ const Swans=(()=>{
   return page==='chat'&&online&&!pending&&!busy&&!overlay.firstChild&&SocialUI.view()!=='local'&&!!$('.feedTools');
  }
  function clear(){
-  if(strip)strip.remove();
+  if(strip){strip.remove();document.body.classList.remove('pulling-posts');}
   drag=strip=run=null;
  }
  function show(h,swim){
   if(!strip){
-   strip=document.createElement('div');
+   strip=document.createElement('div');document.body.classList.add('pulling-posts');
    strip.className='swim'+(Motion.less()?' still':'');strip.setAttribute('role','status');
    strip.innerHTML='<div class="swan-lane">'+[data.dark?'ivory':'black','cygnet','cygnet'].map((key,i)=>
     '<i class="bird-'+i+'"><img draggable="false" alt="" src="swan-'+key+'.png"></i>').join('')+'</div><small></small>';

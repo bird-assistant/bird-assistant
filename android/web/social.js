@@ -316,7 +316,7 @@ const SocialUI=(()=>{
  }
  function strip(d,editable=true){
   return '<div class="film">'+(d.images||[]).map((m,i)=>
-   '<div>'+(m.kind==='photo'?'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
+   '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):player(m.kind,m.key,kinds[m.kind]))+
    (editable&&d===postDraft&&m.kind==='photo'?btn('so:specs,'+i,Object.keys(m.specs||{}).length?'已填参数':'填参数','edit-specs'):'')+
    (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
  }
@@ -409,6 +409,23 @@ const SocialUI=(()=>{
   if(d===postDraft)render(window.scrollY);
   else if(page==='thread')refreshThread(true);
   else replaceDock(false);
+ }
+ function inspect(i,delta=0){
+  const d=currentDraft();
+  if(!d||d.sending||!d.images||!d.images[i])return;
+  const items=d.images,m=items[i];
+  if(delta){
+   if(!items[i+delta])return;
+   items.splice(i,1);i+=delta;items.splice(i,0,m);
+   d.ref=d.preview=null;updateStrip(d);
+  }
+  const choice=(dir,text)=>items[i+dir]?btn('so:inspect,'+i+','+dir,text,'secondary'):'';
+  sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':'调整附件顺序后请重新预览。',
+   (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
+   '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
+   '<div class="move-options">'+choice(-1,'前移')+choice(1,'后移')+btn('so:discardMedia,'+i,'移除','danger')+'</div>');
+  $('#overlay .order-list [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+  $('#overlay [data-act=close]').textContent='完成';
  }
  function remove(i){
   const d=currentDraft();
@@ -827,6 +844,8 @@ const SocialUI=(()=>{
    case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
    case 'specs':return editSpecs(Number(i));
    case 'saveSpecs':return saveSpecs(Number(i));
+   case 'inspect':return inspect(Number(i),Number(k)||0);
+   case 'discardMedia':closeSheet();return remove(Number(i));
    case 'remove':return remove(Number(i));
    case 'byline':postDraft.signed=!postDraft.signed;postDraft.preview=null;return render(window.scrollY);
    case 'sync':return once('sync',()=>syncProfile(true));

@@ -176,7 +176,10 @@ const Atlas=(()=>{
   const selected=$('.map-dot.selected');
   if(selected&&!Motion.less()&&Date.now()<pulseUntil){
    selected.classList.add('echo');
-   selected.style.setProperty('--elapsed',(pulseUntil-Date.now()-1550)+'ms');
+   const ring=document.createElement('i');ring.className='site-wave';
+   ring.style.left=selected.style.left;ring.style.top=selected.style.top;
+   ring.style.setProperty('--elapsed',(pulseUntil-Date.now()-1550)+'ms');
+   selected.before(ring);
   }
   $('.atlas-coord').textContent=a.map(n=>n.toFixed(4)+'°').join('　');
   $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';

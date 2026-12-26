@@ -143,6 +143,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .tencent .atlas-scale,.tencent .tile-toggle{margin-bottom:32px}
 .tencent .atlas-tools{margin-bottom:32px}
 @keyframes sightingWave{0%{transform:scale(.95);opacity:.8}100%{transform:scale(2.16);opacity:0}}
-.map-dot.echo:before,.map-dot.echo:after{content:'';position:absolute;pointer-events:none;border-radius:50%;border:2px solid #d88a10;background:#ffc35c42;width:48px;height:48px;animation:sightingWave 1.08s ease-out var(--elapsed) both;z-index:-1}
-.map-dot.echo:after{animation-delay:calc(var(--elapsed) + .45s)}
-@media(prefers-reduced-motion:reduce){.map-dot.echo:before,.map-dot.echo:after{display:none}}
+.site-wave{position:absolute;pointer-events:none;transform:translate(-26px,-26px)}
+.site-wave:before,.site-wave:after{content:'';position:absolute;pointer-events:none;border-radius:50%;border:2px solid #d88a10;background:#ffc35c42;width:48px;height:48px;animation:sightingWave 1.08s ease-out var(--elapsed) both;z-index:-1}
+.site-wave:after{animation-delay:calc(var(--elapsed) + .45s)}
+@media(prefers-reduced-motion:reduce){.site-wave{display:none}}

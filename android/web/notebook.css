@@ -58,3 +58,8 @@
 .explanation{margin-top:24px;border-left:3px solid #dba246;padding-left:13px}
 .explanation p{font-size:16px;line-height:1.75}
 #submitDay:disabled{opacity:.54}
+#memoFolder{font-size:14px;color:var(--sub)}
+.memo-folders{display:flex;overflow:auto;scrollbar-width:none;padding:2px 0}
+.memo-folders button{flex:none;max-width:80%;margin-right:6px;color:var(--sub);font-size:14px;line-height:1.4}
+.memo-folders [aria-pressed=true]{background:var(--pale);color:var(--green);border-radius:13px}
+#tripGoals button.goal-picked{background:var(--action);color:white}

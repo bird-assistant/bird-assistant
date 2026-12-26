@@ -172,8 +172,8 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .dark .library-metrics{background:linear-gradient(90deg,#23473e 10%,#23473ed6 66%,#172c2877),url(art-wetland-mist-landscape.jpg) center 67% / cover}
 .library-metrics button{display:flex;flex-direction:column;padding:2px 0;flex:1;min-width:0;font-size:14px;color:var(--text)}
 .library-metrics button+button{border-left:1px solid var(--sub);border-radius:0}
-.library-metrics b{font:650 28px/1.3 system-ui;margin-top:3px;font-variant-numeric:tabular-nums}
-.library-metrics small{font:500 13px system-ui;color:inherit}
+.library-metrics b{white-space:nowrap;font:650 28px/1.3 system-ui;margin-top:3px;font-variant-numeric:tabular-nums}
+.library-metrics small{display:inline;font:500 13px system-ui;color:inherit}
 .usage-title{align-items:baseline}
 .usage-title>b,.library-usage b{font-size:14px;font-variant-numeric:tabular-nums}
 .library-usage .usage-row{padding:11px 0;justify-content:flex-start}
@@ -187,3 +187,16 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .usage-chart i:nth-child(2),.library-usage :nth-child(3) svg{color:var(--b)}
 .usage-chart i:nth-child(3),.library-usage :nth-child(4) svg{color:var(--c)}
 .usage-chart i:nth-child(4),.library-usage :nth-child(5) svg{color:var(--d)}
+.compare-grid .compare-card{display:flex;flex-direction:column}
+.compare-grid .compare-card>.secondary{margin-top:auto}
+.compare-card>div:last-of-type,.compare-card>b{padding-bottom:8px}
+@media(max-width:539px){
+ .compare-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:5px;margin:12px -8px}
+ .triple .compare-card{padding:0 6px 8px;border-radius:12px;font-size:13px}
+ .triple .compare-detail img,.triple .compare-detail .no-photo{height:23vw}
+ .triple .compare-card .between{margin-right:-5px}
+ .triple .between small{font-size:11px;white-space:nowrap}
+ .triple .compare-detail b{font-size:15px}
+ .triple .compare-detail em,.triple .compare-detail small{font-size:12px}
+ .triple .compare-card>.secondary{padding:6px 0;font-size:14px}
+}

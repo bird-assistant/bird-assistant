@@ -98,6 +98,7 @@ function identify(){
  (!top?`<p class="notice">${d.ranks===null?'此设备暂时无法运行识别，可手动选择鸟种。':'没有可靠候选。换张更清晰的近照试试，或先记下来。'}</p>`:
  `<small>${top[1]<128?'把握较低，建议再核对。':''}分值表示模型偏好，不代表准确率。</small>`+
  d.ranks.map(([i,s])=>birdRow(i,'pick',birds[i][1]+'  ·  '+(s/256*100).toFixed(1)+' 分')).join(''))+
+ (d.ranks&&d.ranks.length>1?btn('lib:shortlist','并排核对候选鸟种','secondary top','compare'):'')+
  btn('unknown','先记为「待辨认」','secondary top')+btn('discard','放弃这条草稿','danger top');
 }
 function editor(){
@@ -168,6 +169,7 @@ function guide(){
  return bar('鸟种资料')+`<div class="searchbar"><input type="search" aria-label="搜索鸟种" placeholder="输入鸟名或学名" id="search" value="${esc(search)}"></div><div id="results">${results()}</div>`;
 }
 function species(){
+ const sightings=records().filter(r=>r.name===birds[chosen][0]);
  const b=birds[chosen],photo=birdPhoto(b[1]),picking=historyStack.some(t=>['edit','identify'].includes(t[0]));
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
  (photo?`<img class="scene" src="${photo}" alt="">`:'')+
@@ -175,6 +177,7 @@ function species(){
  <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(b[3])}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
+ (sightings.length?row('speciesRecords:'+sightings[0].id,'我的观察 · '+sightings.length+' 条',sightings[0].date,'journal'):'')+
  btn('lib:compare','对比鸟种','secondary top','compare')+
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top'+(star(chosen)?' bookmarked':''),'mark')+
  (photo&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
@@ -232,9 +235,10 @@ function targets(){
  const p=planPoint,place=$('#where').value.trim(),menu=$('#tripGoals');
  const local=records().filter(n=>p&&n.point?Atlas.distance(p,n.point)<5:place&&n.place&&n.place.includes(place));
  const names=[...new Set(local.map(n=>n.name).filter(n=>n&&n!=='待辨认'))];
+ const selected=$('#goal').value.split(/[、,，]/).map(n=>n.trim());
  const options=names.length?names:data.stars.slice(0,5).map(i=>birds[i]&&birds[i][0]).filter(Boolean);
  menu.innerHTML=options.length?'<small>'+(names.length?(p?'5 公里内的观察':'在这里见过'):'收藏的鸟种')+'</small><div>'+
-   options.slice(0,6).map((name,i)=>btn('goalBird:'+i,name,'')).join('')+'</div>':'';
+   options.slice(0,6).map((name,i)=>btn('goalBird:'+i,name,selected.includes(name)?'goal-picked':'')).join('')+'</div>':'';
 }
 function plan(){
  fromMap=Atlas.takePlan();
@@ -505,10 +509,10 @@ function act(action){
  case 'send':case 'saveImage':return send(key==='send');
  case 'leavePlan':return back(true);
  case 'goalBird':{
-  const name=document.querySelectorAll('#tripGoals button')[i].innerText.trim(),el=$('#goal');
+  const button=document.querySelectorAll('#tripGoals button')[i],name=button.innerText.trim(),el=$('#goal');
   const names=el.value.split(/[、,，]/).map(n=>n.trim()).filter(Boolean);
   if(!names.includes(name))names.push(name);else names.splice(names.indexOf(name),1);
-  if(names.join('、').length<=80)el.value=names.join('、');else toast('目标鸟种过多');
+  if(names.join('、').length<=80){el.value=names.join('、');targets();}else toast('目标鸟种过多');
   return;
  }
  case 'savePlan':{
@@ -599,6 +603,7 @@ document.addEventListener('click',e=>{
  act(b.dataset.act);
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='goal'&&!e.isComposing)targets();
  if(e.target.id==='where'){planPoint=null;targets();}
  if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
  if(e.isComposing&&['search','filter'].includes(e.target.id))return;

@@ -312,7 +312,8 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 #planAnswer .pairs{margin:6px 0}
 #plan details{font-size:13px;color:var(--sub);text-align:center}
 #plan summary{padding:9px}
-.plan-actions{background:var(--bg);padding:6px 0;position:sticky;bottom:-1px;z-index:1}
+.plan-actions{background:var(--bg);padding:6px 0}
+.plan-sheet #planWords{scroll-margin-bottom:108px}
 .thinking #planNote{color:var(--green);font-weight:600}
 body.typing .plan-preview,body.typing .plan-variants{display:none}
 body.typing .plan-actions{position:static}

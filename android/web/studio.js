@@ -126,13 +126,13 @@ const Studio=(()=>{
   const d=Deck.current(),pages=P.journalPages(d);
   if(i==null)i=Math.max(0,pages.findIndex(p=>p.id===d.coverPageId));
   sharing={id:d.id,index:i};
-  sheet('分享手帐','只发送画面上的文字和图片。音视频保留静态封面，请先检查私人内容。',
+  sheet('分享手帐','图片只保留画面。分享整本可保留绘画和音视频。',
    '<div class="send-leaf">'+paperFace('send-preview',360,Math.round(360*d.height/d.width))+'<div><b>'+esc(d.title)+'</b>'+
    '<div class="folio-links">'+(i?circle('sd:offer.'+(i-1),'back','上一页'):'')+'<small>第 '+(i+1)+' / '+pages.length+' 页</small>'+
    (i+1<pages.length?circle('sd:offer.'+(i+1),'right','下一页'):'')+'</div></div></div>'+
-   b('deliver.page','分享这一页','primary','share')+
-   (pages.length>1?b('deliver.all','分享整本 · '+pages.length+' 张图片','secondary top','journal'):'')+
-   b('deliver.save','保存这一页','secondary top','image'));
+   btn('bk:share','分享整本 · '+pages.length+' 页','primary','journal')+
+   '<div class="pairs top">'+b('deliver.page','分享这一页','secondary','share')+b('deliver.save','保存这一页','secondary','image')+'</div>'+
+   (pages.length>1?b('deliver.all','分享全部图片 · '+pages.length+' 张','secondary top'):''));
   const face=$('#send-preview'),c=paperBuffer(face);
   c.height=Math.round(c.width*d.height/d.width);
   c.getContext('2d').scale(c.width/d.width,c.width/d.width);
@@ -183,8 +183,8 @@ const Studio=(()=>{
  function reader(){
   return bar('阅读手帐',b('more','管理','save'))+'<h2 class="kit-heading">'+esc(doc.title)+'</h2>'+
    '<div class="kit-work"><div>'+sheetPage()+paginate()+'</div><div>'+clips()+
-   pair(b('edit','继续创作','primary','edit')+b('send','导出本页','secondary','share'))+
-   '<p class="kit-help">左右滑动翻页 · 有声画面可轻点播放</p></div></div>';
+   pair(b('edit','继续创作','primary','edit')+b('whole','分享整本','secondary','share'))+
+   b('send','导出本页','','image')+'<p class="kit-help">左右滑动翻页 · 有声画面可轻点播放</p></div></div>';
  }
  Object.assign(paths,{
   type:'M4 7V4h16v3M12 4v16m-4 0h8',leaf:'M20 3C11 3 2 6 5 16c10 5 16-3 15-13ZM3 21l11-11',
@@ -787,6 +787,7 @@ const Studio=(()=>{
    case 'more':return sheet('管理手帐',doc.title,b('rename','修改手帐名')+(page==='studio'?b('layers','图层','secondary top')+b('done','阅读手帐','primary top'):'')+b('delete','删除这本手帐','danger top'));
    case 'delete':return sheet('删除这本手帐？','原始观察记录仍会保留。仅用于这本手帐的本机素材也会删除。',b('deleted','确认删除','danger'));
    case 'deleted':if(patch({books:books().filter(d=>d.id!==doc.id)})){finish();go('journal',true);}return;
+   case 'whole':return Reading.send(doc);
    case 'send':return sheet('导出当前页','将导出画面上的全部文字和图片，请先确认没有隐私信息。音视频只显示静态封面。',b('export','保存为图片','primary')+b('share','分享给其他应用','secondary top','share'));
    case 'export':case 'share':{
     const c=$('#artboard');

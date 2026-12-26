@@ -30,7 +30,7 @@ const Deck=(()=>{
   return '<section id="folio" aria-label="我的手帐"><div class="folio-head"><div class="between"><h1>我的手帐<small>'+n+' 册</small></h1>'+
    '<div class="folio-links">'+(n?circle('sd:library','tune','查找与筛选手帐'):'')+b('new','新建','kit-new','plus')+'</div></div>'+
    '<div class="folio-links sublinks">'+(n?(demo?b('mine','返回我的手帐','','back'):b('resumeBook','继续上次编辑','','edit')):'<span>把一次相遇，留在纸上</span>')+
-   b('records','观察记录','','journal')+'</div></div>'+
+   btn('bk:shelf','鸟友手帐','','inbook')+b('records','观察记录','','journal')+'</div></div>'+
    '<div class="folio-gallery"><div id="carousel" role="group" aria-label="'+(demo?'示例构图':'手帐封面')+'"></div>'+
    '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
    '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'左右切换 · 长按上滑分享')+'</small>'+

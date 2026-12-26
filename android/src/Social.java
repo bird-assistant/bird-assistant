@@ -94,6 +94,7 @@ final class Social {
                 if(choice<0||choice>3)throw new Failure(400);
                 return request("PUT","me/quiz",secret,new JSONObject().put("day",day).put("choice",choice));
             }
+            case "sharedPost":return list("publications/"+segment(p.getString("id"),"post_"+HEX),secret);
             case "bookList":{
                 String kind=segment(p.getString("kind"),"owned|collected|public");
                 String path=kind.equals("public")?"book-publications":"books/"+kind;

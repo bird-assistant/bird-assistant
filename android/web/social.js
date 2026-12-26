@@ -30,7 +30,7 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
-  parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
+  Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);deadline=0;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
@@ -72,7 +72,7 @@ const SocialUI=(()=>{
     btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout','断开连接','danger top'));
    return;
   }
-  sheet('连接鸟友号','在小程序「我的 → 设置与缓存 → 连接羽迹安卓端」生成连接码。仅在自己的手机上输入，有效期两分钟。连接后可收发消息、发帖、回复与收藏。无需上传手帐或位置。',
+  sheet('连接鸟友号','在小程序「我的 → 设置与缓存 → 连接羽迹安卓端」生成连接码。仅在自己的手机上输入，有效期两分钟。连接后可收发消息、发帖及管理获授权的在线手帐。本机原稿不会自动上传。',
    '<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false">'+
    '<small class="pair-note" role="status">需要支持安卓连接的服务和小程序版本。</small>'+btn('so:pair','连接一小时','primary top'));
  }
@@ -524,13 +524,15 @@ const SocialUI=(()=>{
   Portraits.remember(m,m.sender);
   const reactions=(m.reactions||[]).filter(r=>icons[r.emoji]).map(r=>
    '<button aria-label="'+names[r.emoji]+' '+r.count+'" aria-pressed="'+!!r.mine+'" data-act="so:react,'+i+','+r.emoji+'">'+icons[r.emoji]+' '+Number(r.count)+'</button>').join('');
+  const leaf=m.card&&m.card.kind==='journal'&&m.card.hasPhoto;
+  const book=m.card&&m.card.kind==='book'&&m.card.available!==false;
   const media=m.card&&m.card.kind==='media'&&m.card.available!==false;
   const post=m.card&&m.card.available!==false&&publicID(m.card.id);
   return '<div class="message-line'+(mine?' self':'')+'" id="line-'+i+'">'+Portraits.face(m,nick)+
    '<div class="bubble-group"><small>'+esc(nick)+'　'+time(m.created)+'</small>'+
    (m.reply?quote(m.reply,'so:jump,'+i):'')+
-   '<button class="bubble" data-act="so:'+(media?'media':post?'read':'menu')+','+i+'" data-hold="so:menu,'+i+'">'+
-   (media?icon('image',18)+' '+esc(m.body)+'<small>查看附件 · '+Number(m.card.count||0)+' 份</small>':m.card?icon('journal',18)+' '+esc(m.card.available===false?'此分享已不可用':snippet(m))+'<small>'+ (post?'查看讨论':'其他分享类型请在小程序查看')+'</small>':esc(m.body))+
+   '<button class="bubble" data-act="so:'+(leaf?'leaf':book?'book':media?'media':post?'read':'menu')+','+i+'" data-hold="so:menu,'+i+'">'+
+   (media?icon('image',18)+' '+esc(m.body)+'<small>查看附件 · '+Number(m.card.count||0)+' 份</small>':m.card?icon('journal',18)+' '+esc(m.card.available===false?'此分享已不可用':snippet(m))+'<small>'+ (leaf?'阅读分享页':book?'阅读整本':post?'查看讨论':'其他分享类型请在小程序查看')+'</small>':esc(m.body))+
    '</button>'+(reactions?'<div class="emoji-chips">'+reactions+'</div>':'')+'</div></div>';
  }
  function chat(){
@@ -800,6 +802,8 @@ const SocialUI=(()=>{
    case 'play':
     if(native.playDiscussion){native.playDiscussion(k,i==='video');toast('正在打开'+kinds[i]+'…');}
     return;
+   case 'leaf':returnScroll=$('.stream').scrollTop;return SharedPages.message(lines[i]);
+   case 'book':returnScroll=$('.stream').scrollTop;return OnlineBooks.open(lines[i].card.id);
    case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
    case 'specs':return editSpecs(Number(i));
    case 'saveSpecs':return saveSpecs(Number(i));
@@ -848,5 +852,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

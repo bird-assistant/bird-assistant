@@ -33,7 +33,8 @@ PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0
 BOOK = r"books/book_[0-9a-f]{32}"
 PUBLIC_BOOK = r"book-publications/book_[0-9a-f]{32}"
 BOOK_ACCESS = {
-    "GET": rf"books/(?:owned|collected)|book-publications|{BOOK}(?:/web|/chunks/[0-9]{{1,3}})?",
+    "GET": rf"chat-media/(?:msg|gmsg)_[0-9a-f]{{32}}|books/(?:owned|collected)|book-publications|"
+    rf"{BOOK}(?:/web|/chunks/[0-9]{{1,3}})?",
     "POST": rf"books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
     "PUT": rf"{BOOK}/(?:collection|chunks/[0-9]{{1,3}})",
     "DELETE": rf"{BOOK}(?:/collection|/web-sessions)?|{PUBLIC_BOOK}",

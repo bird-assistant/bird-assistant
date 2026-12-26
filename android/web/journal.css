@@ -23,7 +23,7 @@
 #folio.lift{overflow:hidden}
 #folio.lift .folio-gallery,#folio.lift #carousel{overflow:visible}
 #folio.lift .front{will-change:transform;transition:transform .085s ease-out}
-#folio.flying .front{transition:transform .35s cubic-bezier(.4,0,.68,.6),opacity .15s .18s}
+#folio.flying .front{transition:none}
 #folio.lift .front>:first-child{box-shadow:0 12px 30px #021d1961,0 0 0 1px #ffefbd40}
 #folio.lift .front .inner-page{box-shadow:0 4px 11px #06150e77,inset 0 0 0 1px #7a694c52}
 #folio.quiet-flight .front,#folio.quiet-flight .inner-page,#folio.quiet-flight .fog{transition:none}
@@ -78,8 +78,14 @@
 #folio.lift .folio-head,#folio.lift .folio-detail,#folio.lift .leaf-card:not(.front){opacity:0!important;pointer-events:none}
 #folio.lift #flight{visibility:visible}
 #folio.lift.down #flight{color:#ffd1bd}
-.drop-bin{display:none}
-#folio.lift.down .drop-bin{position:absolute;display:flex;bottom:calc(8% + 31px);width:100%;justify-content:center;color:#ffd1bd;pointer-events:none;z-index:2}
+/* The near rim sits over the pages. The far rim stays behind the lane. */
+.drop-bin{display:none;position:absolute;pointer-events:none}
+#folio.lift.down .drop-bin{display:block}
+.cavity{z-index:0}
+.cavity:before{content:"";position:absolute;top:-13%;left:0;right:0;height:28%;border-radius:50%;background:#48281e;box-shadow:inset 0 0 0 3px #efa777,inset 0 6px 8px #2014128c}
+.basket{z-index:2;border-radius:5% 5% 21% 21% / 5% 5% 30% 30%;box-shadow:0 7px 11px #081b173d,inset 0 -2px #ffcb96;overflow:hidden;background:linear-gradient(98deg,#984c32,#e3996d 42%,#b55d3c 87%,#90492c)}
+.basket:before{content:"";position:absolute;left:0;right:0;top:-15%;height:26%;border-radius:50%;box-shadow:0 3px #ffd9ae;background:#48281e}
+.basket i{position:absolute;left:47%;top:31%;width:6%;height:46%;border-radius:30px;box-shadow:var(--groove) 0 #74361e66,calc(-1 * var(--groove)) 0 #74361e66;background:#74361e66}
 @media(prefers-reduced-motion:no-preference){
  #folio:not(.lift) .front.settling{transition:transform .22s ease-out}
 }
@@ -132,7 +138,7 @@
  #folio-actions button.round svg{display:block}
  #folio-title b{font-size:15px}
  #flight{width:39%;bottom:38%}
- #folio.lift.down .drop-bin{width:39%;bottom:calc(38% + 26px)}
+
 }
 /* Keep the paper fixed during selection. Only the controls below the tabs scroll. */
 main[data-page=studio]{--ground:#edf3ed;--inset:16px;--tray:204px;padding:0!important;max-width:760px;height:100vh;display:flex;flex-direction:column;background:var(--ground)}
@@ -389,9 +395,9 @@ body.typing .plan-options{flex:1 1 auto}
 .dark .fog{background:linear-gradient(#dce9d8,#dce9d8ce 39%,#80a28e5c 76%,transparent)}
 .dark .fog:after,.dark .fog:before{opacity:.42}
 @media(orientation:landscape) and (max-height:500px){
- #folio.lift #flight,#folio.lift.down .drop-bin{left:0}
+ #folio.lift #flight{left:0}
  #folio.lift.down #flight{bottom:20%}
- #folio.lift.down .drop-bin{bottom:calc(20% + 30px)}
+
  .book-actions .send-leaf{padding:6px;margin:7px 0}
  .book-actions #send-preview{max-width:52px}
  .book-actions .book-exports{grid-gap:6px}

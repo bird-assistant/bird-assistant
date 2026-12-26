@@ -180,18 +180,27 @@ body.finger button:focus{outline:none}
 .forum-shore{--bank:65px;position:relative;isolation:isolate;overflow:hidden;padding-top:var(--bank);margin:-1px calc(0px - var(--edge)) 5px;pointer-events:none}
 .forum-shore:before,.forum-shore:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:url(reeds.jpg) center 57%/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 70%,transparent)}
 .forum-shore:before{z-index:-1}
-.forum-shore:after{z-index:1;right:0;clip-path:polygon(0 0,25% 8%,17% 49%,27% 100%,0 100%);-webkit-mask-image:linear-gradient(transparent,#000 36%,#000 70%,transparent)}
+.forum-shore:after{z-index:1;right:0;clip-path:polygon(0 0,23% 10%,19% 46%,36% 68%,0 94%);-webkit-mask-image:linear-gradient(transparent,#000 36%,#000 70%,transparent)}
 .dark .forum-shore:before,.dark .forum-shore:after{filter:invert(1) grayscale(.75) sepia(.35) hue-rotate(103deg);mix-blend-mode:screen;opacity:.68}
 .swim{pointer-events:none;transition:opacity .1s;line-height:1}
 .swim small{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text);line-height:20px;white-space:nowrap;text-shadow:0 0 5px var(--bg)}
-.swan-lane{position:absolute;top:0;left:0;right:0;bottom:22px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 6%,#000 23%,#000 87%,transparent)}
-.family{position:absolute;top:55%;left:0;width:100%;height:36px;margin-top:-18px;animation:crossLake 6.4s linear infinite}
-.swan-lane i{position:absolute;top:0;left:0;width:54px;height:36px;overflow:hidden;-webkit-box-reflect:below -7px linear-gradient(transparent 54%,#0003);filter:sepia(.25) saturate(.73);opacity:.94}
-.swan-lane .bird-1,.swan-lane .bird-2{width:32px;height:21px;top:13px;left:63px}
-.swan-lane .bird-2{left:100px;top:11px}
-.swan-lane img{width:1200%;max-width:none;height:100%;display:block;animation:swanPaddle 960ms steps(12,end) infinite}
-.swan-lane .bird-1 img{animation-duration:700ms;animation-delay:-80ms}
-.swan-lane .bird-2 img{animation-duration:700ms;animation-delay:-335ms}
+.swan-lane{position:absolute;top:0;left:0;right:0;bottom:18px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 7%,#000 26%,#000 85%,transparent)}
+.family{position:absolute;top:86%;left:0;width:100%;height:0;animation:crossLake 7.4s linear infinite}
+.swan-lane i{position:absolute;left:0;bottom:0;width:50px;height:33px;animation:glide 2.25s ease-in-out infinite;opacity:.8}
+.swan-lane .bird-1,.swan-lane .bird-2{width:27px;height:18px;bottom:-2px;left:51px;animation-duration:1.54s;animation-delay:-.26s}
+.swan-lane .bird-2{left:78px;bottom:1px;animation-duration:1.85s;animation-delay:-.96s}
+.swan-lane i:before,.swan-lane i:after{content:"";position:absolute;bottom:10%;left:10%;width:105%;height:12%;border-radius:50%;border:1px solid #f8f3daba;box-shadow:0 1px #44655473;transform:scaleY(.76);animation:wake 1.7s ease-out infinite}
+.swan-lane i:after{animation-delay:-.87s;bottom:13%}
+.swan-lane .bird-2:before,.swan-lane .bird-1:after{animation-delay:-.42s}
+.swan-lane span{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;filter:sepia(.32) saturate(.72) blur(.26px);-webkit-mask-image:linear-gradient(black 71%,transparent 83%)}
+.swan-lane .echo{top:0%;transform:scaleY(-.51) skewX(-9deg);transform-origin:center 78%;filter:blur(1px);opacity:.52;-webkit-mask-image:linear-gradient(transparent 7%,#0009 54%,#000 74%,transparent 82%)}
+.swan-lane img{width:1200%;max-width:none;height:100%;display:block;animation:swanPaddle 1.34s steps(12,end) infinite}
+.swan-lane .bird-1 img{animation-duration:1.07s;animation-delay:-160ms}
+.swan-lane .bird-2 img{animation-duration:1.12s;animation-delay:-512ms}
+@keyframes glide{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(-2px,1px) rotate(2deg)}}
+@keyframes wake{0%{opacity:0;transform:translateX(-6%) scale(.71,.43)}24%{opacity:.95}100%{opacity:0;transform:translateX(38%) scale(1.45,.9)}}
+.still i,.still i:before,.still i:after{animation:none}
+@media(max-height:500px){.swan-lane{bottom:17px}.swan-lane .family{top:83%}}
 @keyframes crossLake{
  0%{transform:translateX(51%)}
  64%{transform:translateX(-140px);opacity:1}
@@ -202,8 +211,8 @@ body.finger button:focus{outline:none}
 }
 @keyframes swanPaddle{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .still .family,.still .swan-lane img{animation:none}
-.still .family{transform:translateX(calc(50% - 60px))}
-@media(max-height:500px){.forum-shore{--bank:36px;margin-bottom:1px}.swim small{bottom:0}[data-page=chat] header.social-head{min-height:46px}.family{top:50%}}
+.still .family{transform:translateX(calc(50% - 53px))}
+@media(max-height:500px){.forum-shore{--bank:45px;margin-bottom:1px}.swim small{bottom:0}[data-page=chat] header.social-head{min-height:46px}.swan-lane i{width:42px;height:28px}.swan-lane .bird-1{left:42px}.swan-lane .bird-2{left:65px}}
 .staged-photo{display:block;min-width:44px;min-height:44px;padding:0}
 .staged-original{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:var(--pale)}
 .order-list,.move-options{display:flex;align-items:center}

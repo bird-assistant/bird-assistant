@@ -43,13 +43,20 @@ with sync_playwright() as pw:
         assert ev('!!$(".swim")'), errors
         p.wait_for_selector('.swim')
         assert ev('n===1&&pending')
-        assert ('ivory' if dark else 'black') in p.locator('.bird-0 img').get_attribute('src')
-        def phase():return p.locator('.bird-0 img').evaluate('img=>getComputedStyle(img).transform')
+        assert ('ivory' if dark else 'black') in p.locator('.bird-0 span:first-child img').get_attribute('src')
+        def phase():return p.locator('.bird-0 span:first-child img').evaluate('img=>getComputedStyle(img).transform')
         a=phase()
+        assert ev('''()=>{
+            const f=$('.bird-0').getBoundingClientRect(),s=$('.forum-shore').getBoundingClientRect()
+            return f.top>s.top&&f.bottom<=$('.swim small').getBoundingClientRect().top+4&&
+                document.querySelectorAll('.swan-lane .echo').length===3
+        }''')
+        def position():return p.locator('.bird-0').bounding_box()['x']
+        start=position()
         order()
         shot('pull')
         p.wait_for_timeout(201)
-        assert phase()!=a
+        assert phase()!=a and position()<start
         shot('swim')
         ev("act('reload');reply(false)")
         p.wait_for_selector('.swim',state='detached')
@@ -57,6 +64,7 @@ with sync_playwright() as pw:
         assert ev('network.posts.items.length===3&&!failed&&n===1')
         ev("patch({quiet:true});act('reload')")
         assert phase()=='none'
+        assert ev("getComputedStyle($('.bird-0'),'::before').animationName==='none'")
         ev("reply(true)")
         p.wait_for_selector('.swim',state='detached')
         assert ev('network.posts.items.length===2&&n===2')

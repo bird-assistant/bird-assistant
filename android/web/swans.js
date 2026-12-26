@@ -13,14 +13,17 @@ const Swans=(()=>{
   if(!strip){
    strip=document.createElement('div');document.body.classList.add('pulling-posts');
    strip.className='swim'+(Motion.less()?' still':'');strip.setAttribute('role','status');
-   strip.innerHTML='<div class="swan-lane" aria-hidden="true"><div class="family">'+[data.dark?'ivory':'black','cygnet','cygnet'].map((key,i)=>
-    '<i class="bird-'+i+'"><img draggable="false" alt="" src="swan-'+key+'.png"></i>').join('')+'</div></div><small></small>';
+   strip.innerHTML='<div class="swan-lane" aria-hidden="true"><div class="family">'+[data.dark?'ivory':'black','cygnet','cygnet'].map((key,i)=>{
+    const frame='<img draggable="false" alt="" src="swan-'+key+'.png">';
+    return '<i class="bird-'+i+'"><span>'+frame+'</span><span class="echo">'+frame+'</span></i>';
+   }).join('')+'</div></div><small></small>';
    $('.forum-shore').appendChild(strip);
   }
   const fraction=Math.min(1,h/64);
   strip.style.height=Math.round(fraction*24)+'px';
   strip.style.opacity=String(fraction);
-  strip.lastChild.textContent=swim?'正在刷新讨论':h>=64?'松开刷新':'下拉看看新鸟讯';
+  const label=swim?'正在刷新讨论':h>=64?'松开刷新':'下拉看看新鸟讯';
+  if(strip.lastChild.textContent!==label)strip.lastChild.textContent=label;
  }
  function begin(){
   if(run)return true;

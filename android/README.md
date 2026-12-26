@@ -1,3 +1,5 @@
+[识别模块协作说明、任务顺序与验收方法](RECOGNITION.zh-CN.md)
+
 # 羽迹 Android 0.5.5 · 固定预览、手帐滑动与本机装扮
 
 [手帐滑动与分享](evidence/field/journal-055.jpg) · [排版与讨论前后对比](evidence/field/layout-055.jpg) · [档案与聊天](evidence/field/appearance-055.jpg) · [安卓 9 安装与重启](evidence/field/android9-055.jpg) · [41 个入口与缺口](evidence/field/routes.md)

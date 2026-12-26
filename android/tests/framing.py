@@ -102,6 +102,7 @@ with sync_playwright() as pw:
     print('Passed gestures, fit, borders, turned JPEG, retry and six responsive layouts',flush=True)
     ev("act('user')");look('open');look('album,face');ready();shot('circle');frame('cancel')
     assert ev('removed.length===1&&!data.look&&!!$("#look")')
+    ev("window.tile=$('.prints button')")
     for key in ['cover','face','paper','chat']:
         if key=='paper':look('tab,1')
         if key=='chat':look('tab,2')
@@ -110,6 +111,7 @@ with sync_playwright() as pw:
         if key=='cover':shot('banner')
         complete()
         assert ev('!data.look&&!!$("#look")')
+        if key=='cover':assert ev("tile===$('.prints button')")
         if key=='face':shot('custom')
         if key=='chat':shot('chat')
     look('apply')

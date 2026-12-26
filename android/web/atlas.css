@@ -27,12 +27,10 @@ main#root[data-page=map]{padding:0;max-width:none}
 .dock-grip{font-size:17px;display:flex;flex-shrink:0;min-height:46px;align-items:center;padding:8px 0 0;position:relative;touch-action:none}
 .dock-grip:before{content:"";width:36px;height:4px;border-radius:4px;position:absolute;top:3px;left:calc(50% - 18px);background:var(--sub);opacity:.5}
 .dock-grip small{margin:0 auto 0 8px;font-weight:400}
-.dock-grip svg{transform:rotate(-90deg)}
-[data-open="2"] .dock-grip svg{transform:rotate(90deg)}
 .atlas-item button:first-child{flex:1;min-width:0;justify-content:flex-start;text-align:left;padding:6px 0}
 .atlas-item button>span{min-width:0;padding-right:4px}
 .atlas-item img{width:72px;height:55px;object-fit:cover;border-radius:12px;margin-right:11px;flex-shrink:0}
-.atlas-item img.stamp{object-fit:contain;background:var(--pale);padding:6px}
+.atlas-item img.stamp{margin:0 11px 0 0;object-fit:contain;background:var(--pale);padding:6px}
 .atlas-item small,.atlas-item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
 .atlas-item b{font-size:16px;font-weight:600;margin-bottom:3px}
 .atlas-item .round{color:var(--green)}
@@ -147,3 +145,29 @@ main#root[data-page=map]{padding:0;max-width:none}
 .site-wave:before,.site-wave:after{content:'';position:absolute;pointer-events:none;border-radius:50%;border:2px solid #d88a10;background:#ffc35c42;width:48px;height:48px;animation:sightingWave 1.08s ease-out var(--elapsed) both;z-index:-1}
 .site-wave:after{animation-delay:calc(var(--elapsed) + .45s)}
 @media(prefers-reduced-motion:reduce){.site-wave{display:none}}
+/* Keep the results list independent of chat timestamps and align rows to one grid. */
+.atlas-list .atlas-item{padding-left:6px}
+.atlas-dock .atlas-item .round{color:var(--green)}
+.atlas-dock .atlas-item [data-act^="geo:focus"]{color:var(--sub)}
+.dock-grip small{margin-left:8px;white-space:nowrap;font-size:12px}
+.dock-grip b{white-space:nowrap}
+.atlas-item button:first-child{touch-action:pan-y}
+.atlas-list .atlas-item b{font-size:15px}
+.atlas-item .site-origin{display:inline-block;margin-left:5px;padding:1px 4px;color:var(--green);font-size:11px;background:var(--pale);border-radius:5px;vertical-align:1px}
+.atlas-tools .round[data-act="geo:locate"]{position:relative}
+.atlas-tools .has-fix:after{content:"";position:absolute;bottom:5px;right:6px;width:5px;height:5px;border-radius:50%;background:#228bef}
+@media(max-width:360px){
+ .atlas-dock .dock-grip{font-size:16px}
+ .atlas-dock .dock-grip small{font-size:11px}
+}
+
+.atlas-dock.tracking{box-shadow:0 54px 0 var(--bg),0 0 14px #1a392329}
+.atlas.short-map .atlas-tools{display:grid;grid-template-columns:44px 44px;top:calc(var(--geo-top) + 1px);bottom:auto;margin-bottom:0}
+.atlas.short-map .atlas-tools .round[data-act="geo:places"]{display:none}
+.atlas.short-map.tight .atlas-tools{display:none}
+.atlas .site-origin{font-style:normal}
+
+@media(max-height:665px) and (max-width:559px){
+ .atlas-dock[data-open="2"]{max-height:50%}
+ .atlas-dock[data-open="2"] .atlas-list{min-height:0}
+}

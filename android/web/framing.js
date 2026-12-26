@@ -21,6 +21,7 @@ const Framing=(()=>{
   const original=Object.assign({},defaults,options.initial);
   let spec=Object.assign({},original),frame=ratios[options.shape]!=null?options.shape:0,img,plane,layout,loaded=false,raf=0,gesture=null,painting=false;
   const points=new Map();
+  let origin;
   curtain.innerHTML='<div class="frame-top">'+button('cancel','取消')+'<h2 id="frame-heading">'+esc(options.title)+'</h2>'+button('ok','完成')+'</div>'+
    '<div class="frame-stage"><div class="frame-aperture" tabindex="0" role="group" aria-label="拖动照片或使用方向键移位，双指或滑块缩放">'+
    '<div class="frame-picture"><img draggable="false" alt="取景预览"></div><div class="frame-lines"></div></div><div class="frame-tip">正在读取照片…</div></div>'+
@@ -80,6 +81,7 @@ const Framing=(()=>{
    img.style.transform='translate3d('+(b.x+(b.bw-iw)/2)+'px,'+(b.y+(b.bh-ih)/2)+'px,0) rotate('+spec.angle+'deg)';
    slider.min=spec.mode==='contain'?.5:1;slider.max=spec.mode==='contain'?1:3;slider.value=spec.zoom;
    get('output').textContent=spec.zoom.toFixed(2)+'×';
+   if(!resizeFrame)return;
    for(const el of curtain.querySelectorAll('[data-frame]')){
     const m=/^(shape|mode|rim)(\d+)$/.exec(el.dataset.frame);
     if(m)el.setAttribute('aria-pressed',String(+m[2]===({shape:frame,mode:spec.mode==='contain'?1:0,rim:spec.rim})[m[1]]));
@@ -95,11 +97,11 @@ const Framing=(()=>{
   }
   function track(){
    const [p,q]=Array.from(points.values());
-   const r=aperture.getBoundingClientRect(),i=box(layout.w,layout.h).inset;
+   const r=origin,i=gesture?gesture.b.inset:box(layout.w,layout.h).inset;
    return {x:(q?(p.x+q.x)/2:p.x)-r.left-i,y:(q?(p.y+q.y)/2:p.y)-r.top-i,
     span:q?Math.max(3,Math.hypot(p.x-q.x,p.y-q.y)):1};
   }
-  function begin(){gesture={p:track(),z:spec.zoom,b:box(layout.w,layout.h)};}
+  function begin(){origin=aperture.getBoundingClientRect();gesture={p:track(),z:spec.zoom,b:box(layout.w,layout.h)};}
   function move(p){
    const g=gesture;
    spec.zoom=clamp(g.z*p.span/g.p.span,+slider.min,+slider.max);
@@ -128,7 +130,7 @@ const Framing=(()=>{
     const list=Array.from(curtain.querySelectorAll('button:enabled,[tabindex="0"],input')),i=list.indexOf(document.activeElement);
     e.preventDefault();list[(i+list.length+(e.shiftKey?-1:1))%list.length].focus();return;
    }
-   if(loaded&&document.activeElement===aperture&&e.key.startsWith('Arrow')){
+   if(loaded&&!painting&&document.activeElement===aperture&&e.key.startsWith('Arrow')){
     e.preventDefault();const b=box(layout.w,layout.h);
     locate(b,b.x+(e.key==='ArrowRight'?6:e.key==='ArrowLeft'?-6:0),b.y+(e.key==='ArrowDown'?6:e.key==='ArrowUp'?-6:0));draw();
    }

@@ -79,7 +79,9 @@ const Atlas=(()=>{
   }
   center=[wrap(first+(l+r)/2),(u+d)/2];
   z=clamp(Math.floor(Math.log2(Math.min(Math.max(width-124,64)/Math.max(r-l,1e-7),Math.max(bottom-top-130,48)/Math.max(d-u,1e-7))/256)),2,15);
-  if(bottom-top<318&&bottom-top>=159)center[1]+=35/scale();
+  if(bottom-top<(streets?304:246)&&bottom-top>=159){
+   center[0]=wrap(center[0]+43/scale());
+  }else if(bottom-top<318&&bottom-top>=159)center[1]+=35/scale();
   else if(r-l>1e-7&&(r-l)*scale()>width-158)center[0]=wrap(center[0]+24/scale());
  }
  let frameId=0,pulseUntil=0;
@@ -142,18 +144,27 @@ const Atlas=(()=>{
  }
  function draw(live=false){
   if(!stage||!stage.isConnected||!center)return;
-  const pins=[],s=scale(),near=[];
+  const pins=[],s=scale();
+  // Mask the actual control rectangles, including the attribution gutter.
+  const rootRect=stage.getBoundingClientRect();
+  const avoid=['.atlas-tools','.atlas-scale','.tile-toggle','.atlas-coord'].map(sel=>$(sel).getBoundingClientRect()).filter(r=>r.width>0);
+  const blocked=(x,y)=>avoid.some(r=>x+rootRect.left>r.left-26&&x+rootRect.left<r.right+26&&
+   y+rootRect.top>r.top-26&&y+rootRect.top<r.bottom+26);
+  const chosenIndex=shown.indexOf(picked);
+  let visible=0;
   for(let i=0;i<shown.length;i++){
    const v=shown[i],[x,y]=xy(v.p);
    if(x<25||x>width-25||y<top+23||y>bottom-23)continue;
-   if(y>bottom-57&&(x>width-150||x<90))continue;
-   if(x>width-(bottom-top<318?214:77)&&y>bottom-(bottom-top<318?112:292)&&bottom-top>=159)continue;
+   if(blocked(x,y))continue;
+   visible++;
    const g=pins.find(a=>Math.hypot(x-a.x,y-a.y)<49);
-   if(g)g.ids.push(i);else pins.push({x,y,ids:[i]});
-   near.push(v);
+   if(g){
+    g.ids.push(i);
+    if(i===chosenIndex){g.x=x;g.y=y;}
+   }else pins.push({x,y,ids:[i]});
   }
   let html=pins.map(({x,y,ids})=>{
-   const active=ids.includes(shown.indexOf(picked)),v=shown[ids[0]],count=ids.length;
+   const active=ids.includes(chosenIndex),v=active?picked:shown[ids[0]],count=ids.length;
    const style=(active?'selected':v.mine?'personal':'')+(match.length?' type-'+match.indexOf(v.name):'');
    return '<button class="map-dot '+style+'" style="left:'+x+'px;top:'+y+'px" data-act="geo:pin,'+ids.join(',')+'" aria-label="'+esc((count>1?count+' 条鸟讯，':'')+v.name)+'" aria-pressed="'+active+'"><span><i></i><b>'+count+'</b></span></button>';
   }).join('');
@@ -185,7 +196,10 @@ const Atlas=(()=>{
   $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';
   const km=distance(point(ox,oy),point(ox+62,oy));
   $('.atlas-scale').textContent=km>=1?km.toFixed(km>10?0:1)+' km':Math.round(km*1000)+' m';
-  const label=$('.view-total');if(label)label.textContent=near.length+' / '+shown.length;
+  const label=$('.view-total');if(label){
+   const count='图中 '+visible+' 条 · 共 '+shown.length+' 条';
+   if(count!==label.textContent)label.textContent=count;
+  }
   if(mode)$('.pick-cursor').style.cssText='left:'+ox+'px;top:'+oy+'px';
   if(streets){
    clearTimeout(tilesTimer);frameId++;
@@ -200,18 +214,18 @@ const Atlas=(()=>{
   const km=here?distance(here,v.p):null;
   return [v.place||v.r.source,v.date,km===null?'':'约 '+(km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km')].filter(Boolean).join(' · ');
  }
- function item(v){
-  const ind=shown.indexOf(v),saved=marks().includes(v.key);
+ function item(v,ind=shown.indexOf(v)){
+  const saved=marks().includes(v.key);
   const src=v.mine?v.r.photo:preview(v.r.image);
   return '<div class="atlas-item'+(v===picked?' picked':'')+'"><button data-act="geo:record,'+ind+'">'+
-   '<img loading="lazy" class="'+(src?'':'stamp')+'" src="'+esc(src||'warbler.png')+'" alt=""><span><b>'+esc(v.name)+'</b><small>'+esc(subtitle(v)||'地点未标注')+'</small></span></button>'+
-   circle('geo:focus,'+ind,'targetSite','定位这条鸟讯')+circle('geo:save,'+ind,'mark',saved?'取消本机收藏':'收藏本条鸟讯',saved)+'</div>';
+   '<img loading="lazy" class="'+(src?'':'stamp')+'" src="'+esc(src||'warbler.png')+'" alt=""><span><b>'+esc(v.name)+(v.mine?'<em class="site-origin">本机</em>':'')+'</b><small>'+esc(subtitle(v)||'地点未标注')+'</small></span></button>'+
+   circle('geo:focus,'+ind,'pin','在地图定位'+v.name)+circle('geo:save,'+ind,'mark',saved?'取消本机收藏':'收藏本条鸟讯',saved)+'</div>';
  }
  function dock(){
   const box=$('.atlas-dock');
   box.dataset.open=open;
   const expanded=open===2;
-  const title=mode?(mode==='edit'?'选择观察点':'选择目的地'):q?'搜索结果':radius?'附近鸟讯':'本区域鸟讯';
+  const title=mode?(mode==='edit'?'选择观察点':'选择目的地'):q?'搜索结果':radius?'附近鸟讯':'已读鸟讯';
   const summary='<button class="dock-grip" data-act="geo:expand" aria-expanded="'+expanded+'" aria-label="'+(expanded?'收起':'展开')+'鸟讯列表"><b>'+title+'</b><small class="view-total"></small></button>';
   const extras=(online?'':btn('geo:online','读公开鸟讯','','refresh'))+
    (online&&failed?btn('geo:retry','重试','','refresh'):'')+
@@ -221,19 +235,62 @@ const Atlas=(()=>{
      '<p class="no-sites">'+(pending?'正在读取鸟讯…':failed?'本次读取失败':online||q?'未找到匹配的鸟讯':'本机还没有带地点的记录')+'</p>'):'')+
    (open===2||(!shown.length&&!mode&&open)?'<div class="atlas-foot">'+extras+(shown.length?btn('geo:fit','看全部','','expand'):btn('geo:places','选择地点','','pin'))+'</div>':'');
   const grip=$('.dock-grip');
+  const row=box.querySelector('.atlas-item button:first-child');
+  if(open===1&&row&&shown.length>1&&!mode){
+   // Swipe the preview without moving the map underneath the dock.
+   let start=null;
+   row.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+   row.addEventListener('touchcancel',()=>{start=null;row.style.transform='';});
+   row.addEventListener('touchmove',e=>{
+    if(!start||e.touches.length!==1){start=null;row.style.transform='';return;}
+    const dx=e.touches[0].clientX-start.clientX;
+    if(!Motion.less())row.style.transform='translateX('+clamp(dx*.16,-18,18)+'px)';
+   },{passive:true});
+   row.addEventListener('touchend',e=>{
+    row.style.transform='';
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(abs(dx)<42||abs(dx)<abs(dy)*1.4)return;
+    if(e.cancelable)e.preventDefault();
+    choose((shown.indexOf(picked)+(dx<0?1:-1)+shown.length)%shown.length);
+   });
+  }
   let sy=null;
-  grip.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;},{passive:true});
+  function cancel(){sy=null;box.style.transform='';box.classList.remove('tracking');}
+  grip.addEventListener('touchcancel',cancel);
+  grip.addEventListener('touchmove',e=>{
+   if(sy==null||e.touches.length!==1)return cancel();
+   if(width!==w||Motion.less())return;
+   const dy=e.touches[0].clientY-sy;
+   if(abs(dy)<3)return;
+   if(e.cancelable)e.preventDefault();
+   box.classList.add('tracking');
+   const room=box.offsetHeight-48;
+   box.style.transform='translateY('+clamp(dy*(dy>0?.75:.32),-48,Math.max(0,room))+'px)';
+  },{passive:false});
+  grip.addEventListener('touchstart',e=>{sy=e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
   grip.addEventListener('touchend',e=>{
    if(sy==null)return;
    const dy=e.changedTouches[0].clientY-sy;
-   if(abs(dy)>24){if(e.cancelable)e.preventDefault();slide(clamp(open+(dy<0?1:-1),mode?1:0,2));}
-   sy=null;
+   const y=box.getBoundingClientRect().top;cancel();
+   if(abs(dy)>24){if(e.cancelable)e.preventDefault();slide(clamp(open+(dy<0?1:-1),mode?1:0,2),y);}
+   else if(abs(dy)>3)settle(box,y);
   });
  }
- function slide(to){
-  const node=$('.atlas-dock'),prior=node.offsetTop;
+ function slide(to,y){
+  const node=$('.atlas-dock'),prior=y==null?node.getBoundingClientRect().top:y;
+  if(node.getAnimations)node.getAnimations().forEach(a=>a.cancel());
   open=to;refresh();
-  const dy=prior-node.offsetTop;
+  // A drawer can cover all the marks in a small window. Preserve a deliberate
+  // pan, but keep the automatic overview useful when it has no pins left.
+  if(!moved&&!mode&&!here&&!spot&&shown.length&&!$('.map-dot')){fit();position();}
+  settle(node,prior);
+  const list=node.querySelector('.atlas-list'),active=list&&list.querySelector('.picked');
+  if(active)list.scrollTop+=active.getBoundingClientRect().top-list.getBoundingClientRect().top-8;
+ }
+ function settle(node,prior){
+  const dy=prior-node.getBoundingClientRect().top;
   if(!Motion.less()&&node.animate&&dy)node.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:205,easing:'cubic-bezier(.22,.78,.21,1)'});
  }
  function refresh(reframe=false){
@@ -251,7 +308,7 @@ const Atlas=(()=>{
    '<span class="atlas-no" hidden>底图暂缺</span><div class="atlas-dock"></div></section>';
  }
  const scopes={all:'全部鸟讯',community:'鸟友发布',external:'GBIF',mine:'我的观察',saved:'已收藏'};
- Object.assign(paths,{navigate:'M3.4 10.2 21 3l-7.2 17.6-2.5-7.9z',targetSite:'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 1-.01 0M12 9a3 3 0 1 1-.01 0'});
+ Object.assign(paths,{navigate:'M3.4 10.2 21 3l-7.2 17.6-2.5-7.9z'});
  function tabs(){
   $('.atlas-filters').innerHTML=[['time',period?(period===1?'今天':'近 '+period+' 天'):'观察日期'],['scope',scopes[scope]]].map(([a,s])=>'<button data-act="geo:'+a+'">'+(a==='time'?icon('calendar',17):'')+s+icon('right',14)+'</button>').join('')+
    '<button class="extra-filter" aria-label="地图与筛选" data-act="geo:layers">'+icon('tune',20)+'</button>';
@@ -271,6 +328,10 @@ const Atlas=(()=>{
   stage.style.setProperty('--geo-top',(top+4)+'px');
   stage.classList.toggle('low',bottom-top<318);
   stage.classList.toggle('tight',bottom-top<159);
+  stage.classList.toggle('short-map',bottom-top<(streets?304:246));
+  const locate=stage.querySelector('[data-act="geo:locate"]');
+  locate.classList.toggle('has-fix',!!here);
+  locate.setAttribute('aria-label',here?'回到上次定位，精度约 '+Math.round(accuracy)+' 米':'定位我');
   stage.style.setProperty('--geo-end',(h-bottom+4)+'px');
   stage.style.setProperty('--geo-side',(w-width)+'px');
   draw();

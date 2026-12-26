@@ -33,7 +33,7 @@ const Look=(()=>{
   for(const key of Object.keys(p)){
    const v=saved[key];
    if(Number.isInteger(v)&&v>=0&&v<choices[key].length)p[key]=v;
-   else if((key==='face'||key==='cover')&&typeof v==='string'&&photo(v)||keys.includes(key)&&Framing.validLocal(v))p[key]=v;
+   else if(((key==='face'||key==='cover')&&photo(v))||(keys.includes(key)&&Framing.validLocal(v)))p[key]=v;
    if(Framing.validLocal(p[key])&&saved.originals&&Framing.validLocal(saved.originals[key])){
     if(!p.originals)p.originals={};
     p.originals[key]=saved.originals[key];
@@ -97,13 +97,11 @@ const Look=(()=>{
    valid:()=>owner===draft&&!!$('#look'),
    abort:()=>{if(added&&temporary.delete(src))native.remove(src);},
    apply:result=>{
-    const controls=$('.look-controls'),scroll=controls.scrollTop;
     if(result)temporary.add(result.path);
     draft[key]=result?result.path:src;
     if(!draft.originals)draft.originals={};
     if(result)draft.originals[key]=src;else delete draft.originals[key];
-    controls.innerHTML=options()+btn('look:reset','恢复本页默认设置','restore');
-    refresh(false);controls.scrollTop=scroll;
+    refresh(false,key);
    }
   });
  }
@@ -149,10 +147,24 @@ const Look=(()=>{
    group('paper','背景纸纹','prints')+'<small>地图、相机和手帐画布保留原来的画面。</small>';
   return group('chat','聊天壁纸','prints')+'<small>适用于本机全部私信和群聊，只有你能看到。</small>';
  }
- function refresh(rebuild){
+ function refresh(rebuild,changed){
   const node=$('#look');
   paint(node,draft);
-  node.querySelector('.look-preview').innerHTML=sample();
+  const preview=node.querySelector('.look-preview');
+  if(rebuild)preview.innerHTML=sample();
+  else if(!tab){
+   // Keep stable nodes. A slow WebView can blank the entire gallery if it
+   // has to decode every thumbnail after each tap.
+   const temp=document.createElement('div');temp.innerHTML=sample();
+   const copy=(sel,attr)=>{
+    const src=temp.querySelector(sel),dst=preview.querySelector(sel);
+    if(src&&dst&&src[attr]!==dst[attr])dst[attr]=src[attr];
+   };
+   if(changed==='cover')copy('.scenery','src');
+   if(changed==='face'||changed==='frame')copy('.plumage','innerHTML');
+   if(changed==='tag'||changed==='badge')copy('.calling small','textContent');
+   if(changed==='face')node.querySelectorAll('.borders button').forEach((b,j)=>{b.querySelector('.plumage').outerHTML=portrait(draft,j);});
+  }
   const controls=node.querySelector('.look-controls');
   if(rebuild){
    controls.innerHTML=options()+btn('look:reset','恢复本页默认设置','restore');
@@ -212,8 +224,7 @@ const Look=(()=>{
   if(!choices[key])return;
   if(draft.originals)delete draft.originals[key];
   draft[key]=i[0]==='p'?ref(photos[+i.slice(1)]):+i;
-  if(key==='face')$('#look').querySelectorAll('.borders button').forEach((b,j)=>{b.querySelector('.plumage').outerHTML=portrait(draft,j);});
-  refresh(false);
+  refresh(false,key);
  }
  return {apply,header,act,release,files,picked};
 })();

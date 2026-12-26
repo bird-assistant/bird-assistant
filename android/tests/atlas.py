@@ -75,10 +75,39 @@ with sync_playwright() as engine:
     tap('geo:fit') if p.locator('[data-act="geo:fit"]').count() else ev("Atlas.act('fit')")
     p.locator('[data-act^="geo:save,"]').first.tap();assert ev('data.siteMarks.length===1')
     tap('geo:expand');shot('expanded')
+    assert p.locator('.map-dot').count()>0,w
+    assert ev('''()=>{
+      const xs=Array.from(document.querySelectorAll('.atlas-item img'),v=>v.getBoundingClientRect().left);
+      return Math.max(...xs)-Math.min(...xs)<1&&$('.view-total').textContent.includes('共 7 条')
+    }''')
+    if w==393:
+        def flick(sel,dx,dy):
+            r=p.locator(sel).first.bounding_box()
+            x,y=r['x']+r['width']/2,r['y']+r['height']/2
+            for kind,t in [('Start',0),('Move',.48),('Move',1),('End',1)]:
+                c.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[] if kind=='End' else [dict(x=x+t*dx,y=y+t*dy)]))
+            p.wait_for_timeout(285)
+        c=p.context.new_cdp_session(p)
+        flick('.dock-grip',0,76)
+        assert ev("$('.atlas-dock').dataset.open==='1'")
+        flick('.atlas-item button',-78,0)
+        assert ev("$('.atlas-item b').textContent==='苍鹭'&&$('.map-dot.selected')&&!overlay.firstChild")
+        flick('.dock-grip',0,-94)
+        assert ev("$('.atlas-dock').dataset.open==='2'")
     tap('geo:record,1');tap('geo:record,1');shot('record')
     tap('close');tap('geo:minus');tap('geo:plus')
     p.fill('#place-search','鸳鸯');p.locator('#place-search').blur();shot('find')
     assert p.locator('.map-dot').count()==1
+    if w==393:
+        p.focus('#place-search');ev('window.origSearch=$("#place-search")')
+        p.set_viewport_size(dict(width=w,height=359))
+        p.fill('#place-search','圆明园');shot('keyboard')
+        assert ev("origSearch===document.activeElement&&origSearch.value==='圆明园'&&origSearch.getBoundingClientRect().top>0")
+        p.locator('#place-search').blur();p.set_viewport_size(dict(width=w,height=h))
+        ev("window.oldLocate=Field.locate;Field.locate=()=>receive('fix','denied')")
+        tap('geo:locate');tap('geo:fix,1')
+        assert not p.locator('.geo-me').count()
+        ev('Field.locate=oldLocate')
     p.fill('#place-search','');tap('geo:locate');tap('geo:fix,0');p.wait_for_selector('.geo-me')
     tap('geo:layers');tap('geo:radius');tap('geo:setRadius,5');tap('geo:layers');tap('geo:area');tap('geo:bounds')
     assert ev('bounds[0]<bounds[1] && bounds[2]<bounds[3]')

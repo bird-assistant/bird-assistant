@@ -562,11 +562,14 @@ public final class Main extends Activity {
             else event("bookError","整本内容过大，请分册分享。");
         }
         @JavascriptInterface public void play(String path,boolean video){
+            playSegment(path,video,0,0,false,false);
+        }
+        @JavascriptInterface public void playSegment(String path,boolean video,int start,int end,boolean loop,boolean mute){
             if(path==null||(!path.matches("local/"+Clips.NAME)&&!path.startsWith("reader/")))return;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
                 if(playback!=null)playback.dismiss();
-                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video);}
+                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video,false,start,end,loop,mute);}
                 catch(Exception e){error("片段播放失败");}
             });
         }

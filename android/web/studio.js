@@ -1,6 +1,14 @@
 'use strict';
 // PaperKit is built from the mini program. A saved observation and a book may
 // reference the same photo. Reclaim a file only after its last owner is gone.
+// Share the original asset. Only playback preferences travel in the document.
+function playJournalPart(e,m=e.media){
+ if(native.playSegment)native.playSegment(e.src,e.type==='video',Math.round(m.start*1000),Math.round(m.end*1000),!!m.loop,!!m.muted);
+ else native.play(e.src,e.type==='video');
+}
+function partTitle(m){
+ return [m.title,m.loop?'循环':'',m.muted?'静音':''].filter(Boolean).join(' · ');
+}
 const Studio=(()=>{
  const P=PaperKit, clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
  const books=()=>data.books||[];
@@ -182,7 +190,7 @@ const Studio=(()=>{
     (num()+1<count()?circle('sd:next','right','下一页'):'')+'</div>';
  }
  function clips(){
-  return doc.elements.filter(e=>e.media).map(e=>row('sd:play.'+e.id,'播放'+P.clipLabel(e.type,e.media),'仅本机可播放','forward',e.media.poster)).join('');
+  return doc.elements.filter(e=>e.media).map(e=>row('sd:play.'+e.id,'播放'+P.clipLabel(e.type,e.media),partTitle(e.media),'forward',e.media.poster)).join('');
  }
  function reader(){
   return bar('阅读手帐',b('more','管理','save'))+'<h2 class="kit-heading">'+esc(doc.title)+'</h2>'+
@@ -235,6 +243,8 @@ const Studio=(()=>{
    const part=e.title?'title':'body',style=P.textStyle(e,part);
    html+='<div class="mode-row">'+['bold','italic','underline'].map((k,i)=>toggle('format.'+k,['粗体','斜体','下划线'][i],!!style[k])).join('')+'</div>'+
     '<div class="font-row"><small>'+(e.title?'标题':'正文')+'字号</small>'+b('font.smaller','A−','')+b('type',style.fontSize+' px','')+b('font.larger','A＋','')+'</div>';
+  }else if(e.media){
+   html+='<div class="cue-strip">'+b('segment','设置片段','')+'<small>'+esc(P.clipLabel(e.type,e.media)+' '+partTitle(e.media))+'</small></div>';
   }else{
    html+='<div class="mode-row">'+b('lower','下移一层','')+b('raise','上移一层','')+b('straight','旋转归零','')+'</div>';
   }
@@ -592,8 +602,52 @@ const Studio=(()=>{
    }
   });
  }
+ function segment(e){
+  if(!e||!e.media)return;
+  const m=Object.assign({},e.media),video=e.type==='video',duration=Math.round(m.duration*1000);
+  const label=video?'视频片段':'音频片段';
+  const range=(key,title)=>'<label class="cue-label">'+title+'<input aria-label="'+title+'" type="range" id="cue-'+key+'" min="0" max="'+duration+'" step="10"><output></output></label>';
+  sheet(label,'','');
+  const panel=$('.sheet');panel.id='cue-panel';
+  panel.innerHTML='<div class="cue-top">'+btn('close','取消','')+'<h2 id="sheetTitle">'+label+'</h2><button id="cue-save">完成</button></div>'+
+   '<div class="cue-grid"><div><div class="cue-view">'+(m.poster?'<img src="'+esc(m.poster)+'" alt="视频封面">':'<span>'+(video?'视频':'现场录音')+' · '+P.clipLabel(e.type,m).split(' · ').pop()+'</span>')+
+   '<button id="cue-audition"></button></div><input id="cue-title" aria-label="片段名称" maxlength="120" placeholder="片段名称" value="'+esc(m.title)+'"></div>'+
+   '<div><div class="cue-line"><i></i></div>'+range('start','起点')+range('end','终点')+
+   '<div class="cue-modes"><button id="cue-loop">循环</button>'+(video?'<button id="cue-mute">静音</button>':'')+'<button id="cue-all">恢复全段</button></div>'+
+   '<div class="cue-warning">只调整播放范围。分享整本时，仍会附带完整原文件和声音。</div></div></div>';
+  const start=$('#cue-start'),end=$('#cue-end'),audition=$('#cue-audition'),bar=$('.cue-line i');
+  const clock=ms=>Math.floor(ms/60000)+':'+(ms%60000/1000).toFixed(2).padStart(5,'0');
+  function refresh(a,b){
+   m.start=a/1000;m.end=b/1000;
+   // Decimal subtraction can round a 250ms interval below the model minimum.
+   if(m.end-m.start<.25)m.start=Math.max(0,m.end-.251);
+   for(const [input,ms] of [[start,a],[end,b]]){
+    input.value=ms;input.nextElementSibling.textContent=clock(ms);
+    input.setAttribute('aria-valuetext',ms/1000+' 秒');
+   }
+   bar.style.left=a/duration*100+'%';bar.style.width=(b-a)/duration*100+'%';
+   $('#cue-loop').setAttribute('aria-pressed',m.loop);
+   if(video)$('#cue-mute').setAttribute('aria-pressed',m.muted);
+   audition.innerHTML=icon(video?'video':'mic')+' 预览 '+(b-a)/1000+' 秒';
+  }
+  const ms=()=>[Math.round(m.start*1000),Math.round(m.end*1000)];
+  start.oninput=()=>refresh(Math.min(+start.value,ms()[1]-250),ms()[1]);
+  end.oninput=()=>refresh(ms()[0],Math.max(+end.value,ms()[0]+250));
+  $('#cue-all').onclick=()=>refresh(0,duration);
+  $('#cue-loop').onclick=()=>{m.loop=!m.loop;refresh(...ms());};
+  if(video)$('#cue-mute').onclick=()=>{m.muted=!m.muted;refresh(...ms());};
+  audition.onclick=()=>playJournalPart(e,m);
+  $('#cue-save').onclick=()=>{
+   if(sel()!==e)return closeSheet();
+   m.title=$('#cue-title').value.trim();
+   closeSheet();change(()=>{e.media=m;});
+  };
+  refresh(Math.min(ms()[0],duration-250),Math.min(duration,ms()[1]));
+  Typing.schedule();
+ }
  function editorActions(key,i,arg,e){
   switch(key){
+   case 'segment':return segment(e);
    case 'lock':return change(()=>{
     if(P.ratioLocks.some(r=>r.id===arg))P.setRatioLock(e,arg,doc);
    });
@@ -814,7 +868,7 @@ const Studio=(()=>{
    }
    case 'play':{
     const clip=doc.elements.find(o=>o.id===arg);
-    if(clip&&clip.media)native.play(clip.src,clip.type==='video');
+    if(clip&&clip.media)playJournalPart(clip);
     return;
    }
    case 'prev':case 'next':return turn(num()+(key==='next'?1:-1));

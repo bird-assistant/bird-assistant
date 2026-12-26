@@ -127,7 +127,7 @@ const OnlineBooks=(()=>{
    case 'publish':await SocialUI.call('publish',{preview});if(valid()){closeSheet();toast('帖子已提交审核');}return;
    case 'withdraw':case 'review':case 'unlist':case 'endWeb':{
     const label={withdraw:'停止共享',review:'提交公开审核',unlist:'取消公开',endWeb:'结束网页会话'}[op];
-    return sheet(label+'？',op==='review'?'请确认整本所有页面和音视频可供社区阅读，原文件可能包含敏感位置。':op==='endWeb'?'所有已配对的浏览器需要重新授权。':'已保存的独立副本仍能离线阅读。',b('yes,'+op,'确认'+label,op==='review'?'primary':'danger'));
+    return sheet(label+'？',op==='review'?'请确认整本所有页面和音视频可供社区阅读，原文件可能包含敏感位置、静音或范围外的内容。':op==='endWeb'?'所有已配对的浏览器需要重新授权。':'已保存的独立副本仍能离线阅读。',b('yes,'+op,'确认'+label,op==='review'?'primary':'danger'));
    }
    case 'yes':
     await call(arg,m,arg==='review'?{sha256:m.sha256}:{});

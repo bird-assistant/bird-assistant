@@ -1,7 +1,7 @@
 'use strict';
-// The calendar and the notebook are two indexes on the same local observations.
+// Local calendar, comparison and device storage.
 const Library=(()=>{
- let month='',day='',pair=[],query='',range='all';
+ let month='',day='',pair=[],query='';
  const today=()=>dateNow().slice(0,7);
  const pad=n=>String(n).padStart(2,'0');
  function calendar(){
@@ -28,15 +28,6 @@ const Library=(()=>{
    '<div class="month-grid">'+weeks+grid+'</div>'+
    section((day?Number(day.slice(8))+' 日':'本月')+' · '+selected.length+' 条',day?btn('lib:month','全部日期',''):'')+
    (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')));
- }
- function notes(){
-  const entries=records().filter(r=>(r.note||'').trim());
-  return bar('随手记',circle('manual','plus','写一条带笔记的观察'))+
-   '<div class="note-filter">'+btn('lib:all','全部 '+entries.length,range==='all'?'on':'')+
-   btn('lib:fav','已珍藏',range==='fav'?'on':'','mark')+'</div>'+
-   (entries.filter(r=>range==='all'||r.fav).map(r=>'<button class="field-note" data-act="open:'+esc(r.id)+'"><small>'+
-    esc([r.date,r.place].filter(Boolean).join(' · '))+'</small><b>'+esc(r.name)+'</b><span>'+esc(r.note)+'</span></button>').join('')||
-    empty('edit',range==='all'?'写下第一次相遇':'暂无珍藏笔记','在观察记录中填写随手记，保存后会收录在这里。',btn('manual','写随手记')));
  }
  function matches(){
   const q=query.toLowerCase().trim();
@@ -81,6 +72,8 @@ const Library=(()=>{
     ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。用页面、装饰和画笔切换工具。','journal','去手帐'],
     ['识别','实时取景会框出鸟儿。拍摄后轻点目标，核对离线候选。系统相机可使用手机本身支持的模式。','focus','去识别'],
     ['讨论和消息','访客可以在本机收藏讨论。连接已有鸟友号后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
+    ['鸟讯地图','从首页打开地图。绿点是公开鸟讯，蓝点是本机观察。可拖动或捏合，点数字切换记录。街道、定位和公开数据均可分别开启。','map','打开地图'],
+    ['随手记','写笔记时自动保存。可在随手记页面启用悬浮小鸟，按住标题拖动到屏幕边缘即可收起，拖动左下角调整大小。','lib:notes','打开随手记'],
     ['轻按和长按','长按工具栏图标查看说明，松开不会执行。想减少动效，可在「我的」关闭过渡动画。','user','去设置'],
     ['草稿和存储','请先导出重要手帐。清理分享图片不会删除原记录。','lib:storage','检查空间']
    ].map(([title,body,action,label])=>'<details class="faq"><summary>'+title+'</summary><p>'+body+'</p>'+btn(action,label,'','forward')+'</details>').join('');
@@ -96,8 +89,8 @@ const Library=(()=>{
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
    case 'calendar':month=today();day='';return go('calendar');
-   case 'notes':range='all';return go('notes');
-   case 'all':case 'fav':range=k;break;
+   case 'notes':Notebook.filter();return go('notes');
+   case 'all':case 'fav':case 'bin':case 'free':Notebook.filter(k);break;
    case 'prev':case 'next':{
     const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+(k==='prev'?-1:1),1);
     if(d.getFullYear()<1000)return;
@@ -113,5 +106,5 @@ const Library=(()=>{
   }
   render();
  }
- return {calendar,compare,notes,storage,help,act,bind};
+ return {calendar,compare,storage,help,act,bind};
 })();

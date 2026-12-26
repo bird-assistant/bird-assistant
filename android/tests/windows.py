@@ -113,7 +113,9 @@ def run(browser,w,h):
     press('post:0');ev('respond(fixture.post)');shot('post')
     assert p.locator('.reply').count()==1 and not p.locator('text=not-public').count()
     press('back');press('map');ev("respond(fixture.map)");shot('map')
-    assert p.locator('.map-dot').count()==3
+    # On a short landscape map, the eastern pair fits a single 49 px touch cluster.
+    assert p.locator('.map-dot').count()==(2 if w==640 else 3)
+    assert ev("Array.from(document.querySelectorAll('.map-dot b')).reduce((s,e)=>s+Number(e.textContent),0)===4")
     p.locator('[data-act="geo:pin,0,1"]').click()
     assert p.locator('.atlas-item b').inner_text()=='苍鹭'
     shot('cluster')

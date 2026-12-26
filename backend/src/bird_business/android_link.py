@@ -31,9 +31,9 @@ REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
 PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0-2]/media"
 ALLOWED = {
-    "GET": rf"media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
+    "GET": rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
     "POST": rf"clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
-    "PUT": rf"android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
+    "PUT": rf"me/quiz|android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
     "DELETE": rf"{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
 }
 

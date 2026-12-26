@@ -1,0 +1,183 @@
+'use strict';
+// Free notes live beside the observation index. Nothing leaves this installation.
+const Notebook=(()=>{
+ const rows=()=>data.memos||[],byKey=id=>rows().find(r=>r.id===id);
+ const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
+ const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
+ let query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
+ const badge=document.createElement('button');
+ badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
+ badge.innerHTML='<img alt="" src="warbler.png" draggable="false">';
+ document.body.appendChild(badge);
+ const qmatch=(...values)=>values.join(' ').toLowerCase().includes(query.trim().toLowerCase());
+ function contents(){
+  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&qmatch(n.title,n.body,n.tags,(byId(n.link)||{}).name))
+   .sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||b.time-a.time);
+  let html=free.map(n=>{
+   const link=n.link&&((byId(n.link)||{}).name||'记录已移除');
+   return '<button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
+    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(link?'　'+esc(link):'')+'</small><b>'+esc(title(n))+'</b>'+
+    '<span>'+esc(n.body.slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>';
+  }).join('');
+  if(tab==='all'||tab==='fav')html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
+   '<button class="field-note" data-act="open:'+esc(r.id)+'"><small>观察 · '+esc([r.date,r.place].filter(Boolean).join(' · '))+'</small>'+
+   '<b>'+esc(r.name)+'</b><span>'+esc(r.note)+'</span></button>').join('');
+  return html||empty('edit',query?'没有匹配的笔记':tab==='bin'?'回收站为空':tab==='fav'?'暂无珍藏':'写下第一次相遇',
+   query?'试试鸟名、标签或笔记中的词。':tab==='bin'?'移入这里的笔记可以恢复。':'随手记录，也可以关联一条观察。',tab==='bin'?'':btn('memo:new','新建笔记'));
+ }
+ function screen(){
+  return bar('随手记',circle('memo:new','plus','新建笔记'))+
+   '<input type="search" id="memoFind" autocomplete="off" placeholder="搜索鸟种、地点或笔记" aria-label="搜索笔记" value="'+esc(query)+'">'+
+   '<div class="note-filter">'+[['all','全部'],['free','笔记'],['fav','已珍藏'],['bin','回收站']].map(([k,t])=>btn('lib:'+k,t,k===tab?'on':'')).join('')+'</div>'+
+   '<button class="cell memo-pref" data-act="memo:toggle" role="switch" aria-checked="'+!!data.floatMemo+'"><img src="warbler.png" alt=""><span class="body">悬浮随手记</span><span class="toggle"><i></i></span></button>'+
+   '<div id="memoResults">'+contents()+'</div>';
+ }
+ function save(){
+  clearTimeout(timer);
+  if(!edit||!changed)return true;
+  const n=edit,found=byKey(n.id);
+  if(found&&found.rev!==n.rev){toast('笔记已变化，请保留当前文字');return false;}
+  if(!found&&!n.title.trim()&&!n.body.trim()&&!n.tags.trim()&&!n.link){changed=false;return true;}
+  const next={...n,time:Date.now(),date:dateNow(),rev:n.rev+1};
+  const ok=patch({memos:[next,...rows().filter(m=>m.id!==n.id)],activeNote:n.id});
+  if(ok){edit={...next};changed=false;}
+  if($('#memoStatus'))$('#memoStatus').textContent=ok?'已保存':'保存失败 · 点此重试';
+  return ok;
+ }
+ function dismiss(){
+  if(!save())return false;
+  edit=null;drag=null;closeSheet();
+  if($('#memoResults'))$('#memoResults').innerHTML=contents();
+  place();return true;
+ }
+ function bounds(){
+  const top=document.querySelector('#root>.bar,#root>header');
+  return [innerWidth,Math.min(innerHeight,(window.visualViewport||{}).height||innerHeight),top?Math.max(0,Math.min(74,top.getBoundingClientRect().bottom)):0,nav.hidden?0:nav.offsetHeight];
+ }
+ function place(){
+  if(!data||drag)return;
+  const [w,h,head,tail]=bounds(),g=data.memoPosition||{},edge=g.edge||'';
+  const visible=data.floatMemo===true&&!edit&&!['studio','notes','identify','thread','readBook','post','map','composePost','export'].includes(page)&&!document.body.classList.contains('typing');
+  badge.hidden=!visible;
+  if(visible){
+   anchor={x:edge==='l'?-8:edge==='r'?w-42:clamp(g.x==null?w-61:g.x*w,4,w-54),
+           y:clamp(g.y==null?h*.65:g.y*h,head,h-tail-57)};
+   badge.dataset.edge=edge;
+   badge.style.transform='translate('+anchor.x+'px,'+anchor.y+'px)';
+  }
+  const box=$('.memo-pad');
+  if(!box)return;
+  const wide=clamp(pose.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
+  const high=clamp(pose.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
+  pose={w:wide,h:high,x:clamp(pose.x==null?(w-wide)/2:pose.x,6,w-wide-6),y:clamp(pose.y==null?(h-high)/2:pose.y,6,h-high-6)};
+  applyBox(box,pose);
+ }
+ function applyBox(box,p){
+  box.style.width=p.w+'px';box.style.height=p.h+'px';box.style.transform='translate('+p.x+'px,'+p.y+'px)';
+ }
+ function grab(el,kind){
+  el.onpointerdown=e=>{
+   if(e.button!==0||drag||e.target.closest('[data-act]'))return;
+   if(kind!=='badge')e.preventDefault();el.setPointerCapture(e.pointerId);
+   const [w,h,head,tail]=bounds();
+   drag={...(kind==='badge'?anchor:pose),w0:w,h0:h,head,tail,dx:e.clientX,dy:e.clientY,id:e.pointerId,box:$('.memo-pad')};
+   el.classList.add('dragging');ignore=false;
+  };
+  el.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const d=drag,dx=e.clientX-d.dx,dy=e.clientY-d.dy;
+   if(!ignore&&Math.hypot(dx,dy)<5)return;
+   ignore=true;
+   const ww=kind==='badge'?50:d.w,hh=kind==='badge'?50:d.h;
+   d.now={w:ww,h:hh,x:clamp(d.x+dx,-ww/2,d.w0-ww/2),y:clamp(d.y+dy,Math.min(d.head,d.h0-hh),d.h0-hh-d.tail)};
+   if(kind==='size'){
+    d.now.w=clamp(ww-dx,Math.min(284,d.w0-12),d.x+ww-6);
+    d.now.x=d.x+ww-d.now.w;d.now.y=d.y;
+    d.now.h=clamp(hh+dy,Math.min(250,d.h0-12),d.h0-d.y-6);
+   }
+   cancelAnimationFrame(raf);
+   raf=requestAnimationFrame(()=>{
+    if(d!==drag)return;
+    if(d.box)applyBox(d.box,d.now);
+    else el.style.transform='translate('+d.now.x+'px,'+d.now.y+'px)';
+   });
+  };
+  el.onpointercancel=()=>{drag=null;el.classList.remove('dragging');place();};
+  el.onpointerup=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const d=drag,p=d.now;drag=null;el.classList.remove('dragging');
+   if(!p){
+    if(kind==='badge')ignore=false;
+    return;
+   }
+   const edge=kind==='size'?'':p.x<=-p.w/4?'l':p.x+p.w*.75>=d.w0?'r':'';
+   if(kind==='badge'||edge&&data.floatMemo){
+    patch({memoPosition:{...data.memoPosition,x:p.x/d.w0,y:p.y/d.h0,edge}});
+    if(d.box)dismiss();
+   }else{
+    pose=p;patch({memoPosition:{...data.memoPosition,w:p.w,h:p.h}});
+   }
+   place();Typing.schedule();
+  };
+ }
+ badge.onclick=e=>{if((!ignore||e.detail===0)&&!edit)open(byKey(data.activeNote));};
+ grab(badge,'badge');
+ function open(note){
+  if(edit&&!save())return;
+  edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',pin:false,link:'',rev:0};
+  if(note&&!note.removed&&data.activeNote!==note.id)patch({activeNote:note.id});
+  pose={};const n=edit;
+  document.body.classList.add('hasSheet');
+  overlay.innerHTML='<div class="memo-scrim"></div><section role="dialog" aria-label="随手记" class="memo-pad">'+
+   '<div class="memo-top"><div class="memo-grip">随手记</div>'+circle('memo:new','plus','新建笔记')+
+   circle('memo:pin','mark','珍藏并置顶',n.pin)+circle('memo:close','cross','收起笔记')+'</div>'+
+   '<div class="memo-content"><input id="memoTitle" maxlength="64" placeholder="标题 · 默认使用首行" aria-label="标题" value="'+esc(n.title)+'">'+
+   '<textarea id="memoBody" rows="6" maxlength="8000" placeholder="记下此刻…" aria-label="笔记正文">'+esc(n.body)+'</textarea>'+
+   '<input id="memoTags" placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
+   '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select></div>'+
+   '<div class="memo-bottom"><div class="memo-size" aria-label="调整大小"></div><button id="memoStatus" data-act="memo:save">'+(n.rev?'已保存':'自动保存到本机')+'</button>'+
+   btn('memo:list','切换','')+btn('memo:remove','回收','warn')+'</div></section>';
+  const box=$('.memo-pad');
+  const update=()=>{
+   edit.title=$('#memoTitle').value;edit.body=$('#memoBody').value;edit.tags=$('#memoTags').value;edit.link=$('#memoLink').value;
+   changed=true;$('#memoStatus').textContent='保存中…';clearTimeout(timer);
+   if(!Typing.composing())timer=setTimeout(save,400);
+  };
+  box.oninput=update;box.oncompositionend=()=>setTimeout(()=>{if(box.isConnected)update();},0);$('#memoLink').onchange=update;
+  $('.memo-scrim').onclick=dismiss;
+  grab($('.memo-grip'),'move');grab($('.memo-size'),'size');place();Typing.schedule();
+ }
+ function mutate(n,mode){
+  if(!n)return;
+  const list=rows().filter(m=>m.id!==n.id);
+  if(mode!=='purge')list.push({...n,removed:mode==='remove',rev:n.rev+1});
+  if(!patch({memos:list,activeNote:data.activeNote===n.id?'':data.activeNote}))return;
+  if(edit)dismiss();else closeSheet();
+  if($('#memoResults'))$('#memoResults').innerHTML=contents();
+ }
+ function actLocal(arg){
+  const [key,id]=arg.split(','),n=byKey(id);
+  switch(key){
+   case 'toggle':if(patch({floatMemo:!data.floatMemo}))render(scrollY);return;
+   case 'new':return open();
+   case 'open':return open(n);
+   case 'list':if(dismiss()){tab='free';query='';go('notes');}return;
+   case 'close':return dismiss();
+   case 'pin':edit.pin=!edit.pin;changed=true;$('[data-act="memo:pin"]').innerHTML=icon('mark',23,edit.pin);return save();
+   case 'save':return save();
+   case 'remove':if(save()){if(edit.rev)mutate(edit,'remove');else dismiss();}return;
+   case 'trash':if(n&&n.removed)sheet('回收站',title(n),btn('memo:restore,'+id,'恢复笔记')+btn('memo:forget,'+id,'永久删除','danger top'));return;
+   case 'forget':if(n&&n.removed)sheet('永久删除？','删除后无法恢复。',btn('memo:purge,'+id,'永久删除','danger'));return;
+   case 'restore':case 'purge':if(n&&n.removed)mutate(n,key);return;
+  }
+ }
+ function bind(){
+  const search=$('#memoFind');
+  if(search)search.oninput=()=>{query=search.value;$('#memoResults').innerHTML=contents();};
+  place();
+ }
+ function filter(k){tab=k||'all';if(!k)query='';}
+ addEventListener('resize',()=>requestAnimationFrame(place));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+ return {screen,bind,filter,act:actLocal,dismiss,active:()=>!!edit};
+})();

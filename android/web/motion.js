@@ -95,7 +95,7 @@ const Motion=(()=>{
   document.body.classList.toggle('quiet',!!data.quiet);
   if(old!==page){
    dismiss();previous.clear();
-   if(!less()&&root.animate&&old&&page!=='post'&&page!=='studio'&&page!=='journal')
+   if(!less()&&root.animate&&old&&page!=='post'&&page!=='studio'&&page!=='journal'&&page!=='map')
     root.animate([{opacity:.66,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:155,easing:'ease-out'});
   }
   nav.querySelectorAll('button').forEach(b=>{

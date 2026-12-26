@@ -87,6 +87,13 @@ final class Social {
             case "capabilities":return list("media-studio/capabilities",secret);
             case "upload":return media.upload(p.getString("key"),secret);
             case "appearance":return request("PUT","android/appearance",secret,p);
+            case "quiz":return list("me/quiz",secret);
+            case "answerDay":{
+                String day=segment(p.getString("day"),"[0-9]{4}-[0-9]{2}-[0-9]{2}");
+                int choice=p.getInt("choice");
+                if(choice<0||choice>3)throw new Failure(400);
+                return request("PUT","me/quiz",secret,new JSONObject().put("day",day).put("choice",choice));
+            }
             case "account":return list("account",secret);
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";

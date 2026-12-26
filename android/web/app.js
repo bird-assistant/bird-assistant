@@ -25,6 +25,7 @@ function go(to,clear=false){
  page=to;render();
 }
 function back(skipPlan=false){
+ if(Notebook.active()){Notebook.dismiss();return true;}
  if(overlay.firstChild){closeSheet();return true;}
  if(busy){toast('请稍候，正在处理照片。');return true;}
  if(page==='map'&&Atlas.collapse())return true;
@@ -62,8 +63,8 @@ function home(){
  const king=data.cover===1,id=king?'common-kingfisher':'mandarin-water',latin=king?'Alcedo atthis':'Aix galericulata',i=birds.findIndex(b=>b[1]===latin);
  return head()+`<div class="hero"><img src="${id}.jpg" alt=""><div class="cover"></div>
  <span class="eyebrow">观鸟日历　${dateNow().slice(5).replace('-',' / ')}</span><div><h1>${birds[i][0]}</h1><div class="latin">${latin}</div></div>
- ${circle('bird:'+i,'forward','鸟种资料')}</div>`+choices()+resume()
- +row('map','鸟讯地图','找鸟 · 地图选点 · 附近鸟讯','pin')
+ ${circle('bird:'+i,'forward','鸟种资料')}</div>`
+ +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+resume()
  +section('我的观察',btn('journal','全部 '+records().length,'','right'))
  +(records().length?records().slice(0,3).map(recordRow).join(''):
  row('manual','记下第一次相遇','没拍到照片？也可以直接写下观察。','edit'))
@@ -199,7 +200,7 @@ function stats(){
  return head()+`<div class="profileGrid"><div><section class="portrait"><img src="${covers[data.cover][0]}.jpg" alt="">
  <div class="identity"><small>本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div></div></section>
  <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')}</div>
+ ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
@@ -220,16 +221,28 @@ function planForm(){
  return {point:planPoint,where:$('#where').value,date:$('#when').value,goal:$('#goal').value,done:Array.from(document.querySelectorAll('.task'),v=>v.checked)};
 }
 function changedPlan(){return JSON.stringify(planForm())!==planBaseline;}
+function tripSky(){
+ const h=new Date().getHours();
+ return h<5||h>=20?'night':h<9?'dawn':h<17?'day':'dusk';
+}
+function targets(){
+ const p=planPoint,place=$('#where').value.trim(),menu=$('#tripGoals');
+ const local=records().filter(n=>p&&n.point?Atlas.distance(p,n.point)<5:place&&n.place&&n.place.includes(place));
+ const names=[...new Set(local.map(n=>n.name).filter(n=>n&&n!=='待辨认'))];
+ const options=names.length?names:data.stars.slice(0,5).map(i=>birds[i]&&birds[i][0]).filter(Boolean);
+ menu.innerHTML=options.length?'<small>'+(names.length?(p?'5 公里内的观察':'在这里见过'):'收藏的鸟种')+'</small><div>'+
+   options.slice(0,6).map((name,i)=>btn('goalBird:'+i,name,'')).join('')+'</div>':'';
+}
 function plan(){
  fromMap=Atlas.takePlan();
  const p=fromMap||data.plan||{where:'',date:dateNow(),goal:'',done:[]};
  planPoint=p.point||null;
  return bar('出行清单',btn('savePlan','保存','save'))+`<div class="columns">
- <div><div class="trip"><img src="honghu-lotus.jpg" alt=""><div><small>下次去哪里？</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2></div></div>
+ <div><div class="trip"><img src="trip-${tripSky()}.jpg" alt=""><div><small>下次去哪里？</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2></div></div>
  <label for="where">目的地</label><input id="where" maxlength="60" value="${esc(p.where)}" placeholder="想去哪里看鸟？">
  ${btn('geo:pickPlan',p.point?'调整目的地':'地图选点','map-pick','pin')}
  <label for="when">出发日期</label><input id="when" type="date" value="${esc(p.date)}">
- <label for="goal">想找的鸟 · 选填</label><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭"></div>
+ <label for="goal">想找的鸟 · 选填</label><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭"><div id="tripGoals"></div></div>
  <div><div class="box tasks"><div id="progress" aria-live="polite">${planProgress(p.done)}</div>
  ${tasks.map((s,i)=>`<label class="row"><input type="checkbox" class="task" ${p.done[i]?'checked':''}><span>${s}</span></label>`).join('')}</div>
  ${btn('savePlan','保存清单','primary top')}</div></div>`;
@@ -320,16 +333,17 @@ function credits(){
 let lastDark;
 function render(scroll=0){
  const oldPage=root.dataset.page;
+ if(root.getAnimations)root.getAnimations().forEach(a=>a.cancel());
  if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
  document.body.classList.toggle('dark',!!data.dark);
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={calendar:Library.calendar,notes:Library.notes,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:sightings,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:()=>bar('收藏鸟种')+(data.stars.map(i=>birdRow(i)).join('')||empty('mark','尚未收藏鸟种','从鸟种资料页轻点书签。',btn('guide','查鸟种')))};
  root.innerHTML=screens[page]();Studio.mount();
- if(page==='plan')planBaseline=fromMap?'':JSON.stringify(planForm());
+ if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
  if(page==='bird')document.querySelectorAll('[data-act="star"]').forEach(button=>{
   button.setAttribute('aria-pressed',String(star(chosen)));
   if(star(chosen))button.setAttribute('aria-label','取消收藏');
@@ -343,7 +357,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- Atlas.mount();Library.bind();SocialUI.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
+ Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -405,6 +419,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='memo')return Notebook.act(arg);
  if(key==='geo')return Atlas.act(arg);
  if(key==='lib')return Library.act(arg);
  if(key==='addBird')return Library.act('add,'+arg);
@@ -480,6 +495,13 @@ function act(action){
  }
  case 'send':case 'saveImage':return send(key==='send');
  case 'leavePlan':return back(true);
+ case 'goalBird':{
+  const name=document.querySelectorAll('#tripGoals button')[i].innerText.trim(),el=$('#goal');
+  const names=el.value.split(/[、,，]/).map(n=>n.trim()).filter(Boolean);
+  if(!names.includes(name))names.push(name);else names.splice(names.indexOf(name),1);
+  if(names.join('、').length<=80)el.value=names.join('、');else toast('目标鸟种过多');
+  return;
+ }
  case 'savePlan':{
   const where=$('#where').value.trim(),date=$('#when').value;
   if(!where||!date){$(!where?'#where':'#when').focus();return toast('请先填写目的地和出发日期。');}
@@ -563,7 +585,7 @@ document.addEventListener('click',e=>{
  act(b.dataset.act);
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='where')planPoint=null;
+ if(e.target.id==='where'){planPoint=null;targets();}
  if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
  if(e.isComposing&&['search','filter'].includes(e.target.id))return;
  if(e.target.id==='search'){

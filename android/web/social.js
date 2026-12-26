@@ -728,6 +728,51 @@ const SocialUI=(()=>{
    Typing.fit(body);
   }
  }
+ // A practice answer is local. Never replay it as a graded account answer.
+ const localDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+ function practice(){
+  const day=localDay(),index=(Date.parse(day+'T00:00:00Z')/86400000+719163)%practiceBank.length;
+  const [question,options,answer,explanation]=practiceBank[index];
+  return {day,question,options,answer,explanation,choice:data.practice&&data.practice.day===day?data.practice.choice:null};
+ }
+ function daily(local=!me){
+  closeSheet();document.body.classList.add('hasSheet');
+  overlay.innerHTML='<section class="quiz-view" role="dialog" aria-label="每日一题"><div class="quiz-inner"><div class="quiz-land">'+
+   circle('close','back','返回')+'<h2>每日一题</h2></div><div id="quizBody" aria-live="polite"></div></div></section>';
+  const dest=$('#quizBody'),generation=epoch;
+  let q=null,pick=null,busyQuiz=false;
+  const active=()=>dest.isConnected&&(local||generation===epoch);
+  function show(){
+   const answered=q.choice!=null;
+   dest.innerHTML='<small>'+esc(q.day)+'　·　'+(local?'本机练习 · 不计入账号':'鸟友号 · 每日一次')+'</small><h2>'+esc(q.question)+'</h2>'+
+    q.options.map((label,i)=>'<button class="option'+(answered&&i===q.answer?' correct':answered&&i===q.choice?' wrong':'')+'" data-answer="'+i+'" aria-pressed="'+(i===pick)+'" '+(answered?'disabled':'')+'><i>'+String.fromCharCode(65+i)+'</i><span>'+esc(label)+'</span>'+(answered&&i===q.answer?icon('check',18):'')+'</button>').join('')+
+    (answered?'<article class="explanation"><b>'+(q.choice===q.answer?'回答正确':'正确答案　'+String.fromCharCode(65+q.answer))+'</b><p>'+esc(q.explanation)+'</p></article>':
+       '<button class="primary top" id="submitDay" '+(pick==null?'disabled':'')+'>提交答案</button>');
+   if(local)dest.innerHTML+='<p>练习记录仅保留当天的答案。'+(me?'':'连接鸟友号后可参加每日答题。')+'</p>';
+  }
+  async function requestQuiz(send){
+   if(busyQuiz)return;
+   busyQuiz=true;
+   if(!send)dest.textContent='正在读取题目…';
+   else dest.querySelectorAll('button').forEach(b=>b.disabled=true);
+   try{
+    if(local&&send&&q.day===localDay()&&!patch({practice:{day:q.day,choice:pick}})){show();return;}
+    const value=local?practice():await call(send?'answerDay':'quiz',send?{day:q.day,choice:pick}:{});
+    if(!active())return;
+    if(!value.question||!Array.isArray(value.options)||value.options.length!==4)throw Error();
+    q=value;pick=q.choice;show();
+   }catch(n){
+    if(active())dest.innerHTML='<p>'+(n===409?'题目已更新，请重新读取。':'暂时无法读取账号答题记录，请重试。')+'</p>'+btn('so:quiz','重新读取')+btn('so:practice','本机练习','secondary top');
+   }finally{busyQuiz=false;}
+  }
+  dest.onclick=e=>{
+   if(!q||busyQuiz||q.choice!=null)return;
+   const b=e.target.closest('[data-answer]');
+   if(b){pick=Number(b.dataset.answer);dest.querySelectorAll('.option').forEach(v=>v.setAttribute('aria-pressed',String(v===b)));$('#submitDay').disabled=false;}
+   else if(e.target.closest('#submitDay')&&pick!=null)requestQuiz(true);
+  };
+  requestQuiz(false);
+ }
  function actLocal(action){
   const [cmd,i,k]=action.split(',');
   switch(cmd){
@@ -738,6 +783,8 @@ const SocialUI=(()=>{
    case 'report':return report(i);
    case 'flag':return once('report',()=>flag(i));
    case 'account':return connect();
+   case 'quiz':return daily();
+   case 'practice':return daily(true);
    case 'pair':return once('pair',pair);
    case 'logout':return signOut('已在本机退出');
    case 'latest':case 'mine':case 'bookmarks':case 'local':return switchList(cmd);

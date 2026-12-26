@@ -244,3 +244,20 @@ def test_paired_audio_preview_reply_and_chat(devices, audio):
     media = client.get(path,headers=peer).json()["items"][0]
     assert client.get(media["path"],headers=peer).status_code == 200
     assert client.get(media["path"]).status_code != 200
+
+
+def test_daily_quiz_is_shared_with_original_member(devices):
+    client, first, second, _ = devices
+    reply = client.post(SESSION, json=grant(client, first))
+    device = {"Authorization": "Bearer " + reply.json()["token"]}
+    path = ROOT + "me/quiz"
+    question = client.get(path, headers=device).json()
+    assert question["choice"] is None and "answer" not in question
+    result = client.put(path, headers=device, json={"day": question["day"], "choice": 2}).json()
+    assert result["choice"] == 2 and result["explanation"]
+    assert client.get(path, headers=first).json()["choice"] == 2
+    assert client.get(path, headers=second).json()["choice"] is None
+    assert client.put(path, headers=device, json={"day": question["day"], "choice": 0}).json()["choice"] == 2
+    assert client.put(path, headers=device, json={"day": "2020-01-01", "choice": 0}).status_code == 409
+    assert client.put(ROOT + "me/badges", headers=device, json={"labels": []}).status_code == 403
+    assert client.post(path + "/prompt", headers=device).status_code == 403

@@ -25,7 +25,7 @@ const Typing=(()=>{
  function reveal(){
   const el=document.activeElement;
   if(!accepts(el)||!el.isConnected)return;
-  const rect=el.getBoundingClientRect(),box=el.closest('.sheet,.memo-pad,.send-box,.reply-dock');
+  const rect=el.getBoundingClientRect(),box=el.closest('.sheet,.memo-content,.send-box,.reply-dock');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
   const y0=Math.max(offset,limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;

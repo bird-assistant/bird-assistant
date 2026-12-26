@@ -1,5 +1,5 @@
 'use strict';
-// The mini program owns the projection, paper flight paths and intent thresholds.
+// Keep the original carousel projection and gesture thresholds. Move the whole book as one surface.
 // This adapter owns the Android pointer stream and a bounded window of real covers.
 const Deck=(()=>{
  const P=PaperKit, books=()=>data.books||[], reduce=()=>Motion.less();
@@ -160,39 +160,58 @@ const Deck=(()=>{
    clearTimeout(hold);clearTimeout(flight);cancelAnimationFrame(motion);
    state=null;locked=false;
    if(valid()){
+    if(host.classList.contains('lift')&&!host.classList.contains('flying')&&!reduce()){
+     const paper=nodes.get(index);
+     paper.classList.add('settling');setTimeout(()=>paper.classList.remove('settling'),228);
+    }
     host.classList.remove('lift','flying','down');
     fog.style.opacity=0;prompt.textContent='';
-    nodes.get(index).firstChild.style.cssText='';
+    host.classList.remove('quiet-flight');
     arrange();
    }
    return used;
   }
   function arm(){
    if(!state||!valid()||overlay.firstChild||document.hidden||busy)return reset();
-   const r=nodes.get(index).getBoundingClientRect(),h=host.getBoundingClientRect(),bar=host.querySelector('.folio-head').getBoundingClientRect();
-   const origin=r.top+r.height*.6;
-   const top=Math.max(h.top,0),wide=bar.right<=r.left;
-   const zone=P.paperCloudBounds(top,wide?top+72:bar.bottom,wide?top+72:bar.bottom,Math.max(top+68,r.top));
-   if(wide){zone.height=Math.min(105,Math.max(58,h.height*.37));zone.bottom=top+zone.height*.61;}
-   if(zone.height<12)return reset();
-   Object.assign(state,{armed:true,origin,zone,w:r.width,h:r.height,bin:Math.min(h.bottom-40,origin+r.height*.52)-origin,viewport:innerHeight});
-   fog.style.height=zone.height+'px';fog.style.top=(zone.top-h.top)+'px';
-   host.classList.remove('deck-return');host.classList.add('lift');
-   prompt.textContent='上滑分享 · 下滑删除';
+   const card=nodes.get(index),r=card.getBoundingClientRect(),box=host.getBoundingClientRect();
+   const top=Math.max(box.top,root.querySelector('header').getBoundingClientRect().bottom,0);
+   const bottom=Math.min(box.bottom,nav.getBoundingClientRect().top,innerHeight);
+   const room=bottom-top,side=host.querySelector('.folio-head').getBoundingClientRect().right<=r.left;
+   if(room<130||!r.width||!r.height)return reset();
+   const mist=Math.min(146,room*.29);
+   Object.assign(state,{armed:true,card,top,bottom,room,side,mist,w:r.width,h:r.height,
+    origin:r.top+r.height/2,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
+   fog.style.height=mist+'px';fog.style.top=top-box.top+'px';
+   host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
+   host.classList.add('lift');
+   lift(0,0);
   }
   function lift(dx,dy,depart=false){
    const s=state,drag=P.paperDrag(dx,dy,s.viewport);
    if(drag.cancel){reset();return;}
-   const going=drag.down;
+   const down=drag.down;
    s.intent=drag.action;
-   host.classList.toggle('down',going);
-   const fraction=depart?1:.13+.87*Math.min(.96,Math.max(0,-dy)/Math.max(100,s.origin-s.zone.bottom));
-   const pose=P.paperSharePose(fraction,s.origin,s.w,s.h,s.zone.top,s.zone.bottom,depart);
-   fog.style.opacity=going||dy>=0?0:pose.fog;
-   const paper=nodes.get(index).firstChild;
-   if(going)paper.style.cssText=P.paperDeletePose(depart?1:drag.progress,0,s.bin,s.w,s.h,depart);
-   else paper.style.cssText=dy<0?pose.style:'';
-   prompt.textContent=going?(drag.action?'松手，确认是否删除':'下滑移入回收桶'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
+   host.classList.toggle('down',down);
+   // The folded corner of the last sheet must also clear the feather, bin and tab bar.
+   // Clamp the rotated stack as a whole. Slide behind the mist only after release.
+   const travel=down?Math.max(130,Math.min(210,s.viewport*.22)):Math.max(100,s.room*.19);
+   const t=Math.min(1,Math.abs(dy)/travel),ease=t*(2-t);
+   const angle=s.quiet?0:(down?4.5:-5.5)*ease;
+   const lean=(Math.abs(angle)+s.offset*2.5)*Math.PI/180;
+   const half=(s.h*Math.cos(lean)+s.w*Math.sin(lean))/2;
+   const foot=s.side?8:down?Math.min(143,s.room*.22):Math.min(98,s.room*.15);
+   const top=s.top+(down?8:s.mist*.88),end=s.bottom-foot;
+   const boost=!s.side&&s.h<s.room*.45?Math.min(.2,s.room*.45/s.h-1):0;
+   const scale=Math.max(.18,Math.min(1+boost-(down?.37:.24)*ease,(end-top-12)/(2*half)));
+   const low=top+half*scale+4,high=end-half*scale-4;
+   const aim=down?high:low,rest=Math.max(low,Math.min(high,s.origin-5));
+   const centre=depart?(down?s.bottom-(s.side?14:foot*.64):s.top+s.mist*.3):rest+(aim-rest)*ease;
+   const offset=-s.offset*s.h*.017*scale;
+   s.card.style.transform='translate('+offset+'px,'+(centre-s.origin)+'px) rotate('+angle+'deg) scale('+(depart?.13:scale)+')';
+   s.card.style.opacity=depart?'0':'1';
+   fog.style.opacity=down?'.28':'1';
+   const label=down?(drag.action?'松手，确认是否删除':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
+   if(prompt.textContent!==label)prompt.textContent=label;
   }
   lane.oncontextmenu=ev=>ev.preventDefault();
   lane.onpointerdown=ev=>{
@@ -200,6 +219,7 @@ const Deck=(()=>{
    if(locked||!ev.isPrimary||ev.button!==0||busy||overlay.firstChild)return;
    const card=ev.target.closest('.leaf-card');
    state={id:ev.pointerId,x:ev.clientX,y:ev.clientY,at:card?Number(card.dataset.index):-1,scroll:scrollY,delta:0};
+   nodes.get(index).classList.remove('settling');
    capturePaper(lane,ev);
    if(!demo&&state.at===index)hold=setTimeout(arm,P.PAPER_HOLD_MS);
   };
@@ -222,7 +242,7 @@ const Deck=(()=>{
    const s=state,dx=ev.clientX-s.x,dy=ev.clientY-s.y;
    if(s.armed){
     const action=P.paperDrag(dx,dy,s.viewport).action;
-    if(!action||(action==='delete'&&s.intent!=='delete'))return reset();
+    if(!action||s.intent!==action)return reset();
     host.classList.add('flying');lift(dx,dy,true);locked=true;state=null;
     flight=setTimeout(()=>{
      if(!valid())return;

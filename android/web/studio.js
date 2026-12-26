@@ -133,10 +133,11 @@ const Studio=(()=>{
    '<div class="send-leaf">'+paperFace('send-preview',360,Math.round(360*d.height/d.width))+'<div><b>'+esc(d.title)+'</b>'+
    '<div class="folio-links">'+(i?circle('sd:offer.'+(i-1),'back','上一页'):'')+'<small>第 '+(i+1)+' / '+pages.length+' 页</small>'+
    (i+1<pages.length?circle('sd:offer.'+(i+1),'right','下一页'):'')+'</div></div></div>'+
-   btn(page==='journal'?'bk:share':'sd:whole','分享整本 · '+pages.length+' 页','primary','journal')+
-   '<div class="pairs top">'+b('deliver.page','分享这一页','secondary','share')+b('deliver.save','保存这一页','secondary','image')+'</div>'+
-   (pages.length>1?b('deliver.all','分享全部图片 · '+pages.length+' 张','secondary top'):''));
+   '<div class="pairs book-exports">'+btn(page==='journal'?'bk:share':'sd:whole','分享整本','primary','journal')+
+   (pages.length>1?b('deliver.all','全部图片 · '+pages.length,'secondary','image'):'')+
+   b('deliver.page','分享此页','secondary','share')+b('deliver.save','保存此页','secondary','image')+'</div>');
   const face=$('#send-preview'),c=paperBuffer(face);
+  face.closest('.sheet').classList.add('book-actions');
   c.height=Math.round(c.width*d.height/d.width);
   c.getContext('2d').scale(c.width/d.width,c.width/d.width);
   P.renderJournal(c,P.journalPageDocument(d,pages[i].id)).then(()=>showPaper(face,c)).then(()=>face.dataset.ready='yes').catch(()=>{
@@ -208,7 +209,7 @@ const Studio=(()=>{
   return '<div class="kit-bar">'+circle('back','back','返回')+b('rename',doc.title,'kit-title','edit')+
    '<button id="stick" hidden aria-label="摇杆，点击切换平移或拖动查看画布" aria-pressed="false">'+
    '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="16"/><path d="M5 18h26M18 5v26"/><circle id="knob" cx="18" cy="18" r="7" fill="currentColor"/></svg></button>'+
-   circle('sd:zoom','focus','放大画布')+circle('sd:more','dots','更多手帐操作')+'</div>'+
+   circle('sd:zoom','focus','放大画布')+circle('sd:offer.'+num(),'share','分享当前页或整本')+circle('sd:more','dots','更多手帐操作')+'</div>'+
    '<div class="kit-work"><div class="stage"><div class="studio-bar">'+circle('sd:undo','undo','撤销')+circle('sd:redo','redo','重做')+
    '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','排版 · AI','layout-pick')+b('save','保存','save-paper')+'</div>'+
    '<div id="viewport">'+sheetPage()+'</div><div id="caption"></div></div>'+
@@ -657,16 +658,7 @@ const Studio=(()=>{
     if(!doc||page!=='studio'||next.id!==doc.id||next.activePageId!==doc.activePageId)return;
     closeSheet();
     change(()=>{doc=next;selected='';tool='';inspector='page';});
-   },grid(ratioList.map((r,j)=>chip('ratio.'+j,r,doc.ratio===r)).join('')));
-   case 'ratio':return change(()=>{
-    P.changeJournalRatio(doc,ratioList[i]);
-    for(const p of [doc,...(doc.pages||[])]){
-     const bg=p.backgroundImage;
-     if(!bg)continue;
-     const preset=P.journalPresets.find(o=>Object.values(o.variants).some(v=>bg.src.endsWith('/'+v.file)));
-     if(preset)Object.assign(bg,{src:'/journal/assets/papers/'+preset.variants[doc.ratio].file,iw:doc.width,ih:doc.height});
-    }
-   });
+   },ratioList);
    case 'arrange':return change(()=>{
     const photos=doc.elements.filter(o=>o.type==='photo');
     if(!photos.length||photos.length>6)throw Error('自动排版适用于 1 至 6 张照片。');

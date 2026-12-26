@@ -242,6 +242,23 @@ with sync_playwright() as engine:
     }""")
     covers();shot('five-pages')
     assert p.locator('.front .inner-page').count()==2
+    for w,h in [(393,852),(320,568),(812,375),(673,791)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(270)
+        x,y=hold()
+        for direction,target in [('up',max(5,y-157)),('down',min(h-5,y+198))]:
+            touch('Move',(x,target))
+            shot(f'{direction}-{w}')
+            metrics=ev("""()=>{
+                const box=$('#folio').getBoundingClientRect(),limit=Math.min(box.bottom,nav.getBoundingClientRect().top)
+                return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{
+                    const r=n.getBoundingClientRect()
+                    return [getComputedStyle(n).opacity,r.left,r.right,r.top-Math.max(box.top,0),limit-r.bottom]
+                })
+            }""")
+            assert len(metrics)==3 and all(o=='1' and l>=-1 and r<=w+1 and a>=-1 and b>=-1 for o,l,r,a,b in metrics),(direction,w,metrics)
+        touch('Cancel');p.wait_for_timeout(300)
+    p.set_viewport_size(dict(width=393,height=852))
     ev("patch({books:window.deckOriginal});render()");covers()
     # Seed many books in the isolated mock store. Compare mounted canvases to
     # the current five-slot window, even at both ends and after a long jump.

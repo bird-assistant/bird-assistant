@@ -89,6 +89,25 @@ with sync_playwright() as engine:
     before=ev("data.books[0]")
     sd('layout')
     p.wait_for_selector('#proof[data-ready]')
+    stage=p.locator('.plan-preview')
+    options=p.locator('.plan-options')
+    action=p.locator('[data-act="sd:plan.apply"]')
+    def pinned():
+        p.evaluate("() => Promise.all(document.querySelector('.plan-sheet').getAnimations().map(a=>a.finished))")
+        a=stage.bounding_box()
+        b=action.bounding_box()
+        assert a['y']>=0 and b['y']+b['height']<=p.viewport_size['height']
+        options.evaluate('n=>n.scrollTop=n.scrollHeight')
+        assert stage.bounding_box()==a and action.bounding_box()==b
+        options.evaluate('n=>n.scrollTop=0')
+    pinned()
+    sd('plan.r2')
+    p.wait_for_selector('[data-act="sd:plan.apply"]:enabled')
+    assert ev("$('#proof').width>$('#proof').height") and ev("data.books[0]")==before
+    click('close')
+    assert ev("data.books[0]")==before
+    sd('layout')
+    p.wait_for_selector('#proof[data-ready]')
     def visible_proof():
         face=p.locator('#proof[data-ready]')
         assert face.evaluate('n=>n.tagName')==('IMG' if legacy else 'CANVAS')
@@ -136,7 +155,7 @@ with sync_playwright() as engine:
     print(ev("$('#planNote').textContent"),errors,flush=True)
     for width,height in [(320,568),(393,852),(812,375),(432,960)]:
         p.set_viewport_size(dict(width=width,height=height))
-        ev("$('#plan').parentNode.scrollTop=0")
+        pinned()
         shot('preview-'+str(width))
         assert ev("$('#plan').scrollWidth<=$('#plan').clientWidth+1")
     sd('plan.apply')

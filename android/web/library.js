@@ -114,7 +114,7 @@ const Library=(()=>{
    case 'storage':return go('storage');
    case 'device':{
     const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
-    const info=['羽迹 Android 0.5.4','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+    const info=['羽迹 Android 0.5.5','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
      'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
     sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top'));return;
    }

@@ -64,14 +64,14 @@ const Reading=(()=>{
  function transfer(op,arg){
   if(task)return;
   task=op;closeSheet();
-  if(['read','download','upload'].includes(op)){
-   sheet(op==='upload'?'上传整本':'正在接收整本','正在确认权限并校验文件…','<progress id="bookProgress" max="100" value="0"></progress>');
+  if(['read','download','upload','syncUp','syncDown'].includes(op)){
+   sheet(op==='syncUp'?'上传私人原稿':op==='syncDown'?'恢复为新手帐':op==='upload'?'上传整本':'正在接收整本','正在确认权限并校验文件…','<progress id="bookProgress" max="100" value="0"></progress>');
    $('#overlay [data-act="close"]').dataset.act='bk:cancel';
   }else if(op!=='pick'){busy=true;toast(op==='open'?'正在打开手帐…':'正在整理整本素材…');}
   try{command(op,arg);}catch{task='';busy=false;closeSheet();toast('此版本不支持整本手帐。');}
  }
  function cancel(){
-  if(!['read','download','upload'].includes(task))return false;
+  if(!['read','download','upload','syncUp','syncDown'].includes(task))return false;
   command('cancel');task='';closeSheet();toast('已停止传输');return true;
  }
  function result(type,value){
@@ -80,6 +80,7 @@ const Reading=(()=>{
   if(type==='bookError'){if($('#bookProgress'))closeSheet();task='';busy=false;if(value)toast(value);return;}
   const previous=task;task='';busy=false;
   if($('#bookProgress'))closeSheet();
+  if(type==='bookSynced'||type==='bookRestored')return PrivateBooks.result(type,JSON.parse(value),previous);
   if(type==='bookStored'){
    if(!candidate||candidate.id!==value)return;
    const b=candidate;candidate=null;
@@ -227,8 +228,8 @@ const Reading=(()=>{
  }
  function reset(){
   if(opened&&opened.remote)leave();
-  if(['read','download','upload'].includes(task))cancel();
-  source=null;OnlineBooks.reset();
+  if(['read','download','upload','syncUp','syncDown'].includes(task))cancel();
+  source=null;OnlineBooks.reset();PrivateBooks.reset();
  }
  function done(){if(task==='send'||task==='save')task='';}
  Object.assign(paths,{inbook:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',linkbook:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'});

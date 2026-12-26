@@ -14,6 +14,7 @@ final class Social {
     private volatile String ticket,member;
     private volatile int epoch;
     int epoch(){return epoch;}
+    String member(){return member;}
     String token(){return ticket;}
     synchronized void forget(){ticket=null;member=null;epoch++;media.clear();photos.evictAll();}
     // Share approved photo bytes across feed, detail and zoom. Never cache private media.
@@ -44,11 +45,15 @@ final class Social {
         return id;
     }
     static JSONObject request(String method,String path,String token,JSONObject payload)throws Exception{
+        return request(method,path,token,payload,null);
+    }
+    static JSONObject request(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+path).openConnection();
         http.setConnectTimeout(8000);http.setReadTimeout(10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
+            if(syncOwner!=null)http.setRequestProperty("X-Sync-Owner",syncOwner);
             if(token!=null)http.setRequestProperty("Authorization","Bearer "+token);
             if(payload!=null){
                 byte[] bytes=payload.toString().getBytes(StandardCharsets.UTF_8);
@@ -66,7 +71,7 @@ final class Social {
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
     JSONObject call(String op,String json,int generation)throws Exception{
-        if(json.length()>16000||generation!=epoch)throw new Failure(400);
+        if(json.length()>("savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
         JSONObject p=new JSONObject(json);
         if(op.equals("pair")){
             String code=segment(p.getString("code"),"[A-Z2-9]{12}");
@@ -119,6 +124,10 @@ final class Social {
                     default:throw new Failure(400);
                 }
             }
+            case "originals":return list("journal-sync?offset="+Math.min(10000,Math.max(0,p.optInt("offset"))),secret);
+            case "versions":return list("journal-sync/"+segment(p.getString("document"),"syncdoc_"+HEX)+"/versions",secret);
+            case "places":return list("android/places",secret);
+            case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "account":return list("account",secret);
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";

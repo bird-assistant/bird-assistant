@@ -18,7 +18,7 @@ const Shelf=(()=>{
    (prior?btn('shelf:merge','恢复缺少的内容','secondary top')+btn('shelf:export','导出 ZIP 存档','secondary top','share')+btn('shelf:forget','移除本机备份','danger top'):''));
  }
  function writeCopy(){
-  const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan};
+  const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,places:data.places||[]};
   if(!native.shelfWrite||!native.shelfWrite(JSON.stringify(s)))return toast('备份失败，检查空间和素材是否完整。');
   panel();toast('本机备份已更新');
  }
@@ -28,6 +28,10 @@ const Shelf=(()=>{
    const present=data[k]||[],ids=new Set(present.map(n=>n.id));
    const add=prior[k].filter(n=>!ids.has(n.id));
    change[k]=present.concat(add);count+=add.length;
+  }
+  if(Array.isArray(prior.places)){
+   const local=data.places||[],merged=PrivateBooks.merge(local,prior.places);
+   change.places=merged.slice(0,150);count+=change.places.length-local.length;
   }
   change.stars=Array.from(new Set([...data.stars,...prior.stars]));
   count+=change.stars.length-data.stars.length;

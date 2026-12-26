@@ -51,7 +51,7 @@ final class BookHub {
         }
         if("cancel".equals(op)){++serial;return;}
         if("clear".equals(op)){++serial;app.worker.execute(()->{BookFile.erase(library);library.mkdirs();});return;}
-        if("upload".equals(op)||"read".equals(op)||"download".equals(op)){
+        if("syncUp".equals(op)||"syncDown".equals(op)||"upload".equals(op)||"read".equals(op)||"download".equals(op)){
             int stamp=++serial,generation=account.epoch();
             app.internet.execute(()->network(op,body,stamp,generation));return;
         }
@@ -92,31 +92,54 @@ final class BookHub {
         BookFile.check(secret!=null&&stamp==serial&&gen==account.epoch());
         return secret;
     }
+    private static String sha256(File file)throws Exception{
+        java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
+        try(InputStream in=new FileInputStream(file)){
+            byte[] buf=new byte[65536];int n;
+            while((n=in.read(buf))!=-1)md.update(buf,0,n);
+        }
+        StringBuilder result=new StringBuilder();
+        for(byte b:md.digest())result.append(String.format(Locale.ROOT,"%02x",b&255));
+        return result.toString();
+    }
     private void network(String op,String body,int stamp,int gen){
         File file=new File(temporary,"transfer-"+UUID.randomUUID()),stage=null;
+        boolean original=op.startsWith("sync");
+        String owner=original?account.member():null,pending=null;
+        String base=original?"journal-sync/uploads":"books",pattern=original?"sync_[0-9a-f]{32}":BOOK;
+        List<File> moved=new ArrayList<>();
         try{
             JSONObject p=new JSONObject(body);
-            if(op.equals("upload")){
-                BookFile.write(file,p,this::source);
+            if(original)BookFile.check(owner!=null&&owner.equals(p.getString("owner")));
+            if(op.equals("upload")||op.equals("syncUp")){
+                BookFile.write(file,p,this::source,original);
                 long hash;
                 try(InputStream in=new FileInputStream(file)){hash=BookFile.copy(in,null,(int)file.length())&0xffffffffL;}
-                JSONObject m=Social.request("POST","books",active(stamp,gen),new JSONObject().put("bytes",file.length())
-                  .put("checksum",hash).put("reference",UUID.randomUUID().toString()).put("allowExport",p.getBoolean("allowExport")));
-                String path="books/"+Social.segment(m.getString("id"),BOOK);
+                JSONObject start=new JSONObject().put("bytes",file.length()).put("checksum",hash).put("reference",UUID.randomUUID().toString());
+                if(original){
+                    start.put("sha256",sha256(file)).put("expectedRevision",p.getInt("expectedRevision"));
+                    if(p.has("document"))start.put("document",Social.segment(p.getString("document"),"syncdoc_[0-9a-f]{32}"));
+                }else start.put("allowExport",p.getBoolean("allowExport"));
+                JSONObject m=Social.request("POST",base,active(stamp,gen),start,owner);
+                String path=base+"/"+Social.segment(m.getString("id"),pattern);
+                if(original)pending=path;
                 try(InputStream in=new FileInputStream(file)){
                     int n=0,left=(int)file.length();
                     while(left>0){
                         byte[] b=new byte[Math.min(left,CHUNK)];new DataInputStream(in).readFully(b);left-=b.length;
                         JSONObject data=new JSONObject().put("data",Base64.encodeToString(b,Base64.NO_WRAP)).put("checksum",BookFile.checksum(b));
-                        JSONObject receipt=Social.request("PUT",path+"/chunks/"+n,active(stamp,gen),data);
-                        BookFile.check(receipt.getInt("position")==n++&&receipt.getLong("checksum")==BookFile.checksum(b));
+                        JSONObject receipt=Social.request("PUT",path+"/chunks/"+n,active(stamp,gen),data,owner);
+                        if(original)BookFile.check(receipt.getInt("nextChunk")==n+1);
+                        else BookFile.check(receipt.getInt("position")==n&&receipt.getLong("checksum")==BookFile.checksum(b));
+                        n++;
                         if(stamp==serial)signal("Progress",100L*(file.length()-left)/file.length());
                     }
                 }
-                JSONObject result=Social.request("POST",path+"/complete",active(stamp,gen),null);
-                active(stamp,gen);signal("Uploaded",result);return;
+                JSONObject result=Social.request("POST",path+"/complete",active(stamp,gen),null,owner);
+                pending=null;
+                active(stamp,gen);signal(original?"Synced":"Uploaded",result);return;
             }
-            String path="books/"+Social.segment(p.getString("id"),BOOK);
+            String path=base+"/"+Social.segment(p.getString("id"),pattern);
             boolean download=op.equals("download");
             JSONObject m=Social.list(path,active(stamp,gen));
             int total=m.getInt("bytes");
@@ -134,15 +157,35 @@ final class BookHub {
             }
             try(InputStream in=new FileInputStream(file)){BookFile.check((BookFile.copy(in,null,total)&0xffffffffL)==m.getLong("checksum"));}
             String id=UUID.randomUUID().toString();stage=dir(id,false);
-            JSONObject manifest=BookFile.unpack(new FileInputStream(file),stage);
+            if(original)BookFile.check(sha256(file).equals(m.getString("sha256")));
+            JSONObject manifest=BookFile.unpack(new FileInputStream(file),stage,original);
             JSONObject latest=Social.list(path,active(stamp,gen));
             BookFile.check(latest.getString("sha256").equals(m.getString("sha256"))&&(!download||latest.getBoolean("allowExport")));
             active(stamp,gen);
+            if(original){
+                JSONArray media=manifest.getJSONArray("media");
+                JSONObject links=new JSONObject();
+                for(int i=0;i<media.length();i++){
+                    JSONObject a=media.getJSONObject(i);
+                    String key=a.getString("id"),ext=a.getString("extension"),name=UUID.randomUUID()+ext;
+                    File dest=new File(app.getFilesDir(),name);
+                    BookFile.check(Main.privateMedia(name)&&new File(stage,key+ext).renameTo(dest));
+                    moved.add(dest);links.put(key,"local/"+name);
+                }
+                active(stamp,gen);
+                signal("Restored",new JSONObject().put("links",links).put("manifest",manifest).put("owner",owner));
+                moved.clear();return;
+            }
             signal(download?"Import":"Online",new JSONObject().put("id",id).put("manifest",manifest).put("remote",latest));
             stage=null;
         }catch(Exception e){
-            if(stamp==serial&&gen==account.epoch())signal("Error",e instanceof Social.Failure?"无法传输，请确认权限、登录状态与服务器支持。":"手帐传输中断，请检查网络和素材后重试。");
-        }finally{file.delete();if(stage!=null)BookFile.erase(stage);}
+            if(stamp==serial&&gen==account.epoch())signal("Error",original&&e instanceof Social.Failure&&((Social.Failure)e).status==409?
+                "版本或账号有变化，请刷新原稿列表。未覆盖已有内容。":e instanceof Social.Failure?"无法传输，请确认权限、登录状态与服务器支持。":"手帐传输中断，请检查网络和素材后重试。");
+        }finally{
+            file.delete();if(stage!=null)BookFile.erase(stage);
+            for(File dest:moved)dest.delete();
+            if(pending!=null&&gen==account.epoch())try{Social.request("DELETE",pending,account.token(),null,owner);}catch(Exception ignored){}
+        }
     }
     void close(){++serial;app.worker.execute(()->BookFile.erase(temporary));}
 }

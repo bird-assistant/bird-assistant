@@ -59,6 +59,39 @@ with sync_playwright() as engine:
         assert not errors,errors
         assert ev('document.documentElement.scrollWidth<=innerWidth'),k
     def book(k):tap('bk:'+k)
+    ev("""()=>{
+     window.realOwn=SocialUI.own;window.realId=SocialUI.memberId;window.realCall=SocialUI.call;window.realBook=Field.book;
+     online=true;SocialUI.own=()=>true;SocialUI.memberId=()=>'local-owner';
+     window.version={title:'荷塘手记',id:'sync_'+'a'.repeat(32),document:'syncdoc_'+'c'.repeat(32),state:'ready',revision:1,pages:2,bytes:101353,created:'2026-12-27T01:00:00Z'};
+     SocialUI.call=async(op,p)=>{
+       if(op==='places')return {revision:1,places:[{name:'荷塘',latitude:40,longitude:116},{name:'水木清华',latitude:40.12,longitude:116.4}]};
+       if(op==='savePlaces'){window.sent=p;return {...p,revision:2};}
+       if(op==='originals'||op==='versions')return {items:[version]};
+       throw 403;
+     };
+     Field.book=(op,arg)=>{
+       if(op==='syncUp'){window.backup=JSON.parse(arg);receive('bookSynced',JSON.stringify(version));}
+       if(op==='syncDown')receive('bookRestored',JSON.stringify({owner:'local-owner',manifest:backup.manifest,links:{'media-0':'local/'+'c'.repeat(36)+'.jpg'}}));
+     };
+     patch({places:[{name:'本机荷塘',p:[40,116]}]});
+     go('storage',true);
+    }""")
+    tap('vault:open');shot('vault');tap('vault:offer,0');tap('vault:upload,0')
+    assert ev('backup.expectedRevision===0&&!!data.syncLinks[docs[0].id]')
+    assert ev('!JSON.stringify(backup.manifest).includes("bird-readonly")')
+    if w==393 and not dark:(out/'original.json').write_text(json.dumps(ev('backup'),ensure_ascii=False))
+    tap('vault:offer,0');tap('vault:upload,0')
+    assert ev('backup.expectedRevision===1&&backup.document===version.document')
+    tap('vault:cloud');tap('vault:history,0');shot('versions')
+    tap('vault:restore,0');tap('vault:down,0')
+    assert ev("data.books.length===4&&data.books[0].id!==docs[0].id&&PaperKit.journalMedia(data.books[0])[0].src.startsWith('local/')")
+    tap('vault:points');shot('locations');tap('vault:merge');tap('vault:confirm')
+    assert ev('data.places.length===2&&data.places[0].name==="本机荷塘"')
+    tap('vault:send');assert ev('!window.sent');tap('vault:put');assert ev('sent.revision===1&&sent.places.length===2')
+    ev("""()=>{
+     SocialUI.own=realOwn;SocialUI.call=realCall;SocialUI.memberId=realId;Field.book=realBook;online=false;
+     patch({books:docs});Deck.select(docs[0].id);go('journal',true);
+    }""")
     shot('deck')
     tap('sd:offer');p.wait_for_selector('#send-preview[data-ready=yes]');shot('sheet')
     book('share');shot('offer');book('file');shot('file');book('send')

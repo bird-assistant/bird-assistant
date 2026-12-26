@@ -24,6 +24,14 @@ public final class BookFileTest {
             try{BookFile.unpack(new ByteArrayInputStream(bad),dir);throw new AssertionError();}
             catch(IOException expected){if(dir.exists())throw new AssertionError();}
         }
-        System.out.println("Android round trip and 7 malformed file checks passed");
+        JSONObject original=new JSONObject(new String(Files.readAllBytes(new File(root,"original.json").toPath()),StandardCharsets.UTF_8));
+        File editable=new File(root,"original.bk");
+        BookFile.write(editable,original,name->new FileInputStream(new File(root,name)),true);
+        try{BookFile.unpack(new FileInputStream(editable),dir);throw new AssertionError();}catch(IOException expected){}
+        try{BookFile.unpack(new FileInputStream(file),dir,true);throw new AssertionError();}catch(IOException expected){}
+        JSONObject archive=BookFile.unpack(new FileInputStream(editable),dir,true);
+        if(archive.getJSONArray("journals").getJSONObject(0).getJSONArray("pages").length()!=2)throw new AssertionError();
+        BookFile.erase(dir);
+        System.out.println("Both Android round trips, 2 wrong modes and 7 malformed file checks passed");
     }
 }

@@ -10,6 +10,8 @@ final class BookFile {
     static final int META=1024*1024,MEDIA=32*META,MAX=META+MEDIA+4096;
     static final String KIND="bird-assistant-readonly-journal", NAME="yuji-[a-f0-9-]{36}\\.birdjournal";
     static final String KEY="[a-f0-9-]{36}", ITEM="media-[0-9]{1,3}\\.(jpg|png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)";
+    private static final String ARCHIVE="bird-assistant-local-backup";
+    private static final byte[] BACKUP="BIRDBK01".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] HEADER="BIRDRO01".getBytes(StandardCharsets.US_ASCII);
     static void check(boolean ok)throws IOException{if(!ok)throw new IOException("Invalid book");}
     static int hash(byte[] b,int n,int h){
@@ -30,11 +32,14 @@ final class BookFile {
     private static void u32(DataOutputStream s,int value)throws IOException{s.writeInt(Integer.reverseBytes(value));}
     interface Source {InputStream open(String name)throws Exception;}
     static void write(File file,JSONObject payload,Source source)throws Exception{
+        write(file,payload,source,false);
+    }
+    static void write(File file,JSONObject payload,Source source,boolean original)throws Exception{
         boolean ok=false;
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))){
             JSONObject m=payload.getJSONObject("manifest");
             JSONArray paths=payload.getJSONArray("paths"),media=m.getJSONArray("media");
-            check(paths.length()==media.length()&&paths.length()<=128&&KIND.equals(m.getString("kind")));
+            check(paths.length()==media.length()&&paths.length()<=128&&(original?ARCHIVE:KIND).equals(m.getString("kind")));
             int remaining=MEDIA;
             for(int i=0;i<paths.length();i++){
                 try(InputStream in=source.open(paths.getString(i))){
@@ -45,7 +50,7 @@ final class BookFile {
             }
             byte[] b=m.toString().getBytes(StandardCharsets.UTF_8);
             check(b.length>0&&b.length<=META);
-            out.write(HEADER);u32(out,b.length);out.write(b);u32(out,(int)checksum(b));
+            out.write(original?BACKUP:HEADER);u32(out,b.length);out.write(b);u32(out,(int)checksum(b));
             for(int i=0;i<paths.length();i++){
                 try(InputStream in=source.open(paths.getString(i))){
                     u32(out,copy(in,out,media.getJSONObject(i).getInt("size")));check(in.read()==-1);
@@ -61,16 +66,20 @@ final class BookFile {
     }
     // Extract only generated filenames in a new, isolated directory. Caller commits after document validation.
     static JSONObject unpack(InputStream stream,File target)throws Exception{
+        return unpack(stream,target,false);
+    }
+    static JSONObject unpack(InputStream stream,File target,boolean original)throws Exception{
         check(target.mkdir());
         boolean ok=false;
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(stream))){
-            byte[] magic=new byte[8];in.readFully(magic);check(Arrays.equals(HEADER,magic));
+            byte[] magic=new byte[8];in.readFully(magic);check(Arrays.equals(original?BACKUP:HEADER,magic));
             int len=Integer.reverseBytes(in.readInt());check(len>0&&len<=META);
             byte[] b=new byte[len];in.readFully(b);check((int)checksum(b)==Integer.reverseBytes(in.readInt()));
             String raw=new String(b,StandardCharsets.UTF_8);
             check(Arrays.equals(raw.getBytes(StandardCharsets.UTF_8),b));
             JSONObject m=new JSONObject(raw);
-            check(KIND.equals(m.getString("kind"))&&m.getInt("version")>=1&&m.getInt("version")<=3);
+            check((original?ARCHIVE:KIND).equals(m.getString("kind"))&&m.getInt("version")>=1&&m.getInt("version")<=(original?5:3));
+            if(original)check(m.getJSONArray("journals").length()==1);
             JSONArray media=m.getJSONArray("media");check(media.length()<=128);
             Set<String> ids=new HashSet<>();
             int remaining=MEDIA;

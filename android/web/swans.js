@@ -13,16 +13,19 @@ const Swans=(()=>{
   if(!strip){
    strip=document.createElement('div');document.body.classList.add('pulling-posts');
    strip.className='swim'+(Motion.less()?' still':'');strip.setAttribute('role','status');
-   strip.innerHTML='<div class="swan-lane">'+[data.dark?'ivory':'black','cygnet','cygnet'].map((key,i)=>
-    '<i class="bird-'+i+'"><img draggable="false" alt="" src="swan-'+key+'.png"></i>').join('')+'</div><small></small>';
-   $('.feedTools').before(strip);
+   strip.innerHTML='<div class="swan-lane" aria-hidden="true"><div class="family">'+[data.dark?'ivory':'black','cygnet','cygnet'].map((key,i)=>
+    '<i class="bird-'+i+'"><img draggable="false" alt="" src="swan-'+key+'.png"></i>').join('')+'</div></div><small></small>';
+   $('.forum-shore').appendChild(strip);
   }
-  strip.style.height=Math.round(h)+'px';
+  const fraction=Math.min(1,h/64);
+  strip.style.height=Math.round(fraction*24)+'px';
+  strip.style.opacity=String(fraction);
   strip.lastChild.textContent=swim?'正在刷新讨论':h>=64?'松开刷新':'下拉看看新鸟讯';
  }
  function begin(){
   if(run)return true;
   if(!enabled())return false;
+  if(scrollY>0)window.scrollTo(0,0);
   drag=null;show(78,true);
   run={view:SocialUI.view(),since:Date.now(),ticket:requestID+1};
   if(run.view==='latest')fetchPublic('posts');
@@ -52,7 +55,7 @@ const Swans=(()=>{
  document.addEventListener('touchstart',e=>{
   if(run)return;
   if(drag)clear();
-  if(e.touches.length!==1||scrollY>0||!enabled()||!root.contains(e.target)||e.target.closest('textarea,input,select,video,.elastic'))return;
+  if(e.touches.length!==1||scrollY>0||!enabled()||!root.contains(e.target)||e.target.closest('textarea,input,select,video'))return;
   const t=e.touches[0];drag={x:t.clientX,y:t.clientY,h:0};
  },{passive:true});
  document.addEventListener('touchmove',e=>{

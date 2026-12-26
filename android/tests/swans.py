@@ -28,20 +28,32 @@ with sync_playwright() as pw:
             c.send('Input.dispatchTouchEvent',dict(type='touch'+cmd,touchPoints=[] if not y else [dict(x=90,y=y)]))
         def shot(name):
             p.screenshot(path=out/(str(width)+'-'+name+'.png'))
+        def order():
+            assert ev("""() => {
+              const shore=$('.forum-shore'),tabs=$('.elastic');
+              return document.querySelectorAll('.forum-shore').length===1&&
+                shore.nextElementSibling===tabs&&shore.getBoundingClientRect().bottom<=tabs.getBoundingClientRect().top+1&&
+                (!$('.swim')||shore.contains($('.swim')));
+            }""")
+        order()
+        shot('idle')
         touch('Start',175);touch('Move',222);touch('End')
         assert ev('!pending&&!window.n'), ev('[pending,window.n,page,netPage,scrollY]')
         touch('Start',175);touch('Move',235);touch('Move',306);touch('End')
+        assert ev('!!$(".swim")'), errors
         p.wait_for_selector('.swim')
         assert ev('n===1&&pending')
         assert ('ivory' if dark else 'black') in p.locator('.bird-0 img').get_attribute('src')
         def phase():return p.locator('.bird-0 img').evaluate('img=>getComputedStyle(img).transform')
         a=phase()
+        order()
         shot('pull')
         p.wait_for_timeout(201)
         assert phase()!=a
         shot('swim')
         ev("act('reload');reply(false)")
         p.wait_for_selector('.swim',state='detached')
+        order()
         assert ev('network.posts.items.length===3&&!failed&&n===1')
         ev("patch({quiet:true});act('reload')")
         assert phase()=='none'

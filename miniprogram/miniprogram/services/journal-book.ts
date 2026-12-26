@@ -39,7 +39,14 @@ export function switchJournalPage(source:JournalDocument,id:string){const d=book
 export function addJournalPage(source:JournalDocument,duplicate=false){
   const d=book(source);if(d.pages!.length>=JOURNAL_PAGE_LIMIT)throw new Error('这份手帐已有 8 页，可新建另一份继续记录。');
   const current=d.pages!.find(p=>p.id===d.activePageId)!,id=pageId(),page:JournalPage=duplicate?clone(current):{id,style:current.style,background:current.background,variant:1,elements:[],...(current.paper?{paper:current.paper}:{})};page.id=id;
-  if(duplicate){const ids=new Map(page.elements.map((e,i)=>[e.id,id+'-e'+i]));for(const e of page.elements){e.id=ids.get(e.id)!;if(e.photoId){const target=ids.get(e.photoId);if(target)e.photoId=target;else delete e.photoId;}}if(page.headingId)page.headingId=ids.get(page.headingId);if(page.strokes)page.strokes.forEach((stroke,i)=>stroke.id=id+'-ink'+i);}
+  if(duplicate){
+    const ids=new Map(page.elements.map((e,i)=>[e.id,id+'-e'+i]));
+    // The compositor recognises these dependent ids on subsequent edits.
+    const heading=page.headingId, next=heading&&ids.get(heading);
+    if(heading&&next)for(const suffix of ['-folio','-folio-art']){
+      if(ids.has(heading+suffix))ids.set(heading+suffix,next+suffix);
+    }
+    for(const e of page.elements){e.id=ids.get(e.id)!;if(e.photoId){const target=ids.get(e.photoId);if(target)e.photoId=target;else delete e.photoId;}}if(page.headingId)page.headingId=ids.get(page.headingId);if(page.strokes)page.strokes.forEach((stroke,i)=>stroke.id=id+'-ink'+i);}
   d.pages!.splice(d.pages!.findIndex(p=>p.id===current.id)+1,0,page);return project(d,page);
 }
 export function removeJournalPage(source:JournalDocument,id=journalPageId(source)){

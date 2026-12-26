@@ -1,0 +1,729 @@
+package cn.yuji.field;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
+import android.util.*;
+import android.util.Base64;
+import android.view.*;
+import android.webkit.*;
+import android.widget.FrameLayout;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+import org.json.*;
+
+public final class Main extends Activity {
+    static final String APP="https://appassets.androidplatform.net/";
+    static final String PHOTO="[a-f0-9-]{36}\\.(jpg|png|webp)";
+    static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
+    private String requested;
+    private Clips.Player playback;
+    void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41;
+    private int pickSession=-1;
+    private String pickKind;
+    private File playingCopy;
+    private void clearClip(){
+        if(playingCopy!=null){playingCopy.delete();playingCopy=null;}
+    }
+    static boolean privateMedia(String name){return name.matches(PHOTO)||name.matches(Clips.NAME);}
+    static void references(Object value,Set<String> used)throws JSONException{
+        if(value instanceof JSONObject){
+            JSONObject row=(JSONObject)value;
+            for(Iterator<String> it=row.keys();it.hasNext();)references(row.get(it.next()),used);
+        }else if(value instanceof JSONArray){
+            JSONArray list=(JSONArray)value;
+            for(int i=0;i<list.length();i++)references(list.get(i),used);
+        }else if(value instanceof String&&((String)value).startsWith("local/"))used.add((String)value);
+    }
+    @Override protected void onStop(){
+        if(playback!=null){playback.dismiss();playback=null;}
+        if(geo!=null)geo.finish("cancel");
+        super.onStop();
+    }
+    private final BirdDetector detector=new BirdDetector();
+    private void releaseModels(){model.close();detector.close();}
+    private final Recognizer model=new Recognizer();
+    final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
+    private MapAccess geo;
+    private WebView view;
+    private String capture,export;
+    private boolean ready;
+    private final List<String> queue=new ArrayList<>();
+    private final Social social=new Social();
+    private volatile boolean online;
+    private AtomicFile store;
+    private FieldShelf shelf;
+    private BookHub hub;
+    private volatile boolean shelfBusy;
+    static byte[] read(InputStream stream,int limit) throws IOException {
+        try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] buf=new byte[32768];
+            for(int n;(n=in.read(buf))!=-1;){
+                if(out.size()+n>limit) throw new IOException();
+                out.write(buf,0,n);
+            }
+            return out.toByteArray();
+        }
+    }
+    void event(String type,Object value) {
+        String js="window.receive("+JSONObject.quote(type)+","+JSONObject.quote(String.valueOf(value))+")";
+        runOnUiThread(()->{
+            if(isDestroyed()||isFinishing())return;
+            if(ready)view.evaluateJavascript(js,null);else queue.add(js);
+        });
+    }
+    private void error(String message){event("error",message);}
+    // A process may be stopped after importing a photo but before a draft is written.
+    // Never remove media after a parse/read failure or a different data format.
+    private synchronized void cleanupUnreferenced(){
+        try {
+            String raw=new String(store.readFully(),StandardCharsets.UTF_8);
+            JSONObject obj=new JSONObject(raw);
+            obj.getJSONArray("records");
+            Set<String> used=new HashSet<>();
+            references(obj,used);shelf.retain(used);
+            File[] list=getFilesDir().listFiles();
+            if(list!=null) for(File file:list) {
+                if(privateMedia(file.getName())&&!used.contains("local/"+file.getName())&&
+                        System.currentTimeMillis()-file.lastModified()>86400000L)file.delete();
+            }
+        } catch(Exception ignored) {}
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);state.putString("requested",requested);
+        state.putString("capture",capture); state.putString("export",export);
+    }
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override protected void onCreate(Bundle state){
+        super.onCreate(state);
+        if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
+        hub=new BookHub(this,social);
+        shelf=new FieldShelf(getFilesDir());
+        store=new AtomicFile(new File(getFilesDir(),"field.json"));
+        worker.execute(this::cleanupUnreferenced);
+        File[] cached=getCacheDir().listFiles();
+        if(cached!=null) for(File f:cached)
+            if(f.getName().startsWith("forum-")||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+        FrameLayout root=new FrameLayout(this);
+        geo=new MapAccess(this,m->event("fix",m));
+        view=new WebView(this);
+        root.addView(view);
+        if(Build.VERSION.SDK_INT>=35){
+            root.setOnApplyWindowInsetsListener((v,in)->{
+                Insets p=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(p.left,p.top,p.right,p.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
+        view.setBackgroundColor(0xfff9f8f2);
+        WebSettings s=view.getSettings();
+        s.setAllowContentAccess(false);s.setAllowFileAccess(false);
+        s.setJavaScriptEnabled(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setSaveFormData(false);
+        view.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){return true;}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
+                String url=req.getUrl().toString();
+                try{
+                    if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
+                    String path=url.substring(APP.length());
+                    if(path.startsWith("reader/")){
+                        File f=hub.resource(path,false);
+                        String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
+                        return response(mime==null?"image/jpeg":mime,new FileInputStream(f));
+                    }
+                    if(path.matches("local/"+PHOTO))
+                        return response(path.endsWith(".png")?"image/png":path.endsWith(".webp")?"image/webp":"image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
+                    if(online&&path.endsWith(".jpg")&&path.matches("staged/"+PHOTO)){
+                        return response("image/jpeg",new ByteArrayInputStream(social.media.get(path.substring(7,path.length()-4))));
+                    }
+                    if(path.startsWith("api/") && online){
+                        int generation=social.epoch();
+                        byte[] bytes=social.picture(path.substring(3),generation);
+                        if(generation!=social.epoch()||!online)throw new IOException();
+                        return response("image/jpeg",new ByteArrayInputStream(bytes));
+                    }
+                    if(!path.matches("[a-z0-9-]+\\.(js|html|css|txt|jpg|json|png|ttf)")) throw new IOException();
+                    String mime=path.endsWith("ttf")?"font/ttf":path.endsWith("png")?"image/png":path.endsWith("jpg")?"image/jpeg":
+                            path.endsWith("css")?"text/css":path.endsWith("js")?"application/javascript":
+                            path.endsWith("json")?"application/json":path.endsWith("html")?"text/html":"text/plain";
+                    return response(mime,getAssets().open(path));
+                }catch(Exception e){
+                    return new WebResourceResponse("text/plain","UTF-8",404,"Unavailable",null,new ByteArrayInputStream(new byte[0]));
+                }
+            }
+        });
+        view.addJavascriptInterface(new Bridge(),"Field");
+        view.loadUrl(APP+"index.html");
+    }
+    static WebResourceResponse response(String mime,InputStream in){
+        Map<String,String> h=new HashMap<>();
+        h.put("Cache-Control","no-store"); h.put("X-Content-Type-Options","nosniff");
+        return new WebResourceResponse(mime,mime.startsWith("image/")?null:"UTF-8",200,"OK",h,in);
+    }
+    @Override public void onBackPressed(){
+        if(playback!=null&&playback.isShown()){playback.dismiss();return;}
+        if(!ready) {finish();return;}
+        view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
+    }
+    @Override protected void onDestroy(){
+        clearStagedBook();clearClip();
+        geo.enabled=false;geo.finish(null);
+        online=false;social.forget();
+        hub.close();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
+        view.removeJavascriptInterface("Field");
+        view.destroy();super.onDestroy();
+    }
+    @Override public void onTrimMemory(int level){
+        super.onTrimMemory(level);
+        if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(this::releaseModels);
+    }
+    private void select(String action){
+        if("album".equals(action)){pick(false);return;}
+        if(checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+            requested=action;
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA},PERMIT);return;
+        }
+        if("system".equals(action)){pick(true);return;}
+        try{
+            capture="capture-"+UUID.randomUUID()+".jpg";
+            worker.execute(this::releaseModels);
+            startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture)
+                .putExtra("live","live".equals(action)),FINDER);
+        }catch(Exception ex){capture=null;error("无法打开取景器，请选择系统相机或相册。");}
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==MapAccess.PERMISSION){geo.listen();return;}
+        if(code!=PERMIT)return;
+        String action=requested;requested=null;
+        if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
+        else event("denied","");
+    }
+    private void pick(boolean camera){
+        try{
+            if(!camera){
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),SELECT);
+                return;
+            }
+            capture="capture-"+UUID.randomUUID()+".jpg";
+            if(!new File(getCacheDir(),capture).createNewFile())throw new IOException();
+            Uri dest=Transfers.uri(capture);
+            Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,dest)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("拍摄",dest));
+            startActivityForResult(i,CAMERA);
+        }catch(Exception e){
+            if(camera&&capture!=null)new File(getCacheDir(),capture).delete();
+            error("无法打开系统应用，请尝试从相册选择。");
+        }
+    }
+    private Bitmap decode(ImageDecoder.Source source) throws IOException {
+        return ImageDecoder.decodeBitmap(source,(decoder,info,src)->{
+            Size size=info.getSize();
+            int w=size.getWidth(),h=size.getHeight(),max=Math.max(w,h);
+            if(w<1||h<1||max>40000) throw new IllegalArgumentException();
+            if(max>1800)decoder.setTargetSize(Math.max(1,w*1800/max),Math.max(1,h*1800/max));
+            decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+        });
+    }
+    private void process(ImageDecoder.Source src,String sample) {
+        process(src,sample,false);
+    }
+    private void process(ImageDecoder.Source src,String sample,boolean insert){
+        event(insert?"importing":"busy","");
+        worker.execute(()->{
+            Bitmap bitmap=null;
+            File out=null;
+            try {
+                bitmap=decode(src);
+                String path=sample;
+                if(path==null){
+                    String name=UUID.randomUUID()+".jpg";
+                    out=new File(getFilesDir(),name);
+                    try(FileOutputStream stream=new FileOutputStream(out)){
+                        if(!bitmap.compress(Bitmap.CompressFormat.JPEG,90,stream)) throw new IOException();
+                    }
+                    path="local/"+name;
+                }
+                if(insert){
+                    event("insert",new JSONObject().put("type","photo").put("src",path)
+                        .put("width",bitmap.getWidth()).put("height",bitmap.getHeight()));return;
+                }
+                JSONArray targets=null,ranks=null;
+                try{targets=detector.inspect(getAssets(),bitmap,model);}
+                catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
+                try{
+                    ranks=targets!=null&&targets.length()>0?targets.getJSONObject(0).getJSONArray("ranks"):model.rank(getAssets(),bitmap);
+                }catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
+                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks)
+                  .put("targets",targets).put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
+                event("photo",result);
+            } catch(Exception|OutOfMemoryError e){
+                if(out!=null)out.delete();
+                error("照片读取或保存失败。请检查存储空间，或换一张照片。");
+            } finally {if(bitmap!=null)bitmap.recycle();}
+        });
+    }
+    @Override protected void onActivityResult(int code,int status,Intent data){
+        super.onActivityResult(code,status,data);
+        if(code==SHARE_JOURNAL){event("cancel","");return;}
+        if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
+        if(code==SHELF){
+            Uri dest=data==null?null:data.getData();
+            if(status!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
+                shelfBusy=false;event("shelfDone","cancel");return;
+            }
+            worker.execute(()->{
+                boolean ok=false;
+                try(OutputStream out=getContentResolver().openOutputStream(dest,"wt")){
+                    shelf.export(out);ok=true;
+                }catch(Exception e){ok=false;}
+                finally{shelfBusy=false;}
+                event("shelfDone",ok?"saved":"failed");
+            });
+            return;
+        }
+        if(code==DISCUSSION_PHOTO){
+            int generation=pickSession;pickSession=-1;String kind=pickKind;
+            if(generation!=social.epoch()||!online)return;
+            Uri selected=data==null?null:data.getData();
+            if(status!=RESULT_OK||selected==null||!"content".equals(selected.getScheme())){
+                event("attachment","");return;
+            }
+            worker.execute(()->{
+                Bitmap bitmap=null;
+                try{
+                    if(!"photo".equals(kind)){
+                        File f=DiscussionMedia.readClip(this,selected,kind);
+                        boolean kept=false;
+                        try{
+                            synchronized(social){
+                                if(online&&social.epoch()==generation){
+                                    event("attachment",social.media.addClip(f,kind));kept=true;
+                                }
+                            }
+                        }finally{if(!kept)f.delete();}
+                        return;
+                    }
+                    bitmap=decode(ImageDecoder.createSource(getContentResolver(),selected));
+                    ByteArrayOutputStream out=new ByteArrayOutputStream();
+                    if(!bitmap.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                    synchronized(social){
+                        if(online&&social.epoch()==generation)event("attachment",social.media.add(out.toByteArray()));
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    if(generation==social.epoch())event("attachment","error");
+                }finally{if(bitmap!=null)bitmap.recycle();}
+            });
+            return;
+        }
+        if(code==FINDER){
+            if(capture==null){error("拍摄已中断，请重试。");return;}
+            File f=new File(getCacheDir(),capture);capture=null;
+            if(status==RESULT_OK&&f.isFile()){
+                process(ImageDecoder.createSource(f),null);worker.execute(f::delete);return;
+            }
+            f.delete();
+            if(status==Viewfinder.SYSTEM){select("system");return;}
+            if(status==Viewfinder.PICKER){pick(false);return;}
+            event("cancel","");return;
+        }
+        Uri src=data==null?null:data.getData();
+        if(code==CAMERA && capture!=null) revokeUriPermission(Transfers.uri(capture),3);
+        if(status!=RESULT_OK){
+            if(code==CAMERA&&capture!=null)new File(getCacheDir(),capture).delete();
+            if(code==EXPORT&&export!=null)new File(getCacheDir(),export).delete();
+            event("cancel","");return;
+        }
+        if(code==CAMERA&&capture!=null){
+            File f=new File(getCacheDir(),capture);
+            process(ImageDecoder.createSource(f),null);
+            worker.execute(f::delete);
+            capture=null;return;
+        }
+        if(src==null||!"content".equals(src.getScheme())||Transfers.AUTH.equals(src.getAuthority())){
+            error("无法使用该文件。");return;
+        }
+        if(code==AUDIO||code==VIDEO){
+            event("importing","");
+            worker.execute(()->{
+                try{event("insert",Clips.copy(this,src,code==VIDEO));}
+                catch(Exception|OutOfMemoryError e){error("未能导入。请检查格式、时长和剩余空间，文件应在 48 MB 以内。");}
+            });
+            return;
+        }
+        if(code==PICTURE){
+            try{process(ImageDecoder.createSource(getContentResolver(),src),null,true);}
+            catch(RuntimeException e){error("无法读取这张照片");}
+            return;
+        }
+        if(code==SELECT){
+            try{process(ImageDecoder.createSource(getContentResolver(),src),null);}
+            catch(RuntimeException ex){error("无法读取这张照片，请重新选择。");}
+        }
+        if(code==EXPORT&&export!=null){
+            File f=new File(getCacheDir(),export);
+            worker.execute(()->{
+                try(InputStream in=new FileInputStream(f); OutputStream out=getContentResolver().openOutputStream(src,"wt")){
+                    byte[] buf=new byte[32768];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
+                }catch(Exception ex){error("导出失败，请换一个保存位置。");return;}
+                finally{f.delete();}
+                event("saved","");
+            });
+        }
+    }
+    void give(File file,boolean share){
+        boolean whole=file.getName().matches(BookFile.NAME);
+        String type=whole?"application/octet-stream":"image/jpeg";
+        try {
+            if(share){
+                Uri uri=Transfers.uri(file.getName());
+                Intent i=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri("羽迹手帐",uri));
+                startActivityForResult(Intent.createChooser(i,"分享手帐"),SHARE_JOURNAL);
+            }else{
+                export=file.getName();
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type)
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,whole?"羽迹手帐.birdjournal":"羽迹手帐.jpg"),EXPORT);
+            }
+        }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
+    }
+    // Only app-generated, short-lived JPEGs are staged. The bridge serializes
+    // pages so the Java heap does not need to hold the whole book in memory.
+    private final ArrayList<File> stagedBook=new ArrayList<>();
+    private void clearStagedBook(){
+        synchronized(stagedBook){
+            for(File file:stagedBook)file.delete();
+            stagedBook.clear();
+        }
+    }
+    private void shareBook(ArrayList<File> files){
+        try{
+            if(isFinishing()||isDestroyed())throw new IOException();
+            ArrayList<Uri> uris=new ArrayList<>();
+            for(File f:files){
+                if(!f.isFile())throw new IOException();
+                uris.add(Transfers.uri(f.getName()));
+            }
+            ClipData grant=ClipData.newRawUri("羽迹手帐",uris.get(0));
+            for(int i=1;i<uris.size();i++)grant.addItem(new ClipData.Item(uris.get(i)));
+            Intent share=new Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/jpeg")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            share.setClipData(grant);
+            startActivityForResult(Intent.createChooser(share,"分享整本手帐"),SHARE_JOURNAL);
+        }catch(Exception e){
+            for(File f:files)f.delete();
+            error("无法打开分享窗口。");
+        }
+    }
+    public final class Bridge {
+        // Keep the bars and the inset areas outside the WebView in the same
+        // palette. The camera activity has its own always-dark window.
+        @JavascriptInterface public void appearance(boolean dark){
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                int shade=dark?0xff101f1d:0xfff8f8f1;
+                Window win=getWindow();
+                view.setBackgroundColor(shade);
+                ((View)view.getParent()).setBackgroundColor(shade);
+                if(Build.VERSION.SDK_INT<35){
+                    win.setStatusBarColor(shade);
+                    win.setNavigationBarColor(shade);
+                }
+                if(Build.VERSION.SDK_INT>=30){
+                    WindowInsetsController controls=win.getInsetsController();
+                    int bits=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            |WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    if(controls!=null)controls.setSystemBarsAppearance(dark?0:bits,bits);
+                }else{
+                    View decor=win.getDecorView();
+                    int flags=decor.getSystemUiVisibility();
+                    int bits=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    decor.setSystemUiVisibility(dark?flags&~bits:flags|bits);
+                }
+            });
+        }
+        @JavascriptInterface public void start(){
+            runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
+        }
+        @JavascriptInterface public String load(){
+            synchronized(Main.this){
+                try{return new String(store.readFully(),StandardCharsets.UTF_8);}
+                catch(IOException ex){return store.getBaseFile().exists()?"!":"{}";}
+            }
+        }
+        @JavascriptInterface public void nearby(double south,double north,double west,double east,int stamp,String cursor){
+            if(!online)return;
+            int gen=social.epoch();
+            internet.execute(()->{
+                String result="";
+                try{
+                    String bounds=String.format(Locale.US,"&minLatitude=%.6f&maxLatitude=%.6f&minLongitude=%.6f&maxLongitude=%.6f",
+                            south,north,west,east);
+                    if(cursor!=null&&!cursor.isEmpty()){
+                        if(cursor.length()>300)throw new IOException();
+                        bounds+="&cursor="+java.net.URLEncoder.encode(cursor,"UTF-8");
+                    }
+                    result=Community.query("map",0,null,bounds).toString();
+                }catch(Exception ignored){}
+                if(online&&gen==social.epoch())event("area"+stamp,result);
+            });
+        }
+        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
+        @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
+        @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
+        @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
+        @JavascriptInterface public boolean save(String json){
+            synchronized(Main.this){
+                FileOutputStream out=null;
+                try{
+                    if(json.length()>4000000) return false;
+                    new JSONObject(json).getJSONArray("records");
+                    out=store.startWrite();
+                    out.write(json.getBytes(StandardCharsets.UTF_8));store.finishWrite(out);
+                    return true;
+                } catch(Exception e){if(out!=null) store.failWrite(out);return false;}
+            }
+        }
+        @JavascriptInterface public String shelfRead(){
+            synchronized(Main.this){
+                try{return String.valueOf(shelf.load());}catch(Exception e){return "!";}
+            }
+        }
+        @JavascriptInterface public boolean shelfWrite(String text){
+            synchronized(Main.this){
+                if(shelfBusy)return false;
+                try{
+                    if(text.isEmpty())shelf.snapshot.delete();
+                    else shelf.save(text);
+                    return true;
+                }catch(Exception e){return false;}
+            }
+        }
+        @JavascriptInterface public void shelfScan(){
+            worker.execute(()->{
+                try{event("shelfScan",shelf.audit(new JSONObject(load())));}
+                catch(Exception e){event("shelfScan","");}
+            });
+        }
+        @JavascriptInterface public void shelfExport(){
+            runOnUiThread(()->{
+                if(shelfBusy)return;
+                shelfBusy=true;
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
+                        .putExtra(Intent.EXTRA_TITLE,"Yuji-"+System.currentTimeMillis()+".zip"),SHELF);
+                }catch(Exception ex){shelfBusy=false;event("shelfDone","failed");}
+            });
+        }
+        @JavascriptInterface public void remove(String path){
+            if(path!=null&&path.startsWith("local/")&&privateMedia(path.substring(6))) {
+                synchronized(Main.this){
+                    Set<String> used=new HashSet<>();
+                    try{shelf.retain(used);references(new JSONObject(load()),used);}
+                    catch(Exception e){return;}
+                    if(used.contains(path))return;
+                }
+                File f=new File(getFilesDir(),path.substring(6));
+                if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
+            }
+        }
+        @JavascriptInterface public void insert(String kind){
+            int code="photo".equals(kind)?PICTURE:"audio".equals(kind)?AUDIO:"video".equals(kind)?VIDEO:0;
+            if(code==0)return;
+            runOnUiThread(()->{
+                try{
+                    String mime=code==PICTURE?"image/*":code==AUDIO?"audio/*":"video/*";
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime),code);
+                }catch(Exception e){error("无法打开系统文件选择器");}
+            });
+        }
+        @JavascriptInterface public void book(String op,String body){
+            if(op!=null&&body!=null&&body.length()<=2000000)hub.command(op,body);
+            else event("bookError","整本内容过大，请分册分享。");
+        }
+        @JavascriptInterface public void play(String path,boolean video){
+            if(path==null||(!path.matches("local/"+Clips.NAME)&&!path.startsWith("reader/")))return;
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing())return;
+                if(playback!=null)playback.dismiss();
+                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video);}
+                catch(Exception e){error("片段播放失败");}
+            });
+        }
+        @JavascriptInterface public void photo(String which){
+            if("live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
+                runOnUiThread(()->select(which));
+            }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
+                process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
+            }
+        }
+        @JavascriptInterface public String storageSummary(){
+            try{
+                long photos=0,clips=0,cache=0;
+                File[] media=getFilesDir().listFiles(),exports=getCacheDir().listFiles();
+                if(media==null||exports==null)return "null";
+                for(File f:media){
+                    if(f.getName().matches(PHOTO))photos+=f.length();
+                    else if(f.getName().matches(Clips.NAME))clips+=f.length();
+                }
+                for(File f:exports)if(f.getName().matches("yuji-"+PHOTO))cache+=f.length();
+                return new JSONObject().put("photos",photos).put("clips",clips)
+                        .put("index",store.getBaseFile().length()).put("exports",cache).toString();
+            }catch(Exception ignored){return "null";}
+        }
+        @JavascriptInterface public void clearExports(){
+            File[] files=getCacheDir().listFiles();
+            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)||file.getName().matches(BookFile.NAME)){
+                revokeUriPermission(Transfers.uri(file.getName()),3);
+                file.delete();
+            }
+        }
+        @JavascriptInterface public void cancelBook(){clearStagedBook();}
+        @JavascriptInterface public boolean stagePage(int index,String jpeg){
+            synchronized(stagedBook){
+                if(index==0)clearStagedBook();
+                if(index!=stagedBook.size()||index>=8||jpeg==null||jpeg.length()>8000000){
+                    clearStagedBook();return false;
+                }
+                File file=new File(getCacheDir(),"yuji-"+UUID.randomUUID()+".jpg");
+                stagedBook.add(file);
+                try(FileOutputStream stream=new FileOutputStream(file)){
+                    byte[] image=Base64.decode(jpeg,Base64.DEFAULT);
+                    if(image.length<4||(image[0]&255)!=255||(image[1]&255)!=216)throw new IOException();
+                    stream.write(image);
+                    return true;
+                }catch(Exception e){clearStagedBook();return false;}
+            }
+        }
+        @JavascriptInterface public void sendBook(int count){
+            synchronized(stagedBook){
+                if(count<2||count!=stagedBook.size()){
+                    clearStagedBook();error("未能绘制整本手帐。");return;
+                }
+                ArrayList<File> files=new ArrayList<>(stagedBook);
+                stagedBook.clear();
+                runOnUiThread(()->shareBook(files));
+            }
+        }
+        @JavascriptInterface public void send(String jpg,boolean share){
+            worker.execute(()->{
+                File file=new File(getCacheDir(),"yuji-"+UUID.randomUUID()+".jpg");
+                try(FileOutputStream dest=new FileOutputStream(file)){
+                    if(jpg.length()>8000000)throw new IOException();
+                    dest.write(Base64.decode(jpg,Base64.DEFAULT));
+                } catch(Exception e){file.delete();error("图片生成失败，请检查存储空间。");return;}
+                runOnUiThread(()->give(file,share));
+            });
+        }
+        @JavascriptInterface public void permission(boolean active){
+            online=active;
+            if(!active)social.forget();
+        }
+        @JavascriptInterface public void copyText(String text){
+            if(text==null||text.length()>4000)return;
+            runOnUiThread(()->{
+                android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                clip.setPrimaryClip(ClipData.newPlainText("羽迹",text));
+                if(Build.VERSION.SDK_INT<33)event("copied","");
+            });
+        }
+        @JavascriptInterface public void logout(){
+            String token=social.token();social.forget();
+            if(token!=null&&online)internet.execute(()->{
+                try{Social.request("DELETE","android/session",token,null);}
+                catch(Exception ignored){}
+            });
+        }
+        @JavascriptInterface public void pickDiscussionPhoto(){pickMedia("photo");}
+        @JavascriptInterface public void pickMedia(String kind){
+            if(kind==null||!kind.matches("photo|audio|video"))return;
+            int generation=social.epoch();
+            runOnUiThread(()->{
+                if(!online||social.token()==null||generation!=social.epoch()||pickSession>=0)return;
+                pickSession=generation;pickKind=kind;
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(("photo".equals(kind)?"image":kind)+"/*"),DISCUSSION_PHOTO);
+                }catch(Exception e){pickSession=-1;event("attachment","error");}
+            });
+        }
+        @JavascriptInterface public void playDiscussion(String path,boolean video){
+            if(!online||path==null||path.length()>220)return;
+            int generation=social.epoch();String token=social.token();
+            internet.execute(()->{
+                File temp=null;
+                try{
+                    File local=social.media.local(path);
+                    if(local==null){
+                        byte[] data=Community.clip(path,token);
+                        temp=File.createTempFile("forum-",video?".mp4":".m4a",getCacheDir());
+                        try(FileOutputStream out=new FileOutputStream(temp)){out.write(data);}
+                    }
+                    final File copy=temp;
+                    runOnUiThread(()->{
+                        if(!online||generation!=social.epoch()||isFinishing()||isDestroyed()||!view.hasWindowFocus()){
+                            if(copy!=null)copy.delete();return;
+                        }
+                        if(playback!=null)playback.dismiss();
+                        playingCopy=copy;
+                        try{playback=Clips.show(Main.this,local==null?copy:local,video,true);}
+                        catch(Exception e){clearClip();error("无法播放附件");}
+                    });
+                }catch(Exception|OutOfMemoryError e){
+                    if(temp!=null)temp.delete();
+                    if(generation==social.epoch())error("附件已失效或暂时无法播放");
+                }
+            });
+        }
+        @JavascriptInterface public String draftInventory(){return social.media.inventory();}
+        @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
+        @JavascriptInterface public void social(String op,String args,int ticket){
+            if(!online)return;
+            int generation=social.epoch();
+            internet.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
+                    response.put("result",social.call(op,args,generation));
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("account"+ticket,response);
+            });
+        }
+        @JavascriptInterface public void query(String mode,int offset,int ticket){
+            if(!online)return;
+            int generation=social.epoch();
+            String token=social.token();
+            internet.execute(()->{
+                try{
+                    JSONObject data=Community.query(mode,offset,token);
+                    if(online&&social.epoch()==generation)event("net"+ticket,data);
+                }catch(Exception ex){
+                    if(online&&social.epoch()==generation){
+                        boolean expired=token!=null&&ex instanceof Social.Failure&&((Social.Failure)ex).status==401;
+                        event("net"+ticket,expired?"expired":"");
+                    }
+                }
+            });
+        }
+    }
+}

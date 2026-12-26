@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.yuji.field.studio" android:versionCode="13" android:versionName="0.5.4">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.network" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <application android:label="羽迹 · 手帐" android:icon="@drawable/yuji" android:theme="@style/Field"
+        android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false"
+        android:extractNativeLibs="true" android:enableOnBackInvokedCallback="false">
+        <activity android:name="cn.yuji.field.Viewfinder" android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|orientation"/>
+        <activity android:name="cn.yuji.field.Main" android:exported="true" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <provider android:name="cn.yuji.field.Transfers" android:authorities="cn.yuji.field.studio.files"
+            android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

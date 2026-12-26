@@ -1,0 +1,225 @@
+package cn.yuji.field;
+
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.json.*;
+
+// Only these commands may carry a session. No caller-supplied URL, headers or method.
+final class Social {
+    private static final String HEX="[0-9a-f]{32}";
+    static final String BIRD="bird_"+HEX, GROUP="group_"+HEX, MSG="(?:gmsg|msg)_"+HEX;
+    final DiscussionMedia media=new DiscussionMedia();
+    private volatile String ticket,member;
+    private volatile int epoch;
+    int epoch(){return epoch;}
+    String member(){return member;}
+    String token(){return ticket;}
+    synchronized void forget(){ticket=null;member=null;epoch++;media.clear();photos.evictAll();}
+    // Share approved photo bytes across feed, detail and zoom. Never cache private media.
+    private static final class Photo {
+        final long at=android.os.SystemClock.elapsedRealtime();
+        final byte[] data;
+        Photo(byte[] bytes){data=bytes;}
+    }
+    private final android.util.LruCache<String,Photo> photos=new android.util.LruCache<String,Photo>(4*1024*1024){
+        @Override protected int sizeOf(String key,Photo value){return value.data.length;}
+    };
+    byte[] picture(String path,int generation)throws IOException{
+        if(!path.matches(Community.PIC))return Community.picture(path,token());
+        Photo cached=photos.get(path);
+        if(cached!=null&&android.os.SystemClock.elapsedRealtime()-cached.at<20000)return cached.data;
+        byte[] bytes=Community.picture(path,null);
+        synchronized(this){
+            if(generation==epoch&&bytes.length<=photos.maxSize())photos.put(path,new Photo(bytes));
+        }
+        return bytes;
+    }
+    static final class Failure extends IOException {
+        final int status;
+        Failure(int code){status=code;}
+    }
+    static String segment(String id,String pattern)throws IOException{
+        if(!id.matches(pattern))throw new Failure(400);
+        return id;
+    }
+    static JSONObject request(String method,String path,String token,JSONObject payload)throws Exception{
+        return request(method,path,token,payload,null);
+    }
+    static JSONObject request(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
+        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+path).openConnection();
+        http.setConnectTimeout(8000);http.setReadTimeout(path.equals("android/journal/suggestions")?65000:10000);
+        http.setUseCaches(false);http.setInstanceFollowRedirects(false);
+        try{
+            http.setRequestMethod(method);
+            if(syncOwner!=null)http.setRequestProperty("X-Sync-Owner",syncOwner);
+            if(token!=null)http.setRequestProperty("Authorization","Bearer "+token);
+            if(payload!=null){
+                byte[] bytes=payload.toString().getBytes(StandardCharsets.UTF_8);
+                http.setRequestProperty("Content-Type","application/json; charset=utf-8");
+                http.setDoOutput(true);http.setFixedLengthStreamingMode(bytes.length);
+                try(OutputStream out=http.getOutputStream()){out.write(bytes);}
+            }else if(method.equals("PUT")){
+                http.setDoOutput(true);http.setFixedLengthStreamingMode(0);
+                http.getOutputStream().close();
+            }
+            int code=http.getResponseCode();
+            if(code<200||code>=300)throw new Failure(code);
+            return new JSONObject(new String(Main.read(http.getInputStream(),2000000),StandardCharsets.UTF_8));
+        }finally{http.disconnect();}
+    }
+    static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
+    JSONObject call(String op,String json,int generation)throws Exception{
+        if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
+        JSONObject p=new JSONObject(json);
+        if(op.equals("pair")){
+            String code=segment(p.getString("code"),"[A-Z2-9]{12}");
+            String secret=request("POST","android/session",null,new JSONObject().put("code",code)).getString("token");
+            segment(secret,"ya1\\.[A-Za-z0-9_-]{43}");
+            JSONObject account=list("account",secret);
+            segment(account.getString("id"),BIRD);
+            synchronized(this){
+                if(generation!=epoch)throw new Failure(401);
+                member=account.getString("id");ticket=secret;
+            }
+            return account;
+        }
+        String secret=ticket;
+        if(secret==null||generation!=epoch)throw new Failure(401);
+        switch(op){
+            case "mediaInfo":return list("media-studio/messages/"+segment(p.getString("id"),MSG),secret);
+            case "capabilities":return list("media-studio/capabilities",secret);
+            case "upload":return media.upload(p.getString("key"),secret);
+            case "appearance":return request("PUT","android/appearance",secret,p);
+            case "quiz":return list("me/quiz",secret);
+            case "answerDay":{
+                String day=segment(p.getString("day"),"[0-9]{4}-[0-9]{2}-[0-9]{2}");
+                int choice=p.getInt("choice");
+                if(choice<0||choice>3)throw new Failure(400);
+                return request("PUT","me/quiz",secret,new JSONObject().put("day",day).put("choice",choice));
+            }
+            case "sharedPost":return list("publications/"+segment(p.getString("id"),"post_"+HEX),secret);
+            case "bookList":{
+                String kind=segment(p.getString("kind"),"owned|collected|public");
+                String path=kind.equals("public")?"book-publications":"books/"+kind;
+                return list(path+"?offset="+Math.min(10000,Math.max(p.optInt("offset"),0)),secret);
+            }
+            case "bookAction":{
+                String id=segment(p.getString("id"),BookHub.BOOK),path="books/"+id;
+                switch(p.getString("action")){
+                    case "info":return list(path,secret);
+                    case "collect":return request("PUT",path+"/collection",secret,null);
+                    case "remove":return request("DELETE",path+"/collection",secret,null);
+                    case "withdraw":return request("DELETE",path,secret,null);
+                    case "web":return list(path+"/web",secret);
+                    case "endWeb":return request("DELETE",path+"/web-sessions",secret,null);
+                    case "unlist":return request("DELETE","book-publications/"+id,secret,null);
+                    case "review":case "webPair":{
+                        boolean pair=p.getString("action").equals("webPair");
+                        JSONObject consent=new JSONObject().put("sha256",segment(p.getString("sha256"),"[a-f0-9]{64}")).put("consent",true);
+                        if(pair)consent.put("code",segment(p.getString("code"),"[2-9A-HJ-NP-Z]{8}"));
+                        return request("POST",pair?path+"/web-pair":"book-publications/"+id,secret,consent);
+                    }
+                    default:throw new Failure(400);
+                }
+            }
+            case "originals":return list("journal-sync?offset="+Math.min(10000,Math.max(0,p.optInt("offset"))),secret);
+            case "versions":return list("journal-sync/"+segment(p.getString("document"),"syncdoc_"+HEX)+"/versions",secret);
+            case "mapView":return request("POST","android/map/viewport",secret,p);
+            case "geocode":return request("POST","android/map/place",secret,p);
+            case "district":return request("POST","android/map/district",secret,p);
+            case "journalAI":return request("POST","android/journal/suggestions",secret,p);
+            case "places":return list("android/places",secret);
+            case "savePlaces":return request("PUT","android/places",secret,p,member);
+            case "account":return list("account",secret);
+            case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
+                String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";
+                return list(op+suffix,secret);
+            case "bookmark":case "like":{
+                String target="publications/"+segment(p.getString("id"),Community.ID)+"/";
+                boolean on=p.getBoolean("on");
+                return request(on?"PUT":"DELETE",target+(on?"":"reactions/")+op,secret,null);
+            }
+            case "preview":{
+                String title=p.getString("title").trim(),body=p.getString("body").trim();
+                if(title.length()>100||body.isEmpty()||body.length()>2000)throw new Failure(400);
+                JSONObject draft=new JSONObject().put("title",title).put("body",body)
+                        .put("anonymous",p.optBoolean("anonymous",true)).put("media",DiscussionMedia.photos(p,9));
+                if(p.has("manual")){
+                    JSONArray manual=p.getJSONArray("manual");
+                    if(manual.length()!=draft.getJSONArray("media").length())throw new Failure(400);
+                    draft.put("manual",manual);
+                }
+                DiscussionMedia.clips(p,draft,member);
+                if(p.has("book"))draft.put("book",segment(p.getString("book"),BookHub.BOOK));
+                return request("POST","android/post-preview",secret,draft);
+            }
+            case "publish":
+                return request("POST","android/post",secret,
+                        new JSONObject().put("preview",segment(p.getString("preview"),"preview_"+HEX)));
+            case "report":{
+                String reason=p.getString("reason").trim();
+                if(reason.isEmpty()||reason.length()>500)throw new Failure(400);
+                String id=segment(p.getString("id"),"(?:msg|gmsg|post)_"+HEX);
+                return request("POST","reports/"+id,secret,new JSONObject().put("reason",reason));
+            }
+            case "replyLike":{
+                String path="publications/"+segment(p.getString("id"),"post_"+HEX)
+                    +"/replies/"+segment(p.getString("reply"),"reply_"+HEX)+"/like";
+                return request(p.getBoolean("on")?"PUT":"DELETE",path,secret,null);
+            }
+            case "read":{
+                String id=p.getString("id");
+                String room=id.matches(GROUP)?"groups/"+id:"messages/"+segment(id,BIRD);
+                return request("PUT",room+"/read/"+segment(p.getString("message"),MSG),secret,null);
+            }
+            case "react":{
+                String target="chat-messages/"+segment(p.getString("id"),MSG)+"/reaction";
+                String emoji=p.getString("emoji");
+                if(emoji.isEmpty())return request("DELETE",target,secret,null);
+                return request("PUT",target,secret,new JSONObject().put("emoji",segment(emoji,"like|love|laugh|wow|sad|bird")));
+            }
+            case "thread":case "send":case "reply":{
+                String id=p.getString("id");
+                boolean group=id.matches(GROUP);
+                String target=op.equals("reply")?"publications/"+segment(id,Community.ID)+"/replies":
+                        group?"groups/"+id:"messages/"+segment(id,BIRD);
+                if(op.equals("thread")){
+                    if(p.has("before"))target+="?before="+URLEncoder.encode(p.getString("before"),"UTF-8")+
+                        "&before_id="+segment(p.getString("before_id"),MSG);
+                    return list(target,secret);
+                }
+                String body=p.getString("body").trim();
+                JSONArray photos=DiscussionMedia.photos(p,op.equals("reply")?3:0);
+                if(body.length()>2000)throw new Failure(400);
+                JSONObject post=new JSONObject().put("body",body).put("reference",segment(p.getString("reference"),"[a-zA-Z0-9_-]{8,100}"));
+                int clips=op.equals("reply")?DiscussionMedia.clips(p,post,member):0;
+                if((body.isEmpty()&&photos.length()+clips==0)||photos.length()+clips>3)throw new Failure(400);
+                if(photos.length()>0)post.put("media",photos);
+                if(op.equals("send")){
+                    if(group)target+="/messages";
+                    if(p.has("book")){
+                        if(p.has("post")||p.has("items"))throw new Failure(400);
+                        post.put("card",new JSONObject().put("kind","book").put("id",segment(p.getString("book"),BookHub.BOOK)));
+                    }
+                    if(p.has("items")){
+                        JSONArray items=p.getJSONArray("items");
+                        if(items.length()<1||items.length()>3||p.has("post")||!member.equals(p.getString("owner")))throw new Failure(400);
+                        for(int n=0;n<items.length();n++){
+                            JSONObject media=items.getJSONObject(n);
+                            String type=segment(media.getString("kind"),"photo|video|audio");
+                            segment(media.getString("id"),type.equals("photo")?"[a-f0-9]{64}":"clip_"+HEX);
+                        }
+                        post.put("card",new JSONObject().put("kind","media").put("owner",member).put("items",items));
+                    }
+                    if(p.has("replyTo"))post.put("replyTo",segment(p.getString("replyTo"),MSG));
+                    if(p.has("post"))post.put("card",new JSONObject().put("kind","post")
+                            .put("id",segment(p.getString("post"),"post_"+HEX)));
+                }else if(p.has("parentId"))post.put("parentId",segment(p.getString("parentId"),"reply_"+HEX));
+                return request("POST",target,secret,post);
+            }
+            default:throw new Failure(400);
+        }
+    }
+}

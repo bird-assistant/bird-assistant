@@ -2,7 +2,7 @@ from hashlib import sha256
 from io import BytesIO
 from typing import Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from PIL import Image
 from pydantic import Field
 
@@ -179,6 +179,16 @@ def join_or_leave(
         return {"ok": True}
 
 
+def group_line(db, row, owner):
+    card = member_card(db, row["sender"])
+    return {
+        **history_line(db, row, owner),
+        "nickname": card["nickname"],
+        "avatar": card["avatar"],
+        "frame": card.get("frame", ""),
+    }
+
+
 @router.get("/{room}")
 def history(room: str, database: DB, owner: Member, before: str = "", before_id: str = ""):
     with database.transaction() as db:
@@ -203,10 +213,7 @@ def history(room: str, database: DB, owner: Member, before: str = "", before_id:
             "hasMore": len(rows) > 60,
             "canEditAvatar": group["owner"] == owner,
             "members": [member_card(db, row[0]) for row in members],
-            "items": [
-                {**history_line(db, row, owner), "nickname": member_card(db, row["sender"])["nickname"]}
-                for row in reversed(rows[:60])
-            ],
+            "items": [group_line(db, row, owner) for row in reversed(rows[:60])],
         }
 
 
@@ -222,7 +229,9 @@ def mark_read(room: str, message: str, database: DB, owner: Member):
 
 
 @router.post("/{room}/messages", status_code=201)
-def send(room: str, body: Message, database: DB, owner: Member):
+def send(room: str, body: Message, database: DB, owner: Member, request: Request):
+    if body.card and body.card.kind == "book" and getattr(request.state, "android_books", True) is False:
+        raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
     with database.transaction() as db:
         membership(db, room, owner)
         old = db.execute(

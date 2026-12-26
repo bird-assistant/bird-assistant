@@ -471,6 +471,10 @@ def gallery_metadata(image):
 
 @router.post(ROOT + "/previews")
 def preview(body: Preview, request: Request, database: DB, owner: Member):
+    return build_preview(body, request, database, owner)
+
+
+def build_preview(body: Preview, request: Request, database: DB, owner: Member, *, manual_only=False):
     if body.media_owner is not None:
         from bird_business.media_studio_store import expected_owner
 
@@ -519,7 +523,7 @@ def preview(body: Preview, request: Request, database: DB, owner: Member):
                     "label": image.label,
                     "camera": json.loads(photo["camera"]) if body.share_camera else {},
                     "manualCamera": image.manual_camera.model_dump(exclude_defaults=True)
-                    if body.share_camera
+                    if body.share_camera or manual_only
                     else {},
                 }
             )
@@ -1568,7 +1572,9 @@ def unreact_message(message: str, database: DB, owner: Member):
 
 
 @router.post(ROOT + "/messages/{peer}", status_code=201)
-def send(peer: str, body: Message, database: DB, owner: Member):
+def send(peer: str, body: Message, database: DB, owner: Member, request: Request):
+    if body.card and body.card.kind == "book" and getattr(request.state, "android_books", True) is False:
+        raise ServiceError("BOOK_CONSENT", "pair again with journal access", 403)
     with database.transaction() as db:
         one(db, "SELECT id FROM members WHERE id=?", peer)
         if (

@@ -1,3 +1,18 @@
+# 羽迹 Android 0.5.3 · 整本手帐、定位与私人同步
+
+[手帐实测](evidence/field/journals-053.jpg) · [地图与找鸟](evidence/field/atlas-053.jpg) · [逐页核对和限制](evidence/field/routes.md)
+
+内部测试包 `Yuji-0.5.3.apk`，包名 `cn.yuji.field.studio`，版本号 12，最低 Android 9，目标 API 35。分发包 SHA-256 为 `2edc746f5f4c28ac365d9a5c5ab5badf478497646e10ecb4b830f262763b9e27`。不含发布密钥。本分支未部署到正式服务。
+
+1. 在「手帐」选择手帐，点分享或长按上滑。单张图片只保留静态画面。整本只读文件保留页面、笔迹和兼容的音视频，接收方可在「手帐 → 鸟友手帐」通过系统文件选择器导入。原始素材可能含位置信息，文件副本发出后不能远程撤回。
+2. 在线共享支持私信、群聊、在线收录、网页配对和结束会话。整本公开后还需通过审核才可附到讨论。停止共享后新请求将失败，阅读器会定时复核。已导出副本仍由接收方保管。
+3. 在配套测试服务和小程序设置中选择「连接安卓并允许私人同步」。再从「我的 → 私人同步」保存原稿、恢复指定版本或合并地点。普通连接码没有这项权限。恢复会新建可编辑手帐，保留旧本。地点副本独立于微信云开发。
+4. 「首页 → 鸟讯地图」里右侧准星定位自己，列表准星定位一条鸟讯。拖动列表上方的小横条展开或收起。手动地点支持 WGS84 坐标。可按日期、来源、定位距离和最多三个鸟种筛选。街道图使用 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 数据。
+5. 构建前准备本仓小程序素材、鸟类目录和下方构建环境。执行 `python build.py` 后，用 `python tests/reading.py` 生成两种传输样例并测试收发、权限、版本和地点。用 `python tests/field.py` 检查 32 个界面和 5 个补充状态。地图、讨论和恢复分别见 `tests/atlas.py`、`tests/discussion.py`、`tests/shelf.py`。浏览器截图使用样例数据和模拟系统接口，实际设备仍需单独验收。
+6. 私人原稿使用 BIRDBK01，整本只读文件使用 BIRDRO01。两种格式不可混用。原稿迁移当前页面及兼容素材，撤销历史和不支持的文件格式仍有缺口。后端测试见 `backend/tests/test_android_books.py`。部署须同步本分支后台和小程序授权界面。
+
+以下为历史构建记录。
+
 # 羽迹 Android 0.5.2 · 鸟讯地图、随手记与每日一题
 
 [界面对照](evidence/field/field-052.jpg) · [安卓升级与键盘](evidence/field/android9-052.jpg) · [逐页核对及未完成项](evidence/field/routes.md)

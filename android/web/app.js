@@ -203,17 +203,15 @@ function sightings(){
 }
 function stats(){
  const total=records().length;
- return head()+`<div class="profileGrid"><div><section class="portrait"><img src="${covers[data.cover][0]}.jpg" alt="">
- <div class="identity"><small>本机档案</small><div class="between"><h1>${esc(data.nick||'观鸟人')}</h1>${circle('nickname','edit','修改昵称')}</div></div></section>
- <div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
+ return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
  ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
- ${section('偏好')}<div class="box">${row('switch','首页封面',covers[data.cover][1],'image')+
+ ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',covers[data.cover][1],'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
  ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.5','journal')}</div></div></div>`;
 }
 function coverPicker(){
- sheet('首页封面','首页和个人档案将使用同一张照片。',`<div class="pairs covers">${covers.map(([src,title],i)=>
+ sheet('首页封面','档案封面可在「外观与装扮」里单独设置。',`<div class="pairs covers">${covers.map(([src,title],i)=>
   `<button data-act="cover:${i}" aria-pressed="${data.cover===i}"><img src="${src}.jpg" alt=""><span>${title}</span>${data.cover===i?icon('check',18):''}</button>`).join('')}</div>`);
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
@@ -343,7 +341,7 @@ function render(scroll=0){
  const oldPage=root.dataset.page;
  if(root.getAnimations)root.getAnimations().forEach(a=>a.cancel());
  if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
- document.body.classList.toggle('dark',!!data.dark);
+ document.body.classList.toggle('dark',!!data.dark);Look.apply();
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
@@ -427,6 +425,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='look')return Look.act(arg);
  if(key==='leaf')return SharedPages.act(arg);
  if(key==='vault')return PrivateBooks.act(arg);
  if(key==='bk')return Reading.act(arg);

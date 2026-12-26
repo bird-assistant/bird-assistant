@@ -17,7 +17,7 @@ const Portraits=(()=>{
    for(const r of item.replies||[])remember(r,r.memberId);
   }
  }
- function face(item,name,group=false,override=false){
+ function face(item,name,group=false,override=false,localPhoto=''){
   const id=item.memberId||item.sender||item.id;
   const art=item.anonymous?{}:(!override&&known.get(id))||item;
   const a=art.avatar||'',f=frames.includes(art.frame)?art.frame:'';
@@ -26,6 +26,7 @@ const Portraits=(()=>{
    path='api/api/v1/community/groups/'+id+'/avatar/'+item.avatarVersion;
   else if(presets.includes(a)&&a!=='letter')path='avatar-'+a+(birds.includes(a)?'.jpg':'.png');
   else if(/^portrait:[a-f0-9]{32}$/.test(a)&&SocialUI.own())path='api/api/v1/community/portraits/'+a.slice(9);
+  if(localPhoto)path=esc(localPhoto);
   return '<span aria-hidden="true" class="face plumage'+(group?' flock':'')+'">'+
    (group?icon('group',22):esc(Array.from(name||'鸟')[0]))+
    (path?'<img class="plume" alt="" src="'+path+'">':'')+(f?'<img class="rim" alt="" src="frame-'+f+'.png">':'')+'</span>';

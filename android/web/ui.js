@@ -1,5 +1,6 @@
 'use strict';
 const paths={
+ palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18c5.5 0 4-11.6-6-11.6zM7.5 12h.1M10 8h.1m4.3-.4h.1m2.9 3h.1',
  video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',
  mic:'M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
@@ -62,7 +63,7 @@ function sheet(title,desc,actions){
  overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
  Typing.schedule();
 }
-function closeSheet(){if(document.getElementById('plan'))Layout.release();if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
+function closeSheet(){if(document.getElementById('look'))Look.release();if(document.getElementById('plan'))Layout.release();if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
 function dateNow(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

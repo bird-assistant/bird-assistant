@@ -573,7 +573,7 @@ const SocialUI=(()=>{
    '</button>'+(reactions?'<div class="emoji-chips">'+reactions+'</div>':'')+'</div></div>';
  }
  function chat(){
-  const title=bar(active.name,circle('so:retry','refresh','刷新消息'));
+  const title=bar(active.name,'<span class="thread-tools">'+circle('look:chat','palette','聊天背景')+circle('so:retry','refresh','刷新消息')+'</span>');
   if(waiting||problem)return title+status();
   const d=draftFor();
   return title+'<div class="stream"><div class="stamp">'+(active.group?'群聊':'好友私信')+' · 长按消息可回复、回应或转发</div>'+

@@ -25,6 +25,7 @@ function go(to,clear=false){
  page=to;render();
 }
 function back(skipPlan=false){
+ if(Framing.cancel())return true;
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
  if(overlay.firstChild){closeSheet();return true;}
@@ -581,6 +582,7 @@ window.receive=(type,value)=>{
   return;
  }
  busy=false;$('#toast').textContent='';
+ if(Look.picked(type,value))return;
  if(type==='insert')return Studio.imported(JSON.parse(value));
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}

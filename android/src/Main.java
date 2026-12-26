@@ -544,6 +544,9 @@ public final class Main extends Activity {
                 if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
             }
         }
+        @JavascriptInterface public String saveFrame(String key,String jpeg){
+            return FramedPhoto.write(getFilesDir(),online?social.media:null,key,jpeg);
+        }
         @JavascriptInterface public void insert(String kind){
             int code="photo".equals(kind)?PICTURE:"audio".equals(kind)?AUDIO:"video".equals(kind)?VIDEO:0;
             if(code==0)return;

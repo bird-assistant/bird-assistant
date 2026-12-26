@@ -31,11 +31,16 @@ sample=r"""
  window.ops=[];window.dropped=[];window.pick=0;
  window.files={};
  Field.pickMedia=kind=>{
-   const k=String(++pick).repeat(36);
+   const k=(++pick).toString(16).repeat(36);
    files[k]=kind;setTimeout(()=>receive('attachment',k),8);
  };
  Field.playDiscussion=(key,v)=>window.played=[key,v];
  Field.dropPhoto=k=>dropped.push(k);
+ Field.saveFrame=(src,jpeg)=>{
+   if(files[src]!=='photo'||!jpeg.startsWith('/9j/'))return '';
+   const key='f'.repeat(36);
+   files[key]='photo';return key;
+ };
  Field.logout=()=>{};
  Field.social=(op,s,t)=>{
    const args=JSON.parse(s);ops.push([op,args]);
@@ -84,6 +89,19 @@ with sync_playwright() as engine:
             p.wait_for_timeout(230)
             assert ev('document.documentElement.scrollWidth<=innerWidth+1'),name
             p.screenshot(path=out/(prefix+name+'.png'))
+        def crop_attachment(revert=False):
+            before=ev("ops.filter(x=>x[0]==='upload').length")
+            tap('so:inspect,0');tap('so:crop,0');wait('[data-frame=ok]:enabled')
+            p.locator('[data-frame=shape1]').click()
+            p.locator('[data-frame=rim1]').click()
+            p.locator('[data-frame=ok]').click()
+            wait('[data-act="so:revert,0"]')
+            assert ev("$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')")
+            if revert:
+                tap('so:revert,0')
+                assert ev("!$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')&&dropped.includes('f'.repeat(36))")
+            tap('close')
+            assert ev("ops.filter(x=>x[0]==='upload').length")==before
         ev("go('chat',true)");tap("connect");wait('.feed-entry')
         tap('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair')
         wait('.avatar-entry')
@@ -132,6 +150,9 @@ with sync_playwright() as engine:
         tap('th:likes');tap('so:reply,6')
         p.fill('#replyText','我上周在同一片湖边也遇到过，分享一下。')
         tap('so:attach');tap('so:pick,photo');wait('.film img')
+        if w==393:
+            crop_attachment(True)
+            assert '同一片湖边' in p.locator('#replyText').input_value()
         assert not ev("ops.some(x=>x[0]==='upload')")
         ev("document.querySelector('.discussion').scrollIntoView({block:'start'})")
         capture('chain')
@@ -173,7 +194,7 @@ with sync_playwright() as engine:
         ev("window.failOp=''")
         tap('so:submit,6');tap('so:uploadReply')
         p.wait_for_selector('.responding',state='detached')
-        assert ev("""()=>{const data=ops.filter(x=>x[0]==='reply').map(x=>x[1]);return data.length===2&&data[0].reference===data[1].reference&&data[0].parentId===example.replies[6].id&&data[0].media.length===1&&dropped.length===1}""")
+        assert ev("""()=>{const data=ops.filter(x=>x[0]==='reply').map(x=>x[1]);return data.length===2&&data[0].reference===data[1].reference&&data[0].parentId===example.replies[6].id&&data[0].media.length===1&&dropped.filter(k=>k!=='f'.repeat(36)).length===1&&dropped.includes('1'.repeat(36))}""")
         p.fill('#replyText','');tap('so:attach');tap('so:pick,photo');wait('.film img')
         tap('so:submit,');tap('so:uploadReply')
         p.wait_for_selector('.film img',state='detached')
@@ -204,6 +225,11 @@ with sync_playwright() as engine:
         assert p.locator('.feed-entry').first.locator('.rim[src="frame-egret.png"]').count()==1
         if w==393:
             tap('so:inbox');wait('.room-row');tap('so:room,0');wait('#compose')
+            tap('so:attach');tap('so:pick,photo');wait('.film img')
+            p.fill('#compose','留一张照片')
+            crop_attachment()
+            assert p.locator('#compose').input_value()=='留一张照片'
+            tap('so:remove,0')
             tap('so:attach');tap('so:pick,audio');wait('.film .play-clip')
             p.fill('#compose','听听这段鸟鸣')
             ev('window.streamBefore=$(".stream")')
@@ -221,6 +247,9 @@ with sync_playwright() as engine:
         tap('so:attach');tap('so:pick,photo');wait('.film img');tap('so:byline');tap('so:specs,0')
         p.fill('#spec-device','OM-1');p.fill('#spec-exposure','1/1250 s');p.fill('#spec-iso','640')
         capture('settings');tap('so:saveSpecs,0');capture('compose')
+        if w==393:
+            crop_attachment()
+            tap('so:inspect,0');capture('framed');tap('close')
         tap('so:preview');wait('.preview-post')
         assert 'OM-1' in p.inner_text('.preview-post')
         assert ev("ops[ops.length-1][1].manual[0].iso==='640' && ops[ops.length-1][1].media.length===1&&!ops[ops.length-1][1].anonymous")
@@ -240,7 +269,7 @@ with sync_playwright() as engine:
         if w==393:
             before=p.input_value('#discussionText')
             tap('so:attach');tap('so:pick,photo');wait('[data-act="so:specs,1"]')
-            ev("""()=>{Field.draftInventory=()=>JSON.stringify({[String(pick).repeat(36)]:1234567});go('storage')}""")
+            ev("""()=>{Field.draftInventory=()=>JSON.stringify({[pick.toString(16).repeat(36)]:1234567});go('storage')}""")
             tap('shelf:forum');capture('repair')
             assert ev('SocialUI.inspectDrafts().missing===1')
             tap('shelf:askPrune');tap('shelf:prune')

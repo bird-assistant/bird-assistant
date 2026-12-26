@@ -119,7 +119,7 @@ with sync_playwright() as engine:
             (out/'paper.png').write_bytes(base64.b64decode(ev("paperImage.split(',')[1]")))
         if w in (360,412,640):
             sd('adjust');shot('adjust',False);press('close')
-            sd('crop');shot('crop',False);press('close')
+            sd('crop');p.wait_for_selector('[data-frame=ok]:enabled');shot('crop',False);p.locator('[data-frame=cancel]').click()
             sd('zoom');shot('zoom');press('back')
         if not baseline and w in (360,412,640):
             def photo():return ev("data.books[0].elements.find(e=>e.type==='photo')")

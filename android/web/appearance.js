@@ -19,25 +19,41 @@ const Look=(()=>{
  const defaults={cover:0,face:2,frame:0,tag:0,badge:1,tone:0,spacing:0,paper:0,chat:0};
  const local=r=>r&&/^local\/[a-f0-9-]{36}\.jpg$/.test(r.photo);
  const ref=r=>'obs-'+r.id;
+ const keys=['face','cover','paper','chat'];
+ const captions={face:'头像',cover:'档案封面',paper:'全局背景',chat:'聊天壁纸'};
+ const files=look=>keys.reduce((out,k)=>{
+  if(look){
+   if(Framing.validLocal(look[k]))out.push(look[k]);
+   if(look.originals&&Framing.validLocal(look.originals[k]))out.push(look.originals[k]);
+  }
+  return out;
+ },[]);
  function prefs(){
   const p=Object.assign({},defaults),saved=data.look||{};
   for(const key of Object.keys(p)){
    const v=saved[key];
    if(Number.isInteger(v)&&v>=0&&v<choices[key].length)p[key]=v;
-   else if((key==='face'||key==='cover')&&typeof v==='string'&&photo(v))p[key]=v;
+   else if((key==='face'||key==='cover')&&typeof v==='string'&&photo(v)||keys.includes(key)&&Framing.validLocal(v))p[key]=v;
+   if(Framing.validLocal(p[key])&&saved.originals&&Framing.validLocal(saved.originals[key])){
+    if(!p.originals)p.originals={};
+    p.originals[key]=saved.originals[key];
+   }
   }
   return p;
  }
  function photo(v){
   if(typeof v!=='string')return '';
+  if(Framing.validLocal(v))return v;
   const r=records().find(r=>ref(r)===v&&local(r));
   return r?r.photo:'';
  }
- const texture=i=>i?'url("art-'+paper[i]+'-portrait.jpg")':'none';
+ const texture=i=>Framing.validLocal(i)?'url("'+i+'")':i?'url("art-'+paper[i]+'-portrait.jpg")':'none';
  function paint(node,p){
   node.dataset.tone=palettes[p.tone];
   node.classList.toggle('close-set',p.spacing===1);
   node.classList.toggle('with-paper',!!p.paper);
+  node.classList.toggle('local-paper',Framing.validLocal(p.paper));
+  node.classList.toggle('local-chat',Framing.validLocal(p.chat));
   node.classList.toggle('night-paper',paper[p.paper]==='midnight-botanical');
   node.classList.toggle('with-chat',!!p.chat);
   node.style.setProperty('--stationery',texture(p.paper));
@@ -57,7 +73,49 @@ const Look=(()=>{
    '<div class="calling">'+portrait(p)+'<div><strong>'+esc(name)+'</strong><small>本机档案'+
    (marks.length?' · '+marks.join(' · '):'')+'</small></div>'+(preview?'':circle('nickname','edit','修改昵称'))+'</div></section>';
  }
- let draft,tab,photos,fromChat;
+ let draft,tab,photos,fromChat,choosing='',temporary=new Set();
+ function release(){
+  const keep=files(data.look);
+  for(const src of temporary)if(!keep.includes(src))native.remove(src);
+  temporary.clear();draft=photos=null;
+ }
+ function choose(key){
+  if(!keys.includes(key)||!native.insert)return;
+  choosing=key;busy=true;native.insert('photo');
+ }
+ function frame(key,src,added){
+  if(!draft||!$('#look')||!src||!keys.includes(key)){
+   if(added&&Framing.validLocal(src))native.remove(src);
+   return;
+  }
+  const owner=draft,cover=$('.profileGrid .look-card'),chat=$('.stream');
+  const aspect=el=>el&&el.offsetHeight?el.offsetWidth/el.offsetHeight:0;
+  const screen=innerWidth/Math.max(1,innerHeight);
+  const fixed=key==='face'?1:key==='cover'?aspect(cover)||2:key==='chat'?aspect(chat)||screen:screen;
+  if(added)temporary.add(src);
+  Framing.open({title:'调整'+captions[key],src,fixed,circle:key==='face',max:key==='face'?800:1920,
+   valid:()=>owner===draft&&!!$('#look'),
+   abort:()=>{if(added&&temporary.delete(src))native.remove(src);},
+   apply:result=>{
+    const controls=$('.look-controls'),scroll=controls.scrollTop;
+    if(result)temporary.add(result.path);
+    draft[key]=result?result.path:src;
+    if(!draft.originals)draft.originals={};
+    if(result)draft.originals[key]=src;else delete draft.originals[key];
+    controls.innerHTML=options()+btn('look:reset','恢复本页默认设置','restore');
+    refresh(false);controls.scrollTop=scroll;
+   }
+  });
+ }
+ function picked(type,value){
+  if(!choosing||!['insert','cancel','error'].includes(type))return false;
+  const key=choosing;choosing='';
+  if(type!=='insert')return false;
+  frame(key,JSON.parse(value).src,true);return true;
+ }
+ function actions(k){
+  return '<div class="look-file">'+btn('look:album,'+k,'相册选图','','image')+btn('look:crop,'+k,'调整取景','','edit')+'</div>';
+ }
  function sample(){
   if(tab===0)return header(draft,true);
   if(tab===2)return '<div class="chat-sample"><span class="bubble">听见翠鸟的叫声了吗？</span><div class="self"><span class="bubble">在芦苇旁边！</span></div></div>';
@@ -67,7 +125,7 @@ const Look=(()=>{
   let items=choices[key].map((name,i)=>[i,name]);
   if(extra)items=photos.map((r,i)=>[ref(r),r.name||'照片 '+(i+1)]);
   if(!items.length)return '';
-  return '<fieldset><legend>'+title+'</legend><div class="look-options '+style+'">'+items.map(([v,name],i)=>{
+  return '<fieldset><legend>'+title+'</legend>'+(keys.includes(key)&&!extra?actions(key):'')+'<div class="look-options '+style+'">'+items.map(([v,name],i)=>{
    const action='look:'+key+','+(extra?'p':'')+i;
    let art='',label=name;
    if(extra||key==='cover')art='<img alt="" loading="lazy" src="'+(extra?photos[i].photo:(coversList[i]||covers[data.cover][0])+'.jpg')+'">';
@@ -100,6 +158,9 @@ const Look=(()=>{
    controls.innerHTML=options()+btn('look:reset','恢复本页默认设置','restore');
    controls.scrollTop=0;
   }
+  controls.querySelectorAll('[data-act^="look:crop,"]').forEach(el=>{
+   const k=el.dataset.act.split(',')[1];el.hidden=!photo(draft[k]);
+  });
   node.querySelectorAll('[data-act^="look:"]').forEach(el=>{
    if(!el.hasAttribute('aria-pressed'))return;
    const [key,i]=el.dataset.act.slice(5).split(',');
@@ -123,8 +184,12 @@ const Look=(()=>{
   const [key,i]=arg.split(',');
   if(arg==='open'||arg==='chat')return open(key==='chat');
   if(!draft||!$('#look'))return;
+  if(key==='album')return choose(i);
+  if(key==='crop')return frame(i,draft.originals&&draft.originals[i]||photo(draft[i]),false);
   if(key==='apply'){
+   const previous=files(data.look);
    if(!patch({look:draft}))return;
+   previous.forEach(path=>temporary.add(path));
    const stream=fromChat&&$('.stream');
    const tail=stream&&stream.scrollHeight-stream.clientHeight-stream.scrollTop<16;
    const first=stream&&Array.from(stream.querySelectorAll('.message-line')).find(
@@ -141,13 +206,14 @@ const Look=(()=>{
   }
   if(key==='tab'){tab=+i;return refresh(true);}
   if(key==='reset'){
-   for(const k of [['cover','face','frame','badge','tag'],['tone','paper','spacing'],['chat']][tab])draft[k]=defaults[k];
+   for(const k of [['cover','face','frame','badge','tag'],['tone','paper','spacing'],['chat']][tab]){draft[k]=defaults[k];if(draft.originals)delete draft.originals[k];}
    return refresh(true);
   }
   if(!choices[key])return;
+  if(draft.originals)delete draft.originals[key];
   draft[key]=i[0]==='p'?ref(photos[+i.slice(1)]):+i;
   if(key==='face')$('#look').querySelectorAll('.borders button').forEach((b,j)=>{b.querySelector('.plumage').outerHTML=portrait(draft,j);});
   refresh(false);
  }
- return {apply,header,act,release:()=>{draft=photos=null;}};
+ return {apply,header,act,release,files,picked};
 })();

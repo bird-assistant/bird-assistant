@@ -275,17 +275,22 @@ const SocialUI=(()=>{
    if(!media.length)continue;
    const ok=m=>Object.prototype.hasOwnProperty.call(files,m.key)&&files[m.key]>0;
    const kept=media.filter(ok),lost=media.length-kept.length;
-   bytes+=kept.reduce((n,item)=>n+files[item.key],0);
+   bytes+=kept.reduce((n,item)=>n+files[item.key]+(files[item.source]||0),0);
    if(removeMissing&&!d.sending&&lost){
-    for(const m of media)if(!ok(m))native.dropPhoto(m.key);
+    for(const m of media)if(!ok(m))discardPhoto(m);
     d.images=kept;d.ref=d.preview=null;removed+=lost;
    }else missing+=lost;
    if(d.images.length)rows.push({label:d===postDraft?'发帖':d.key?'回复':'消息',count:d.images.length,lost:removeMissing&&!d.sending?0:lost});
   }
   return {rows,bytes,missing,removed};
  }
+ function discardPhoto(m){
+  if(!native.dropPhoto)return;
+  native.dropPhoto(m.key);
+  if(m.source&&m.source!==m.key)native.dropPhoto(m.source);
+ }
  function clearImages(d){
-  for(const m of d.images||[])if(native.dropPhoto)native.dropPhoto(m.key);
+  for(const m of d.images||[])discardPhoto(m);
   d.images=[];
  }
  const settingFields={device:'机身',lens:'镜头',focal:'焦距',aperture:'光圈',exposure:'快门',iso:'ISO',focusMode:'对焦模式',lighting:'光线'};
@@ -410,6 +415,22 @@ const SocialUI=(()=>{
   else if(page==='thread')refreshThread(true);
   else replaceDock(false);
  }
+ function framePhoto(i,revert){
+  const d=currentDraft(),m=d&&d.images&&d.images[i];
+  if(!m||m.kind!=='photo'||d.sending)return;
+  const src=m.source||m.key;
+  function apply(result,spec,shapeIndex){
+   if(m.key!==src)native.dropPhoto(m.key);
+   m.key=result?result.path:src;
+   m.source=result?src:null;m.crop=result?spec:null;m.shape=result?shapeIndex:0;
+   delete m.id;d.preview=d.ref=null;
+   closeSheet();updateStrip(d);inspect(i);
+  }
+  if(revert)return apply(null);
+  Framing.open({title:'裁剪附件',key:src,src:'staged/'+src+'.jpg',initial:m.crop,shape:m.shape,
+   valid:()=>d===currentDraft()&&!d.sending&&d.images[i]===m,
+   apply:(result,spec,ratio,shape)=>apply(result,spec,shape)});
+ }
  function inspect(i,delta=0){
   const d=currentDraft();
   if(!d||d.sending||!d.images||!d.images[i])return;
@@ -423,6 +444,7 @@ const SocialUI=(()=>{
   sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':'调整附件顺序后请重新预览。',
    (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
    '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
+   (m.kind==='photo'?'<div class="frame-item">'+btn('so:crop,'+i,'裁剪与留白','','image')+(m.source?btn('so:revert,'+i,'恢复原图',''):'')+'</div>':'')+
    '<div class="move-options">'+choice(-1,'前移')+choice(1,'后移')+btn('so:discardMedia,'+i,'移除','danger')+'</div>');
   $('#overlay .order-list [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
   $('#overlay [data-act=close]').textContent='完成';
@@ -430,7 +452,7 @@ const SocialUI=(()=>{
  function remove(i){
   const d=currentDraft();
   if(!d||d.sending||!d.images[i])return;
-  native.dropPhoto(d.images.splice(i,1)[0].key);d.ref=d.preview=null;updateStrip(d);
+  discardPhoto(d.images.splice(i,1)[0]);d.ref=d.preview=null;updateStrip(d);
  }
  async function upload(d){
   const items=[],media=[],clips=[];
@@ -844,6 +866,7 @@ const SocialUI=(()=>{
    case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
    case 'specs':return editSpecs(Number(i));
    case 'saveSpecs':return saveSpecs(Number(i));
+   case 'crop':case 'revert':return framePhoto(Number(i),cmd==='revert');
    case 'inspect':return inspect(Number(i),Number(k)||0);
    case 'discardMedia':closeSheet();return remove(Number(i));
    case 'remove':return remove(Number(i));

@@ -94,3 +94,11 @@ body.with-chat .stream{margin:0 -16px;padding:0 16px 8px}
 @media(max-height:420px) and (max-width:529px){
  #look{height:96vh;overflow-y:auto}.look-controls{flex:none;overflow:visible}
 }
+
+#look .look-file{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+#look .look-file button{min-height:44px;background:var(--pale);font-size:14px;color:var(--green);margin-right:7px}
+#look .look-file svg{width:18px;height:18px}
+body.local-paper:before,#look.local-paper .paper-sample:before{opacity:.16;background-position:center}
+body.dark.local-paper:before,.dark #look.local-paper .paper-sample:before{opacity:.12}
+body.local-chat .stream,#look.local-chat .chat-sample{--wash:#f9fbf48f}
+body.dark.local-chat .stream,.dark #look.local-chat .chat-sample{--wash:#051e1db5}

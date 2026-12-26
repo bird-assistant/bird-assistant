@@ -15,7 +15,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().map(r=>r.photo).concat(data.draft&&data.draft.photo,...books().map(mediaFiles)).filter(Boolean));
+  return new Set(records().map(r=>r.photo).concat(data.draft&&data.draft.photo,...Look.files(data.look),...books().map(mediaFiles)).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -556,13 +556,36 @@ const Studio=(()=>{
   const bg=doc.backgroundImage;
   sheet('选择纸张','可将自己的照片设为底图，或选一张画纸。'+(bg?'当前有底图。':''),
    pair(b('import.bg','照片底图')+(bg?b('clearbg','移除底图'):b('tint','自选底色')))+
-   (bg?b('backdrop','调整明暗与裁剪','secondary top'):'')+
+   (bg?pair(b('bgcrop','裁剪底图')+b('backdrop','明暗与纸纹')):'')+
    section('画纸')+'<div class="kit-picks papers">'+presets+'</div>'+section('纸纹')+grid(P.papers.map((p,i)=>chip('texture.'+i,p.name,p.id===doc.paper)).join('')));
  }
- function cropControls(e){
-  return range('mag','放大',1,3,.01,e.zoom)+range('panX','水平',0,100,1,e.cropX)+range('panY','垂直',0,100,1,e.cropY);
+ function composePhoto(e,background){
+  if(!e||!e.src)return;
+  const current=doc;
+  Framing.open({
+   title:background?'裁剪底图':'裁剪照片',editable:true,
+   src:e.src.startsWith('/journal/assets/')?'art-'+e.src.split('/').pop():e.src,
+   fixed:background?doc.width/doc.height:0,ratio:background?0:e.w/e.h,
+   initial:{zoom:e.zoom,cropX:e.cropX,cropY:e.cropY},
+   valid:()=>doc===current&&(background?doc.backgroundImage===e:sel()===e),
+   apply:(result,spec,ratio,index)=>{
+    if(result)touched.add(result.path);
+    change(()=>{
+     if(result)Object.assign(e,{src:result.path,iw:result.w,ih:result.h,persisted:true,zoom:1,cropX:50,cropY:50});
+     else Object.assign(e,{zoom:spec.zoom,cropX:spec.cropX,cropY:spec.cropY});
+     if(background)return;
+     const cx=e.x+e.w/2,cy=e.y+e.h/2;
+     if(index){
+      e.ratioLock=index===1?'original':'current';e.lockedRatio=ratio;
+      e.h=Math.min(doc.height,e.w/ratio);e.w=e.h*ratio;
+     }
+     e.photoFit='cover';
+     if(result&&spec.rim)e.borderWidth=0;
+     place(e,cx,cy);
+    });
+   }
+  });
  }
- function cropPatch(){return {zoom:n('mag'),cropX:n('panX'),cropY:n('panY')};}
  function editorActions(key,i,arg,e){
   switch(key){
    case 'lock':return change(()=>{
@@ -617,8 +640,8 @@ const Studio=(()=>{
       '<div class="kit-pair">'+colorField('edge','边框颜色',p.color)+select('shade','阴影',['无','柔和','浮起'],['none','soft','lift'].indexOf(p.shadow))+'</div>':'')+
      b('adjusted','应用调整','primary top'));
    }
-   case 'crop':return sheet('裁剪照片','改变相框比例后，照片会自动铺满。原始记录不变。',
-    select('frame','相框比例',['保留当前','原图比例','正方形','横向 4∶3','竖向 3∶4'],0)+cropControls(e)+b('cropped','完成裁剪','primary top'));
+   case 'crop':return composePhoto(e,false);
+   case 'bgcrop':return composePhoto(doc.backgroundImage,true);
    case 'layers':return sheet('图层','从上到下排列，笔迹始终位于最上层。',
     (e?pair(b('raise','上移一层')+b('lower','下移一层'))+pair(b('copy','复制素材')+b('remove','移除素材','danger')):'')+
     '<div class="box top">'+(doc.elements.slice().reverse().map(o=>row('sd:select.'+o.id,P.elementLabel(o,doc),o===e?'已选中':'',o.type==='text'?'type':'layers',o.type==='photo'?o.src:'')).join('')||'<p>从照片或文字开始吧。</p>')+'</div>');
@@ -652,7 +675,7 @@ const Studio=(()=>{
    case 'tint':return sheet('自选底色','选择素纸可直接呈现底色。',colorField('tint','纸色',doc.background)+b('tinted','应用底色','primary top'));
    case 'backdrop':{
     const bg=doc.backgroundImage;
-    return sheet('调整底图','调亮可让深色文字更清晰。',cropControls(bg)+range('light','提亮',0,1,.01,bg.lighten)+range('dim','压暗',0,1,.01,bg.darken)+range('grain','纸纹',0,1,.01,bg.textureOpacity)+b('bgset','应用底图','primary top'));
+    return sheet('调整底图','调亮可让深色文字更清晰。',range('light','提亮',0,1,.01,bg.lighten)+range('dim','压暗',0,1,.01,bg.darken)+range('grain','纸纹',0,1,.01,bg.textureOpacity)+b('bgset','应用底图','primary top'));
    }
    case 'layout':return Layout.open(doc,next=>{
     if(!doc||page!=='studio'||next.id!==doc.id||next.activePageId!==doc.activePageId)return;
@@ -728,18 +751,8 @@ const Studio=(()=>{
     if(e.type==='photo')Object.assign(e,{cornerRadius:n('corner'),borderWidth:n('border'),borderColor:val('edge'),photoShadow:['none','soft','lift'][n('shade')]});
     place(e,base.x+base.w/2,base.y+base.h/2);
    },
-   cropped:()=>{
-    const cx=e.x+e.w/2,cy=e.y+e.h/2;
-    const index=n('frame'),ratio=[e.w/e.h,e.iw/e.ih,1,4/3,3/4][index];
-    if(index){
-     e.ratioLock=index===1?'original':'current';e.lockedRatio=ratio;
-    }
-    if(index)e.photoFit='cover';
-    e.h=Math.min(doc.height,e.w/ratio);e.w=e.h*ratio;
-    Object.assign(e,cropPatch());place(e,cx,cy);
-   },
    tinted:()=>{doc.background=val('tint');doc.paper='plain';},
-   bgset:()=>Object.assign(doc.backgroundImage,cropPatch(),{lighten:n('light'),darken:n('dim'),textureOpacity:n('grain')})
+   bgset:()=>Object.assign(doc.backgroundImage,{lighten:n('light'),darken:n('dim'),textureOpacity:n('grain')})
   };
   if(Object.hasOwnProperty.call(actions,key)){
    if(key==='write'&&!(val('kitTitle').trim()||val('kitBody').trim())){toast('请先写一点文字');return true;}

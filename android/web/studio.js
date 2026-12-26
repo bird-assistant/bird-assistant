@@ -207,7 +207,7 @@ const Studio=(()=>{
    '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="16"/><path d="M5 18h26M18 5v26"/><circle id="knob" cx="18" cy="18" r="7" fill="currentColor"/></svg></button>'+
    circle('sd:zoom','focus','放大画布')+circle('sd:more','dots','更多手帐操作')+'</div>'+
    '<div class="kit-work"><div class="stage"><div class="studio-bar">'+circle('sd:undo','undo','撤销')+circle('sd:redo','redo','重做')+
-   '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','选择版式','layout-pick')+b('save','保存','save-paper')+'</div>'+
+   '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','排版 · AI','layout-pick')+b('save','保存','save-paper')+'</div>'+
    '<div id="viewport">'+sheetPage()+'</div><div id="caption"></div></div>'+
    '<div class="kit-dock"><div class="tabs">'+b('panel.page','页面','')+b('panel.item','元素','')+
    b('ornament','装饰','')+b('ink','画笔','')+'</div><div class="inspector">'+
@@ -650,9 +650,11 @@ const Studio=(()=>{
     const bg=doc.backgroundImage;
     return sheet('调整底图','调亮可让深色文字更清晰。',cropControls(bg)+range('light','提亮',0,1,.01,bg.lighten)+range('dim','压暗',0,1,.01,bg.darken)+range('grain','纸纹',0,1,.01,bg.textureOpacity)+b('bgset','应用底图','primary top'));
    }
-   case 'layout':return sheet('页面排版','画幅会应用到整册。自动排版只重排本页照片和关联图注，可撤销。',
-    grid(ratioList.map((r,j)=>chip('ratio.'+j,r,doc.ratio===r)).join(''))+
-    b('arrange','换一种照片排版','primary top','refresh'));
+   case 'layout':return Layout.open(doc,next=>{
+    if(!doc||page!=='studio'||next.id!==doc.id||next.activePageId!==doc.activePageId)return;
+    closeSheet();
+    change(()=>{doc=next;selected='';tool='';inspector='page';});
+   },grid(ratioList.map((r,j)=>chip('ratio.'+j,r,doc.ratio===r)).join('')));
    case 'ratio':return change(()=>{
     P.changeJournalRatio(doc,ratioList[i]);
     for(const p of [doc,...(doc.pages||[])]){
@@ -754,6 +756,7 @@ const Studio=(()=>{
  }
  function act(action){
   const [key,arg]=action.split('.'),i=Number(arg),e=doc&&sel();
+  if(key==='plan')return Layout.act(arg);
   if(apply(key,arg,e))return;
   closeSheet();
   switch(key){

@@ -4,7 +4,7 @@ const [mp,out]=process.argv.slice(2), dir=join(out,'../shared'), src=join(mp,'mi
 const read=p=>fs.readFileSync(p,'utf8'), put=(p,v)=>fs.writeFileSync(join(dir,p+'.ts'),v)
 const sha=b=>createHash('sha256').update(b).digest('hex')
 fs.mkdirSync(dir,{recursive:true})
-const units='model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
+const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
 function cut(s,begin,end){
   let a=s.indexOf(begin),b=end?s.indexOf(end,a):s.length
   if(a<0||b<a)throw Error('Shared module changed near '+begin)
@@ -24,6 +24,7 @@ for(const id of units){
   }
   put(id,s)
 }
+put('writing',read(join(src,'journal/services/journal-writing.ts')).replace(/\.\.\/\.\.\/services\//g,'./'))
 put('erase-part',read(join(src,'journal/services/erase-part.ts')).replace('../../services/journal-ink','./journal-ink'))
 put('map-model','export const clamp=(x:number,min:number,max:number)=>Math.min(max,Math.max(min,x));')
 put('presets',read(join(src,'journal/services/journal-presets-data.ts')))
@@ -37,7 +38,7 @@ import {journalPages} from './journal-book'
 import {journalFonts,journalDecorations} from './journal-appearance'
 import {mediaElement,cleanJournalClip} from './journal-media-model'
 export `+projection.replace('function clean(', 'function portableJournal('))
-put('index',units.concat(['portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
+put('index',units.concat(['writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
 require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
 for(const kind of ['textures','decorations']){
   let base=join(src,'journal/assets',kind)

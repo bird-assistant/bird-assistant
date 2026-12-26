@@ -74,6 +74,7 @@ with sync_playwright() as engine:
     sd('ratio.2')
     ready()
     sd('layout')
+    p.locator('#plan summary').click()
     sd('arrange')
     ready()
     shot('landscape')

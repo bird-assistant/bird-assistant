@@ -14,12 +14,14 @@ from bird_business.community import DB, Member, build_preview, publish
 from bird_business.community_models import Camera, GalleryImage, Input, Label, Preview, Submit, Text
 from bird_business.community_store import member_card
 from bird_business.social import AvatarPreset, registered
+from bird_business.writing import suggest
 from bird_common.auth import Principal
 from bird_common.errors import ServiceError
 from bird_common.mobile_auth import MobileAuth
 
 ROOT = "/api/v1/community/"
 router = APIRouter(prefix=ROOT + "android")
+router.add_api_route("/journal/suggestions", suggest, methods=["POST"])
 TTL = 3600
 ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 # Restrict even a leaked Android ticket to the operations shipped by this client.
@@ -36,7 +38,7 @@ PUBLIC_BOOK = r"book-publications/book_[0-9a-f]{32}"
 BOOK_ACCESS = {
     "GET": rf"chat-media/(?:msg|gmsg)_[0-9a-f]{{32}}|books/(?:owned|collected)|book-publications|"
     rf"{BOOK}(?:/web|/chunks/[0-9]{{1,3}})?",
-    "POST": rf"books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
+    "POST": rf"android/journal/suggestions|books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
     "PUT": rf"{BOOK}/(?:collection|chunks/[0-9]{{1,3}})",
     "DELETE": rf"{BOOK}(?:/collection|/web-sessions)?|{PUBLIC_BOOK}",
 }

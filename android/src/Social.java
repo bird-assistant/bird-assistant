@@ -49,7 +49,7 @@ final class Social {
     }
     static JSONObject request(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+path).openConnection();
-        http.setConnectTimeout(8000);http.setReadTimeout(10000);
+        http.setConnectTimeout(8000);http.setReadTimeout(path.equals("android/journal/suggestions")?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
@@ -71,7 +71,7 @@ final class Social {
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
     JSONObject call(String op,String json,int generation)throws Exception{
-        if(json.length()>("savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
+        if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
         JSONObject p=new JSONObject(json);
         if(op.equals("pair")){
             String code=segment(p.getString("code"),"[A-Z2-9]{12}");
@@ -126,6 +126,7 @@ final class Social {
             }
             case "originals":return list("journal-sync?offset="+Math.min(10000,Math.max(0,p.optInt("offset"))),secret);
             case "versions":return list("journal-sync/"+segment(p.getString("document"),"syncdoc_"+HEX)+"/versions",secret);
+            case "journalAI":return request("POST","android/journal/suggestions",secret,p);
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "account":return list("account",secret);

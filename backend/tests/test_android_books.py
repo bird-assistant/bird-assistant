@@ -89,3 +89,33 @@ def test_private_data_is_opt_in_and_user_bound(devices):
     assert client.get(sync + "/uploads/" + staged["id"] + "/chunks/0", headers=headers).status_code == 200
     pair(client, first)
     assert client.get(path, headers=headers).status_code == 401
+
+
+def test_android_journal_suggestion(devices):
+    from pydantic import SecretStr
+    from test_writing import brief, picture
+
+    client, owner, _, _ = devices
+    url = ROOT + "android/journal/suggestions"
+    body = brief(purpose="照片手帐", images=[picture()])
+    state = client.app.state
+    assert client.post(url, json=body, headers=pair(client, owner)).status_code == 403
+    access = journal_device(client, owner)
+    assert client.post(url, json=body, headers=access).status_code == 503
+    state.settings = state.settings.model_copy(update={"qwen_api_key": SecretStr("fixture")})
+    state.writing_upstream = lambda *_: {
+        "title": "鸟影",
+        "body": "湖畔",
+        "design": {
+            "style": "nature",
+            "variant": 2,
+            "lead": "p-1",
+            "prints": [{"id": "p-1", "size": 83, "rotation": -3, "anchor": "start"}],
+        },
+    }
+    result = client.post(url, json=body, headers=access)
+    assert result.status_code == 200, result.text
+    assert result.json()["design"]["prints"][0]["rotation"] == -3
+    assert result.headers["cache-control"] == "no-store"
+    assert client.post(url, json={**body, "location": "private"}, headers=access).status_code == 422
+    assert client.post("/api/v1/journal/suggestions", json=body, headers=access).status_code == 403

@@ -62,7 +62,7 @@ function sheet(title,desc,actions){
  overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
  Typing.schedule();
 }
-function closeSheet(){if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
+function closeSheet(){if(document.getElementById('plan'))Layout.release();if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
 function dateNow(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

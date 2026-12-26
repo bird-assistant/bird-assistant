@@ -44,7 +44,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},op==='upload'?75000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},op==='journalAI'?80000:op==='upload'?75000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -83,7 +83,7 @@ const SocialUI=(()=>{
   try{
    const result=await call('pair',{code});
    if(!input.isConnected){native.logout();return;}
-   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';fetchPublic('posts');go('chat',true);
+   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';if(page==='studio')Studio.act('layout');else{fetchPublic('posts');go('chat',true);}
    toast('已连接 · 私信仅保留在本次会话');
   }catch(n){
    if(input.isConnected){input.disabled=false;$('.pair-note').textContent=n===401?'连接码已失效，请生成新码。':errorText(n);}

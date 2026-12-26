@@ -22,7 +22,7 @@ v41=v42 or hashlib.sha256(old.read_bytes()).hexdigest()=="d67c3b54d63378d99eb19d
 v4=v41 or hashlib.sha256(old.read_bytes()).hexdigest()=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
 v3=v4 or hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.3.apk'
+new=assets.parent/'Yuji-0.5.4.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -115,5 +115,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.3 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.4 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

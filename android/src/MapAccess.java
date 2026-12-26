@@ -84,7 +84,7 @@ final class MapAccess implements LocationListener {
             File file=new File(directory,path.substring(6).replace('/','_'));
             if(file.isFile()&&file.lastModified()>System.currentTimeMillis())return Main.read(new FileInputStream(file),600000);
             HttpURLConnection c=(HttpURLConnection)new URL("https://tile.openstreetmap.org/"+path.substring(6)).openConnection();
-            c.setRequestProperty("User-Agent","YujiField/0.5.3 (cn.yuji.field.studio; +https://github.com/bird-assistant/bird-assistant)");
+            c.setRequestProperty("User-Agent","YujiField/0.5.4 (cn.yuji.field.studio; +https://github.com/bird-assistant/bird-assistant)");
             c.setConnectTimeout(4500);c.setReadTimeout(6500);c.setInstanceFollowRedirects(false);
             try{
                 if(c.getResponseCode()!=200||!"image/png".equalsIgnoreCase(c.getContentType()))throw new IOException();

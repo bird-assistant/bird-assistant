@@ -12,6 +12,17 @@ final class DiscussionMedia {
     private final Map<String,byte[]> staged=new HashMap<>();
     private final Map<String,File> clips=new HashMap<>();
     private final Map<String,String> types=new HashMap<>();
+    synchronized String inventory(){
+        JSONObject sizes=new JSONObject();
+        try{
+            for(Map.Entry<String,byte[]> item:staged.entrySet())sizes.put(item.getKey(),item.getValue().length);
+            for(Map.Entry<String,File> item:clips.entrySet()){
+                File f=item.getValue();
+                sizes.put(item.getKey(),f.isFile()?f.length():0);
+            }
+            return sizes.toString();
+        }catch(Exception e){return "null";}
+    }
     synchronized void clear(){
         staged.clear();types.clear();
         for(File f:clips.values())f.delete();

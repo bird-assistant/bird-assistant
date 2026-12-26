@@ -20,7 +20,7 @@ import org.json.*;
 
 public final class Main extends Activity {
     static final String APP="https://appassets.androidplatform.net/";
-    static final String PHOTO="[a-f0-9-]{36}\\.jpg";
+    static final String PHOTO="[a-f0-9-]{36}\\.(jpg|png|webp)";
     static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
     private String requested;
     private Clips.Player playback;
@@ -146,8 +146,8 @@ public final class Main extends Activity {
                         return response(mime==null?"image/jpeg":mime,new FileInputStream(f));
                     }
                     if(path.matches("local/"+PHOTO))
-                        return response("image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
-                    if(online&&path.matches("staged/"+PHOTO)){
+                        return response(path.endsWith(".png")?"image/png":path.endsWith(".webp")?"image/webp":"image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
+                    if(online&&path.endsWith(".jpg")&&path.matches("staged/"+PHOTO)){
                         return response("image/jpeg",new ByteArrayInputStream(social.media.get(path.substring(7,path.length()-4))));
                     }
                     if(path.startsWith("api/") && online){
@@ -696,6 +696,7 @@ public final class Main extends Activity {
                 }
             });
         }
+        @JavascriptInterface public String draftInventory(){return social.media.inventory();}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;

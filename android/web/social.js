@@ -264,6 +264,26 @@ const SocialUI=(()=>{
   const p=replyPost(),r=parentFor(p),key='post-'+p.id+(r?r.id:'');
   return drafts[key]||(drafts[key]={body:'',images:[],key});
  }
+ function inspectDrafts(removeMissing=false){
+  if(!native.draftInventory)return null;
+  const files=JSON.parse(native.draftInventory());
+  if(!files)return null;
+  const rows=[];
+  let bytes=0,missing=0,removed=0;
+  for(const d of [postDraft,...Object.values(drafts)]){
+   const media=d.images||[];
+   if(!media.length)continue;
+   const ok=m=>Object.prototype.hasOwnProperty.call(files,m.key)&&files[m.key]>0;
+   const kept=media.filter(ok),lost=media.length-kept.length;
+   bytes+=kept.reduce((n,item)=>n+files[item.key],0);
+   if(removeMissing&&!d.sending&&lost){
+    for(const m of media)if(!ok(m))native.dropPhoto(m.key);
+    d.images=kept;d.ref=d.preview=null;removed+=lost;
+   }else missing+=lost;
+   if(d.images.length)rows.push({label:d===postDraft?'发帖':d.key?'回复':'消息',count:d.images.length,lost:removeMissing&&!d.sending?0:lost});
+  }
+  return {rows,bytes,missing,removed};
+ }
  function clearImages(d){
   for(const m of d.images||[])if(native.dropPhoto)native.dropPhoto(m.key);
   d.images=[];
@@ -852,5 +872,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

@@ -65,3 +65,8 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 .vault-summary>div+div{border-left:1px solid var(--line)}
 .vault-summary strong{display:block;font-size:22px;margin-top:4px}
 [data-page=vault] .usage-row{flex-wrap:wrap;overflow-wrap:anywhere}
+.repair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px}
+.repair-grid button{display:block;min-width:0;padding:0 0 6px;background:var(--pale);overflow:hidden}
+.repair-grid img{display:block;object-fit:cover;width:100%;height:118px;margin-bottom:5px}
+.repair-preview{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px}
+[data-page=vault] .box+p{margin-top:14px}

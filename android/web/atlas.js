@@ -122,13 +122,19 @@ const Atlas=(()=>{
   }).join('');
   if(here){
    const [x,y]=xy(here);
-   html+='<span class="geo-me" aria-label="我的位置" style="left:'+x+'px;top:'+y+'px"></span>';
+   const pin=pins.find(a=>Math.hypot(x-a.x,y-a.y)<26);
+   html+='<span class="geo-me'+(pin?' coincident':'')+'" aria-label="我的位置" style="left:'+x+'px;top:'+y+'px"></span>';
   }
-  if(spot&&!mode){
+  if(spot&&!mode&&!picked){
    const [x,y]=xy(spot.p);
    html+='<span class="geo-spot" style="left:'+x+'px;top:'+y+'px">'+icon('pin',29,true)+'</span>';
   }
   const a=unproject(center);
+  const hint=$('.atlas-begin');
+  const fresh=!online&&!streets&&!mode&&!here&&!spot&&!rows.length&&!q&&!moved&&bottom-top>318&&width>=310;
+  hint.hidden=!fresh;
+  $('.tile-toggle').hidden=fresh;
+  if(fresh)hint.style.cssText='left:'+((width-44)/2)+'px;top:'+(oy-6)+'px';
   $('.atlas-pins').innerHTML=html;
   $('.atlas-coord').textContent=a.map(n=>n.toFixed(4)+'°').join('　');
   $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';
@@ -168,7 +174,7 @@ const Atlas=(()=>{
   box.innerHTML=summary+(mode?'<div class="pick-actions"><small>拖动地图对准中心，仅本机保存</small>'+btn('geo:use','选这里','primary')+'</div>':'')+
    (open>0&&(!mode||expanded)?(shown.length?(expanded?'<div class="atlas-list">'+shown.map(item).join('')+'</div>':picked?item(picked):'<p class="no-sites">'+esc(spot?spot.name:'已定位，展开列表查看附近鸟讯')+'</p>'):
      '<p class="no-sites">'+(pending?'正在读取鸟讯…':failed?'本次读取失败':online||q?'未找到匹配的鸟讯':'本机还没有带地点的记录')+'</p>'):'')+
-   (open===2||(!shown.length&&!mode&&open)?'<div class="atlas-foot">'+extras+btn('geo:fit','看全部','','expand')+'</div>':'');
+   (open===2||(!shown.length&&!mode&&open)?'<div class="atlas-foot">'+extras+(shown.length?btn('geo:fit','看全部','','expand'):btn('geo:places','选择地点','','pin'))+'</div>':'');
   const grip=$('.dock-grip');
   let sy=null;
   grip.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;},{passive:true});
@@ -194,6 +200,7 @@ const Atlas=(()=>{
    '<div class="atlas-head"><div class="atlas-query">'+circle('back','back','返回')+'<label>'+icon('search',18)+'<input type="search" id="place-search" aria-label="搜索已读地点或鸟种" placeholder="搜索鸟种" maxlength="48" value="'+esc(q)+'"></label>'+
     btn('geo:places','地点','geo-place','pin')+'</div><div class="atlas-filters"></div></div>'+
    '<div class="atlas-tools">'+iconBtn('locate','locate','定位我')+circle('geo:places','mark','收藏地点')+btn('geo:finder','找鸟','find-clue','leaf')+iconBtn('plus','plus','放大地图')+iconBtn('minus','minus','缩小地图')+'</div>'+
+   '<button hidden class="atlas-begin" data-act="geo:tiles"><img src="reeds.jpg" alt=""><b>载入街道底图 '+icon('right',15)+'</b><small>当前仅显示离线坐标网格</small></button>'+
    '<span class="atlas-coord"></span><span class="atlas-scale"></span>'+
    '<button class="tile-toggle" data-act="geo:tiles">'+(streets?'© OpenStreetMap':'载入街道底图')+'</button>'+
    '<span class="atlas-no" hidden>底图暂缺</span><div class="atlas-dock"></div></section>';
@@ -224,6 +231,7 @@ const Atlas=(()=>{
   draw();
  }
  function zoom(d,x=ox,y=oy){
+  moved=true;wanted=false;
   const a=point(x,y);
   z=clamp(z+d,2,18);
   const t=project(a);
@@ -236,6 +244,7 @@ const Atlas=(()=>{
   function start(x,y,n=0){drag={x,y,n,z,p:center.slice()};}
   function move(x,y,n=0){
    if(!drag)return;
+   if(n||Math.hypot(x-drag.x,y-drag.y)>=5){moved=true;wanted=false;}
    if(n&&drag.n){const dz=Math.round(Math.log2(n/drag.n));if(dz!==z-drag.z)zoom(drag.z+dz-z,x,y);ignore=Date.now()+300;return;}
    if(n||drag.n||Math.hypot(x-drag.x,y-drag.y)<5)return;
    ignore=Date.now()+250;
@@ -277,7 +286,9 @@ const Atlas=(()=>{
   input.oncompositionend=()=>{if(q!==input.value)input.oninput({});};
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){input.blur();if(!mode)open=2;refresh(true);}};
  }
+ let moved=false;
  function enter(purpose='',p=null){
+  moved=!!p;
   stamp++;wanted=false;spot=null;bounds=null;cursor='';waitingArea=false;pendingKm=0;match=[];picked=null;mode=purpose;open=1;q='';scope='all';period=radius=0;area=[];center=good(p)?project(p):null;z=15;pinName='';
   if(online&&!network.map){wanted=!p;fetchPublic('map');}
   go('map');
@@ -289,6 +300,7 @@ const Atlas=(()=>{
  function fix(value){
   if(!waiting||page!=='map')return;
   waiting=false;
+  if(!value.startsWith('['))pendingKm=0;
   if(!value.startsWith('['))return toast(({off:'没有可用定位源，可手动选点',denied:'未开启定位，可手动选点',cancel:'已停止定位'})[value]||'定位超时，请重试或手动选点');
   const a=JSON.parse(value);if(!good(a))return;
   here=a.slice(0,2);accuracy=a[2];wanted=false;spot=null;if(pendingKm)radius=pendingKm;pendingKm=0;center=project(here);z=accuracy>500?12:15;open=1;
@@ -482,15 +494,16 @@ const Atlas=(()=>{
    case 'area':return areaQuery();
    case 'bounds':return sendBounds(false);
    case 'online':return sheet('读取公开鸟讯','鸟讯服务会收到网络地址和读取请求。仅查看本机记录时可以保持离线。',btn('geo:connect','允许本次联网'));
-   case 'connect':online=true;native.permission(true);center=null;open=1;wanted=true;
+   case 'connect':online=true;native.permission(true);wanted=!(here||spot||mode||moved);if(wanted)center=null;open=1;
    case 'retry':fetchPublic('map');return render();
-   case 'layers':return sheet('地图与筛选','已读 '+rows.length+' 条 · 金色边框为选中点，蓝点为我的位置。'+(here?'本次定位精度约 '+accuracy+' 米。':''),
+   case 'layers':return sheet('地图与筛选','已读 '+rows.length+' 条 · 金色边框为选中点，蓝点或蓝圈为我的位置。'+(here?'本次定位精度约 '+accuracy+' 米。':''),
     '<div class="geo-grid">'+btn('geo:radius',radius?radius+' km':'不限距离','secondary','pin')+
      btn('geo:finder',match.length?'已选 '+match.length+' 种':'找鸟','secondary','leaf')+
      btn('geo:fit','查看全部点位','secondary','expand')+btn('geo:clearFilter','重置筛选','secondary','refresh')+
      (here?btn('geo:refreshFix','重新定位','secondary')+btn('geo:forgetFix','清除定位','secondary'):'')+
-     (online?btn('geo:retry','刷新鸟讯','secondary'):'')+btn('geo:places','收藏地点','secondary','mark')+
-     btn(streets?'geo:hide':'geo:tiles',streets?'关闭底图':'街道底图','secondary')+btn('geo:clear','清空图块','secondary')+'</div>'+
+     btn('geo:places','收藏地点','secondary','mark')+
+     btn(streets?'geo:hide':'geo:tiles',streets?'关闭底图':'街道底图','secondary')+'</div>'+
+     '<div class="atlas-foot">'+(online?btn('geo:retry','刷新鸟讯','','refresh'):'')+btn('geo:clear','清理底图缓存','','storage')+'</div>'+
      btn(online?'geo:area':'geo:online',online?'搜索此区域':'读取公开鸟讯','primary top'));
    case 'tiles':
     if(streets){if(native.osmCredit)native.osmCredit();return;}

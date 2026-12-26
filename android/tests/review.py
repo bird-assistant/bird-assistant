@@ -17,7 +17,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>Yuji • Android 0.5.2</title>
+<title>Yuji • Android 0.5.3</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 system-ui,sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -32,7 +32,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 <header><h1>羽迹　/　Android review</h1><small>28 ROUTES  +  5 STATES</small></header>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
-<div class="pair"><figure><div>0.5.1 <small>BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.2 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<div class="pair"><figure><div>0.5.2 <small>BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.3 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Open a capture in a separate tab for its full resolution. Use the arrow keys to step through screens.</p>
 <script>
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
@@ -42,13 +42,14 @@ function show(){
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
  document.body.classList.toggle('night',mode==='dark');
  for(const v of ['old','new'])$(v).src='data:image/webp;base64,'+data[v][id];
- $('caption').textContent=({map:'0.5.2 supports projected locations, pan, zoom and a results drawer. The two map fixtures contain different sample locations. Street tiles are opt-in.',
+ $('caption').textContent=({map:'The location and sighting controls are separate. The drawer has a single handle. Street tiles are opt-in.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
  notes:'An independent notebook now sits alongside observation notes. Floating access starts off.',
  plan:'The trip accepts a point from the map and suggests nearby observations or saved species.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
- storage:'Local backup and photo recovery are further down this page.',
- user:'Open the notebook or the daily quiz from this page.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
+ storage:'Open private originals, local backup, observation photo recovery and draft attachment checks here.',
+ journal:'Open the received shelf from 鸟友手帐. Hold a book to share it.',
+ user:'Open private sync through 私人同步.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
 function move(d){const el=$('route');el.selectedIndex=(el.selectedIndex+d+el.length)%el.length;show()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelectorAll('select').forEach(s=>s.onchange=show);

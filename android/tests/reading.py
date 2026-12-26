@@ -121,6 +121,34 @@ with sync_playwright() as engine:
     assert not p.locator('[data-act="netbook:save"]').count()
     tap('netbook:read');p.wait_for_selector('#reading-paper[data-ready=yes]');tap('back')
     assert ev('data.received.length===3')
+    if w==393 and not dark:
+        ev("""()=>{
+         window.api=[];
+         SocialUI.call=async(op,a)=>{
+          api.push([op,a]);
+          if(op==='inbox')return {items:[{profile:{nickname:'林间拾羽'},peer:'peer'}]};
+          if(op==='friends')return {items:[]};
+          if(op==='groups')return {items:[{state:'joined',id:'group',name:'湖畔观鸟小组'}]};
+          if(op==='bookAction'&&a.action==='web')return {...remote,url:'https://example.org/reading/'+remote.id};
+          if(op==='bookAction'&&a.action==='webPair')return {authorized:true};
+          if(op==='bookList')return {items:[remote]};
+          if(op==='preview')return {id:'checked'};
+          return remote;
+         };OnlineBooks.manage(remote);
+        }""")
+        tap('netbook:people');shot('people');tap('netbook:recipient,1')
+        assert ev("!api.some(x=>x[0]==='send')")
+        tap('netbook:send,1');assert ev("api.some(([op,a])=>op==='send'&&a.id==='group'&&a.book===remote.id)")
+        ev("OnlineBooks.manage(remote)");tap('netbook:web');p.fill('#webcode','ABCD-2345');shot('web');tap('netbook:approve')
+        assert ev("api.some(([op,a])=>op==='bookAction'&&a.action==='webPair'&&a.code==='ABCD2345')")
+        ev("OnlineBooks.manage(remote)");tap('netbook:post');p.fill('#book-body','荷塘清晨的两页记录');shot('post');tap('netbook:preview')
+        assert ev("!api.some(x=>x[0]==='publish')")
+        tap('netbook:publish');assert ev("api.some(([op,a])=>op==='publish'&&a.preview==='checked')")
+        ev("remote.owned=false;OnlineBooks.manage(remote)");tap('netbook:collect')
+        assert ev("api.some(([op,a])=>op==='bookAction'&&a.action==='collect')")
+        ev("remote.owned=true;OnlineBooks.manage(remote)");tap('netbook:withdraw')
+        assert ev("!api.some(([op,a])=>a&&a.action==='withdraw')")
+        tap('netbook:yes,withdraw');assert ev("api.some(([op,a])=>op==='bookAction'&&a.action==='withdraw')")
     assert not errors,errors
     p.close()
  b.close()

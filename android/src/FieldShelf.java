@@ -53,7 +53,7 @@ final class FieldShelf {
         Set<String> used=new HashSet<>();
         Main.references(state,used);retain(used);
         JSONArray lost=new JSONArray(),photos=new JSONArray();
-        for(String key:used)if(!file(key).isFile())lost.put(key);
+        for(String key:used)if(!file(key).isFile()||file(key).length()==0)lost.put(key);
         File[] files=folder.listFiles();
         if(files==null)throw new IOException();
         Arrays.sort(files,(a,b)->Long.compare(b.lastModified(),a.lastModified()));

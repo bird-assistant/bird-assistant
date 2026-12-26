@@ -38,6 +38,14 @@ with sync_playwright() as engine:
     ev("go('storage',true)");tap('shelf:scan');tap('shelf:recover,0');assert ev("page==='storage'")
     tap('close');tap('shelf:panel');tap('shelf:forget');tap('shelf:erase')
     assert ev('!localStorage.copy&&data.records.length===1&&data.books.length===1')
+    ev("""()=>{
+     Field.shelfScan=()=>receive('shelfScan',JSON.stringify({missing:['local/missing.jpg'],photos:[{photo:'mandarin-water.jpg',width:320,height:240},{photo:'common-kingfisher.jpg',width:800,height:600}]}));
+     patch({draft:null,records:[{...records()[0],photo:'local/missing.jpg'}]});
+    }""")
+    tap('shelf:scan');tap('shelf:match,0');shot('choose');tap('shelf:attach,1');shot('relink')
+    assert ev("records()[0].photo==='local/missing.jpg'")
+    tap('shelf:link')
+    assert ev("records()[0].photo==='common-kingfisher.jpg'&&records()[0].note==='湖边'&&records()[0].width===800")
     assert not errors,errors
     print('Snapshot, missing-ID restore, conflict preservation, scan, cancel and export consent passed')
     b.close()

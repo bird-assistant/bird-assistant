@@ -48,6 +48,8 @@ with sync_playwright() as engine:
         assert ev("document.documentElement.scrollWidth<=innerWidth+1"),n
         assert not errors, errors
         p.screenshot(path=out/(str(w)+('-dark-' if dark else '-')+n+'.png'))
+    ev("Atlas.enter()");shot('start')
+    assert not ev("!!document.querySelector('.atlas-tiles img')")
     ev(example);shot('offline')
     assert ev("!window.tilePermission && !document.querySelector('.atlas-tiles img')")
     assert ev('Atlas.distance(Atlas.inverse(Atlas.gcj([39.97,116.3])),[39.97,116.3])<0.0001')

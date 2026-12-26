@@ -13,7 +13,7 @@ const Reading=(()=>{
   if(clips>12)throw Error('音视频超过 12 段，请分册分享。');
   for(const asset of P.journalMedia(doc)){
    const path=asset.src;
-   if(!/^(local\/[a-f0-9-]{36}\.(jpg|mp4|mov|mp3|m4a|aac|wav|ogg)|[a-z0-9-]+\.(jpg|png)|\/journal\/assets\/papers\/[a-z-]+-(portrait|square|landscape)\.jpg)$/.test(path))throw Error('请先将手帐素材保存到本机。');
+   if(!/^(local\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|mov|mp3|m4a|aac|wav|ogg)|[a-z0-9-]+\.(jpg|png)|\/journal\/assets\/papers\/[a-z-]+-(portrait|square|landscape)\.jpg)$/.test(path))throw Error('请先将手帐素材保存到本机。');
    let i=paths.indexOf(path);
    if(i<0){i=paths.push(path)-1;media.push({id:'media-'+i,extension:path.slice(path.lastIndexOf('.'))});}
    asset.src='bird-readonly:media-'+i;

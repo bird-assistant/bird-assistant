@@ -228,6 +228,16 @@ with sync_playwright() as engine:
             tap('close');tap('so:remove,0');tap('so:preview');wait('.preview-post')
             assert ev("ops[ops.length-1][1].manual.length===1&&ops[ops.length-1][1].manual[0].device==='X-T5'")
             tap('close')
+        if w==393:
+            before=p.input_value('#discussionText')
+            tap('so:attach');tap('so:pick,photo');wait('[data-act="so:specs,1"]')
+            ev("""()=>{Field.draftInventory=()=>JSON.stringify({[String(pick).repeat(36)]:1234567});go('storage')}""")
+            tap('shelf:forum');capture('repair')
+            assert ev('SocialUI.inspectDrafts().missing===1')
+            tap('shelf:askPrune');tap('shelf:prune')
+            assert ev('SocialUI.inspectDrafts().missing===0&&SocialUI.inspectDrafts().bytes===1234567')
+            tap('close');tap('back');wait('#discussionText')
+            assert p.input_value('#discussionText')==before
         tap('back');tap('so:account');tap('so:logout')
         assert ev("!(localStorage.data||'').includes('湖边的新朋友')&&!SocialUI.own()")
         assert not errors,errors

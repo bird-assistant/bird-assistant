@@ -62,7 +62,7 @@ const Library=(()=>{
      '<div class="usage-row"><span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'</div>'+
      (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
      '<p class="top">暂时无法读取文件大小。</p>')+
-    section('管理内容')+'<div class="box">'+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','查找未关联的照片和缺少的文件','search')+row('journal','手帐和观察','查看、导出或删除','journal')+
+    section('管理内容')+'<div class="box">'+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
     row('privacy','数据与隐私','查看保存范围','lock')+'</div>'+
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }

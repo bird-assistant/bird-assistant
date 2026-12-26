@@ -28,7 +28,7 @@ const PrivateBooks=(()=>{
   for(const a of P.journalMedia(d)){
    if(!/^bird-backup:media-[0-9]{1,3}$/.test(a.src))throw Error();
    const file=links[a.src.slice(12)];
-   if(!/^local\/[0-9a-f-]{36}\.(jpg|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(file))throw Error();
+   if(!/^local\/[0-9a-f-]{36}\.(jpg|png|webp|mp4|mov|mp3|m4a|aac|wav|ogg)$/.test(file))throw Error();
    a.src=file;
   }
   for(const p of P.journalPages(d))for(const e of p.elements)if(e.media&&!e.src.endsWith('.'+e.media.format))throw Error();

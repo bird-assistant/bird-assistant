@@ -1,7 +1,7 @@
 'use strict';
 // Restore only missing IDs. Never import an untrusted archive into the rendering model.
 const Shelf=(()=>{
- let found=[],prior;
+ let found=[],prior,lost=[],choice=null;
  function read(){
   const text=native.shelfRead&&native.shelfRead();
   if(!text||text==='null')return null;
@@ -12,7 +12,7 @@ const Shelf=(()=>{
  function panel(){
   try{prior=read();}catch{return toast('备份无法读取，已保留原文件。');}
   const counts=prior?prior.time+' · '+prior.records.length+' 条观察 · '+prior.books.length+' 册手帐 · '+prior.memos.length+' 条笔记':'尚无备份';
-  sheet('本机备份','备份保留观察、手帐、随手记、收藏鸟种和出行清单。与原件共用本机素材，清除应用数据或卸载会同时移除备份。',
+  sheet('本机备份','备份保留观察、手帐、随手记、收藏鸟种、收藏地点和出行清单。与原件共用本机素材，清除应用数据或卸载会同时移除备份。',
    '<section class="panel summary-card"><b>'+esc(counts)+'</b></section>'+
    btn('shelf:write',prior?'更新本机备份':'创建本机备份','primary top','storage')+
    (prior?btn('shelf:merge','恢复缺少的内容','secondary top')+btn('shelf:export','导出 ZIP 存档','secondary top','share')+btn('shelf:forget','移除本机备份','danger top'):''));
@@ -44,15 +44,43 @@ const Shelf=(()=>{
   if(!value)return $('#scanning').textContent='检查未完成，请重试。';
   const {missing,photos}=JSON.parse(value);found=photos;
   const problems=[];
-  for(const record of records())if(missing.includes(record.photo))problems.push('观察 · '+record.name);
+  lost=records().filter(r=>missing.includes(r.photo));choice=null;
   for(const b of data.books||[])if(PaperKit.journalMedia(b).some(e=>missing.includes(e.src)))problems.push('手帐 · '+b.title);
   sheet('本机素材检查','缺少 '+missing.length+' 个文件。找到 '+found.length+' 张未关联照片，最多显示最近 24 张。'+(found.length?'可逐张恢复为草稿。未关联的照片可能在 24 小时后自动清理。':''),
+   lost.map((r,i)=>found.length?row('shelf:match,'+i,r.name||'未命名观察',(r.date||'')+' · 选择照片补回','photo'):'<p>观察 · '+esc(r.name)+'</p>').join('')+
    problems.map(t=>'<p>'+esc(t)+'</p>').join('')+
    (data.draft&&photos.length?'<p>请先完成现有草稿。</p>':'')+photos.map((n,i)=>row('shelf:recover,'+i,'恢复为观察草稿',n.width+' × '+n.height,'',n.photo)).join(''));
  }
  function actLocal(token){
   const [k,id]=token.split(',');
   switch(k){
+   case 'forum':case 'prune':{
+    const audit=SocialUI.inspectDrafts(k==='prune');
+    if(!audit)return toast('暂时无法读取附件状态。');
+    const {rows,bytes,missing,removed}=audit;
+    sheet('讨论附件检查','仅检查本次连接中的草稿，断开连接后不保留附件。不会改动已发送的内容。',
+     '<div class="vault-summary"><div><small>可用附件</small><strong>'+rows.reduce((s,r)=>s+r.count-r.lost,0)+' 份</strong></div><div><small>临时空间</small><strong>'+(bytes/1048576).toFixed(1)+' MB</strong></div></div>'+
+     (rows.length?'<div class="box">'+rows.map(r=>'<div class="usage-row"><b>'+r.label+'草稿</b><span>'+r.count+' 份 · '+(r.lost?'缺少 '+r.lost+' 份':'完整')+'</span></div>').join('')+'</div>':'<p>当前没有带附件的草稿。</p>')+
+     (missing?btn('shelf:askPrune','处理 '+missing+' 份失效附件','secondary top'):''));
+    if(removed)toast('已移除 '+removed+' 处失效引用，正文已保留');return;
+   }
+   case 'askPrune':return sheet('移除失效引用？','保留有效素材和文字。正在发送的草稿会跳过。',btn('shelf:prune','只移除失效引用','danger'));
+   case 'match':{
+    const r=lost[id];if(!r)return;
+    choice={r};
+    return sheet('补回「'+(r.name||'观察')+'」的照片','根据预览选择原照片。只修改这一条观察。', '<div class="repair-grid">'+found.map((f,i)=>'<button data-act="shelf:attach,'+i+'"><img src="'+esc(f.photo)+'" alt=""><small>'+f.width+' × '+f.height+'</small></button>').join('')+'</div>');
+   }
+   case 'attach':{
+    const f=found[id];if(!choice||!f)return;choice.f=f;
+    return sheet('确认关联这张照片？','「'+(choice.r.name||'观察')+'」的文字、日期和位置会保留。','<img class="repair-preview" src="'+esc(f.photo)+'" alt="">'+btn('shelf:link','补回观察照片','primary top'));
+   }
+   case 'link':{
+    if(!choice||!choice.f||!records().includes(choice.r))return;
+    const {r,f}=choice;
+    if(patch({records:records().map(v=>v===r?{...v,photo:f.photo,width:f.width,height:f.height}:v)})){
+     choice=null;closeSheet();render();toast('照片已补回');
+    }return;
+   }
    case 'panel':return panel();
    case 'write':return prior?sheet('更新备份？','仅保留最新一份。之前备份中独有的内容将不再保留。',btn('shelf:replace','更新备份')):writeCopy();
    case 'replace':return writeCopy();

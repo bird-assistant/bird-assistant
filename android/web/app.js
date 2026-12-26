@@ -286,7 +286,7 @@ function discussion(d){
  return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+byline(d)+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
   (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="album-strip">'+gallery+'</div>':'')+
   SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
-  '<div class="discussion">'+Threads.body(d)+'</div>'+SocialUI.dock();
+  (SocialUI.own()?'':SocialUI.dock())+'<div class="discussion">'+Threads.body(d)+'</div>'+(SocialUI.own()?SocialUI.dock():'');
 }
 function publicPage(){
  const mode=page==='chat'?'posts':page==='map'?'map':netPage;

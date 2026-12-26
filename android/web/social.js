@@ -311,7 +311,7 @@ const SocialUI=(()=>{
  }
  function fitDock(){
   const dock=$('.reply-dock');
-  if(dock)root.style.setProperty('--dock-height',dock.offsetHeight+'px');
+  if(dock)root.style.setProperty('--dock-height',dock.classList.contains('guest')?'0px':dock.offsetHeight+'px');
  }
  window.addEventListener('resize',fitDock);
  function bindDock(){

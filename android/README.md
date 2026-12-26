@@ -1,3 +1,18 @@
+# 羽迹 Android 0.5.2 · 鸟讯地图、随手记与每日一题
+
+[界面对照](evidence/field/field-052.jpg) · [安卓升级与键盘](evidence/field/android9-052.jpg) · [逐页核对及未完成项](evidence/field/routes.md)
+
+内部测试包 `Yuji-0.5.2.apk`，包名 `cn.yuji.field.studio`，版本号 11。最低 Android 9，目标 API 35。分发包 SHA-256 为 `9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7`。本机构建使用自己的签名。请保留原有数据，勿卸载后覆盖。
+
+1. 首页点「鸟讯地图」。底图、公开鸟讯、单次定位分别授权。已保存的观察可在离线地图定位。街道服务会接收视口相关请求，区域查询会将范围发给业务服务。可在地图菜单关闭并清理图块。
+2. 「我的」进入随手记、每日一题和本机存储。悬浮小鸟需主动开启。本机练习不写入账号。联机答题需要测试服务启用安卓连接并支持本分支新增的 GET 和 PUT `/api/v1/community/me/quiz`。
+3. 在 0.5.1 的构建步骤中替换为当前分支。新增测试为 `tests/atlas.py`、`tests/notebook.py`、`tests/shelf.py`。默认使用离线测试数据。用 `python tests/review.py 上版截图目录 本版截图目录 review.html 缓存目录` 对照两轮 field.py 生成的页面，需要 ImageMagick。
+4. 地图和出行插画来自同仓小程序 travel/assets，悬浮小鸟来自 assets/companion。在线街道数据由 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 提供，遵循[图块使用规则](https://operations.osmfoundation.org/policies/tiles/)。未随安装包分发街道图块。
+
+以下保留历史构建记录。
+
+---
+
 # 羽迹 Android 0.5.1 · 照片翻面、回复与鸟友头像
 
 [讨论、参数与发帖对照](evidence/field/discussion-051.jpg) · [Android 9 升级和联调](evidence/field/android9-051.jpg) · [原有 41 个入口和缺口](evidence/field/routes.md)

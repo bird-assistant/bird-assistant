@@ -46,7 +46,7 @@ const Typing=(()=>{
   if(document.body.style.getPropertyValue('--covered')!==residual+'px')document.body.style.setProperty('--covered',residual+'px');
   document.querySelectorAll('textarea').forEach(fit);
   const dock=document.querySelector('.reply-dock');
-  if(dock)root.style.setProperty('--dock-height',dock.offsetHeight+residual+'px');
+  if(dock)root.style.setProperty('--dock-height',dock.classList.contains('guest')?'0px':dock.offsetHeight+residual+'px');
   if(active)reveal();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(settle);}

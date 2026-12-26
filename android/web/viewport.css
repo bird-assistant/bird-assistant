@@ -35,3 +35,6 @@ body.typing main[data-page=post]>.bar,body.typing .social-head,body.typing [data
 .spec-grid+.spec-label{margin-top:6px}
 .spec-back .scroll-hint{left:110px;right:50px}
 @media(max-width:352px){.spec-back .scroll-hint{font-size:11px;left:108px;right:44px}}
+
+/* Login belongs beside the article. Only an editable reply stays above the keyboard. */
+.reply-dock.guest{position:static;padding:8px 0;box-shadow:none;border:0}

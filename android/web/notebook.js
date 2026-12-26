@@ -4,6 +4,7 @@ const Notebook=(()=>{
  const rows=()=>data.memos||[],byKey=id=>rows().find(r=>r.id===id);
  const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
  const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
+ let mapNote=null;
  let tag='',folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
  const badge=document.createElement('button');
  badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
@@ -36,12 +37,12 @@ const Notebook=(()=>{
   $('#memoResults').innerHTML=contents();
  }
  function contents(){
-  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&(!folder||tab==='bin'||folder===n.folder)&&(!tag||tags(n).includes(tag))&&qmatch(n.folder,n.title,n.body,n.tags,(byId(n.link)||{}).name))
+  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&(!folder||tab==='bin'||folder===n.folder)&&(!tag||tags(n).includes(tag))&&qmatch(n.folder,n.title,n.body,n.tags,(byId(n.link)||{}).name,n.location&&n.location.name))
    .sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||b.time-a.time);
   let html=free.map(n=>{
    const link=n.link&&((byId(n.link)||{}).name||'记录已移除');
    return '<div class="memo-entry"><button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
-    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+'</small><b>'+esc(title(n))+'</b>'+
+    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+(n.location?' · 有地点':'')+'</small><b>'+esc(title(n))+'</b>'+
     '<span>'+esc((n.title.trim()?n.body:n.body.trim().split('\n').slice(1).join('\n')).slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>'+
     (n.removed?'':circle('memo:share,'+n.id,'share','分享随手记'))+'</div>';
   }).join('');
@@ -153,6 +154,34 @@ const Notebook=(()=>{
  }
  badge.onclick=e=>{if((!ignore||e.detail===0)&&!edit)open(byKey(data.activeNote));};
  grab(badge,'badge');
+ // A point belongs only to the note. The linked observation is never modified.
+ function placeField(n){
+  if(page!=='notes')return '';
+  return '<div class="memo-location">'+btn('memo:point',n.location?n.location.name:'在地图上标记 · 可选','','pin')+
+   (n.location?circle('memo:unpin','cross','移除笔记地点'):'')+'</div>';
+ }
+ function pickPoint(){
+  if(!edit||page!=='notes'||!save())return;
+  if(!edit.rev)return toast('请先写下笔记');
+  const n=edit;
+  if(!dismiss())return;
+  mapNote={id:n.id,rev:n.rev};
+  Atlas.enter('memo',n.location?n.location.point:(byId(n.link)||{}).point);
+ }
+ function setPoint(point,name){
+  const n=mapNote&&byKey(mapNote.id);
+  if(!n||n.removed||n.rev!==mapNote.rev){
+   toast('笔记已有变化，请返回后重新选点');return false;
+  }
+  const next={...n,location:{point,name},rev:n.rev+1,time:Date.now(),date:dateNow()};
+  return patch({memos:rows().map(r=>r.id===n.id?next:r)});
+ }
+ function returnFromMap(){
+  const target=mapNote;mapNote=null;
+  if(!target||page!=='notes')return;
+  const n=byKey(target.id);
+  if(n&&!n.removed)open(n);
+ }
  function open(note){
   if(edit&&!save())return;
   edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',folder,pin:false,link:'',rev:0};
@@ -167,7 +196,7 @@ const Notebook=(()=>{
    '<small id="memoCount">'+n.body.length+' / 8000</small><input id="memoTags"  placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
    '<input id="memoFolder" maxlength="24" list="known-folders" placeholder="文件夹 · 输入名称或留空移出" aria-label="文件夹" value="'+esc(n.folder||'')+'">'+
    '<datalist id="known-folders">'+folders().map(f=>'<option value="'+esc(f)+'"></option>').join('')+'</datalist>'+
-   '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select></div>'+
+   '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select>'+placeField(n)+'</div>'+
    '<div class="memo-bottom"><div class="memo-size" aria-label="调整大小"></div><button id="memoStatus" data-act="memo:save">'+(n.rev?'已保存':'自动保存到本机')+'</button>'+
    btn('memo:list','切换','')+btn('memo:remove','回收','warn')+'</div></section>';
   const box=$('.memo-pad');
@@ -270,6 +299,10 @@ const Notebook=(()=>{
    case 'tag':{
     const t=available()[+id];tag=t&&t!==tag?t:'';refresh();return;
    }
+   case 'point':return pickPoint();
+   case 'unpin':
+    if(edit&&edit.location){delete edit.location;changed=true;$('.memo-location').outerHTML=placeField(edit);save();}
+    return;
    case 'folder':tag='';folder=folders()[+id-1]||'';refresh();return;
    case 'toggle':if(patch({floatMemo:!data.floatMemo}))render(scrollY);return;
    case 'new':return open();
@@ -292,5 +325,5 @@ const Notebook=(()=>{
  function filter(k){tag='';tab=k||'all';folder='';if(!k)query='';}
  addEventListener('resize',()=>requestAnimationFrame(place));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- return {screen,bind,filter,act:actLocal,dismiss,active:()=>!!edit};
+ return {screen,bind,filter,setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
 })();

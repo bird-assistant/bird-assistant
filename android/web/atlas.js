@@ -225,7 +225,7 @@ const Atlas=(()=>{
   const box=$('.atlas-dock');
   box.dataset.open=open;
   const expanded=open===2;
-  const title=mode?(mode==='edit'?'选择观察点':'选择目的地'):q?'搜索结果':radius?'附近鸟讯':'已读鸟讯';
+  const title=mode?(mode==='edit'?'选择观察点':mode==='memo'?'标记笔记地点':'选择目的地'):q?'搜索结果':radius?'附近鸟讯':'已读鸟讯';
   const summary='<button class="dock-grip" data-act="geo:expand" aria-expanded="'+expanded+'" aria-label="'+(expanded?'收起':'展开')+'鸟讯列表"><b>'+title+'</b><small class="view-total"></small></button>';
   const extras=(online?'':btn('geo:online','读公开鸟讯','','refresh'))+
    (online&&failed?btn('geo:retry','重试','','refresh'):'')+
@@ -591,6 +591,7 @@ const Atlas=(()=>{
     const p=unproject(center).map(n=>+n.toFixed(5));
     let text=picked&&distance(p,picked.p)<.01&&picked.place?picked.place:p.join(', ');
     if(spot&&distance(p,spot.p)<.01&&spot.name)text=spot.name;
+    if(mode==='memo'&&!Notebook.setPoint(p,text.slice(0,64)))return;
     if(mode==='edit'&&!draft({point:p,place:text.slice(0,64)}))return;
     if(mode==='plan')Object.assign(planDraft,{point:p,where:text.slice(0,60)});
     mode='';return back();

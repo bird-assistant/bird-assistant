@@ -1,5 +1,6 @@
 """Optional single-device link. The existing authenticated mini program grants access."""
 import hashlib
+from typing import Literal
 import re
 import secrets
 import time
@@ -7,7 +8,9 @@ import time
 from fastapi import APIRouter, Request, Response
 
 from bird_business.community import DB, Member, preview, publish
-from bird_business.community_models import Input, Label, Preview, Submit, Text
+from bird_business.community_models import GalleryImage, Input, Label, Preview, Submit, Text
+from bird_business.community_store import member_card
+from bird_business.social import AvatarPreset, registered
 from pydantic import BaseModel, Field
 
 from bird_common.auth import Principal
@@ -26,9 +29,9 @@ REACTION = r"chat-messages/(?:msg|gmsg)_[0-9a-f]{32}/reaction"
 REPLY_LIKE = rf"{POST}/replies/reply_[0-9a-f]{{32}}/like"
 REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 ALLOWED = {
-    "GET": rf"account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
-    "POST": rf"android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
-    "PUT": rf"{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
+    "GET": rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}",
+    "POST": rf"media|android/post-preview|android/post|{REPORT}|{POST}/replies|messages/{PEER}|{GROUP}/messages",
+    "PUT": rf"android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}",
     "DELETE": rf"{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
 }
 
@@ -50,38 +53,82 @@ def install(store):
             "code TEXT UNIQUE, until INTEGER, ticket TEXT UNIQUE, expires INTEGER)"
         )
 
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS android_previews(id TEXT PRIMARY KEY REFERENCES previews(id) "
+            "ON DELETE CASCADE, device TEXT NOT NULL)"
+        )
+
+
+class Appearance(Input):
+    expectedAvatar: str = Field(max_length=64)
+    expectedFrame: str = Field(max_length=32)
+    avatar: AvatarPreset | None = None
+    frame: Literal["", "whiteeye", "egret", "robin", "kingfisher", "swallow", "finch"]
+
+
+@router.put("/appearance")
+def appearance(body: Appearance, database: DB, owner: Member):
+    # Never overwrite the rest of a profile or retire a custom portrait from a paired device.
+    with database.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
+        registered(db, owner)
+        current = member_card(db, owner)
+        if current["avatar"] != body.expectedAvatar or current["frame"] != body.expectedFrame:
+            raise ServiceError("AVATAR_CHANGED", "refresh profile first", 409)
+        if body.avatar:
+            if current["avatar"].startswith("portrait:"):
+                raise ServiceError("CUSTOM_PORTRAIT", "change custom portrait in mini program", 409)
+            db.execute("UPDATE profiles SET avatar=? WHERE member=?", (body.avatar, owner))
+        if body.frame:
+            db.execute("INSERT OR REPLACE INTO profile_frames VALUES(?,?)", (owner, body.frame))
+        else:
+            db.execute("DELETE FROM profile_frames WHERE member=?", (owner,))
+        return member_card(db, owner)
+
 
 class AndroidPost(Input):
     title: Label
     body: Text
+    media: list[str] = Field(default_factory=list, max_length=9)
+    anonymous: bool = True
+
+
+def device_key(request):
+    enabled(request)
+    token = request.app.state.auth._bearer(request.headers.get("authorization"))
+    if not token or not token.startswith("ya1."):
+        raise ServiceError("FORBIDDEN", "paired device required", 403)
+    return digest(token)
 
 
 @router.post("/post-preview")
 def android_preview(body: AndroidPost, request: Request, database: DB, owner: Member):
-    enabled(request)
-    return preview(
-        Preview(title=body.title, body=body.body, channels={"post"}, anonymous=True),
+    key = device_key(request)
+    if len(set(body.media)) != len(body.media) or not all(re.fullmatch("[0-9a-f]{64}", m) for m in body.media):
+        raise ServiceError("INVALID_IMAGE", "invalid or duplicate photo", 422)
+    if not body.anonymous:
+        with database.transaction() as db:
+            registered(db, owner)
+    result = preview(
+        Preview(title=body.title, body=body.body, channels={"post"}, anonymous=body.anonymous,
+                share_photo=bool(body.media), gallery=[GalleryImage(media=m) for m in body.media]),
         request, database, owner,
     )
+    with database.transaction() as db:
+        db.execute("INSERT INTO android_previews VALUES(?,?)", (result["id"], key))
+    return result
 
 
 @router.post("/post", status_code=201)
 def android_post(body: Submit, request: Request, database: DB, owner: Member):
-    # A device may submit only anonymous, text-only previews, even if the
-    # same owner has pending photo, location or journal previews on WeChat.
-    import json
-    enabled(request)
+    # Existing WeChat previews (including private locations and books) stay inaccessible.
+    key = device_key(request)
     with database.transaction() as db:
-        row = db.execute("SELECT payload,sighting FROM previews WHERE id=? AND owner=?",
-                         (body.preview, owner)).fetchone()
-        value = json.loads(row["payload"]) if row else {}
-        item = value.get("post", {})
-        if (not row or row["sighting"] or set(value) != {"post"} or item.get("anonymous") is not True
-                or not item.get("body") or any(item.get(k) for k in (
-                    "media", "book", "gallery", "clip", "clips", "sourceRecord", "speciesTags",
-                    "speciesId", "identificationHelp", "displayLocation", "publicBio", "date", "camera",
-                ))):
-            raise ServiceError("FORBIDDEN", "only anonymous discussion text is supported", 403)
+        if not db.execute(
+            "SELECT 1 FROM previews p JOIN android_previews a ON p.id=a.id "
+            "WHERE p.id=? AND p.owner=? AND a.device=?", (body.preview, owner, key)
+        ).fetchone():
+            raise ServiceError("FORBIDDEN", "preview belongs to another session", 403)
     return publish(body, request, database, owner)
 
 

@@ -131,3 +131,60 @@ def test_forum_and_group_from_android(devices):
     assert client.get(ROOT + room, headers=android).json()["items"][0]["card"]["id"] == post["id"]
     client.put(ROOT + room + "/read/" + msg["id"], headers=android).raise_for_status()
     assert client.get(ROOT + room, headers=peer).status_code in (403, 404)
+
+
+def test_paired_photos_and_appearance(devices):
+    from io import BytesIO
+    from PIL import Image
+
+    client, first, second, _ = devices
+    client.put(ROOT+"account", headers=first, json={"nickname":"湖畔","handle":"lake567"}).raise_for_status()
+    device, peer = pair(client, first), pair(client, second)
+    profile = client.get(ROOT+"account", headers=device).json()["profile"]
+    change = {"expectedAvatar":profile["avatar"],"expectedFrame":profile["frame"],
+              "avatar":"bird-egret","frame":"finch"}
+    def update(data):
+        return client.put(ROOT+"android/appearance", headers=device, json=data)
+    assert update(change).json()["frame"] == "finch"
+    assert update(change).status_code == 409
+    assert client.put(ROOT+"account", headers=device, json={"nickname":"no"}).status_code == 403
+    buf = BytesIO()
+    Image.new("RGB", (64,64), "teal").save(buf, "JPEG")
+    file = client.post(ROOT+"media",headers=device,files={"file":("photo.jpg", buf.getvalue(), "image/jpeg")})
+    file.raise_for_status()
+    media = file.json()["id"]
+    def preview(auth, photos, anonymous=True):
+        return client.post(ROOT+"android/post-preview",headers=auth,json={
+            "title":"湖畔","body":"一只白鹭","anonymous":anonymous,"media":photos})
+    assert preview(peer,[media]).status_code == 404
+    assert preview(device,[media,media]).status_code == 422
+    staff = {"X-API-Key":"local-reviewer"}
+    def publish(draft, auth):
+        return client.post(ROOT+"android/post",headers=auth,json={"preview":draft["id"]})
+    draft = preview(device,[media],False).json()
+    assert draft["display"]["post"]["publicName"] == "湖畔"
+    device = pair(client,first)
+    assert publish(draft,device).status_code == 403
+    post = publish(preview(device,[media],False).json(),device).json()["items"][0]
+    path = ROOT+"publications/"+post["id"]
+    def approve(record):
+        client.post(ROOT+"moderation/"+record,headers=staff,json={"status":"approved"}).raise_for_status()
+    approve(post["id"])
+    data = client.get(path,headers=peer).json()
+    assert data["avatar"] == "bird-egret" and data["frame"] == "finch"
+    assert not data["gallery"][0]["camera"] and "media" not in data["gallery"][0]
+    assert client.get(data["gallery"][0]["image"]).status_code == 200
+    send = {"reference":"photo-only","body":"","media":[media]}
+    assert client.post(path+"/replies",headers=peer,json=send).status_code == 404
+    reply = client.post(path+"/replies",headers=device,json=send).json()
+    assert reply["status"] == "pending"
+    assert client.post(path+"/replies",headers=device,json=send).json()["id"] == reply["id"]
+    assert not client.get(path,headers=peer).json()["replies"]
+    approve(reply["id"])
+    item = client.get(path,headers=peer).json()["replies"][0]
+    assert item["frame"] == "finch" and client.get(item["gallery"][0]["image"]).status_code == 200
+    change.update(expectedAvatar="bird-egret",expectedFrame="finch",avatar="bird-robin",frame="")
+    update(change).raise_for_status()
+    data = client.get(path,headers=peer).json()
+    assert data["avatar"] == data["replies"][0]["avatar"] == "bird-robin"
+    assert not data["frame"] and not data["replies"][0]["frame"]

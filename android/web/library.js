@@ -62,7 +62,7 @@ const Library=(()=>{
      '<div class="usage-row"><span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'</div>'+
      (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
      '<p class="top">暂时无法读取文件大小。</p>')+
-    section('管理内容')+'<div class="box">'+row('journal','手帐和观察','查看、导出或删除','journal')+
+    section('管理内容')+'<div class="box">'+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','查找未关联的照片和缺少的文件','search')+row('journal','手帐和观察','查看、导出或删除','journal')+
     row('privacy','数据与隐私','查看保存范围','lock')+'</div>'+
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }
@@ -74,6 +74,7 @@ const Library=(()=>{
     ['讨论和消息','访客可以在本机收藏讨论。连接已有鸟友号后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
     ['鸟讯地图','从首页打开地图。绿点是公开鸟讯，蓝点是本机观察。可拖动或捏合，点数字切换记录。街道、定位和公开数据均可分别开启。','map','打开地图'],
     ['随手记','写笔记时自动保存。可在随手记页面启用悬浮小鸟，按住标题拖动到屏幕边缘即可收起，拖动左下角调整大小。','lib:notes','打开随手记'],
+    ['备份与恢复','进入本机存储可保存一个恢复点。导出的 ZIP 含地点和照片，请妥善保存。','lib:storage','本机存储'],
     ['轻按和长按','长按工具栏图标查看说明，松开不会执行。想减少动效，可在「我的」关闭过渡动画。','user','去设置'],
     ['草稿和存储','请先导出重要手帐。清理分享图片不会删除原记录。','lib:storage','检查空间']
    ].map(([title,body,action,label])=>'<details class="faq"><summary>'+title+'</summary><p>'+body+'</p>'+btn(action,label,'','forward')+'</details>').join('');

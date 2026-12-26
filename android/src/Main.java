@@ -25,7 +25,7 @@ public final class Main extends Activity {
     private String requested;
     private Clips.Player playback;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40;
     private int pickSession=-1;
     private String pickKind;
     private File playingCopy;
@@ -59,6 +59,8 @@ public final class Main extends Activity {
     private final Social social=new Social();
     private volatile boolean online;
     private AtomicFile store;
+    private FieldShelf shelf;
+    private volatile boolean shelfBusy;
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[32768];
@@ -85,13 +87,13 @@ public final class Main extends Activity {
             JSONObject obj=new JSONObject(raw);
             obj.getJSONArray("records");
             Set<String> used=new HashSet<>();
-            references(obj,used);
+            references(obj,used);shelf.retain(used);
             File[] list=getFilesDir().listFiles();
             if(list!=null) for(File file:list) {
                 if(privateMedia(file.getName())&&!used.contains("local/"+file.getName())&&
                         System.currentTimeMillis()-file.lastModified()>86400000L)file.delete();
             }
-        } catch(IOException|JSONException ignored) {}
+        } catch(Exception ignored) {}
     }
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);state.putString("requested",requested);
@@ -101,6 +103,7 @@ public final class Main extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
+        shelf=new FieldShelf(getFilesDir());
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
@@ -271,6 +274,21 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==SHELF){
+            Uri dest=data==null?null:data.getData();
+            if(status!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
+                shelfBusy=false;event("shelfDone","cancel");return;
+            }
+            worker.execute(()->{
+                boolean ok=false;
+                try(OutputStream out=getContentResolver().openOutputStream(dest,"wt")){
+                    shelf.export(out);ok=true;
+                }catch(Exception e){ok=false;}
+                finally{shelfBusy=false;}
+                event("shelfDone",ok?"saved":"failed");
+            });
+            return;
+        }
         if(code==DISCUSSION_PHOTO){
             int generation=pickSession;pickSession=-1;String kind=pickKind;
             if(generation!=social.epoch()||!online)return;
@@ -472,8 +490,46 @@ public final class Main extends Activity {
                 } catch(Exception e){if(out!=null) store.failWrite(out);return false;}
             }
         }
+        @JavascriptInterface public String shelfRead(){
+            synchronized(Main.this){
+                try{return String.valueOf(shelf.load());}catch(Exception e){return "!";}
+            }
+        }
+        @JavascriptInterface public boolean shelfWrite(String text){
+            synchronized(Main.this){
+                if(shelfBusy)return false;
+                try{
+                    if(text.isEmpty())shelf.snapshot.delete();
+                    else shelf.save(text);
+                    return true;
+                }catch(Exception e){return false;}
+            }
+        }
+        @JavascriptInterface public void shelfScan(){
+            worker.execute(()->{
+                try{event("shelfScan",shelf.audit(new JSONObject(load())));}
+                catch(Exception e){event("shelfScan","");}
+            });
+        }
+        @JavascriptInterface public void shelfExport(){
+            runOnUiThread(()->{
+                if(shelfBusy)return;
+                shelfBusy=true;
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
+                        .putExtra(Intent.EXTRA_TITLE,"Yuji-"+System.currentTimeMillis()+".zip"),SHELF);
+                }catch(Exception ex){shelfBusy=false;event("shelfDone","failed");}
+            });
+        }
         @JavascriptInterface public void remove(String path){
             if(path!=null&&path.startsWith("local/")&&privateMedia(path.substring(6))) {
+                synchronized(Main.this){
+                    Set<String> used=new HashSet<>();
+                    try{shelf.retain(used);references(new JSONObject(load()),used);}
+                    catch(Exception e){return;}
+                    if(used.contains(path))return;
+                }
                 File f=new File(getFilesDir(),path.substring(6));
                 if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
             }

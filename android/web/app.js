@@ -420,6 +420,7 @@ function act(action){
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
  if(key==='memo')return Notebook.act(arg);
+ if(key==='shelf')return Shelf.act(arg);
  if(key==='geo')return Atlas.act(arg);
  if(key==='lib')return Library.act(arg);
  if(key==='addBird')return Library.act('add,'+arg);
@@ -538,6 +539,7 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
 window.receive=(type,value)=>{
+ if(type==='shelfScan'||type==='shelfDone')return Shelf.result(type,value);
  if(type==='fix')return Atlas.fix(value);
  if(type.startsWith('area'))return Atlas.scopedResult(type.slice(4),value);
  if(type==='attachment')return SocialUI.attached(value);

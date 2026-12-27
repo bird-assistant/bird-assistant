@@ -9,7 +9,7 @@
   if (!br.width||b.closest('[hidden]')||br.height<2)continue;
   const tag=b.dataset.act||b.className||b.innerText.slice(0,12);
   const parts=Array.from(b.children);
-  const simple=parts.length<3&&!parts.some(c=>!c.matches('svg,span')||c.children.length);
+  const simple=parts.length<3&&!parts.some(c=>!c.matches('svg,img,span')||(c.matches('span')&&c.children.length));
   if(!simple||!b.textContent.trim()||!/[一-龥]/.test(b.textContent))continue;
   const span=parts.find(c=>c.tagName==='SPAN')||b;
   const t=Array.from(span.childNodes).find(c=>c.nodeType===3&&c.data.trim());
@@ -21,7 +21,7 @@
   labels++;
   if(boxes.some(x=>x.height<=1))flat++;
   if(boxes.length!==1||style.textOverflow==='ellipsis')continue;
-  const box=boxes[0],svg=parts.find(c=>c.tagName==='svg');
+  const box=boxes[0],svg=parts.find(c=>c.matches('svg,img'));
   const flag=(kind,n)=>issues.push([tag,kind,Math.round(n*10)/10]);
   if(box.width>br.width+2)flag('wide',box.width-br.width);
   if(!svg||!svg.getBoundingClientRect().width||getComputedStyle(b).flexDirection!=='row')continue;

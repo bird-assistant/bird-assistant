@@ -32,7 +32,7 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
-  Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
+  Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
@@ -123,7 +123,7 @@ const SocialUI=(()=>{
   if(key==='bookmarks'&&!me)key='local';
   view=key;if(!refresh)feedMode='list';problem='';waiting=false;
   const token=++seq;
-  if(key==='latest'||key==='local'||!me){render();return;}
+  if(key==='latest'||key==='local'||!me){if(key==='latest'&&!network.posts&&!pending&&online)fetchPublic('posts');render();return;}
   waiting=true;if(!refresh)render();
   try{
    const rows=await call(key,{offset});
@@ -137,13 +137,16 @@ const SocialUI=(()=>{
   return !!me&&((r.reactions||[]).includes(key)||(key==='bookmark'&&!!r.bookmarked));
  }
  function actions(r,index){
-  if(r.status&&r.status!=='approved')return '<small class="pending-label">'+(r.status==='pending'?'审核中':'未公开')+'</small>';
+  const edit=me&&view==='mine'&&page==='chat'&&index!=='detail'&&['approved','pending'].includes(r.status)?
+   circle('so:revise,'+index,'edit','编辑讨论'):'';
+  if(r.status&&r.status!=='approved')return '<div class="post-actions pending-row"><small class="pending-label">'+
+   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small>'+edit+'</div>';
   const liked=toggled(r,'like'),saved=toggled(r,'bookmark'),local=!me||view==='local';
   const button=(name,asset,pressed,label,count,hint)=>'<button data-act="so:'+name+','+index+'" data-hint="'+hint+'"'+(name!=='respond'?' aria-pressed="'+pressed+'"':'')+
     '><img alt="" src="mini-'+asset+(pressed?'-filled':'')+'.png"><span>'+label+(count>0?' '+count:'')+'</span></button>';
   return '<div class="post-actions">'+button('like','heart',liked,liked?'已赞':'赞',r.likes,'给这条讨论点赞')+
     button('respond','chat',false,'回复',r.replyCount,'查看回复或写回复')+
-    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+'</div>';
+    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+edit+'</div>';
  }
  function locate(index){return index==='detail'?network[netPage]:activeList().items[Number(index)];}
  function open(index,reply=false){
@@ -206,7 +209,27 @@ const SocialUI=(()=>{
    button.replaceWith(div.firstChild);$('[data-act="so:replyLike,'+i+'"] img').classList.add('wiggle');
   }
  }
+ async function revise(i){
+  if(!me||view!=='mine'||page!=='chat'||waiting)return;
+  const r=locate(i),token=seq,source=$('[data-act="so:revise,'+i+'"]');
+  if(!source||!r||!publicID(r.id))return;
+  source.disabled=true;
+  try{
+   const p=await call('editPost',{id:r.id});
+   if(token===seq&&source.isConnected&&page==='chat'&&!overlay.firstChild)Revision.start(r,p);
+  }finally{source.disabled=false;}
+ }
+ function revised(id,status,name,title){
+  requestID++;pending=failed=false;
+  delete network[id];delete network.posts;delete cache.mine;delete cache.bookmarks;
+  const saved=bookmarks();
+  const ok=!saved.some(r=>r.id===id)||patch({savedPosts:saved.map(r=>r.id===id?
+   {...r,title:status==='approved'?title:'审核中的讨论',publicName:status==='approved'?name:''}:r)});
+  back();switchList('mine');
+  if(ok)toast(status==='pending'?'修改已提交审核':'讨论已更新');
+ }
  function composer(){
+  if(Revision.active())return Revision.screen();
   return bar('发讨论')+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
    '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
@@ -800,6 +823,7 @@ const SocialUI=(()=>{
  function bind(){
   bindDock();
   if(page==='composePost'){
+   if(Revision.active())return Revision.bind();
    const update=()=>{
     postDraft.title=$('#discussionTitle').value;postDraft.body=$('#discussionText').value;postDraft.preview=null;
     $('#limit').textContent=postDraft.body.length+' / 2000';
@@ -865,7 +889,9 @@ const SocialUI=(()=>{
  }
  function actLocal(action){
   const [cmd,i,k]=action.split(',');
+  if(page==='composePost'&&Revision.active())return Revision.act(cmd,revised);
   switch(cmd){
+   case 'revise':return once('revise',()=>revise(i));
    case 'compose':if(!me)return connect();return go('composePost');
    case 'preview':return once('preview',previewPost);
    case 'publish':return once('publish',publishPost);

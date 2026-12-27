@@ -26,7 +26,7 @@ main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .
 .post-actions{padding:4px 0;margin:0}
 .post-actions button{font-weight:500}
 .post-actions button:first-child{justify-content:flex-start}
-.post-actions button:last-child{justify-content:flex-end}
+.post-actions button:last-child:not(.round){justify-content:flex-end}
 .feedTools{margin:2px 0 0;border-bottom:1px solid var(--line)}
 .feedTools .new-post{margin-left:0;margin-right:auto}
 .feedTools button,.feedTools .round{min-width:44px}
@@ -236,3 +236,23 @@ body.finger button:focus{outline:none}
  .send-box .film .play-clip{min-height:48px;min-width:73px}
  .send-box .film .play-clip span{margin:0}
 }
+/* Published post tools share the same hit area as the other feed actions. */
+.post-actions .round{flex:0 0 44px;justify-content:center;color:var(--green)}
+.pending-row{align-items:center;justify-content:space-between}
+.pending-row .pending-label{margin:0;overflow-wrap:anywhere}
+.reply-tools{flex-wrap:wrap;align-items:center}
+.reply-tools .reply-pin{min-width:44px}
+.reply-tools .reply-pin[aria-pressed=true]{color:var(--green);background:var(--pale);border-radius:50%}
+.revision .rev-media,.rev-tools{display:flex;align-items:center}
+.revision .rev-media{color:var(--sub);font-size:14px;margin:14px 0 6px}
+.rev-media img{width:56px;height:44px;object-fit:cover;border-radius:11px}
+.rev-media span,.revision .locked span{margin-left:10px}
+.revision .post-mode{min-height:52px;overflow-wrap:anywhere}
+.revision .post-mode small{display:block;color:var(--sub)}
+.revision .post-mode svg{flex:none}
+.revision #revisionInfo{margin:5px 0 10px;font-size:13px;min-height:22px}
+.rev-tools{position:sticky;bottom:0;padding:10px 0;background:var(--bg);justify-content:space-between}
+.rev-tools .primary,.rev-tools .rev-old{width:auto;min-width:92px}
+.rev-tools .primary{padding:0 19px}
+.rev-old{font-size:14px;color:var(--green)}
+.typing .rev-tools{position:static}

@@ -215,6 +215,7 @@ const Threads=(()=>{
    (media.length?'<div class="reply-gallery">'+media.map(m=>'<button class="reply-pic" aria-label="放大回复图片" data-act="pc:zoom"><img loading="lazy" src="'+preview(m.image)+'" alt="回复图片"></button>').join('')+'</div>':'')+
    SocialUI.players(r)+
    (r.id?'<div class="reply-tools">'+SocialUI.replyLike(r,i)+btn('so:reply,'+i,'回复','respond')+
+   (d.canPinReplies&&SocialUI.own()?'<button class="reply-pin" aria-label="'+(r.pinned?'取消置顶':'置顶回复')+'" aria-pressed="'+!!r.pinned+'" data-act="th:pin,'+i+'">'+icon('pushpin',18)+'</button>':'')+
    (target?btn('th:jump,'+target.i,'原回复','trace'):'')+'</div>':'')+'</div></div>';
  }
  function body(d){
@@ -241,6 +242,23 @@ const Threads=(()=>{
  }
  function act(arg){
   const [cmd,s]=arg.split(','),i=Number(s);
+  if(cmd==='pin'){
+   const post=network[netPage],r=approved(post)[i],button=$('[data-act="th:pin,'+i+'"]');
+   if(!post.canPinReplies||!r||!button||!SocialUI.own())return;
+   return SocialUI.once('pin:'+post.id,async()=>{
+    const result=await SocialUI.call('pinReply',{id:post.id,reply:r.id,on:!r.pinned});
+    const pin=result.pinnedReply;
+    if(!Object.prototype.hasOwnProperty.call(result,'pinnedReply'))throw 0;
+    post.pinnedReply=pin;
+    for(const item of approved(post))item.pinned=!!pin&&item.id===pin.id;
+    prepare(post);
+    if(page!=='post'||network[netPage]!==post)return;
+    redraw();
+    const next=$('[data-act="th:pin,'+i+'"]');
+    if(next){next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});}
+    toast(r.pinned?'已置顶这条回复':'已取消置顶');
+   });
+  }
   if(cmd==='more'){
    const b=$('[data-act="th:more"]'),offset=(network[netPage].replyOffset||0)+100;
    if(offset>10000)return toast('已到读取上限');

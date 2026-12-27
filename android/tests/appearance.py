@@ -66,10 +66,10 @@ with sync_playwright() as pw:
         assert not errors,errors
         if w==393:
             from pathlib import Path
-            script=(Path(__file__).parent/'field.py').read_text()
+            from field_samples import account
             ev((Path(__file__).parent/'visual.py').read_text().split('seed = """')[1].split('"""')[0])
             ev('window.publicSample={};true')
-            ev(script.split('account = """')[1].split('"""')[0])
+            ev(account)
             ev("act('chat');act('connect')")
             def press(key):p.locator('[data-act="so:'+key+'"]').first.click()
             press('inbox');p.wait_for_selector('#pairCode')

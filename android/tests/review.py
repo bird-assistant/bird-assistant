@@ -19,7 +19,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>Yuji • Android 0.5.7</title>
+<title>Yuji • Android 0.5.8</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 system-ui,sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -56,10 +56,10 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
 <button id="switch" aria-controls="wipe" aria-pressed="false">Drag to compare</button></div>
 <div id="wipe" hidden>
-<div id="split" style="--pos:50%"><img id="was" alt="0.5.6 on the left"><img id="now" alt="0.5.7 on the right"><i></i></div>
-<label>0.5.6 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.7</label>
+<div id="split" style="--pos:50%"><img id="was" alt="0.5.7 on the left"><img id="now" alt="0.5.8 on the right"><i></i></div>
+<label>0.5.7 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.8</label>
 </div>
-<div class="pair"><figure><div>0.5.6 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.7 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<div class="pair"><figure><div>0.5.7 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.8 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p>
 <details id="focus" hidden><summary>Related Android interaction · sample capture at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
@@ -86,30 +86,26 @@ function show(){
   if(entry[1])$('proof').src='data:image/webp;base64,'+art[entry[1]];
  }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
- const oldEntry={encounter:'identify',encounterRepair:'storage'}[k];
- $('before').textContent=oldEntry?'ENTRY ONLY · '+names[oldEntry]:'BEFORE';
- $('switch').hidden=!!oldEntry;
- if(oldEntry&&!$('wipe').hidden)$('switch').click();
  document.body.classList.toggle('night',mode==='dark');
- $('old').src='data:image/webp;base64,'+data.old[oldEntry?[$('size').value,mode,oldEntry].join('-'):id];
+ $('old').src='data:image/webp;base64,'+data.old[id];
  $('new').src='data:image/webp;base64,'+data.new[id];
  if(!$('wipe').hidden)loadSplit();
  $('caption').textContent=({map:'Locate yourself or jump to a sighting. Drag the handle or swipe between results. The Tencent layer requires consent and a configured server.',
- encounter:'New in 0.5.7. The left panel shows the previous identification screen. Link up to four photos and one audio sample, then choose targets and review the independent report.',
- encounterRepair:'New in 0.5.7. The left panel shows the previous storage screen. The new tool inspects saved reports, archives the old directory and lets you review repair choices.',
+ encounter:'Link up to four photos and one audio sample, then choose targets and review the independent report.',
+ encounterRepair:'This tool inspects saved reports, archives the old directory and lets you review repair choices.',
  bird:'Reference photos, AVONET measurements and source credits are available offline when present. An asterisk in comparisons marks inferred data.',
  compare:'Compare up to three species. Scroll down for measurements and habitat. This page is separate from the encounter evidence report.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
  notes:'Filter notes by tag or folder. Share a text-only card or move the text into a private draft. A map point stays on this device.',
  plan:'Choose a destination, look through earlier sightings or search the catalogue. Reusing a past trip resets preparation progress.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
- storage:'Review a ZIP archive before adding missing items. Also find private originals, local backup, observation photo recovery and draft attachment checks here.',
+ storage:'Restore a journal from 原稿回收站, or review a ZIP archive before adding missing items. Also find private originals, local backup, observation photo recovery and draft attachment checks here.',
  journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows on the way up. At most two sheets follow the cover into the mist or toward the pelican. Release opens a choice. Reduced motion uses the bin.',
  studio:'Tap an element to crop a photo or set a playback range. 排版 · AI keeps a live preview above the controls. New ratios apply across the book.',
- chat:'Pull at the top. The swan family swims in the landscape above the tabs. Reduced motion keeps the refresh status visible.',
+ chat:'Pull at the top. The swans cross the open water on the right, above the tabs. Post authors can pin a reply. Reduced motion keeps the refresh status visible.',
  seen:'Search by species or latest site, sort by count or date and filter favorites.',
  calendar:'Jump directly to a month with records and select a day to review sightings.',
- composePost:'Tap a staged photo to frame it or reorder attachments. Full video and audio files are sent only after confirmation.',
+ composePost:'Under 我的发布, tap the pencil to revise an existing post. The original attachments and photo parameters stay with it. For a new discussion, tap a staged photo to frame it or reorder attachments. Full video and audio files are sent only after confirmation.',
  thread:'Use the palette beside refresh. Set a wallpaper for this conversation or follow the device default. Unsent text and attachments stay in place.',
  user:'Choose a local avatar, personal cover and wallpapers in 装扮. Drag, zoom or keep the full image inside a border.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
@@ -143,8 +139,6 @@ def build(old,new,out,cache):
         folder.mkdir(parents=True,exist_ok=True)
         shots[key]={}
         for name in names:
-            if key=='old' and name in ('encounter','encounterRepair'):
-                continue
             for width in sizes:
                 for theme in ['light','dark']:
                     label=f'{width}-{theme}-{name}'

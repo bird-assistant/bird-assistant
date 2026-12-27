@@ -16,7 +16,7 @@ links = {
     'field/picker': ('map','atlas/393-places'),
     'field/social': ('thread','appearance/393-room'),
     'field/studio': ('user','framing/banner'),
-    'field/post-edit': ('composePost','discussion/393-compose'),
+    'field/post-edit': ('composePost','revision/393-edit'),
     'field/compare': ('compare','guide/393-traits'),
     'field/trip': ('plan','notebook/393-trip'),
     'field/nearby': ('map','atlas/393-position'),

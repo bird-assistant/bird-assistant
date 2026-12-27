@@ -29,6 +29,8 @@ POST = r"publications/(?:post|map)_[0-9a-f]{32}"
 PEER = r"bird_[0-9a-f]{32}"
 GROUP = r"groups/group_[0-9a-f]{32}"
 REACTION = r"chat-messages/(?:msg|gmsg)_[0-9a-f]{32}/reaction"
+EDIT_POST = r"publications/post_[0-9a-f]{32}/edit"
+PIN_REPLY = r"publications/post_[0-9a-f]{32}/replies/reply_[0-9a-f]{32}/pin"
 REPLY_LIKE = rf"{POST}/replies/reply_[0-9a-f]{{32}}/like"
 REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
@@ -54,7 +56,7 @@ ALLOWED = {
     "GET": (
         rf"android/recognition/(?:audio|photo)|encounters/capabilities|me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
         rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|"
-        rf"bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}"
+        rf"bookmarks|mine|posts|{POST}|{EDIT_POST}|messages/{PEER}|{GROUP}"
     ),
     "POST": (
         rf"android/recognition/(?:audio|photo)|"
@@ -62,10 +64,10 @@ ALLOWED = {
         rf"{POST}/replies|messages/{PEER}|{GROUP}/messages"
     ),
     "PUT": (
-        rf"me/quiz|android/appearance|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|"
+        rf"me/quiz|android/appearance|{EDIT_POST}|{PIN_REPLY}|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|"
         rf"messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}"
     ),
-    "DELETE": rf"{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
+    "DELETE": rf"{PIN_REPLY}|{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
 }
 
 

@@ -165,9 +165,22 @@ final class Social {
                 String id=segment(p.getString("id"),"(?:msg|gmsg|post)_"+HEX);
                 return request("POST","reports/"+id,secret,new JSONObject().put("reason",reason));
             }
+            case "editPost":
+                return list("publications/"+segment(p.getString("id"),"post_"+HEX)+"/edit",secret);
+            case "revisePost":{
+                String path="publications/"+segment(p.getString("id"),"post_"+HEX)+"/edit";
+                String title=p.getString("title").trim(),body=p.getString("body").trim();
+                if(title.codePointCount(0,title.length())>100||body.codePointCount(0,body.length())>2000)
+                    throw new Failure(400);
+                JSONObject edit=new JSONObject().put("version",segment(p.getString("version"),"[0-9a-f]{64}"))
+                        .put("title",title).put("body",body).put("anonymous",p.getBoolean("anonymous"))
+                        .put("confirm_attribution",p.optBoolean("confirm_attribution",false));
+                return request("PUT",path,secret,edit);
+            }
+            case "pinReply":
             case "replyLike":{
                 String path="publications/"+segment(p.getString("id"),"post_"+HEX)
-                    +"/replies/"+segment(p.getString("reply"),"reply_"+HEX)+"/like";
+                    +"/replies/"+segment(p.getString("reply"),"reply_"+HEX)+(op.equals("pinReply")?"/pin":"/like");
                 return request(p.getBoolean("on")?"PUT":"DELETE",path,secret,null);
             }
             case "read":{

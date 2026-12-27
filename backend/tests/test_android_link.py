@@ -324,3 +324,49 @@ def test_daily_quiz_is_shared_with_original_member(devices):
     assert client.put(path, headers=device, json={"day": "2020-01-01", "choice": 0}).status_code == 409
     assert client.put(ROOT + "me/badges", headers=device, json={"labels": []}).status_code == 403
     assert client.post(path + "/prompt", headers=device).status_code == 403
+
+
+def test_paired_author_can_edit_and_pin_only_their_own_post(devices):
+    client, first, second, _ = devices
+    author, peer = pair(client, first), pair(client, second)
+    staff = {"X-API-Key": "local-reviewer"}
+    client.put(ROOT + "account", headers=first, json={"handle": "writer01", "nickname": "湖畔"}).raise_for_status()
+
+    def send(path, data, auth=author):
+        response = client.post(ROOT + path, headers=auth, json=data)
+        response.raise_for_status()
+        return response.json()
+
+    draft = send("android/post-preview", {"title": "清晨", "body": "鸟鸣"})
+    post = send("android/post", {"preview": draft["id"]})["items"][0]["id"]
+    path = "publications/" + post
+    edit = ROOT + path + "/edit"
+    pending = client.get(edit, headers=author).json()
+    assert pending["status"] == "pending"
+    assert client.get(edit, headers=peer).status_code == 404
+    assert client.get(edit.replace("post_", "map_"), headers=author).status_code == 403
+    assert client.delete(edit, headers=author).status_code == 405
+    send("moderation/" + post, {"status": "approved"}, staff)
+    reply = send(path + "/replies", {"body": "听到了", "reference": "pin-test"}, peer)["id"]
+    send("moderation/" + reply, {"status": "approved"}, staff)
+    pin = ROOT + path + "/replies/" + reply + "/pin"
+    assert client.put(pin, headers=peer).status_code == 403
+    assert client.put(pin, headers=author).json()["pinnedReply"]["id"] == reply
+    assert client.delete(pin, headers=peer).status_code == 403
+    assert client.delete(pin, headers=author).json()["pinnedReply"] is None
+    change = dict(title="晨雾", body="听见一声鸟鸣", anonymous=False, version=pending["version"])
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    change["version"] = client.get(edit, headers=author).json()["version"]
+    assert client.put(edit, headers=author, json=change).status_code == 422
+    change["confirm_attribution"] = True
+    assert client.put(edit, headers=peer, json=change).status_code == 404
+    assert client.put(edit, headers=author, json=change).json()["status"] == "pending"
+    assert client.put(edit, headers=author, json=change).status_code == 409
+    queue = client.get(ROOT + "moderation", headers=staff).json()["publications"]
+    version = next(row["reviewVersion"] for row in queue if row["id"] == post)
+    send("moderation/" + post, {"status": "approved", "reviewVersion": version}, staff)
+    current = client.get(edit, headers=author).json()
+    assert current["publishedName"] == "湖畔" and current["body"] == change["body"]
+    change.update(version=current["version"], anonymous=True, confirm_attribution=False)
+    assert client.put(edit, headers=author, json=change).json()["status"] == "approved"
+    assert client.get(edit, headers=author).json()["anonymous"]

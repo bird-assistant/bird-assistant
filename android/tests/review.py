@@ -18,7 +18,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>Yuji • Android 0.5.5</title>
+<title>Yuji • Android 0.5.6</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 system-ui,sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -34,15 +34,32 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 #limits strong{display:block;margin-bottom:4px}
 #proof{display:block;margin:12px auto;max-height:68vh;max-width:94%;height:auto}
 #limits[hidden],#proof[hidden]{display:none}
+#switch{font-size:14px;background:transparent;color:inherit;border-color:#95b3a7}
+#switch[aria-pressed=true]{background:#105945;color:white}
+#wipe:not([hidden]){display:flex;flex-direction:column;align-items:center}
+#split{width:max-content;position:relative;margin:12px auto 0;max-width:100%;overflow:hidden;border-radius:12px;box-shadow:0 4px 24px #13342420;touch-action:pan-y;user-select:none;cursor:ew-resize}
+#split img{max-width:90vw;max-height:73vh;box-shadow:none;border-radius:0;pointer-events:none}
+#split img+img{position:absolute;left:0;top:0;clip-path:inset(0 0 0 var(--pos))}
+#split i{position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#ffcf61;box-shadow:0 0 0 1px #15382e86;pointer-events:none}
+#wipe label{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold;width:min(92%,470px)}
+#wipe input{flex:1;min-width:55px;height:44px;accent-color:#147057}
+.pair[hidden],#wipe[hidden]{display:none}
+#focus summary{cursor:pointer;min-height:44px;text-align:center}
+#focus summary:focus-visible{outline:2px solid currentColor}
 </style></head><body>
 <header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  32 SCREENS  +  5 STATES</small></header>
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
-<select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
-<div class="pair"><figure><div>0.5.4 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.5 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+<button id="switch" aria-controls="wipe" aria-pressed="false">Drag to compare</button></div>
+<div id="wipe" hidden>
+<div id="split" style="--pos:50%"><img id="was" alt="0.5.5 on the left"><img id="now" alt="0.5.6 on the right"><i></i></div>
+<label>0.5.5 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.6</label>
+</div>
+<div class="pair"><figure><div>0.5.5 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.6 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p>
-<details id="focus" hidden><summary>Related Android interaction · sample capture at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Open a capture in a separate tab for its full resolution. Use the arrow keys to step through screens.</p>
+<details id="focus" hidden><summary>Related Android interaction · sample capture at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
 const routes=MINIROUTES,art=ACTIONSHOTS;
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
@@ -70,21 +87,43 @@ function show(){
  $('before').textContent='BEFORE';
  document.body.classList.toggle('night',mode==='dark');
  for(const v of ['old','new'])$(v).src='data:image/webp;base64,'+data[v][id];
- $('caption').textContent=({map:'The location and sighting controls are separate. The drawer has a single handle. The Tencent layer requires a connected account and consent.',
+ if(!$('wipe').hidden)loadSplit();
+ $('caption').textContent=({map:'Locate yourself or jump to a sighting. Drag the handle or swipe between results. The Tencent layer requires a connected account and consent.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
- notes:'An independent notebook now sits alongside observation notes. Floating access starts off.',
- plan:'The trip accepts a point from the map and suggests nearby observations or saved species.',
+ notes:'Filter notes by tag or folder. Share a text-only card or move the text into a private draft. A map point stays on this device.',
+ plan:'Choose a destination, look through earlier sightings or search the catalogue. Reusing a past trip resets preparation progress.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
  storage:'Open private originals, local backup, observation photo recovery and draft attachment checks here.',
- journal:'Hold a cover and slide up for sharing or down to review deletion. Two leaves at most trail the moving cover.',
- studio:'Open 排版 · AI. The preview remains visible while you change the options. Applying a new aspect ratio changes the whole book.',
+ journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows on the way up. At most two sheets follow the cover into the mist or the bin.',
+ studio:'Tap an element to crop a photo or set a playback range. 排版 · AI keeps a live preview above the controls. New ratios apply across the book.',
  chat:'Pull at the top. The swan family swims in the landscape above the tabs. Reduced motion keeps the refresh status visible.',
+ seen:'Search by species or latest site, sort by count or date and filter favorites.',
+ calendar:'Jump directly to a month with records and select a day to review sightings.',
+ composePost:'Tap a staged photo to frame it or reorder attachments. Full video and audio files are sent only after confirmation.',
  thread:'Use the palette beside refresh. A wallpaper change applies to all chats on this device and preserves drafts.',
- user:'Open 装扮 for a local avatar and cover, observed species or observation counts, colors, density and chat backgrounds.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
+ user:'Choose a local avatar, personal cover and wallpapers in 装扮. Drag, zoom or keep the full image inside a border.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
+function loadSplit(){
+ $('was').src=$('old').src;$('now').src=$('new').src;
+}
+$('switch').onclick=()=>{
+ const enabled=$('wipe').hidden;
+ $('switch').setAttribute('aria-pressed',String(enabled));
+ $('switch').textContent=enabled?'Side by side':'Drag to compare';
+ $('wipe').hidden=!enabled;document.querySelector('.pair').hidden=enabled;
+ if(enabled)loadSplit();
+};
+const split=$('split'),divider=$('divider');
+divider.oninput=()=>split.style.setProperty('--pos',divider.value+'%');
+function slide(e){
+ const box=split.getBoundingClientRect();
+ divider.value=String(Math.round(100*(e.clientX-box.left)/box.width));divider.oninput();
+}
+split.onpointerdown=e=>{if(e.isPrimary){split.setPointerCapture(e.pointerId);slide(e)}};
+split.onpointermove=e=>{if(split.hasPointerCapture(e.pointerId))slide(e)};
 function move(d){const el=$('route');el.selectedIndex=(el.selectedIndex+d+el.length)%el.length;show()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelectorAll('select').forEach(s=>s.onchange=s.id==='mini'?choose:show);
-document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
+document.onkeydown=e=>{if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
 </script></body></html>"""
 
 def build(old,new,out,cache):

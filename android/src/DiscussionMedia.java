@@ -11,6 +11,7 @@ import org.json.*;
 final class DiscussionMedia {
     private final Map<String,byte[]> staged=new HashMap<>();
     private final Map<String,File> clips=new HashMap<>();
+    private final Map<String,String> previews=new HashMap<>();
     private final Map<String,String> types=new HashMap<>();
     synchronized String inventory(){
         JSONObject sizes=new JSONObject();
@@ -24,19 +25,20 @@ final class DiscussionMedia {
         }catch(Exception e){return "null";}
     }
     synchronized void clear(){
-        staged.clear();types.clear();
+        staged.clear();types.clear();previews.clear();
         for(File f:clips.values())f.delete();
         clips.clear();
     }
     synchronized void drop(String key){
-        staged.remove(key);types.remove(key);
+        staged.remove(key);types.remove(key);previews.remove(key);
         File f=clips.remove(key);
         if(f!=null)f.delete();
     }
-    synchronized String addClip(File path,String kind)throws IOException{
+    synchronized String preview(String key){return previews.get(key);}
+    synchronized String addClip(File path,String kind,String preview)throws IOException{
         if(clips.size()>=6)throw new IOException();
         String key=UUID.randomUUID().toString();
-        clips.put(key,path);types.put(key,kind);
+        clips.put(key,path);types.put(key,kind);previews.put(key,preview);
         return key;
     }
     synchronized File local(String key){return clips.get(key);}
@@ -50,7 +52,7 @@ final class DiscussionMedia {
         }
         if(sum<16)throw new IOException();
     }
-    static File readClip(Main owner,android.net.Uri uri,String kind)throws Exception{
+    static File readClip(Main owner,android.net.Uri uri,String kind,JSONObject preview)throws Exception{
         boolean video=kind.equals("video");
         String ext=Clips.format(owner.getContentResolver().getType(uri),video);
         File path=File.createTempFile("forum-","."+ext,owner.getCacheDir());
@@ -64,6 +66,20 @@ final class DiscussionMedia {
                 info.setDataSource(path.getAbsolutePath());
                 long duration=Long.parseLong(info.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));
                 if(duration<250||duration>(video?10000:60000))throw new IOException();
+                preview.put("ms",duration);
+                if(video){
+                    // A thumbnail is optional. Decode it once here, on the picker worker.
+                    android.graphics.Bitmap cover=null;
+                    try{
+                        cover=info.getScaledFrameAtTime(Math.min(duration*500,600000L),
+                            android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,340,340);
+                        if(cover!=null){
+                            ByteArrayOutputStream out=new ByteArrayOutputStream();
+                            if(cover.compress(android.graphics.Bitmap.CompressFormat.JPEG,78,out)&&out.size()<=96000)
+                                preview.put("jpeg",android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP));
+                        }
+                    }catch(RuntimeException ignored){}finally{if(cover!=null)cover.recycle();}
+                }
             }finally{info.release();}
             return path;
         }catch(Exception e){path.delete();throw e;}

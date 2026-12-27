@@ -3,9 +3,11 @@
 const SocialUI=(()=>{
  let me=null,epoch=0,serial=0,view='latest',scope='all',rooms=[],active=null,lines=[],more=false,
      cache={},drafts={},jobs=new Map(),busyKeys=new Set(),waiting=false,problem='',searchText='',seq=0;
+ let noteText='';
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
+  noteText='';
   ++seq;waiting=false;problem='';
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
@@ -31,7 +33,7 @@ const SocialUI=(()=>{
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
   Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
-  clearTimeout(expiry);deadline=0;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
+  clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
  function signOut(msg){
@@ -275,17 +277,22 @@ const SocialUI=(()=>{
    if(!media.length)continue;
    const ok=m=>Object.prototype.hasOwnProperty.call(files,m.key)&&files[m.key]>0;
    const kept=media.filter(ok),lost=media.length-kept.length;
-   bytes+=kept.reduce((n,item)=>n+files[item.key],0);
+   bytes+=kept.reduce((n,item)=>n+files[item.key]+(files[item.source]||0),0);
    if(removeMissing&&!d.sending&&lost){
-    for(const m of media)if(!ok(m))native.dropPhoto(m.key);
+    for(const m of media)if(!ok(m))discardPhoto(m);
     d.images=kept;d.ref=d.preview=null;removed+=lost;
    }else missing+=lost;
    if(d.images.length)rows.push({label:d===postDraft?'发帖':d.key?'回复':'消息',count:d.images.length,lost:removeMissing&&!d.sending?0:lost});
   }
   return {rows,bytes,missing,removed};
  }
+ function discardPhoto(m){
+  if(!native.dropPhoto)return;
+  native.dropPhoto(m.key);
+  if(m.source&&m.source!==m.key)native.dropPhoto(m.source);
+ }
  function clearImages(d){
-  for(const m of d.images||[])if(native.dropPhoto)native.dropPhoto(m.key);
+  for(const m of d.images||[])discardPhoto(m);
   d.images=[];
  }
  const settingFields={device:'机身',lens:'镜头',focal:'焦距',aperture:'光圈',exposure:'快门',iso:'ISO',focusMode:'对焦模式',lighting:'光线'};
@@ -316,9 +323,10 @@ const SocialUI=(()=>{
  }
  function strip(d,editable=true){
   return '<div class="film">'+(d.images||[]).map((m,i)=>
-   '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):player(m.kind,m.key,kinds[m.kind]))+
+   '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):clipTile(m))+
    (editable&&d===postDraft&&m.kind==='photo'?btn('so:specs,'+i,Object.keys(m.specs||{}).length?'已填参数':'填参数','edit-specs'):'')+
-   (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+'</div>';
+   (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+
+   (editable&&d.images&&d.images.length>1&&mixed(d)?btn('so:inspect,0','排序','film-order'):'')+'</div>';
  }
  function dock(){
   if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
@@ -403,12 +411,37 @@ const SocialUI=(()=>{
   if(!/^[a-f0-9-]{36}$/.test(key))return toast(pickType==='photo'?'无法导入照片，请更换图片或移除部分草稿附件':'无法导入，请检查格式、时长和文件大小');
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
   if(!d.images)d.images=[];
-  d.images.push({key,kind:pickType});d.ref=d.preview=null;updateStrip(d);
+  const item={key,kind:pickType};
+  if(pickType!=='photo'&&native.clipPreview){
+   try{
+    const info=JSON.parse(native.clipPreview(key));
+    if(info&&info.ms>0&&info.ms<=60000)item.seconds=Math.ceil(info.ms/100)/10;
+    if(info&&info.jpeg&&info.jpeg.length<=128000&&/^[a-z0-9+/]+=*$/i.test(info.jpeg))
+     item.poster='data:image/jpeg;base64,'+info.jpeg;
+   }catch(err){/* Playback stays available if Android cannot decode a cover. */}
+  }
+  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
  }
  function updateStrip(d){
   if(d===postDraft)render(window.scrollY);
   else if(page==='thread')refreshThread(true);
   else replaceDock(false);
+ }
+ function framePhoto(i,revert){
+  const d=currentDraft(),m=d&&d.images&&d.images[i];
+  if(!m||m.kind!=='photo'||d.sending)return;
+  const src=m.source||m.key;
+  function apply(result,spec,shapeIndex){
+   if(m.key!==src)native.dropPhoto(m.key);
+   m.key=result?result.path:src;
+   m.source=result?src:null;m.crop=result?spec:null;m.shape=result?shapeIndex:0;
+   delete m.id;d.preview=d.ref=null;
+   closeSheet();updateStrip(d);inspect(i);
+  }
+  if(revert)return apply(null);
+  Framing.open({title:'裁剪附件',key:src,src:'staged/'+src+'.jpg',initial:m.crop,shape:m.shape,
+   valid:()=>d===currentDraft()&&!d.sending&&d.images[i]===m,
+   apply:(result,spec,ratio,shape)=>apply(result,spec,shape)});
  }
  function inspect(i,delta=0){
   const d=currentDraft();
@@ -420,9 +453,10 @@ const SocialUI=(()=>{
    d.ref=d.preview=null;updateStrip(d);
   }
   const choice=(dir,text)=>items[i+dir]?btn('so:inspect,'+i+','+dir,text,'secondary'):'';
-  sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':'调整附件顺序后请重新预览。',
-   (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':player(m.kind,m.key,kinds[m.kind]))+
-   '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
+  sheet('附件 '+(i+1)+' / '+items.length,m.kind==='photo'?'按原始比例预览。调整顺序时一并移动拍摄参数。':(d===postDraft||page==='post'?'发布时照片和音视频会分组展示，组内按选择顺序排列。':'点按预览，移动可调整发送顺序。'),
+   (m.kind==='photo'?'<img class="staged-original" alt="选中的照片" src="staged/'+m.key+'.jpg">':clipTile(m))+
+   '<div class="order-list">'+items.map((a,j)=>'<button data-act="so:inspect,'+j+'" aria-pressed="'+(j===i)+'" aria-label="查看附件 '+(j+1)+'">'+(a.kind==='photo'?'<img alt="" src="staged/'+a.key+'.jpg">':a.poster?'<img alt="视频" src="'+a.poster+'">':esc(kinds[a.kind]))+'</button>').join('')+'</div>'+
+   (m.kind==='photo'?'<div class="frame-item">'+btn('so:crop,'+i,'裁剪与留白','','image')+(m.source?btn('so:revert,'+i,'恢复原图',''):'')+'</div>':'')+
    '<div class="move-options">'+choice(-1,'前移')+choice(1,'后移')+btn('so:discardMedia,'+i,'移除','danger')+'</div>');
   $('#overlay .order-list [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
   $('#overlay [data-act=close]').textContent='完成';
@@ -430,7 +464,7 @@ const SocialUI=(()=>{
  function remove(i){
   const d=currentDraft();
   if(!d||d.sending||!d.images[i])return;
-  native.dropPhoto(d.images.splice(i,1)[0].key);d.ref=d.preview=null;updateStrip(d);
+  discardPhoto(d.images.splice(i,1)[0]);d.ref=d.preview=null;updateStrip(d);
  }
  async function upload(d){
   const items=[],media=[],clips=[];
@@ -443,9 +477,14 @@ const SocialUI=(()=>{
   }
   return {items,publication:clips.length?{clips,clip_consent:true,media_owner:me.id,media}:{media}};
  }
- function player(kind,path,title){
+ function clipTile(m){
+  const label=m.seconds?m.seconds+' 秒':kinds[m.kind];
+  return player(m.kind,m.key,label,m.poster);
+ }
+ function player(kind,path,title,poster){
   if(!['audio','video'].includes(kind)||!/^([0-9a-f-]{36}|\/api\/v1\/community\/[a-z0-9_/-]+)$/.test(path))return '';
-  return '<button class="play-clip" data-act="so:play,'+kind+','+path+'">'+icon(kind==='audio'?'mic':'video',19)+'<span>'+esc(title)+'</span></button>';
+  const preview=poster?'<img alt="" src="'+poster+'">':'';
+  return '<button class="play-clip'+(poster?' with-frame':'')+'" aria-label="播放'+kinds[kind]+' '+esc(title)+'" data-act="so:play,'+kind+','+path+'">'+preview+icon(kind==='audio'?'mic':'video',19)+'<span>'+esc(title)+'</span></button>';
  }
  function players(d){
   return (d.clips&&d.clips.length?d.clips:d.clip?[d.clip]:[]).map(c=>
@@ -530,8 +569,20 @@ const SocialUI=(()=>{
     '<span class="brief">'+esc(preview)+'</span>'+(r.unread>0?'<span class="counter">'+Math.min(r.unread,99)+'</span>':'')+'</span></span></button>';
   }).join('')||empty('chat',searchText?'没有匹配的会话':'暂无会话','在这里查看私信和已加入的群聊。');
  }
+ // Carry text into a draft only. Neither a note id nor linked location enters the payload.
+ function fromNote(target,title,body){
+  if(!me)return connect();
+  if(target==='post'){
+   if(postDraft.title||postDraft.body||(postDraft.images||[]).length||postDraft.sending||postDraft.book)
+    return toast('已有发帖草稿，请先处理原草稿，或复制笔记文字');
+   postDraft={title,body};closeSheet();go('composePost');return;
+  }
+  noteText=[title,body].filter(Boolean).join('\n');
+  closeSheet();scope='all';searchText='';go('inbox');return loadRooms();
+ }
  function inbox(){
-  return bar('消息',circle('so:retry','refresh','刷新会话'))+
+  return bar(noteText?'选择会话':'消息',circle('so:retry','refresh','刷新会话'))+
+   (noteText?'<div class="note-forward"><small>只放入草稿，确认后再发送</small><b>'+esc(words(noteText,48))+'</b></div>':'')+
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
     tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+'<div id="roomRows">'+roomRows()+'</div>');
  }
@@ -844,6 +895,7 @@ const SocialUI=(()=>{
    case 'media':return once('mediaInfo',()=>showAttachments(Number(i)));
    case 'specs':return editSpecs(Number(i));
    case 'saveSpecs':return saveSpecs(Number(i));
+   case 'crop':case 'revert':return framePhoto(Number(i),cmd==='revert');
    case 'inspect':return inspect(Number(i),Number(k)||0);
    case 'discardMedia':closeSheet();return remove(Number(i));
    case 'remove':return remove(Number(i));
@@ -858,7 +910,14 @@ const SocialUI=(()=>{
     if(!me)return connect();
     scope='all';searchText='';go('inbox');return loadRooms();
    case 'all':case 'direct':case 'groups':scope=cmd;return render();
-   case 'room':active=rooms[i];lines=[];more=false;go('thread');return loadThread();
+   case 'room':
+    if(!rooms[i])return;
+    if(noteText){
+     const d=drafts[rooms[i].id];
+     if(d&&(d.body||d.quote||d.sending||(d.images||[]).length))return toast('此会话已有草稿，已保留原内容');
+     drafts[rooms[i].id]={body:noteText};noteText='';
+    }
+    active=rooms[i];lines=[];more=false;go('thread');return loadThread();
    case 'retry':if(page==='chat')return Swans.begin()||switchList(view);return page==='thread'?loadThread():loadRooms();
    case 'older':return once('older',()=>loadThread(true));
    case 'menu':return menuFor(i);
@@ -891,5 +950,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

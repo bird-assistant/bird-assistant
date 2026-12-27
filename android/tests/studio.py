@@ -18,7 +18,7 @@ with sync_playwright() as engine:
     window.removed=[];
     Field.remove=s=>removed.push(s);
     Field.insert=kind=>window.picked=kind;
-    Field.play=(path,video)=>window.played=[path,video];
+    Field.playSegment=(...prefs)=>window.played=prefs;
     """)
     def click(a):
         p.locator('[data-act="'+a+'"]').first.click()
@@ -110,7 +110,8 @@ with sync_playwright() as engine:
     sd('select.'+p.evaluate("data.books[0].elements.find(e=>e.type==='photo').id"))
     sd('crop')
     p.locator('#mag').fill('1.4')
-    sd('cropped')
+    p.locator('[data-frame=ok]').click()
+    p.wait_for_selector('#framer',state='detached')
     assert p.evaluate("data.books[0].elements.find(e=>e.type==='photo').zoom===1.4")
     sd('text')
     p.fill('#kitBody','风起时，翠鸟落在枝头。')
@@ -153,9 +154,32 @@ with sync_playwright() as engine:
     sd('import.video')
     p.evaluate("""receive('insert',JSON.stringify({type:'video',src:'local/video.mp4',
      media:{version:1,duration:8,start:0,end:8,loop:false,muted:false,format:'mp4',poster:'summer-palace.jpg',title:'湖畔'}}))""")
+    sd('segment')
+    p.fill('#cue-title','水面上的风')
+    for field,value in [('start',1600),('end',6100)]:
+        p.eval_on_selector('#cue-'+field,"(e,x)=>{e.value=x;e.dispatchEvent(new Event('input'))}",value)
+    p.click('#cue-loop')
+    p.click('#cue-mute')
+    shot('cue')
+    p.click('#cue-audition')
+    assert p.evaluate("played.join(',')==='local/video.mp4,true,1600,6100,true,true'")
+    p.click('#cue-save')
+    sd('undo')
+    sd('segment')
+    assert p.input_value('#cue-title')=='湖畔'
+    click('close')
+    sd('redo')
+    sd('segment')
+    assert p.input_value('#cue-title')=='水面上的风'
+    p.click('#cue-all')
+    p.click('#cue-audition')
+    assert p.evaluate("played[2]===0 && played[3]===8000")
+    click('close')
     sd('done')
     ready()
     shot('reader')
+    p.locator('[data-act^="sd:play."]').last.click()
+    assert p.evaluate("played.join(',')==='local/video.mp4,true,1600,6100,true,true'")
     p.locator('[data-act^="sd:play."]').first.click()
     assert p.evaluate("played[0]==='local/voice.m4a' && !played[1]")
     sd('send')

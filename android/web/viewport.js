@@ -28,7 +28,8 @@ const Typing=(()=>{
   const rect=el.getBoundingClientRect(),box=el.closest('.plan-options,.sheet,.memo-content,.send-box,.reply-dock');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
-  const y0=Math.max(offset,limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
+  const fixed=box&&box.querySelector('.cue-top');
+  const y0=Math.max(offset,fixed?fixed.getBoundingClientRect().bottom:limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
   const y1=Math.min(height()+offset,limit?limit.bottom:innerHeight)-9;
   if(rect.top>=y0-1&&rect.bottom<=y1+1||rect.height>y1-y0)return;
   const d=rect.top<y0?rect.top-y0:rect.bottom-y1;
@@ -50,8 +51,20 @@ const Typing=(()=>{
   if(active)reveal();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(settle);}
+ // Android 9 may keep the text field active after Back dismisses the
+ // keyboard. A following range drag can bring it back over the control.
+ let lastVisible=height();
+ addEventListener('resize',()=>{
+  const h=height(),el=document.activeElement;
+  if(h>lastVisible+100&&document.body.classList.contains('typing')&&el&&el.id==='cue-title'&&
+     Math.abs(innerWidth-width)<20&&!field)el.blur();
+  lastVisible=h;
+ });
  document.addEventListener('focusin',e=>{if(accepts(e.target))schedule();});
- document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);},true);
+ document.addEventListener('input',e=>{
+  if(e.target.id==='memoBody')schedule();
+  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);
+ },true);
  document.addEventListener('compositionstart',e=>field=e.target,true);
  document.addEventListener('compositionend',()=>{field=null;schedule();},true);
  document.addEventListener('focusout',()=>{field=null;});
@@ -84,4 +97,48 @@ const PhotoLayout=(()=>{
   if(innerWidth!==lastW||innerHeight>lastH+100&&!document.activeElement.matches('textarea,input'))mount();
  });
  return {mount};
+})();
+
+/* Keep hardware keyboard navigation inside the active sheet. Choosing a
+ * field is explicit so an ordinary tap on a menu never opens the IME. */
+(()=>{
+ let opener=null,usingKeys=false;
+ const dialog=()=>overlay.querySelector('[role=dialog]');
+ const allowed=el=>el.getClientRects().length&&!el.closest('[hidden],[aria-hidden=true]')&&getComputedStyle(el).visibility!=='hidden';
+ const buttons='button:enabled,input:enabled,textarea:enabled,select:enabled,summary,a[href],[tabindex="0"]';
+ function focus(el){
+  if(!el||!el.isConnected)return;
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return;
+  if($('#framer'))return; // Framing owns a separate nested tab order.
+  const panel=dialog();
+  if(e.key==='Tab')usingKeys=true;
+  if(!panel)return;
+  if(e.key==='Escape'){
+   e.preventDefault();usingKeys=true;window.back();return;
+  }
+  if(e.key!=='Tab')return;
+  const list=Array.from(panel.querySelectorAll(buttons)).filter(allowed);
+  const i=list.indexOf(document.activeElement);
+  if(i<0||i===(e.shiftKey?0:list.length-1)){
+   e.preventDefault();focus(list[e.shiftKey?list.length-1:0]);
+  }
+ },true);
+ for(const k of ['pointerdown','touchstart','mousedown'])document.addEventListener(k,()=>{usingKeys=false;},{passive:true,capture:true});
+ new MutationObserver(()=>{
+  const panel=dialog(),el=document.activeElement;
+  if(panel){
+   panel.setAttribute('aria-modal','true');
+   if(el&&el.matches('button,summary')&&!overlay.contains(el)&&!$('#framer'))opener=el;
+   if(usingKeys&&!panel.contains(el)&&!$('#framer')){
+    panel.tabIndex=-1;panel.focus({preventScroll:true});
+   }
+  }else{
+   if(usingKeys&&opener&&opener.isConnected&&!$('#framer')&&el===document.body)focus(opener);
+   opener=null;
+  }
+ }).observe(overlay,{childList:true});
 })();

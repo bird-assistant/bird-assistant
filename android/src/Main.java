@@ -323,12 +323,13 @@ public final class Main extends Activity {
                 Bitmap bitmap=null;
                 try{
                     if(!"photo".equals(kind)){
-                        File f=DiscussionMedia.readClip(this,selected,kind);
+                        JSONObject preview=new JSONObject();
+                        File f=DiscussionMedia.readClip(this,selected,kind,preview);
                         boolean kept=false;
                         try{
                             synchronized(social){
                                 if(online&&social.epoch()==generation){
-                                    event("attachment",social.media.addClip(f,kind));kept=true;
+                                    event("attachment",social.media.addClip(f,kind,preview.toString()));kept=true;
                                 }
                             }
                         }finally{if(!kept)f.delete();}
@@ -560,6 +561,9 @@ public final class Main extends Activity {
                 if(f.exists()&&!f.delete())error("照片副本删除失败，请检查本机存储。");
             }
         }
+        @JavascriptInterface public String saveFrame(String key,String jpeg){
+            return FramedPhoto.write(getFilesDir(),online?social.media:null,key,jpeg);
+        }
         @JavascriptInterface public void insert(String kind){
             int code="photo".equals(kind)?PICTURE:"audio".equals(kind)?AUDIO:"video".equals(kind)?VIDEO:0;
             if(code==0)return;
@@ -575,11 +579,14 @@ public final class Main extends Activity {
             else event("bookError","整本内容过大，请分册分享。");
         }
         @JavascriptInterface public void play(String path,boolean video){
+            playSegment(path,video,0,0,false,false);
+        }
+        @JavascriptInterface public void playSegment(String path,boolean video,int start,int end,boolean loop,boolean mute){
             if(path==null||(!path.matches("local/"+Clips.NAME)&&!path.startsWith("reader/")))return;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
                 if(playback!=null)playback.dismiss();
-                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video);}
+                try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video,false,start,end,loop,mute);}
                 catch(Exception e){error("片段播放失败");}
             });
         }
@@ -699,7 +706,7 @@ public final class Main extends Activity {
             if(!active)social.forget();
         }
         @JavascriptInterface public void copyText(String text){
-            if(text==null||text.length()>4000)return;
+            if(text==null||text.length()>8192)return;
             runOnUiThread(()->{
                 android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
                 clip.setPrimaryClip(ClipData.newPlainText("羽迹",text));
@@ -755,6 +762,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public String draftInventory(){return social.media.inventory();}
+        @JavascriptInterface public String clipPreview(String key){return online?social.media.preview(key):null;}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;

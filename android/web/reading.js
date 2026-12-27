@@ -55,7 +55,7 @@ const Reading=(()=>{
    row('bk:discussion','发布到讨论','整本通过公开审核后才可附到帖子','chat')+'</div>');
  }
  function prepare(web){
-  sheet(web?'准备在线版本':'整本文件 · 只读','请检查隐私。原始素材可能包含拍摄位置。'+(web?'上传后先仅自己可见，发给谁由你决定。':'对方能保存和转发，送达后不能撤回。'),
+  sheet(web?'准备在线版本':'整本文件 · 只读','请检查隐私。原始素材可能包含拍摄位置。音视频会分享完整原文件，包括静音或范围外的内容。'+(web?'上传后先仅自己可见，发给谁由你决定。':'对方能保存和转发，送达后不能撤回。'),
    '<label for="signature">文件署名</label><input id="signature" maxlength="80" value="'+esc(data.nick||'鸟友')+'">'+
    (web?'<label class="allow-file"><input type="checkbox" id="allowFile">允许对方保存独立副本</label><small>已存副本无法撤回。仅在线阅读也无法防止截图。</small>'+cmd('upload','确认上传','primary top','share'):
     '<div class="pairs top">'+cmd('save','另存文件','secondary','storage')+cmd('send','发送文件','primary','share')+'</div>')+
@@ -139,7 +139,7 @@ const Reading=(()=>{
    paperFace('reading-paper',b.doc.width,b.doc.height)+'</div></div><div id="read-error" role="status"></div>'+
    '<div class="page-turn">'+circle('bk:prev','back','上一页')+cmd('contents',(i+1)+' / '+b.pages.length,'')+circle('bk:next','right','下一页')+'</div>'+
    '<div class="read-tools">'+cmd('zoom',zoom?'全页':'放大','','expand')+(b.remote?cmd('control','在线权限','','lock'):'')+'</div>'+
-   p.elements.map((e,j)=>e.media?row('bk:play,'+j,'播放'+P.clipLabel(e.type,e.media),e.title||'','forward'):'').join('');
+   p.elements.map((e,j)=>e.media?row('bk:play,'+j,'播放'+P.clipLabel(e.type,e.media),partTitle(e.media),'forward'):'').join('');
  }
  function leave(){
   root.classList.remove('book-blocked');
@@ -222,7 +222,7 @@ const Reading=(()=>{
    }
    case 'zoom':zoom=!zoom;$('.read-frame').classList.toggle('large',zoom);$('.read-tools span').textContent=zoom?'全页':'放大';return;
    case 'play':{
-    const e=opened.pages[opened.at].elements[Number(id)];if(e&&e.media)native.play(e.src,e.type==='video');return;
+    const e=opened.pages[opened.at].elements[Number(id)];if(e&&e.media)playJournalPart(e);return;
    }
   }
  }

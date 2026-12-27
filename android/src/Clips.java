@@ -3,6 +3,7 @@ package cn.yuji.field;
 import android.app.*;
 import android.graphics.*;
 import android.media.MediaMetadataRetriever;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.view.*;
 import android.widget.*;
@@ -73,18 +74,20 @@ final class Clips {
         final SeekBar seek;
         final TextView toggle,time;
         final View previous;
-        boolean prepared,dragging,closed;
+        boolean prepared,dragging,closed,playing,seeking,repeat;
+        MediaPlayer media;
         final Runnable tick=new Runnable(){
             public void run(){
-                if(closed||!prepared||dragging)return;
+                if(closed||!prepared||dragging||seeking||!playing)return;
                 int position=player.getCurrentPosition();
+                if(position>=seek.getMax()){finish();return;}
                 seek.setProgress(position);
                 progress(position);
-                if(player.isPlaying())postDelayed(this,250);
+                postDelayed(this,Math.min(120,Math.max(16,seek.getMax()-position)));
             }
         };
         int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-        String clock(int ms){return String.format(Locale.US,"%d:%02d",ms/60000,ms/1000%60);}
+        String clock(int ms){return String.format(Locale.US,"%d:%02d.%d",ms/60000,ms/1000%60,ms/100%10);}
         void progress(int pos){time.setText(clock(pos)+" / "+clock(seek.getMax()));}
         TextView label(String s){
             TextView t=new TextView(getContext());t.setText(s);t.setTextColor(Viewfinder.WHITE);
@@ -104,11 +107,12 @@ final class Clips {
             ((Main)getContext()).closedPlayer(this);
             if(getParent()!=null)((ViewGroup)getParent()).removeView(this);
         }
-        Player(Activity owner,View old,boolean video,boolean community){
+        Player(Activity owner,View old,boolean video,boolean community,int start,int end,boolean loop,boolean muted){
             super(owner);previous=old;setOrientation(VERTICAL);setBackgroundColor(Viewfinder.INK);
             setClickable(true);setPadding(dp(16),dp(8),dp(16),dp(12));
             LinearLayout top=new LinearLayout(owner);
-            TextView title=label(video?"现场视频":"现场声音");
+            repeat=loop;
+            TextView title=label((video?"现场视频":"现场声音")+(loop?" · 循环":"")+(muted?" · 静音":""));
             title.setGravity(Gravity.CENTER_VERTICAL);title.setTextSize(18);
             top.addView(title,new LayoutParams(0,-2,1));top.addView(button(community?"返回":"返回手帐",v->dismiss()));
             addView(top,new LayoutParams(-1,-2));
@@ -122,44 +126,73 @@ final class Clips {
             LinearLayout bottom=new LinearLayout(owner);
             time=label("正在读取…");bottom.addView(time,new LayoutParams(0,-2,1));
             toggle=button("播放",v->{
-                if(player.isPlaying()){player.pause();((TextView)v).setText("播放");removeCallbacks(tick);}
-                else play();
+                if(playing){playing=false;player.pause();((TextView)v).setText("播放");removeCallbacks(tick);}
+                else {playing=true;play();}
             });
             toggle.setEnabled(false);bottom.addView(toggle);addView(bottom,new LayoutParams(-1,-2));
             seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-                public void onStartTrackingTouch(SeekBar s){dragging=true;removeCallbacks(tick);}
+                public void onStartTrackingTouch(SeekBar s){dragging=true;player.pause();removeCallbacks(tick);}
                 public void onProgressChanged(SeekBar s,int p,boolean user){
-                    if(user){progress(p);if(!dragging)player.seekTo(p);}
+                    if(user){progress(p);if(!dragging)jump(p);}
                 }
                 public void onStopTrackingTouch(SeekBar s){
-                    player.seekTo(s.getProgress());dragging=false;postDelayed(tick,250);
+                    dragging=false;jump(s.getProgress());
                 }
             });
             player.setOnPreparedListener(mp->{
                 if(closed)return;
-                prepared=true;seek.setMax(Math.max(1,mp.getDuration()));seek.setEnabled(true);toggle.setEnabled(true);play();
+                media=mp;
+                int duration=Math.max(1,mp.getDuration());
+                int from=Math.max(0,Math.min(start,duration-1));
+                int until=end<=0?duration:Math.min(Math.max(from+1,end),duration);
+                seek.setMax(until);seek.setMin(from);seek.setEnabled(true);toggle.setEnabled(true);
+                if(muted)mp.setVolume(0,0);
+                prepared=true;
+                mp.setOnSeekCompleteListener(ignored->{
+                    if(closed)return;
+                    seeking=false;
+                    if(playing&&!dragging)play();
+                });
+                playing=true;
+                if(from>0)jump(from);else play();
             });
             player.setOnCompletionListener(mp->{
-                if(closed)return;
-                removeCallbacks(tick);player.seekTo(0);seek.setProgress(0);progress(0);toggle.setText("重播");
+                if(!closed&&!seeking&&!dragging&&playing)finish();
             });
             player.setOnErrorListener((mp,a,b)->{
                 if(!closed){dismiss();Toast.makeText(owner,"本机无法播放此片段",Toast.LENGTH_SHORT).show();}
                 return true;
             });
         }
+        void finish(){
+            playing=repeat;
+            if(!repeat)toggle.setText("重播");
+            jump(seek.getMin());
+        }
+        void jump(int position){
+            removeCallbacks(tick);player.pause();
+            int target=Math.min(seek.getMax()-1,Math.max(seek.getMin(),position));
+            seek.setProgress(target);progress(target);
+            seeking=true;
+            media.seekTo((long)target,MediaPlayer.SEEK_CLOSEST);
+        }
         void play(){
-            player.start();toggle.setText("暂停");removeCallbacks(tick);postDelayed(tick,200);
+            toggle.setText("暂停");
+            if(seeking||dragging)return;
+            player.start();removeCallbacks(tick);post(tick);
         }
     }
     static Player show(Activity owner,File file,boolean video){
         return show(owner,file,video,false);
     }
     static Player show(Activity owner,File file,boolean video,boolean community){
+        return show(owner,file,video,community,0,0,false,false);
+    }
+    static Player show(Activity owner,File file,boolean video,boolean community,int start,int end,boolean loop,boolean muted){
         FrameLayout content=owner.findViewById(android.R.id.content);
         FrameLayout root=(FrameLayout)content.getChildAt(0);
         View previous=root.getChildAt(0);
-        Player layer=new Player(owner,previous,video,community);
+        Player layer=new Player(owner,previous,video,community,start,end,loop,muted);
         root.addView(layer,new FrameLayout.LayoutParams(-1,-1));
         previous.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         try{layer.player.setVideoPath(file.getAbsolutePath());}

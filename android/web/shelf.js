@@ -18,7 +18,7 @@ const Shelf=(()=>{
    (prior?btn('shelf:merge','恢复缺少的内容','secondary top')+btn('shelf:export','导出 ZIP 存档','secondary top','share')+btn('shelf:forget','移除本机备份','danger top'):''));
  }
  function writeCopy(){
-  const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,places:data.places||[]};
+  const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,trips:pastTrips(),places:data.places||[]};
   if(!native.shelfWrite||!native.shelfWrite(JSON.stringify(s)))return toast('备份失败，检查空间和素材是否完整。');
   panel();toast('本机备份已更新');
  }
@@ -36,6 +36,12 @@ const Shelf=(()=>{
   change.stars=Array.from(new Set([...data.stars,...prior.stars]));
   count+=change.stars.length-data.stars.length;
   if(!data.plan&&prior.plan){change.plan=prior.plan;count++;}
+  if(Array.isArray(prior.trips)){
+   const previous=pastTrips(),unique=previous.slice();
+   for(const t of prior.trips)if(t&&typeof t.where==='string'&&typeof t.date==='string'&&unique.length<20&&
+     !unique.some(p=>p.where===t.where&&p.date===t.date))unique.push(t);
+   if(unique.length>previous.length){change.trips=unique;count+=unique.length-previous.length;}
+  }
   return {change,count};
  }
  function result(type,value){

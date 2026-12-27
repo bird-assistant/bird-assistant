@@ -1,10 +1,11 @@
 'use strict';
-// Free notes live beside the observation index. Nothing leaves this installation.
+// Free notes live beside the observation index. Sharing starts with a local preview.
 const Notebook=(()=>{
  const rows=()=>data.memos||[],byKey=id=>rows().find(r=>r.id===id);
  const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
  const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
- let folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
+ let mapNote=null;
+ let tag='',folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},preferred={},anchor={},ignore=false,raf;
  const badge=document.createElement('button');
  badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
  badge.innerHTML='<img alt="" src="warbler.png" draggable="false">';
@@ -13,13 +14,22 @@ const Notebook=(()=>{
  function folders(){
   return Array.from(new Set(rows().filter(n=>!n.removed&&n.folder).map(n=>n.folder))).sort((a,b)=>a.localeCompare(b,'zh'));
  }
+ const tags=n=>(n.tags||'').split(/[\s,，、#＃;；]+/).filter(Boolean);
+ function available(){
+  const all=new Set();
+  rows().filter(n=>!n.removed&&(!folder||folder===n.folder)&&(tab!=='fav'||n.pin)).forEach(n=>tags(n).forEach(t=>all.add(t)));
+  return Array.from(all);
+ }
  function groups(){
   if(tab==='bin')return '';
   const names=folders();
   if(!names.includes(folder))folder='';
-  if(!names.length)return '';
+  const list=available();
+  if(!list.includes(tag))tag='';
+  if(!names.length&&!list.length)return '';
   return '<div class="memo-folders">'+['',...names].map((name,i)=>
-   '<button data-act="memo:folder,'+i+'" aria-pressed="'+(folder===name)+'">'+esc(name||'全部文件夹')+'</button>').join('')+'</div>';
+   '<button data-act="memo:folder,'+i+'" aria-pressed="'+(!tag&&folder===name)+'">'+esc(name||(names.length?'全部文件夹':'全部标签'))+'</button>').join('')+
+   list.map((t,i)=>'<button data-act="memo:tag,'+i+'" aria-pressed="'+(tag===t)+'"># '+esc(t)+'</button>').join('')+'</div>';
  }
  function refresh(){
   if(!$('#memoResults'))return;
@@ -27,15 +37,16 @@ const Notebook=(()=>{
   $('#memoResults').innerHTML=contents();
  }
  function contents(){
-  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&(!folder||tab==='bin'||folder===n.folder)&&qmatch(n.folder,n.title,n.body,n.tags,(byId(n.link)||{}).name))
+  const free=rows().filter(n=>!!n.removed===(tab==='bin')&&(tab!=='fav'||n.pin)&&(!folder||tab==='bin'||folder===n.folder)&&(!tag||tags(n).includes(tag))&&qmatch(n.folder,n.title,n.body,n.tags,(byId(n.link)||{}).name,n.location&&n.location.name))
    .sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||b.time-a.time);
   let html=free.map(n=>{
    const link=n.link&&((byId(n.link)||{}).name||'记录已移除');
-   return '<button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
-    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+'</small><b>'+esc(title(n))+'</b>'+
-    '<span>'+esc((n.title.trim()?n.body:n.body.trim().split('\n').slice(1).join('\n')).slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>';
+   return '<div class="memo-entry"><button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
+    '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+(n.location?' · 有地点':'')+'</small><b>'+esc(title(n))+'</b>'+
+    '<span>'+esc((n.title.trim()?n.body:n.body.trim().split('\n').slice(1).join('\n')).slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>'+
+    (n.removed?'':circle('memo:share,'+n.id,'share','分享随手记'))+'</div>';
   }).join('');
-  if(!folder&&(tab==='all'||tab==='fav'))html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
+  if(!folder&&!tag&&(tab==='all'||tab==='fav'))html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
    '<button class="field-note" data-act="open:'+esc(r.id)+'"><small>观察 · '+esc([r.date,r.place].filter(Boolean).join(' · '))+'</small>'+
    '<b>'+esc(r.name)+'</b><span>'+esc(r.note)+'</span></button>').join('');
   return html||empty('edit',query?'没有匹配的笔记':tab==='bin'?'回收站为空':tab==='fav'?'暂无珍藏':'写下第一次相遇',
@@ -88,9 +99,11 @@ const Notebook=(()=>{
   }
   const box=$('.memo-pad');
   if(!box)return;
-  const wide=clamp(pose.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
-  const high=clamp(pose.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
-  pose={w:wide,h:high,x:clamp(pose.x==null?(w-wide)/2:pose.x,6,w-wide-6),y:clamp(pose.y==null?(h-high)/2:pose.y,6,h-high-6)};
+  // Fit the user's chosen rectangle to the available viewport. The keyboard
+  // can change that viewport repeatedly without becoming a resize gesture.
+  const wide=clamp(preferred.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
+  const high=clamp(preferred.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
+  pose={w:wide,h:high,x:clamp(preferred.x==null?(w-wide)/2:preferred.x,6,w-wide-6),y:clamp(preferred.y==null?(h-high)/2:preferred.y,6,h-high-6)};
   applyBox(box,pose);
  }
  function applyBox(box,p){
@@ -136,33 +149,62 @@ const Notebook=(()=>{
     patch({memoPosition:{...data.memoPosition,x:p.x/d.w0,y:p.y/d.h0,edge}});
     if(d.box)dismiss();
    }else{
-    pose=p;patch({memoPosition:{...data.memoPosition,w:p.w,h:p.h}});
+    preferred=kind==='size'?p:{...preferred,x:p.x,y:p.y};
+    if(kind==='size')patch({memoPosition:{...data.memoPosition,w:p.w,h:p.h}});
    }
    place();Typing.schedule();
   };
  }
  badge.onclick=e=>{if((!ignore||e.detail===0)&&!edit)open(byKey(data.activeNote));};
  grab(badge,'badge');
+ // A point belongs only to the note. The linked observation is never modified.
+ function placeField(n){
+  if(page!=='notes')return '';
+  return '<div class="memo-location">'+btn('memo:point',n.location?n.location.name:'在地图上标记 · 可选','','pin')+
+   (n.location?circle('memo:unpin','cross','移除笔记地点'):'')+'</div>';
+ }
+ function pickPoint(){
+  if(!edit||page!=='notes'||!save())return;
+  if(!edit.rev)return toast('请先写下笔记');
+  const n=edit;
+  if(!dismiss())return;
+  mapNote={id:n.id,rev:n.rev};
+  Atlas.enter('memo',n.location?n.location.point:(byId(n.link)||{}).point);
+ }
+ function setPoint(point,name){
+  const n=mapNote&&byKey(mapNote.id);
+  if(!n||n.removed||n.rev!==mapNote.rev){
+   toast('笔记已有变化，请返回后重新选点');return false;
+  }
+  const next={...n,location:{point,name},rev:n.rev+1,time:Date.now(),date:dateNow()};
+  return patch({memos:rows().map(r=>r.id===n.id?next:r)});
+ }
+ function returnFromMap(){
+  const target=mapNote;mapNote=null;
+  if(!target||page!=='notes')return;
+  const n=byKey(target.id);
+  if(n&&!n.removed)open(n);
+ }
  function open(note){
   if(edit&&!save())return;
   edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',folder,pin:false,link:'',rev:0};
   if(note&&!note.removed&&data.activeNote!==note.id)patch({activeNote:note.id});
-  pose={};const n=edit;
+  preferred={};pose={};const n=edit;
   document.body.classList.add('hasSheet');
   overlay.innerHTML='<div class="memo-scrim"></div><section role="dialog" aria-label="随手记" class="memo-pad">'+
    '<div class="memo-top"><div class="memo-grip">随手记</div>'+circle('memo:new','plus','新建笔记')+
    circle('memo:pin','mark','珍藏并置顶',n.pin)+circle('memo:close','cross','收起笔记')+'</div>'+
    '<div class="memo-content"><input id="memoTitle" maxlength="64" placeholder="标题 · 默认使用首行" aria-label="标题" value="'+esc(n.title)+'">'+
-   '<textarea id="memoBody" rows="6" maxlength="8000" placeholder="记下此刻…" aria-label="笔记正文">'+esc(n.body)+'</textarea>'+
-   '<input id="memoTags" placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
+   '<textarea id="memoBody" rows="4" maxlength="8000" placeholder="记下此刻…" aria-label="笔记正文">'+esc(n.body)+'</textarea>'+
+   '<small id="memoCount">'+n.body.length+' / 8000</small><input id="memoTags"  placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
    '<input id="memoFolder" maxlength="24" list="known-folders" placeholder="文件夹 · 输入名称或留空移出" aria-label="文件夹" value="'+esc(n.folder||'')+'">'+
    '<datalist id="known-folders">'+folders().map(f=>'<option value="'+esc(f)+'"></option>').join('')+'</datalist>'+
-   '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select></div>'+
+   '<select aria-label="关联观察" id="memoLink"><option value="">关联观察 · 可选</option>'+records().map(r=>'<option value="'+esc(r.id)+'" '+(n.link===r.id?'selected':'')+'>'+esc(r.name+' · '+r.date)+'</option>').join('')+'</select>'+placeField(n)+'</div>'+
    '<div class="memo-bottom"><div class="memo-size" aria-label="调整大小"></div><button id="memoStatus" data-act="memo:save">'+(n.rev?'已保存':'自动保存到本机')+'</button>'+
    btn('memo:list','切换','')+btn('memo:remove','回收','warn')+'</div></section>';
   const box=$('.memo-pad');
   const update=()=>{
-   edit.title=$('#memoTitle').value;edit.body=$('#memoBody').value;edit.folder=$('#memoFolder').value.trim();edit.tags=$('#memoTags').value;edit.link=$('#memoLink').value;
+   edit.title=$('#memoTitle').value;edit.body=$('#memoBody').value;$('#memoCount').textContent=edit.body.length+' / 8000';edit.folder=$('#memoFolder').value.trim();edit.tags=$('#memoTags').value;edit.link=$('#memoLink').value;
    changed=true;$('#memoStatus').textContent='保存中…';clearTimeout(timer);
    if(!Typing.composing())timer=setTimeout(save,400);
   };
@@ -178,10 +220,93 @@ const Notebook=(()=>{
   if(edit)dismiss();else closeSheet();
   refresh();
  }
+ // No linked records, folders or tags are carried into an export.
+ function shareNote(n,at=0){
+  if(!n||n.removed)return;
+  const words=[n.title.trim(),n.body.trim()].filter(Boolean).join('\n');
+  if(!words)return toast('先写下笔记标题或正文');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const body='42px serif',heading='bold 55px serif';
+  function wrap(t,font,width){
+   ctx.font=font;
+   const lines=[];
+   for(const part of t.split('\n')){
+    let line='';
+    for(const ch of Array.from(part)){
+     if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line='';}
+     line+=ch;
+    }
+    lines.push(line);
+   }
+   return lines;
+  }
+  const titles=wrap(n.title.trim()||'野外小记',heading,888);
+  const lines=wrap(n.body.trim(),body,888);
+  const per=Math.max(6,14-titles.length),pages=Math.ceil(lines.length/per);
+  const visible=lines.slice(at*per,(at+1)*per);
+  const height=225+titles.length*78+visible.length*68;
+  canvas.width=1040;canvas.height=Math.max(680,height+200);
+  const multi=pages>1;
+  const nav=multi?'<div class="memo-pages">'+(at?btn('memo:prev,'+n.id+','+(at-1),'上一页',''):'<i></i>')+
+   '<span>第 '+(at+1)+' / '+pages+' 张</span>'+(at+1<pages?btn('memo:next,'+n.id+','+(at+1),'下一页',''):'<i></i>')+'</div>':'';
+  sheet('分享随手记','只含标题和正文。请检查文字里的敏感信息。'+(multi?'图片按张保存，复制会包含全文。':''),
+   '<div id="memoPrint"></div>'+nav+'<div class="pairs">'+btn('memo:output',multi?'保存此页':'保存图片','primary','image')+btn('memo:send',multi?'分享此页':'分享图片','secondary','share')+
+   btn('memo:post,'+n.id,'发帖草稿','secondary','edit')+btn('memo:message,'+n.id,'消息草稿','secondary','chat')+'</div>'+btn('memo:copy,'+n.id,'复制完整文字','secondary top'));
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',titles.concat(visible).join('\n'));
+  const holder=$('#memoPrint');holder.appendChild(canvas);
+  ctx.fillStyle='#faf6ec';ctx.fillRect(0,0,1040,canvas.height);
+  ctx.fillStyle='#53725b';ctx.font='bold 32px sans-serif';ctx.fillText('羽 迹   /   随 手 记',76,88);
+  if(multi){ctx.textAlign='right';ctx.fillText((at+1)+' / '+pages,964,88);ctx.textAlign='left';}
+  ctx.fillStyle='#c9bc98';ctx.fillRect(76,124,888,2);
+  ctx.fillStyle='#173f36';ctx.font=heading;
+  titles.forEach((v,i)=>ctx.fillText(v,76,215+i*78));
+  ctx.font=body;
+  visible.forEach((v,i)=>ctx.fillText(v,76,236+titles.length*78+i*68));
+  // The bundled lake is decorative. The text is complete even offline.
+  function show(){
+   if(!canvas.isConnected)return;
+   const image=new Image();image.alt=canvas.getAttribute('aria-label');
+   image.src=paperJpeg(canvas,.94);
+   holder.replaceChild(image,canvas);
+   holder.dataset.ready='yes';
+  }
+  const art=new Image();
+  art.onload=()=>{
+   const y=canvas.height-257;
+   ctx.drawImage(art,0,y,1040,257);
+   const mist=ctx.createLinearGradient(0,y,0,y+142);
+   mist.addColorStop(0,'#faf6ec');mist.addColorStop(1,'rgba(250,246,236,0)');
+   ctx.fillStyle=mist;ctx.fillRect(0,y,1040,142);
+   show();
+  };
+  art.onerror=show;art.src='reeds.jpg';
+ }
+ function sendText(n,target){
+  if(!n||n.removed)return;
+  const title=n.title.trim(),body=n.body.trim(),text=[title,body].filter(Boolean).join('\n');
+  if(target==='copy')return native.copyText(text);
+  if((target==='post'?body:text).length>2000)return toast('超过 2000 字，可以复制全文或分享图片');
+  SocialUI.fromNote(target,title,body);
+ }
  function actLocal(arg){
-  const [key,id]=arg.split(','),n=byKey(id);
+  const [key,id,index]=arg.split(','),n=byKey(id);
   switch(key){
-   case 'folder':folder=folders()[+id-1]||'';refresh();return;
+   case 'share':case 'next':case 'prev':return shareNote(n,Number(index)||0);
+   case 'copy':case 'post':case 'message':return sendText(n,key);
+   case 'output':case 'send':{
+    const pic=$('#memoPrint img');
+    if(!pic)return toast('正在生成图片');
+    try{native.send(pic.src.split(',')[1],key==='send');}catch(e){toast('图片导出失败');}
+    return;
+   }
+   case 'tag':{
+    const t=available()[+id];tag=t&&t!==tag?t:'';refresh();return;
+   }
+   case 'point':return pickPoint();
+   case 'unpin':
+    if(edit&&edit.location){delete edit.location;changed=true;$('.memo-location').outerHTML=placeField(edit);save();}
+    return;
+   case 'folder':tag='';folder=folders()[+id-1]||'';refresh();return;
    case 'toggle':if(patch({floatMemo:!data.floatMemo}))render(scrollY);return;
    case 'new':return open();
    case 'open':return open(n);
@@ -200,8 +325,14 @@ const Notebook=(()=>{
   if(search)search.oninput=()=>{query=search.value;$('#memoResults').innerHTML=contents();};
   place();
  }
- function filter(k){tab=k||'all';folder='';if(!k)query='';}
- addEventListener('resize',()=>requestAnimationFrame(place));
+ function filter(k){tag='';tab=k||'all';folder='';if(!k)query='';}
+ let placeFrame;
+ function reposition(){
+  cancelAnimationFrame(placeFrame);
+  placeFrame=requestAnimationFrame(()=>{place();if(edit)Typing.schedule();});
+ }
+ addEventListener('resize',reposition);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',reposition);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- return {screen,bind,filter,act:actLocal,dismiss,active:()=>!!edit};
+ return {screen,bind,filter,setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
 })();

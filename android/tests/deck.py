@@ -249,6 +249,13 @@ with sync_playwright() as engine:
         for direction,target in [('up',max(5,y-157)),('down',min(h-5,y+198))]:
             touch('Move',(x,target))
             shot(f'{direction}-{w}')
+            perspective=ev('''() => {
+              const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
+              const edge=y=>{const p=new DOMPoint(n.offsetWidth,y).matrixTransform(m);return n.offsetWidth/p.w};
+              const r=n.getBoundingClientRect(),b=$('.basket').getBoundingClientRect()
+              return [edge(-n.offsetHeight/2)/edge(n.offsetHeight/2),b.top-r.bottom]
+            }''')
+            assert (perspective[0]<.7 if direction=='up' else perspective[0]>1.2 and perspective[1]>0),(w,direction,perspective)
             metrics=ev("""()=>{
                 const box=$('#folio').getBoundingClientRect(),limit=Math.min(box.bottom,nav.getBoundingClientRect().top)
                 return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{
@@ -257,7 +264,25 @@ with sync_playwright() as engine:
                 })
             }""")
             assert len(metrics)==3 and all(o=='1' and l>=-1 and r<=w+1 and a>=-1 and b>=-1 for o,l,r,a,b in metrics),(direction,w,metrics)
-        touch('Cancel');p.wait_for_timeout(300)
+        if w==393:
+            ev('''() => {
+              window.fitFrames=[]
+              function check(){
+                if(!$('#folio.lift'))return
+                const b=$('.basket').getBoundingClientRect()
+                const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect())
+                if(faces.some(r=>r.bottom>b.top))
+                  fitFrames.push(faces.every(r=>r.left>b.left&&r.right<b.right&&r.bottom<b.bottom))
+                requestAnimationFrame(check)
+              }
+              requestAnimationFrame(check)
+            }''')
+            touch('End')
+            wait('[data-act="sd:dropBook"]')
+            assert ev('fitFrames.length>0&&fitFrames.every(Boolean)'),ev('fitFrames')
+            click('close');until("!document.body.classList.contains('deck-away')")
+        else:touch('Cancel')
+        p.wait_for_timeout(400)
     p.set_viewport_size(dict(width=393,height=852))
     ev("patch({books:window.deckOriginal});render()");covers()
     # Seed many books in the isolated mock store. Compare mounted canvases to

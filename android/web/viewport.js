@@ -81,7 +81,13 @@ const Typing=(()=>{
  document.addEventListener('focusin',e=>{if(accepts(e.target))schedule();});
  document.addEventListener('input',e=>{
   if(e.target.id==='memoBody'||!watch&&feedback.textContent)schedule();
-  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);
+  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id)){
+   // The IME can finish resizing before a paste or composition grows the box.
+   // Reveal the final bounds once per frame without changing focus or selection.
+   const before=e.target.style.height;
+   fit(e.target);
+   if(before!==e.target.style.height&&e.target===document.activeElement)schedule();
+  }
  },true);
  document.addEventListener('compositionstart',e=>field=e.target,true);
  document.addEventListener('compositionend',()=>{field=null;schedule();},true);

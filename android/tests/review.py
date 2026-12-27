@@ -20,7 +20,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:">
-<title>Yuji • Android 0.5.11</title>
+<title>Yuji • Route review and keyboard test</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 Roboto,Arial,"Noto Sans CJK SC",sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -58,6 +58,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 </style></head><body>
 <header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  36 SCREENS  +  5 STATES</small></header>
 MOTIONSECTION
+KEYBOARDSECTION
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
@@ -165,7 +166,7 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelec
 document.onkeydown=e=>{if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
 </script></body></html>"""
 
-def build(old,new,out,cache,motion=None,reference=None):
+def build(old,new,out,cache,motion=None,reference=None,keyboard=None):
     section=''
     if motion:
         encoded=base64.b64encode(motion.read_bytes()).decode()
@@ -178,6 +179,16 @@ def build(old,new,out,cache,motion=None,reference=None):
         <button>Half speed</button></div>
         <p>Light and dark views of the same gestures. Recorded from the packaged UI with a stepped animation clock.
         These captures show the animation poses. They cannot measure device frame rate.</p></details>'''
+    keyboard_section=''
+    if keyboard:
+        photo=base64.b64encode(keyboard.read_bytes()).decode()
+        keyboard_section=f"""<details style="max-width:780px;margin:0 auto 16px;text-align:center">
+        <summary style="cursor:pointer;line-height:44px;font-weight:600">0.5.12 · Keyboard follow-up</summary>
+        <p>Left, 0.5.11. Right, 0.5.12. In both runs a 320 × 568 window shrinks to 320 × 328 and receives the same Chinese text.
+        The final line now stays visible. The keyboard is simulated by resizing the viewport.</p>
+        <img id="keyboardCase" style="max-width:100%;height:auto;border-radius:8px"
+        alt="The bottom of the question was clipped before. The complete field now fits above the keyboard."
+        src="data:image/jpeg;base64,{photo}"><p>The route comparison below covers the larger 0.5.10 to 0.5.11 migration.</p></details>"""
     shots={}
     for key,path in [('old',old),('new',new)]:
         folder=cache/key
@@ -208,7 +219,7 @@ def build(old,new,out,cache,motion=None,reference=None):
         result=subprocess.check_output(['magick',str(png),'-resize','720x1600>','-quality','84','webp:-'])
         art[focus]=base64.b64encode(result).decode()
     print(len(art)-len(history),'current actions and',len(history),'labelled references',history)
-    template=source.replace('REFERENCEKEYS',json.dumps(history)).replace('MOTIONSECTION',section).replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
+    template=source.replace('KEYBOARDSECTION',keyboard_section).replace('REFERENCEKEYS',json.dumps(history)).replace('MOTIONSECTION',section).replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
     out.write_text(template.replace('NAMES',json.dumps(names)).replace('SIZES',json.dumps(sizes)).replace('SHOTS',json.dumps(shots)),encoding='utf8')
 
 if __name__=='__main__':
@@ -216,5 +227,6 @@ if __name__=='__main__':
     for a in ['previous','current','output','cache']:args.add_argument(a,type=Path)
     args.add_argument('--motion',type=Path)
     args.add_argument('--reference',type=Path,help='Previous build interaction shots, individually labelled when reused')
+    args.add_argument('--keyboard',type=Path,help='0.5.11 and 0.5.12 typing comparison JPEG')
     a=args.parse_args()
-    build(a.previous,a.current,a.output,a.cache,a.motion,a.reference)
+    build(a.previous,a.current,a.output,a.cache,a.motion,a.reference,a.keyboard)

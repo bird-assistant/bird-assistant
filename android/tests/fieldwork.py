@@ -55,9 +55,27 @@ with sync_playwright() as pw:
    p.screenshot(path=out/f'{w}-{name}.png')
    assert ev('innerWidth')==w and ev("document.documentElement.scrollWidth<=innerWidth"),name
    assert not errors,errors
+  # Simulate adjustResize while the IME composes Chinese text. No explicit
+  # scroll calls after resizing, so a hidden active field fails the check.
+  def ime(selector,text):
+   p.locator(selector).click()
+   reduced=max(215,h-(325 if h>620 else 240))
+   p.set_viewport_size(dict(width=w,height=reduced))
+   p.keyboard.press('Control+a')
+   p.keyboard.insert_text(text)
+   p.wait_for_function("""id=>{
+    const e=document.querySelector(id),r=e.getBoundingClientRect()
+    return document.activeElement===e && r.top>=-1 && r.bottom<=innerHeight+1 &&
+     document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e
+   }""",arg=selector)
+   shot('keyboard-'+selector[1:])
+   p.locator(selector).blur()
+   p.set_viewport_size(dict(width=w,height=h))
+   p.wait_for_function('h=>innerHeight===h',arg=h)
+   assert p.input_value(selector)==text
   click('user');click('asset:open');shot('media')
   click('asset:filter,audio');assert p.locator('.asset-grid button').count()==2
-  p.fill('#asset-q','晨鸣');assert p.locator('.asset-grid button').count()==1
+  ime('#asset-q','晨鸣');assert p.locator('.asset-grid button').count()==1
   click('asset:select,2');click('asset:play');assert ev("played.endsWith('.m4a')")
   click('asset:note');wait('#memoBody');p.fill('#memoBody','素材复用测试');click('memo:close')
   assert ev('data.memos[0].attachments[0].src===played')
@@ -88,7 +106,7 @@ with sync_playwright() as pw:
   click('desk:trip');wait('#ask-trip');assert ev("!logOps.some(([op])=>op==='tripPlan')")
   click('desk:ask');wait('.desk-hours');shot('advice')
   assert ev("""()=>{const x=logOps.find(([k])=>k==='tripPlan')[1];return x.latitude===40&&x.longitude===116.3&&!JSON.stringify(x).includes('测试地址')}""")
-  p.fill('#ask-trip','再查一下');click('desk:ask');p.wait_for_function("logOps.some(([k,x])=>k==='tripPlan'&&x.parentTurn)")
+  ime('#ask-trip','按照上面的建议，能不能减少步行距离？'*5);click('desk:ask');p.wait_for_function("logOps.some(([k,x])=>k==='tripPlan'&&x.parentTurn)")
   click('close');assert p.input_value('#where')=='测试地址勿上传'
   ev("""()=>{netPage=publicSample.id;network[netPage]={...publicSample,identificationHelp:true,poll:samplePoll};go('post',true)}""")
   click('desk:species');p.fill('#ballot-form input','鸳鸯');p.press('#ballot-form input','Enter');click('desk:nominate,0');click('desk:submit')

@@ -16,7 +16,7 @@ const Recognition=(()=>{
  }
  function source(d){
   const target=(d.targets||[])[active(d)];
-  const what=target?(target.manual?'手动选框':'框内特写'):d.located===false?'定位模型不可用 · 仅参考画面中央':'未定位到鸟 · 仅参考画面中央';
+  const what=target?(target.manual?'手动选框':target.center?'画面中央 · 未自动定位':'框内特写'):d.located===false?'定位模型不可用 · 仅参考画面中央':'未定位到鸟 · 仅参考画面中央';
   return (d.videoFrame?'视频 '+(d.videoFrame.timeUs/1e6).toFixed(3)+' 秒 · ':'')+what;
  }
  function screen(){
@@ -25,7 +25,7 @@ const Recognition=(()=>{
   const note=!list.length?(d.ranks===null?'此设备暂时无法运行分类模型，可手动选择鸟种。':'没有可靠候选。试试手动选框，或先记下来。'):
    (list[0][1]<128?'把握较低，请核对。':'')+'分值表示模型偏好，不代表准确率。';
   const chips=targets.length>1?'<div class="targets scroller">'+targets.map((t,i)=>
-    btn('target:'+i,(t.manual?'手选 ':'目标 ')+(i+1)+(choice(d,i)?' ✓':''),'chip'+(active(d)===i?' on':''))).join('')+'</div>':'';
+    btn('target:'+i,(t.manual?'手选 ':t.center?'中央 ':'目标 ')+(i+1)+(choice(d,i)?' ✓':''),'chip'+(active(d)===i?' on':''))).join('')+'</div>':'';
   const candidates=list.map(([i,s])=>birdRow(i,'pick',birds[i][1]+' · '+(s/256*100).toFixed(1)+' 分')).join('');
   return bar('确认鸟种',circle('discard','cross','放弃草稿'))+
    `<div class="rec-layout"><section class="rec-visual">
@@ -38,7 +38,7 @@ const Recognition=(()=>{
     <small>${note}</small>${candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
-    ${targets[active(d)]?.manual?btn('rec:remove','移除手选框','danger top'):''}
+    ${targets[active(d)]&&targets[active(d)].manual?btn('rec:remove','移除手选框','danger top'):''}
     </div><div class="rec-actions">${btn('guide','自己查找','secondary','search')}${selected(d).length?
       btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','待辨认','secondary')}</div></section></div>`;
  }
@@ -79,7 +79,7 @@ const Recognition=(()=>{
  }
  function bounds(d){
   const t=(d.targets||[])[active(d)];
-  return t?{x:t.x,y:t.y,w:t.w,h:t.h,manual:!!t.manual}:null;
+  return t?{x:t.x,y:t.y,w:t.w,h:t.h,manual:!!t.manual,center:!!t.center}:null;
  }
  function finish(){
   const d=data.draft, names=Array.from(new Set(selected(d).map(x=>x.name)));
@@ -148,7 +148,15 @@ const Recognition=(()=>{
   cropRequest=null;
   if(page!=='identify'||!data.draft||photo!==data.draft.photo)return;
   if(!r.target)return toast('无法读取选框，请重试');
-  const targets=(data.draft.targets||[]).concat(r.target);
+  const d=data.draft,targets=(d.targets||[]).slice();
+  // A previously confirmed centre crop must not be reassigned to the first hand-drawn box.
+  if(!targets.length&&choice(d,0)){
+   const w=d.width||$('.rec-stage img').naturalWidth,h=d.height||$('.rec-stage img').naturalHeight;
+   const side=Math.min(w,h);
+   if(!side)return toast('无法核对原图尺寸，已保留旧选择');
+   targets.push({center:true,x:(w-side)/(2*w),y:(h-side)/(2*h),w:side/w,h:side/h,ranks:d.ranks});
+  }
+  targets.push(r.target);
   if(draft({targets,target:targets.length-1,ranks:r.target.ranks,centerRanks:targets.length===1?data.draft.ranks:data.draft.centerRanks})){toast('已添加手动选框');render();}
  }
  function act(action){
@@ -171,14 +179,16 @@ const Recognition=(()=>{
   if(action==='undo'){
    const choices=Object.assign({},d.confirmedTargets);
    delete choices[active(d)];
-   if(draft({confirmedTargets:choices,name:'',latin:''}))render();return;
+   if(draft(Object.assign({confirmedTargets:choices},d.adoptedSound?{}:{name:'',latin:''})))render();return;
   }
   if(action==='remove'){
    const i=active(d),targets=d.targets.slice(),choices={};
    if(!targets[i].manual)return;
    targets.splice(i,1);
    targets.forEach((t,j)=>{const v=choice(d,j<i?j:j+1);if(v)choices[j]=v;});
-   if(draft({targets,confirmedTargets:choices,name:'',latin:'',target:0,ranks:targets.length?targets[0].ranks:d.centerRanks}))render();
+   const change={targets,confirmedTargets:choices,target:0,ranks:targets.length?targets[0].ranks:d.centerRanks};
+   if(!d.adoptedSound&&choice(d,i))Object.assign(change,{name:'',latin:''});
+   if(draft(change))render();
   }
  }
  return {screen,mount,target,confirm,act,region,finish,edit};

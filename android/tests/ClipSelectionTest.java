@@ -17,6 +17,11 @@ public class ClipSelectionTest {
         s.close();check(!s.canConfirm()&&!s.display(last));
         check(ClipSelection.black(new int[]{0xff000000,0xff101010}));
         check(!ClipSelection.black(new int[]{0xff030303,0xff123456}));
+        for(int angle:new int[]{0,90,180,270}){
+            check(ClipSelection.needsTurn(angle,1920,1080,1280,720)==(angle%180!=0));
+            check(!ClipSelection.needsTurn(angle,1920,1080,720,1280));
+            check(!ClipSelection.needsTurn(angle,720,720,480,480));
+        }
         check(ClipSelection.interval(0,250,250)&&ClipSelection.interval(1000,4440,5000));
         check(!ClipSelection.interval(1200,1300,5000)&&!ClipSelection.interval(-1,250,5000));
         check(!ClipSelection.interval(800,700,900)&&!ClipSelection.interval(0,900,899));

@@ -30,6 +30,10 @@ final class ClipSelection {
     }
     boolean canConfirm(){return current(displayed);}
     void close(){closed=true;}
+    static boolean needsTurn(int rotation,int width,int height,int decodedWidth,int decodedHeight){
+        return rotation%180!=0&&width!=height&&decodedWidth!=decodedHeight&&
+            (decodedWidth>decodedHeight)==(width>height);
+    }
     static boolean interval(int start,int end,int duration){
         return start>=0&&end<=duration&&end-start>=MIN_AUDIO_MS;
     }

@@ -19,6 +19,7 @@ final class SoundReview extends MediaReview {
     private File file;
     private int duration;
     private final Runnable tick=this::progress;
+    private final Runnable timeout=()->fail("录音读取超时，请换一个文件");
 
     SoundReview(Main owner,Uri uri,String local,int from,int to,boolean readonly){
         super(owner,"鸟鸣选段 · 本机试听","保留选段");
@@ -45,6 +46,7 @@ final class SoundReview extends MediaReview {
         if(readonly)hint.setText("本机试听 · 原记录保持不变");
         hint.setTextSize(14);form.addView(hint);
         layout.addView(actions);
+        ui.postDelayed(timeout,30000);
         host.worker.execute(()->{
             try{
                 String path=importing?Clips.copy(host,uri,false).getString("src"):local;
@@ -69,8 +71,10 @@ final class SoundReview extends MediaReview {
             player.setOnErrorListener((mp,a,b)->{fail("无法解码录音，请换一个文件");return true;});
             player.setOnPreparedListener(mp->{
                 if(closed)return;
+                ui.removeCallbacks(timeout);
                 duration=mp.getDuration();
                 if(duration<ClipSelection.MIN_AUDIO_MS){fail("录音为空或太短");return;}
+                if(!importing&&!ClipSelection.interval(from,to,duration)){fail("原选段已超出录音范围");return;}
                 ready=true;
                 start.setMax(duration-ClipSelection.MIN_AUDIO_MS);end.setMax(duration);
                 start.setProgress(from);end.setProgress(to>0?to:duration);
@@ -97,7 +101,7 @@ final class SoundReview extends MediaReview {
     }
     private void listen(){
         if(!ready||closed)return;
-        if(manager.requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
+        if(manager==null||manager.requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
             status.setText("暂时无法播放，请稍后重试");return;
         }
         try{
@@ -123,7 +127,7 @@ final class SoundReview extends MediaReview {
         if(playing){
             try{player.pause();}catch(IllegalStateException ignored){}
         }
-        playing=false;manager.abandonAudioFocusRequest(focus);
+        playing=false;if(manager!=null)manager.abandonAudioFocusRequest(focus);
         if(ready){play.setText("试听所选片段");status.setText(range());}
     }
     @Override void accept(){

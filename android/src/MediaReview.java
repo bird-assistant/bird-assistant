@@ -18,6 +18,7 @@ abstract class MediaReview extends Dialog {
     final LinearLayout actions;
     volatile boolean closed;
     boolean accepted;
+    private boolean failed;
 
     static void pick(Main host,boolean video){
         try{
@@ -75,7 +76,7 @@ abstract class MediaReview extends Dialog {
     void pause(){}
     void fail(String error){
         if(closed)return;
-        accepted=true;dismiss();host.event("error",error);
+        failed=true;dismiss();host.event("error",error);
     }
     @Override public void dismiss(){
         if(closed)return;
@@ -83,6 +84,6 @@ abstract class MediaReview extends Dialog {
         ui.removeCallbacksAndMessages(null);
         release();
         super.dismiss();
-        if(!accepted)host.event("cancel","");
+        if(!accepted&&!failed)host.event("cancel","");
     }
 }

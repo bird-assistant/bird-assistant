@@ -15,6 +15,7 @@ final class VideoReview extends MediaReview {
     private final SeekBar seek;
     private final BiConsumer<Bitmap,JSONObject> use;
     private final Runnable decode=this::decode;
+    private final Runnable timeout=()->fail("视频读取超时，请换一个本机短视频");
     private final MediaMetadataRetriever reader=new MediaMetadataRetriever();
     private ClipSelection selection;
     private int duration,rotation,width,height,revision;
@@ -31,6 +32,7 @@ final class VideoReview extends MediaReview {
         seek=slider("拖动选择要识别的一帧",this::seek);
         layout.addView(preview,new LinearLayout.LayoutParams(-1,0,1));
         layout.addView(status);layout.addView(seek);layout.addView(actions);
+        ui.postDelayed(timeout,30000);
         host.worker.execute(()->open(uri));
     }
     private int number(int key){
@@ -68,6 +70,7 @@ final class VideoReview extends MediaReview {
             ClipSelection timeline=new ClipSelection(Arrays.copyOf(times,count));
             ui.post(()->{
                 if(closed)return;
+                ui.removeCallbacks(timeout);
                 selection=timeline;
                 seek.setMax(duration);seek.setProgress(duration/2);seek.setEnabled(true);seek();
             });
@@ -88,8 +91,7 @@ final class VideoReview extends MediaReview {
         if(frame==null)return null;
         try{
             // Android normally delivers an upright bitmap. Only rotate when the axes are still encoded.
-            if(rotation%180!=0&&width!=height&&frame.getWidth()!=frame.getHeight()&&
-               (frame.getWidth()>frame.getHeight())==(width>height)){
+            if(ClipSelection.needsTurn(rotation,width,height,frame.getWidth(),frame.getHeight())){
                 Matrix m=new Matrix();m.setRotate(rotation);
                 Bitmap upright=Bitmap.createBitmap(frame,0,0,frame.getWidth(),frame.getHeight(),m,true);
                 if(upright!=frame)frame.recycle();
@@ -105,7 +107,7 @@ final class VideoReview extends MediaReview {
     }
     private void decode(){
         if(closed||decoding)return;
-        decoding=true;
+        decoding=true;ui.postDelayed(timeout,15000);
         final int id=revision;
         final long at=selection.nearest(seek.getProgress());
         host.worker.execute(()->{
@@ -117,7 +119,7 @@ final class VideoReview extends MediaReview {
         });
     }
     private void display(int id,long at,Bitmap result){
-        decoding=false;
+        decoding=false;ui.removeCallbacks(timeout);
         if(closed||!selection.current(id)){
             if(result!=null)result.recycle();
             if(!closed)ui.post(decode);

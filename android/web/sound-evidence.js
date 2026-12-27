@@ -52,12 +52,12 @@ const SoundEvidence=(()=>{
  function result(type,value){
   const request=pending;
   if(type==='error'||type==='cancel'){pending=null;return false;}
-  if(type!=='sound'&&!(type==='photo'&&request?.kind==='photo'))return false;
+  if(type!=='sound'&&!(type==='photo'&&request&&request.kind==='photo'))return false;
   busy=false;pending=null;
   const item=JSON.parse(value),d=data.draft;
   const file=type==='photo'?item.photo:item.imported?item.src:'';
   if(!request||request.d!==d||(type==='sound'&&(request.kind!==(item.imported?'audio':'trim')||
-    !item.imported&&item.src!==d?.sound?.src))){
+    !item.imported&&(!d||!d.sound||item.src!==d.sound.src)))){
    if(file)native.remove(file);
    toast('草稿已变化，未应用这次选择');return true;
   }
@@ -65,7 +65,7 @@ const SoundEvidence=(()=>{
    if(d.photo||!draft(item)){native.remove(file);return true;}
    page='identify';render();return true;
   }
-  const before=d?.sound;
+  const before=d&&d.sound;
   const sound={src:item.src,startMs:item.startMs,endMs:item.endMs,durationMs:item.durationMs};
   if(before&&before.startMs===item.startMs&&before.endMs===item.endMs)sound.bird=before.bird;
   const change=withoutOldName(d,sound);
@@ -74,7 +74,7 @@ const SoundEvidence=(()=>{
   open();return true;
  }
  function withoutOldName(d,sound){
-  if(d?.adoptedSound&&(!sound?.bird||sound.bird.name!==d.sound?.bird?.name))
+  if(d&&d.adoptedSound&&(!sound||!sound.bird||!d.sound||!d.sound.bird||sound.bird.name!==d.sound.bird.name))
    return {sound,name:'',latin:'',adoptedSound:false};
   return {sound};
  }
@@ -106,12 +106,13 @@ const SoundEvidence=(()=>{
  function release(before,after){
   if(!before)return;
   const removed=new Set();
-  if(before.draft?.sound&&before.draft.sound.src!==after.draft?.sound?.src)removed.add(before.draft.sound.src);
+  const prev=before.draft&&before.draft.sound,next=after.draft&&after.draft.sound;
+  if(prev&&(!next||prev.src!==next.src))removed.add(prev.src);
   if(before.records!==after.records){
    for(const r of before.records)if(r.sound)removed.add(r.sound.src);
   }
   if(!removed.size)return;
-  if(after.draft?.sound)removed.delete(after.draft.sound.src);
+  if(next)removed.delete(next.src);
   for(const r of after.records)if(r.sound)removed.delete(r.sound.src);
   for(const path of removed)native.remove(path);
  }

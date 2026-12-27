@@ -223,7 +223,7 @@ function stats(){
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.13','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.14','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -345,7 +345,10 @@ function plan(){
 
 function fetchPublic(mode,offset=0){
  lastOffset=offset; netPage=mode; pending=true; failed=false;
- native.query(mode,offset,++requestID);
+ const id=++requestID,ready=mode==='map'?null:SocialUI.beforeRequest();
+ if(!ready)return native.query(mode,offset,id);
+ ready.then(()=>{if(id===requestID&&online)native.query(mode,offset,id);},
+  ()=>{if(id===requestID&&online)receive('net'+id,'');});
 }
 // Public feed. Keep original server indices when switching to the photo grid.
 let feedMode='list';
@@ -406,7 +409,7 @@ function privacy(){
  const permHint=perms?`摄像头：${perms.camera?'已授权':'未授权'} · 麦克风：${perms.mic?'已授权':'未授权'}`:'拍摄或现场录音时按需向系统申请摄像头与麦克风权限。';
  const privacyCards=[
   ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
-  ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。密码不写入本机存储。账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
+  ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
   ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。视频只保存所选帧；鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
   ['journal','手帐素材','实时取景帧仅供本机分析。手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
@@ -415,7 +418,7 @@ function privacy(){
  ];
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
- <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯、腾讯底图与讨论，访客无需连接账号。停止联网会清除本次账号与消息缓存，已发出的请求仍可能完成。</p>
+ <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯、腾讯底图与讨论，访客无需连接账号。停止联网会退出账号并清除本机登录凭证与消息缓存，已发出的请求仍可能完成。</p>
  ${online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top')}</div>
  <div class="panel top"><div class="eyebrow">设备权限</div><h3>摄像头与麦克风</h3><p>${esc(permHint)}</p>
  ${btn('perm:both','申请摄像头与麦克风权限','secondary top','focus')}</div>
@@ -758,7 +761,7 @@ async function init(){
   if(saved.cover!=null&&!saved.coverMode)data.coverMode='fixed';
   [birds,photos]=await Promise.all(['birds','photos'].map(name=>fetch(name+'.json').then(r=>r.json())));
   for(const b of birds)if(b[4]&&b[4].image)fieldPhotos.set(b[1],b[4].image.src);
-  HomeCover.start();render();native.start();
+  HomeCover.start();render();native.start();SocialUI.restore();
  }catch(e){root.innerHTML=empty('lock','没有打开本机手帐','请重新打开羽迹，保留应用数据。');}
 }
 init();

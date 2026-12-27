@@ -435,7 +435,7 @@ main[data-page=chat],main[data-page=post]{--edge:16px;padding-left:var(--edge);p
 .sign-in label{display:block;margin:12px 0 5px;font-weight:600;font-size:14px}
 .sign-in .bind-id{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;padding:0 2px;min-height:44px}
 .sign-in .bind-id[aria-checked=true] .toggle{background:var(--action)}
-.sign-in .bind-id[aria-checked=true] i{transform:translateX(18px)}
+.sign-in .bind-id[aria-checked=true] i{transform:translateX(18px);background:#fff}
 .secret-field{position:relative}
 .secret-field input{padding-right:50px}
 .secret-field button{display:flex;align-items:center;justify-content:center;color:var(--sub);position:absolute;right:1px;top:1px;width:48px;height:calc(100% - 2px);padding:0}
@@ -444,6 +444,11 @@ main[data-page=chat],main[data-page=post]{--edge:16px;padding-left:var(--edge);p
 .sign-in .pair-note:empty{height:0;margin-top:18px}
 .signin-policy{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .account-panel>.secondary.top{background:none;color:var(--sub);margin-top:5px}
+.sign-in .keep-login{margin-top:6px}
+.sign-in .keep-login+.pair-note:empty{margin-top:6px}
+.sign-in .code-help{border-radius:14px;padding:12px 14px;background:var(--pale);line-height:1.6;font-size:14px;margin:12px 0 8px}
+.code-help b,.code-help span{display:block}
+.code-help span{color:var(--sub);font-size:13px;margin-top:3px}
 .sign-in #pairCode{letter-spacing:1.8px}
 @media(max-height:520px){.account-panel>h2{min-height:48px;font-size:18px}.auth-modes{margin-bottom:6px}.sign-in label{margin:6px 0 3px}}
 

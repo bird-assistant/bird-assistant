@@ -83,8 +83,12 @@ public class LruCache<K,V> {
 
 
 def exercise(client, app, classpath):
+    rotations = []
+
     class Bridge(BaseHTTPRequestHandler):
         def forward(self):
+            if self.path == ROOT + "android/auth/refresh":
+                rotations.append(1)
             headers = {
                 k: v
                 for k, v in self.headers.items()
@@ -135,7 +139,7 @@ def exercise(client, app, classpath):
                         secrets.token_hex(15) + "X7!\n" + original + "\n"
                     )
                     for steps in [
-                        ("register", "login", "login", "pair"),
+                        ("register", "login", "login", "renew", "pair"),
                         ("adopt", "login"),
                     ]:
                         code = client.post(
@@ -146,6 +150,10 @@ def exercise(client, app, classpath):
                         for op in steps:
                             if process.stdout.readline().strip() != "OK " + op:
                                 raise AssertionError(f"Session failed at {op}")
+                    if len(rotations) != 4:
+                        raise AssertionError(
+                            f"Expected 4 rotations, got {len(rotations)}"
+                        )
                     if process.wait(timeout=5):
                         raise AssertionError("Java session test failed")
                 finally:
@@ -174,5 +182,5 @@ if __name__ == "__main__":
         with TestClient(app) as client:
             exercise(client, app, cp)
         print(
-            "Passed native registration, username, email, pairing, adoption, identity and logout"
+            "Passed native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, identity and logout"
         )

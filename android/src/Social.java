@@ -16,7 +16,104 @@ final class Social {
     int epoch(){return epoch;}
     String member(){return member;}
     String token(){return ticket;}
-    synchronized void forget(){ticket=null;member=null;epoch++;media.clear();photos.evictAll();}
+    interface Storage {
+        boolean exists();
+        JSONObject load() throws Exception;
+        void save(JSONObject record) throws Exception;
+        void clear();
+    }
+    private final Storage storage;
+    private JSONObject grant;
+    private boolean remember;
+    // A rotating refresh grant may be used only once, even during Activity recreation.
+    private static final Object rotation=new Object();
+    Social(){this(null);}
+    Social(Storage storage){this.storage=storage;}
+    boolean saved(){return storage!=null&&storage.exists();}
+    synchronized void detach(){
+        grant=null;remember=false;ticket=null;member=null;epoch++;media.clear();photos.evictAll();
+    }
+    synchronized void forget(){
+        detach();
+        if(storage!=null)storage.clear();
+    }
+    private static final String ACCESS="yn1\\.[A-Za-z0-9_-]{43}", RENEW="yr1\\.[A-Za-z0-9_-]{43}";
+    private static long now(){return System.currentTimeMillis()/1000L;}
+    private static JSONObject record(JSONObject reply,long start)throws Exception{
+        String id=segment(reply.getJSONObject("account").getString("id"),BIRD);
+        long ttl=Math.min(86400,reply.getLong("expiresIn"));
+        long life=Math.min(90L*86400,reply.getLong("refreshExpiresIn"));
+        if(ttl<=15||life<ttl)throw new Failure(401);
+        return new JSONObject().put("id",id).put("expires",start+ttl).put("until",start+life)
+                .put("access",segment(reply.getString("accessToken"),ACCESS))
+                .put("refresh",segment(reply.getString("refreshToken"),RENEW));
+    }
+    private void retain(JSONObject next,boolean keep){
+        grant=next;remember=keep&&storage!=null;
+        if(storage==null)return;
+        if(remember){
+            try{storage.save(next);return;}
+            catch(Exception unavailable){remember=false;}
+        }
+        storage.clear();
+    }
+    private JSONObject status(JSONObject result)throws Exception{
+        return result.put("sessionSeconds",Math.max(1,grant.getLong("expires")-now()))
+                .put("remembered",remember).put("renewable",true);
+    }
+    private JSONObject renew(int generation,boolean startup)throws Exception{
+        synchronized(rotation){
+            JSONObject current;
+            boolean keep;
+            synchronized(this){
+                if(epoch!=generation||startup!=(ticket==null))throw new Failure(409);
+                if(startup&&grant==null){
+                    if(!saved())throw new Failure(401);
+                    try{grant=storage.load();remember=true;}
+                    catch(Exception invalid){storage.clear();throw new Failure(401);}
+                }
+                current=grant;keep=remember;
+            }
+            if(current==null||now()>=current.getLong("until"))throw new Failure(401);
+            String id=segment(current.getString("id"),BIRD);
+            String secret=segment(current.getString("access"),ACCESS);
+            if(now()+300>=current.getLong("expires")){
+                JSONObject body=new JSONObject().put("refreshToken",segment(current.getString("refresh"),RENEW));
+                long started=now();
+                // A lost response is ambiguous. Once the socket is connected, retire
+                // the old single-use value before writing. A replay revokes other devices.
+                Runnable spend=()->{
+                    synchronized(this){
+                        if(generation!=epoch||grant!=current)throw new IllegalStateException();
+                        if(keep)storage.clear();
+                        grant=null;
+                    }
+                };
+                JSONObject reply=exchange("POST",Community.ROOT+"android/auth/refresh",null,body,null,spend);
+                JSONObject next=record(reply,started);
+                secret=next.getString("access");
+                boolean accept;
+                synchronized(this){
+                    accept=epoch==generation&&id.equals(next.getString("id"));
+                    if(accept){
+                        retain(next,keep);
+                        if(!startup)ticket=secret;
+                    }
+                }
+                if(!accept){revoke(secret);throw new Failure(401);}
+            }
+            // Startup verifies server revocation before showing any account UI.
+            JSONObject result=startup?list("account",secret):new JSONObject();
+            synchronized(this){
+                if(generation!=epoch||grant==null)throw new Failure(401);
+                if(startup){
+                    if(!id.equals(result.optString("id")))throw new Failure(401);
+                    ticket=secret;member=id;
+                }
+                return status(result);
+            }
+        }
+    }
     // Share approved photo bytes across feed, detail and zoom. Never cache private media.
     private static final class Photo {
         final long at=android.os.SystemClock.elapsedRealtime();
@@ -52,6 +149,9 @@ final class Social {
     }
     // Paths outside the community API are assembled from fixed routes in call().
     private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
+        return exchange(method,path,token,payload,syncOwner,null);
+    }
+    private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner,Runnable beforeSend)throws Exception{
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+path).openConnection();
         http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan"))?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
@@ -63,7 +163,7 @@ final class Social {
                 byte[] bytes=payload.toString().getBytes(StandardCharsets.UTF_8);
                 http.setRequestProperty("Content-Type","application/json; charset=utf-8");
                 http.setDoOutput(true);http.setFixedLengthStreamingMode(bytes.length);
-                try(OutputStream out=http.getOutputStream()){out.write(bytes);}
+                try(OutputStream out=http.getOutputStream()){if(beforeSend!=null)beforeSend.run();out.write(bytes);}
             }else if(method.equals("PUT")){
                 http.setDoOutput(true);http.setFixedLengthStreamingMode(0);
                 http.getOutputStream().close();
@@ -83,6 +183,7 @@ final class Social {
     }
     JSONObject call(String op,String json,int generation)throws Exception{
         if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
+        if(op.equals("resume")||op.equals("renew"))return renew(generation,op.equals("resume"));
         JSONObject p=new JSONObject(json);
         if(op.equals("pair")||op.equals("login")||op.equals("register")||op.equals("adopt")){
             if(ticket!=null)throw new Failure(409);
@@ -100,6 +201,7 @@ final class Social {
                 }
             }
             String path=paired?"android/session":"android/auth/"+(op.equals("adopt")?"adopt-wechat":op);
+            long started=now();
             JSONObject grant=request("POST",path,null,body);
             // Neither credential nor refresh grant crosses the bridge in a response.
             String secret=segment(grant.getString(paired?"token":"accessToken"),
@@ -116,6 +218,10 @@ final class Social {
                 account.put("sessionSeconds",ttl);
                 synchronized(this){
                     if(generation!=epoch||ticket!=null)throw new Failure(401);
+                    if(!paired){
+                        retain(record(grant,started),p.optBoolean("remember",false));
+                        status(account);
+                    }
                     member=id;ticket=secret;
                 }
                 return account;

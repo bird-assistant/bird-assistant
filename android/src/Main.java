@@ -62,7 +62,7 @@ public final class Main extends Activity {
     private String capture,export;
     private boolean ready;
     private final List<String> queue=new ArrayList<>();
-    private final Social social=new Social();
+    private Social social;
     private volatile boolean online;
     // One queued replacement per channel. Fast drags must never starve login,
     // forum traffic or a new map of workers with obsolete viewport requests.
@@ -123,6 +123,7 @@ public final class Main extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
+        social=new Social(new SessionVault(this));
         hub=new BookHub(this,social);
         shelf=new FieldShelf(getFilesDir());
         encounters=new EncounterStore(getFilesDir());
@@ -204,7 +205,7 @@ public final class Main extends Activity {
         discardArchive();
         clearStagedBook();clearClip();
         geo.enabled=false;geo.finish(null);
-        online=false;social.forget();
+        online=false;social.detach();
         hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
@@ -1072,6 +1073,7 @@ public final class Main extends Activity {
                 runOnUiThread(()->give(file,share));
             });
         }
+        @JavascriptInterface public boolean savedLogin(){return social.saved();}
         @JavascriptInterface public void permission(boolean active){
             online=active;
             if(!active)social.forget();
@@ -1198,7 +1200,8 @@ public final class Main extends Activity {
                 }catch(Exception ex){
                     if(online&&social.epoch()==generation){
                         boolean expired=token!=null&&ex instanceof Social.Failure&&((Social.Failure)ex).status==401;
-                        event("net"+ticket,expired?"expired":"");
+                        // A late 401 from a previous access grant cannot end the new session.
+                        event("net"+ticket,expired&&token.equals(social.token())?"expired":"");
                     }
                 }
             });

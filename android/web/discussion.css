@@ -185,7 +185,7 @@ body.finger button:focus{outline:none}
 .swim{pointer-events:none;transition:opacity .1s;line-height:1}
 .swim small{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text);line-height:20px;white-space:nowrap;text-shadow:0 0 5px var(--bg)}
 .swan-lane{position:absolute;top:0;left:0;right:0;bottom:18px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 7%,#000 26%,#000 85%,transparent)}
-.family{position:absolute;top:86%;left:0;width:100%;height:0;animation:crossLake 7.4s linear infinite}
+.family{position:absolute;top:86%;left:0;width:100%;height:0;animation:crossLake 5.8s linear infinite}
 .swan-lane i{position:absolute;left:0;bottom:0;width:50px;height:33px;animation:glide 2.25s ease-in-out infinite;opacity:.8}
 .swan-lane .bird-1,.swan-lane .bird-2{width:27px;height:18px;bottom:-2px;left:51px;animation-duration:1.54s;animation-delay:-.26s}
 .swan-lane .bird-2{left:78px;bottom:1px;animation-duration:1.85s;animation-delay:-.96s}
@@ -204,13 +204,10 @@ body.finger button:focus{outline:none}
 /* Reflect the whole family together, including the wake and reflections.
    The lake mask, reeds and refresh status stay in their original positions. */
 @keyframes crossLake{
- 0%{transform:translateX(-55%) scaleX(-1);opacity:1}
- 5%{opacity:1}
- 64%{transform:translateX(124px) scaleX(-1);opacity:1}
- 65%{transform:translateX(124px) scaleX(-1);opacity:0}
- 66%{transform:translateX(-86%) scaleX(-1);opacity:0}
- 79%{opacity:1}
- 100%{transform:translateX(-55%) scaleX(-1);opacity:1}
+ 0%,100%{transform:translateX(-58%) scaleX(-1);opacity:1}
+ 74%{transform:translateX(-10%) scaleX(-1);opacity:1}
+ 85%{transform:translateX(44px) scaleX(-1);opacity:0}
+ 86%{transform:translateX(-68%) scaleX(-1);opacity:0}
 }
 @keyframes swanPaddle{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .still .family,.still .swan-lane img{animation:none}

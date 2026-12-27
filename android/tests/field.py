@@ -228,7 +228,10 @@ with sync_playwright() as engine:
             ev('window.deny=true');so('retry')
             wait('.social-head');assert ev('window.disconnected && !SocialUI.own()')
             assert ev('!historyStack.length && !document.body.innerText.includes("还没发")')
-            assert len(expected)==32,expected
+            ev("act('enc:open')")
+            wait('[data-act="enc:repair"]');shot('encounter')
+            press('enc:repair');wait('.enc-kv');shot('encounterRepair')
+            assert len(expected)==34,expected
             assert expected.issubset({m['page'] for m in rows if m['dark']==dark and m['width']==w}),expected
             p.close()
     browser.close()

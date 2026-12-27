@@ -186,6 +186,12 @@ def run_viewport(browser, w, h, dark):
     p.wait_for_timeout(80)
     assert '多模态交叉支持' in p.locator('.enc-ledger').inner_text()
     assert ev("document.documentElement.scrollWidth<=innerWidth"), (w, h, dark)
+    assert ev('''() => {
+      const strip=document.querySelector('.enc-strip');
+      return strip.scrollWidth<=strip.clientWidth+1 &&
+        [...strip.querySelectorAll('.enc-card-pick span')].every(label=>label.scrollHeight<=label.clientHeight+1) &&
+        strip.querySelectorAll('.enc-card-pick[aria-pressed="true"]').length===1;
+    }'''), (w, h, dark)
     p.screenshot(path=shots / f'encounter-{w}-{"dark" if dark else "light"}.png')
 
     # 4. Pair account and run explicit opt-in online bound review (photo + BirdNET)

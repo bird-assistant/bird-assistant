@@ -57,6 +57,13 @@ with sync_playwright() as pw:
         shot('pull')
         p.wait_for_timeout(201)
         assert phase()!=a and position()>start
+        # Capture a repeatable frame after measuring real forward motion.
+        ev('''async () => {
+            await Promise.all([...document.querySelectorAll('.family img')].map(img=>img.decode()));
+            for (const a of document.querySelector('.family').getAnimations({subtree:true})) {
+                a.pause(); a.currentTime=940;
+            }
+        }''')
         shot('swim')
         ev("act('reload');reply(false)")
         p.wait_for_selector('.swim',state='detached')

@@ -1,11 +1,56 @@
 'use strict';
 // One local observation draft. A manual crop and each detector box have independent choices.
 const Recognition=(()=>{
- let resize, cropRequest=null, ticket=0;
+ let resize, cropRequest=null, ticket=0, onlineSeq=0, photoJob=null, photoError='';
  const active=d=>d.target||0;
  const choice=(d,i)=>d.confirmedTargets&&d.confirmedTargets[i];
  const selected=d=>Object.values(d.confirmedTargets||{}).filter(Boolean);
  const ranks=t=>Array.isArray(t.ranks)?t.ranks.slice(0,3).filter(r=>Array.isArray(r)&&birds[r[0]]):[];
+ const errorText=n=>({
+  401:'鸟友号会话已失效，请重新连接',
+  403:'当前账号或接口未开放在线照片复核',
+  408:'照片上传或等待超时，请重试',
+  413:'照片副本超过 6 MB 限制',
+  422:'照片格式无法复核',
+  429:'识别请求较忙，请稍后再试',
+  503:'在线照片复核暂未就绪，可继续使用本机候选',
+  504:'在线照片复核超时，请稍后重试'
+ }[n]||'在线照片复核暂不可用，可继续使用本机候选');
+ function cloudCandidates(res){
+  if(!res)return [];
+  const direct=Array.isArray(res.candidates)?res.candidates:[];
+  if(direct.length)return direct.slice(0,3);
+  const out=[], seen=new Set();
+  for(const s of (Array.isArray(res.subjects)?res.subjects:[])){
+   for(const c of (Array.isArray(s.candidates)?s.candidates:[])){
+    const key=c.latin||c.name;
+    if(!key||seen.has(key))continue;
+    seen.add(key);out.push(c);
+    if(out.length>=3)return out;
+   }
+  }
+  return out;
+ }
+ function cloudScore(c){
+  const scale=c.type==='dongniao_confidence'?'懂鸟':c.type==='relative_similarity'?'相似度':'云端';
+  const pct=typeof c.score==='number'?' '+(c.score*100).toFixed(1)+'%':'';
+  return [c.latin,scale+pct].filter(Boolean).join(' · ');
+ }
+ function cloudSection(d){
+  if(photoJob&&photoJob.photo===d.photo){
+   return '<div class="rec-cloud"><small>在线照片复核</small><p>正在上传去元数据副本复核…</p></div>';
+  }
+  if(d.onlinePhoto){
+   const list=cloudCandidates(d.onlinePhoto);
+   const rows=list.length?list.map((c,idx)=>row('rec:cloudPick,'+idx,c.name,cloudScore(c))).join(''):
+    '<small>云端未给出可靠候选，请结合本机结果或手动查找。</small>';
+   return `<div class="rec-cloud"><small>在线复核 · ${esc(d.onlinePhoto.model||'云端模型')}</small>${rows}`+
+    '<small>独立云端分值，不与本机分值合并；轻点候选可设为当前目标。</small>'+
+    btn('rec:cloud','重新在线复核','secondary top')+'</div>';
+  }
+  return (photoError?'<small class="rec-err">'+esc(photoError)+'</small>':'')+
+   btn('rec:cloud','在线照片复核（可选）','secondary top');
+ }
  function marker(t,i,d){
   return `<button data-act="target:${i}" aria-label="选择第 ${i+1} 只鸟" aria-pressed="${i===active(d)}"
    style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span style="${t.x>.85?'right:-2px;left:auto;':''}${t.y>.82?'bottom:-2px;top:auto;':''}">${i+1}</span></button>`;
@@ -38,6 +83,7 @@ const Recognition=(()=>{
     <small>${note}</small>${candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
+    ${cloudSection(d)}
     ${targets[active(d)]&&targets[active(d)].manual?btn('rec:remove','移除手选框','danger top'):''}
     </div><div class="rec-actions">${btn('guide','自己查找','secondary','search')}${selected(d).length?
       btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','待辨认','secondary')}</div></section></div>`;
@@ -63,19 +109,23 @@ const Recognition=(()=>{
   const t=(data.draft.targets||[])[i];
   if(t&&draft({target:i,ranks:t.ranks}))render();
  }
- function confirm(i){
+ function confirmNamed(name,latin){
   const d=data.draft;
   if(!d||!('ranks' in d)||!(page==='identify'||historyStack.some(r=>r[0]==='identify')))return false;
-  const b=birds[i], choices=Object.assign({},d.confirmedTargets);
-  if(b)choices[active(d)]={name:b[0],latin:b[1],box:bounds(d)};
+  const choices=Object.assign({},d.confirmedTargets);
+  if(name)choices[active(d)]={name,latin:latin||'',box:bounds(d)};
   else delete choices[active(d)];
   if(!draft({confirmedTargets:choices}))return true;
-  if(!d.sound||!b)finish();
+  if(!d.sound||!name)finish();
   else{
    while(historyStack.length&&['bird','guide','identify','compare'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
    page='identify';render();SoundEvidence.act('open');
   }
   return true;
+ }
+ function confirm(i){
+  const b=birds[i];
+  return confirmNamed(b?b[0]:'',b?b[1]:'');
  }
  function bounds(d){
   const t=(d.targets||[])[active(d)];
@@ -91,6 +141,68 @@ const Recognition=(()=>{
   while(historyStack.length&&['bird','guide','identify','compare','edit'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
   page='edit';render();
  }
+ function askCloud(){
+  const d=data.draft;
+  if(!d||!d.photo)return;
+  if(photoJob&&photoJob.photo===d.photo)return toast('正在等待在线复核返回…');
+  if(!native.recognizeOnline)return toast('当前环境暂不支持在线复核');
+  if(!online){
+   return sheet('在线照片复核需先联网','本机识别可离线完成。如需调用服务端照片复核，请先允许本次联网并连接鸟友号。',
+    btn('chat','前往联网设置','primary'));
+  }
+  if(!SocialUI.own()){
+   return sheet('需要连接鸟友号','在线照片复核需使用已连接的鸟友号会话，仅上传当前观察照片的去元数据副本。连接后可通过「继续上次的记录」回到本草稿。',
+    btn('so:account','连接鸟友号','primary'));
+  }
+  sheet('上传当前照片在线复核？',
+   '仅上传当前这张已移除定位与相机元数据的照片副本至识别网关（可能调用懂鸟），不上传笔记、地点或其他照片。本机候选与已确认目标都会保留。',
+   btn('rec:cloudGo','确认上传复核','primary'));
+ }
+ function startCloud(){
+  const d=data.draft;
+  if(!d||!d.photo||!online||!SocialUI.own()||!native.recognizeOnline)return;
+  const id=++onlineSeq*2-1;
+  photoJob={ticket:id,photo:d.photo};
+  photoError='';
+  toast('正在上传去元数据照片复核…');
+  native.recognizeOnline('photo',JSON.stringify({photo:d.photo}),id);
+  if(page==='identify')render();
+ }
+ function onlineResult(type,value){
+  if(!photoJob||type!=='onlineRec'+photoJob.ticket)return false;
+  const job=photoJob;
+  photoJob=null;
+  let res={};
+  try{res=JSON.parse(value);}catch{}
+  if(res.error===401){SocialUI.expire();return true;}
+  const d=data.draft;
+  if(!d||d.photo!==job.photo){
+   toast('照片草稿已变化，已忽略本次在线结果');
+   return true;
+  }
+  if(res.error||!res.result){
+   photoError=res.message||errorText(res.error||0);
+   toast(photoError);
+   if(page==='identify')render();
+   return true;
+  }
+  const r=res.result;
+  const onlinePhoto={
+   model:r.model||'云端模型',
+   state:r.state==='candidate'?'candidate':'unknown',
+   analysisId:r.analysisId||'',
+   candidates:Array.isArray(r.candidates)?r.candidates.slice(0,3):[],
+   subjects:Array.isArray(r.subjects)?r.subjects.slice(0,6):[]
+  };
+  photoError='';
+  if(draft({onlinePhoto})){
+   const list=cloudCandidates(onlinePhoto);
+   toast(list.length?'在线复核已返回候选，请核对':'云端未给出可靠候选');
+   if(page==='identify')render();
+  }
+  return true;
+ }
+ function cancelOnline(){photoJob=null;photoError='';}
  function enlarge(crop){
   const d=data.draft;
   if(crop&&(d.targets||[]).length>=6)return toast('已达到 6 个目标，请先移除手选框。');
@@ -161,7 +273,8 @@ const Recognition=(()=>{
  }
  function act(action){
   const d=data.draft;
-  if(action==='scale'){
+  const [key,arg]=action.split(',');
+  if(key==='scale'){
    const stage=$('.rec-detail'),scale=stage.dataset.scale==='3'?1:3;
    stage.dataset.scale=scale;fit(stage,scale);
    const b=bounds(d)||{x:0,y:0,w:1,h:1};
@@ -169,19 +282,28 @@ const Recognition=(()=>{
    stage.scrollTop=stage.scrollHeight*(b.y+b.h/2)-stage.clientHeight/2;
    $('[data-act="rec:scale"] span').textContent=scale===1?'放大':'还原';return;
   }
-  if(action==='apply')return apply();
+  if(key==='apply')return apply();
   closeSheet();
-  if(action==='review'){
+  if(key==='cloud')return askCloud();
+  if(key==='cloudGo')return startCloud();
+  if(key==='cloudPick'){
+   const c=cloudCandidates(d&&d.onlinePhoto)[Number(arg)];
+   if(!c)return;
+   const idx=birds.findIndex(b=>(c.latin&&b[1]===c.latin)||b[0]===c.name);
+   if(idx>=0)confirm(idx);else confirmNamed(c.name,c.latin);
+   return;
+  }
+  if(key==='review'){
    if(saveForm()){page='identify';render();}return;
   }
-  if(action==='zoom'||action==='crop')return enlarge(action==='crop');
-  if(action==='finish')return finish();
-  if(action==='undo'){
+  if(key==='zoom'||key==='crop')return enlarge(key==='crop');
+  if(key==='finish')return finish();
+  if(key==='undo'){
    const choices=Object.assign({},d.confirmedTargets);
    delete choices[active(d)];
    if(draft(Object.assign({confirmedTargets:choices},d.adoptedSound?{}:{name:'',latin:''})))render();return;
   }
-  if(action==='remove'){
+  if(key==='remove'){
    const i=active(d),targets=d.targets.slice(),choices={};
    if(!targets[i].manual)return;
    targets.splice(i,1);
@@ -191,5 +313,5 @@ const Recognition=(()=>{
    if(draft(change))render();
   }
  }
- return {screen,mount,target,confirm,act,region,finish,edit};
+ return {screen,mount,target,confirm,act,region,finish,edit,onlineResult,cancelOnline};
 })();

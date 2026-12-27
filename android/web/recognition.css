@@ -44,4 +44,8 @@
 .rec-inputs button{background:var(--paper);border:1px solid var(--line)}
 .rec-proof{background:var(--pale);border-radius:14px;padding:12px;margin-bottom:12px}
 .rec-proof b{display:block;margin:6px 0}
+.rec-cloud{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin:10px 0}
+.rec-cloud .cell{margin:6px 0;padding:8px 10px;min-height:52px}
+.rec-cloud p{margin:6px 0 0}
+.rec-err{color:var(--red);margin:8px 0}
 #heardList{max-height:36vh;overflow:auto}

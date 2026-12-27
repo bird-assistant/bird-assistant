@@ -614,6 +614,28 @@ public final class Main extends Activity {
                 finally{if(source!=null)source.recycle();event("region",reply);}
             });
         }
+        @JavascriptInterface public void recognizeOnline(String kind,String args,int ticket){
+            if(!online||kind==null||!kind.matches("photo|audio")||args==null||args.length()>4096)return;
+            int generation=social.epoch();
+            String token=social.token();
+            if(token==null){
+                try{event("onlineRec"+ticket,new JSONObject().put("error",401));}
+                catch(JSONException ignored){}
+                return;
+            }
+            internet.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    response.put("result",OnlineRecognition.run(Main.this,kind,new JSONObject(args),token));
+                }catch(OnlineRecognition.LocalFailure e){
+                    try{response.put("error",e.status).put("message",e.getMessage());}catch(JSONException ignored){}
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("onlineRec"+ticket,response);
+            });
+        }
         @JavascriptInterface public String storageSummary(){
             try{
                 long photos=0,clips=0,cache=0;

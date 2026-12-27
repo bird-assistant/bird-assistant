@@ -107,8 +107,60 @@ def review(browser, w, h, dark):
     click('resume')
     assert ev("page==='edit'&&data.draft.confirmedTargets[1].box.manual")
     drop()
+    # Explicit opt-in online photo review: offline guard, unpaired guard, consent, error, stale drop, and cloud pick.
+    ev("""() => {
+      window.cloudCalls=[];
+      Field.recognizeOnline=(kind,args,ticket)=>window.cloudCalls.push([kind,JSON.parse(args),ticket]);
+      Field.social=(op,args,ticket)=>{
+        if(op==='pair')receive('account'+ticket,JSON.stringify({result:{id:'bird_'+'1'.repeat(32),profile:{nickname:'测试鸟友'}}}));
+      };
+      Field.logout=()=>{};
+      receive('photo',JSON.stringify({photo:'mandarin-water.jpg',width:1600,height:900,ranks:[[166,152]],targets:[]}));
+    }""")
+    click('rec:cloud')
+    assert '先联网' in p.locator('.sheet').inner_text() and ev("cloudCalls.length===0")
+    click('close')
+    ev("act('connect')")
+    click('rec:cloud')
+    assert '连接鸟友号' in p.locator('.sheet').inner_text() and ev("cloudCalls.length===0")
+    click('so:account')
+    p.fill('#pairCode','23456789ABCD')
+    click('so:pair')
+    p.wait_for_function("SocialUI.own()")
+    click('focus')
+    click('resume')
+    click('rec:cloud')
+    assert '上传当前照片在线复核' in p.locator('.sheet').inner_text() and ev("cloudCalls.length===0")
+    click('rec:cloudGo')
+    assert ev("cloudCalls.length===1&&cloudCalls[0][0]==='photo'&&cloudCalls[0][1].photo==='mandarin-water.jpg'")
+    ev("receive('onlineRec'+cloudCalls[0][2],JSON.stringify({error:503}))")
+    assert '暂未就绪' in p.locator('.rec-scroll').inner_text() and ev("!data.draft.onlinePhoto")
+    click('rec:cloud')
+    click('rec:cloudGo')
+    ev("""receive('onlineRec'+cloudCalls[1][2],JSON.stringify({result:{
+      kind:'photo',model:'dongniao-photo',state:'candidate',analysisId:'vis_1',
+      candidates:[{name:'白腹锦鸡',latin:'Chrysolophus amherstiae',score:.91,type:'dongniao_confidence'}],
+      subjects:[]
+    }}))""")
+    assert 'dongniao-photo' in p.locator('.rec-scroll').inner_text()
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
+    click('rec:cloudPick,0')
+    assert ev("page==='edit'&&data.draft.name==='白腹锦鸡'&&data.draft.latin==='Chrysolophus amherstiae'")
+    click('commit')
+    assert ev("page==='record'&&!data.records[0].onlinePhoto&&data.records[0].name==='白腹锦鸡'")
+    # Stale photo response after draft discard must be ignored.
+    ev("receive('photo',JSON.stringify({photo:'common-kingfisher.jpg',width:1600,height:900,ranks:[[166,152]],targets:[]}))")
+    click('rec:cloud')
+    click('rec:cloudGo')
+    drop()
+    ev("""receive('onlineRec'+cloudCalls[2][2],JSON.stringify({result:{
+      kind:'photo',model:'dongniao-photo',state:'candidate',analysisId:'vis_2',
+      candidates:[{name:'普通翠鸟',latin:'Alcedo atthis',score:.88,type:'dongniao_confidence'}],subjects:[]
+    }}))""")
+    assert ev("!data.draft")
+    ev("act('offline')")
     assert not errors,errors
-    print('Photo, draft, comparison, region and bounds passed',w,h,dark,flush=True)
+    print('Photo, draft, comparison, region, online review and bounds passed',w,h,dark,flush=True)
     p.close()
 
 if __name__=='__main__':

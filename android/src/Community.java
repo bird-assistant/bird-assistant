@@ -89,7 +89,13 @@ final class Community {
             return "/api/v1/species?limit=30&offset="+Math.max(0,Math.min(100000,p.optInt("offset")))+"&q="+URLEncoder.encode(q,"UTF-8");
         }
         if(op.equals("sighting"))return ROOT+"publications/"+Social.segment(p.getString("id"),"map_[a-f0-9]{32}|gbif_[0-9]{1,20}");
-        String path="/api/v1/species/"+Social.segment(p.getString("id"),SPECIES);
+        String id=Social.segment(p.getString("id"),SPECIES);
+        if(op.equals("speciesPosts")){
+            int offset=p.optInt("offset",0);
+            if(offset<0)throw new IOException();
+            return ROOT+"posts?species="+id+"&limit=20&offset="+offset;
+        }
+        String path="/api/v1/species/"+id;
         if(op.equals("bird"))return path;
         if(!op.equals("occurrences"))throw new IOException();
         path+="/places?limit=50&offset="+Math.max(0,Math.min(100000,p.optInt("offset")))+dates(p)
@@ -105,6 +111,14 @@ final class Community {
         JSONObject result=new JSONObject(new String(get(path,4000000,null),StandardCharsets.UTF_8));
         if(op.equals("sighting")&&(!isPublic(result)||!"map".equals(result.optString("channel"))||!p.getString("id").equals(result.optString("id"))))throw new IOException();
         if(op.equals("bird")&&!p.getString("id").equals(result.optString("id")))throw new IOException();
+        if(op.equals("speciesPosts")){
+            JSONArray items=result.getJSONArray("items");
+            for(int i=0;i<items.length();i++){
+                JSONObject row=items.getJSONObject(i);
+                if(!isPublic(row)||!"post".equals(row.optString("channel"))||
+                        !row.getString("id").startsWith("post_"))throw new IOException();
+            }
+        }
         return result;
     }
     static JSONObject observations(JSONObject input,boolean cells,String privateToken)throws Exception{

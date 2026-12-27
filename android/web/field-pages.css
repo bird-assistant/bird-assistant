@@ -47,3 +47,31 @@ body.reading-field{overflow:hidden}
 .guide-film .field-next{position:absolute;top:6px;right:6px;min-width:56px;min-height:44px;border-radius:22px;background:rgba(10,35,28,.77);color:#fff;font-size:13px;font-weight:600;padding:5px 9px}
 .field-next svg{margin-left:4px}
 .guide-film .reply-pic[data-act="fp:retryPic"]{color:var(--green);font-size:14px}
+/* Leave the gallery and its horizontal position mounted while reading lists. */
+.species-heading .tiny-bird,.compact-bird .guide-film{display:none}
+.compact-bird .tiny-bird{display:block;flex:none;width:64px;height:64px;padding:0;border-radius:14px;margin-right:12px;overflow:hidden}
+.tiny-bird img{width:100%;height:100%;object-fit:cover}
+.species-heading .field-owner>div{overflow-wrap:anywhere}
+.inspector .field-segments{position:sticky;top:6px;z-index:2;box-shadow:0 -6px var(--bg),0 2px 0 5px var(--bg)}
+.place-total,.place-controls{display:flex;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap}
+.place-total strong{font-weight:600}
+.place-total .field-status{margin:0}
+.bird-map-link,.place-controls button,.place-controls select{font-size:14px;padding:6px 8px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub);font-weight:500}
+.bird-map-link{color:var(--green)}
+.bird-map-link svg{margin-right:5px;width:17px}
+.place-controls{justify-content:flex-start}
+.place-controls button[aria-pressed=true]{font-weight:700;color:var(--green);box-shadow:inset 0 -2px var(--green)}
+.place-controls select{margin:0 0 0 auto;width:auto;max-width:100%;color:var(--text);border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.place-tip{display:block;margin:9px 0;line-height:1.6}
+.field-lines>.cell{border:0;border-radius:0;background:none;padding:14px 0;margin:0;border-bottom:1px solid var(--line)}
+.field-lines>.cell .body{overflow-wrap:anywhere}
+@media(max-width:360px){
+ .place-controls button,.place-controls select{padding:5px 6px;font-size:13px}
+ .compact-bird .tiny-bird{width:50px;height:50px;margin-right:9px}
+}
+.field-title .record-pager{display:flex;align-items:center;text-align:center;font-size:15px;min-width:0;max-width:100%;line-height:1.25}
+.record-pager span{display:block;min-width:0;overflow-wrap:anywhere}
+.record-pager button{width:44px;height:44px;display:grid;place-items:center;color:var(--green);padding:0}
+.record-pager button:disabled{opacity:.32}
+.record-pager small{font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
+.place-controls button{border-radius:0}

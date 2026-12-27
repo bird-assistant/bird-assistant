@@ -55,6 +55,13 @@ final class SocialSessionTest {
         String id = bird.getString("id");
         JSONObject species = new JSONObject().put("id", id).put("latitude", 40).put("longitude", 116.3);
         check(Community.guide("occurrences", species).has("items"), "missing public places");
+        check(Community.guide("speciesPosts", species).has("items"), "missing indexed discussions");
+        check(Community.guidePath("speciesPosts", new JSONObject().put("id",id).put("offset",20))
+            .endsWith("posts?species="+id+"&limit=20&offset=20"), "bad discussion cursor");
+        try{
+            Community.guidePath("speciesPosts",new JSONObject().put("id","abc&scope=mine"));
+            throw new AssertionError("invalid species permitted");
+        }catch(java.io.IOException expected){}
         check(Community.guide("bird", species).getString("id").equals(id), "wrong guide");
         JSONObject region = new JSONObject().put("south", 39).put("north", 41)
                 .put("west", 116).put("east", 117).put("zoom", 10).put("origin", "all").put("speciesId", id);

@@ -832,7 +832,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void fieldRead(String op,String args,int ticket){
-            if(!online||op==null||!op.matches("bird|taxa|catalogue|sighting|occurrences|positionRows")||args==null||args.length()>2048)return;
+            if(!online||op==null||!op.matches("bird|taxa|catalogue|sighting|occurrences|speciesPosts|positionRows")||args==null||args.length()>2048)return;
             int generation=social.epoch();
             internet.execute(()->{
                 if(!online||social.epoch()!=generation)return;

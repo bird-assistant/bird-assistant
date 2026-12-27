@@ -140,12 +140,62 @@ const FieldPages=(()=>{
   if(r.mine||r.cloud)return '私人观察';
   return r.r.precisionLabel||'公开位置';
  }
- function record(v,photo,independent=false,complete=false){
+ // Browse a snapshot of the rows the user opened. A late map response must
+ // never reorder the inspector or resurrect the previous record's details.
+ function sequence(rows,v){
+  const index=rows.findIndex(r=>r.key===v.key);
+  if(index<0||rows.length<2)return null;
+  return {rows:rows.slice(),index};
+ }
+ function pager(f,seq){
+  const node=f.el.querySelector('.field-title b');
+  const last=seq.rows.length-1;
+  node.className='record-pager';
+  node.innerHTML='<button aria-label="上一条鸟讯" data-act="fp:step,-1"'+(!seq.index?' disabled':'')+'>'+icon('back',17)+'</button>'+
+   '<span aria-live="polite">观察详情<small>'+(seq.index+1)+' / '+seq.rows.length+'</small></span>'+
+   '<button aria-label="下一条鸟讯" data-act="fp:step,1"'+(seq.index===last?' disabled':'')+'>'+icon('right',17)+'</button>';
+  f.step=dir=>{
+   const index=seq.index+dir,next=seq.rows[index];
+   if(!next||current()!==f||overlay.firstChild||next.cloud&&!SocialUI.own())return;
+   const keyboard=f.el.querySelector('.record-pager').contains(document.activeElement);
+   // Replace only the inspector. Keep the map, list, focus origin and stack.
+   const old=f.el;
+   pages.pop();
+   const nextPage={el:old,body:f.body,title:f.title,links:[],tab:0};
+   pages.push(nextPage);
+   record(next,Atlas.photo(next),f.independent,false,{...seq,index},nextPage);
+   nextPage.body.scrollTop=0;
+   motion(nextPage.body,dir);
+   const key=nextPage.el.querySelector('[data-act="fp:step,'+dir+'"]');
+   (keyboard&&!key.disabled?key:nextPage.body).focus({preventScroll:true});
+  };
+  if(f.body._pager)return;
+  f.body._pager=true;
+  let start=null;
+  f.body.addEventListener('touchstart',e=>{
+   start=e.touches.length===1&&!e.target.closest('button,input,a,textarea,video,audio,.plate,select')?e.touches[0]:null;
+  },{passive:true});
+  f.body.addEventListener('touchmove',e=>{
+   if(start&&(e.touches.length!==1||Math.abs(e.touches[0].clientY-start.clientY)>36))start=null;
+  },{passive:true});
+  f.body.addEventListener('touchcancel',()=>{start=null;});
+  f.body.addEventListener('touchend',e=>{
+   const g=current(),a=start;start=null;
+   if(!a||!g||g.body!==e.currentTarget||!g.step||!e.changedTouches.length||String(window.getSelection()))return;
+   const b=e.changedTouches[0],dx=b.clientX-a.clientX;
+   if(Math.abs(dx)<54||Math.abs(dx)<2*Math.abs(b.clientY-a.clientY))return;
+   if(e.cancelable)e.preventDefault();
+   g.step(dx<0?1:-1);
+  },{passive:false});
+ }
+ function record(v,photo,independent=false,complete=false,seq=null,reuse=null){
   if(!v)return;
-  const f=push('观察详情','inspector');Object.assign(f,{v,photo,independent});
+  const f=reuse||push('观察详情','inspector');Object.assign(f,{v,photo,independent});
+  if(seq)pager(f,seq);
   f.body.innerHTML='<div class="sighting-body"></div><div class="record-state"></div>';
   const body=f.body.firstElementChild,notice=f.body.lastElementChild;
   function paint(){
+   f.links=[];
    const r=f.v.r,who=r.publicName||r.source||(v.mine||v.cloud?'我':'鸟友');
    const b=BirdIndex.forRow(f.v),title=r.title||v.name;
    const url=f.photo,media=typeof url==='string'&&url;
@@ -226,54 +276,146 @@ const FieldPages=(()=>{
   f.body.innerHTML='<section class="species-heading"></section><div class="field-segments"></div><section class="species-tab"></section><div class="species-status"></div>';
   const heading=f.body.firstChild,tabs=f.body.children[1],info=f.body.children[2],notice=f.body.lastChild;
   function paint(){
+   f.links=[];
    const b=f.b;
    heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
-   heading.querySelectorAll('img').forEach(img=>img.onerror=()=>{
+   const preview=heading.querySelector('.guide-film img');
+   if(preview){
+    const thumb=document.createElement('button');
+    thumb.className='tiny-bird';thumb.dataset.act='fp:tab,0';
+    thumb.setAttribute('aria-label','回到参考照片');
+    const img=preview.cloneNode();img.onerror=()=>thumb.remove();
+    thumb.appendChild(img);heading.querySelector('.field-owner').prepend(thumb);
+   }
+   heading.querySelectorAll('.guide-film img').forEach(img=>img.onerror=()=>{
     const host=img.closest('.reply-pic');
     host.dataset.act='fp:retryPic';host.setAttribute('aria-label','重新加载参考照片');
     host.innerHTML=icon('refresh',21)+' 照片未加载，点此重试';
    });
   }
-  function switchTab(t){
-   f.tab=t;
-   const g=f.b.guide||{};
+  const scrolls=[0,0,0],originNames={all:'全部来源',local:'羽迹社区',external:'外部鸟讯'};
+  const center=page==='map'&&document.querySelector('.atlas')?Atlas.gcj(Atlas.origin().p):null;
+  const loc={sort:'recent',origin:'all',ticket:0},posts={rows:[],offset:0};
+  let shown=false,filmX=0;
+  function present(){
+   heading.classList.toggle('compact-bird',f.tab!==0);
+   if(f.tab===0){
+    const film=heading.querySelector('.guide-film');
+    if(film)film.scrollLeft=filmX;
+   }
+  }
+  function switchTab(t,quiet=false){
+   if(shown&&!quiet){
+    scrolls[f.tab]=f.body.scrollTop;
+    const film=heading.querySelector('.guide-film');
+    if(!f.tab&&film)filmX=film.scrollLeft;
+   }
+   shown=true;f.tab=t;present();
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
    if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?row('fp:full','完整鸟种资料','对比、观察历史与记录','journal'):'')+
-    identity(f.b,g)+link(f,g.markUrl,'识别资料')+link(f,g.sourceUrl,'性状来源')+
+    identity(f.b,f.b.guide||{})+link(f,(f.b.guide||{}).markUrl,'识别资料')+link(f,(f.b.guide||{}).sourceUrl,'性状来源')+
     '<div class="field-pair">'+btn('fp:where','地图鸟讯','secondary','pin')+btn('fp:find','去找鸟','primary','search')+'</div>';
    else if(t===1){
-    info.innerHTML='<div class="place-list"></div>';
-    if(!f.places.length&&!f.placesLoaded)loadPlaces();else places();
+    if(!loc.loaded&&!loc.busy&&!loc.error)loadPlaces();
+    else places();
    }else{
-    f.related=(Array.isArray(f.b.records)?f.b.records:[]).filter(v=>v&&v.status==='approved'&&v.visibility==='public'&&['map','post'].includes(v.channel));
-    info.innerHTML=f.related.map((v,i)=>row('fp:publication,'+i,v.title||v.speciesName,[v.date,v.placeName,v.source].filter(Boolean).join(' · '),v.channel==='map'?'pin':'chat')).join('')||status(f.busy?'正在读取相关记录…':'暂无关联的公开鸟讯和讨论');
+    if(f.b.features&&f.b.features.speciesPosts&&!posts.loaded&&!posts.busy&&!posts.error)loadPosts();
+    else related();
    }
-   motion(info,1);
+   if(!quiet){
+    f.body.scrollTop=scrolls[t];motion(info,1);
+   }
+  }
+  function related(){
+   if(f.tab!==2)return;
+   const base=(Array.isArray(f.b.records)?f.b.records:[]).filter(v=>v&&v.status==='approved'&&v.visibility==='public'&&['map','post'].includes(v.channel));
+   const indexed=new Map(posts.rows.map(v=>[v.id,v]));
+   const notes=base.filter(v=>v.channel==='map');
+   for(const v of base)if(v.channel==='post'&&!indexed.has(v.id))indexed.set(v.id,v);
+   f.related=[...indexed.values(),...notes];
+   const more=posts.busy?status('正在读取讨论…'):posts.error?
+     status('讨论暂未更新。')+btn('fp:posts','重试','secondary','refresh'):
+     posts.more?btn('fp:posts','更多相关讨论','secondary top'):'';
+   const linkRow=(v,i)=>row('fp:publication,'+i,v.title||v.speciesName||v.body&&v.body.slice(0,50)||'鸟友讨论',
+    [v.date,v.placeName,v.source||v.publicName].filter(Boolean).join(' · '),v.channel==='map'?'pin':'chat');
+   info.innerHTML=(indexed.size?section('相关讨论')+'<div class="field-rowbox field-lines">'+f.related.slice(0,indexed.size).map(linkRow).join('')+'</div>':'')+
+    more+(notes.length?section('近期鸟讯',btn('fp:where','地图','bird-map-link','pin'))+'<div class="field-rowbox field-lines">'+notes.map((v,i)=>linkRow(v,i+indexed.size)).join('')+'</div>':'')||
+    status(f.busy?'正在读取相关记录…':'暂无关联的公开鸟讯和讨论');
+  }
+  async function loadPosts(){
+   if(!canRead()||!BirdIndex.remote(b.id)||posts.busy)return related();
+   posts.busy=true;posts.error=false;related();
+   try{
+    const result=await Atlas.read('speciesPosts',{id:b.id,offset:posts.offset});
+    if(!pages.includes(f))return;
+    const valid=result.items.filter(v=>v&&v.status==='approved'&&v.visibility==='public'&&v.channel==='post'&&/^post_[0-9a-f]{32}$/.test(v.id));
+    posts.rows.push(...valid);posts.offset+=result.items.length;
+    posts.more=!!(result.items.length&&result.hasMore);posts.loaded=true;
+   }catch{posts.error=true;}
+   finally{posts.busy=false;if(pages.includes(f))related();}
   }
   function places(){
    if(f.tab!==1)return;
-   info.innerHTML=btn('fp:where','在地图查看这个鸟种','secondary','pin')+
-    (f.places.length?'<div class="field-rowbox">'+f.places.map((v,i)=>row('fp:place,'+i,v.placeName||'公开观测区域',[v.latest,(v.records||v.count||1)+' 条'].filter(Boolean).join(' · '),'pin')).join('')+'</div>':status('尚无可显示的公开位置'))+
-    (f.more?btn('fp:more','加载更多地点','secondary top'):'');
+   const opts=loc.pending||loc;
+   const label=loc.loaded?loc.total+' 个区域 · '+loc.count+' 条记录':'出现区域';
+   const filters=canRead()&&BirdIndex.remote(b.id);
+   const names=new Map(),seen=new Map();
+   for(const v of f.places)names.set(v.label,(names.get(v.label)||0)+1);
+   info.innerHTML='<div class="place-total"><strong>'+esc(label)+'</strong>'+btn('fp:where','查看地图','bird-map-link','pin')+'</div>'+
+    (filters?'<div class="place-controls">'+(center?['recent','distance'].map((s,i)=>'<button data-act="fp:sort,'+s+'" aria-pressed="'+(opts.sort===s)+'">'+(i?'距离优先':'最近记录')+'</button>').join(''):'<small>按最近记录排序</small>')+
+     '<select aria-label="出现地点来源">'+Object.keys(originNames).map(k=>'<option value="'+k+'"'+(opts.origin===k?' selected':'')+'>'+originNames[k]+'</option>').join('')+'</select></div>':'')+
+    (!filters?status('离线时仅显示本机观察位置。'):opts.sort==='distance'?'<small class="place-tip">距打开资料时的地图中心，按公开位置估算。</small>':'')+
+    (loc.busy?status(loc.loaded?'正在更新…':'正在读取观测区域…'):'')+
+    (loc.error?'<div class="place-total">'+status(loc.loaded?'更新失败，保留原列表。':'地点未能加载。')+btn('fp:retryPlaces','重试','secondary','refresh')+'</div>':'')+
+    (f.places.length?'<div class="field-rowbox field-lines">'+f.places.map((v,i)=>{
+     const nth=(seen.get(v.label)||0)+1;seen.set(v.label,nth);
+     const suffix=names.get(v.label)>1?' · '+nth+' / '+names.get(v.label):'';
+     const detail=[loc.sort==='distance'&&Number.isFinite(v.km)?v.km.toFixed(1)+' 公里':'',v.latest,(v.records||v.count||1)+' 条'].filter(Boolean).join(' · ');
+     return row('fp:place,'+i,v.label+suffix,detail,'pin');
+    }).join('')+'</div>':!loc.error&&!loc.busy?status('这个来源暂无可显示的地点。'):'')+
+    (loc.more&&!loc.busy&&!loc.error?btn('fp:more','加载更多地点','secondary top'):'');
+   const select=info.querySelector('select');
+   if(select)select.onchange=()=>loadPlaces(opts.sort,select.value);
   }
-  async function loadPlaces(){
-   if(f.loading)return;
-   if(!canRead()||!BirdIndex.remote(b.id)){
-    const local=records().filter(r=>r.name===b.name&&r.point);
-    f.places=local.map(r=>({placeName:r.place||'我的观察',p:r.point,latest:r.date}));
-    places();info.insertAdjacentHTML('beforeend',status('离线时仅显示本机观察位置。'));return;
-   }
-   f.loading=true;
-   if(!f.places.length)info.innerHTML=status('正在读取公开观测区域…');
+  async function loadPlaces(sort=loc.sort,origin=loc.origin,append=false){
+   if(!originNames[origin]||!['recent','distance'].includes(sort)||sort==='distance'&&!center)return;
+   if(append&&(!loc.more||loc.busy))return;
+   const ticket=++loc.ticket;
+   const local=!canRead()||!BirdIndex.remote(b.id);
+   loc.pending={sort,origin};loc.busy=true;loc.error=null;places();
    try{
-    const result=await Atlas.read('occurrences',{id:b.id,offset:f.offset});
-    if(!pages.includes(f))return;
-    f.places.push(...result.items);f.offset+=result.items.length;f.placesLoaded=true;
-    f.more=result.items.length>0&&f.offset<result.placeCount;places();
+    const spec={id:b.id,offset:append?f.offset:0,origin};
+    if(sort==='distance')Object.assign(spec,{latitude:center[0],longitude:center[1]});
+    const result=local?{items:records().filter(r=>r.name===b.name&&r.point).map(r=>({id:r.id,placeName:r.place||'我的观察',p:r.point,latest:r.date})).sort((a,b)=>(b.latest||'').localeCompare(a.latest||''))}:await Atlas.read('occurrences',spec);
+    if(!pages.includes(f)||ticket!==loc.ticket)return;
+    const ordered=new Map(append?f.places.map(v=>[v.id,v]):[]);
+    for(const v of result.items){
+     const p=v.p||coord(v.displayLocation);
+     if(!p)continue;
+     const id=v.id||p.join(',');
+     const label=v.placeName||(v.placeNames||[]).find(Boolean)||'公开观测区域';
+     const km=Number.isFinite(v.km)?v.km:center?Atlas.distance(Atlas.inverse(center),p):null;
+     ordered.set(id,{...v,id,km,label});
+    }
+    f.offset=spec.offset+result.items.length;
+    f.places=[...ordered.values()];
+    const total=Number.isInteger(result.placeCount)?result.placeCount:f.places.length;
+    const count=Number.isInteger(result.recordCount)?result.recordCount:f.places.reduce((n,v)=>n+(v.records||v.count||1),0);
+    Object.assign(loc,{loaded:true,more:result.items.length>0&&f.offset<total,total,count,sort,origin});
    }catch{
-    if(f.tab===1)info.innerHTML=status('地点未能加载，已保留之前的结果。')+btn('fp:more','重新加载','secondary');
-   }finally{f.loading=false;}
+    if(ticket===loc.ticket)loc.error={sort,origin,append};
+   }finally{
+    if(ticket===loc.ticket&&pages.includes(f)){
+     loc.busy=false;loc.pending=null;places();
+    }
+   }
   }
+  f.sortPlaces=s=>loadPlaces(s,(loc.pending||loc).origin);
+  f.retryPlaces=()=>{if(loc.error)loadPlaces(loc.error.sort,loc.error.origin,loc.error.append);};
+  f.morePlaces=()=>loadPlaces(loc.sort,loc.origin,true);
+  f.onlinePlaces=()=>{loc.loaded=false;loc.error=null;if(f.tab===1)loadPlaces();};
+  f.placeSource=()=>loc.origin==='local'?'community':loc.origin;
+  f.posts=loadPosts;
   f.load=async()=>{
    if(!canRead()||!BirdIndex.remote(b.id)){
     if(!online&&native.fieldRead&&BirdIndex.remote(b.id))notice.innerHTML=btn('fp:connect','联网查看公开图鉴与鸟讯','secondary top','refresh');
@@ -285,12 +427,12 @@ const FieldPages=(()=>{
     if(!pages.includes(f))return;
     if(card.id!==b.id)throw Error();
     f.b=BirdIndex.add([{...b,...card}])[0];f.busy=false;paint();
-    if(f.tab!==1)switchTab(f.tab);
+    if(f.tab!==1)switchTab(f.tab,true);
     notice.innerHTML='';
    }catch{if(pages.includes(f))notice.innerHTML=status('在线资料未能加载')+btn('fp:retry','重试','secondary');}
    finally{f.busy=false;}
   };
-  f.switchTab=switchTab;f.morePlaces=loadPlaces;f.paint=paint;
+  f.switchTab=switchTab;f.paint=()=>{paint();present();if(!f.tab)switchTab(0,true);};
   paint();switchTab(initial);f.load();
  }
  function act(arg){
@@ -298,12 +440,13 @@ const FieldPages=(()=>{
   const v=f.v,b=f.b;
   switch(cmd){
    case 'back':return back();
+   case 'step':if(f.step)f.step(i);return;
    case 'exit':return pop(true);
    case 'connect':return sheet('读取公开鸟种资料','羽迹服务将收到鸟种编号，返回图鉴、公开出现区域和相关记录。不会上传本机观察。',btn('fp:online','联网读取'));
    case 'online':{
     if(!b)return;closeSheet();native.permission(true);online=true;
     f.places=[];f.offset=0;f.placesLoaded=false;
-    if(f.tab===1)f.morePlaces();
+    f.onlinePlaces();
     return f.load();
    }
    case 'retry':return f.load();
@@ -331,12 +474,15 @@ const FieldPages=(()=>{
    }
    case 'tab':return f.switchTab(i);
    case 'more':return f.morePlaces();
+   case 'sort':return f.sortPlaces(value);
+   case 'retryPlaces':return f.retryPlaces();
+   case 'posts':return f.posts();
    case 'place':{
     const d=f.places[i],p=d.p||coord(d.displayLocation);
     if(!p)return toast('该地点没有可用坐标');
-    pop(true);return Atlas.browse(p,b,d.p?'mine':'all');
+    pop(true);return Atlas.browse(p,b,d.p?'mine':f.placeSource());
    }
-   case 'where':pop(true);return Atlas.browse(null,b);
+   case 'where':pop(true);return Atlas.browse(null,b,f.tab===1?f.placeSource():'all');
    case 'find':pop(true);if(page!=='map')Atlas.enter();return BirdFinder.open(b);
    case 'full':pop(true);chosen=b.i;return go('bird');
    case 'publication':{
@@ -352,6 +498,9 @@ const FieldPages=(()=>{
   const f=current();
   if(!f||overlay.firstChild)return;
   if(e.key==='Escape'){e.preventDefault();back();}
+  if(f.step&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,select,video,audio')){
+   e.preventDefault();f.step(e.key==='ArrowLeft'?-1:1);return;
+  }
   if(e.key!=='Tab')return;
   const enabled=[...f.el.querySelectorAll('input,textarea,select,button,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetWidth);
   if(!enabled.length)return;
@@ -359,5 +508,5 @@ const FieldPages=(()=>{
   if(e.shiftKey&&focus===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&focus===last){e.preventDefault();first.focus();}
  });
- return {push,back,pop,active,current,record,bird,act,link,status,motion,coord,presentPost,copy};
+ return {push,back,pop,active,current,sequence,record,bird,act,link,status,motion,coord,presentPost,copy};
 })();

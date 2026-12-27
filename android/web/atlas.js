@@ -50,7 +50,7 @@ const Atlas=(()=>{
     try{
      if(op==='positionRows')native.fieldRead(op,JSON.stringify(spec),id);
      else if(op==='cells'||op==='records')native.observations(op,JSON.stringify(spec),id);
-     else if(['bird','catalogue','taxa','sighting','occurrences'].includes(op))native.fieldRead(op,JSON.stringify(spec),id);
+     else if(['bird','catalogue','taxa','sighting','occurrences','speciesPosts'].includes(op))native.fieldRead(op,JSON.stringify(spec),id);
      else native.mapRequest(op,JSON.stringify(spec),id);
     }catch{clearTimeout(timer);mapJobs.delete(id);reject(0);}
    });
@@ -1063,7 +1063,7 @@ const Atlas=(()=>{
  }
  function detail(v){
   if(!v||stale())return;
-  anchor();dismissSearch();FieldPages.record(v,photo(v));
+  anchor();dismissSearch();FieldPages.record(v,photo(v),false,false,FieldPages.sequence(rowNodes,v));
  }
  function mark(v){
   if(!v||v.cloud)return;

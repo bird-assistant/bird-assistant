@@ -84,25 +84,48 @@ const Library=(()=>{
   if(!q)rows.sort((a,b)=>(Number(star(b))*2+Number(!!birdPhoto(birds[b][1])))-(Number(star(a))*2+Number(!!birdPhoto(birds[a][1]))));
   return rows.slice(0,15).map(i=>birdRow(i,'addBird')).join('')||'<p class="top">换个鸟名试试。</p>';
  }
+ function sourceFrame(d){
+  if(!d||!d.photo)return '';
+  const i=d.target||0,t=(d.targets||[])[i];
+  const rect=t&&[t.x,t.y,t.w,t.h].every(Number.isFinite)&&!t.center?
+   '<i style="left:'+100*t.x+'%;top:'+100*t.y+'%;width:'+100*t.w+'%;height:'+100*t.h+'%"></i>':'';
+  const title=(d.videoFrame?'所选视频帧':'本次照片')+(rect?' · 目标 '+(i+1):'');
+  return '<button class="compare-photo" data-act="lib:full" aria-label="放大'+title+'" aria-expanded="false"><span><img alt="" src="'+esc(d.photo)+'">'+rect+'</span><b>'+title+'</b>'+icon('expand')+'</button>';
+ }
  function compare(){
-  const cards=pair.map(i=>{
-   const [name,latin,en,family]=birds[i],seen=records().filter(r=>r.name===name),image=birdPhoto(latin)||(seen.find(r=>r.photo)||{}).photo;
-   const fromDraft=data.draft&&historyStack.some(r=>r[0]==='identify');
-   const rank=fromDraft&&(data.draft.ranks||[]).find(r=>r[0]===i);
-   return '<div class="compare-card"><div class="between"><small>鸟种 '+(pair.indexOf(i)+1)+'</small>'+
-    circle('lib:drop,'+i,'cross','移出对比')+'</div>'+
-    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="">':'<span class="no-photo">暂无离线照片</span>')+
+  const d=historyStack.some(r=>r[0]==='identify')&&data.draft;
+  const details=pair.map(i=>{
+   const [name,latin,en,family]=birds[i];
+   const seen=records().filter(r=>r.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+   const own=seen.find(r=>r.photo&&(!d||r.photo!==d.photo));
+   const image=birdPhoto(latin)||(own||{}).photo;
+   const rank=d&&(d.ranks||[]).find(r=>r[0]===i);
+   return {i,name,latin,en,family,seen,image,rank};
+  });
+  const cards=details.map(({i,name,latin,en,image,rank})=>{
+   const score=rank?Math.min(100,Math.max(0,rank[1]/256*100)).toFixed(1):'';
+   const caption=d?(rank?'候选 '+(d.ranks.indexOf(rank)+1):'对照'):'鸟种 '+(pair.indexOf(i)+1);
+   return '<div class="compare-card"><div class="between"><small>'+caption+'</small>'+
+    circle('lib:drop,'+i,'cross','移出对比 · '+name)+'</div>'+
+    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="'+(birdPhoto(latin)?'图鉴照片':'我的观察照片')+'">':'<span class="no-photo">'+icon('image',30)+'暂无照片</span>')+
     '<b>'+esc(name)+'</b><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></button>'+
-    '<small>科名</small><div>'+esc(family||'未收录')+'</div><small>离线识别</small><div>'+(i<964?'已收录':'仅手动')+'</div>'+
-    (rank?'<small>候选分值</small><b>'+(rank[1]/256*100).toFixed(1)+'</b>':'')+
-    (seen.length?'<small>我的观察</small><div>'+seen.length+' 条</div>':'')+
-    (fromDraft?btn('pick:'+i,'选这只','secondary top'):'')+'</div>';
+    (d?'<div class="match-score">'+(rank?'<b>'+score+'</b> 分<i><u style="width:'+score+'%"></u></i>':'仅供对照')+'</div>':'')+
+    (rank?btn('pick:'+i,'选用','secondary','check'):'')+'</div>';
   }).join('');
-  return bar('鸟种对比')+'<div class="compare-grid'+(pair.length===3?' triple':'')+'">'+cards+'</div>'+
+  const rows=[['科名',x=>x.family||'—'],['离线识别',x=>x.i<964?'已收录':'仅手动'],['我的观察',x=>x.seen.length+' 条'],
+   ['首次记录',x=>x.seen.length?x.seen[0].date:'—']];
+  const table='<table class="match-rows" aria-label="鸟种资料对照"><thead><tr><th scope="col">鸟种</th>'+
+   details.map(x=>'<th scope="col">'+esc(x.name)+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(([label,value])=>'<tr><th scope="row">'+label+'</th>'+details.map(x=>'<td>'+esc(value(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  return bar('鸟种对比')+sourceFrame(d)+(pair.length?
+   '<div class="match-rail" role="region" aria-label="鸟种卡片"><div class="compare-grid match-'+pair.length+'">'+cards+'</div></div>'+
+   (d?'<small class="score-help">本机模型分值仅供对照，不能作为鉴定结论。</small>':'')+table:
+   '<p>添加鸟种后，可并排查看图鉴和本机记录。</p>')+
    (pair.length===3?'<p class="top">已选 3 种，移除一项后可继续添加。</p>':
     section('添加鸟种','<small>'+pair.length+' / 3</small>')+
     '<input type="search" id="compareFind" aria-label="添加鸟种" placeholder="输入鸟名或学名" value="'+esc(query)+'"><div id="compareResults">'+matches()+'</div>');
  }
+
  function sizes(){
   try{return native.storageSummary?JSON.parse(native.storageSummary()):null;}catch{return null;}
  }
@@ -176,7 +199,13 @@ const Library=(()=>{
       '<button data-act="lib:jumpTo,'+t+'" aria-pressed="'+(t===month)+'">'+t+'<small>'+n+' 条</small></button>').join('')+'</div>');
    }
    case 'jumpTo':month=v;day='';closeSheet();break;
-   case 'shortlist':pair=data.draft.ranks.slice(0,3).map(([i])=>i);query='';return go('compare');
+   case 'full':{
+    const photo=$('.compare-photo'),large=photo.getAttribute('aria-expanded')!=='true';
+    photo.setAttribute('aria-expanded',large);
+    photo.setAttribute('aria-label',(large?'缩小':'放大')+photo.querySelector('b').textContent);
+    return;
+   }
+   case 'shortlist':pair=Array.from(new Set(data.draft.ranks.slice(0,3).map(([i])=>i).filter(i=>birds[i])));query='';return go('compare');
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;

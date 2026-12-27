@@ -96,7 +96,12 @@ with sync_playwright() as engine:
         assert ev("$('.atlas-dock').dataset.open==='2'")
     tap('geo:record,1');tap('geo:record,1');shot('record')
     tap('close');tap('geo:minus');tap('geo:plus')
-    p.fill('#place-search','鸳鸯');p.locator('#place-search').blur();shot('find')
+    # Open the field through the same tap path as a touch keyboard.
+    query=p.locator('#place-search')
+    query.tap()
+    p.keyboard.insert_text('鸳鸯')
+    assert query.input_value()=='鸳鸯'
+    p.locator('#place-search').blur();shot('find')
     assert p.locator('.map-dot').count()==1
     if w==393:
         p.focus('#place-search');ev('window.origSearch=$("#place-search")')

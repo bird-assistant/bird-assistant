@@ -950,5 +950,5 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

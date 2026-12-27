@@ -5,6 +5,8 @@ body{margin:0 auto;background:var(--bg);color:var(--text);font-family:system-ui,
 main{max-width:680px;margin:auto;padding:0 18px 124px}
 nav{background:var(--paper);border-top:1px solid var(--line);display:flex;position:fixed;bottom:0;left:0;width:100%;padding:5px 0 7px;z-index:4;box-shadow:0 -4px 20px #0c271009}
 button,input,textarea,select{font:inherit;color:inherit}
+/* Keep a nonzero caret even where the OEM system font lacks usable search metrics. */
+input,textarea,select{font-family:Roboto,Arial,'Noto Sans CJK SC',sans-serif}
 button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;line-height:1.4;background:none;border:none;cursor:pointer;border-radius:14px;font-weight:600;transition:transform .14s,background .18s}
 button:active{transform:scale(.97);background-color:var(--pale)}
 button svg+span{margin-left:7px}svg{flex:none;vertical-align:middle}

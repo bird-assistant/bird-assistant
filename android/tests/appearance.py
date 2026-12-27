@@ -76,9 +76,15 @@ with sync_playwright() as pw:
             p.wait_for_selector('.avatar-entry')
             press('inbox');press('room,0');p.wait_for_selector('#compose')
             p.fill('#compose','明早见！')
-            tap('chat');tap('chat,2');tap('apply')
+            previous=ev('data.look.chat')
+            tap('chat');tap('chat,2');shot('room');tap('apply')
+            assert ev('data.walls[SocialUI.wallpaperKey()].chat===2')
+            assert ev('data.look.chat')==previous
             assert ev('$("#compose").value==="明早见！"&&!$("#toast").textContent')
             shot('thread')
+            tap('chat');tap('inherit');tap('apply')
+            assert ev('!data.walls[SocialUI.wallpaperKey()]&&$("#compose").value==="明早见！"')
+            assert ev('data.look.chat')==previous
             assert not errors,errors
         p.close()
         print(w,h,'ok',flush=True)

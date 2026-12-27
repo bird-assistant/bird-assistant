@@ -166,7 +166,12 @@ function guide(){
  return bar('鸟种资料')+`<div class="searchbar"><input type="search" aria-label="搜索鸟种" placeholder="输入鸟名或学名" id="search" value="${esc(search)}"></div><div id="results">${results()}</div>`;
 }
 function species(){
- const sightings=records().filter(r=>r.name===birds[chosen][0]);
+ const sightings=records().filter(r=>r.name===birds[chosen][0]).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+ const photos=sightings.filter(r=>r.photo),first=sightings[sightings.length-1],latest=sightings[0];
+ const chronology=latest?'<div class="species-log">'+
+  '<button data-act="speciesRecords:'+esc(latest.id)+'"><b>我的观察 · '+sightings.length+' 条</b>'+icon('right',18)+'</button>'+
+  (first===latest?[[latest,'记录']]:[[latest,'最近'],[first,'首次']]).map(([r,title])=>'<button data-act="open:'+esc(r.id)+'"><small>'+title+'</small><span>'+esc(r.date)+'</span><em>'+esc(r.place||'未标地点')+'</em></button>').join('')+
+  (photos.length?'<div>'+photos.slice(0,6).map(r=>'<button data-act="open:'+esc(r.id)+'" aria-label="查看 '+esc(r.date)+' 的观察"><img src="'+esc(r.photo)+'" alt=""></button>').join('')+'</div>':'')+'</div>':'';
  const b=birds[chosen],photo=birdPhoto(b[1]),picking=historyStack.some(t=>['edit','identify'].includes(t[0]));
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
  (photo?`<img class="scene" src="${photo}" alt="">`:'')+
@@ -174,7 +179,7 @@ function species(){
  <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(b[3])}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
- (sightings.length?row('speciesRecords:'+sightings[0].id,'我的观察 · '+sightings.length+' 条',sightings[0].date,'journal'):'')+
+ chronology+
  btn('lib:compare','对比鸟种','secondary top','compare')+
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top'+(star(chosen)?' bookmarked':''),'mark')+
  (photo&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');

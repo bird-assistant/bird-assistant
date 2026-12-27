@@ -326,6 +326,7 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 #planWords{margin:0;min-height:45px;max-height:100px;font-size:14px}
 #planNote{display:block;line-height:1.5;margin:5px 0;color:var(--sub)}
 #planAnswer{font-size:14px}
+#planAnswer b{display:block;line-height:1.5;margin:6px 0 3px}
 #planAnswer .pairs{margin:6px 0}
 #plan details{font-size:13px;color:var(--sub);text-align:center}
 #plan summary{padding:9px}

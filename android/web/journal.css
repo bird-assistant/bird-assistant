@@ -34,8 +34,9 @@ body.deck-lit nav,body.deck-lit header{pointer-events:none}
 #folio.quiet-flight .front,#folio.quiet-flight .inner-page,#folio.quiet-flight .fog{transition:none}
 .deck-away #folio .folio-gallery,.deck-away #folio .folio-head{opacity:0;pointer-events:none;transition:none}
 .deck-cloud #folio .fog{opacity:1!important}
+/* Keep fixed-position gesture targets outside transformed ancestors on return. */
 @keyframes deckHome{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.deck-return .folio-gallery,.deck-return .folio-head{animation:deckHome .37s cubic-bezier(.21,.74,.24,1) both}
+.deck-return #carousel,.deck-return .folio-detail,.deck-return .folio-head{animation:deckHome .37s cubic-bezier(.21,.74,.24,1) both}
 @media(prefers-reduced-motion:reduce){.inner-page,.fog,body:after{transition:none}}
 .leaf-card > :first-child,.foil,.leaf-card span{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner)}
 .leaf-card > :first-child{background:#fffdf5;box-shadow:0 10px 21px #102c2526,0 2px 3px #19241b10;display:block;transform-origin:50% 60%}
@@ -83,6 +84,8 @@ body.deck-lit:after{opacity:1;visibility:visible;transition-delay:0s}
 .folio-head,.folio-detail,.leaf-card:not(.front){transition:opacity .22s}
 #folio.lift .folio-head,#folio.lift .folio-detail,#folio.lift .leaf-card:not(.front){opacity:0!important;pointer-events:none}
 #folio.lift #flight{visibility:visible}
+#folio.lift:not(.quiet-flight) #flight{animation:promptIn .18s .12s ease-out both}
+@keyframes promptIn{from{opacity:0}to{opacity:1}}
 #folio.lift.down #flight{color:#ffd1bd}
 .drop-bin{display:none;position:absolute;pointer-events:none;overflow:visible;z-index:2;color:#f1dacf;transition:color .16s}
 #folio.lift.down .drop-bin{display:block}
@@ -463,6 +466,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 }
 
 .catcher.retreat{display:block}
+.catcher.perched.retreat{z-index:8;animation:diveOut .24s ease-in both}
+@keyframes diveOut{from{transform:none;opacity:1}to{transform:translateY(100%);opacity:0}}
 .catch-review .sheet{padding:16px}
 .catch-review .sheet h2{font-size:18px;margin:0}
 .catch-review .sheet p{font-size:14px;line-height:1.5;margin:6px 0}

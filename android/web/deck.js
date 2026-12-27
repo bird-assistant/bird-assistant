@@ -12,7 +12,7 @@ const Deck=(()=>{
  });
  // Keep the departure backdrop through sheet replacements, saves and Android's chooser.
  let waitForReturn;
- function depart(share){
+ function depart(share,flight){
   const body=document.body;
   body.classList.add('deck-away');
   body.classList.toggle('deck-cloud',share);
@@ -23,6 +23,7 @@ const Deck=(()=>{
     return;
    }
    const host=$('#folio');
+   if(host)Pelican.dismiss(flight.perched);
    body.classList.remove('deck-away','deck-cloud','deck-lit');
    if(host&&!reduce()){
     host.classList.add('deck-return');
@@ -320,10 +321,10 @@ const Deck=(()=>{
     flight=setTimeout(()=>{
      if(!valid())return;
      const ok=!overlay.firstChild&&!document.hidden&&!busy;
-     if(ok)depart(action==='share');
+     if(ok)depart(action==='share',s);
      reset();
      if(ok)act(action==='share'?'sd:offer':'sd:discard');
-     if(ok&&s.bird&&action==='delete')Pelican.park(s.bird);
+     if(ok&&s.bird&&action==='delete')s.perched=Pelican.park(s.bird);
     },s.quiet?0:action==='delete'?615:440);
     return;
    }

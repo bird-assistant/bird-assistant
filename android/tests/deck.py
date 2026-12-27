@@ -296,6 +296,8 @@ with sync_playwright() as engine:
             }''')
             # Projection precedes scaling. Both edges keep the same sign of
             # foreshortening even for a small paper or a landscape window.
+            if direction=='down':
+                assert ev("Math.abs($('.catcher').getBoundingClientRect().bottom-innerHeight)<1")
             ratio,clearance,roll,transform,pivot=perspective
             assert 'perspective(' in transform and 'rotate(' in transform,perspective
             assert (.35<ratio<.83 and roll<0 if direction=='up' else 1<ratio<1.25 and roll>0 and clearance>0),(w,direction,perspective)

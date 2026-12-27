@@ -117,7 +117,12 @@ const Pelican=(()=>{
   remove.querySelector('span').textContent='移入回收站';
   remove.setAttribute('aria-label','移入原稿回收站');
   actions.appendChild(remove);panel.appendChild(actions);
-  shade.appendChild(n);
+  shade.appendChild(n);return n;
+ }
+ function dismiss(n){
+  if(!n||n.classList.contains('gulp')||Motion.less())return;
+  document.body.appendChild(n);n.classList.add('retreat');
+  setTimeout(()=>n.remove(),260);
  }
  function swallow(n){
   if(!n||Motion.less())return;
@@ -125,5 +130,5 @@ const Pelican=(()=>{
   n.classList.add('gulp');
   setTimeout(()=>n.remove(),600);
  }
- return {art,arm,pose,retreat,park,swallow};
+ return {art,arm,pose,retreat,park,dismiss,swallow};
 })();

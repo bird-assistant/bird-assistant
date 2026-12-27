@@ -285,12 +285,14 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
-        if(code==MediaReview.VIDEO_FRAME){
+        if(code==MediaReview.VIDEO_FRAME||code==MediaReview.SOUND){
             Uri uri=data==null?null:data.getData();
             if(status!=RESULT_OK){event("cancel","");return;}
             if(!MediaReview.valid(uri)){error("请选择本机文件");return;}
-            try{showReview(new VideoReview(this,uri,(frame,detail)->process(null,null,false,frame,detail)));}
-            catch(Exception|OutOfMemoryError ex){error("无法打开视频");}
+            try{
+                if(code==MediaReview.SOUND)showReview(new SoundReview(this,uri,null,0,0,false));
+                else showReview(new VideoReview(this,uri,(frame,detail)->process(null,null,false,frame,detail)));
+            }catch(Exception|OutOfMemoryError ex){error("无法打开所选媒体");}
             return;
         }
         if(code==SHARE_JOURNAL){event("cancel","");return;}
@@ -582,12 +584,20 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void photo(String which){
-            if("video".equals(which)){runOnUiThread(()->MediaReview.pick(Main.this,true));return;}
+            if("video".equals(which)||"audio".equals(which)){
+                runOnUiThread(()->MediaReview.pick(Main.this,"video".equals(which)));return;
+            }
             if("live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
                 runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
+        }
+        @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){
+            runOnUiThread(()->{
+                try{showReview(new SoundReview(Main.this,null,path,start,end,readonly));}
+                catch(Exception|OutOfMemoryError e){error("无法打开本机录音");}
+            });
         }
         @JavascriptInterface public void classifyRegion(String path,String box,int ticket){
             worker.execute(()->{

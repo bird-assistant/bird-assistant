@@ -39,3 +39,9 @@
  .rec-layout{flex-direction:row;gap:16px}
  .rec-visual{flex:0 1 49%}
 }
+.rec-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rec-inputs button,.rec-tools button{min-width:44px;padding:7px;color:var(--green)}
+.rec-inputs button{background:var(--paper);border:1px solid var(--line)}
+.rec-proof{background:var(--pale);border-radius:14px;padding:12px;margin-bottom:12px}
+.rec-proof b{display:block;margin:6px 0}
+#heardList{max-height:36vh;overflow:auto}

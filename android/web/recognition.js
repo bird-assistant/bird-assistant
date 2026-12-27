@@ -30,13 +30,14 @@ const Recognition=(()=>{
   return bar('确认鸟种',circle('discard','cross','放弃草稿'))+
    `<div class="rec-layout"><section class="rec-visual">
     <div class="rec-stage">${plane(d)}</div>
-    <div class="rec-tools">${circle('rec:zoom','expand','放大查看')+btn('rec:crop','手动选框','','focus')+circle('rec:guide','search','检索鸟种')}</div>
+    <div class="rec-tools">${circle('rec:zoom','expand','放大查看')+btn('rec:crop','手动选框','','focus')+circle('aud:open','mic','添加或对照鸟鸣')}</div>
     ${chips}</section>
    <section class="rec-info"><div class="rec-scroll">
     <small>${esc(source(d))}</small>
     <div class="rec-heading"><h2>${esc(heading)}</h2>${list.length>1?btn('lib:shortlist','对比','','compare'):''}</div>
     <small>${note}</small>${candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
+    ${d.sound?SoundEvidence.summary(d):''}
     ${targets[active(d)]?.manual?btn('rec:remove','移除手选框','danger top'):''}
     </div><div class="rec-actions">${btn('guide','自己查找','secondary','search')}${selected(d).length?
       btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','待辨认','secondary')}</div></section></div>`;
@@ -69,10 +70,10 @@ const Recognition=(()=>{
   if(b)choices[active(d)]={name:b[0],latin:b[1],box:bounds(d)};
   else delete choices[active(d)];
   if(!draft({confirmedTargets:choices}))return true;
-  if(!d.sound)finish();
+  if(!d.sound||!b)finish();
   else{
    while(historyStack.length&&['bird','guide','identify','compare'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
-   page='identify';render();toast('已选 '+b[0]+'，可继续核对其他目标');
+   page='identify';render();SoundEvidence.act('open');
   }
   return true;
  }
@@ -83,7 +84,10 @@ const Recognition=(()=>{
  function finish(){
   const d=data.draft, names=Array.from(new Set(selected(d).map(x=>x.name)));
   const name=names.join('、')||'待辨认', latin=names.length===1?selected(d)[0].latin:'';
-  if(!draft({name,latin}))return;
+  if(!draft({name,latin,adoptedSound:false}))return;
+  edit();
+ }
+ function edit(){
   while(historyStack.length&&['bird','guide','identify','compare','edit'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
   page='edit';render();
  }
@@ -159,7 +163,6 @@ const Recognition=(()=>{
   }
   if(action==='apply')return apply();
   closeSheet();
-  if(action==='guide'){search='';pageOffset=0;return go('guide');}
   if(action==='review'){
    if(saveForm()){page='identify';render();}return;
   }
@@ -178,5 +181,5 @@ const Recognition=(()=>{
    if(draft({targets,confirmedTargets:choices,name:'',latin:'',target:0,ranks:targets.length?targets[0].ranks:d.centerRanks}))render();
   }
  }
- return {screen,mount,target,confirm,act,region};
+ return {screen,mount,target,confirm,act,region,finish,edit};
 })();

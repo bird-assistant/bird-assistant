@@ -80,7 +80,7 @@ const Look=(()=>{
   return Portraits.face({avatar:'bird-'+faces[p.face],frame:frames[frame]},'',false,true,custom);
  }
  function header(p=prefs(),preview=false){
-  const name=data.nick||'观鸟人',src=photo(p.cover)||((coversList[p.cover]||covers[data.cover][0])+'.jpg');
+  const name=data.nick||'观鸟人',src=photo(p.cover)||((coversList[p.cover]?coversList[p.cover]+'.jpg':HomeCover.current().src));
   const n=p.badge===1?lifeList().length:records().length;
   const marks=[p.tag?choices.tag[p.tag]:'',p.badge&&n?n+(p.badge===1?' 种鸟':' 次观察'):''].filter(Boolean);
   return '<section class="look-card"><img class="scenery" src="'+src+'" alt="">'+
@@ -143,7 +143,7 @@ const Look=(()=>{
   return '<fieldset><legend>'+title+'</legend>'+(keys.includes(key)&&!extra?actions(key):'')+'<div class="look-options '+style+'">'+items.map(([v,name],i)=>{
    const action='look:'+key+','+(extra?'p':'')+i;
    let art='',label=name;
-   if(extra||key==='cover')art='<img alt="" loading="lazy" src="'+(extra?photos[i].photo:(coversList[i]||covers[data.cover][0])+'.jpg')+'">';
+   if(extra||key==='cover')art='<img alt="" loading="lazy" src="'+(extra?photos[i].photo:(coversList[i]?coversList[i]+'.jpg':HomeCover.current().src))+'">';
    if(key==='cover'&&!extra&&!i)art='<i class="match-home">'+icon('home',24)+'</i>';
    if(key==='paper'||key==='chat')art=i?'<img alt="" loading="lazy" src="art-'+paper[i]+'-portrait.jpg">':'<i class="plain-paper"></i>';
    if(key==='tone')art='<i class="tint" data-tone="'+palettes[i]+'"></i>';

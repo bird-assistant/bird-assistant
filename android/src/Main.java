@@ -613,6 +613,16 @@ public final class Main extends Activity {
         @JavascriptInterface public void start(){
             runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
         }
+        // Only the last public catalogue card and time. Never write the full
+        // journal store for an automatic homepage change.
+        @JavascriptInterface public String coverClock(){
+            return getSharedPreferences("home",MODE_PRIVATE).getString("clock","null");
+        }
+        @JavascriptInterface public void rememberCover(int id,long at){
+            if(id<0 || id>255 || at<=0)return;
+            getSharedPreferences("home",MODE_PRIVATE).edit()
+                .putString("clock","{\"id\":"+id+",\"at\":"+at+"}").apply();
+        }
         @JavascriptInterface public String load(){
             synchronized(Main.this){
                 try{return new String(store.readFully(),StandardCharsets.UTF_8);}

@@ -88,12 +88,9 @@ function recordRow(r){
 }
 function resume(){return data.draft?row('resume','继续上次的记录',data.draft.name||(data.draft.photo?'还有一张照片待确认':'未命名的观察'),'edit',data.draft.photo):'';}
 function sample(id,title){return `<button class="spot" data-act="photo:${id}"><img src="${id}.jpg" alt=""><b>${title}</b><small>试试离线识别</small></button>`;}
-function home(){
- const king=data.cover===1,id=king?'common-kingfisher':'mandarin-water',latin=king?'Alcedo atthis':'Aix galericulata',i=birds.findIndex(b=>b[1]===latin);
- return head()+`<div class="hero"><img src="${id}.jpg" alt=""><div class="cover"></div>
- <span class="eyebrow">观鸟日历　${dateNow().slice(5).replace('-',' / ')}</span><div><h1>${birds[i][0]}</h1><div class="latin">${latin}</div></div>
- ${circle('bird:'+i,'forward','鸟种资料')}</div>`
- +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+resume()
+function home(entering){
+ return head()+'<div class="home-intro">'+HomeCover.html(entering)+'<div class="home-actions">'
+ +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+'</div></div>'+resume()
  +section('我的观察',btn('journal','全部 '+records().length,'','right'))
  +(records().length?records().slice(0,3).map(recordRow).join(''):
  row('manual','记下第一次相遇','没拍到照片？也可以直接写下观察。','edit'))
@@ -203,7 +200,6 @@ function species(){
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary'+(star(chosen)?' bookmarked':''),'mark')+'</div>'+guideFields(b[4])+
  (examples[b[1]]&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
 }
-const covers=[['mandarin-water','鸳鸯'],['common-kingfisher','普通翠鸟']];
 function lifeList(){
  const kinds=new Map();
  for(const r of records()){
@@ -219,14 +215,10 @@ function stats(){
  const total=records().length;
  return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
  ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
- ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',covers[data.cover][1],'image')+
+ ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.8','journal')}</div></div></div>`;
-}
-function coverPicker(){
- sheet('首页封面','档案封面可在「外观与装扮」里单独设置。',`<div class="pairs covers">${covers.map(([src,title],i)=>
-  `<button data-act="cover:${i}" aria-pressed="${data.cover===i}"><img src="${src}.jpg" alt=""><span>${title}</span>${data.cover===i?icon('check',18):''}</button>`).join('')}</div>`);
+ ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.9','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -449,7 +441,9 @@ function render(scroll=0){
  const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
- root.innerHTML=screens[page]();Studio.mount();Reading.paint();SharedPages.mount();
+ root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
+ if(page==='home')HomeCover.bind();
+ Studio.mount();Reading.paint();SharedPages.mount();
  if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
  if(page==='bird')document.querySelectorAll('[data-act="star"]').forEach(button=>{
   button.setAttribute('aria-pressed',String(star(chosen)));
@@ -638,14 +632,17 @@ function act(action){
  case 'nickname':
   sheet('怎么称呼你？','只在本机显示。',`<input id="nick" maxlength="18" value="${esc(data.nick)}">`+btn('nickSave','保存','primary top'));return;
  case 'nickSave':return render();
- case 'switch':return coverPicker();
- case 'cover':if(covers[i]&&patch({cover:i}))render(window.scrollY);return;
+ case 'switch':return HomeCover.picker();
+ case 'another':return HomeCover.advance();
+ case 'cycle':return HomeCover.change(arg);
+ case 'cover':return HomeCover.change('fixed',i);
  case 'quiet':if(patch({quiet:!data.quiet}))render(window.scrollY);return;
  case 'dark':if(patch({dark:!data.dark}))render(window.scrollY);return;
  case 'wipe':return sheet('清空羽迹？','本机记录、手帐本、导入的素材、草稿、收藏与偏好都会删除。此操作无法撤销。',btn('doWipe','永久删除','danger'));
  case 'doWipe':{
   const before=data,all=Studio.files();
   if(!write(blank()))return;
+  HomeCover.reset();
   SoundEvidence.release(before,data);
   Encounter.clearAll();
   if(native.book)native.book('clear','');
@@ -666,7 +663,7 @@ function stopNetwork(){
  Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post'].includes(p));
  requestID++;pending=failed=online=false;native.permission(false);network={};feedMode='list';
 }
-function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
+function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
  if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);
  if(type==='perms'){if(page==='privacy')render();toast('权限状态已更新');return;}
@@ -747,10 +744,13 @@ document.addEventListener('change',e=>{
 });
 async function init(){
  try{
-  data=Object.assign(blank(),JSON.parse(native.load()));
+  const saved=JSON.parse(native.load());
+  data=Object.assign(blank(),saved);
+  // Existing installs had no switch to distinguish a chosen cover from a default.
+  if(saved.cover!=null&&!saved.coverMode)data.coverMode='fixed';
   [birds,photos]=await Promise.all(['birds','photos'].map(name=>fetch(name+'.json').then(r=>r.json())));
   for(const b of birds)if(b[4]&&b[4].image)fieldPhotos.set(b[1],b[4].image.src);
-  render();native.start();
+  HomeCover.start();render();native.start();
  }catch(e){root.innerHTML=empty('lock','没有打开本机手帐','请重新打开羽迹，保留应用数据。');}
 }
 init();

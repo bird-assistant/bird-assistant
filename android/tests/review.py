@@ -24,12 +24,13 @@ source="""<!doctype html>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 system-ui,sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
 h1{font:600 26px Georgia,serif;margin:0}small{letter-spacing:1px;font-weight:650;color:#547965}
-label,button,select{font:inherit;color:inherit}select,button{background:#fff;border:1px solid #c8d5c9;border-radius:12px;height:44px;min-width:44px;padding:0 12px}
+label,button,select{font:inherit;color:inherit}
+button,select{font-family:Roboto,Arial,"Noto Sans CJK SC",sans-serif;line-height:1.35}select,button{background:#fff;border:1px solid #c8d5c9;border-radius:12px;height:44px;min-width:44px;padding:0 12px}
 button{cursor:pointer;font-size:19px;background:#105945;color:white}button:hover{background:#246b50}select{max-width:100%}
 .tools{justify-content:center;flex-wrap:wrap}.pair{justify-content:center;align-items:start;gap:2.6vw}
-figure{margin:20px 0 0;min-width:0}figure>div{margin-bottom:8px;font-weight:bold}img{display:block;border-radius:11px;box-shadow:0 3px 16px #12332422;max-width:44vw;width:auto;height:auto;max-height:74vh}
+figure{max-width:calc(50% - 5px);margin:20px 0 0;min-width:0}figure>div{margin-bottom:8px;font-weight:bold}img{display:block;border-radius:11px;box-shadow:0 3px 16px #12332422;max-width:44vw;width:auto;height:auto;max-height:74vh}
 p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{color:#fffaea;background:#11251f}.night select{background:#19382f}.night p,.night small{color:#b2cebf}
-@media(max-width:650px){h1{font-size:19px}header small{font-size:10px}header{margin-bottom:10px}.tools{gap:6px}select{padding:0 6px}figure>div{font-size:12px}.pair{gap:9px}p{font-size:13px}}
+@media(max-width:650px){h1{font-size:19px}header small{font-size:10px}header h1{font-size:17px;white-space:nowrap}header{margin-bottom:10px}.tools{gap:6px}select{padding:0 6px}figure>div{font-size:12px;flex-wrap:wrap;gap:3px}.pair{gap:9px}p{font-size:13px}}
 #path{margin:0 0 9px;text-align:center}#path select{width:100%;max-width:510px;font-size:14px}
 #limits{margin:12px auto 0;max-width:820px;text-align:left;font-size:14px}
 #limits strong{display:block;margin-bottom:4px}

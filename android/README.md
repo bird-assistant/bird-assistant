@@ -17,6 +17,14 @@
 - `tests/native/social_session.py` 用真实 Java 桥和一次性 FastAPI 数据库验证物种、公开和私密查询、按分钟出发、重复请求与追问，禁止调用外部模型。在线 Qwen、真实 GPS、分屏输入法和外部地图交接仍需设备联调。
 - 41 是小程序清单中的页面入口数，合并、部分实现和限制逐项记录。请勿将入口检查当作全部功能验收。
 
+### 离线对照
+
+在两份独立的 Android 工程里分别运行 `tests/field.py`，保留两组截图。新版另运行 `tests/field_map.py`。在新版 android 目录执行下列命令，把第一个路径改为旧版的截图目录。依赖带 WebP 的 ImageMagick。生成的 HTML 不联网，默认查看 17 个地图操作状态。切换“两版对照”可选小程序入口、屏幕尺寸与主题，并拖动分界线。录屏及账户数据不参与生成。
+
+```sh
+python tests/field_review.py ../previous/android/.build/field .build/field .build/Yuji-0.5.15-review.html .build/review-cache
+```
+
 ## 羽迹 Android 0.5.14 · 保持登录
 
 [登录、连接码与恢复账号](evidence/field/accounts-0514.jpg) · [真机与小程序联调](MAPS.zh-CN.md) · [入口表](evidence/field/routes.md)

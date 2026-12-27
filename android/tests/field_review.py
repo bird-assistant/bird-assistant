@@ -1,4 +1,5 @@
-"""Offline 0.5.14/15 visual review. Run field.py on both revisions and field_map.py on 0.5.15."""
+"""Offline 0.5.16/17 visual review. Run field.py on both revisions and field_map.py on 0.5.17.
+Run the flows listed in routes.py, observations.py and top_slots.py on the new build."""
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
@@ -22,7 +23,7 @@ windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 �
 def build(previous, current, output, cache):
     cache.mkdir(parents=True, exist_ok=True)
     files = {}
-    for tag, root in [('14', previous), ('15', current)]:
+    for tag, root in [('16', previous), ('17', current)]:
         for name in names:
             for width in sizes:
                 for mode in ('light', 'dark'):
@@ -32,6 +33,35 @@ def build(previous, current, output, cache):
         for step in actions:
             key = f'{width}-{step}'
             files[key] = current.parent / 'field-map' / (key + '.png')
+    extra = {}
+    root = current.parent
+    def sample(group, caption, path):
+        key = 'extra-' + str(len(extra))
+        extra[key] = [group, caption]
+        files[key] = root / (path + '.png')
+    for path, (entry, focus, location, scope) in inventory().items():
+        sample('小程序入口', path, focus or 'field/360-light-' + entry)
+    tabs = dict(home='首页', journal='手帐', focus='识别', latest='最新讨论',
+                user='我的', consent='联网前', mine='尚未发布', bookmarks='账号收藏',
+                local='本机收藏', member='已登录')
+    tabs.update({'guest-mine':'访客 · 我的发布','guest-bookmarks':'访客 · 我的收藏'})
+    for width in ('361x644','320x568','360x696','393x852','673x791','812x375'):
+        for theme, suffix in (('浅色','light'), ('深色','dark')):
+            for key, title in tabs.items():
+                sample(width + ' · ' + theme, title, f'top-slots/{width}-{suffix}-{key}')
+    for key, title in {'record-step':'切换观察','places-order':'距离排序','public-grid':'外部鸟讯','public-dates':'按日期查看'}.items():
+        for w in [320,393,812]:
+            sample('鸟讯与图鉴', title+' · '+str(w), f'field-map/{w}-{key}')
+    for key, title in {'empty':'空列表','save':'选择私人内容','saved':'私人副本','library':'云端观察','record':'私人观察',
+                       'options':'选择公开范围','typing':'输入时','tags':'关联鸟种','preview':'公开范围预览',
+                       'sent':'提交审核','mine':'我的发布','status':'鸟讯审核进度'}.items():
+        for device in ('393-light','320-dark','361-light','812-dark','680-dark'):
+            sample('私人观察 · '+device.split('-')[0], title, 'observations/'+device+'-'+key)
+    for path, label in [('reading/393-offer','整本分享'),('reading/393-online','整本管理'),('reading/320-dark-offer','窄屏分享'),
+                        ('reading/320-dark-online','窄屏管理'),('reading/393-web','网页配对'),('reading/393-versions','版本历史'),
+                        ('discussion/393-compose','发帖'),('discussion/393-front','讨论详情'),('discussion/393-reverse','照片背面'),
+                        ('discussion/393-chain','嵌套回复'),('discussion/393-typing','键盘与回复'),('discussion/393-repair','附件检查')]:
+        sample('分享与讨论', label, path)
     missing = [p for p in files.values() if not p.is_file()]
     if missing:
         raise FileNotFoundError(f'{len(missing)} missing captures, first {missing[0]}')
@@ -56,7 +86,7 @@ def build(previous, current, output, cache):
 
     with ThreadPoolExecutor(max_workers=3) as workers:
         images = list(workers.map(encode, by_digest))
-    catalog = dict(names=names, sizes=sizes, routes=inventory(), actions=actions,
+    catalog = dict(extra=extra, names=names, sizes=sizes, routes=inventory(), actions=actions,
                    windows=list(windows.items()), keys=keys, images=images)
     template = (android / 'tests/field_review.html').read_text(encoding='utf8')
     serialized = json.dumps(catalog, separators=(',', ':')).replace('<', r'\u003c')

@@ -30,12 +30,32 @@ const SharedPages=(()=>{
   return bar('分享页',circle('leaf:collect','mark',marked?'移出收录':'收录手帐页',marked))+
    '<h1 class="received-title">'+esc(s.title)+'</h1><small class="received-by">静态成品 · 不含整本原稿</small>'+
    '<div class="leaf-preview'+(zoom?' big':'')+'"><img alt="手帐成品页" src="'+esc(s.pics[at])+'"></div><div id="leaf-status" role="status"></div>'+
-   '<div class="page-turn">'+(at?circle('leaf:prev','back','上一页'):'')+btnPage('zoom',(at+1)+' / '+s.pics.length,'expand')+
+   '<div class="page-turn">'+(at?circle('leaf:prev','back','上一页'):'')+'<button data-act="leaf:zoom" aria-label="第 '+(at+1)+' 页，共 '+s.pics.length+' 页，'+(zoom?'还原':'放大')+'" aria-pressed="'+zoom+'">'+icon('expand',18)+'<span>'+(at+1)+' / '+s.pics.length+'</span></button>'+
    (at+1<s.pics.length?circle('leaf:next','right','下一页'):'')+'</div>'+
    '<div class="read-tools">'+btnPage('collect',marked?'移出收录':'收录手帐页','mark')+(!s.private?btnPage('post','查看原帖','chat'):'')+'</div>';
  }
  function mount(){
   const img=$('.leaf-preview img');if(!img)return;
+  const box=img.parentNode;
+  let start=null;
+  function down(e){
+   // A multi-touch gesture or a system edge gesture belongs to the device.
+   const p=e.touches[0];
+   start=!zoom&&e.touches.length===1&&p.clientX>22&&p.clientX<innerWidth-22?p:null;
+  }
+  box.addEventListener('touchstart',down,{passive:true});
+  box.addEventListener('touchcancel',()=>{start=null;});
+  box.addEventListener('touchmove',e=>{
+   if(start&&(e.touches.length!==1||Math.abs(start.clientY-e.touches[0].clientY)>32))start=null;
+  },{passive:true});
+  box.addEventListener('touchend',e=>{
+   const p=start,q=e.changedTouches[0];start=null;
+   if(!p||!q||zoom||!box.isConnected)return;
+   const dx=q.clientX-p.clientX,dy=q.clientY-p.clientY;
+   if(Math.abs(dx)<Math.max(44,box.clientWidth*.13)||Math.abs(dx)<2*Math.abs(dy))return;
+   if(dx<0&&at+1<source.pics.length)act('next');
+   else if(dx>0&&at>0)act('prev');
+  },{passive:true});
   const fail=()=>{if(img.isConnected){img.hidden=true;$('#leaf-status').textContent='图片已不可用，请确认阅读权限或重新连接。';}};
   img.onerror=fail;if(img.complete&&!img.naturalWidth)fail();
  }
@@ -65,7 +85,15 @@ const SharedPages=(()=>{
     });
    }
    case 'remove':return remove(id);
-   case 'zoom':zoom=!zoom;$('.leaf-preview').classList.toggle('big',zoom);return;
+   case 'zoom':{
+    const box=$('.leaf-preview'),toggle=$('[data-act="leaf:zoom"]');
+    zoom=!zoom;box.classList.toggle('big',zoom);
+    box.scrollLeft=zoom?(box.scrollWidth-box.clientWidth)/2:0;
+    box.scrollTop=0;
+    toggle.setAttribute('aria-pressed',String(zoom));
+    toggle.setAttribute('aria-label','第 '+(at+1)+' 页，共 '+source.pics.length+' 页，'+(zoom?'还原':'放大'));
+    return;
+   }
    case 'next':case 'prev':zoom=false;at=Math.max(0,Math.min(source.pics.length-1,at+(op==='next'?1:-1)));return render();
   }
  }

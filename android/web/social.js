@@ -258,7 +258,7 @@ const SocialUI=(()=>{
  }
  function alternate(){
   if(view==='latest')return '';
-  if(!me&&view==='mine')return empty('user','登录后查看我的发布','在这里查看已发布的讨论、鸟讯和审核进度。',btn('so:account','登录羽迹','primary','user'));
+  if(!me&&view==='mine')return empty('user','登录后查看我的发布','查看讨论、鸟讯与审核进度。',btn('so:account','登录羽迹','primary','user'));
   if(waiting||problem)return status();
   const list=activeList();
   if(list&&list.items.length)return feed(list);

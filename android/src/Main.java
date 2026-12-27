@@ -24,6 +24,7 @@ public final class Main extends Activity {
     static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
     private String requested;
     private Clips.Player playback;
+    private MediaReview review;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
     static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41;
     private int pickSession=-1;
@@ -42,14 +43,18 @@ public final class Main extends Activity {
             for(int i=0;i<list.length();i++)references(list.get(i),used);
         }else if(value instanceof String&&((String)value).startsWith("local/"))used.add((String)value);
     }
+    @Override protected void onPause(){
+        if(review!=null)review.pause();
+        super.onPause();
+    }
     @Override protected void onStop(){
+        if(review!=null)review.dismiss();
         if(playback!=null){playback.dismiss();playback=null;}
         if(geo!=null)geo.finish("cancel");
         super.onStop();
     }
-    private final BirdDetector detector=new BirdDetector();
-    private void releaseModels(){model.close();detector.close();}
-    private final Recognizer model=new Recognizer();
+    private final PhotoAnalysis analysis=new PhotoAnalysis();
+    private void releaseModels(){analysis.close();}
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
     private MapAccess geo;
     private WebView view;
@@ -178,6 +183,7 @@ public final class Main extends Activity {
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
+        if(review!=null)review.dismiss();
         clearStagedBook();clearClip();
         geo.enabled=false;geo.finish(null);
         online=false;social.forget();
@@ -243,12 +249,15 @@ public final class Main extends Activity {
         process(src,sample,false);
     }
     private void process(ImageDecoder.Source src,String sample,boolean insert){
+        process(src,sample,insert,null,null);
+    }
+    private void process(ImageDecoder.Source src,String sample,boolean insert,Bitmap frame,JSONObject detail){
         event(insert?"importing":"busy","");
         worker.execute(()->{
             Bitmap bitmap=null;
             File out=null;
             try {
-                bitmap=decode(src);
+                bitmap=frame!=null?frame:decode(src);
                 String path=sample;
                 if(path==null){
                     String name=UUID.randomUUID()+".jpg";
@@ -262,23 +271,30 @@ public final class Main extends Activity {
                     event("insert",new JSONObject().put("type","photo").put("src",path)
                         .put("width",bitmap.getWidth()).put("height",bitmap.getHeight()));return;
                 }
-                JSONArray targets=null,ranks=null;
-                try{targets=detector.inspect(getAssets(),bitmap,model);}
-                catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
-                try{
-                    ranks=targets!=null&&targets.length()>0?targets.getJSONObject(0).getJSONArray("ranks"):model.rank(getAssets(),bitmap);
-                }catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
-                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks)
-                  .put("targets",targets).put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
-                event("photo",result);
+                event("photo",analysis.inspect(getAssets(),bitmap,path).put("videoFrame",detail));
             } catch(Exception|OutOfMemoryError e){
                 if(out!=null)out.delete();
                 error("照片读取或保存失败。请检查存储空间，或换一张照片。");
             } finally {if(bitmap!=null)bitmap.recycle();}
         });
     }
+    private void showReview(MediaReview dialog){
+        review=dialog;
+        dialog.setOnDismissListener(d->{if(review==dialog)review=null;});
+        try{dialog.show();}catch(RuntimeException e){dialog.dismiss();throw e;}
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if(code==MediaReview.VIDEO_FRAME||code==MediaReview.SOUND){
+            Uri uri=data==null?null:data.getData();
+            if(status!=RESULT_OK){event("cancel","");return;}
+            if(!MediaReview.valid(uri)){error("请选择本机文件");return;}
+            try{
+                if(code==MediaReview.SOUND)showReview(new SoundReview(this,uri,null,0,0,false));
+                else showReview(new VideoReview(this,uri,(frame,detail)->process(null,null,false,frame,detail)));
+            }catch(Exception|OutOfMemoryError ex){error("无法打开所选媒体");}
+            return;
+        }
         if(code==SHARE_JOURNAL){event("cancel","");return;}
         if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
         if(code==SHELF){
@@ -575,11 +591,57 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void photo(String which){
+            if("video".equals(which)||"audio".equals(which)){
+                runOnUiThread(()->MediaReview.pick(Main.this,"video".equals(which)));return;
+            }
             if("live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
                 runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
+        }
+        @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){
+            runOnUiThread(()->{
+                try{showReview(new SoundReview(Main.this,null,path,start,end,readonly));}
+                catch(Exception|OutOfMemoryError e){error("无法打开本机录音");}
+            });
+        }
+        @JavascriptInterface public void classifyRegion(String path,String box,int ticket){
+            worker.execute(()->{
+                Bitmap source=null;
+                JSONObject reply=new JSONObject();
+                try{
+                    reply.put("ticket",ticket);
+                    if(path.startsWith("local/")&&path.substring(6).matches(PHOTO))
+                        source=decode(ImageDecoder.createSource(new File(getFilesDir(),path.substring(6))));
+                    else if(path.equals("mandarin-water.jpg")||path.equals("common-kingfisher.jpg"))
+                        source=decode(ImageDecoder.createSource(getAssets(),path));
+                    if(source!=null)reply.put("target",analysis.manual(getAssets(),source,new JSONObject(box)));
+                }catch(Exception|OutOfMemoryError e){ /* no target, keep existing draft */ }
+                finally{if(source!=null)source.recycle();event("region",reply);}
+            });
+        }
+        @JavascriptInterface public void recognizeOnline(String kind,String args,int ticket){
+            if(!online||kind==null||!kind.matches("photo|audio")||args==null||args.length()>4096)return;
+            int generation=social.epoch();
+            String token=social.token();
+            if(token==null){
+                try{event("onlineRec"+ticket,new JSONObject().put("error",401));}
+                catch(JSONException ignored){}
+                return;
+            }
+            internet.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    response.put("result",OnlineRecognition.run(Main.this,kind,new JSONObject(args),token));
+                }catch(OnlineRecognition.LocalFailure e){
+                    try{response.put("error",e.status).put("message",e.getMessage());}catch(JSONException ignored){}
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("onlineRec"+ticket,response);
+            });
         }
         @JavascriptInterface public String storageSummary(){
             try{

@@ -46,10 +46,18 @@ class MobileAuth(ApiKeyAuth):
             ]
 
     def issue(self, identity: str) -> str:
+        return self._issue_subject(hashlib.sha256(identity.encode()).hexdigest()[:32], TTL)
+
+    def inference_token(self, principal: Principal) -> str:
+        """Short-lived loopback credential for an already verified account. Never send to clients."""
+        if not re.fullmatch(r"mobile:[0-9a-f]{32}", principal.subject):
+            raise ServiceError("FORBIDDEN", "mobile account required", 403)
+        return self._issue_subject(principal.subject[7:], 45)
+
+    def _issue_subject(self, subject: str, lifetime: int) -> str:
         if self.settings.allow_anonymous or not self.keys:
             raise ServiceError("LOGIN_UNAVAILABLE", "authenticated vision service required", 503)
-        subject = hashlib.sha256(identity.encode()).hexdigest()[:32]
-        payload = f"bv1.{subject}.{int(time.time()) + TTL}"
+        payload = f"bv1.{subject}.{int(time.time()) + lifetime}"
         return f"{payload}.{hmac.digest(self.keys[0], payload.encode(), 'sha256').hex()}"
 
     def _verify(self, provided: str | None) -> Principal:

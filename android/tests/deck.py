@@ -129,13 +129,14 @@ with sync_playwright() as engine:
     assert not p.locator('#folio.lift').count()
     x,y=hold();touch('Move',(x+64,y));touch('End')
     assert not p.locator('[role=dialog]').count()
-    x,y=hold();touch('Move',(x,y+68));shot('lid-closed')
+    x,y=hold();touch('Move',(x,y+68));shot('peek')
     assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
     touch('Move',(x,y+210));shot('down')
-    assert ev("!!$('#folio.bin-ready')&&getComputedStyle($('.bin-lid')).transform!=='none'")
-    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')")
+    assert ev("!!$('#folio.bin-ready')&&Number($('.culmen').getAttribute('transform').slice(7,-1)) < -70")
+    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.pouch').getAttribute('transform')===$('.culmen').getAttribute('transform')")
     touch('Move',(x,y+210));touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
+    assert ev("!!$('.catch-review .perched')&&!$('.gulp')")
     assert ev("document.body.classList.contains('deck-away')")
     click('close');until("!document.body.classList.contains('deck-away')")
     assert ev('localStorage.data')==previous
@@ -257,7 +258,7 @@ with sync_playwright() as engine:
             perspective=ev('''() => {
               const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
               const edge=y=>{const p=new DOMPoint(n.offsetWidth,y).matrixTransform(m);return n.offsetWidth/p.w};
-              const r=n.getBoundingClientRect(),b=$('.drop-bin').getBoundingClientRect()
+              const r=n.getBoundingClientRect(),b=$('.catcher').getBoundingClientRect()
               return [edge(-n.offsetHeight/2)/edge(n.offsetHeight/2),b.top-r.bottom]
             }''')
             assert (perspective[0]<.7 if direction=='up' else perspective[0]>1.2 and perspective[1]>0),(w,direction,perspective)
@@ -274,10 +275,11 @@ with sync_playwright() as engine:
               window.fitFrames=[]
               function check(){
                 if(!$('#folio.lift'))return
-                const b=$('.drop-bin').getBoundingClientRect()
+                const b=$('.catcher').getBoundingClientRect()
                 const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect())
-                if(faces.some(r=>r.bottom>b.top))
-                  fitFrames.push(faces.every(r=>r.left>b.left&&r.right<b.right&&r.bottom<b.bottom))
+                const u=b.width/206
+                if(faces.some(r=>r.bottom>b.top+8*u)&&getComputedStyle($('.front')).opacity>0)
+                  fitFrames.push(faces.every(r=>r.left>b.left+105*u&&r.right<b.left+179*u&&r.bottom<b.top+66*u))
                 requestAnimationFrame(check)
               }
               requestAnimationFrame(check)
@@ -286,6 +288,17 @@ with sync_playwright() as engine:
             wait('[data-act="sd:dropBook"]')
             assert ev('fitFrames.length>0&&fitFrames.every(Boolean)'),ev('fitFrames')
             click('close');until("!document.body.classList.contains('deck-away')")
+        elif w==320:
+            touch('End')
+            wait('[data-act="sd:dropBook"]')
+            shot('catch-small')
+            assert ev("$('.catch-review .sheet').scrollHeight<=$('.catch-review .sheet').clientHeight+1")
+            copy=ev('data.books');count=len(copy)
+            sd('dropBook')
+            assert ev("!!$('.gulp')&&data.books.length")==count-1
+            until("!document.body.classList.contains('deck-away')&&!$('.gulp')")
+            ev('books=>{patch({books});Deck.select(books[0].id);render()}',copy)
+            covers()
         else:touch('Cancel')
         p.wait_for_timeout(400)
     p.set_viewport_size(dict(width=393,height=852))

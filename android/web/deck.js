@@ -18,7 +18,7 @@ const Deck=(()=>{
   body.classList.toggle('deck-cloud',share);
   clearTimeout(waitForReturn);
   function resume(){
-   if(page==='journal'&&(overlay.firstChild||document.hidden||busy)){
+   if(page==='journal'&&(overlay.firstChild||document.hidden||busy||$('.catcher.gulp'))){
     waitForReturn=setTimeout(resume,90);
     return;
    }
@@ -66,7 +66,7 @@ const Deck=(()=>{
    '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
    '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'长按封面 · 上滑分享 / 下滑删除')+'</small>'+
    (!demo?b('samples','示例构图',''):b('new','用自己的照片',''))+'</div></div>'+
-   '<svg class="drop-bin" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path class="bin-lid" d="M3 10h36M15 9V5q0-2 2-2h8q2 0 2 2v4"/><path d="M6 15h30l-2 24q0 3-3 3H11q-3 0-3-3ZM16 22v13m10-13v13"/></svg><div id="flight" aria-live="polite"></div></div>'+
+   '<svg class="drop-bin" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path class="bin-lid" d="M3 10h36M15 9V5q0-2 2-2h8q2 0 2 2v4"/><path d="M6 15h30l-2 24q0 3-3 3H11q-3 0-3-3ZM16 22v13m10-13v13"/></svg>'+Pelican.art+'<div id="flight" aria-live="polite"></div></div>'+
    '<div class="fog" aria-hidden="true"><img src="cloud-scroll-left.png" alt=""><img src="cloud-scroll-right.png" alt=""><img src="sharing-whisper.png" alt=""></div></section>';
  }
  function mount(){
@@ -161,10 +161,11 @@ const Deck=(()=>{
    state=null;locked=false;
    if(valid()){
     if(host.classList.contains('lift')&&!host.classList.contains('flying')&&!reduce()){
+     Pelican.retreat(host);
      const paper=nodes.get(index);
      paper.classList.add('settling');setTimeout(()=>paper.classList.remove('settling'),228);
     }
-    host.classList.remove('lift','flying','down','bin-ready');
+    host.classList.remove('lift','flying','down','bin-ready','fishing');
     fog.style.opacity=0;prompt.textContent='';
     host.classList.remove('quiet-flight');
     arrange();
@@ -187,6 +188,7 @@ const Deck=(()=>{
    Object.assign(state,{width,mouth,clearance:Math.min(x,innerWidth-x,x-box.left,box.right-x)-5});
    const bin=host.querySelector('.drop-bin');
    bin.style.cssText='width:'+width+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
+   if(!state.quiet)Pelican.arm(host,state,x,gallery);
    fog.style.height=mist+'px';fog.style.top=top-box.top+'px';
    host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
    host.classList.add('lift');
@@ -203,18 +205,19 @@ const Deck=(()=>{
    if(s.quiet)return;
    const start=performance.now(),from=s.pose;
    const fit=Math.min(from.scale,s.width*.48/(s.w+s.offset*s.h*.08));
-   const goal=down?s.mouth+s.width*.52:s.top+s.mist*.22;
+   const goal=down?s.mouth+s.width*.55:s.top+s.mist*.22;
    function frame(now){
     if(!valid()||!locked)return;
-    const t=Math.max(0,Math.min(1,(now-start)/405));
+    const t=Math.max(0,Math.min(1,(now-start)/(down?525:405)));
     // Continue in the direction of the flick without pausing at release.
-    const k=1-Math.pow(1-t,2),q=down?Math.min(1,t/.62):k;
+    const k=1-Math.pow(1-t,2),q=down?Math.min(1,t/.48):k;
     const angle=from.angle+((down?-68:80)-from.angle)*(1-(1-t)*(1-t));
     const scale=from.scale+((down?fit:.105)-from.scale)*q;
-    const target=down?s.mouth-s.width*.23:goal;
-    const centre=from.centre+(target-from.centre)*(down?q:k)+(goal-target)*Math.max(0,(t-.62)/.38);
+    const target=down?s.mouth-s.width*.28:goal;
+    const centre=from.centre+(target-from.centre)*(down?q:k)+(goal-target)*Math.min(1,Math.max(0,(t-.48)/.24));
     fly(s,centre,scale,angle,from.drift*(1-q));
-    s.card.style.opacity=String(Math.min(1,(1-t)/(down?.21:.3)));
+    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.71)/.27)));
+    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.8-t)/.12:(1-t)/.3)));
     if(t<1)motion=requestAnimationFrame(frame);
    }
    motion=requestAnimationFrame(frame);
@@ -239,6 +242,7 @@ const Deck=(()=>{
    const centre=Math.max(s.top+up*scale+2,Math.min(s.bottom-foot*scale-2,y));
    const slack=Math.max(0,s.clearance-scale*(s.w*.5+s.offset*s.h*.043)/(1-Math.abs(depth)));
    fly(s,centre,scale,angle,Math.max(-slack,Math.min(slack,dx*.58*(1-t))));
+   Pelican.pose(s,down?t:0,s.pose.drift);
    fog.style.opacity=down?'0':String(.2+.8*Math.min(1,t*3));
    const label=down?(drag.action?'松手，确认是否删除':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
    if(prompt.textContent!==label)prompt.textContent=label;
@@ -280,7 +284,8 @@ const Deck=(()=>{
      if(ok)depart(action==='share');
      reset();
      if(ok)act(action==='share'?'sd:offer':'sd:discard');
-    },s.quiet?0:440);
+     if(ok&&s.bird&&action==='delete')Pelican.park(s.bird);
+    },s.quiet?0:action==='delete'?565:440);
     return;
    }
    state=null;

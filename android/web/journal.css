@@ -447,3 +447,41 @@ body.typing .plan-options{flex:1 1 auto}
 input[type=range]{-webkit-appearance:none;appearance:none;cursor:pointer;border:0;box-shadow:none}
 input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--line);border-radius:5px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--green);box-shadow:0 1px 4px #16352836}
+
+/* The bird comes from below the cover lane, behind its paper and the nav. */
+.catcher{position:absolute;overflow:visible;display:none;pointer-events:none}
+#folio.fishing .drop-bin{visibility:hidden}
+#folio.fishing .catcher,.catcher.perched{display:block}
+#folio.fishing .catcher{will-change:transform}
+#folio.fishing.down #flight{bottom:auto;top:0;color:#fff3d9}
+#folio.fishing.down #flight:before{display:none}
+.catcher.perched{position:fixed;z-index:1}
+.catch-review.shade{align-items:flex-start;background:transparent;padding-top:0}
+.catch-review .sheet{position:relative;z-index:2;margin:calc(var(--ceiling) + 10px) 14px 0;max-width:390px;max-height:calc(var(--sky) - var(--ceiling) - 18px);border-radius:24px;animation:catchIn .18s ease-out}
+.catcher.gulp{animation:gulpDive .56s ease-in both;z-index:2;overflow:hidden}
+.gulp .bird-body{transform-origin:84px 164px;animation:gulpBob .46s both}
+.gulp .pouch{animation:gulpFill .4s ease-out}
+@keyframes catchIn{from{transform:translateY(-12px);opacity:0}}
+@keyframes gulpFill{0%,100%{transform:rotate(-18deg)}45%{transform:rotate(-15deg) scaleY(1.53)}}
+@keyframes gulpBob{0%,100%{transform:none}38%{transform:translateY(-6px) rotate(-12deg)}74%{transform:translateY(8px) rotate(5deg)}}
+@keyframes gulpDive{0%,60%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(86%)}}
+@media(orientation:landscape) and (max-height:500px){
+ .catch-review.shade{justify-content:flex-start}
+ .catch-review .sheet{max-height:calc(100vh - var(--ceiling) - 24px);width:45%;padding:12px 15px}
+ #folio.fishing.down #flight{top:auto;bottom:28%}
+}
+
+.catcher.retreat{display:block}
+.catch-review .sheet{padding:16px}
+.catch-review .sheet h2{font-size:18px;margin:0}
+.catch-review .sheet p{font-size:14px;line-height:1.5;margin:6px 0}
+.catch-review .send-leaf{padding:6px 10px;margin:10px 0}
+.catch-review #send-preview{max-width:60px;max-height:72px;object-fit:contain}
+.catch-actions{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+.catch-actions button{margin:0;min-height:44px;padding:8px 4px}
+@media(max-height:600px){
+ .catch-review .sheet{padding:12px}
+ .catch-review .sheet p{font-size:13px}
+ .catch-review #send-preview{max-width:42px;max-height:50px}
+ .catch-review .send-leaf{margin:6px 0;padding:5px}
+}

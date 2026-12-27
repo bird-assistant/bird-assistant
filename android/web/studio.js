@@ -826,6 +826,7 @@ const Studio=(()=>{
   const [key,arg]=action.split('.'),i=Number(arg),e=doc&&sel();
   if(key==='plan')return Layout.act(arg);
   if(apply(key,arg,e))return;
+  const caught=key==='dropBook'&&overlay.querySelector('.catcher.perched');
   closeSheet();
   switch(key){
    case 'at':return Deck.step(i);
@@ -846,6 +847,7 @@ const Studio=(()=>{
     pendingRemoval=null;
     if(patch({books:books().filter(book=>book.id!==d.id)})){
      const next=books()[Math.min(j,books().length-1)];
+     Pelican.swallow(caught);
      Deck.select(next?next.id:'');release(mediaFiles(d));P.clearImages();render();
     }
     return;

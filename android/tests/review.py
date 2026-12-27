@@ -7,6 +7,7 @@ import subprocess
 from routes import android, inventory
 
 names = {
+ 'encounter':'相遇对照','encounterRepair':'相遇目录修复',
  'map':'鸟讯地图','received':'收到的整本','receivedRead':'只读手帐','sharedRead':'静态分享页','vault':'私人同步','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
  'chat':'鸟友','inbox':'消息','thread':'会话','quote':'引用回复','actions':'消息操作','saved':'本机收藏',
  'consent':'联网选择','pair':'连接鸟友号','journal':'手帐','studio':'编辑手帐','readBook':'阅读手帐',
@@ -47,7 +48,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 #focus summary{cursor:pointer;min-height:44px;text-align:center}
 #focus summary:focus-visible{outline:2px solid currentColor}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  32 SCREENS  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  34 SCREENS  +  5 STATES</small></header>
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
@@ -84,23 +85,31 @@ function show(){
   if(entry[1])$('proof').src='data:image/webp;base64,'+art[entry[1]];
  }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
- $('before').textContent='BEFORE';
+ const oldEntry={encounter:'identify',encounterRepair:'storage'}[k];
+ $('before').textContent=oldEntry?'ENTRY ONLY · '+names[oldEntry]:'BEFORE';
+ $('switch').hidden=!!oldEntry;
+ if(oldEntry&&!$('wipe').hidden)$('switch').click();
  document.body.classList.toggle('night',mode==='dark');
- for(const v of ['old','new'])$(v).src='data:image/webp;base64,'+data[v][id];
+ $('old').src='data:image/webp;base64,'+data.old[oldEntry?[$('size').value,mode,oldEntry].join('-'):id];
+ $('new').src='data:image/webp;base64,'+data.new[id];
  if(!$('wipe').hidden)loadSplit();
- $('caption').textContent=({map:'Locate yourself or jump to a sighting. Drag the handle or swipe between results. The Tencent layer requires a connected account and consent.',
+ $('caption').textContent=({map:'Locate yourself or jump to a sighting. Drag the handle or swipe between results. The Tencent layer requires consent and a configured server.',
+ encounter:'New in 0.5.7. The left panel shows the previous identification screen. Link up to four photos and one audio sample, then choose targets and review the independent report.',
+ encounterRepair:'New in 0.5.7. The left panel shows the previous storage screen. The new tool inspects saved reports, archives the old directory and lets you review repair choices.',
+ bird:'Reference photos, AVONET measurements and source credits are available offline when present. An asterisk in comparisons marks inferred data.',
+ compare:'Compare up to three species. Scroll down for measurements and habitat. This page is separate from the encounter evidence report.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
  notes:'Filter notes by tag or folder. Share a text-only card or move the text into a private draft. A map point stays on this device.',
  plan:'Choose a destination, look through earlier sightings or search the catalogue. Reusing a past trip resets preparation progress.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
- storage:'Open private originals, local backup, observation photo recovery and draft attachment checks here.',
- journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows on the way up. At most two sheets follow the cover into the mist or the bin.',
+ storage:'Review a ZIP archive before adding missing items. Also find private originals, local backup, observation photo recovery and draft attachment checks here.',
+ journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows on the way up. At most two sheets follow the cover into the mist or toward the pelican. Release opens a choice. Reduced motion uses the bin.',
  studio:'Tap an element to crop a photo or set a playback range. 排版 · AI keeps a live preview above the controls. New ratios apply across the book.',
  chat:'Pull at the top. The swan family swims in the landscape above the tabs. Reduced motion keeps the refresh status visible.',
  seen:'Search by species or latest site, sort by count or date and filter favorites.',
  calendar:'Jump directly to a month with records and select a day to review sightings.',
  composePost:'Tap a staged photo to frame it or reorder attachments. Full video and audio files are sent only after confirmation.',
- thread:'Use the palette beside refresh. A wallpaper change applies to all chats on this device and preserves drafts.',
+ thread:'Use the palette beside refresh. Set a wallpaper for this conversation or follow the device default. Unsent text and attachments stay in place.',
  user:'Choose a local avatar, personal cover and wallpapers in 装扮. Drag, zoom or keep the full image inside a border.'})[k]||'Check side margins, text wrapping and touch targets. This view includes existing screens retained for regression checks.';
 }
 function loadSplit(){
@@ -133,6 +142,8 @@ def build(old,new,out,cache):
         folder.mkdir(parents=True,exist_ok=True)
         shots[key]={}
         for name in names:
+            if key=='old' and name in ('encounter','encounterRepair'):
+                continue
             for width in sizes:
                 for theme in ['light','dark']:
                     label=f'{width}-{theme}-{name}'

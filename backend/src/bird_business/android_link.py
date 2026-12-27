@@ -52,11 +52,12 @@ PRIVATE_ACCESS = {
 }
 ALLOWED = {
     "GET": (
-        rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
+        rf"android/recognition/(?:audio|photo)|me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
         rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|"
         rf"bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}"
     ),
     "POST": (
+        rf"android/recognition/(?:audio|photo)|"
         rf"android/map/(?:viewport|place|district)|clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|"
         rf"{POST}/replies|messages/{PEER}|{GROUP}/messages"
     ),

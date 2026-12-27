@@ -72,6 +72,7 @@ VISIBLE_COLUMNS = {
 
 @router.get("/overview")
 def overview(request: Request, database: DB):
+    recognition = request.app.state.recognition.overview(request.app.state)
     with database.transaction() as db:
         tables = db.execute(
             "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' ORDER BY name"
@@ -96,6 +97,7 @@ def overview(request: Request, database: DB):
         return {
             "tables": items,
             "services": {
+                "recognition": recognition,
                 "accountBackup": {
                     "ready": ready,
                     "pending": pending,

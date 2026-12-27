@@ -38,6 +38,7 @@ class BusinessSettings(BaseSettings):
     admin_password_sha256: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     wechat_app_id: str = ""
     android_link: bool = False
+    android_recognition: bool = False
     wechat_app_secret: str = ""
     chat_template_id: str = ""
     chat_template_text_field: str = Field(default="thing1", pattern=r"^thing\d+$")

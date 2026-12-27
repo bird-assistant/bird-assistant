@@ -70,10 +70,12 @@ const Pelican=(()=>{
   setTimeout(()=>n.remove(),260);
  }
  function swallow(n){
-  if(!n||Motion.less())return;
+  if(!n||Motion.less())return 0;
   document.body.appendChild(n);
   n.classList.add('gulp');
-  setTimeout(()=>n.remove(),600);
+  const duration=600;
+  setTimeout(()=>n.remove(),duration);
+  return duration;
  }
  return {art,arm,pose,retreat,park,dismiss,swallow};
 })();

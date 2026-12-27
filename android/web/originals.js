@@ -27,9 +27,16 @@ const Originals=(()=>{
   if(!patch({books:active().filter(b=>b!==d),bookBin:[entry,...bin()]}))return;
   return entry;
  }
- function undo(e){
+ function undo(e,delay=0){
   clearTimeout(timer);
   const toastBox=$('#toast');
+  // Give undo its full lifetime after the bird has left. A newer status
+  // message can still cancel this pending toast through the shared timer.
+  if(delay){
+   toastBox.textContent='';
+   timer=setTimeout(()=>undo(e),delay);
+   return;
+  }
   toastBox.innerHTML='<span>已移入原稿回收站</span>'+btn('orig:restore,'+e.id,'撤销','undo-book');
   const button=toastBox.lastChild;
   timer=setTimeout(()=>{if(button.isConnected)toastBox.textContent='';},6500);

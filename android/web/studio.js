@@ -925,8 +925,8 @@ const Studio=(()=>{
     const entry=Originals.move(d);
     if(entry){
      const next=books()[Math.min(j,books().length-1)];
-     Pelican.swallow(caught);
-     Deck.select(next?next.id:'');P.clearImages();render();Originals.undo(entry);
+     const delay=Pelican.swallow(caught);
+     Deck.select(next?next.id:'');P.clearImages();render();Originals.undo(entry,delay);
     }
     return;
    }

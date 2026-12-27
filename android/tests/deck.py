@@ -350,8 +350,11 @@ with sync_playwright() as engine:
             assert ev("$('.catch-review .sheet').scrollHeight<=$('.catch-review .sheet').clientHeight+1")
             copy=ev('data.books');count=len(copy)
             sd('dropBook')
-            assert ev("!!$('.gulp')&&data.books.length")==count-1
+            assert ev("!!$('.gulp')&&!$('.undo-book')&&data.books.length")==count-1
             until("!document.body.classList.contains('deck-away')&&!$('.gulp')")
+            wait('.undo-book')
+            p.locator('.undo-book').click()
+            until("data.books.length==="+str(count))
             ev('books=>{patch({books});Deck.select(books[0].id);render()}',copy)
             covers()
         else:touch('Cancel')

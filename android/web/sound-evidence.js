@@ -87,8 +87,7 @@ const SoundEvidence=(()=>{
   if(key==='name')return lookup();
   if(key==='remove')return sheet('移除这段录音？','原始文件会保留在原位置。',btn('aud:drop','移除选段','danger'));
   if(key==='drop'){
-   const path=d.sound.src;
-   if(draft(withoutOldName(d,null))){native.remove(path);render();}
+   if(draft(withoutOldName(d,null)))render();
    return;
   }
   if(key==='tag'||key==='clear'){
@@ -103,5 +102,18 @@ const SoundEvidence=(()=>{
    if(draft({name:b.name,latin:b.latin,adoptedSound:key==='use'}))Recognition.edit();
   }
  }
- return {summary,act,result,begin};
+ // Release only after a successful write. Native code also checks journal and shelf references.
+ function release(before,after){
+  if(!before)return;
+  const removed=new Set();
+  if(before.draft?.sound&&before.draft.sound.src!==after.draft?.sound?.src)removed.add(before.draft.sound.src);
+  if(before.records!==after.records){
+   for(const r of before.records)if(r.sound)removed.add(r.sound.src);
+  }
+  if(!removed.size)return;
+  if(after.draft?.sound)removed.delete(after.draft.sound.src);
+  for(const r of after.records)if(r.sound)removed.delete(r.sound.src);
+  for(const path of removed)native.remove(path);
+ }
+ return {summary,act,result,begin,release};
 })();

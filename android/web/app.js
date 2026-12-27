@@ -17,7 +17,12 @@ function write(next){
   data=next; return true;
  }catch(e){toast('未能保存，请检查存储空间后再试。');return false;}
 }
-function patch(change){return write(Object.assign({},data,change));}
+function patch(change){
+ const before=data;
+ if(!write(Object.assign({},data,change)))return false;
+ SoundEvidence.release(before,data);
+ return true;
+}
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
 function go(to,clear=false){
  if(clear)historyStack=[];
@@ -91,10 +96,10 @@ function editor(){
  const d=data.draft;
  return bar(d.id?'编辑观察':'记录相遇',btn('commit','保存','save'))+
  (d.photo?`<img class="scene" style="max-height:230px" src="${esc(d.photo)}" alt="">`:'')+
+ row('guide',d.name||'待辨认',d.latin||'选择或输入鸟名','search')+
  (d.photo&&'ranks' in d?btn('rec:review','回到照片核对','secondary top','focus'):'')+
  (d.videoFrame?'<small>视频选帧 · '+(d.videoFrame.timeUs/1e6).toFixed(3)+' 秒</small>':'')+
  (d.sound?SoundEvidence.summary(d):!d.id?btn('aud:open','加入鸟鸣选段','','mic'):'')+
- row('guide',d.name||'待辨认',d.latin||'选择或输入鸟名','search')+
  `<label for="name">鸟名</label><input id="name" maxlength="42" placeholder="待辨认" value="${esc(d.name)}">
  <label for="day">观察日期</label><input id="day" type="date" value="${esc(d.date)}" max="${dateNow()}">
  <label for="place">地点 · 选填</label><input id="place" maxlength="64" placeholder="例如，湖边的柳树下" value="${esc(d.place)}">
@@ -377,20 +382,17 @@ function removeDraft(){
  const d=data.draft;
  if(patch({draft:null})){
   if(!d.id&&d.photo)Studio.release([d.photo]);
-  if(d.sound)native.remove(d.sound.src);
   exactSpecies='';go('journal',true);
  }
 }
 function commit(){
  if(page!=='edit'||!saveForm())return;
- const d=data.draft;
+ const d=Object.assign({},data.draft);
+ delete d.centerRanks;delete d.located;
  if(!d.date||d.date>dateNow())return toast('请填写有效的观察日期。');
- const oldSound=byId(d.id)?.sound;
  const record=Object.assign({},d,{id:d.id||Date.now().toString(),name:d.name.trim()||'待辨认',note:d.note.trim(),place:d.place.trim()});
- delete record.centerRanks;delete record.located;
  delete record.ranks;delete record.targets;delete record.target;
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
- if(oldSound&&oldSound.src!==d.sound?.src)native.remove(oldSound.src);
  current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
 }
 function findPage(){
@@ -495,7 +497,6 @@ function act(action){
  case 'erase':{
   const r=byId(current);
   if(patch({records:records().filter(v=>v.id!==current),draft:data.draft&&data.draft.id===current?null:data.draft})){
-   if(r.sound)native.remove(r.sound.src);
    if(r.photo)Studio.release([r.photo]);exactSpecies='';go('journal',true);
   }return;
  }

@@ -20,6 +20,10 @@
 .page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
 .lift .front .page-0{transform:translate(.7%,.3%) rotate(2.25deg)}
 .lift .front .page-1{transform:translate(1.4%,.7%) rotate(4.5deg)}
+/* Offscreen neighbours must not enlarge Android's layout viewport while
+   the active cover flies out of its lane. Keep vertical clearance for mist. */
+#folio.lift{overflow:hidden}
+@supports(overflow:clip){#folio.lift{overflow-x:clip;overflow-y:visible}}
 #folio.lift .folio-gallery,#folio.deck-return .folio-gallery{z-index:6}
 #folio .folio-gallery.receding{z-index:6}
 body.deck-lit{overflow:hidden}

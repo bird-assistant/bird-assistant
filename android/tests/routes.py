@@ -7,7 +7,7 @@ mp = android.parent / "miniprogram" / "miniprogram"
 
 # Entry view used for width and theme comparison, and a related interaction capture.
 links = {
-    'pages/home': ('map','atlas/393-ripple'),
+    'pages/home': ('home','home/picker-412'),
     'pages/journal': ('journal','deck/up-393'),
     'pages/identify': ('identify','recognition/412-evidence'),
     'pages/community': ('chat','swans/393-swim'),
@@ -20,7 +20,7 @@ links = {
     'field/compare': ('compare','guide/393-traits'),
     'field/trip': ('plan','notebook/393-trip'),
     'field/nearby': ('map','atlas/393-position'),
-    'field/notes': ('notes','notebook/393-actions'),
+    'field/notes': ('notes','note-media/393-note'),
     'field/backup': ('storage','shelf/zip-review'),
     'field/cloud-vault': ('vault','reading/393-locations'),
     'field/daily-quiz': ('user','notebook/393-answered'),

@@ -45,18 +45,36 @@ with sync_playwright() as pw:
         assert ev('n===1&&pending')
         assert ('ivory' if dark else 'black') in p.locator('.bird-0 span:first-child img').get_attribute('src')
         def phase():return p.locator('.bird-0 span:first-child img').evaluate('img=>getComputedStyle(img).transform')
-        a=phase()
+        # Sample both properties on the same animation frame. A busy
+        # screenshot call can take longer than an entire paddle cycle.
+        assert ev("""async () => {
+          const family=$('.family'),lead=$('.bird-0'),image=lead.querySelector('img');
+          const flight=family.getAnimations().find(a=>a.animationName==='crossLake');
+          const read=()=>[flight.currentTime,lead.getBoundingClientRect().left,getComputedStyle(image).transform];
+          const start=performance.now(),period=flight.effect.getTiming().duration;
+          let prev=read();
+          while(performance.now()-start<period*2){
+            await new Promise(requestAnimationFrame);
+            const now=read();
+            if (Math.floor(now[0]/period)!==Math.floor(prev[0]/period)||prev[0]%period>period*.72){
+              prev=now;
+            }else if(now[0]>prev[0]&&now[1]>prev[1]&&now[2]!==prev[2])return true;
+          }
+          return false;
+        }""")
+        # Pin the screenshot and boundary check to the visible part of the pass.
+        ev("""t => {
+          for(const a of $('.family').getAnimations({subtree:true})){
+            a.pause();a.currentTime=t;
+          }
+        }""",220)
         assert ev('''()=>{
             const f=$('.bird-0').getBoundingClientRect(),s=$('.forum-shore').getBoundingClientRect()
             return f.left>s.left+s.width*.46&&f.right<s.right&&f.top>s.top&&f.bottom<=$('.swim small').getBoundingClientRect().top+4&&
                 document.querySelectorAll('.swan-lane .echo').length===3
         }''')
-        def position():return p.locator('.bird-0').bounding_box()['x']
-        start=position()
         order()
         shot('pull')
-        p.wait_for_timeout(201)
-        assert phase()!=a and position()>start
         # Capture a repeatable frame after measuring real forward motion.
         ev('''async () => {
             await Promise.all([...document.querySelectorAll('.family img')].map(img=>img.decode()));

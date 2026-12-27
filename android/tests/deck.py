@@ -349,10 +349,22 @@ with sync_playwright() as engine:
             shot('catch-small')
             assert ev("$('.catch-review .sheet').scrollHeight<=$('.catch-review .sheet').clientHeight+1")
             copy=ev('data.books');count=len(copy)
+            # A busy device can finish the 600 ms exit before click() returns.
+            # Record the order of the actual changes inside the page.
+            ev("""()=>{
+                window.catchEvents=[];
+                window.catchObserver=new MutationObserver(()=>{
+                    const gulp=!!$('.gulp'),undo=!!$('.undo-book');
+                    if(gulp||undo)catchEvents.push([gulp,undo,data.books.length]);
+                });
+                catchObserver.observe(document.body,{subtree:true,childList:true});
+            }""")
             sd('dropBook')
-            assert ev("!!$('.gulp')&&!$('.undo-book')&&data.books.length")==count-1
             until("!document.body.classList.contains('deck-away')&&!$('.gulp')")
             wait('.undo-book')
+            events=ev("()=>{catchObserver.disconnect();return catchEvents}")
+            assert events and events[0]==[True,False,count-1] and events[-1]==[False,True,count-1],events
+            assert all(a!=b and c==count-1 for a,b,c in events),events
             p.locator('.undo-book').click()
             until("data.books.length==="+str(count))
             ev('books=>{patch({books});Deck.select(books[0].id);render()}',copy)

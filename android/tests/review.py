@@ -75,7 +75,13 @@ if(movie){
  const v=movie.querySelector('video');
  movie.addEventListener('toggle',()=>{if(!movie.open)v.pause()});
  movie.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  if(b.hasAttribute('data-time')){
+  if(b.hasAttribute('data-frame')||b.hasAttribute('data-step')){
+   v.pause();
+   const frame=b.hasAttribute('data-frame')?Number(b.dataset.frame):Math.floor(v.currentTime*25+.001)+Number(b.dataset.step);
+   // Seek into the middle of the frame, avoiding a rounded timestamp
+   // landing on the previous picture. The capture clock runs at 25 fps.
+   v.currentTime=Math.max(0,Math.min((frame+.5)/25,(v.duration||8.32)-.02));
+  }else if(b.hasAttribute('data-time')){
    v.currentTime=Number(b.dataset.time);v.play().catch(()=>{});
   }else{
    v.playbackRate=v.playbackRate===1 ? .5 : 1;
@@ -159,7 +165,10 @@ def build(old,new,out,cache,motion=None):
         section=f'''<details id="movie"><summary>0.5.10 journal gestures · both themes</summary>
         <video controls playsinline preload="metadata" aria-label="Light theme on the left and dark theme on the right" src="data:video/mp4;base64,{encoded}"></video>
         <div class="clips"><button data-time="0">Share</button><button data-time="3.64">Move to bin</button>
-        <button data-time="6.20">Review</button><button>Half speed</button></div>
+        <button data-time="6.40">Review</button><button data-frame="43">Upward limit</button>
+        <button data-frame="152">Catch</button><button data-frame="182">Blink</button>
+        <button data-step="-1">Previous frame</button><button data-step="1">Next frame</button>
+        <button>Half speed</button></div>
         <p>Light and dark views of the same gestures. Recorded from the packaged UI with a stepped animation clock.
         These captures show the animation poses. They cannot measure device frame rate.</p></details>'''
     shots={}

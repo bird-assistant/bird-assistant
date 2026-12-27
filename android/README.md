@@ -1,3 +1,29 @@
+# 羽迹 Android 0.5.8 · 手帐回收、编辑讨论与随手记
+
+[41 个入口的操作与边界](evidence/field/routes.md) · [手帐姿态对照](evidence/field/motion-058.jpg) · [原稿与笔记](evidence/field/actions-058.jpg) · [讨论](evidence/field/forum-058.jpg) · [窄屏对齐](evidence/field/type-058.jpg) · [联调分工](MAPS.zh-CN.md)
+
+## 安装与保留资料
+
+**羽迹 · 预览** 本次的包名为 `cn.yuji.field.studio.preview`，版本号 17，最低 Android 9。安装包 SHA-256 为 `61bc1e3ba1f55e8cf12bd14e10b0d6835f8bb1b9dc446cfc4bfad1b1b53f2b4e`。本轮签名和上一版 0.5.7 预览包相同，可直接覆盖安装。自行构建要使用自己的签名。遇到签名不一致时先保留已有安装及资料。
+
+0.5.6 和更早的内测包使用另一包名。请先保留旧应用，在原应用中导出 ZIP，再到预览版按清单补缺。原稿回收站中的内容、只读整本及撤销历史不在可编辑 ZIP 内。备份前先恢复需要保留的原稿。
+
+## 本轮建议先试
+
+1. 长按手帐封面，缓慢上滑、退回、下滑、反向取消。上滑沿用小程序姿态，向下时注意看卡组最远一层是否在松手后才进入鸟喙。下滑松手只进入确认，点移入后可撤销。关闭动效时使用简化纸篓。
+2. 从手帐的筛选按钮进入「我的创作」，按日期、比例、标题筛选。打开原稿回收站恢复，重名编号可另存。回收站容量为 40 册。没有定时清空，也不会自动挤掉旧册。
+3. 进入随手记，向左滑出操作或点更多。试试新建文件夹、清空文件夹名、分享和回收。横滑只显示按钮。返回先收起操作。
+4. 打开鸟友，留意三个标签上方的天鹅。连接鸟友号后，从我的发布点铅笔。保留原附件与摄影参数，署名前需确认。文字更改或改为公开署名须再次审核。只有帖主可置顶回复。已接入团队主线 `e4f23f88` 的服务端权限，实际联调需相应版本的测试服。仍支持原配对流程，独立账号与消息推送的安卓接入见分工。
+
+## 复测
+
+在仓库的 `android` 下构建，预览包使用 `YUJI_PREVIEW=1`。依赖及 SDK 见下方归档。先跑 `python tests/artifact.py` 和 `python tests/routes.py`。指定本机 Chromium 路径为 `CHROME`。执行 `python tests/field.py` 生成宽度 320、360、412、673、812 的明暗对照，检查点击区域、字形高度、同行图标偏移和横向溢出。截图使用测试数据和本地模拟桥，真实服务另测。
+
+专项用例包括 `tests/deck.py`、`tests/originals.py`、`tests/note_swipe.py`、`tests/notebook.py`、`tests/revision.py`、`tests/discussion.py`、`tests/swans.py`。生成对照册还需 `tests/routes.py` 列出的操作截图。把两次 `field.py` 的输出放在不同目录后可运行 `python tests/review.py OLD NEW review.html CACHE`，可选参数 `--motion 文件.mp4` 接收本轮同时间轴的手势与刷新录屏。复用缓存时需保留原文件时间。
+
+---
+## 归档 · 0.5.7 的迁移与验证
+
 # 羽迹 Android 0.5.7 · 手帐、图鉴与相遇对照
 
 [手帐手势](evidence/field/flight-057.jpg) · [编辑器前后](evidence/field/editors-057.jpg) · [地图、识别与图鉴](evidence/field/field-057.jpg) · [相遇对照前后](evidence/field/encounter-057.jpg) · [备份和装扮](evidence/field/transfer-057.jpg) · [41 个入口和迁移边界](evidence/field/routes.md) · [联调分工](MAPS.zh-CN.md)

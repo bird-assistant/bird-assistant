@@ -99,8 +99,8 @@ input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--action);margi
 #toast{pointer-events:none;background:#143c33;color:white;max-width:85%;position:fixed;left:50%;transform:translateX(-50%);bottom:var(--clear-composer,22px);padding:13px 20px;border-radius:17px;box-shadow:0 4px 16px #0002;z-index:12;width:max-content;white-space:normal}
 #toast:empty{display:none}
 .shade{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-end;justify-content:center;background:#06231d80;z-index:10}
-.sheet{background:var(--bg);border-radius:25px 25px 0 0;padding:22px 20px 25px;max-width:680px;width:100%;max-height:90vh;overflow:auto;animation:up .22s ease-out}
-@keyframes up{from{transform:translateY(22px);opacity:.4}}
+.sheet{background:var(--bg);border-radius:25px 25px 0 0;padding:22px 20px 25px;max-width:680px;width:100%;max-height:90vh;overflow:auto;animation:up .29s cubic-bezier(.16,.79,.24,1)}
+@keyframes up{from{transform:translateY(44px);opacity:.52}}
 .sheet p{font-size:14px;margin:10px 0}
 #journal{display:block;width:100%;max-width:390px;margin:12px auto 20px;box-shadow:0 8px 20px #293e331a;border-radius:4px}
 .line{height:1px;background:var(--line);margin:16px 0}

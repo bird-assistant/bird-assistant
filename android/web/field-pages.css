@@ -1,6 +1,7 @@
 /* One persistent map beneath the record, species and consultation stack. */
 body.reading-field{overflow:hidden}
-.field-screen{position:fixed;left:0;top:0;right:0;bottom:0;background:#061d1845;display:flex;justify-content:center;align-items:stretch;z-index:7}
+.field-departing,.field-departing *{pointer-events:none!important}
+.field-screen,.field-departing{position:fixed;left:0;top:0;right:0;bottom:0;background:#061d1845;display:flex;justify-content:center;align-items:stretch;z-index:7}
 .field-pane{display:flex;flex-direction:column;background:var(--bg);min-width:0;width:100%;max-width:640px;box-shadow:0 0 30px #001c1822}
 .field-title{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;justify-items:center;padding:5px 4px;flex:none;border-bottom:1px solid var(--line)}
 .field-title b{font-size:17px}
@@ -44,7 +45,7 @@ body.reading-field{overflow:hidden}
 .guide-mark small{margin-bottom:4px}
 .species-tab>.cell{margin-bottom:10px}
 @media(min-width:760px),(orientation:landscape) and (min-width:600px){
- .field-screen.inspector{justify-content:flex-end}
+ .field-screen.inspector,.field-departing.inspector{justify-content:flex-end}
  .inspector .field-pane{width:clamp(345px,49vw,540px)}
  .field-title{padding-top:1px;padding-bottom:1px}
 }

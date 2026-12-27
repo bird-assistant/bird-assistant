@@ -270,3 +270,11 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .guide-credit img{display:block;max-width:100%;max-height:60vh;border-radius:15px;margin:0 auto 8px}
 .guide-credit small,.guide-source{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .guide-source{margin:8px 0}
+
+/* Shared elastic selection. Preserve existing styles as the no-script fallback. */
+.with-rail{position:relative}
+.with-rail>.rail{transform-origin:left center;bottom:0}
+.with-rail>button{position:relative}
+.received-tabs.with-rail .current:after,.gl-tools .with-rail [aria-pressed=true]:after{display:none}
+.with-rail.fl-tabs>.rail,.with-rail.look-tabs>.rail,.with-rail.field-segments>.rail{top:3px;bottom:3px;height:auto;box-shadow:0 1px 5px #10261e14;background:var(--paper);border-radius:11px}
+.with-rail.fl-tabs>button[aria-pressed=true],.with-rail.look-tabs>button[aria-pressed=true],.with-rail.field-segments>button[aria-pressed=true]{background:transparent;box-shadow:none}

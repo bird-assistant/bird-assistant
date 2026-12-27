@@ -198,6 +198,7 @@ const Look=(()=>{
    if(key==='inherit'){el.setAttribute('aria-pressed',follow);return;}
    el.setAttribute('aria-pressed',key==='tab'?tab===+i:draft[key]===(i[0]==='p'?ref(photos[+i.slice(1)]):+i));
   });
+  Motion.segment(node.querySelector('.look-tabs'));
  }
  function open(chat){
   fromChat=chat;tab=chat?2:0;roomKey=chat?SocialUI.wallpaperKey():'';

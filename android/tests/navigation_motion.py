@@ -1,0 +1,105 @@
+"""Sample actual Web Animations and input targets before and after reversal."""
+from playwright.sync_api import sync_playwright
+from fixtures import mock, handler, assets
+import os
+
+out=assets.parent/'travel'
+out.mkdir(exist_ok=True)
+setup="""()=>{
+ window.rail=()=>document.querySelector('.field-screen .rail')||document.querySelector('main .rail');
+ window.fixed=()=>getComputedStyle(root).transform==='none'&&document.documentElement.scrollWidth<=innerWidth;
+ window.boxes=()=>{
+  const r=rail(),box=r.getBoundingClientRect(),track=r.parentNode.getBoundingClientRect();
+  const tab=r.parentNode.querySelector('[aria-pressed=true],.current').getBoundingClientRect();
+  return [box.left-track.left,track.right-box.right,box.width,(tab.left+tab.right-box.left-box.right)/2];
+ };
+ window.vertical=()=>Array.from(root.children).map(e=>e.getAnimations()[0]).filter(Boolean)
+  .map(a=>a.effect.getKeyframes()[0].transform).filter(t=>t&&t.includes('translate3d'));
+ window.stepMotion=(a,f)=>{a.pause();a.currentTime=f*a.effect.getTiming().duration;};
+ window.inspectMotion=()=>{
+  const a=rail().flight, poses=[];
+  if(!a)throw Error('missing travel '+rail().parentNode.className);
+  for(let i=0;i<=32;i++){
+   stepMotion(a,i/32);
+   poses.push(boxes());
+  }
+  return poses;
+ };
+}"""
+def page(b,w,h):
+    p=b.new_page(viewport={'width':w,'height':h},locale='zh-CN',has_touch=True,is_mobile=True)
+    p.set_default_timeout(7500)
+    p.route('**/*',handler)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.add_init_script(mock)
+    p.goto('https://appassets.androidplatform.net/index.html',timeout=30000)
+    p.wait_for_selector('.hero')
+    ev=p.evaluate
+    ev(setup)
+    def shot(name):
+        p.screenshot(path=out/f'{w}-{name}.png')
+        assert ev('fixed()'),name
+        assert not errors,errors
+    def verify_rail(name):
+        poses=ev('inspectMotion()')
+        assert min(min(p[:2]) for p in poses)>-1,poses
+        first=poses[0][2]
+        assert max(p[2] for p in poses)>first+10 and min(p[2] for p in poses)>=first-2,(name,poses)
+        assert abs(poses[-1][-1])<1.4,(name,poses[-1])
+        for f in [.0,.34,1.0]:
+            ev('stepMotion(rail().flight,'+str(f)+')')
+            if w==360:shot(name+str(int(f*100)))
+        ev('rail().flight.finish()')
+    assert ev("""()=>{go('guide');return fixed()&&vertical().some(t=>!/,-/.test(t));}""")
+    p.wait_for_selector('.gl-tools .rail')
+    p.wait_for_timeout(320)
+    ev("act('gl:tab,recent')")
+    p.wait_for_selector('.gl-tools .rail[data-index="2"]')
+    verify_rail('library')
+    ev("act('gl:tab,catalogue')")
+    p.wait_for_selector('.gl-tools .rail[data-index="0"]')
+    ev("act('gl:tab,saved')")
+    p.wait_for_selector('.gl-tools .rail[data-index="1"]')
+    p.wait_for_timeout(460)
+    assert abs(ev('boxes()[3]'))<1.1
+    ev("FieldPages.bird(BirdIndex.find('鸳鸯'))")
+    p.wait_for_timeout(420)
+    ev("act('fp:tab,2')")
+    verify_rail('species')
+    ev("act('fp:tab,0');act('fp:tab,1')")
+    p.wait_for_timeout(440)
+    assert abs(ev('boxes()[3]'))<1.1
+    assert ev("""()=>{back();const v=document.querySelector('.field-departing');return !FieldPages.active()&&v?.hasAttribute('inert')&&
+       getComputedStyle(v).pointerEvents==='none'&&!v.querySelector('[data-act],[id]');}""")
+    ev("FieldPages.bird(BirdIndex.find('普通翠鸟'))")
+    assert not p.locator('.field-departing').count()
+    ev('back()')
+    p.wait_for_timeout(320)
+    assert not p.locator('.field-departing').count()
+    assert ev("""()=>{back();return fixed()&&vertical().some(t=>/, *-/.test(t));}"""),ev('vertical()')
+    ev("online=true;network.posts={items:[]};go('chat',true)")
+    p.wait_for_selector('[data-track=forum] .rail')
+    p.wait_for_timeout(330)
+    ev("act('so:bookmarks')")
+    p.wait_for_selector('[data-track=forum] .rail[data-index="2"]')
+    verify_rail('forum')
+    ev("act('so:mine');act('so:latest');act('so:mine')")
+    p.wait_for_timeout(400)
+    assert abs(ev('boxes()[3]'))<1.1
+    ev("data.quiet=true;act('so:bookmarks')")
+    p.wait_for_selector('.rail[data-index="2"]')
+    assert ev('!rail().flight&&Math.abs(boxes()[3])<1.1')
+    ev("FieldPages.bird(BirdIndex.find('鸳鸯'));act('fp:tab,2')")
+    assert ev('!rail().flight&&!document.querySelector(".field-pane").travel')
+    ev('back()')
+    assert not p.locator('.field-departing').count()
+    assert not errors,errors
+    print(w,'33 poses per track, interrupted reversals, directions, view reuse, inert exit and quiet mode passed')
+    p.close()
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox','--disable-gpu'])
+    for spec in [(360,700),(320,568),(812,375),(673,791)]:
+        page(b,*spec)
+    b.close()

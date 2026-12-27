@@ -54,42 +54,77 @@ const Motion=(()=>{
   }
   const b=e.target.closest('button');
   if(!b||b.classList.contains('flip-target')||less()||!b.animate||b.closest('#folio')||b.id==='stick')return;
-  b.animate([{opacity:.63},{opacity:1}],{duration:190,easing:'ease-out'});
+  // Let spring feedback finish inside the hit box. Positioned buttons
+  // (markers, knobs, handles) keep their own transforms at every frame.
+  const simple=b.matches('.round,.primary,.secondary,.danger,.site-jump,.source-link,.post-actions button,.feedTools button,.picture-step button,.sheet button')&&
+   !b.closest('.pivot,.atlas-pins,.frame-stage,.card-tray,.tabs,.elastic,.gl-tools,.received-tabs')&&
+   getComputedStyle(b).position!=='absolute'&&!b.matches('.sheet-grab,.dock-grip');
+  if(simple){
+   if(b.spring)b.spring.cancel();
+   const factor=b.offsetWidth<100 ? .91 : .965;
+   b.spring=b.animate([{transform:'scale('+factor+')'},{transform:'scale(1.023)',offset:.47},{transform:'scale(.995)',offset:.77},{transform:'none'}],
+    {duration:285,easing:'ease-out'});
+  }else b.animate([{opacity:.72},{opacity:1}],{duration:200,easing:'ease-out'});
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='F1'&&e.target.closest('button')){e.preventDefault();hint(e.target.closest('button'));}
  });
  addEventListener('resize',()=>{dismiss();reflow(false);});
  addEventListener('scroll',dismiss,true);
+ // Keep the two visible edges rather than a timer attached to a button.
+ // Rebuilding a view for a network response can replace every DOM node.
+ const rails='.elastic,.kit-dock .tabs,.gl-tools>div,.received-tabs,.fl-tabs,.field-segments,.look-tabs';
+ const pill='.fl-tabs,.field-segments,.look-tabs';
+ function segment(track,play=true){
+  if(!track||!track.clientWidth)return;
+  const buttons=Array.from(track.querySelectorAll('button'));
+  const active=buttons.findIndex(b=>b.matches('[aria-pressed=true],.current'));
+  if(active<0)return;
+  const filled=track.matches(pill),tools=track.matches('.kit-dock .tabs');
+  const key=track.dataset.track||(tools?'tools':track.matches('.gl-tools>div')?'guide':track.className.split(' ')[0]);
+  const id=page+'_'+key,old=previous.get(id);
+  // Use offsets in layout coordinates, independent of the sheet entrance scale.
+  track.classList.add('with-rail');
+  let rail=track.querySelector('.rail');
+  if(!rail){
+   rail=document.createElement('i');rail.className='rail';rail.setAttribute('aria-hidden','true');track.prepend(rail);
+  }
+  const b=buttons[active],half=filled?b.offsetWidth/2:tools?18:Math.min(b.offsetWidth*.38,32);
+  const center=b.offsetLeft+b.offsetWidth/2,goal=[center-half,center+half];
+  const width=track.clientWidth,now=performance.now();
+  if(play&&old&&rail.dataset.index===String(active)&&old.width===width&&old.goal[0]===goal[0]&&!less())return;
+  if(rail.flight)rail.flight.cancel();
+  rail.style.left=goal[0]+'px';rail.style.width=(2*half)+'px';rail.dataset.index=active;
+  const moving=play&&!less()&&rail.animate&&old&&old.width===width&&old.count===buttons.length;
+  let trip=null;
+  if(moving&&old.i!==active){
+   const from=old.trip?sample(old.trip,now):old.goal;
+   const lag=old.trip&&now-old.trip.at<280?25:Math.abs(active-old.i)>1?108:88;
+   trip={from,to:goal,at:now,lag,ms:lag===25?180:240};
+  }else if(moving&&old.trip&&old.i===active&&now<old.trip.at+old.trip.ms+old.trip.lag)trip=old.trip;
+  previous.set(id,{i:active,width,count:buttons.length,goal,trip});
+  if(!trip)return;
+  const remaining=trip.at+trip.ms+trip.lag-now,frames=[];
+  for(let i=0;i<=22;i++){
+   const [l,r]=sample(trip,now+remaining*i/22);
+   frames.push({transform:'translateX('+(l-goal[0])+'px) scaleX('+((r-l)/(2*half))+')'});
+  }
+  rail.flight=rail.animate(frames,{duration:remaining,easing:'linear'});
+ }
+ function sample(trip,now){
+  const {from,to,ms,lag,at}=trip;
+  const rear=to[0]>from[0]?0:1;
+  const edge=i=>{
+   const t=Math.min(1,Math.max(0,(now-at-(i===rear?lag:0))/ms));
+   return from[i]+(to[i]-from[i])*(1-(1-t)**3);
+  };
+  // A reversal can begin with the destination inside an already stretched pill.
+  const l=edge(0),r=edge(1);
+  return [l,Math.max(r,l+Math.min(to[1]-to[0],from[1]-from[0]))];
+ }
  function reflow(play=true){
   cancelAnimationFrame(frame);
-  frame=requestAnimationFrame(()=>{
-   for(const track of document.querySelectorAll('.elastic,.kit-dock .tabs')){
-    const buttons=Array.from(track.querySelectorAll('button'));
-    const active=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-    if(active<0)continue;
-    const key=track.dataset.track||'tools',id=page+'_'+key;
-    let rail=track.querySelector('.rail');
-    if(!rail){rail=document.createElement('i');rail.className='rail';rail.setAttribute('aria-hidden','true');track.prepend(rail);}
-    const rect=track.getBoundingClientRect();
-    const positions=buttons.map(b=>{
-     const t=b.getBoundingClientRect(),center=t.left-rect.left+t.width/2;
-     const half=key==='tools'?18:Math.min(t.width*.45,34);
-     return [center-half,rect.width-center-half];
-    });
-    const old=previous.get(id),now=performance.now(),last=old&&positions[old.i];
-    if(old&&old.i===active&&rail.dataset.index===String(active)&&play&&old.width===rect.width)continue;
-    const place=pair=>{rail.style.left=pair[0]+'px';rail.style.right=pair[1]+'px';};
-    rail.style.transition='none';rail.dataset.index=active;
-    if(play&&last&&old.i!==active&&!less()&&now-old.t>285){
-     place(last);void rail.offsetWidth;
-     const lag=Math.abs(active-old.i)>1?108:88;
-     rail.style.transition='left 235ms cubic-bezier(.25,.82,.3,1) '+(active>old.i?lag:0)+'ms,right 235ms cubic-bezier(.25,.82,.3,1) '+(active<old.i?lag:0)+'ms';
-    }
-    place(positions[active]);
-    previous.set(id,{i:active,width:rect.width,t:old&&old.i===active?old.t:now});
-   }
-  });
+  frame=requestAnimationFrame(()=>document.querySelectorAll(rails).forEach(t=>segment(t,play)));
  }
  let leaving=null;
  function clearExit(){
@@ -119,34 +154,39 @@ const Motion=(()=>{
   setTimeout(finish,240);
  }
  const ease='cubic-bezier(.2,.78,.25,1)';
+ function enter(old,returning){
+  const tabs=Object.keys(menu),from=tabs.indexOf(old),to=tabs.indexOf(page);
+  const switching=from>=0&&to>=0,sign=switching?Math.sign(to-from):returning?-1:1;
+  // The root owns fixed controls, map tiles, camera surfaces and the IME dock.
+  // Animate only the visible flow content, in the destination scroll position.
+  root.animate([{opacity:switching ? .87 : .72},{opacity:1}],{duration:180,easing:ease});
+  if(switching&&nav.children[to]){
+   const glyph=nav.children[to].querySelector('svg');
+   if(glyph)glyph.animate([{transform:'scale(.86)'},{transform:'scale(1.09)',offset:.57},{transform:'scale(1)'}],{duration:270,easing:ease});
+  }
+  if(['studio','map','encounter','thread','readBook','receivedRead'].includes(page))return;
+  const controls='header,.bar,.app-header,.reply-dock,.studio-bar,.studio-dock,.kit-dock,.atlas,.avatar-toolbar,.gl-tools,.field-title,script,style';
+  const y=sign*Math.round(Math.max(26,Math.min(innerHeight*.064,54)));
+  let count=0;
+  for(const el of root.children){
+   if(count===14)break;
+   if(el.hidden||el.matches(controls)||el.querySelector('canvas,video,iframe,.reply-dock'))continue;
+   const box=el.getBoundingClientRect();
+   if(!box.height||box.bottom<=0||box.top>=innerHeight||getComputedStyle(el).position!=='static'&&getComputedStyle(el).position!=='relative')continue;
+   if(getComputedStyle(el).transform!=='none')continue;
+   const room=sign>0?innerWidth-box.right:box.left;
+   const x=switching?sign*Math.max(0,Math.min(15,Math.floor(room)-1)):0;
+   if(!x&&switching)continue;
+   el.animate([{transform:'translate3d('+x+'px,'+(switching?0:y)+'px,0)'},{transform:'translate3d(0,0,0)'}],
+    {duration:switching?234:308,easing:'cubic-bezier(.16,.78,.24,1)'});
+   count++;
+  }
+ }
  function ready(old,returning=false){
   document.body.classList.toggle('quiet',!!data.quiet);
   if(old!==page){
    clearExit();dismiss();previous.clear();
-   if(!less()&&root.animate&&old){
-    const tabs=Object.keys(menu),from=tabs.indexOf(old),to=tabs.indexOf(page);
-    const switching=from>=0&&to>=0,sign=switching?Math.sign(to-from):returning?-1:1;
-    // Keep the WebView root untransformed. It owns fixed controls, sheets
-    // and the keyboard dock. Only animate the visible, in-flow page content.
-    root.animate([{opacity:.7},{opacity:1}],{duration:170,easing:ease});
-    if(switching&&nav.children[to]){
-     const glyph=nav.children[to].querySelector('svg');
-     if(glyph)glyph.animate([{transform:'scale(.9)'},{transform:'scale(1.08)',offset:.6},{transform:'scale(1)'}],{duration:225,easing:ease});
-    }
-    if(!['studio','journal','map','encounter','thread','readBook','receivedRead'].includes(page)){
-     const elements=Array.from(root.children).filter(el=>el.matches('article,.intro,.box,.hero,.feed-list,.profileGrid,.section,.pairs,.panel,.discussion,.graph,.home-actions,.results,.topic-grid')&&!el.hidden);
-     const visible=elements.slice(0,10).filter(el=>el.getBoundingClientRect().top<innerHeight);
-     for(const el of visible){
-      // Absolute horizontal overshoot can resize a mobile layout viewport
-      // for the first few frames. Travel only through the available gutter.
-      const rect=el.getBoundingClientRect(),room=sign>0?innerWidth-rect.right:rect.left;
-      const travel=sign*Math.max(0,Math.min(switching?13:19,Math.floor(room)-1));
-      if(!travel)continue;
-      el.animate([{transform:'translate3d('+travel+'px,0,0)'},{transform:'translate3d(0,0,0)'}],
-       {duration:switching?212:235,easing:ease});
-     }
-    }
-   }
+   if(!less()&&root.animate&&old)enter(old,returning);
   }
   nav.querySelectorAll('button').forEach(b=>{
    b.dataset.hint={home:'首页 · 今日鸟种和观察记录',journal:'手帐 · 左右切换，长按上滑分享',focus:'识别 · 拍照或从相册选图',chat:'鸟友 · 讨论、收藏与消息',user:'我的 · 偏好和隐私'}[b.dataset.act];
@@ -154,5 +194,5 @@ const Motion=(()=>{
   });
   reflow(old===page);
  }
- return {reflow,ready,less,dismiss,exit,clearExit};
+ return {reflow,segment,ready,less,dismiss,exit,clearExit};
 })();

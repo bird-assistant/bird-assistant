@@ -461,9 +461,9 @@ function render(scroll=0,returning=false){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage,returning);
+ LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();
  window.scrollTo(0,scroll);
- SocialUI.after();
+ SocialUI.after();Motion.ready(oldPage,returning);
 }
 function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:'',theme:0};}
 function start(action){

@@ -137,7 +137,10 @@ const PhotoCards=(()=>{
   anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
-  if(b.dataset.act==='pc:prev'||b.dataset.act==='pc:next')return PhotoLayout.step(b.closest('.photo-run'),b.dataset.act==='pc:next'?1:-1);
+  if(b.dataset.act==='pc:prev'||b.dataset.act==='pc:next'){
+   const view=b.closest('.photo-view'),by=b.dataset.act==='pc:next'?1:-1;
+   return view?view.advance(by):PhotoLayout.step(b.closest('.photo-run'),by);
+  }
   if(b.dataset.act==='pc:zoom')return zoom(b.closest('.plate,.reply-pic').querySelector('img'));
   if(Date.now()<(b.ignoreUntil||0))return;
   const flipped=b.getAttribute('aria-pressed')!=='true';
@@ -155,29 +158,92 @@ const PhotoCards=(()=>{
   }
  }
  function zoom(img){
+  if(!img)return;
+  const strip=img.closest('.guide-film,.album-strip'),context=strip||img.closest('.reply-gallery');
+  const photos=context?Array.from(context.querySelectorAll('.front-photo img,.reply-pic img')):[img];
+  let at=Math.max(0,photos.indexOf(img));
   document.body.classList.add('hasSheet');
   overlay.innerHTML='<div class="photo-view" role="dialog" aria-label="查看原图"><div class="lens"><img alt="放大照片" src="'+esc(img.src)+'"></div>'+
-   circle('close','cross','关闭照片')+btn('pc:scale','放大','zoom-button','search')+'</div>';
-  const lens=$('.lens'),photo=lens.firstChild;
-  let origin=null,level=1;
+   circle('close','cross','关闭照片')+btn('pc:scale','放大','zoom-button','search')+PhotoLayout.controls(photos.length)+
+   '<button hidden class="retry-photo">'+icon('refresh',18)+' 照片未加载，重试</button></div>';
+  const lens=$('.lens'),photo=lens.firstChild,view=lens.parentNode;
+  const caption=view.querySelector('.picture-step>span'),retry=view.querySelector('.retry-photo');
+  let origin=null,level=1,swipe=null;
+  function describe(){
+   if(caption)caption.textContent=(at+1)+' / '+photos.length;
+   photo.alt=photos[at].alt||'放大照片';
+  }
   function scale(n,x,y){
    const before=level;
    level=Math.min(5,Math.max(1,n));
    const u=lens.scrollLeft+x,v=lens.scrollTop+y;
    photo.style.width=photo.style.height=level*100+'%';
+   photo.style.touchAction=level>1?'pan-x pan-y':'none';
    lens.scrollLeft=u*level/before-x;lens.scrollTop=v*level/before-y;
-   $('.zoom-button span').textContent=level>1?'还原':'放大';
+   view.querySelector('.zoom-button span').textContent=level>1?'还原':'放大';
   }
-  $('.zoom-button').onclick=()=>scale(level>1?1:2.5,lens.clientWidth/2,lens.clientHeight/2);
+  function advance(by){
+   if(photos.length<2)return;
+   at=(at+by+photos.length)%photos.length;
+   origin=swipe=null;scale(1,0,0);
+   retry.hidden=true;photo.src=photos[at].src;describe();
+   if(strip&&strip.isConnected){
+    const slide=photos[at].closest('.album-page,.guide-film>div');
+    PhotoLayout.goTo(strip,Array.prototype.indexOf.call(strip.children,slide),true);
+   }
+   if(!Motion.less()&&photo.animate)photo.animate([
+    {opacity:.4,transform:'translateX('+(by*26)+'px)'},{opacity:1,transform:'none'}
+   ],{duration:228,easing:'cubic-bezier(.16,.73,.2,1)'});
+  }
+  // Some WebViews deliver both touch events, then suppress the first click
+  // after momentum scrolling. Consume a deliberate in-bounds close once.
+  const close=view.querySelector('[data-act="close"]');
+  let press=null;
+  close.addEventListener('touchstart',e=>{
+   press=e.touches.length===1?{t:e.touches[0],at:performance.now()}:null;
+  },{passive:true});
+  close.addEventListener('touchcancel',()=>{press=null;});
+  close.addEventListener('touchend',e=>{
+   const a=press,b=e.changedTouches[0];press=null;
+   if(!a||!b||e.touches.length||!e.cancelable||performance.now()-a.at>=475)return;
+   if(Math.hypot(b.clientX-a.t.clientX,b.clientY-a.t.clientY)>9||
+      !close.contains(document.elementFromPoint(b.clientX,b.clientY)))return;
+   e.preventDefault();Motion.dismiss();closeSheet(true);
+  },{passive:false});
+  view.advance=advance;
+  describe();
+  photo.onerror=()=>{retry.hidden=false;};
+  retry.onclick=()=>{retry.hidden=true;photo.src=photos[at].src;};
+  photo.style.touchAction='none';
+  view.onkeydown=e=>{
+   if(level===1&&photos.length>1&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();advance(e.key==='ArrowRight'?1:-1);
+   }
+  };
+  view.querySelector('.zoom-button').onclick=()=>scale(level>1?1:2.5,lens.clientWidth/2,lens.clientHeight/2);
   lens.ondblclick=e=>scale(level>1?1:2.5,e.clientX,e.clientY);
+  lens.addEventListener('touchstart',e=>{
+   swipe=level===1&&e.touches.length===1&&photos.length>1?e.touches[0]:null;
+   if(e.touches.length===2){
+    const [a,b]=e.touches;
+    origin=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/level;
+   }
+  },{passive:true});
   lens.addEventListener('touchmove',e=>{
    if(e.touches.length!==2)return;
-   e.preventDefault();
+   swipe=null;
+   if(e.cancelable)e.preventDefault();
    const [a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
    if(!origin)origin=d/level;
    if(origin)scale(d/origin,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
   },{passive:false});
-  lens.ontouchend=lens.ontouchcancel=()=>{origin=null;};
+  lens.ontouchcancel=()=>{origin=swipe=null;};
+  lens.ontouchend=e=>{
+   const a=swipe,b=e.changedTouches[0];origin=swipe=null;
+   if(!a||!b||level!==1)return;
+   const x=b.clientX-a.clientX;
+   if(Math.abs(x)>Math.max(42,Math.min(76,lens.clientWidth*.12))&&Math.abs(x)>Math.abs(b.clientY-a.clientY)*1.55)advance(x<0?1:-1);
+  };
  }
  let start;
  document.addEventListener('keydown',()=>document.body.classList.remove('finger'));

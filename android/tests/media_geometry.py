@@ -70,6 +70,15 @@ def inspect(b,w,h,dark):
         p.wait_for_timeout(340)
         values=ev("delta()")
         assert max(values)<1.5,(w,i,values)
+    def drag():
+        session=p.context.new_cdp_session(p)
+        for tick in range(9):
+            session.send('Input.dispatchTouchEvent',dict(type='touchStart' if not tick else 'touchMove',
+              touchPoints=[dict(x=w*(.8-.073*tick),y=h*.48)]))
+            p.wait_for_timeout(17)
+        session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+        session.detach()
+        p.wait_for_timeout(270)
     def grid(n):
         ev('showFeed('+str(n)+')')
         p.wait_for_timeout(100)
@@ -101,7 +110,14 @@ def inspect(b,w,h,dark):
         p.wait_for_timeout(500)
         shot('turn')
         check(1)
-        tap('pc:next');check(2)
+        p.locator('.album-page').nth(1).locator('.round').tap()
+        shot('zoom')
+        assert '2 / 4' in p.locator('.photo-view').inner_text()
+        tap('pc:scale');drag()
+        assert '2 / 4' in p.locator('.photo-view').inner_text()
+        tap('pc:scale');drag()
+        assert '3 / 4' in p.locator('.photo-view').inner_text()
+        tap('close');p.wait_for_selector('.photo-view',state='detached');check(2)
         shot('landscape')
         tap('pc:next');check(3)
         assert not p.locator('.album-page').nth(3).locator('.spec-back').count()
@@ -116,7 +132,8 @@ def inspect(b,w,h,dark):
     shot('guide')
     if not baseline:
         assert ev("getComputedStyle(strip().querySelector('button')).backgroundColor==='rgba(0, 0, 0, 0)'")
-        tap('pc:next');check(1)
+        p.locator('.guide-film .reply-pic').first.tap()
+        tap('pc:next');tap('close');p.wait_for_selector('.photo-view',state='detached');check(1)
         shot('wide')
         assert '羽迹' in p.locator('.photo-by:visible').inner_text()
         tap('fp:tab,1')

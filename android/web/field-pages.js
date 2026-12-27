@@ -75,9 +75,40 @@ const FieldPages=(()=>{
  const guard=(f,owner)=>()=>pages.includes(f)&&(!owner||owner.isConnected);
  let opener=null;
  function motion(node,dir){
-  if(node.animate&&!Motion.less())node.animate([{opacity:.42,transform:'translate3d('+(dir*17)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:198,easing:'cubic-bezier(.19,.76,.3,1)'});
+  if(node.travel)node.travel.cancel();
+  if(!node.animate||Motion.less())return;
+  const pane=node.classList.contains('field-pane');
+  const from=pane?'translateY('+(dir*42)+'px)':'translateX('+(dir*24)+'px)';
+  node.travel=node.animate([{opacity:pane ? .66 : .47,transform:from},{opacity:1,transform:'none'}],
+   {duration:pane?285:238,easing:'cubic-bezier(.16,.78,.24,1)'});
+ }
+ let departing;
+ function removeDeparture(){
+  if(departing)departing.remove();
+  departing=null;
+ }
+ function depart(f){
+  // Only a read-only inspector can coast out. Forms, media, maps and
+  // route changes always release their native state immediately.
+  const el=f.el,pane=el.firstChild;
+  if(Motion.less()||!pane.animate||!el.matches('.inspector')||el.querySelector('canvas,input,textarea,video,audio'))return el.remove();
+  removeDeparture();
+  el.classList.remove('field-screen');
+  el.classList.add('field-departing');
+  el.removeAttribute('role');el.removeAttribute('aria-modal');
+  el.setAttribute('inert','');el.setAttribute('aria-hidden','true');
+  el.querySelectorAll('[id],[data-act],button,[tabindex]').forEach(n=>{
+   n.removeAttribute('id');n.removeAttribute('data-act');n.tabIndex=-1;
+  });
+  if(pane.travel)pane.travel.cancel();
+  departing=el;
+  const done=()=>{if(departing===el)removeDeparture();};
+  const exit=el.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});
+  pane.animate([{transform:'translateY(0)'},{transform:'translateY(58px)'}],{duration:182,easing:'ease-in'});
+  exit.onfinish=exit.oncancel=done;setTimeout(done,270);
  }
  function push(title,cls='',extra=''){
+  removeDeparture();
   const prior=current();
   if(!prior){
    opener=document.activeElement;document.body.classList.add('reading-field');
@@ -97,11 +128,11 @@ const FieldPages=(()=>{
   if(!active())return false;
   do{
    const f=pages.pop();if(f.leave)f.leave();
-   f.el.remove();
+   if(immediate||all||active())f.el.remove();else depart(f);
   }while(all&&active());
   const f=current();
   if(f){
-   f.el.hidden=false;motion(f.el.firstChild,-1);
+   f.el.hidden=false;motion(f.el.firstChild,-1);PhotoLayout.mount();
    (f.focus&&f.focus.isConnected?f.focus:f.body).focus({preventScroll:true});
    if(f.resume)f.resume();
   }else{
@@ -322,8 +353,10 @@ const FieldPages=(()=>{
     const film=heading.querySelector('.guide-film');
     if(!f.tab&&film)photoIndex=film.index||0;
    }
+   const dir=shown?Math.sign(t-f.tab):1;
    shown=true;f.tab=t;present();
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
+   Motion.segment(tabs,!quiet&&!!tabs.dataset.bound);tabs.dataset.bound='yes';
    if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?row('fp:full','完整鸟种资料','对比、观察历史与记录','journal'):'')+
     identity(f.b,f.b.guide||{})+link(f,(f.b.guide||{}).markUrl,'识别资料')+link(f,(f.b.guide||{}).sourceUrl,'性状来源')+
     '<div class="field-pair">'+btn('fp:where','地图鸟讯','secondary','pin')+btn('fp:find','去找鸟','primary','search')+'</div>';
@@ -335,7 +368,7 @@ const FieldPages=(()=>{
     else related();
    }
    if(!quiet){
-    f.body.scrollTop=scrolls[t];motion(info,1);
+    f.body.scrollTop=scrolls[t];if(dir)motion(info,dir);
    }
   }
   function related(){

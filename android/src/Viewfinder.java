@@ -16,7 +16,7 @@ import java.io.*;
 import java.nio.*;
 import java.util.*;
 
-/** Rear cameras exposed to this app. No Google services, video, or camera upload. */
+/** Camera2 lenses exposed to this app. No Google services, video, or camera upload. */
 public final class Viewfinder extends Activity {
     static final int SYSTEM=RESULT_FIRST_USER, PICKER=RESULT_FIRST_USER+1, SAVE=12;
     static final int INK=0xff0c1d1b, SOFT=0xff203632, GOLD=0xffffd57d, WHITE=0xfff9faf3;
@@ -48,6 +48,9 @@ public final class Viewfinder extends Activity {
     File photo;
     final ArrayList<String> lenses=new ArrayList<>();
     CameraCharacteristics info;
+    boolean front;
+    String consentedLens;
+    String lensName;
     Rect active;
     Size stream,jpeg,standard,maximum;
     int generation,index,rotation,display,af,evStep,lowEv,highEv;
@@ -144,8 +147,8 @@ public final class Viewfinder extends Activity {
     void setup(){
         controls.removeAllViews();
         LinearLayout top=line();
-        lens=button("后置 "+(index+1),v->{if(!shooting){index=(index+1)%lenses.size();full=false;restart();}});
-        lens.setContentDescription("切换后置相机");if(lenses.size()>1)spread(top,lens);
+        lens=button(lensName+" "+(index+1),v->{if(!shooting){index=(index+1)%lenses.size();full=false;restart();}});
+        lens.setContentDescription("切换镜头，当前为"+lensName);if(lenses.size()>1)spread(top,lens);
         size=button(String.format(Locale.US,"%.1f MP",area(jpeg)/1000000.0),v->{
             if(!shooting){full=!full;restart();}
         });
@@ -253,16 +256,29 @@ public final class Viewfinder extends Activity {
     static long area(Size s){return (long)s.getWidth()*s.getHeight();}
     static boolean supports(int[] a,int n){if(a!=null)for(int v:a)if(v==n)return true;return false;}
     static int value(Integer n,int d){return n==null?d:n;}
+    static final class NoLens extends IOException {}
     void discover() throws Exception {
         lenses.clear();
+        ArrayList<String> external=new ArrayList<>(),selfie=new ArrayList<>();
         for(String id:manager.getCameraIdList()){
-            CameraCharacteristics c=manager.getCameraCharacteristics(id);
-            StreamConfigurationMap m=c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
-            if(value(c.get(CameraCharacteristics.LENS_FACING),-1)==CameraCharacteristics.LENS_FACING_BACK&&
-               m!=null&&m.getOutputSizes(ImageFormat.JPEG)!=null&&m.getOutputSizes(SurfaceTexture.class)!=null)
-                lenses.add(id);
+            try{
+                CameraCharacteristics c=manager.getCameraCharacteristics(id);
+                StreamConfigurationMap m=c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+                if(m==null)continue;
+                Size[] jpg=m.getOutputSizes(ImageFormat.JPEG),surfaceSizes=m.getOutputSizes(SurfaceTexture.class);
+                int facing=value(c.get(CameraCharacteristics.LENS_FACING),-1);
+                int group=Optics.lensGroup(facing==CameraCharacteristics.LENS_FACING_BACK,
+                    facing==CameraCharacteristics.LENS_FACING_EXTERNAL,jpg==null?0:jpg.length,
+                    surfaceSizes==null?0:surfaceSizes.length);
+                if(group==0)lenses.add(id);
+                else if(group==1)external.add(id);
+                else if(group==2&&facing==CameraCharacteristics.LENS_FACING_FRONT)selfie.add(id);
+            }catch(CameraAccessException|IllegalArgumentException ignored){
+                // External devices can disappear between enumeration and discovery.
+            }
         }
-        if(lenses.isEmpty())throw new IOException();
+        if(lenses.isEmpty()){lenses.addAll(external);lenses.addAll(selfie);}
+        if(lenses.isEmpty())throw new NoLens();
         index=index%lenses.size();info=manager.getCameraCharacteristics(lenses.get(index));
         StreamConfigurationMap m=info.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
         Size[] sizes=m.getOutputSizes(ImageFormat.JPEG);
@@ -284,7 +300,10 @@ public final class Viewfinder extends Activity {
         }
         if(stream==null)throw new IOException();
         display=getWindowManager().getDefaultDisplay().getRotation()*90;
-        rotation=Optics.relative(value(info.get(CameraCharacteristics.SENSOR_ORIENTATION),90),display);
+        int facing=value(info.get(CameraCharacteristics.LENS_FACING),-1);
+        front=facing==CameraCharacteristics.LENS_FACING_FRONT;
+        lensName=front?"前置":facing==CameraCharacteristics.LENS_FACING_EXTERNAL?"外接":"后置";
+        rotation=Optics.facingRotation(value(info.get(CameraCharacteristics.SENSOR_ORIENTATION),0),display,front);
         active=info.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
         min=1;zoom=1;ratio=false;
         Float digital=info.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
@@ -328,7 +347,14 @@ public final class Viewfinder extends Activity {
         if(!foreground||broken||surface!=null||!preview.isAvailable()||review.getVisibility()==View.VISIBLE)return;
         int g=++generation;
         try{
-            discover();setup();fit();transform();
+            discover();
+            String id=lenses.get(index);
+            if(!"后置".equals(lensName)&&!id.equals(consentedLens)){
+                fail("没有可用的后置镜头。可选择"+lensName+"相机，或从相册导入。");
+                controls.addView(button("使用"+lensName+"相机",v->{consentedLens=id;restart();}),0);
+                return;
+            }
+            setup();fit();transform();
             message("正在打开相机…");
             SurfaceTexture tex=preview.getSurfaceTexture();tex.setDefaultBufferSize(stream.getWidth(),stream.getHeight());
             surface=new Surface(tex);
@@ -359,7 +385,9 @@ public final class Viewfinder extends Activity {
                 public void onDisconnected(CameraDevice d){d.close();if(g==generation)fail("相机已断开");}
                 public void onError(CameraDevice d,int code){d.close();if(g==generation)fail("相机暂不可用，请关闭其他拍摄应用");}
             },main);
-        }catch(Exception|OutOfMemoryError e){fail("无法打开后置相机，可改用相册");}
+        }catch(NoLens e){fail("未检测到支持拍照的镜头，请检查设备或使用相册。");}
+        catch(SecurityException e){fail("请允许相机权限，或从相册选择。");}
+        catch(Exception|OutOfMemoryError e){fail("无法打开相机，可改用相册");}
     }
     String multiple(){return String.format(Locale.US,"%.1f×",zoom);}
     void setZoom(float z){
@@ -386,7 +414,7 @@ public final class Viewfinder extends Activity {
     }
     void focus(float x,float y){
         if(shooting||session==null||(!hasAF&&!hasAE))return;
-        int[] m=Optics.meter(x/preview.getWidth(),y/preview.getHeight(),rotation,
+        int[] m=Optics.meter(front?1-x/preview.getWidth():x/preview.getWidth(),y/preview.getHeight(),rotation,
                 active.left,active.top,active.width(),active.height(),(float)stream.getWidth()/stream.getHeight(),ratio?1:zoom);
         region=new MeteringRectangle[]{new MeteringRectangle(m[0],m[1],m[2],m[2],950)};
         reticle.setX(Optics.clamp(preview.getX()+x-dp(31),0,frame.getWidth()-dp(62)));

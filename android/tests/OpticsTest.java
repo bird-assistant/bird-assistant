@@ -3,6 +3,14 @@ package cn.yuji.field;
 public class OpticsTest {
     static void check(boolean test){if(!test)throw new AssertionError();}
     public static void main(String[] args){
+        if(Optics.lensGroup(true,false,1,1)!=0||Optics.lensGroup(false,true,1,1)!=1
+           ||Optics.lensGroup(false,false,1,1)!=2||Optics.lensGroup(false,true,0,1)!=-1
+           ||Optics.lensGroup(true,false,1,0)!=-1)throw new AssertionError("lens grouping");
+        for(int d=0;d<360;d+=90)for(int s=0;s<360;s+=90){
+            if(Optics.facingRotation(s,d,true)!=(s+d)%360||
+               Optics.facingRotation(s,d,false)!=(s+360-d)%360)throw new AssertionError("rotation");
+        }
+
         int count=0;
         check(Optics.relative(90,270)==180);
         check(Optics.relative(270,90)==180);

@@ -36,7 +36,7 @@ info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),
 app="cn.yuji.field.studio"+(".preview" if os.getenv("YUJI_PREVIEW")=="1" else "")
 assert f"package: name='{app}' versionCode='16' versionName='0.5.7'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
-assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA"}
+assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO"}
 print('Passed packaged files, model label mapping, platform and permission checks')
 
 # Validate the actual compiled manifest. The capture screen and temporary URI
@@ -54,5 +54,8 @@ for name in ('Viewfinder','Transfers'):
 assert f'"{app}.files"' in component('Transfers')
 assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
 with ZipFile(apk) as z:
-    assert b'Lcn/yuji/field/Viewfinder;' in z.read('classes.dex')
+    dex=z.read('classes.dex')
+    assert b'Lcn/yuji/field/Viewfinder;' in dex
+    assert b'Lcn/yuji/field/SoundRecorder;' in dex
+    assert b'Lcn/yuji/field/OnlineRecognition;' in dex
 print('Passed private viewfinder and provider manifest checks')

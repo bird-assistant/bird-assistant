@@ -131,6 +131,27 @@ def scenario(browser,width,height):
     click('photo:audio')
     ev("window.fail=true;audio();window.fail=false")
     assert ev("!busy&&!data.draft&&removed.includes(file)")
+    # Live recording entry, microphone denial fallback, and capture permission request panel.
+    ev("act('focus')")
+    click('photo:record')
+    assert ev("selection==='record'&&busy")
+    ev("receive('micDenied','')")
+    assert '麦克风权限' in p.locator('.sheet').inner_text() and ev("!busy")
+    click('close')
+    click('photo:record')
+    ev("file='local/99999999-abcd-abcd-abcd-123456789abc.wav';audio(true,0,3200)")
+    assert ev("data.draft.sound.src===file&&data.draft.sound.endMs===3200")
+    click('aud:remove');click('aud:drop')
+    click('discard');click('drop')
+    ev("""()=>{
+      window.permAsked='';
+      Field.capturePermissions=()=>JSON.stringify({camera:true,mic:false});
+      Field.requestCapturePermissions=w=>{window.permAsked=w;Field.capturePermissions=()=>JSON.stringify({camera:true,mic:true});receive('perms','');};
+      act('user');act('privacy');
+    }""")
+    assert '麦克风：未授权' in p.locator('#root').inner_text()
+    click('perm:both')
+    assert ev("permAsked==='both'") and '麦克风：已授权' in p.locator('#root').inner_text()
     # doWipe must immediately release local audio files referenced by saved records.
     ev("removed=[];act('user');act('privacy')")
     click('wipe')

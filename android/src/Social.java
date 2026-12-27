@@ -66,7 +66,8 @@ final class Social {
             }
             int code=http.getResponseCode();
             if(code<200||code>=300)throw new Failure(code);
-            return new JSONObject(new String(Main.read(http.getInputStream(),2000000),StandardCharsets.UTF_8));
+            int limit="android/map/viewport".equals(path)?4000000:2000000;
+            return new JSONObject(new String(Main.read(http.getInputStream(),limit),StandardCharsets.UTF_8));
         }finally{http.disconnect();}
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}

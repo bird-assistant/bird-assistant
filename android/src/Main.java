@@ -47,9 +47,8 @@ public final class Main extends Activity {
         if(geo!=null)geo.finish("cancel");
         super.onStop();
     }
-    private final BirdDetector detector=new BirdDetector();
-    private void releaseModels(){model.close();detector.close();}
-    private final Recognizer model=new Recognizer();
+    private final PhotoAnalysis analysis=new PhotoAnalysis();
+    private void releaseModels(){analysis.close();}
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
     private MapAccess geo;
     private WebView view;
@@ -262,15 +261,7 @@ public final class Main extends Activity {
                     event("insert",new JSONObject().put("type","photo").put("src",path)
                         .put("width",bitmap.getWidth()).put("height",bitmap.getHeight()));return;
                 }
-                JSONArray targets=null,ranks=null;
-                try{targets=detector.inspect(getAssets(),bitmap,model);}
-                catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
-                try{
-                    ranks=targets!=null&&targets.length()>0?targets.getJSONObject(0).getJSONArray("ranks"):model.rank(getAssets(),bitmap);
-                }catch(Exception|LinkageError|OutOfMemoryError ex){releaseModels();}
-                JSONObject result=new JSONObject().put("photo",path).put("ranks",ranks==null?JSONObject.NULL:ranks)
-                  .put("targets",targets).put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
-                event("photo",result);
+                event("photo",analysis.inspect(getAssets(),bitmap,path));
             } catch(Exception|OutOfMemoryError e){
                 if(out!=null)out.delete();
                 error("照片读取或保存失败。请检查存储空间，或换一张照片。");
@@ -573,6 +564,21 @@ public final class Main extends Activity {
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
+        }
+        @JavascriptInterface public void classifyRegion(String path,String box,int ticket){
+            worker.execute(()->{
+                Bitmap source=null;
+                JSONObject reply=new JSONObject();
+                try{
+                    reply.put("ticket",ticket);
+                    if(path.startsWith("local/")&&path.substring(6).matches(PHOTO))
+                        source=decode(ImageDecoder.createSource(new File(getFilesDir(),path.substring(6))));
+                    else if(path.equals("mandarin-water.jpg")||path.equals("common-kingfisher.jpg"))
+                        source=decode(ImageDecoder.createSource(getAssets(),path));
+                    if(source!=null)reply.put("target",analysis.manual(getAssets(),source,new JSONObject(box)));
+                }catch(Exception|OutOfMemoryError e){ /* no target, keep existing draft */ }
+                finally{if(source!=null)source.recycle();event("region",reply);}
+            });
         }
         @JavascriptInterface public String storageSummary(){
             try{

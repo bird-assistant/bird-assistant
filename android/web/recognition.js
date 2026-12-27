@@ -8,7 +8,7 @@ const Recognition=(()=>{
  const ranks=t=>Array.isArray(t.ranks)?t.ranks.slice(0,3).filter(r=>Array.isArray(r)&&birds[r[0]]):[];
  function marker(t,i,d){
   return `<button data-act="target:${i}" aria-label="选择第 ${i+1} 只鸟" aria-pressed="${i===active(d)}"
-   style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span>${i+1}</span></button>`;
+   style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span style="${t.x>.85?'right:-2px;left:auto;':''}${t.y>.82?'bottom:-2px;top:auto;':''}">${i+1}</span></button>`;
  }
  function plane(d){
   return `<div class="target-frame"><img alt="所选照片" src="${esc(d.photo)}" draggable="false">
@@ -69,7 +69,7 @@ const Recognition=(()=>{
   if(b)choices[active(d)]={name:b[0],latin:b[1],box:bounds(d)};
   else delete choices[active(d)];
   if(!draft({confirmedTargets:choices}))return true;
-  if(!b||((d.targets||[]).length<=1&&!d.sound))finish();
+  if(!d.sound)finish();
   else{
    while(historyStack.length&&['bird','guide','identify','compare'].includes(historyStack[historyStack.length-1][0]))historyStack.pop();
    page='identify';render();toast('已选 '+b[0]+'，可继续核对其他目标');
@@ -159,23 +159,23 @@ const Recognition=(()=>{
   }
   if(action==='apply')return apply();
   closeSheet();
-  if(action==='guide')return go('guide');
+  if(action==='guide'){search='';pageOffset=0;return go('guide');}
   if(action==='review'){
-   if(saveForm())go('identify');return;
+   if(saveForm()){page='identify';render();}return;
   }
   if(action==='zoom'||action==='crop')return enlarge(action==='crop');
   if(action==='finish')return finish();
   if(action==='undo'){
    const choices=Object.assign({},d.confirmedTargets);
    delete choices[active(d)];
-   if(draft({confirmedTargets:choices}))render();return;
+   if(draft({confirmedTargets:choices,name:'',latin:''}))render();return;
   }
   if(action==='remove'){
    const i=active(d),targets=d.targets.slice(),choices={};
    if(!targets[i].manual)return;
    targets.splice(i,1);
    targets.forEach((t,j)=>{const v=choice(d,j<i?j:j+1);if(v)choices[j]=v;});
-   if(draft({targets,confirmedTargets:choices,target:0,ranks:targets.length?targets[0].ranks:d.centerRanks}))render();
+   if(draft({targets,confirmedTargets:choices,name:'',latin:'',target:0,ranks:targets.length?targets[0].ranks:d.centerRanks}))render();
   }
  }
  return {screen,mount,target,confirm,act,region};

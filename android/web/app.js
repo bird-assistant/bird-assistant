@@ -86,25 +86,12 @@ function album(){
  ${exactSpecies?btn('clearSpecies','查看全部鸟种','secondary top','back'):''}<div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
  (list.length?list.map(recordRow).join(''):empty('journal',records().length?'没有匹配的记录':'从一声鸟鸣开始','',records().length?btn('reset','重置筛选'):btn('focus','开始识别')))+`</div>`;
 }
-function identify(){
- const d=data.draft, top=d.ranks&&d.ranks[0];
- const targets=d.targets||[],active=d.target||0;
- return bar('确认鸟种')+`<div class="target-frame" style="max-width:${d.width?Math.round(48*d.width/d.height):70}vh">
-  <img alt="所选照片" src="${esc(d.photo)}">
-  ${targets.map((t,i)=>`<button data-act="target:${i}" aria-label="选择第 ${i+1} 只鸟" aria-pressed="${i===active}" style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"></button>`).join('')}</div>`+
- (targets.length>1?'<div class="targets">'+targets.map((t,i)=>btn('target:'+i,'第 '+(i+1)+' 只','chip'+(i===active?' on':''))).join('')+'</div>':
- targets.length?'<small>已在本机定位鸟儿，候选来自框内特写。</small>':'<small>未定位到鸟儿。下方仅按画面中央推测，请自行核对。</small>')+
- section('可能是…',btn('guide','自己查找','', 'search'))+
- (!top?`<p class="notice">${d.ranks===null?'此设备暂时无法运行识别，可手动选择鸟种。':'没有可靠候选。换张更清晰的近照试试，或先记下来。'}</p>`:
- `<small>${top[1]<128?'把握较低，建议再核对。':''}分值表示模型偏好，不代表准确率。</small>`+
- d.ranks.map(([i,s])=>birdRow(i,'pick',birds[i][1]+'  ·  '+(s/256*100).toFixed(1)+' 分')).join(''))+
- (d.ranks&&d.ranks.length>1?btn('lib:shortlist','并排核对候选鸟种','secondary top','compare'):'')+
- btn('unknown','先记为「待辨认」','secondary top')+btn('discard','放弃这条草稿','danger top');
-}
+function identify(){return Recognition.screen();}
 function editor(){
  const d=data.draft;
  return bar(d.id?'编辑观察':'记录相遇',btn('commit','保存','save'))+
  (d.photo?`<img class="scene" style="max-height:230px" src="${esc(d.photo)}" alt="">`:'')+
+ (d.photo&&'ranks' in d?btn('rec:review','回到照片核对','secondary top','focus'):'')+
  row('guide',d.name||'待辨认',d.latin||'选择或输入鸟名','search')+
  `<label for="name">鸟名</label><input id="name" maxlength="42" placeholder="待辨认" value="${esc(d.name)}">
  <label for="day">观察日期</label><input id="day" type="date" value="${esc(d.date)}" max="${dateNow()}">
@@ -354,11 +341,7 @@ function render(scroll=0){
   button.setAttribute('aria-pressed',String(star(chosen)));
   if(star(chosen))button.setAttribute('aria-label','取消收藏');
  });
- if(page==='identify'&&!data.draft.width){
-  const img=$('.target-frame img');
-  const fit=()=>{if(img.parentElement&&img.naturalHeight)img.parentElement.style.maxWidth=(48*img.naturalWidth/img.naturalHeight)+'vh';};
-  img.onload=fit;if(img.complete)fit();
- }
+ Recognition.mount();
  if(page==='record')journal(byId(current));
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
@@ -399,6 +382,7 @@ function commit(){
  const d=data.draft;
  if(!d.date||d.date>dateNow())return toast('请填写有效的观察日期。');
  const record=Object.assign({},d,{id:d.id||Date.now().toString(),name:d.name.trim()||'待辨认',note:d.note.trim(),place:d.place.trim()});
+ delete record.centerRanks;delete record.located;
  delete record.ranks;delete record.targets;delete record.target;
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
  current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
@@ -408,6 +392,7 @@ function findPage(){
  return name&&name.photo&&!name.name&&!name.id&&'ranks' in name?'identify':'edit';
 }
 function take(i){
+ if(Recognition.confirm(i))return;
  const b=birds[i]||['待辨认',''];
  if(data.draft&&!historyStack.some(t=>t[0]==='edit'||t[0]==='identify')&&page!=='identify'){
   return start('manual');
@@ -425,6 +410,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='rec')return Recognition.act(arg);
  if(key==='look')return Look.act(arg);
  if(key==='leaf')return SharedPages.act(arg);
  if(key==='vault')return PrivateBooks.act(arg);
@@ -452,7 +438,7 @@ function act(action){
   return go(key,true);
  }
  switch(key){
- case 'target':{const t=data.draft.targets[i];if(t&&draft({target:i,ranks:t.ranks}))render(window.scrollY);return;}
+ case 'target':return Recognition.target(i);
  case 'photo':return start(arg);
  case 'manual':case 'modify':return start(key);
  case 'resume':return go(findPage());
@@ -551,6 +537,7 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
 window.receive=(type,value)=>{
+ if(type==='region')return Recognition.region(value);
  if(type.startsWith('book'))return Reading.result(type,value);
  if(['error','cancel','saved'].includes(type))Reading.done();
  if(type==='shelfScan'||type==='shelfDone')return Shelf.result(type,value);
@@ -590,6 +577,7 @@ window.receive=(type,value)=>{
  if(type==='saved')return toast('文件已保存');
  if(type==='photo'){
   const item=JSON.parse(value);
+  if(data.draft){native.remove(item.photo);return toast("已有草稿，新照片未覆盖它。");}
   if(patch({draft:Object.assign(fresh(),item)}))go('identify');else native.remove(item.photo);
  }
 };

@@ -3,7 +3,6 @@ package cn.yuji.field;
 import android.content.res.AssetManager;
 import android.graphics.*;
 import org.tensorflow.lite.Interpreter;
-import org.json.*;
 import java.nio.*;
 import java.util.*;
 
@@ -39,13 +38,5 @@ final class BirdDetector {
         rgb.rewind();
         net.runForMultipleInputsOutputs(new Object[]{rgb},outputs);
         return BirdBoxes.filter(boxes[0],classes[0],scores[0],(int)count[0],limit);
-    }
-    JSONArray inspect(AssetManager assets,Bitmap photo,Recognizer classifier)throws Exception{
-        JSONArray targets=new JSONArray();
-        for(BirdBoxes.Box b:detect(assets,photo,3)){
-            targets.put(new JSONObject().put("x",b.x).put("y",b.y).put("w",b.w).put("h",b.h)
-              .put("ranks",classifier.rank(assets,photo,b.crop(photo.getWidth(),photo.getHeight()))));
-        }
-        return targets;
     }
 }

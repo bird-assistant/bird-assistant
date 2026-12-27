@@ -82,7 +82,7 @@ function home(){
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'选好时间和目的地','list')}</div>`;
 }
 function focus(){
- return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机取景 · 靠近鸟儿，稍作停留','focus')+choices()+'<div class="rec-inputs">'+btn('photo:video','选帧识别','','video')+btn('photo:audio','鸟鸣选段','','mic')+'</div>'+btn('manual','手动记录','','edit')+resume()
+ return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机取景 · 靠近鸟儿，稍作停留','focus')+choices()+'<div class="rec-inputs">'+btn('photo:video','选帧识别','','video')+btn('photo:record','现场录音','','mic')+btn('photo:audio','导入录音','','storage')+btn('manual','手动记录','','edit')+'</div>'+resume()
  +section('用样片试一试')+`<div class="pairs">${sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')}</div>
  <div class="notice">在本机比对 964 种鸟类，默认不上传。连接鸟友号后，可在结果页手动发起在线照片复核或鸟鸣识别。</div>`;
 }
@@ -380,10 +380,13 @@ function publicPage(){
  return title+feed(d);
 }
 function privacy(){
+ let perms=null;
+ try{if(native.capturePermissions)perms=JSON.parse(native.capturePermissions());}catch{}
+ const permHint=perms?`摄像头：${perms.camera?'已授权':'未授权'} · 麦克风：${perms.mic?'已授权':'未授权'}`:'拍摄或现场录音时按需向系统申请摄像头与麦克风权限。';
  const privacyCards=[
-  ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。街道底图单独授权，鸟友服务向腾讯地图请求当前视野。查询地名时发送输入的地名或所选中心点。区域搜索需发送地图范围。'],
+  ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务代理请求街道/卫星底图、地名建议与区县信息，不上传相册或手帐。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。连接码只用于登录，账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销连接。'],
-  ['focus','识别与相机','离线识别在本机完成，不读取 GPS。选择拍摄时才申请相机权限，从相册选图无需相机权限。视频只保存你确认的一帧。鸟鸣默认仅本机试听与手动标注；仅在你连接鸟友号并再次确认后，才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本（云端复核），不上传整段录音或笔记。'],
+  ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。视频只保存所选帧；鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
   ['journal','手帐素材','实时取景帧仅供本机分析。手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
   ['lock','谁能看到手帐？','同一系统用户下，能打开羽迹的人都能查看手帐。卸载或清除应用数据会丢失本机记录，请提前导出重要内容。'],
@@ -391,8 +394,10 @@ function privacy(){
  ];
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
- <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯和讨论，访客无需连接账号。停止联网会清除本次账号与消息缓存，已发出的请求仍可能完成。</p>
+ <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯、腾讯底图与讨论，访客无需连接账号。停止联网会清除本次账号与消息缓存，已发出的请求仍可能完成。</p>
  ${online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top')}</div>
+ <div class="panel top"><div class="eyebrow">设备权限</div><h3>摄像头与麦克风</h3><p>${esc(permHint)}</p>
+ ${btn('perm:both','申请摄像头与麦克风权限','secondary top','focus')}</div>
  ${section('你的记录留在本机')}<div class="box">${privacyCards.map(([k,title,hint])=>`<div class="info">${icon(k,20)}<div><b>${title}</b><p>${hint}</p></div></div>`).join('')}</div>
  <div class="panel top erase">${btn('wipe','清空本机资料和记录','danger')}</div>`;
 }
@@ -436,7 +441,7 @@ function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:
 function start(action){
  if(data.draft&&action==='modify'&&data.draft.id===current)return go('edit');
  if(data.draft)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
- if(action==='audio')return SoundEvidence.begin('audio');
+ if(action==='audio'||action==='record')return SoundEvidence.begin(action);
  if(action==='camera'){
   return sheet('拍照识别','照片只在本机识别。拍摄需要相机权限，也可以只从相册选择。',
    '<div class="box cameraMenu">'+row('photo:finder','羽迹相机','点按对焦、变焦和曝光，按设备能力显示','focus')+
@@ -501,6 +506,11 @@ function act(action){
  const [key,arg]=action.split(':'),i=Number(arg);
  if(key==='aud')return SoundEvidence.act(arg);
  if(key==='rec')return Recognition.act(arg);
+ if(key==='perm'){
+  if(native.requestCapturePermissions)native.requestCapturePermissions(arg||'both');
+  else toast('请在安卓设备上授权摄像头与麦克风');
+  return;
+ }
  if(key==='look')return Look.act(arg);
  if(key==='leaf')return SharedPages.act(arg);
  if(key==='vault')return PrivateBooks.act(arg);
@@ -628,6 +638,8 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:false};}
 window.receive=(type,value)=>{
+ if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);
+ if(type==='perms'){if(page==='privacy')render();toast('权限状态已更新');return;}
  if(type.startsWith('onlineRec')&&(Recognition.onlineResult(type,value)||SoundEvidence.onlineResult(type,value)))return;
  if(SoundEvidence.result(type,value))return;
  if(type==='region')return Recognition.region(value);
@@ -667,6 +679,8 @@ window.receive=(type,value)=>{
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
  if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
   btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
+ if(type==='micDenied')return sheet('还可以导入已有录音','没有获得麦克风权限。你可以从本机文件中选择已有录音，或前往系统设置开启麦克风权限。',
+  btn('photo:audio','导入录音文件','primary','mic'));
  if(type==='error')return toast(value);
  if(type==='saved')return toast('文件已保存');
  if(type==='photo'){

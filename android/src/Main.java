@@ -26,7 +26,7 @@ public final class Main extends Activity {
     private Clips.Player playback;
     private MediaReview review;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,MIC_PERMIT=42,CAPTURE_PERMIT=43;
     private int pickSession=-1;
     private String pickKind;
     private File playingCopy;
@@ -195,8 +195,23 @@ public final class Main extends Activity {
         super.onTrimMemory(level);
         if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(this::releaseModels);
     }
+    private String capturePermissionsJson(){
+        boolean cam=checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+        boolean mic=checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+        try{return new JSONObject().put("camera",cam).put("mic",mic).toString();}
+        catch(JSONException e){return "{\"camera\":false,\"mic\":false}";}
+    }
     private void select(String action){
         if("album".equals(action)){pick(false);return;}
+        if("record".equals(action)){
+            if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                requested="record";
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},MIC_PERMIT);return;
+            }
+            try{showReview(new SoundRecorder(this));}
+            catch(Exception|OutOfMemoryError ex){error("无法打开现场录音");}
+            return;
+        }
         if(checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
             requested=action;
             requestPermissions(new String[]{android.Manifest.permission.CAMERA},PERMIT);return;
@@ -212,7 +227,16 @@ public final class Main extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==MapAccess.PERMISSION){geo.listen();return;}
+        if(code==CAPTURE_PERMIT){event("perms",capturePermissionsJson());return;}
+        if(code==MIC_PERMIT){
+            event("perms",capturePermissionsJson());
+            String action=requested;requested=null;
+            if("record".equals(action)&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select("record");
+            else event("micDenied","");
+            return;
+        }
         if(code!=PERMIT)return;
+        event("perms",capturePermissionsJson());
         String action=requested;requested=null;
         if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
         else event("denied","");
@@ -594,11 +618,40 @@ public final class Main extends Activity {
             if("video".equals(which)||"audio".equals(which)){
                 runOnUiThread(()->MediaReview.pick(Main.this,"video".equals(which)));return;
             }
-            if("live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
+            if("record".equals(which)||"live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
                 runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
+        }
+        @JavascriptInterface public String capturePermissions(){return capturePermissionsJson();}
+        @JavascriptInterface public void requestCapturePermissions(String which){
+            runOnUiThread(()->{
+                String[] ask;
+                if("camera".equals(which))ask=new String[]{android.Manifest.permission.CAMERA};
+                else if("mic".equals(which))ask=new String[]{android.Manifest.permission.RECORD_AUDIO};
+                else ask=new String[]{android.Manifest.permission.CAMERA,android.Manifest.permission.RECORD_AUDIO};
+                requestPermissions(ask,CAPTURE_PERMIT);
+            });
+        }
+        @JavascriptInterface public void mapRequest(String op,String args,int ticket){
+            if(!online||op==null||!op.matches("viewport|place|district")||args==null||args.length()>4096)return;
+            int generation=social.epoch();
+            String token=social.token();
+            internet.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    if("viewport".equals(op)&&!geo.enabled)throw new Social.Failure(403);
+                    JSONObject data=token!=null
+                        ?Social.request("POST","android/map/"+op,token,new JSONObject(args))
+                        :Community.mapApi(op,args);
+                    response.put("result",data);
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("mapReq"+ticket,response);
+            });
         }
         @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){
             runOnUiThread(()->{

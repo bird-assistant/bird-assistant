@@ -149,17 +149,18 @@ const SoundEvidence=(()=>{
   if(kind==='trim'||kind==='listen'){
    const s=(kind==='listen'?byId(current):d).sound;
    native.reviewSound(s.src,s.startMs,s.endMs,kind==='listen');
-  }else native.photo(kind==='photo'?'album':'audio');
+  }else native.photo(kind==='photo'?'album':kind==='record'?'record':'audio');
  }
  function result(type,value){
   const request=pending;
-  if(type==='error'||type==='cancel'){pending=null;return false;}
+  if(type==='error'||type==='cancel'||type==='micDenied'){pending=null;return false;}
   if(type!=='sound'&&!(type==='photo'&&request&&request.kind==='photo'))return false;
   busy=false;pending=null;
   const item=JSON.parse(value),d=data.draft;
   const file=type==='photo'?item.photo:item.imported?item.src:'';
-  if(!request||request.d!==d||(type==='sound'&&(request.kind!==(item.imported?'audio':'trim')||
-    !item.imported&&(!d||!d.sound||item.src!==d.sound.src)))){
+  const expectedAudio=request&&(request.kind==='audio'||request.kind==='record');
+  if(!request||request.d!==d||(type==='sound'&&(item.imported?!expectedAudio:request.kind!=='trim'||
+    !d||!d.sound||item.src!==d.sound.src))){
    if(file)native.remove(file);
    toast('草稿已变化，未应用这次选择');return true;
   }

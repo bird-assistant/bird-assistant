@@ -171,3 +171,6 @@ main#root[data-page=map]{padding:0;max-width:none}
  .atlas-dock[data-open="2"]{max-height:50%}
  .atlas-dock[data-open="2"] .atlas-list{min-height:0}
 }
+.map-bookmark{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-width:44px;min-height:44px;width:44px;height:44px;padding:6px;z-index:1}
+.map-bookmark img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 3px #182e2466)}
+.dark .atlas.roadmap .atlas-tiles img{filter:invert(90%) hue-rotate(180deg) brightness(.92) contrast(.92)}

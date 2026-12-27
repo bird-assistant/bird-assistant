@@ -121,7 +121,44 @@ with sync_playwright() as engine:
     tap('geo:places');tap('geo:markCenter')
     p.fill('#place-label','荷塘东岸');tap('geo:savePlace');tap('geo:places');shot('places')
     assert ev("data.places[0].name==='荷塘东岸'")
-    tap('geo:place,0');tap('geo:layers');tap('geo:finder')
+    tap('geo:place,0')
+    assert p.locator('.map-bookmark').count()>=1
+    tap('geo:layers');tap('geo:toggleBookmarks')
+    assert p.locator('.map-bookmark').count()==0
+    tap('geo:layers');tap('geo:toggleBookmarks')
+    assert p.locator('.map-bookmark').count()>=1
+    # Guest Tencent map bridge (no WeChat pairing required): hybrid satellite + multi-suggestion place lookup.
+    if w==393:
+        ev("""()=>{
+          SocialUI.own=()=>false;
+          window.mapCalls=[];
+          Field.mapRequest=(op,args,ticket)=>{
+            const spec=JSON.parse(args);
+            window.mapCalls.push([op,spec]);
+            if(op==='viewport'){
+              const s=spec.scale||1,c=document.createElement('canvas');
+              c.width=spec.width*s;c.height=spec.height*s;
+              receive('mapReq'+ticket,JSON.stringify({result:{image:c.toDataURL(),scale:s,maptype:spec.maptype||'roadmap'}}));
+            }else if(op==='place'){
+              receive('mapReq'+ticket,JSON.stringify({result:{available:true,title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362,
+                items:[{title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362},
+                       {title:'颐和园-北宫门',areaLabel:'北京市 · 海淀区',latitude:40.001,longitude:116.277}]}}));
+            }
+          };
+        }""")
+        tap('geo:tiles')
+        assert p.locator('[data-act="geo:enableHybrid"]').count()==1
+        tap('geo:enableHybrid')
+        p.wait_for_selector('.atlas-tiles img')
+        assert ev("mapCalls.some(([op,s])=>op==='viewport'&&s.maptype==='hybrid')&&$('.tile-toggle').textContent==='卫星混合'")
+        tap('geo:places')
+        p.fill('#place-finder','颐和园')
+        tap('geo:look')
+        assert p.locator('#geo-answer .cell').count()==2
+        p.locator('#geo-answer .cell').first.tap()
+        tap('geo:tiles');tap('geo:hide')
+        ev("delete Field.mapRequest")
+    tap('geo:layers');tap('geo:finder')
     p.locator('[data-taxon]').nth(0).tap();p.locator('[data-taxon]').nth(1).tap()
     shot('finder');tap('geo:watch')
     assert p.locator('.atlas-watch [data-act="geo:finder"]').count()==2

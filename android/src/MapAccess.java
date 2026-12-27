@@ -38,14 +38,20 @@ final class MapAccess implements LocationListener {
         if(!locating)return;
         if(!allowed(ACCESS_COARSE_LOCATION)){finish("denied");return;}
         boolean active=false;
+        Location recent=null;
         if(manager!=null)for(String source:new String[]{LocationManager.NETWORK_PROVIDER,LocationManager.GPS_PROVIDER}){
             if(source.equals(LocationManager.GPS_PROVIDER)&&(!precise||!allowed(ACCESS_FINE_LOCATION)))continue;
             try{
                 if(!manager.isProviderEnabled(source))continue;
+                Location last=manager.getLastKnownLocation(source);
+                if(last!=null&&SystemClock.elapsedRealtimeNanos()-last.getElapsedRealtimeNanos()<30000000000L&&
+                   (!precise||last.getAccuracy()<=80f)&&
+                   (recent==null||last.getAccuracy()<recent.getAccuracy()))recent=last;
                 manager.requestSingleUpdate(source,this,Looper.getMainLooper());
                 active=true;
             }catch(SecurityException|IllegalArgumentException ignored){}
         }
+        if(recent!=null){onLocationChanged(recent);return;}
         if(active)handler.postDelayed(deadline,18000);else finish("off");
     }
     void finish(String message){

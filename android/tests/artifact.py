@@ -28,6 +28,11 @@ with ZipFile(apk) as z:
     assert labels[166][:2]==['鸳鸯','Aix galericulata']
     assert labels[567][:2]==['苍鹭','Ardea cinerea']
     assert len(labels)>=964
+    illustrated=[b[4]['image'] for b in labels if b[4].get('image')]
+    assert len(illustrated)>60 and sum('wing' in b[4] for b in labels)>1500
+    for entry in illustrated:
+        assert entry['license'] in ('CC BY 4.0','CC0 1.0') and entry['credit'] and entry['sourceUrl'] and entry['licenseUrl']
+        Image.open(BytesIO(z.read('assets/'+entry['src']))).verify()
     for abi in ['armeabi-v7a','arm64-v8a','x86','x86_64']:
         assert z.read('lib/'+abi+'/libtensorflowlite_jni.so').startswith(b'\x7fELF')
     assert z.read('classes.dex').startswith(b'dex\n')

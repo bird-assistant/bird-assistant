@@ -30,6 +30,58 @@ def fetch(name, url, digest):
         raise ValueError(name)
     return dest
 
+# The catalogue is also supplied as a standalone checkout (YUJI_CATALOG).
+# Match the backend field guide's Chinese terms without importing the service.
+VOCAB = {
+    "Coastal": "海岸",
+    "Desert": "荒漠",
+    "Forest": "森林",
+    "Grassland": "草地",
+    "Human Modified": "人类活动环境",
+    "Marine": "海洋",
+    "Riverine": "河流",
+    "Rock": "岩地",
+    "Shrubland": "灌丛",
+    "Wetland": "湿地",
+    "Woodland": "疏林",
+    "Aquatic predator": "水生动物",
+    "Frugivore": "果实",
+    "Granivore": "种子",
+    "Herbivore aquatic": "水生植物",
+    "Herbivore terrestrial": "陆生植物",
+    "Invertivore": "无脊椎动物",
+    "Nectarivore": "花蜜",
+    "Omnivore": "杂食",
+    "Scavenger": "腐肉",
+    "Vertivore": "脊椎动物",
+    "Aerial": "空中活动",
+    "Aquatic": "水中活动",
+    "Generalist": "多种环境",
+    "Insessorial": "栖枝活动",
+    "Terrestrial": "地面活动",
+}
+
+def offline_guide(data,tax):
+    traits=json.loads((CAT/"avonet_traits.json").read_text(encoding="utf-8"))
+    photos=json.loads((CAT/"guide_photos.json").read_text(encoding="utf-8"))
+    count=images=0
+    for label in data:
+        key=tax.get(label[1],{}).get("species_id")
+        info=traits.get(key,{})
+        row={k:VOCAB.get(v,v) for k,v in info.items()}
+        if row:count+=1
+        if key in photos:
+            credit=photos[key]
+            if (credit["license"] not in ("CC BY 4.0","CC0 1.0") or
+                not all(credit.get(k) for k in ["credit","sourceUrl","licenseUrl"])):
+                raise ValueError("Review guide photo attribution for "+key)
+            photo="guide-"+key.lower().split("-")[-1]+".jpg"
+            shutil.copyfile(CAT/"guide_images"/(key+".jpg"),A/photo)
+            row["image"]=dict(credit,src=photo)
+            images+=1
+        label.append(row)
+    print("AVONET rows",count,"attributed photos",images)
+
 def stage():
     if not (CAT/"avilist_v2026_global.csv").is_file():
         raise RuntimeError("Set YUJI_CATALOG to the team's backend/config/catalog directory")
@@ -79,6 +131,7 @@ def stage():
         return [t.get('common_name_zh') or english, n, english, t.get('family','')]
     data = [label(n,r[len(n)+2:-1]) for n,r in zip(names,rows)]
     data.extend(label(n,tax[n]['common_name_en']) for n in china if n in tax and n not in names)
+    offline_guide(data,tax)
     (A/"birds.json").write_text(json.dumps(data,ensure_ascii=False), encoding="utf8")
     (A/"catalog.txt").write_bytes((CAT/"README.md").read_bytes())
     for name,sha in [("litert","fe78ecb1bc1588e08c4c80642f7e3fae1d1d4f1596bed7b698ba12a9c2fbe043"),

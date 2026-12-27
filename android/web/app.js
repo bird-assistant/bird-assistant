@@ -9,7 +9,23 @@ const byId=id=>records().find(r=>r.id===id);
 const star=i=>data.stars.indexOf(i)!==-1;
 
 const classes=['米纸','松绿','雾蓝'];
-const birdPhoto=n=>({'Aix galericulata':'mandarin-water.jpg','Alcedo atthis':'common-kingfisher.jpg'})[n]||'';
+const examples={'Aix galericulata':'mandarin-water.jpg','Alcedo atthis':'common-kingfisher.jpg'};
+const fieldPhotos=new Map();
+const birdPhoto=n=>examples[n]||fieldPhotos.get(n)||'';
+const traitRows=[['habitat','生境',''],['diet','食性',''],['lifestyle','活动方式',''],['mass','体重','g'],['wing','翼长','mm'],['bill','嘴峰长','mm'],['tail','尾长','mm']];
+function traitValue(info,key,unit){
+ const x=info&&info[key];
+ return x==null?'—':x+(unit?' '+unit:'');
+}
+function guideFields(row){
+ if(!row)return '';
+ const cells=traitRows.filter(([k])=>row[k]!=null).map(([k,label,unit])=>'<div><small>'+label+'</small><b>'+esc(traitValue(row,k,unit))+'</b></div>');
+ const credit=row.image;
+ return (cells.length?'<div class="guide-facts">'+cells.join('')+'</div><small class="guide-source">物种平均值 · AVONET'+
+  (row.inference==='YES'?' · 含推定数据':'')+'</small>':'')+
+  (credit?'<details class="guide-credit"><summary>参考照片 · '+esc(credit.credit)+'</summary>'+
+   '<img src="'+esc(credit.src)+'" alt="图鉴参考照片"><small>'+esc([credit.provider,credit.modification,credit.license,credit.licenseUrl,credit.sourceUrl].filter(Boolean).join(' · '))+'</small></details>':'');
+}
 const preview=p=>p&&/^\/api\/v1\/community\/publications\/(map|post)_[a-f0-9]{32}\/(photo|photos\/[0-9]{1,2}|replies\/reply_[a-f0-9]{32}\/photos\/[0-2])$/.test(p)?'api'+p:'';
 function write(next){
  try{
@@ -180,9 +196,9 @@ function species(){
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
  chronology+
- btn('lib:compare','对比鸟种','secondary top','compare')+
- btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary top'+(star(chosen)?' bookmarked':''),'mark')+
- (photo&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
+ '<div class="pairs top">'+btn('lib:compare','对比鸟种','secondary','compare')+
+ btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary'+(star(chosen)?' bookmarked':''),'mark')+'</div>'+guideFields(b[4])+
+ (examples[b[1]]&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
 }
 const covers=[['mandarin-water','鸳鸯'],['common-kingfisher','普通翠鸟']];
 function lifeList(){
@@ -411,6 +427,9 @@ function credits(){
  ${photos.map(p=>`<details class="credit"><summary><img src="${p.id}.jpg" alt=""><span>${esc(p.title)}<small>${esc(p.credit)}</small></span>${icon('right',18)}</summary><p>${esc(p.caption)}</p><small>${esc(p.source)}</small><small>${esc(p.license)}</small></details>`).join('')}</div>
  ${section('鸟种名录与离线识别')}<div class="panel sources"><b>AviList Core Team, 2026</b>
  <p>名录节选与名称匹配 · The Global Avian Checklist, v2026. DOI 10.2173/avilist.v2026 · CC BY 4.0。中文名称及区域信息来自团队整理的 eBird/Clements 数据。部分鸟种仅显示英文名。</p>
+ <div class="line"></div><b>Tobias et al. · AVONET (2022)</b>
+ <p>第 7 版 · 字段节选与中文翻译 · CC BY 4.0<br>https://doi.org/10.6084/m9.figshare.16586228.v7<br>https://creativecommons.org/licenses/by/4.0/</p>
+ <p>图鉴配图的作者、原图页面和许可见各鸟种资料的「参考照片」。</p>
  <div class="line"></div><b>Google Coral · MobileNet V2 iNat Birds / SSD MobileNet V1 COCO</b><p>google-coral/test_data · 104342d2<br>Google LiteRT 1.2.0 · Apache 2.0</p>
  <details class="top"><summary>Apache License 2.0</summary><pre id="license"></pre></details><details class="top"><summary>手帐字体与许可</summary><pre id="fonts"></pre></details></div>`;
 }
@@ -723,6 +742,7 @@ async function init(){
  try{
   data=Object.assign(blank(),JSON.parse(native.load()));
   [birds,photos]=await Promise.all(['birds','photos'].map(name=>fetch(name+'.json').then(r=>r.json())));
+  for(const b of birds)if(b[4]&&b[4].image)fieldPhotos.set(b[1],b[4].image.src);
   render();native.start();
  }catch(e){root.innerHTML=empty('lock','没有打开本机手帐','请重新打开羽迹，保留应用数据。');}
 }

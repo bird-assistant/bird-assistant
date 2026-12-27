@@ -100,7 +100,7 @@ const Library=(()=>{
    const own=seen.find(r=>r.photo&&(!d||r.photo!==d.photo));
    const image=birdPhoto(latin)||(own||{}).photo;
    const rank=d&&(d.ranks||[]).find(r=>r[0]===i);
-   return {i,name,latin,en,family,seen,image,rank};
+   return {i,name,latin,en,family,seen,image,rank,info:birds[i][4]};
   });
   const cards=details.map(({i,name,latin,en,image,rank})=>{
    const score=rank?Math.min(100,Math.max(0,rank[1]/256*100)).toFixed(1):'';
@@ -114,9 +114,12 @@ const Library=(()=>{
   }).join('');
   const rows=[['科名',x=>x.family||'—'],['离线识别',x=>x.i<964?'已收录':'仅手动'],['我的观察',x=>x.seen.length+' 条'],
    ['首次记录',x=>x.seen.length?x.seen[0].date:'—']];
+  for(const [key,title,unit] of traitRows)if(details.some(x=>x.info&&x.info[key]!=null))
+   rows.push([title,x=>traitValue(x.info,key,unit)]);
+  const facts=rows.length>4?'<small class="guide-source">AVONET · 物种平均值'+(details.some(x=>x.info&&x.info.inference==='YES')?' · * 含推定数据':'')+'</small>':'';
   const table='<table class="match-rows" aria-label="鸟种资料对照"><thead><tr><th scope="col">鸟种</th>'+
-   details.map(x=>'<th scope="col">'+esc(x.name)+'</th>').join('')+'</tr></thead><tbody>'+
-   rows.map(([label,value])=>'<tr><th scope="row">'+label+'</th>'+details.map(x=>'<td>'+esc(value(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+   details.map(x=>'<th scope="col">'+esc(x.name)+(x.info&&x.info.inference==='YES'?' *':'')+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(([label,value])=>'<tr><th scope="row">'+label+'</th>'+details.map(x=>'<td>'+esc(value(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+facts;
   return bar('鸟种对比')+sourceFrame(d)+(pair.length?
    '<div class="match-rail" role="region" aria-label="鸟种卡片"><div class="compare-grid match-'+pair.length+'">'+cards+'</div></div>'+
    (d?'<small class="score-help">本机模型分值仅供对照，不能作为鉴定结论。</small>':'')+table:

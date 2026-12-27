@@ -16,6 +16,7 @@ from fixtures import assets, mock
 old=Path(sys.argv[1])
 digest=hashlib.sha256(old.read_bytes()).hexdigest()
 v50=digest in {
+    'a9880e0bc52aedd2542406ffe2afef92e4e2bc282d59b780d78a043ef73d7946',
     'f3d8f431cd5e5f7260858fbd93151cd69101147567b6e70617731745d2cd6102',
     '7bbce2686cc0f0aee348f1fa6705ec6407f8ebefa35b0bf99cf7e0234c4ffcc5',
     '2a31c02f795a63cd92583211792784267cf122652ee192aa3b4615e05c9417d0',
@@ -39,7 +40,7 @@ v41=v42 or digest=="d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e5
 v4=v41 or digest=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
 v3=v4 or digest=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or digest=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.15.apk'
+new=assets.parent/'Yuji-0.5.16.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -68,6 +69,9 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     click('fav')
     click('back')
     click('guide')
+    if p.locator('.gl-tools').count():
+        # Starting with 0.5.15 the default family tree is collapsed.
+        p.fill('#search', p.evaluate('birds[166][1]'))
     click('bird:166')
     click('star')
     click('back')
@@ -132,5 +136,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.15 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.16 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

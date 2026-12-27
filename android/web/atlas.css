@@ -204,7 +204,9 @@ main#root[data-page=map]{padding:0;max-width:none}
 /* Header and record rows share their own touch targets. The handle is centred on the pane. */
 .dock-row{display:flex;align-items:center;position:relative;min-height:48px;flex:none;padding:4px 0 0}
 .dock-row:before{content:"";position:absolute;left:50%;top:1px;transform:translateX(-50%);height:4px;width:36px;border-radius:6px;background:var(--sub);opacity:.46;pointer-events:none}
-.atlas .dock-row .dock-grip{min-width:0;display:flex;align-items:center;flex:1;justify-content:flex-start;padding:1px 0;overflow:hidden}
+/* Put the actual touch target under the centred handle and up to the
+   sheet edge. Equal padding inside keeps the title and other actions still. */
+.atlas .dock-row .dock-grip{min-width:0;display:flex;align-items:center;flex:1;justify-content:flex-start;margin-top:-8px;min-height:57px;padding:9px 0 1px;overflow:hidden}
 .dock-row .dock-grip:before{content:none}
 .dock-row .view-total{min-width:0;text-overflow:ellipsis;overflow:hidden}
 .atlas .dock-row .trip-short{color:var(--green);font-size:13px;flex:none;white-space:nowrap;padding:3px 2px 3px 8px}

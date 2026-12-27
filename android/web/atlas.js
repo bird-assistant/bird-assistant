@@ -35,8 +35,8 @@ const Atlas=(()=>{
  function mapCall(op,spec){
   if(native.mapRequest){
    return new Promise((resolve,reject)=>{
-    if(!online){reject(503);return;}
-    const id=++mapReqSeq,timer=setTimeout(()=>{mapJobs.delete(id);reject(0);},15000);
+    if(!online){reject('offline');return;}
+    const id=++mapReqSeq,timer=setTimeout(()=>{mapJobs.delete(id);reject('timeout');},15000);
     mapJobs.set(id,{timer,resolve,reject});
     try{native.mapRequest(op,JSON.stringify(spec),id);}catch{clearTimeout(timer);mapJobs.delete(id);reject(0);}
    });
@@ -119,11 +119,11 @@ const Atlas=(()=>{
   const layer=$('.atlas-tiles'),warning=$('.atlas-no'),token=++frameId;
   const fresh=()=>token===frameId&&streets&&layer.isConnected;
   const W=Math.floor(width),H=Math.floor(bottom-top),[latitude,longitude]=gcj(unproject(center));
-  if(W<64||H<64||z<3){layer.textContent='';base=null;warning.hidden=false;warning.textContent='请放大地图或收起列表';return;}
+  if(W<64||H<64||z<3){layer.textContent='';layer.dataset.key='';base=null;warning.hidden=false;warning.textContent='请放大地图或收起列表';return;}
+  if(!online){layer.textContent='';layer.dataset.key='';base=null;warning.hidden=false;warning.textContent='当前离线 · 已显示坐标网格';return;}
   const direct=!!native.mapRequest;
-  const dpr=direct&&(window.devicePixelRatio||1)>1.35?2:1;
-  const limit=dpr===2?640:960;
-  const factor=Math.min(1,limit/W,limit/H);
+  const dpr=direct&&(window.devicePixelRatio||1)>1.35&&W<=640&&H<=700?2:1;
+  const factor=dpr===2?1:Math.min(1,960/W,960/H);
   const rw=Math.max(64,Math.floor(W*factor)),rh=Math.max(64,Math.floor(H*factor));
   const spec=direct?{latitude,longitude,width:rw,height:rh,zoom:z,scale:dpr,maptype:mapType}:{latitude,longitude,width:rw,height:rh,zoom:z};
   const key=JSON.stringify(spec);
@@ -131,24 +131,35 @@ const Atlas=(()=>{
   try{
    const r=await mapCall('viewport',spec);
    if(!fresh())return;
-   if(!/^data:image\/(png|jpeg);base64,/.test(r.image))throw Error();
+   if(!r||!/^data:image\/(png|jpeg);base64,/.test(r.image))throw 'bad-image';
    const img=new Image();
    img.alt='腾讯地图';
-   await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=r.image;});
+   await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no('bad-image');img.src=r.image;});
    if(!fresh())return;
    const expectScale=r.scale===2?2:1;
-   if((img.naturalWidth!==rw*expectScale&&img.naturalWidth!==rw)||(img.naturalHeight!==rh*expectScale&&img.naturalHeight!==rh))throw Error();
-   const cssW=Math.round(rw/factor),cssH=Math.round(rh/factor);
-   img.style.cssText='left:'+(ox-cssW/2)+'px;top:'+(oy-cssH/2)+'px;width:'+cssW+'px;height:'+cssH+'px';
+   if((img.naturalWidth!==rw*expectScale&&img.naturalWidth!==rw)||(img.naturalHeight!==rh*expectScale&&img.naturalHeight!==rh))throw 'bad-image';
+   // Keep 1:1 logical Mercator pixels (rw x rh) so pins never drift from the base map.
+   img.style.cssText='left:'+(ox-rw/2)+'px;top:'+(oy-rh/2)+'px;width:'+rw+'px;height:'+rh+'px';
    layer.textContent='';layer.appendChild(img);layer.style.transform='';
    layer.dataset.key=key;warning.hidden=true;
    base={x:center[0],y:center[1],z,ox,oy};
   }catch(code){
    if(!fresh())return;
-   layer.textContent='';base=null;
+   layer.textContent='';layer.dataset.key='';base=null;
    warning.hidden=false;
-   warning.textContent=code===429?'请求较多，稍后再试':code===503?'腾讯地图尚未启用':'底图暂缺 · 已显示坐标网格';
+   warning.textContent=code==='offline'?'当前离线 · 已显示坐标网格':
+    code===401||code===403?'账号已断开 · 请重新连接':
+    code===429?'请求配额已满，稍后重试':
+    code===503?'腾讯地图尚未启用':
+    code===408||code===504||code==='timeout'?'地图请求超时，点此重试':
+    code==='bad-image'?'底图图像异常，点此重试':'底图暂缺 · 已显示坐标网格';
   }
+ }
+ const placeHistory=()=>Array.isArray(data.placeHistory)?data.placeHistory:[];
+ function rememberSearch(term){
+  const clean=term.trim();if(clean.length<2)return;
+  const next=[clean,...placeHistory().filter(s=>s!==clean)].slice(0,10);
+  patch({placeHistory:next});
  }
  async function lookup(reverse){
   const input=$(reverse?'#place-label':'#place-finder'),name=input.value.trim();
@@ -168,6 +179,7 @@ const Atlas=(()=>{
     node.firstChild.onclick=ev=>{ev.stopPropagation();input.value=r.label.slice(0,45);node.textContent='';};
     return;
    }
+   rememberSearch(name);
    const list=Array.isArray(r.items)&&r.items.length?r.items.slice(0,5):[{title:r.title,areaLabel:r.areaLabel,latitude:r.latitude,longitude:r.longitude}];
    const html=list.map(it=>{
     const p=inverse([it.latitude,it.longitude]);
@@ -254,7 +266,7 @@ const Atlas=(()=>{
     const ratio=2**(z-base.z);
     $('.atlas-tiles').style.transform='translate('+(ox-base.ox*ratio+east(base.x-center[0])*s)+'px,'+(oy-base.oy*ratio+(base.y-center[1])*s)+'px) scale('+ratio+')';
    }
-   if(!live)tilesTimer=setTimeout(streetLayer,125);
+   if(!live)tilesTimer=setTimeout(streetLayer,180);
   }
  }
  function subtitle(v){
@@ -352,7 +364,7 @@ const Atlas=(()=>{
    '<button hidden class="atlas-begin" data-act="geo:tiles"><img src="reeds.jpg" alt=""><b>载入腾讯地图 '+icon('right',15)+'</b><small>当前仅显示离线坐标网格</small></button>'+
    '<span class="atlas-coord"></span><span class="atlas-scale"></span>'+
    '<button class="tile-toggle" data-act="geo:tiles">'+(streets?(mapLabels[mapType]||'腾讯地图'):'载入腾讯地图')+'</button>'+
-   '<span class="atlas-no" hidden>底图暂缺</span><div class="atlas-dock"></div></section>';
+   '<button class="atlas-no" data-act="geo:retryTiles" hidden>底图暂缺</button><div class="atlas-dock"></div></section>';
  }
  const scopes={all:'全部鸟讯',community:'鸟友发布',external:'GBIF',mine:'我的观察',saved:'已收藏'};
  Object.assign(paths,{navigate:'M3.4 10.2 21 3l-7.2 17.6-2.5-7.9z'});
@@ -429,7 +441,11 @@ const Atlas=(()=>{
  }
  function mount(){
   if(page!=='map'){
-   if(stage){stage=null;clearTimeout(tilesTimer);waiting=false;if(native.cancelFix)native.cancelFix();}
+   if(stage){
+    stage=null;clearTimeout(tilesTimer);frameId++;
+    mapJobs.forEach(v=>clearTimeout(v.timer));mapJobs.clear();
+    waiting=false;if(native.cancelFix)native.cancelFix();
+   }
    return;
   }
   stage=$('.atlas');stage.classList.toggle('tencent',streets);
@@ -532,9 +548,10 @@ const Atlas=(()=>{
    const q=input.value.trim().toLowerCase(),parts=q.split(/[，,\s]+/);
    const a=parts.length===2&&parts.every(s=>/^-?\d+(\.\d+)?$/.test(s))?parts.map(Number):null;
    const saved=places().map((p,i)=>p.name.toLowerCase().includes(q)?'<div class="place-row">'+row('geo:place,'+i,p.name,coords(p.p),'mark')+circle('geo:dropPlace,'+i,'bin','移除地点')+'</div>':'').join('');
+   const recent=placeHistory().map((h,i)=>h.toLowerCase().includes(q)?'<div class="place-row">'+row('geo:history,'+i,h,'最近搜索','search')+circle('geo:dropHistory,'+i,'cross','删除历史')+'</div>':'').join('');
    const options=placeOptions.map((v,i)=>v.place.toLowerCase().includes(q)?row('geo:jumpPlace,'+i,v.place,v.name+' · '+v.date,'pin'):'').filter(Boolean).slice(0,24).join('');
    $('#place-found').innerHTML=(good(a)?row('geo:coords,'+a.join(','),'定位到坐标',coords(a),'pin'):'')+(saved?section('已收藏')+saved:'')+
-    (options?section('已读地点')+options:'')+(!saved&&!options&&!good(a)?'<p>未找到地点，可拖动地图后收藏中心点。</p>':'');
+    (recent?section('最近搜索')+recent:'')+(options?section('已读地点')+options:'')+(!saved&&!recent&&!options&&!good(a)?'<p>未找到地点，可拖动地图后收藏中心点。</p>':'');
   };
   input.oninput=e=>{if(!e.isComposing)update();};input.oncompositionend=update;update();
  }
@@ -582,6 +599,9 @@ const Atlas=(()=>{
   const [k,...args]=arg.split(','),v=args[0],i=Number(v);
   if(k==='pin'&&Date.now()<ignore)return;
   if(k==='look'||k==='reverse')return lookup(k==='reverse');
+  if(k==='history'){const term=placeHistory()[i];if(term&&$('#place-finder')){$('#place-finder').value=term;lookup(false);}return;}
+  if(k==='dropHistory'){if(patch({placeHistory:placeHistory().filter((_,j)=>j!==i)}))placesPanel();return;}
+  if(k==='retryTiles'){if(streets){const l=$('.atlas-tiles');if(l)l.dataset.key='';streetLayer();}return;}
   const placeTitle=$('#place-label')?$('#place-label').value.trim():'';
   if(!['fix','setRadius'].includes(k)&&!waiting)pendingKm=0;
   closeSheet();

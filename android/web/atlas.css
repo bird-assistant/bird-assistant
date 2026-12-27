@@ -45,7 +45,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-scale{width:62px;text-align:center;border-bottom:2px solid;left:9px;bottom:calc(var(--geo-end) + 9px);padding:1px}
 .atlas-coord{top:var(--geo-top);left:9px;pointer-events:none}
 .tile-toggle{right:calc(var(--geo-side) + 10px);bottom:var(--geo-end);min-height:44px;border:7px solid transparent;background-clip:padding-box}
-.atlas-no{top:var(--geo-top);right:calc(var(--geo-side) + 10px)}
+.atlas-no{top:var(--geo-top);right:calc(var(--geo-side) + 10px);min-height:44px;border:7px solid transparent;background-clip:padding-box;z-index:2}
 .map-dot,.geo-me,.pick-cursor{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
 .map-dot{pointer-events:auto;padding:0;min-width:46px;width:46px;height:46px;z-index:0}
 .map-dot:active{transform:translate(-50%,-50%) scale(.93)}

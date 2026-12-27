@@ -17,7 +17,7 @@ nav[hidden], [hidden]{display:none!important}
 header,.row,.between,.pairs,.brand,.cell,.bar,.section{display:flex;align-items:center}
 header,.between,.section{justify-content:space-between}
 .between>button{width:auto;flex-shrink:0}.between>h1{min-width:0}.between>p{flex:1}
-header{min-height:70px;position:sticky;top:0;z-index:3;background:var(--bg);padding:4px 0}
+.app-head{min-height:70px;position:sticky;top:0;z-index:3;background:var(--bg);padding:4px 0}
 .avatar{width:41px;border-radius:50%;margin-right:9px}
 /* Every tab uses the same optical centre, including the three-action forum. */
 main>header.app-head{--mark:40px;--brand-size:24px;min-height:64px;padding:3px var(--page-pad);margin:0 calc(0px - var(--page-pad))}
@@ -33,7 +33,7 @@ main>header.app-head{--mark:40px;--brand-size:24px;min-height:64px;padding:3px v
  .app-head .brand-tools button+button{margin-left:0}
 }
 @media(max-height:650px){main>header.app-head{min-height:54px;--mark:34px;--brand-size:21px}}
-@media(max-height:460px){main>header.app-head{min-height:48px;--mark:32px;--brand-size:20px;padding:0}}
+@media(max-height:460px){main>header.app-head{min-height:48px;--mark:32px;--brand-size:20px;padding:0 var(--page-pad)}}
 h1,h2,h3,p{margin:0}
 h1{font:700 28px/1.45 serif}h2{font-size:20px}h3{font-size:16px}
 p,small,.sub{font-size:13px;color:var(--sub);font-weight:400}
@@ -247,17 +247,12 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
 .card strong,.excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
 .card strong{margin-top:9px;font-size:18px;line-height:1.45}
 .excerpt{font-size:14px;line-height:1.6;margin-top:4px}
-.post-photo{display:block;position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:var(--pale);padding-top:56.25%}
+.feed-list.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:5px;margin:12px 0}
+.feed-list.photos.pairs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.photos .card{border:none;padding:0;border-radius:7px}
+.post-photo{display:block;position:relative;border-radius:inherit;overflow:hidden;padding-top:100%}
 .post-photo>img{position:absolute;width:100%;height:100%;left:0;top:0;object-fit:cover}
-.post-photo>span{position:absolute;bottom:9px;right:9px;padding:4px 8px;background:#10231dc9;color:#fff;border-radius:8px;font-size:12px}
-.post-stats{margin-top:13px;font-size:13px;color:var(--sub)}
-.post-stats svg:first-child{margin-right:6px}
-.post-stats svg:last-child{margin-left:auto}
-.feed-list.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:4px 12px;align-items:start}
-.photos .card{padding:12px 0}
-.photos .post-photo{margin:0;padding-top:90%}
-.photos strong{font-size:15px}
-.photos .post-stats{margin-top:8px}
+.post-photo>span{position:absolute;bottom:5px;right:5px;padding:2px 7px;background:#10231dba;color:#fff;border-radius:10px;font-size:11px;font-variant-numeric:tabular-nums}
 .story h1{font-size:22px;line-height:1.45;margin:16px 0 10px}
 .story .wrap{line-height:1.8}
 .story figure{margin:16px 0 0}
@@ -281,7 +276,7 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
 .consent{height:23vh;min-height:112px;max-height:228px}
 @media(min-width:660px){
  .feed-list.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:0 24px;align-items:start}
- .feed-list.photos{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:6px 16px}
+ .feed-list.photos{grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:7px}
 }
 .graph{height:210px;background-position:center}
 .graph button{width:48px;height:48px}
@@ -305,7 +300,7 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
  .hero,.portrait{min-height:142px;height:auto}
  .hero{padding:15px}
  .hero .eyebrow{top:11px}
- header,.bar{min-height:50px;padding:0}
+ .app-head,.bar{min-height:50px;padding:0}
  .sheet .top{min-height:44px}
  [data-page="guide"] .searchbar{top:49px}
  nav{padding:1px 0}

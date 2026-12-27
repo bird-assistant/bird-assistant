@@ -65,7 +65,7 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .reference b,.reference span{display:block;max-width:100%}
 .reference b{color:var(--text)}
 .emoji-chips{display:flex;flex-wrap:wrap;max-width:100%}
-.emoji-chips button{min-height:44px;margin:3px 4px 0 0;padding:4px 9px;font-size:14px;border:1px solid var(--line);background:var(--paper)}
+.emoji-chips button{min-height:44px;margin:7px 6px 0 0;padding:4px 9px;font-size:14px;border:1px solid var(--line);background:var(--paper)}
 .emoji-chips [aria-pressed=true],.reaction-picker [aria-pressed=true]{color:var(--green);border-color:var(--green);background:var(--pale)}
 .reaction-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-gap:3px;margin:12px 0;font-size:22px}
 .reaction-picker button{min-height:44px;min-width:0;padding:0}
@@ -142,7 +142,7 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .field-note,.faq,.compare-card{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .field-note b,.field-note span{display:block;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .field-note b{font-size:18px}
-.note-filter{display:flex;margin:4px 0 16px}
+.note-filter{display:flex;margin:10px 0 16px}
 .note-filter button{padding:0 16px;color:var(--sub);border-radius:16px}
 .note-filter .on{background:var(--pale);color:var(--green);font-weight:700}
 .faq{padding:6px 16px}

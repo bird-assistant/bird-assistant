@@ -73,13 +73,14 @@ const Motion=(()=>{
  addEventListener('scroll',dismiss,true);
  // Keep the two visible edges rather than a timer attached to a button.
  // Rebuilding a view for a network response can replace every DOM node.
- const rails='.elastic,.kit-dock .tabs,.gl-tools>div,.received-tabs,.fl-tabs,.field-segments,.look-tabs';
+ const rails='.elastic,.kit-dock .tabs,.gl-tools>div,.received-tabs,.fl-tabs,.field-segments,.look-tabs,.gl-layout aside';
  const pill='.fl-tabs,.field-segments,.look-tabs';
  function segment(track,play=true){
   if(!track||!track.clientWidth)return;
   const buttons=Array.from(track.querySelectorAll('button'));
-  const active=buttons.findIndex(b=>b.matches('[aria-pressed=true],.current'));
+  const active=buttons.findIndex(b=>b.matches('[aria-pressed=true],[aria-current=true],.current'));
   if(active<0)return;
+  const vertical=track.matches('.gl-layout aside');
   const filled=track.matches(pill),tools=track.matches('.kit-dock .tabs');
   const key=track.dataset.track||(tools?'tools':track.matches('.gl-tools>div')?'guide':track.className.split(' ')[0]);
   const id=page+'_'+key,old=previous.get(id);
@@ -89,12 +90,13 @@ const Motion=(()=>{
   if(!rail){
    rail=document.createElement('i');rail.className='rail';rail.setAttribute('aria-hidden','true');track.prepend(rail);
   }
-  const b=buttons[active],half=filled?b.offsetWidth/2:tools?18:Math.min(b.offsetWidth*.38,32);
-  const center=b.offsetLeft+b.offsetWidth/2,goal=[center-half,center+half];
+  const b=buttons[active],half=vertical?b.offsetHeight/2:filled?b.offsetWidth/2:tools?18:Math.min(b.offsetWidth*.38,32);
+  const center=vertical?b.offsetTop+half:b.offsetLeft+b.offsetWidth/2,goal=[center-half,center+half];
   const width=track.clientWidth,now=performance.now();
   if(play&&old&&rail.dataset.index===String(active)&&old.width===width&&old.goal[0]===goal[0]&&!less())return;
   if(rail.flight)rail.flight.cancel();
-  rail.style.left=goal[0]+'px';rail.style.width=(2*half)+'px';rail.dataset.index=active;
+  rail.style[vertical?'top':'left']=goal[0]+'px';
+  rail.style[vertical?'height':'width']=(2*half)+'px';rail.dataset.index=active;
   const moving=play&&!less()&&rail.animate&&old&&old.width===width&&old.count===buttons.length;
   let trip=null;
   if(moving&&old.i!==active){
@@ -104,10 +106,10 @@ const Motion=(()=>{
   }else if(moving&&old.trip&&old.i===active&&now<old.trip.at+old.trip.ms+old.trip.lag)trip=old.trip;
   previous.set(id,{i:active,width,count:buttons.length,goal,trip});
   if(!trip)return;
-  const remaining=trip.at+trip.ms+trip.lag-now,frames=[];
+  const remaining=trip.at+trip.ms+trip.lag-now,frames=[],axis=vertical?'Y':'X';
   for(let i=0;i<=22;i++){
    const [l,r]=sample(trip,now+remaining*i/22);
-   frames.push({transform:'translateX('+(l-goal[0])+'px) scaleX('+((r-l)/(2*half))+')'});
+   frames.push({transform:'translate'+axis+'('+(l-goal[0])+'px) scale'+axis+'('+((r-l)/(2*half))+')'});
   }
   rail.flight=rail.animate(frames,{duration:remaining,easing:'linear'});
  }

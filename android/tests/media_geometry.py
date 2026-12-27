@@ -99,6 +99,10 @@ def inspect(b,w,h,dark):
     if baseline:tap('post:0')
     else:
         assert p.locator('.feed-entry .play-clip').count()==1
+        tap('feed:photos')
+        assert p.locator('.photos .card').count()==4
+        assert ev('Array.from(document.querySelectorAll(".photos .card")).every(el=>Math.abs(el.offsetHeight-el.offsetWidth)<2)')
+        shot('collection')
         tap('attachment:0,1')
     p.wait_for_selector('.album-strip')
     if baseline:ev("strip().scrollLeft=strip().clientWidth+10")
@@ -127,6 +131,29 @@ def inspect(b,w,h,dark):
         check(3)
         p.set_viewport_size({'width':w,'height':h})
         check(3)
+        # Exercise very different formats without relying on a remote server.
+        for a,b in [(1750,250),(160,1250)]:
+            ev("""([a,b])=>{
+             const canvas=document.createElement('canvas');
+             canvas.width=a;canvas.height=b;
+             const img=strip().children[0].querySelector('img');
+             canvas.getContext('2d').drawImage(img,0,0,a,b);
+             img.src=canvas.toDataURL();
+             PhotoLayout.goTo(strip(),0,true);
+            }""",[a,b])
+            p.wait_for_function("x=>strip().children[0].querySelector('img').naturalWidth===x",arg=a)
+            p.wait_for_timeout(130)
+            plate=p.locator('.album-page .plate').first
+            assert plate.evaluate("""el=>{
+             const r=q=>el.querySelector(q).getBoundingClientRect(),img=el.querySelector('img');
+             return Math.abs(r('img').width*img.naturalHeight/img.naturalWidth-r('img').height)<2&&
+              r('img').bottom<=Math.min(r('.turn-label').top,r('.round').top)+1&&r('.turn-label').right<r('.round').left;
+            }"""),(a,b,w)
+            plate.locator('.flip-target').tap()
+            p.wait_for_timeout(490)
+            assert plate.locator('.spec-scroll').evaluate('el=>el.clientHeight>56&&el.clientWidth>180')
+            plate.locator('.flip-target').tap()
+            p.wait_for_timeout(490)
     ev("guideView()")
     if not baseline:check(0)
     shot('guide')

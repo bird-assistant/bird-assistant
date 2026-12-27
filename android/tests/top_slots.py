@@ -63,7 +63,10 @@ def run(p,w,h,dark):
     assert ev('''()=>{
       const h=document.querySelector('main>header'),box=h.getBoundingClientRect(),m=root.getBoundingClientRect();
       const bank=document.querySelector('.forum-shore').getBoundingClientRect();
-      return Math.abs(box.left-m.left)<1&&Math.abs(box.right-m.right)<1&&
+      const inset=parseFloat(getComputedStyle(root).paddingLeft);
+      return Math.abs(h.querySelector('.brand').getBoundingClientRect().left-box.left-inset)<1&&
+       Math.abs(box.right-h.querySelector('.brand-tools').getBoundingClientRect().right-inset)<1&&
+       Math.abs(box.left-m.left)<1&&Math.abs(box.right-m.right)<1&&
        Math.abs(box.width-bank.width)<1&&Math.abs(box.top)<1;
     }''')
     p.screenshot(path=out/f'{w}x{h}-{"dark" if dark else "light"}-scrolled.png')

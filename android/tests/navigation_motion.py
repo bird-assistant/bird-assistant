@@ -37,6 +37,11 @@ def page(b,w,h):
     p.wait_for_selector('.hero')
     ev=p.evaluate
     ev(setup)
+    def wait_until(js):
+        for _ in range(60):
+            if ev(js):return
+            p.wait_for_timeout(30)
+        raise AssertionError((w,js))
     def shot(name):
         p.screenshot(path=out/f'{w}-{name}.png')
         assert ev('fixed()'),name
@@ -54,6 +59,35 @@ def page(b,w,h):
     assert ev("""()=>{go('guide');return fixed()&&vertical().some(t=>!/,-/.test(t));}""")
     p.wait_for_selector('.gl-tools .rail')
     p.wait_for_timeout(320)
+    p.wait_for_selector('.gl-layout aside .rail')
+    ev("""()=>{
+     window.side=()=>document.querySelector('.gl-layout aside');
+     window.sideMark=()=>side().querySelector('.rail');
+     window.sideGap=()=>{const a=sideMark().getBoundingClientRect(),b=side().querySelector('[aria-current=true]').getBoundingClientRect();
+       return Math.max(Math.abs(a.y-b.y),Math.abs(a.height-b.height))};
+     const target=document.querySelectorAll('.gl-group')[2];
+     scrollTo(0,target.offsetTop-document.querySelector('.gl-tools').offsetHeight-3)
+    }""")
+    wait_until('sideMark().dataset.index==="2"')
+    assert ev("""()=>{
+     const a=sideMark().flight;if(!a)return false;
+     stepMotion(a,.34);const mark=sideMark().getBoundingClientRect(),target=side().querySelector('[aria-current=true]');
+     const ok=mark.height>target.offsetHeight+4&&mark.width<=side().clientWidth+1;
+     a.finish();return ok;
+    }""")
+    p.wait_for_timeout(100)
+    assert ev('sideGap()')<1.1
+    assert ev('''()=>{
+      const b=document.querySelector('#search').getBoundingClientRect();
+      return [0.2,0.5,0.8].every(f=>document.elementFromPoint(b.x+f*b.width,b.y+b.height/2).id==='search');
+    }''')
+    if w==360:shot('taxonomy')
+    ev("scrollTo(0,document.documentElement.scrollHeight)")
+    wait_until("side().querySelector('button:last-of-type').getAttribute('aria-current')==='true'")
+    p.wait_for_timeout(410)
+    assert ev("sideGap()<1.1&&sideMark().getBoundingClientRect().bottom<=side().getBoundingClientRect().bottom+1")
+    ev('scrollTo(0,0)')
+    p.wait_for_timeout(150)
     ev("act('gl:tab,recent')")
     p.wait_for_selector('.gl-tools .rail[data-index="2"]')
     verify_rail('library')

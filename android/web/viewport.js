@@ -119,14 +119,26 @@ const PhotoLayout=(()=>{
   const r=img.naturalWidth/img.naturalHeight;
   return [Math.min(w,h*r),Math.min(h,w/r)];
  }
- function size(el,w,h){
+ function size(el,w,h,room){
+  if(el.classList.contains('plate')){
+   // Move the actions off exceptionally narrow/short originals. The reverse
+   // then has a legible full-width face, even for e.g. a 7:1 panorama.
+   const outside=w<136||h<103;
+   el.classList.toggle('separate-actions',outside);
+   if(outside){
+    el.style.setProperty('--photo-w',w+'px');
+    el.style.setProperty('--photo-h',h+'px');
+    w=room;h=Math.max(h+48,120);
+   }
+   el.classList.toggle('thin',w<194||h<129);
+  }
   el.style.width=w+'px';el.style.height=h+'px';
-  // Avoid overlaying three controls on a very thin panorama.
-  if(el.classList.contains('plate'))el.classList.toggle('thin',w<194||h<129);
+  return h;
  }
  function record(img){
-  const card=img.closest('.plate'),pane=card.parentNode;
-  size(card,...bounds(img,pane.getBoundingClientRect().width-parseFloat(getComputedStyle(pane).paddingLeft)-parseFloat(getComputedStyle(pane).paddingRight),Math.min(480,innerHeight*.46)));
+  const card=img.closest('.plate'),pane=card.parentNode,css=getComputedStyle(pane);
+  const w=pane.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+  if(w>0)size(card,...bounds(img,w,Math.min(480,innerHeight*.46)),w);
  }
  function sync(strip){
   if(!strip.isConnected||!strip.clientWidth)return;
@@ -157,9 +169,9 @@ const PhotoLayout=(()=>{
   strip.sizes=Array.from(strip.children,node=>{
    const item=node.firstElementChild,img=item.querySelector('img');
    const [x,y]=bounds(img,w,h);
-   size(item,x,y);
+   const height=size(item,x,y,w);
    if(!guide&&img.naturalWidth)meta(img);
-   return y;
+   return height;
   });
   if(!strip.onscroll){
    let task;

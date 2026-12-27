@@ -22,6 +22,8 @@ main[data-page=guide]{padding-bottom:35vh}
 .gl-layout aside::-webkit-scrollbar{display:none}
 .gl-layout aside button{display:flex;width:100%;padding:4px 2px;font-size:12px;font-weight:500;min-height:44px;color:var(--sub)}
 .gl-layout [aria-current=true]{color:var(--green);background:var(--pale);font-weight:700}
+.gl-layout aside.with-rail>.rail{left:0;bottom:auto;width:100%;background:var(--pale);border-radius:12px;transform-origin:center top}
+.gl-layout aside.with-rail button[aria-current=true]{background:transparent}
 .gl-group header{justify-content:space-between;min-height:46px;margin:0 4px;color:var(--green);font-size:16px}
 .gl-group>div{background:var(--paper);overflow:hidden;border-radius:17px}
 .gl-group article+article{border-top:1px solid var(--line)}

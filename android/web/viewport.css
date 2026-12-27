@@ -18,6 +18,12 @@ body.typing main[data-page=post]>.bar,body.typing .social-head,body.typing [data
 .spec-back:before,.spec-back:after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:0;right:0}
 .spec-back:before{background:var(--scene) center/cover no-repeat;transform:scale(1.08);filter:blur(3px)}
 .story .front-photo>img{position:relative;object-fit:contain}
+.plate.separate-actions .front-photo{display:flex;justify-content:center;align-items:center;padding-bottom:48px}
+.plate.separate-actions .front-photo img{width:var(--photo-w);height:var(--photo-h);max-height:100%;object-fit:contain}
+.plate.separate-actions .front-photo .turn-label{left:4px;bottom:8px;background:none;color:var(--green);font-size:14px}
+.plate.separate-actions .flip-target[aria-pressed=false]+.round,
+.plate.separate-actions .flip-target:not([aria-pressed])+.round{background:var(--pale);color:var(--green)}
+.plate.separate-actions .spec-scroll{left:10px;right:10px;top:8px}
 .spec-back:after{background:linear-gradient(115deg,rgba(5,26,23,.8),rgba(6,20,20,.49) 70%,rgba(3,19,17,.66))}
 .spec-back .spec-scroll,.spec-back .scroll-hint,.spec-back .turn-label{z-index:1;text-shadow:0 1px 3px #0009}
 .spec-grid small{color:#e5f4ec}

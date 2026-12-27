@@ -66,7 +66,7 @@
 .asset-warning{color:var(--red)}
 .asset-picker #asset-single>button:first-child{padding-left:0;color:var(--green)}
 @media(min-width:520px){.asset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:365px){.asset-tabs button{font-size:13px}.asset-tabs{gap:4px}.asset-tabs svg+span{margin-left:2px}.asset-grid{gap:9px}}
+@media(max-width:365px){.asset-tabs button{font-size:13px}.asset-tabs svg+span{margin-left:2px}.asset-grid{gap:9px}}
 @media(max-height:460px){.asset-preview img{max-height:32vh}}
 .bird-ballot,.desk-mark{margin:12px 0;background:var(--pale);padding:13px;border-radius:18px}
 .bird-ballot button{color:var(--green)}

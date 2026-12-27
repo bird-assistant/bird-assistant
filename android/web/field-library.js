@@ -36,7 +36,7 @@ const GuideLibrary=(()=>{
     <div>${g.families.map((k,j)=>`<article>${v.flat?'':`<button class="gl-family" data-act="gl:family,${esc(k.id)}" aria-expanded="${k.open}">
       <span><b>${esc(k.label)}</b><small>${esc(k.sample)}</small></span><small>${k.genera} 属 · ${k.count} 种</small>${icon('right',16)}</button>`}
      ${k.rows.map(rowFor).join('')}${k.more?btn('moreBirds','继续查看鸟种','secondary'):''}</article>`).join('')}</div></section>`).join('');
-  const rail=v.flat?'':`<aside aria-label="跳转到目">${v.index.map((k,i)=>`<button data-act="gl:order,${i}" aria-current="${i===0}">${esc(other[k.id]||k.label)}</button>`).join('')}</aside>`;
+  const rail=v.flat?'':`<aside data-track="orders" aria-label="跳转到目">${v.index.map((k,i)=>`<button data-act="gl:order,${i}" aria-current="${i===0}">${esc(other[k.id]||k.label)}</button>`).join('')}</aside>`;
   schedule();
   return (!v.flat?`<div class="gl-explore">${btn('gl:external','外部鸟讯','','pin')+btn('lib:sparrows','树麻雀和家麻雀怎么分？','','compare')}</div>`:'')+
     (v.matches?`<div class="gl-layout"><div>${sections}</div>${rail}</div>`:
@@ -69,10 +69,16 @@ const GuideLibrary=(()=>{
     if(g.getBoundingClientRect().top>top)break;
     n++;
    }
-   const current=rail.children[Math.max(0,n-1)];
-   if(!current||current.getAttribute('aria-current')==='true')return;
-   rail.querySelector('[aria-current=true]').setAttribute('aria-current','false');
-   current.setAttribute('aria-current','true');
+   const choices=rail.querySelectorAll('button'),isEnd=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+   const current=choices[isEnd?choices.length-1:Math.max(0,n-1)];
+   if(!current)return;
+   const changed=current.getAttribute('aria-current')!=='true';
+   if(changed){
+    rail.querySelector('[aria-current=true]').setAttribute('aria-current','false');
+    current.setAttribute('aria-current','true');
+   }
+   if(!changed&&rail.querySelector('.rail'))return;
+   Motion.segment(rail,!!rail.querySelector('.rail'));
    const r=rail.getBoundingClientRect(),v=current.getBoundingClientRect();
    if(v.top<r.top||v.bottom>r.bottom)rail.scrollTop+=v.top-r.top-72;
   });
@@ -96,9 +102,9 @@ const GuideLibrary=(()=>{
   if(what==='seek'){const b=local()[chosen];Atlas.enter();return BirdFinder.open(b);}
   if(what==='family'){
    const el=()=>Array.from(document.querySelectorAll('.gl-family')).find(k=>k.dataset.act==='gl:'+arg);
-   const before=el().getBoundingClientRect().top;
+   const before=el().getBoundingClientRect().top,offset=$('.gl-layout aside').scrollTop;
    family=family===id?'':id;pageOffset=0;$('#results').innerHTML=results();
-   const selected=el();
+   const selected=el();$('.gl-layout aside').scrollTop=offset;
    if(selected){
     window.scrollBy(0,selected.getBoundingClientRect().top-Math.min(before,innerHeight*.56));
     if(family&&selected.parentNode.animate&&!Motion.less())selected.parentNode.animate([{opacity:.5},{opacity:1}],{duration:180});

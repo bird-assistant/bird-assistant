@@ -361,8 +361,12 @@ function feedCard(r,i){
  const pics=publicPhotos(r),first=pics[0],title=esc(r.title||r.speciesName||'鸟友分享');
  if(!first&&feedMode==='photos')return '';
  const start='<button class="card" data-act="post:'+i+'">';
- if(feedMode==='photos')return start+'<span class="post-photo"><img loading="lazy" src="'+preview(first.image)+'" alt="公开照片">'+
-  (pics.length>1?'<span>'+icon('image',14)+' '+pics.length+'</span>':'')+'</span><strong>'+title+'</strong><span class="post-stats">'+icon('chat',16)+Number(r.replyCount||0)+' 条回复'+icon('right',16)+'</span></button>';
+ if(feedMode==='photos')return pics.map((p,j)=>{
+  const position=(j+1)+' / '+pics.length,act=j?'attachment:'+i+','+j:'post:'+i;
+  return '<button class="card" data-act="'+act+'" aria-label="'+title+'，第 '+(j+1)+' 张，共 '+pics.length+' 张">'+
+   '<span class="post-photo"><img loading="lazy" src="'+preview(p.image)+'" alt="">'+
+   (pics.length>1?'<span>'+position+'</span>':'')+'</span></button>';
+ }).join('');
  const info=first?PhotoCards.caption(r):r;
  return '<article class="feed-entry">'+start+byline(r)+'<strong>'+title+'</strong>'+
   (info.body?'<span class="excerpt">'+esc(info.body)+'</span>':'')+'</button>'+
@@ -370,8 +374,10 @@ function feedCard(r,i){
 }
 function feed(d){
  const cards=d.items.map(feedCard).join(''),main=SocialUI.view()==='latest';
+ const count=feedMode==='photos'?d.items.reduce((n,r)=>n+(r.channel==='map'?0:publicPhotos(r).length),0):0;
+ const layout=count&&count<=4&&count!==3?' pairs-grid':'';
  return SocialUI.tools()+
-  (cards?'<div class="feed-list '+feedMode+'">'+cards+'</div>':empty('image','本页没有照片','切回列表，或查看其他页。'))+
+  (cards?'<div class="feed-list '+feedMode+layout+'">'+cards+'</div>':empty('image','本页没有照片','切回列表，或查看其他页。'))+
   (d.hasMore?btn(main?'morePosts':'so:next','下一页','secondary top'):'')+(d.offset?btn(main?'prevPosts':'so:prev','上一页','secondary top'):'');
 }
 function discussion(d){

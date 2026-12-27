@@ -50,7 +50,7 @@ const Atlas=(()=>{
     try{
      if(op==='positionRows')native.fieldRead(op,JSON.stringify(spec),id);
      else if(op==='cells'||op==='records')native.observations(op,JSON.stringify(spec),id);
-     else if(['bird','catalogue','taxa','sighting','occurrences','speciesPosts'].includes(op))native.fieldRead(op,JSON.stringify(spec),id);
+     else if(['bird','catalogue','taxa','sighting','occurrences','speciesPosts','external'].includes(op))native.fieldRead(op,JSON.stringify(spec),id);
      else native.mapRequest(op,JSON.stringify(spec),id);
     }catch{clearTimeout(timer);mapJobs.delete(id);reject(0);}
    });

@@ -55,6 +55,9 @@ final class SocialSessionTest {
         String id = bird.getString("id");
         JSONObject species = new JSONObject().put("id", id).put("latitude", 40).put("longitude", 116.3);
         check(Community.guide("occurrences", species).has("items"), "missing public places");
+        check(Community.guide("external", new JSONObject().put("offset",0)).has("items"), "external sightings");
+        check(Community.guidePath("external",new JSONObject().put("offset",40))
+            .endsWith("external?limit=40&offset=40"), "bad external cursor");
         check(Community.guide("speciesPosts", species).has("items"), "missing indexed discussions");
         check(Community.guidePath("speciesPosts", new JSONObject().put("id",id).put("offset",20))
             .endsWith("posts?species="+id+"&limit=20&offset=20"), "bad discussion cursor");

@@ -85,7 +85,7 @@ const GuideLibrary=(()=>{
    const y=Math.min(window.scrollY,$('.gl-cover').offsetHeight);
    shelf=id;pageOffset=0;search='';render(y);return;
   }
-  if(what==='external'){return Atlas.browse(null,null,'external');}
+  if(what==='external')return ExternalFeed.enter();
   if(what==='order'){
    const g=document.querySelectorAll('.gl-group')[Number(id)];
    if(g)window.scrollTo({top:g.offsetTop-$('.gl-tools').offsetHeight-4,behavior:!Motion.less()?'smooth':'auto'});

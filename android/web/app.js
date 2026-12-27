@@ -539,6 +539,7 @@ function act(action){
  if(key==='ad')return Advisor.act(arg);
  if(key==='bf')return BirdFinder.act(arg);
  if(key==='gl')return GuideLibrary.act(arg);
+ if(key==='wild')return ExternalFeed.act(arg);
  if(key==='fp')return FieldPages.act(arg);
  if(key==='geo')return Atlas.act(arg);
  if(key==='lib')return Library.act(arg);

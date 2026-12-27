@@ -82,6 +82,11 @@ final class Community {
         return params;
     }
     static String guidePath(String op,JSONObject p)throws Exception{
+        if(op.equals("external")){
+            int offset=p.getInt("offset");
+            if(offset<0||offset%40!=0)throw new IOException();
+            return ROOT+"external?limit=40&offset="+offset;
+        }
         if(op.equals("catalogue"))return "/api/v1/species/library/recorded";
         if(op.equals("taxa")){
             String q=p.getString("q").trim();
@@ -111,6 +116,14 @@ final class Community {
         JSONObject result=new JSONObject(new String(get(path,4000000,null),StandardCharsets.UTF_8));
         if(op.equals("sighting")&&(!isPublic(result)||!"map".equals(result.optString("channel"))||!p.getString("id").equals(result.optString("id"))))throw new IOException();
         if(op.equals("bird")&&!p.getString("id").equals(result.optString("id")))throw new IOException();
+        if(op.equals("external")){
+            JSONArray items=result.getJSONArray("items");
+            for(int i=0;i<items.length();i++){
+                JSONObject row=items.getJSONObject(i);
+                if(!isPublic(row)||!"map".equals(row.optString("channel"))||
+                        !row.getString("id").matches("gbif_[0-9]{1,20}"))throw new IOException();
+            }
+        }
         if(op.equals("speciesPosts")){
             JSONArray items=result.getJSONArray("items");
             for(int i=0;i<items.length();i++){

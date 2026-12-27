@@ -75,3 +75,5 @@ body.reading-field{overflow:hidden}
 .record-pager button:disabled{opacity:.32}
 .record-pager small{font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
 .place-controls button{border-radius:0}
+.photo-licence .source-link{margin-left:8px}
+.photo-licence .source-link svg{margin-right:4px}

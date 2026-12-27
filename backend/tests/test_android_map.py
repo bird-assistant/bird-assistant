@@ -59,3 +59,84 @@ def test_only_requested_viewport(devices, monkeypatch):
         == 200
     )
     assert client.post(endpoint + "other", headers=access, json={}).status_code == 404
+
+
+def test_public_map_hidpi_satellite_and_place_suggestions(devices, monkeypatch):
+    import json
+
+    from bird_business import finder_places
+
+    client, _, _, _ = devices
+    state = client.app.state
+    settings = state.settings.model_copy(update={"tencent_map_key": SecretStr("sample-key")})
+    state.settings = settings
+    state.finder_places.settings = settings
+    state.place_labels.settings = settings
+
+    class FakeMap:
+        def open(self, request, timeout):
+            url = urlsplit(request.full_url)
+            query = parse_qs(url.query)
+            if url.path == "/ws/staticmap/v2/":
+                assert query["scale"] == ["2"] and query["maptype"] == ["hybrid"]
+                data = BytesIO()
+                Image.new("RGB", (600, 400)).save(data, "PNG")
+                data.seek(0)
+                return data
+            if url.path == "/ws/geocoder/v1/":
+                return BytesIO(json.dumps({"status": 348, "message": "缺少城市名称"}).encode())
+            if url.path == "/ws/place/v1/suggestion/":
+                assert query["keyword"] == ["颐和园"]
+                return BytesIO(
+                    json.dumps(
+                        {
+                            "status": 0,
+                            "data": [
+                                {
+                                    "title": "颐和园",
+                                    "address": "北京市海淀区新建宫门路19号",
+                                    "province": "北京市",
+                                    "city": "北京市",
+                                    "district": "海淀区",
+                                    "location": {"lat": 39.99299, "lng": 116.272362},
+                                },
+                                {
+                                    "title": "颐和园-北宫门",
+                                    "address": "北京市海淀区青龙桥街道",
+                                    "province": "北京市",
+                                    "city": "北京市",
+                                    "district": "海淀区",
+                                    "location": {"lat": 40.001, "lng": 116.277},
+                                },
+                            ],
+                        }
+                    ).encode()
+                )
+            raise AssertionError(url.path)
+
+    fake = FakeMap()
+    monkeypatch.setattr(android_map, "build_opener", lambda *_: fake)
+    monkeypatch.setattr(finder_places, "build_opener", lambda *_: fake)
+
+    # Guest viewport without auth token works with HiDPI scale=2 and hybrid maptype.
+    vp = client.post(
+        "/api/v1/map/public/viewport",
+        json={
+            "latitude": 39.99,
+            "longitude": 116.27,
+            "zoom": 14,
+            "width": 300,
+            "height": 200,
+            "scale": 2,
+            "maptype": "hybrid",
+        },
+    )
+    assert vp.status_code == 200 and vp.json()["scale"] == 2 and vp.json()["maptype"] == "hybrid"
+    assert "sample-key" not in vp.text
+
+    # Guest place lookup resolves short landmark name via Tencent suggestion API.
+    pl = client.post("/api/v1/map/public/place", json={"name": "颐和园"})
+    assert pl.status_code == 200
+    body = pl.json()
+    assert body["available"] is True and body["title"] == "颐和园" and len(body["items"]) == 2
+    assert body["items"][1]["title"] == "颐和园-北宫门"

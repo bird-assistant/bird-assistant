@@ -12,6 +12,7 @@ from bird_business.android_link import CommunityAuth
 from bird_business.android_link import install as install_android_link
 from bird_business.android_link import router as android_router
 from bird_business.android_map import MapBudget
+from bird_business.android_map import public_router as public_map_router
 from bird_business.android_map import router as android_map_router
 from bird_business.android_recognition import Recognition
 from bird_business.android_recognition import router as recognition_router
@@ -123,6 +124,7 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
     service.include_router(mobile_router)
     service.include_router(android_router)
     service.include_router(android_map_router)
+    service.include_router(public_map_router)
     service.include_router(recognition_router)
     service.include_router(admin_router)
     service.include_router(community_router)

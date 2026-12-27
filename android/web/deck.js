@@ -90,19 +90,16 @@ const Deck=(()=>{
   }
   function pose(delta){
    for(const [i,card] of nodes){
-    const slot=i-index,dist=Math.abs(slot+delta/layout.deckPitch);
+    const slot=i-index,distance=slot+delta/layout.deckPitch,dist=Math.abs(distance);
     card.style.cssText=card.dataset.base+P.journalDeckPose(slot,delta,layout.deckPitch);
-    // Older WebViews can leave a grey layer instead of painting a decoded
-    // image on a rotated plane. Project both edges onto a flat side card.
-    // Leave the active cover and the upward/downward gestures untouched.
-    if(legacyPaper&&dist>0&&dist<=1.65){
-     const g=P.journalDeckGeometry(slot,delta,layout.deckPitch);
-     const edge=x=>(g.x+x*Math.cos(g.angle))/(1-(g.z-x*Math.sin(g.angle))/g.perspective);
-     const left=edge(-g.width/2),right=edge(g.width/2);
-     card.style.transform='translateX('+(left+right)/2+'px) scale('+
-      Math.max(.025,(right-left)/g.width)+','+1/(1-g.z/g.perspective)+')';
+    // The side gap follows the book immediately to its left throughout
+    // the swipe. Switching the focus index must never move a settled edge.
+    if(distance>0&&i>0){
+     const pages=Math.min(2,count(items[i-1])-1);
+     const gap=Math.min(pages*layout.deckPaperWidth*.033,
+      Math.max(0,(layout.deckLaneWidth-layout.deckPaperWidth*1.1)/2-18));
+     if(gap)card.style.left=parseFloat(card.style.left)+gap*Math.min(1,distance)+'px';
     }
-    if(slot>0&&count(items[index])>1)card.style.left=parseFloat(card.style.left)+Math.min(2,count(items[index])-1)*9*Math.min(1,dist)+'px';
     card.style.visibility=dist>1.65?'hidden':'';
     card.lastChild.style.opacity=Math.min(1,dist)*.26;
    }

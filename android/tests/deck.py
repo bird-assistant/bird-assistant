@@ -101,7 +101,21 @@ with sync_playwright() as engine:
           return [n.style.transform,!!img.src&&img.style.backgroundImage.includes(img.src),
                   r.right>0&&r.left<innerWidth&&r.width>8];
         }''')
-        assert info[2] and ('rotateY' in info[0])!=legacy and info[1]==legacy,info
+        assert info[2] and 'rotateY' in info[0] and info[1]==legacy,info
+        # Sample both vertical edge endpoints in screen space. A plain scale()
+        # can put the sides at the right X but loses the inner/outer height.
+        ratio=p.locator(card).evaluate("""n=>{
+          const marks=[[0,0],[0,100],[100,0],[100,100]].map(([x,y])=>{
+            const t=document.createElement('i');
+            t.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:0;height:0';
+            n.appendChild(t);return t;
+          });
+          const [a,b,c,d]=marks.map(t=>t.getBoundingClientRect().y);
+          marks.forEach(t=>t.remove());
+          const left=n.getBoundingClientRect().left<document.querySelector('.front').getBoundingClientRect().left;
+          return [(left?d-c:b-a)/n.offsetHeight,(left?b-a:d-c)/n.offsetHeight,Math.abs(a+b-c-d)];
+        }""")
+        assert abs(ratio[0]-.90)<.006 and abs(ratio[1]-.7965)<.006 and ratio[2]<.2,ratio
     side_cover(1)
     shot('examples')
     sd('copySample');click('close')

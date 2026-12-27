@@ -14,7 +14,7 @@
 .sublinks button svg{width:17px}
 .folio-gallery{position:relative;overflow:hidden;padding-bottom:12px}
 #carousel{height:calc(100vh - 436px);min-height:212px;max-height:103vw;position:relative;touch-action:none;-webkit-touch-callout:none;z-index:1}
-.leaf-card{position:absolute;transform-origin:50% 60%;isolation:isolate;--corner:6.5% / 5%}
+.leaf-card{position:absolute;transform-origin:center;isolation:isolate;--corner:6.5% / 5%}
 .inner-page{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner);background-size:cover;transform-origin:12% 96%;box-shadow:0 3px 8px #0c271741,inset 0 0 0 1px #71522529;pointer-events:none;transition:transform .23s,opacity .2s}
 .page-0{z-index:-1;transform:translate(.6%,0) rotate(1.65deg);filter:brightness(.96)}
 .page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
@@ -22,6 +22,7 @@
 .lift .front .page-1{transform:translate(1.4%,.7%) rotate(4.5deg)}
 #folio.lift{overflow:hidden}
 #folio.lift .folio-gallery,#folio.lift #carousel{overflow:visible}
+#folio.lift .front,.front.settling{transform-origin:50% 60%}
 #folio.lift .front{will-change:transform;transition:none}
 #folio.flying .front{transition:none}
 #folio.lift .front>:first-child{box-shadow:0 12px 30px #021d1961,0 0 0 1px #ffefbd40}

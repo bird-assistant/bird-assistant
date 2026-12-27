@@ -209,6 +209,7 @@ const Library=(()=>{
     photo.setAttribute('aria-label',(large?'缩小':'放大')+photo.querySelector('b').textContent);
     return;
    }
+   case 'sparrows':pair=['Passer montanus','Passer domesticus'].map(name=>birds.findIndex(b=>b[1]===name)).filter(i=>i>=0);query='';return go('compare');
    case 'shortlist':pair=Array.from(new Set(data.draft.ranks.slice(0,3).map(([i])=>i).filter(i=>birds[i])));query='';return go('compare');
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;

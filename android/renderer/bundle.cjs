@@ -44,7 +44,7 @@ require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,glo
 // Keep WeChat page controllers, session management and storage out of the APK.
 const sharedMap=[
   ['travel/services/sheet-snap','SheetSnap'],
-  ['travel/services/occurrence-map','occurrenceAreas'],
+  ['travel/services/occurrence-map','occurrenceAreas,occurrenceDates'],
   ['travel/services/occurrence-density','occurrenceDensity'],
   ['travel/services/finder-comparison','comparePublicAreas'],
   ['travel/services/finder-evidence','finderUrl,finderDate,finderDates,finderPoint'],

@@ -1,0 +1,45 @@
+/* One persistent map beneath the record, species and consultation stack. */
+body.reading-field{overflow:hidden}
+.field-screen{position:fixed;left:0;top:0;right:0;bottom:0;background:#061d1845;display:flex;justify-content:center;align-items:stretch;z-index:7}
+.field-pane{display:flex;flex-direction:column;background:var(--bg);min-width:0;width:100%;max-width:640px;box-shadow:0 0 30px #001c1822}
+.field-title{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;justify-items:center;padding:5px 4px;flex:none;border-bottom:1px solid var(--line)}
+.field-title b{font-size:17px}
+.field-scroll{overflow:auto;min-height:0;outline:none;flex:1;overscroll-behavior:contain;padding:0 17px 24px;scroll-padding:20px 0 72px}
+.field-scroll>.field-status,.field-status{padding:14px 2px;font-size:14px;line-height:1.6}
+.field-owner{display:flex;align-items:center;margin:12px 0}
+.field-owner>div{flex:1;min-width:0}
+.field-owner>div>i{display:block;font:italic 15px/1.6 serif;color:var(--sub)}
+.field-owner .wing{background:var(--pale);color:var(--green);border-radius:50%;width:42px;height:42px;flex:none;display:grid;place-items:center;margin-right:11px}
+.field-owner .round,.field-title .round{color:var(--green)}
+.inspector .plate{height:min(70vw,46vh);min-height:155px;max-height:448px;background:var(--paper)}
+.inspector .plate .front-photo img{object-fit:contain;background:#0d221e}
+.field-words{margin:18px 0 4px}
+.field-words .wrap{white-space:pre-wrap;margin-top:7px;line-height:1.8}
+.field-info,.field-rowbox{padding:4px 13px;border-radius:16px;background:var(--paper);margin:14px 0}
+.field-info>div{display:flex;align-items:baseline;padding:10px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.field-info>div:last-child,.field-rowbox .cell:last-child{border-bottom:none}
+.field-info small{min-width:76px;flex:none;font-size:13px}
+.field-info b{flex:1;text-align:right;font-weight:500}
+.field-pair,.field-segments{display:flex;align-items:stretch}
+.field-pair{margin:14px 0}
+.field-pair>button,.field-segments>button{flex:1;min-width:0;font-size:14px;margin:0;padding:8px 4px;min-height:44px}
+.field-pair>button+button{margin-left:9px}
+.field-segments{border-radius:14px;padding:3px;background:var(--pale);margin:10px 0 14px}
+.field-segments>button{border-radius:11px;color:var(--sub);font-weight:500}
+.field-segments>button[aria-pressed=true]{color:var(--green);background:var(--paper);box-shadow:0 1px 5px #10261e14;font-weight:650}
+.field-source{padding:0 2px 12px}
+.source-link{padding:4px 9px 4px 0;min-height:38px;color:var(--green);font-size:13px}
+.source-link svg{width:16px;height:16px}
+.guide-film{display:flex;overflow:auto;scroll-snap-type:x mandatory;margin:14px 0 4px}
+.guide-film>div{flex:0 0 100%;scroll-snap-align:center;min-width:0}
+.guide-film .reply-pic{display:block;width:100%;height:60vw;height:min(72vw,35vh);max-height:320px;min-height:112px;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;background:var(--pale);border-radius:17px}
+.guide-film .reply-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.guide-mark{padding:14px;border-radius:13px;background:var(--pale);margin:12px 0}
+.guide-mark small{margin-bottom:4px}
+.species-tab>.cell{margin-bottom:10px}
+@media(min-width:760px),(orientation:landscape) and (min-width:600px){
+ .field-screen.inspector{justify-content:flex-end}
+ .inspector .field-pane{width:clamp(345px,49vw,540px)}
+ .field-title{padding-top:1px;padding-bottom:1px}
+}
+@media(max-width:354px){.field-scroll{padding:0 12px 20px}.field-pair>button{font-size:13px}.field-pair svg{width:17px}}

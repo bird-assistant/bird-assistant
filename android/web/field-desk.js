@@ -102,7 +102,7 @@ const FieldDesk=(()=>{
     '<label>范围<select id="ask-radius">'+options([10,30,50,80],' 公里')+'</select></label></div>';
   const question='<label for="ask-trip">想问什么</label><textarea id="ask-trip" rows="2" maxlength="240">请结合近期鸟讯和天气，建议一条适合步行的观鸟路线。</textarea>';
   const why=!pos?row('desk:pick','先在地图上选择位置','用选点作为规划中心','pin'):!SocialUI.own()?hint('保存清单后，在「我的」连接鸟友号即可在线咨询。'):!plan.date?hint('请先填写出发日期。'):'';
-  sheet('出行建议',[plan.where,plan.date,plan.goal].filter(Boolean).join(' · '),intro+(why||
+  sheet('出行建议',[plan.where,plan.date,plan.goal].filter(Boolean).join(' · '),intro+(pos?btn('desk:advisor','打开出行顾问','secondary top','calendar'):'')+(why||
    conditions+question+'<p>按北京时间规划未来七天。仅发送约略中心 '+pos.join('，')+'、日期时段、范围、目标鸟种和提问。具体地名和本机记录不发送。</p>'+
    '<div id="ask-result" aria-live="polite"></div>'+btn('desk:ask','确认联网咨询','primary top','plane')));
  }
@@ -144,6 +144,7 @@ const FieldDesk=(()=>{
   const [k,i]=arg.split(',');
   if(k==='guide')return guide(+i);
   if(k==='trip')return trip();
+  if(k==='advisor'){const p=planForm();closeSheet();return Advisor.open(p);}
   if(k==='pick'){closeSheet();return Atlas.act('pickPlan');}
   if(k==='ask')return ask();
   if(k==='species')return nominate();

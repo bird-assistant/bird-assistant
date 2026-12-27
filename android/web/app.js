@@ -50,6 +50,7 @@ function back(skipPlan=false){
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
  if(overlay.firstChild){closeSheet(true);return true;}
+ if(FieldPages.active())return FieldPages.back();
  if(busy){toast('请稍候，正在处理照片。');return true;}
  if(page==='notes'&&Notebook.fold())return true;
  if(page==='composePost'&&Revision.backGuard())return true;
@@ -167,25 +168,7 @@ function share(){
  ${r.place?'<label class="row"><input type="checkbox" id="includePlace">附上地点</label>':''}
  <div class="pairs top">${btn('send','分享图片','primary','share')+btn('saveImage','保存到文件','secondary','image')}</div></div></div>`;
 }
-// Prepare the static catalogue once, only if the field guide is opened.
-let catalogue;
-function results(){
- const q=search.trim().toLowerCase();
- if(!catalogue)catalogue=birds.map((b,i)=>({
-    i,text:b.slice(0,3).join(' ').toLowerCase(),
-    priority:2*Number(!!birdPhoto(b[1]))+Number(/[一-龥]/.test(b[0]))
- })).sort((a,b)=>b.priority-a.priority||a.i-b.i);
- const exact=[],others=[];
- for(const item of catalogue){
-  if(item.text.includes(q))(birds[item.i][0]===q?exact:others).push(item.i);
- }
- const list=exact.concat(others);
- return `<small>找到 ${list.length} 个条目</small>`+(!list.length?empty('search','没有找到这个名字','换个关键词，或试试英文名和学名。',btn('clearSearch','清空搜索','secondary')):'')+list.slice(0,40+pageOffset).map(i=>birdRow(i)).join('')+
- (list.length>40+pageOffset?btn('moreBirds','显示更多','secondary top'):'');
-}
-function guide(){
- return bar('鸟种资料')+`<div class="searchbar"><input type="search" aria-label="搜索鸟种" placeholder="输入鸟名或学名" id="search" value="${esc(search)}"></div><div id="results">${results()}</div>`;
-}
+const guide=GuideLibrary.view,results=GuideLibrary.results;
 function species(){
  const sightings=records().filter(r=>r.name===birds[chosen][0]).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
  const photos=sightings.filter(r=>r.photo),first=sightings[sightings.length-1],latest=sightings[0];
@@ -197,9 +180,10 @@ function species(){
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
  (photo?`<img class="scene" src="${photo}" alt="">`:'')+
  `<div class="intro"><h1>${esc(b[0])}</h1><div class="date">${esc(b[1])}</div>${b[2]!==b[0]?'<p>'+esc(b[2])+'</p>':''}</div>
- <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(b[3])}</b></div><div class="line"></div>`:''}
+ <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(FieldKit.familyName(b[3]))}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
  btn('pick:'+chosen,picking?'确认这个鸟种':'记录这只鸟','primary top','edit')+
+ (!picking?'<div class="pairs top">'+btn('gl:appear','出现地点','secondary','pin')+btn('gl:seek','去找鸟','secondary','search')+'</div>':'')+
  chronology+
  '<div class="pairs top">'+btn('lib:compare','对比鸟种','secondary','compare')+
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary'+(star(chosen)?' bookmarked':''),'mark')+'</div>'+guideFields(b[4])+
@@ -450,6 +434,7 @@ function render(scroll=0,returning=false){
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
  root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
+ if(page==='guide')GuideLibrary.bind();
  if(page==='home')HomeCover.bind();
  Studio.mount();Reading.paint();SharedPages.mount();
  if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
@@ -549,6 +534,11 @@ function act(action){
  if(key==='trip')return TripPicker.act(arg);
  if(key==='memo')return Notebook.act(arg);
  if(key==='shelf')return Shelf.act(arg);
+ if(key==='ins')return Insights.act(arg);
+ if(key==='ad')return Advisor.act(arg);
+ if(key==='bf')return BirdFinder.act(arg);
+ if(key==='gl')return GuideLibrary.act(arg);
+ if(key==='fp')return FieldPages.act(arg);
  if(key==='geo')return Atlas.act(arg);
  if(key==='lib')return Library.act(arg);
  if(key==='addBird')return Library.act('add,'+arg);
@@ -579,7 +569,7 @@ function act(action){
  case 'resume':return go(findPage());
  case 'guide':
   if(page==='edit'&&!saveForm())return;
-  search='';pageOffset=0;return go('guide');
+  search='';pageOffset=0;GuideLibrary.reset();return go('guide');
  case 'clearSearch':search='';pageOffset=0;render();$('#search').focus();return;
  case 'speciesRecords':exactSpecies=byId(arg).name;filter='';showOnly=false;return go('journal');
  case 'seen':case 'stars':return Library.enterList(key);
@@ -589,7 +579,7 @@ function act(action){
   const change=!!exactSpecies;
   exactSpecies='';showOnly=false;filter='';if(change)historyStack=[];return render();
  }
- case 'bird':chosen=i;return go('bird');
+ case 'bird':chosen=i;BirdIndex.visit(BirdIndex.all()[i].id);return go('bird');
  case 'moreBirds':pageOffset+=40;$('#results').innerHTML=results();return;
  case 'star':
   if(patch({stars:star(chosen)?data.stars.filter(n=>n!==chosen):[chosen,...data.stars]})){
@@ -742,7 +732,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
  if(e.isComposing&&['search','filter'].includes(e.target.id))return;
  if(e.target.id==='search'){
-  search=e.target.value;pageOffset=0;$('#results').innerHTML=results();window.scrollTo(0,0);
+  search=e.target.value;pageOffset=0;$('#results').innerHTML=results();window.scrollTo(0,Math.min(window.scrollY,$('.gl-cover').offsetHeight));
  }else if(e.target.id==='filter'){
   filter=e.target.value;
   const tmp=document.createElement('div');tmp.innerHTML=album();

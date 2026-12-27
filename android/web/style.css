@@ -94,7 +94,7 @@ input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--action);margi
 .metric b{font:700 25px/1.25 Georgia,serif;color:var(--green)}
 .date{font:italic 18px Georgia,serif}
 .searchbar{position:sticky;top:59px;background:var(--bg);padding:5px 0 10px;z-index:2}
-#results button{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#results .cell{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 #results .body{margin-left:0}
 .graph{position:relative;background:var(--pale);height:228px;border-radius:16px;overflow:hidden;background-image:linear-gradient(#7aa5953b 1px,transparent 1px),linear-gradient(90deg,#7aa5953b 1px,transparent 1px);background-size:28px 28px}
 .dot{position:absolute;background:var(--action);border:2px solid #fff;box-shadow:0 1px 4px #0003;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}

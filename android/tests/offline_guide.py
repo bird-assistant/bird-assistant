@@ -28,6 +28,9 @@ with sync_playwright() as pw:
             image.evaluate('(img) => img.decode()')
             assert image.evaluate('(img) => img.naturalWidth > 0')
         tap('guide')
+        shot('catalogue')
+        p.locator('.gl-family').first.tap();shot('family')
+        assert p.locator('.gl-species').count()>0
         p.fill('#search','苍鹭')
         tap('bird:567')
         wait_image('.scene')

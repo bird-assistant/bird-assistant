@@ -79,8 +79,44 @@ def run(browser,w,h,dark,reduce):
     p.wait_for_timeout(340)
     shot('preview')
     assert ev("title()==='本区域鸟讯'&&document.querySelectorAll('.atlas-item').length===1")
-    hit('expand')
-    p.wait_for_timeout(360)
+    fast=w in (393,812) and not before
+    if not before:
+        # The same row can come back from a new viewport as a new JS object.
+        # An earlier index must not be used after reordering the public results.
+        session=p.context.new_cdp_session(p)
+        def swipe():
+            r=p.locator('.atlas-item button').first.bounding_box()
+            seq=ev("calls.filter(c=>c.op==='records').length")
+            for t in range(6):
+                session.send('Input.dispatchTouchEvent',dict(type='touchMove' if t else 'touchStart',
+                  touchPoints=[dict(x=r['x']+r['width']*(.84-.119*t),y=r['y']+r['height']/2)]))
+                p.wait_for_timeout(15)
+            session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+            for _ in range(28):
+                if ev("calls.filter(c=>c.op==='records').length")!=seq:break
+                p.wait_for_timeout(32)
+            else:raise AssertionError(('missing viewport',name,ev('title()'),errors))
+        swipe()
+        ev('''()=>{
+          const r=recordsForMap.slice();r.unshift(r.splice(2,1)[0]);
+          send('records',{items:r,total:36})
+        }''')
+        p.wait_for_timeout(200)
+        assert ev('''!FieldPages.active()&&document.querySelector('.atlas-item.picked [data-act="geo:record,2"]')!=null'''),name
+        swipe()
+        if fast:
+            hit('expand')
+            p.wait_for_timeout(235)
+        ev("send('records',{items:recordsForMap,total:36})")
+        session.detach()
+        p.wait_for_timeout(290)
+        assert ev('''!!document.querySelector('.atlas-item.picked [data-act="geo:record,3"]')''')
+    if not fast:hit('expand')
+    p.wait_for_timeout(435)
+    if not before:
+        assert ev("list().children[3].classList.contains('picked')&&Math.abs(topDiff())<1.1")
+        ev("list().scrollTop=0")
+        p.wait_for_timeout(60)
     shot('expanded')
     ev("window.oldList=list();window.oldFirst=list().firstElementChild;follow()")
     hit('focus,1')

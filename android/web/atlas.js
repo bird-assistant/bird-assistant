@@ -127,6 +127,12 @@ const Atlas=(()=>{
   pendingPaint=false;
 
   collect();filterRows();refresh();
+  // Expanding a preview while its camera request is pending builds a disabled
+  // placeholder list. Anchor the replacement once it has its real ordering.
+  if(open===2&&extraPoint&&!locked&&!subset&&!stale()&&!heldScroll){
+   const focused=$('.atlas-list .picked');
+   if(focused)revealRow(focused);
+  }
  }
  function pendingDraw(){
   if(finderOn()||!pendingPaint||!stage||!stage.isConnected||overlay.firstChild||tracking)return;
@@ -191,7 +197,7 @@ const Atlas=(()=>{
    if(!next&&cellEpoch!==gen)groups=[];
    const batch=result.items.filter(admissible);
    area=next?unique(area.concat(batch)):batch;
-   if(!next&&!locked&&!subset){heldScroll=0;activeKey='';}
+   if(!next&&!locked&&!subset){heldScroll=0;activeKey=extraPoint?extraPoint.key:'';}
 
    regionTotal=Number.isSafeInteger(result.total)?result.total:area.length;
    cursor=typeof result.nextCursor==='string'&&next!==result.nextCursor?result.nextCursor:'';
@@ -308,7 +314,12 @@ const Atlas=(()=>{
    (!radius||here&&distance(here,v.p)<=radius));
   if(here&&!remoteScope())shown.sort((a,b)=>distance(a.p,here)-distance(b.p,here));
   if(!shown.includes(picked))picked=shown.find(v=>v.key===selectedKey())||shown[0]||null;
-  if(extraPoint)picked=extraPoint;
+  // A camera response replaces all row objects. Carry the exact ID into
+  // the new ordered set, including detail paging and the next preview swipe.
+  if(extraPoint){
+   if(!locked&&!subset)extraPoint=shown.find(v=>v.key===extraPoint.key)||extraPoint;
+   picked=extraPoint;
+  }
  }
  function layout(){
   if(!stage||!stage.isConnected)return;
@@ -615,7 +626,9 @@ const Atlas=(()=>{
   stopGlide();
   rowNodes=ordered;
   if(one&&!expanded&&!rowNodes.includes(one))rowNodes=[one];
-  const count=Math.min(listLimit(),ordered.length);
+  // A preview can wrap backwards to the last item of a loaded page.
+  const at=expanded&&activeKey&&!heldScroll?ordered.findIndex(v=>v.key===activeKey):-1;
+  const count=Math.min(Math.max(listLimit(),at+12),ordered.length);
   const content=expanded?'<div class="atlas-list'+(stale()?' updating':'')+'">'+
     ordered.slice(0,count).map(item).join('')+(ordered.length?'':'<p class="no-sites">'+message+'</p>')+'</div>':
     one?item(one,rowNodes.indexOf(one)):'<p class="no-sites">'+esc(spot?spot.name:message)+'</p>';
@@ -655,22 +668,32 @@ const Atlas=(()=>{
   const row=box.querySelector('.atlas-item button:first-child');
   if(open===1&&row&&shown.length>1&&!mode){
    // Swipe the preview without moving the map underneath the dock.
-   let start=null;
-   row.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
-   row.addEventListener('touchcancel',()=>{start=null;row.style.transform='';});
+   let start=null,rebound;
+   const release=()=>{
+    const from=row.style.transform;
+    start=null;row.style.transform='';
+    if(from&&row.animate&&!Motion.less())
+     rebound=row.animate([{transform:from},{transform:'none'}],{duration:170,easing:'cubic-bezier(.18,.8,.18,1)'});
+   };
+   row.addEventListener('touchstart',e=>{
+    if(rebound)rebound.cancel();
+    start=e.touches.length===1?e.touches[0]:null;
+   },{passive:true});
+   row.addEventListener('touchcancel',release);
    row.addEventListener('touchmove',e=>{
-    if(!start||e.touches.length!==1){start=null;row.style.transform='';return;}
-    const dx=e.touches[0].clientX-start.clientX;
-    if(!Motion.less())row.style.transform='translateX('+clamp(dx*.16,-18,18)+'px)';
+    if(!start||e.touches.length!==1)return release();
+    const dx=e.touches[0].clientX-start.clientX,dy=e.touches[0].clientY-start.clientY;
+    if(abs(dy)>10&&abs(dy)>abs(dx))return release();
+    if(abs(dx)>5&&!Motion.less())row.style.transform='translateX('+clamp(dx*.28,-34,34)+'px)';
    },{passive:true});
    row.addEventListener('touchend',e=>{
-    row.style.transform='';
-    if(!start)return;
+    if(!start||!e.changedTouches.length)return release();
     const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
-    start=null;
-    if(abs(dx)<42||abs(dx)<abs(dy)*1.4)return;
+    if(abs(dx)<42||abs(dx)<abs(dy)*1.4||stale())return release();
     if(e.cancelable)e.preventDefault();
-    choose((shown.indexOf(picked)+(dx<0?1:-1)+shown.length)%shown.length);
+    start=null;row.style.transform='';
+    const here=shown.indexOf(picked),by=dx<0?1:-1;
+    choose(here<0?(by>0?0:shown.length-1):(here+by+shown.length)%shown.length,by);
    });
   }
   const gesture=new FieldKit.SheetSnap();
@@ -1133,11 +1156,13 @@ const Atlas=(()=>{
   if(pin&&pin.animate&&!Motion.less())pin.animate([{transform:'scale(.84)'},{transform:'scale(1.16)',offset:.36},{transform:'none'}],{duration:320,easing:'ease-out'});
   fly(v.p);
  }
- function choose(i){
+ function choose(i,by=0){
   const v=shown[i];if(!v)return;
   locateRow(v);
-  const node=$('.atlas-item');
-  if(open===1&&node&&node.animate&&!Motion.less())node.animate([{opacity:.36,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190});
+  const node=$('.atlas-item>button:first-child');
+  if(open===1&&node&&node.animate&&!Motion.less())node.animate([
+   {opacity:.25,transform:by?'translateX('+(by*38)+'px)':'translateY(5px)'},{opacity:1,transform:'none'}
+  ],{duration:228,easing:'cubic-bezier(.15,.76,.23,1)'});
  }
  function detail(v){
   if(!v||stale())return;

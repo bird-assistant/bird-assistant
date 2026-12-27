@@ -1,14 +1,14 @@
 /* Waterline artwork is beneath the toolbar only. Keep photographs and replies on solid paper. */
 main[data-page=post],main[data-page=chat],main[data-page=composePost],main[data-page=inbox]{--shore:var(--bg);--accent:#985e16}
 .dark main{--accent:#f3c675}
-main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar{
+main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{
  isolation:isolate;margin:0 calc(0px - var(--edge,18px));padding:0 10px 15px;min-height:74px;background:var(--bg);overflow:hidden}
-main[data-page=post]>.bar:before,[data-page=composePost]>.bar:before,[data-page=inbox]>.bar:before{
+main[data-page=post]>.bar:before,[data-page=composePost]>.bar:before,[data-page=inbox]>.bar:before,[data-page=flock]>.bar:before{
  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:0;background:url(reeds.jpg) center 50%/100% 150% no-repeat;
  opacity:.81;mask-image:linear-gradient(#0007,#000 68%,transparent);-webkit-mask-image:linear-gradient(#0007,#000 68%,transparent)}
-.dark main[data-page=post]>.bar:before,.dark [data-page=composePost]>.bar:before,.dark [data-page=inbox]>.bar:before{
+.dark main[data-page=post]>.bar:before,.dark [data-page=composePost]>.bar:before,.dark [data-page=inbox]>.bar:before,.dark [data-page=flock]>.bar:before{
  filter:invert(1) grayscale(.8) sepia(.4) hue-rotate(100deg);mix-blend-mode:screen;opacity:.7}
-main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .bar h2,.social-head .brand{font:700 19px/1.4 serif;letter-spacing:.08em;text-shadow:0 1px 3px var(--bg)}
+main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .bar h2,[data-page=flock] .bar h2,.social-head .brand{font:700 19px/1.4 serif;letter-spacing:.08em;text-shadow:0 1px 3px var(--bg)}
 [data-page=chat] header.social-head{padding:1px 16px 0;min-height:54px}
 .social-head .brand img{margin-right:6px}
 [data-page=chat] .elastic{background:var(--pale);border:0;border-radius:13px}
@@ -136,7 +136,7 @@ body.finger button:focus{outline:none}
 .post-mode span:nth-child(2){margin-right:10px;flex:1}
 @media(min-width:660px){.feed-entry .plate{height:211px}}
 @media(max-width:359px){.social-head .brand{font-size:17px}.write-line textarea{font-size:15px}.reply.branch{margin-left:38px}.branch:before{left:-21px;width:16px}.who time{font-size:11px}.spec-grid b{font-size:16px}.spec-grid{grid-row-gap:4px}.thread-bar button{min-width:44px}}
-@media(max-height:460px){main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar{position:relative;padding-bottom:0;min-height:50px}.audit-note{display:none!important}.reply-dock{max-height:66vh}.reply-dock .film img{height:44px;width:48px}.responding{margin-top:-9px}.story .plate{height:58vh}.spec-grid b{font-size:16px}}
+@media(max-height:460px){main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{position:relative;padding-bottom:0;min-height:50px}.audit-note{display:none!important}.reply-dock{max-height:66vh}.reply-dock .film img{height:44px;width:48px}.responding{margin-top:-9px}.story .plate{height:58vh}.spec-grid b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.pivot{transition:none}}
 /* Use the available width when the phone is sideways. The guest prompt joins the flow. */
 .album-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--green) transparent}

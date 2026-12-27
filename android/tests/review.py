@@ -7,6 +7,7 @@ import subprocess
 from routes import android, inventory
 
 names = {
+ 'flock':'鸟友通讯录',
  'encounter':'相遇对照','encounterRepair':'相遇目录修复',
  'map':'鸟讯地图','received':'收到的整本','receivedRead':'只读手帐','sharedRead':'静态分享页','vault':'私人同步','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
  'chat':'鸟友','inbox':'消息','thread':'会话','quote':'引用回复','actions':'消息操作','saved':'本机收藏',
@@ -19,7 +20,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:">
-<title>Yuji • Android 0.5.10</title>
+<title>Yuji • Android 0.5.11</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 Roboto,Arial,"Noto Sans CJK SC",sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -55,7 +56,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 #movie button{font-size:14px;padding-inline:13px;min-height:44px}
 #movie p{font-size:14px}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  34 SCREENS  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  35 SCREENS  +  5 STATES</small></header>
 MOTIONSECTION
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
@@ -63,12 +64,12 @@ MOTIONSECTION
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
 <button id="switch" aria-controls="wipe" aria-pressed="false">Drag to compare</button></div>
 <div id="wipe" hidden>
-<div id="split" style="--pos:50%"><img id="was" alt="0.5.9 on the left"><img id="now" alt="0.5.10 on the right"><i></i></div>
-<label>0.5.9 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.10</label>
+<div id="split" style="--pos:50%"><img id="was" alt="0.5.10 on the left"><img id="now" alt="0.5.11 on the right"><i></i></div>
+<label>0.5.10 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.11</label>
 </div>
-<div class="pair"><figure><div>0.5.9 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.10 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<div class="pair"><figure><div>0.5.10 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.11 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p>
-<details id="focus" hidden><summary>0.5.10 interaction · sample at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
+<details id="focus" hidden><summary>0.5.11 interaction · sample at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
 const movie=document.getElementById('movie');
 if(movie){
@@ -113,6 +114,7 @@ function show(){
  }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
  document.body.classList.toggle('night',mode==='dark');
+ $('before').textContent=k==='flock'?'PREVIOUS INBOX':'BEFORE';
  $('old').src='data:image/webp;base64,'+data.old[id];
  $('new').src='data:image/webp;base64,'+data.new[id];
  if(!$('wipe').hidden)loadSplit();
@@ -162,7 +164,7 @@ def build(old,new,out,cache,motion=None):
     section=''
     if motion:
         encoded=base64.b64encode(motion.read_bytes()).decode()
-        section=f'''<details id="movie"><summary>0.5.10 journal gestures · both themes</summary>
+        section=f'''<details id="movie"><summary>0.5.11 journal gestures · both themes</summary>
         <video controls playsinline preload="metadata" aria-label="Light theme on the left and dark theme on the right" src="data:video/mp4;base64,{encoded}"></video>
         <div class="clips"><button data-time="0">Share</button><button data-time="3.64">Move to bin</button>
         <button data-time="6.40">Review</button><button data-frame="43">Upward limit</button>
@@ -180,7 +182,7 @@ def build(old,new,out,cache,motion=None):
             for width in sizes:
                 for theme in ['light','dark']:
                     label=f'{width}-{theme}-{name}'
-                    route=name
+                    route='inbox' if key=='old' and name=='flock' else name
                     png=path/(f'{width}-{theme}-{route}.png');webp=folder/(label+'.webp')
                     if not webp.exists() or webp.stat().st_mtime < png.stat().st_mtime:
                         subprocess.run(['magick',str(png),'-quality','81','-define','webp:method=2',str(webp)],check=True)

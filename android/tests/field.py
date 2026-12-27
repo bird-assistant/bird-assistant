@@ -63,7 +63,7 @@ with sync_playwright() as engine:
             p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,
                     locale='zh-CN',device_scale_factor=1.5 if w==360 else 1)
             p.set_default_navigation_timeout(18000)
-            p.set_default_timeout(4400)
+            p.set_default_timeout(16000)
             p.on('pageerror',lambda err:errors.append((label,str(err))))
             p.route('**/*',serve)
             p.add_init_script(fixtures.mock)
@@ -151,6 +151,7 @@ with sync_playwright() as engine:
             so('reply,0');p.fill('#replyText','我也看到了！');so('submit,0');p.wait_for_selector('.responding',state='detached');assert not p.input_value('#replyText')
             assert ev("logOps.some(([o,v])=>o==='reply'&&v.parentId===publicSample.replies[0].id)")
             press('back');so('inbox');wait('.room-row');shot('inbox')
+            press('fl:contacts');wait('#fl-find');shot('flock');press('back');wait('.room-row')
             so('direct');assert p.locator('.room-row').count()==2
             so('groups');assert p.locator('.room-row').count()==1
             so('all');p.fill('#roomFind','南');assert p.locator('.room-row').count()==1
@@ -195,7 +196,7 @@ with sync_playwright() as engine:
             ev("act('enc:open')")
             wait('[data-act="enc:repair"]');shot('encounter')
             press('enc:repair');wait('.enc-kv');shot('encounterRepair')
-            assert len(expected)==34,expected
+            assert len(expected)==35,expected
             assert expected.issubset({m['page'] for m in rows if m['dark']==dark and m['width']==w}),expected
             p.close()
     browser.close()

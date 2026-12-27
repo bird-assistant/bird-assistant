@@ -40,7 +40,7 @@ final class Community {
     static byte[] picture(String path,String token) throws IOException {
         if(token!=null&&path.matches(ROOT+"chat-media/"+Social.MSG))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
-        if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
+        if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|members/"+Social.BIRD+"/cover/[0-9a-f]{64}|publications/profile-covers/[a-z-]+/(?:cover|thumb)[.]jpg|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
             return get(path,1000000,token);
         if(!path.matches(PIC)) throw new IOException();
         return get(path,6000000,null);

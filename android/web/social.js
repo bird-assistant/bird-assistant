@@ -32,7 +32,7 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
-  Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
+  Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
@@ -70,7 +70,7 @@ const SocialUI=(()=>{
  }
  function connect(){
   if(me){
-   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',(me.profile?profileRow().replace('so:account','so:appearance'):'')+
+   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
     btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout','断开连接','danger top'));
    return;
   }
@@ -607,13 +607,14 @@ const SocialUI=(()=>{
   return bar(noteText?'选择会话':'消息',circle('so:retry','refresh','刷新会话'))+
    (noteText?'<div class="note-forward"><small>只放入草稿，确认后再发送</small><b>'+esc(words(noteText,48))+'</b></div>':'')+
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
-    tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+'<div id="roomRows">'+roomRows()+'</div>');
+    tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+(me.profile&&!noteText?Flock.links():'')+'<div id="roomRows">'+roomRows()+'</div>');
  }
  async function loadRooms(){
   const job=++seq;waiting=true;problem='';render();
   try{
    const [dm,group,friends]=await Promise.all([call('inbox'),call('groups'),me.profile?call('friends'):{items:[]}]);
    if(seq!==job)return;
+   Flock.count(friends.items,group.items);
    for(const m of dm.items)Portraits.remember(m.profile,m.peer);
    for(const p of friends.items)Portraits.remember(p,p.id);
    rooms=dm.items.map(m=>({id:m.peer,name:m.profile.nickname,last:m,unread:m.unread,stamp:m.created,group:false}));
@@ -650,7 +651,7 @@ const SocialUI=(()=>{
   const title=bar(active.name,'<span class="thread-tools">'+circle('look:chat','palette','聊天背景')+circle('so:retry','refresh','刷新消息')+'</span>');
   if(waiting||problem)return title+status();
   const d=draftFor();
-  return title+'<div class="stream"><div class="stamp">'+(active.group?'群聊':'好友私信')+' · 长按消息可回复、回应或转发</div>'+
+  return title+'<div class="stream"><div class="stamp">'+(me.profile?btn('fl:info,'+active.id,active.group?'群资料':'鸟友主页','fl-room-detail',active.group?'group':'user'):(active.group?'群聊':'好友私信'))+' · 长按消息可回复、回应或转发</div>'+
    (more?btn('so:older','查看更早的消息','previous'):'')+(lines.map(bubble).join('')||'<p class="stamp">和鸟友打个招呼吧</p>')+
    '</div><div class="send-box">'+(d.quote?'<div class="reply-context">'+quote(d.quote,'so:find')+circle('so:clear','cross','取消引用')+'</div>':'')+
    strip(d)+'<div class="send-row">'+circle('so:attach','image','添加消息附件')+circle('so:emoji','smile','插入表情')+'<textarea rows="1" id="compose" aria-label="消息" maxlength="2000" placeholder="写消息…">'+esc(d.body)+'</textarea>'+
@@ -976,5 +977,15 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ function visit(r){
+  if(!me||page!=='flock'||historyStack.some(([p])=>p==='thread'))return;
+  active=r;lines=[];more=false;go('thread');return loadThread();
+ }
+ function revoke(id){
+  leave();delete drafts[id];rooms=rooms.filter(r=>r.id!==id);active=null;lines=[];
+  requestID++;network={};netPage='posts';pending=failed=false;fetchPublic('posts');
+ }
+ function rename(id,name){if(active&&active.id===id)active.name=name;}
+ function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
+ return {visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

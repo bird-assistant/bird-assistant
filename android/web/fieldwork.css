@@ -1,0 +1,46 @@
+/* Directory, public profile and group controls share the inbox's waterline. */
+.fl-links,.fl-tabs,.fl-tags,.fl-id,.fl-row,.fl-row>div,.fl-row>button:first-child{display:flex;align-items:center}
+.fl-links,.fl-tabs{background:var(--pale);border-radius:15px;padding:3px;margin:10px 0}
+.fl-tabs button,.fl-links button{flex:1;min-width:0;color:var(--green);font-size:14px;padding:4px}
+.fl-links button:first-child{flex:1.25}
+.fl-links svg{width:18px}
+.fl-tabs [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #17291317;border-radius:12px}
+.fl-box{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+.fl-focus{background:var(--pale)}
+.fl-row{min-height:66px;padding:4px 9px 4px 12px;gap:3px;text-align:left}
+.fl-row+.fl-row{border-top:1px solid var(--line)}
+.fl-text,.fl-row>div,.fl-row>button:first-child{flex:1;min-width:0}
+.fl-row>div,.fl-row>button:first-child{gap:10px;text-align:left;padding:4px 0}
+.fl-row small,.fl-text b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fl-row .face{width:41px;height:41px}
+.fl-focus .round{background:var(--paper);color:var(--sub)}
+.fl-row .round:last-child{background:var(--action);color:white}
+.fl-hint{text-align:center;padding:18px 12px}
+#fl-find button{color:var(--green);padding:4px;font-size:14px}
+#fl-find{padding-right:10px}
+.fl-banner{overflow:hidden;border-radius:20px;background:var(--pale)}
+.fl-banner img,.fl-preview{display:block;width:100%;height:clamp(105px,34vw,178px);object-fit:cover}
+.fl-preview{border-radius:15px;margin-bottom:10px}
+.fl-id{gap:6px;padding:4px 0 4px 10px}
+.fl-id .face{width:78px;height:78px;margin-top:-36px;border:3px solid var(--bg);margin-right:4px}
+.fl-id b{font-size:18px}
+.fl-id button,.fl-row>button:not(.round):last-child:not(:first-child),.fl-room-detail{color:var(--green)}
+.fl-id button:not(.round){border:1px solid var(--line);background:var(--paper);font-size:14px}
+.fl-tags,.fl-choices{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.fl-tags span{font-size:12px;color:var(--green);background:var(--pale);padding:4px 9px;border-radius:14px}
+.fl-bio{font-size:14px;padding:0 2px 5px;white-space:pre-wrap}
+.fl-choices label{display:flex;gap:6px;align-items:center;padding:6px 9px;max-width:100%;background:var(--paper);border-radius:13px;min-height:44px;margin:0;font-size:14px}
+.fl-choices label>input{width:18px;min-height:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--action)}
+.fl-choices label span{min-width:0}
+.fl-author,.fl-room-detail{padding:0}
+.fl-author{max-width:100%;text-align:left}
+.fl-room-detail{font-size:13px}
+@media(max-width:368px){
+ .fl-id .face{width:56px;height:56px;margin-top:-24px}
+ .fl-id{padding-left:4px;gap:2px}
+ .fl-id button:not(.round){padding:4px 6px}
+ .fl-id b{font-size:15px}
+ .fl-links button{font-size:13px}
+ .fl-links button svg+span{margin-left:3px}
+}
+@media(max-height:460px){.fl-banner img,.fl-preview{height:88px}}

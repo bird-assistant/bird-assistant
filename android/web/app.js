@@ -42,7 +42,7 @@ function patch(change){
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
 function go(to,clear=false){
  if(clear)historyStack=[];
- else if(page!==to)historyStack.push([page,window.scrollY,chosen]);
+ else if(page!==to)historyStack.push([page,window.scrollY,chosen,page==='post'?netPage:'']);
  page=to;render();
 }
 function back(skipPlan=false){
@@ -64,16 +64,21 @@ function back(skipPlan=false){
   sheet('没有保存草稿','可返回编辑重试，或放弃未写入的更改。',btn('drop','放弃本次草稿','danger'));return true;
  }
 
+ const fromFlock=page==='flock';
+ if(fromFlock&&Flock.back())return true;
  if(page==='sharedRead')SharedPages.reset();
  if(page==='receivedRead'){Reading.leave();root.classList.remove('book-blocked');}
  if(page==='studio'||page==='readBook')Studio.finish();
  if(page==='thread'||page==='inbox')SocialUI.leave();
  if(historyStack.length){
   const fromAtlas=page==='map';
-  const [p,scroll,prior]=historyStack.pop();page=p;if(p==='bird'&&Number.isInteger(prior))chosen=prior;
+  const [p,scroll,prior,postID]=historyStack.pop();page=p;
+  if(p==='post'&&postID&&postID!==netPage){netPage=postID;pending=failed=false;requestID++;if(!network[postID])fetchPublic(postID);}
+  if(p==='bird'&&Number.isInteger(prior))chosen=prior;
   if(online&&p==='chat'&&netPage!=='posts'){requestID++;pending=failed=false;netPage='posts';if(!network.posts)fetchPublic('posts');}
   render();window.scrollTo(0,scroll);
   if(fromAtlas)Notebook.returnFromMap();
+  if(fromFlock&&p==='inbox')SocialUI.loadRooms();
  }else if(page!=='home')go('home',true);
  else return false;
  return true;
@@ -218,7 +223,7 @@ function stats(){
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.10','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(online?row('so:account',SocialUI.own()?'断开鸟友号':'连接鸟友号','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.11','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -373,7 +378,7 @@ function feed(d){
 function discussion(d){
  const pics=publicPhotos(d),info=pics.length?PhotoCards.caption(d):d;
  const gallery=pics.map((item,i)=>PhotoCards.card(item,i,d,info,pics.length)).join('');
- return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+byline(d)+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
+ return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+Flock.byline(d,byline(d))+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
   (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="album-strip">'+gallery+'</div>':'')+
   SharedPages.link(d)+OnlineBooks.card(d.book)+SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
   (SocialUI.own()?'':SocialUI.dock())+'<div class="discussion">'+Threads.body(d)+'</div>'+(SocialUI.own()?SocialUI.dock():'');
@@ -438,7 +443,7 @@ function render(scroll=0){
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={flock:Flock.screen,vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
  root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
@@ -454,7 +459,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
+ Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -546,6 +551,7 @@ function act(action){
  if(key==='addBird')return Library.act('add,'+arg);
  if(key==='th')return Threads.act(arg);
  if(key==='pc')return;
+ if(key==='fl')return Flock.act(arg);
  if(key==='so')return SocialUI.act(arg);
  if(key==='orig')return Originals.act(arg);
  if(key==='sd')return Studio.act(arg);
@@ -660,7 +666,7 @@ function act(action){
 }
 function stopNetwork(){
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
- Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post'].includes(p));
+ Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post','flock'].includes(p));
  requestID++;pending=failed=online=false;native.permission(false);network={};feedMode='list';
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}

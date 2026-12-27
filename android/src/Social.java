@@ -134,6 +134,38 @@ final class Social {
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "account":return list("account",secret);
+            case "findPeople":{
+                String q=p.getString("q").trim();
+                if(q.isEmpty()||q.codePointCount(0,q.length())>64)throw new Failure(400);
+                return list("members?q="+URLEncoder.encode(q,"UTF-8"),secret);
+            }
+            case "member":return list("members/"+segment(p.getString("id"),BIRD),secret);
+            case "showcase":return request("PUT","account/showcase",secret,p);
+            case "friend":return request("PUT","friends/"+segment(p.getString("id"),BIRD)+"/"+
+                    segment(p.getString("action"),"request|accept|decline|remove"),secret,null);
+            case "blocks":case "activity":return list(op,secret);
+            case "block":return request(p.getBoolean("on")?"PUT":"DELETE",
+                    "blocks/"+segment(p.getString("id"),BIRD),secret,null);
+            case "newRoom":case "renameRoom":{
+                String name=p.getString("name").trim();
+                if(name.isEmpty()||name.codePointCount(0,name.length())>40)throw new Failure(400);
+                JSONObject body=new JSONObject().put("name",name);
+                if(op.equals("newRoom"))return request("POST","groups",secret,
+                        body.put("reference",segment(p.getString("reference"),HEX)));
+                return request("PUT","groups/"+segment(p.getString("id"),GROUP)+"/name",
+                        secret,body.put("expectedName",p.getString("expectedName")));
+            }
+            case "invite":return request("PUT","groups/"+segment(p.getString("id"),GROUP)+
+                    "/invites/"+segment(p.getString("peer"),BIRD),secret,null);
+            case "membership":return request("PUT","groups/"+segment(p.getString("id"),GROUP)+
+                    "/membership/"+segment(p.getString("action"),"accept|decline|leave"),secret,null);
+            case "reminders":case "mute":{
+                String id=p.getString("id");
+                String target=id.matches(GROUP)?"group/"+id:"chat/"+segment(id,BIRD);
+                if(op.equals("reminders"))return list("chat-reminders/"+target,secret);
+                return request("PUT","chat-reminders/"+target+"/mute",secret,
+                        new JSONObject().put("muted",p.getBoolean("muted")));
+            }
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";
                 return list(op+suffix,secret);

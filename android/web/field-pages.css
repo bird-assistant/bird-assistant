@@ -11,8 +11,8 @@ body.reading-field{overflow:hidden}
 .field-owner>div>i{display:block;font:italic 15px/1.6 serif;color:var(--sub)}
 .field-owner .wing{background:var(--pale);color:var(--green);border-radius:50%;width:42px;height:42px;flex:none;display:grid;place-items:center;margin-right:11px}
 .field-owner .round,.field-title .round{color:var(--green)}
-.inspector .plate{height:min(70vw,46vh);min-height:155px;max-height:448px;background:var(--paper)}
-.inspector .plate .front-photo img{object-fit:contain;background:#0d221e}
+.inspector .plate{height:39vh}
+.inspector .plate .front-photo img{object-fit:contain}
 .field-words{margin:18px 0 4px}
 .field-words .wrap{white-space:pre-wrap;margin-top:7px;line-height:1.8}
 .field-info,.field-rowbox{padding:4px 13px;border-radius:16px;background:var(--paper);margin:14px 0}
@@ -30,10 +30,16 @@ body.reading-field{overflow:hidden}
 .field-source{padding:0 2px 12px}
 .source-link{padding:4px 9px 4px 0;min-height:38px;color:var(--green);font-size:13px}
 .source-link svg{width:16px;height:16px}
-.guide-film{display:flex;overflow:auto;scroll-snap-type:x mandatory;margin:14px 0 4px}
-.guide-film>div{flex:0 0 100%;scroll-snap-align:center;min-width:0}
-.guide-film .reply-pic{display:block;width:100%;height:60vw;height:min(72vw,35vh);max-height:320px;min-height:112px;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;background:var(--pale);border-radius:17px}
+.guide-film .reply-pic,.guide-original.reply-pic{display:block;width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:auto;margin:0 auto;padding:0;background:none;border-radius:0}
+.guide-film .reply-pic{flex:none;max-height:100%}
 .guide-film .reply-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.guide-original.reply-pic{width:fit-content;max-width:100%}
+.guide-original .scene{width:auto;max-width:100%;height:auto;max-height:43vh;object-fit:contain;border-radius:0}
+.picture-footer{display:flex;align-items:center;margin-top:5px;justify-content:space-between}
+.photo-by{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
+.photo-by small{flex-basis:100%;overflow-wrap:anywhere;line-height:1.4;margin-right:9px}
+.photo-by small:empty{display:none}
+.photo-by .source-link{min-height:44px;padding:4px 9px 4px 0}
 .guide-mark{padding:14px;border-radius:13px;background:var(--pale);margin:12px 0}
 .guide-mark small{margin-bottom:4px}
 .species-tab>.cell{margin-bottom:10px}
@@ -43,12 +49,9 @@ body.reading-field{overflow:hidden}
  .field-title{padding-top:1px;padding-bottom:1px}
 }
 @media(max-width:354px){.field-scroll{padding:0 12px 20px}.field-pair>button{font-size:13px}.field-pair svg{width:17px}}
-.guide-film>div{position:relative}
-.guide-film .field-next{position:absolute;top:6px;right:6px;min-width:56px;min-height:44px;border-radius:22px;background:rgba(10,35,28,.77);color:#fff;font-size:13px;font-weight:600;padding:5px 9px}
-.field-next svg{margin-left:4px}
 .guide-film .reply-pic[data-act="fp:retryPic"]{color:var(--green);font-size:14px}
 /* Leave the gallery and its horizontal position mounted while reading lists. */
-.species-heading .tiny-bird,.compact-bird .guide-film{display:none}
+.species-heading .tiny-bird,.compact-bird .photo-run{display:none}
 .compact-bird .tiny-bird{display:block;flex:none;width:64px;height:64px;padding:0;border-radius:14px;margin-right:12px;overflow:hidden}
 .tiny-bird img{width:100%;height:100%;object-fit:cover}
 .species-heading .field-owner>div{overflow-wrap:anywhere}

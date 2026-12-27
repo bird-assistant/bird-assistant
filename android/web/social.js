@@ -302,11 +302,11 @@ const SocialUI=(()=>{
     button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+edit+'</div>';
  }
  function locate(index){return index==='detail'?network[netPage]:activeList().items[Number(index)];}
- function open(index,reply=false){
+ function open(index,reply=false,pic=0){
   const p=locate(index);
   if(!p||!publicID(p.id))return toast('这条记录已不可用');
   if(p.status&&p.status!=='approved'){sheet(p.title||'未公开的帖子',p.body||'暂无正文','');return;}
-  parent=null;jumpReplies=reply;fetchPublic(p.id);go('post');
+  PhotoLayout.start(p.id,pic);parent=null;jumpReplies=reply;fetchPublic(p.id);go('post');
  }
  let jumpReplies=false;
  function after(){

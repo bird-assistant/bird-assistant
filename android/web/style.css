@@ -176,7 +176,7 @@ nav:not([hidden])~#toast{bottom:98px}
 [data-page="bird"] .date{margin-top:4px;color:var(--green)}
 [data-page="bird"] .between{flex-wrap:wrap}
 [data-page="bird"] .between b{padding-left:6px}
-[data-page="edit"] .scene,[data-page="record"] .scene,.story .scene{height:auto;width:auto;max-width:100%;margin-left:auto;margin-right:auto;object-fit:contain;border-radius:14px}
+[data-page="edit"] .scene,[data-page="record"] .scene,.story .scene{height:auto;width:auto;max-width:100%;margin-left:auto;margin-right:auto;object-fit:contain;border-radius:0}
 [data-page="export"] label.row{padding:0 15px;border:1px solid var(--line);border-radius:15px;background:var(--paper);margin-top:9px}
 [data-page="export"] .pairs{margin-bottom:14px}
 [data-page="edit"] .chip{padding:8px 17px}

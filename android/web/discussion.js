@@ -108,7 +108,6 @@ const PhotoCards=(()=>{
    '<span class="image-facts">'+(!file.resolution&&!manual.resolution?'<b class="image-size"></b>':'')+'这张照片没有公开拍摄参数</span>':''):'';
   const title=photo?'轻点查看'+label:'放大查看图片';
   const front='<span class="front-photo"><img src="'+preview(item.image)+'" loading="lazy" alt="'+(photo?'公开照片 ':item.kind==='journal'?'手帐预览 ':'附件图片 ')+(i+1)+'">'+
-   (total>1?'<span class="number">'+(i+1)+' / '+total+'</span>':'')+
    (photo?'<span class="turn-label">'+icon('refresh',15)+label+'</span>':'')+'</span>';
   const reverse=photo?'<span class="spec-back photo-info" aria-hidden="true"><span class="spec-scroll">'+details+
    '</span><span class="scroll-hint" hidden>上滑查看更多</span><span class="turn-label">'+icon('refresh',15)+'返回照片</span></span>':'';
@@ -138,6 +137,7 @@ const PhotoCards=(()=>{
   anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
+  if(b.dataset.act==='pc:prev'||b.dataset.act==='pc:next')return PhotoLayout.step(b.closest('.photo-run'),b.dataset.act==='pc:next'?1:-1);
   if(b.dataset.act==='pc:zoom')return zoom(b.closest('.plate,.reply-pic').querySelector('img'));
   if(Date.now()<(b.ignoreUntil||0))return;
   const flipped=b.getAttribute('aria-pressed')!=='true';

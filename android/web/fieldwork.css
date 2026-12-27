@@ -85,7 +85,7 @@
 .guide-roll{display:flex;gap:12px;overflow:auto;scroll-snap-type:x mandatory}
 .guide-roll figure{margin:0;flex:0 0 92%;scroll-snap-align:start}
 .guide-roll figure:only-child{flex-basis:100%}
-.guide-roll img{background:var(--pale);border-radius:17px;width:100%;height:clamp(135px,32vh,300px);object-fit:contain}
+.guide-roll img{display:block;margin:0 auto 7px;width:auto;max-width:100%;height:auto;max-height:42vh;object-fit:contain}
 .guide-roll figcaption,#online-guide small{font-size:12px;color:var(--sub)}
 #online-guide .between{padding:9px 14px}
 #ballot-form button,#fl-find button{min-width:48px;min-height:44px}

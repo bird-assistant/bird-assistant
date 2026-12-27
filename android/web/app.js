@@ -179,7 +179,7 @@ function species(){
   (photos.length?'<div>'+photos.slice(0,6).map(r=>'<button data-act="open:'+esc(r.id)+'" aria-label="查看 '+esc(r.date)+' 的观察"><img src="'+esc(r.photo)+'" alt=""></button>').join('')+'</div>':'')+'</div>':'';
  const b=birds[chosen],photo=birdPhoto(b[1]),picking=historyStack.some(t=>['edit','identify'].includes(t[0]));
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
- (photo?`<img class="scene" src="${photo}" alt="">`:'')+
+ (photo?`<button class="reply-pic guide-original" data-act="pc:zoom" aria-label="放大参考照片"><img class="scene" src="${esc(photo)}" alt="${esc(b[0])}"></button>`:'')+
  `<div class="intro"><h1>${esc(b[0])}</h1><div class="date">${esc(b[1])}</div>${b[2]!==b[0]?'<p>'+esc(b[2])+'</p>':''}</div>
  <div class="panel">${b[3]?`<div class="between">科名 <b>${esc(FieldKit.familyName(b[3]))}</b></div><div class="line"></div>`:''}
  <div class="between">离线模型 <b>${chosen<964?'已收录':'仅支持手动记录'}</b></div></div>`+
@@ -346,6 +346,16 @@ function byline(r){
  const date=SocialUI.time(r.created||r.updatedAt)||r.date;
  return '<span class="author">'+Portraits.face(r,name)+'<b>'+esc(name)+'</b>'+(date?'<small>'+esc(date)+'</small>':'')+'</span>';
 }
+function previews(r,i,pics,info){
+ if(!pics.length)return '';
+ if(pics.length===1)return PhotoCards.card(pics[0],0,r,info,1);
+ const cols=pics.length===2||pics.length===4?2:3;
+ const tiles=pics.slice(0,9).map((p,j)=>{
+  const rest=j===8&&pics.length>9?'<span>+'+(pics.length-9)+'</span>':'';
+  return '<button data-act="attachment:'+i+','+j+'" aria-label="打开第 '+(j+1)+' 张，共 '+pics.length+' 张"><img loading="lazy" src="'+preview(p.image)+'" alt="">'+rest+'</button>';
+ });
+ return '<div class="preview-grid cols-'+cols+'">'+tiles.join('')+'</div>';
+}
 function feedCard(r,i){
  if(r.channel==='map')return CloudRecords.mapCard(r,i);
  const pics=publicPhotos(r),first=pics[0],title=esc(r.title||r.speciesName||'鸟友分享');
@@ -356,7 +366,7 @@ function feedCard(r,i){
  const info=first?PhotoCards.caption(r):r;
  return '<article class="feed-entry">'+start+byline(r)+'<strong>'+title+'</strong>'+
   (info.body?'<span class="excerpt">'+esc(info.body)+'</span>':'')+'</button>'+
-  (first?PhotoCards.card(first,0,r,info,pics.length):'')+SocialUI.actions(r,i)+'</article>';
+  previews(r,i,pics,info)+SocialUI.players(r)+SocialUI.actions(r,i)+'</article>';
 }
 function feed(d){
  const cards=d.items.map(feedCard).join(''),main=SocialUI.view()==='latest';
@@ -366,9 +376,9 @@ function feed(d){
 }
 function discussion(d){
  const pics=publicPhotos(d),info=pics.length?PhotoCards.caption(d):d;
- const gallery=pics.map((item,i)=>PhotoCards.card(item,i,d,info,pics.length)).join('');
+ const gallery=pics.map((item,i)=>'<div class="album-page">'+PhotoCards.card(item,i,d,info,pics.length)+'</div>').join('');
  return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+Flock.byline(d,byline(d))+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
-  (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="album-strip">'+gallery+'</div>':'')+
+  (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="photo-run" data-post="'+esc(d.id)+'"><div class="album-strip">'+gallery+'</div>'+PhotoLayout.controls(pics.length)+'</div>':'')+
   FieldDesk.poll(d)+SharedPages.link(d)+OnlineBooks.card(d.book)+SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
   (SocialUI.own()?'':SocialUI.dock())+'<div class="discussion">'+Threads.body(d)+'</div>'+(SocialUI.own()?SocialUI.dock():'');
 }
@@ -663,6 +673,10 @@ function act(action){
  case 'reload':if(Swans.begin())return;fetchPublic(page==='map'?'map':page==='chat'?'posts':netPage,failed?lastOffset:0);return render();
  case 'morePosts':case 'prevPosts':fetchPublic('posts',Math.max(0,network.posts.offset+(key==='morePosts'?20:-20)));return render();
  case 'feed':feedMode=arg==='photos'?'photos':'list';return render();
+ case 'attachment':{
+  const [index,pic]=arg.split(',').map(Number);
+  return SocialUI.open(index,false,pic);
+ }
  case 'post':return SocialUI.open(i);
  }
 }

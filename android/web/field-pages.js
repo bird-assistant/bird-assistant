@@ -264,10 +264,17 @@ const FieldPages=(()=>{
   }));
   if(!pics.length&&src)pics.push({...(birds[b.i]&&birds[b.i][4].image),url:src});
   if(!pics.length)return '';
-  return '<div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
-   '<div><button class="reply-pic" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" loading="lazy"></button>'+
-   (pics.length>1?'<button class="field-next" data-act="fp:pic,'+((i+1)%pics.length)+'" aria-label="下一张参考照片，当前第 '+(i+1)+' 张">'+(i+1)+' / '+pics.length+icon('right',14)+'</button>':'')+
-   '<small>'+esc([p.credit,p.license].filter(Boolean).join(' · '))+link(f,p.sourceUrl,'照片来源')+link(f,p.licenseUrl,'许可')+'</small></div>').join('')+'</div>';
+  const credits=pics.map((p,i)=>{
+   let by=p.credit||'';
+   // Attribute the author without printing a whole Flickr URL in the caption.
+   const match=String(by).match(/^https?:\/\/(?:www\.)?flickr\.com\/photos\/([^/?#]+)/i);
+   if(match)by='Flickr · '+match[1];
+   return '<div class="photo-by"'+(i?' hidden':'')+'><small>'+esc([by,p.license].filter(Boolean).join(' · '))+
+    '</small>'+link(f,p.sourceUrl||(/^https?:/.test(p.credit)?p.credit:''),'照片来源')+link(f,p.licenseUrl,'许可')+'</div>';
+  });
+  return '<div class="photo-run"><div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
+   '<div><button class="reply-pic guide-frame" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" loading="lazy"></button></div>'
+  ).join('')+'</div><div class="picture-footer">'+credits.join('')+PhotoLayout.controls(pics.length)+'</div></div>';
  }
  function bird(b,initial=0){
   if(!b)return toast('这条记录尚未确定鸟种');
@@ -277,11 +284,14 @@ const FieldPages=(()=>{
   f.body.innerHTML='<section class="species-heading"></section><div class="field-segments"></div><section class="species-tab"></section><div class="species-status"></div>';
   const heading=f.body.firstChild,tabs=f.body.children[1],info=f.body.children[2],notice=f.body.lastChild;
   function paint(){
+   const prior=heading.querySelector('.guide-film');
+   if(prior&&prior.index!=null)photoIndex=prior.index;
    f.links=[];
    const b=f.b;
    heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
    const preview=heading.querySelector('.guide-film img');
    if(preview){
+    if(!f.tab)PhotoLayout.film(heading.querySelector('.guide-film'),photoIndex);
     const thumb=document.createElement('button');
     thumb.className='tiny-bird';thumb.dataset.act='fp:tab,0';
     thumb.setAttribute('aria-label','回到参考照片');
@@ -292,24 +302,25 @@ const FieldPages=(()=>{
     const host=img.closest('.reply-pic');
     host.dataset.act='fp:retryPic';host.setAttribute('aria-label','重新加载参考照片');
     host.innerHTML=icon('refresh',21)+' 照片未加载，点此重试';
+    PhotoLayout.film(host.closest('.guide-film'));
    });
   }
   const scrolls=[0,0,0],originNames={all:'全部来源',local:'羽迹社区',external:'外部鸟讯'};
   const center=page==='map'&&document.querySelector('.atlas')?Atlas.gcj(Atlas.origin().p):null;
   const loc={sort:'recent',origin:'all',ticket:0},posts={rows:[],offset:0};
-  let shown=false,filmX=0;
+  let shown=false,photoIndex=0;
   function present(){
    heading.classList.toggle('compact-bird',f.tab!==0);
    if(f.tab===0){
     const film=heading.querySelector('.guide-film');
-    if(film)film.scrollLeft=filmX;
+    if(film)PhotoLayout.film(film,photoIndex);
    }
   }
   function switchTab(t,quiet=false){
    if(shown&&!quiet){
     scrolls[f.tab]=f.body.scrollTop;
     const film=heading.querySelector('.guide-film');
-    if(!f.tab&&film)filmX=film.scrollLeft;
+    if(!f.tab&&film)photoIndex=film.index||0;
    }
    shown=true;f.tab=t;present();
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
@@ -463,7 +474,7 @@ const FieldPages=(()=>{
    case 'advisor':return Advisor.open({point:v.p,where:v.place,goal:v.name});
    case 'pic':{
     const film=f.el.querySelector('.guide-film');
-    if(film)film.scrollTo({left:film.clientWidth*i,behavior:Motion.less()?'auto':'smooth'});
+    if(film)PhotoLayout.goTo(film,i);
     return;
    }
    case 'star':{

@@ -48,6 +48,34 @@ final class SocialSessionTest {
         if (!condition) throw new AssertionError(message);
     }
 
+    // Use the real taxonomy, request validation and record-only planning path.
+    private static void field(int generation) throws Exception {
+        JSONObject request = new JSONObject().put("q", "鸳鸯");
+        JSONObject bird = Community.guide("taxa", request).getJSONArray("items").getJSONObject(0);
+        String id = bird.getString("id");
+        JSONObject species = new JSONObject().put("id", id).put("latitude", 40).put("longitude", 116.3);
+        check(Community.guide("occurrences", species).has("items"), "missing public places");
+        check(Community.guide("bird", species).getString("id").equals(id), "wrong guide");
+        JSONObject region = new JSONObject().put("south", 39).put("north", 41)
+                .put("west", 116).put("east", 117).put("zoom", 10).put("origin", "all").put("speciesId", id);
+        check(Community.observations(region, false).has("items"), "public rows");
+        check(client.call("ownCells", region.toString(), generation).has("clusters"), "own cells");
+        check(client.call("ownRows", region.toString(), generation).has("items"), "own rows");
+        JSONObject spec = new JSONObject().put("date", java.time.LocalDate.now(java.time.ZoneOffset.ofHours(8)).plusDays(1).toString())
+                .put("latitude", 40).put("longitude", 116.3).put("startHour", 6)
+                .put("startMinute", 30).put("hours", 2).put("radius", 30)
+                .put("species", id).put("speciesIds", new org.json.JSONArray().put(id))
+                .put("question", "明天如何寻找鸳鸯？").put("requestId", "local-trip-1");
+        JSONObject response = client.call("tripPlan", spec.toString(), generation);
+        check(response.getString("engine").equals("public-records"), "unexpected planning path");
+        check(response.getString("start").contains("T06:30"), "minute lost");
+        check(response.getJSONArray("targetCoverage").getJSONObject(0).getString("id").equals(id), "lost target");
+        String turn = response.getString("turn");
+        check(turn.equals(client.call("tripPlan", spec.toString(), generation).getString("turn")), "duplicate turn");
+        spec.put("parentTurn", turn).put("question", "换到下午呢？").put("requestId", "local-trip-2");
+        check(!turn.equals(client.call("tripPlan", spec.toString(), generation).getString("turn")), "lost follow-up");
+    }
+
     private static String session(String op, JSONObject payload, String expected) throws Exception {
         boolean keep = !op.equals("pair") && runs != 1;
         disk.unavailable = runs == 2;
@@ -59,6 +87,7 @@ final class SocialSessionTest {
         check(!account.toString().contains(ticket) && !account.has("refreshToken"), "grant in UI response");
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
+        if (runs == 0) field(generation);
         int ttl = account.getInt("sessionSeconds");
         check(ttl > 0 && ttl <= (op.equals("pair") ? 3600 : 86400), "session lifetime");
         check(disk.exists() == (keep && !disk.unavailable), "unexpected storage");

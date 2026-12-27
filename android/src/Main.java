@@ -658,6 +658,19 @@ public final class Main extends Activity {
                 if(online&&gen==social.epoch())event("area"+stamp,result);
             });
         }
+        // Only accepts a finite coordinate and label. Never accept an arbitrary URI.
+        @JavascriptInterface public void openPoint(double lat,double lon,String title){
+            if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)||title==null||title.length()>160)return;
+            String point=String.format(Locale.US,"%.6f,%.6f",lat,lon);
+            Uri uri=Uri.parse("geo:"+point+"?q="+Uri.encode(point+"("+title+")"));
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}
+                catch(ActivityNotFoundException|SecurityException unavailable){
+                    android.widget.Toast.makeText(Main.this,"未能打开其他地图，请使用羽迹地图",android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
         @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
         @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}

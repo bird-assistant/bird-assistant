@@ -392,7 +392,7 @@ function privacy(){
  try{if(native.capturePermissions)perms=JSON.parse(native.capturePermissions());}catch{}
  const permHint=perms?`摄像头：${perms.camera?'已授权':'未授权'} · 麦克风：${perms.mic?'已授权':'未授权'}`:'拍摄或现场录音时按需向系统申请摄像头与麦克风权限。';
  const privacyCards=[
-  ['pin','地图与定位','地图默认离线。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
+  ['pin','地图与定位','地图默认离线。勾选自动联网后，下次进入鸟讯地图会自动加载上次选择的底图。关闭底图或停止联网可取消。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
   ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。视频只保存所选帧；鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
@@ -403,6 +403,7 @@ function privacy(){
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
  <p>允许后，羽迹会从 api.auroraliu.cn 读取公开鸟讯、腾讯底图与讨论，访客无需连接账号。停止联网会退出账号并清除本机登录凭证与消息缓存，已发出的请求仍可能完成。</p>
+ ${data.autoLayer?btn('forgetLayer','取消地图自动联网','secondary top'):''}
  ${online?btn('offline','停止本次联网','secondary top'):btn('chat','查看联网选项','secondary top')}</div>
  <div class="panel top"><div class="eyebrow">设备权限</div><h3>摄像头与麦克风</h3><p>${esc(permHint)}</p>
  ${btn('perm:both','申请摄像头与麦克风权限','secondary top','focus')}</div>
@@ -650,6 +651,7 @@ function act(action){
   Studio.release(all);
   native.clearExports();stopNetwork();exactSpecies='';filter='';showOnly=false;go('home',true);toast('已清空本机记录');return;
  }
+ case 'forgetLayer':if(patch({autoLayer:''}))render();return;
  case 'offline':stopNetwork();return render();
  case 'map':return Atlas.enter();
  case 'connect':online=true;native.permission(true);fetchPublic(page==='map'?'map':'posts');return render();

@@ -137,7 +137,12 @@ const Motion=(()=>{
      const elements=Array.from(root.children).filter(el=>el.matches('article,.intro,.box,.hero,.feed-list,.profileGrid,.section,.pairs,.panel,.discussion,.graph,.home-actions,.results,.topic-grid')&&!el.hidden);
      const visible=elements.slice(0,10).filter(el=>el.getBoundingClientRect().top<innerHeight);
      for(const el of visible){
-      el.animate([{transform:'translate3d('+(sign*(switching?13:19))+'px,0,0)'},{transform:'translate3d(0,0,0)'}],
+      // Absolute horizontal overshoot can resize a mobile layout viewport
+      // for the first few frames. Travel only through the available gutter.
+      const rect=el.getBoundingClientRect(),room=sign>0?innerWidth-rect.right:rect.left;
+      const travel=sign*Math.max(0,Math.min(switching?13:19,Math.floor(room)-1));
+      if(!travel)continue;
+      el.animate([{transform:'translate3d('+travel+'px,0,0)'},{transform:'translate3d(0,0,0)'}],
        {duration:switching?212:235,easing:ease});
      }
     }

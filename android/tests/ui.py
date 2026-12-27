@@ -69,11 +69,11 @@ with sync_playwright() as p:
         click('back');click('fav');click('back');shot('journal')
         page.fill('#filter','不存在');click('reset')
         click('home');click('guide');page.fill('#search','鸳鸯');shot('search')
-        assert page.locator('#results .cell').first.get_attribute('data-act')=='bird:166'
+        assert page.locator('#results .gl-species').first.get_attribute('data-act')=='bird:166'
         page.fill('#search','AIX GALERICULATA')
-        assert page.locator('#results .cell').first.get_attribute('data-act')=='bird:166'
+        assert page.locator('#results .gl-species').first.get_attribute('data-act')=='bird:166'
         page.fill('#search','不存在')
-        assert not page.locator('#results .cell').count()
+        assert not page.locator('#results .gl-species').count()
         page.fill('#search','鸳鸯')
         click('bird:166');click('star');shot('species')
         click('back');click('back');click('stars');shot('stars');click('back')

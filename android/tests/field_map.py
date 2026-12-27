@@ -89,6 +89,8 @@ def check(p,w,h,dark):
          return {turn:'e'.repeat(32),engine:'public-records',answer:'先到水边，沿步道向北走。',brief:{headline:'从水岸出发',reasons:['沿岸步道视野较好。'],watchFor:['观察水面和芦苇。'],preparation:['携带望远镜。'],uncertainty:['记录不能保证遇见。']},
           stages:[{time:'06:30',action:'到达湖畔'},{time:'07:30',action:'沿岸观察'}],visits:[{destination:'P1',why:'靠近观察点。'}],
           referenceMap:[{id:'P1',name:'湖畔',km:2,point:{latitude:40,longitude:116.3},precisionLabel:'公共地点示意'}],
+          stops:[{id:'P1',name:'湖畔',km:2,count:6,latest:dateNow(),seasonal:3,point:{latitude:40,longitude:116.3},birds:[{name:'鸳鸯',id:target[0].id,count:2,record:rawRows[0].id}]}],
+          targetCoverage:v.speciesIds.map(id=>({id,name:BirdIndex.find(id).name,hasRecords:true})),
           sources:[{id:'S1',label:'公开记录示例',url:'https://www.gbif.org/'}],
           weatherCards:[{area:'出发地',available:true,hours:[{hour:'06:00',temp:8,wind:1}]}]};
         }
@@ -129,6 +131,25 @@ def check(p,w,h,dark):
     hit('ad:prompt,1');hit('ad:ask');hit('ad:stop')
     ev("resolvePlan({turn:'f'.repeat(32),answer:'延迟返回'})")
     assert p.locator('.ad-turn').count()==2
+    hit('fp:back')
+    ev("window.slow=window.hold=false;Advisor.open({point:Atlas.origin().p,where:'湖畔',birds:target.slice(0,2)})")
+    hit('ad:nearby')
+    assert p.locator('.ad-near-group').count()==2,err
+    p.locator('.ad-near-group summary').first.click()
+    p.locator('.ad-near-group').first.scroll_into_view_if_needed()
+    shot('nearby')
+    hit('ad:prompt,0');hit('ad:ask')
+    assert ev("plans.slice(-1)[0].v.species==='' && plans.slice(-1)[0].v.speciesIds.length===2")
+    p.locator('.ad-stop summary').first.click()
+    hit('ad:record,0')
+    assert '鸳鸯' in p.locator('.sighting-body').inner_text()
+    hit('fp:back')
+    hit('ad:toggle');hit('ad:compare')
+    assert ev("BirdFinder.active()")
+    hit('bf:exit')
+    ev("Advisor.open({point:Atlas.origin().p,goal:'鸳鸯'})")
+    hit('ad:prompt,0');hit('ad:ask')
+    assert ev("plans.slice(-1)[0].v.species===target[0].id")
     hit('fp:back')
     ev("SocialUI.memberId=()=>'member-b'")
     hit('geo:advisor');hit('ad:history');assert not p.locator('.ad-history').count()

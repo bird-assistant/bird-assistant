@@ -258,3 +258,6 @@ main#root[data-page=map]{padding:0;max-width:none}
  .dock-row:before{content:none}
 }
 @media(prefers-reduced-motion:reduce){.atlas .atlas-dock{transition:none}}
+.sheet .layer-choice{display:flex;align-items:flex-start;padding:12px 5px;min-height:48px;font-size:15px;text-align:left;line-height:1.5}
+.sheet .layer-choice input{flex:none;width:21px;height:21px;min-height:21px;margin:1px 11px 0 0;accent-color:var(--green)}
+.layer-choice small{color:var(--sub);font-weight:400;display:block;margin-top:3px;line-height:1.48}

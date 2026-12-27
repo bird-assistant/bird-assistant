@@ -51,6 +51,8 @@ const sharedMap=[
   ['travel/services/finder-evidence-view','finderAnswer,finderKnowledge'],
   ['travel/services/finder-areas','finderAreas,finderDistance'],
   ['travel/services/trip-advice','adviceHeading,adviceSections,adviceParagraphs'],
+  ['travel/services/trip-plan','presentTrip'],
+  ['travel/services/nearby-watch','nearbyEvidence,departureScene'],
   ['field/services/recorded-atlas','atlasView,orderName,familyName']
 ]
 put('recorded-atlas',read(join(src,'field/services/recorded-atlas.ts'))

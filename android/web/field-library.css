@@ -7,20 +7,20 @@ main[data-page=guide]{padding-bottom:35vh}
 .gl-cover h1{font-size:24px;margin:0 0 3px;color:white;letter-spacing:.05em}
 .gl-tools{background:var(--bg);position:sticky;top:0;z-index:2;padding-top:10px}
 .gl-tools label{display:flex;align-items:center;margin:0;background:var(--paper);border-radius:17px;padding:0 12px;color:var(--sub);border:1px solid var(--line)}
-.gl-tools input{padding:6px 8px;width:100%;min-width:0;height:42px;margin:0;background:none;color:var(--text);border:0;min-height:0;font-size:14px}
+.gl-tools input{padding:6px 8px;width:100%;min-width:0;height:44px;margin:0;background:none;color:var(--text);border:0;min-height:0;font-size:14px}
 .gl-tools>div,.gl-explore,.gl-layout,.gl-family,.gl-group header,.gl-species{display:flex;align-items:center}
 .gl-tools>div{border-bottom:1px solid var(--line)}
 .gl-tools button{position:relative;flex:1;font-size:14px;padding:4px;color:var(--sub);min-height:46px}
 .gl-tools [aria-pressed=true]{color:var(--green)}
 .gl-tools [aria-pressed=true]:after{content:"";position:absolute;bottom:0;width:30px;height:3px;border-radius:6px;background:currentColor}
 .gl-explore{justify-content:space-between;padding-top:5px}
-.gl-explore button{font-size:13px;padding:5px 7px;color:var(--green);background:var(--pale);min-height:39px;margin:5px 0}
+.gl-explore button{font-size:13px;padding:5px 7px;color:var(--green);background:var(--pale);min-height:44px;margin:5px 0}
 .gl-explore button+button{margin-left:5px}
 .gl-layout{align-items:flex-start}
 .gl-layout>div{flex:1;min-width:0}
 .gl-layout aside{position:sticky;top:108px;overflow:auto;max-height:calc(100vh - 125px);flex:none;width:63px;margin:7px -7px 0 7px;overscroll-behavior:contain;scrollbar-width:none}
 .gl-layout aside::-webkit-scrollbar{display:none}
-.gl-layout aside button{display:flex;width:100%;padding:4px 2px;font-size:12px;font-weight:500;min-height:41px;color:var(--sub)}
+.gl-layout aside button{display:flex;width:100%;padding:4px 2px;font-size:12px;font-weight:500;min-height:44px;color:var(--sub)}
 .gl-layout [aria-current=true]{color:var(--green);background:var(--pale);font-weight:700}
 .gl-group header{justify-content:space-between;min-height:46px;margin:0 4px;color:var(--green);font-size:16px}
 .gl-group>div{background:var(--paper);overflow:hidden;border-radius:17px}
@@ -39,3 +39,4 @@ main[data-page=guide]{padding-bottom:35vh}
 .gl-credit{text-align:center;font-size:12px;color:var(--sub)}
 @media(max-width:360px){.gl-cover{height:124px}.gl-explore button{font-size:12px}.gl-family,.gl-species{padding:8px}.gl-layout aside{width:55px}.gl-family>small,.gl-family span small{font-size:11px}}
 @media(max-height:445px){.gl-cover{height:110px}.gl-tools{padding-top:4px}.gl-layout aside{top:96px}}
+@media(max-width:350px){.gl-cover{margin:0 -13px}}

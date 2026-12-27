@@ -36,7 +36,7 @@
 .ad-forecast .desk-hours small{white-space:normal}
 .ad-state .secondary{width:100%}
 .ad-history>.round{color:var(--red)}
-@media(max-height:525px){.ad-prompts:not([hidden]){display:none}.ad-hero button{min-height:88px}.ad-compose{padding:6px 12px}.ad-input textarea{max-height:70px}.trip-reader .field-title{padding:0 4px}}
+@media(max-height:525px){.ad-prompts:not([hidden]){padding:0 0 5px}.ad-hero button{min-height:88px}.ad-compose{padding:6px 12px}.ad-input textarea{max-height:70px}.trip-reader .field-title{padding:0 4px}}
 .ai-intro{margin:15px 0 5px;padding:16px 18px;border-radius:19px;background:var(--pale);color:var(--green)}
 .ai-intro h3{font-size:18px;margin:4px 0 0}
 .ai-actions{margin-bottom:15px}
@@ -50,3 +50,16 @@
 .bf-evidence{display:grid;grid-template-columns:repeat(2,1fr);margin:8px 0 14px;grid-gap:4px}
 .bf-evidence small{font-size:12px}
 .atlas-pins .bf-candidate{position:absolute;transform:translate(-50%,-50%);background:#6c3d94;color:white;box-shadow:0 0 0 9px #a946d633;border:2px solid white;border-radius:50%;z-index:4;height:43px;width:43px;pointer-events:auto}
+@media(max-height:340px){.ad-prompts:not([hidden]){display:none}}
+.ad-actions,.ad-stop-bird{display:flex;align-items:center;margin:10px 0 5px}
+.ad-actions button,.ad-stop-bird button{flex:1 1 0;min-width:0;min-height:44px;color:var(--green);background:var(--pale);font-size:14px;padding:6px;border-radius:14px}
+.ad-actions button+button,.ad-stop-bird button{margin-left:8px}
+.ad-stop-bird button{flex:0 0 auto;font-size:13px;padding:6px 9px}
+.ad-stop-bird>span{min-width:0;flex:1}
+.ad-stop-bird small,.ad-stop-bird b{display:block}
+.ad-turn details,.ad-near-group{margin:6px 0}
+.ad-near-group summary,.ad-turn summary{min-height:44px;font-size:14px;line-height:22px;color:var(--green);font-weight:600;padding:11px 0}
+.ad-near-group+.ad-near-group{border-top:1px solid var(--line)}
+.ad-actions svg,.ad-stop-bird svg{width:17px;height:17px;margin-right:4px}
+.ad-prompts button{min-height:44px}
+@media(max-width:355px){.ad-stop-bird button svg{display:none}.ad-stop-bird button{min-width:48px}.ad-actions button{font-size:13px}}

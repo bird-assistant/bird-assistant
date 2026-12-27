@@ -14,6 +14,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from bird_business.app import create_app
 from bird_business.config import BusinessSettings
@@ -173,14 +174,17 @@ if __name__ == "__main__":
             BusinessSettings(
                 database_path=folder / "local.sqlite",
                 api_keys="local-reviewer",
+                trip_api_key="mock-provider-disabled-in-test",
                 allow_anonymous=False,
                 android_link=True,
                 android_native_auth=True,
                 mobile_signing_key=secrets.token_hex(32),
             )
         )
-        with TestClient(app) as client:
+        with TestClient(app) as client, patch(
+            "bird_business.trip_evidence.weather_at", return_value={"available": False, "hours": []}
+        ), patch("bird_business.trip.run_harness", side_effect=AssertionError("no provider in tests")):
             exercise(client, app, cp)
         print(
-            "Passed native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, identity and logout"
+            "Passed species, public/own observations, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, identity and logout"
         )

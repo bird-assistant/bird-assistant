@@ -8,7 +8,7 @@ const Advisor=(()=>{
  const sessions=()=>me()?(data.fieldTrips||[]).filter(r=>r.owner===me()):[];
  const excerpt=v=>Array.from(v||'').slice(0,80).join('');
  const description=s=>[s.date,s.time,s.hours+' 小时',s.radius+' km'].join(' · ');
- const picture=t=>+t.slice(0,2)<5?'night':+t.slice(0,2)<9?'dawn':+t.slice(0,2)<17?'day':+t.slice(0,2)<20?'dusk':'night';
+ const picture=t=>FieldKit.departureScene(+t.slice(0,2));
  const list=v=>Array.isArray(v)?v:[];
  const note=FieldPages.status;
  function open(opts){
@@ -25,7 +25,8 @@ const Advisor=(()=>{
   f.input=f.get('.ad-input textarea');
   f.input.oninput=()=>{f.input.style.height='auto';f.input.style.height=Math.min(f.input.scrollHeight+2,100)+'px';};
   f.input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask(f);}};
-  f.leave=()=>{s.ticket++;};
+  f.nearTicket=f.addressTicket=0;
+  f.leave=()=>{s.ticket++;f.nearTicket++;f.addressTicket++;};
   f.resume=()=>{if(s.owner&&s.owner!==me())FieldPages.pop(true);};
   f.back=()=>{if(s.cond&&s.turns.length){toggle(f);return true;}return false;};
   header(f);form(f);paint(f);
@@ -37,6 +38,7 @@ const Advisor=(()=>{
   f.get('.ad-form').hidden=!s.cond;
  }
  function form(f){
+  f.nearTicket++;
   const s=f.s,pl=data.places||[];
   const locations=pl.map((k,i)=>[i,k.name]);
   if(page==='map'){
@@ -50,7 +52,9 @@ const Advisor=(()=>{
    <div class="ft-two"><label>停留时长<select id="ad-hours">${FieldForm.options([1,2,3,4].map(x=>[x,x+' 小时']),s.hours)}</select></label>
    <label>目标鸟种<button data-act="ad:pick" class="ad-pick">${esc(s.birds.length?'已选 '+s.birds.length+' 种':'选择鸟种')} ${icon('plus',15)}</button></label></div>
    <label>观察目标<input id="ad-goal" type="text" maxlength="100" placeholder="不限鸟种，也可描述偏好" value="${esc(s.goal)}"></label>
-   <p class="ad-disclose">发送时仅提供约略位置（经纬度各保留一位小数）、行程条件、目标和问题。${s.turns.length?'更改条件会开启新咨询。':''}</p>
+   <div class="ad-actions">${btn('ad:address','查找出发点','','search')+btn('ad:nearby','附近鸟讯','','pin')}</div>
+   <div class="ad-near"></div>
+   <p class="ad-disclose">查附近鸟讯或发送时仅提供约略位置（经纬度各保留一位小数）、行程条件、目标和问题。${s.turns.length?'更改条件会开启新咨询。':''}</p>
    <div class="pairs">${btn('ad:save','转到出行清单','secondary','list')+btn('ad:toggle','收起条件','secondary','check')}</div></fieldset>`;
   f.get('.ad-form').onchange=e=>{
    const k=e.target,v=k.value;
@@ -59,6 +63,7 @@ const Advisor=(()=>{
     if(pl){s.where=pl.name;s.point=pl.p;k.options[0].textContent=pl.name;k.value='current';}
    }
    if(k.id==='ad-goal'&&s.goal!==v){s.birds=[];f.get('.ad-pick').textContent='选择鸟种';}
+   if(['ad-goal','ad-start','ad-radius'].includes(k.id)){f.nearTicket++;f.get('.ad-near').innerHTML='';}
    sync(f);header(f);
   };
  }
@@ -82,33 +87,133 @@ const Advisor=(()=>{
     ${!w.available||!hours.length?note('该时段暂无天气预报'):`<div class="desk-hours scroller">${hours.map(h=>`<div><small>${esc(h.hour||h.time)}</small><strong>${esc(h.temperature||h.temp+' °C')}</strong><small>风 ${esc(h.wind)}${typeof h.wind==='number'?' m/s':''}</small>${h.rain!=null?'<small>'+esc(h.rain)+(typeof h.rain==='number'?' mm':'')+'</small>':''}</div>`).join('')}</div>`}
     <small>${esc(w.caption||w.updated||'')}</small></div>`;
  }
+ // As in travel/trip, this is a separate public search. It must not start a
+ // model turn or mutate the birds being compared on the underlying map.
+ async function nearby(f){
+  const s=f.s,slot=f.get('.ad-near');
+  sync(f);
+  if(!s.point)return toast('请先选择出发点');
+  if(!s.birds.length)return act('pick');
+  if(!online||!native.fieldRead)return toast('请先开启地图联网');
+  const ticket=++f.nearTicket,birds=s.birds.slice(),radius=s.radius;
+  const origin=FieldForm.point(s.point,1);
+  slot.innerHTML=note('正在查询附近鸟讯…');
+  const groups=await Promise.all(birds.map(async b=>{
+   try{
+    if(!BirdIndex.remote(b.id))return {b,error:'仅有本机资料'};
+    const r=await Atlas.read('occurrences',{...origin,id:b.id});
+    return {b,rows:FieldKit.nearbyEvidence(list(r.items),radius),limited:r.placeCount>r.items.length};
+   }catch{return {b,error:'读取失败，点上方按钮重试'};}
+  }));
+  if(ticket!==f.nearTicket||!slot.isConnected)return;
+  f.nearPoints=[];
+  slot.innerHTML=groups.map(({b,rows,error,limited})=>`<details class="ad-near-group" ${groups.length===1?'open':''}><summary>${esc(b.name)} · ${error||rows.length+' 处'}</summary>
+   ${error?'':rows.map(area=>{const p=routePoint(area);return p?row('ad:nearPoint,'+(f.nearPoints.push({p,b,name:area.placeName})-1),
+    area.placeName,[area.distance,area.latest,area.records+' 条'].join(' · '),'pin'):'';}).join('')||note('范围内暂未查到公开记录')}
+   ${limited?note('仅核对最近的 50 个公开地点'):''}</details>`).join('')+
+   btn('ad:compare','在找鸟中比较','secondary top','compare');
+ }
+ function searchOrigin(f){
+  sync(f);
+  sheet('查找出发点','仅将输入的地名发送至腾讯地图服务，可加上城市名。',
+   '<label class="ad-search">地名<input id="ad-place" maxlength="56" placeholder="例如 北京奥林匹克森林公园"></label>'+
+   btn('ad:lookup','搜索地点','primary top','search')+'<div id="ad-hits" role="status"></div>');
+  const input=$('#ad-place');
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)lookup(f);};
+  input.oninput=()=>{f.addressTicket++;$('#ad-hits').textContent='';};
+ }
+ async function lookup(f){
+  const input=$('#ad-place'),node=$('#ad-hits'),name=input.value.trim(),ticket=++f.addressTicket;
+  if(name.length<2)return toast('请填写完整地名');
+  if(!online||!native.mapRequest)return toast('请先开启地图联网');
+  input.blur();node.innerHTML=note('正在查询…');
+  try{
+   const r=await Atlas.read('place',{name});
+   if(ticket!==f.addressTicket||!node.isConnected)return;
+   const items=r.available?(list(r.items).length?r.items:[r]):[];
+   f.hits=items.map(v=>({p:FieldPages.coord(v),name:v.title||name,area:v.areaLabel||v.address})).filter(v=>v.p).slice(0,5);
+   node.innerHTML=f.hits.map((v,j)=>row('ad:origin,'+j,v.name,v.area||'腾讯地图','pin')).join('')||note('没有找到地点，试试补上城市名。');
+  }catch{if(node.isConnected&&ticket===f.addressTicket)node.innerHTML=note('地点暂不可用，请稍后再试');}
+ }
+ function nav(f,site){
+  if(!site||!site.p)return;
+  f.externalPoint=site;
+  sheet('用其他地图打开？',site.name+' · 此处为参考位置。所选应用将收到名称和 WGS84 坐标，请核对入口和通行条件。',
+   btn('ad:external','选择地图应用','primary','navigate')+btn('close','取消','secondary top'));
+ }
+ function stopBird(f,b){
+  const actions=btn('ad:guide,'+(f.guides.push(b)-1),'图鉴','','leaf')+
+   (b.record?btn('ad:record,'+(f.records.push(b.record)-1),'鸟讯','','pin'):'');
+  return `<div class="ad-stop-bird"><span><b>${esc(b.name)}</b><small>${esc([b.latest,b.count?b.count+' 条':''].filter(Boolean).join(' · '))}</small></span>${actions}</div>`;
+ }
+ function stopInfo(f,k){
+  const label=[k.relation,k.count?k.count+' 条记录':'',k.seasonal?'同期 '+k.seasonal+' 条':'',k.latest?'最近 '+k.latest:''].filter(Boolean);
+  const birds=list(k.birds);
+  const park=k.park,p=park&&routePoint(park);
+  return (label.length?'<small>'+esc(label.join(' · '))+'</small>':'')+
+   (birds.length?`<details><summary>曾记录的鸟种 · ${birds.length}</summary>${birds.map(b=>stopBird(f,b)).join('')}</details>`:'')+
+   (p?row('ad:map,'+(f.sites.push({p,name:park.name})-1),park.name,'附近公园 · 参考点','pin'):'');
+ }
+ function targets(f,r){
+  const items=list(r.targetCoverage);
+  return items.length?'<details class="ad-targets"><summary>目标鸟种 · '+items.filter(k=>k.hasRecords).length+' / '+items.length+' 种有公开记录</summary>'+
+   items.map(k=>row('ad:guide,'+(f.guides.push(k)-1),k.name,k.hasRecords?'检索范围内有记录':'范围内暂无记录','leaf')).join('')+'</details>':'';
+ }
+ async function showRecord(f,id){
+  if(!id)return;
+  if(/^post_[a-f0-9]{32}$/.test(id))return FieldPages.presentPost(id);
+  if(f.fetching)return;
+  f.fetching=true;
+  try{
+   const r=await Atlas.read('sighting',{id});
+   if(FieldPages.current()!==f)return;
+   if(!r||r.id!==id||r.visibility!=='public'||r.status!=='approved'||r.channel!=='map')throw Error();
+   const v=Atlas.asRow(r);
+   if(!v)throw Error();
+   FieldPages.record(v,Atlas.photo(v),true,true);
+  }catch{if(FieldPages.current()===f)toast('这条鸟讯已不可用');}
+  finally{f.fetching=false;}
+ }
  function answer(f,t){
-  const r=t.answer,brief=r.brief,heading=FieldKit.adviceHeading(brief&&brief.headline);
+  const raw=t.answer;
+  const r=FieldKit.presentTrip({...raw,answer:String(raw.answer||'')},t.origin||null);
+  const brief=r.brief,heading=FieldKit.adviceHeading(brief&&brief.headline);
   const sections=FieldKit.adviceSections(brief);
   const body=sections.length?sections.map(a=>`<h4>${esc(a.title)}</h4><ul>${list(a.lines).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`).join(''):
    FieldKit.adviceParagraphs(String(r.answer||'')).map(k=>'<p>'+esc(k)+'</p>').join('');
-  const points=list(r.referenceMap),sites=points.length?points:list(r.stops).concat(list(r.parks));
+  // A1/P1 are explicit server references, never array positions.
+  const points=list(r.referenceMap),sites=points.map(p=>({...p}));
+  for(const stop of list(r.stops).concat(list(r.parks))){
+   const match=stop.id&&sites.find(k=>k.id===stop.id);
+   if(match)Object.assign(match,stop);else sites.push(stop);
+  }
   const stages=list(r.stages),sources=list(r.sources);
   return `<article class="ad-turn"><div class="ad-question">${esc(t.question)}</div>
    <small>${esc(r.engine==='public-records'?'公开鸟讯检索':r.model||'在线顾问')} · ${esc(t.condition)}</small>
+   ${r.reasonLabel?note(r.reasonLabel):''}${r.legacyWarning?note(r.legacyWarning):''}
    <h3>${esc(heading.title)}</h3>${heading.lead?'<p>'+esc(heading.lead)+'</p>':''}${body}
    ${stages.length?`<div class="ad-stages">${stages.map(k=>`<div><time>${esc(k.time)}</time><span>${esc(k.action)}</span></div>`).join('')}</div>`:''}
+   ${targets(f,r)}
    ${sites.map(k=>{
     const p=routePoint(k),visit=list(r.visits).find(v=>v.destination===k.id)||{};
     const info=[visit.why,visit.timing,list(visit.habitats).join('、'),list(visit.watchFor).join('、'),visit.uncertainty].filter(Boolean);
     return `<div class="ad-stop"><b>${esc(k.name)}</b><small>${esc([k.km!=null?k.km+' km':'',k.precisionLabel].filter(Boolean).join(' · '))}</small>
      ${info.map(v=>'<p>'+esc(v)+'</p>').join('')}
-     ${p?btn('ad:map,'+(f.sites.push({p,name:k.name})-1),'在地图上查看','secondary','pin'):''}</div>`;
+     ${stopInfo(f,k)}
+     ${p?'<div class="ad-actions">'+btn('ad:map,'+(f.sites.push({p,name:k.name})-1),'羽迹地图','','pin')+
+      (native.openPoint?btn('ad:nav,'+(f.sites.length-1),'其他地图','','navigate'):'')+'</div>':''}</div>`;
    }).join('')}
    ${list(r.weatherCards).map(forecast).join('')}
+   ${list(r.communityCards).map(k=>row('ad:record,'+(f.records.push(k.record)-1),k.title||'社区经验',k.excerpt||k.observed||'','chat')).join('')}
    ${list(r.guideCards).map(k=>row('ad:guide,'+(f.guides.push(k)-1),k.name,'打开鸟种资料','leaf')).join('')}
    ${sources.length?`<details><summary>依据与来源 · ${sources.length}</summary>${sources.map(k=>'<div>'+esc(k.label)+FieldPages.link(f,k.url)+'</div>').join('')}</details>`:''}
    ${sections.length&&r.answer?'<details><summary>展开完整回答</summary><p class="wrap">'+esc(r.answer)+'</p></details>':''}
+   ${r.stageLabel?'<small>'+esc(r.stageLabel)+'</small>':''}
    </article>`;
  }
  function paint(f){
   const s=f.s;
-  f.links=[];f.sites=[];f.guides=[];
+  f.links=[];f.sites=[];f.guides=[];f.records=[];
   f.get('.ad-stream').innerHTML=s.turns.map(t=>answer(f,t)).join('');
   f.get('.ad-prompts').innerHTML=prompts.map((q,i)=>btn('ad:prompt,'+i,q,'')).join('');
   f.get('.ad-state').innerHTML=SocialUI.own()?'':note('登录后可咨询。未登录时也能制定本机出行清单。')+btn('ad:signin','登录羽迹','secondary');
@@ -143,24 +248,32 @@ const Advisor=(()=>{
   if(!question)return f.input.focus();
   if(!s.point)return toast('请先在地图选择出发点');
   if(Date.parse(s.date+'T'+s.time+':00+08:00')<Date.now()-60000)return toast('请选择尚未出发的时段');
-  const spec={...FieldForm.point(s.point,1),...FieldForm.dateTime(s),radius:s.radius,hours:s.hours,species:s.goal,
-   speciesIds:s.birds.map(b=>b.id).filter(BirdIndex.remote)};
-  const signature=JSON.stringify(spec);
+  const ids=s.birds.map(b=>b.id).filter(BirdIndex.remote);
+  // The trip endpoint accepts stable IDs only. Free text belongs in the
+  // question, never in species (which would fail the taxonomy lookup).
+  const free=s.goal&&(!ids.length||ids.length!==s.birds.length||s.goal!==s.birds.map(b=>b.name).join('、'));
+  const prompt=free?'观察目标：'+s.goal+'。'+question:question;
+  if(Array.from(prompt).length>240)return toast('观察目标与问题合计过长，请缩短 '+(Array.from(prompt).length-240)+' 字');
+  const spec={...FieldForm.point(s.point,1),...FieldForm.dateTime(s),radius:s.radius,hours:s.hours,
+   species:ids.length===1?ids[0]:'',speciesIds:ids};
+  const signature=JSON.stringify([spec,s.goal]);
   if(s.owner!==me()||s.signature!==signature){
    s.owner=me();s.turns=[];s.id=SocialUI.ref();s.signature=signature;paint(f);
   }
-  const parent=s.turns.length?s.turns[s.turns.length-1].answer.turn:'';
+  const prior=s.turns[s.turns.length-1];
+  const parent=prior&&(!prior.saved||Date.now()-prior.saved<3600000)?prior.answer.turn:'';
   const retry=JSON.stringify([signature,question,parent,s.owner]);
   if(s.retry!==retry){s.requestId=SocialUI.ref();s.retry=retry;}
   const ticket=++s.ticket;
-  const args={...spec,question,requestId:s.requestId};
+  const args={...spec,question:prompt,requestId:s.requestId};
   if(parent)args.parentTurn=parent;
   f.input.blur();s.cond=false;header(f);busy(f,true);f.body.scrollTop=f.body.scrollHeight;
   try{
    const r=await SocialUI.call('tripPlan',args);
    if(ticket!==s.ticket||!f.el.isConnected||me()!==s.owner)return;
    if(!r||!r.turn||!r.answer&&!r.brief)throw Error();
-   s.turns.push({question,answer:r,condition:description(s)});s.turns=s.turns.slice(-6);
+   if(r.start&&r.start.slice(11,16)!==s.time)throw 422;
+   s.turns.push({question,answer:r,origin:FieldForm.point(s.point,1),saved:Date.now(),condition:description(s)});s.turns=s.turns.slice(-6);
    s.retry='';f.input.value='';f.input.oninput();save(f);paint(f);
    const last=f.get('.ad-turn:last-child');
    if(last){f.body.scrollTop+=last.getBoundingClientRect().top-f.body.getBoundingClientRect().top-8;FieldPages.motion(last,1);}
@@ -182,6 +295,28 @@ const Advisor=(()=>{
   const [cmd,v]=arg.split(','),i=+v;
   if(s.busy&&cmd!=='stop')return;
   switch(cmd){
+   case 'address':return searchOrigin(f);
+   case 'lookup':return lookup(f);
+   case 'origin':{
+    const hit=f.hits[i];if(!hit)return;
+    closeSheet();s.where=hit.name;s.point=hit.p;form(f);header(f);f.body.scrollTop=0;return;
+   }
+   case 'nearby':return nearby(f);
+   case 'compare':{
+    sync(f);
+    FieldPages.pop(true);if(page!=='map')Atlas.enter('',s.point);
+    return BirdFinder.compareFrom(s);
+   }
+   case 'nearPoint':{
+    const hit=f.nearPoints[i];if(!hit)return;
+    FieldPages.pop(true);return Atlas.browse(hit.p,hit.b);
+   }
+   case 'record':return showRecord(f,f.records[i]);
+   case 'nav':return nav(f,f.sites[i]);
+   case 'external':{
+    const a=f.externalPoint;if(!a||!native.openPoint)return;
+    closeSheet();native.openPoint(a.p[0],a.p[1],a.name||'公开区域');f.externalPoint=null;return;
+   }
    case 'history':return history();
    case 'delete':{
     const item=sessions()[i];if(!item)return;

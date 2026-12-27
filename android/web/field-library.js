@@ -40,7 +40,7 @@ const GuideLibrary=(()=>{
   schedule();
   return (!v.flat?`<div class="gl-explore">${btn('gl:external','外部鸟讯','','pin')+btn('lib:sparrows','树麻雀和家麻雀怎么分？','','compare')}</div>`:'')+
     (v.matches?`<div class="gl-layout"><div>${sections}</div>${rail}</div>`:
-     FieldPages.status(search?'没有匹配的鸟种，试试英文名或学名。':shelf==='saved'?'打开鸟种详情，轻点书签即可收藏。':'看过的鸟种会出现在这里。'))+
+     FieldPages.status(search?'没有匹配的鸟种，试试英文名或学名。':shelf==='saved'?'打开鸟种详情，轻点书签即可收藏。':'看过的鸟种会出现在这里。')+(search?btn('clearSearch','清空搜索','secondary top'):''))+
     '<p class="gl-credit">分类来源 · AviList v2026 · CC BY 4.0</p>';
  }
  function view(){

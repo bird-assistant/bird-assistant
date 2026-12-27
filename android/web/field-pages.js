@@ -140,7 +140,7 @@ const FieldPages=(()=>{
   if(r.mine||r.cloud)return '私人观察';
   return r.r.precisionLabel||'公开位置';
  }
- function record(v,photo,independent=false){
+ function record(v,photo,independent=false,complete=false){
   if(!v)return;
   const f=push('观察详情','inspector');Object.assign(f,{v,photo,independent});
   f.body.innerHTML='<div class="sighting-body"></div><div class="record-state"></div>';
@@ -197,7 +197,7 @@ const FieldPages=(()=>{
     if(pages.includes(f)&&token===f.job)notice.innerHTML=status('完整记录暂不可用，以上为列表提供的信息。')+btn('fp:retry','重新加载','secondary');
    }
   };
-  f.load();
+  if(!complete)f.load();
  }
  function identity(b,g){
   const info=Number.isInteger(b.i)?birds[b.i][4]:null;

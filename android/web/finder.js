@@ -93,16 +93,21 @@ const BirdFinder=(()=>{
  const tag=b=>b.name||b.english||b.scientific;
  const available=()=>[...new Map(Atlas.candidates().map(BirdIndex.forRow).filter(Boolean).map(b=>[b.id,b])).values()];
  const current=(s,id)=>s===state&&id===epoch&&page==='map';
- function open(b){
+ function compareFrom(s){
+  if(active())close();
+  open(null,{birds:s.birds.slice(),point:s.point,where:s.where,radius:s.radius,date:s.date,time:s.time});
+ }
+ function open(b,options){
   if(active())return picker();
   function start(birds){
    if(!birds.length)return;
    const origin=Atlas.origin();Atlas.saveCamera();
    state={...FieldForm.defaults(),p:origin.p,label:'地图中心',birds,period:30,rows:[],density:false,only:'',priorityBird:'',
     matchAll:false,nearFirst:false,compareLimit:12,chosen:'',fold:false,explored:false,sourceWindow:'all',loading:false};
+   if(options)Object.assign(state,{p:options.point,label:options.where,radius:options.radius,date:options.date,time:options.time,period:0});
    remount();query();
   }
-  if(b)start([b]);else FieldForm.pick([],start,available());
+  if(options)start(options.birds);else if(b)start([b]);else FieldForm.pick([],start,available());
  }
  function reset(){epoch++;state=null;}
  function close(){
@@ -330,5 +335,5 @@ const BirdFinder=(()=>{
   }
   compare();paint();
  }
- return {open,active,back,close,reset,candidate,act,markers,explore,settle,remount,located:p=>setOrigin(p,'我的位置')};
+ return {compareFrom,open,active,back,close,reset,candidate,act,markers,explore,settle,remount,located:p=>setOrigin(p,'我的位置')};
 })();

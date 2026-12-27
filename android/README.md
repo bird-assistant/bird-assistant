@@ -21,6 +21,8 @@
 
 对照小程序的手帐轨迹时，使用完整仓库与 Node 24 运行 `python tests/projection.py`。测试按安卓雾带和鹈鹕的位置设定终点，直接读取小程序的 TypeScript 姿态函数，逐个比较移动过程中投影后的四角。松手后的收拢、撤销和分享另用 `tests/deck.py` 验证。
 
+讨论联调需安装后端的测试依赖与 Playwright。将仓库内 `backend/src` 加入 `PYTHONPATH`，运行 `python tests/publication_roundtrip.py`。该用例在临时目录建库，使用测试账号和本地 FastAPI，结束后自动删除测试数据。前端使用构建后的页面，原生网络桥由测试程序替代，不依赖线上账号。
+
 专项用例包括 `tests/deck.py`、`tests/originals.py`、`tests/note_swipe.py`、`tests/notebook.py`、`tests/revision.py`、`tests/discussion.py`、`tests/swans.py`。生成对照册还需 `tests/routes.py` 列出的操作截图。把两次 `field.py` 的输出放在不同目录后可运行 `python tests/review.py OLD NEW review.html CACHE`，可选参数 `--motion 文件.mp4` 接收本轮同时间轴的手势与刷新录屏。复用缓存时需保留原文件时间。
 
 ---

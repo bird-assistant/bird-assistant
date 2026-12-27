@@ -89,7 +89,7 @@ const Originals=(()=>{
   sheet('我的创作','',
    '<input type="search" id="lookup" aria-label="查找手帐" placeholder="搜索手帐名称">'+
    '<div class="folio-links">'+['全部','3:4','1:1','4:3'].map((a,i)=>'<button class="chip" data-ratio="'+i+'">'+(i?'<i class="shape"></i>':'')+a+'</button>').join('')+'</div>'+
-   '<div class="book-options"><select aria-label="排列方式" id="book-sort"><option value="updatedAt">最近修改</option><option value="createdAt">创建时间</option></select>'+
+   '<div class="book-sort-tools"><select aria-label="排列方式" id="book-sort"><option value="updatedAt">最近修改</option><option value="createdAt">创建时间</option></select>'+
    btn('orig:bin','回收站 '+bin().length,'bin-count','bin')+'</div>'+
    '<details class="book-dates"><summary>按日期筛选</summary><div class="pairs"><label>从<input type="date" id="book-from"></label><label>至<input type="date" id="book-to"></label></div></details>'+
    '<div id="matches" class="book-list"></div>');

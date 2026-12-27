@@ -40,7 +40,13 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 .read-tools button{color:var(--green);margin:0 5px}
 .book-blocked[data-page=receivedRead]{visibility:hidden}
 .book-options .cell{margin:0;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);padding:11px 4px;min-height:56px}
-.book-options{margin:6px 0}
+.book-options{display:block;margin:12px 0}
+.book-options>.cell{width:100%;justify-content:flex-start;align-items:center;min-width:0}
+.book-options>.cell>.body{margin-inline:12px;text-align:left}
+.book-options>.cell:last-child{border-bottom:none}
+.book-options>.cell>svg:first-child{color:var(--green)}
+.book-options>.cell small{margin-top:3px;line-height:1.45}
+.book-options .danger{margin-top:10px;min-height:44px;padding-block:8px}
 .folio-head .sublinks button{font-size:13px}
 @media(max-width:360px){.folio-head .sublinks button{font-size:12px;padding:4px}.folio-head .sublinks button svg{display:none}}
 @media(min-width:690px){[data-page=receivedRead] .read-frame>div{max-width:calc(var(--ratio)*68vh)}}

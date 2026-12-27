@@ -58,6 +58,13 @@ with sync_playwright() as engine:
         p.wait_for_timeout(265)
         p.screenshot(path=out/(str(w)+('-dark' if dark else '')+'-'+k+'.png'))
         assert not errors,errors
+        if k in ('offer','online'):
+            geometry=ev("""()=>[...document.querySelectorAll('.sheet .book-options>.cell')].map(b=>{
+              const bounds=b.getBoundingClientRect(),label=b.querySelector('.body');
+              return [bounds.top,bounds.bottom,label.offsetWidth,bounds.width,b.closest('.book-options').clientWidth];
+            })""")
+            assert len(geometry)>=2 and all(width>=150 and x>=parent-1 for _,_,width,x,parent in geometry),(w,k,geometry)
+            assert all(a[1]<=b[0]+1 for a,b in zip(geometry,geometry[1:])),(w,k,geometry)
         assert ev('document.documentElement.scrollWidth<=innerWidth') and ev('innerWidth')==w,(w,k)
     def book(k):tap('bk:'+k)
     ev("""()=>{

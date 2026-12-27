@@ -1,4 +1,25 @@
-# 羽迹 Android 0.5.13 · 账号、地图与照片翻面
+# 羽迹 Android 0.5.14 · 保持登录
+
+[登录、连接码与恢复账号](evidence/field/accounts-0514.jpg) · [真机与小程序联调](MAPS.zh-CN.md) · [入口表](evidence/field/routes.md)
+
+`Yuji-0.5.14.apk` 的版本号为 23，签名与包名沿用 0.5.13。先备份，再覆盖安装。安装包 SHA-256 为 `2e3bfd32b4055b0124c0c1f1597620cd574adfbc40ec19e4783cff8391165132`。
+
+- 用户名或邮箱加密码登录时默认开启“保持登录”，可在提交前关闭。开启后在本机通过 Android Keystore 加密保存凭证，下次打开自动联网核对账号。密码、聊天和未发布草稿不写入凭证文件。退出登录、停止联网或清空本机资料都会清除凭证。
+- 服务端单次访问凭证有效期 24 小时。每次成功续期会获得新的 90 天续期窗口。首次打开遇到断网可重试，也可切换账号。超过有效期、被撤销、设备密钥失效或续期请求已发出却未收到新凭证时，可能需要再次登录。首次升级需登录一次，旧版没有保存凭证。
+- 微信临时连接仍为一小时。需要长期沿用原鸟友号时，请在注册时选择“沿用微信小程序的鸟友号”，绑定后使用账号密码登录。普通注册会创建独立身份。
+
+## 为什么微信里找不到连接码
+
+[PR #80 的小程序设置页](https://github.com/bird-assistant/bird-assistant/blob/329d6e900d2178d289092717a8bd9a5d0d0be0bb/miniprogram/miniprogram/personal/settings/index.wxml) 没有连接入口。[PR #81 的设置页](https://github.com/bird-assistant/bird-assistant/blob/87ae8cc7f77a2b48e40c65df3a51d09b9cb007da/miniprogram/miniprogram/personal/settings/index.wxml) 才包含此功能。仅看 0.4.156 不能确认是否可用。请核对实际上传到微信的构建版本。
+
+小程序登录后依次选择“我的 → 设置与缓存 → 连接羽迹安卓端 → 生成连接码”。12 位连接码两分钟有效，仅限一次。切走小程序时界面会隐藏该码。若无此入口，请用包含 PR #81 的小程序体验版核对。更新安卓应用无法改变微信内的小程序。
+
+## 验证记录
+
+- tests/native/social_session.py 以临时数据库运行本地后端，使用真实 Social.java 和模拟存储，覆盖重启、续期、并发、超期、关闭保持登录、写入失败、绑定、退出和凭证撤销。
+- tests/session_restore.py、signin.py 和 transitions.py 在 320、393、812 像素通过，另测无障碍、签名和 0.5.13 旧数据回放。仍需在安卓真机验证系统密钥、进程重启、真实服务续期和微信体验版。
+
+## 羽迹 Android 0.5.13 · 账号、地图与照片翻面
 
 [登录与鸟讯列表](evidence/field/accounts-0513.jpg) · [照片翻面](evidence/field/forum-0513.jpg) · [41 个入口核对表](evidence/field/routes.md) · [联调任务](MAPS.zh-CN.md)
 

@@ -164,8 +164,8 @@ with sync_playwright() as engine:
     x,y=hold();touch('Move',(x,y+68));shot('peek')
     assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
     touch('Move',(x,y+210));shot('down')
-    assert ev("!!$('#folio.bin-ready')&&Number($('.culmen').getAttribute('transform').slice(7,-1)) >= 70")
-    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.pouch').getAttribute('transform')===$('.culmen').getAttribute('transform')")
+    assert ev("!!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='6'")
+    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='0'")
     touch('Move',(x,y+210));touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
     assert ev("!!$('.catch-review .perched')&&!$('.gulp')")
@@ -291,7 +291,7 @@ with sync_playwright() as engine:
               const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
               const edge=y=>{const p=new DOMPoint(0,y).matrixTransform(m);return n.offsetWidth/p.w};
               const r=n.getBoundingClientRect(),b=$('.catcher').getBoundingClientRect()
-              return [edge(-n.offsetHeight*.6)/edge(n.offsetHeight*.4),b.top-r.bottom,
+              return [edge(-n.offsetHeight*.5)/edge(n.offsetHeight*.5),b.top-r.bottom,
                 m.m12,n.style.transform,getComputedStyle(n).transformOrigin]
             }''')
             # Projection precedes scaling. Both edges keep the same sign of
@@ -304,7 +304,7 @@ with sync_playwright() as engine:
                 assert abs(bird[0]-h)<1 and bird[1:]==[h,w,w],(w,h,bird)
             ratio,clearance,roll,transform,pivot=perspective
             assert 'perspective(' in transform and 'rotate(' in transform,perspective
-            assert (.35<ratio<.83 and roll<0 if direction=='up' else 1<ratio<1.25 and roll>0 and clearance>0),(w,direction,perspective)
+            assert (.68<ratio<.92 and roll<0 if direction=='up' else 1<ratio<1.25 and roll==0 and clearance>0),(w,direction,perspective)
             metrics=ev("""()=>{
                 const limit=innerHeight
                 return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{
@@ -324,7 +324,12 @@ with sync_playwright() as engine:
             ev('''() => {
               for(let step=0;step<59;step++){
                 window.clock+=10;const pending=jobs.splice(0);pending.forEach(f=>f(clock));
-                const b=$('.catcher').getBoundingClientRect(),u=b.width/210;
+                const b=$('.catcher').getBoundingClientRect(),u=b.width/352;
+                if(!$('#carousel').style.webkitClipPath)throw Error('missing pouch mask');
+                const cover=$('.front').getBoundingClientRect();
+                if(Math.abs((cover.left+cover.right)/2-(b.left+146*u))>.1)throw Error('catch left axis');
+                if(step && cover.bottom<window.lastBottom-.05)throw Error('catch reversed');
+                window.lastBottom=cover.bottom;
                 const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect());
                 if(faces.some(r=>r.bottom>b.top+8*u)&&Number(getComputedStyle($('.front')).opacity)>.01){
                   for(const r of faces)fitFrames.push([(r.left-b.left)/u,(r.right-b.left)/u,(r.bottom-b.top)/u]);
@@ -333,9 +338,10 @@ with sync_playwright() as engine:
               window.requestAnimationFrame=oldFrame;performance.now=oldNow;
             }''')
             wait('[data-act="sd:dropBook"]')
+            assert ev("!$('#carousel').style.webkitClipPath")
             coords=ev('fitFrames')
-            assert coords and all(right<91 and bottom<118 for left,right,bottom in coords),coords
-            assert any(bottom>85 and right-left>46 for left,right,bottom in coords),coords
+            assert coords and all(left>98 and right<199 and bottom<212 for left,right,bottom in coords),coords
+            assert any(bottom>180 and right-left>64 for left,right,bottom in coords),coords
             click('close');until("!document.body.classList.contains('deck-away')")
         elif w==320:
             touch('End')

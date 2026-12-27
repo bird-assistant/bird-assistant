@@ -194,6 +194,7 @@ const Deck=(()=>{
      setTimeout(()=>{paper.classList.remove('settling');lane.parentNode.classList.remove('receding');},328);
     }
     host.classList.remove('lift','flying','down','bin-ready','fishing');
+    lane.style.webkitClipPath='';
     fog.style.opacity=0;prompt.textContent='';
     host.classList.remove('quiet-flight');
     arrange();
@@ -214,7 +215,7 @@ const Deck=(()=>{
    const mist=side?Math.min(122,room*.35):Math.max(48,Math.min(room*.32,cloud.height));
    const core=.61*(top+mist);
    Object.assign(state,{armed:true,card,top:0,bottom:innerHeight,room:innerHeight,side,mist:mist+top,w:r.width,h:r.height,
-    origin:r.top+r.height*.6,core,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
+    origin:r.top+r.height*.5,core,viewport:innerHeight,quiet:reduce()});
    const gallery=lane.parentNode.getBoundingClientRect(),x=r.left+r.width/2;
    const width=Math.min(42,Math.max(28,room*.09),r.width*.49);
    const mouth=bottom-width*1.1-(side?8:Math.min(87,room*.135));
@@ -223,36 +224,46 @@ const Deck=(()=>{
    bin.style.cssText='width:'+width+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
    if(!state.quiet)Pelican.arm(host,state,x);
    // Keep the fanned lower corner just clear of the tip until the finger lets go.
-   state.rest=state.mouth-Math.max(5,r.height*(.021+.008*state.offset));
+   state.rest=state.mouth-(state.bird?30*state.bird.u:5);
    fog.style.height=state.mist+'px';
    document.body.classList.add('deck-lit');
    host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
    host.classList.add('lift');
    lift(0,0);
   }
-  // Magnify the projected plane, not the page inside the camera. Otherwise
-  // shrinking the cover cancels the tilt precisely when the throw peaks.
-  function projectPaper(s,t,drift,down,end=0){
+  // Project around the same centre as the resting shelf. The far edge
+  // reaches 70% of the near edge on the last frame under the finger.
+  function projectPaper(s,t,down,end=0){
    const u=s.bird?s.bird.u:1;
-   const pitch=down?-30*t-12*end:19*t+43*t*t+11*end;
-   const roll=down?7*t-5*end:-7*t-4*end;
-   const lens=s.h*(down?3.15:2.1-1.21*t);
-   const finish=down?Math.min(.38,62*u/s.w,78*u/s.h):.13;
-   const scale=(1-end)*(1-(down ? .53 : .56)*t)+end*finish;
-   const goal=down?s.rest-.47*(.4*s.h+.085*s.w):s.core+Math.max(36,.12*s.h);
-   const destination=down?s.mouth+72*u:s.top+.14*s.mist;
-   const path=down?end*end:end;
-   const centre=s.origin+(goal-s.origin)*t+(destination-goal)*path;
-   // Clear the upper mandible first, then settle inside the pouch.
-   if(down)drift-=23*u*Math.sin(end*Math.PI);
-   const translate='translate('+drift+'px,'+(centre-s.origin)+'px)';
-   s.pose={centre,t,drift};
+   const pitch=down?-28*t-7*end:16*t+23*t*t+4*end;
+   const roll=down?0:-3*t*t;
+   const lens=s.h*(down?3.15:2.2-.42*t);
+   const finish=down?Math.min(.38,74*u/s.w,104*u/s.h):.16;
+   const goal=s.core+Math.max(26,.29*s.h);
+   // Contract just above the raised bill. Then travel straight through
+   // the clear channel between the tips and disappear behind the pouch.
+   const into=Math.min(1,end/.4);
+   const fit=down?into*into*(3-2*into):end;
+   const scale=(1-fit)*(1-(down ? .53 : .395)*t)+fit*finish;
+
+   const rad=Math.PI/180,half=s.h/2;
+   const anchor=half*Math.cos(pitch*rad)/(1-half*Math.sin(pitch*rad)/lens);
+   // Anchor the lower edge during the catch so shrinking the journal
+   // never pulls its bottom back up. The upper edge can only move down.
+   const start=s.origin+half;
+   const bottom=start+(s.rest-start)*t+(s.mouth+206*u-s.rest)*end*end;
+   const centre=down?bottom-scale*anchor:s.origin+(goal-s.origin)*t+(.14*s.mist-goal)*end;
+   // The near edge is widest. Keep its midpoint on the original axis.
+   const x=scale*anchor*Math.sin(roll*rad);
+   const translate='translate('+x+'px,'+(centre-s.origin)+'px)';
+   s.pose={t};
    s.card.style.transform=translate+' scale('+scale+') perspective('+lens+'px) rotate('+roll+'deg) rotateX('+pitch+'deg)';
   }
   function release(s,down){
    if(s.quiet)return;
    const from=s.pose,start=performance.now();
-   if(!down)fog.style.opacity='1';
+   if(down)lane.style.webkitClipPath=s.bird.mask;
+   else fog.style.opacity='1';
    function frame(now){
     if(!valid()||!locked)return;
     const t=Math.max(0,Math.min(1,(now-start)/(down?585:405)));
@@ -262,9 +273,9 @@ const Deck=(()=>{
     const q=down?f:1-(1-f)*(1-f);
     const sweep=from.t+(1-from.t)*q;
     const end=down?q:q*q;
-    projectPaper(s,sweep,from.drift*(1-q),down,end);
-    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.77)/.21)));
-    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.80-t)/.12:(1-t)/.37)));
+    projectPaper(s,sweep,down,end);
+    if(down)Pelican.pose(s,1,(t-.768)/.224);
+    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.775-t)/.058:(1-t)/.37)));
     if(t<1)motion=requestAnimationFrame(frame);
    }
    motion=requestAnimationFrame(frame);
@@ -277,11 +288,14 @@ const Deck=(()=>{
    host.classList.toggle('down',down);
    host.classList.toggle('bin-ready',drag.action==='delete');
    const distance=Math.max(92,Math.min(245,s.viewport*.235,s.origin*.7));
-   const t=down?drag.progress:drag.up?Math.min(1,-dy/distance):0;
-   const drift=Math.max(-10,Math.min(10,dx*.26))*(1-t);
-   if(!s.quiet)projectPaper(s,t,drift,down);
-   Pelican.pose(s,down?t:0,drift);
-   fog.style.opacity=drag.up?String(Math.min(1,-dy/44)):'0';
+   // Reuse PaperKit's commit thresholds. Ignore grip tremor and remove
+   // the dead zone continuously, without a jump at the first active pixel.
+   const travel=Math.abs(dy),slop=12;
+   const limit=down&&drag.progress?travel/drag.progress:distance;
+   const t=travel<=slop?0:Math.min(1,(travel-slop)/(limit-slop));
+   if(!s.quiet)projectPaper(s,t,down);
+   Pelican.pose(s,down?t:0);
+   fog.style.opacity=drag.up?String(Math.min(1,Math.max(0,-dy-slop)/44)):'0';
    const label=down?(drag.action?'松手，确认移入回收站':'下滑回收 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑回收');
    if(prompt.textContent!==label)prompt.textContent=label;
   }

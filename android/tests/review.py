@@ -19,7 +19,7 @@ sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:">
-<title>Yuji • Android 0.5.9</title>
+<title>Yuji • Android 0.5.10</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 Roboto,Arial,"Noto Sans CJK SC",sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
@@ -63,12 +63,12 @@ MOTIONSECTION
 <select aria-label="Viewport" id="size"></select><select aria-label="Appearance" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
 <button id="switch" aria-controls="wipe" aria-pressed="false">Drag to compare</button></div>
 <div id="wipe" hidden>
-<div id="split" style="--pos:50%"><img id="was" alt="0.5.8 on the left"><img id="now" alt="0.5.9 on the right"><i></i></div>
-<label>0.5.8 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.9</label>
+<div id="split" style="--pos:50%"><img id="was" alt="0.5.9 on the left"><img id="now" alt="0.5.10 on the right"><i></i></div>
+<label>0.5.9 <input aria-label="Width of previous screenshot" type="range" value="50" min="0" max="100" id="divider"> 0.5.10</label>
 </div>
-<div class="pair"><figure><div>0.5.8 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.9 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
+<div class="pair"><figure><div>0.5.9 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.10 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p>
-<details id="focus" hidden><summary>0.5.9 interaction · sample at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
+<details id="focus" hidden><summary>0.5.10 interaction · sample at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
 const movie=document.getElementById('movie');
 if(movie){
@@ -120,7 +120,7 @@ function show(){
  plan:'Choose a destination, look through earlier sightings or search the catalogue. Reusing a past trip resets preparation progress.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
  storage:'Restore a journal from 原稿回收站, or review a ZIP archive before adding missing items. Also find private originals, local backup, observation photo recovery and draft attachment checks here.',
- journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows on the way up. At most two sheets follow the cover into the mist or toward the pelican. Release opens a choice. Reduced motion uses the bin.',
+ journal:'Hold a cover and slide up for sharing or down to review deletion. The far edge narrows to 70% of the near edge. The book travels straight into the painted pelican. At most two sheets follow the cover into the mist or toward the pelican. Release opens a choice. Reduced motion uses the bin.',
  studio:'Tap an element to crop a photo or set a playback range. 排版 · AI keeps a live preview above the controls. New ratios apply across the book.',
  chat:'Pull at the top. The swans cross the open water on the right, above the tabs. Post authors can pin a reply. Reduced motion keeps the refresh status visible.',
  seen:'Search by species or latest site, sort by count or date and filter favorites.',
@@ -156,7 +156,7 @@ def build(old,new,out,cache,motion=None):
     section=''
     if motion:
         encoded=base64.b64encode(motion.read_bytes()).decode()
-        section=f'''<details id="movie"><summary>0.5.9 journal gestures · both themes</summary>
+        section=f'''<details id="movie"><summary>0.5.10 journal gestures · both themes</summary>
         <video controls playsinline preload="metadata" aria-label="Light theme on the left and dark theme on the right" src="data:video/mp4;base64,{encoded}"></video>
         <div class="clips"><button data-time="0">Share</button><button data-time="3.64">Move to bin</button>
         <button data-time="6.20">Review</button><button>Half speed</button></div>

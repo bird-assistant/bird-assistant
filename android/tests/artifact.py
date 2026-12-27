@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.9.apk'
+apk=base/'.build/Yuji-0.5.10.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -19,6 +19,12 @@ with ZipFile(apk) as z:
         assert fn in z.read('assets/paper.js')
     for asset in ['cloud-scroll-left','cloud-scroll-right','sharing-whisper','swan-black','swan-ivory','swan-cygnet']:
         assert Image.open(BytesIO(z.read('assets/'+asset+'.png'))).width > 80
+    atlas=Image.open(BytesIO(z.read('assets/pelican.png')))
+    assert atlas.size==(4*352,3*348)
+    alpha=atlas.convert("RGBA").getchannel("A")
+    for y in range(0,atlas.height,348):
+        for x in range(0,atlas.width,352):
+            assert alpha.crop((x,y,x+352,y+348)).getextrema()==(0,255)
     assert b'renderJournal' in z.read('assets/paper.js')
     assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.jpg')])==30
     assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.png')])==33
@@ -39,7 +45,7 @@ with ZipFile(apk) as z:
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
 app="cn.yuji.field.studio"+(".preview" if os.getenv("YUJI_PREVIEW")=="1" else "")
-assert f"package: name='{app}' versionCode='18' versionName='0.5.9'" in info
+assert f"package: name='{app}' versionCode='19' versionName='0.5.10'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO"}
 print('Passed packaged files, model label mapping, platform and permission checks')

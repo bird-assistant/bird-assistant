@@ -18,8 +18,6 @@
 .inner-page{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner);background-size:cover;transform-origin:12% 96%;box-shadow:0 3px 8px #0c271741,inset 0 0 0 1px #71522529;pointer-events:none;transition:transform .23s,opacity .2s}
 .page-0{z-index:-1;transform:translate(.6%,0) rotate(1.65deg);filter:brightness(.96)}
 .page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
-.lift .front .page-0{transform:translate(.7%,.3%) rotate(2.25deg)}
-.lift .front .page-1{transform:translate(1.4%,.7%) rotate(4.5deg)}
 /* Offscreen neighbours must not enlarge Android's layout viewport while
    the active cover flies out of its lane. Keep vertical clearance for mist. */
 #folio.lift{overflow:hidden}
@@ -30,7 +28,6 @@ body.deck-lit{overflow:hidden}
 body.deck-lit .shade{background:transparent}
 body.deck-lit nav,body.deck-lit header{pointer-events:none}
 #folio.lift .folio-gallery,#folio.lift #carousel{overflow:visible}
-#folio.lift .front,.front.settling{transform-origin:50% 60%}
 #folio.lift .front{will-change:transform;transition:none}
 #folio.flying .front{transition:none}
 #folio.lift .front>:first-child{box-shadow:0 12px 30px #021d1961,0 0 0 1px #ffefbd40}
@@ -446,7 +443,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;cursor:pointer;border:
 input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--line);border-radius:5px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--green);box-shadow:0 1px 4px #16352836}
 
-/* The bird stays underneath the actual fanned paper. */
+/* The near rim of the pouch covers the descending journal at contact. */
+.catcher .plumage{display:block;width:100%;height:100%;background:url(pelican.png) no-repeat;background-size:400% 300%}
+#folio.fishing .catcher{z-index:2}
 .catcher{position:fixed;overflow:hidden;display:none;pointer-events:none}
 #folio.fishing .drop-bin{visibility:hidden}
 #folio.fishing .catcher,.catcher.perched{display:block}
@@ -457,11 +456,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 .catch-review.shade{align-items:center;background:transparent;padding:10vh 16px var(--perch)}
 .catch-review .sheet{position:relative;z-index:2;margin:0;max-width:350px;max-height:calc(96vh - var(--perch));border-radius:22px;box-shadow:0 16px 40px #03171038;animation:catchIn .18s ease-out}
 .catcher.gulp{animation:gulpDive .56s ease-in both;z-index:8;overflow:hidden}
-.gulp .bird-body{transform-origin:134px 164px;animation:gulpBob .46s both}
-.gulp .sac{animation:gulpFill .4s ease-out}
 @keyframes catchIn{from{transform:translateY(10px);opacity:0}}
-@keyframes gulpFill{0%,100%{transform:none}45%{transform:scaleY(1.19)}}
-@keyframes gulpBob{0%,100%{transform:none}38%{transform:translateY(-6px) rotate(-12deg)}74%{transform:translateY(8px) rotate(5deg)}}
+.gulp .plumage{animation:gulpBlink .56s steps(1,end) both}
+@keyframes gulpBlink{0%{background-position:66.6667% 100%}20%{background-position:100% 100%}56%{background-position:0 0}}
 @keyframes gulpDive{0%,60%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(86%)}}
 @media(orientation:landscape) and (max-height:500px){
  .catch-review.shade{justify-content:flex-start;padding:12px 4%}

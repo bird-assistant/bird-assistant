@@ -1,6 +1,6 @@
 """Measure the actual projected screen edges throughout a reversible drag.
 The mini-program still determines intent. The Android throw deliberately
-tilts more strongly towards the end and has a larger downward landing pose.
+keeps the cover centered and the near edge readable through the entire gesture.
 """
 import os
 from pathlib import Path
@@ -24,7 +24,9 @@ measure = """() => {
     };
     const left=card.getBoundingClientRect().left,right=card.getBoundingClientRect().right;
     const near=edge(h),far=edge(0);
-    return [far/near,near,m.m12,left,innerWidth-right];
+    const top=project(w/2,0),bottom=project(w/2,h);
+    return [far/near,near,m.m12,left,innerWidth-right,
+        Math.hypot(bottom[1]-top[1],bottom[0]-top[0])/h];
 }"""
 with sync_playwright() as engine:
     browser = engine.chromium.launch(
@@ -58,7 +60,7 @@ with sync_playwright() as engine:
             page.mouse.down()
             page.wait_for_selector("#folio.lift")
             spotlight(1)
-            return x,y,min(245,max(92,min(height*.235,(r["y"]+.6*r["height"])*.7)))
+            return x,y,min(245,max(92,min(height*.235,(r["y"]+.5*r["height"])*.7)))
         def shot(name):
             page.wait_for_timeout(340)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),name
@@ -66,26 +68,39 @@ with sync_playwright() as engine:
         for theme in ["light","dark"]:
             page.evaluate("dark=>{patch({dark});render()}",theme=="dark")
             x,y,distance=hold()
+            initial=page.evaluate(measure)
+            axis=initial[3]-initial[4]
+            for dx,dy in [(8,1),(-14,7),(20,-11),(-5,-2),(0,0)]:
+                page.mouse.move(x+dx,y+dy)
+                assert page.evaluate(measure)==initial,(width,theme,dx,dy)
             points=[]
             for i in [0,1,2,3,4,5,6,7,8,9,10,8,6,4,2,0]:
-                page.mouse.move(x,y-round(distance*i/10))
-                ratio,near,roll,l,r=page.evaluate(measure)
+                page.mouse.move(x+(-1)**i*18,y-round(distance*i/10))
+                ratio,near,roll,l,r,depth=page.evaluate(measure)
                 assert min(l,r)>=-1,(width,theme,i,l,r)
-                if i:
+                assert abs(l-r-axis)<.2,(width,i,l,r,axis)
+                if round(distance*i/10)>12:
                     assert 0<ratio<1 and roll<0,(width,i,ratio)
                 if len(points)<=10:
-                    if points: assert ratio<points[-1], (points,ratio)
+                    if points: assert ratio<=points[-1], (points,ratio)
                     points.append(ratio)
                 else:
                     assert abs(points[i]-ratio)<.002,(width,i,points[i],ratio)
                 if i==10:
-                    assert .35<ratio<.44 and near>.63, (width,ratio,near)
+                    assert .69<ratio<.72 and .72<near<.76 and depth>.46,(width,ratio,near,depth)
                     shot(theme+"-throw")
             assert points[5]-points[10]>points[0]-points[5]
             assert not page.locator(".catch-review").count()
-            page.mouse.move(x,min(height-1,y+round(min(210,max(130,.22*height)))+3))
-            ratio,near,roll,l,r=page.evaluate(measure)
-            assert 1<ratio<1.25 and near>.425 and roll>0,(ratio,near,roll)
+            stop=round(min(210,max(130,.22*height)))+3
+            seen=[]
+            for dy in [13,32,60,92,115,stop]:
+                page.mouse.move(x+(-1)**dy*17,min(height-1,y+dy))
+                _,_,_,l,r,_=page.evaluate(measure)
+                assert abs(l-r-axis)<.2,(width,dy,l,r,axis)
+                seen.append(int(page.locator('#folio .catcher').get_attribute('data-frame')))
+            assert seen==sorted(seen) and seen[0]==0 and seen[-1]==6,seen
+            ratio,near,roll,l,r,depth=page.evaluate(measure)
+            assert 1<ratio<1.25 and near>.425 and roll==0,(ratio,near,roll)
             shot(theme+"-open")
             page.mouse.up()
             page.wait_for_selector(".catch-review")

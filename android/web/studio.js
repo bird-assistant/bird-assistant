@@ -23,7 +23,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(Notebook.files(),RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
  }
  function release(paths){
   const keep=files();

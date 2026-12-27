@@ -114,7 +114,7 @@ const Shelf=(()=>{
    case 'zip':closeSheet();return native.shelfExport();
    case 'forget':return sheet('移除备份？','当前内容不变。备份独有的内容将无法恢复。',btn('shelf:erase','移除备份','danger'));
    case 'erase':if(native.shelfWrite('')){prior=null;closeSheet();toast('已移除本机备份');}else toast('移除失败');return;
-   case 'scan':sheet('本机素材检查','检查手帐、观察和备份引用的本机文件。','<p id="scanning">检查中…</p>');return native.shelfScan?native.shelfScan():result('shelfScan','');
+   case 'scan':sheet('本机素材检查','检查手帐、观察、笔记及备份引用的本机文件。','<p id="scanning">检查中…</p>');return native.shelfScan?native.shelfScan():result('shelfScan','');
    case 'recover':{
     if(data.draft)return toast('请先完成现有草稿');
     const n=found[id];if(!n)return;

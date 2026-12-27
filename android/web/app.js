@@ -701,7 +701,7 @@ window.receive=(type,value)=>{
   return;
  }
  busy=false;$('#toast').textContent='';
- if(Look.picked(type,value)||RecordPhoto.picked(type,value))return;
+ if(Notebook.picked(type,value)||Look.picked(type,value)||RecordPhoto.picked(type,value))return;
  if(type==='insert')return Studio.imported(JSON.parse(value));
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}

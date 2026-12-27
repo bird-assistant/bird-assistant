@@ -121,6 +121,7 @@ def check(p,w,h,dark):
     shot('keyboard')
     assert ev("document.activeElement.matches('textarea') && document.activeElement.getBoundingClientRect().bottom<=innerHeight+1")
     p.set_viewport_size(dict(width=w,height=h))
+    p.fill('.ad-input textarea','第一次来，沿水边怎么走？')
     hit('ad:ask');shot('answer')
     assert p.locator('.ad-turn').count()==1,(err,p.locator('.ad-state').inner_text())
     hit('ad:prompt,1');hit('ad:ask')

@@ -1602,13 +1602,27 @@ def send(peer: str, body: Message, database: DB, owner: Member, request: Request
             raise ServiceError("FRIENDS_ONLY", "recipient accepts messages from friends", 403)
         limited(db, "messages", "sender", owner, 60)
         key = uid("msg")
+        stamp = now()
         db.execute(
-            "INSERT INTO messages VALUES(?,?,?,?,?,?)", (key, owner, peer, body.body, now(), body.reference)
+            "INSERT INTO messages VALUES(?,?,?,?,?,?)", (key, owner, peer, body.body, stamp, body.reference)
         )
         save_card(db, key, owner, body.card)
         save_reply(db, key, body.replyTo, owner, "chat", peer)
         enqueue_reminders(db, key, "chat", owner, peer)
-        return {"id": key}
+    hub = getattr(request.app.state, "realtime", None)
+    if hub is not None:
+        hub.publish(
+            [peer, owner],
+            {
+                "type": "chat.message",
+                "kind": "dm",
+                "messageId": key,
+                "sender": owner,
+                "peer": peer,
+                "created": stamp,
+            },
+        )
+    return {"id": key}
 
 
 @router.put(ROOT + "/blocks/{peer}")

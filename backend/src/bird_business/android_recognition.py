@@ -124,6 +124,169 @@ def paired(request, response):
     return principal
 
 
+def _vision_proxy(port: int, method: str, path: str, token: str | None = None, body: bytes | None = None, content_type: str | None = None, timeout: float = 15):
+    headers: dict[str, str] = {}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if content_type:
+        headers["Content-Type"] = content_type
+    try:
+        with closing(HTTPConnection("127.0.0.1", port, timeout=timeout)) as conn:
+            conn.request(method, path, body, headers)
+            resp = conn.getresponse()
+            raw = resp.read(1024 * 1024)
+            if resp.status == 204:
+                return 204, None
+            payload = json.loads(raw) if raw else {}
+            if resp.status >= 400:
+                status = resp.status if resp.status in (400, 404, 408, 413, 415, 422, 429, 503, 504) else 502
+                msg = (payload.get("error") or {}).get("message") if isinstance(payload, dict) else None
+                raise ServiceError("VISION_UPSTREAM_FAILED", msg or "cloud realtime vision rejected request", status)
+            return resp.status, payload
+    except ServiceError:
+        raise
+    except (HTTPException, OSError, ValueError) as exc:
+        raise ServiceError("VISION_UPSTREAM_UNAVAILABLE", "cloud realtime vision unavailable", 503) from exc
+
+
+@router.get("/realtime")
+def realtime_status(request: Request, response: Response):
+    paired(request, response)
+    port = request.app.state.settings.vision_upstream_port
+    try:
+        _, payload = _vision_proxy(port, "GET", "/readyz", timeout=2.5)
+        return {
+            "ready": isinstance(payload, dict) and payload.get("status") == "ready",
+            "status": payload.get("status", "unknown") if isinstance(payload, dict) else "unknown",
+            "models": payload.get("models", []) if isinstance(payload, dict) else [],
+        }
+    except ServiceError:
+        return {"ready": False, "status": "unavailable", "models": []}
+
+
+@router.post("/sessions", status_code=201)
+async def create_vision_session(request: Request, response: Response):
+    state = request.app.state
+    principal = paired(request, response)
+    raw = await request.body()
+    if len(raw) > 16384:
+        raise ServiceError("INVALID_INPUT", "session body too large", 413)
+    if not raw:
+        raw = b"{}"
+    _, payload = await asyncio.to_thread(
+        _vision_proxy,
+        state.settings.vision_upstream_port,
+        "POST",
+        "/api/v1/vision/sessions",
+        state.auth.inference_token(principal),
+        raw,
+        "application/json",
+        10.0,
+    )
+    return payload
+
+
+@router.post("/sessions/{session_id}/frames", status_code=202)
+async def upload_vision_frame(
+    session_id: str,
+    request: Request,
+    response: Response,
+):
+    state = request.app.state
+    principal = paired(request, response)
+    if not session_id.startswith("vs_") or len(session_id) != 35:
+        raise ServiceError("INVALID_SESSION", "invalid session id", 422)
+    content_type = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+    if content_type not in ("image/jpeg", "image/webp", "image/png"):
+        raise ServiceError("SELECTION_TYPE", "unsupported frame media type", 415)
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BYTES:
+            raise ServiceError("SELECTION_TOO_LARGE", "frame too large", 413)
+        data.extend(chunk)
+    if len(data) < 16:
+        raise ServiceError("INVALID_SELECTION", "empty frame", 422)
+    boundary = uuid.uuid4().hex
+    ext = "jpg" if content_type == "image/jpeg" else "webp" if content_type == "image/webp" else "png"
+    body = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="frame"; filename="frame.{ext}"\r\n'
+        f"Content-Type: {content_type}\r\n\r\n"
+    ).encode() + bytes(data) + f"\r\n--{boundary}--\r\n".encode()
+    _, payload = await asyncio.to_thread(
+        _vision_proxy,
+        state.settings.vision_upstream_port,
+        "POST",
+        f"/api/v1/vision/sessions/{session_id}/frames",
+        state.auth.inference_token(principal),
+        body,
+        f"multipart/form-data; boundary={boundary}",
+        15.0,
+    )
+    return payload
+
+
+@router.delete("/sessions/{session_id}", status_code=204)
+async def close_vision_session(session_id: str, request: Request, response: Response):
+    state = request.app.state
+    principal = paired(request, response)
+    if not session_id.startswith("vs_") or len(session_id) != 35:
+        raise ServiceError("INVALID_SESSION", "invalid session id", 422)
+    await asyncio.to_thread(
+        _vision_proxy,
+        state.settings.vision_upstream_port,
+        "DELETE",
+        f"/api/v1/vision/sessions/{session_id}",
+        state.auth.inference_token(principal),
+        None,
+        None,
+        8.0,
+    )
+    return Response(status_code=204)
+
+
+@router.post("/live-frame")
+async def analyze_live_frame(request: Request, response: Response):
+    """Single-frame synchronous GPU YOLO+BioCLIP analysis for optional online live view on Android."""
+    state = request.app.state
+    principal = paired(request, response)
+    content_type = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+    if content_type not in ("image/jpeg", "image/webp", "image/png"):
+        raise ServiceError("SELECTION_TYPE", "unsupported frame media type", 415)
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BYTES:
+            raise ServiceError("SELECTION_TOO_LARGE", "frame too large", 413)
+        data.extend(chunk)
+    if len(data) < 16:
+        raise ServiceError("INVALID_SELECTION", "empty frame", 422)
+    state.recognition.start(principal.subject)
+    status = 500
+    try:
+        boundary = uuid.uuid4().hex
+        ext = "jpg" if content_type == "image/jpeg" else "webp" if content_type == "image/webp" else "png"
+        body = (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="live.{ext}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n"
+        ).encode() + bytes(data) + f"\r\n--{boundary}--\r\n".encode()
+        _, payload = await asyncio.to_thread(
+            _vision_proxy,
+            state.settings.vision_upstream_port,
+            "POST",
+            "/api/v1/vision/analyses",
+            state.auth.inference_token(principal),
+            body,
+            f"multipart/form-data; boundary={boundary}",
+            20.0,
+        )
+        status = 200
+        return payload
+    except ServiceError as exc:
+        status = exc.status_code
+        raise
+    finally:
+        state.recognition.finish(principal.subject, "photo", status)
+
+
 @router.get("/{kind}")
 def available(kind: str, request: Request, response: Response):
     principal = paired(request, response)

@@ -8,6 +8,9 @@ from fastapi import FastAPI
 from bird_business.account_backup import router as backup_router
 from bird_business.admin import router as admin_router
 from bird_business.admin_session import AdminSessions
+from bird_business.android_accounts import AuthLimiter
+from bird_business.android_accounts import install as install_native_accounts
+from bird_business.android_accounts import router as native_auth_router
 from bird_business.android_link import CommunityAuth
 from bird_business.android_link import install as install_android_link
 from bird_business.android_link import router as android_router
@@ -44,8 +47,11 @@ from bird_business.note_answers import router as note_answers_router
 from bird_business.place_labels import PlaceLabels
 from bird_business.place_labels import router as place_labels_router
 from bird_business.post_clips import router as clips_router
+from bird_business.privacy import router as privacy_router
 from bird_business.profile_covers import router as profile_cover_router
 from bird_business.public_books import router as public_books_router
+from bird_business.realtime import RealtimeHub
+from bird_business.realtime import router as realtime_router
 from bird_business.social import router as social_router
 from bird_business.social_groups import router as groups_router
 from bird_business.transcription import install as install_transcription
@@ -70,6 +76,8 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.settings = resolved
         app.state.android_map_budget = MapBudget()
         app.state.recognition = Recognition()
+        app.state.native_auth_limiter = AuthLimiter()
+        app.state.realtime = RealtimeHub()
         app.state.place_labels = PlaceLabels(resolved)
         app.state.finder_places = FinderPlaces(resolved)
         app.state.finder_results = FinderResults()
@@ -84,6 +92,8 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         app.state.journal_movies = MovieEngine(resolved, app.state.community)
         if resolved.android_link:
             install_android_link(app.state.community)
+        if resolved.android_native_auth or resolved.android_link:
+            install_native_accounts(app.state.community)
         app.state.auth = CommunityAuth(
             resolved,
             (
@@ -122,10 +132,13 @@ def create_app(settings: BusinessSettings | None = None, *, store: ObservationSt
         ),
     )
     service.include_router(mobile_router)
+    service.include_router(native_auth_router)
     service.include_router(android_router)
     service.include_router(android_map_router)
     service.include_router(public_map_router)
     service.include_router(recognition_router)
+    service.include_router(realtime_router)
+    service.include_router(privacy_router)
     service.include_router(admin_router)
     service.include_router(community_router)
     service.include_router(clips_router)

@@ -92,6 +92,16 @@ const Deck=(()=>{
    for(const [i,card] of nodes){
     const slot=i-index,dist=Math.abs(slot+delta/layout.deckPitch);
     card.style.cssText=card.dataset.base+P.journalDeckPose(slot,delta,layout.deckPitch);
+    // Older WebViews can leave a grey layer instead of painting a decoded
+    // image on a rotated plane. Project both edges onto a flat side card.
+    // Leave the active cover and the upward/downward gestures untouched.
+    if(legacyPaper&&dist>0&&dist<=1.65){
+     const g=P.journalDeckGeometry(slot,delta,layout.deckPitch);
+     const edge=x=>(g.x+x*Math.cos(g.angle))/(1-(g.z-x*Math.sin(g.angle))/g.perspective);
+     const left=edge(-g.width/2),right=edge(g.width/2);
+     card.style.transform='translateX('+(left+right)/2+'px) scale('+
+      Math.max(.025,(right-left)/g.width)+','+1/(1-g.z/g.perspective)+')';
+    }
     if(slot>0&&count(items[index])>1)card.style.left=parseFloat(card.style.left)+Math.min(2,count(items[index])-1)*9*Math.min(1,dist)+'px';
     card.style.visibility=dist>1.65?'hidden':'';
     card.lastChild.style.opacity=Math.min(1,dist)*.26;
@@ -117,6 +127,12 @@ const Deck=(()=>{
      c.getContext('2d').scale(c.width/d.width,c.height/d.height);
      await P.renderJournal(c,d);
      if(valid()&&nodes.get(i)===card)await showPaper(face,c);
+     if(legacyPaper&&face.src&&nodes.get(i)===card){
+      // Use the same decoded thumbnail as the backdrop of this layer. No
+      // additional canvas, disk file or network fetch for neighbouring cards.
+      face.style.backgroundImage='url("'+face.src+'")';
+      face.style.backgroundSize='100% 100%';
+     }
      card.dataset.ready='yes';
     }catch(err){card.dataset.ready='failed';card.querySelector('span').textContent='封面加载失败，点按重试';}
    }

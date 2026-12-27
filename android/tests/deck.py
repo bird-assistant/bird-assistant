@@ -92,6 +92,17 @@ with sync_playwright() as engine:
     click('journal')
     covers()
     assert_painted('.front > :first-child')
+    # A decoded but blank side cover was missed by checking the front only.
+    def side_cover(index):
+        card=f'.leaf-card[data-index="{index}"]'
+        assert_painted(card+' > :first-child')
+        info=p.locator(card).evaluate('''n=>{
+          const img=n.firstChild,r=n.getBoundingClientRect();
+          return [n.style.transform,!!img.src&&img.style.backgroundImage.includes(img.src),
+                  r.right>0&&r.left<innerWidth&&r.width>8];
+        }''')
+        assert info[2] and ('rotateY' in info[0])!=legacy and info[1]==legacy,info
+    side_cover(1)
     shot('examples')
     sd('copySample');click('close')
     assert ev('!data.books')
@@ -118,6 +129,7 @@ with sync_playwright() as engine:
     touch('Move',(x-140,y));touch('End')
     wait('.front[data-index="1"]')
     covers()
+    side_cover(0);side_cover(2)
     shot('deck')
     assert ev("Deck.current().id===data.books[1].id")
     print('Passed first-use examples, edge resistance and horizontal touch swipe')

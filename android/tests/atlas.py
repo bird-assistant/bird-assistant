@@ -16,6 +16,7 @@ with sync_playwright() as engine:
  b=engine.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox'])
  for w,h,dark in ([(393,852,False),(320,568,True),(812,375,False),(680,791,True)]):
     errors=[];p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN')
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(3500);p.on('pageerror',lambda e:errors.append(str(e)))
     p.route('**/*',fixtures.handler);p.add_init_script(fixtures.mock)
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')

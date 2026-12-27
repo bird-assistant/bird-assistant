@@ -38,8 +38,18 @@ public class LiveTrackTest {
             int old=t.epoch;
             t.reset();
             expect(!t.accept(old,15000,15050,A,"翠鸟",Arrays.asList(B)));
-            expect(t.box==null&&t.name.isEmpty());
+            expect(t.box==null&&t.name.isEmpty()&&t.others.isEmpty());
         }
-        System.out.println("Live replay: one miss retained outline only, two misses cleared, switch/cross/expiry/reset passed");
+        // Multi-target tracking & tap-to-switch primary target
+        Box C=box(.40f);
+        t.reset();
+        expect(t.accept(t.epoch,20000,20040,A,"翠鸟",Arrays.asList(A,B,C)));
+        expect(t.box==A&&t.others.size()==2&&t.others.get(0)==B&&t.others.get(1)==C);
+        expect(!t.focusAt(.01f,.01f));
+        expect(t.focusAt(B.x+B.w*.5f,B.y+B.h*.5f));
+        expect(t.box==B&&t.name.isEmpty()&&t.others.size()==2&&t.others.contains(A)&&t.others.contains(C));
+        // ROI region filtering keeps only detections centered inside the focus box
+        expect(BirdBoxes.filterRegion(Arrays.asList(A,B,C),.25f,.05f,.40f,.50f).equals(Arrays.asList(C)));
+        System.out.println("Live replay: one miss retained outline only, two misses cleared, multi-target/ROI/switch/cross/expiry/reset passed");
     }
 }

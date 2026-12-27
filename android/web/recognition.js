@@ -84,6 +84,7 @@ const Recognition=(()=>{
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
     ${cloudSection(d)}
+    ${btn('enc:fromIdentify','加入相遇对照（多图/图声复核）','secondary top','compare')}
     ${targets[active(d)]&&targets[active(d)].manual?btn('rec:remove','移除手选框','danger top'):''}
     </div><div class="rec-actions">${btn('guide','自己查找','secondary','search')}${selected(d).length?
       btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','待辨认','secondary')}</div></section></div>`;

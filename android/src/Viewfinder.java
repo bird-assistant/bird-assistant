@@ -30,12 +30,18 @@ public final class Viewfinder extends Activity {
     Surface surface;
     TextureView preview;
     LiveOverlay overlay;
-    boolean live;
-    TextView toggle;
+    boolean live, roi;
+    TextView toggle, regionBtn;
     void liveButton(){
         toggle.setText(live?"实时 · 开":"实时 · 关");
         toggle.setTextColor(live?GOLD:WHITE);
         toggle.setContentDescription(live?"关闭实时识别":"打开实时识别");
+        if(regionBtn!=null){
+            regionBtn.setVisibility(live?View.VISIBLE:View.GONE);
+            regionBtn.setText(roi?"关注区":"全画幅");
+            regionBtn.setTextColor(roi?GOLD:WHITE);
+            regionBtn.setContentDescription(roi?"切换为全画幅识别":"切换为中央关注区筛选");
+        }
     }
     FrameLayout frame;
     LinearLayout controls,toolbar,root;
@@ -103,7 +109,8 @@ public final class Viewfinder extends Activity {
         preview=new TextureView(this);
         frame.addView(preview,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         live=state!=null?state.getBoolean("live"):getIntent().getBooleanExtra("live",false);
-        overlay=new LiveOverlay(this);frame.addView(overlay);
+        roi=state!=null&&state.getBoolean("roi");
+        overlay=new LiveOverlay(this);overlay.roi=roi;frame.addView(overlay);
         reticle=label("",1,GOLD);reticle.setVisibility(View.GONE);
         GradientDrawable ring=new GradientDrawable();ring.setStroke(dp(2),GOLD);
         ring.setCornerRadius(dp(14));reticle.setBackground(ring);
@@ -164,7 +171,12 @@ public final class Viewfinder extends Activity {
             liveButton();
             message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
         });
-        liveButton();spread(top,toggle);
+        regionBtn=button("",v->{
+            if(shooting||!live)return;
+            roi=!roi;overlay.setRoi(roi);liveButton();
+            message(roi?"关注区筛选已开 · 只识别中央框内鸟类":"已切回全画幅多目标追踪");
+        });
+        liveButton();spread(top,toggle);spread(top,regionBtn);
         zoomValue=label("",15,GOLD);zoomValue.setMinWidth(dp(50));
 
         controls.addView(top);
@@ -207,7 +219,10 @@ public final class Viewfinder extends Activity {
         });
         GestureDetector tap=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
             public boolean onDown(MotionEvent e){return true;}
-            public boolean onSingleTapUp(MotionEvent e){focus(e.getX(),e.getY());return true;}
+            public boolean onSingleTapUp(MotionEvent e){
+                if(live)overlay.tap(e.getX(),e.getY());
+                focus(e.getX(),e.getY());return true;
+            }
         });
         preview.setOnTouchListener((v,e)->{pinch.onTouchEvent(e);tap.onTouchEvent(e);return true;});
     }
@@ -215,6 +230,7 @@ public final class Viewfinder extends Activity {
     void restart(){closeCamera();broken=false;open();}
     @Override protected void onSaveInstanceState(Bundle b){
         b.putBoolean("live",live);
+        b.putBoolean("roi",roi);
         b.putBoolean("review",review.getVisibility()==View.VISIBLE);b.putBoolean("saving",saving);
         super.onSaveInstanceState(b);
     }

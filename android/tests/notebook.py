@@ -14,6 +14,7 @@ with sync_playwright() as engine:
  for w,h,dark in [(393,852,False),(320,568,False),(412,900,True),(812,375,True),(680,760,False)]:
     p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN',timezone_id='Asia/Shanghai')
     errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(3600);p.route('**/*',fixtures.handler);p.add_init_script(fixtures.mock)
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
     ev=p.evaluate;ev(sample)

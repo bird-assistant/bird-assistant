@@ -10,6 +10,7 @@ import org.json.*;
 final class SoundRecorder extends MediaReview {
     private final Button toggle, retry;
     private final ProgressBar meter;
+    private final String eventName;
     private volatile boolean recording;
     private AudioRecord recorder;
     private int sampleRate=48000;
@@ -17,8 +18,11 @@ final class SoundRecorder extends MediaReview {
     private int capturedLen;
     private Thread thread;
 
-    SoundRecorder(Main owner){
+    SoundRecorder(Main owner){this(owner,"sound");}
+
+    SoundRecorder(Main owner,String event){
         super(owner,"现场录音 · 鸟鸣采集","保留录音");
+        this.eventName=event;
         LinearLayout body=new LinearLayout(host);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setGravity(android.view.Gravity.CENTER);
@@ -49,6 +53,7 @@ final class SoundRecorder extends MediaReview {
         captured=null;capturedLen=0;
         confirm.setEnabled(false);
         retry.setVisibility(android.view.View.GONE);
+        toggle.setVisibility(android.view.View.VISIBLE);
         toggle.setText("停止录音");
         meter.setProgress(0);
         int chosenRate=48000;
@@ -138,6 +143,8 @@ final class SoundRecorder extends MediaReview {
 
     private void stopRecording(){
         recording=false;
+        AudioRecord ar=recorder;
+        if(ar!=null){try{ar.stop();}catch(Exception ignored){}}
     }
 
     @Override void pause(){
@@ -163,7 +170,7 @@ final class SoundRecorder extends MediaReview {
                     .put("imported",true);
                 ui.post(()->{
                     if(closed){out.delete();return;}
-                    accepted=true;dismiss();host.event("sound",result);
+                    accepted=true;dismiss();host.event(eventName,result);
                 });
             }catch(Exception|OutOfMemoryError e){
                 out.delete();

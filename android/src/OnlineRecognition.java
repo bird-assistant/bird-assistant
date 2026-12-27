@@ -58,9 +58,27 @@ final class OnlineRecognition {
         }finally{http.disconnect();}
     }
 
+    static JSONObject encounterCapabilities(String token)throws Exception{
+        HttpURLConnection http=(HttpURLConnection)new URL(
+            Community.ORIGIN+Community.ROOT+"encounters/capabilities").openConnection();
+        http.setConnectTimeout(8000);http.setReadTimeout(8000);
+        http.setUseCaches(false);http.setInstanceFollowRedirects(false);
+        http.setRequestMethod("GET");
+        http.setRequestProperty("Authorization","Bearer "+token);
+        try{
+            int code=http.getResponseCode();
+            if(code!=200)throw new Social.Failure(code);
+            return new JSONObject(new String(Main.read(http.getInputStream(),65536),StandardCharsets.UTF_8));
+        }finally{http.disconnect();}
+    }
+
     private static byte[] preparePhoto(Main host,String path,int maxBytes)throws Exception{
         ImageDecoder.Source source;
-        if(path.startsWith("local/")&&path.substring(6).matches(Main.PHOTO)){
+        if(path.startsWith("encounter/")&&path.substring(10).matches(EncounterStore.PHOTO_SOURCE)){
+            File file=new File(new File(host.getFilesDir(),"encounters/sources"),path.substring(10));
+            if(!file.isFile())throw new LocalFailure(422,"未找到相遇保留照片");
+            source=ImageDecoder.createSource(file);
+        }else if(path.startsWith("local/")&&path.substring(6).matches(Main.PHOTO)){
             File file=new File(host.getFilesDir(),path.substring(6));
             if(!file.isFile())throw new LocalFailure(422,"未找到本机照片副本");
             source=ImageDecoder.createSource(file);
@@ -93,10 +111,15 @@ final class OnlineRecognition {
     }
 
     private static byte[] prepareAudio(Main host,String path,int startMs,int endMs,int maxBytes)throws Exception{
-        if(path==null||!path.startsWith("local/")||!path.substring(6).matches(Clips.NAME)||
-           path.endsWith(".mp4")||path.endsWith(".mov"))
+        File file;
+        if(path!=null&&path.startsWith("encounter/")&&path.substring(10).matches(EncounterStore.AUDIO_SOURCE)){
+            file=new File(new File(host.getFilesDir(),"encounters/sources"),path.substring(10));
+        }else if(path!=null&&path.startsWith("local/")&&path.substring(6).matches(Clips.NAME)&&
+           !path.endsWith(".mp4")&&!path.endsWith(".mov")){
+            file=new File(host.getFilesDir(),path.substring(6));
+        }else{
             throw new LocalFailure(422,"仅支持上传本机录音选段");
-        File file=new File(host.getFilesDir(),path.substring(6));
+        }
         return AudioSegment.exportWav(file,startMs,endMs,maxBytes);
     }
 

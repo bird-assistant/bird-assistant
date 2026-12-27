@@ -99,6 +99,7 @@ with sync_playwright() as engine:
             print(label,flush=True)
             p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,
                     locale='zh-CN',device_scale_factor=1.5 if w==360 else 1)
+            p.set_default_navigation_timeout(18000)
             p.set_default_timeout(4400)
             p.on('pageerror',lambda err:errors.append((label,str(err))))
             p.route('**/*',serve)

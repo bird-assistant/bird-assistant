@@ -14,15 +14,27 @@ public final class Transfers extends ContentProvider {
         return Uri.parse("content://"+AUTH+"/"+name);
     }
     public boolean onCreate() {return true;}
+    static final String ENCOUNTER_EXPORT="enc-[a-f0-9-]{36}\\.(json|jpg|png|webp|wav|mp3|m4a|aac)";
     private File checked(Uri u) throws FileNotFoundException {
         String name=u.getLastPathSegment();
-        if(name==null || !name.matches(BookFile.NAME) && !name.matches("(capture|yuji)-[a-f0-9-]{36}\\.jpg") || !uri(name).equals(u))
+        if(name==null || !name.matches(BookFile.NAME) && !name.matches("(capture|yuji)-[a-f0-9-]{36}\\.jpg") && !name.matches(ENCOUNTER_EXPORT) || !uri(name).equals(u))
             throw new FileNotFoundException();
         File f=new File(getContext().getCacheDir(),name);
         if(!f.isFile()) throw new FileNotFoundException();
         return f;
     }
-    public String getType(Uri u) {return u.toString().endsWith(".birdjournal")?"application/octet-stream":"image/jpeg";}
+    public String getType(Uri u) {
+        String s=u.toString();
+        if(s.endsWith(".birdjournal"))return "application/octet-stream";
+        if(s.endsWith(".json"))return "application/json";
+        if(s.endsWith(".png"))return "image/png";
+        if(s.endsWith(".webp"))return "image/webp";
+        if(s.endsWith(".wav"))return "audio/wav";
+        if(s.endsWith(".mp3"))return "audio/mpeg";
+        if(s.endsWith(".m4a"))return "audio/mp4";
+        if(s.endsWith(".aac"))return "audio/aac";
+        return "image/jpeg";
+    }
     public ParcelFileDescriptor openFile(Uri u,String mode) throws FileNotFoundException {
         File f=checked(u);
         if(!mode.equals("r") && !f.getName().startsWith("capture-")) throw new FileNotFoundException();
@@ -31,10 +43,15 @@ public final class Transfers extends ContentProvider {
     public Cursor query(Uri u,String[] columns,String selection,String[] args,String order) {
         try {
             File f=checked(u);
+            String name=f.getName();
+            String ext=name.substring(name.lastIndexOf('.'));
+            String label=name.startsWith("enc-")
+                ?(".json".equals(ext)?"羽迹相遇对照报告.json":"羽迹相遇原件-"+name.substring(4,12)+ext)
+                :"羽迹手帐-"+name.substring(5,13)+(name.endsWith(".birdjournal")?".birdjournal":".jpg");
             MatrixCursor c=new MatrixCursor(columns==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:columns);
             MatrixCursor.RowBuilder r=c.newRow();
             for(String col:c.getColumnNames()) {
-                if(OpenableColumns.DISPLAY_NAME.equals(col)) r.add("羽迹手帐-"+f.getName().substring(5,13)+(f.getName().endsWith(".birdjournal")?".birdjournal":".jpg"));
+                if(OpenableColumns.DISPLAY_NAME.equals(col)) r.add(label);
                 else if(OpenableColumns.SIZE.equals(col)) r.add(f.length());
                 else r.add(null);
             }

@@ -27,8 +27,9 @@ public final class Main extends Activity {
     private MediaReview review;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
     static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,MIC_PERMIT=42,CAPTURE_PERMIT=43,IMPORT_SHELF=45;
+    static final int ENCOUNTER_EXPORT=46,ENCOUNTER_MIC=47,ENCOUNTER_PHOTO=48,ENCOUNTER_AUDIO=49;
     private int pickSession=-1;
-    private String pickKind;
+    private String pickKind, encounterExport;
     private File playingCopy;
     private void clearClip(){
         if(playingCopy!=null){playingCopy.delete();playingCopy=null;}
@@ -65,6 +66,7 @@ public final class Main extends Activity {
     private volatile boolean online;
     private AtomicFile store;
     private FieldShelf shelf;
+    private EncounterStore encounters;
     private BookHub hub;
     private volatile boolean shelfBusy;
     private ShelfImport imported;
@@ -112,11 +114,12 @@ public final class Main extends Activity {
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
         hub=new BookHub(this,social);
         shelf=new FieldShelf(getFilesDir());
+        encounters=new EncounterStore(getFilesDir());
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")&&System.currentTimeMillis()-f.lastModified()>86400000L)||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -151,6 +154,8 @@ public final class Main extends Activity {
                     }
                     if(path.matches("local/"+PHOTO))
                         return response(path.endsWith(".png")?"image/png":path.endsWith(".webp")?"image/webp":"image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
+                    if(path.matches("encounter/"+EncounterStore.PHOTO_SOURCE))
+                        return response(path.endsWith(".png")?"image/png":path.endsWith(".webp")?"image/webp":"image/jpeg",new FileInputStream(encounters.sourceFile(path)));
                     if(online&&path.endsWith(".jpg")&&path.matches("staged/"+PHOTO)){
                         return response("image/jpeg",new ByteArrayInputStream(social.media.get(path.substring(7,path.length()-4))));
                     }
@@ -230,6 +235,14 @@ public final class Main extends Activity {
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==MapAccess.PERMISSION){geo.listen();return;}
         if(code==CAPTURE_PERMIT){event("perms",capturePermissionsJson());return;}
+        if(code==ENCOUNTER_MIC){
+            event("perms",capturePermissionsJson());
+            if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED){
+                try{showReview(new SoundRecorder(this,"encRecord"));}
+                catch(Exception|OutOfMemoryError ex){event("encMedia","{\"error\":\"无法打开现场录音\"}");}
+            }else event("micDenied","");
+            return;
+        }
         if(code==MIC_PERMIT){
             event("perms",capturePermissionsJson());
             String action=requested;requested=null;
@@ -343,7 +356,67 @@ public final class Main extends Activity {
     }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
-        if(code==MediaReview.VIDEO_FRAME||code==MediaReview.SOUND){
+        // Keep the result codes in one switch. A duplicate used to consume the
+        // journal picker result in the outbound share chooser's cancel path.
+        switch(code){
+        case ENCOUNTER_PHOTO:case ENCOUNTER_AUDIO:{
+            Uri uri=data==null?null:data.getData();
+            if(status!=RESULT_OK||uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
+                event("encMedia","{\"cancel\":true}");return;
+            }
+            final String kind=code==ENCOUNTER_PHOTO?"photo":"audio";
+            worker.execute(()->{
+                JSONObject out=new JSONObject();
+                Bitmap bitmap=null;
+                try{
+                    if("photo".equals(kind)){
+                        bitmap=decode(ImageDecoder.createSource(getContentResolver(),uri));
+                        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                        if(!bitmap.compress(Bitmap.CompressFormat.JPEG,92,bytes))throw new IOException("照片编码失败");
+                        JSONObject kept=encounters.preserveStream(new ByteArrayInputStream(bytes.toByteArray()),"photo");
+                        JSONObject inspected=analysis.inspect(getAssets(),bitmap,kept.getString("path"));
+                        out.put("kind","photo").put("kept",kept).put("analysis",inspected)
+                           .put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
+                    }else{
+                        JSONObject kept=encounters.preserveStream(getContentResolver().openInputStream(uri),"audio");
+                        int durMs=0;
+                        try{
+                            android.media.MediaMetadataRetriever mmr=new android.media.MediaMetadataRetriever();
+                            try{
+                                mmr.setDataSource(encounters.sourceFile(kept.getString("path")).getAbsolutePath());
+                                String d=mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+                                if(d!=null)durMs=Math.max(0,Integer.parseInt(d));
+                            }finally{mmr.release();}
+                        }catch(Exception ignored){}
+                        out.put("kind","audio").put("kept",kept).put("durationMs",durMs);
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    try{out.put("error",e.getMessage()!=null?e.getMessage():"无法读取所选素材");}catch(JSONException ignored){}
+                }finally{if(bitmap!=null)bitmap.recycle();}
+                event("encMedia",out);
+            });
+            return;
+        }
+        case ENCOUNTER_EXPORT:{
+            Uri dest=data==null?null:data.getData();
+            File staged=encounterExport==null?null:new File(getCacheDir(),encounterExport);
+            encounterExport=null;
+            if(status!=RESULT_OK||dest==null||staged==null||!staged.isFile()||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
+                if(staged!=null)staged.delete();
+                event("encExport","cancel");return;
+            }
+            worker.execute(()->{
+                boolean ok=false;
+                try(InputStream in=new FileInputStream(staged);OutputStream out=getContentResolver().openOutputStream(dest,"wt")){
+                    byte[] buf=new byte[32768];for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
+                    ok=true;
+                }catch(Exception ignored){ok=false;}
+                finally{staged.delete();}
+                event("encExport",ok?"saved":"failed");
+            });
+            return;
+        }
+        case MediaReview.VIDEO_FRAME:case MediaReview.SOUND:{
             Uri uri=data==null?null:data.getData();
             if(status!=RESULT_OK){event("cancel","");return;}
             if(!MediaReview.valid(uri)){error("请选择本机文件");return;}
@@ -353,9 +426,6 @@ public final class Main extends Activity {
             }catch(Exception|OutOfMemoryError ex){error("无法打开所选媒体");}
             return;
         }
-        // Keep the result codes in one switch. A duplicate used to consume the
-        // journal picker result in the outbound share chooser's cancel path.
-        switch(code){
         case SHARE_JOURNAL:event("cancel","");return;
         case BookHub.PICK:hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;
         case IMPORT_SHELF:
@@ -732,8 +802,140 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){
             runOnUiThread(()->{
-                try{showReview(new SoundReview(Main.this,null,path,start,end,readonly));}
+                try{showReview(new SoundReview(Main.this,null,path,start,end,readonly,
+                    path!=null&&path.startsWith("encounter/")?"encSound":"sound"));}
                 catch(Exception|OutOfMemoryError e){error("无法打开本机录音");}
+            });
+        }
+        @JavascriptInterface public void encounter(String op,String args,int ticket){
+            if(op==null||args==null||args.length()>2000000)return;
+            if("pickPhoto".equals(op)||"pickAudio".equals(op)){
+                runOnUiThread(()->{
+                    try{
+                        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("pickPhoto".equals(op)?"image/*":"audio/*"),
+                            "pickPhoto".equals(op)?ENCOUNTER_PHOTO:ENCOUNTER_AUDIO);
+                    }catch(Exception e){event("encMedia","{\"error\":\"无法打开系统文件选择器\"}");}
+                });
+                return;
+            }
+            if("recordAudio".equals(op)){
+                runOnUiThread(()->{
+                    if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},ENCOUNTER_MIC);return;
+                    }
+                    try{showReview(new SoundRecorder(Main.this,"encRecord"));}
+                    catch(Exception|OutOfMemoryError e){event("encMedia","{\"error\":\"无法打开现场录音\"}");}
+                });
+                return;
+            }
+            if("capabilities".equals(op)){
+                if(!online){event("enc"+ticket,"{\"error\":403,\"message\":\"请先允许本次联网\"}");return;}
+                int gen=social.epoch();String token=social.token();
+                if(token==null){event("enc"+ticket,"{\"error\":401,\"message\":\"请先连接鸟友号\"}");return;}
+                internet.execute(()->{
+                    JSONObject out=new JSONObject();
+                    try{out.put("result",OnlineRecognition.encounterCapabilities(token));}
+                    catch(Exception e){
+                        try{out.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                        catch(JSONException ignored){}
+                    }
+                    if(online&&social.epoch()==gen)event("enc"+ticket,out);
+                });
+                return;
+            }
+            worker.execute(()->{
+                JSONObject out=new JSONObject();
+                try{
+                    JSONObject p=args.isEmpty()?new JSONObject():new JSONObject(args);
+                    if("load".equals(op)){
+                        out.put("result",encounters.loadState());
+                    }else if("preserve".equals(op)){
+                        String kind=p.getString("kind");
+                        String srcPath=p.getString("path");
+                        JSONObject kept;
+                        Bitmap bitmap=null;
+                        try{
+                            if(srcPath.startsWith("encounter/")){
+                                File f=encounters.sourceFile(srcPath);
+                                kept=encounters.preserveFile(f,kind);
+                            }else if(srcPath.startsWith("local/")&&privateMedia(srcPath.substring(6))){
+                                kept=encounters.preserveFile(new File(getFilesDir(),srcPath.substring(6)),kind);
+                            }else if("mandarin-water.jpg".equals(srcPath)||"common-kingfisher.jpg".equals(srcPath)){
+                                kept=encounters.preserveStream(getAssets().open(srcPath),"photo");
+                            }else{
+                                throw new IOException("不支持的本地路径");
+                            }
+                            if("photo".equals(kind)&&p.optBoolean("analyze",true)){
+                                bitmap=decode(ImageDecoder.createSource(encounters.sourceFile(kept.getString("path"))));
+                                kept.put("analysis",analysis.inspect(getAssets(),bitmap,kept.getString("path")));
+                                kept.put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
+                            }
+                            out.put("result",kept);
+                        }finally{if(bitmap!=null)bitmap.recycle();}
+                    }else if("analyzeLocal".equals(op)){
+                        String path=p.getString("path");
+                        Bitmap bitmap=null;
+                        try{
+                            bitmap=decode(ImageDecoder.createSource(encounters.sourceFile(path)));
+                            out.put("result",analysis.inspect(getAssets(),bitmap,path));
+                        }finally{if(bitmap!=null)bitmap.recycle();}
+                    }else if("saveDraft".equals(op)){
+                        out.put("result",encounters.saveDraft(p.isNull("draft")?null:p.getJSONObject("draft")));
+                    }else if("saveReport".equals(op)){
+                        out.put("result",encounters.saveReport(p.getString("id"),p.getJSONObject("draft"),p.optBoolean("preserveDraft",false)));
+                    }else if("readReport".equals(op)){
+                        out.put("result",encounters.readReport(p.getString("id")));
+                    }else if("deleteReport".equals(op)){
+                        out.put("result",encounters.deleteReport(p.getString("id")));
+                    }else if("scanOrphans".equals(op)){
+                        out.put("result",encounters.scanOrphans());
+                    }else if("cleanOrphans".equals(op)){
+                        out.put("result",encounters.cleanOrphans());
+                    }else if("inspectDirectory".equals(op)){
+                        out.put("result",encounters.inspectDirectory());
+                    }else if("prepareRepair".equals(op)){
+                        out.put("result",encounters.prepareRepair(p.getString("key")));
+                    }else if("applyRepair".equals(op)){
+                        out.put("result",encounters.applyRepair(p.getString("key")));
+                    }else if("export".equals(op)){
+                        String kind=p.getString("kind");
+                        String target=p.getString("target");
+                        boolean share=p.optBoolean("share",false);
+                        File staged=encounters.stageExport(getCacheDir(),kind,target);
+                        runOnUiThread(()->{
+                            try{
+                                String ext=staged.getName().substring(staged.getName().lastIndexOf('.'));
+                                String mime=".json".equals(ext)?"application/json":".png".equals(ext)?"image/png":
+                                    ".webp".equals(ext)?"image/webp":".wav".equals(ext)?"audio/wav":
+                                    ".mp3".equals(ext)?"audio/mpeg":".m4a".equals(ext)?"audio/mp4":
+                                    ".aac".equals(ext)?"audio/aac":"image/jpeg";
+                                if(share){
+                                    Uri uri=Transfers.uri(staged.getName());
+                                    Intent i=new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM,uri)
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                    i.setClipData(ClipData.newRawUri("羽迹相遇",uri));
+                                    startActivityForResult(Intent.createChooser(i,"分享相遇文件"),SHARE_JOURNAL);
+                                }else{
+                                    encounterExport=staged.getName();
+                                    String title="report".equals(kind)?"羽迹相遇对照报告.json":"羽迹相遇原件"+ext;
+                                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime)
+                                        .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,title),ENCOUNTER_EXPORT);
+                                }
+                            }catch(Exception ex){staged.delete();event("encExport","failed");}
+                        });
+                        out.put("result",new JSONObject().put("started",true));
+                    }else if("clearAll".equals(op)){
+                        encounters.clearAll();
+                        out.put("result",new JSONObject().put("ok",true));
+                    }else{
+                        out.put("error","不支持的相遇操作");
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    try{out.put("error",e.getMessage()!=null?e.getMessage():"相遇存储操作失败");}catch(JSONException ignored){}
+                }
+                event("enc"+ticket,out);
             });
         }
         @JavascriptInterface public void classifyRegion(String path,String box,int ticket){
@@ -789,7 +991,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void clearExports(){
             File[] files=getCacheDir().listFiles();
-            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)||file.getName().matches(BookFile.NAME)){
+            if(files!=null)for(File file:files)if(file.getName().matches("yuji-"+PHOTO)||file.getName().matches(Transfers.ENCOUNTER_EXPORT)||file.getName().matches(BookFile.NAME)){
                 revokeUriPermission(Transfers.uri(file.getName()),3);
                 file.delete();
             }

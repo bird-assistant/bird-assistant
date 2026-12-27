@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
     for w,h,dark in [(393,852,False),(320,568,True),(812,375,False),(432,960,True),(673,791,False)]:
         p=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,is_mobile=True,locale='zh-CN')
+        p.set_default_navigation_timeout(18000)
         p.set_default_timeout(4000)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))

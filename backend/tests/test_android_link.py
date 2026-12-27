@@ -77,8 +77,10 @@ def test_pairing_and_chat(devices):
     assert thread[1]["reply"]["id"] == msg
     assert thread[0]["reactions"][0]["mine"] is False
     client.delete(action, headers=partner).raise_for_status()
-    for name in ["inbox", "groups", "posts", "mine", "bookmarks"]:
+    for name in ["inbox", "groups", "posts", "mine", "bookmarks", "encounters/capabilities"]:
         client.get(ROOT + name, headers=device).raise_for_status()
+    enc = client.get(ROOT + "encounters/capabilities", headers=device).json()
+    assert enc["owner"] == identity(device) and enc["maxPhotos"] == 4 and enc["maxAudio"] == 1
     device2 = pair(client, first)
     assert client.get(to, headers=device).status_code == 401
     client.delete(SESSION, headers=device2).raise_for_status()

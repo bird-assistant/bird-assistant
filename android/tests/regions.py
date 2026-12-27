@@ -8,7 +8,7 @@ out.mkdir(exist_ok=True)
 bridge="""()=>{
  window.calls=[];window.loaded=false;
  Field.streets=on=>window.loaded=on;
- Field.observations=(op,json,id)=>calls.push({op,id,args:JSON.parse(json)});
+ Field.fieldRead=Field.observations=(op,json,id)=>calls.push({op,id,args:JSON.parse(json)});
  Field.mapRequest=(op,json,id)=>calls.push({op,id,args:JSON.parse(json)});
  window.last=op=>calls.filter(r=>r.op===op).slice(-1)[0];
  window.deliver=(op,result,id=last(op).id)=>receive('mapReq'+id,JSON.stringify({result}));
@@ -69,10 +69,45 @@ with sync_playwright() as pw:
         tap('time');tap('setTime,30');p.wait_for_timeout(380)
         assert ev("last('cells').args.startDate&&last('records').args.endDate")
         ev("frame();demo()")
+        # A location read is independent of the map's own recalculated viewport.
+        if w==393:
+            tap('time')
+            p.fill('#from-day','2025-10-01');p.fill('#until-day','2025-10-31')
+            tap('interval');p.wait_for_timeout(390)
+            assert ev("last('records').args.startDate==='2025-10-01'&&last('cells').args.endDate==='2025-10-31'")
+            tap('scope');tap('setScope,all');tap('time');tap('setTime,0');ev('Atlas.focusPoint(Atlas.origin().p,11)');p.wait_for_timeout(440)
+            ev('demo()')
+            p.locator('.cell-dot').first.click()
+            p.wait_for_timeout(390)
+            assert ev("last('positionRows').args.east-last('positionRows').args.west<.001")
+            ev("""()=>{
+              const site=last('positionRows').args;
+              const selected={visibility:'public',id:'gbif_89',source:'iNaturalist · GBIF',speciesName:'白鹭',channel:'map',status:'approved',
+                displayLocation:{latitude:site.south,longitude:site.west},placeName:'湖畔'};
+              deliver('positionRows',{items:[selected],total:1});
+              demo();
+            }""")
+            assert p.locator('.atlas-list .atlas-item').count()==1
+            assert '白鹭' in p.locator('.atlas-list').inner_text()
+            tap('focus,0')
+            assert '已锁定' in p.locator('.view-total').inner_text()
+            tap('regional')
+            assert p.locator('.atlas-list .atlas-item').count()==6
+            tap('preview')
+            tap('tiles');p.check('#remember-map');tap('enableHybrid')
+            assert ev("data.autoLayer==='hybrid'")
+            ev("act('back');Atlas.enter()")
+            p.wait_for_timeout(340)
+            assert ev("last('viewport').args.maptype==='hybrid'")
         tap('tiles');tap('hide')
+        assert not ev("Boolean(data.autoLayer)")
         ev("window.n=calls.length;act('geo:plus')")
         p.wait_for_timeout(340)
         assert ev('calls.length===n&&!loaded')
+        if w==393:
+            ev("patch({places:[{name:'荷花池',p:[40,116.3]}]});Atlas.act('markTap,0')")
+            tap('markPlan,0')
+            assert p.input_value('#where')=='荷花池'
         assert not err,err
         print(w,'public cells, sources, pagination, stale results, bounded zoom and opt-out passed')
         p.close()

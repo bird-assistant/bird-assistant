@@ -261,3 +261,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .sheet .layer-choice{display:flex;align-items:flex-start;padding:12px 5px;min-height:48px;font-size:15px;text-align:left;line-height:1.5}
 .sheet .layer-choice input{flex:none;width:21px;height:21px;min-height:21px;margin:1px 11px 0 0;accent-color:var(--green)}
 .layer-choice small{color:var(--sub);font-weight:400;display:block;margin-top:3px;line-height:1.48}
+.atlas-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0 12px}
+.atlas-dates label{min-width:0;margin:0;line-height:1.6;color:var(--sub);font-size:14px}
+.atlas-dates input{font-size:14px;min-width:0;max-width:100%;padding:7px 5px;margin-top:4px}
+@media(max-width:355px){.atlas-dates{grid-template-columns:1fr}.atlas-dates input{min-height:44px}}

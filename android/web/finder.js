@@ -237,11 +237,12 @@ const BirdFinder=(()=>{
   const busy=s.loading,failures=s.rows.filter(r=>r.error),offline=s.rows.some(r=>r.offline),limited=s.rows.some(r=>r.limited&&!r.offline);
   const a=s.areas.find(a=>a.id===s.chosen);
   const cards=s.comparison.sites.map((v,i)=>`<button class="bf-row" data-act="bf:site,${i}" aria-pressed="${v.id===s.chosen}">
-   <span><b>${esc(v.name)}</b><small>${esc(v.details.filter(x=>/\d{4}-\d{2}-\d{2}|日期未注明/.test(x)).map(x=>x.replace(/ · \d{4}-/,' ')).join('　'))}</small></span><strong>${v.count}/${s.comparison.targets}<small>${esc(v.distance)}</small></strong></button>`).join('');
+   <span><b>${esc(v.name)}</b><small>${v.details.filter(x=>/\d{4}-\d{2}-\d{2}|日期未注明/.test(x)).map(x=>x.replace(/ · \d{4}-/,' ')).map(x=>'<span>'+esc(x)+'</span>').join('')}</small></span><strong>${v.count}/${s.comparison.targets}<small>${esc(v.distance)}</small></strong></button>`).join('');
   const msg=s.comparison.partial?'没有找齐所有目标的区域，最多覆盖 '+s.comparison.best+' 种。':'此范围内暂无匹配区域，试试扩大半径或更换观察日期。';
   box.dataset.open=s.fold?'0':'2';
   box.innerHTML=`<div class="bf-bar"><button class="bf-grip" aria-expanded="${!s.fold}" data-act="bf:fold"><b>${a?esc(a.name):summary(s)}</b><small>${a?esc(a.distance):s.nearFirst?'距离优先':'覆盖优先'}</small></button>${btn('bf:insight','AI 线索','','leaf')}</div>`+
    (s.fold?'':`<div class="bf-content">
+    ${!online&&native.mapRequest?btn('geo:tiles','联网查看地图与公开出现地点','secondary','pin'):''}
     ${failures.length?btn('bf:retry',failures.map(tag).join('、')+' 未载入 · 重试','secondary'):''}
     ${a?`<div class="bf-detail"><button data-act="bf:all">${icon('back',16)}全部区域</button><b>${a.records} 条 · ${esc(a.latest)}</b></div>
      <p>${esc(a.birdLabel)}</p><div class="bf-evidence">${((s.comparison.sites.find(v=>v.id===a.id)||{}).details||[]).map(v=>'<small>'+esc(v)+'</small>').join('')}</div><div class="pairs">${btn('bf:related','查看鸟讯','secondary','journal')+btn('bf:trip','从这里规划','primary','pin')}</div>`:`

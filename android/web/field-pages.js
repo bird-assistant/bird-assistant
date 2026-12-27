@@ -213,9 +213,12 @@ const FieldPages=(()=>{
   }));
   if(!pics.length&&src)pics.push({...(birds[b.i]&&birds[b.i][4].image),url:src});
   if(!pics.length)return '';
-  return '<div class="guide-film">'+pics.map((p,i)=>'<div><button class="reply-pic" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" loading="lazy"></button><small>'+esc([p.credit,p.license].filter(Boolean).join(' · '))+link(f,p.sourceUrl,'照片来源')+link(f,p.licenseUrl,'许可')+'</small></div>').join('')+'</div>';
+  return '<div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
+   '<div><button class="reply-pic" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" loading="lazy"></button>'+
+   (pics.length>1?'<button class="field-next" data-act="fp:pic,'+((i+1)%pics.length)+'" aria-label="下一张参考照片，当前第 '+(i+1)+' 张">'+(i+1)+' / '+pics.length+icon('right',14)+'</button>':'')+
+   '<small>'+esc([p.credit,p.license].filter(Boolean).join(' · '))+link(f,p.sourceUrl,'照片来源')+link(f,p.licenseUrl,'许可')+'</small></div>').join('')+'</div>';
  }
- function bird(b){
+ function bird(b,initial=0){
   if(!b)return toast('这条记录尚未确定鸟种');
   const f=push('鸟种资料','inspector');
   f.b=b;f.places=[];f.related=[];f.links=[];f.offset=0;
@@ -225,7 +228,11 @@ const FieldPages=(()=>{
   function paint(){
    const b=f.b;
    heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
-   heading.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.closest('.reply-pic').hidden=true;});
+   heading.querySelectorAll('img').forEach(img=>img.onerror=()=>{
+    const host=img.closest('.reply-pic');
+    host.dataset.act='fp:retryPic';host.setAttribute('aria-label','重新加载参考照片');
+    host.innerHTML=icon('refresh',21)+' 照片未加载，点此重试';
+   });
   }
   function switchTab(t){
    f.tab=t;
@@ -268,7 +275,10 @@ const FieldPages=(()=>{
    }finally{f.loading=false;}
   }
   f.load=async()=>{
-   if(!canRead()||!BirdIndex.remote(b.id))return;
+   if(!canRead()||!BirdIndex.remote(b.id)){
+    if(!online&&native.fieldRead&&BirdIndex.remote(b.id))notice.innerHTML=btn('fp:connect','联网查看公开图鉴与鸟讯','secondary top','refresh');
+    return;
+   }
    f.busy=true;notice.innerHTML=status('正在加载参考资料…');
    try{
     const card=await Atlas.read('bird',{id:b.id});
@@ -281,7 +291,7 @@ const FieldPages=(()=>{
    finally{f.busy=false;}
   };
   f.switchTab=switchTab;f.morePlaces=loadPlaces;f.paint=paint;
-  paint();switchTab(0);f.load();
+  paint();switchTab(initial);f.load();
  }
  function act(arg){
   const [cmd,value]=arg.split(','),i=+value,f=current();if(!f)return;
@@ -289,6 +299,13 @@ const FieldPages=(()=>{
   switch(cmd){
    case 'back':return back();
    case 'exit':return pop(true);
+   case 'connect':return sheet('读取公开鸟种资料','羽迹服务将收到鸟种编号，返回图鉴、公开出现区域和相关记录。不会上传本机观察。',btn('fp:online','联网读取'));
+   case 'online':{
+    if(!b)return;closeSheet();native.permission(true);online=true;
+    f.places=[];f.offset=0;f.placesLoaded=false;
+    if(f.tab===1)f.morePlaces();
+    return f.load();
+   }
    case 'retry':return f.load();
    case 'retryPic':return f.paint();
    case 'mark':if(Atlas.mark(v))f.paint();return;
@@ -299,7 +316,19 @@ const FieldPages=(()=>{
    case 'link':return copy(f.links[i]);
    case 'plan':pop(true);return Atlas.mapPlan(v);
    case 'advisor':return Advisor.open({point:v.p,where:v.place,goal:v.name});
-   case 'star':if(BirdIndex.toggle(b))f.paint();return;
+   case 'pic':{
+    const film=f.el.querySelector('.guide-film');
+    if(film)film.scrollTo({left:film.clientWidth*i,behavior:Motion.less()?'auto':'smooth'});
+    return;
+   }
+   case 'star':{
+    if(BirdIndex.toggle(b)){
+     const icon=f.el.querySelector('[data-act="fp:star"]');
+     icon.outerHTML=circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b));
+     f.el.querySelector('[data-act="fp:star"]').focus({preventScroll:true});
+    }
+    return;
+   }
    case 'tab':return f.switchTab(i);
    case 'more':return f.morePlaces();
    case 'place':{

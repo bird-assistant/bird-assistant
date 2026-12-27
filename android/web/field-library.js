@@ -92,7 +92,7 @@ const GuideLibrary=(()=>{
    return;
   }
   if(what==='remote')return FieldPages.bird(BirdIndex.find(id));
-  if(what==='appear')return FieldPages.bird(local()[chosen]);
+  if(what==='appear')return FieldPages.bird(local()[chosen],1);
   if(what==='seek'){const b=local()[chosen];Atlas.enter();return BirdFinder.open(b);}
   if(what==='family'){
    const el=()=>Array.from(document.querySelectorAll('.gl-family')).find(k=>k.dataset.act==='gl:'+arg);

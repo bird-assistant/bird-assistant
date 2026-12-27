@@ -43,3 +43,7 @@ body.reading-field{overflow:hidden}
  .field-title{padding-top:1px;padding-bottom:1px}
 }
 @media(max-width:354px){.field-scroll{padding:0 12px 20px}.field-pair>button{font-size:13px}.field-pair svg{width:17px}}
+.guide-film>div{position:relative}
+.guide-film .field-next{position:absolute;top:6px;right:6px;min-width:56px;min-height:44px;border-radius:22px;background:rgba(10,35,28,.77);color:#fff;font-size:13px;font-weight:600;padding:5px 9px}
+.field-next svg{margin-left:4px}
+.guide-film .reply-pic[data-act="fp:retryPic"]{color:var(--green);font-size:14px}

@@ -71,6 +71,7 @@ public final class Main extends Activity {
             new ArrayBlockingQueue<Runnable>(1),new ThreadPoolExecutor.DiscardOldestPolicy());
     }
     private final ExecutorService terrain=views(2),cells=views(2),sightings=views(2);
+    private final ViewportPipe viewport = new ViewportPipe();
     private volatile int latestTerrain,latestCells,latestRecords;
     private boolean latest(String kind,int id){
         return online&&geo.enabled&&id==("viewport".equals(kind)?latestTerrain:"cells".equals(kind)?latestCells:latestRecords);
@@ -159,6 +160,13 @@ public final class Main extends Activity {
                 try{
                     if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
                     String path=url.substring(APP.length());
+                    if(path.startsWith("terrain/")){
+                        if(!online || !geo.enabled || req.isForMainFrame()) throw new IOException();
+                        int generation=social.epoch();
+                        ViewportPipe.Frame picture=viewport.take(path,generation);
+                        if(!online || !geo.enabled || generation!=social.epoch()) throw new IOException();
+                        return response(picture.mime,new ByteArrayInputStream(picture.bytes));
+                    }
                     if(path.startsWith("reader/")){
                         File f=hub.resource(path,false);
                         String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
@@ -204,7 +212,7 @@ public final class Main extends Activity {
         if(review!=null)review.dismiss();
         discardArchive();
         clearStagedBook();clearClip();
-        geo.enabled=false;geo.finish(null);
+        geo.enabled=false;viewport.clear();geo.finish(null);
         online=false;social.detach();
         hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
@@ -671,7 +679,8 @@ public final class Main extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
+        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;if(!enabled)viewport.clear();}
+        @JavascriptInterface public void releaseTerrain(){viewport.clear();}
         @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
         @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
         @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
@@ -847,7 +856,7 @@ public final class Main extends Activity {
             int generation=social.epoch();
             String token=social.token();
             boolean frame=op.equals("viewport");
-            if(frame)latestTerrain=ticket;
+            if(frame){latestTerrain=ticket;viewport.begin(ticket,generation);}
             (frame?terrain:internet).execute(()->{
                 if(frame&&!latest(op,ticket))return;
                 JSONObject response=new JSONObject();
@@ -856,6 +865,12 @@ public final class Main extends Activity {
                     JSONObject data=token!=null
                         ?Social.request("POST","android/map/"+op,token,new JSONObject(args))
                         :Community.mapApi(op,args);
+                    if(frame){
+                        if(!latest(op,ticket)||social.epoch()!=generation)return;
+                        String url=viewport.publish(ticket,generation,data.getString("image"));
+                        // Never concatenate a multi-megabyte base64 image into evaluateJavascript.
+                        data=new JSONObject().put("image",url).put("scale",data.optInt("scale",1));
+                    }
                     response.put("result",data);
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
@@ -1100,7 +1115,7 @@ public final class Main extends Activity {
         @JavascriptInterface public boolean savedLogin(){return social.saved();}
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active)social.forget();
+            if(!active){viewport.clear();social.forget();}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;

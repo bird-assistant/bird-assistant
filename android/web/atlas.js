@@ -339,24 +339,31 @@ const Atlas=(()=>{
    if(!base||layer.hidden){warning.hidden=false;warning.textContent='底图加载中…';}
    const r=await inFlight.promise;
    if(!fresh())return;
-   if(!r||!/^data:image\/(png|jpeg);base64,/.test(r.image))throw 'bad-image';
+   if(!r||typeof r.image!=='string'||!(/^terrain\/[0-9a-f]{32}$/.test(r.image)||/^data:image\/(png|jpeg);base64,/.test(r.image)))throw 'bad-image';
    const img=new Image();
-   img.alt='腾讯地图';
+   img.alt='腾讯地图';img.decoding='async';
    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no('bad-image');img.src=r.image;});
    if(!fresh())return;
    const expectScale=r.scale===2?2:1;
    if((img.naturalWidth!==rw*expectScale&&img.naturalWidth!==rw)||(img.naturalHeight!==rh*expectScale&&img.naturalHeight!==rh))throw 'bad-image';
    // Keep 1:1 logical Mercator pixels (rw x rh) so pins never drift from the base map.
    img.style.cssText='left:'+(ox-rw/2)+'px;top:'+(oy-rh/2)+'px;width:'+rw+'px;height:'+rh+'px';
+   const replacing=!!(base&&!layer.hidden&&layer.firstChild);
    layer.textContent='';layer.appendChild(img);layer.style.transform='';
    layer.dataset.key=key;layer.hidden=false;warning.hidden=true;
-   if(!Motion.less()&&img.animate)img.animate([{opacity:.58},{opacity:1}],{duration:160});
+   if(!replacing&&!Motion.less()&&img.animate)img.animate([{opacity:.58},{opacity:1}],{duration:160});
    const projected=displayCenter();
    base={x:projected[0],y:projected[1],z,ox,oy};
   }catch(code){
    if(!fresh())return;
-   layer.textContent='';layer.dataset.key='';base=null;
+   // Leave the currently displayed, correctly projected pixels under the
+   // markers on a transient failure. Never persist or resurrect old frames.
+   const transient=code===0||code===408||code===429||code===504||code==='timeout';
+   const keep=transient&&online&&base&&base.z===z&&!layer.hidden&&
+    Math.abs(east(base.x-displayCenter()[0])*scale())<rw*.42&&Math.abs((base.y-displayCenter()[1])*scale())<rh*.42;
+   if(!keep){layer.textContent='';layer.dataset.key='';base=null;}
    warning.hidden=false;
+   if(keep){warning.textContent=code===429?'请求配额已满 · 稍后重试':'底图未更新 · 点此重试';return;}
    warning.textContent=code==='offline'?'当前离线 · 已显示坐标网格':
     code===401||code===403?'账号已断开 · 请重新连接':
     code===429?'请求配额已满，稍后重试':
@@ -493,7 +500,7 @@ const Atlas=(()=>{
    alignBase();
    if(!tracking&&signature!==desiredFrame){
     clearTimeout(tilesTimer);frameId++;desiredFrame=signature;
-    tilesTimer=setTimeout(streetLayer,base?165:90);
+    tilesTimer=setTimeout(streetLayer,base?145:20);
    }
   }
  }
@@ -937,6 +944,7 @@ const Atlas=(()=>{
     stopSlide();clearFlight();clearTimeout(tilesTimer);frameId++;tracking=draggingSheet=false;
     clearTimeout(regionTimer);regionEpoch++;regionKey='';regionLoading=waitingArea=false;
     stage=null;inFlight=null;
+    if(native.releaseTerrain)native.releaseTerrain();
     mapJobs.forEach(v=>{clearTimeout(v.timer);v.reject('superseded');});mapJobs.clear();
     waiting=false;if(native.cancelFix)native.cancelFix();
    }

@@ -13,7 +13,16 @@ const Framing=(()=>{
   const curtain=document.createElement('div');
   curtain.id='framer';
   curtain.setAttribute('role','dialog');curtain.setAttribute('aria-modal','true');curtain.setAttribute('aria-labelledby','frame-heading');
-  const button=(k,label)=>'<button type="button" data-frame="'+k+'">'+label+'</button>';
+  const button=(k,label)=>{
+   const a='data-frame="'+k+'"',glyph={cancel:'dismiss',ok:'accept',reset:'rewind',turn:'turnRight',center:'centrePhoto',mode0:'cropPhoto',mode1:'keepPhoto'}[k];
+   if(glyph)return EditorUI.command(a,glyph,label,({mode0:'填满',mode1:'完整',reset:'重置',turn:'旋转',center:'居中'})[k]);
+   if(k.startsWith('rim')){
+    const i=Number(k.slice(3))-1;
+    return '<button '+a+EditorUI.hint(label)+'>'+(i<0?icon('noRim',18):'<i style="background:'+colors[i]+'"></i>')+'</button>';
+   }
+   const r=ratios[Number(k.slice(5))]||1.45;
+   return '<button '+a+EditorUI.hint('画面比例 · '+label)+'><b style="width:'+Math.min(20,15*r)+'px;height:'+Math.min(15,20/r)+'px"></b><span>'+label+'</span></button>';
+  };
   const line=(k,title,items)=>'<div class="frame-line" role="group" aria-label="'+title+'">'+items.map((t,i)=>button(k+i,t)).join('')+'</div>';
   const ratios=options.fixed?[options.fixed]:[0,1,4/3,3/4,16/9];
   const labels=['原图','1:1','4:3','3:4','16:9'];
@@ -22,13 +31,13 @@ const Framing=(()=>{
   let spec=Object.assign({},original),frame=ratios[options.shape]!=null?options.shape:0,img,plane,layout,loaded=false,raf=0,gesture=null,painting=false;
   const points=new Map();
   let origin;
-  curtain.innerHTML='<div class="frame-top">'+button('cancel','取消')+'<h2 id="frame-heading">'+esc(options.title)+'</h2>'+button('ok','完成')+'</div>'+
+  curtain.innerHTML='<div class="frame-top tool-heading">'+button('cancel','取消')+'<h2 id="frame-heading">'+esc(options.title)+'</h2>'+button('ok','应用裁剪')+'</div>'+
    '<div class="frame-stage"><div class="frame-aperture" tabindex="0" role="group" aria-label="拖动照片或使用方向键移位，双指或滑块缩放">'+
    '<div class="frame-picture"><img draggable="false" alt="取景预览"></div><div class="frame-lines"></div></div><div class="frame-tip">正在读取照片…</div></div>'+
    '<div class="frame-tools">'+line('mode','构图',['铺满画框','保留全图'])+
    (options.fixed?'':line('shape','画面比例',labels))+
    '<label class="frame-zoom">缩放<input type="range" id="mag" step=".01" min="1" max="3"><output for="mag"></output></label>'+
-   '<div class="frame-line edges" role="group" aria-label="边框与留白">'+button('rim0','无框')+colors.map((c,i)=>button('rim'+(i+1),'<i style="background:'+c+'"></i>'+['米白','松绿','炭黑'][i])).join('')+'</div>'+
+   '<div class="frame-line edges" role="group" aria-label="照片外边距"><span>加边</span>'+button('rim0','不加边')+colors.map((c,i)=>button('rim'+(i+1),['米白','松绿','炭黑'][i]+'色边')).join('')+'</div>'+
    '<div class="frame-line adjust">'+button('reset','重置')+button('turn','向右旋转')+button('center','居中')+'</div></div>';
   const get=s=>curtain.querySelector(s),aperture=get('.frame-aperture'),stage=get('.frame-stage'),tip=get('.frame-tip');
   const slider=get('#mag'),done=get('[data-frame="ok"]');
@@ -87,7 +96,8 @@ const Framing=(()=>{
     if(m)el.setAttribute('aria-pressed',String(+m[2]===({shape:frame,mode:spec.mode==='contain'?1:0,rim:spec.rim})[m[1]]));
    }
    const hint=spec.mode==='contain'?'保留完整画面 · 拖动调整留白':'拖动取景 · 双指缩放';
-   if(tip.textContent!==hint)tip.textContent=hint;
+   const guide=spec.rim?['米白','松绿','炭黑'][spec.rim-1]+'色边 · '+hint:hint;
+   if(tip.textContent!==guide)tip.textContent=guide;
   }
   function clear(){points.clear();gesture=null;aperture.classList.remove('lining');}
   function resize(){clear();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw(true));}

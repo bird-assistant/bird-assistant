@@ -84,6 +84,13 @@ with sync_playwright() as pw:
     shot('pinch')
     touch('End')
     assert 2.4<float(p.locator('#mag').input_value())<2.7
+    control=p.locator('[data-frame="turn"]')
+    prior=ev("$('.frame-picture img').style.transform")
+    box=control.bounding_box()
+    touch('Start',(box['x']+18,box['y']+18))
+    p.wait_for_selector('#hint')
+    touch('End')
+    assert ev("$('#hint').textContent==='向右旋转'&&$('.frame-picture img').style.transform")==prior
     before=ev("$('.frame-picture img').style.transform")
     touch('Start',(156,201));touch('Move',(113,252));touch('Cancel')
     assert ev("$('.frame-picture img').style.transform")!=before and not ev("!!$('.lining')")

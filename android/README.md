@@ -1,3 +1,35 @@
+# 羽迹 Android 0.5.7 · 手帐、图鉴与相遇对照
+
+[手帐手势](evidence/field/flight-057.jpg) · [编辑器前后](evidence/field/editors-057.jpg) · [地图、识别与图鉴](evidence/field/field-057.jpg) · [相遇对照前后](evidence/field/encounter-057.jpg) · [备份和装扮](evidence/field/transfer-057.jpg) · [41 个入口和迁移边界](evidence/field/routes.md) · [联调分工](MAPS.zh-CN.md)
+
+## 安装与保留资料
+
+本轮分发包是 **羽迹 · 预览**，`cn.yuji.field.studio.preview`，版本号 16，Android 9 起。SHA-256 为 `29937dc93e8ec965c2bf7745f8a1c0a9572215c8358399e706f8d5ba14754c02`。构建时没有旧签名，使用独立应用 ID 和文件提供者，允许和 0.5.6 共存。旧版资料不会自动出现。请保留原应用和原件。
+
+1. 在 0.5.6 中打开「我的 → 本机存储 → 本机备份」，创建或更新备份，选择「导出 ZIP」。存档没有加密，可能包含位置、原图和录音，请妥善保管。
+2. 在预览版相同位置选择「导入 ZIP」。先核对新增与跳过的条目。导入只补缺，保留已有同编号修改。相册素材、录音和视频受格式、容量及可读性检查。重复导入不应产生重复记录。
+3. 逐项核对观察、可编辑手帐、笔记、收藏、地点和出行。迁移不含完整编辑历史、全部识别过程、账号、消息、装扮、相遇报告和收到的只读手帐。只读整本仍用原来的文件入口。
+
+## 操作变化
+
+- 长按封面，上滑时卡组远端收窄、最多三页一起进入雾中。下滑时鹈鹕从底栏后探出，头和嘴跟随手势。回拖可以取消。松开后仍需确认，写入成功才吞咽。开启减少动态时保留开盖纸篓和直接操作按钮。
+- 裁剪图标长按可查看含义。画笔试写使用实际绘制逻辑。片段起止共用时间轴，可微调。手帐排版保留预览。会话背景可单独设置或跟随默认，切换时保留文字与待发送附件。刷新时天鹅从左向右游过标签栏上方的湖面。
+- 图鉴收录 2153 项，离线模型为其中 964 项提供候选。101 张参考图逐图保留来源和许可，1913 条 AVONET 物种资料标记推定值。候选对比保留原图，由用户决定鸟种。相遇对照复用团队主线的多图与录音核对，三张素材卡在窄屏上同排可见。
+- 已合入团队主线 `cef0dab4`，包含腾讯地图、录音、实时多目标与独立报告。无可用后摄时询问是否使用其他可用镜头。整本文件、备份和相遇照片与录音的系统回调使用独立编号。
+
+## 可复测范围
+
+在完整仓库的 android 目录按下文准备 SDK、模型及依赖。预览构建设置 `YUJI_PREVIEW=1`，`YUJI_KEY_DIR` 指向本机保管的内测签名目录。运行 `python build.py` 和 `python tests/artifact.py`，两条命令保持同一环境。常规构建沿用原包名，覆盖升级需原签名。签名、口令、API 密钥及 APK 不入库。
+
+- `python tests/routes.py` 对照小程序清单和源文件。运行 `python tests/field.py` 检查 34 个安卓界面和 5 个附加状态，5 种窗口各含浅深两色。使用模拟数据和本地桥。各入口复用已有页面和弹层，迁移范围以逐项清单为准。
+- 按需运行 `tests/deck.py`、`tests/studio.py`、`tests/framing.py`、`tests/swans.py`、`tests/atlas.py`、`tests/encounter.py`、`tests/offline_guide.py` 和 `tests/shelf.py`。生成完整对照还需运行 `tests/routes.py` 所列动作对应的测试脚本。用 `python tests/review.py 旧截图目录 .build/field 输出文件.html 缓存目录` 生成离线对照。
+- 帧图与录屏用于看姿态和排版。真机手感、输入法、系统文件选择器、WSA 相机、腾讯底图和定位、配对服务、BirdNET 和通义联网请求仍需联调。未改生产部署。
+
+---
+
+## 归档 · 0.5.6 及更早的构建和测试记录
+
+
 # 羽迹 Android 0.5.6 · 手帐、取景、随手记与出行
 
 [识别协作说明](RECOGNITION.zh-CN.md) · [41 个入口和限制](evidence/field/routes.md) · [上滑与下滑](evidence/field/journal-056.jpg) · [普通编辑器](evidence/field/editor-056.jpg) · [照片取景](evidence/field/media-056.jpg) · [讨论与附件](evidence/field/community-056.jpg) · [观察与出行](evidence/field/field-056.jpg) · [随手记](evidence/field/notes-056.jpg) · [模拟器复测](evidence/field/android9-056.jpg) · [输入法复测](evidence/field/keyboard-056.jpg)

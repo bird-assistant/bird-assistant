@@ -10,11 +10,15 @@ const source = fs.readFileSync(path.join(assets,'app.js'),'utf8');
 const start = source.indexOf('function results(){');
 const end = source.indexOf(' return `<small>找到', start);
 assert(start >= 0 && end > start);
-const photo = source.split('\n').find(l=>l.startsWith('const birdPhoto='));
+const photo = source.split('\n').filter(l=>/^const (examples|fieldPhotos|birdPhoto)=/.test(l)||
+    l.includes('fieldPhotos.set(')).join('\n');
+assert(photo.includes('fieldPhotos.set('));
 const results = source.slice(start,end)+'return list;}';
 const current = new Function('birds',photo+'\nlet catalogue,search;'+results+
     'return q=>{search=q;return results()}')(birds);
-const birdPhoto = new Function(photo+'\nreturn birdPhoto')();
+const birdPhoto = new Function('birds',photo+'\nreturn birdPhoto')(birds);
+assert.match(birdPhoto('Ardea cinerea'),/^guide-[0-9a-f]+\.jpg$/);
+assert.equal(birdPhoto('Aix galericulata'),'mandarin-water.jpg');
 // Reference ordering from the first Android pilot.
 function original(query){
     const q=query.trim().toLowerCase();

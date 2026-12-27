@@ -125,7 +125,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:op==='upload'?75000:(op==='resume'||authenticating(op))?45000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -281,7 +281,7 @@ const SocialUI=(()=>{
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
-   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
+   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
   if(token===seq){waiting=false;if(refresh&&Swans.finish(key,!!problem)){problem='';return;}if(page==='chat')render();}
  }
@@ -1055,6 +1055,7 @@ const SocialUI=(()=>{
   const [cmd,i,k]=action.split(',');
   if(page==='composePost'&&Revision.active())return Revision.act(cmd,revised);
   switch(cmd){
+   case 'myMap':if(view==='mine'&&me)return CloudRecords.submission(locate(i));return;
    case 'revise':return once('revise',()=>revise(i));
    case 'compose':if(!me)return connect();return go('composePost');
    case 'preview':return once('preview',previewPost);
@@ -1171,5 +1172,5 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

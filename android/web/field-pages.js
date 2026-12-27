@@ -212,8 +212,9 @@ const FieldPages=(()=>{
     '<div class="field-words"><h2>'+esc(title)+'</h2>'+(r.body||r.note?'<div class="wrap">'+esc(photoCaption(r))+'</div>':'')+'</div>'+
     '<div class="field-info">'+[['鸟种',v.name],['观察日期',v.date],['出现地点',v.place],['位置说明',observed(v)]].filter(([,v])=>v).map(([l,x])=>'<div><small>'+l+'</small><b>'+esc(x)+'</b></div>').join('')+'</div>'+
     '<div class="field-pair">'+btn('fp:locate','在地图中定位','secondary','pin')+(b?btn('fp:guide','查看鸟种','primary','leaf'):'')+'</div>'+
-    '<div class="field-rowbox">'+(r.related&&r.related.channel==='post'?row('fp:related','查看关联讨论',r.related.title||'','chat'):'')+
+    '<div class="field-rowbox field-lines">'+(r.related&&r.related.channel==='post'?row('fp:related','查看关联讨论',r.related.title||'','chat'):'')+
     (v.mine?row('fp:local','打开完整观察记录','查看笔记、照片及编辑操作','journal'):'')+
+    CloudRecords.sighting(v)+
     row('fp:advisor','出行顾问','带入这一地点和鸟种','calendar')+
     row('fp:plan','加入出行清单',v.place||'使用观察地点','list')+'</div>'+
     '<section class="field-source"><small>'+esc([r.source,r.attribution,r.licence].filter(Boolean).join(' · '))+'</small>'+
@@ -341,6 +342,7 @@ const FieldPages=(()=>{
    info.innerHTML=(indexed.size?section('相关讨论')+'<div class="field-rowbox field-lines">'+f.related.slice(0,indexed.size).map(linkRow).join('')+'</div>':'')+
     more+(notes.length?section('近期鸟讯',btn('fp:where','地图','bird-map-link','pin'))+'<div class="field-rowbox field-lines">'+notes.map((v,i)=>linkRow(v,i+indexed.size)).join('')+'</div>':'')||
     status(f.busy?'正在读取相关记录…':'暂无关联的公开鸟讯和讨论');
+   if(SocialUI.nativeAccount()&&BirdIndex.remote(f.b.id))info.insertAdjacentHTML('afterbegin',btn('obs:topic','发起鸟种讨论','secondary top','edit'));
   }
   async function loadPosts(){
    if(!canRead()||!BirdIndex.remote(b.id)||posts.busy)return related();

@@ -1213,6 +1213,29 @@ public final class Main extends Activity {
         @JavascriptInterface public String draftInventory(){return social.media.inventory();}
         @JavascriptInterface public String clipPreview(String key){return online?social.media.preview(key):null;}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
+        // Only re-encode a selected local still. No original file metadata, path,
+        // or composer draft attachment is exposed through the upload request.
+        private JSONObject observationPhoto(String args,int generation)throws Exception{
+            JSONObject p=new JSONObject(args);
+            String path=p.getString("photo"),secret=social.token();
+            if(!online||generation!=social.epoch()||secret==null||!secret.startsWith("yn1.")||
+                    !p.getString("owner").equals(social.member()))throw new Social.Failure(403);
+            if(!path.startsWith("local/")||!path.substring(6).matches(PHOTO))throw new Social.Failure(422);
+            Bitmap image=null;
+            String key=null;
+            try{
+                image=decode(ImageDecoder.createSource(new File(getFilesDir(),path.substring(6))));
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                if(!image.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                if(!online||generation!=social.epoch())throw new Social.Failure(401);
+                key=social.media.add(out.toByteArray());
+                return social.call("upload",new JSONObject().put("key",key).toString(),generation);
+            }catch(OutOfMemoryError e){throw new IOException("image too large");}
+            finally{
+                if(image!=null)image.recycle();
+                if(key!=null)social.media.drop(key);
+            }
+        }
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;
             int generation=social.epoch();
@@ -1220,7 +1243,8 @@ public final class Main extends Activity {
                 JSONObject response=new JSONObject();
                 try{
                     if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
-                    response.put("result",social.call(op,args,generation));
+                    response.put("result","observationPhoto".equals(op)?
+                            observationPhoto(args,generation):social.call(op,args,generation));
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}

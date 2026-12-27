@@ -13,6 +13,83 @@ final class Social {
     final DiscussionMedia media=new DiscussionMedia();
     private volatile String ticket,member;
     private volatile int epoch;
+    // Native accounts have access to their own observation library. A WeChat
+    // pairing continues to use only the explicitly permitted map read routes.
+    private final LinkedHashSet<String> fieldPreviews=new LinkedHashSet<>();
+
+    private JSONObject fieldAction(String op, JSONObject p, String secret, int generation)throws Exception{
+        if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
+        if(op.equals("observationLibrary")){
+            int offset=p.getInt("offset");
+            if(offset<0)throw new Failure(400);
+            return exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null);
+        }
+        if(op.equals("saveObservation")){
+            JSONObject data=new JSONObject().put("reference","android-"+segment(p.getString("reference"),HEX))
+                    .put("date",segment(p.getString("date"),"[0-9]{4}-[0-9]{2}-[0-9]{2}"));
+            if(p.has("species"))data.put("species",segment(p.getString("species"),Community.SPECIES));
+            if(p.has("media"))data.put("media",segment(p.getString("media"),"[a-f0-9]{64}"));
+            for(String key:new String[]{"place","note"}){
+                String text=p.optString(key,"").trim();
+                if(text.length()>(key.equals("place")?100:2000))throw new Failure(422);
+                data.put(key,text);
+            }
+            if(p.has("point")){
+                JSONArray coords=p.getJSONArray("point");
+                double lat=coords.getDouble(0),lon=coords.getDouble(1);
+                if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw new Failure(422);
+                data.put("point",new JSONObject().put("latitude",lat).put("longitude",lon).put("system","WGS84"));
+            }
+            // POST never overwrites a different payload for the same reference.
+            return exchange("POST","/api/v2/observations",secret,data,null);
+        }
+        if(op.equals("publishObservation")){
+            String preview=segment(p.getString("preview"),"preview_"+HEX);
+            synchronized(this){
+                if(generation!=epoch||!fieldPreviews.contains(preview))throw new Failure(403);
+            }
+            JSONObject result=request("POST","publications",secret,new JSONObject().put("preview",preview));
+            synchronized(this){fieldPreviews.remove(preview);}
+            return result;
+        }
+        boolean map=p.optBoolean("map"),post=p.optBoolean("post"),linked=p.has("sighting");
+        if(!(post||map)||map&&!linked)throw new Failure(422);
+        JSONArray channels=new JSONArray();
+        if(map)channels.put("map");
+        if(post)channels.put("post");
+        JSONObject body=new JSONObject().put("title",p.optString("title","")).put("body",p.optString("body",""))
+                .put("anonymous",!p.optBoolean("signed")).put("channels",channels);
+        if(linked){
+            body.put("sighting",segment(p.getString("sighting"),"obs_"+HEX));
+            body.put("location_precision",map&&p.optBoolean("exact")?"selected":"approximate");
+            body.put("share_date",p.optBoolean("date"));
+            body.put("share_photo",p.optBoolean("photo"));
+            body.put("share_camera",p.optBoolean("photo")&&p.optBoolean("camera"));
+            if(post&&!map&&p.optBoolean("help"))body.put("identification_help",true);
+        }else if(p.has("external")){
+            body.put("external",segment(p.getString("external"),"gbif_[0-9]{1,20}"));
+        }else if(p.optBoolean("help")){
+            body.put("identification_help",true);
+        }else if(p.has("species")){
+            body.put("species",segment(p.getString("species"),Community.SPECIES));
+        }
+        if(post&&p.has("tags")){
+            JSONArray tags=p.getJSONArray("tags"),valid=new JSONArray();
+            if(tags.length()>5)throw new Failure(422);
+            for(int i=0;i<tags.length();i++)valid.put(segment(tags.getString(i),Community.SPECIES));
+            body.put("species_tags",valid);
+        }
+        JSONObject result=request("POST","previews",secret,body);
+        String id=segment(result.getString("id"),"preview_"+HEX);
+        synchronized(this){
+            if(generation!=epoch)throw new Failure(401);
+            if(fieldPreviews.size()>=16)fieldPreviews.remove(fieldPreviews.iterator().next());
+            fieldPreviews.add(id);
+        }
+        return result;
+    }
+
+
     int epoch(){return epoch;}
     String member(){return member;}
     String token(){return ticket;}
@@ -31,7 +108,7 @@ final class Social {
     Social(Storage storage){this.storage=storage;}
     boolean saved(){return storage!=null&&storage.exists();}
     synchronized void detach(){
-        grant=null;remember=false;ticket=null;member=null;epoch++;media.clear();photos.evictAll();
+        grant=null;remember=false;ticket=null;member=null;epoch++;fieldPreviews.clear();media.clear();photos.evictAll();
     }
     synchronized void forget(){
         detach();
@@ -300,6 +377,8 @@ final class Social {
                 return request("PUT",base+action,secret,new JSONObject().put("species",
                         segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
             }
+            case "observationLibrary":case "saveObservation":case "previewObservation":case "publishObservation":
+                return fieldAction(op,p,secret,generation);
             case "ownCells": case "ownRows":return Community.observations(p,op.equals("ownCells"),secret);
             case "ownSighting":{
                 String id=segment(p.getString("id"),"obs_"+HEX);

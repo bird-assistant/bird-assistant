@@ -155,6 +155,7 @@ function detail(){
  `${paperFace('journal',1080,1440)}`+SoundEvidence.summary(r,true)+
  `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
  btn('sd:record','用这条观察制作手帐','secondary top','journal')+
+ CloudRecords.saveLink(r)+
  (r.point?row('geo:show','地图位置',r.place,'pin'):'')+
  section('完整记录')+`<div class="panel"><h3>${esc(r.name)}</h3><p>${esc([r.date,r.place].filter(Boolean).join(' · '))}</p><div class="line"></div><div class="wrap">${esc(r.note||'还没有笔记。')}</div></div>`+
  (r.photo?section('完整画面')+`<img class="scene" style="object-fit:contain" src="${esc(r.photo)}" alt="">`:'')+
@@ -203,7 +204,7 @@ function lifeList(){
 function stats(){
  const total=records().length;
  return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${(SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
+ ${(SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
@@ -346,6 +347,7 @@ function byline(r){
  return '<span class="author">'+Portraits.face(r,name)+'<b>'+esc(name)+'</b>'+(date?'<small>'+esc(date)+'</small>':'')+'</span>';
 }
 function feedCard(r,i){
+ if(r.channel==='map')return CloudRecords.mapCard(r,i);
  const pics=publicPhotos(r),first=pics[0],title=esc(r.title||r.speciesName||'鸟友分享');
  if(!first&&feedMode==='photos')return '';
  const start='<button class="card" data-act="post:'+i+'">';
@@ -393,6 +395,7 @@ function privacy(){
  const permHint=perms?`摄像头：${perms.camera?'已授权':'未授权'} · 麦克风：${perms.mic?'已授权':'未授权'}`:'拍摄或现场录音时按需向系统申请摄像头与麦克风权限。';
  const privacyCards=[
   ['pin','地图与定位','地图默认离线。勾选自动联网后，下次进入鸟讯地图会自动加载上次选择的底图。关闭底图或停止联网可取消。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
+  ['lock','私人观察与公开范围','使用用户名或邮箱登录后，可逐条保存观察副本。日期和已确认的鸟种会随副本保存。照片、地点、笔记由你选择。保存不会自动发布。地图和讨论需另行预览、确认，地图默认显示约十公里范围。删除本机原稿不影响云端副本。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和未发草稿只在本次会话中保留。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
   ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。视频只保存所选帧；鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
@@ -539,6 +542,7 @@ function act(action){
  if(key==='ad')return Advisor.act(arg);
  if(key==='bf')return BirdFinder.act(arg);
  if(key==='gl')return GuideLibrary.act(arg);
+ if(key==='obs')return CloudRecords.act(arg);
  if(key==='wild')return ExternalFeed.act(arg);
  if(key==='fp')return FieldPages.act(arg);
  if(key==='geo')return Atlas.act(arg);

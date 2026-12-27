@@ -86,6 +86,45 @@ final class SocialSessionTest {
         check(!turn.equals(client.call("tripPlan", spec.toString(), generation).getString("turn")), "lost follow-up");
     }
 
+    private static void ownObservations(int gen, String owner) throws Exception {
+        String species = Community.guide("taxa", new JSONObject().put("q","喜鹊"))
+                .getJSONArray("items").getJSONObject(0).getString("id");
+        JSONObject save = new JSONObject().put("owner",owner).put("species",species)
+                .put("reference","12345678123456781234567812345678").put("date","2026-03-11")
+                .put("note","私人笔记").put("place","私密观测地点")
+                .put("point",new org.json.JSONArray().put(39.98765).put(116.34567));
+        String id=client.call("saveObservation",save.toString(),gen).getString("id");
+        check(id.equals(client.call("saveObservation",save.toString(),gen).getString("id")), "duplicate private copy");
+        JSONObject list=new JSONObject().put("owner",owner).put("offset",0);
+        JSONObject stored=client.call("observationLibrary",list.toString(),gen).getJSONArray("items").getJSONObject(0);
+        check(id.equals(stored.getString("id"))&&stored.getString("note").equals("私人笔记"),"missing own copy");
+        JSONObject both=new JSONObject().put("owner",owner).put("sighting",id).put("map",true).put("post",true)
+            .put("body","湖边的观察").put("title","测试").put("tags",new org.json.JSONArray().put(species));
+        JSONObject card=client.call("previewObservation",both.toString(),gen);
+        String preview=card.getString("id");
+        JSONObject display=card.getJSONObject("display"),map=display.getJSONObject("map");
+        check(map.getBoolean("anonymous")&&!map.getBoolean("media")&&map.isNull("date"),"unexpected public fields");
+        check(!display.toString().contains("私")&&!display.toString().contains("39.98765"),"private data in preview");
+        check(display.getJSONObject("post").isNull("displayLocation"),"discussion exposes location");
+        check(map.getString("placeName").contains("十公里"),"map should start coarse");
+        JSONObject submit=new JSONObject().put("owner",owner).put("preview",preview);
+        check(client.call("publishObservation",submit.toString(),gen).getJSONArray("items").length()==2,"missing submission");
+        try{
+            client.call("publishObservation",submit.toString(),gen);
+            throw new AssertionError("preview replay");
+        }catch(Social.Failure e){check(e.status==403,"unexpected replay status");}
+        JSONObject topic=new JSONObject().put("owner",owner).put("post",true).put("body","主题").put("species",species);
+        check(client.call("previewObservation",topic.toString(),gen).getJSONObject("display").getJSONObject("post")
+                .getString("speciesId").equals(species),"wrong topic");
+        topic.remove("species");topic.put("help",true);
+        check(client.call("previewObservation",topic.toString(),gen).getJSONObject("display").getJSONObject("post")
+                .getBoolean("identificationHelp"),"identification help");
+        try{
+            client.call("saveObservation",save.put("owner","another").toString(),gen);
+            throw new AssertionError("unexpected account");
+        }catch(Social.Failure e){check(e.status==403,"wrong account status");}
+    }
+
     private static String session(String op, JSONObject payload, String expected) throws Exception {
         boolean keep = !op.equals("pair") && runs != 1;
         disk.unavailable = runs == 2;
@@ -97,7 +136,13 @@ final class SocialSessionTest {
         check(!account.toString().contains(ticket) && !account.has("refreshToken"), "grant in UI response");
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
-        if (runs == 0) field(generation);
+        if (runs == 0) {field(generation);ownObservations(generation,id);}
+        if(op.equals("pair")){
+            try{
+                client.call("observationLibrary",new JSONObject().put("owner",id).put("offset",0).toString(),generation);
+                throw new AssertionError("paired session unexpectedly has library access");
+            }catch(Social.Failure e){check(e.status==403,"wrong scope status");}
+        }
         int ttl = account.getInt("sessionSeconds");
         check(ttl > 0 && ttl <= (op.equals("pair") ? 3600 : 86400), "session lifetime");
         check(disk.exists() == (keep && !disk.unavailable), "unexpected storage");

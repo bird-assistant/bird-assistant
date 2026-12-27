@@ -74,7 +74,7 @@ function home(){
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'选好时间和目的地','list')}</div>`;
 }
 function focus(){
- return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机取景 · 靠近鸟儿，稍作停留','focus')+choices()+btn('manual','手动记录','','edit')+resume()
+ return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机取景 · 靠近鸟儿，稍作停留','focus')+choices()+btn('photo:video','选帧识别','','video')+btn('manual','手动记录','','edit')+resume()
  +section('用样片试一试')+`<div class="pairs">${sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')}</div>
  <div class="notice">在本机比对 964 种鸟类，不上传照片。模型可能把背景或未收录的鸟误判成其他种类。</div>`;
 }
@@ -92,6 +92,7 @@ function editor(){
  return bar(d.id?'编辑观察':'记录相遇',btn('commit','保存','save'))+
  (d.photo?`<img class="scene" style="max-height:230px" src="${esc(d.photo)}" alt="">`:'')+
  (d.photo&&'ranks' in d?btn('rec:review','回到照片核对','secondary top','focus'):'')+
+ (d.videoFrame?'<small>视频选帧 · '+(d.videoFrame.timeUs/1e6).toFixed(3)+' 秒</small>':'')+
  row('guide',d.name||'待辨认',d.latin||'选择或输入鸟名','search')+
  `<label for="name">鸟名</label><input id="name" maxlength="42" placeholder="待辨认" value="${esc(d.name)}">
  <label for="day">观察日期</label><input id="day" type="date" value="${esc(d.date)}" max="${dateNow()}">

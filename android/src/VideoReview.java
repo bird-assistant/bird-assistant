@@ -64,7 +64,7 @@ final class VideoReview extends MediaReview {
                 if(closed)return;
                 long at=extractor.getSampleTime();
                 if(at<0)break;
-                if(count==times.length||at>ClipSelection.MAX_VIDEO_MS*1000L)throw new IOException();
+                if(count==times.length||at>(ClipSelection.MAX_VIDEO_MS+1000L)*1000L)throw new IOException();
                 times[count++]=at;
             }while(extractor.advance());
             ClipSelection timeline=new ClipSelection(Arrays.copyOf(times,count));
@@ -85,9 +85,8 @@ final class VideoReview extends MediaReview {
         if(!decoding)ui.postDelayed(decode,90);
     }
     private Bitmap frame(long at){
-        float scale=Math.min(1f,1800f/Math.max(width,height));
-        Bitmap frame=reader.getScaledFrameAtTime(at,MediaMetadataRetriever.OPTION_CLOSEST,
-            Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)));
+        int bound=Math.min(1800,Math.max(width,height));
+        Bitmap frame=reader.getScaledFrameAtTime(at,MediaMetadataRetriever.OPTION_CLOSEST,bound,bound);
         if(frame==null)return null;
         try{
             // Android normally delivers an upright bitmap. Only rotate when the axes are still encoded.
@@ -144,7 +143,7 @@ final class VideoReview extends MediaReview {
     @Override void release(){
         if(selection!=null)selection.close();
         preview.setImageDrawable(null);
-        if(shown!=null)shown.recycle();
+        if(shown!=null){shown.recycle();shown=null;}
         if(!host.worker.isShutdown())host.worker.execute(()->{try{reader.release();}catch(Exception ignored){}});
     }
 }

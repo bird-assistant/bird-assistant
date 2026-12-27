@@ -32,7 +32,7 @@ final class LiveOverlay extends View {
     private void timeout(){
         long now=SystemClock.elapsedRealtime();
         track.expire(now);
-        if(track.box!=null){camera.main.postDelayed(timeout,track.until-now);return;}
+        if(track.box!=null){camera.main.postDelayed(timeout,Math.max(1L,track.until-now));return;}
         invalidate();
         if(camera.foreground&&camera.live&&camera.session!=null&&!camera.shooting)
             status("正在寻找 · 试着拉近画面");
@@ -42,7 +42,7 @@ final class LiveOverlay extends View {
         if(!camera.foreground||camera.session==null||!camera.live||camera.shooting||
             !track.accept(ticket,at,now,box,name,found))return;
         camera.main.removeCallbacks(timeout);
-        if(track.box!=null)camera.main.postDelayed(timeout,track.until-now);
+        if(track.box!=null)camera.main.postDelayed(timeout,Math.max(1L,track.until-now));
         status(now-at>LiveTrack.MAX_AGE?"分析较慢 · 可直接拍照识别":
             track.box==null?"正在寻找 · 试着拉近画面":track.fading?"正在重新定位":
             track.name.isEmpty()?"发现鸟类 · 稳住镜头":"拍下照片，核对鸟种");
@@ -62,7 +62,16 @@ final class LiveOverlay extends View {
         reset();
         if(!worker.isShutdown())worker.execute(()->{detector.close();classifier.close();});
     }
-    void destroy(){release();worker.shutdown();}
+    void destroy(){
+        reset();
+        Bitmap old=frame;frame=null;
+        if(!worker.isShutdown())worker.execute(()->{
+            detector.close();classifier.close();
+            if(old!=null)old.recycle();
+        });
+        else if(old!=null)old.recycle();
+        worker.shutdown();
+    }
     private void unavailable(){
         release();camera.live=false;camera.liveButton();camera.message("实时识别暂不可用，仍可拍照识别");
     }
@@ -87,6 +96,7 @@ final class LiveOverlay extends View {
         }catch(RuntimeException|OutOfMemoryError e){unavailable();return;}
         occupied=true;
         final int ticket=track.epoch;
+        track.expire(now);
         final BirdBoxes.Box previous=track.box;
         worker.execute(()->{
             try{
@@ -96,7 +106,7 @@ final class LiveOverlay extends View {
                 if(box!=null){
                     JSONArray ranks=classifier.rank(getResources().getAssets(),frame,box.crop(frame.getWidth(),frame.getHeight()));
                     if(ranks.length()>0&&ranks.getJSONArray(0).getInt(1)>=64){
-                        if(birds==null)birds=new JSONArray(new String(Main.read(getResources().getAssets().open("birds.json"),1000000),"UTF-8"));
+                        if(birds==null)birds=new JSONArray(new String(Main.read(getResources().getAssets().open("birds.json"),4000000),"UTF-8"));
                         candidate=birds.getJSONArray(ranks.getJSONArray(0).getInt(0)).getString(0);
                     }
                 }

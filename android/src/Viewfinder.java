@@ -156,7 +156,8 @@ public final class Viewfinder extends Activity {
         toggle=button("",v->{
             if(shooting)return;
             live=!live;
-            if(!live)overlay.release();
+            if(live)overlay.reset();
+            else overlay.release();
             liveButton();
             message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
         });
@@ -230,7 +231,7 @@ public final class Viewfinder extends Activity {
             restart();
         else fit();
     }
-    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
         if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
@@ -474,7 +475,7 @@ public final class Viewfinder extends Activity {
                     LinearLayout actions=line();controls.addView(actions);
                     spread(actions,button("重拍",v->{
                         if(saving)return;
-                        review.setImageBitmap(null);thumb.recycle();thumb=null;
+                        review.setImageBitmap(null);if(thumb!=null){thumb.recycle();thumb=null;}
                         review.setVisibility(View.GONE);photo.delete();restart();
                     }));
                     spread(actions,button("保存原图",v->saveOriginal()));

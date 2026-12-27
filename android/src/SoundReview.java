@@ -42,7 +42,7 @@ final class SoundReview extends MediaReview {
         play=button("试听所选片段",v->{if(playing||seeking)pause();else listen();});
         play.setEnabled(false);form.addView(play);
         loop=new CheckBox(owner);loop.setText("循环试听");loop.setMinHeight(dp(48));form.addView(loop);
-        TextView hint=label("当前未接通鸟鸣模型。确认后在本机保留录音副本和所选范围，不会上传。");
+        TextView hint=label("确认后在本机保留录音副本和所选范围，不会自动上传。如需在线鸟鸣识别（1–60 秒），可在「图声对照」中手动发起。");
         if(readonly)hint.setText("本机试听 · 原记录保持不变");
         hint.setTextSize(14);form.addView(hint);
         layout.addView(actions);
@@ -77,7 +77,9 @@ final class SoundReview extends MediaReview {
                 if(!importing&&!ClipSelection.interval(from,to,duration)){fail("原选段已超出录音范围");return;}
                 ready=true;
                 start.setMax(duration-ClipSelection.MIN_AUDIO_MS);end.setMax(duration);
-                start.setProgress(from);end.setProgress(to>0?to:duration);
+                int clampedStart=Math.max(0,Math.min(from,duration-ClipSelection.MIN_AUDIO_MS));
+                int clampedEnd=to>0?Math.min(duration,Math.max(to,clampedStart+ClipSelection.MIN_AUDIO_MS)):duration;
+                start.setProgress(clampedStart);end.setProgress(clampedEnd);
                 start.setEnabled(!readonly);end.setEnabled(!readonly);play.setEnabled(true);
                 adjust(false);
             });

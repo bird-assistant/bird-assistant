@@ -69,7 +69,7 @@ MOTIONSECTION
 </div>
 <div class="pair"><figure><div>0.5.10 <small id="before">BEFORE</small></div><img id="old" alt="Previous build"></figure><figure><div>0.5.11 <small>CURRENT</small></div><img id="new" alt="Current build"></figure></div>
 <p id="caption"></p>
-<details id="focus" hidden><summary>0.5.11 interaction · sample at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
+<details id="focus" hidden><summary>Interaction sample · fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
 const movie=document.getElementById('movie');
 if(movie){
@@ -90,7 +90,7 @@ if(movie){
   }
  });
 }
-const routes=MINIROUTES,art=ACTIONSHOTS;
+const routes=MINIROUTES,art=ACTIONSHOTS,historyShots=REFERENCEKEYS;
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
 Object.keys(names).forEach((k,i)=>$('route').add(new Option(String(i+1).padStart(2,'0')+'　'+names[k],k)));
 Object.keys(sizes).forEach(w=>$('size').add(new Option(w+' × '+sizes[w],w)));$('size').value='360';
@@ -110,7 +110,10 @@ function show(){
  if(entry){
   $('pathway').textContent=entry[2];
   $('boundary').textContent=entry[3];
-  if(entry[1])$('proof').src='data:image/webp;base64,'+art[entry[1]];
+  if(entry[1]){
+    $('proof').src='data:image/webp;base64,'+art[entry[1]];
+    $('focus').querySelector('summary').textContent=(historyShots.includes(entry[1])?'0.5.10 reference':'0.5.11 interaction')+' · fixed size';
+  }
  }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
  document.body.classList.toggle('night',mode==='dark');
@@ -119,6 +122,8 @@ function show(){
  $('new').src='data:image/webp;base64,'+data.new[id];
  if(!$('wipe').hidden)loadSplit();
  $('caption').textContent=({map:'Locate yourself or jump to a sighting. Drag the handle or swipe between results. The Tencent layer requires consent and a configured server.',
+ media:'Filter by photo, video or audio. Reuse a local file without selecting it again. This sample includes only media present in the library.',
+ flock:'Connected accounts can find other birders, handle invitations and manage groups. These examples use simulated responses.',
  encounter:'Link up to four photos and one audio sample, then choose targets and review the independent report.',
  encounterRepair:'This tool inspects saved reports, archives the old directory and lets you review repair choices.',
  bird:'Reference photos, AVONET measurements and source credits are available offline when present. An asterisk in comparisons marks inferred data.',
@@ -160,7 +165,7 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelec
 document.onkeydown=e=>{if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
 </script></body></html>"""
 
-def build(old,new,out,cache,motion=None):
+def build(old,new,out,cache,motion=None,reference=None):
     section=''
     if motion:
         encoded=base64.b64encode(motion.read_bytes()).decode()
@@ -190,21 +195,26 @@ def build(old,new,out,cache,motion=None):
                     shots[key][label]=base64.b64encode(webp.read_bytes()).decode()
     routes=inventory()
     art={}
+    history=[]
     for entry,focus,_,_ in routes.values():
         assert entry in names
         if not focus or focus in art:
             continue
         png=android/'.build'/(focus+'.png')
+        if not png.is_file() and reference:
+            png=reference/(focus+'.png')
+            history.append(focus)
         assert png.is_file(), f'Generate the {focus} action capture before building the comparison'
         result=subprocess.check_output(['magick',str(png),'-resize','720x1600>','-quality','84','webp:-'])
         art[focus]=base64.b64encode(result).decode()
-    print(len(art),'current action images')
-    template=source.replace('MOTIONSECTION',section).replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
+    print(len(art)-len(history),'current actions and',len(history),'labelled references',history)
+    template=source.replace('REFERENCEKEYS',json.dumps(history)).replace('MOTIONSECTION',section).replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
     out.write_text(template.replace('NAMES',json.dumps(names)).replace('SIZES',json.dumps(sizes)).replace('SHOTS',json.dumps(shots)),encoding='utf8')
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     for a in ['previous','current','output','cache']:args.add_argument(a,type=Path)
     args.add_argument('--motion',type=Path)
+    args.add_argument('--reference',type=Path,help='Previous build interaction shots, individually labelled when reused')
     a=args.parse_args()
-    build(a.previous,a.current,a.output,a.cache,a.motion)
+    build(a.previous,a.current,a.output,a.cache,a.motion,a.reference)

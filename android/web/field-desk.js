@@ -27,11 +27,14 @@ const FieldDesk=(()=>{
    const card=await api('speciesGuide',{id:exact.id});
    if(!node.isConnected)return;
    if(card.id!==exact.id)throw 409;
-   const g=card.guide,photos=g.photos||[];
-   node.innerHTML=(g.mark?'<div class="desk-mark"><b>识别要点</b>'+hint(g.mark)+'<small>RSPB</small></div>':'')+
-    (photos.length?'<div class="guide-roll">'+photos.map(p=>image(card.id,p)).join('')+'</div>':hint('暂无联网参考照片'))+
-    '<div class="box">'+(g.fields||[]).map(x=>'<div class="between"><span>'+esc(x.label)+'</span><b>'+esc(x.value)+'</b></div>').join('')+'</div>'+
-    '<small>'+esc([g.source,g.inferred?'含推定值':'',list.source].filter(Boolean).join(' · '))+'</small>';
+   const g=card.guide||{},photos=(g.photos||[]).map(p=>image(card.id,p)).filter(Boolean);
+   const fields=Array.isArray(g.fields)?g.fields.filter(x=>x&&x.label&&x.value!=null):[];
+   const marks=String(g.markUrl||'').startsWith('https://www.rspb.org.uk/')?'<small>RSPB</small>':'';
+   const source=[g.source,g.inferred?'含推定值':'',list.source].filter(Boolean).join(' · ');
+   node.innerHTML=(g.mark?'<div class="desk-mark"><b>识别要点</b>'+hint(g.mark)+marks+'</div>':'')+
+    (photos.length?'<div class="guide-roll">'+photos.join('')+'</div>':hint('暂无联网参考照片'))+
+    (fields.length?'<div class="box">'+fields.map(x=>'<div class="between"><span>'+esc(x.label)+'</span><b>'+esc(x.value)+'</b></div>').join('')+'</div>':'')+
+    (source?'<small>'+esc(source)+'</small>':'');
    for(const img of node.querySelectorAll('img'))img.onerror=()=>{img.alt='照片加载失败';};
   }catch(e){if(node.isConnected)node.innerHTML=hint(SocialUI.errorText(e))+btn('desk:guide,'+i,'重试','secondary');}
  }

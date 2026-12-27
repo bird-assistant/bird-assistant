@@ -80,7 +80,10 @@ with sync_playwright() as pw:
   click('asset:filter,video');p.locator('.asset-grid button').first.click();wait('.asset-warning');shot('send');click('asset:use')
   assert ev("staged.src.endsWith('mp4')&&staged.type==='video'&&!logOps.some(([op])=>op==='upload'||op==='publish')")
   assert p.input_value('#discussionText')=='先看一下'
-  ev("chosen=166;go('bird',true)");click('desk:guide,166');wait('.guide-roll img');shot('guide');click('close')
+  ev("chosen=166;go('bird',true)");click('desk:guide,166');wait('.guide-roll img')
+  assert not p.locator('#online-guide .box:empty').count()
+  assert 'RSPB' not in p.locator('#online-guide').inner_text()
+  shot('guide');click('close')
   ev("patch({plan:{point:[39.98731,116.3321],where:'测试地址勿上传',date:dateNow(),goal:'鸳鸯',done:[]}});go('plan',true)")
   click('desk:trip');wait('#ask-trip');assert ev("!logOps.some(([op])=>op==='tripPlan')")
   click('desk:ask');wait('.desk-hours');shot('advice')

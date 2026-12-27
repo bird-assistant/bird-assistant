@@ -119,7 +119,7 @@ class FinderPlaces:
         self.cache = OrderedDict()
         self.visits = OrderedDict()
 
-    def lookup(self, owner, body):
+    def lookup(self, owner, body, *, nearby=True):
         if not self.settings.tencent_map_key.get_secret_value():
             return {"version": 1, "available": False, "code": "FINDER_PLACE_NOT_CONFIGURED"}
         if any(ord(c) < 32 for c in body.name):
@@ -155,7 +155,8 @@ class FinderPlaces:
             finally:
                 self.slots.release()
         if (
-            value["available"]
+            nearby
+            and value["available"]
             and distance_km(body.latitude, body.longitude, value["latitude"], value["longitude"])
             > body.radius
         ):

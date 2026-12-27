@@ -37,6 +37,7 @@ class BusinessSettings(BaseSettings):
     trip_global_hourly: int = Field(default=100, ge=1, le=10000)
     admin_password_sha256: str = Field(default="", pattern=r"^(?:|[a-f0-9]{64})$")
     wechat_app_id: str = ""
+    android_link: bool = False
     wechat_app_secret: str = ""
     chat_template_id: str = ""
     chat_template_text_field: str = Field(default="thing1", pattern=r"^thing\d+$")

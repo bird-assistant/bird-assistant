@@ -1,0 +1,53 @@
+body.framing{overflow:hidden}
+#framer{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);color:var(--text);z-index:200;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overscroll-behavior:contain}
+.frame-top,.frame-tools{width:100%;max-width:560px;margin:0 auto;padding:6px 12px}
+.frame-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.frame-top h2{font-size:17px;margin:0;text-align:center}
+.frame-top button{justify-self:start;font-size:15px}
+.frame-top [data-frame=ok]{background:var(--action);color:white;justify-self:end;min-width:68px;border-radius:22px}
+.frame-stage{display:flex;align-items:center;justify-content:center;position:relative;padding-bottom:25px;background:radial-gradient(ellipse at 40% 40%,#416752,#163d34 76%,#102f28);overflow:hidden}
+.dark .frame-stage{background:radial-gradient(ellipse at 40% 40%,#214331,#091c17)}
+.frame-aperture{outline:1px solid #fffc;position:relative;box-shadow:0 10px 28px #0824206b;touch-action:none;-webkit-user-select:none;user-select:none;cursor:move}
+.frame-aperture:focus{outline:2px solid #f6c860}
+.frame-picture,.frame-picture img,.frame-lines{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
+.frame-picture img{max-width:none;max-height:none;width:auto;height:auto;transform-origin:center}
+.frame-lines{bottom:0;right:0;box-shadow:inset 0 0 0 1px #fff9}
+.frame-lines:after,.frame-lines:before{content:'';position:absolute;left:33.33%;right:33.33%;top:0;bottom:0;border-left:1px solid #fffc;border-right:1px solid #fffc;opacity:0}
+.frame-lines:after{transform:none;left:0;right:0;top:33.33%;bottom:33.33%;border:0;border-top:1px solid #fffc;border-bottom:1px solid #fffc}
+.lining .frame-lines:after,.lining .frame-lines:before,.frame-aperture:focus .frame-lines:after,.frame-aperture:focus .frame-lines:before{opacity:.85}
+.circle-crop{overflow:hidden}
+.circle-crop .frame-lines{border-radius:50%;box-shadow:0 0 0 500px #08231db8,inset 0 0 0 1px #ffffeb}
+.frame-tip{position:absolute;bottom:8px;text-align:center;color:#f3faeb;font-size:13px}
+.frame-tools{padding:12px 14px 8px;max-height:51vh;overflow-y:auto;overscroll-behavior:contain}
+.frame-line,.frame-zoom{display:flex;align-items:center;justify-content:space-evenly;min-height:46px}
+.frame-line button{font-size:14px;flex:1;padding:5px 0;min-width:44px;font-weight:500;border-radius:12px}
+.frame-line [aria-pressed=true]{background:var(--pale);color:var(--green);font-weight:700;box-shadow:inset 0 0 0 1px var(--green)}
+.frame-line:first-child{background:var(--pale);border-radius:14px;padding:3px;margin-bottom:6px}
+.frame-line:first-child [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #17362e26}
+.frame-zoom{font-weight:500;font-size:14px;padding:0 6px}
+.frame-zoom #mag{accent-color:var(--action);flex:1;width:0;min-width:0;min-height:44px;margin:0 12px;padding:0;background:transparent;border:none}
+.frame-zoom output{min-width:51px;text-align:right;font-variant-numeric:tabular-nums}
+.edges i{width:13px;height:13px;border-radius:50%;margin-right:4px;border:1px solid #82948688}
+.adjust{border-top:1px solid var(--line);margin-top:6px;padding-top:3px;color:var(--green)}
+@media(min-width:720px),(min-width:560px) and (max-height:500px){
+ #framer{grid-template-columns:minmax(0,1fr) minmax(302px,39%);grid-template-rows:auto minmax(0,1fr)}
+ .frame-top{grid-column:1/3;max-width:980px}
+ .frame-tools{align-self:center;max-height:100%;padding:9px}
+ .frame-stage{border-radius:0 18px 18px 0}
+}
+
+.frame-item{display:flex;align-items:center;justify-content:center;margin:4px 0}
+.frame-item button{color:var(--green);font-size:14px}
+@media(max-height:620px){
+ #framer button,#framer #mag{min-height:44px}
+ #framer .frame-tools{padding:5px 12px}
+ .frame-line,.frame-zoom{min-height:44px}
+ .frame-line:first-child,.adjust{margin:0;padding:0}
+ .frame-top{padding:3px 8px}
+}
+
+.pick-record{display:flex;width:100%;background:var(--pale);color:var(--green);min-height:54px}
+.record-image{position:relative;border-radius:16px;background:var(--pale);overflow:hidden}
+.record-image>div{display:flex;justify-content:center}
+.record-image button{font-size:14px;color:var(--green)}
+.record-image .scene{max-height:230px}

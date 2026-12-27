@@ -1,0 +1,73 @@
+package cn.yuji.field;
+
+import java.net.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.json.*;
+
+// Only public cards are rendered here. Images and map queries remain anonymous.
+final class Community {
+    static final String ORIGIN="https://api.auroraliu.cn:8080";
+    static final String ROOT="/api/v1/community/";
+    static final String ID="(?:post|map)_[a-f0-9]{32}";
+    static final String PIC="/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2}|replies/reply_[0-9a-f]{32}/photos/[0-2])";
+    static String route(String mode,int offset) throws IOException {
+        if(offset<0 || offset>10000) throw new IOException();
+        if(mode.equals("posts")) return ROOT+"posts?limit=20&offset="+offset;
+        if(mode.equals("map")) return "/api/v1/map/observations?scope=public&sort=recent&limit=80";
+        if(mode.matches(ID)) return ROOT+"publications/"+mode+(offset>0?"?replyOffset="+offset:"");
+        throw new IOException();
+    }
+    private static byte[] get(String path,int max,String token) throws IOException {
+        HttpURLConnection conn=(HttpURLConnection)new URL(ORIGIN+path).openConnection();
+        if(token!=null)conn.setRequestProperty("Authorization","Bearer "+token);
+        conn.setConnectTimeout(8000);
+        conn.setReadTimeout(9000);
+        conn.setUseCaches(false);
+        conn.setInstanceFollowRedirects(false);
+        try {
+            if(conn.getResponseCode()!=200 || conn.getContentLengthLong()>max) throw new IOException();
+            return Main.read(conn.getInputStream(),max);
+        } finally {conn.disconnect();}
+    }
+    static final String MESSAGE="media-studio/messages/"+Social.MSG+"/items/[0-2]/media";
+    static byte[] clip(String path,String token)throws IOException{
+        if(!path.matches(ROOT+"(?:publications/post_[a-f0-9]{32}/clip|media-studio/(?:posts/post|replies/reply)_[a-f0-9]{32}/items/[0-2]/media|"+MESSAGE+")"))throw new IOException();
+        if(token==null&&!path.startsWith(ROOT+"media-studio/posts/")&&!path.startsWith(ROOT+"media-studio/replies/"))throw new IOException();
+        return get(path,8*1024*1024,token);
+    }
+    static byte[] picture(String path,String token) throws IOException {
+        if(token!=null&&path.matches(ROOT+"chat-media/"+Social.MSG))return get(path,6000000,token);
+        if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
+        if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
+            return get(path,1000000,token);
+        if(!path.matches(PIC)) throw new IOException();
+        return get(path,6000000,null);
+    }
+    static JSONObject query(String mode,int offset,String ticket) throws Exception {
+        return query(mode,offset,ticket,"");
+    }
+    static JSONObject query(String mode,int offset,String ticket,String bounds) throws Exception {
+        String path=route(mode,offset)+bounds;
+        JSONObject obj=ticket==null||mode.equals("map")
+                ?new JSONObject(new String(get(path,2000000,null), StandardCharsets.UTF_8))
+                :Social.list(path.substring(ROOT.length()),ticket);
+        if(mode.matches(ID)){
+            if(!mode.equals(obj.optString("id")) || !isPublic(obj)) throw new IOException();
+        } else {
+            JSONArray arr=obj.getJSONArray("items");
+            for(int i=arr.length()-1;i>=0;--i){
+                JSONObject row=arr.getJSONObject(i);
+                if(!isPublic(row)||!(mode.equals("map")?"map":"post").equals(row.optString("channel"))) arr.remove(i);
+            }
+        }
+        return obj;
+    }
+    static boolean isPublic(JSONObject row){
+        String id=row.optString("id");
+        boolean imported="map".equals(row.optString("channel")) && id.matches("gbif_[0-9]{1,20}");
+        return (id.matches(ID) || imported) && row.optString("status").equals("approved")
+                && row.optString("visibility").equals("public");
+    }
+}

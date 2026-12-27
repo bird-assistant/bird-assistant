@@ -1,0 +1,10 @@
+.build/
+.deps/
+*.apk
+*.jks
+*.keystore
+*.idsig
+
+__pycache__/
+
+renderer/node_modules/

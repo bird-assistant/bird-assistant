@@ -28,6 +28,42 @@ with sync_playwright() as engine:
     assert ev('!localStorage.copy')
     ev('window.noSpace=false');tap('shelf:write');shot('copy')
     assert ev("JSON.parse(localStorage.copy).memos.length===1")
+    # Transfer fresh files by nonce, keeping local edits and isolating user preferences.
+    ev("""()=>{
+     const key='local/11111111-1111-1111-1111-111111111111.jpg'
+     const target=key.replaceAll('1','2')
+     window.source=JSON.parse(localStorage.copy)
+     source.records.push({id:'new',name:'鹈鹕',date:'2026-12-27',photo:key,point:[40,116]})
+     const book=PaperKit.copy(source.books[0]);book.id='new-book';PaperKit.journalMedia(book)[0].src=key;source.books.push(book)
+     source.memos.push({id:'new-note',body:'岸边',link:'new'})
+     source.dark=!data.dark;source.nick='must never be copied';source.online=true
+     window.base=JSON.stringify(data)
+     Field.archivePick=()=>receive('archiveReady','nonce')
+     Field.archiveRead=(n,paths)=>JSON.stringify(paths?{[key]:target}:source)
+     Field.archiveCancel=n=>window.aborted=n
+     Field.archiveCommit=(n,s)=>n==='nonce'&&!window.refuse&&Field.save(s)
+    }""")
+    def choose():
+        tap('shelf:import');tap('shelf:pickZip')
+    choose();shot('zip-review')
+    assert p.locator('[data-act="shelf:adopt"]').count()==1
+    tap('close')
+    assert ev("aborted==='nonce'&&base===JSON.stringify(data)")
+    tap('shelf:panel');choose();ev('window.refuse=true');tap('shelf:adopt')
+    assert ev('base===JSON.stringify(data)')
+    tap('shelf:panel');choose();ev('window.refuse=false');tap('shelf:adopt')
+    assert ev("""()=>{
+      const r=byId('new'),d=data.books.find(b=>b.id==='new-book')
+      return !!r&&r.photo.startsWith('local/222')&&r.photo===PaperKit.journalMedia(d)[0].src&&
+       data.nick===JSON.parse(base).nick&&data.dark===JSON.parse(base).dark&&data.memos.length===3
+    }""")
+    tap('shelf:panel');choose();shot('zip-repeat')
+    assert not p.locator('[data-act="shelf:adopt"]').count()
+    tap('close')
+    ev("source.records[1].photo='local/invalid.jpg'")
+    tap('shelf:panel');choose()
+    assert ev("$('#sheetTitle').textContent==='未导入'")
+    tap('close');ev("write(JSON.parse(base));render()");tap('shelf:panel')
     tap('shelf:export');assert not ev('!!window.gave');tap('shelf:zip');assert ev('gave')
     ev("patch({records:[{id:'one',name:'鹭',photo:'mandarin-water.jpg',note:'湖边'}],books:[PaperKit.copy(Deck.current())],memos:[{id:'old',title:'修改后',body:'较新'}],records:[],books:[]})")
     tap('shelf:panel');tap('shelf:merge');tap('shelf:restore')

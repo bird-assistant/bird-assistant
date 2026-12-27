@@ -28,7 +28,7 @@ const Typing=(()=>{
   const rect=el.getBoundingClientRect(),box=el.closest('.plan-options,.sheet,.memo-content,.send-box,.reply-dock');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
-  const fixed=box&&box.querySelector('.cue-top');
+  const fixed=box&&box.querySelector('.tool-heading');
   const y0=Math.max(offset,fixed?fixed.getBoundingClientRect().bottom:limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
   const y1=Math.min(height()+offset,limit?limit.bottom:innerHeight)-9;
   if(rect.top>=y0-1&&rect.bottom<=y1+1||rect.height>y1-y0)return;

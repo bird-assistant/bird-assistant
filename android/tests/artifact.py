@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.6.apk'
+apk=base/'.build/Yuji-0.5.7.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -33,7 +33,8 @@ with ZipFile(apk) as z:
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-assert "package: name='cn.yuji.field.studio' versionCode='15' versionName='0.5.6'" in info
+app="cn.yuji.field.studio"+(".preview" if os.getenv("YUJI_PREVIEW")=="1" else "")
+assert f"package: name='{app}' versionCode='16' versionName='0.5.7'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA"}
 print('Passed packaged files, model label mapping, platform and permission checks')
@@ -50,7 +51,7 @@ def component(name):
     return matches[0]
 for name in ('Viewfinder','Transfers'):
     assert re.search(r'android:exported\([^\n]*\)0x0\s',component(name)),name
-assert '"cn.yuji.field.studio.files"' in component('Transfers')
+assert f'"{app}.files"' in component('Transfers')
 assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
 with ZipFile(apk) as z:
     assert b'Lcn/yuji/field/Viewfinder;' in z.read('classes.dex')

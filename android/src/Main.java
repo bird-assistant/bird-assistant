@@ -26,7 +26,7 @@ public final class Main extends Activity {
     private Clips.Player playback;
     private MediaReview review;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,IMPORT_SHELF=45;
     private int pickSession=-1;
     private String pickKind;
     private File playingCopy;
@@ -67,6 +67,7 @@ public final class Main extends Activity {
     private FieldShelf shelf;
     private BookHub hub;
     private volatile boolean shelfBusy;
+    private ShelfImport imported;
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[32768];
@@ -115,7 +116,7 @@ public final class Main extends Activity {
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")&&System.currentTimeMillis()-f.lastModified()>86400000L)||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -184,6 +185,7 @@ public final class Main extends Activity {
     }
     @Override protected void onDestroy(){
         if(review!=null)review.dismiss();
+        discardArchive();
         clearStagedBook();clearClip();
         geo.enabled=false;geo.finish(null);
         online=false;social.forget();
@@ -283,6 +285,38 @@ public final class Main extends Activity {
         dialog.setOnDismissListener(d->{if(review==dialog)review=null;});
         try{dialog.show();}catch(RuntimeException e){dialog.dismiss();throw e;}
     }
+    private synchronized void discardArchive(){
+        if(imported!=null)imported.close();
+        imported=null;
+    }
+    private void importArchive(Uri uri){
+        if(uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
+            shelfBusy=false;event("archiveReady","cancel");return;
+        }
+        worker.execute(()->{
+            ShelfImport pending=null;
+            try{
+                pending=ShelfImport.open(getContentResolver().openInputStream(uri),getCacheDir());
+                for(Map.Entry<String,File> entry:pending.files.entrySet()){
+                    if(!entry.getKey().substring(6).matches(PHOTO))continue;
+                    BitmapFactory.Options opt=new BitmapFactory.Options();
+                    opt.inJustDecodeBounds=true;
+                    BitmapFactory.decodeFile(entry.getValue().getPath(),opt);
+                    if(opt.outWidth<1||opt.outHeight<1||(long)opt.outWidth*opt.outHeight>50000000)
+                        throw new IOException();
+                }
+                synchronized(Main.this){
+                    if(isFinishing()||isDestroyed())return;
+                    discardArchive();imported=pending;pending=null;
+                    event("archiveReady",imported.token);
+                }
+            }catch(Exception|OutOfMemoryError ex){event("archiveReady","failed");}
+            finally{
+                if(pending!=null)pending.close();
+                shelfBusy=false;
+            }
+        });
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
         if(code==MediaReview.VIDEO_FRAME||code==MediaReview.SOUND){
@@ -295,9 +329,15 @@ public final class Main extends Activity {
             }catch(Exception|OutOfMemoryError ex){error("无法打开所选媒体");}
             return;
         }
-        if(code==SHARE_JOURNAL){event("cancel","");return;}
-        if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
-        if(code==SHELF){
+        // Keep the result codes in one switch. A duplicate used to consume the
+        // journal picker result in the outbound share chooser's cancel path.
+        switch(code){
+        case SHARE_JOURNAL:event("cancel","");return;
+        case BookHub.PICK:hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;
+        case IMPORT_SHELF:
+            importArchive(status==RESULT_OK&&data!=null?data.getData():null);
+            return;
+        case SHELF:{
             Uri dest=data==null?null:data.getData();
             if(status!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
                 shelfBusy=false;event("shelfDone","cancel");return;
@@ -311,6 +351,7 @@ public final class Main extends Activity {
                 event("shelfDone",ok?"saved":"failed");
             });
             return;
+        }
         }
         if(code==DISCUSSION_PHOTO){
             int generation=pickSession;pickSession=-1;String kind=pickKind;
@@ -515,6 +556,42 @@ public final class Main extends Activity {
                     out.write(json.getBytes(StandardCharsets.UTF_8));store.finishWrite(out);
                     return true;
                 } catch(Exception e){if(out!=null) store.failWrite(out);return false;}
+            }
+        }
+        @JavascriptInterface public void archivePick(){
+            synchronized(Main.this){
+                if(shelfBusy){event("archiveReady","busy");return;}
+                shelfBusy=true;discardArchive();
+            }
+            runOnUiThread(()->{
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"})
+                        .addCategory(Intent.CATEGORY_OPENABLE),IMPORT_SHELF);
+                }catch(Exception ex){shelfBusy=false;event("archiveReady","failed");}
+            });
+        }
+        @JavascriptInterface public String archiveRead(String token,boolean paths){
+            synchronized(Main.this){
+                if(imported==null||!imported.token.equals(token))return "";
+                return paths?new JSONObject(imported.names).toString():imported.json;
+            }
+        }
+        @JavascriptInterface public void archiveCancel(String token){
+            synchronized(Main.this){
+                if(imported!=null&&imported.token.equals(token))discardArchive();
+            }
+        }
+        @JavascriptInterface public boolean archiveCommit(String token,String json){
+            synchronized(Main.this){
+                if(imported==null||!imported.token.equals(token))return false;
+                try{
+                    if(json.length()>4000000)return false;
+                    Set<String> used=new HashSet<>();
+                    references(new JSONObject(json),used);
+                    return imported.commit(getFilesDir(),used,()->save(json));
+                }catch(Exception e){return false;}
+                finally{discardArchive();}
             }
         }
         @JavascriptInterface public String shelfRead(){

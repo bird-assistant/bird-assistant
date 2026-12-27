@@ -95,13 +95,28 @@ def stage():
     print("Model labels",len(names),"Manual catalogue incl. model",len(data))
 
 def build():
+    # A preview signed by a different test key must not evict a user's installed pilot.
+    manifest = Path("AndroidManifest.xml")
+    sources = sorted(Path("src").glob("*.java"))
+    if os.environ.get("YUJI_PREVIEW") == "1":
+        extra = B/"preview"
+        extra.mkdir(exist_ok=True)
+        for source in [manifest,Path("src/Transfers.java")]:
+            text = source.read_text(encoding="utf-8")
+            if "cn.yuji.field.studio" not in text:
+                raise ValueError("Review the preview package and provider before building")
+            target = extra/source.name
+            target.write_text(text.replace("cn.yuji.field.studio","cn.yuji.field.studio.preview")
+                              .replace("羽迹 · 手帐","羽迹 · 预览"),encoding="utf-8")
+        manifest=extra/manifest.name
+        sources[sources.index(Path("src/Transfers.java"))]=extra/"Transfers.java"
     run(bt/"aapt2","compile","--dir",B/"res","-o",B/"res.zip")
-    run(bt/"aapt2","link","-I",jar,"--manifest","AndroidManifest.xml","-A",A,"-o",B/"base.apk",B/"res.zip")
+    run(bt/"aapt2","link","-I",jar,"--manifest",manifest,"-A",A,"-o",B/"base.apk",B/"res.zip")
     libs = sorted(B.glob("*.jar"))
     classes = B/"classes"
     classes.mkdir()
     run("java","-m","jdk.compiler/com.sun.tools.javac.Main","-encoding","UTF-8","-source","8","-target","8",
-        "-bootclasspath",str(bt/"core-lambda-stubs.jar")+os.pathsep+str(jar),"-cp",os.pathsep.join(map(str,libs)),"-d",classes,*sorted(Path("src").glob("*.java")))
+        "-bootclasspath",str(bt/"core-lambda-stubs.jar")+os.pathsep+str(jar),"-cp",os.pathsep.join(map(str,libs)),"-d",classes,*sources)
     run(bt/"d8","--min-api","28","--lib",jar,"--output",B,*libs,*sorted(classes.rglob("*.class")))
     with zipfile.ZipFile(B/"base.apk","a",zipfile.ZIP_DEFLATED) as z:
         for f in [B/"classes.dex",*sorted((B/"lib").rglob("*.so"))]:
@@ -116,7 +131,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.6.apk"
+    out = B/"Yuji-0.5.7.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

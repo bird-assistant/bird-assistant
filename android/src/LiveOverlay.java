@@ -18,7 +18,7 @@ final class LiveOverlay extends View {
     private Bitmap frame;
     private JSONArray birds;
     private boolean occupied;
-    private int epoch;
+    private final LiveTrack track=new LiveTrack();
     private long next;
     private boolean posted;
     private final Runnable inspect=()->{posted=false;sample();};
@@ -28,15 +28,25 @@ final class LiveOverlay extends View {
             posted=true;camera.main.post(inspect);
         }
     }
-    private BirdBoxes.Box last;
-    private String label="";
-    private final BirdBoxes.Match match=new BirdBoxes.Match();
-    private final Runnable expire=()->{last=null;invalidate();};
     private final Runnable timeout=this::timeout;
     private void timeout(){
-        expire.run();
+        long now=SystemClock.elapsedRealtime();
+        track.expire(now);
+        if(track.box!=null){camera.main.postDelayed(timeout,track.until-now);return;}
+        invalidate();
         if(camera.foreground&&camera.live&&camera.session!=null&&!camera.shooting)
             status("正在寻找 · 试着拉近画面");
+    }
+    private void present(int ticket,long at,BirdBoxes.Box box,String name,List<BirdBoxes.Box> found){
+        long now=SystemClock.elapsedRealtime();
+        if(!camera.foreground||camera.session==null||!camera.live||camera.shooting||
+            !track.accept(ticket,at,now,box,name,found))return;
+        camera.main.removeCallbacks(timeout);
+        if(track.box!=null)camera.main.postDelayed(timeout,track.until-now);
+        status(now-at>LiveTrack.MAX_AGE?"分析较慢 · 可直接拍照识别":
+            track.box==null?"正在寻找 · 试着拉近画面":track.fading?"正在重新定位":
+            track.name.isEmpty()?"发现鸟类 · 稳住镜头":"拍下照片，核对鸟种");
+        invalidate();
     }
 
     LiveOverlay(Viewfinder source){
@@ -44,7 +54,9 @@ final class LiveOverlay extends View {
         paint.setTextSize(14*dp);paint.setStrokeWidth(2*dp);
     }
     void reset(){
-        epoch++;match.clear();camera.main.removeCallbacks(inspect);posted=false;removeCallbacks(timeout);expire.run();next=SystemClock.elapsedRealtime()+150;
+        track.reset();camera.main.removeCallbacks(inspect);posted=false;
+        camera.main.removeCallbacks(timeout);invalidate();next=SystemClock.elapsedRealtime()+150;
+        if(camera.live&&camera.session!=null&&!camera.shooting)status("正在寻找 · 试着拉近画面");
     }
     void release(){
         reset();
@@ -65,20 +77,21 @@ final class LiveOverlay extends View {
         if(w<2||h<2)return;
         float factor=Math.min(1f,640f/Math.max(w,h));
         w=Math.max(1,Math.round(w*factor));h=Math.max(1,Math.round(h*factor));
-        next=now+500;
+        next=now+LiveTrack.PERIOD;
         try{
             if(frame==null||w!=frame.getWidth()||h!=frame.getHeight()){
                 if(frame!=null)frame.recycle();
                 frame=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
             }
-            if(camera.preview.getBitmap(frame)==null){match.clear();return;}
+            if(camera.preview.getBitmap(frame)==null){present(track.epoch,now,null,"",java.util.Collections.emptyList());return;}
         }catch(RuntimeException|OutOfMemoryError e){unavailable();return;}
         occupied=true;
-        final int ticket=epoch;
+        final int ticket=track.epoch;
+        final BirdBoxes.Box previous=track.box;
         worker.execute(()->{
             try{
-                List<BirdBoxes.Box> found=detector.detect(getResources().getAssets(),frame,1);
-                BirdBoxes.Box box=found.isEmpty()?null:found.get(0);
+                List<BirdBoxes.Box> found=detector.detect(getResources().getAssets(),frame,3);
+                BirdBoxes.Box box=LiveTrack.primary(previous,found);
                 String candidate="";
                 if(box!=null){
                     JSONArray ranks=classifier.rank(getResources().getAssets(),frame,box.crop(frame.getWidth(),frame.getHeight()));
@@ -90,31 +103,24 @@ final class LiveOverlay extends View {
                 final String name=candidate;
                 camera.main.post(()->{
                     occupied=false;
-                    if(ticket!=epoch||!camera.live||camera.shooting)return;
-                    removeCallbacks(timeout);
-                    long age=SystemClock.elapsedRealtime()-now;
-                    if(age>3000){
-                        match.clear();expire.run();status("分析较慢 · 可直接拍照识别");return;
-                    }
-                    boolean stable=match.update(box,name,now);
-                    if(box==null){expire.run();status("正在寻找 · 试着拉近画面");return;}
-                    label=stable?"可能是 "+name:"发现鸟类";
-                    status(stable?"拍下照片，核对鸟种":"发现鸟类 · 稳住镜头");
-                    last=box;
-                    postDelayed(timeout,Math.min(1800,3300-age));invalidate();
+                    present(ticket,now,box,name,found);
                 });
             }catch(Exception|LinkageError|OutOfMemoryError e){
-                camera.main.post(()->{occupied=false;if(ticket==epoch)unavailable();});
+                camera.main.post(()->{occupied=false;if(ticket==track.epoch&&!camera.shooting&&camera.foreground)unavailable();});
             }
         });
     }
     @Override protected void onDraw(Canvas c){
-        if(last==null)return;
+        BirdBoxes.Box last=track.box;
+        if(last==null||SystemClock.elapsedRealtime()>=track.until)return;
+        String label=track.name.isEmpty()?"发现鸟类":"可能是 "+track.name;
         float w=camera.preview.getWidth(),h=camera.preview.getHeight();
         c.translate(camera.preview.getLeft(),camera.preview.getTop());
         float x=last.x*w,y=last.y*h;
         paint.setStyle(Paint.Style.STROKE);paint.setColor(Viewfinder.GOLD);
+        if(track.fading)paint.setAlpha(135);
         c.drawRoundRect(x,y,x+w*last.w,y+h*last.h,10*dp,10*dp,paint);
+        if(track.fading)return;
         paint.setStyle(Paint.Style.FILL);
         String text=android.text.TextUtils.ellipsize(label,new android.text.TextPaint(paint),Math.max(1,w-24*dp),android.text.TextUtils.TruncateAt.END).toString();
         float width=paint.measureText(text)+20*dp,l=Math.max(0,Math.min(x,w-width)),t=Math.max(0,y-32*dp);

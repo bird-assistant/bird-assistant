@@ -4,6 +4,7 @@ import java.util.*;
 
 final class BirdBoxes {
     static final int BIRD=15;
+    static final float CONTINUITY=.27f;
     static final class Box {
         final float x,y,w,h,score;
         Box(float l,float t,float r,float b,float score){
@@ -29,7 +30,7 @@ final class BirdBoxes {
         void clear(){last=null;previous="";}
         boolean update(Box box,String name,long time){
             if(box==null){clear();return false;}
-            boolean stable=last!=null&&time>at&&time-at<=3500&&last.overlap(box)>.27f
+            boolean stable=last!=null&&time>at&&time-at<=3500&&last.overlap(box)>CONTINUITY
               &&!name.isEmpty()&&previous.equals(name);
             previous=name;last=box;at=time;
             return stable;

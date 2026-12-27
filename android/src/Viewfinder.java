@@ -119,7 +119,13 @@ public final class Viewfinder extends Activity {
             public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){open();}
             public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){transform();}
             public boolean onSurfaceTextureDestroyed(SurfaceTexture t){if(surface!=null)closeCamera();return true;}
-            public void onSurfaceTextureUpdated(SurfaceTexture t){overlay.updated();}
+            public void onSurfaceTextureUpdated(SurfaceTexture t){
+                // A 180-degree change can leave both orientation and surface size unchanged.
+                if(session!=null&&!shooting&&display!=getWindowManager().getDefaultDisplay().getRotation()*90){
+                    restart();return;
+                }
+                overlay.updated();
+            }
         });
         host.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
             if(r-l!=or-ol||b-t!=ob-ot)fit();
@@ -216,6 +222,7 @@ public final class Viewfinder extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration configuration){
         super.onConfigurationChanged(configuration);
+        overlay.reset();
         arrange(configuration);
         if(review.getVisibility()==View.VISIBLE||broken)return;
         // Do not abandon an in-flight JPEG when the user rotates the phone.
@@ -411,7 +418,7 @@ public final class Viewfinder extends Activity {
     void shoot(){
         if(session==null||shooting)return;
         main.removeCallbacks(resetFocus);main.removeCallbacks(change);changeQueued=false;
-        shooting=true;waiting=true;shutter.setEnabled(false);message("正在拍摄…");
+        shooting=true;overlay.reset();waiting=true;shutter.setEnabled(false);message("正在拍摄…");
         main.postDelayed(timedOut,18000);
         if(auto&&!focused&&af==CaptureRequest.CONTROL_AF_MODE_AUTO){
             main.postDelayed(captureNow,460);trigger(true);

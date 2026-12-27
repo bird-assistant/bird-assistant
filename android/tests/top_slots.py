@@ -56,6 +56,18 @@ def run(p,w,h,dark):
     press('focus');shot('focus')
     press('user');shot('user')
     press('chat');shot('consent');press('connect');p.wait_for_selector('.feed-entry');shot('latest')
+    # Scroll the wide artwork underneath the sticky brand. Both side gutters
+    # should be covered even though the tools stay on the normal page inset.
+    ev('window.scrollTo(0,42)')
+    p.wait_for_timeout(120)
+    assert ev('''()=>{
+      const h=document.querySelector('main>header'),box=h.getBoundingClientRect(),m=root.getBoundingClientRect();
+      const bank=document.querySelector('.forum-shore').getBoundingClientRect();
+      return Math.abs(box.left-m.left)<1&&Math.abs(box.right-m.right)<1&&
+       Math.abs(box.width-bank.width)<1&&Math.abs(box.top)<1;
+    }''')
+    p.screenshot(path=out/f'{w}x{h}-{"dark" if dark else "light"}-scrolled.png')
+    ev('window.scrollTo(0,0)')
     press('so:mine');shot('guest-mine')
     empty_action('account');p.wait_for_selector('#loginID')
     press('close');p.wait_for_selector('#loginID',state='detached')

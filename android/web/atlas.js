@@ -380,6 +380,7 @@ const Atlas=(()=>{
    if(!replacing&&!Motion.less()&&img.animate)img.animate([{opacity:.58},{opacity:1}],{duration:160});
    const projected=displayCenter();
    base={x:projected[0],y:projected[1],z,ox,oy};
+   alignBase();
   }catch(code){
    if(!fresh())return;
    // Leave the currently displayed, correctly projected pixels under the
@@ -434,7 +435,7 @@ const Atlas=(()=>{
    node.innerHTML=html;
   }catch{if(node.isConnected)node.textContent='服务暂不可用，可手动输入。';}
  }
- function alignBase(x=0,y=0){
+ function alignBase(x=offsetX,y=offsetY){
   if(!base)return;
   const layer=$('.atlas-tiles'),ratio=2**(z-base.z),origin=displayCenter();
   const dx=east(base.x-origin[0])*scale()+x,dy=(base.y-origin[1])*scale()+y;
@@ -827,8 +828,8 @@ const Atlas=(()=>{
  }
  function zoom(d,x=ox,y=oy){
   moved=true;wanted=false;
+  if(!tracking){takeOver();onExplore();}
   const a=point(x,y);
-  if(!tracking){clearFlight();onExplore();}
   const level=clamp(z+d,streets?3:2,18),s=256*2**level,t=project(streets?gcj(a):a);
   const dest=unproject([wrap(t[0]-(x-ox)/s),clamp(t[1]-(y-oy)/s,0,1)]);
   fly(streets?inverse(dest):dest,level,!tracking);
@@ -841,6 +842,14 @@ const Atlas=(()=>{
    stage.querySelector('.atlas-pins').style.transform='';
    stage.querySelector('.atlas-tiles').style.transition='';
   }
+ }
+ // Begin a manual gesture at the currently visible point, not the
+ // future destination. A tap alone should never interrupt a locate glide.
+ function takeOver(){
+  if(!flight)return;
+  const visible=point(ox-offsetX,oy-offsetY);
+  clearFlight();center=project(visible);
+  draw(true);
  }
  function onExplore(){
   dismissSearch();spot=null;
@@ -895,21 +904,32 @@ const Atlas=(()=>{
   const surface=$('.atlas-surface');
   let drag=null,raf=0;
   function start(x,y,n=0){
-   stopSlide();clearFlight();alignBase();
-   drag={x,y,n,z,p:center.slice(),origin:displayCenter(),started:false};
+   stopSlide();
+   drag={x,y,n,z,origin:displayCenter(),started:false};
   }
   function move(x,y,n=0){
    if(!drag)return;
    if(n||Math.hypot(x-drag.x,y-drag.y)>=5){
+    if(!drag.started){
+     takeOver();drag.origin=displayCenter();
+     // A pinch can start after a one-finger pan, while the markers
+     // still have the compositor offset of that pan.
+     if(tracking&&n){
+      cancelAnimationFrame(raf);raf=0;
+      $('.atlas-pins').style.transform='';draw(true);
+     }
+     drag.started=true;
+    }
     moved=true;wanted=false;cellSelection=null;
     if(!tracking){
      tracking=true;frameId++;desiredFrame='';clearTimeout(tilesTimer);
-     drag.started=true;
      onExplore();foldForMap();
     }
    }
    if(n&&drag.n){
-    const rect=surface.getBoundingClientRect();
+    // A transformed surface moves under the fingertips. Its parent
+    // stays in the same coordinate space throughout the pinch.
+    const rect=stage.getBoundingClientRect();
     const factor=clamp(n/drag.n,2**((streets?3:2)-drag.z),2**(18-drag.z));
     drag.factor=factor;drag.cx=x;drag.cy=y;
     const tx=(x-rect.left)-(drag.x-rect.left)*factor,ty=(y-rect.top)-(drag.y-rect.top)*factor;
@@ -924,7 +944,7 @@ const Atlas=(()=>{
    if(!raf)raf=requestAnimationFrame(()=>{
     raf=0;if(!drag||!stage||!stage.isConnected)return;
     // Move the compositor layers together, defer DOM and projection work.
-    const s=scale(),dx=east(drag.p[0]-center[0])*s,dy=(drag.p[1]-center[1])*s;
+    const s=scale(),a=displayCenter(),dx=east(drag.origin[0]-a[0])*s,dy=(drag.origin[1]-a[1])*s;
     $('.atlas-pins').style.transform='translate3d('+dx+'px,'+dy+'px,0)';
     $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';
     alignBase();
@@ -946,8 +966,8 @@ const Atlas=(()=>{
    }
    drag=null;cancelAnimationFrame(raf);raf=0;tracking=false;
    if(!stage||!stage.isConnected)return;
-   $('.atlas-pins').style.transform='';
    if(changed){
+    $('.atlas-pins').style.transform='';
     unfoldMap();
     if(!finderOn()){if(!locked)heldScroll=0;refresh();}
     else {position();BirdFinder.settle();}

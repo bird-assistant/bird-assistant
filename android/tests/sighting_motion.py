@@ -32,7 +32,7 @@ populate="""()=>{
  const c=document.createElement('canvas'),{latitude,longitude,width,height}=last('viewport').s;
  c.width=width;c.height=height;
  send('viewport',{image:c.toDataURL(),scale:1});
- const names=['黑天鹅','灰蓝山雀','白鹭','普通翠鸟','鸳鸯','小䴙䴘','苍鹭','大山雀'];
+ const names=['鸳鸯','黄腰柳莺','白鹭','普通翠鸟','戴胜','小䴙䴘','苍鹭','夜鹭'];
  window.recordsForMap=Array.from({length:36},(_,i)=>({
    speciesName:names[i%names.length],placeName:['所选公开位置','约十公里范围','荷塘西岸'][i%3],
    id:'gbif_'+(1000+i),date:'2026-11-'+(29-i%14),channel:'map',status:'approved',
@@ -47,7 +47,15 @@ def run(browser,w,h,dark,reduce):
     p=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN',
                        reduced_motion='reduce' if reduce else 'no-preference')
     p.add_init_script(mock)
-    p.route('**/*',handler)
+    photos=['mandarin-water','guide-943e36ca','guide-f2858f9f','common-kingfisher',
+            'guide-fa2f9125','guide-215fea89','guide-6429024d','guide-6bb94d7e']
+    def serve(route):
+        url=route.request.url
+        if 'publications/gbif_' in url:
+            j=int(url.split('gbif_')[1].split('/')[0])-1000
+            route.fulfill(path=assets/(photos[j%len(photos)]+'.jpg'),content_type='image/jpeg')
+        else:handler(route)
+    p.route('**/*',serve)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_default_timeout(7500)
@@ -118,6 +126,35 @@ def run(browser,w,h,dark,reduce):
     assert ev("title()==='此位置观察'&&list().scrollTop===0&&list().children[0].classList.contains('picked')")
     hit('preview');p.wait_for_timeout(330)
     assert ev("title()==='本区域鸟讯'&&!list()&&document.querySelectorAll('.atlas-item').length<=1")
+    # Touching and releasing without dragging must leave the flight uninterrupted.
+    # A fresh drag takes the interpolated point over immediately, before another frame.
+    test=ev("""()=>{
+      const a=Atlas.origin(),surface=document.querySelector('.atlas-surface');
+      const pts=(type,w=0,x=150,y=185)=>{
+       const e=new Event(type,{cancelable:true,bubbles:true});
+       e.touches=type==='touchend'||type==='touchcancel'?[]:w?
+        [{clientX:x-w/2,clientY:y},{clientX:x+w/2,clientY:y}]:[{clientX:x,clientY:y}];
+       surface.dispatchEvent(e);
+      };
+      const shift=()=>new DOMMatrix(getComputedStyle(document.querySelector('.atlas-pins')).transform).m41;
+      Atlas.focusPoint([a.p[0],a.p[1]+360*56/(256*2**a.level)]);
+      const before=shift();pts('touchstart');pts('touchend');const after=shift();
+      pts('touchstart');pts('touchmove',0,149,166);
+      const travelled=Math.abs(Atlas.origin().p[1]-a.p[1])*256*2**a.level/360;
+      pts('touchend');
+      const base=Atlas.origin().level;
+      pts('touchstart',80);const frames=[];
+      for(let i=0;i<4;i++){
+       pts('touchmove',160);
+       const m=new DOMMatrix(getComputedStyle(surface).transform);
+       frames.push([m.a,m.e,m.f]);
+      }
+      pts('touchend');
+      return {before,after,travelled,frames,zoom:Atlas.origin().level-base};
+    }""")
+    if not reduce:
+        assert abs(test['before'])>42 and abs(test['before']-test['after'])<.5 and test['travelled']<2,test
+    assert all(a==test['frames'][0] for a in test['frames']) and test['zoom']==1,test
     assert not errors,errors
     p.close()
 

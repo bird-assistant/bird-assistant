@@ -2,7 +2,7 @@
 main[data-page=post],main[data-page=chat],main[data-page=composePost],main[data-page=inbox]{--shore:var(--bg);--accent:#985e16}
 .dark main{--accent:#f3c675}
 main[data-page=post]>.bar,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{
- isolation:isolate;margin:0 calc(0px - var(--edge,18px));padding:0 10px 15px;min-height:74px;background:var(--bg);overflow:hidden}
+ isolation:isolate;margin:0 calc(0px - var(--page-pad));padding:0 calc(var(--page-pad) - 8px) 15px;min-height:74px;background:var(--bg);overflow:hidden}
 main[data-page=post]>.bar:before,[data-page=composePost]>.bar:before,[data-page=inbox]>.bar:before,[data-page=flock]>.bar:before{
  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:0;background:url(reeds.jpg) center 50%/100% 150% no-repeat;
  opacity:.81;mask-image:linear-gradient(#0007,#000 68%,transparent);-webkit-mask-image:linear-gradient(#0007,#000 68%,transparent)}

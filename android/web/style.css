@@ -20,7 +20,7 @@ header,.between,.section{justify-content:space-between}
 header{min-height:70px;position:sticky;top:0;z-index:3;background:var(--bg);padding:4px 0}
 .avatar{width:41px;border-radius:50%;margin-right:9px}
 /* Every tab uses the same optical centre, including the three-action forum. */
-main>header.app-head{--mark:40px;--brand-size:24px;min-height:64px;padding:3px 0;margin:0}
+main>header.app-head{--mark:40px;--brand-size:24px;min-height:64px;padding:3px var(--page-pad);margin:0 calc(0px - var(--page-pad))}
 .app-head .brand{min-width:0;font:700 var(--brand-size)/1.22 serif;letter-spacing:.04em;white-space:nowrap}
 .app-head .brand>span{padding-top:.14em}
 .app-head .brand img{width:var(--mark);height:var(--mark);border-radius:50%;margin-right:9px;flex:none}

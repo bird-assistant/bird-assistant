@@ -61,7 +61,10 @@ const Typing=(()=>{
   lastVisible=h;
  });
  document.addEventListener('focusin',e=>{if(accepts(e.target))schedule();});
- document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);},true);
+ document.addEventListener('input',e=>{
+  if(e.target.id==='memoBody')schedule();
+  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);
+ },true);
  document.addEventListener('compositionstart',e=>field=e.target,true);
  document.addEventListener('compositionend',()=>{field=null;schedule();},true);
  document.addEventListener('focusout',()=>{field=null;});

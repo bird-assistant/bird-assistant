@@ -76,12 +76,20 @@ with sync_playwright() as engine:
     tap('back');tap('home');p.locator('#warbler').tap()
     assert p.input_value('#memoTitle')=='冬季水鸟小记'
     if w==393:
+        original=p.locator('.memo-pad').bounding_box()
         p.focus('#memoBody')
         p.set_viewport_size({'width':393,'height':396})
         p.fill('#memoBody','在湖边记录飞行轨迹。\n'*18+'最后一行')
         shot('typing')
         assert ev("document.activeElement.id==='memoBody'&&document.activeElement.value.endsWith('最后一行')")
         p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(300)
+        assert p.locator('.memo-pad').bounding_box()==original
+        assert ev("document.activeElement.id==='memoBody'&&$('#memoBody').value.endsWith('最后一行')")
+        shot('restored')
+        for height in (470,412,394,465,h):
+            p.set_viewport_size(dict(width=w,height=height))
+            p.wait_for_timeout(110)
+        assert p.locator('.memo-pad').bounding_box()==original
         def drag(selector,x,y):
             r=p.locator(selector).bounding_box()
             p.mouse.move(r['x']+12,r['y']+14);p.mouse.down();p.mouse.move(x,y,steps=7);p.mouse.up()

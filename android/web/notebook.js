@@ -5,7 +5,7 @@ const Notebook=(()=>{
  const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
  const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
  let mapNote=null;
- let tag='',folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},anchor={},ignore=false,raf;
+ let tag='',folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},preferred={},anchor={},ignore=false,raf;
  const badge=document.createElement('button');
  badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
  badge.innerHTML='<img alt="" src="warbler.png" draggable="false">';
@@ -99,9 +99,11 @@ const Notebook=(()=>{
   }
   const box=$('.memo-pad');
   if(!box)return;
-  const wide=clamp(pose.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
-  const high=clamp(pose.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
-  pose={w:wide,h:high,x:clamp(pose.x==null?(w-wide)/2:pose.x,6,w-wide-6),y:clamp(pose.y==null?(h-high)/2:pose.y,6,h-high-6)};
+  // Fit the user's chosen rectangle to the available viewport. The keyboard
+  // can change that viewport repeatedly without becoming a resize gesture.
+  const wide=clamp(preferred.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
+  const high=clamp(preferred.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
+  pose={w:wide,h:high,x:clamp(preferred.x==null?(w-wide)/2:preferred.x,6,w-wide-6),y:clamp(preferred.y==null?(h-high)/2:preferred.y,6,h-high-6)};
   applyBox(box,pose);
  }
  function applyBox(box,p){
@@ -147,7 +149,8 @@ const Notebook=(()=>{
     patch({memoPosition:{...data.memoPosition,x:p.x/d.w0,y:p.y/d.h0,edge}});
     if(d.box)dismiss();
    }else{
-    pose=p;patch({memoPosition:{...data.memoPosition,w:p.w,h:p.h}});
+    preferred=kind==='size'?p:{...preferred,x:p.x,y:p.y};
+    if(kind==='size')patch({memoPosition:{...data.memoPosition,w:p.w,h:p.h}});
    }
    place();Typing.schedule();
   };
@@ -186,7 +189,7 @@ const Notebook=(()=>{
   if(edit&&!save())return;
   edit=note&&!note.removed?{...note}:{id:'n'+Date.now().toString(36),title:'',body:'',tags:'',folder,pin:false,link:'',rev:0};
   if(note&&!note.removed&&data.activeNote!==note.id)patch({activeNote:note.id});
-  pose={};const n=edit;
+  preferred={};pose={};const n=edit;
   document.body.classList.add('hasSheet');
   overlay.innerHTML='<div class="memo-scrim"></div><section role="dialog" aria-label="随手记" class="memo-pad">'+
    '<div class="memo-top"><div class="memo-grip">随手记</div>'+circle('memo:new','plus','新建笔记')+
@@ -323,7 +326,13 @@ const Notebook=(()=>{
   place();
  }
  function filter(k){tag='';tab=k||'all';folder='';if(!k)query='';}
- addEventListener('resize',()=>requestAnimationFrame(place));
+ let placeFrame;
+ function reposition(){
+  cancelAnimationFrame(placeFrame);
+  placeFrame=requestAnimationFrame(()=>{place();if(edit)Typing.schedule();});
+ }
+ addEventListener('resize',reposition);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',reposition);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  return {screen,bind,filter,setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
 })();

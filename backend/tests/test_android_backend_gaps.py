@@ -1,4 +1,4 @@
-"""Comprehensive tests for native accounts, expanded Android access, realtime push, cloud vision proxy, photo /readyz, and privacy page."""
+"""Tests for native accounts, expanded Android access, realtime push, cloud vision, readyz, and privacy."""
 
 from __future__ import annotations
 
@@ -187,7 +187,10 @@ def test_expanded_paired_android_access_keeps_consent_and_security_guards(client
     owner = wx("paired-owner")
     # Pair WITHOUT books/private consent
     code_basic = client.post(ROOT + "android/link", headers=owner).json()["code"]
-    basic = {"Authorization": "Bearer " + client.post(ROOT + "android/session", json={"code": code_basic}).json()["token"]}
+    basic = {
+        "Authorization": "Bearer "
+        + client.post(ROOT + "android/session", json={"code": code_basic}).json()["token"]
+    }
 
     for path in (
         "/api/v1/map/trip-capabilities",
@@ -210,7 +213,10 @@ def test_expanded_paired_android_access_keeps_consent_and_security_guards(client
     code_full = client.post(
         ROOT + "android/link", headers=owner, json={"journals": True, "privateData": True}
     ).json()["code"]
-    full = {"Authorization": "Bearer " + client.post(ROOT + "android/session", json={"code": code_full}).json()["token"]}
+    full = {
+        "Authorization": "Bearer "
+        + client.post(ROOT + "android/session", json={"code": code_full}).json()["token"]
+    }
     assert client.get("/api/v1/journal/movies/capabilities", headers=full).status_code == 200
     assert client.get(ROOT + "account-backup", headers=full).status_code == 200
 
@@ -218,8 +224,12 @@ def test_expanded_paired_android_access_keeps_consent_and_security_guards(client
 def test_realtime_ws_and_sse_receive_dm_and_group_messages(client_env):
     client, wx, _app = client_env
     alice, bob = wx("alice-rt"), wx("bob-rt")
-    client.put(ROOT + "account", headers=alice, json={"handle": "alice01", "nickname": "阿丽"}).raise_for_status()
-    client.put(ROOT + "account", headers=bob, json={"handle": "bob02", "nickname": "阿波", "dm": "everyone"}).raise_for_status()
+    client.put(
+        ROOT + "account", headers=alice, json={"handle": "alice01", "nickname": "阿丽"}
+    ).raise_for_status()
+    client.put(
+        ROOT + "account", headers=bob, json={"handle": "bob02", "nickname": "阿波", "dm": "everyone"}
+    ).raise_for_status()
     bob_id = client.get(ROOT + "account", headers=bob).json()["id"]
 
     # SSE once check
@@ -238,7 +248,11 @@ def test_realtime_ws_and_sse_receive_dm_and_group_messages(client_env):
         )
         assert msg.status_code == 201
         pushed = ws.receive_json()
-        assert pushed["type"] == "chat.message" and pushed["kind"] == "dm" and pushed["messageId"] == msg.json()["id"]
+        assert (
+            pushed["type"] == "chat.message"
+            and pushed["kind"] == "dm"
+            and pushed["messageId"] == msg.json()["id"]
+        )
 
 
 def test_cloud_realtime_vision_bridge(client_env):
@@ -267,7 +281,9 @@ def test_cloud_realtime_vision_bridge(client_env):
                 body = json.dumps({"session_id": "vs_" + "1" * 32, "frame_id": "frm_1"}).encode()
                 self.send_response(202)
             else:
-                body = json.dumps({"state": "candidate", "candidates": [{"scientific_name": "Alcedo atthis"}]}).encode()
+                body = json.dumps(
+                    {"state": "candidate", "candidates": [{"scientific_name": "Alcedo atthis"}]}
+                ).encode()
                 self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

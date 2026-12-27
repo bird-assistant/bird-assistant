@@ -124,7 +124,15 @@ def paired(request, response):
     return principal
 
 
-def _vision_proxy(port: int, method: str, path: str, token: str | None = None, body: bytes | None = None, content_type: str | None = None, timeout: float = 15):
+def _vision_proxy(
+    port: int,
+    method: str,
+    path: str,
+    token: str | None = None,
+    body: bytes | None = None,
+    content_type: str | None = None,
+    timeout: float = 15,
+):
     headers: dict[str, str] = {}
     if token:
         headers["Authorization"] = "Bearer " + token
@@ -141,7 +149,11 @@ def _vision_proxy(port: int, method: str, path: str, token: str | None = None, b
             if resp.status >= 400:
                 status = resp.status if resp.status in (400, 404, 408, 413, 415, 422, 429, 503, 504) else 502
                 msg = (payload.get("error") or {}).get("message") if isinstance(payload, dict) else None
-                raise ServiceError("VISION_UPSTREAM_FAILED", msg or "cloud realtime vision rejected request", status)
+                raise ServiceError(
+                    "VISION_UPSTREAM_FAILED",
+                    msg or "cloud realtime vision rejected request",
+                    status,
+                )
             return resp.status, payload
     except ServiceError:
         raise
@@ -209,9 +221,13 @@ async def upload_vision_frame(
     boundary = uuid.uuid4().hex
     ext = "jpg" if content_type == "image/jpeg" else "webp" if content_type == "image/webp" else "png"
     body = (
-        f'--{boundary}\r\nContent-Disposition: form-data; name="frame"; filename="frame.{ext}"\r\n'
-        f"Content-Type: {content_type}\r\n\r\n"
-    ).encode() + bytes(data) + f"\r\n--{boundary}--\r\n".encode()
+        (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="frame"; filename="frame.{ext}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n"
+        ).encode()
+        + bytes(data)
+        + f"\r\n--{boundary}--\r\n".encode()
+    )
     _, payload = await asyncio.to_thread(
         _vision_proxy,
         state.settings.vision_upstream_port,
@@ -265,9 +281,13 @@ async def analyze_live_frame(request: Request, response: Response):
         boundary = uuid.uuid4().hex
         ext = "jpg" if content_type == "image/jpeg" else "webp" if content_type == "image/webp" else "png"
         body = (
-            f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="live.{ext}"\r\n'
-            f"Content-Type: {content_type}\r\n\r\n"
-        ).encode() + bytes(data) + f"\r\n--{boundary}--\r\n".encode()
+            (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="live.{ext}"\r\n'
+                f"Content-Type: {content_type}\r\n\r\n"
+            ).encode()
+            + bytes(data)
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
         _, payload = await asyncio.to_thread(
             _vision_proxy,
             state.settings.vision_upstream_port,

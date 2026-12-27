@@ -22,6 +22,7 @@ def _ensure_member(db, subject: str) -> str:
     db.execute("INSERT OR IGNORE INTO members VALUES(?,?)", (uid("bird"), subject))
     return one(db, "SELECT id FROM members WHERE subject=?", subject)["id"]
 
+
 ROOT = "/api/v1/community/android/auth"
 router = APIRouter(prefix=ROOT, tags=["android-native-auth"])
 
@@ -156,7 +157,8 @@ def _issue_session(db, subject: str, device_label: str) -> dict:
     label = (device_label or "Android").strip()[:64] or "Android"
     # Prune expired sessions and cap concurrent active sessions per user.
     db.execute(
-        "DELETE FROM native_sessions WHERE subject=? AND (revoked=1 AND last_used_at<? OR refresh_expires_at<?)",
+        "DELETE FROM native_sessions WHERE subject=? "
+        "AND (revoked=1 AND last_used_at<? OR refresh_expires_at<?)",
         (subject, now_ts - 7 * 86400, now_ts),
     )
     active = db.execute(
@@ -393,9 +395,7 @@ def me(request: Request, response: Response):
             (subject, now_ts),
         ).fetchone()[0]
         has_link = bool(
-            db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='android_link'"
-            ).fetchone()
+            db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='android_link'").fetchone()
             and db.execute("SELECT 1 FROM android_link WHERE subject=?", (subject,)).fetchone()
         )
     return {
@@ -420,9 +420,7 @@ def change_password(body: PasswordChangeRequest, request: Request, response: Res
     new_hash = hash_password(body.newPassword)
     with request.app.state.community.transaction() as db:
         db.execute("BEGIN IMMEDIATE")
-        row = db.execute(
-            "SELECT password_hash FROM native_accounts WHERE subject=?", (subject,)
-        ).fetchone()
+        row = db.execute("SELECT password_hash FROM native_accounts WHERE subject=?", (subject,)).fetchone()
         if not row or not verify_password(body.currentPassword, row["password_hash"]):
             raise ServiceError("INVALID_CREDENTIALS", "当前密码不正确", 401)
         db.execute(
@@ -439,7 +437,7 @@ def change_password(body: PasswordChangeRequest, request: Request, response: Res
 
 @router.post("/adopt-wechat")
 def adopt_wechat(body: AdoptWechatRequest, request: Request, response: Response):
-    """Bind an independent username+password credential to an existing WeChat account via its 12-char pairing code."""
+    """Bind an independent username+password credential to an existing WeChat account via its pairing code."""
     _require_enabled(request)
     if not request.app.state.settings.android_link:
         raise ServiceError("LINK_DISABLED", "连接码迁移暂未开启", 503)

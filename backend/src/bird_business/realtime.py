@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import secrets
 import time
@@ -91,14 +92,10 @@ class RealtimeHub:
 
             def _push(q=queue, payload=event):
                 if q.full():
-                    try:
+                    with contextlib.suppress(asyncio.QueueEmpty):
                         q.get_nowait()
-                    except asyncio.QueueEmpty:
-                        pass
-                try:
+                with contextlib.suppress(asyncio.QueueFull):
                     q.put_nowait(payload)
-                except asyncio.QueueFull:
-                    pass
 
             try:
                 loop.call_soon_threadsafe(_push)
@@ -164,6 +161,7 @@ def _ws_member(websocket: WebSocket) -> str:
     auth_header = websocket.headers.get("authorization")
     if not auth_header:
         raise ServiceError("AUTH_REQUIRED", "authorization or ticket required", 401)
+
     # Build a lightweight request-like wrapper for CommunityAuth verification.
     class _ScopeReq:
         def __init__(self, ws: WebSocket):

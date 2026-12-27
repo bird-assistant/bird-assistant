@@ -256,7 +256,9 @@ def send(room: str, body: Message, database: DB, owner: Member, request: Request
         save_card(db, key, owner, body.card)
         save_reply(db, key, body.replyTo, owner, "group", room)
         enqueue_reminders(db, key, "group", owner, room)
-        recipients = [r[0] for r in db.execute("SELECT member FROM group_members WHERE room=?", (room,)).fetchall()]
+        recipients = [
+            r[0] for r in db.execute("SELECT member FROM group_members WHERE room=?", (room,)).fetchall()
+        ]
     hub = getattr(request.app.state, "realtime", None)
     if hub is not None:
         hub.publish(

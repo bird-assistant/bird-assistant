@@ -121,7 +121,104 @@ with sync_playwright() as engine:
     tap('geo:places');tap('geo:markCenter')
     p.fill('#place-label','荷塘东岸');tap('geo:savePlace');tap('geo:places');shot('places')
     assert ev("data.places[0].name==='荷塘东岸'")
-    tap('geo:place,0');tap('geo:layers');tap('geo:finder')
+    tap('geo:place,0')
+    assert p.locator('.map-bookmark').count()>=1
+    tap('geo:layers');tap('geo:toggleBookmarks')
+    assert p.locator('.map-bookmark').count()==0
+    tap('geo:layers');tap('geo:toggleBookmarks')
+    assert p.locator('.map-bookmark').count()>=1
+    # Guest Tencent map bridge (no WeChat pairing required): hybrid satellite + multi-suggestion place lookup.
+    if w==393:
+        ev("""()=>{
+          SocialUI.own=()=>false;
+          window.mapCalls=[];
+          Field.mapRequest=(op,args,ticket)=>{
+            const spec=JSON.parse(args);
+            window.mapCalls.push([op,spec]);
+            if(op==='viewport'){
+              const s=spec.scale||1,c=document.createElement('canvas');
+              c.width=spec.width*s;c.height=spec.height*s;
+              receive('mapReq'+ticket,JSON.stringify({result:{image:c.toDataURL(),scale:s,maptype:spec.maptype||'roadmap'}}));
+            }else if(op==='place'){
+              receive('mapReq'+ticket,JSON.stringify({result:{available:true,title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362,
+                items:[{title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362},
+                       {title:'颐和园-北宫门',areaLabel:'北京市 · 海淀区',latitude:40.001,longitude:116.277}]}}));
+            }
+          };
+        }""")
+        tap('geo:tiles')
+        assert p.locator('[data-act="geo:enableHybrid"]').count()==1
+        tap('geo:enableHybrid')
+        p.wait_for_selector('.atlas-tiles img')
+        assert ev("mapCalls.some(([op,s])=>op==='viewport'&&s.maptype==='hybrid')&&$('.tile-toggle').textContent==='卫星混合'")
+        # Verify 1:1 logical pixel alignment (no CSS stretching) and stale slow response cannot overwrite newer viewport.
+        assert ev("""()=>{
+          const img=$('.atlas-tiles img'),last=mapCalls.filter(([op])=>op==='viewport').pop()[1];
+          return parseInt(img.style.width,10)===last.width&&parseInt(img.style.height,10)===last.height;
+        }""")
+        ev("""()=>{
+          window.pendingMap=[];
+          Field.mapRequest=(op,args,ticket)=>{if(op==='viewport')window.pendingMap.push([JSON.parse(args),ticket]);};
+          Atlas.act('plus');
+        }""")
+        p.wait_for_timeout(240)
+        ev("Atlas.act('minus')")
+        p.wait_for_timeout(240)
+        ev("""()=>{
+          const [first,second]=window.pendingMap;
+          const mk=(spec,color)=>{const c=document.createElement('canvas');c.width=spec.width;c.height=spec.height;const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,c.width,c.height);return c.toDataURL();};
+          window.newerUrl=mk(second[0],'#123456');
+          receive('mapReq'+second[1],JSON.stringify({result:{image:window.newerUrl,scale:1,maptype:'hybrid'}}));
+          receive('mapReq'+first[1],JSON.stringify({result:{image:mk(first[0],'#abcdef'),scale:1,maptype:'hybrid'}}));
+        }""")
+        p.wait_for_timeout(120)
+        assert ev("$('.atlas-tiles img').src===window.newerUrl")
+        # Verify distinct error states (429 quota, 401 disconnected, timeout, bad image) + retry + preserving pins.
+        for code,expected in [(429,'配额'),(401,'断开'),(408,'超时')]:
+            ev(f"Field.mapRequest=(op,args,t)=>receive('mapReq'+t,JSON.stringify({{error:{code}}}))")
+            tap('geo:retryTiles') if p.locator('.atlas-no:visible').count() else ev("Atlas.act('plus')")
+            p.wait_for_timeout(240)
+            assert expected in p.locator('.atlas-no').inner_text() and p.locator('.map-dot').count()>0
+        ev("Field.mapRequest=(op,args,t)=>receive('mapReq'+t,JSON.stringify({result:{image:'data:image/png;base64,AA=='}}))")
+        tap('geo:retryTiles')
+        p.wait_for_timeout(120)
+        assert '图像异常' in p.locator('.atlas-no').inner_text()
+        # 10 rapid consecutive drags must coalesce viewport requests.
+        ev("""()=>{
+          window.dragCalls=0;
+          Field.mapRequest=(op,args,t)=>{if(op==='viewport'){window.dragCalls++;const s=JSON.parse(args),c=document.createElement('canvas');c.width=s.width;c.height=s.height;receive('mapReq'+t,JSON.stringify({result:{image:c.toDataURL(),scale:1,maptype:'hybrid'}}));}};
+        }""")
+        c=p.context.new_cdp_session(p)
+        for step in range(10):
+            x0,y0=200,300
+            c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=x0,y=y0)]))
+            c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(x=x0-24,y=y0+10)]))
+            c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+            p.wait_for_timeout(35)
+        p.wait_for_timeout(260)
+        assert ev("window.dragCalls>=1&&window.dragCalls<=3"),ev("window.dragCalls")
+        print('Coalesced 10 rapid drags into',ev("window.dragCalls"),'viewport request(s)',flush=True)
+        # Multi-suggestion place lookup + search history single-item delete.
+        ev("""()=>{
+          Field.mapRequest=(op,args,ticket)=>{
+            if(op==='place')receive('mapReq'+ticket,JSON.stringify({result:{available:true,title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362,
+              items:[{title:'颐和园',areaLabel:'北京市 · 海淀区',latitude:39.99299,longitude:116.272362},
+                     {title:'颐和园-北宫门',areaLabel:'北京市 · 海淀区',latitude:40.001,longitude:116.277}]}}));
+          };
+        }""")
+        tap('geo:places')
+        p.fill('#place-finder','颐和园')
+        tap('geo:look')
+        assert p.locator('#geo-answer .cell').count()==2 and ev("data.placeHistory[0]==='颐和园'")
+        p.locator('#geo-answer .cell').first.tap()
+        tap('geo:places')
+        assert p.locator('[data-act="geo:dropHistory,0"]').count()==1
+        tap('geo:dropHistory,0')
+        assert ev("!data.placeHistory.length")
+        tap('close')
+        tap('geo:tiles');tap('geo:hide')
+        ev("delete Field.mapRequest")
+    tap('geo:layers');tap('geo:finder')
     p.locator('[data-taxon]').nth(0).tap();p.locator('[data-taxon]').nth(1).tap()
     shot('finder');tap('geo:watch')
     assert p.locator('.atlas-watch [data-act="geo:finder"]').count()==2
@@ -130,10 +227,32 @@ with sync_playwright() as engine:
       receive('area'+t,JSON.stringify({items:network.map.items,nextCursor:cursor?'':'v2|recent|date',total:14}));}''')
     tap('geo:layers');tap('geo:area');tap('geo:bounds');tap('geo:expand');tap('geo:more')
     assert ev("window.sentCursor==='v2|recent|date' && !document.querySelector('[data-act=\"geo:more\"]')")
-    ev("go('home',true);start('manual')");p.fill('#note','保持草稿')
+    # Batch 3: shared place picker across Observation (edit), Note (memo), and Trip (plan) — cancel, confirm, reload persistence.
+    ev("go('home',true);start('manual')");p.fill('#note','保持草稿');p.fill('#place','原观察点')
+    tap('geo:pickEdit');tap('back')
+    assert p.input_value('#place')=='原观察点' and ev("!data.draft.point")
     tap('geo:pickEdit');tap('geo:use');assert p.input_value('#note')=='保持草稿' and ev('data.draft.point.length===2')
-    ev("go('plan',true)");p.fill('#goal','看鸟');tap('geo:pickPlan');tap('geo:use')
+    ev("go('plan',true)");p.fill('#where','原目的地');p.fill('#goal','看鸟')
+    tap('geo:pickPlan');tap('back')
+    assert p.input_value('#where')=='原目的地' and ev("!planPoint")
+    tap('geo:pickPlan');tap('geo:use')
     assert p.input_value('#goal')=='看鸟' and ev('planForm().point.length===2')
+    tap('savePlan')
+    if w==393:
+        # Note (随手记) shared picker: cancel preserves original, confirm saves, reload persists all.
+        ev("act('user');act('lib:notes')")
+        p.locator('[data-act="memo:new"]').first.tap()
+        p.fill('#memoTitle','圆明园随记')
+        p.fill('#memoBody','南门湖边见到鸳鸯')
+        p.wait_for_timeout(450)
+        tap('memo:point');tap('back')
+        assert ev("!data.memos[0].location")
+        tap('memo:point');tap('geo:use')
+        assert ev("data.memos[0].location.point.length===2")
+        p.reload();p.wait_for_selector('.hero')
+        assert ev("data.draft.point.length===2&&data.plan.point.length===2&&data.memos[0].location.point.length===2")
+        ev("act('offline')")
+        assert ev("!online&&data.places[0].name==='荷塘东岸'")
     assert not errors,errors
     print(w,'passed',flush=True);p.close()
  b.close()

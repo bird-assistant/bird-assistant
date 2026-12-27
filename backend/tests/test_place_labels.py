@@ -205,3 +205,44 @@ def test_offline_districts_do_not_enable_geocoding_or_send_coordinates(monkeypat
             assert client.post(url, json=query).json()["cached"]
         miss = client.post(url, json=dict(latitude=0, longitude=0, system="WGS84")).json()
         assert not miss["available"] and miss["code"] == "PLACE_NOT_FOUND" and "district" not in miss
+
+
+def test_tencent_failure_falls_back_to_offline_districts_when_enabled(monkeypatch):
+    def fail(*_args, **_kwargs):
+        raise ServiceError("PLACE_PROVIDER", "quota", 502)
+
+    class FakeOffline:
+        def lookup(self, p):
+            return {
+                "version": 1,
+                "available": True,
+                "label": "北京市 · 海淀区",
+                "province": "北京市",
+                "city": "北京市",
+                "district": "海淀区",
+                "adcode": "110108",
+                "precision": "district",
+                "scope": "selected-centre",
+                "source": {"provider": "本地离线区划", "retrievedAt": "2026-12-27T00:00:00+00:00"},
+            }
+
+    monkeypatch.setattr(place_labels, "provider_label", fail)
+    monkeypatch.setattr(place_labels, "DistrictIndex", FakeOffline)
+    cfg = settings("live-key")
+    cfg.offline_districts = True
+    service = PlaceLabels(cfg)
+    assert service.offline is None
+    result = service.lookup("member", PlacePoint(latitude=39.999, longitude=116.304, system="GCJ-02"))
+    assert result["available"] is True
+    assert result["label"] == "北京市 · 海淀区"
+    assert result["adcode"] == "110108"
+    assert "离线" in result["source"]["provider"]
+    assert result["cached"] is False
+    # Subsequent lookup of the same point hits cache cleanly without re-failing.
+    assert service.lookup("member", PlacePoint(latitude=39.999, longitude=116.304, system="GCJ-02"))["cached"]
+    # Without offline_districts opt-in, Tencent errors still surface cleanly as 502.
+    no_offline = settings("live-key")
+    no_offline.offline_districts = False
+    with pytest.raises(ServiceError) as caught:
+        PlaceLabels(no_offline).lookup("member", point())
+    assert caught.value.code == "PLACE_PROVIDER"

@@ -30,12 +30,18 @@ public final class Viewfinder extends Activity {
     Surface surface;
     TextureView preview;
     LiveOverlay overlay;
-    boolean live;
-    TextView toggle;
+    boolean live, roi;
+    TextView toggle, regionBtn;
     void liveButton(){
         toggle.setText(live?"实时 · 开":"实时 · 关");
         toggle.setTextColor(live?GOLD:WHITE);
         toggle.setContentDescription(live?"关闭实时识别":"打开实时识别");
+        if(regionBtn!=null){
+            regionBtn.setVisibility(live?View.VISIBLE:View.GONE);
+            regionBtn.setText(roi?"关注区":"全画幅");
+            regionBtn.setTextColor(roi?GOLD:WHITE);
+            regionBtn.setContentDescription(roi?"切换为全画幅识别":"切换为中央关注区筛选");
+        }
     }
     FrameLayout frame;
     LinearLayout controls,toolbar,root;
@@ -100,7 +106,8 @@ public final class Viewfinder extends Activity {
         preview=new TextureView(this);
         frame.addView(preview,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         live=state!=null?state.getBoolean("live"):getIntent().getBooleanExtra("live",false);
-        overlay=new LiveOverlay(this);frame.addView(overlay);
+        roi=state!=null&&state.getBoolean("roi");
+        overlay=new LiveOverlay(this);overlay.roi=roi;frame.addView(overlay);
         reticle=label("",1,GOLD);reticle.setVisibility(View.GONE);
         GradientDrawable ring=new GradientDrawable();ring.setStroke(dp(2),GOLD);
         ring.setCornerRadius(dp(14));reticle.setBackground(ring);
@@ -119,7 +126,13 @@ public final class Viewfinder extends Activity {
             public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){open();}
             public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){transform();}
             public boolean onSurfaceTextureDestroyed(SurfaceTexture t){if(surface!=null)closeCamera();return true;}
-            public void onSurfaceTextureUpdated(SurfaceTexture t){overlay.updated();}
+            public void onSurfaceTextureUpdated(SurfaceTexture t){
+                // A 180-degree change can leave both orientation and surface size unchanged.
+                if(session!=null&&!shooting&&display!=getWindowManager().getDefaultDisplay().getRotation()*90){
+                    restart();return;
+                }
+                overlay.updated();
+            }
         });
         host.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
             if(r-l!=or-ol||b-t!=ob-ot)fit();
@@ -150,11 +163,17 @@ public final class Viewfinder extends Activity {
         toggle=button("",v->{
             if(shooting)return;
             live=!live;
-            if(!live)overlay.release();
+            if(live)overlay.reset();
+            else overlay.release();
             liveButton();
             message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
         });
-        liveButton();spread(top,toggle);
+        regionBtn=button("",v->{
+            if(shooting||!live)return;
+            roi=!roi;overlay.setRoi(roi);liveButton();
+            message(roi?"关注区筛选已开 · 只识别中央框内鸟类":"已切回全画幅多目标追踪");
+        });
+        liveButton();spread(top,toggle);spread(top,regionBtn);
         zoomValue=label("",15,GOLD);zoomValue.setMinWidth(dp(50));
 
         controls.addView(top);
@@ -197,7 +216,10 @@ public final class Viewfinder extends Activity {
         });
         GestureDetector tap=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
             public boolean onDown(MotionEvent e){return true;}
-            public boolean onSingleTapUp(MotionEvent e){focus(e.getX(),e.getY());return true;}
+            public boolean onSingleTapUp(MotionEvent e){
+                if(live)overlay.tap(e.getX(),e.getY());
+                focus(e.getX(),e.getY());return true;
+            }
         });
         preview.setOnTouchListener((v,e)->{pinch.onTouchEvent(e);tap.onTouchEvent(e);return true;});
     }
@@ -205,6 +227,7 @@ public final class Viewfinder extends Activity {
     void restart(){closeCamera();broken=false;open();}
     @Override protected void onSaveInstanceState(Bundle b){
         b.putBoolean("live",live);
+        b.putBoolean("roi",roi);
         b.putBoolean("review",review.getVisibility()==View.VISIBLE);b.putBoolean("saving",saving);
         super.onSaveInstanceState(b);
     }
@@ -216,6 +239,7 @@ public final class Viewfinder extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration configuration){
         super.onConfigurationChanged(configuration);
+        overlay.reset();
         arrange(configuration);
         if(review.getVisibility()==View.VISIBLE||broken)return;
         // Do not abandon an in-flight JPEG when the user rotates the phone.
@@ -223,7 +247,7 @@ public final class Viewfinder extends Activity {
             restart();
         else fit();
     }
-    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
         if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
@@ -411,7 +435,7 @@ public final class Viewfinder extends Activity {
     void shoot(){
         if(session==null||shooting)return;
         main.removeCallbacks(resetFocus);main.removeCallbacks(change);changeQueued=false;
-        shooting=true;waiting=true;shutter.setEnabled(false);message("正在拍摄…");
+        shooting=true;overlay.reset();waiting=true;shutter.setEnabled(false);message("正在拍摄…");
         main.postDelayed(timedOut,18000);
         if(auto&&!focused&&af==CaptureRequest.CONTROL_AF_MODE_AUTO){
             main.postDelayed(captureNow,460);trigger(true);
@@ -467,7 +491,7 @@ public final class Viewfinder extends Activity {
                     LinearLayout actions=line();controls.addView(actions);
                     spread(actions,button("重拍",v->{
                         if(saving)return;
-                        review.setImageBitmap(null);thumb.recycle();thumb=null;
+                        review.setImageBitmap(null);if(thumb!=null){thumb.recycle();thumb=null;}
                         review.setVisibility(View.GONE);photo.delete();restart();
                     }));
                     spread(actions,button("保存原图",v->saveOriginal()));

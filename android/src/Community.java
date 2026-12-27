@@ -70,4 +70,21 @@ final class Community {
         return (id.matches(ID) || imported) && row.optString("status").equals("approved")
                 && row.optString("visibility").equals("public");
     }
+    static JSONObject mapApi(String op,String json)throws Exception{
+        if(op==null||!op.matches("viewport|place|district")||json==null||json.length()>4096)
+            throw new Social.Failure(400);
+        byte[] bytes=new JSONObject(json).toString().getBytes(StandardCharsets.UTF_8);
+        HttpURLConnection http=(HttpURLConnection)new URL(ORIGIN+"/api/v1/map/public/"+op).openConnection();
+        http.setConnectTimeout(8000);http.setReadTimeout(10000);
+        http.setUseCaches(false);http.setInstanceFollowRedirects(false);
+        try{
+            http.setRequestMethod("POST");
+            http.setRequestProperty("Content-Type","application/json; charset=utf-8");
+            http.setDoOutput(true);http.setFixedLengthStreamingMode(bytes.length);
+            try(OutputStream out=http.getOutputStream()){out.write(bytes);}
+            int code=http.getResponseCode();
+            if(code<200||code>=300)throw new Social.Failure(code);
+            return new JSONObject(new String(Main.read(http.getInputStream(),4000000),StandardCharsets.UTF_8));
+        }finally{http.disconnect();}
+    }
 }

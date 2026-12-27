@@ -33,7 +33,7 @@ function openView(view) {
   void refresh();
 }
 
-function serviceSummary({accountBackup: backup, writing}) {
+function serviceSummary({accountBackup: backup, writing, recognition}) {
   const summary = element("div","","service-summary");
   const storage = element("section");
   const usage = element("progress");
@@ -54,6 +54,16 @@ function serviceSummary({accountBackup: backup, writing}) {
     element("small",writing.configured ? "已配置服务密钥" : "未配置服务密钥")
   );
   summary.append(storage,policy);
+  if (recognition) {
+    for (const [kind,title] of [["audio","鸟鸣 · BirdNET"],["photo","照片复核网关"]]) {
+      const item = recognition[kind], tile = element("section");
+      const status = !recognition.enabled ? "未开启" : item.ready ? "接口就绪" : "暂不可用";
+      tile.append(element("strong","安卓识别 · " + title),
+        element("span",status + (item.lastStatus ? " · 最近请求 " + item.lastStatus : "")),
+        element("small",`本进程启动后完成 ${item.completed} 次 · 失败 ${item.failed} 次`));
+      summary.append(tile);
+    }
+  }
   return summary;
 }
 

@@ -106,11 +106,29 @@ class PlaceLabels:
         self.cache = OrderedDict()
         self.visits = OrderedDict()
         self.offline = None
+        self._offline_tried = False
         if getattr(settings, "offline_districts", False) and not settings.tencent_map_key.get_secret_value():
+            self._offline_tried = True
             try:
                 self.offline = DistrictIndex()
             except (ImportError, OSError, ValueError, KeyError):
                 logging.getLogger(__name__).exception("Offline district data unavailable")
+
+    def _fallback_offline(self):
+        if not getattr(self.settings, "offline_districts", False):
+            return None
+        with self.lock:
+            if self.offline is not None:
+                return self.offline
+            if self._offline_tried:
+                return None
+            self._offline_tried = True
+            try:
+                self.offline = DistrictIndex()
+            except (ImportError, OSError, ValueError, KeyError):
+                logging.getLogger(__name__).exception("Offline district fallback unavailable")
+                return None
+            return self.offline
 
     @property
     def configured(self):
@@ -139,9 +157,20 @@ class PlaceLabels:
         if not self.slots.acquire(blocking=False):
             raise ServiceError("PLACE_BUSY", "区县查询正忙，所选地点仍保留。", 503)
         try:
-            value = self.offline.lookup(point) if self.offline else provider_label(self.settings, point)
+            ttl = 21600
+            if self.settings.tencent_map_key.get_secret_value():
+                try:
+                    value = provider_label(self.settings, point)
+                except ServiceError:
+                    fallback = self._fallback_offline()
+                    if fallback is None:
+                        raise
+                    value = fallback.lookup(point)
+                    ttl = 300
+            else:
+                value = self.offline.lookup(point)
             with self.lock:
-                self.cache[key] = (monotonic() + 21600, value)
+                self.cache[key] = (monotonic() + ttl, value)
                 self.cache.move_to_end(key)
                 while len(self.cache) > 256:
                     self.cache.popitem(last=False)

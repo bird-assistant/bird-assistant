@@ -36,6 +36,18 @@ const Typing=(()=>{
   if(box)box.scrollTop+=d;
   else window.scrollBy(0,d);
  }
+ // The IME, quoted messages and attachment strips all change the top edge
+ // of the composer. Follow its actual bounds while a status message is visible.
+ const feedback=document.getElementById('toast');
+ function clearComposer(){
+  const dock=feedback.textContent&&document.querySelector('.reply-dock,.send-box');
+  const y=dock&&dock.getBoundingClientRect().top;
+  if(y>0&&y<innerHeight)feedback.style.setProperty('--clear-composer',Math.ceil(innerHeight-y+8)+'px');
+  else feedback.style.removeProperty('--clear-composer');
+ }
+ new MutationObserver(clearComposer).observe(feedback,{childList:true});
+ let observed=null;
+ const watch=window.ResizeObserver?new ResizeObserver(clearComposer):null;
  function settle(){
   frame=0;
   if(Math.abs(innerWidth-width)>35){width=innerWidth;tall=innerHeight;}
@@ -48,7 +60,13 @@ const Typing=(()=>{
   document.querySelectorAll('textarea').forEach(fit);
   const dock=document.querySelector('.reply-dock');
   if(dock)root.style.setProperty('--dock-height',dock.classList.contains('guest')?'0px':dock.offsetHeight+residual+'px');
+  const next=dock||document.querySelector('.send-box');
+  if(watch&&next!==observed){
+   watch.disconnect();observed=next;
+   if(next)watch.observe(next);
+  }
   if(active)reveal();
+  if(feedback.textContent)clearComposer();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(settle);}
  // Android 9 may keep the text field active after Back dismisses the
@@ -62,7 +80,7 @@ const Typing=(()=>{
  });
  document.addEventListener('focusin',e=>{if(accepts(e.target))schedule();});
  document.addEventListener('input',e=>{
-  if(e.target.id==='memoBody')schedule();
+  if(e.target.id==='memoBody'||!watch&&feedback.textContent)schedule();
   else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);
  },true);
  document.addEventListener('compositionstart',e=>field=e.target,true);

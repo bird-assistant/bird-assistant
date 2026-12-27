@@ -88,6 +88,7 @@ with sync_playwright() as pw:
         press('th:pin,0');wait('.who em');p.locator('#comment-0').scroll_into_view_if_needed()
         assert ev("network[netPage].replies[0].pinned")
         shot('pin')
+        assert ev("$('#toast').getBoundingClientRect().bottom<$('.reply-dock').getBoundingClientRect().top")
         press('th:pin,0');wait('[data-act="th:pin,0"][aria-pressed=false]')
         press('back');so('compose');assert p.input_value('#discussionText')=='另一篇尚未发布的讨论'
         assert not errors,errors

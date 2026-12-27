@@ -64,7 +64,7 @@ const Deck=(()=>{
    btn('bk:shelf','鸟友手帐','','inbook')+b('records','观察记录','','journal')+'</div></div>'+
    '<div class="folio-gallery"><div id="carousel" role="group" aria-label="'+(demo?'示例构图':'手帐封面')+'"></div>'+
    '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
-   '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'长按封面 · 上滑分享 / 下滑删除')+'</small>'+
+   '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'长按封面 · 上滑分享 / 下滑回收')+'</small>'+
    (!demo?b('samples','示例构图',''):b('new','用自己的照片',''))+'</div></div>'+
    '<svg class="drop-bin" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path class="bin-lid" d="M3 10h36M15 9V5q0-2 2-2h8q2 0 2 2v4"/><path d="M6 15h30l-2 24q0 3-3 3H11q-3 0-3-3ZM16 22v13m10-13v13"/></svg>'+Pelican.art+'<div id="flight" aria-live="polite"></div></div>'+
    '<div class="fog" aria-hidden="true"><img src="cloud-scroll-left.png" alt=""><img src="cloud-scroll-right.png" alt=""><img src="sharing-whisper.png" alt=""></div></section>';
@@ -138,7 +138,7 @@ const Deck=(()=>{
    $('#folio-title').innerHTML='<b>'+esc(d.title)+'</b><small>'+(demo?'示例构图 · 不会自动保存':(index+1)+' / '+items.length+'　·　'+count(d)+' 页　·　'+esc(d.ratio))+'</small>';
    $('#folio-actions').innerHTML=demo?b('copySample','以此为底稿','primary','edit'):
     b('read.'+index,'阅读','primary')+b('revise.'+index,'编辑','secondary')+b('offer','分享','secondary','share')+
-    circle('sd:discard','bin','删除这本手帐');
+    circle('sd:discard','bin','移入原稿回收站');
    arrange();paint();
   }
   function step(i,from=0){
@@ -258,7 +258,7 @@ const Deck=(()=>{
    s.pose={centre:s.origin+(s.rest-s.origin)*t};
    Pelican.pose(s,down?t:0,drift);
    fog.style.opacity=drag.up?String(Math.max(share.fog*Math.min(1,-dy/24),Math.min(.35,-dy/120))):'0';
-   const label=down?(drag.action?'松手，确认移入回收站':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
+   const label=down?(drag.action?'松手，确认移入回收站':'下滑回收 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑回收');
    if(prompt.textContent!==label)prompt.textContent=label;
   }
   lane.oncontextmenu=ev=>ev.preventDefault();

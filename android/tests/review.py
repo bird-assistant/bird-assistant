@@ -18,10 +18,10 @@ names = {
 sizes={320:568,360:696,412:850,673:791,812:375}
 source="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:">
 <title>Yuji • Android 0.5.8</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 system-ui,sans-serif;padding:18px 4vw}
+*{box-sizing:border-box}body{margin:auto;max-width:1540px;color:#183a31;background:#f5f4eb;font:15px/1.55 Roboto,Arial,"Noto Sans CJK SC",sans-serif;padding:18px 4vw}
 header,.tools,.pair,figure>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #cbd5c9;margin-bottom:18px;padding-bottom:14px}
 h1{font:600 26px Georgia,serif;margin:0}small{letter-spacing:1px;font-weight:650;color:#547965}
 label,button,select{font:inherit;color:inherit}
@@ -48,8 +48,15 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 .pair[hidden],#wipe[hidden]{display:none}
 #focus summary{cursor:pointer;min-height:44px;text-align:center}
 #focus summary:focus-visible{outline:2px solid currentColor}
+#movie{max-width:820px;margin:0 auto 12px;text-align:center}
+#movie summary{line-height:44px;cursor:pointer;font-weight:600;color:inherit}
+#movie video{display:block;max-height:65vh;max-width:100%;margin:auto;border-radius:14px}
+#movie .clips{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+#movie button{font-size:14px;padding-inline:13px;min-height:44px}
+#movie p{font-size:14px}
 </style></head><body>
 <header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  34 SCREENS  +  5 STATES</small></header>
+MOTIONSECTION
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
 <div class="tools"><button aria-label="Previous" id="prev">‹</button><select id="route" aria-label="Screen"></select><button aria-label="Next" id="next">›</button>
@@ -63,6 +70,19 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 <p id="caption"></p>
 <details id="focus" hidden><summary>Related Android interaction · sample capture at a fixed size</summary><img id="proof" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Related flow"></details><p>First screens captured from both APK interfaces using test accounts and simulated native calls in Chromium. The map uses offline fixtures. Use Drag to compare for a larger view. Move the divider with a finger or the arrow keys. Outside the controls, the arrow keys change screens.</p>
 <script>
+const movie=document.getElementById('movie');
+if(movie){
+ const v=movie.querySelector('video');
+ movie.addEventListener('toggle',()=>{if(!movie.open)v.pause()});
+ movie.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.hasAttribute('data-time')){
+   v.currentTime=Number(b.dataset.time);v.play().catch(()=>{});
+  }else{
+   v.playbackRate=v.playbackRate===1 ? .5 : 1;
+   b.textContent=v.playbackRate===1?'Half speed':'Normal speed';
+  }
+ });
+}
 const routes=MINIROUTES,art=ACTIONSHOTS;
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
 Object.keys(names).forEach((k,i)=>$('route').add(new Option(String(i+1).padStart(2,'0')+'　'+names[k],k)));
@@ -132,7 +152,16 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);document.querySelec
 document.onkeydown=e=>{if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowRight'?1:-1)};show();
 </script></body></html>"""
 
-def build(old,new,out,cache):
+def build(old,new,out,cache,motion=None):
+    section=''
+    if motion:
+        encoded=base64.b64encode(motion.read_bytes()).decode()
+        section=f'''<details id="movie"><summary>Watch the deck and the swans · 11 seconds</summary>
+        <video controls playsinline preload="metadata" aria-label="0.5.7 on the left and 0.5.8 on the right" src="data:video/mp4;base64,{encoded}"></video>
+        <div class="clips"><button data-time="0">Share</button><button data-time="3.05">Move to bin</button>
+        <button data-time="7.04">Refresh</button><button>Half speed</button></div>
+        <p>Matched input and playback times. The last scene holds the refresh open for one swim cycle.
+        These captures show the animation poses. They cannot measure device frame rate.</p></details>'''
     shots={}
     for key,path in [('old',old),('new',new)]:
         folder=cache/key
@@ -158,11 +187,12 @@ def build(old,new,out,cache):
         assert png.is_file(), f'Generate the {focus} action capture before building the comparison'
         result=subprocess.check_output(['magick',str(png),'-resize','720x1600>','-quality','84','webp:-'])
         art[focus]=base64.b64encode(result).decode()
-    template=source.replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
+    template=source.replace('MOTIONSECTION',section).replace('MINIROUTES',json.dumps(routes)).replace('ACTIONSHOTS',json.dumps(art))
     out.write_text(template.replace('NAMES',json.dumps(names)).replace('SIZES',json.dumps(sizes)).replace('SHOTS',json.dumps(shots)),encoding='utf8')
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     for a in ['previous','current','output','cache']:args.add_argument(a,type=Path)
+    args.add_argument('--motion',type=Path)
     a=args.parse_args()
-    build(a.previous,a.current,a.output,a.cache)
+    build(a.previous,a.current,a.output,a.cache,a.motion)

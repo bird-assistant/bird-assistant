@@ -168,7 +168,10 @@ with sync_playwright() as engine:
                 assert ev("""()=>{const el=originalField,r=el.getBoundingClientRect();
                    return el===document.activeElement&&r.height<=96&&r.y>=0&&r.bottom<=innerHeight&&
                      el.selectionStart===el.value.length&&el.scrollHeight>el.clientHeight}"""),h2
-                if h2==418:capture('typing')
+                if h2==418:
+                    ev("toast('已添加照片')");p.wait_for_timeout(100)
+                    assert ev("$('#toast').getBoundingClientRect().bottom<$('.reply-dock').getBoundingClientRect().top")
+                    capture('typing')
             p.fill('#replyText',previous);p.wait_for_timeout(80)
             assert ev("originalField.getBoundingClientRect().height<96")
             for width,height in [(393,416),(852,393),(393,852)]:
@@ -246,6 +249,8 @@ with sync_playwright() as engine:
             assert p.input_value('#compose').startswith('岸边手记')
             tap('so:attach');tap('so:pick,photo');wait('.film img')
             p.fill('#compose','留一张照片')
+            ev("toast('已添加照片')");p.wait_for_timeout(100)
+            assert ev("$('#toast').getBoundingClientRect().bottom<$('.send-box').getBoundingClientRect().top")
             crop_attachment()
             assert p.locator('#compose').input_value()=='留一张照片'
             tap('so:remove,0')

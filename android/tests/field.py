@@ -203,3 +203,10 @@ with sync_playwright() as engine:
 print(len(rows),'captures',len(expected),'routes')
 assert not errors,errors
 assert not any(r['issues'] for r in rows),[(r['screen'],r['width'],r['issues'][:3]) for r in rows if r['issues']][:12]
+
+# Pre-0.5.8 fixtures had valid box heights but zero glyph runs. Ensure the
+# icon checks cannot silently pass by measuring no paired labels at all.
+assert sum(r['alignment']['paired'] for r in rows) >= 30
+assert not any(r['alignment']['flat'] or r['alignment']['issues'] for r in rows), [
+    (r['screen'],r['width'],r['alignment']) for r in rows if r['alignment']['flat'] or r['alignment']['issues']
+][:10]

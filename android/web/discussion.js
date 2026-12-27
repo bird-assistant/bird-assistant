@@ -92,28 +92,58 @@ const PhotoCards=(()=>{
    }
    return '<span><small>'+fields[k]+'</small><b>'+esc(v)+'</b></span>';
   }).join('');
-  return pairs?'<span class="spec-label">'+icon('camera',17)+'拍摄参数 <em>'+label+'</em></span><span class="spec-grid">'+pairs+'</span>':'';
+  return pairs?'<span class="spec-label">'+icon('camera',17)+(hasSettings(c)?'拍摄参数':'照片信息')+' <em>'+label+'</em></span><span class="spec-grid">'+pairs+'</span>':'';
+ }
+ function hasSettings(c){
+  return Object.keys(fields).concat(['make','model']).some(k=>k!=='resolution'&&['number','string'].includes(typeof c[k])&&String(c[k]).trim());
  }
  function card(item,i,d,info,total){
-  const file={...(i?{}:info.file),...(i?{}:d.camera),...item.camera};
-  const manual={...(i?{}:info.manual),...(i?{}:d.manualCamera),...item.manualCamera};
-  const details=specs(file,'照片文件')+specs(manual,'作者填写');
-  const title=details?'轻点查看拍摄参数':'放大照片';
-  const front='<span class="front-photo"><img src="'+preview(item.image)+'" loading="lazy" alt="公开照片 '+(i+1)+'">'+
+  // Attachment kind wins over a publication's legacy, cover-level metadata.
+  const cover=Array.isArray(d.gallery)&&d.gallery.length?d.gallery[0]===item:i===0;
+  const photo=item.kind?item.kind==='photo':!(d.book||d.clip||d.journal);
+  const file={...(cover?info.file:{}),...(cover?d.camera:{}),...item.camera};
+  const manual={...(cover?info.manual:{}),...(cover?d.manualCamera:{}),...item.manualCamera};
+  const real=hasSettings(file)||hasSettings(manual),label=real?'拍摄参数':'照片信息';
+  const details=photo?specs(file,'照片文件')+specs(manual,'作者填写')+(!real?
+   '<span class="image-facts">'+(!file.resolution&&!manual.resolution?'<b class="image-size"></b>':'')+'这张照片没有公开拍摄参数</span>':''):'';
+  const title=photo?'轻点查看'+label:'放大查看图片';
+  const front='<span class="front-photo"><img src="'+preview(item.image)+'" loading="lazy" alt="'+(photo?'公开照片 ':item.kind==='journal'?'手帐预览 ':'附件图片 ')+(i+1)+'">'+
    (total>1?'<span class="number">'+(i+1)+' / '+total+'</span>':'')+
-   (details?'<span class="turn-label">'+icon('refresh',15)+'拍摄参数</span>':'<span class="turn-label">'+icon('expand',15)+'放大查看</span>')+'</span>';
-  const reverse=details?'<span class="spec-back photo-info" aria-hidden="true"><span class="spec-scroll">'+details+
+   (photo?'<span class="turn-label">'+icon('refresh',15)+label+'</span>':'')+'</span>';
+  const reverse=photo?'<span class="spec-back photo-info" aria-hidden="true"><span class="spec-scroll">'+details+
    '</span><span class="scroll-hint" hidden>上滑查看更多</span><span class="turn-label">'+icon('refresh',15)+'返回照片</span></span>':'';
-  return '<div class="plate"><button class="flip-target" aria-label="'+title+'" data-act="pc:'+(details?'turn':'zoom')+'"'+
-   (details?' aria-pressed="false"':'')+'><span class="pivot">'+front+reverse+'</span></button>'+
-   (details?circle('pc:zoom','expand','放大查看照片'):'')+'</div>';
+  return '<div class="plate"><button class="flip-target" aria-label="'+title+'" data-act="pc:'+(photo?'turn':'zoom')+'"'+
+   (photo?' aria-pressed="false"':'')+'><span class="pivot">'+front+reverse+'</span></button>'+
+   circle('pc:zoom','expand',photo?'放大查看照片':'放大查看图片')+'</div>';
+ }
+ function rotate(b,flipped){
+  const pivot=b.querySelector('.pivot'),active=pivot.flight,plate=b.closest('.plate');
+  if(!pivot.animate||Motion.less()){
+   if(active)active.cancel();
+   plate.classList.remove('turning');pivot.flight=null;return;
+  }
+  if(active&&active.playState!=='finished'){
+   active.reverse();return;
+  }
+  // Retreat by at least the near edge's z displacement. The 1% overshoot
+  // covers linear interpolation between samples. The album can still clip
+  // neighbouring slides without ever clipping the face in the foreground.
+  const depth=b.clientWidth*.505,steps=16,frames=[];
+  for(let i=0;i<=steps;i++){
+   const t=flipped?i/steps:1-i/steps;
+   frames.push({transform:'translateZ('+(-depth*Math.sin(t*Math.PI)).toFixed(3)+'px) rotateY('+(t*180)+'deg)'});
+  }
+  plate.classList.add('turning');
+  const anim=pivot.flight=pivot.animate(frames,{duration:430,easing:'cubic-bezier(.32,.08,.22,1)'});
+  anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
   if(b.dataset.act==='pc:zoom')return zoom(b.closest('.plate,.reply-pic').querySelector('img'));
   if(Date.now()<(b.ignoreUntil||0))return;
   const flipped=b.getAttribute('aria-pressed')!=='true';
   b.setAttribute('aria-pressed',flipped);
-  b.setAttribute('aria-label',flipped?'轻点返回照片':'轻点查看拍摄参数');
+  rotate(b,flipped);
+  b.setAttribute('aria-label',flipped?'轻点返回照片':'轻点查看'+b.querySelector('.front-photo .turn-label').textContent);
   b.querySelector('.spec-back').setAttribute('aria-hidden',!flipped);
   b.querySelector('.front-photo').setAttribute('aria-hidden',flipped);
   if(flipped){

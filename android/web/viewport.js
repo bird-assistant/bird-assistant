@@ -104,6 +104,8 @@ const PhotoLayout=(()=>{
   if(!front.naturalWidth||!front.isConnected)return;
   const plate=front.closest('.plate'),url='url("'+front.src+'")';
   if(!plate)return;
+  const dimensions=plate.querySelector('.image-size');
+  if(dimensions)dimensions.textContent='预览尺寸  '+front.naturalWidth+' × '+front.naturalHeight;
   plate.style.setProperty('--scene',url);
   const story=plate.closest('.story');
   if(!story||story.querySelector('.plate')!==plate)return;

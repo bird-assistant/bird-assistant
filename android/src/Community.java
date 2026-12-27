@@ -11,7 +11,7 @@ final class Community {
     static final String ORIGIN="https://api.auroraliu.cn:8080";
     static final String ROOT="/api/v1/community/";
     static final String ID="(?:post|map)_[a-f0-9]{32}";
-    static final String PIC="/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2}|replies/reply_[0-9a-f]{32}/photos/[0-2])";
+    static final String PIC="/api/v1/community/publications/gbif_[0-9]{1,20}/photo|/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2}|replies/reply_[0-9a-f]{32}/photos/[0-2])";
     static String route(String mode,int offset) throws IOException {
         if(offset<0 || offset>10000) throw new IOException();
         if(mode.equals("posts")) return ROOT+"posts?limit=20&offset="+offset;
@@ -65,6 +65,35 @@ final class Community {
             }
         }
         return obj;
+    }
+    // The server aggregates the full visible public set independently of page size.
+    // Public bounds never carry the account token or any private record identifiers.
+    static JSONObject observations(JSONObject input,boolean cells)throws Exception{
+        double south=input.getDouble("south"),north=input.getDouble("north"),
+                west=input.getDouble("west"),east=input.getDouble("east");
+        if(!(south>=-90&&north<=90&&south<=north&&Math.abs(west)<=180&&Math.abs(east)<=180))
+            throw new IOException();
+        String params=String.format(Locale.US,
+            "&coordinateSystem=GCJ-02&minLatitude=%.7f&maxLatitude=%.7f&minLongitude=%.7f&maxLongitude=%.7f&origin=%s",
+            south,north,west,east,Social.segment(input.getString("origin"),"all|local|external"));
+        for(String key:new String[]{"startDate","endDate"}){
+            String value=input.optString(key);
+            if(!value.isEmpty())params+="&"+key+"="+Social.segment(value,"[0-9]{4}-[0-9]{2}-[0-9]{2}");
+        }
+        if(cells){
+            int zoom=input.getInt("zoom");
+            if(zoom<3||zoom>20)throw new IOException();
+            String path="/api/v1/map/observations?scope=public&zoom="+zoom+params;
+            JSONObject response=new JSONObject(new String(get(path,1000000,null),StandardCharsets.UTF_8));
+            JSONArray groups=response.getJSONArray("clusters");
+            for(int i=0;i<groups.length();i++)
+                if(!"public".equals(groups.getJSONObject(i).optString("visibility")))throw new IOException();
+            return response;
+        }
+        String cursor=input.optString("cursor");
+        if(cursor.length()>300)throw new IOException();
+        if(!cursor.isEmpty())params+="&cursor="+URLEncoder.encode(cursor,"UTF-8");
+        return query("map",0,null,params);
     }
     static boolean isPublic(JSONObject row){
         String id=row.optString("id");

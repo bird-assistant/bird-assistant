@@ -139,7 +139,9 @@ const SocialUI=(()=>{
    closeSheet();reset();me=result;loginMethod=op;Portraits.remember(me.profile,me.id);
    deadline=Date.now()+life;expiry=setTimeout(expire,life);requestID++;network={};pending=failed=false;feedMode='list';
    if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
-   else if(page==='user')render(window.scrollY);else{fetchPublic('posts');go('chat',true);}
+   else if(page==='user')render(window.scrollY);
+   else if(page==='post'&&publicID(netPage)){jumpReplies=true;fetchPublic(netPage);render();}
+   else{fetchPublic('posts');go('chat',true);}
    toast(op==='pair'?'已连接 · 私信仅保留在本次会话':'已登录羽迹');
   }catch(n){
    if(authJob!==panel)return;
@@ -412,7 +414,7 @@ const SocialUI=(()=>{
    (editable&&d.images&&d.images.length>1&&mixed(d)?btn('so:inspect,0','排序','film-order'):'')+'</div>';
  }
  function dock(){
-  if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
+  if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 登录后写回复</button></div>';
   const p=replyPost(),r=parentFor(p),d=replyDraft(),i=r?Threads.approved(p).indexOf(r):'';
   return '<div class="reply-dock">'+(r?'<div class="responding"><b>回复 '+esc(r.publicName||'鸟友')+'</b>'+circle('so:reply','cross','取消指定回复')+'</div>':'')+
    strip(d)+'<div class="write-line"><textarea id="replyText" rows="1" maxlength="2000" aria-label="回复内容" placeholder="写下回复…">'+esc(d.body)+'</textarea>'+

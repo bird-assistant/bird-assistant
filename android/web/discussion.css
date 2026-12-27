@@ -47,12 +47,12 @@ main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .
 .faces [aria-pressed=true]{background:var(--pale);box-shadow:inset 0 0 0 2px var(--green)}
 /* A fixed stage prevents scroll jumps when turning a card over. */
 .plate{position:relative;margin-top:12px;height:63vw;min-height:193px;max-height:400px;border-radius:15px}
-.feed-entry .plate{margin-top:7px;max-height:310px}
+.feed-entry .plate{margin-top:10px;max-height:310px}
 .flip-target,.pivot,.front-photo,.spec-back{display:block;width:100%;height:100%;position:relative;border-radius:inherit;padding:0}
 body.finger button:focus{outline:none}
 .flip-target{perspective:1150px;font-weight:400;text-align:left}
 .flip-target:active{transform:none;background:transparent}
-.pivot{transform-style:preserve-3d;transition:transform .46s cubic-bezier(.27,.76,.21,1)}
+.pivot{transform-style:preserve-3d;transform:rotateY(0deg)}
 .flip-target[aria-pressed=true] .pivot{transform:rotateY(180deg)}
 .front-photo,.spec-back{position:absolute;top:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:#fff}
 .front-photo{background:#18392c;transform:translateZ(.1px)}
@@ -256,3 +256,12 @@ body.finger button:focus{outline:none}
 .rev-tools .primary{padding:0 19px}
 .rev-old{font-size:14px;color:var(--green)}
 .typing .rev-tools{position:static}
+
+.plate>.round{transition:opacity .12s ease}
+.plate.turning>.round{opacity:0;transition:none}
+.image-facts{display:block;line-height:1.6;padding:8px 0;color:#fcfbef;font-size:14px}
+.image-size{display:block;font-size:16px;margin-bottom:5px}
+.feed-entry+.feed-entry{margin-top:6px}
+.story-copy+.album-strip{margin-bottom:8px}
+.story>.post-actions,.feed-entry>.post-actions{padding:6px 0}
+.story>.post-actions+*,.story .story-copy+.post-actions{margin-top:8px}

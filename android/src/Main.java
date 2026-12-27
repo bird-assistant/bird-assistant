@@ -64,6 +64,17 @@ public final class Main extends Activity {
     private final List<String> queue=new ArrayList<>();
     private final Social social=new Social();
     private volatile boolean online;
+    // One queued replacement per channel. Fast drags must never starve login,
+    // forum traffic or a new map of workers with obsolete viewport requests.
+    private static ExecutorService views(int workers){
+        return new ThreadPoolExecutor(workers,workers,20,TimeUnit.SECONDS,
+            new ArrayBlockingQueue<Runnable>(1),new ThreadPoolExecutor.DiscardOldestPolicy());
+    }
+    private final ExecutorService terrain=views(2),cells=views(2),sightings=views(2);
+    private volatile int latestTerrain,latestCells,latestRecords;
+    private boolean latest(String kind,int id){
+        return online&&geo.enabled&&id==("viewport".equals(kind)?latestTerrain:"cells".equals(kind)?latestCells:latestRecords);
+    }
     private AtomicFile store;
     private FieldShelf shelf;
     private EncounterStore encounters;
@@ -194,7 +205,7 @@ public final class Main extends Activity {
         clearStagedBook();clearClip();
         geo.enabled=false;geo.finish(null);
         online=false;social.forget();
-        hub.close();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
+        hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
     }
@@ -791,11 +802,29 @@ public final class Main extends Activity {
                 requestPermissions(ask,CAPTURE_PERMIT);
             });
         }
+        @JavascriptInterface public void observations(String kind,String args,int ticket){
+            if(!online||!geo.enabled||kind==null||!kind.matches("cells|records")||args==null||args.length()>2048)return;
+            boolean grouped=kind.equals("cells");
+            if(grouped)latestCells=ticket;else latestRecords=ticket;
+            (grouped?cells:sightings).execute(()->{
+                if(!latest(kind,ticket))return;
+                JSONObject response=new JSONObject();
+                try{
+                    response.put("result",Community.observations(new JSONObject(args),grouped));
+                }catch(Exception problem){
+                    try{response.put("error",0);}catch(JSONException ignored){}
+                }
+                if(latest(kind,ticket))event("mapReq"+ticket,response);
+            });
+        }
         @JavascriptInterface public void mapRequest(String op,String args,int ticket){
             if(!online||op==null||!op.matches("viewport|place|district")||args==null||args.length()>4096)return;
             int generation=social.epoch();
             String token=social.token();
-            internet.execute(()->{
+            boolean frame=op.equals("viewport");
+            if(frame)latestTerrain=ticket;
+            (frame?terrain:internet).execute(()->{
+                if(frame&&!latest(op,ticket))return;
                 JSONObject response=new JSONObject();
                 try{
                     if("viewport".equals(op)&&!geo.enabled)throw new Social.Failure(403);
@@ -807,7 +836,7 @@ public final class Main extends Activity {
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}
                 }
-                if(online&&social.epoch()==generation)event("mapReq"+ticket,response);
+                if(online&&social.epoch()==generation&&(!frame||latest(op,ticket)))event("mapReq"+ticket,response);
             });
         }
         @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){

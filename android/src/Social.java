@@ -105,7 +105,10 @@ final class Social {
             String secret=segment(grant.getString(paired?"token":"accessToken"),
                     (paired?"ya1":"yn1")+"\\.[A-Za-z0-9_-]{43}");
             try{
-                JSONObject account=list("account",secret);
+                // A password-only registration has no public profile. The identity
+                // endpoint preserves any existing profile and otherwise creates a
+                // random, non-discoverable handle unrelated to username or email.
+                JSONObject account=paired?list("account",secret):request("PUT","account/identity",secret,null);
                 String id=segment(account.getString("id"),BIRD);
                 if(!paired&&!id.equals(grant.getJSONObject("account").getString("id")))throw new Failure(401);
                 int ttl=paired?3600:Math.min(86400,grant.getInt("expiresIn"));

@@ -174,3 +174,30 @@ main#root[data-page=map]{padding:0;max-width:none}
 .map-bookmark{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-width:44px;min-height:44px;width:44px;height:44px;padding:6px;z-index:1}
 .map-bookmark img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 3px #182e2466)}
 .dark .atlas.roadmap .atlas-tiles img{filter:invert(90%) hue-rotate(180deg) brightness(.92) contrast(.92)}
+
+/* Results and the loading state reserve one identical row. The viewport
+   request stays valid when the first observation arrives. */
+.atlas-dock.regional[data-open="1"]>.atlas-item,.atlas-dock.regional[data-open="1"]>.no-sites{height:70px;margin:0;display:flex;align-items:center}
+.atlas-dock.regional .dock-grip{width:100%;justify-content:flex-start}
+.atlas-dock.regional .dock-grip b{flex:none}
+.atlas-dock.regional .view-total{font-size:12px}
+.atlas-dock.regional .atlas-foot{padding-top:4px;border-top:1px solid var(--line)}
+.atlas-dock .atlas-item .site-origin{font-size:11px;font-weight:500;line-height:1.45;border-radius:6px}
+.atlas .tile-toggle,.atlas .atlas-no{border-radius:17px;padding:3px 8px}
+.atlas .cell-dot b{font-size:14px}
+.atlas-dock .atlas-item>button:first-child{padding-right:4px}
+.atlas-dock .atlas-list{overscroll-behavior:contain}
+@media(max-width:355px),(max-height:480px){.atlas-dock.regional .view-total{font-size:11px}.atlas-dock.regional[data-open="1"]>.atlas-item,.atlas-dock.regional[data-open="1"]>.no-sites{height:61px}}
+.atlas.short-map .atlas-no{right:auto;left:8px;max-width:calc(100% - var(--geo-side) - 115px);text-align:left}
+.atlas.short-map .atlas-no:not([hidden]){top:calc(var(--geo-top) + 15px)}
+.atlas.short-map .atlas-coord{display:none}
+.geo-credit{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.atlas-dock.regional .atlas-list .atlas-item{padding:3px 4px 3px 7px}
+.atlas-dock.regional .atlas-item.picked{border-radius:14px}
+@media(max-width:355px),(max-height:480px) and (min-width:560px){
+ .atlas-dock .atlas-item>button:first-child>span{display:flex;flex-direction:column}
+ .atlas-item b{display:flex;flex-direction:column;align-items:flex-start;font-size:14px}
+ .atlas-item .site-origin{margin:3px 0 0;font-size:10px;line-height:1.35;padding:0 4px}
+ .atlas-dock .atlas-item small{margin-top:1px;font-size:11px}
+ .atlas-dock.regional[data-open="1"]>.atlas-item,.atlas-dock.regional[data-open="1"]>.no-sites{height:75px}
+}

@@ -92,7 +92,7 @@ with sync_playwright() as engine:
         flick('.dock-grip',0,76)
         assert ev("$('.atlas-dock').dataset.open==='1'")
         flick('.atlas-item button',-78,0)
-        assert ev("$('.atlas-item b').textContent==='苍鹭'&&$('.map-dot.selected')&&!overlay.firstChild")
+        assert ev("$('.atlas-item b').firstChild.textContent==='苍鹭'&&$('.site-origin').textContent==='羽迹'&&$('.map-dot.selected')&&!overlay.firstChild")
         flick('.dock-grip',0,-94)
         assert ev("$('.atlas-dock').dataset.open==='2'")
     tap('geo:record,1');tap('geo:record,1');shot('record')

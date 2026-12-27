@@ -23,7 +23,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles)).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -125,8 +125,8 @@ const Studio=(()=>{
  function discard(){
   const d=Deck.current();
   pendingRemoval=d.id;
-  sheet('删除这本手帐？','原始观察记录仍会保留。删除后无法恢复手帐和仅用于本册的素材。',
-   '<div class="send-leaf"><img id="send-preview" alt=""><div><b>'+esc(d.title)+'</b><small>'+P.journalPages(d).length+' 页 · '+esc(d.ratio)+' · 本机原稿</small></div></div>'+b('dropBook','删除这本手帐','danger remove-book','bin'));
+  sheet('移到原稿回收站？','保留原稿和素材，可在本机存储中恢复。',
+   '<div class="send-leaf"><img id="send-preview" alt=""><div><b>'+esc(d.title)+'</b><small>'+P.journalPages(d).length+' 页 · '+esc(d.ratio)+' · 本机原稿</small></div></div>'+b('dropBook','移入回收站','danger remove-book','bin'));
   const cover=$('.leaf-card.front > :first-child');
   if(cover)$('#send-preview').src=paperJpeg(cover);
  }
@@ -922,10 +922,11 @@ const Studio=(()=>{
     const d=Deck.current(),j=books().indexOf(d);
     if(j<0||d.id!==pendingRemoval)return;
     pendingRemoval=null;
-    if(patch({books:books().filter(book=>book.id!==d.id)})){
+    const entry=Originals.move(d);
+    if(entry){
      const next=books()[Math.min(j,books().length-1)];
      Pelican.swallow(caught);
-     Deck.select(next?next.id:'');release(mediaFiles(d));P.clearImages();render();
+     Deck.select(next?next.id:'');P.clearImages();render();Originals.undo(entry);
     }
     return;
    }
@@ -935,8 +936,12 @@ const Studio=(()=>{
    case 'edit':inspector='page';page='studio';tool='';render();return;
    case 'done':resetView();page='readBook';tool='';selected='';render();return;
    case 'more':return sheet('管理手帐',doc.title,b('rename','修改手帐名')+b('offer.'+num(),'分享与导出','secondary top','share')+(page==='studio'?b('layers','图层','secondary top')+b('done','阅读手帐','primary top'):'')+b('delete','删除这本手帐','danger top'));
-   case 'delete':return sheet('删除这本手帐？','原始观察记录仍会保留。仅用于这本手帐的本机素材也会删除。',b('deleted','确认删除','danger'));
-   case 'deleted':if(patch({books:books().filter(d=>d.id!==doc.id)})){finish();go('journal',true);}return;
+   case 'delete':return sheet('移到原稿回收站？','保留手帐及其素材，不影响原始观察。',b('deleted','移入回收站','danger'));
+   case 'deleted':{
+    const entry=Originals.move(books().find(b=>b.id===doc.id));
+    if(entry){finish();go('journal',true);Originals.undo(entry);}
+    return;
+   }
    case 'whole':return Reading.send(doc);
    case 'send':return sheet('导出当前页','将导出画面上的全部文字和图片，请先确认没有隐私信息。音视频只显示静态封面。',b('export','保存为图片','primary')+b('share','分享给其他应用','secondary top','share'));
    case 'export':case 'share':{

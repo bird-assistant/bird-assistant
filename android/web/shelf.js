@@ -31,6 +31,7 @@ const Shelf=(()=>{
   const change={};let count=0;
   for(const k of ['records','books','memos']){
    const present=data[k]||[],ids=new Set(present.map(n=>n.id));
+   if(k==='books')for(const entry of Originals.bin())ids.add(entry.book.id);
    const add=source[k].filter(n=>!ids.has(n.id));
    change[k]=present.concat(add);count+=add.length;
   }
@@ -58,6 +59,7 @@ const Shelf=(()=>{
   const problems=[];
   lost=records().filter(r=>missing.includes(r.photo));choice=null;
   for(const b of data.books||[])if(PaperKit.journalMedia(b).some(e=>missing.includes(e.src)))problems.push('手帐 · '+b.title);
+  for(const e of Originals.bin())if(PaperKit.journalMedia(e.book).some(m=>missing.includes(m.src)))problems.push('原稿回收站 · '+e.book.title);
   sheet('本机素材检查','缺少 '+missing.length+' 个文件。找到 '+found.length+' 张未关联照片，最多显示最近 24 张。'+(found.length?'可逐张恢复为草稿。未关联的照片可能在 24 小时后自动清理。':''),
    lost.map((r,i)=>found.length?row('shelf:match,'+i,r.name||'未命名观察',(r.date||'')+' · 选择照片补回','photo'):'<p>观察 · '+esc(r.name)+'</p>').join('')+
    problems.map(t=>'<p>'+esc(t)+'</p>').join('')+

@@ -84,8 +84,8 @@ const Pelican=(()=>{
   actions.className='catch-actions';
   actions.appendChild(panel.querySelector('[data-act="close"]'));
   const remove=panel.querySelector('.remove-book');
-  remove.querySelector('span').textContent='删除';
-  remove.setAttribute('aria-label','删除这本手帐');
+  remove.querySelector('span').textContent='移入';
+  remove.setAttribute('aria-label','移入原稿回收站');
   actions.appendChild(remove);panel.appendChild(actions);
   shade.appendChild(n);
  }

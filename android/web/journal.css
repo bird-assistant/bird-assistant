@@ -4,7 +4,7 @@
 .dark #folio{--tint:#1d4034}
 .folio-head{position:relative;padding:6px var(--edge) 0}
 .folio-head h1{font-size:25px;display:flex;align-items:center}
-.folio-head h1 small{margin-left:10px;font:500 13px system-ui}
+.folio-head h1 small{margin-left:10px;font:500 13px Roboto,Arial,"Noto Sans CJK SC",sans-serif}
 .folio-links,.sublinks,#folio-actions,.folio-tip,.send-leaf{display:flex;align-items:center}
 .folio-links button{font-size:14px}
 .folio-links .round{color:var(--green)}
@@ -14,7 +14,7 @@
 .sublinks button svg{width:17px}
 .folio-gallery{position:relative;overflow:hidden;padding-bottom:12px}
 #carousel{height:calc(100vh - 436px);min-height:212px;max-height:103vw;position:relative;touch-action:none;-webkit-touch-callout:none;z-index:1}
-.leaf-card{position:absolute;isolation:isolate;--corner:6.5% / 5%}
+.leaf-card{position:absolute;transform-origin:50% 60%;isolation:isolate;--corner:6.5% / 5%}
 .inner-page{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner);background-size:cover;transform-origin:12% 96%;box-shadow:0 3px 8px #0c271741,inset 0 0 0 1px #71522529;pointer-events:none;transition:transform .23s,opacity .2s}
 .page-0{z-index:-1;transform:translate(.6%,0) rotate(1.65deg);filter:brightness(.96)}
 .page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
@@ -470,3 +470,32 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
  .catch-review #send-preview{max-width:42px;max-height:50px}
  .catch-review .send-leaf{margin:6px 0;padding:5px}
 }
+
+/* Editable originals and their recycle bin do not share the received-book shelf. */
+.sheet.originals{max-width:510px;padding:18px}
+.originals #sheetTitle{font-size:21px}
+.originals #sheetTitle+p:empty{display:none}
+.originals #lookup{margin-top:12px}
+.originals .chip{background:var(--pale);color:var(--green);border-radius:12px;margin:0 3px;min-width:0}
+.originals .chip[aria-pressed=true]{background:var(--action);color:#fff}
+.shape{border:1.5px solid;border-radius:3px;width:14px;height:14px;margin-right:5px;flex:none}
+[data-ratio="1"] .shape{width:11px;height:15px}
+[data-ratio="3"] .shape{width:16px;height:12px}
+.book-options,.recover-book{display:flex;align-items:center;justify-content:space-between}
+.book-options select{width:auto;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 9px;font-size:14px}
+.bin-count,.restore-copy{color:var(--green);padding:0 4px;font-size:14px}
+.book-dates summary{line-height:44px;font-size:14px;color:var(--sub)}
+.book-dates label{display:block;min-width:0;color:var(--sub);font-size:13px}
+.book-dates input{width:100%;padding:4px;min-height:44px}
+.book-list{margin:5px 0;border-radius:16px;background:var(--paper);padding:0 12px}
+.book-list>p{padding:16px 0}
+.book-list .cell{padding:12px 0}
+.book-list .stock-icon{width:51px;height:61px;border-radius:10px;overflow:hidden;background:var(--pale);color:var(--green);flex:none;display:grid;place-items:center;position:relative;margin:0 12px 0 0}
+.book-list .stock-icon img{position:absolute;width:100%;height:100%;inset:0;left:0;top:0;object-fit:cover;margin:0;border-radius:0}
+.recover-book{padding:12px 0 5px}
+.recover-book+.recover-book{border-top:1px solid var(--line)}
+.recover-book>div{flex:1;min-width:0}
+.recover-book .stock-icon{height:76px;width:62px}
+.recover-book .round{color:var(--red)}
+#toast .undo-book{color:inherit;min-height:44px;padding:0 6px;margin:-8px -4px -8px 12px;pointer-events:auto;text-decoration:underline}
+@media(max-width:355px){.originals .chip{font-size:13px}.originals .shape{margin-right:3px}.sheet.originals{padding:14px}}

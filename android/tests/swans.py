@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         a=phase()
         assert ev('''()=>{
             const f=$('.bird-0').getBoundingClientRect(),s=$('.forum-shore').getBoundingClientRect()
-            return f.top>s.top&&f.bottom<=$('.swim small').getBoundingClientRect().top+4&&
+            return f.left>s.left+s.width*.46&&f.right<s.right&&f.top>s.top&&f.bottom<=$('.swim small').getBoundingClientRect().top+4&&
                 document.querySelectorAll('.swan-lane .echo').length===3
         }''')
         def position():return p.locator('.bird-0').bounding_box()['x']

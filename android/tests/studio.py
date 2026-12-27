@@ -225,6 +225,12 @@ with sync_playwright() as engine:
     sd('more')
     sd('delete')
     sd('deleted')
+    assert p.evaluate("data.bookBin.length===1 && !removed.includes('local/voice.m4a') && !removed.includes('local/video.mp4')")
+    archived=p.evaluate("data.bookBin[0].id")
+    p.evaluate("act('orig:bin')")
+    click('orig:ask,'+archived)
+    click('orig:purge,'+archived)
+    click('close')
     assert p.evaluate("removed.includes('local/voice.m4a') && removed.includes('local/video.mp4') && data.books.length===1")
     assert not errors,errors
     sd('new')

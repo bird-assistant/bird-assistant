@@ -63,6 +63,7 @@ local = """
 }
 """
 dimensions = [(320,568),(812,375),(673,791),(360,696),(412,850)]
+alignment=(here/'alignment.js').read_text()
 errors = []
 rows = []
 expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
@@ -119,6 +120,7 @@ with sync_playwright() as engine:
                 p.wait_for_timeout(370 if w==360 else 190)
                 m=ev(check)
                 m['screen']=name
+                m['alignment']=ev(alignment)
                 rows.append(m)
                 if m['issues'] or m['width']!=w or m['dark']!=dark:print('check',label,m,flush=True)
                 if m['width']!=w: errors.append((label,name,'resized layout',m['width']))

@@ -551,6 +551,7 @@ function act(action){
  if(key==='th')return Threads.act(arg);
  if(key==='pc')return;
  if(key==='so')return SocialUI.act(arg);
+ if(key==='orig')return Originals.act(arg);
  if(key==='sd')return Studio.act(arg);
  if(key==='close')return closeSheet();
  if(key==='back')return back();

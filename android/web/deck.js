@@ -59,7 +59,7 @@ const Deck=(()=>{
  function html(){
   const n=books().length,demo=!n||exampleMode;
   return '<section id="folio" aria-label="我的手帐"><div class="folio-head"><div class="between"><h1>我的手帐<small>'+n+' 册</small></h1>'+
-   '<div class="folio-links">'+(n?circle('sd:library','tune','查找与筛选手帐'):'')+b('new','新建','kit-new','plus')+'</div></div>'+
+   '<div class="folio-links">'+(n||Originals.bin().length?circle('sd:library','tune','查找与筛选手帐'):'')+b('new','新建','kit-new','plus')+'</div></div>'+
    '<div class="folio-links sublinks">'+(n?(demo?b('mine','返回我的手帐','','back'):b('resumeBook','继续上次编辑','','edit')):'<span>把一次相遇，留在纸上</span>')+
    btn('bk:shelf','鸟友手帐','','inbook')+b('records','观察记录','','journal')+'</div></div>'+
    '<div class="folio-gallery"><div id="carousel" role="group" aria-label="'+(demo?'示例构图':'手帐封面')+'"></div>'+
@@ -158,6 +158,8 @@ const Deck=(()=>{
   function reset(){
    const used=!!(state||locked);
    clearTimeout(hold);clearTimeout(flight);cancelAnimationFrame(motion);
+   const paper=nodes.get(index);
+   if(paper&&paper._flight){paper._flight.cancel();delete paper._flight;}
    state=null;locked=false;
    if(valid()){
     if(host.classList.contains('lift')&&!host.classList.contains('flying')&&!reduce()){
@@ -179,9 +181,14 @@ const Deck=(()=>{
    const bottom=Math.min(box.bottom,nav.getBoundingClientRect().top,innerHeight);
    const room=bottom-top,side=host.querySelector('.folio-head').getBoundingClientRect().right<=r.left;
    if(room<130||!r.width||!r.height)return reset();
-   const mist=Math.min(146,room*.29);
+   // Match shelf.ts. Let the cloud cover the shelf controls, never the resting cover.
+   const heading=host.querySelector('.folio-head'),tiny=room<520;
+   const cloud=P.paperCloudBounds(top,heading.firstChild.getBoundingClientRect().bottom,
+    heading.lastChild.getBoundingClientRect().bottom,r.top,tiny);
+   const mist=side?Math.min(122,room*.35):Math.max(48,Math.min(room*.32,cloud.height));
+   const core=top+.61*mist;
    Object.assign(state,{armed:true,card,top,bottom,room,side,mist,w:r.width,h:r.height,
-    origin:r.top+r.height/2,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
+    origin:r.top+r.height*.6,core,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
    const gallery=lane.parentNode.getBoundingClientRect(),x=r.left+r.width/2;
    const width=Math.min(42,Math.max(28,room*.09),r.width*.49);
    const mouth=bottom-width*1.1-(side?8:Math.min(87,room*.135));
@@ -189,35 +196,48 @@ const Deck=(()=>{
    const bin=host.querySelector('.drop-bin');
    bin.style.cssText='width:'+width+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
    if(!state.quiet)Pelican.arm(host,state,x,gallery);
+   // Keep the fanned lower corner just clear of the tip until the finger lets go.
+   state.rest=state.mouth-Math.max(5,r.height*(.021+.008*state.offset));
    fog.style.height=mist+'px';fog.style.top=top-box.top+'px';
    host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
    host.classList.add('lift');
    lift(0,0);
   }
-  // Project each sheet as part of the same rigid stack. The leading
-  // edge goes into the distance, the trailing edge stays towards the hand.
-  function fly(s,centre,scale,angle,drift){
-   const shift=drift-s.offset*s.h*.016*scale;
-   s.card.style.transform='translate3d('+shift+'px,'+(centre-s.origin)+'px,0) scale('+scale+') perspective('+(s.h*1.62)+'px) rotateX('+angle+'deg)';
-   s.pose={centre,scale,angle,drift};
+  // Keep the same transform order, 60% pivot, resistance, roll and 880 px
+  // perspective used by the mini-program. Only the target is Android-specific.
+  function transform(style,drift){
+   const value=style.split(';')[0].slice('transform:'.length);
+   return 'translateX('+drift+'px) '+value;
   }
   function release(s,down){
    if(s.quiet)return;
-   const start=performance.now(),from=s.pose;
-   const fit=Math.min(from.scale,s.width*.48/(s.w+s.offset*s.h*.08));
-   const goal=down?s.mouth+s.width*.55:s.top+s.mist*.22;
+   const u=s.bird?s.bird.u:1;
+   const goal=down?P.paperDeletePose(1,0,s.mouth+42*u-s.origin,s.w,s.h,true):
+    P.paperSharePose(1,s.origin,s.w,s.h,s.top,s.core,true).style;
+   const end=transform(goal,0),start=performance.now();
+   if(!down)fog.style.opacity='1';
+   // Seek a single transform animation with the same clock as the beak.
+   // Large landscape covers need additional clearance inside the bill.
+   const fit=down?Math.min(1,40*u/(Math.max(s.w,s.h)*.055)):1;
+   const target=end+' scale('+fit+')';
+   const frames=[{transform:s.card.style.transform+' scale(1)'}];
+   if(down){
+    // Cross the bill tip only after the widest trailing sheet fits between the jaws.
+    const above=P.paperDeletePose(1,0,s.mouth-10*u-s.origin,s.w,s.h,true);
+    frames.push({offset:.56,transform:transform(above,0)+' scale('+fit+')'});
+   }
+   frames.push({transform:target});
+   const anim=s.card.animate&&s.card.animate(frames,{duration:1000,fill:'both'});
+   if(anim){anim.pause();anim.currentTime=0;s.card._flight=anim;}
    function frame(now){
     if(!valid()||!locked)return;
     const t=Math.max(0,Math.min(1,(now-start)/(down?525:405)));
-    // Continue in the direction of the flick without pausing at release.
-    const k=1-Math.pow(1-t,2),q=down?Math.min(1,t/.48):k;
-    const angle=from.angle+((down?-68:80)-from.angle)*(1-(1-t)*(1-t));
-    const scale=from.scale+((down?fit:.105)-from.scale)*q;
-    const target=down?s.mouth-s.width*.28:goal;
-    const centre=from.centre+(target-from.centre)*(down?q:k)+(goal-target)*Math.min(1,Math.max(0,(t-.48)/.24));
-    fly(s,centre,scale,angle,from.drift*(1-q));
-    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.71)/.27)));
-    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.8-t)/.12:(1-t)/.3)));
+    const f=Math.min(1,t/(down ? .70 : 1));
+    const q=down?f:1-(1-f)*(1-f);
+    if(anim)anim.currentTime=q*1000;
+    else s.card.style.transform=target;
+    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.67)/.30)));
+    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.78-t)/.13:(1-t)/.42)));
     if(t<1)motion=requestAnimationFrame(frame);
    }
    motion=requestAnimationFrame(frame);
@@ -229,22 +249,16 @@ const Deck=(()=>{
    s.intent=drag.action;
    host.classList.toggle('down',down);
    host.classList.toggle('bin-ready',drag.action==='delete');
-   const t=down?drag.progress:Math.min(1,Math.max(0,-dy)/Math.max(108,Math.min(s.room*.25,185)));
-   const ease=t*(2-t),angle=s.quiet?0:(down?-49:67)*ease;
-   const radians=angle*Math.PI/180,half=.5+.047*s.offset,depth=half*Math.sin(radians)/1.62;
-   const up=half*s.h*Math.cos(radians)/(1+depth),foot=half*s.h*Math.cos(radians)/(1-depth);
-   const limit=s.clearance*(1-Math.abs(depth))/(s.w*.5+s.offset*s.h*.043);
-   const endScale=down?Math.min(.34,s.width*1.67/s.w):.69;
-   const scale=Math.max(.09,Math.min(1-(1-endScale)*ease,limit));
-   // Use measured screen targets, including the off-centre landscape column.
-   const destination=down?s.mouth-Math.max(24,s.width*.66)-foot*scale:s.top+s.mist*.88+up*scale;
-   const y=s.origin+(destination-s.origin)*t;
-   const centre=Math.max(s.top+up*scale+2,Math.min(s.bottom-foot*scale-2,y));
-   const slack=Math.max(0,s.clearance-scale*(s.w*.5+s.offset*s.h*.043)/(1-Math.abs(depth)));
-   fly(s,centre,scale,angle,Math.max(-slack,Math.min(slack,dx*.58*(1-t))));
-   Pelican.pose(s,down?t:0,s.pose.drift);
-   fog.style.opacity=down?'0':String(.2+.8*Math.min(1,t*3));
-   const label=down?(drag.action?'松手，确认是否删除':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
+   const distance=Math.max(100,Math.abs(s.core-36-s.origin));
+   const t=down?drag.progress:drag.up?Math.min(.96,-dy/distance):0;
+   const share=P.paperSharePose(t ? .13+.87*t : 0,s.origin,s.w,s.h,s.top,s.core);
+   const style=down?P.paperDeletePose(t,0,s.rest-s.origin,s.w,s.h):share.style;
+   const drift=Math.max(-10,Math.min(10,dx*.26))*(1-t);
+   s.card.style.transform=s.quiet?'none':transform(style,drift);
+   s.pose={centre:s.origin+(s.rest-s.origin)*t};
+   Pelican.pose(s,down?t:0,drift);
+   fog.style.opacity=drag.up?String(Math.max(share.fog*Math.min(1,-dy/24),Math.min(.35,-dy/120))):'0';
+   const label=down?(drag.action?'松手，确认移入回收站':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
    if(prompt.textContent!==label)prompt.textContent=label;
   }
   lane.oncontextmenu=ev=>ev.preventDefault();
@@ -276,7 +290,8 @@ const Deck=(()=>{
    const s=state,dx=ev.clientX-s.x,dy=ev.clientY-s.y;
    if(s.armed){
     const action=P.paperDrag(dx,dy,s.viewport).action;
-    if(!action||s.intent!==action)return reset();
+    if(!action||action==='delete'&&s.intent!=='delete'||action==='share'&&s.intent==='delete')return reset();
+    if(action==='share'&&s.intent!==action)lift(dx,dy);
     host.classList.add('flying');locked=true;state=null;release(s,action!=='share');
     flight=setTimeout(()=>{
      if(!valid())return;
@@ -305,22 +320,8 @@ const Deck=(()=>{
   active={reset,step,current:()=>items[index],dispose(){reset();disposed=true;}};
   project();
  }
- function library(){
-  sheet('我的创作','选择一本手帐，回到它的封面。','<input type="search" id="lookup" aria-label="查找手帐" placeholder="输入手帐名">'+
-   '<div class="folio-links">'+['全部','3:4','1:1','4:3'].map((a,i)=>'<button class="chip" data-ratio="'+i+'">'+a+'</button>').join('')+'</div><div id="matches"></div>');
-  let ratio=0;
-  function filter(){
-   const q=$('#lookup').value.toLowerCase().trim();
-   const hits=books().map((d,i)=>!d.title.toLowerCase().includes(q)||ratio&&d.ratio!==['','3:4','1:1','4:3'][ratio]?'':row('sd:choose.'+i,d.title,d.ratio+' · '+count(d)+' 页','journal')).join('');
-   $('#matches').innerHTML=hits||'<p>没有找到这本手帐。</p>';
-   overlay.querySelectorAll('[data-ratio]').forEach((el,i)=>el.setAttribute('aria-pressed',i===ratio));
-  }
-  $('#lookup').oninput=filter;
-  overlay.querySelectorAll('[data-ratio]').forEach((el,i)=>el.onclick=()=>{ratio=i;filter();});
-  filter();
- }
  window.addEventListener('resize',()=>{if(active)active.reset();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)active.reset();});
- return {html,mount,select,library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
+ return {html,mount,select,library:Originals.library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
   step:i=>active&&active.step(i),demo:enabled=>{exampleMode=enabled;render();}};
 })();

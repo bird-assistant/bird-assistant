@@ -257,11 +257,16 @@ with sync_playwright() as engine:
             shot(f'{direction}-{w}')
             perspective=ev('''() => {
               const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
-              const edge=y=>{const p=new DOMPoint(n.offsetWidth,y).matrixTransform(m);return n.offsetWidth/p.w};
+              const edge=y=>{const p=new DOMPoint(0,y).matrixTransform(m);return n.offsetWidth/p.w};
               const r=n.getBoundingClientRect(),b=$('.catcher').getBoundingClientRect()
-              return [edge(-n.offsetHeight/2)/edge(n.offsetHeight/2),b.top-r.bottom]
+              return [edge(-n.offsetHeight*.6)/edge(n.offsetHeight*.4),b.top-r.bottom,
+                m.m12,n.style.transform,getComputedStyle(n).transformOrigin]
             }''')
-            assert (perspective[0]<.7 if direction=='up' else perspective[0]>1.2 and perspective[1]>0),(w,direction,perspective)
+            # The actual mini-program scales before projection, so the foreshortening
+            # becomes more subtle as the page shrinks. Preserve roll and the 60% pivot.
+            ratio,clearance,roll,transform,pivot=perspective
+            assert 'perspective(880px)' in transform and 'rotate(' in transform,perspective
+            assert (.70<ratio<1 and roll<0 if direction=='up' else 1<ratio<1.25 and roll>0 and clearance>0),(w,direction,perspective)
             metrics=ev("""()=>{
                 const box=$('#folio').getBoundingClientRect(),limit=Math.min(box.bottom,nav.getBoundingClientRect().top)
                 return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{

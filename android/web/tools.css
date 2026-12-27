@@ -50,7 +50,7 @@ input[type=color]::-moz-color-swatch{border:1px solid #85938355;border-radius:50
 .cue-grid>div,.ink-grid>div{min-width:0}
 #cue-audition{padding:0;left:50%;bottom:50%;transform:translate(-50%,50%);width:48px;height:48px;border-radius:50%;background:#0b2c23bb}
 #cue-audition svg{width:24px;height:24px;margin:0;fill:currentColor}
-#cue-span{position:absolute;bottom:8px;right:8px;font:500 13px system-ui;border-radius:10px;background:#0c241edb;color:#fff;padding:4px 8px}
+#cue-span{position:absolute;bottom:8px;right:8px;font:500 13px Roboto,Arial,"Noto Sans CJK SC",sans-serif;border-radius:10px;background:#0c241edb;color:#fff;padding:4px 8px}
 .cue-timeline{display:flex;align-items:center;height:58px;padding:0 21px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .cue-ruler{background:repeating-linear-gradient(90deg,var(--sub) 0,var(--sub) 1px,transparent 1px,transparent 9px) center/100% 10px no-repeat,var(--pale);height:32px;width:100%;position:relative;border-radius:6px}
 .cue-ruler i{position:absolute;top:0;bottom:0;background:#59986848;border-top:2px solid #c38822;border-bottom:2px solid #c38822}

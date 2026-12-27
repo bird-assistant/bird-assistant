@@ -53,7 +53,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .map-dot i{background:url(count-frames.png) 0 0 /300% 100% no-repeat;position:absolute;height:100%;width:100%;left:0;top:0}
 .map-dot.personal span{background:#166477;border-radius:50%}
 .map-dot.personal i{background-position:50% 0}
-.map-dot b{font:bold 16px/1 system-ui;color:white;z-index:1}
+.map-dot b{font:bold 16px/1 Roboto,Arial,"Noto Sans CJK SC",sans-serif;color:white;z-index:1}
 .map-dot.selected{z-index:1}
 .map-dot.selected span{width:46px;height:46px;box-shadow:0 0 0 3px #ffbd47;border-radius:50%;background-color:#075943}
 .map-dot.selected i{background-position:100% 0}

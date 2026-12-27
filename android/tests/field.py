@@ -44,7 +44,9 @@ check = """() => {
  return {page,width:innerWidth,height:innerHeight,dark:data.dark,overflow:document.documentElement.scrollWidth-innerWidth,issues};
 }"""
 def serve(route):
-    if '/reader/' in route.request.url:
+    if '/local/' in route.request.url:
+        route.fulfill(path=fixtures.assets/('common-kingfisher.jpg' if 'cccccc' in route.request.url else 'mandarin-water.jpg'),content_type='image/jpeg')
+    elif '/reader/' in route.request.url:
         route.fulfill(path=fixtures.assets/'common-kingfisher.jpg',content_type='image/jpeg')
     elif '/chat-media/msg_aa' in route.request.url:
         route.fulfill(body=shared_jpeg,content_type='image/jpeg')
@@ -111,6 +113,10 @@ with sync_playwright() as engine:
             ev("go('user',true)")
             press('quiet');assert ev('Motion.less()&&document.body.classList.contains("quiet")')
             press('quiet');assert ev('!data.quiet')
+            ev('window.previousMemos=data.memos||[]')
+            ev((here/'media_samples.js').read_text())
+            press('asset:open');shot('media');press('back')
+            ev('patch({memos:previousMemos})')
             press('lib:calendar');shot('calendar');press('lib:date,'+ev('dateNow()'))
             assert p.locator('[data-act="open:r1"]').count()==1
             press('lib:prev');press('lib:next');press('back')
@@ -196,7 +202,7 @@ with sync_playwright() as engine:
             ev("act('enc:open')")
             wait('[data-act="enc:repair"]');shot('encounter')
             press('enc:repair');wait('.enc-kv');shot('encounterRepair')
-            assert len(expected)==35,expected
+            assert len(expected)==36,expected
             assert expected.issubset({m['page'] for m in rows if m['dark']==dark and m['width']==w}),expected
             p.close()
     browser.close()

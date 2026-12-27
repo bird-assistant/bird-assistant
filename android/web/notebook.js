@@ -528,5 +528,9 @@ const Notebook=(()=>{
  addEventListener('resize',reposition);
  if(window.visualViewport)window.visualViewport.addEventListener('resize',reposition);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- return {screen,bind,fold,filter,picked,files:()=>rows().reduce((out,n)=>out.concat(filesOf(n)),[]),setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
+ function withMedia(item){
+  open();
+  if(edit&&$('.memo-media'))setMedia([item]);
+ }
+ return {withMedia,screen,bind,fold,filter,picked,files:()=>rows().reduce((out,n)=>out.concat(filesOf(n)),[]),setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
 })();

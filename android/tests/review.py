@@ -7,7 +7,7 @@ import subprocess
 from routes import android, inventory
 
 names = {
- 'flock':'鸟友通讯录',
+ 'media':'我的素材','flock':'鸟友通讯录',
  'encounter':'相遇对照','encounterRepair':'相遇目录修复',
  'map':'鸟讯地图','received':'收到的整本','receivedRead':'只读手帐','sharedRead':'静态分享页','vault':'私人同步','home':'首页','plan':'出行清单','notes':'随手记','post':'讨论详情','composePost':'发帖',
  'chat':'鸟友','inbox':'消息','thread':'会话','quote':'引用回复','actions':'消息操作','saved':'本机收藏',
@@ -56,7 +56,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 #movie button{font-size:14px;padding-inline:13px;min-height:44px}
 #movie p{font-size:14px}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  35 SCREENS  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  36 SCREENS  +  5 STATES</small></header>
 MOTIONSECTION
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
 <div id="limits" hidden><strong id="pathway"></strong><span id="boundary"></span></div></div>
@@ -114,7 +114,7 @@ function show(){
  }
  const k=$('route').value,mode=$('theme').value,id=[$('size').value,mode,k].join('-');
  document.body.classList.toggle('night',mode==='dark');
- $('before').textContent=k==='flock'?'PREVIOUS INBOX':'BEFORE';
+ $('before').textContent=k==='flock'?'PREVIOUS INBOX':k==='media'?'PREVIOUS PROFILE':'BEFORE';
  $('old').src='data:image/webp;base64,'+data.old[id];
  $('new').src='data:image/webp;base64,'+data.new[id];
  if(!$('wipe').hidden)loadSplit();
@@ -182,7 +182,7 @@ def build(old,new,out,cache,motion=None):
             for width in sizes:
                 for theme in ['light','dark']:
                     label=f'{width}-{theme}-{name}'
-                    route='inbox' if key=='old' and name=='flock' else name
+                    route={'flock':'inbox','media':'user'}.get(name,name) if key=='old' else name
                     png=path/(f'{width}-{theme}-{route}.png');webp=folder/(label+'.webp')
                     if not webp.exists() or webp.stat().st_mtime < png.stat().st_mtime:
                         subprocess.run(['magick',str(png),'-quality','81','-define','webp:method=2',str(webp)],check=True)

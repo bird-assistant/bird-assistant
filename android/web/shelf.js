@@ -58,6 +58,10 @@ const Shelf=(()=>{
   const {missing,photos}=JSON.parse(value);found=photos;
   const problems=[];
   lost=records().filter(r=>missing.includes(r.photo));choice=null;
+  const absent=new Set(missing);
+  for(const n of data.memos||[])if((n.attachments||[]).some(a=>[a.src,a.original,a.media&&a.media.poster].some(p=>absent.has(p))))
+   problems.push((n.removed?'笔记回收站':'随手记')+' · '+(n.title||n.date||'未命名'));
+  for(const r of records())if(r.sound&&absent.has(r.sound.src))problems.push('观察录音 · '+r.name);
   for(const b of data.books||[])if(PaperKit.journalMedia(b).some(e=>missing.includes(e.src)))problems.push('手帐 · '+b.title);
   for(const e of Originals.bin())if(PaperKit.journalMedia(e.book).some(m=>missing.includes(m.src)))problems.push('原稿回收站 · '+e.book.title);
   sheet('本机素材检查','缺少 '+missing.length+' 个文件。找到 '+found.length+' 张未关联照片，最多显示最近 24 张。'+(found.length?'可逐张恢复为草稿。未关联的照片可能在 24 小时后自动清理。':''),

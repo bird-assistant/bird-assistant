@@ -38,6 +38,8 @@ final class Community {
         return get(path,8*1024*1024,token);
     }
     static byte[] picture(String path,String token) throws IOException {
+        if(token!=null&&path.matches("/api/v1/species/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}/(?:photo|photos/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79})"))
+            return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+"chat-media/"+Social.MSG))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|members/"+Social.BIRD+"/cover/[0-9a-f]{64}|publications/profile-covers/[a-z-]+/(?:cover|thumb)[.]jpg|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))

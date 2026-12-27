@@ -23,7 +23,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(Notebook.files(),RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));if(r.sound)a.push(r.sound.src);return a;},[]).concat(Notebook.files(),RecordPhoto.sources(data.draft),data.draft&&data.draft.sound&&data.draft.sound.src,...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -760,14 +760,14 @@ const Studio=(()=>{
    case 'redo':return replay(future,past);
    case 'stop':selected='';tool='';inspector='page';context();bounds();return;
    case 'rename':return sheet('手帐名','封面下的名字与画布内的文字分别保存。','<input id="bookName" maxlength="45" value="'+esc(doc.title)+'">'+b('named','保存名称','primary top'));
-   case 'photo':return sheet('添加照片','从本机照片或观察记录添加一张。',b('import.photo','从相册选图','primary','image')+
+   case 'photo':return sheet('添加照片','从本机照片或观察记录添加一张。',b('import.photo','从相册选图','primary','image')+row('asset:photo','我的素材','从手帐和笔记复用照片','image')+
     '<div class="box top">'+photoAssets().map((r,j)=>row('sd:observation.'+j,r.name,r.date,'image',r.photo)).join('')+'</div>');
    case 'observation':{
     const r=photoAssets()[i];
     return change(()=>addAsset({type:'photo',src:r.photo,width:r.width||600,height:r.height||450}));
    }
    case 'clips':return sheet('让这一页动起来','从系统文件中选择一段录音或视频。原文件的副本仅存本机，单个文件不超过 48 MB。音视频请在阅读页点按播放。',
-    row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
+    row('asset:clips','我的素材','已有录音与视频','storage')+row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
     row('sd:import.video','导入视频','最长 1 分钟 · MP4、MOV','film'));
    case 'import':
     if(!native.insert)return toast('请更新安卓客户端。');
@@ -966,5 +966,9 @@ const Studio=(()=>{
  document.addEventListener('input',ev=>{
   if(ev.target.matches('.kit-slider input'))ev.target.nextElementSibling.textContent=ev.target.value;
  });
- return {act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
+ function reuse(item){
+  if(!doc||page!=='studio')return;
+  assetJob='';change(()=>addAsset(item));
+ }
+ return {reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
 })();

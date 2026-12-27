@@ -1062,6 +1062,44 @@ public final class Main extends Activity {
                 catch(Exception ignored){}
             });
         }
+        // The library passes an app-private media key. Re-encode stills and
+        // copy clips into the usual staging area. Never expose the original
+        // to deletion, account logout or a later edit of this draft.
+        @JavascriptInterface public void stageLocal(String kind,String path){
+            final int generation=social.epoch();
+            worker.execute(()->{
+                Bitmap image=null;
+                File temporary=null;
+                try{
+                    if(!online||generation!=social.epoch()||social.member()==null||
+                       path==null||!path.startsWith("local/")||!kind.matches("photo|video|audio"))throw new IOException();
+                    String name=path.substring(6);
+                    if(!name.matches("photo".equals(kind)?PHOTO:Clips.NAME))throw new IOException();
+                    File file=new File(getFilesDir(),name);
+                    byte[] jpeg=null;
+                    JSONObject preview=new JSONObject();
+                    if("photo".equals(kind)){
+                        image=decode(ImageDecoder.createSource(file));
+                        ByteArrayOutputStream out=new ByteArrayOutputStream();
+                        if(!image.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                        jpeg=out.toByteArray();
+                    }else{
+                        temporary=DiscussionMedia.copyClip(Main.this,null,file,kind,preview,name.substring(name.lastIndexOf('.')+1));
+                    }
+                    synchronized(social){
+                        if(!online||generation!=social.epoch())return;
+                        String key=temporary==null?social.media.add(jpeg):social.media.addClip(temporary,kind,preview.toString());
+                        temporary=null;
+                        event("attachment",key);
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    if(generation==social.epoch())event("attachment","error");
+                }finally{
+                    if(image!=null)image.recycle();
+                    if(temporary!=null)temporary.delete();
+                }
+            });
+        }
         @JavascriptInterface public void pickDiscussionPhoto(){pickMedia("photo");}
         @JavascriptInterface public void pickMedia(String kind){
             if(kind==null||!kind.matches("photo|audio|video"))return;

@@ -18,7 +18,7 @@ const Transfer=(()=>{
    if(!v)return '';
    if(kind==='photo'&&/^(?:\/journal\/assets\/papers\/[a-z0-9-]+|mandarin-water|common-kingfisher|honghu-lotus|summer-palace)\.jpg$/.test(v))return v;
    check(typeof v==='string'&&media.test(v)&&Object.prototype.hasOwnProperty.call(names,v));
-   const fresh=names[v];check(media.test(fresh));
+   const fresh=names[v];check(typeof fresh==='string'&&media.test(fresh)&&v.slice(v.lastIndexOf('.'))===fresh.slice(fresh.lastIndexOf('.')));
    check((kind==='photo'?/\.(jpg|png|webp)$/:kind==='video'?/\.(mp4|mov)$/:/\.(mp4|mp3|m4a|aac|wav|ogg)$/).test(fresh));
    return fresh;
   }
@@ -51,9 +51,38 @@ const Transfer=(()=>{
    }
    check(P.validJournal(d));return d;
   }
+  function attachment(a){
+   check(a&&['photo','audio','video'].includes(a.type)&&a.src);
+   const item={type:a.type,src:path(a.src,a.type)};
+   // Preserve the baked image AND its editable original. Import only
+   // the numeric crop settings consumed by Framing, never arbitrary fields.
+   if(a.type==='photo'){
+    if(a.original)item.original=path(a.original);
+    if(Number.isInteger(a.shape)&&a.shape>=0&&a.shape<=4)item.shape=a.shape;
+    for(const key of ['width','height'])if(Number.isInteger(a[key])&&a[key]>0&&a[key]<=50000)item[key]=a[key];
+    if(a.crop){
+     const {angle,zoom,cropX,cropY,mode,rim,paint}=a.crop;
+     check([0,90,180,270].includes(angle)&&['cover','contain'].includes(mode)&&
+      Number.isFinite(zoom)&&zoom>=.5&&zoom<=3&&[cropX,cropY].every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&
+      [0,1,2,3].includes(rim)&&[0,1,2].includes(paint));
+     item.crop={angle,zoom,cropX,cropY,mode,rim,paint};
+    }
+   }else{
+    const m=a.media;
+    check(P.validJournalClip(a.type,m)&&item.src.endsWith('.'+m.format));
+    const {version,duration,start,end,loop,muted,title,format}=m;
+    item.media={version,duration,start,end,loop,muted,title,format};
+    if(m.poster){item.media.poster=path(m.poster);item.media.posterPersisted=true;}
+   }
+   return item;
+  }
   function memo(n){
    const row={id:n.id,body:text(n.body),title:text(n.title),date:text(n.date),tags:text(n.tags),folder:text(n.folder),
     pin:!!n.pin,link:safeId(n.link)?n.link:'',time:Number.isSafeInteger(n.time)?n.time:0,rev:1};
+   if(n.attachments!=null){
+    check(Array.isArray(n.attachments)&&n.attachments.length<=6);
+    row.attachments=n.attachments.map(attachment);
+   }
    if(n.location&&n.location.point)row.location={name:text(n.location.name),point:point(n.location.point)};
    return row;
   }

@@ -35,17 +35,26 @@ with sync_playwright() as engine:
      window.source=JSON.parse(localStorage.copy)
      source.records.push({id:'new',name:'鹈鹕',date:'2026-12-27',photo:key,point:[40,116]})
      const book=PaperKit.copy(source.books[0]);book.id='new-book';PaperKit.journalMedia(book)[0].src=key;source.books.push(book)
-     source.memos.push({id:'new-note',body:'岸边',link:'new'})
+     const media={version:1,start:0,end:2,duration:2,loop:false,muted:false,title:'晨曲',format:'m4a'};
+     const files={};
+     for(const ext of ['jpg','mp4','m4a','png'])files[key.replace('jpg',ext)]=target.replace('jpg',ext);
+     source.memos.push({id:'new-note',body:'岸边',link:'new',attachments:[
+      {type:'photo',src:key,original:key.replace('jpg','png'),shape:2,crop:{angle:90,zoom:1.5,cropX:80,cropY:23,mode:'cover',rim:1,paint:0}},
+      {type:'video',src:key.replace('jpg','mp4'),media:{...media,poster:key,format:'mp4'}},
+      {type:'audio',src:key.replace('jpg','m4a'),media}]})
      source.dark=!data.dark;source.nick='must never be copied';source.online=true
      window.base=JSON.stringify(data)
      Field.archivePick=()=>receive('archiveReady','nonce')
-     Field.archiveRead=(n,paths)=>JSON.stringify(paths?{[key]:target}:source)
+     Field.archiveRead=(n,paths)=>JSON.stringify(paths?files:source)
      Field.archiveCancel=n=>window.aborted=n
      Field.archiveCommit=(n,s)=>n==='nonce'&&!window.refuse&&Field.save(s)
     }""")
     def choose():
         tap('shelf:import');tap('shelf:pickZip')
-    choose();shot('zip-review')
+    ev("source.memos[1].attachments[1].media.poster='local/missing.jpg'")
+    choose();assert ev("$('#sheetTitle').textContent==='未导入'&&JSON.stringify(data)===base");tap('close')
+    ev("source.memos[1].attachments[1].media.poster=source.records[1].photo")
+    tap('shelf:panel');choose();shot('zip-review')
     assert p.locator('[data-act="shelf:adopt"]').count()==1
     tap('close')
     assert ev("aborted==='nonce'&&base===JSON.stringify(data)")
@@ -54,7 +63,10 @@ with sync_playwright() as engine:
     tap('shelf:panel');choose();ev('window.refuse=false');tap('shelf:adopt')
     assert ev("""()=>{
       const r=byId('new'),d=data.books.find(b=>b.id==='new-book')
-      return !!r&&r.photo.startsWith('local/222')&&r.photo===PaperKit.journalMedia(d)[0].src&&
+      const [a,v,m]=data.memos.find(n=>n.id==='new-note').attachments;
+      return a.src===r.photo&&a.original.startsWith('local/222')&&a.crop.angle===90&&a.shape===2&&
+       v.src.startsWith('local/222')&&v.media.poster===r.photo&&m.src.startsWith('local/222')&&m.media.title==='晨曲'&&
+       !!r&&r.photo.startsWith('local/222')&&r.photo===PaperKit.journalMedia(d)[0].src&&
        data.nick===JSON.parse(base).nick&&data.dark===JSON.parse(base).dark&&data.memos.length===3
     }""")
     tap('shelf:panel');choose();shot('zip-repeat')

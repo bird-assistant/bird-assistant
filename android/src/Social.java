@@ -48,8 +48,12 @@ final class Social {
         return request(method,path,token,payload,null);
     }
     static JSONObject request(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
-        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+path).openConnection();
-        http.setConnectTimeout(8000);http.setReadTimeout(path.equals("android/journal/suggestions")?65000:10000);
+        return exchange(method,Community.ROOT+path,token,payload,syncOwner);
+    }
+    // Paths outside the community API are assembled from fixed routes in call().
+    private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
+        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+path).openConnection();
+        http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan"))?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
@@ -66,7 +70,7 @@ final class Social {
             }
             int code=http.getResponseCode();
             if(code<200||code>=300)throw new Failure(code);
-            int limit="android/map/viewport".equals(path)?4000000:2000000;
+            int limit=path.endsWith("/android/map/viewport")?4000000:2000000;
             return new JSONObject(new String(Main.read(http.getInputStream(),limit),StandardCharsets.UTF_8));
         }finally{http.disconnect();}
     }
@@ -134,6 +138,34 @@ final class Social {
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "account":return list("account",secret);
+            case "speciesList":{
+                String q=p.getString("q").trim();
+                if(q.isEmpty()||q.length()>128)throw new Failure(400);
+                return exchange("GET","/api/v1/species?limit=30&q="+URLEncoder.encode(q,"UTF-8"),secret,null,null);
+            }
+            case "speciesGuide":{
+                String id=segment(p.getString("id"),"[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}");
+                return exchange("GET","/api/v1/species/"+id+"/guide",secret,null,null);
+            }
+            case "birdChoice":{
+                String action=segment(p.getString("action"),"vote|resolve|retract");
+                String base="publications/"+segment(p.getString("id"),"post_"+HEX)+"/identification/";
+                if(action.equals("retract"))return request("DELETE",base+"vote",secret,null);
+                return request("PUT",base+action,secret,new JSONObject().put("species",
+                        segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
+            }
+            case "tripPlan":{
+                JSONObject trip=new JSONObject();
+                for(String key:new String[]{"date","startHour","startMinute","hours","radius","species","question","requestId"})
+                    trip.put(key,p.get(key));
+                for(String key:new String[]{"latitude","longitude"}){
+                    double coordinate=p.getDouble(key);
+                    if(!Double.isFinite(coordinate)||Math.abs(coordinate)>(key.equals("latitude")?90:180))throw new Failure(400);
+                    trip.put(key,Math.round(coordinate*10)/10d);
+                }
+                if(p.has("parentTurn"))trip.put("parentTurn",segment(p.getString("parentTurn"),HEX));
+                return exchange("POST","/api/v1/map/trip-plan",secret,trip,null);
+            }
             case "findPeople":{
                 String q=p.getString("q").trim();
                 if(q.isEmpty()||q.codePointCount(0,q.length())>64)throw new Failure(400);

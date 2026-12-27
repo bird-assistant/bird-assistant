@@ -46,7 +46,7 @@ function go(to,clear=false){
  page=to;render();
 }
 function back(skipPlan=false){
- if(Framing.cancel())return true;
+ if(Framing.cancel()||LocalMedia.back())return true;
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
  if(overlay.firstChild){closeSheet();return true;}
@@ -203,7 +203,7 @@ function species(){
  chronology+
  '<div class="pairs top">'+btn('lib:compare','对比鸟种','secondary','compare')+
  btn('star',star(chosen)?'已收藏':'收藏鸟种','secondary'+(star(chosen)?' bookmarked':''),'mark')+'</div>'+guideFields(b[4])+
- (examples[b[1]]&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
+ FieldDesk.guideLink(chosen)+(examples[b[1]]&&!picking?btn('photo:'+photo.split('.')[0],'用这张照片试识别','secondary top','focus'):'');
 }
 function lifeList(){
  const kinds=new Map();
@@ -219,7 +219,7 @@ function lifeList(){
 function stats(){
  const total=records().length;
  return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
+ ${SocialUI.profileRow()+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
@@ -339,7 +339,7 @@ function plan(){
  <div class="trip-heading"><label for="goal">想找的鸟 · 选填</label>${btn('trip:find','查鸟种','','search')}</div><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭"><div id="tripGoals"></div></div>
  <div class="trip-list"><div class="box tasks"><div id="progress" aria-live="polite">${planProgress(p.done)}</div>
  ${tasks.map((s,i)=>`<label class="row"><input type="checkbox" class="task" ${p.done[i]?'checked':''}><span>${s}</span></label>`).join('')}</div>
- ${btn('savePlan','保存清单','primary top')}
+ ${btn('savePlan','保存清单','primary top')+btn('desk:trip','出行建议','secondary top','calendar')}
  ${pastTrips().length?'<div class="trip-recent"><small>沿用之前的目的地和鸟种</small>'+btn('trip:history','出行历史','','calendar')+'</div>':''}</div></div>`;
 }
 
@@ -380,7 +380,7 @@ function discussion(d){
  const gallery=pics.map((item,i)=>PhotoCards.card(item,i,d,info,pics.length)).join('');
  return '<article class="story'+(pics.length?' illustrated':'')+'"><div class="story-copy">'+Flock.byline(d,byline(d))+'<h1>'+esc(d.title||d.speciesName||'鸟友分享')+'</h1>'+
   (info.body?'<div class="wrap">'+esc(info.body)+'</div>':'')+'</div>'+(gallery?'<div class="album-strip">'+gallery+'</div>':'')+
-  SharedPages.link(d)+OnlineBooks.card(d.book)+SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
+  FieldDesk.poll(d)+SharedPages.link(d)+OnlineBooks.card(d.book)+SocialUI.players(d)+SocialUI.actions(d,'detail')+'</article>'+
   (SocialUI.own()?'':SocialUI.dock())+'<div class="discussion">'+Threads.body(d)+'</div>'+(SocialUI.own()?SocialUI.dock():'');
 }
 function publicPage(){
@@ -443,7 +443,7 @@ function render(scroll=0){
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={flock:Flock.screen,vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={media:LocalMedia.screen,flock:Flock.screen,vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
  root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
@@ -459,7 +459,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
+ LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -551,6 +551,8 @@ function act(action){
  if(key==='addBird')return Library.act('add,'+arg);
  if(key==='th')return Threads.act(arg);
  if(key==='pc')return;
+ if(key==='desk')return FieldDesk.act(arg);
+ if(key==='asset')return LocalMedia.act(arg);
  if(key==='fl')return Flock.act(arg);
  if(key==='so')return SocialUI.act(arg);
  if(key==='orig')return Originals.act(arg);

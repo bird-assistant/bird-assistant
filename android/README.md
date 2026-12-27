@@ -19,6 +19,8 @@
 
 在仓库的 `android` 下构建，预览包使用 `YUJI_PREVIEW=1`。依赖及 SDK 见下方归档。先跑 `python tests/artifact.py` 和 `python tests/routes.py`。指定本机 Chromium 路径为 `CHROME`。执行 `python tests/field.py` 生成宽度 320、360、412、673、812 的明暗对照，检查点击区域、字形高度、同行图标偏移和横向溢出。截图使用测试数据和本地模拟桥，真实服务另测。
 
+对照小程序的手帐轨迹时，使用完整仓库与 Node 24 运行 `python tests/projection.py`。测试按安卓雾带和鹈鹕的位置设定终点，直接读取小程序的 TypeScript 姿态函数，逐个比较移动过程中投影后的四角。松手后的收拢、撤销和分享另用 `tests/deck.py` 验证。
+
 专项用例包括 `tests/deck.py`、`tests/originals.py`、`tests/note_swipe.py`、`tests/notebook.py`、`tests/revision.py`、`tests/discussion.py`、`tests/swans.py`。生成对照册还需 `tests/routes.py` 列出的操作截图。把两次 `field.py` 的输出放在不同目录后可运行 `python tests/review.py OLD NEW review.html CACHE`，可选参数 `--motion 文件.mp4` 接收本轮同时间轴的手势与刷新录屏。复用缓存时需保留原文件时间。
 
 ---

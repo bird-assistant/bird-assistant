@@ -65,6 +65,23 @@ with sync_playwright() as pw:
             }
         }''')
         shot('swim')
+        # Long network waits can span a full loop. The family must not be
+        # visible during the reset, nor move back in front of the reeds.
+        path=ev("""() => {
+          const family=$('.family'), lane=$('.swan-lane').getBoundingClientRect();
+          const flight=family.getAnimations().find(a=>a.animationName==='crossLake');
+          const duration=flight.effect.getTiming().duration;
+          return Array.from({length:201},(_,i)=>{
+            flight.currentTime=duration*i/200;
+            const lead=$('.bird-0').getBoundingClientRect();
+            return [(lead.right-lane.left)/lane.width, Number(getComputedStyle(family).opacity)];
+          });
+        }""")
+        assert .65<path[0][0]<.69 and path[0][1]>.99
+        assert max(x for x,a in path if a>.99)>.91
+        assert min(x for x,a in path if a>.01)>.59
+        resets=[(a,b) for (x,a),(y,b) in zip(path,path[1:]) if y<x-.01]
+        assert resets and all(a<.01 and b<.01 for a,b in resets),resets
         ev("act('reload');reply(false)")
         p.wait_for_selector('.swim',state='detached')
         order()

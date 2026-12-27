@@ -243,9 +243,9 @@ const SocialUI=(()=>{
     '<button data-act="so:'+key+'" aria-pressed="'+(key===index)+'">'+label+'</button>').join('')+'</div>';
  }
  function heading(){
-  if(!online)return head()+'<h1>鸟友讨论</h1>';
-  return '<header class="social-head"><div class="brand"><img src="yuji.png" alt="">鸟友讨论</div><div>'+
-   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号'))+'</div></header><div class="forum-shore"></div>'+
+  if(!online)return head('鸟友讨论');
+  return head('鸟友讨论',
+   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
    tabs('forum',[['latest','最新讨论'],['mine','我的发布'],['bookmarks','我的收藏']],view==='local'?'bookmarks':view);
  }
  function tools(){
@@ -258,10 +258,16 @@ const SocialUI=(()=>{
  }
  function alternate(){
   if(view==='latest')return '';
-  if(!me&&view==='mine')return empty('user','查看我的发布','连接已有的鸟友号后，可以查看自己的帖子与审核状态。',btn('so:account','连接鸟友号'));
+  if(!me&&view==='mine')return empty('user','登录后查看我的发布','在这里查看已发布的讨论、鸟讯和审核进度。',btn('so:account','登录羽迹','primary','user'));
   if(waiting||problem)return status();
   const list=activeList();
-  return list&&list.items.length?feed(list):tools()+empty('mark',view==='mine'?'还没有发布帖子':'还没有收藏帖子',view==='mine'?'发一条讨论，和鸟友聊聊今天的发现。':'轻点帖子下方的书签，之后可以在这里找到它。',btn('so:latest','看看最新讨论'));
+  if(list&&list.items.length)return feed(list);
+  if(view==='mine')return empty('edit','还没有发布帖子','写下观察，或向鸟友请教。',btn('so:compose',postDraft.body||postDraft.title?'继续写':'发讨论','primary','edit'));
+  const local=view==='local';
+  const target=local?btn('so:bookmarks','查看账号收藏','secondary'):btn('so:local','查看本机收藏','secondary');
+  return empty('mark',local?'本机还没有收藏':'账号还没有收藏',
+   local?'轻点帖子下方的书签，收藏到本机。':'登录同一账号，就能查看收藏。',
+   '<div class="empty-actions">'+btn('so:latest','看看最新讨论')+(me?target:'')+'</div>');
  }
  function status(){
   return problem?empty('chat','暂时无法打开',problem,btn('so:retry','重新加载')):empty('chat','正在读取…','');

@@ -81,6 +81,16 @@ const Deck=(()=>{
   let state,hold,flight,motion,layout,locked=false,disposed=false,rendering=false;
   const valid=()=>!disposed&&host.isConnected;
   function arrange(){
+   // Reserve the actual navigation and action heights. A larger heading or
+   // a wrapped label must not put the last action behind the bottom bar.
+   if(!host.classList.contains('lift')){
+    lane.style.height='';
+    const tip=host.querySelector('.folio-tip');
+    if(tip&&tip.offsetHeight&&innerHeight>=innerWidth&&innerWidth<700){
+     const overflow=Math.ceil(tip.getBoundingClientRect().bottom+window.scrollY+nav.offsetHeight+9-innerHeight);
+     if(overflow>0)lane.style.height=Math.max(140,lane.clientHeight-overflow)+'px';
+    }
+   }
    const w=lane.clientWidth,h=lane.clientHeight;
    layout=P.journalDeckLayout(w,h);
    for(const [i,card] of nodes){

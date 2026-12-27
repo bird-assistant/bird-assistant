@@ -54,7 +54,10 @@ function row(action,title,small='',k='',photo='',saved=false){
 function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
 function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}
 function empty(k,title,hint,action=''){return `<div class="empty panel">${icon(k,31)}<h3>${esc(title)}</h3><p>${esc(hint)}</p>${action}</div>`;}
-function head(){return `<header><div class="brand"><img src="yuji.png" alt="">羽迹</div><div>${circle('guide','search','搜索鸟种')+circle('stars','mark','我的收藏')}</div></header>`;}
+function head(title='羽迹',actions){
+ const buttons=actions||circle('guide','search','搜索鸟种')+circle('stars','mark','我的收藏');
+ return '<header class="app-head'+(actions?' social-head':'')+'"><div class="brand"><img src="yuji.png" alt=""><span>'+esc(title)+'</span></div><div class="brand-tools">'+buttons+'</div></header>';
+}
 function choices(){return `<div class="pairs top">${btn('photo:camera','拍照识别','primary','camera')+btn('photo:album','相册选图','secondary','image')}</div>`;}
 let timer;
 function toast(s){

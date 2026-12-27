@@ -71,3 +71,10 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 .repair-preview{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px}
 [data-page=vault] .box+p{margin-top:14px}
 @media(max-width:350px){.received-scene{margin-left:-13px;margin-right:-13px}}
+/* Keep the page index centred, including the first and last page. */
+[data-page=sharedRead] .page-turn{display:grid;grid-template-columns:48px minmax(96px,auto) 48px;justify-content:center}
+[data-page=sharedRead] .page-turn [data-act="leaf:zoom"]{grid-column:2}
+[data-page=sharedRead] .page-turn [data-act="leaf:zoom"] svg{order:0;margin-right:7px}
+[data-page=sharedRead] .page-turn>.round{min-width:44px;width:44px;grid-row:1}
+[data-page=sharedRead] [data-act="leaf:next"]{grid-column:3}
+[data-page=sharedRead] .page-turn>.round svg{margin:0}

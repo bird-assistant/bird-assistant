@@ -1,16 +1,16 @@
 /* Waterline artwork is beneath the toolbar only. Keep photographs and replies on solid paper. */
 main[data-page=post],main[data-page=chat],main[data-page=composePost],main[data-page=inbox]{--shore:var(--bg);--accent:#985e16}
 .dark main{--accent:#f3c675}
-main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{
+main[data-page=post]>.bar,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{
  isolation:isolate;margin:0 calc(0px - var(--edge,18px));padding:0 10px 15px;min-height:74px;background:var(--bg);overflow:hidden}
 main[data-page=post]>.bar:before,[data-page=composePost]>.bar:before,[data-page=inbox]>.bar:before,[data-page=flock]>.bar:before{
  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:0;background:url(reeds.jpg) center 50%/100% 150% no-repeat;
  opacity:.81;mask-image:linear-gradient(#0007,#000 68%,transparent);-webkit-mask-image:linear-gradient(#0007,#000 68%,transparent)}
 .dark main[data-page=post]>.bar:before,.dark [data-page=composePost]>.bar:before,.dark [data-page=inbox]>.bar:before,.dark [data-page=flock]>.bar:before{
  filter:invert(1) grayscale(.8) sepia(.4) hue-rotate(100deg);mix-blend-mode:screen;opacity:.7}
-main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .bar h2,[data-page=flock] .bar h2,.social-head .brand{font:700 19px/1.4 serif;letter-spacing:.08em;text-shadow:0 1px 3px var(--bg)}
-[data-page=chat] header.social-head{padding:1px 16px 0;min-height:54px}
-.social-head .brand img{margin-right:6px}
+main[data-page=post] .bar h2,[data-page=composePost] .bar h2,[data-page=inbox] .bar h2,[data-page=flock] .bar h2{font:700 19px/1.4 serif;letter-spacing:.08em;text-shadow:0 1px 3px var(--bg)}
+
+
 [data-page=chat] .elastic{background:var(--pale);border:0;border-radius:13px}
 [data-page=chat] .elastic button{min-height:46px}
 [data-page=chat] .rail{bottom:2px}
@@ -135,8 +135,8 @@ body.finger button:focus{outline:none}
 .post-mode .toggle{margin-left:auto}
 .post-mode span:nth-child(2){margin-right:10px;flex:1}
 @media(min-width:660px){.feed-entry .plate{height:211px}}
-@media(max-width:359px){.social-head .brand{font-size:17px}.write-line textarea{font-size:15px}.reply.branch{margin-left:38px}.branch:before{left:-21px;width:16px}.who time{font-size:11px}.spec-grid b{font-size:16px}.spec-grid{grid-row-gap:4px}.thread-bar button{min-width:44px}}
-@media(max-height:460px){main[data-page=post]>.bar,.social-head,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{position:relative;padding-bottom:0;min-height:50px}.audit-note{display:none!important}.reply-dock{max-height:66vh}.reply-dock .film img{height:44px;width:48px}.responding{margin-top:-9px}.story .plate{height:58vh}.spec-grid b{font-size:16px}}
+@media(max-width:359px){.write-line textarea{font-size:15px}.reply.branch{margin-left:38px}.branch:before{left:-21px;width:16px}.who time{font-size:11px}.spec-grid b{font-size:16px}.spec-grid{grid-row-gap:4px}.thread-bar button{min-width:44px}}
+@media(max-height:460px){main[data-page=post]>.bar,[data-page=composePost]>.bar,[data-page=inbox]>.bar,[data-page=flock]>.bar{position:relative;padding-bottom:0;min-height:50px}.audit-note{display:none!important}.reply-dock{max-height:66vh}.reply-dock .film img{height:44px;width:48px}.responding{margin-top:-9px}.story .plate{height:58vh}.spec-grid b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.pivot{transition:none}}
 /* Use the available width when the phone is sideways. The guest prompt joins the flow. */
 .album-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--green) transparent}
@@ -212,7 +212,7 @@ body.finger button:focus{outline:none}
 @keyframes swanPaddle{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .still .family,.still .swan-lane img{animation:none}
 .still .family{transform:translateX(-24%) scaleX(-1)}
-@media(max-height:500px){.forum-shore{--bank:45px;margin-bottom:1px}.swim small{bottom:0}[data-page=chat] header.social-head{min-height:46px}.swan-lane i{width:42px;height:28px}.swan-lane .bird-1{left:42px}.swan-lane .bird-2{left:65px}}
+@media(max-height:500px){.forum-shore{--bank:45px;margin-bottom:1px}.swim small{bottom:0}.swan-lane i{width:42px;height:28px}.swan-lane .bird-1{left:42px}.swan-lane .bird-2{left:65px}}
 .staged-photo{display:block;min-width:44px;min-height:44px;padding:0}
 .staged-original{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:var(--pale)}
 .order-list,.move-options{display:flex;align-items:center}
@@ -265,3 +265,13 @@ body.finger button:focus{outline:none}
 .story-copy+.album-strip{margin-bottom:8px}
 .story>.post-actions,.feed-entry>.post-actions{padding:6px 0}
 .story>.post-actions+*,.story .story-copy+.post-actions{margin-top:8px}
+
+main[data-page=chat]>.empty{margin:16px auto 0;max-width:490px;padding:26px 20px}
+main[data-page=chat]>.empty h3{margin:10px 0 6px}
+main[data-page=chat]>.empty p{margin:0 auto 18px;max-width:27em;line-height:1.65}
+main[data-page=chat]>.empty button{width:auto;min-width:136px;max-width:100%;padding:10px 20px}
+main[data-page=chat]>.empty>button{margin:0 auto}
+main[data-page=chat]>.empty>svg{margin-bottom:0}
+.empty-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:-4px}
+.empty-actions button{margin:4px}
+@media(max-height:500px){main[data-page=chat]>.empty{margin-top:12px;padding:14px}}

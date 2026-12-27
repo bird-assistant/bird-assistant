@@ -9,11 +9,6 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 .elastic button[aria-pressed=true]{font-weight:700;color:var(--green)}
 .kit-dock .tabs button[aria-pressed=true]:after{display:none}
 .rail{position:absolute;bottom:-1px;height:3px;border-radius:4px;background:var(--green);pointer-events:none}
-.social-head{min-height:60px}
-.social-head .brand{font-size:21px;letter-spacing:1px;white-space:nowrap}
-.social-head .brand img{width:34px;margin-right:8px}
-.social-head>div:last-child{display:flex;margin-right:-8px}
-.social-head .round{width:44px;min-width:44px;padding:0}
 .feedTools{height:auto;min-height:48px;margin:4px 0 0;border:0;flex-wrap:wrap}
 .feedTools small{margin:0 auto 0 0}
 .feedTools button{margin:0 0 0 10px;color:var(--green);font-size:13px}
@@ -84,8 +79,6 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 @keyframes pulseQuote{15%,45%{box-shadow:0 0 0 3px var(--lemon)}}
 .flash .bubble,.bubble.flash{animation:pulseQuote 1s ease-out}
 @media(max-width:355px){
- .social-head .brand{font-size:18px;letter-spacing:0}
- .social-head .brand img{width:28px;margin-right:5px}
  .feedTools button{margin-left:6px}
  .reaction-picker{grid-template-columns:repeat(4,minmax(0,1fr))}
  .post-actions button{font-size:13px}

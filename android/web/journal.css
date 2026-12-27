@@ -1,5 +1,4 @@
 /* One measured cover lane. The title, toolbar and exit to records stay outside its touch capture. */
-[data-page=journal] header{min-height:56px}
 #folio{position:relative;--tint:#e4eee4;--edge:18px;margin:0 calc(-1 * var(--edge));background:linear-gradient(170deg,var(--bg) 12%,var(--tint) 64%,var(--bg));user-select:none;-webkit-user-select:none}
 .dark #folio{--tint:#1d4034}
 .folio-head{position:relative;padding:6px var(--edge) 0}
@@ -111,7 +110,6 @@ body.deck-lit:after{opacity:1;visibility:visible;transition-delay:0s}
  #folio-actions button{font-size:14px}
 }
 @media(max-height:690px) and (orientation:portrait){
- [data-page=journal] header{min-height:48px}
  #carousel{height:calc(100vh - 405px);min-height:162px}
  .folio-head{padding-top:0}
  .folio-gallery{padding-bottom:0}
@@ -287,7 +285,6 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
  .folio-head .sublinks{height:44px}
  #folio-title b{font-size:16px}
  #folio-title small{margin:0}
- [data-page=journal] header{min-height:46px;padding:0}
  .folio-detail #pager{margin:-5px 0}
 }
 @media(max-height:500px) and (min-width:560px){
@@ -295,7 +292,6 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
  #folio{padding:0}
  .folio-head .sublinks{height:38px}
  .folio-detail{align-self:start}
- [data-page=journal] header{min-height:50px;padding:0}
  .folio-head .sublinks button{min-height:44px}
  .folio-head .kit-new{padding:0 7px}
  #folio-actions button+button{margin-left:4px}

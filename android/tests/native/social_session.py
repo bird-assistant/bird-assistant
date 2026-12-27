@@ -1,0 +1,178 @@
+"""After build.py, set JSON_JAR to org.json and run with the backend test environment.
+
+Use the production Java sign-in code with a disposable FastAPI database. The
+host JVM needs a substitute for Android's image cache and Activity wrapper.
+Only the temporary Community.java copy points at loopback. No device, real
+WeChat identity, outside network or production database is used.
+"""
+
+import os
+import re
+import secrets
+import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from bird_business.app import create_app
+from bird_business.config import BusinessSettings
+from fastapi.testclient import TestClient
+
+ANDROID = Path(__file__).resolve().parents[2]
+ROOT = "/api/v1/community/"
+
+
+def compile_client(folder):
+    sdk = Path(os.getenv("ANDROID_HOME", str(Path.home() / "Android/Sdk")))
+    android_jar = os.getenv(
+        "ANDROID_JAR", str(sdk / "platforms/android-35/android.jar")
+    )
+    classes = os.getenv("APP_CLASSES", str(ANDROID / ".build/classes"))
+    classpath = os.pathsep.join(
+        [str(folder), classes, os.environ["JSON_JAR"], android_jar]
+    )
+    src = ANDROID / "src"
+    community, count = re.subn(
+        r'static final String ORIGIN="[^"]+";',
+        'static final String ORIGIN=System.getProperty("loopback");',
+        (src / "Community.java").read_text(encoding="utf8"),
+    )
+    if count != 1:
+        raise ValueError("Cannot isolate API origin")
+    (folder / "Community.java").write_text(community, encoding="utf8")
+    main = (src / "Main.java").read_text(encoding="utf8")
+    start = main.index("    static byte[] read(InputStream")
+    end = main.index("\n    }", start) + 6
+    (folder / "Main.java").write_text(
+        "package cn.yuji.field; import java.io.*; class Main {\n"
+        + main[start:end]
+        + "\n}",
+        encoding="utf8",
+    )
+    (folder / "LruCache.java").write_text(
+        """
+package android.util;
+public class LruCache<K,V> {
+    public LruCache(int cap) {}
+    protected int sizeOf(K key, V value) { return 1; }
+    public void evictAll() {}
+    public int maxSize() { return 1; }
+    public V get(K key) { return null; }
+    public V put(K key, V value) { return null; }
+}
+""",
+        encoding="utf8",
+    )
+    subprocess.run(
+        [
+            "javac",
+            "-encoding",
+            "UTF-8",
+            "-cp",
+            classpath,
+            "-d",
+            folder,
+            *folder.glob("*.java"),
+            src / "Social.java",
+            Path(__file__).with_name("SocialSessionTest.java"),
+        ],
+        check=True,
+    )
+    return classpath
+
+
+def exercise(client, app, classpath):
+    class Bridge(BaseHTTPRequestHandler):
+        def forward(self):
+            headers = {
+                k: v
+                for k, v in self.headers.items()
+                if k.lower() in {"authorization", "content-type"}
+            }
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            result = client.request(
+                self.command, self.path, headers=headers, content=body
+            )
+            self.send_response(result.status_code)
+            self.send_header("Content-Length", str(len(result.content)))
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(result.content)
+
+        do_POST = do_DELETE = do_GET = do_PUT = forward
+
+        def log_message(self, *args):
+            pass
+
+    headers = {
+        "Authorization": "Bearer " + app.state.auth.issue("existing-local-wechat")
+    }
+    client.put(
+        ROOT + "account",
+        headers=headers,
+        json={"handle": "oldbird99", "nickname": "老鸟友"},
+    ).raise_for_status()
+    original = client.get(ROOT + "account", headers=headers).json()["id"]
+    with HTTPServer(("127.0.0.1", 0), Bridge) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        command = [
+            "java",
+            "-cp",
+            classpath,
+            f"-Dloopback=http://127.0.0.1:{server.server_port}",
+            "cn.yuji.field.SocialSessionTest",
+        ]
+        try:
+            with subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+            ) as process:
+                timer = threading.Timer(50, process.kill)
+                timer.start()
+                try:
+                    process.stdin.write(
+                        secrets.token_hex(15) + "X7!\n" + original + "\n"
+                    )
+                    for steps in [
+                        ("register", "login", "login", "pair"),
+                        ("adopt", "login"),
+                    ]:
+                        code = client.post(
+                            ROOT + "android/link", headers=headers
+                        ).json()["code"]
+                        process.stdin.write(code + "\n")
+                        process.stdin.flush()
+                        for op in steps:
+                            if process.stdout.readline().strip() != "OK " + op:
+                                raise AssertionError(f"Session failed at {op}")
+                    if process.wait(timeout=5):
+                        raise AssertionError("Java session test failed")
+                finally:
+                    timer.cancel()
+                    if process.poll() is None:
+                        process.kill()
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        cp = compile_client(folder)
+        app = create_app(
+            BusinessSettings(
+                database_path=folder / "local.sqlite",
+                api_keys="local-reviewer",
+                allow_anonymous=False,
+                android_link=True,
+                android_native_auth=True,
+                mobile_signing_key=secrets.token_hex(32),
+            )
+        )
+        with TestClient(app) as client:
+            exercise(client, app, cp)
+        print(
+            "Passed native registration, username, email, pairing, adoption, identity and logout"
+        )

@@ -17,6 +17,10 @@ SHA-256 为 `f3d8f431cd5e5f7260858fbd93151cd69101147567b6e70617731745d2cd6102`�
 
 小程序清单含 41 个入口。开发版用模拟服务采集 36 个界面和 5 个附加状态的双主题、五尺寸截图，共 410 张。最终版另测登录边距和转场。运行 `python tests/routes.py` 核对清单，专项测试见 tests/signin.py、transitions.py、flip.py、regions.py、atlas.py 和 discussion.py。翻面检查涵盖四个宽度的 244 个姿态。另有本地账号服务测试、签名及旧版数据回放。仍需实机验证输入法、弱网、发热、实际帧率和线上账号接入。
 
+账号联调可在本机复现。先构建 Android，在后端测试环境中让 PYTHONPATH 包含 backend/src，配置 ANDROID_HOME 和 JSON_JAR（org.json 的 jar 文件）。从 android 目录运行 `python tests/native/social_session.py`。该测试用临时数据库和本机端口运行真实账号接口，使用 Android 的 Social.java，替换图片缓存与 Activity 外壳。它验证注册、用户名与邮箱登录、微信配对、沿用旧身份、再次登录及每次退出后的凭证失效。测试身份由本机签发，不会使用真实微信或生产账号。
+
+本轮 Android 9 软件模拟器的系统服务重启，安装重试时包管理服务断开。未确认安装或启动成功。签名与旧数据回放结果仅覆盖安装包检查和数据兼容性。
+
 ## 羽迹 Android 0.5.12 · 鸟友通讯录、素材复用与出行建议
 
 [键盘修正前后](evidence/field/keyboard-0512.jpg) · [测试服与队友分工](MAPS.zh-CN.md)

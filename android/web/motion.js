@@ -91,12 +91,57 @@ const Motion=(()=>{
    }
   });
  }
- function ready(old){
+ let leaving=null;
+ function clearExit(){
+  if(leaving){leaving.remove();leaving=null;}
+ }
+ function exit(){
+  clearExit();
+  const shade=overlay.firstElementChild;
+  if(!shade||!shade.matches('.shade')||less()||!shade.animate)return;
+  const box=shade.firstElementChild;
+  if(!box||!box.matches('.sheet')||box.querySelector('canvas,video,audio,iframe')||
+     shade.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return;
+  // Detach immediately so Android Back still consumes exactly one level.
+  // Never duplicate form values or leave the retiring controls actionable.
+  shade.querySelectorAll('input,textarea').forEach(el=>{el.value='';});
+  shade.querySelectorAll('[id],[data-act],[role],[tabindex],button,input,textarea,a,select').forEach(el=>{
+   for(const key of ['id','data-act','role'])el.removeAttribute(key);
+   el.tabIndex=-1;
+  });
+  shade.classList.add('retiring');shade.setAttribute('aria-hidden','true');
+  shade.setAttribute('inert','');
+  document.body.appendChild(shade);leaving=shade;
+  const finish=()=>{if(leaving===shade)clearExit();};
+  const done=shade.animate([{opacity:1},{opacity:0}],{duration:148,easing:'ease-in',fill:'forwards'});
+  done.onfinish=done.oncancel=finish;
+  box.animate([{transform:'translateY(0)'},{transform:'translateY(32px)'}],{duration:150,easing:'cubic-bezier(.4,0,1,1)'});
+  setTimeout(finish,240);
+ }
+ const ease='cubic-bezier(.2,.78,.25,1)';
+ function ready(old,returning=false){
   document.body.classList.toggle('quiet',!!data.quiet);
   if(old!==page){
-   dismiss();previous.clear();
-   if(!less()&&root.animate&&old&&page!=='post'&&page!=='studio'&&page!=='journal'&&page!=='map')
-    root.animate([{opacity:.66,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:155,easing:'ease-out'});
+   clearExit();dismiss();previous.clear();
+   if(!less()&&root.animate&&old){
+    const tabs=Object.keys(menu),from=tabs.indexOf(old),to=tabs.indexOf(page);
+    const switching=from>=0&&to>=0,sign=switching?Math.sign(to-from):returning?-1:1;
+    // Keep the WebView root untransformed. It owns fixed controls, sheets
+    // and the keyboard dock. Only animate the visible, in-flow page content.
+    root.animate([{opacity:.7},{opacity:1}],{duration:170,easing:ease});
+    if(switching&&nav.children[to]){
+     const glyph=nav.children[to].querySelector('svg');
+     if(glyph)glyph.animate([{transform:'scale(.9)'},{transform:'scale(1.08)',offset:.6},{transform:'scale(1)'}],{duration:225,easing:ease});
+    }
+    if(!['studio','journal','map','encounter','thread','readBook','receivedRead'].includes(page)){
+     const elements=Array.from(root.children).filter(el=>el.matches('article,.intro,.box,.hero,.feed-list,.profileGrid,.section,.pairs,.panel,.discussion,.graph,.home-actions,.results,.topic-grid')&&!el.hidden);
+     const visible=elements.slice(0,10).filter(el=>el.getBoundingClientRect().top<innerHeight);
+     for(const el of visible){
+      el.animate([{transform:'translate3d('+(sign*(switching?13:19))+'px,0,0)'},{transform:'translate3d(0,0,0)'}],
+       {duration:switching?212:235,easing:ease});
+     }
+    }
+   }
   }
   nav.querySelectorAll('button').forEach(b=>{
    b.dataset.hint={home:'首页 · 今日鸟种和观察记录',journal:'手帐 · 左右切换，长按上滑分享',focus:'识别 · 拍照或从相册选图',chat:'鸟友 · 讨论、收藏与消息',user:'我的 · 偏好和隐私'}[b.dataset.act];
@@ -104,5 +149,5 @@ const Motion=(()=>{
   });
   reflow(old===page);
  }
- return {reflow,ready,less,dismiss};
+ return {reflow,ready,less,dismiss,exit,clearExit};
 })();

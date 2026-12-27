@@ -60,11 +60,20 @@ function toast(s){
  clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000);
 }
 function sheet(title,desc,actions){
+ Motion.clearExit();
  document.body.classList.add('hasSheet');
  overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
  Typing.schedule();
 }
-function closeSheet(){if(document.querySelector('.sign-in'))SocialUI.cancelAuth();Transfer.cancel();if(document.getElementById('look'))Look.release();if(document.getElementById('plan'))Layout.release();if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
+function closeSheet(animate=false){
+ if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
+ Transfer.cancel();
+ if(document.getElementById('look'))Look.release();
+ if(document.getElementById('plan'))Layout.release();
+ if(document.getElementById('bookTitle'))Studio.cancelPicks();
+ if(animate===true)Motion.exit();
+ document.body.classList.remove('hasSheet');overlay.innerHTML='';
+}
 function dateNow(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

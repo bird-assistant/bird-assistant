@@ -49,7 +49,7 @@ function back(skipPlan=false){
  if(Framing.cancel()||LocalMedia.back())return true;
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
- if(overlay.firstChild){closeSheet();return true;}
+ if(overlay.firstChild){closeSheet(true);return true;}
  if(busy){toast('请稍候，正在处理照片。');return true;}
  if(page==='notes'&&Notebook.fold())return true;
  if(page==='composePost'&&Revision.backGuard())return true;
@@ -76,7 +76,7 @@ function back(skipPlan=false){
   if(p==='post'&&postID&&postID!==netPage){netPage=postID;pending=failed=false;requestID++;if(!network[postID])fetchPublic(postID);}
   if(p==='bird'&&Number.isInteger(prior))chosen=prior;
   if(online&&p==='chat'&&netPage!=='posts'){requestID++;pending=failed=false;netPage='posts';if(!network.posts)fetchPublic('posts');}
-  render();window.scrollTo(0,scroll);
+  render(scroll,true);
   if(fromAtlas)Notebook.returnFromMap();
   if(fromFlock&&p==='inbox')SocialUI.loadRooms();
  }else if(page!=='home')go('home',true);
@@ -434,7 +434,7 @@ function credits(){
  <details class="top"><summary>Apache License 2.0</summary><pre id="license"></pre></details><details class="top"><summary>手帐字体与许可</summary><pre id="fonts"></pre></details></div>`;
 }
 let lastDark;
-function render(scroll=0){
+function render(scroll=0,returning=false){
  Swans.clear();
  const oldPage=root.dataset.page;
  if(root.getAnimations)root.getAnimations().forEach(a=>a.cancel());
@@ -459,7 +459,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
+ LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage,returning);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -557,7 +557,7 @@ function act(action){
  if(key==='so')return SocialUI.act(arg);
  if(key==='orig')return Originals.act(arg);
  if(key==='sd')return Studio.act(arg);
- if(key==='close')return closeSheet();
+ if(key==='close')return closeSheet(true);
  if(key==='back')return back();
  if(key==='nickSave'&&!patch({nick:$('#nick').value.trim()}))return;
  closeSheet();
@@ -727,7 +727,7 @@ window.receive=(type,value)=>{
 };
 let lastOffset=0;
 document.addEventListener('click',e=>{
- if(e.target.classList.contains('shade'))return Reading.cancel()||closeSheet();
+ if(e.target.classList.contains('shade'))return Reading.cancel()||closeSheet(true);
  const b=e.target.closest('[data-act]');
  if(!b||overlay.firstChild&&!overlay.contains(b))return;
  if(b.dataset.act.startsWith('pc:')){if(b.dataset.act!=='pc:scale')PhotoCards.turn(b);return;}

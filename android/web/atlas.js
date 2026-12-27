@@ -149,9 +149,11 @@ const Atlas=(()=>{
  }
  function clusterDots(blocked){
   cellButtons=[];
+  const focus=picked&&!picked.mine&&pulseUntil>Date.now()?xy(picked.p):null;
   for(const cell of groups){
    const [x,y]=xy(cell.p);
    if(x<24||x>width-24||y<top+23||y>bottom-23||blocked(x,y))continue;
+   if(focus&&Math.hypot(focus[0]-x,focus[1]-y)<48)continue;
    const near=cellButtons.find(g=>Math.hypot(g.x-x,g.y-y)<48);
    if(near)near.count+=cell.count;
    else cellButtons.push({...cell,x,y});
@@ -568,7 +570,12 @@ const Atlas=(()=>{
     moved=true;wanted=false;cellSelection=null;
     if(!tracking){tracking=true;frameId++;desiredFrame='';clearTimeout(tilesTimer);}
    }
-   if(n&&drag.n){const dz=Math.round(Math.log2(n/drag.n));if(dz!==z-drag.z)zoom(drag.z+dz-z,x,y);ignore=Date.now()+300;return;}
+   if(n&&drag.n){
+    const dz=Math.round(Math.log2(n/drag.n));
+    const rect=surface.getBoundingClientRect();
+    if(dz!==z-drag.z)zoom(drag.z+dz-z,x-rect.left,y-rect.top);
+    ignore=Date.now()+300;return;
+   }
    if(n||drag.n||Math.hypot(x-drag.x,y-drag.y)<5)return;
    ignore=Date.now()+250;
    center=[wrap(drag.p[0]+(drag.x-x)/scale()),clamp(drag.p[1]+(drag.y-y)/scale(),0,1)];
@@ -600,7 +607,7 @@ const Atlas=(()=>{
   surface.onmousedown=e=>start(e.clientX,e.clientY);
   surface.onmousemove=e=>{if(e.buttons===1)move(e.clientX,e.clientY);};
   surface.onmouseup=surface.onmouseleave=stop;
-  surface.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,e.clientX,e.clientY);};
+  surface.onwheel=e=>{e.preventDefault();const r=surface.getBoundingClientRect();zoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top);};
  }
  function collapse(){
   if(open!==2)return false;

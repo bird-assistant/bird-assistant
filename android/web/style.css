@@ -426,9 +426,9 @@ main[data-page=chat],main[data-page=post]{--edge:16px;padding-left:var(--edge);p
 
 /* Account sign-in keeps the same input geometry in all three modes. */
 .sheet.account-panel{max-width:480px;padding:0 20px 18px}
-.account-panel #sheetTitle{position:relative;display:flex;align-items:center;min-height:80px;font-size:23px;isolation:isolate}
-.account-panel #sheetTitle:before{content:"";position:absolute;inset:0 -20px;z-index:-1;background:url(reeds.jpg) right 58%/cover;mask-image:linear-gradient(100deg,transparent 24%,#000b);-webkit-mask-image:linear-gradient(100deg,transparent 24%,#000b)}
-.dark .account-panel #sheetTitle:before{filter:invert(1) grayscale(.65) sepia(.3) hue-rotate(110deg);mix-blend-mode:screen}
+.account-panel>h2{position:relative;display:flex;align-items:center;min-height:80px;font-size:23px;isolation:isolate}
+.account-panel>h2:before{content:"";position:absolute;top:0;bottom:0;left:-20px;right:-20px;z-index:-1;background:url(reeds.jpg) right 58%/cover;mask-image:linear-gradient(100deg,transparent 24%,#000b);-webkit-mask-image:linear-gradient(100deg,transparent 24%,#000b)}
+.dark .account-panel>h2:before{filter:invert(1) grayscale(.65) sepia(.3) hue-rotate(110deg);mix-blend-mode:screen}
 .auth-modes{display:flex;padding:4px;background:var(--pale);border-radius:17px;margin:5px 0 14px}
 .auth-modes button{flex:1;min-height:44px;font-size:15px;color:var(--sub);border-radius:13px;padding:0 4px}
 .auth-modes button[aria-pressed=true]{background:var(--paper);color:var(--green);font-weight:700;box-shadow:0 2px 6px #08271b12}
@@ -445,4 +445,30 @@ main[data-page=chat],main[data-page=post]{--edge:16px;padding-left:var(--edge);p
 .signin-policy{display:block;font-size:13px;color:var(--sub);margin-top:10px}
 .account-panel>.secondary.top{background:none;color:var(--sub);margin-top:5px}
 .sign-in #pairCode{letter-spacing:1.8px}
-@media(max-height:520px){.account-panel #sheetTitle{min-height:48px;font-size:18px}.auth-modes{margin-bottom:6px}.sign-in label{margin:6px 0 3px}}
+@media(max-height:520px){.account-panel>h2{min-height:48px;font-size:18px}.auth-modes{margin-bottom:6px}.sign-in label{margin:6px 0 3px}}
+
+/* Coordinate the scrim and sheet while leaving IME geometry alone. */
+@keyframes veil-in{from{background-color:transparent}}
+@keyframes sheet-in{from{opacity:.58;transform:translateY(32px)}}
+#overlay>.shade{animation:veil-in .19s ease-out}
+#overlay>.shade>.sheet{animation:sheet-in .245s cubic-bezier(.18,.83,.24,1)}
+#overlay>.shade>.sheet>.primary+.primary,
+#overlay>.shade>.sheet>.secondary+.primary,
+#overlay>.shade>.sheet>.primary+.secondary:not(.top),
+#overlay>.shade>.sheet>.secondary+.secondary:not(.top),
+#overlay>.shade>.sheet>.box+.box{margin-top:10px}
+.sheet>.pairs+.pairs,.sheet>input+.pairs,.sheet>input+button.primary:not(.top){margin-top:10px}
+.shade.retiring,.shade.retiring *{pointer-events:none!important}
+.shade.retiring>.sheet{animation:none}
+.shade.retiring{z-index:9}
+.auth-modes button{transition:color .16s,background .16s,box-shadow .16s}
+@media(max-height:660px){
+ .sheet.account-panel{max-height:94vh;padding-bottom:12px}
+ .account-panel>h2{min-height:52px;font-size:20px}
+ .auth-modes{margin:3px 0 7px}
+ .sign-in label{margin:8px 0 3px}
+ .sign-in .pair-note:empty{margin-top:13px}
+ .signin-policy{margin-top:7px;font-size:12px}
+ .sign-in input{min-height:46px;padding-top:9px;padding-bottom:9px}
+}
+@media(max-width:355px){.sheet.account-panel{padding-left:15px;padding-right:15px}.account-panel>h2:before{left:-15px;right:-15px}.sign-in input::placeholder{font-size:14px}}

@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         err=[]
         p.on('pageerror',lambda e:err.append(str(e)))
         p.set_default_timeout(6000)
-        p.goto('https://appassets.androidplatform.net/index.html')
+        p.goto('https://appassets.androidplatform.net/index.html',timeout=30000)
         p.wait_for_selector('.hero')
         ev=p.evaluate
         if dark:ev("patch({dark:true});render()")

@@ -78,11 +78,11 @@ const SocialUI=(()=>{
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
   const code='<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
-  const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字、点、下划线或短横线':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
+  const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字或 . _ -':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
    (create?'<label for="loginEmail">邮箱（选填）</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="可用于登录" enterkeyhint="next">':'')+
    '<label for="loginPass">密码</label><div class="secret-field"><input id="loginPass" type="password" placeholder="'+(create?'8–128 位':'输入密码')+'" autocomplete="'+(create?'new-password':'current-password')+'" enterkeyhint="'+(link?'next':'done')+'"><button aria-label="显示密码" aria-pressed="false" data-act="so:reveal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 L20 20"/></svg></button></div>';
   const help='<p class="pair-instructions">在微信小程序「我的 → 设置与缓存 → 连接羽迹安卓端」获取连接码，两分钟内输入。请勿分享给他人。</p>';
-  sheet('登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
+  sheet(wechat?'微信小程序连接':create?(link?'绑定鸟友号':'注册羽迹'):'登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
    '<div class="auth-modes">'+[['login','登录'],['register','注册'],['pair','微信连接']].map(([key,label])=>'<button data-act="so:auth,'+key+'" aria-pressed="'+(key===(link?'register':mode))+'">'+label+'</button>').join('')+'</div>'+
    (wechat?help+code:(create?'<button class="bind-id" data-act="so:auth,'+(link?'register':'adopt')+'" role="switch" aria-checked="'+link+'"><span>沿用微信小程序的鸟友号</span><span class="toggle"><i></i></span></button>':'')+fields+(link?help+code:''))+
    '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
@@ -114,7 +114,7 @@ const SocialUI=(()=>{
    if(name.length<3)return invalid('请输入用户名或邮箱',id);
    if(op==='login')args.account=name;
    else{
-    if(!/^[A-Za-z0-9_.-]{3,32}$/.test(name))return invalid('用户名限 3–32 位字母、数字、点、下划线或短横线',id);
+    if(!/^[A-Za-z0-9_.-]{3,32}$/.test(name))return invalid('用户名限 3–32 位字母、数字或 . _ -',id);
     if(!mail.validity.valid)return invalid('请检查邮箱地址',mail);
     args.username=name;if(mail.value.trim())args.email=mail.value.trim();
    }

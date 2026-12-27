@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.route('**/*',handler)
         page.add_init_script(mock)
         page.set_default_timeout(5000)
-        page.goto('https://appassets.androidplatform.net/index.html')
+        page.goto('https://appassets.androidplatform.net/index.html',timeout=30000)
         page.wait_for_selector('.hero')
         ev=page.evaluate
         ev(sample)

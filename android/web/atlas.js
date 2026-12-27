@@ -301,7 +301,7 @@ const Atlas=(()=>{
    (mode?'<span class="pick-cursor">'+icon('pin',34,true)+'</span>':'')+'</div>'+
    '<div class="atlas-head"><div class="atlas-query">'+circle('back','back','返回')+'<label>'+icon('search',18)+'<input type="search" id="place-search" aria-label="搜索已读地点或鸟种" placeholder="搜索鸟种" maxlength="48" value="'+esc(q)+'"></label>'+
     btn('geo:places','地点','geo-place','pin')+'</div><div class="atlas-filters"></div></div>'+
-   '<div class="atlas-tools">'+circle('geo:locate','navigate','定位我',true)+circle('geo:places','mark','收藏地点')+btn('geo:finder','找鸟','find-clue','leaf')+iconBtn('plus','plus','放大地图')+iconBtn('minus','minus','缩小地图')+'</div>'+
+   '<div class="atlas-tools">'+circle('geo:locate','navigate','定位我',true)+circle('geo:places','mark','收藏地点')+'<button class="find-clue" aria-label="找鸟" data-act="geo:finder">'+icon('leaf',20)+'<span>找鸟</span></button>'+iconBtn('plus','plus','放大地图')+iconBtn('minus','minus','缩小地图')+'</div>'+
    '<button hidden class="atlas-begin" data-act="geo:tiles"><img src="reeds.jpg" alt=""><b>载入腾讯地图 '+icon('right',15)+'</b><small>当前仅显示离线坐标网格</small></button>'+
    '<span class="atlas-coord"></span><span class="atlas-scale"></span>'+
    '<button class="tile-toggle" data-act="geo:tiles">'+(streets?'腾讯地图':'载入腾讯地图')+'</button>'+

@@ -71,6 +71,9 @@ check = """() => {
  for(const b of document.querySelectorAll('button')){
   const r=b.getBoundingClientRect();
   if(!r.width||b.disabled||b.closest('[hidden],#folio,.leaf-card,.targets,.target-frame'))continue;
+  if(!b.closest('details:not([open])')&&!b.getAttribute('aria-label')&&!b.getAttribute('aria-labelledby')&&
+      !b.innerText.trim()&&!b.title&&!b.querySelector('img[alt]:not([alt=""])'))
+   issues.push([b.dataset.act||b.id,'missing button label']);
   if(b.closest('.stream') && b.offsetWidth>=44 && b.offsetHeight>=44)continue;
   if((r.left < -1 || r.right>innerWidth+1) && !b.closest('.scroller') || b.offsetWidth<44||b.offsetHeight<44)
    issues.push([b.dataset.act||b.textContent.slice(0,8),Math.round(r.x),b.offsetWidth,b.offsetHeight]);

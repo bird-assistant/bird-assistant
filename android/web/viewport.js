@@ -95,3 +95,47 @@ const PhotoLayout=(()=>{
  });
  return {mount};
 })();
+
+/* Keep hardware keyboard navigation inside the active sheet. Choosing a
+ * field is explicit so an ordinary tap on a menu never opens the IME. */
+(()=>{
+ let opener=null,usingKeys=false;
+ const dialog=()=>overlay.querySelector('[role=dialog]');
+ const allowed=el=>el.getClientRects().length&&!el.closest('[hidden],[aria-hidden=true]')&&getComputedStyle(el).visibility!=='hidden';
+ const buttons='button:enabled,input:enabled,textarea:enabled,select:enabled,summary,a[href],[tabindex="0"]';
+ function focus(el){
+  if(!el||!el.isConnected)return;
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return;
+  if($('#framer'))return; // Framing owns a separate nested tab order.
+  const panel=dialog();
+  if(e.key==='Tab')usingKeys=true;
+  if(!panel)return;
+  if(e.key==='Escape'){
+   e.preventDefault();usingKeys=true;window.back();return;
+  }
+  if(e.key!=='Tab')return;
+  const list=Array.from(panel.querySelectorAll(buttons)).filter(allowed);
+  const i=list.indexOf(document.activeElement);
+  if(i<0||i===(e.shiftKey?0:list.length-1)){
+   e.preventDefault();focus(list[e.shiftKey?list.length-1:0]);
+  }
+ },true);
+ for(const k of ['pointerdown','touchstart','mousedown'])document.addEventListener(k,()=>{usingKeys=false;},{passive:true,capture:true});
+ new MutationObserver(()=>{
+  const panel=dialog(),el=document.activeElement;
+  if(panel){
+   panel.setAttribute('aria-modal','true');
+   if(el&&el.matches('button,summary')&&!overlay.contains(el)&&!$('#framer'))opener=el;
+   if(usingKeys&&!panel.contains(el)&&!$('#framer')){
+    panel.tabIndex=-1;panel.focus({preventScroll:true});
+   }
+  }else{
+   if(usingKeys&&opener&&opener.isConnected&&!$('#framer')&&el===document.body)focus(opener);
+   opener=null;
+  }
+ }).observe(overlay,{childList:true});
+})();

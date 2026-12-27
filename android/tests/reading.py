@@ -99,6 +99,17 @@ with sync_playwright() as engine:
     assert ev('packet.paths.includes("common-kingfisher.jpg") && !JSON.stringify(packet.manifest).includes("common-kingfisher.jpg")')
     assert ev("""() => {const pack=newRO(docs[0],0);pack.manifest.document.pages[0].elements.find(a=>a.type==='photo').src='/bad.jpg';try{ Reading.unpack(pack);return false;}catch{return true;}}""")
     if w==393 and not dark:(out/'packet.json').write_text(json.dumps(ev('packet'),ensure_ascii=False))
+    # Route a second, ranged video through the actual author and recipient codecs.
+    if w==393 and not dark:
+        ev("""()=>{
+         const P=PaperKit,clip=P.element('video',{src:'local/'+'f'.repeat(36)+'.mp4',persisted:true,w:264,h:144,
+           media:{version:1,duration:8,start:1.6,end:6.1,loop:true,muted:true,format:'mp4',title:'水面上的风'}});
+         clip.x=40;clip.y=50;
+         docs[0].pages[0].elements.push(clip);
+         window.Field.playSegment=(...args)=>window.receivedPlay=args;
+         const outgoing=Reading.pack(docs[0],'林间拾羽');
+         if(!outgoing.paths.some(p=>p.endsWith('.mp4')))throw Error('missing clip');
+        }""")
     book('shelf');book('pick')
     for i in (1,2):ev(f"receive('bookImport',JSON.stringify(newRO(docs[{i}],{i})))")
     assert ev('data.received.length===3 && data.books.length===3')
@@ -107,6 +118,9 @@ with sync_playwright() as engine:
     book('search');p.locator('#read-query input').fill('荷塘')
     assert p.locator('.received-row').count()==1
     book('open,'+first);p.wait_for_selector('#reading-paper[data-ready=yes]');shot('reader')
+    if w==393 and not dark:
+        p.locator('[data-act^="bk:play,"]').first.tap()
+        assert ev("receivedPlay[0].startsWith('reader/')&&receivedPlay[0].endsWith('.mp4')&&receivedPlay.slice(1).join(',')==='true,1600,6100,true,true'")
     book('next');p.wait_for_selector('#reading-paper[data-ready=yes]');book('mark');book('contents')
     shot('toc');tap('close');book('zoom');book('zoom');tap('back')
     assert ev('data.received[2].at===1 && data.received[2].marks[0]===1')

@@ -24,6 +24,10 @@ def run(p,w,h,dark):
     def press(key):
         assert not errors,errors
         p.locator(f'[data-act="{key}"]:visible').first.tap()
+    def empty_action(key):
+        # Use the CTA inside the empty state, not the duplicate in the toolbar.
+        p.locator(f'main>.empty [data-act="so:{key}"]').tap()
+        assert not errors,errors
     def shot(name):
         p.wait_for_timeout(295)
         if name=='journal':p.wait_for_selector('.front[data-ready=yes]')
@@ -53,13 +57,20 @@ def run(p,w,h,dark):
     press('user');shot('user')
     press('chat');shot('consent');press('connect');p.wait_for_selector('.feed-entry');shot('latest')
     press('so:mine');shot('guest-mine')
+    empty_action('account');p.wait_for_selector('#loginID')
+    press('close');p.wait_for_selector('#loginID',state='detached')
     press('so:bookmarks');shot('guest-bookmarks')
+    empty_action('latest');p.wait_for_selector('.feed-entry')
     press('so:inbox');press('so:auth,pair');p.fill('#pairCode','A3B4C5D6E7F8');press('so:pair')
     p.wait_for_selector('#pairCode',state='detached')
     ev("go('chat',true)");press('so:mine');p.wait_for_selector('main>.empty');shot('mine')
+    empty_action('compose');p.wait_for_selector('#discussionTitle')
+    press('back');p.wait_for_selector('[data-track=forum]')
     press('so:bookmarks');p.wait_for_selector('main>.empty');shot('bookmarks')
-    press('so:local');shot('local')
-    press('so:latest');shot('member')
+    empty_action('local');shot('local')
+    empty_action('bookmarks')
+    p.wait_for_selector('main>.empty [data-act="so:local"]')
+    empty_action('latest');p.wait_for_selector('.feed-entry');shot('member')
     states[label]=coords
     (out/'positions.json').write_text(json.dumps(states,ensure_ascii=False))
     print(label,len(coords),flush=True)

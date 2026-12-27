@@ -22,6 +22,16 @@ api.auroraliu.cn:8080, api.auroraliu.cn {
 		}
 		reverse_proxy 127.0.0.1:8200
 	}
+	@privacy path /privacy /privacy/
+	handle @privacy {
+		reverse_proxy 127.0.0.1:8200
+	}
+	@realtime path /api/v1/community/realtime/*
+	handle @realtime {
+		reverse_proxy 127.0.0.1:8200 {
+			flush_interval -1
+		}
+	}
 	@webBookReview path /api/v1/community/books/web/moderation/* /api/v1/community/books/*/web-review /api/v1/community/books/*/web-review/*
 	handle @webBookReview {
 		respond 404

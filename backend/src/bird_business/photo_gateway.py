@@ -322,7 +322,25 @@ def create_app(settings=None, vendor=None) -> FastAPI:
             result["evidence"] = binding.model_dump()
         return result
 
-    return build_service_app(
+    health_router = APIRouter(tags=["operations"])
+
+    @health_router.get("/healthz")
+    def healthz():
+        return {"status": "ok", "service": "bird-photo-gateway"}
+
+    @health_router.get("/readyz")
+    def readyz(request: Request, response: Response):
+        gw = request.app.state.gateway
+        vendor_ready = bool(getattr(gw.vendor, "key", None) or getattr(gw.vendor, "api_key", None))
+        if not vendor_ready:
+            response.status_code = 503
+        return {
+            "status": "ready" if vendor_ready else "degraded",
+            "service": "bird-photo-gateway",
+            "dongniaoConfigured": vendor_ready,
+        }
+
+    service = build_service_app(
         settings=settings,
         router=router,
         lifespan=lifespan,
@@ -330,3 +348,5 @@ def create_app(settings=None, vendor=None) -> FastAPI:
         version="1",
         description="Bird photo recognition and review",
     )
+    service.include_router(health_router)
+    return service

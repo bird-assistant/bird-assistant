@@ -29,45 +29,73 @@ POST = r"publications/(?:post|map)_[0-9a-f]{32}"
 PEER = r"bird_[0-9a-f]{32}"
 GROUP = r"groups/group_[0-9a-f]{32}"
 REACTION = r"chat-messages/(?:msg|gmsg)_[0-9a-f]{32}/reaction"
-EDIT_POST = r"publications/post_[0-9a-f]{32}/edit"
-PIN_REPLY = r"publications/post_[0-9a-f]{32}/replies/reply_[0-9a-f]{32}/pin"
 REPLY_LIKE = rf"{POST}/replies/reply_[0-9a-f]{{32}}/like"
 REPORT = r"reports/(?:msg|gmsg|post)_[0-9a-f]{32}"
 CHAT_MEDIA = r"media-studio/messages/(?:gmsg|msg)_[0-9a-f]{32}(?:/items/[0-2]/media)?"
 PUBLIC_MEDIA = r"media-studio/(?:posts/post|replies/reply)_[0-9a-f]{32}/items/[0-2]/media"
 BOOK = r"books/book_[0-9a-f]{32}"
 PUBLIC_BOOK = r"book-publications/book_[0-9a-f]{32}"
+BACKUP_KEY = r"account-backup(?:/[A-Za-z0-9_-]{1,64}(?:/(?:part/[0-9]{1,4}|complete))?)?"
 BOOK_ACCESS = {
     "GET": rf"chat-media/(?:msg|gmsg)_[0-9a-f]{{32}}|books/(?:owned|collected)|book-publications|"
     rf"{BOOK}(?:/web|/chunks/[0-9]{{1,3}})?",
-    "POST": rf"android/journal/suggestions|books|{BOOK}/(?:complete|web-pair)|{PUBLIC_BOOK}",
+    "POST": rf"android/journal/suggestions|books|{BOOK}/(?:complete|web-pair|web-publication)|{PUBLIC_BOOK}",
     "PUT": rf"{BOOK}/(?:collection|chunks/[0-9]{{1,3}})",
-    "DELETE": rf"{BOOK}(?:/collection|/web-sessions)?|{PUBLIC_BOOK}",
+    "DELETE": rf"{BOOK}(?:/collection|/web-sessions|/web-publication)?|{PUBLIC_BOOK}",
 }
 SYNC_UPLOAD = r"journal-sync/uploads/sync_[0-9a-f]{32}"
 PRIVATE_ACCESS = {
-    "GET": rf"android/places|journal-sync(?:/syncdoc_[0-9a-f]{{32}}/versions)?|"
+    "GET": rf"android/places|{BACKUP_KEY}|journal-sync(?:/syncdoc_[0-9a-f]{{32}}/versions)?|"
     rf"{SYNC_UPLOAD}(?:/chunks/[0-9]{{1,3}})?",
-    "POST": rf"journal-sync/uploads|{SYNC_UPLOAD}/complete",
-    "PUT": rf"android/places|{SYNC_UPLOAD}/chunks/[0-9]{{1,3}}",
-    "DELETE": rf"{SYNC_UPLOAD}",
+    "POST": rf"{BACKUP_KEY}|journal-sync/uploads|{SYNC_UPLOAD}/complete",
+    "PUT": rf"android/places|{BACKUP_KEY}|{SYNC_UPLOAD}/chunks/[0-9]{{1,3}}",
+    "DELETE": rf"{BACKUP_KEY}|{SYNC_UPLOAD}",
 }
+REMINDER = r"chat-reminders/(?:chat|group)/(?:bird|group)_[0-9a-f]{32}"
 ALLOWED = {
     "GET": (
-        rf"android/recognition/(?:audio|photo)|encounters/capabilities|me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|"
-        rf"portraits/[0-9a-f]{{32}}|{GROUP}/avatar/[0-9a-f]{{64}}|account|inbox|groups|friends|"
-        rf"bookmarks|mine|posts|{POST}|{EDIT_POST}|messages/{PEER}|{GROUP}"
+        rf"android/recognition/(?:audio|photo|realtime)|encounters/capabilities|realtime/events|realtime/ws|"
+        rf"me/quiz|media-studio/capabilities|{CHAT_MEDIA}|{PUBLIC_MEDIA}|{POST}/clip|{POST}/edit|"
+        rf"portraits/[0-9a-f]{{32}}|profile-covers/[A-Za-z0-9_.-]+|{GROUP}/avatar/[0-9a-f]{{64}}|"
+        rf"account|inbox|groups|friends|blocks|activity|checkins|members(?:/{PEER}(?:/cover/[0-9a-f]{{64}})?)?|"
+        rf"{REMINDER}|bookmarks|mine|posts|{POST}|messages/{PEER}|{GROUP}"
     ),
     "POST": (
-        rf"android/recognition/(?:audio|photo)|"
-        rf"android/map/(?:viewport|place|district)|clips/(?:audio|video)|media|android/post-preview|android/post|{REPORT}|"
-        rf"{POST}/replies|messages/{PEER}|{GROUP}/messages"
+        rf"android/recognition/(?:audio|photo|live-frame|sessions(?:/vs_[0-9a-f]{{32}}/frames)?)|"
+        rf"android/map/(?:viewport|place|district)|realtime/ticket|clips/(?:audio|video)|media|"
+        rf"android/post-preview|android/post|{REPORT}|groups|checkins|"
+        rf"account/showcase/cover|{POST}/replies|messages/{PEER}|{GROUP}/messages"
     ),
     "PUT": (
-        rf"me/quiz|android/appearance|{EDIT_POST}|{PIN_REPLY}|{REPLY_LIKE}|{POST}/(?:like|bookmark)|{REACTION}|"
+        rf"me/quiz|android/appearance|account/showcase|{REPLY_LIKE}|"
+        rf"{POST}/(?:like|bookmark|edit|byline|identification/(?:vote|resolve)|replies/reply_[0-9a-f]{{32}}/pin)|"
+        rf"{REACTION}|friends/{PEER}/(?:request|accept|decline|remove)|blocks/{PEER}|"
+        rf"{GROUP}/(?:name|avatar|invites/{PEER}|membership/(?:accept|decline|leave|remove))|"
+        rf"{REMINDER}(?:/mute)?|"
         rf"messages/{PEER}/read/msg_[0-9a-f]{{32}}|{GROUP}/read/gmsg_[0-9a-f]{{32}}"
     ),
-    "DELETE": rf"{PIN_REPLY}|{REPLY_LIKE}|{POST}/reactions/(?:like|bookmark)|{REACTION}|android/session",
+    "DELETE": (
+        rf"{REPLY_LIKE}|{POST}(?:/(?:reactions/(?:like|bookmark)|identification/vote|replies/reply_[0-9a-f]{{32}}/pin))?|"
+        rf"{REACTION}|blocks/{PEER}|android/recognition/sessions/vs_[0-9a-f]{{32}}|android/session"
+    ),
+}
+# Non-/api/v1/community routes explicitly open to paired ya1. devices.
+CROSS_ROOT_ALLOWED = {
+    "GET": (
+        r"/api/v1/map/(?:trip-capabilities|find-birds-capabilities|observations(?:/[A-Za-z0-9_-]{1,80})?)|"
+        r"/api/v1/journal/capabilities|"
+        r"/api/v1/species(?:/(?:library/recorded|[A-Za-z0-9_.-]{1,80}(?:/(?:guide|places|reference|photo|photos/[A-Za-z0-9_.-]{1,80}))?))?"
+    ),
+    "POST": (
+        r"/api/v1/map/(?:trip-plan|find-birds-context|find-birds|find-birds-place|place-label)|"
+        r"/api/v1/journal/(?:edit-suggestions|note-answers|transcriptions)"
+    ),
+}
+MOVIE_BOOK_ACCESS = {
+    "GET": r"/api/v1/journal/movies(?:/capabilities|/movie_[0-9a-f]{32}(?:/chunks/[0-9]{1,3})?)?",
+    "POST": r"/api/v1/journal/movies",
+    "PUT": r"/api/v1/journal/movies/movie_[0-9a-f]{32}/input",
+    "DELETE": r"/api/v1/journal/movies/movie_[0-9a-f]{32}",
 }
 
 
@@ -182,8 +210,13 @@ class AndroidPost(Input):
 
 
 def device_key(request):
-    enabled(request)
     token = request.app.state.auth._bearer(request.headers.get("authorization"))
+    if token and token.startswith("yn1."):
+        from bird_business.android_accounts import verify_native_token
+
+        verify_native_token(request, token)
+        return digest(token)
+    enabled(request)
     if not token or not token.startswith("ya1."):
         raise ServiceError("FORBIDDEN", "paired device required", 403)
     return digest(token)
@@ -258,18 +291,27 @@ def android_post(body: Submit, request: Request, database: DB, owner: Member):
 class CommunityAuth(MobileAuth):
     def verify_request(self, request: Request) -> Principal:
         token = self._bearer(request.headers.get("authorization"))
+        if token and token.startswith("yn1."):
+            from bird_business.android_accounts import verify_native_token
+
+            subject = verify_native_token(request, token)
+            request.state.android_books = True
+            request.state.native_auth = True
+            return Principal(subject)
         if not token or not token.startswith("ya1."):
             return super().verify_request(request)
         enabled(request)
         path = request.url.path
-        private = bool(re.fullmatch(PRIVATE_ACCESS.get(request.method, r"(?!)"), path[len(ROOT) :]))
-        needs_books = bool(re.fullmatch(BOOK_ACCESS.get(request.method, r"(?!)"), path[len(ROOT) :]))
-        if (
-            not path.startswith(ROOT)
-            or not private
-            and not needs_books
-            and not re.fullmatch(ALLOWED.get(request.method, r"(?!)"), path[len(ROOT) :])
-        ):
+        if path.startswith(ROOT):
+            rel = path[len(ROOT) :]
+            private = bool(re.fullmatch(PRIVATE_ACCESS.get(request.method, r"(?!)"), rel))
+            needs_books = bool(re.fullmatch(BOOK_ACCESS.get(request.method, r"(?!)"), rel))
+            allowed = private or needs_books or bool(re.fullmatch(ALLOWED.get(request.method, r"(?!)"), rel))
+        else:
+            private = False
+            needs_books = bool(re.fullmatch(MOVIE_BOOK_ACCESS.get(request.method, r"(?!)"), path))
+            allowed = needs_books or bool(re.fullmatch(CROSS_ROOT_ALLOWED.get(request.method, r"(?!)"), path))
+        if not allowed:
             raise ServiceError("FORBIDDEN", "outside Android session", 403)
         with request.app.state.community.transaction() as db:
             row = db.execute(

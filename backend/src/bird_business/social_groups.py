@@ -248,14 +248,31 @@ def send(room: str, body: Message, database: DB, owner: Member, request: Request
             return {"id": old["id"]}
         limited(db, "group_messages", "sender", owner, 120)
         key = uid("gmsg")
+        stamp = now()
         db.execute(
             "INSERT INTO group_messages VALUES(?,?,?,?,?,?)",
-            (key, room, owner, body.body, now(), body.reference),
+            (key, room, owner, body.body, stamp, body.reference),
         )
         save_card(db, key, owner, body.card)
         save_reply(db, key, body.replyTo, owner, "group", room)
         enqueue_reminders(db, key, "group", owner, room)
-        return {"id": key}
+        recipients = [
+            r[0] for r in db.execute("SELECT member FROM group_members WHERE room=?", (room,)).fetchall()
+        ]
+    hub = getattr(request.app.state, "realtime", None)
+    if hub is not None:
+        hub.publish(
+            recipients,
+            {
+                "type": "chat.message",
+                "kind": "group",
+                "room": room,
+                "messageId": key,
+                "sender": owner,
+                "created": stamp,
+            },
+        )
+    return {"id": key}
 
 
 class GroupAvatar(Input):

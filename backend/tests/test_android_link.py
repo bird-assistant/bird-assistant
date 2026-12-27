@@ -346,7 +346,7 @@ def test_paired_author_can_edit_and_pin_only_their_own_post(devices):
     pending = client.get(edit, headers=author).json()
     assert pending["status"] == "pending"
     assert client.get(edit, headers=peer).status_code == 404
-    assert client.get(edit.replace("post_", "map_"), headers=author).status_code == 403
+    assert client.get(edit.replace("post_", "map_"), headers=author).status_code == 404
     assert client.delete(edit, headers=author).status_code == 405
     send("moderation/" + post, {"status": "approved"}, staff)
     reply = send(path + "/replies", {"body": "听到了", "reference": "pin-test"}, peer)["id"]

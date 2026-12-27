@@ -38,8 +38,9 @@ final class Community {
         return get(path,8*1024*1024,token);
     }
     static byte[] picture(String path,String token) throws IOException {
-        if(token!=null&&path.matches("/api/v1/species/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}/(?:photo|photos/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79})"))
-            return get(path,6000000,token);
+        if(token!=null&&path.matches("/api/v2/observations/obs_[0-9a-f]{32}/photo"))return get(path,6000000,token);
+        if(path.matches("/api/v1/species/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}/(?:photo|photos/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79})"))
+            return get(path,6000000,null);
         if(token!=null&&path.matches(ROOT+"chat-media/"+Social.MSG))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+"(?:portraits/[0-9a-f]{32}|members/"+Social.BIRD+"/cover/[0-9a-f]{64}|publications/profile-covers/[a-z-]+/(?:cover|thumb)[.]jpg|groups/"+Social.GROUP+"/avatar/[0-9a-f]{64})"))
@@ -69,6 +70,44 @@ final class Community {
     // The server aggregates the full visible public set independently of page size.
     // Public bounds never carry the account token or any private record identifiers.
     static JSONObject observations(JSONObject input,boolean cells)throws Exception{
+        return observations(input,cells,null);
+    }
+    static final String SPECIES="[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}";
+    static String dates(JSONObject input)throws Exception{
+        String params="";
+        for(String key:new String[]{"startDate","endDate"}){
+            String value=input.optString(key);
+            if(!value.isEmpty())params+="&"+key+"="+Social.segment(value,"[0-9]{4}-[0-9]{2}-[0-9]{2}");
+        }
+        return params;
+    }
+    static String guidePath(String op,JSONObject p)throws Exception{
+        if(op.equals("catalogue"))return "/api/v1/species/library/recorded";
+        if(op.equals("taxa")){
+            String q=p.getString("q").trim();
+            if(q.isEmpty()||q.length()>128)throw new IOException();
+            return "/api/v1/species?limit=30&offset="+Math.max(0,Math.min(100000,p.optInt("offset")))+"&q="+URLEncoder.encode(q,"UTF-8");
+        }
+        if(op.equals("sighting"))return ROOT+"publications/"+Social.segment(p.getString("id"),"map_[a-f0-9]{32}|gbif_[0-9]{1,20}");
+        String path="/api/v1/species/"+Social.segment(p.getString("id"),SPECIES);
+        if(op.equals("bird"))return path;
+        if(!op.equals("occurrences"))throw new IOException();
+        path+="/places?limit=50&offset="+Math.max(0,Math.min(100000,p.optInt("offset")))+dates(p)
+                +"&origin="+Social.segment(p.optString("origin","all"),"all|local|external");
+        if(!p.has("latitude"))return path+"&sort=recent";
+        // Do not send a GPS fix at phone precision to query public areas.
+        double lat=p.getDouble("latitude"),lon=p.getDouble("longitude");
+        if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw new IOException();
+        return path+String.format(Locale.US,"&sort=distance&latitude=%.3f&longitude=%.3f",lat,lon);
+    }
+    static JSONObject guide(String op,JSONObject p)throws Exception{
+        String path=guidePath(op,p);
+        JSONObject result=new JSONObject(new String(get(path,4000000,null),StandardCharsets.UTF_8));
+        if(op.equals("sighting")&&(!isPublic(result)||!"map".equals(result.optString("channel"))||!p.getString("id").equals(result.optString("id"))))throw new IOException();
+        if(op.equals("bird")&&!p.getString("id").equals(result.optString("id")))throw new IOException();
+        return result;
+    }
+    static JSONObject observations(JSONObject input,boolean cells,String privateToken)throws Exception{
         double south=input.getDouble("south"),north=input.getDouble("north"),
                 west=input.getDouble("west"),east=input.getDouble("east");
         if(!(south>=-90&&north<=90&&south<=north&&Math.abs(west)<=180&&Math.abs(east)<=180))
@@ -76,23 +115,39 @@ final class Community {
         String params=String.format(Locale.US,
             "&coordinateSystem=GCJ-02&minLatitude=%.7f&maxLatitude=%.7f&minLongitude=%.7f&maxLongitude=%.7f&origin=%s",
             south,north,west,east,Social.segment(input.getString("origin"),"all|local|external"));
-        for(String key:new String[]{"startDate","endDate"}){
-            String value=input.optString(key);
-            if(!value.isEmpty())params+="&"+key+"="+Social.segment(value,"[0-9]{4}-[0-9]{2}-[0-9]{2}");
-        }
+        params+=dates(input);
+        if(!input.optString("speciesId").isEmpty())params+="&speciesId="+Social.segment(input.getString("speciesId"),SPECIES);
+        boolean mine=privateToken!=null;
+        String layer=mine?"mine":"public";
         if(cells){
             int zoom=input.getInt("zoom");
             if(zoom<3||zoom>20)throw new IOException();
-            String path="/api/v1/map/observations?scope=public&zoom="+zoom+params;
-            JSONObject response=new JSONObject(new String(get(path,1000000,null),StandardCharsets.UTF_8));
+            String path="/api/v1/map/observations?scope="+layer+"&zoom="+zoom+params;
+            JSONObject response=new JSONObject(new String(get(path,1000000,privateToken),StandardCharsets.UTF_8));
             JSONArray groups=response.getJSONArray("clusters");
             for(int i=0;i<groups.length();i++)
-                if(!"public".equals(groups.getJSONObject(i).optString("visibility")))throw new IOException();
+                if(!(mine?"private":"public").equals(groups.getJSONObject(i).optString("visibility")))throw new IOException();
             return response;
         }
         String cursor=input.optString("cursor");
         if(cursor.length()>300)throw new IOException();
         if(!cursor.isEmpty())params+="&cursor="+URLEncoder.encode(cursor,"UTF-8");
+        if(mine){
+            String path="/api/v1/map/observations?scope=mine&sort=recent&limit=80"+params;
+            JSONObject own=new JSONObject(new String(get(path,2000000,privateToken),StandardCharsets.UTF_8));
+            JSONArray items=own.getJSONArray("items");
+            for(int i=0;i<items.length();i++){
+                JSONObject row=items.getJSONObject(i);
+                if(!"private".equals(row.optString("visibility"))||!row.optString("id").matches("obs_[a-f0-9]{32}"))throw new IOException();
+            }
+            return own;
+        }
+        if("collected".equals(input.optString("sort"))){
+            JSONObject feed=new JSONObject(new String(get("/api/v1/map/observations?scope=public&sort=collected&limit=80"+params,2000000,null),StandardCharsets.UTF_8));
+            JSONArray items=feed.getJSONArray("items");
+            for(int i=0;i<items.length();i++)if(!isPublic(items.getJSONObject(i))||!"map".equals(items.getJSONObject(i).optString("channel")))throw new IOException();
+            return feed;
+        }
         return query("map",0,null,params);
     }
     static boolean isPublic(JSONObject row){

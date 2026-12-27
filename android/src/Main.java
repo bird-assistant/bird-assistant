@@ -818,6 +818,17 @@ public final class Main extends Activity {
                 if(latest(kind,ticket))event("mapReq"+ticket,response);
             });
         }
+        @JavascriptInterface public void fieldRead(String op,String args,int ticket){
+            if(!online||op==null||!op.matches("bird|taxa|catalogue|sighting|occurrences")||args==null||args.length()>2048)return;
+            int generation=social.epoch();
+            internet.execute(()->{
+                if(!online||social.epoch()!=generation)return;
+                JSONObject response=new JSONObject();
+                try{response.put("result",Community.guide(op,new JSONObject(args)));}
+                catch(Exception e){try{response.put("error",0);}catch(JSONException ignored){}}
+                if(online&&social.epoch()==generation)event("mapReq"+ticket,response);
+            });
+        }
         @JavascriptInterface public void mapRequest(String op,String args,int ticket){
             if(!online||op==null||!op.matches("viewport|place|district")||args==null||args.length()>4096)return;
             int generation=social.epoch();

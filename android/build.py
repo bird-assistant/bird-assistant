@@ -79,6 +79,9 @@ def offline_guide(data,tax):
             shutil.copyfile(CAT/"guide_images"/(key+".jpg"),A/photo)
             row["image"]=dict(credit,src=photo)
             images+=1
+        if key:
+            row["id"]=key
+            row["order"]=tax[label[1]]["order"]
         label.append(row)
     print("AVONET rows",count,"attributed photos",images)
 
@@ -184,7 +187,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.14.apk"
+    out = B/"Yuji-0.5.15.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

@@ -137,6 +137,12 @@ final class Social {
         final int status;
         Failure(int code){status=code;}
     }
+    private static JSONArray targets(JSONObject p)throws Exception{
+        JSONArray ids=p.getJSONArray("speciesIds"),result=new JSONArray();
+        if(ids.length()>5)throw new Failure(400);
+        for(int i=0;i<ids.length();i++)result.put(segment(ids.getString(i),Community.SPECIES));
+        return result;
+    }
     static String segment(String id,String pattern)throws IOException{
         if(!id.matches(pattern))throw new Failure(400);
         return id;
@@ -153,7 +159,7 @@ final class Social {
     }
     private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner,Runnable beforeSend)throws Exception{
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+path).openConnection();
-        http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan"))?65000:10000);
+        http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan")||path.startsWith("/api/v1/map/find-birds"))?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
@@ -294,6 +300,28 @@ final class Social {
                 return request("PUT",base+action,secret,new JSONObject().put("species",
                         segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
             }
+            case "ownCells": case "ownRows":return Community.observations(p,op.equals("ownCells"),secret);
+            case "ownSighting":{
+                String id=segment(p.getString("id"),"obs_"+HEX);
+                return exchange("GET","/api/v1/map/observations/"+id,secret,null,null);
+            }
+            case "findContext":case "findAdvice":case "findPlace":{
+                JSONObject body=new JSONObject().put("version",1).put("radius",p.getInt("radius"));
+                for(String key:new String[]{"latitude","longitude"}){
+                    double v=p.getDouble(key);
+                    if(!(Math.abs(v)<=(key.equals("latitude")?90:180)))throw new Failure(400);
+                    body.put(key,Math.round(v*1000)/1000d);
+                }
+                body.put("speciesIds",targets(p));
+                if(op.equals("findPlace"))body.put("name",p.getString("name"));
+                else {
+                    for(String key:new String[]{"date","startHour","startMinute"})body.put(key,p.get(key));
+                    body.put("sourceWindow",segment(p.optString("sourceWindow","all"),"all|recent30"));
+                    body.put("forceRefresh",p.optBoolean("forceRefresh"));
+                }
+                String suffix=op.equals("findPlace")?"-place":op.equals("findContext")?"-context":"";
+                return exchange("POST","/api/v1/map/find-birds"+suffix,secret,body,null);
+            }
             case "tripPlan":{
                 JSONObject trip=new JSONObject();
                 for(String key:new String[]{"date","startHour","startMinute","hours","radius","species","question","requestId"})
@@ -303,6 +331,7 @@ final class Social {
                     if(!Double.isFinite(coordinate)||Math.abs(coordinate)>(key.equals("latitude")?90:180))throw new Failure(400);
                     trip.put(key,Math.round(coordinate*10)/10d);
                 }
+                if(p.has("speciesIds"))trip.put("speciesIds",targets(p));
                 if(p.has("parentTurn"))trip.put("parentTurn",segment(p.getString("parentTurn"),HEX));
                 return exchange("POST","/api/v1/map/trip-plan",secret,trip,null);
             }

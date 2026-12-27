@@ -82,9 +82,10 @@ function home(){
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'选好时间和目的地','list')}</div>`;
 }
 function focus(){
- return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机取景 · 靠近鸟儿，稍作停留','focus')+choices()+'<div class="rec-inputs">'+btn('photo:video','选帧识别','','video')+btn('photo:record','现场录音','','mic')+btn('photo:audio','导入录音','','storage')+btn('manual','手动记录','','edit')+'</div>'+resume()
+ return head()+`<div class="intro"><div class="eyebrow">离线识别</div><h1>刚才那只，叫什么？</h1><p>实时取景会标出鸟儿。拍下照片后，再挑一只核对鸟种。</p></div>`+row('photo:live','实时识别','本机多目标追踪与关注区筛选','focus')+choices()+'<div class="rec-inputs">'+btn('photo:video','选帧识别','','video')+btn('photo:record','现场录音','','mic')+btn('photo:audio','导入录音','','storage')+btn('manual','手动记录','','edit')+'</div>'+
+ '<div class="enc-entry-card">'+row('enc:open','相遇对照','多图（最多 4 张）+ 鸟鸣跨模态复核与独立报告','compare')+'</div>'+resume()
  +section('用样片试一试')+`<div class="pairs">${sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')}</div>
- <div class="notice">在本机比对 964 种鸟类，默认不上传。连接鸟友号后，可在结果页手动发起在线照片复核或鸟鸣识别。</div>`;
+ <div class="notice">在本机比对 964 种鸟类，默认不上传。连接鸟友号后，可在结果页或相遇对照中手动发起在线复核与 BirdNET 鸟鸣识别。</div>`;
 }
 let exactSpecies='';
 function album(){
@@ -419,7 +420,7 @@ function render(scroll=0){
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
  nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
- const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
+ const screens={vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
  root.innerHTML=screens[page]();Studio.mount();Reading.paint();SharedPages.mount();
@@ -433,7 +434,7 @@ function render(scroll=0){
  if(page==='export')journal(byId(current));
  if(page==='credits')fetch('font-notices.txt').then(r=>r.text()).then(t=>{if($('#fonts'))$('#fonts').textContent=t;});
  if(page==='credits')fetch('apache.txt').then(r=>r.text()).then(t=>{if($('#license'))$('#license').textContent=t;}).catch(()=>toast('许可文本未能加载。'));
- Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
+ Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();Motion.ready(oldPage);
  window.scrollTo(0,scroll);
  SocialUI.after();
 }
@@ -506,6 +507,7 @@ function act(action){
  const [key,arg]=action.split(':'),i=Number(arg);
  if(key==='aud')return SoundEvidence.act(arg);
  if(key==='rec')return Recognition.act(arg);
+ if(key==='enc')return Encounter.act(arg);
  if(key==='perm'){
   if(native.requestCapturePermissions)native.requestCapturePermissions(arg||'both');
   else toast('请在安卓设备上授权摄像头与麦克风');
@@ -618,6 +620,7 @@ function act(action){
   const before=data,all=Studio.files();
   if(!write(blank()))return;
   SoundEvidence.release(before,data);
+  Encounter.clearAll();
   if(native.book)native.book('clear','');
   Studio.release(all);
   native.clearExports();stopNetwork();exactSpecies='';filter='';showOnly=false;go('home',true);toast('已清空本机记录');return;
@@ -640,6 +643,7 @@ function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,dark:fal
 window.receive=(type,value)=>{
  if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);
  if(type==='perms'){if(page==='privacy')render();toast('权限状态已更新');return;}
+ if(Encounter.handleNative(type,value))return;
  if(type.startsWith('onlineRec')&&(Recognition.onlineResult(type,value)||SoundEvidence.onlineResult(type,value)))return;
  if(SoundEvidence.result(type,value))return;
  if(type==='region')return Recognition.region(value);

@@ -17,13 +17,19 @@ final class SoundReview extends MediaReview {
     private final boolean importing,readonly;
     private boolean ready,playing,seeking;
     private File file;
+    private String resultPrefix="local/";
+    private String eventName="sound";
     private int duration;
     private final Runnable tick=this::progress;
     private final Runnable timeout=()->fail("录音读取超时，请换一个文件");
 
     SoundReview(Main owner,Uri uri,String local,int from,int to,boolean readonly){
+        this(owner,uri,local,from,to,readonly,"sound");
+    }
+
+    SoundReview(Main owner,Uri uri,String local,int from,int to,boolean readonly,String event){
         super(owner,"鸟鸣选段 · 本机试听","保留选段");
-        importing=uri!=null;this.readonly=readonly;
+        importing=uri!=null;this.readonly=readonly;this.eventName=event;
         if(readonly)confirm.setVisibility(android.view.View.GONE);
         manager=owner.getSystemService(AudioManager.class);
         AudioAttributes attributes=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -50,9 +56,18 @@ final class SoundReview extends MediaReview {
         host.worker.execute(()->{
             try{
                 String path=importing?Clips.copy(host,uri,false).getString("src"):local;
-                if(path==null||!path.startsWith("local/")||!path.substring(6).matches(Clips.NAME)||
-                   path.endsWith(".mp4")||path.endsWith(".mov"))throw new IOException();
-                File chosen=new File(host.getFilesDir(),path.substring(6));
+                final File chosen;
+                if(path!=null&&path.startsWith("encounter/")&&path.substring(10).matches(EncounterStore.AUDIO_SOURCE)){
+                    resultPrefix="encounter/";
+                    chosen=new File(new File(host.getFilesDir(),"encounters/sources"),path.substring(10));
+                }else if(path!=null&&path.startsWith("local/")&&path.substring(6).matches(Clips.NAME)&&
+                   !path.endsWith(".mp4")&&!path.endsWith(".mov")){
+                    resultPrefix="local/";
+                    chosen=new File(host.getFilesDir(),path.substring(6));
+                }else{
+                    throw new IOException();
+                }
+                if(!chosen.isFile())throw new IOException();
                 host.runOnUiThread(()->{
                     if(closed){if(importing)chosen.delete();return;}
                     file=chosen;
@@ -135,10 +150,10 @@ final class SoundReview extends MediaReview {
     @Override void accept(){
         if(readonly||!ready||!ClipSelection.interval(start.getProgress(),end.getProgress(),duration))return;
         try{
-            JSONObject result=new JSONObject().put("src","local/"+file.getName())
+            JSONObject result=new JSONObject().put("src",resultPrefix+file.getName())
               .put("startMs",start.getProgress()).put("endMs",end.getProgress()).put("durationMs",duration)
               .put("imported",importing);
-            accepted=true;dismiss();host.event("sound",result);
+            accepted=true;dismiss();host.event(eventName,result);
         }catch(JSONException e){fail("选段未能保存");}
     }
     @Override void release(){

@@ -53,4 +53,15 @@ final class BirdBoxes {
         }
         return keep;
     }
+    static boolean inRegion(Box b,float rx,float ry,float rw,float rh){
+        if(b==null||Float.isNaN(b.x)||Float.isNaN(b.y))return false;
+        float cx=b.x+b.w*.5f,cy=b.y+b.h*.5f;
+        return cx>=rx&&cx<=rx+rw&&cy>=ry&&cy<=ry+rh;
+    }
+    static List<Box> filterRegion(List<Box> boxes,float rx,float ry,float rw,float rh){
+        List<Box> keep=new ArrayList<>();
+        if(boxes==null)return keep;
+        for(Box b:boxes)if(inRegion(b,rx,ry,rw,rh))keep.add(b);
+        return keep;
+    }
 }

@@ -57,4 +57,5 @@ with ZipFile(apk) as z:
     assert b'Lcn/yuji/field/Viewfinder;' in dex
     assert b'Lcn/yuji/field/SoundRecorder;' in dex
     assert b'Lcn/yuji/field/OnlineRecognition;' in dex
+    assert b'Lcn/yuji/field/EncounterStore;' in dex
 print('Passed private viewfinder and provider manifest checks')

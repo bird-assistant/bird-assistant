@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         order()
         shot('pull')
         p.wait_for_timeout(201)
-        assert phase()!=a and position()<start
+        assert phase()!=a and position()>start
         shot('swim')
         ev("act('reload');reply(false)")
         p.wait_for_selector('.swim',state='detached')

@@ -129,7 +129,12 @@ with sync_playwright() as engine:
     assert not p.locator('#folio.lift').count()
     x,y=hold();touch('Move',(x+64,y));touch('End')
     assert not p.locator('[role=dialog]').count()
-    x,y=hold();touch('Move',(x,y+210));shot('down');touch('End')
+    x,y=hold();touch('Move',(x,y+68));shot('lid-closed')
+    assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
+    touch('Move',(x,y+210));shot('down')
+    assert ev("!!$('#folio.bin-ready')&&getComputedStyle($('.bin-lid')).transform!=='none'")
+    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')")
+    touch('Move',(x,y+210));touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
     assert ev("document.body.classList.contains('deck-away')")
     click('close');until("!document.body.classList.contains('deck-away')")
@@ -252,7 +257,7 @@ with sync_playwright() as engine:
             perspective=ev('''() => {
               const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
               const edge=y=>{const p=new DOMPoint(n.offsetWidth,y).matrixTransform(m);return n.offsetWidth/p.w};
-              const r=n.getBoundingClientRect(),b=$('.basket').getBoundingClientRect()
+              const r=n.getBoundingClientRect(),b=$('.drop-bin').getBoundingClientRect()
               return [edge(-n.offsetHeight/2)/edge(n.offsetHeight/2),b.top-r.bottom]
             }''')
             assert (perspective[0]<.7 if direction=='up' else perspective[0]>1.2 and perspective[1]>0),(w,direction,perspective)
@@ -269,7 +274,7 @@ with sync_playwright() as engine:
               window.fitFrames=[]
               function check(){
                 if(!$('#folio.lift'))return
-                const b=$('.basket').getBoundingClientRect()
+                const b=$('.drop-bin').getBoundingClientRect()
                 const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect())
                 if(faces.some(r=>r.bottom>b.top))
                   fitFrames.push(faces.every(r=>r.left>b.left&&r.right<b.right&&r.bottom<b.bottom))

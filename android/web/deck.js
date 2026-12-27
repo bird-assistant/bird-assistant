@@ -66,7 +66,7 @@ const Deck=(()=>{
    '<div class="folio-detail"><div id="pager"></div><div id="folio-title" aria-live="polite"></div><div id="folio-actions"></div>'+
    '<div class="folio-tip"><small>'+(demo?'左右滑动预览示例':'长按封面 · 上滑分享 / 下滑删除')+'</small>'+
    (!demo?b('samples','示例构图',''):b('new','用自己的照片',''))+'</div></div>'+
-   '<div class="drop-bin cavity" aria-hidden="true"></div><div class="drop-bin basket" aria-hidden="true"><i></i></div><div id="flight" aria-live="polite"></div></div>'+
+   '<svg class="drop-bin" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path class="bin-lid" d="M3 10h36M15 9V5q0-2 2-2h8q2 0 2 2v4"/><path d="M6 15h30l-2 24q0 3-3 3H11q-3 0-3-3ZM16 22v13m10-13v13"/></svg><div id="flight" aria-live="polite"></div></div>'+
    '<div class="fog" aria-hidden="true"><img src="cloud-scroll-left.png" alt=""><img src="cloud-scroll-right.png" alt=""><img src="sharing-whisper.png" alt=""></div></section>';
  }
  function mount(){
@@ -164,7 +164,7 @@ const Deck=(()=>{
      const paper=nodes.get(index);
      paper.classList.add('settling');setTimeout(()=>paper.classList.remove('settling'),228);
     }
-    host.classList.remove('lift','flying','down');
+    host.classList.remove('lift','flying','down','bin-ready');
     fog.style.opacity=0;prompt.textContent='';
     host.classList.remove('quiet-flight');
     arrange();
@@ -181,42 +181,40 @@ const Deck=(()=>{
    const mist=Math.min(146,room*.29);
    Object.assign(state,{armed:true,card,top,bottom,room,side,mist,w:r.width,h:r.height,
     origin:r.top+r.height/2,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
-   // Align the two halves of the basket with the actual lane (off centre in landscape).
    const gallery=lane.parentNode.getBoundingClientRect(),x=r.left+r.width/2;
-   const width=Math.min(102,Math.max(46,room*.147),r.width*.7);
-   const mouth=bottom-width*.73-(side?8:Math.min(106,room*.14));
-   Object.assign(state,{width,mouth,clearance:Math.min(x,innerWidth-x,x-box.left,box.right-x)-6});
-   for(const bin of host.querySelectorAll('.drop-bin')){
-    bin.style.cssText='--groove:'+width*.17+'px;width:'+width+'px;height:'+width*.73+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
-   }
+   const width=Math.min(42,Math.max(28,room*.09),r.width*.49);
+   const mouth=bottom-width*1.1-(side?8:Math.min(87,room*.135));
+   Object.assign(state,{width,mouth,clearance:Math.min(x,innerWidth-x,x-box.left,box.right-x)-5});
+   const bin=host.querySelector('.drop-bin');
+   bin.style.cssText='width:'+width+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
    fog.style.height=mist+'px';fog.style.top=top-box.top+'px';
    host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
    host.classList.add('lift');
    lift(0,0);
   }
-  // CSS +rotateX tips the far (top) edge away. Scale the entire fan in one
-  // perspective plane so back sheets keep their spacing and the rim occludes them.
-  function fly(s,centre,scale,angle){
-   const shift=-s.offset*s.h*.019*scale;
-   s.card.style.transform='translate3d('+shift+'px,'+(centre-s.origin)+'px,0) scale('+scale+') perspective('+(s.h*1.38)+'px) rotateX('+angle+'deg)';
-   s.pose={centre,scale,angle};
+  // Project each sheet as part of the same rigid stack. The leading
+  // edge goes into the distance, the trailing edge stays towards the hand.
+  function fly(s,centre,scale,angle,drift){
+   const shift=drift-s.offset*s.h*.016*scale;
+   s.card.style.transform='translate3d('+shift+'px,'+(centre-s.origin)+'px,0) scale('+scale+') perspective('+(s.h*1.62)+'px) rotateX('+angle+'deg)';
+   s.pose={centre,scale,angle,drift};
   }
   function release(s,down){
    if(s.quiet)return;
    const start=performance.now(),from=s.pose;
-   const fit=Math.min(from.scale,s.width*.73/(s.w+s.offset*s.h*.055));
+   const fit=Math.min(from.scale,s.width*.48/(s.w+s.offset*s.h*.08));
+   const goal=down?s.mouth+s.width*.52:s.top+s.mist*.22;
    function frame(now){
     if(!valid()||!locked)return;
-    const t=Math.max(0,Math.min(1,(now-start)/410));
-    // The bottom edge only crosses the lip after the widest edge fits inside.
-    const a=down?Math.min(1,t/.61):t,k=a*a*(3-2*a);
-    const b=Math.max(0,(t-.61)/.39);
-    const scale=from.scale+((down?fit:.14)-from.scale)*k;
-    const angle=from.angle+((down?-10:69)-from.angle)*k;
-    const destination=down?s.mouth-fit*s.h*.66:s.top+s.mist*.26;
-    const y=from.centre+(destination-from.centre)*k+(down?b*(s.width*.61+fit*s.h*.09):0);
-    fly(s,y,scale,angle);
-    s.card.style.opacity=String(Math.min(1,(1-t)/(down?.16:.28)));
+    const t=Math.max(0,Math.min(1,(now-start)/405));
+    // Continue in the direction of the flick without pausing at release.
+    const k=1-Math.pow(1-t,2),q=down?Math.min(1,t/.62):k;
+    const angle=from.angle+((down?-68:80)-from.angle)*(1-(1-t)*(1-t));
+    const scale=from.scale+((down?fit:.105)-from.scale)*q;
+    const target=down?s.mouth-s.width*.23:goal;
+    const centre=from.centre+(target-from.centre)*(down?q:k)+(goal-target)*Math.max(0,(t-.62)/.38);
+    fly(s,centre,scale,angle,from.drift*(1-q));
+    s.card.style.opacity=String(Math.min(1,(1-t)/(down?.21:.3)));
     if(t<1)motion=requestAnimationFrame(frame);
    }
    motion=requestAnimationFrame(frame);
@@ -227,22 +225,21 @@ const Deck=(()=>{
    const down=drag.down;
    s.intent=drag.action;
    host.classList.toggle('down',down);
-   const travel=down?Math.max(130,Math.min(210,s.viewport*.22)):Math.max(110,s.room*.24);
-   const t=Math.min(1,Math.abs(dy)/travel),ease=t*(2-t);
-   const angle=s.quiet?0:(down?-26:51)*ease;
-   const radians=angle*Math.PI/180;
-   // Bound the near edge, including protruding corners of both rotated leaves.
-   const half=.5+.038*s.offset,depth=half*Math.sin(radians)/1.38;
+   host.classList.toggle('bin-ready',drag.action==='delete');
+   const t=down?drag.progress:Math.min(1,Math.max(0,-dy)/Math.max(108,Math.min(s.room*.25,185)));
+   const ease=t*(2-t),angle=s.quiet?0:(down?-49:67)*ease;
+   const radians=angle*Math.PI/180,half=.5+.047*s.offset,depth=half*Math.sin(radians)/1.62;
    const up=half*s.h*Math.cos(radians)/(1+depth),foot=half*s.h*Math.cos(radians)/(1-depth);
-   const high=down?s.mouth-s.width*.12:s.bottom-(s.side?7:Math.min(95,s.room*.15));
-   const low=s.top+(down?5:s.mist*(.89-.23*ease));
-   const limit=s.clearance*(1-Math.abs(depth))/(s.w*.5+s.offset*s.h*.033);
-   const ratio=Math.min(1-(down?Math.min(.59,Math.max(.43,1-89/s.w)):.37)*ease,limit,(high-low-4)/(up+foot));
-   const scale=Math.max(.1,ratio);
-   const start=low+up*scale,end=high-foot*scale;
-   const rest=Math.max(start,Math.min(end,s.origin));
-   fly(s,rest+((down?end:start)-rest)*ease,scale,angle);
-   fog.style.opacity=down?'.18':'1';
+   const limit=s.clearance*(1-Math.abs(depth))/(s.w*.5+s.offset*s.h*.043);
+   const endScale=down?Math.min(.34,s.width*1.67/s.w):.69;
+   const scale=Math.max(.09,Math.min(1-(1-endScale)*ease,limit));
+   // Use measured screen targets, including the off-centre landscape column.
+   const destination=down?s.mouth-Math.max(24,s.width*.66)-foot*scale:s.top+s.mist*.88+up*scale;
+   const y=s.origin+(destination-s.origin)*t;
+   const centre=Math.max(s.top+up*scale+2,Math.min(s.bottom-foot*scale-2,y));
+   const slack=Math.max(0,s.clearance-scale*(s.w*.5+s.offset*s.h*.043)/(1-Math.abs(depth)));
+   fly(s,centre,scale,angle,Math.max(-slack,Math.min(slack,dx*.58*(1-t))));
+   fog.style.opacity=down?'0':String(.2+.8*Math.min(1,t*3));
    const label=down?(drag.action?'松手，确认是否删除':'下滑删除 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑删除');
    if(prompt.textContent!==label)prompt.textContent=label;
   }

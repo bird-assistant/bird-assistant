@@ -23,7 +23,7 @@ const Deck=(()=>{
     return;
    }
    const host=$('#folio');
-   body.classList.remove('deck-away','deck-cloud');
+   body.classList.remove('deck-away','deck-cloud','deck-lit');
    if(host&&!reduce()){
     host.classList.add('deck-return');
     setTimeout(()=>host.classList.remove('deck-return'),390);
@@ -88,10 +88,28 @@ const Deck=(()=>{
    }
    pose(0);
   }
+  // On early WebViews a rotated texture can disappear after it leaves
+  // the centre slot. Compute the same camera projection in two dimensions.
+  // The near and far edges shrink independently, including mid-swipe.
+  function edgeView(card,slot,delta){
+   const g=P.journalDeckGeometry(slot,delta,layout.deckPitch);
+   if(!g.distance||Math.abs(g.distance)>1.65)return;
+   const half=g.width/2,cos=Math.cos(g.angle),sin=Math.sin(g.angle);
+   const edge=x=>g.perspective/(g.perspective-g.z+x*sin);
+   const l=edge(-half),r=edge(half),lo=(g.x-half*cos)*l,hi=(g.x+half*cos)*r;
+   const high=Math.max(l,r),dl=50*(1-l/high),dr=50*(1-r/high);
+   const end=(a,b)=>a+'% '+b+'%';
+   const points=[end(0,dl+4),end(1,dl+2),end(5,dl+.4),end(10,dl),end(90,dr),
+    end(95,dr+.4),end(99,dr+2),end(100,dr+4),end(100,96-dr),end(99,98-dr),
+    end(95,99.6-dr),end(90,100-dr),end(10,100-dl),end(5,99.6-dl),end(1,98-dl),end(0,96-dl)];
+   card.style.transform='translateX('+((lo+hi)/2)+'px) scale('+((hi-lo)/g.width)+','+high+')';
+   card.style.webkitClipPath='polygon('+points.join(',')+')';
+  }
   function pose(delta){
    for(const [i,card] of nodes){
     const slot=i-index,distance=slot+delta/layout.deckPitch,dist=Math.abs(distance);
     card.style.cssText=card.dataset.base+P.journalDeckPose(slot,delta,layout.deckPitch);
+    if(legacyPaper)edgeView(card,slot,delta);
     // The side gap follows the book immediately to its left throughout
     // the swipe. Switching the focus index must never move a settled edge.
     if(distance>0&&i>0){
@@ -124,12 +142,6 @@ const Deck=(()=>{
      c.getContext('2d').scale(c.width/d.width,c.height/d.height);
      await P.renderJournal(c,d);
      if(valid()&&nodes.get(i)===card)await showPaper(face,c);
-     if(legacyPaper&&face.src&&nodes.get(i)===card){
-      // Use the same decoded thumbnail as the backdrop of this layer. No
-      // additional canvas, disk file or network fetch for neighbouring cards.
-      face.style.backgroundImage='url("'+face.src+'")';
-      face.style.backgroundSize='100% 100%';
-     }
      card.dataset.ready='yes';
     }catch(err){card.dataset.ready='failed';card.querySelector('span').textContent='封面加载失败，点按重试';}
    }
@@ -171,14 +183,14 @@ const Deck=(()=>{
   function reset(){
    const used=!!(state||locked);
    clearTimeout(hold);clearTimeout(flight);cancelAnimationFrame(motion);
-   const paper=nodes.get(index);
-   if(paper&&paper._flight){paper._flight.cancel();delete paper._flight;}
+   if(!document.body.classList.contains('deck-away'))document.body.classList.remove('deck-lit');
    state=null;locked=false;
    if(valid()){
     if(host.classList.contains('lift')&&!host.classList.contains('flying')&&!reduce()){
      Pelican.retreat(host);
      const paper=nodes.get(index);
-     paper.classList.add('settling');setTimeout(()=>paper.classList.remove('settling'),228);
+     lane.parentNode.classList.add('receding');paper.classList.add('settling');
+     setTimeout(()=>{paper.classList.remove('settling');lane.parentNode.classList.remove('receding');},328);
     }
     host.classList.remove('lift','flying','down','bin-ready','fishing');
     fog.style.opacity=0;prompt.textContent='';
@@ -199,8 +211,8 @@ const Deck=(()=>{
    const cloud=P.paperCloudBounds(top,heading.firstChild.getBoundingClientRect().bottom,
     heading.lastChild.getBoundingClientRect().bottom,r.top,tiny);
    const mist=side?Math.min(122,room*.35):Math.max(48,Math.min(room*.32,cloud.height));
-   const core=top+.61*mist;
-   Object.assign(state,{armed:true,card,top,bottom,room,side,mist,w:r.width,h:r.height,
+   const core=.61*(top+mist);
+   Object.assign(state,{armed:true,card,top:0,bottom:innerHeight,room:innerHeight,side,mist:mist+top,w:r.width,h:r.height,
     origin:r.top+r.height*.6,core,viewport:innerHeight,quiet:reduce(),offset:Math.min(2,count(items[index])-1)});
    const gallery=lane.parentNode.getBoundingClientRect(),x=r.left+r.width/2;
    const width=Math.min(42,Math.max(28,room*.09),r.width*.49);
@@ -208,49 +220,50 @@ const Deck=(()=>{
    Object.assign(state,{width,mouth,clearance:Math.min(x,innerWidth-x,x-box.left,box.right-x)-5});
    const bin=host.querySelector('.drop-bin');
    bin.style.cssText='width:'+width+'px;top:'+(mouth-gallery.top)+'px;left:'+(x-gallery.left-width/2)+'px';
-   if(!state.quiet)Pelican.arm(host,state,x,gallery);
+   if(!state.quiet)Pelican.arm(host,state,x);
    // Keep the fanned lower corner just clear of the tip until the finger lets go.
    state.rest=state.mouth-Math.max(5,r.height*(.021+.008*state.offset));
-   fog.style.height=mist+'px';fog.style.top=top-box.top+'px';
+   fog.style.height=state.mist+'px';
+   document.body.classList.add('deck-lit');
    host.classList.remove('deck-return');host.classList.toggle('quiet-flight',state.quiet);
    host.classList.add('lift');
    lift(0,0);
   }
-  // Keep the same transform order, 60% pivot, resistance, roll and 880 px
-  // perspective used by the mini-program. Only the target is Android-specific.
-  function transform(style,drift){
-   const value=style.split(';')[0].slice('transform:'.length);
-   return 'translateX('+drift+'px) '+value;
+  // Magnify the projected plane, not the page inside the camera. Otherwise
+  // shrinking the cover cancels the tilt precisely when the throw peaks.
+  function projectPaper(s,t,drift,down,end=0){
+   const u=s.bird?s.bird.u:1;
+   const pitch=down?-30*t-12*end:19*t+43*t*t+11*end;
+   const roll=down?7*t-5*end:-7*t-4*end;
+   const lens=s.h*(down?3.15:2.1-1.21*t);
+   const finish=down?Math.min(.38,62*u/s.w,78*u/s.h):.13;
+   const scale=(1-end)*(1-(down ? .53 : .56)*t)+end*finish;
+   const goal=down?s.rest-.47*(.4*s.h+.085*s.w):s.core+Math.max(36,.12*s.h);
+   const destination=down?s.mouth+72*u:s.top+.14*s.mist;
+   const path=down?end*end:end;
+   const centre=s.origin+(goal-s.origin)*t+(destination-goal)*path;
+   // Clear the upper mandible first, then settle inside the pouch.
+   if(down)drift-=23*u*Math.sin(end*Math.PI);
+   const translate='translate('+drift+'px,'+(centre-s.origin)+'px)';
+   s.pose={centre,t,drift};
+   s.card.style.transform=translate+' scale('+scale+') perspective('+lens+'px) rotate('+roll+'deg) rotateX('+pitch+'deg)';
   }
   function release(s,down){
    if(s.quiet)return;
-   const u=s.bird?s.bird.u:1;
-   const goal=down?P.paperDeletePose(1,0,s.mouth+42*u-s.origin,s.w,s.h,true):
-    P.paperSharePose(1,s.origin,s.w,s.h,s.top,s.core,true).style;
-   const end=transform(goal,0),start=performance.now();
+   const from=s.pose,start=performance.now();
    if(!down)fog.style.opacity='1';
-   // Seek a single transform animation with the same clock as the beak.
-   // Large landscape covers need additional clearance inside the bill.
-   const fit=down?Math.min(1,40*u/(Math.max(s.w,s.h)*.055)):1;
-   const target=end+' scale('+fit+')';
-   const frames=[{transform:s.card.style.transform+' scale(1)'}];
-   if(down){
-    // Cross the bill tip only after the widest trailing sheet fits between the jaws.
-    const above=P.paperDeletePose(1,0,s.mouth-10*u-s.origin,s.w,s.h,true);
-    frames.push({offset:.56,transform:transform(above,0)+' scale('+fit+')'});
-   }
-   frames.push({transform:target});
-   const anim=s.card.animate&&s.card.animate(frames,{duration:1000,fill:'both'});
-   if(anim){anim.pause();anim.currentTime=0;s.card._flight=anim;}
    function frame(now){
     if(!valid()||!locked)return;
-    const t=Math.max(0,Math.min(1,(now-start)/(down?525:405)));
-    const f=Math.min(1,t/(down ? .70 : 1));
+    const t=Math.max(0,Math.min(1,(now-start)/(down?585:405)));
+    // A short throw keeps pitching away after lift-off. The descending
+    // book stays big until release and only folds into the open bill then.
+    const f=Math.min(1,t/(down ? .78 : 1));
     const q=down?f:1-(1-f)*(1-f);
-    if(anim)anim.currentTime=q*1000;
-    else s.card.style.transform=target;
-    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.67)/.30)));
-    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.78-t)/.13:(1-t)/.42)));
+    const sweep=from.t+(1-from.t)*q;
+    const end=down?q:q*q;
+    projectPaper(s,sweep,from.drift*(1-q),down,end);
+    if(down)Pelican.pose(s,1,0,Math.min(1,Math.max(0,(t-.77)/.21)));
+    s.card.style.opacity=String(Math.min(1,Math.max(0,down?(.80-t)/.12:(1-t)/.37)));
     if(t<1)motion=requestAnimationFrame(frame);
    }
    motion=requestAnimationFrame(frame);
@@ -262,21 +275,19 @@ const Deck=(()=>{
    s.intent=drag.action;
    host.classList.toggle('down',down);
    host.classList.toggle('bin-ready',drag.action==='delete');
-   const distance=Math.max(100,Math.abs(s.core-36-s.origin));
-   const t=down?drag.progress:drag.up?Math.min(.96,-dy/distance):0;
-   const share=P.paperSharePose(t ? .13+.87*t : 0,s.origin,s.w,s.h,s.top,s.core);
-   const style=down?P.paperDeletePose(t,0,s.rest-s.origin,s.w,s.h):share.style;
+   const distance=Math.max(92,Math.min(245,s.viewport*.235,s.origin*.7));
+   const t=down?drag.progress:drag.up?Math.min(1,-dy/distance):0;
    const drift=Math.max(-10,Math.min(10,dx*.26))*(1-t);
-   s.card.style.transform=s.quiet?'none':transform(style,drift);
-   s.pose={centre:s.origin+(s.rest-s.origin)*t};
+   if(!s.quiet)projectPaper(s,t,drift,down);
    Pelican.pose(s,down?t:0,drift);
-   fog.style.opacity=drag.up?String(Math.max(share.fog*Math.min(1,-dy/24),Math.min(.35,-dy/120))):'0';
+   fog.style.opacity=drag.up?String(Math.min(1,-dy/44)):'0';
    const label=down?(drag.action?'松手，确认移入回收站':'下滑回收 · 松开取消'):(drag.action?'松手，选择分享方式':'上滑分享 · 下滑回收');
    if(prompt.textContent!==label)prompt.textContent=label;
   }
   lane.oncontextmenu=ev=>ev.preventDefault();
   lane.onpointerdown=ev=>{
    if(state)return reset();
+   if(document.body.classList.contains('deck-away'))return;
    if(locked||!ev.isPrimary||ev.button!==0||busy||overlay.firstChild)return;
    const card=ev.target.closest('.leaf-card');
    state={id:ev.pointerId,x:ev.clientX,y:ev.clientY,at:card?Number(card.dataset.index):-1,scroll:scrollY,delta:0};
@@ -313,7 +324,7 @@ const Deck=(()=>{
      reset();
      if(ok)act(action==='share'?'sd:offer':'sd:discard');
      if(ok&&s.bird&&action==='delete')Pelican.park(s.bird);
-    },s.quiet?0:action==='delete'?565:440);
+    },s.quiet?0:action==='delete'?615:440);
     return;
    }
    state=null;

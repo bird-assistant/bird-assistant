@@ -98,13 +98,20 @@ with sync_playwright() as engine:
         assert_painted(card+' > :first-child')
         info=p.locator(card).evaluate('''n=>{
           const img=n.firstChild,r=n.getBoundingClientRect();
-          return [n.style.transform,!!img.src&&img.style.backgroundImage.includes(img.src),
+          return [n.style.transform,n.style.webkitClipPath,
                   r.right>0&&r.left<innerWidth&&r.width>8];
         }''')
-        assert info[2] and 'rotateY' in info[0] and info[1]==legacy,info
+        assert info[2] and ('rotateY' in info[0])!=legacy,info
         # Sample both vertical edge endpoints in screen space. A plain scale()
         # can put the sides at the right X but loses the inner/outer height.
         ratio=p.locator(card).evaluate("""n=>{
+          const left=n.getBoundingClientRect().left<document.querySelector('.front').getBoundingClientRect().left;
+          if(n.style.webkitClipPath){
+            const pts=n.style.webkitClipPath.match(/[.0-9]+/g).map(Number);
+            const h=n.getBoundingClientRect().height/n.offsetHeight;
+            const a=h*pts[7]/100,b=h*pts[25]/100,c=h*pts[9]/100,d=h*pts[23]/100;
+            return [left?d-c:b-a,left?b-a:d-c,Math.abs(a+b-c-d)];
+          }
           const marks=[[0,0],[0,100],[100,0],[100,100]].map(([x,y])=>{
             const t=document.createElement('i');
             t.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:0;height:0';
@@ -112,7 +119,6 @@ with sync_playwright() as engine:
           });
           const [a,b,c,d]=marks.map(t=>t.getBoundingClientRect().y);
           marks.forEach(t=>t.remove());
-          const left=n.getBoundingClientRect().left<document.querySelector('.front').getBoundingClientRect().left;
           return [(left?d-c:b-a)/n.offsetHeight,(left?b-a:d-c)/n.offsetHeight,Math.abs(a+b-c-d)];
         }""")
         assert abs(ratio[0]-.90)<.006 and abs(ratio[1]-.7965)<.006 and ratio[2]<.2,ratio
@@ -158,7 +164,7 @@ with sync_playwright() as engine:
     x,y=hold();touch('Move',(x,y+68));shot('peek')
     assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
     touch('Move',(x,y+210));shot('down')
-    assert ev("!!$('#folio.bin-ready')&&Number($('.culmen').getAttribute('transform').slice(7,-1)) < -70")
+    assert ev("!!$('#folio.bin-ready')&&Number($('.culmen').getAttribute('transform').slice(7,-1)) >= 70")
     touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.pouch').getAttribute('transform')===$('.culmen').getAttribute('transform')")
     touch('Move',(x,y+210));touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
@@ -288,36 +294,42 @@ with sync_playwright() as engine:
               return [edge(-n.offsetHeight*.6)/edge(n.offsetHeight*.4),b.top-r.bottom,
                 m.m12,n.style.transform,getComputedStyle(n).transformOrigin]
             }''')
-            # The actual mini-program scales before projection, so the foreshortening
-            # becomes more subtle as the page shrinks. Preserve roll and the 60% pivot.
+            # Projection precedes scaling. Both edges keep the same sign of
+            # foreshortening even for a small paper or a landscape window.
             ratio,clearance,roll,transform,pivot=perspective
-            assert 'perspective(880px)' in transform and 'rotate(' in transform,perspective
-            assert (.70<ratio<1 and roll<0 if direction=='up' else 1<ratio<1.25 and roll>0 and clearance>0),(w,direction,perspective)
+            assert 'perspective(' in transform and 'rotate(' in transform,perspective
+            assert (.35<ratio<.83 and roll<0 if direction=='up' else 1<ratio<1.25 and roll>0 and clearance>0),(w,direction,perspective)
             metrics=ev("""()=>{
-                const box=$('#folio').getBoundingClientRect(),limit=Math.min(box.bottom,nav.getBoundingClientRect().top)
+                const limit=innerHeight
                 return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{
                     const r=n.getBoundingClientRect()
-                    return [getComputedStyle(n).opacity,r.left,r.right,r.top-Math.max(box.top,0),limit-r.bottom]
+                    return [getComputedStyle(n).opacity,r.left,r.right,r.top,limit-r.bottom]
                 })
             }""")
             assert len(metrics)==3 and all(o=='1' and l>=-1 and r<=w+1 and a>=-1 and b>=-1 for o,l,r,a,b in metrics),(direction,w,metrics)
         if w==393:
+            # Step through the contact phase even on busy CI runners.
             ev('''() => {
-              window.fitFrames=[]
-              function check(){
-                if(!$('#folio.lift'))return
-                const b=$('.catcher').getBoundingClientRect()
-                const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect())
-                const u=b.width/206
-                if(faces.some(r=>r.bottom>b.top+8*u)&&getComputedStyle($('.front')).opacity>0)
-                  fitFrames.push(faces.every(r=>r.left>b.left+105*u&&r.right<b.left+179*u&&r.bottom<b.top+66*u))
-                requestAnimationFrame(check)
-              }
-              requestAnimationFrame(check)
+              window.fitFrames=[]; window.jobs=[];window.clock=performance.now();
+              window.oldFrame=requestAnimationFrame;window.oldNow=performance.now;
+              window.requestAnimationFrame=f=>jobs.push(f);performance.now=()=>clock;
             }''')
             touch('End')
+            ev('''() => {
+              for(let step=0;step<59;step++){
+                window.clock+=10;const pending=jobs.splice(0);pending.forEach(f=>f(clock));
+                const b=$('.catcher').getBoundingClientRect(),u=b.width/210;
+                const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect());
+                if(faces.some(r=>r.bottom>b.top+8*u)&&Number(getComputedStyle($('.front')).opacity)>.01){
+                  for(const r of faces)fitFrames.push([(r.left-b.left)/u,(r.right-b.left)/u,(r.bottom-b.top)/u]);
+                }
+              }
+              window.requestAnimationFrame=oldFrame;performance.now=oldNow;
+            }''')
             wait('[data-act="sd:dropBook"]')
-            assert ev('fitFrames.length>0&&fitFrames.every(Boolean)'),ev('fitFrames')
+            coords=ev('fitFrames')
+            assert coords and all(right<91 and bottom<118 for left,right,bottom in coords),coords
+            assert any(bottom>85 and right-left>46 for left,right,bottom in coords),coords
             click('close');until("!document.body.classList.contains('deck-away')")
         elif w==320:
             touch('End')

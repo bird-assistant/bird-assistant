@@ -20,7 +20,11 @@
 .page-1{z-index:-2;transform:translate(1.2%,0) rotate(3.25deg);filter:brightness(.91)}
 .lift .front .page-0{transform:translate(.7%,.3%) rotate(2.25deg)}
 .lift .front .page-1{transform:translate(1.4%,.7%) rotate(4.5deg)}
-#folio.lift{overflow:hidden}
+#folio.lift .folio-gallery,#folio.deck-return .folio-gallery{z-index:6}
+#folio .folio-gallery.receding{z-index:6}
+body.deck-lit{overflow:hidden}
+body.deck-lit .shade{background:transparent}
+body.deck-lit nav,body.deck-lit header{pointer-events:none}
 #folio.lift .folio-gallery,#folio.lift #carousel{overflow:visible}
 #folio.lift .front,.front.settling{transform-origin:50% 60%}
 #folio.lift .front{will-change:transform;transition:none}
@@ -28,12 +32,11 @@
 #folio.lift .front>:first-child{box-shadow:0 12px 30px #021d1961,0 0 0 1px #ffefbd40}
 #folio.lift .front .inner-page{box-shadow:0 4px 11px #06150e77,inset 0 0 0 1px #7a694c52}
 #folio.quiet-flight .front,#folio.quiet-flight .inner-page,#folio.quiet-flight .fog{transition:none}
-.deck-away #folio:before{opacity:1;transition:none}
 .deck-away #folio .folio-gallery,.deck-away #folio .folio-head{opacity:0;pointer-events:none;transition:none}
 .deck-cloud #folio .fog{opacity:1!important}
 @keyframes deckHome{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .deck-return .folio-gallery,.deck-return .folio-head{animation:deckHome .37s cubic-bezier(.21,.74,.24,1) both}
-@media(prefers-reduced-motion:reduce){.inner-page,.fog,#folio:before{transition:none}}
+@media(prefers-reduced-motion:reduce){.inner-page,.fog,body:after{transition:none}}
 .leaf-card > :first-child,.foil,.leaf-card span{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--corner)}
 .leaf-card > :first-child{background:#fffdf5;box-shadow:0 10px 21px #102c2526,0 2px 3px #19241b10;display:block;transform-origin:50% 60%}
 .leaf-card span{display:flex;align-items:center;justify-content:center;color:#315843;font-size:13px}
@@ -73,9 +76,11 @@
 .send-leaf b{display:block;font-size:17px;margin-bottom:6px}
 .send-leaf .folio-links small{white-space:nowrap}
 #flight{position:absolute;bottom:8%;width:100%;text-align:center;visibility:hidden;pointer-events:none;font-weight:650;color:#fcfaeb;z-index:2}
-#folio:before{pointer-events:none;content:'';position:absolute;top:0;left:0;bottom:0;right:0;background:radial-gradient(ellipse at center,#356550,#102e28 90%);opacity:0;transition:opacity .22s}
+/* A persistent surface also survives re-rendering the shelf after a save. */
+body:after{content:"";position:fixed;top:0;right:0;left:0;bottom:0;z-index:5;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(ellipse 82% 65% at 50% 44%,#386d51,#153f33 65%,#0a2824);transition:opacity .32s ease,visibility 0s .32s}
+body.dark:after{background:radial-gradient(ellipse 82% 65% at 50% 44%,#2a5441,#0f302a 65%,#061e1b)}
+body.deck-lit:after{opacity:1;visibility:visible;transition-delay:0s}
 .folio-head,.folio-detail,.leaf-card:not(.front){transition:opacity .22s}
-#folio.lift:before{opacity:1}
 #folio.lift .folio-head,#folio.lift .folio-detail,#folio.lift .leaf-card:not(.front){opacity:0!important;pointer-events:none}
 #folio.lift #flight{visibility:visible}
 #folio.lift.down #flight{color:#ffd1bd}
@@ -88,7 +93,7 @@
 @media(prefers-reduced-motion:no-preference){
  #folio:not(.lift) .front.settling{transition:transform .22s ease-out}
 }
-.fog{opacity:0;position:absolute;left:0;width:100%;background:linear-gradient(#fffdf3 6%,#f5f7e9 34%,#e9f3dddb 52%,#d3e9ce45 81%,transparent);z-index:3;pointer-events:none;transition:opacity .14s;overflow:hidden}
+.fog{opacity:0;position:fixed;top:0;left:0;width:100%;max-height:230px;background:linear-gradient(#fffdf3 6%,#f5f7e9 34%,#e9f3dddb 52%,#d3e9ce45 81%,transparent);z-index:7;pointer-events:none;transition:opacity .22s;overflow:hidden}
 .fog:before,.fog:after{content:"";position:absolute;left:-15%;width:130%;height:80%;top:23%;background:radial-gradient(ellipse at 29% 32%,#f8faedc7,transparent 55%),radial-gradient(ellipse at 80% 20%,#edf6dfdd,transparent 51%)}
 .fog:after{top:35%;opacity:.6;transform:scaleX(-1)}
 .fog img{z-index:1;position:absolute;width:42%;max-height:76%;object-fit:contain;object-position:left top;left:-4%;top:-4%;opacity:.5}
@@ -434,27 +439,27 @@ input[type=range]{-webkit-appearance:none;appearance:none;cursor:pointer;border:
 input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--line);border-radius:5px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--green);box-shadow:0 1px 4px #16352836}
 
-/* The bird comes from below the cover lane, behind its paper and the nav. */
-.catcher{position:absolute;overflow:visible;display:none;pointer-events:none}
+/* The bird stays underneath the actual fanned paper. */
+.catcher{position:fixed;overflow:hidden;display:none;pointer-events:none}
 #folio.fishing .drop-bin{visibility:hidden}
 #folio.fishing .catcher,.catcher.perched{display:block}
 #folio.fishing .catcher{will-change:transform}
-#folio.fishing.down #flight{bottom:auto;top:0;color:#fff3d9}
+#folio.fishing.down #flight{position:fixed;bottom:auto;top:10%;left:0;color:#fff3d9}
 #folio.fishing.down #flight:before{display:none}
 .catcher.perched{position:fixed;z-index:1}
-.catch-review.shade{align-items:flex-start;background:transparent;padding-top:0}
-.catch-review .sheet{position:relative;z-index:2;margin:calc(var(--ceiling) + 10px) 14px 0;max-width:390px;max-height:calc(var(--sky) - var(--ceiling) - 18px);border-radius:24px;animation:catchIn .18s ease-out}
-.catcher.gulp{animation:gulpDive .56s ease-in both;z-index:2;overflow:hidden}
-.gulp .bird-body{transform-origin:84px 164px;animation:gulpBob .46s both}
-.gulp .pouch{animation:gulpFill .4s ease-out}
-@keyframes catchIn{from{transform:translateY(-12px);opacity:0}}
-@keyframes gulpFill{0%,100%{transform:rotate(-18deg)}45%{transform:rotate(-15deg) scaleY(1.53)}}
+.catch-review.shade{align-items:center;background:transparent;padding:10vh 16px var(--perch)}
+.catch-review .sheet{position:relative;z-index:2;margin:0;max-width:350px;max-height:calc(96vh - var(--perch));border-radius:22px;box-shadow:0 16px 40px #03171038;animation:catchIn .18s ease-out}
+.catcher.gulp{animation:gulpDive .56s ease-in both;z-index:8;overflow:hidden}
+.gulp .bird-body{transform-origin:134px 164px;animation:gulpBob .46s both}
+.gulp .sac{animation:gulpFill .4s ease-out}
+@keyframes catchIn{from{transform:translateY(10px);opacity:0}}
+@keyframes gulpFill{0%,100%{transform:none}45%{transform:scaleY(1.19)}}
 @keyframes gulpBob{0%,100%{transform:none}38%{transform:translateY(-6px) rotate(-12deg)}74%{transform:translateY(8px) rotate(5deg)}}
 @keyframes gulpDive{0%,60%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(86%)}}
 @media(orientation:landscape) and (max-height:500px){
- .catch-review.shade{justify-content:flex-start}
- .catch-review .sheet{max-height:calc(100vh - var(--ceiling) - 24px);width:45%;padding:12px 15px}
- #folio.fishing.down #flight{top:auto;bottom:28%}
+ .catch-review.shade{justify-content:flex-start;padding:12px 4%}
+ .catch-review .sheet{max-height:calc(100vh - 24px);width:52%;padding:12px 15px}
+ #folio.fishing.down #flight{top:44%;width:40%}
 }
 
 .catcher.retreat{display:block}
@@ -464,7 +469,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 .catch-review .send-leaf{padding:6px 10px;margin:10px 0}
 .catch-review #send-preview{max-width:60px;max-height:72px;object-fit:contain}
 .catch-actions{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
-.catch-actions button{margin:0;min-height:44px;padding:8px 4px}
+.catch-actions button{margin:0;min-height:46px;padding:8px 4px;border-radius:14px;font-size:14px}
+.catch-review .send-leaf div{min-width:0}
+.catch-review .send-leaf b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){body:after,.fog,.folio-head,.folio-detail,.leaf-card:not(.front){transition:none}}
 @media(max-height:600px){
  .catch-review .sheet{padding:12px}
  .catch-review .sheet p{font-size:13px}

@@ -1,141 +1,104 @@
-"""Compare the packaged drag path to the original TypeScript at identical target bounds.
-
-Run from a full checkout with Node 24 and an Android build. No screenshots or
-pre-computed angle table are used as the oracle. deck.py covers the release.
+"""Measure the actual projected screen edges throughout a reversible drag.
+The mini-program still determines intent. The Android throw deliberately
+tilts more strongly towards the end and has a larger downward landing pose.
 """
-
 import os
-import subprocess
 from pathlib import Path
-
-from fixtures import handler, mock
+from fixtures import assets, handler, mock
 from playwright.sync_api import sync_playwright
 
-source = (
-    Path(__file__).resolve().parents[2]
-    / "miniprogram/miniprogram/services/paper-gesture.ts"
-)
-compiled = subprocess.check_output(
-    [
-        "node",
-        "--input-type=module",
-        "-e",
-        (
-            "import {stripTypeScriptTypes} from 'node:module';"
-            "import {readFileSync} from 'node:fs';"
-            "process.stdout.write(stripTypeScriptTypes(readFileSync(process.argv[1],'utf8')))"
-        ),
-        str(source),
-    ],
-    text=True,
-)
-# Wrap in an isolated scope. Running the old module must not replace any app code.
-reference = (
-    "(()=>{\n"
-    + compiled.replace("export ", "")
-    + """
-window.originalGesture = (dy, g) => {
-    const drag = paperDrag(0, dy, innerHeight);
-    const lift = dy < 0 ? .13 + .87*Math.min(.96, -dy/Math.max(100,Math.abs(g.core-36-g.origin))) : 0;
-    if (drag.down) return paperDeletePose(drag.progress,0,g.target-g.origin,g.w,g.h);
-    return paperSharePose(lift,g.origin,g.w,g.h,g.top,g.core).style;
-};
-})();"""
-)
+out = assets.parent / "flight"
+out.mkdir(exist_ok=True)
 measure = """() => {
-    const rect = s => document.querySelector(s).getBoundingClientRect();
-    const r=rect('.front'), fog=rect('.fog'), mouth=rect('.catcher');
-    const leaves = document.querySelectorAll('.front .inner-page').length;
-    return {w:r.width,h:r.height,origin:r.top+.6*r.height,top:fog.top,core:fog.top+.61*fog.height,
-        target:Math.min(rect("#folio").bottom,rect("nav").top,innerHeight)-mouth.height-Math.max(5,r.height*(.021+.008*leaves))};
-}"""
-compare = """([dy,g]) => {
     const card=document.querySelector('.front'), style=getComputedStyle(card);
-    const expected=document.createElement('div');
-    expected.style.cssText=originalGesture(dy,g);
-    const a=new DOMMatrix(style.transform), b=new DOMMatrix(expected.style.transform);
+    const m=new DOMMatrix(style.transform);
     const [ox,oy]=style.transformOrigin.split(' ').map(parseFloat);
-    const project=(matrix,x,y,dx,dy)=>{
-        const p=new DOMPoint(x-dx,y-dy).matrixTransform(matrix);
-        return [dx+p.x/p.w,dy+p.y/p.w];
+    const project=(x,y)=>{
+        const p=new DOMPoint(x-ox,y-oy).matrixTransform(m);
+        return [ox+p.x/p.w,oy+p.y/p.w];
     };
-    let worst=0;
-    for(const x of [0,g.w])for(const y of [0,g.h]){
-        const [u,v]=project(a,x,y,ox,oy),[r,s]=project(b,x,y,.5*g.w,.6*g.h);
-        worst=Math.max(worst,Math.hypot(u-r,v-s));
-    }
-    return [worst,card.style.transform,expected.style.transform];
+    const w=parseFloat(style.width), h=parseFloat(style.height);
+    const edge=y=>{
+        const [x1,y1]=project(0,y),[x2,y2]=project(w,y);
+        return Math.hypot(x2-x1,y2-y1)/w;
+    };
+    const left=card.getBoundingClientRect().left,right=card.getBoundingClientRect().right;
+    const near=edge(h),far=edge(0);
+    return [far/near,near,m.m12,left,innerWidth-right];
 }"""
 with sync_playwright() as engine:
     browser = engine.chromium.launch(
         executable_path=os.environ["CHROME"], args=["--no-sandbox"]
     )
-    for width, height in [(393, 852), (320, 568), (812, 375), (673, 791)]:
+    for width, height in [(393,852),(320,568),(812,375),(673,791)]:
         page = browser.new_page(
-            viewport={"width": width, "height": height}, is_mobile=True, has_touch=True
+            viewport={"width":width, "height":height}, is_mobile=True, has_touch=True
         )
-        page.set_default_timeout(9000)
+        page.set_default_timeout(14000)
         page.route("**/*", handler)
         page.add_init_script(mock)
         page.goto("https://appassets.androidplatform.net/index.html")
         page.wait_for_selector(".hero")
-        page.evaluate(reference)
         page.evaluate("""() => {
             let d=PaperKit.makeJournal([{src:'mandarin-water.jpg',width:1200,height:800,persisted:true}],'西岸');
             for(let i=1;i<4;i++)d=PaperKit.addJournalPage(d,true);
             patch({books:[d]});act('journal');
         }""")
-        page.wait_for_selector(".front[data-ready=yes]")
-        r = page.locator(".front").bounding_box()
-        x, y = round(r["x"] + r["width"] / 2), round(r["y"] + r["height"] / 2)
-        page.mouse.move(x, y)
-        page.mouse.down()
-        page.wait_for_selector("#folio.lift")
-        g = page.evaluate(measure)
-        steps = [
-            -12,
-            -32,
-            -54,
-            -72,
-            -105,
-            -142,
-            -196,
-            -260,
-            -190,
-            -66,
-            -15,
-            15,
-            30,
-            55,
-            74,
-            100,
-            125,
-            148,
-            172,
-            198,
-            216,
-            152,
-            91,
-            29,
-            -60,
-            0,
-        ]
-        samples = [n for n in steps if 0 < y + n < height]
-        peak = 0
-        for dy in samples:
-            page.mouse.move(x, y + dy)
-            delta, actual, wanted = page.evaluate(compare, [dy, g])
-            assert delta < 0.2, (width, dy, delta, actual, wanted)
-            peak = max(peak, delta)
-        page.mouse.up()
-        assert not page.locator("[role=dialog]").count()
-        print(
-            width,
-            len(samples),
-            "samples, max corner error",
-            round(peak, 4),
-            "CSS px",
-            flush=True,
-        )
+        opacity="Number(getComputedStyle(document.body,'::after').opacity)"
+        def spotlight(value):
+            for _ in range(80):
+                if page.evaluate(opacity)==value:return
+                page.wait_for_timeout(45)
+            raise AssertionError((width,value,page.evaluate(opacity)))
+        def hold():
+            page.wait_for_selector(".front[data-ready=yes]")
+            r = page.locator(".front").bounding_box()
+            x,y = round(r["x"]+r["width"]/2),round(r["y"]+r["height"]/2)
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.wait_for_selector("#folio.lift")
+            spotlight(1)
+            return x,y,min(245,max(92,min(height*.235,(r["y"]+.6*r["height"])*.7)))
+        def shot(name):
+            page.wait_for_timeout(340)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),name
+            page.screenshot(path=out/(str(width)+"-"+name+".png"))
+        for theme in ["light","dark"]:
+            page.evaluate("dark=>{patch({dark});render()}",theme=="dark")
+            x,y,distance=hold()
+            points=[]
+            for i in [0,1,2,3,4,5,6,7,8,9,10,8,6,4,2,0]:
+                page.mouse.move(x,y-round(distance*i/10))
+                ratio,near,roll,l,r=page.evaluate(measure)
+                assert min(l,r)>=-1,(width,theme,i,l,r)
+                if i:
+                    assert 0<ratio<1 and roll<0,(width,i,ratio)
+                if len(points)<=10:
+                    if points: assert ratio<points[-1], (points,ratio)
+                    points.append(ratio)
+                else:
+                    assert abs(points[i]-ratio)<.002,(width,i,points[i],ratio)
+                if i==10:
+                    assert .35<ratio<.44 and near>.63, (width,ratio,near)
+                    shot(theme+"-throw")
+            assert points[5]-points[10]>points[0]-points[5]
+            assert not page.locator(".catch-review").count()
+            page.mouse.move(x,min(height-1,y+round(min(210,max(130,.22*height)))+3))
+            ratio,near,roll,l,r=page.evaluate(measure)
+            assert 1<ratio<1.25 and near>.425 and roll>0,(ratio,near,roll)
+            shot(theme+"-open")
+            page.mouse.up()
+            page.wait_for_selector(".catch-review")
+            shot(theme+"-review")
+            assert page.evaluate(opacity)==1
+            sheet=page.locator(".catch-review .sheet").bounding_box()
+            assert .35<(sheet["y"]+.5*sheet["height"])/height<.55, (width,sheet)
+            assert page.evaluate("""()=>Array.from(document.querySelectorAll(".catch-actions button")).every(b=>{
+               const r=b.getBoundingClientRect();return r.height>=44&&r.bottom<=innerHeight&&r.right<=innerWidth;
+            })""")
+            page.locator('[data-act="close"]').click()
+            spotlight(0)
+            assert page.evaluate("data.books.length===1 && !document.body.classList.contains('deck-away')")
+            print(width,theme,"edge ratios",*[round(v,3) for v in points],flush=True)
         page.close()
     browser.close()

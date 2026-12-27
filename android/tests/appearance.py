@@ -72,7 +72,7 @@ with sync_playwright() as pw:
             ev(account)
             ev("act('chat');act('connect')")
             def press(key):p.locator('[data-act="so:'+key+'"]').first.click()
-            press('inbox');p.wait_for_selector('#pairCode')
+            press('inbox');p.click('[data-act="so:auth,pair"]');p.wait_for_selector('#pairCode')
             p.fill('#pairCode','A3B4C5D6E7F8');press('pair')
             p.wait_for_selector('.avatar-entry')
             press('inbox');press('room,0');p.wait_for_selector('#compose')

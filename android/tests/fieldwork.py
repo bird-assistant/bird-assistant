@@ -93,7 +93,7 @@ with sync_playwright() as pw:
   assert ev('PaperKit.journalMedia(data.books[0]).some(x=>x.src===played)')
   ev("act('sd:undo')");assert ev('!PaperKit.journalMedia(data.books[0]).some(x=>x.src===played)')
   ev("Studio.finish();go('home',true)");click('chat');click('connect');wait('.feed-entry');click('so:inbox')
-  p.fill('#pairCode','A3B4C5D6E7F8');click('so:pair');wait('.avatar-entry')
+  p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');click('so:pair');wait('.avatar-entry')
   click('so:compose');p.fill('#discussionText','先看一下');click('so:attach');wait('[data-act="so:pick,video"]');click('asset:send')
   click('asset:filter,video');p.locator('.asset-grid button').first.click();wait('.asset-warning');shot('send');click('asset:use')
   assert ev("staged.src.endsWith('mp4')&&staged.type==='video'&&!logOps.some(([op])=>op==='upload'||op==='publish')")

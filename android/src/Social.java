@@ -75,20 +75,51 @@ final class Social {
         }finally{http.disconnect();}
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
+    static void revoke(String token){
+        try{
+            if(token.startsWith("yn1."))request("POST","android/auth/logout",token,new JSONObject().put("all",false));
+            else request("DELETE","android/session",token,null);
+        }catch(Exception ignored){}
+    }
     JSONObject call(String op,String json,int generation)throws Exception{
         if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
         JSONObject p=new JSONObject(json);
-        if(op.equals("pair")){
-            String code=segment(p.getString("code"),"[A-Z2-9]{12}");
-            String secret=request("POST","android/session",null,new JSONObject().put("code",code)).getString("token");
-            segment(secret,"ya1\\.[A-Za-z0-9_-]{43}");
-            JSONObject account=list("account",secret);
-            segment(account.getString("id"),BIRD);
-            synchronized(this){
-                if(generation!=epoch)throw new Failure(401);
-                member=account.getString("id");ticket=secret;
+        if(op.equals("pair")||op.equals("login")||op.equals("register")||op.equals("adopt")){
+            if(ticket!=null)throw new Failure(409);
+            boolean paired=op.equals("pair");
+            JSONObject body=new JSONObject();
+            if(paired||op.equals("adopt"))body.put("code",segment(p.getString("code"),"[A-Z2-9]{12}"));
+            if(!paired){
+                String password=p.getString("password");
+                if(password.isEmpty()||password.length()>256||!password.equals(password.trim()))throw new Failure(422);
+                body.put("password",password);
+                if(op.equals("login"))body.put("account",p.getString("account").trim());
+                else{
+                    body.put("username",segment(p.getString("username"),"[A-Za-z0-9_.-]{3,32}"));
+                    if(!p.optString("email").isEmpty())body.put("email",p.getString("email").trim());
+                }
             }
-            return account;
+            String path=paired?"android/session":"android/auth/"+(op.equals("adopt")?"adopt-wechat":op);
+            JSONObject grant=request("POST",path,null,body);
+            // Neither credential nor refresh grant crosses the bridge in a response.
+            String secret=segment(grant.getString(paired?"token":"accessToken"),
+                    (paired?"ya1":"yn1")+"\\.[A-Za-z0-9_-]{43}");
+            try{
+                JSONObject account=list("account",secret);
+                String id=segment(account.getString("id"),BIRD);
+                if(!paired&&!id.equals(grant.getJSONObject("account").getString("id")))throw new Failure(401);
+                int ttl=paired?3600:Math.min(86400,grant.getInt("expiresIn"));
+                if(ttl<=15)throw new Failure(401);
+                account.put("sessionSeconds",ttl);
+                synchronized(this){
+                    if(generation!=epoch||ticket!=null)throw new Failure(401);
+                    member=id;ticket=secret;
+                }
+                return account;
+            }catch(Exception problem){
+                revoke(secret);
+                throw problem;
+            }
         }
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);

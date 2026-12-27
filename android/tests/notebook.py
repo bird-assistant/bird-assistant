@@ -108,7 +108,7 @@ with sync_playwright() as engine:
         Field.social=(op,s,t)=>{ops.push(op);const value=op==='pair'?{id:'bird_'+'a'.repeat(32),profile:{nickname:'小林'}}:
           {day:dateNow(),question:'试题',options:['甲','乙','丙','丁'],choice:op==='answerDay'?JSON.parse(s).choice:null,answer:1,explanation:'解析'};
           setTimeout(()=>receive('account'+t,JSON.stringify({result:value})),10)};}""")
-        tap('chat');tap('connect');tap('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair');p.wait_for_selector('.avatar-entry')
+        tap('chat');tap('connect');tap('so:inbox');p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair');p.wait_for_selector('.avatar-entry')
         tap('user');tap('so:quiz');p.locator('.option').nth(1).tap();p.locator('#submitDay').tap()
         p.wait_for_selector('.explanation');assert ev("ops.includes('answerDay')&&data.practice.choice===0")
     p.reload();p.wait_for_selector('.hero');assert ev('data.memos.length===2&&data.floatMemo')

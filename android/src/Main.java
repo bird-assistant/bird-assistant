@@ -1058,8 +1058,7 @@ public final class Main extends Activity {
         @JavascriptInterface public void logout(){
             String token=social.token();social.forget();
             if(token!=null&&online)internet.execute(()->{
-                try{Social.request("DELETE","android/session",token,null);}
-                catch(Exception ignored){}
+                Social.revoke(token);
             });
         }
         // The library passes an app-private media key. Re-encode stills and

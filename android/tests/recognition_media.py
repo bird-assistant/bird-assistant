@@ -81,7 +81,7 @@ def scenario(browser,width,height):
     # Pair online account and verify explicit opt-in BirdNET flow, short-segment guard, stale drop, and trim clear.
     ev("receive('cancel','');act('connect')")
     ev("act('so:account')")
-    p.fill('#pairCode','23456789ABCD')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','23456789ABCD')
     click('so:pair')
     p.wait_for_function("SocialUI.own()")
     click('focus')

@@ -63,7 +63,7 @@ with sync_playwright() as pw:
    p.screenshot(path=out/f'{w}-{name}.png')
    assert ev("document.documentElement.scrollWidth<=innerWidth"),name
    assert not err,err
-  click('chat');click('connect');wait('.feed-entry');click('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');click('so:pair')
+  click('chat');click('connect');wait('.feed-entry');click('so:inbox');p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');click('so:pair')
   wait('.avatar-entry');click('so:inbox');wait('.fl-links');shot('inbox')
   fl('contacts');wait('#fl-find');shot('contacts')
   def search(q):

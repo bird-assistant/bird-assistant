@@ -105,7 +105,7 @@ with sync_playwright() as engine:
             tap('close')
             assert ev("ops.filter(x=>x[0]==='upload').length")==before
         ev("go('chat',true)");tap("connect");wait('.feed-entry')
-        tap('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair')
+        tap('so:inbox');p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair')
         wait('.avatar-entry')
         assert not p.locator('.feed-entry').nth(1).locator('.plume,.rim').count()
         p.wait_for_selector('#toast',state='hidden',timeout=6000)

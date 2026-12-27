@@ -166,7 +166,7 @@ def exercise(client, app, reviewer):
         click("connect")
         wait(".feed-entry")
         click("so:inbox")
-        page.fill("#pairCode", link(owner))
+        page.click('[data-act="so:auth,pair"]');page.fill("#pairCode", link(owner))
         click("so:pair")
         wait("#pairCode", state="detached")
         wait(".feed-entry")

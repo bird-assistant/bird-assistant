@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             assert not ev(alignment)['issues'],ev(alignment)
             p.screenshot(path=out/f'{w}-{name}.png')
         press('chat');press('connect');wait('.feed-entry')
-        so('inbox');wait('#pairCode')
+        so('inbox');p.click('[data-act="so:auth,pair"]');wait('#pairCode')
         p.fill('#pairCode','A3B4C5D6E7F8');so('pair');wait('.feed-entry')
         so('compose');p.fill('#discussionText','另一篇尚未发布的讨论')
         press('back');so('mine');wait('[data-act="so:revise,0"]')

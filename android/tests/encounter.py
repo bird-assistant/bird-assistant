@@ -196,7 +196,7 @@ def run_viewport(browser, w, h, dark):
 
     # 4. Pair account and run explicit opt-in online bound review (photo + BirdNET)
     ev("act('connect');act('so:account')")
-    p.fill('#pairCode', '23456789ABCD')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode', '23456789ABCD')
     click('so:pair')
     p.wait_for_function("() => SocialUI.own()")
     ev("act('enc:open')")

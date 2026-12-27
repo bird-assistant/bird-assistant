@@ -142,7 +142,7 @@ with sync_playwright() as engine:
             assert not p.locator('[data-act="feed:photos"]').count()
             shot('saved',True);so('bookmark,0');assert ev('!data.savedPosts.length')
             so('mine');wait('[data-act="so:account"]');so('latest')
-            so('inbox');wait('#pairCode');shot('pair',True)
+            so('inbox');p.click('[data-act="so:auth,pair"]');wait('#pairCode');shot('pair',True)
             p.fill('#pairCode','A3B4C5D6E7F8');so('pair');p.wait_for_selector('#pairCode',state='detached');wait('.feed-entry')
             assert ev('SocialUI.own()')
             so('compose');p.fill('#discussionTitle','今天的湖面')

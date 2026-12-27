@@ -5,6 +5,8 @@ const SocialUI=(()=>{
      cache={},drafts={},jobs=new Map(),busyKeys=new Set(),waiting=false,problem='',searchText='',seq=0;
  let noteText='';
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
+ const authenticating=op=>['pair','login','register','adopt'].includes(op);
+ let loginMethod='',authJob=null;
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
   noteText='';
@@ -33,7 +35,7 @@ const SocialUI=(()=>{
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
   FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
-  clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
+  clearTimeout(expiry);deadline=0;loginMethod='';authJob=null;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
  function signOut(msg){
@@ -46,7 +48,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},(op==='journalAI'||op==='tripPlan')?80000:op==='upload'?75000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan')?80000:op==='upload'?75000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -58,7 +60,7 @@ const SocialUI=(()=>{
   let result;
   try{result=JSON.parse(value);}catch{}
   if(result&&result.result)return task.resolve(result.result);
-  if(result&&result.error===401&&task.op!=='pair'){signOut('会话已过期，已清除本次消息');return;}
+  if(result&&result.error===401&&!authenticating(task.op)){signOut('会话已过期，已清除本次消息');return;}
   task.reject(result&&result.error||0);
  }
  async function once(key,fn){
@@ -68,27 +70,85 @@ const SocialUI=(()=>{
   try{await fn();}catch(code){if(stamp===epoch)toast(errorText(code));}
   finally{if(stamp===epoch)busyKeys.delete(key);}
  }
- function connect(){
+ function connect(mode='login'){
   if(me){
-   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
+   sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':'账号登录最长 24 小时。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
     btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout','断开连接','danger top'));
    return;
   }
-  sheet('连接鸟友号','在小程序「我的 → 设置与缓存 → 连接羽迹安卓端」生成连接码。仅在自己的手机上输入，有效期两分钟。连接后可收发消息、发帖及管理获授权的在线手帐。本机原稿不会自动上传。',
-   '<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false">'+
-   '<small class="pair-note" role="status">需要支持安卓连接的服务和小程序版本。</small>'+btn('so:pair','连接一小时','primary top'));
+  const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
+  const code='<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
+  const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字、点、下划线或短横线':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
+   (create?'<label for="loginEmail">邮箱（选填）</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="可用于登录" enterkeyhint="next">':'')+
+   '<label for="loginPass">密码</label><div class="secret-field"><input id="loginPass" type="password" placeholder="'+(create?'8–128 位':'输入密码')+'" autocomplete="'+(create?'new-password':'current-password')+'" enterkeyhint="'+(link?'next':'done')+'"><button aria-label="显示密码" aria-pressed="false" data-act="so:reveal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 L20 20"/></svg></button></div>';
+  const help='<p class="pair-instructions">在微信小程序「我的 → 设置与缓存 → 连接羽迹安卓端」获取连接码，两分钟内输入。请勿分享给他人。</p>';
+  sheet('登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
+   '<div class="auth-modes">'+[['login','登录'],['register','注册'],['pair','微信连接']].map(([key,label])=>'<button data-act="so:auth,'+key+'" aria-pressed="'+(key===(link?'register':mode))+'">'+label+'</button>').join('')+'</div>'+
+   (wechat?help+code:(create?'<button class="bind-id" data-act="so:auth,'+(link?'register':'adopt')+'" role="switch" aria-checked="'+link+'"><span>沿用微信小程序的鸟友号</span><span class="toggle"><i></i></span></button>':'')+fields+(link?help+code:''))+
+   '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
+   '<small class="signin-policy">'+(online?'':'提交后允许本次联网。')+(wechat?'连接仅供本机临时使用。':link?'会给原鸟友号添加密码登录方式。':create?'新账号与小程序数据分开。':'最长 24 小时，应用进程结束后需重新登录。')+'本机原稿不会自动上传。</small></div>');
+  const panel=$('.sign-in'),box=panel.closest('.sheet');
+  box.classList.add('account-panel');
+  box.querySelector('p').remove();
+  panel.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;
+   e.preventDefault();
+   const inputs=Array.from(panel.querySelectorAll('input')),next=inputs[inputs.indexOf(e.target)+1];
+   if(next)next.focus();else if(!e.repeat)panel.querySelector('[data-act="so:pair"]').click();
+  });
+ }
+ function cancelAuth(){
+  if(!authJob)return;
+  authJob=null;native.logout();
+  for(const [id,task] of jobs)if(authenticating(task.op)){
+   clearTimeout(task.timer);jobs.delete(id);task.reject(0);
+  }
  }
  async function pair(){
-  const input=$('#pairCode'),code=input.value.replace(/[ -]/g,'').toUpperCase();
-  if(!/^[2-9A-HJ-NP-Z]{12}$/.test(code))return toast('请输入 12 位连接码');
-  input.disabled=true;$('.pair-note').textContent='正在验证…';
+  const panel=$('.sign-in');
+  if(!panel||authJob)return;
+  const op=panel.dataset.mode,args={},status=panel.querySelector('.pair-note');
+  function invalid(text,input){status.textContent=text;input.focus();Typing.schedule();}
+  if(op!=='pair'){
+   const id=$('#loginID'),pw=$('#loginPass'),name=id.value.trim(),mail=$('#loginEmail');
+   if(name.length<3)return invalid('请输入用户名或邮箱',id);
+   if(op==='login')args.account=name;
+   else{
+    if(!/^[A-Za-z0-9_.-]{3,32}$/.test(name))return invalid('用户名限 3–32 位字母、数字、点、下划线或短横线',id);
+    if(!mail.validity.valid)return invalid('请检查邮箱地址',mail);
+    args.username=name;if(mail.value.trim())args.email=mail.value.trim();
+   }
+   if(!pw.value||pw.value.trim()!==pw.value||Array.from(pw.value).length>128||(op!=='login'&&Array.from(pw.value).length<8))
+    return invalid(op==='login'?'请输入密码，首尾不能有空格':'密码需 8–128 位，首尾不能有空格',pw);
+   args.password=pw.value;
+  }
+  if(op==='pair'||op==='adopt'){
+   const input=$('#pairCode');args.code=input.value.replace(/[ -]/g,'').toUpperCase();
+   if(!/^[2-9A-HJ-NP-Z]{12}$/.test(args.code))return invalid('请输入 12 位连接码',input);
+  }
+  const controls=panel.querySelectorAll('input,button');
+  controls.forEach(b=>b.disabled=true);status.textContent='正在验证…';
+  authJob=panel;
   try{
-   const result=await call('pair',{code});
-   if(!input.isConnected){native.logout();return;}
-   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');else{fetchPublic('posts');go('chat',true);}
-   toast('已连接 · 私信仅保留在本次会话');
+   if(!online){native.permission(true);online=true;}
+   const result=await call(op,args);
+   if(authJob!==panel)return;
+   authJob=null;
+   if(!panel.isConnected){native.logout();return;}
+   const life=Math.max(1,Math.min(op==='pair'?3600:86400,Number(result.sessionSeconds)||3600)-10)*1000;
+   closeSheet();reset();me=result;loginMethod=op;Portraits.remember(me.profile,me.id);
+   deadline=Date.now()+life;expiry=setTimeout(expire,life);requestID++;network={};pending=failed=false;feedMode='list';
+   if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
+   else if(page==='user')render(window.scrollY);else{fetchPublic('posts');go('chat',true);}
+   toast(op==='pair'?'已连接 · 私信仅保留在本次会话':'已登录羽迹');
   }catch(n){
-   if(input.isConnected){input.disabled=false;$('.pair-note').textContent=n===401?'连接码已失效，请生成新码。':errorText(n);}
+   if(authJob!==panel)return;
+   authJob=null;controls.forEach(b=>b.disabled=false);
+   if($('#loginPass'))$('#loginPass').value='';
+   status.textContent=n===401?(op==='login'?'账号或密码错误。':'连接码已失效，请生成新码。'):
+    n===409?'用户名、邮箱或鸟友号已绑定，请直接登录。':n===503?'服务暂未开启此登录方式。':
+    !n&&(op==='register'||op==='adopt')?'未收到确认，请先尝试用新账号登录。':errorText(n);
+   status.scrollIntoView({block:'nearest'});
   }
  }
  function tabs(id,options,index){
@@ -912,7 +972,19 @@ const SocialUI=(()=>{
    case 'account':return connect();
    case 'quiz':return daily();
    case 'practice':return daily(true);
-   case 'pair':return once('pair',pair);
+   case 'auth':{
+    if(!$('.sign-in')||authJob||$('.sign-in').dataset.mode===i)return;
+    const prior=$('.sign-in').dataset.mode;
+    const same=['register','adopt'].includes(i)&&['register','adopt'].includes(prior);
+    const fields=same?['loginID','loginEmail','loginPass'].map(id=>[id,document.getElementById(id).value]):[];
+    connect(i);fields.forEach(([id,v])=>document.getElementById(id).value=v);return;
+   }
+   case 'reveal':{
+    const input=$('#loginPass'),button=$('.secret-field button'),show=input.type==='password';
+    input.type=show?'text':'password';button.setAttribute('aria-pressed',String(show));
+    button.setAttribute('aria-label',show?'隐藏密码':'显示密码');return;
+   }
+   case 'pair':return pair();
    case 'logout':return signOut('已在本机退出');
    case 'latest':case 'mine':case 'bookmarks':case 'local':return switchList(cmd);
    case 'next':return switchList(view,cache[view].offset+100);
@@ -997,5 +1069,5 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

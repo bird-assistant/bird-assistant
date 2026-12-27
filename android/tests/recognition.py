@@ -125,7 +125,7 @@ def review(browser, w, h, dark):
     click('rec:cloud')
     assert '连接鸟友号' in p.locator('.sheet').inner_text() and ev("cloudCalls.length===0")
     click('so:account')
-    p.fill('#pairCode','23456789ABCD')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','23456789ABCD')
     click('so:pair')
     p.wait_for_selector('#pairCode',state='detached')
     assert ev("!!SocialUI.own()")

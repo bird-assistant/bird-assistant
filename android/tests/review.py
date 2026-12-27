@@ -96,7 +96,7 @@ function show(){
  bird:'Reference photos, AVONET measurements and source credits are available offline when present. An asterisk in comparisons marks inferred data.',
  compare:'Compare up to three species. Scroll down for measurements and habitat. This page is separate from the encounter evidence report.',
  home:'The landscape strip opens the sightings map. The five main tabs remain in place.',
- notes:'Filter notes by tag or folder. Share a text-only card or move the text into a private draft. A map point stays on this device.',
+ notes:'Swipe left or tap the overflow button to move, share or recover a note. Filter by tag or folder. Share a text-only card or move the text into a private draft. A map point stays on this device.',
  plan:'Choose a destination, look through earlier sightings or search the catalogue. Reusing a past trip resets preparation progress.',
  post:'Full frames use the original aspect ratio. Tap a photo with metadata to flip it. The guest prompt now stays in the article.',
  storage:'Restore a journal from 原稿回收站, or review a ZIP archive before adding missing items. Also find private originals, local backup, observation photo recovery and draft attachment checks here.',

@@ -54,7 +54,7 @@ with sync_playwright() as engine:
     ev('window.fail=false');tap('memo:close');tap('memo:toggle');shot('notes')
     tap('memo:tag,0')
     assert p.locator('.field-note').count()==1
-    p.locator('[data-act^="memo:share,"]').first.tap()
+    p.locator('.memo-more').first.tap();p.locator('.revealed [data-act^="memo:share,"]').tap()
     p.wait_for_selector('#memoPrint[data-ready=yes] img')
     shot('share')
     assert ev("!$('#memoPrint img').alt.includes('越冬')&&!$('#memoPrint img').alt.includes('荷塘西岸')&&!$('#memoPrint img').alt.includes('39.99')")
@@ -64,14 +64,14 @@ with sync_playwright() as engine:
     tap('close');tap('memo:tag,0')
     if w==393:
         ev("window.keep=data.memos[1].body;data.memos[1].body='岸边观鸟。\\n'.repeat(21)+'最后一行'")
-        p.locator('[data-act^="memo:share,"]').first.tap()
+        p.locator('.memo-more').first.tap();p.locator('.revealed [data-act^="memo:share,"]').tap()
         p.locator('[data-act^="memo:next,"]').tap()
         p.wait_for_selector('#memoPrint[data-ready=yes] img')
         assert ev("$('#memoPrint img').alt.includes('最后一行')")
         tap('close');ev("data.memos[1].body=keep")
     p.fill('#memoFind','周末');assert p.locator('.field-note').count()==1
     p.locator('.memo-card').first.tap();tap('memo:remove');tap('lib:bin')
-    p.locator('.memo-card').first.tap();p.locator('[data-act^="memo:restore,"]').tap()
+    p.locator('.memo-card').first.tap();p.locator('.sheet [data-act^="memo:restore,"]').tap()
     assert ev('!data.memos.some(n=>n.removed)')
     tap('lib:all');p.fill('#memoFind','');p.locator('.memo-card').first.tap();tap('memo:close')
     tap('back');tap('home');p.locator('#warbler').tap()

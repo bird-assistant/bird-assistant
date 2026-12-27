@@ -330,7 +330,9 @@ def test_paired_author_can_edit_and_pin_only_their_own_post(devices):
     client, first, second, _ = devices
     author, peer = pair(client, first), pair(client, second)
     staff = {"X-API-Key": "local-reviewer"}
-    client.put(ROOT + "account", headers=first, json={"handle": "writer01", "nickname": "湖畔"}).raise_for_status()
+    client.put(
+        ROOT + "account", headers=first, json={"handle": "writer01", "nickname": "湖畔"}
+    ).raise_for_status()
 
     def send(path, data, auth=author):
         response = client.post(ROOT + path, headers=auth, json=data)

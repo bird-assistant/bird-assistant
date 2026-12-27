@@ -4,7 +4,9 @@ const Notebook=(()=>{
  const rows=()=>data.memos||[],byKey=id=>rows().find(r=>r.id===id);
  const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
  const title=n=>n.title.trim()||Array.from(n.body.trim().split('\n')[0]).slice(0,24).join('')||'无标题';
- let mapNote=null;
+ let mapNote=null,moveNote=null;
+ paths.fileMove='M3 6h6l2 2h10v12H3z M9 14h7m-3-3 3 3-3 3';
+ paths.moreMemo='M5 12h.1M12 12h.1M19 12h.1 M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2 M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2 M19 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2';
  let tag='',folder='',query='',tab='all',edit=null,changed=false,timer=0,drag=null,pose={},preferred={},anchor={},ignore=false,raf;
  const badge=document.createElement('button');
  badge.id='warbler';badge.hidden=true;badge.setAttribute('aria-label','打开随手记');
@@ -41,10 +43,14 @@ const Notebook=(()=>{
    .sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||b.time-a.time);
   let html=free.map(n=>{
    const link=n.link&&((byId(n.link)||{}).name||'记录已移除');
-   return '<div class="memo-entry"><button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
+   const menu=n.removed?btn('memo:restore,'+n.id,'恢复','','rewind'):
+    btn('memo:share,'+n.id,'分享','','share')+btn('memo:move,'+n.id,'移到','','fileMove')+
+    btn('memo:recycle,'+n.id,'回收','warn','bin');
+   return '<div class="memo-entry"><div class="memo-rail" hidden>'+menu+'</div><div class="memo-front"><button class="field-note memo-card'+(n.pin?' pinned':'')+'" data-act="memo:'+(n.removed?'trash,':'open,')+n.id+'">'+
     '<small>'+(n.pin?'置顶 · ':'')+esc(n.date)+(n.folder?' · '+esc(n.folder):'')+(link?'　'+esc(link):'')+(n.location?' · 有地点':'')+'</small><b>'+esc(title(n))+'</b>'+
     '<span>'+esc((n.title.trim()?n.body:n.body.trim().split('\n').slice(1).join('\n')).slice(0,140))+'</span>'+(n.tags?'<em>'+esc(n.tags)+'</em>':'')+'</button>'+
-    (n.removed?'':circle('memo:share,'+n.id,'share','分享随手记'))+'</div>';
+    '<span class="memo-summary" aria-hidden="true">'+esc(title(n))+'</span>'+
+    '<button class="round memo-more" aria-expanded="false" aria-label="更多操作" data-act="memo:more,'+n.id+'">'+icon('moreMemo',21)+'</button></div></div>';
   }).join('');
   if(!folder&&!tag&&(tab==='all'||tab==='fav'))html+=records().filter(r=>(r.note||'').trim()&&(tab!=='fav'||r.fav)&&qmatch(r.name,r.place,r.note)).map(r=>
    '<button class="field-note" data-act="open:'+esc(r.id)+'"><small>观察 · '+esc([r.date,r.place].filter(Boolean).join(' · '))+'</small>'+
@@ -288,10 +294,112 @@ const Notebook=(()=>{
   if((target==='post'?body:text).length>2000)return toast('超过 2000 字，可以复制全文或分享图片');
   SocialUI.fromNote(target,title,body);
  }
+ // One open row. A diagonal or vertical scroll never commits an operation.
+ function reveal(entry,on){
+  if(!entry)return;
+  const rail=entry.querySelector('.memo-rail'),front=entry.lastElementChild;
+  rail.hidden=!on;
+  const width=on?rail.offsetWidth:0;
+  entry.style.setProperty('--slide',width+'px');
+  entry.classList.toggle('revealed',on);
+  front.style.transform=on?'translateX(-'+width+'px)':'';
+  entry.querySelector('.memo-more').setAttribute('aria-expanded',String(on));
+ }
+ function fold(){
+  const entry=$('.memo-entry.revealed');
+  if(!entry)return false;
+  const keyboard=entry.contains(document.activeElement);
+  reveal(entry,false);
+  if(keyboard)entry.querySelector('.memo-more').focus({preventScroll:true});
+  return true;
+ }
+ function bindRows(list){
+  let drag=null,block=0;
+  const cancel=()=>{
+   if(!drag)return;
+   const {row}=drag;drag=null;
+   row.classList.remove('shifting');reveal(row,row.classList.contains('revealed'));
+  };
+  list.onpointerdown=e=>{
+   if(drag||!e.isPrimary||e.button!==0){cancel();return;}
+   const front=e.target.closest('.memo-front'),open=$('.memo-entry.revealed');
+   if(open&&!open.contains(e.target))fold();
+   if(!front)return;
+   drag={front,row:front.parentNode,x:e.clientX,y:e.clientY,id:e.pointerId};
+  };
+  list.onpointermove=e=>{
+   const g=drag;if(!g||g.id!==e.pointerId)return;
+   const dx=e.clientX-g.x,dy=e.clientY-g.y;
+   if(!g.width){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    if(Math.abs(dx)<Math.abs(dy)*1.35)return cancel();
+    const rail=g.row.firstElementChild;
+    capturePaper(g.front,e);rail.hidden=false;
+    g.row.classList.add('shifting');
+    g.width=rail.offsetWidth;g.from=g.row.classList.contains('revealed')?g.width:0;
+   }
+   g.offset=clamp(g.from-dx,0,g.width);
+   g.front.style.transform='translateX(-'+g.offset+'px)';
+  };
+  list.onpointerup=e=>{
+   const g=drag;if(!g||g.id!==e.pointerId)return;
+   drag=null;
+   if(!g.width)return;
+   block=performance.now()+320;
+   g.row.classList.remove('shifting');reveal(g.row,g.offset>g.width*(g.from ? .65 : .35));
+  };
+  list.onpointercancel=cancel;
+  // Touch initially captures a nested span. Ignore its loss when the row takes over.
+  list.onlostpointercapture=e=>{if(drag&&e.target===drag.front)cancel();};
+  if(legacyPaper||!window.PointerEvent||!list.setPointerCapture){
+   for(const [phase,handler] of [['start','down'],['move','move'],['end','up'],['cancel','cancel']]){
+    const receive=list['onpointer'+handler];list['onpointer'+handler]=null;
+    list.addEventListener('touch'+phase,e=>{
+     if(e.touches.length>1){cancel();return;}
+     const t=e.changedTouches[0];if(!t)return;
+     receive({fromTouch:true,isPrimary:true,button:0,pointerId:t.identifier,target:t.target,clientX:t.clientX,clientY:t.clientY});
+     if(phase==='move'&&drag&&drag.width&&e.cancelable)e.preventDefault();
+    },{passive:false});
+   }
+  }
+  list.addEventListener('click',e=>{
+   if(e.detail&&performance.now()<block&&e.target.closest('.memo-front')){
+    e.stopPropagation();e.preventDefault();return;
+   }
+   if(e.target.closest('.revealed .memo-card')){fold();e.stopPropagation();}
+  },true);
+  list.onkeydown=e=>{if(e.key==='Escape')fold();};
+ }
+ function chooseFolder(n){
+  if(!n||n.removed)return;
+  moveNote=n;
+  const options=folders().map(t=>'<option value="'+esc(t)+'"></option>').join('');
+  sheet('移到文件夹',title(n),'<label for="moveFolder">输入或选择文件夹，留空移出</label>'+
+   '<input id="moveFolder" class="top" maxlength="24" list="folderTargets" value="'+esc(n.folder||'')+'">'+
+   '<datalist id="folderTargets">'+options+'</datalist>'+btn('memo:file,'+n.id,'确认移动','primary top','fileMove'));
+ }
  function actLocal(arg){
   const [key,id,index]=arg.split(','),n=byKey(id);
   switch(key){
-   case 'share':case 'next':case 'prev':return shareNote(n,Number(index)||0);
+   case 'more':{
+    const button=Array.from(document.querySelectorAll('.memo-more')).find(b=>b.dataset.act==='memo:more,'+id);
+    if(!button)return;
+    const entry=button.closest('.memo-entry'),opening=!entry.classList.contains('revealed');
+    fold();reveal(entry,opening);
+    if(opening)entry.querySelector('.memo-rail button').focus({preventScroll:true});
+    return;
+   }
+   case 'move':fold();return chooseFolder(n);
+   case 'file':{
+    if(!n||n!==moveNote||n.removed||!$('#moveFolder'))return toast('笔记已变化，请重新选择。');
+    const name=$('#moveFolder').value.trim();
+    if(name!==(n.folder||'')&&!patch({memos:rows().map(r=>r===n?
+     {...r,folder:name,rev:r.rev+1,date:dateNow(),time:Date.now()}:r)}))return;
+    moveNote=null;closeSheet();refresh();toast(name?'已移到「'+name+'」':'已移出文件夹');return;
+   }
+   case 'recycle':if(n&&!n.removed){mutate(n,'remove');if(byKey(id).removed)toast('已移入笔记回收站');}return;
+   case 'share':fold();return shareNote(n);
+   case 'next':case 'prev':return shareNote(n,Number(index)||0);
    case 'copy':case 'post':case 'message':return sendText(n,key);
    case 'output':case 'send':{
     const pic=$('#memoPrint img');
@@ -322,6 +430,7 @@ const Notebook=(()=>{
  }
  function bind(){
   const search=$('#memoFind');
+  if(search)bindRows($('#memoResults'));
   if(search)search.oninput=()=>{query=search.value;$('#memoResults').innerHTML=contents();};
   place();
  }
@@ -334,5 +443,5 @@ const Notebook=(()=>{
  addEventListener('resize',reposition);
  if(window.visualViewport)window.visualViewport.addEventListener('resize',reposition);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- return {screen,bind,filter,setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
+ return {screen,bind,fold,filter,setPoint,returnFromMap,act:actLocal,dismiss,active:()=>!!edit};
 })();

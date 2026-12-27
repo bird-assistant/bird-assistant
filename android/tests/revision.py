@@ -23,7 +23,9 @@ setup="""()=>{
   logOps.push([op,v]);
   const result=op==='editPost'?editRecord:op==='pinReply'?{pinnedReply:v.on?{...sample.replies[0],pinned:true}:null}:
    {changed:true,id:v.id,status:'pending'};
-  setTimeout(()=>receive('account'+t,JSON.stringify(window.stale?{error:409}:{result})),window.delay||14);
+  const reply=()=>receive('account'+t,JSON.stringify(window.stale?{error:409}:{result}));
+  if(window.holdEdit&&op==='editPost'){window.resumeEdit=reply;return;}
+  setTimeout(reply,14);
  };
 }"""
 with sync_playwright() as pw:
@@ -54,9 +56,9 @@ with sync_playwright() as pw:
         so('compose');p.fill('#discussionText','另一篇尚未发布的讨论')
         press('back');so('mine');wait('[data-act="so:revise,0"]')
         shot('mine')
-        ev('window.delay=430');so('revise,0');so('latest');p.wait_for_timeout(510)
+        ev('window.holdEdit=true');so('revise,0');so('latest');ev('resumeEdit()')
         assert ev("page==='chat'&&!Revision.active()")
-        ev('window.delay=0');so('mine');wait('[data-act="so:revise,0"]')
+        ev('window.holdEdit=false');so('mine');wait('[data-act="so:revise,0"]')
         so('revise,0');wait('.revision')
         assert 'ISO' not in p.input_value('#discussionText')
         p.fill('#discussionText','最后一抹夕阳映在水面上，两只鸳鸯并排游过芦苇。')

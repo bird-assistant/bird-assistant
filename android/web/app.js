@@ -51,6 +51,7 @@ function back(skipPlan=false){
  if(Reading.cancel())return true;
  if(overlay.firstChild){closeSheet();return true;}
  if(busy){toast('请稍候，正在处理照片。');return true;}
+ if(page==='notes'&&Notebook.fold())return true;
  if(page==='composePost'&&Revision.backGuard())return true;
  if(page==='map'&&Atlas.collapse())return true;
  if(page==='journal'&&Deck.cancel())return true;

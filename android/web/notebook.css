@@ -108,3 +108,18 @@
 .memo-location{display:flex;align-items:center;justify-content:space-between}
 .memo-location button{color:var(--green);max-width:100%;padding:8px;font-size:14px;overflow-wrap:anywhere}
 .memo-location svg{flex-shrink:0}
+.memo-entry{isolation:isolate;overflow:hidden;border-radius:12px 12px 22px 12px;margin-bottom:12px}
+.memo-entry .memo-card{margin:0;min-height:86px}
+.memo-front{position:relative;touch-action:pan-y;transition:transform .18s ease-out}
+.memo-rail:not([hidden]){position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;background:var(--pale)}
+.memo-rail button{padding:6px;width:56px;height:100%;display:flex;flex-direction:column;border-radius:0;font-size:13px;color:var(--green)}
+.memo-rail button svg+span{margin:5px 0 0}
+.memo-rail .warn{background:var(--paper);color:var(--red)}
+.memo-rail .warn:before{content:'';position:absolute;inset:0 0 0 auto;width:56px;background:currentColor;opacity:.08;pointer-events:none}
+.memo-entry.shifting .memo-front{transition:none}
+.memo-entry.shifting button:active{transform:none}
+@media(prefers-reduced-motion:reduce){.memo-front{transition:none}}
+.memo-summary{display:none}
+.revealed .memo-card>*{opacity:0}
+.revealed .memo-summary{display:block;position:absolute;pointer-events:none;right:7px;left:calc(var(--slide) + 10px);top:50%;margin-top:6px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.revealed .memo-more{color:var(--sub)}

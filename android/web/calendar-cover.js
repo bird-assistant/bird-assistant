@@ -115,6 +115,14 @@ const HomeCover=(()=>{
   const grid=$('.cover-grid'),pinned=grid.querySelector('[aria-pressed=true]');
   if(observer)observer.disconnect();
   if(window.IntersectionObserver){
+   // Overlay replacement can happen without calling a dismissal action,
+   // e.g. when a new cover is saved. Do not keep 101 detached thumbnails.
+   const lifetime=new MutationObserver(()=>{
+    if(grid.isConnected)return;
+    lifetime.disconnect();
+    if(observer&&observer.root===grid){observer.disconnect();observer=null;}
+   });
+   lifetime.observe(overlay,{childList:true});
    observer=new IntersectionObserver((entries,self)=>{
     for(const item of entries)if(item.isIntersecting){
      const img=item.target;

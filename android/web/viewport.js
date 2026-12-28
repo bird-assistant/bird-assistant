@@ -186,6 +186,9 @@ const PhotoLayout=(()=>{
   });
   if(!strip.onscroll){
    let task;
+   // A direct gesture always takes precedence over a pending arrow step.
+   for(const kind of ['touchstart','pointerdown','wheel'])
+    strip.addEventListener(kind,()=>cancelPending(strip),{passive:true});
    strip.onscroll=()=>{
     if(!task)task=requestAnimationFrame(()=>{task=0;sync(strip);});
    };
@@ -200,12 +203,43 @@ const PhotoLayout=(()=>{
   if(index!=null||resized)strip.scrollLeft=w*Math.min(index==null?strip.index:index,strip.sizes.length-1);
   sync(strip);
  }
+ function cancelPending(strip){
+  const job=strip.pendingImage;
+  if(!job)return;
+  strip.pendingImage=null;
+  job.image.removeEventListener('load',job.done);
+  job.image.removeEventListener('error',job.done);
+  strip.removeAttribute('aria-busy');
+  job.counter.textContent=(strip.index+1)+' / '+strip.children.length;
+ }
  function step(g,by){
   const strip=g.querySelector('.guide-film,.album-strip');
-  const n=strip.children.length,i=(strip.index+n+by)%n;
-  goTo(strip,i);
+  const n=strip.children.length,base=strip.pendingImage?strip.pendingImage.index:strip.index;
+  const i=(base+n+by)%n;
+  cancelPending(strip);
+  if(i===strip.index)return;
+  const image=strip.children[i].querySelector('.guide-frame img,.front-photo img');
+  const counter=g.querySelector('.picture-step>span');
+  if(!image||image.complete||!counter)return goTo(strip,i);
+  // Keep the displayed image and credit together until the next frame
+  // can actually paint. Failed frames still expose their own retry control.
+  const job={index:i,counter,image};
+  strip.pendingImage=job;
+  strip.setAttribute('aria-busy','true');
+  counter.textContent='载入 '+(i+1);
+  job.done=async()=>{
+   if(image.naturalWidth&&image.decode)try{await image.decode();}catch(e){}
+   if(job!==strip.pendingImage||!strip.isConnected)return;
+   cancelPending(strip);
+   film(strip);
+   goTo(strip,i);
+  };
+  image.addEventListener('load',job.done);
+  image.addEventListener('error',job.done);
+  image.setAttribute('loading','eager');
  }
  function goTo(strip,i,instant=false){
+  cancelPending(strip);
   const target=strip.children[i];
   if(!target)return;
   const img=target.querySelector('img');

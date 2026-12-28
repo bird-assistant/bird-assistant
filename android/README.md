@@ -1,3 +1,15 @@
+# 羽迹 Android 0.5.19 · 账号、社区与手帐影音
+
+**安装「羽迹 · 联调」并保留原预览版。** 本次使用独立测试签名和包名 `cn.yuji.field.studio.lab`。两个应用分别保存本机数据。版本号 28，34,206,337 字节，SHA-256 为 `0a42d8ab533a41e7b42b22faec867998de19e1f25ad9f7ab45f34ba7231987c1`。
+
+[联调分工、权限与剩余功能](COMMUNITY-0519.zh-CN.md) · [41 个入口](evidence/field/routes.md) · [安卓 9 实装](evidence/field/android9-0519.jpg) · [引导与返回](evidence/field/guide-0519.jpg) · [新增界面](evidence/field/community-0519.jpg)
+
+- 接入前台私信与群聊事件流、独立账号安全与公开资料、头像与封面、签到与展示徽章、撤回投稿、私人观察修改和批量保存。
+- 增加听写、随手记问答、手帐改写、音轨和影片导出。取景器保留本地追踪，可另行授权本次云端辅助。操作指南可重新走一遍四组功能。
+- 仅修改 Android。服务端与微信小程序均未上线变更。构建时设置 `YUJI_PREVIEW=lab`，沿用本目录的 SDK、JDK 和渲染器准备步骤。新增构建检查，确保未打包转换的页面脚本兼容 WebView 66。
+
+---
+
 # 羽迹 Android 0.5.18 · 鸟讯定位、原图浏览与讨论草稿
 
 用 `Yuji-0.5.18.apk` 覆盖安装 0.5.17。包名 `cn.yuji.field.studio.preview`，版本号 27，34,156,627 字节。两版签名一致。SHA-256 为 `9fe3b36ec47418999b9abac94cda99347428d92a0cbc85fa0627b5f50e7e4a15`。

@@ -41,7 +41,7 @@ const SocialUI=(()=>{
   }
  }
  document.addEventListener('scroll',e=>{
-  if(dirty&&page==='thread'&&e.target.classList?.contains('stream')&&atTail(e.target))schedule();
+  if(dirty&&page==='thread'&&e.target.classList&&e.target.classList.contains('stream')&&atTail(e.target))schedule();
  },true);
  function arm(result){
   if(native.liveChat)native.liveChat(!document.hidden);

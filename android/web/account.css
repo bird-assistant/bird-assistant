@@ -37,6 +37,6 @@
 .identity-review~*:not([data-act="close"]){display:none}
 .identity-review img{display:block;margin:0 auto;object-fit:contain}
 .identity-review img.wide{width:100%;max-height:32vh}
-.identity-review img.round-photo{border-radius:50%;width:min(160px,30vh);height:auto;aspect-ratio:1/1;object-fit:cover}
+.identity-review img.round-photo{border-radius:50%;width:160px;max-width:30vh;height:auto;aspect-ratio:1/1;object-fit:cover}
 .identity-review [role=status]{color:var(--red);display:block}
 .sheet .fl-preview+button{margin:0 0 12px}

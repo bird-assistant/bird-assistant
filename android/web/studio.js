@@ -523,7 +523,7 @@ const Studio=(()=>{
  function openSpace(e){
   if(!doc.elements.length||!['text','photo'].includes(e.type))return;
   const W=doc.width,H=doc.height,pad=Math.min(W,H)*.045,gap=20;
-  const bounds=doc.elements.filter(o=>(o.opacity??1)>0).map(o=>{
+  const bounds=doc.elements.filter(o=>(o.opacity==null?1:o.opacity)>0).map(o=>{
    const r=o.rotation*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));
    const w=c*o.w+s*o.h,h=c*o.h+s*o.w,margin=o.type==='photo'?gap+12:gap;
    const x=o.x+(o.w-w)/2,y=o.y+(o.h-h)/2;

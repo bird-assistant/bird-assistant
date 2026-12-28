@@ -3,6 +3,20 @@ const fs=require('node:fs'), {join}=require('node:path'), {createHash}=require('
 const [mp,out]=process.argv.slice(2), dir=join(out,'../shared'), src=join(mp,'miniprogram')
 const read=p=>fs.readFileSync(p,'utf8'), put=(p,v)=>fs.writeFileSync(join(dir,p+'.ts'),v)
 const sha=b=>createHash('sha256').update(b).digest('hex')
+// The application scripts are loaded as-is, independently from the two TS bundles.
+// Catch modern syntax before shipping a blank screen on Android 9's original WebView.
+const esbuild=require('esbuild')
+const web=join(__dirname,'../web')
+for(const name of fs.readdirSync(web).filter(n=>n.endsWith('.js'))){
+  const input=read(join(web,name))
+  const emit=target=>esbuild.transformSync(input,{sourcefile:name,target,charset:'utf8',legalComments:'none'}).code
+  const base=emit('esnext'), android=emit('chrome66')
+  if(base!==android){
+    const lines=android.split('\n')
+    const i=base.split('\n').findIndex((s,n)=>s!==lines[n])
+    throw Error(name+' needs syntax lowering for WebView 66 near '+base.split('\n')[i].slice(0,120))
+  }
+}
 fs.mkdirSync(dir,{recursive:true})
 const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
 function cut(s,begin,end){

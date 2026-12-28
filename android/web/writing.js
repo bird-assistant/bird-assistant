@@ -94,7 +94,7 @@ const Writing=(()=>{
    '<textarea rows="3" maxlength="1600" aria-label="摘录 1">'+esc(limit(body,1600))+'</textarea></label><div class="extra-notes"></div>'+
    '<label>想问什么？<textarea rows="2" id="askText" maxlength="600" placeholder="例如，哪些鸟是早晨出现的？"></textarea></label>'+
    '<button class="primary top" id="askNow">根据摘录回答</button>');
-  const older=(data.memos||[]).filter(n=>!n.removed&&n.id!==data.activeNote&&n.body?.trim());
+  const older=(data.memos||[]).filter(n=>!n.removed&&n.id!==data.activeNote&&typeof n.body==='string'&&n.body.trim());
   const extra=s.content.querySelector('.extra-notes');
   if(older.length){
    const picker=document.createElement('select');
@@ -127,7 +127,7 @@ const Writing=(()=>{
     if(!reply.answer||!Array.isArray(reply.citations))throw 422;
     const quotes=reply.citations.map(c=>{
      const n=Number(String(c.sourceId).slice(1));
-     if(!/^n[123]$/.test(c.sourceId)||!c.quote||!sources[n-1]?.text.includes(c.quote))throw 422;
+     if(!/^n[123]$/.test(c.sourceId)||!c.quote||!sources[n-1]||!sources[n-1].text.includes(c.quote))throw 422;
      return '<blockquote>摘录 '+n+' · '+esc(c.quote)+'</blockquote>';
     }).join('');
     if(!quotes&&!reply.insufficient)throw 422;
@@ -175,8 +175,8 @@ const Writing=(()=>{
     const r=await SocialUI.call('prose',brief);
     if(!valid(s))return;
     if(r.requestId!==brief.requestId||r.version!==3||!Array.isArray(r.changes))throw 409;
-    const index=r.changes.findIndex(e=>e.id==='passage'&&e.kind==='text'&&e.body?.trim());
-    const change=r.changes[index],why=r.explanations?.find(e=>e.index===index);
+    const index=r.changes.findIndex(e=>e.id==='passage'&&e.kind==='text'&&typeof e.body==='string'&&e.body.trim());
+    const change=r.changes[index],why=Array.isArray(r.explanations)&&r.explanations.find(e=>e.index===index);
     if(!change||!why||Array.from(change.body).length>maxBodyChars)throw 422;
     const compare='<details class="writing-ref"><summary>对照原文</summary><p>'+esc(text)+'</p></details>'+
       '<p>'+esc(why.reason)+'</p>'+(r.warnings||[]).map(w=>'<p>'+esc(w)+'</p>').join('')+

@@ -213,20 +213,22 @@ const Studio=(()=>{
   if(!zoomed)return false;
   zoomed=pan=false;panX=panY=0;viewport();context();return true;
  }
- function editor(){
-  return '<div class="kit-bar">'+circle('back','back','返回')+b('rename',doc.title,'kit-title','edit')+
+ function editor(demo=false){
+  const book=demo?Deck.example():doc;
+  const pages=demo?1:count();
+  return '<div class="kit-bar">'+circle('back','back','返回')+b('rename',book.title,'kit-title','edit')+
    '<button id="stick" hidden aria-label="摇杆，点击切换平移或拖动查看画布" aria-pressed="false">'+
    '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="16"/><path d="M5 18h26M18 5v26"/><circle id="knob" cx="18" cy="18" r="7" fill="currentColor"/></svg></button>'+
-   circle('sd:zoom','focus','放大画布')+circle('sd:offer.'+num(),'share','分享当前页或整本')+circle('sd:more','dots','更多手帐操作')+'</div>'+
+   circle('sd:zoom','focus','放大画布')+circle('sd:offer.'+(demo?0:num()),'share','分享当前页或整本')+circle('sd:more','dots','更多手帐操作')+'</div>'+
    '<div class="kit-work"><div class="stage"><div class="studio-bar">'+circle('sd:undo','undo','撤销')+circle('sd:redo','redo','重做')+
-   '<small id="saved">已自动保存 · '+esc(doc.ratio)+'</small>'+b('layout','排版 · AI','layout-pick')+b('save','保存','save-paper')+'</div>'+
-   '<div id="viewport">'+sheetPage()+'</div><div id="caption"></div></div>'+
+   '<small id="saved">'+(demo?'示例':'已自动保存')+' · '+esc(book.ratio)+'</small>'+b('layout','排版 · AI','layout-pick')+b('save','保存','save-paper')+'</div>'+
+   '<div id="viewport">'+(demo?'<canvas class="walk-paper"></canvas>':sheetPage())+'</div><div id="caption"></div></div>'+
    '<div class="kit-dock"><div class="tabs">'+b('panel.page','页面','')+b('panel.item','元素','')+
    b('ornament','装饰','')+b('ink','画笔','')+'</div><div class="inspector">'+
    '<div id="kit-context"></div><div class="kit-tools">'+
    [['photo','照片','image'],['text','文字','type'],['paper','纸张','paper'],['clips','音视频','film']].map(([k,t,i])=>b(k,t,'',i)).join('')+
-   '</div><div class="page-actions">'+(count()<P.JOURNAL_PAGE_LIMIT?b('quick.duplicate','复制此页',''):'')+
-   b('quick.layers','图层','')+(count()>1&&doc.activePageId!==doc.coverPageId?b('quick.cover','设为封面',''):'')+
+   '</div><div class="page-actions">'+(pages<P.JOURNAL_PAGE_LIMIT?b('quick.duplicate','复制此页',''):'')+
+   b('quick.layers','图层','')+(pages>1&&doc.activePageId!==doc.coverPageId?b('quick.cover','设为封面',''):'')+
    b('quick.arrange','照片排版','')+'</div></div></div></div>';
  }
  const toggle=(key,title,active)=>'<button data-act="sd:'+key+'" aria-pressed="'+active+'"><span>'+esc(title)+'</span></button>';

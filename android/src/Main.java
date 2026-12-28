@@ -695,6 +695,14 @@ public final class Main extends Activity {
         @JavascriptInterface public void start(){
             runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
         }
+        // Device-only tour bookmarks. No account data or user-generated content.
+        @JavascriptInterface public String walkState(){
+            return getSharedPreferences("walk",MODE_PRIVATE).getString("progress","");
+        }
+        @JavascriptInterface public void saveWalk(String state){
+            if(state!=null&&state.length()<=2048)
+                getSharedPreferences("walk",MODE_PRIVATE).edit().putString("progress",state).apply();
+        }
         // Only the last public catalogue card and time. Never write the full
         // journal store for an automatic homepage change.
         @JavascriptInterface public String coverClock(){

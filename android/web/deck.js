@@ -371,6 +371,6 @@ const Deck=(()=>{
  }
  window.addEventListener('resize',()=>{if(active)active.reset();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)active.reset();});
- return {html,mount,select,library:Originals.library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
+ return {example:()=>samples()[0],html,mount,select,library:Originals.library,cancel:()=>active&&active.reset(),current:()=>active&&active.current(),
   step:i=>active&&active.step(i),demo:enabled=>{exampleMode=enabled;render();}};
 })();

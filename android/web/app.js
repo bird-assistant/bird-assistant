@@ -99,7 +99,7 @@ function resume(){return data.draft?row('resume','继续上次的记录',data.dr
 function sample(id,title){return `<button class="spot" data-act="photo:${id}"><img src="${id}.jpg" alt=""><b>${title}</b><small>试试离线识别</small></button>`;}
 function home(entering){
  return head()+'<div class="home-intro">'+HomeCover.html(entering)+'<div class="home-actions">'
- +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+'</div></div>'+resume()
+ +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+'</div></div>'+resume()+Walk.invite()
  +section('我的观察',btn('journal','全部 '+records().length,'','right'))
  +(records().length?records().slice(0,3).map(recordRow).join(''):
  row('manual','记下第一次相遇','没拍到照片？也可以直接写下观察。','edit'))
@@ -204,14 +204,14 @@ function lifeList(){
  }
  return Array.from(kinds.values()).sort((a,b)=>b.latest.date.localeCompare(a.latest.date));
 }
-function stats(){
+function stats(preview=false){
  const total=records().length;
  return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${(SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
+ ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.19','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.20','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -316,10 +316,10 @@ const TripPicker=(()=>{
  }
  return {act};
 })();
-function plan(){
- fromMap=Atlas.takePlan();
- const p=fromMap||data.plan||{where:'',date:dateNow(),goal:'',done:[]};
- planPoint=p.point||null;
+function plan(preview=false){
+ if(!preview)fromMap=Atlas.takePlan();
+ const p=(!preview&&(fromMap||data.plan))||{where:'',date:dateNow(),goal:'',done:[]};
+ if(!preview)planPoint=p.point||null;
  return bar('出行清单',btn('savePlan','保存','save'))+`<div class="columns">
  <div><div class="trip"><img src="trip-${tripSky()}.jpg" alt=""><div><small>下次去哪里？</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2></div></div>
  <div class="trip-heading"><label for="where">目的地</label>${btn('geo:pickPlan',p.point?'调整目的地':'地图选点','map-pick','pin')}</div><input id="where" maxlength="60" value="${esc(p.where)}" placeholder="想去哪里看鸟？">
@@ -446,6 +446,7 @@ function credits(){
 }
 let lastDark;
 function render(scroll=0,returning=false){
+ if(Walk.preview())return;
  Swans.clear();
  const oldPage=root.dataset.page;
  if(oldPage!==page)BookMix.reset();
@@ -543,7 +544,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
- if(key==='tour')return Walk.start(i);
+ if(key==='tour')return Walk.start(arg);
  if(key==='film')return Film.act(arg);
  if(key==='mix')return BookMix.act(arg);
  if(key==='aud')return SoundEvidence.act(arg);

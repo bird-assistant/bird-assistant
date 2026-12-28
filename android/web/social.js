@@ -289,7 +289,7 @@ const SocialUI=(()=>{
  function heading(){
   if(!online&&!Walk.preview())return head('鸟友讨论');
   return head('鸟友讨论',
-   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
+   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile&&!Walk.preview()?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
    tabs('forum',[['latest','最新讨论'],['mine','我的发布'],['bookmarks','我的收藏']],view==='local'?'bookmarks':view);
  }
  function tools(){

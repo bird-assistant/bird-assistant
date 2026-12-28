@@ -6,7 +6,7 @@ out=assets.parent/'walk'
 out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
-    for w,h,dark in [(393,852,False),(320,568,True),(812,375,False),(673,791,True)]:
+    for w,h,dark in [(812,375,False),(673,791,True),(393,852,False),(320,568,True)]:
         p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN')
         p.route('**/*',handler)
         p.set_default_timeout(5000)
@@ -23,10 +23,10 @@ with sync_playwright() as pw:
         if dark:ev('patch({dark:true});render()')
         p.click('[data-act="user"]');p.click('[data-act="lib:help"]')
         ev("actions=[];window.historyBefore=JSON.stringify(historyStack)")
-        for i,n in enumerate([4,3,3,3]):
+        for i,n in enumerate([7,4,6,5,7,7,5,5,8]):
             p.click('[data-act="tour:'+str(i)+'"]')
             for j in range(n):
-                p.wait_for_timeout(440)
+                p.wait_for_timeout(530 if (i,j)==(2,4) else 100)
                 assert not errors,errors
                 rect=ev("""()=>{
                   const bounds=e=>{let {x,y,width,height}=e.getBoundingClientRect();return [x,y,x+width,y+height]};
@@ -44,6 +44,6 @@ with sync_playwright() as pw:
         p.click('[data-act="tour:0"]');p.click('.walk-next');p.click('.walk-prev');ev('back()')
         assert ev("page==='help'&&!document.querySelector('.walk-shade')&&!online&&actions.length===0"),ev('actions')
         ev('back()');assert ev("page==='user'&&!nav.hidden")
-        print(w,'all 13 steps passed, navigation restored, no permissions or requests',flush=True)
+        print(w,'all 54 steps passed, navigation restored, no permissions or requests',flush=True)
         p.close()
     b.close()

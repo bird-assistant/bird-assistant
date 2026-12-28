@@ -543,7 +543,7 @@ const Atlas=(()=>{
   }
  }
  function subtitle(v){
-  const km=here?distance(here,v.p):null;
+  const km=here&&v.p?distance(here,v.p):null;
   return [v.place||v.r.source,v.date,km===null?'':'约 '+(km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km')].filter(Boolean).join(' · ');
  }
  function photo(v){
@@ -562,7 +562,7 @@ const Atlas=(()=>{
   if(!img.matches||!img.matches('.atlas-item img,.geo-detail')||img.classList.contains('stamp'))return;
   img.classList.add('stamp');img.alt='暂无照片';img.src='warbler.png';
  },true);
- function item(v,ind){
+ function item(v,ind,listing=open===2){
   const guide=!!(v.r.speciesId||BirdIndex.find(v.name));
   const off=stale()?' disabled':'';
   const saved=marks().includes(v.key);
@@ -572,7 +572,7 @@ const Atlas=(()=>{
   return '<div class="atlas-item'+(selected?' picked':'')+'"><button data-act="geo:record,'+ind+'"'+off+'>'+
    '<img loading="lazy" class="'+(src?'':'stamp')+'" src="'+esc(src||'warbler.png')+'" alt="'+esc(credit(v))+'"><span><b>'+esc(v.name)+'<em class="site-origin">'+esc(origin)+'</em>'+'</b><small>'+esc(subtitle(v)||'地点未标注')+'</small></span></button>'+
    '<button class="site-jump" data-act="geo:focus,'+ind+'" aria-pressed="'+selected+'" aria-label="在地图定位'+esc(v.name)+'"'+off+'>'+icon('pin',19)+'<small>定位</small></button>'+
-   (guide&&open===2?'<button class="site-jump" data-act="geo:species,'+ind+'" aria-label="查看'+esc(v.name)+'图鉴"'+off+'>'+icon('journal',19)+'<small>图鉴</small></button>':
+   (guide&&listing===true?'<button class="site-jump" data-act="geo:species,'+ind+'" aria-label="查看'+esc(v.name)+'图鉴"'+off+'>'+icon('journal',19)+'<small>图鉴</small></button>':
     v.cloud?'':circle('geo:save,'+ind,'mark',saved?'取消本机收藏':'收藏本条鸟讯',saved))+'</div>';
  }
  // The list is also the scroll/touch target. Keep it attached during pagination
@@ -630,7 +630,7 @@ const Atlas=(()=>{
   const at=expanded&&activeKey&&!heldScroll?ordered.findIndex(v=>v.key===activeKey):-1;
   const count=Math.min(Math.max(listLimit(),at+12),ordered.length);
   const content=expanded?'<div class="atlas-list'+(stale()?' updating':'')+'">'+
-    ordered.slice(0,count).map(item).join('')+(ordered.length?'':'<p class="no-sites">'+message+'</p>')+'</div>':
+    ordered.slice(0,count).map((v,i)=>item(v,i)).join('')+(ordered.length?'':'<p class="no-sites">'+message+'</p>')+'</div>':
     one?item(one,rowNodes.indexOf(one)):'<p class="no-sites">'+esc(spot?spot.name:message)+'</p>';
   const links=!mode&&open===1&&(one||remoteScope())?
    '<div class="dock-links"><button data-act="geo:legend" aria-label="查看鸟讯标记说明"><i></i>公开<i></i>仅自己</button>'+
@@ -1504,5 +1504,19 @@ const Atlas=(()=>{
  function clearPrivate(){
   if(scope==='cloud'){releaseList();resetRegion();area=[];rows=[];shown=[];scope='all';picked=null;}
  }
- return {candidates:()=>rows.filter(v=>!v.cloud),view,mount,asRow,browse,locateRow,mark,marks,photo,mapPlan,read:mapCall,focusPoint,origin,finderRefresh,restore,saveCamera,clearPrivate,update,collapse,enter,act:actLocal,fix,scopedResult,mapResult,reset,takePlan,gcj,inverse,project,unproject,distance};
+ // Render the same list cells without starting the map or consuming its saved state.
+ function previewDock(expanded){
+  tabs();
+  const box=$('.atlas-dock');
+  const demo=[['鸳鸯','mandarin-water'],['普通翠鸟','common-kingfisher']];
+  const rows=demo.slice(0,expanded?2:1).map(([name,file],i)=>item({
+   name,key:'demo'+i,place:'示例 · 湖畔',mine:true,r:{photo:file+'.jpg'}
+  },i,expanded)).join('');
+  box.dataset.open=expanded?'2':'1';
+  box.innerHTML='<div class="dock-row">'+(expanded?circle('geo:preview','back','返回鸟讯'):'')+
+   '<button class="dock-grip"><b>本区域'+(expanded?'观察':'鸟讯')+'</b><small>2 条 · 示例</small></button>'+
+   (expanded?circle('geo:sort','tune','调整顺序'):btn('geo:advisor','出行顾问','trip-short','calendar'))+'</div>'+
+   (expanded?'<div class="atlas-list">'+rows+'</div>':rows);
+ }
+ return {previewDock,candidates:()=>rows.filter(v=>!v.cloud),view,mount,asRow,browse,locateRow,mark,marks,photo,mapPlan,read:mapCall,focusPoint,origin,finderRefresh,restore,saveCamera,clearPrivate,update,collapse,enter,act:actLocal,fix,scopedResult,mapResult,reset,takePlan,gcj,inverse,project,unproject,distance};
 })();

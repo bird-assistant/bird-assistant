@@ -253,9 +253,55 @@ final class Social {
             }
             int code=http.getResponseCode();
             if(code<200||code>=300)throw new Failure(code);
+            if(code==204)return new JSONObject().put("ok",true);
             int limit=path.endsWith("/android/map/viewport")?4000000:2000000;
             return new JSONObject(new String(Main.read(http.getInputStream(),limit),StandardCharsets.UTF_8));
         }finally{http.disconnect();}
+    }
+    private static JSONObject manage(String op,String token,JSONObject p)throws Exception{
+        switch(op){
+            case "growth":return list("me",token);
+            case "dailyPrompt":return request("POST","me/quiz/prompt",token,null);
+            case "badges":{
+                JSONArray labels=p.getJSONArray("labels");
+                if(labels.length()>3)throw new Failure(422);
+                return request("PUT","me/badges",token,new JSONObject().put("labels",labels));
+            }
+            case "editProfile":{
+                JSONObject edits=new JSONObject();
+                String nickname=p.getString("nickname").trim(),bio=p.getString("bio").trim();
+                if(nickname.isEmpty()||nickname.codePointCount(0,nickname.length())>24||
+                        bio.codePointCount(0,bio.length())>160)throw new Failure(422);
+                edits.put("nickname",nickname).put("bio",bio);
+                if(p.has("handle"))edits.put("handle",segment(p.getString("handle"),"(?=.*[0-9])[A-Za-z][A-Za-z0-9]{2,23}"));
+                if(p.has("avatarMedia")){
+                    edits.put("avatarMedia",segment(p.getString("avatarMedia"),"[0-9a-f]{64}"));
+                    edits.put("expectedAvatar",p.getString("expectedAvatar"));
+                }else{
+                    edits.put("dm",segment(p.getString("dm"),"friends|everyone"));
+                    edits.put("bookmarks",segment(p.getString("bookmarks"),"public|private|friends"));
+                    edits.put("discoverable",p.getBoolean("discoverable"));
+                }
+                return request("PUT","account",token,edits);
+            }
+            case "changePass":{
+                String current=p.getString("currentPassword"),next=p.getString("newPassword");
+                if(current.isEmpty()||current.codePointCount(0,current.length())>128||
+                    next.codePointCount(0,next.length())<8||next.codePointCount(0,next.length())>128||
+                    next.matches("(?s).*[\u0000-\u001f].*")||current.equals(next)||!next.equals(next.trim()))throw new Failure(422);
+                try{
+                    return request("PUT","android/auth/password",token,new JSONObject()
+                        .put("currentPassword",current).put("newPassword",next));
+                }catch(Failure e){
+                    if(e.status!=401)throw e;
+                    // Both an incorrect current password and a revoked grant yield 401.
+                    list("account",token);
+                    throw new Failure(400);
+                }
+            }
+            case "endSessions":return request("POST","android/auth/logout",token,new JSONObject().put("all",true));
+            default:throw new Failure(400);
+        }
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
     static void revoke(String token){
@@ -316,6 +362,16 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "checkins":return list("checkins",secret);
+            case "checkIn":return request("POST","checkins",secret,new JSONObject().put("version",1));
+            case "withdraw":{
+                if(!p.getString("owner").equals(member))throw new Failure(403);
+                String id=segment(p.getString("id"),"(?:post|map)_"+HEX);
+                return request("DELETE","publications/"+id,secret,null);
+            }
+            case "growth":case "badges":case "editProfile":case "changePass":case "endSessions":case "dailyPrompt":
+                if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
+                return manage(op,secret,p);
             case "mediaInfo":return list("media-studio/messages/"+segment(p.getString("id"),MSG),secret);
             case "capabilities":return list("media-studio/capabilities",secret);
             case "upload":return media.upload(p.getString("key"),secret);

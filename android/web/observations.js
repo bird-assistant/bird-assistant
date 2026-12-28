@@ -258,7 +258,7 @@ const CloudRecords=(()=>{
  function mapCard(r,i){
   if(feedMode==='photos')return '';
   return '<article class="feed-entry obs-submission">'+row('so:myMap,'+i,r.title||r.speciesName||'地图鸟讯',
-   ['地图鸟讯',review(r),r.placeName].filter(Boolean).join(' · '),'pin')+'</article>';
+   ['地图鸟讯',review(r),r.placeName].filter(Boolean).join(' · '),'pin')+SocialUI.mineTools(r,i)+'</article>';
  }
  function submission(r){
   if(!r||r.channel!=='map')return;

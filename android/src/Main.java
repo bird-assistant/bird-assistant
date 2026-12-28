@@ -1122,6 +1122,12 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public boolean savedLogin(){return social.saved();}
+        @JavascriptInterface public void publicPolicy(){
+            runOnUiThread(()->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Community.ORIGIN+"/privacy")));}
+                catch(ActivityNotFoundException missing){error("请先安装浏览器");}
+            });
+        }
         @JavascriptInterface public void liveChat(boolean active){
             stream.enable(active&&online);
         }

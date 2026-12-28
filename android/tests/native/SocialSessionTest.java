@@ -108,7 +108,15 @@ final class SocialSessionTest {
         check(display.getJSONObject("post").isNull("displayLocation"),"discussion exposes location");
         check(map.getString("placeName").contains("十公里"),"map should start coarse");
         JSONObject submit=new JSONObject().put("owner",owner).put("preview",preview);
-        check(client.call("publishObservation",submit.toString(),gen).getJSONArray("items").length()==2,"missing submission");
+        org.json.JSONArray submissions=client.call("publishObservation",submit.toString(),gen).getJSONArray("items");
+        check(submissions.length()==2,"missing submission");
+        for(int i=0;i<2;i++){
+            String publication=submissions.getJSONObject(i).getString("id");
+            JSONObject withdraw=new JSONObject().put("owner",owner).put("id",publication);
+            check(client.call("withdraw",withdraw.toString(),gen).getBoolean("ok"),"publication withdrawal");
+        }
+        check(client.call("observationLibrary",list.toString(),gen).getJSONArray("items").length()==1,
+                "withdrawing a publication removed its private observation");
         try{
             client.call("publishObservation",submit.toString(),gen);
             throw new AssertionError("preview replay");
@@ -149,6 +157,59 @@ final class SocialSessionTest {
         }finally{stream.destroy();}
     }
 
+    private static void accountTools(int generation,String owner,boolean paired)throws Exception{
+        JSONObject subject=new JSONObject().put("owner",owner);
+        check(client.call("checkins","{}",generation).has("today"),"check-in day");
+        int count=client.call("checkIn","{}",generation).getInt("total");
+        check(count>0&&client.call("checkIn","{}",generation).getInt("total")==count,"duplicate check-in");
+        if(paired){
+            for(String op:new String[]{"changePass","endSessions","growth","editProfile","badges","dailyPrompt"}){
+                try{
+                    client.call(op,subject.toString(),generation);
+                    throw new AssertionError("unexpected paired access "+op);
+                }catch(Social.Failure e){check(e.status==403,"scope "+op);}
+            }
+            return;
+        }
+        JSONObject edits=new JSONObject(subject.toString()).put("nickname","溪边").put("bio","林间散步")
+            .put("handle","brook158").put("discoverable",true).put("dm","everyone").put("bookmarks","friends");
+        client.call("editProfile",edits.toString(),generation);
+        JSONObject profile=client.call("account","{}",generation).getJSONObject("profile");
+        check(profile.getString("nickname").equals("溪边")&&profile.getString("handle").equals("brook158")&&
+            profile.getString("dm").equals("everyone")&&profile.getString("bookmarks").equals("friends"),"profile choices");
+        check(client.call("growth",subject.toString(),generation).has("catalog"),"badge catalog");
+        check(client.call("badges",new JSONObject(subject.toString()).put("labels",new org.json.JSONArray()).toString(),generation)
+            .getJSONArray("featured").length()==0,"badge preferences");
+        check(client.call("dailyPrompt",subject.toString(),generation).getBoolean("prompt")&&
+            !client.call("dailyPrompt",subject.toString(),generation).getBoolean("prompt"),"daily prompt");
+    }
+    private static void devices(JSONObject user,String id)throws Exception{
+        int generation=client.epoch();
+        JSONObject login=new JSONObject().put("account",user.getString("username")).put("password",user.getString("password"));
+        client.call("login",login.toString(),generation);
+        Social second=new Social(new Disk());
+        second.call("login",login.toString(),second.epoch());
+        JSONObject edit=new JSONObject().put("owner",id).put("currentPassword","incorrect").put("newPassword",java.util.UUID.randomUUID().toString());
+        try{
+            client.call("changePass",edit.toString(),generation);
+            throw new AssertionError("incorrect password accepted");
+        }catch(Social.Failure e){check(e.status==400,"incorrect password expired the account");}
+        edit.put("currentPassword",user.getString("password"));
+        client.call("changePass",edit.toString(),generation);
+        client.call("account","{}",generation);
+        try{
+            second.call("account","{}",second.epoch());throw new AssertionError("second login survived password change");
+        }catch(Social.Failure e){check(e.status==401,"wrong revocation status");}
+        second.forget();
+        second.call("login",login.put("password",edit.getString("newPassword")).toString(),second.epoch());
+        client.call("endSessions",new JSONObject().put("owner",id).toString(),generation);
+        for(Social device:new Social[]{client,second}){
+            try{device.call("account","{}",device.epoch());throw new AssertionError("logout-all");}
+            catch(Social.Failure e){check(e.status==401,"all device revocation");}
+            device.forget();
+        }
+    }
+
     private static String session(String op, JSONObject payload, String expected) throws Exception {
         boolean keep = !op.equals("pair") && runs != 1;
         disk.unavailable = runs == 2;
@@ -160,7 +221,9 @@ final class SocialSessionTest {
         check(!account.toString().contains(ticket) && !account.has("refreshToken"), "grant in UI response");
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
-        if (runs == 0 || op.equals("pair")) live(id);
+        if (runs == 0 || op.equals("pair")){
+            live(id);accountTools(generation,id,op.equals("pair"));
+        }
         if (runs == 0) {field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){
             try{
@@ -229,6 +292,7 @@ final class SocialSessionTest {
                     .put("password", user.getString("password")), id);
         }
         concurrentRenew(user);
+        devices(user,id);
         String original = input.readLine();
         check(!original.equals(id), "new account inherited the WeChat profile");
         session("pair", new JSONObject().put("code", input.readLine()), original);

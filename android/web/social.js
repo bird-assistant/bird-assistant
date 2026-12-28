@@ -196,7 +196,7 @@ const SocialUI=(()=>{
   if(!me&&restoring)return restorePanel();
   if(me){
    sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':remembered?'已开启保持登录，长期未使用时需重新登录。':'仅本次登录。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
-    btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
+    AccountDesk.links(loginMethod!=='pair')+btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
    return;
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
@@ -212,7 +212,7 @@ const SocialUI=(()=>{
    '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
    '<small class="signin-policy">'+(wechat?'仅临时连接。想沿用原鸟友号但找不到入口时，请等小程序更新。':
     (link?'为原鸟友号添加密码。':create?'新账号不含微信资料。':'')+
-    '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small></div>');
+    '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small>'+btn('policy','在线隐私政策','policy-link')+'</div>');
   const panel=$('.sign-in'),box=panel.closest('.sheet');
   panel.dataset.keep=String(keep);
   box.classList.add('account-panel');
@@ -323,7 +323,7 @@ const SocialUI=(()=>{
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
-   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
+   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.status!=='withdrawn'&&(p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id))),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
   if(token===seq){waiting=false;if(refresh&&Swans.finish(key,!!problem)){problem='';return;}if(page==='chat')render();}
  }
@@ -331,17 +331,44 @@ const SocialUI=(()=>{
   if((!me||view==='local')&&key==='bookmark')return bookmarks().some(p=>p.id===r.id);
   return !!me&&((r.reactions||[]).includes(key)||(key==='bookmark'&&!!r.bookmarked));
  }
+ function mineTools(r,index){
+  if(!me||view!=='mine'||page!=='chat'||index==='detail'||r.status==='withdrawn')return '';
+  const edit=r.channel==='post'&&['approved','pending'].includes(r.status)?
+   btn('so:revise,'+index,'编辑','','edit'):'';
+  return '<div class="mine-tools">'+edit+btn('so:withdraw,'+index,'撤下发布','')+'</div>';
+ }
+ function withdraw(index){
+  if(view!=='mine'||page!=='chat'||!me||waiting)return;
+  const r=locate(index),owner=me.id;
+  if(!r||r.status==='withdrawn')return;
+  sheet(r.channel==='map'?'撤下地图鸟讯？':'撤下这条讨论？','“'+words(r.title||r.speciesName||r.body||'这条发布',38)+'” 将停止公开。关联的私人观察及手帐原稿会保留。','<button class="danger" id="withdrawNow">确认撤下</button>');
+  const b=$('#withdrawNow');
+  b.onclick=()=>once('withdraw',async()=>{
+   b.disabled=true;
+   try{
+    await call('withdraw',{owner,id:r.id});
+    if(!me||owner!==me.id)return;
+    if(b.isConnected)closeSheet();
+    delete network[r.id];
+    for(const list of [network.posts,cache.mine,cache.bookmarks])
+     if(list&&list.items)list.items=list.items.filter(item=>item.id!==r.id);
+    let ok=true;
+    if(bookmarks().some(item=>item.id===r.id))ok=patch({savedPosts:bookmarks().filter(item=>item.id!==r.id)});
+    if(page==='chat')render(window.scrollY);
+    toast(ok?'已撤下发布':'已撤下，本机收藏未能清除');
+   }finally{b.disabled=false;}
+  });
+ }
  function actions(r,index){
-  const edit=me&&view==='mine'&&page==='chat'&&index!=='detail'&&['approved','pending'].includes(r.status)?
-   circle('so:revise,'+index,'edit','编辑讨论'):'';
+  const edit=mineTools(r,index);
   if(r.status&&r.status!=='approved')return '<div class="post-actions pending-row"><small class="pending-label">'+
-   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small>'+edit+'</div>';
+   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small></div>'+edit;
   const liked=toggled(r,'like'),saved=toggled(r,'bookmark'),local=!me||view==='local';
   const button=(name,asset,pressed,label,count,hint)=>'<button data-act="so:'+name+','+index+'" data-hint="'+hint+'"'+(name!=='respond'?' aria-pressed="'+pressed+'"':'')+
     '><img alt="" src="mini-'+asset+(pressed?'-filled':'')+'.png"><span>'+label+(count>0?' '+count:'')+'</span></button>';
   return '<div class="post-actions">'+button('like','heart',liked,liked?'已赞':'赞',r.likes,'给这条讨论点赞')+
     button('respond','chat',false,'回复',r.replyCount,'查看回复或写回复')+
-    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+edit+'</div>';
+    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+'</div>'+edit;
  }
  function locate(index){return index==='detail'?network[netPage]:activeList().items[Number(index)];}
  function open(index,reply=false,pic=0){
@@ -870,6 +897,16 @@ const SocialUI=(()=>{
  function redrawFaces(){
   if(['user','chat','inbox'].includes(page)&&!overlay.firstChild&&!$('#roomFind:focus'))render(window.scrollY);
  }
+ function manage(cmd){
+  if(!me)return connect();
+  return AccountDesk.act(cmd,me.profile||{},loginMethod!=='pair');
+ }
+ async function updated(target,message){
+  try{await syncProfile(false);}
+  catch(n){if(target.isConnected)toast('已保存，请稍后刷新账号资料');return;}
+  if(target.isConnected)closeSheet();
+  redrawFaces();toast(message);
+ }
  async function syncProfile(show){
   if(!me)return;
   const job=++profileJob;
@@ -1196,7 +1233,14 @@ const SocialUI=(()=>{
    else dest.querySelectorAll('button').forEach(b=>b.disabled=true);
    try{
     if(local&&send&&q.day===localDay()&&!patch({practice:{day:q.day,choice:pick}})){show();return;}
-    const value=local?practice():await call(send?'answerDay':'quiz',send?{day:q.day,choice:pick}:{});
+    let value;
+    if(local)value=practice();
+    else if(send)value=await call('answerDay',{day:q.day,choice:pick});
+    else if(loginMethod==='pair')value=await call('quiz');
+    else{
+     try{value=await call('dailyPrompt',{owner:me.id});}
+     catch(n){if(![403,404,405].includes(n))throw n;value=await call('quiz');}
+    }
     if(!active())return;
     if(!value.question||!Array.isArray(value.options)||value.options.length!==4)throw Error();
     q=value;pick=q.choice;show();
@@ -1216,6 +1260,7 @@ const SocialUI=(()=>{
   const [cmd,i,k]=action.split(',');
   if(page==='composePost'&&Revision.active())return Revision.act(cmd,revised);
   switch(cmd){
+   case 'withdraw':return withdraw(i);
    case 'myMap':if(view==='mine'&&me)return CloudRecords.submission(locate(i));return;
    case 'revise':return once('revise',()=>revise(i));
    case 'compose':
@@ -1338,5 +1383,5 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {live,nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {live,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

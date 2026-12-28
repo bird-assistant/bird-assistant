@@ -1,0 +1,35 @@
+.account-dialog{max-width:530px}
+.account-dialog>h2,.account-panel,.account-links{overflow-wrap:anywhere}
+.account-links{margin-top:12px}
+.account-panel label{display:block;font-size:14px;font-weight:600;margin-top:11px}
+.account-panel input,.account-panel select,.account-panel textarea{display:block;font-weight:400;margin-top:5px}
+.account-panel .account-pref,.day-count,.badge-head,#pins [data-pin]{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.account-panel .account-pref{margin-top:8px}
+.account-pref select{width:56%;font-size:15px;margin:0;min-height:44px;padding:7px 12px}
+.account-panel [role=status]:not(:empty){display:block;color:var(--red);margin-top:10px}
+#checkDays{padding:14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.day-count{justify-content:flex-start;font-size:14px;flex-wrap:wrap;gap:5px}
+.day-count strong{font-size:28px;color:var(--green)}
+.day-count small{margin-left:auto;font-size:12px}
+.day-week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:14px 0}
+.day-week span{text-align:center;color:var(--sub);font-size:12px;white-space:nowrap}
+.day-week i{display:flex;align-items:center;justify-content:center;margin:0 auto 5px;width:27px;height:27px;background:var(--pale);border-radius:50%;font-style:normal}
+.day-week .present{background:var(--action);color:white}
+#checkDays .signed{display:flex;align-items:center;justify-content:center;color:var(--green);gap:6px;margin:5px 0}
+.badge-head{padding:10px 0;color:var(--green)}
+#pins [data-pin]{text-align:left;width:100%;padding:12px;border-radius:14px;margin:6px 0;background:var(--paper);border:1px solid var(--line)}
+#pins [data-pin][aria-pressed=true]{color:var(--green);background:var(--pale);border-color:var(--green)}
+#pins [data-pin][aria-pressed=false] svg{opacity:0}
+#pins [data-pin]>small{white-space:nowrap}
+#pins small{display:block;margin-top:3px;font-size:13px}
+#pins [disabled]{opacity:1;color:var(--sub)}
+.mine-tools{display:flex;justify-content:flex-end;gap:6px;align-items:center}
+.mine-tools button{font-size:14px;min-height:44px;padding:7px 12px;gap:6px;border-radius:13px;color:var(--green)}
+.mine-tools button:last-child{color:var(--red)}
+.sign-in .policy-link{min-height:44px;color:var(--green);margin:0 auto;font-size:14px}
+@media(max-height:670px){
+ .account-dialog{padding:15px 16px 18px;max-height:94vh}
+ .account-panel label{margin-top:8px}
+ .account-panel input,.account-panel textarea{padding:8px 12px;min-height:44px}
+ .account-panel .account-pref{margin-top:6px}
+}

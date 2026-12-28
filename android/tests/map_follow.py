@@ -58,9 +58,11 @@ def run(browser,w,h):
         t.detach()
         page.wait_for_function("()=>recent().id!==earlier.id")
     tap('tiles');tap('enable');page.wait_for_function('()=>!!recent()')
+    assert '正在读取' in page.locator('.no-sites').inner_text()
     ev("reply('鸳鸯',3)")
     shot('start')
     pan()
+    assert page.locator('.atlas-item button').first.is_enabled(), 'overlapping in-view record must still open during the refresh'
     ev("reply('黑天鹅',3)")
     shot('center')
     assert '黑天鹅' in page.locator('.atlas-item b').inner_text()
@@ -83,6 +85,12 @@ def run(browser,w,h):
     pan();ev("reply('鸳鸯',18)")
     shot('many')
     assert page.locator('.atlas-item').count()==18
+    queued=page.locator('.atlas-item [data-thumb]').count()
+    assert 0<queued<18, (w,queued)
+    print(w,'active images before scrolling',18-queued,'of 18')
+    ev("$('.atlas-list').scrollTop=9999")
+    page.wait_for_function("()=>!!document.querySelector('.atlas-item:last-child img[src]')")
+    ev("$('.atlas-list').scrollTop=0")
     assert ev("$('.atlas-list').scrollHeight>$('.atlas-list').clientHeight")
     assert ev('''()=>{
         const a=$('.atlas-tools').getBoundingClientRect(),b=$('.tile-toggle').getBoundingClientRect();

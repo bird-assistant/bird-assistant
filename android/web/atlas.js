@@ -116,10 +116,10 @@ const Atlas=(()=>{
  const publicFilter=()=>scope==='all'||scope==='public'?sourceFilter:'all';
  const fromSource=v=>publicFilter()==='all'||(publicFilter()==='external'?v.external:!v.external);
  const stale=()=>remoteScope()&&(regionLoading||regionError)&&!locked&&!subset;
- // Locating a preview starts another region query. Its exact record remains
- // usable even when that query is slow. Generic rows from the previous region
- // remain inert until replaced, including after a failed refresh.
- const canOpen=v=>!!v&&(!stale()||!!(extraPoint&&extraPoint.key===v.key&&activeKey===v.key));
+ // Moving by a few streets frequently leaves the same records in view.
+ // They can still be inspected. Never bind their actions to replacement IDs.
+ const canOpen=v=>!!v&&(!stale()||!!(extraPoint&&extraPoint.key===v.key&&activeKey===v.key)||
+  !!(following&&v.p&&center&&withinView(v)&&(v.mine||admissible(v.r))));
  const displayed=()=>subset?subset.rows:locked?locked.rows:shown;
  const selectedKey=()=>activeKey||(picked&&picked.key);
  const cursorNow=()=>subset?subset.cursor:locked?locked.cursor:cursor;
@@ -196,12 +196,19 @@ const Atlas=(()=>{
   if(searchId)spec.speciesId=searchId;
   spec.sort=order;
   regionSpec=spec;
+  const status=stage.querySelector('.no-sites');
+  if(status&&!locked&&!subset&&!spot){
+   status.textContent='正在读取这片区域的鸟讯…';
+   status.setAttribute('role','status');
+   status.classList.add('waiting-area');
+  }
   if(open===2&&!locked&&!subset){
    const list=$('.atlas-list');
    if(list){
     list.classList.add('updating');
     list.querySelectorAll('.atlas-item').forEach((row,i)=>{
      const disabled=!canOpen(rowNodes[i]);
+     row.classList.toggle('out-of-area',disabled);
      row.querySelectorAll('button').forEach(b=>b.disabled=disabled);
     });
    }
@@ -466,6 +473,10 @@ const Atlas=(()=>{
     request.promise.then(clear,clear);
    }
    if(!base||layer.hidden){warning.hidden=false;warning.textContent='底图加载中…';}
+   else if(base.z!==z||Math.abs(east(base.x-displayCenter()[0])*scale())>rw*.22||
+    Math.abs((base.y-displayCenter()[1])*scale())>rh*.22){
+    warning.hidden=false;warning.textContent='正在更新底图…';
+   }
    const r=await inFlight.promise;
    if(!fresh())return;
    if(!r||typeof r.image!=='string'||!(/^terrain\/[0-9a-f]{32}$/.test(r.image)||/^data:image\/(png|jpeg);base64,/.test(r.image)))throw 'bad-image';
@@ -672,17 +683,48 @@ const Atlas=(()=>{
  document.addEventListener('error',e=>{
   const img=e.target;
   if(!img.matches||!img.matches('.atlas-item img,.geo-detail')||img.classList.contains('stamp'))return;
-  img.classList.add('stamp');img.alt='暂无照片';img.src='warbler.png';
+  img.classList.remove('waiting-thumb');img.classList.add('stamp');img.alt='暂无照片';img.src='warbler.png';
+ },true);
+ // Older WebViews ignore loading=lazy. Limit network thumbnails to the
+ // actual scrolling drawer and a single row on either side.
+ let thumbnailObserver=null;
+ function releaseThumbnails(){
+  if(thumbnailObserver)thumbnailObserver.disconnect();
+  thumbnailObserver=null;
+ }
+ function watchThumbnails(list){
+  if(!window.IntersectionObserver)return;
+  if(!thumbnailObserver)thumbnailObserver=new IntersectionObserver((entries,observer)=>{
+   for(const e of entries){
+    if(!e.isIntersecting)continue;
+    const img=e.target;observer.unobserve(img);
+    if(!img.isConnected||observer!==thumbnailObserver||!img.dataset.thumb)continue;
+    img.src=img.dataset.thumb;delete img.dataset.thumb;
+   }
+  },{root:list,rootMargin:'76px 0px'});
+  list.querySelectorAll('img[data-thumb]').forEach(img=>thumbnailObserver.observe(img));
+ }
+ function thumbnail(v,listing){
+  const src=photo(v),alt=esc(credit(v));
+  if(!src)return '<img class="stamp" src="warbler.png" alt="暂无照片">';
+  const defer=listing&&window.IntersectionObserver&&src.startsWith('api/');
+  return '<img decoding="async" '+(defer?'data-thumb':'src')+'="'+esc(src)+'" class="map-thumb waiting-thumb" alt="" data-credit="'+alt+'">';
+ }
+ document.addEventListener('load',e=>{
+  const img=e.target;
+  if(img.matches&&img.matches('.map-thumb.waiting-thumb')){
+   img.classList.remove('waiting-thumb');
+   img.alt=img.dataset.credit||'';
+  }
  },true);
  function item(v,ind,listing=open===2){
   const guide=!!(v.r.speciesId||BirdIndex.find(v.name));
   const off=canOpen(v)?'':' disabled';
   const saved=marks().includes(v.key);
-  const src=photo(v);
   const origin=v.cloud?'私密':v.mine?'本机':v.external?(v.r.source||'GBIF').split(' · ')[0]:'羽迹';
   const selected=v.key===activeKey;
   return '<div class="atlas-item'+(selected?' picked':'')+'"><button data-act="geo:record,'+ind+'"'+off+'>'+
-   '<img loading="lazy" class="'+(src?'':'stamp')+'" src="'+esc(src||'warbler.png')+'" alt="'+esc(credit(v))+'"><span><b>'+esc(v.name)+'<em class="site-origin">'+esc(origin)+'</em>'+'</b><small>'+esc(subtitle(v)||'地点未标注')+'</small></span></button>'+
+   thumbnail(v,listing)+'<span><b>'+esc(v.name)+'<em class="site-origin">'+esc(origin)+'</em>'+'</b><small>'+esc(subtitle(v)||'地点未标注')+'</small></span></button>'+
    '<button class="site-jump" data-act="geo:focus,'+ind+'" aria-pressed="'+selected+'" aria-label="在地图定位'+esc(v.name)+'"'+off+'>'+icon('pin',19)+'<small>定位</small></button>'+
    (guide&&listing===true?'<button class="site-jump" data-act="geo:species,'+ind+'" aria-label="查看'+esc(v.name)+'图鉴"'+off+'>'+icon('journal',19)+'<small>图鉴</small></button>':
     v.cloud?'':circle('geo:save,'+ind,'mark',saved?'取消本机收藏':'收藏本条鸟讯',saved))+'</div>';
@@ -760,6 +802,7 @@ const Atlas=(()=>{
   const links=!mode&&open===1&&(one||remoteScope())?
    '<div class="dock-links"><button data-act="geo:legend" aria-label="查看鸟讯标记说明"><i></i>公开<i></i>仅自己</button>'+
    '<button data-act="guide">鸟种图鉴</button><button data-act="geo:list">全部记录'+icon('right',15)+'</button></div>':'';
+  releaseThumbnails();
   box.innerHTML=summary+(mode?'<div class="pick-actions"><small>拖动地图对准中心，仅本机保存</small>'+btn('geo:use','选这里','primary')+'</div>':'')+
    (open>0&&(!mode||expanded)?content:'')+
    links+
@@ -769,12 +812,13 @@ const Atlas=(()=>{
    for(const event of ['pointerdown','wheel','touchstart','keydown'])list.addEventListener(event,stopGlide,{passive:true});
    if(subset&&ordered.length&&!heldScroll&&!Motion.less()&&list.animate)
     Motion.playEffect(list,[{opacity:.25,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.76,.25,1)'});
+   watchThumbnails(list);
    list._marks=data.siteMarks;
    let end=count,batch=ordered,selection=source;
    const append=()=>{
     const next=Math.min(end+48,batch.length);
     list.insertAdjacentHTML('beforeend',batch.slice(end,next).map((v,i)=>item(v,end+i)).join(''));
-    end=next;
+    end=next;watchThumbnails(list);
    };
    list._append=(all,s)=>{
     batch=all;selection=s;
@@ -1198,7 +1242,7 @@ const Atlas=(()=>{
     if(streets&&!mode&&scope!=='cloud'&&center&&!finderOn())recentView={center:center.slice(),z};
     stopSlide();clearFlight();clearTimeout(tilesTimer);frameId++;tracking=draggingSheet=false;
     clearTimeout(regionTimer);regionEpoch++;regionKey='';regionLoading=waitingArea=false;
-    stage=null;inFlight=null;placePin=null;choices=[];taxonSession=null;
+    releaseThumbnails();stage=null;inFlight=null;placePin=null;choices=[];taxonSession=null;
     if(native.releaseTerrain)native.releaseTerrain();
     mapJobs.forEach(v=>{clearTimeout(v.timer);v.reject('superseded');});mapJobs.clear();
     waiting=false;if(native.cancelFix)native.cancelFix();
@@ -1385,8 +1429,12 @@ const Atlas=(()=>{
   anchor();dismissSearch();
   pulseUntil=Date.now()+1550;cellSelection=null;spot=null;wanted=false;moved=true;
   if((open===2||foldedList)&&!locked){
-   locked=subset||{rows:shown.slice(),total:remoteScope()&&!partial()?regionTotal:shown.length,
-    spec:remoteScope()?regionSpec:null,cursor:remoteScope()&&!partial()?cursor:''};
+   // If the new view is still in flight there is no valid cursor for
+   // this local snapshot. Only lock the records that can be visited.
+   const updating=stale(),snapshot=updating?shown.filter(canOpen):shown.slice();
+   const pageable=remoteScope()&&!updating&&!partial();
+   locked=subset||{rows:snapshot,total:pageable?regionTotal:snapshot.length,
+    spec:pageable?regionSpec:null,cursor:pageable?cursor:''};
    locked.atLocation=!!subset;
    subset=null;
   }

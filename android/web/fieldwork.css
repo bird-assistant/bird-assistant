@@ -70,7 +70,8 @@
 @media(max-height:460px){.asset-preview img{max-height:32vh}}
 .bird-ballot,.desk-mark{margin:12px 0;background:var(--pale);padding:13px;border-radius:18px}
 .bird-ballot button{color:var(--green)}
-.vote-pair,.desk-hours{display:flex;gap:8px;margin:9px 0}
+.vote-pair,.desk-hours{display:flex;margin:9px 0}
+.vote-pair>button+button,.desk-hours>div+div{margin-left:8px}
 .vote-pair button:first-child{flex:1;min-width:0;justify-content:space-between;background:var(--paper);position:relative;overflow:hidden;color:var(--text)}
 .vote-pair button:first-child span{flex:none;font-weight:400}
 .vote-pair button:first-child[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--green)}
@@ -82,7 +83,8 @@
 .desk-hours>div{padding:10px;background:var(--paper);border-radius:12px;flex:none}
 #ask-trip{min-height:76px;max-height:144px}
 #ask-result summary{padding:12px 0;font-weight:bold}
-.guide-roll{display:flex;gap:12px;overflow:auto;scroll-snap-type:x mandatory}
+.guide-roll{display:flex;overflow:auto;scroll-snap-type:x mandatory}
+.guide-roll>figure+figure{margin-left:12px}
 .guide-roll figure{margin:0;flex:0 0 92%;scroll-snap-align:start}
 .guide-roll figure:only-child{flex-basis:100%}
 .guide-roll img{display:block;margin:0 auto 7px;width:auto;max-width:100%;height:auto;max-height:42vh;object-fit:contain}

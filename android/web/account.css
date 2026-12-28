@@ -23,7 +23,8 @@
 #pins [data-pin]>small{white-space:nowrap}
 #pins small{display:block;margin-top:3px;font-size:13px}
 #pins [disabled]{opacity:1;color:var(--sub)}
-.mine-tools{display:flex;justify-content:flex-end;gap:6px;align-items:center}
+.mine-tools{display:flex;justify-content:flex-end;align-items:center}
+.mine-tools>button+button{margin-left:6px}
 .mine-tools button{font-size:14px;min-height:44px;padding:7px 12px;gap:6px;border-radius:13px;color:var(--green)}
 .mine-tools button:last-child{color:var(--red)}
 .sign-in .policy-link{min-height:44px;color:var(--green);margin:0 auto;font-size:14px}

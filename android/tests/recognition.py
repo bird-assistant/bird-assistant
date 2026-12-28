@@ -30,6 +30,12 @@ def review(browser, w, h, dark):
     if dark:
         p.add_style_tag(content='body{font-size:20px} small{font-size:16px}')
     ev(multi)
+    assert ev("""()=>{
+      const buttons=document.querySelectorAll('.rec-actions>button');
+      const [a,b]=Array.from(buttons,n=>n.getBoundingClientRect());
+      return b.left-a.right>=7.9 && b.right<=innerWidth && Math.abs(a.width-b.width)<1 &&
+        a.top===b.top && a.height>=44 && b.height>=44;
+    }"""), (w,h,dark)
     p.locator('.target-frame img').first.evaluate('node => node.decode()')
     assert ev("document.querySelector('.target-frame img').naturalWidth>0")
     p.wait_for_timeout(180)

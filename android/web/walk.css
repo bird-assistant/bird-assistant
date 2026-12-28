@@ -5,7 +5,8 @@
 .walk-shade h2{font-size:18px;margin:7px 0;line-height:1.4}
 .walk-shade p{font-size:14px;line-height:1.65;color:var(--sub);margin:0 0 12px}
 .walk-shade small{color:var(--green);font-size:13px;font-weight:600}
-.walk-shade section>div{display:flex;align-items:center;gap:6px}
+.walk-shade section>div{display:flex;align-items:center}
+.walk-shade section>div>button+button{margin-left:6px}
 .walk-shade button{min-height:44px;min-width:48px;font-size:14px;border-radius:14px;padding:5px 10px}
 .walk-shade .walk-exit{margin-right:auto;color:var(--sub)}
 .walk-shade .walk-prev[hidden]{display:none}

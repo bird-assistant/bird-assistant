@@ -13,7 +13,7 @@
 .rec-layout .target-frame button span{position:absolute;left:-2px;top:-2px;border-radius:7px;padding:1px 5px;
  color:#102921;background:#fff;font-size:12px;line-height:16px}
 .rec-layout .target-frame button[aria-pressed=true] span{background:#ffd980}
-.rec-tools,.rec-heading,.rec-actions,.rec-viewer>div:first-child{
+.rec-tools,.rec-heading,.rec-viewer>div:first-child{
  display:flex;align-items:center;justify-content:space-between;gap:6px
 }
 .rec-tools,.rec-heading button{color:var(--green);font-size:14px}
@@ -24,7 +24,9 @@
 .rec-heading button{flex:none}
 .rec-scroll .cell{margin:7px 0;padding:9px 11px;min-height:58px;border-radius:15px}
 .rec-scroll .cell img{width:46px;height:46px}
-.rec-actions{flex:none;padding-top:6px;border-top:1px solid var(--line)}
+/* Adjacent controls need spacing on WebViews without flex gap. */
+.rec-actions>button+button{margin-left:8px}
+.rec-actions{display:flex;align-items:stretch;flex:none;padding-top:6px;border-top:1px solid var(--line)}
 .rec-actions button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
 .rec-viewer{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:#0c1d1b;color:#f9faf3}
 .rec-viewer>div:first-child{padding:6px 10px}

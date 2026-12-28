@@ -46,3 +46,8 @@
 .obs-picker span{overflow-wrap:anywhere}
 .obs-page .field-scroll>.field-rowbox{margin-block:14px}
 .obs-page .field-scroll .obs-check[hidden],.obs-page .field-scroll>button[hidden]{display:none}
+.obs-transfer{display:flex;justify-content:center;margin:14px 0}
+.obs-transfer button{flex:1;min-width:0;max-width:218px;padding:8px 5px;min-height:46px;font-size:14px}
+.obs-transfer button+button{margin-left:10px}
+.obs-transfer .obs-remove{color:var(--red);background:none;border:1px solid var(--line);border-radius:15px}
+.obs-page button[hidden]{display:none}

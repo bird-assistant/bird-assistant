@@ -25,12 +25,41 @@ final class Social {
         }
     }
 
+    byte[] privateObservation(JSONObject p,int generation)throws Exception{
+        String secret=token(),owner=member();
+        if(generation!=epoch||secret==null||!secret.startsWith("yn1.")||owner==null||
+                !owner.equals(p.optString("owner")))throw new Failure(403);
+        String id=segment(p.getString("id"),"obs_"+HEX);
+        String expected=segment(p.getString("media"),"[a-f0-9]{64}");
+        byte[] bytes=Community.picture("/api/v2/observations/"+id+"/photo",secret);
+        // The private photo identifier is SHA-256(owner UTF-8 || normalized bytes).
+        // Detect a replacement between listing the record and collecting its picture.
+        java.security.MessageDigest hash=java.security.MessageDigest.getInstance("SHA-256");
+        hash.update(owner.getBytes(StandardCharsets.UTF_8));
+        StringBuilder actual=new StringBuilder();
+        for(byte x:hash.digest(bytes))actual.append(String.format(Locale.ROOT,"%02x",x&255));
+        if(generation!=epoch||!expected.equals(actual.toString()))throw new Failure(409);
+        return bytes;
+    }
     private JSONObject fieldAction(String op, JSONObject p, String secret, int generation)throws Exception{
         if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
         if(op.equals("observationLibrary")){
             int offset=p.getInt("offset");
             if(offset<0)throw new Failure(400);
-            return exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null);
+            return exchange("GET","/api/v2/observations?versions=true&limit=40&offset="+offset,secret,null,null);
+        }
+        if(op.equals("removeObservation")||op.equals("editObservation")&&p.has("editVersion")){
+            String id=segment(p.getString("id"),"obs_"+HEX);
+            String version=segment(p.getString("editVersion"),"[0-9a-f]{64}");
+            String path="/api/v2/observations/"+id;
+            if(generation!=epoch)throw new Failure(401);
+            if(op.equals("removeObservation"))return exchange("DELETE",path+"?revision="+version,secret,null,null);
+            JSONObject change=new JSONObject().put("revision",version);
+            putObservationText(change,p);
+            JSONObject result=exchange("PUT",path+"/text",secret,change,null);
+            if(!id.equals(result.optString("id")))throw new Failure(409);
+            segment(result.getString("editVersion"),"[0-9a-f]{64}");
+            return result;
         }
         if(op.equals("editObservation")){
             String ref=segment(p.getString("reference"),"android-"+HEX);
@@ -39,7 +68,7 @@ final class Social {
             if(offset<0)throw new Failure(400);
             // Re-read the owning page rather than trusting a partial WebView model.
             // A by-reference PUT is an upsert. Never use it against a missing row.
-            JSONArray rows=exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null)
+            JSONArray rows=exchange("GET","/api/v2/observations?versions=true&limit=40&offset="+offset,secret,null,null)
                     .getJSONArray("items");
             for(int i=0;i<rows.length();i++){
                 JSONObject row=rows.getJSONObject(i);
@@ -522,7 +551,7 @@ final class Social {
                 return request("PUT",base+action,secret,new JSONObject().put("species",
                         segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
             }
-            case "observationLibrary":case "saveObservation":case "editObservation":case "batchObservation":case "previewObservation":case "publishObservation":
+            case "observationLibrary":case "saveObservation":case "editObservation":case "removeObservation":case "batchObservation":case "previewObservation":case "publishObservation":
                 return fieldAction(op,p,secret,generation);
             case "ownCells": case "ownRows":return Community.observations(p,op.equals("ownCells"),secret);
             case "ownSighting":{

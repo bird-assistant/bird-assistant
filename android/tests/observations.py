@@ -23,14 +23,25 @@ bridge="""
   if(op==='observationPhoto'){photos++;return send({id:'1'.repeat(64)});}
   if(op==='saveObservation'){
    const id='obs_'+String(db.length+1).repeat(32);
-   db.unshift({...v,reference:'android-'+v.reference,point:v.point?{latitude:v.point[0],longitude:v.point[1],system:'WGS84'}:null,id,speciesName:'鸳鸯'});
+   db.unshift({...v,editVersion:'e'.repeat(64),reference:'android-'+v.reference,point:v.point?{latitude:v.point[0],longitude:v.point[1],system:'WGS84'}:null,id,speciesName:'鸳鸯'});
    return send({id});
+  }
+  if(op==='downloadObservation'){
+    if(window.photoFailed)return setTimeout(()=>receive('account'+t,'{"error":409}'),10);
+    return send({photo:'local/'+'8'.repeat(36)+'.jpg',width:1000,height:800});
+  }
+  if(op==='removeObservation'){
+    const index=db.findIndex(r=>r.id===v.id);
+    if(window.conflict||index<0||db[index].editVersion!==v.editVersion)return setTimeout(()=>receive('account'+t,'{"error":409}'),10);
+    db.splice(index,1);
+    return send({ok:true});
   }
   if(op==='editObservation'){
    const row=db.find(x=>x.id===v.id&&x.reference===v.reference);
    if(!row||row.note!==v.beforeNote||row.place!==v.beforePlace)throw Error("bad update");
-   Object.assign(row,{note:v.note,place:v.place});
-   return send({id:row.id});
+   if(v.editVersion!==row.editVersion)throw Error('version missing');
+   Object.assign(row,{note:v.note,place:v.place,editVersion:'f'.repeat(64)});
+   return send({id:row.id,editVersion:row.editVersion});
   }
   if(op==='batchObservation'){
    const id='obs_'+String(db.length+1).repeat(32);
@@ -148,6 +159,26 @@ def run(p,w,h,dark):
     assert len(ops)==2 and {v['localId'] for v in ops}=={'r1','r2'}
     assert all(set(v)=={'owner','localId','species','date'} for v in ops)
     assert p.locator('.obs-list .cell').count()==4
+    obs('pull');check('pull0');check('pull1');shot('take-home')
+    obs('collect');p.wait_for_selector('text=已取回 2 条');tap('fp:back')
+    assert ev('db.slice(0,2).every(r=>byId(r.id)&&!byId(r.id).photo)')
+    obs('view,2');obs('pull')
+    assert not p.locator('[name=locations]:visible').is_checked()
+    ev("window.photoFailed=true");obs('collect')
+    p.locator('.obs-state:visible').filter(has_text='未保存').wait_for()
+    assert ev('!byId(db[2].id)')
+    ev("window.photoFailed=false");obs('collect');obs('return')
+    assert ev('byId(db[2].id).photo.startsWith("local/")&&!byId(db[2].id).point&&!byId(db[2].id).place')
+    obs('pull');p.locator('text=没有可新增的观察').wait_for();tap('fp:back')
+    assert len(calls('downloadObservation'))==1
+    obs('remove');shot('remove');tap('close')
+    assert not calls('removeObservation')
+    ev("window.conflict=true");obs('remove');obs('erase')
+    p.locator('.obs-state:visible').filter(has_text='记录已变化').wait_for()
+    assert ev("db.length===4")
+    ev("window.conflict=false;window.keepID=db[2].id");obs('remove');obs('erase')
+    p.wait_for_selector('.obs-list .cell:visible')
+    assert ev('db.length===3&&!!byId(keepID)')
     obs('view,0');obs('publish')
     ev("SocialUI.reset()")
     assert not ev('FieldPages.active()') and not p.locator('.obs-page').count()

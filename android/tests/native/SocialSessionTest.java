@@ -111,6 +111,13 @@ final class SocialSessionTest {
         JSONObject submit=new JSONObject().put("owner",owner).put("preview",preview);
         org.json.JSONArray submissions=client.call("publishObservation",submit.toString(),gen).getJSONArray("items");
         check(submissions.length()==2,"missing submission");
+        if(stored.has("editVersion")){
+            try{
+                client.call("removeObservation",new JSONObject().put("owner",owner).put("id",id)
+                        .put("editVersion",stored.getString("editVersion")).toString(),gen);
+                throw new AssertionError("removed observation linked to visible post");
+            }catch(Social.Failure e){check(e.status==409,"active post still depends on observation");}
+        }
         for(int i=0;i<2;i++){
             String publication=submissions.getJSONObject(i).getString("id");
             JSONObject withdraw=new JSONObject().put("owner",owner).put("id",publication);
@@ -121,6 +128,7 @@ final class SocialSessionTest {
         JSONObject change=new JSONObject().put("owner",owner).put("id",id).put("offset",0)
                 .put("reference",stored.getString("reference")).put("beforePlace",stored.getString("place"))
                 .put("beforeNote",stored.getString("note")).put("note","傍晚有两只").put("place","河边");
+        if(stored.has("editVersion"))change.put("editVersion",stored.getString("editVersion"));
         check(id.equals(client.call("editObservation",change.toString(),gen).getString("id")),"edit duplicated observation");
         JSONObject edited=client.call("observationLibrary",list.toString(),gen).getJSONArray("items").getJSONObject(0);
         check(edited.getString("note").equals("傍晚有两只")&&edited.getString("place").equals("河边")
@@ -137,6 +145,16 @@ final class SocialSessionTest {
         check(copies.length()==2,"wrong batch size");
         JSONObject slim=copies.getJSONObject(0);
         if(!imported.equals(slim.getString("id")))slim=copies.getJSONObject(1);
+        if(slim.has("editVersion")){
+            JSONObject erase=new JSONObject().put("owner",owner).put("id",slim.getString("id"))
+                    .put("editVersion",stored.getString("editVersion"));
+            try{
+                client.call("removeObservation",erase.toString(),gen);
+                throw new AssertionError("wrong version removed");
+            }catch(Social.Failure e){check(e.status==409,"wrong version must conflict");}
+            erase.put("editVersion",slim.getString("editVersion"));
+            check(client.call("removeObservation",erase.toString(),gen).getBoolean("ok"),"private removal");
+        }
         check(slim.getString("place").isEmpty()&&slim.getString("note").isEmpty()&&slim.isNull("point")
                 &&slim.isNull("media")&&!slim.toString().contains("record-123"),"batch exposed private content");
         try{
@@ -266,6 +284,27 @@ final class SocialSessionTest {
             client.dictate(ref,new short[16000*31],16000,gen);
             throw new AssertionError("oversized speech clip");
         }catch(Social.Failure e){check(e.status==422,"duration");}
+    }
+    private static void retrieve(int gen,String id)throws Exception{
+        java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(320,249,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image,"jpeg",out);
+        String key=client.media.add(out.toByteArray());
+        try{
+            String hash=client.call("upload",new JSONObject().put("key",key).toString(),gen).getString("id");
+            JSONObject fields=new JSONObject().put("owner",id).put("media",hash)
+                    .put("reference","32103210321032103210321032103210").put("date","2026-03-11");
+            String record=client.call("saveObservation",fields.toString(),gen).getString("id");
+            fields.put("id",record);
+            byte[] bytes=client.privateObservation(fields,gen);
+            java.awt.image.BufferedImage read=javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+            check(read.getWidth()==320&&read.getHeight()==249,"download changed aspect");
+            fields.put("media","0".repeat(64));
+            try{
+                client.privateObservation(fields,gen);
+                throw new AssertionError("replacement picture downloaded");
+            }catch(Social.Failure e){check(e.status==409,"changed photo must conflict");}
+        }finally{client.media.drop(key);}
     }
     private static void pictures(int gen,String id,boolean paired)throws Exception{
         java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_RGB);
@@ -416,7 +455,7 @@ final class SocialSessionTest {
             accountTools(generation,id,op.equals("pair"));
             pictures(generation,id,op.equals("pair"));
         }
-        if (runs == 0) {archive(id);film(id,generation);field(generation);ownObservations(generation,id);}
+        if (runs == 0) {archive(id);film(id,generation);field(generation);ownObservations(generation,id);retrieve(generation,id);}
         if(op.equals("pair")){
             try{
                 client.call("observationLibrary",new JSONObject().put("owner",id).put("offset",0).toString(),generation);

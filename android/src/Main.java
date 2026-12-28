@@ -1435,6 +1435,27 @@ public final class Main extends Activity {
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
         // Only re-encode a selected local still. No original file metadata, path,
         // or composer draft attachment is exposed through the upload request.
+        private JSONObject downloadObservation(String args,int generation)throws Exception{
+            if(args.length()>1024)throw new Social.Failure(400);
+            byte[] bytes=social.privateObservation(new JSONObject(args),generation);
+            File file=new File(getFilesDir(),UUID.randomUUID()+".jpg");
+            Bitmap bitmap=null;
+            boolean done=false;
+            try{
+                bitmap=decode(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)));
+                try(OutputStream out=new FileOutputStream(file)){
+                    if(!bitmap.compress(Bitmap.CompressFormat.JPEG,94,out))throw new IOException();
+                }
+                if(!online||generation!=social.epoch()||isDestroyed())throw new Social.Failure(401);
+                JSONObject result=new JSONObject().put("photo","local/"+file.getName())
+                        .put("width",bitmap.getWidth()).put("height",bitmap.getHeight());
+                done=true;return result;
+            }catch(OutOfMemoryError e){throw new IOException("photo too large");}
+            finally{
+                if(bitmap!=null)bitmap.recycle();
+                if(!done)file.delete();
+            }
+        }
         private JSONObject observationPhoto(String args,int generation)throws Exception{
             JSONObject p=new JSONObject(args);
             String path=p.getString("photo"),secret=social.token();
@@ -1505,7 +1526,8 @@ public final class Main extends Activity {
                 JSONObject response=new JSONObject();
                 try{
                     if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
-                    response.put("result",backup?archiveCloud(op,args,ticket,generation):"observationPhoto".equals(op)?
+                    response.put("result",backup?archiveCloud(op,args,ticket,generation):
+                            "downloadObservation".equals(op)?downloadObservation(args,generation):"observationPhoto".equals(op)?
                             observationPhoto(args,generation):social.call(op,args,generation));
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}

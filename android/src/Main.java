@@ -134,13 +134,16 @@ public final class Main extends Activity {
             }
         } catch(Exception ignored) {}
     }
+    final PickerRequest pickerRequest=new PickerRequest();
     @Override protected void onSaveInstanceState(Bundle state){
+        state.putInt("pickerRequest",pickerRequest.snapshot());
         super.onSaveInstanceState(state);state.putString("requested",requested);
         state.putString("capture",capture); state.putString("export",export);
     }
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
+        if(state!=null)pickerRequest.restore(state.getInt("pickerRequest"));
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
         social=new Social(new SessionVault(this));
         stream=new ChatStream(social,(stamp,data)->runOnUiThread(()->{
@@ -612,8 +615,10 @@ public final class Main extends Activity {
             event("material","ok");
         });
     }
-    @Override protected void onActivityResult(int code,int status,Intent data){
-        super.onActivityResult(code,status,data);
+    @Override protected void onActivityResult(int rawCode,int status,Intent data){
+        super.onActivityResult(rawCode,status,data);
+        final int code=pickerRequest.consume(rawCode);
+        if(code==PickerRequest.IGNORE)return;
         // Keep the result codes in one switch. A duplicate used to consume the
         // journal picker result in the outbound share chooser's cancel path.
         switch(code){

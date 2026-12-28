@@ -1,6 +1,5 @@
 package cn.yuji.field;
 
-import android.app.Activity;
 import android.content.*;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -9,7 +8,7 @@ import android.provider.MediaStore;
 final class MediaPicker {
     private MediaPicker() {}
 
-    static void open(Activity host,String mime,int request,boolean localOnly) {
+    static void open(Main host,String mime,int request,boolean localOnly) {
         boolean image="image/*".equals(mime),video="video/*".equals(mime);
         if(image||video){
             // Try the photo picker action directly, including on systems where it was
@@ -28,12 +27,16 @@ final class MediaPicker {
         }
     }
 
-    private static boolean launch(Activity host,Intent intent,int request,boolean localOnly){
+    private static boolean launch(Main host,Intent intent,int request,boolean localOnly){
         if(localOnly)intent.putExtra(Intent.EXTRA_LOCAL_ONLY,true);
+        // On Android 9 a missing activity can throw AND post RESULT_CANCELED.
+        // The queued cancellation must never consume the next gallery's result.
+        int token=host.pickerRequest.begin(request);
         try{
-            host.startActivityForResult(intent,request);
+            host.startActivityForResult(intent,token);
             return true;
         }catch(ActivityNotFoundException|SecurityException|IllegalArgumentException ignored){
+            host.pickerRequest.failed(token);
             return false;
         }
     }

@@ -1,4 +1,4 @@
-"""Offline 0.5.20/21 visual review. Run field.py on both revisions and field_map.py on 0.5.21.
+"""Offline 0.5.21/22 visual review. Run field.py on both revisions and field_map.py on 0.5.22.
 Run the flows listed in routes.py, observations.py top_slots.py and motion_frames.py on the new build."""
 import argparse
 import base64
@@ -23,7 +23,7 @@ windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 �
 def build(previous, current, output, cache, emulator=None):
     cache.mkdir(parents=True, exist_ok=True)
     files = {}
-    for tag, root in [('20', previous), ('21', current)]:
+    for tag, root in [('21', previous), ('22', current)]:
         for name in names:
             for width in sizes:
                 for mode in ('light', 'dark'):
@@ -40,6 +40,31 @@ def build(previous, current, output, cache, emulator=None):
         extra[key] = [group, caption]
         files[key] = root / (path + '.png')
     for path, label in [
+        ('map-follow/393-center','拖图后取靠近中心的鸟讯'),('map-follow/393-one','同一地图 · 仅一条观察'),
+        ('map-follow/393-empty','移到暂无记录的区域'),('map-follow/393-many','记录多时列表滚动'),
+        ('map-search/320-typing','搜鸟种与翻页'),('map-search/393-folded','收起筛选栏'),
+        ('map-options/393-layers','底图与筛选'),('map-options/320-scope','按鸟讯来源筛选'),
+        ('map-options/393-saved','管理收藏地点'),('map-search/320-pin','拖动或点按选址'),
+        ('cover-library/393-home','首页轮换封面'),('cover-library/393-picker','自动轮换与固定封面'),
+        ('cover-library/320-search','按鸟名查找封面'),('cover-library/393-local','从首页打开同一图鉴'),
+        ('guide/393-catalogue','分类名录与索引'),('guide/393-family','展开科与属'),
+        ('field-map/393-filtered','找鸟与筛选结果'),('trip-origin/393-advisor','地图进入出行顾问'),
+        ('trip-origin/320-origin','直接在图上选择出发地'),('trip-origin/393-plan','返回时保留计划'),
+        ('photo-intake/393-confirm','确认后再替换观察草稿'),('slow-photos/393-pending','下一张载入前保留当前照片'),
+    ]:
+        sample('0.5.22 新增',label,path)
+    for path, label in [
+        ('field/360-light-home','首页'),('home/picker-412','封面选择'),
+        ('field-map/393-list','本区域观察'),('field-map/393-filtered','找鸟结果'),
+        ('field-map/393-places','出现地点'),('field-map/393-bird','鸟种资料'),
+        ('guide/393-catalogue','图鉴索引'),('guide/393-family','科与属'),
+        ('field-map/393-trip','出行顾问')
+    ]:
+        before = previous.parent / (path + '.png')
+        if before.is_file():
+            sample('地图与图鉴 · 两版切换',label+' · 0.5.21',str(before.resolve().with_suffix('')))
+            sample('地图与图鉴 · 两版切换',label+' · 0.5.22',path)
+    for path, label in [
         ('discussion/393-capture','拍摄与导入'),('discussion/320-capture','窄屏附件菜单'),
         ('sent-media/393-entry','本机与已发素材'),('sent-media/393-list','已发附件管理'),
         ('sent-media/393-parts','逐个另存'),('sent-media/320-ask','撤回确认'),
@@ -49,14 +74,22 @@ def build(previous, current, output, cache, emulator=None):
         ('observations/320-dark-remove','确认移除'),('reminders/393-entry','后台提醒'),
         ('reminders/320-denied','通知权限受限'),('reminders/812-entry','横屏提醒')
     ]:
-        sample('0.5.21 新增',label,path)
+        sample('账号与素材',label,path)
     if emulator:
         for shot, caption in [
-            ('latest', '覆盖安装后 · 进度和草稿'), ('live2', '模拟器相机 · 测试图'),
-            ('shutter', '拍摄后保留原图'), ('classified', '修复前 · 未定位到鸟却提示鸟名'),
-            ('revised', '交付包 · 同一草稿显示待辨认'), ('expand', '主动展开后可核对得分')
+            ('finalHome','交付版 · 覆盖安装后'), ('finalMap','交付版 · 离线地图'),
+            ('shippedPan','联调版 · 向右平移'), ('shippedSearch','联调版 · 选择目标'),
+            ('gpsPrompt','联调版 · 按需定位'), ('finalAsk','交付版 · 安卓授权'),
+            ('afterDeny','交付版 · 拒绝后保留选址和重试'), ('retryGPS','交付版 · 再次请求定位'),
+            ('positioned','交付版 · 模拟 GPS 授权后地图回到定位点'),
+            ('finderPick22','修复前 · 找鸟工具条重叠'),('fGap','联调版 · 工具条留空'),('shippedFinder','修复后 · 紧凑工具条'),
+            ('bird22','联调版 · 从首页打开图鉴'), ('guide22','联调版 · 分类'),
+            ('sixPick','相册修复 · 安卓系统图库'), ('sixAlbum','相册修复 · 相机相册'),
+            ('sixReplace','相册修复 · 覆盖旧稿前确认'),('sixCancel','相册修复 · 返回保留原稿'),
+            ('duck22','修复前 · 操作按钮相贴'),('sixDuck','修复后 · 取消换图并重开原稿'),
+            ('journalDraft','联调版 · 手帐选图'), ('journalEdit22','联调版 · 图片加入手帐')
         ]:
-            sample('安卓 9 实装 · 识别前后', caption, str(emulator.resolve() / shot))
+            sample('安卓 9 实装 · 联调与交付', caption, str(emulator.resolve() / shot))
     for path, label in [('walk/393-invite','首页入口'),('walk/393-chapters','章节选择'),('walk/320-resume','继续入门'),
                         ('walk/393-06','鸟讯与观察'),('walk/393-11','手帐与分享'),('walk/393-41','实时识别'),
                         ('walk/393-62','编辑与排版'),('walk/393-23','照片正面'),('walk/393-24','翻面看参数'),
@@ -98,8 +131,8 @@ def build(previous, current, output, cache, emulator=None):
             key = 'sighting-motion/' + tag + '-' + phase
             old = previous.parent / (key + '.png')
             if old.exists():
-                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.20', str(old.absolute().with_suffix('')))
-            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.21', key)
+                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.21', str(old.absolute().with_suffix('')))
+            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.22', key)
     for width in (360, 320, 393, 720, 812):
         for phase, name in [('feed','单图预览'),('grid','多图与音频'),('collection','本页图集'),
                             ('detail','原比例照片'),('turn','翻面看参数'),('zoom','全屏浏览'),
@@ -107,8 +140,8 @@ def build(previous, current, output, cache, emulator=None):
             key = f'geometry/{width}-{phase}'
             old = previous.parent / (key + '.png')
             if old.exists() and phase in ('grid','guide','feed','detail'):
-                sample('媒体对照 · '+str(width), name+' · 0.5.20', str(old.absolute().with_suffix('')))
-            sample('媒体对照 · '+str(width), name+' · 0.5.21', key)
+                sample('媒体对照 · '+str(width), name+' · 0.5.21', str(old.absolute().with_suffix('')))
+            sample('媒体对照 · '+str(width), name+' · 0.5.22', key)
     for w in (320,360,812):
         sample('媒体对照 · '+str(w), '局部重试', f'geometry/{w}-retry')
     for w in (360,320,393,812):

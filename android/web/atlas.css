@@ -314,3 +314,17 @@ main#root[data-page=map]{padding:0;max-width:none}
 #place-shelf{margin:9px 0 0}
 #place-shelf .place-options{flex:none;font-size:13px;letter-spacing:2px;min-width:45px;padding:0;color:var(--green)}
 #place-shelf>p{font-size:14px;color:var(--sub);margin:18px 0;text-align:center}
+.atlas-query [data-act="geo:filterFold"]{position:relative;width:44px;min-width:44px;color:var(--green)}
+.atlas-query .applied:after{content:'';position:absolute;top:6px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.atlas .atlas-query .geo-place{min-width:66px;padding:4px 6px}
+.atlas .atlas-query .geo-place svg{margin-right:3px}
+.atlas .atlas-head .atlas-filters{display:flex}
+.atlas.filters-folded .atlas-filters,.atlas.filters-folded .atlas-watch{display:none}
+.atlas-head{touch-action:pan-x}
+.taxon-results .taxon-footer small{display:block;padding:12px 0;text-align:center}
+.taxon-results .taxon-list>p{padding:0 5px}
+@media(max-width:355px){
+ .atlas .atlas-query .geo-place{min-width:44px;font-size:13px}
+ .atlas .atlas-query .geo-place svg{display:none}
+ .atlas .atlas-query label input{font-size:14px;padding-left:3px}
+}

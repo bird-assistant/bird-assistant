@@ -488,6 +488,18 @@ const Studio=(()=>{
   return '<label class="kit-color">'+label+'<input type="color" id="'+id+'" value="'+v+'"></label>';
  }
  const val=id=>$('#'+id).value, n=id=>Number(val(id));
+ function textContext(){
+  if(!doc||page!=='studio'||!$('#kitBody'))return;
+  const pages=P.journalPages(doc).map((p,i)=>{
+   if(p.id===doc.activePageId||!doc.activePageId)return null;
+   const source=p.elements.filter(e=>e.type==='text'&&e.id!==p.headingId&&e.text!==doc.title).map(e=>[e.title,e.text].filter(Boolean).join(' ')).join('\n').trim();
+   return source?{id:'page-'+(i+1),number:i+1,text:Array.from(source).slice(0,1200).join('')}:null;
+  }).filter(Boolean);
+  const font=part=>{const s=styleFor(part);return {font:s.font,fontSize:s.fontSize};};
+  const pageParams={style:doc.style||'nature',ratio:doc.ratio||'3:4',variant:clamp(+doc.variant||1,1,3),
+    paper:doc.paper||'plain',background:doc.background||'#ffffff'};
+  return {page:pageParams,pages,titleStyle:font('title'),bodyStyle:font('body')};
+ }
  function textForm(e){
   const part=(k,label,open)=>{
    const s=P.textStyle(e,k);
@@ -500,7 +512,7 @@ const Studio=(()=>{
   sheet('编辑文字','标题和正文可以单独设置。',
    '<input id="kitTitle" aria-label="标题" placeholder="标题（可选）" maxlength="90" value="'+esc(e.title)+'">'+
    '<textarea class="top" id="kitBody" aria-label="正文" placeholder="记下此刻…" maxlength="800" rows="3">'+esc(e.text)+'</textarea>'+
-   (native.speech&&SocialUI.own()?'<div class="writing-tools">'+btn('writeCloud:kitBody','语音听写','','mic')+'</div>':'')+
+   (SocialUI.own()?'<div class="writing-tools">'+(native.speech?btn('writeCloud:kitBody','听写','','mic'):'')+btn('writeCloud:polish','AI 改写','','edit')+'</div>':'')+
    part('title','标题样式',!!e.title)+part('body','正文样式',!e.title)+b('write','应用文字','primary top'));
  }
  function styleFor(part){
@@ -971,5 +983,5 @@ const Studio=(()=>{
   if(!doc||page!=='studio')return;
   assetJob='';change(()=>addAsset(item));
  }
- return {reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
+ return {textContext,reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
 })();

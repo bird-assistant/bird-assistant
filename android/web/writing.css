@@ -16,3 +16,10 @@ body.writing-open{overflow:hidden}
 .writing blockquote{border-left:3px solid var(--green);color:var(--sub);padding:4px 10px}
 .writing .primary{gap:7px}
 @media(prefers-reduced-motion:reduce){.writing{animation:none}}
+.writing-options{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:8px}
+.writing-options label{min-width:0}
+.writing-ref{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:0 12px;margin:6px 0}
+.writing-ref summary{padding:12px 0;min-height:46px;font-size:14px;overflow-wrap:anywhere}
+.writing-ref p{white-space:pre-wrap;max-height:170px;overflow:auto}
+.writing-ref label{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.writing-ref input{width:20px;height:20px;min-height:20px;accent-color:var(--action)}

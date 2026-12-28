@@ -324,7 +324,7 @@ final class Social {
         }catch(Exception ignored){}
     }
     JSONObject call(String op,String json,int generation)throws Exception{
-        if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
+        if(json.length()>("journalAI".equals(op)?6*1024*1024:("savePlaces".equals(op)||"prose".equals(op))?48000:16000)||generation!=epoch)throw new Failure(400);
         if(op.equals("resume")||op.equals("renew"))return renew(generation,op.equals("resume"));
         JSONObject p=new JSONObject(json);
         if(op.equals("pair")||op.equals("login")||op.equals("register")||op.equals("adopt")){
@@ -375,6 +375,15 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "prose":{
+                String id=segment(p.getString("requestId"),HEX);
+                if(p.getInt("version")!=3||p.getBoolean("allowPageLayout")||!p.getBoolean("includeText")||
+                    !p.getJSONObject("goal").getBoolean("keepTypography")||p.getJSONArray("elements").length()!=1||
+                    !"text".equals(p.getJSONArray("elements").getJSONObject(0).getString("type")))throw new Failure(422);
+                JSONObject result=exchange("POST","/api/v1/journal/edit-suggestions",secret,p,null);
+                if(!id.equals(result.optString("requestId")))throw new Failure(409);
+                return result;
+            }
             case "noteAnswer":{
                 String id=segment(p.getString("requestId"),HEX);
                 String question=p.getString("question").trim();

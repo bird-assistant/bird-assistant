@@ -141,11 +141,60 @@ const Writing=(()=>{
    }
   };
  }
+ function polish(field){
+  const model=Studio.textContext();
+  if(!model||!field.value.trim())return toast('请先写下要修改的正文');
+  const s=pane(field,'手帐文字助手','<p>只发送正文选段、排版参数、要求和勾选的参考文字。照片、音视频和未勾选的页面留在本机。</p>'+
+   '<div class="writing-options"><label>写作目标<select id="proseGoal"><option value="polish">润色</option><option value="concise">精简</option>'+
+   '<option value="story">叙事</option><option value="bilingual">中英双语</option></select></label>'+
+   '<label>字数上限<select id="proseLimit">'+[120,240,400,600].map(n=>'<option '+(n===240?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+   '<label>发送的原文<textarea id="proseSource" rows="3" readonly></textarea></label>'+
+   '<label>补充要求（选填）<textarea id="proseBrief" placeholder="例如，保留清晨的时间和鸟名" rows="2" maxlength="500"></textarea></label>'+
+   (model.pages.length?'<p>参考其他页面 · 最多三页</p>'+model.pages.map((p,i)=>
+     '<details class="writing-ref"><summary>第 '+p.number+' 页 · '+esc(limit(p.text,12))+'</summary><p>'+esc(p.text)+
+     '</p><label><input type="checkbox" value="'+i+'">发送这段文字作为参考</label></details>').join(''):'')+
+   '<button class="primary top" id="proseNow">生成建议</button>');
+  if(s.start===s.end){s.start=0;s.end=s.text.length;}
+  const text=s.text.slice(s.start,s.end);
+  if(!text.trim()){close();return toast('请选择包含文字的片段');}
+  $('#proseSource').value=text;
+  const submit=$('#proseNow');
+  submit.onclick=async()=>{
+   const pages=Array.from(s.content.querySelectorAll('input:checked'),el=>model.pages[+el.value]);
+   if(pages.length>3)return s.status.textContent='最多选择三页参考文字';
+   const task=$('#proseGoal').value,maxBodyChars=Number($('#proseLimit').value);
+   const lead={polish:'润色原文',concise:'精简重复内容',story:'按观察顺序叙述',bilingual:'写成中英双语'}[task];
+   const brief={version:3,requestId:SocialUI.ref(),includeText:true,allowPageLayout:false,
+    instructions:lead+'。只修改正文，保留原文事实与不确定性。不要虚构鸟种、数量、地点或天气。'+$('#proseBrief').value,
+    page:model.page,goal:{task,maxBodyChars,keepTypography:true},
+    elements:[{id:'passage',type:'text',role:'text',text,titleStyle:model.titleStyle,bodyStyle:model.bodyStyle}]};
+   if(pages.length)brief.context={notes:'',pages};
+   const controls=s.content.querySelectorAll('textarea,button,input,select');
+   controls.forEach(f=>f.disabled=true);submit.textContent='正在生成建议…';s.status.textContent='';
+   try{
+    const r=await SocialUI.call('prose',brief);
+    if(!valid(s))return;
+    if(r.requestId!==brief.requestId||r.version!==3||!Array.isArray(r.changes))throw 409;
+    const index=r.changes.findIndex(e=>e.id==='passage'&&e.kind==='text'&&e.body?.trim());
+    const change=r.changes[index],why=r.explanations?.find(e=>e.index===index);
+    if(!change||!why||Array.from(change.body).length>maxBodyChars)throw 422;
+    const compare='<details class="writing-ref"><summary>对照原文</summary><p>'+esc(text)+'</p></details>'+
+      '<p>'+esc(why.reason)+'</p>'+(r.warnings||[]).map(w=>'<p>'+esc(w)+'</p>').join('')+
+      '<small>只替换正文。返回编辑器后，点「应用文字」才写入手帐。</small>';
+    result(s,change.body,'放入编辑框',false,compare);
+   }catch(n){
+    if(!valid(s))return;
+    controls.forEach(f=>f.disabled=false);submit.textContent='重试';
+    s.status.textContent=n===503?'服务器尚未开启手帐助手。':n===422?'未获得合适的正文建议，原文已保留。':SocialUI.errorText(n);
+   }
+  };
+ }
  function act(key){
   if(!online||!SocialUI.own())return toast('请先在「我的」登录羽迹');
-  const field=$('#'+(key==='ask'?'memoBody':key));
+  const field=$('#'+(key==='ask'?'memoBody':key==='polish'?'kitBody':key));
   if(!field||field.disabled||field.readOnly)return;
   if(key==='ask')return notes(field);
+  if(key==='polish')return polish(field);
   if(!native.speech)return toast('当前版本暂不支持录音');
   if(['compose','discussionText','replyText'].includes(key))closeSheet();
   const s=pane(field,'语音听写','<p>录制 1–30 秒。确认上传后，由云端语音服务转成文字。你可以先修改，再插入原文。</p>'+

@@ -168,7 +168,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='prose'||op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });

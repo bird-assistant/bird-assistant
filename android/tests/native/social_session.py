@@ -213,6 +213,11 @@ if __name__ == "__main__":
         with TestClient(app) as client, patch(
             "bird_business.trip_evidence.weather_at", return_value={"available": False, "hours": []}
         ), patch("bird_business.trip.run_harness", side_effect=AssertionError("no provider in tests")):
+            app.state.journal_assist_upstream = lambda settings, brief: {
+                "summary": "提取观察事实",
+                "changes": [{"id": "passage", "kind": "text", "body": "两只白鹭觅食。"}],
+                "explanations": [{"index": 0, "reason": "保留个体数", "sources": ["goal", "page-1"]}],
+            }
             app.state.note_answers_upstream = confirm_question
             app.state.transcription_upstream = confirm_speech
             exercise(client, app, cp)

@@ -11,6 +11,12 @@ setup="""()=>{
  window.questions=[];window.heard=[];
  Field.pickMedia=()=>{throw Error("unexpected picker")};
  Field.social=(op,args,id)=>{
+  if(op==='prose'){
+   const sent=window.proseInput=JSON.parse(args);
+   const result={version:3,requestId:sent.requestId,changes:[{kind:'text',id:'passage',body:'晨光里，两只白鹭在荷塘边觅食。'}],
+     explanations:[{index:0,reason:'按观察顺序叙述，保留原文中的数量。',sources:['goal']}],warnings:[]};
+   return setTimeout(()=>receive('account'+id,JSON.stringify({result})),25);
+  }
   if(op!=='noteAnswer')return base(op,args,id);
   const brief=JSON.parse(args);questions.push(brief);
   const result={requestId:brief.requestId,answer:'记录中有两只白鹭。',insufficient:false,warnings:[],
@@ -39,7 +45,7 @@ with sync_playwright() as pw:
         ev(seed);ev(account);ev(setup)
         if dark:ev('patch({dark:true});render()')
         def tap(key):
-            p.locator('[data-act="'+key+'"]').last.click()
+            p.locator('[data-act="'+key+'"]:visible').last.click()
         def shot(name):
             p.wait_for_timeout(280)
             p.screenshot(path=out/f'{w}-{name}.png')
@@ -81,6 +87,22 @@ with sync_playwright() as pw:
         tap('so:attach');listen('compose');ev("back()")
         assert p.input_value('#compose')=='我们在东岸见'
         assert ev("!logOps.some(([op])=>op==='send')&&!document.querySelector('.writing-shade')")
+        ev("go('journal',true)")
+        tap('sd:new');p.fill('#bookTitle','私密手帐名');tap('sd:create');p.wait_for_selector('#artboard[data-ready=yes]')
+        tap('sd:text');p.fill('#kitBody','先见到两只白鹭。');tap('sd:write')
+        tap('sd:pages');tap('sd:add');p.wait_for_selector('#artboard[data-ready=yes]')
+        tap('sd:text');p.fill('#kitBody','清晨，荷塘边两只白鹭在吃东西。')
+        tap('writeCloud:polish');p.select_option('#proseGoal','story')
+        p.click('.writing-ref summary');p.check('.writing-ref input');shot('journal')
+        p.click('#proseNow')
+        p.wait_for_selector('[aria-label="待插入文字"]')
+        assert ev("""proseInput.goal.task==='story'&&proseInput.context.pages.length===1&&proseInput.goal.keepTypography&&
+          !JSON.stringify(proseInput).includes('私密手帐名')&&proseInput.elements[0].text===$('#kitBody').value""")
+        shot('proposal');p.click('.writing-content .primary')
+        assert p.input_value('#kitBody').startswith('晨光里')
+        assert not ev("JSON.stringify(data.books).includes('晨光里')")
+        tap('sd:write')
+        assert ev("JSON.stringify(data.books).includes('晨光里')")
         p.close()
         print(w,'selected excerpt, false citation, note persistence, dictation, position and cancel passed',flush=True)
     browser.close()

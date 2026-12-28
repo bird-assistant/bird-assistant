@@ -40,3 +40,4 @@
 .identity-review img.round-photo{border-radius:50%;width:160px;max-width:30vh;height:auto;aspect-ratio:1/1;object-fit:cover}
 .identity-review [role=status]{color:var(--red);display:block}
 .sheet .fl-preview+button{margin:0 0 12px}
+#message-alerts p{font-size:14px;margin:10px 0;line-height:1.65;color:var(--sub)}

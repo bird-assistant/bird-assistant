@@ -498,6 +498,14 @@ final class SocialSessionTest {
         int ttl = account.getInt("sessionSeconds");
         check(ttl > 0 && ttl <= (op.equals("pair") ? 3600 : 86400), "session lifetime");
         check(disk.exists() == (keep && !disk.unavailable), "unexpected storage");
+        JSONObject unread=new JSONObject().put("owner",id);
+        boolean service="1".equals(System.getenv("YUJI_TRACKED_TEST"));
+        try {
+            JSONObject cursor=client.call("unreadStamp",unread.toString(),generation);
+            check(service&&disk.exists()&&cursor.length()==1&&cursor.has("latest"),"background check privacy");
+        }catch(Social.Failure unavailable){
+            check(disk.exists()?(!service&&unavailable.status==404):unavailable.status==403,"reminder capability");
+        }
         if (disk.exists()) {
             restored(id, payload.getString("password"));
             ticket = client.token();

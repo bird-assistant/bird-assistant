@@ -10,10 +10,11 @@ const AccountDesk=(()=>{
   target.closest('.sheet').classList.add('account-dialog');
   return target;
  }
- function links(canEdit){
+ function links(canEdit,remembered){
   return '<div class="box account-links">'+
    (canEdit?row('ac:edit','公开资料与隐私','昵称、鸟友号、私信与收藏','edit'):'')+
    row('ac:days','观鸟足迹',canEdit?'签到与成就徽章':'每日签到','calendar')+
+   (canEdit&&native.reminderState?row('ac:alerts','后台消息提醒',remembered?({on:'已开启',blocked:'系统已限制',paused:'已暂停'})[native.reminderState()]||'未开启':'需保持登录','chat'):'')+
    (canEdit?row('ac:security','账号安全','修改密码与退出设备','lock'):'')+'</div>';
  }
  function hint(target,msg,field){
@@ -35,6 +36,32 @@ const AccountDesk=(()=>{
   };
  }
  const save=label=>'<button class="primary top" data-save>'+label+'</button>';
+ function alerts(){
+  const state=native.reminderState(),enabled=state!=='off',ready=native.savedLogin();
+  const t=panel('后台消息提醒',ready?'系统每隔约 30 分钟检查一次新私信和群聊。省电或弱网时可能延后。':'仅对保持登录的独立账号开放。请在登录时勾选保持登录。',
+   (ready?'<p>只核对未读时间，通知不显示姓名或内容。已读、免打扰或屏蔽的会话不会提醒。</p>'+
+    '<p>退出账号即关闭。后台凭证过期后会暂停，重新打开羽迹可恢复。</p>'+
+    (state==='blocked'?'<p>请在系统设置中允许通知。</p>':'')+
+    save(enabled?'关闭提醒':'允许后台提醒')+btn('ac:system','系统通知设置','secondary top','right'):''));
+  t.id='message-alerts';
+  if(!ready)return;
+  bind(t,async()=>{
+   const owner=SocialUI.memberId();
+   let latest='';
+   if(!enabled){
+    try{latest=(await send('unreadStamp')).latest;}
+    catch(code){if(code===404&&t.isConnected)return hint(t,'当前服务尚未开放后台提醒，应用内消息照常更新。');throw code;}
+    if(typeof latest!=='string')throw 422;
+   }
+   if(t.isConnected&&owner===SocialUI.memberId())native.setReminder(owner,!enabled,latest);
+  });
+ }
+ function reminderResult(state){
+  const t=document.getElementById('message-alerts');
+  if(!t)return;
+  if(state==='on'||state==='off'){closeSheet();return toast(state==='on'?'后台消息提醒已开启':'已关闭后台提醒');}
+  hint(t,state==='blocked'?'系统未允许通知，请检查系统通知设置。':state==='stale'?'登录状态已改变，请重新打开账号页。':'当前设备暂时无法开启通知。');
+ }
  function edit(p){
   const t=panel('公开资料与隐私','鸟友号公开显示，与登录用户名分开。匿名帖仍然匿名。',
    '<label>昵称<input id="birdNick" value="'+esc(p.nickname)+'" maxlength="48"></label>'+
@@ -132,6 +159,8 @@ const AccountDesk=(()=>{
   if(cmd==='days')return days(full);
   if(!full)return toast('请使用独立账号登录');
   if(cmd==='edit')return edit(p);
+  if(cmd==='alerts')return alerts();
+  if(cmd==='system'&&document.getElementById('message-alerts'))return native.reminderSettings();
   if(cmd==='security')return security();
   if(cmd==='password')return password();
   if(cmd==='badges')return badges();
@@ -140,7 +169,7 @@ const AccountDesk=(()=>{
    bind(t,async()=>{await send('endSessions');SocialUI.endAll();});
   }
  }
- return {links,act};
+ return {links,act,reminderResult};
 })();
 
 // The system picker, crop and final publication each belong to the sheet

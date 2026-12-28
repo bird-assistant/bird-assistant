@@ -47,7 +47,7 @@ info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),
 app="cn.yuji.field.studio"+{"1":".preview","lab":".lab"}.get(os.getenv("YUJI_PREVIEW"),"")
 assert f"package: name='{app}' versionCode='30' versionName='0.5.21'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
-assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO"}
+assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS","android.permission.ACCESS_NETWORK_STATE"}
 print('Passed packaged files, model label mapping, platform and permission checks')
 
 # Validate the actual compiled manifest. The capture screen and temporary URI
@@ -55,11 +55,12 @@ print('Passed packaged files, model label mapping, platform and permission check
 import re
 tree=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),
                               'dump','xmltree',str(apk),'AndroidManifest.xml']).decode()
-components=re.split(r'(?m)^\s*E: (?:activity|provider) \(line=',tree)[1:]
+components=re.split(r'(?m)^\s*E: (?:activity|provider|service) \(line=',tree)[1:]
 def component(name):
     matches=[block for block in components if '"cn.yuji.field.'+name+'"' in block]
     assert len(matches)==1
     return matches[0]
+assert '"android.permission.BIND_JOB_SERVICE"' in component('MessageCheck')
 for name in ('Viewfinder','Transfers'):
     assert re.search(r'android:exported\([^\n]*\)0x0\s',component(name)),name
 assert f'"{app}.files"' in component('Transfers')

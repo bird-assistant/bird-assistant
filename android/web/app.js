@@ -722,6 +722,7 @@ window.receive=(type,value)=>{
  if(type==='shelfScan'||type==='shelfDone'||type==='archiveReady')return Shelf.result(type,value);
  if(type==='fix')return Atlas.fix(value);
  if(type.startsWith('area'))return Atlas.scopedResult(type.slice(4),value);
+ if(type==='reminders')return AccountDesk.reminderResult(value);
  if(type==='material')return SentMedia.result(value);
  if(type==='attachment')return SocialUI.attached(value);
  if(type==='chatPush')return SocialUI.live(value);

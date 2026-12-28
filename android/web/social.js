@@ -204,7 +204,7 @@ const SocialUI=(()=>{
   if(!me&&restoring)return restorePanel();
   if(me){
    sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':remembered?'已开启保持登录，长期未使用时需重新登录。':'仅本次登录。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
-    AccountDesk.links(loginMethod!=='pair')+btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
+    AccountDesk.links(loginMethod!=='pair',remembered)+btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
    return;
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';

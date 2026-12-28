@@ -102,6 +102,8 @@ def stage():
     run("node","renderer/bundle.cjs",MP.resolve(),A.resolve())
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
+    (B/"res/drawable").mkdir()
+    shutil.copy("message_mark.xml",B/"res/drawable/message_mark.xml")
     shutil.copy("theme.xml", B/"res/values/theme.xml")
     icon = MP/"miniprogram/assets/brand/yuji.png"
     for dst in (A/"yuji.png", B/"res/drawable-nodpi/yuji.png"):

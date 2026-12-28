@@ -55,6 +55,7 @@ public final class Main extends Activity {
     }
     @Override protected void onStart(){
         super.onStart();
+        MessageCheck.visible(this,true);
         if(stream!=null)stream.visible(true);
         if(bookMix!=null)bookMix.active(true);
     }
@@ -64,6 +65,7 @@ public final class Main extends Activity {
         if(review!=null)review.dismiss();
         if(playback!=null){playback.dismiss();playback=null;}
         if(geo!=null)geo.finish("cancel");
+        MessageCheck.visible(this,false);
         super.onStop();
     }
     private final PhotoAnalysis analysis=new PhotoAnalysis();
@@ -363,8 +365,26 @@ public final class Main extends Activity {
             if(clip!=null)clip.delete();
         }
     }
+    private static final int MESSAGE_PERMISSION=58;
+    private int messageGeneration;
+    private long messageBaseline;
+    private String messageOwner;
+    private boolean messageBusy;
+    private void enableChecks(){
+        try{
+            if(!online||messageGeneration!=social.epoch()||messageOwner==null||
+                    !messageOwner.equals(social.member())||!social.saved())event("reminders","stale");
+            else if(!MessageCheck.permission(this))event("reminders","blocked");
+            else event("reminders",MessageCheck.enable(this,messageOwner,messageBaseline)?"on":"blocked");
+        }catch(RuntimeException unavailable){event("reminders","unavailable");}
+        finally{messageBusy=false;messageOwner=null;}
+    }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
+        if(code==MESSAGE_PERMISSION){
+            if(messageBusy)enableChecks();
+            return;
+        }
         if(code==DRAFT_REQUEST){
             event("perms",capturePermissionsJson());
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)startDraftCapture(false);
@@ -1343,6 +1363,37 @@ public final class Main extends Activity {
                 runOnUiThread(()->give(file,share));
             });
         }
+        @JavascriptInterface public String reminderState(){
+            try{return MessageCheck.state(Main.this,social.member());}
+            catch(RuntimeException unsupported){return "off";}
+        }
+        @JavascriptInterface public void reminderSettings(){
+            runOnUiThread(()->{
+                try{
+                    startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                }catch(Exception unavailable){event("reminders","unavailable");}
+            });
+        }
+        @JavascriptInterface public void setReminder(String owner,boolean enable,String cursor){
+            int generation=social.epoch();
+            runOnUiThread(()->{
+                if(messageBusy||!online||owner==null||!owner.equals(social.member())||generation!=social.epoch()){
+                    event("reminders","stale");return;
+                }
+                try{
+                    if(!enable){MessageCheck.clear(Main.this);event("reminders","off");return;}
+                    if(!social.saved()||social.token()==null||!social.token().startsWith("yn1.")){
+                        event("reminders","stale");return;
+                    }
+                    messageBaseline=UnreadCursor.read(cursor);
+                    messageOwner=owner;messageGeneration=generation;messageBusy=true;
+                    if(Build.VERSION.SDK_INT>=33&&!MessageCheck.permission(Main.this))
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},MESSAGE_PERMISSION);
+                    else enableChecks();
+                }catch(Exception unavailable){messageBusy=false;messageOwner=null;event("reminders","unavailable");}
+            });
+        }
         @JavascriptInterface public boolean savedLogin(){return social.saved();}
         @JavascriptInterface public void speech(String id){
             if(id==null||!id.matches("[0-9a-f]{32}"))return;
@@ -1368,7 +1419,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active){films.stop();viewport.clear();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);}
+            if(!active){films.stop();viewport.clear();stream.enable(false);social.forget();MessageCheck.clear(Main.this);runOnUiThread(()->speechId=null);}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;
@@ -1379,7 +1430,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void logout(){
-            String token=social.token();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);
+            String token=social.token();stream.enable(false);social.forget();MessageCheck.clear(Main.this);runOnUiThread(()->speechId=null);
             if(token!=null&&online)internet.execute(()->{
                 Social.revoke(token);
             });
@@ -1618,6 +1669,15 @@ public final class Main extends Activity {
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}
+                }
+                if(response.has("result")&&("resume".equals(op)||"login".equals(op)||"register".equals(op)||
+                        "adopt".equals(op)||"pair".equals(op))){
+                    runOnUiThread(()->{
+                        if(generation==social.epoch()&&online&&!isDestroyed()){
+                            try{MessageCheck.returned(Main.this,social.saved()?social.member():null);}
+                            catch(RuntimeException ignored){}
+                        }
+                    });
                 }
                 if(backup)stopArchive(ticket);
                 if(online&&social.epoch()==generation)event("account"+ticket,response);

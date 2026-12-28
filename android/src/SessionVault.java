@@ -19,6 +19,8 @@ import org.json.JSONObject;
 final class SessionVault implements Social.Storage {
     private static final String ALIAS = "field-account-v1";
     private static final String PROVIDER = "AndroidKeyStore";
+    // A JobService and the activity may own separate handles to this file.
+    private static final Object DISK=new Object();
     private final AtomicFile file;
 
     SessionVault(Context context) {
@@ -46,7 +48,8 @@ final class SessionVault implements Social.Storage {
     }
 
     public JSONObject load() throws Exception {
-        byte[] data = Main.read(file.openRead(), 4096);
+        byte[] data;
+        synchronized(DISK){data=Main.read(file.openRead(),4096);}
         if (data.length < 29) throw new IOException();
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, key(false), new GCMParameterSpec(128, data, 0, 12));
@@ -64,6 +67,11 @@ final class SessionVault implements Social.Storage {
         byte[] iv = cipher.getIV();
         if (iv.length != 12) throw new IOException();
         byte[] encrypted = cipher.doFinal(grant.toString().getBytes(StandardCharsets.UTF_8));
+        synchronized(DISK){
+            write(iv,encrypted);
+        }
+    }
+    private void write(byte[] iv,byte[] encrypted)throws Exception{
         FileOutputStream out = file.startWrite();
         try {
             out.write(iv);
@@ -75,5 +83,5 @@ final class SessionVault implements Social.Storage {
         }
     }
 
-    public void clear() { file.delete(); }
+    public void clear() { synchronized(DISK){file.delete();} }
 }

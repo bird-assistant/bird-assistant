@@ -576,6 +576,10 @@ final class Social {
             case "journalAI":return request("POST","android/journal/suggestions",secret,p);
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
+            case "unreadStamp":{
+                if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member)||!saved())throw new Failure(403);
+                return list("android/unread",secret);
+            }
             case "account":return list("account",secret);
             case "speciesList":{
                 String q=p.getString("q").trim();

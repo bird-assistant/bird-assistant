@@ -381,3 +381,4 @@ main[data-page=chat]>.empty>svg{margin-bottom:0}
 .copy-list .cell{min-height:60px;margin:4px 0}
 .copy-list .body{line-height:1.5}
 .copy-list .cell svg{flex-shrink:0;width:18px}
+.lens[aria-busy=true]::after{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);content:'正在载入照片…';background:#081b19db;color:white;border-radius:18px;font-size:13px;padding:6px 12px;pointer-events:none}

@@ -615,7 +615,11 @@ function act(action){
   const change=!!exactSpecies;
   exactSpecies='';showOnly=false;filter='';if(change)historyStack=[];return render();
  }
- case 'bird':chosen=i;BirdIndex.visit(BirdIndex.all()[i].id);return go('bird');
+ case 'bird':{
+  const b=BirdIndex.all()[i];if(!b)return;
+  if(page==='home')return FieldPages.bird(BirdIndex.find(b.id)||b);
+  chosen=i;BirdIndex.visit(b.id);return go('bird');
+ }
  case 'moreBirds':pageOffset+=40;$('#results').innerHTML=results();return;
  case 'star':
   if(patch({stars:star(chosen)?data.stars.filter(n=>n!==chosen):[chosen,...data.stars]})){

@@ -205,7 +205,7 @@ const PhotoCards=(()=>{
    '<button hidden class="retry-photo">'+icon('refresh',18)+' 照片未加载，重试</button></div>';
   const lens=$('.lens'),photo=lens.firstChild,view=lens.parentNode;
   const caption=view.querySelector('.picture-step>span'),retry=view.querySelector('.retry-photo');
-  let origin=null,level=1,swipe=null;
+  let origin=null,level=1,swipe=null,ticket=0;
   function describe(){
    if(caption)caption.textContent=(at+1)+' / '+photos.length;
    photo.alt=photos[at].alt||'放大照片';
@@ -223,14 +223,34 @@ const PhotoCards=(()=>{
    if(photos.length<2)return;
    at=(at+by+photos.length)%photos.length;
    origin=swipe=null;scale(1,0,0);
-   retry.hidden=true;photo.src=photos[at].src;describe();
+   describe();
    if(strip&&strip.isConnected){
     const slide=photos[at].closest('.album-page,.guide-film>div');
     PhotoLayout.goTo(strip,Array.prototype.indexOf.call(strip.children,slide),true);
    }
-   if(!Motion.less()&&photo.animate)Motion.playEffect(photo,[
-    {opacity:.4,transform:'translateX('+(by*26)+'px)'},{opacity:1,transform:'none'}
-   ],{duration:228,easing:'cubic-bezier(.16,.73,.2,1)'});
+   commitFrame(by);
+  }
+  function commitFrame(direction){
+   const target=photos[at],request=++ticket,candidate=new Image();
+   // Keep the last good pixels during a slow download. Only the latest
+   // request may change the full-screen image after a fast reverse swipe.
+   retry.hidden=true;
+   lens.setAttribute('aria-busy','true');
+   candidate.onerror=()=>{
+    if(ticket!==request||!view.isConnected)return;
+    lens.removeAttribute('aria-busy');retry.hidden=false;
+   };
+   candidate.onload=async()=>{
+    if(candidate.decode)try{await candidate.decode();}catch(e){if(!candidate.naturalWidth)return candidate.onerror();}
+    if(ticket!==request||!view.isConnected||target!==photos[at])return;
+    lens.removeAttribute('aria-busy');
+    if(photo.src===candidate.src&&photo.naturalWidth)return;
+    photo.src=candidate.src;
+    if(!Motion.less()&&photo.animate)Motion.playEffect(photo,[
+     {transform:'translateX('+(direction*16)+'px)'},{transform:'none'}
+    ],{duration:180,easing:'cubic-bezier(.16,.73,.2,1)'});
+   };
+   candidate.src=target.src;
   }
   // Some WebViews deliver both touch events, then suppress the first click
   // after momentum scrolling. Consume a deliberate in-bounds close once.
@@ -249,13 +269,14 @@ const PhotoCards=(()=>{
   },{passive:false});
   view.advance=advance;
   describe();
-  photo.onerror=()=>{retry.hidden=false;};
+  photo.onerror=()=>{if(photos[at].src===photo.src)retry.hidden=false;};
   photo.onload=()=>{
+   if(photos[at].src!==photo.src)return;
    retry.hidden=true;
    const original=photos[at],button=original.closest('button');
    if(button&&button.failedFrame&&original.src===photo.src)original.src=photo.src;
   };
-  retry.onclick=()=>{retry.hidden=true;photo.src=photos[at].src;};
+  retry.onclick=()=>commitFrame(0);
   photo.style.touchAction='none';
   view.onkeydown=e=>{
    if(level===1&&photos.length>1&&['ArrowLeft','ArrowRight'].includes(e.key)){

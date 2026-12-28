@@ -147,9 +147,14 @@ const PhotoLayout=(()=>{
   if(!strip.sizes)return;
   // Interpolate during native horizontal scrolling, including reverse drags.
   const j=Math.floor(at),k=Math.ceil(at),h=strip.sizes[j]+(at-j)*(strip.sizes[k]-strip.sizes[j]);
-  strip.style.height=h+'px';
+  if(strip.style.height!==h+'px')strip.style.height=h+'px';
   if(strip.index===i)return;
   strip.index=i;
+  // Warm the next and previous full frames. Leave distant slides lazy.
+  for(const at of [i,(i+1)%len,(i+len-1)%len]){
+   const img=slides[at].querySelector('img');
+   if(img&&img.getAttribute('loading')==='lazy')img.setAttribute('loading','eager');
+  }
   if(g.dataset.post)start(g.dataset.post,i);
   const counter=g.querySelector('.picture-step>span');
   if(counter)counter.textContent=(i+1)+' / '+len;
@@ -166,9 +171,15 @@ const PhotoLayout=(()=>{
   const h=guide?Math.min(485,strip.closest('.field-scroll').clientHeight*.43):Math.min(630,innerHeight*.61);
   const resized=strip.measuredWidth!==w;
   strip.measuredWidth=w;
-  strip.sizes=Array.from(strip.children,node=>{
+  const oldSizes=strip.sizes||[];
+  const fallback=strip.sizes&&!resized&&oldSizes[strip.index];
+  strip.sizes=Array.from(strip.children,(node,n)=>{
    const item=node.firstElementChild,img=item.querySelector('img');
    const [x,y]=bounds(img,w,h);
+   if(guide){
+    item.classList.toggle('awaiting-photo',!img.complete&&!img.naturalWidth);
+    if(!img.naturalWidth)return size(item,x,Math.min(h,fallback||oldSizes[n]||y),w);
+   }
    const height=size(item,x,y,w);
    if(!guide&&img.naturalWidth)meta(img);
    return height;
@@ -195,6 +206,10 @@ const PhotoLayout=(()=>{
   goTo(strip,i);
  }
  function goTo(strip,i,instant=false){
+  const target=strip.children[i];
+  if(!target)return;
+  const img=target.querySelector('img');
+  if(img)img.setAttribute('loading','eager');
   const x=strip.clientWidth*i;
   if(instant||Motion.less()||Math.abs(i-strip.index)>1){strip.scrollLeft=x;sync(strip);}
   else strip.scrollTo({left:x,behavior:'smooth'});
@@ -206,17 +221,22 @@ const PhotoLayout=(()=>{
    if(img.naturalWidth){meta(img);if(img.closest('.inspector'))record(img);}
   });
  }
- document.addEventListener('load',e=>{
-  const img=e.target;
+ function restore(img){
   if(!img.matches||!img.matches('.front-photo>img,.guide-film img'))return;
   const strip=img.closest('.album-strip,.guide-film');
-  if(strip)film(strip);
-  else{meta(img);if(img.closest('.inspector'))record(img);}
+  if(strip){
+   if(!strip.paintTask)strip.paintTask=requestAnimationFrame(()=>{strip.paintTask=0;film(strip);});
+  }else{meta(img);if(img.closest('.inspector'))record(img);}
+ }
+ document.addEventListener('load',e=>restore(e.target),true);
+ document.addEventListener('error',e=>{
+  const img=e.target;
+  if(img.matches&&img.matches('.guide-frame img'))img.closest('.guide-frame').classList.remove('awaiting-photo');
  },true);
  window.addEventListener('resize',()=>{
   if(innerWidth!==lastW||Math.abs(innerHeight-lastH)>80&&!document.activeElement.matches('textarea,input'))mount();
  });
- return {mount,start,controls,film,step,goTo};
+ return {mount,start,controls,film,step,goTo,restore};
 })();
 
 /* Keep hardware keyboard navigation inside the active sheet. Choosing a

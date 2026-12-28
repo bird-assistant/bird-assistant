@@ -273,7 +273,16 @@ const FieldPages=(()=>{
     const old=body.querySelector('.plate'),wasFlipped=old&&old.querySelector('.flip-target').getAttribute('aria-pressed')==='true';
     const pos=f.body.scrollTop;
     paint();
-    if(wasFlipped&&body.querySelector('.plate'))body.querySelector('.plate').replaceWith(old);
+    const updated=body.querySelector('.plate');
+    // Keep the image compositor layer when the detail response merely fills
+    // text or EXIF. Never overwrite the face the user is currently reading.
+    if(old&&updated){
+     const a=old.querySelector('.front-photo img'),next=updated.querySelector('.front-photo img');
+     if(wasFlipped)updated.replaceWith(old);
+     else if(a&&next&&a.naturalWidth&&a.src===next.src){
+      next.replaceWith(a);PhotoLayout.restore(a);
+     }
+    }
     f.body.scrollTop=pos;notice.innerHTML='';
    }catch{
     if(pages.includes(f)&&token===f.job)notice.innerHTML=status('完整记录暂不可用，以上为列表提供的信息。')+btn('fp:retry','重新加载','secondary');
@@ -290,10 +299,25 @@ const FieldPages=(()=>{
  }
  function images(f){
   const b=f.b,g=b.guide||{},src=birdPhoto(b.scientific);
-  const pics=(Array.isArray(g.photos)&&g.photos.length?g.photos:g.photo?[g.photo]:[]).filter(p=>p&&(!p.id||BirdIndex.remote(p.id))).map(p=>({
+  const pics=(!online?[]:Array.isArray(g.photos)&&g.photos.length?g.photos:g.photo?[g.photo]:[]).filter(p=>p&&(!p.id||BirdIndex.remote(p.id))).map(p=>({
    ...p,url:'api/api/v1/species/'+b.id+(p.id?'/photos/'+p.id:'/photo')
   }));
-  if(!pics.length&&src)pics.push({...(birds[b.i]&&birds[b.i][4].image),url:src});
+  // Match credits to actual pixels. The two calendar photos and AVONET
+  // photographs of the same species are different works.
+  const installed=birds[b.i]&&birds[b.i][4].image;
+  const local=[];
+  const calendar=photos.find(x=>x.id+'.jpg'===src);
+  if(calendar)local.push({url:src,sourceUrl:calendar.source,credit:calendar.credit,licenseUrl:calendar.license});
+  if(installed)local.push({...installed,url:installed.src});
+  if(!pics.length||f.localFirst){
+   // Keep a decoded local cover while adding the network album. A matching
+   // source is the same photo even if the server uses a different size.
+   for(const p of local){
+    const i=pics.findIndex(r=>r.sourceUrl&&r.sourceUrl===p.sourceUrl);
+    if(i>=0)pics.splice(i,1);
+   }
+   pics.unshift(...local);
+  }
   if(!pics.length)return '';
   const credits=pics.map((p,i)=>{
    let by=p.credit||'';
@@ -304,22 +328,27 @@ const FieldPages=(()=>{
     '</small>'+link(f,p.sourceUrl||(/^https?:/.test(p.credit)?p.credit:''),'照片来源')+link(f,p.licenseUrl,'许可')+'</div>';
   });
   return '<div class="photo-run"><div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
-   '<div><button class="reply-pic guide-frame" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" loading="lazy"></button></div>'
+   '<div><button class="reply-pic guide-frame" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" decoding="async" loading="'+(i<2?'eager':'lazy')+'"></button></div>'
   ).join('')+'</div><div class="picture-footer">'+credits.join('')+PhotoLayout.controls(pics.length)+'</div></div>';
  }
  function bird(b,initial=0){
   if(!b)return toast('这条记录尚未确定鸟种');
   const f=push('鸟种资料','inspector');
-  f.b=b;f.places=[];f.related=[];f.links=[];f.offset=0;
+  f.localFirst=!b.guide||canRead()||!online;f.b=b;f.places=[];f.related=[];f.links=[];f.offset=0;
   BirdIndex.visit(b.id);
-  f.body.innerHTML='<section class="species-heading"></section><div class="field-segments"></div><section class="species-tab"></section><div class="species-status"></div>';
-  const heading=f.body.firstChild,tabs=f.body.children[1],info=f.body.children[2],notice=f.body.lastChild;
+  f.body.innerHTML='<section class="species-heading"></section><div class="species-status"></div><div class="field-segments"></div><section class="species-tab"></section>';
+  const heading=f.body.firstChild,notice=f.body.children[1],tabs=f.body.children[2],info=f.body.lastChild;
   function paint(){
    const prior=heading.querySelector('.guide-film');
+   const decoded=new Map();
+   if(prior)prior.querySelectorAll('img').forEach(img=>{if(img.naturalWidth)decoded.set(img.src,img);});
    if(prior&&prior.index!=null)photoIndex=prior.index;
    f.links=[];
    const b=f.b;
    heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
+   heading.querySelectorAll('.guide-film img').forEach(img=>{
+    const old=decoded.get(img.src);if(old)img.replaceWith(old);
+   });
    if(!f.tab){
     const film=heading.querySelector('.guide-film');
     if(film)PhotoLayout.film(film,photoIndex);
@@ -365,7 +394,7 @@ const FieldPages=(()=>{
    shown=true;f.tab=t;present();
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
    Motion.segment(tabs,!quiet&&!!tabs.dataset.bound);tabs.dataset.bound='yes';
-   if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?row('fp:full','完整鸟种资料','对比、观察历史与记录','journal'):'')+
+   if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?row('fp:full','记录与对比','添加观察、对比鸟种或查看历史','journal'):'')+
     identity(f.b,f.b.guide||{})+link(f,(f.b.guide||{}).markUrl,'识别资料')+link(f,(f.b.guide||{}).sourceUrl,'性状来源')+
     '<div class="field-pair">'+btn('fp:where','地图鸟讯','secondary','pin')+btn('fp:find','去找鸟','primary','search')+'</div>';
    else if(t===1){
@@ -415,16 +444,19 @@ const FieldPages=(()=>{
    const filters=canRead()&&BirdIndex.remote(b.id);
    const names=new Map(),seen=new Map();
    for(const v of f.places)names.set(v.label,(names.get(v.label)||0)+1);
+   const repeated=[...names.values()].some(n=>n>1);
    info.innerHTML='<div class="place-total"><strong>'+esc(label)+'</strong>'+btn('fp:where','查看地图','bird-map-link','pin')+'</div>'+
     (filters?'<div class="place-controls">'+(center?['recent','distance'].map((s,i)=>'<button data-act="fp:sort,'+s+'" aria-pressed="'+(opts.sort===s)+'">'+(i?'距离优先':'最近记录')+'</button>').join(''):'<small>按最近记录排序</small>')+
      '<select aria-label="出现地点来源">'+Object.keys(originNames).map(k=>'<option value="'+k+'"'+(opts.origin===k?' selected':'')+'>'+originNames[k]+'</option>').join('')+'</select></div>':'')+
     (!filters?status('离线时仅显示本机观察位置。'):opts.sort==='distance'?'<small class="place-tip">距打开资料时的地图中心，按公开位置估算。</small>':'')+
+    (repeated?'<small class="place-tip">同名地点按不同位置分区，点选可在地图中查看。</small>':'')+
     (loc.busy?status(loc.loaded?'正在更新…':'正在读取观测区域…'):'')+
     (loc.error?'<div class="place-total">'+status(loc.loaded?'更新失败，保留原列表。':'地点未能加载。')+btn('fp:retryPlaces','重试','secondary','refresh')+'</div>':'')+
     (f.places.length?'<div class="field-rowbox field-lines">'+f.places.map((v,i)=>{
      const nth=(seen.get(v.label)||0)+1;seen.set(v.label,nth);
-     const suffix=names.get(v.label)>1?' · '+nth+' / '+names.get(v.label):'';
-     const detail=[loc.sort==='distance'&&Number.isFinite(v.km)?v.km.toFixed(1)+' 公里':'',v.latest,(v.records||v.count||1)+' 条'].filter(Boolean).join(' · ');
+     const nearby=(v.placeNames||[]).find(name=>name&&name!==v.label);
+     const suffix=nearby?' · '+nearby:names.get(v.label)>1?' · 区域 '+nth:'';
+     const detail=[Number.isFinite(v.km)&&center?'距中心 '+v.km.toFixed(1)+' 公里':'',v.latest,(v.records||v.count||1)+' 条'].filter(Boolean).join(' · ');
      return row('fp:place,'+i,v.label+suffix,detail,'pin');
     }).join('')+'</div>':!loc.error&&!loc.busy?status('这个来源暂无可显示的地点。'):'')+
     (loc.more&&!loc.busy&&!loc.error?btn('fp:more','加载更多地点','secondary top'):'');
@@ -472,7 +504,7 @@ const FieldPages=(()=>{
   f.posts=loadPosts;
   f.load=async()=>{
    if(!canRead()||!BirdIndex.remote(b.id)){
-    if(!online&&native.fieldRead&&BirdIndex.remote(b.id))notice.innerHTML=btn('fp:connect','联网查看公开图鉴与鸟讯','secondary top','refresh');
+    if(!online&&native.fieldRead&&BirdIndex.remote(b.id))notice.innerHTML=btn('fp:connect','联网查看更多照片和鸟讯','secondary','refresh');
     return;
    }
    f.busy=true;notice.innerHTML=status('正在加载参考资料…');

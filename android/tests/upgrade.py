@@ -16,6 +16,7 @@ from fixtures import assets, mock
 old=Path(sys.argv[1])
 digest=hashlib.sha256(old.read_bytes()).hexdigest()
 v50=digest in {
+    'c6496cdd2e0be96ac539cdb81c6fa150a4dc40908de8007ca2b9c98987532b58',
     'b8916d651fdd969312fffe94341e64afaac18db87ecb2ea3ff2eecef2832a85b',
     '33fc664a5c7840b83bee09c234acbd9c56f6063aa9a4b0f82fae90565f003ec8',
     'a9880e0bc52aedd2542406ffe2afef92e4e2bc282d59b780d78a043ef73d7946',

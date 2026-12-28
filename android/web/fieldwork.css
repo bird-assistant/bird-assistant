@@ -89,3 +89,16 @@
 .guide-roll figcaption,#online-guide small{font-size:12px;color:var(--sub)}
 #online-guide .between{padding:9px 14px}
 #ballot-form button,#fl-find button{min-width:48px;min-height:44px}
+.sent-entry{margin:4px 0 16px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.sent-entry .cell{border:0;padding:12px 0}
+.sent-gone,.sent-part>div{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:14px}
+.sent-gone{min-height:66px;border-top:1px solid var(--line)}
+.sent-gone:first-child{border:0}
+.sent-gone small{display:block;margin-top:4px}
+.sent-part>div{justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.sent-part .secondary{margin:0;min-height:44px;padding:6px 12px;font-size:14px;width:auto}
+.sent-part .play-clip{max-width:100%;width:100%;margin:0}
+.sent-image{display:block;width:100%;padding:0}
+.sent-image img{display:block;max-width:100%;max-height:40vh;margin:auto;object-fit:contain}
+.sent-media .obs-remove{display:flex;align-items:center;justify-content:center;color:var(--red);border:1px solid var(--line);border-radius:14px;min-height:46px;font-size:15px;padding:10px 16px}
+.sent-media .obs-remove svg{margin-right:6px}

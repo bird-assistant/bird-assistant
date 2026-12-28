@@ -25,6 +25,38 @@ final class Social {
         }
     }
 
+    // Re-read ownership and the exact position. Never accept a URL from the page
+    // or save a replacement that arrived after the user saw the preview.
+    byte[] sentAttachment(JSONObject p,int generation)throws Exception{
+        String secret=token(),owner=member();
+        if(generation!=epoch||secret==null||!secret.startsWith("yn1.")||owner==null||
+                !owner.equals(p.optString("owner")))throw new Failure(403);
+        String id=segment(p.getString("id"),MSG);
+        String kind=segment(p.getString("kind"),"photo|audio|video");
+        int pos=p.getInt("position");
+        if(pos<0||pos>2)throw new Failure(400);
+        String expected=segment(p.getString("sha256"),"[a-f0-9]{64}");
+        String root="media-studio/messages/"+id;
+        JSONObject info=list(root,secret);
+        if(!info.getBoolean("owned"))throw new Failure(403);
+        JSONArray parts=info.getJSONArray("items");
+        String path=Community.ROOT+root+"/items/"+pos+"/media";
+        for(int i=0;i<parts.length();i++){
+            JSONObject part=parts.getJSONObject(i);
+            if(pos!=part.getInt("position"))continue;
+            if(!path.equals(part.getString("path"))||!kind.equals(part.getString("kind"))||
+                    !expected.equals(part.getString("sha256"))||generation!=epoch)throw new Failure(409);
+            byte[] bytes="photo".equals(kind)?Community.picture(path,secret):Community.clip(path,secret);
+            java.security.MessageDigest h=java.security.MessageDigest.getInstance("SHA-256");
+            StringBuilder actual=new StringBuilder();
+            for(byte x:h.digest(bytes))actual.append(String.format(Locale.ROOT,"%02x",x&255));
+            if(generation!=epoch||bytes.length==0||bytes.length!=part.getLong("bytes")||
+                    !expected.equals(actual.toString()))throw new Failure(409);
+            return bytes;
+        }
+        throw new Failure(404);
+    }
+
     byte[] privateObservation(JSONObject p,int generation)throws Exception{
         String secret=token(),owner=member();
         if(generation!=epoch||secret==null||!secret.startsWith("yn1.")||owner==null||
@@ -490,6 +522,16 @@ final class Social {
             case "growth":case "badges":case "editProfile":case "changePass":case "endSessions":case "dailyPrompt":
                 if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
                 return manage(op,secret,p);
+            case "sentMedia":case "withdrawMedia":{
+                if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
+                if(op.equals("sentMedia")){
+                    int offset=p.getInt("offset");
+                    if(offset<0||offset>10000)throw new Failure(400);
+                    return list("media-studio/sent?details=true&offset="+offset,secret);
+                }
+                String path="media-studio/messages/"+segment(p.getString("id"),MSG);
+                return request("DELETE",path,secret,new JSONObject().put("owner",p.getString("owner")));
+            }
             case "mediaInfo":return list("media-studio/messages/"+segment(p.getString("id"),MSG),secret);
             case "capabilities":return list("media-studio/capabilities",secret);
             case "upload":return media.upload(p.getString("key"),secret);

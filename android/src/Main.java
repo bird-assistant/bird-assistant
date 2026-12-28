@@ -539,11 +539,66 @@ public final class Main extends Activity {
             }
         });
     }
+    // The system picker owns the destination. No new storage permissions,
+    // shared cache file, or URL handed to another app, even for chat media.
+    private static final int MATERIAL_EXPORT=57;
+    private MaterialExport material;
+    private static final class MaterialExport {
+        final int generation;
+        File local;
+        byte[] remote;
+        MaterialExport(int generation){this.generation=generation;}
+        boolean active(Social social){return generation<0||generation==social.epoch();}
+        InputStream stream()throws IOException{
+            return local!=null?new FileInputStream(local):new ByteArrayInputStream(remote);
+        }
+    }
+    private void chooseMaterial(MaterialExport job,String ext){
+        if(isDestroyed()||isFinishing()||material!=job)return;
+        try{
+            if(!job.active(social))throw new IOException();
+            String mime;
+            switch(ext){
+                case "jpg":mime="image/jpeg";break;
+                case "png":case "webp":mime="image/"+ext;break;
+                case "mp4":mime="video/mp4";break;
+                case "mov":mime="video/quicktime";break;
+                case "mp3":mime="audio/mpeg";break;
+                case "m4a":mime="audio/mp4";break;
+                case "aac":case "wav":case "ogg":mime="audio/"+ext;break;
+                default:throw new IOException();
+            }
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime)
+                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"羽迹素材-"+System.currentTimeMillis()+"."+ext),
+                MATERIAL_EXPORT);
+        }catch(Exception e){material=null;event("material","无法打开保存窗口，请重试");}
+    }
+    private void writeMaterial(int status,Intent data){
+        MaterialExport job=material;material=null;
+        Uri dst=data==null?null:data.getData();
+        if(status!=RESULT_OK){event("material","");return;}
+        if(job==null||!job.active(social)||dst==null||!"content".equals(dst.getScheme())||
+                Transfers.AUTH.equals(dst.getAuthority())){
+            event("material","保存已中断，请重新选择");return;
+        }
+        worker.execute(()->{
+            try(InputStream in=job.stream();OutputStream out=getContentResolver().openOutputStream(dst,"wt")){
+                if(out==null)throw new IOException();
+                byte[] buf=new byte[32768];
+                for(int n;(n=in.read(buf))!=-1;){
+                    if(!job.active(social))throw new IOException();
+                    out.write(buf,0,n);
+                }
+            }catch(Exception e){event("material","保存失败，请检查可用空间与保存位置");return;}
+            event("material","ok");
+        });
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
         // Keep the result codes in one switch. A duplicate used to consume the
         // journal picker result in the outbound share chooser's cancel path.
         switch(code){
+        case MATERIAL_EXPORT:writeMaterial(status,data);return;
         case ENCOUNTER_PHOTO:case ENCOUNTER_AUDIO:{
             Uri uri=data==null?null:data.getData();
             if(status!=RESULT_OK||uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
@@ -1516,6 +1571,37 @@ public final class Main extends Activity {
                     return new JSONObject().put("stage",imported.token);
                 }
             }finally{if(pending!=null)pending.close();blob.delete();}
+        }
+        @JavascriptInterface public void saveMaterial(String source){
+            if(source==null||source.length()>700){event("material","无法识别素材");return;}
+            final boolean local=source.startsWith("local/");
+            final MaterialExport job=new MaterialExport(local?-1:social.epoch());
+            runOnUiThread(()->{
+                if(material!=null){event("material","请先完成上次保存");return;}
+                material=job;
+                internet.execute(()->{
+                    try{
+                        String ext;
+                        if(local){
+                            String name=source.substring(6);
+                            if(!privateMedia(name))throw new IOException();
+                            job.local=new File(getFilesDir(),name);
+                            if(!job.local.isFile()||job.local.length()==0)throw new IOException();
+                            ext=name.substring(name.lastIndexOf('.')+1);
+                        }else{
+                            JSONObject part=new JSONObject(source);
+                            job.remote=social.sentAttachment(part,job.generation);
+                            String kind=part.getString("kind");
+                            ext=kind.equals("photo")?"jpg":kind.equals("video")?"mp4":"m4a";
+                        }
+                        runOnUiThread(()->chooseMaterial(job,ext));
+                    }catch(Exception e){
+                        runOnUiThread(()->{
+                            if(material==job){material=null;event("material",local?"找不到原文件":"下载失败，请检查网络或刷新附件");}
+                        });
+                    }
+                });
+            });
         }
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;

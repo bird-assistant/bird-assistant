@@ -334,6 +334,39 @@ final class SocialSessionTest {
                 .put("reference","11112222333344445555666677778888").toString(),gen).getString("id");
             JSONObject group=new JSONObject().put("owner",id).put("room",room).put("media",media).put("expectedVersion","");
             check(client.call("groupPhoto",group.toString(),gen).getString("avatarVersion").length()==64,"group photo");
+            JSONObject sent=new JSONObject().put("owner",id).put("offset",0);
+            if(paired){
+                try{
+                    client.call("sentMedia",sent.toString(),gen);
+                    throw new AssertionError("paired user could read private sent media");
+                }catch(Social.Failure e){check(e.status==403,"paired library");}
+            }else{
+                JSONObject draft=new JSONObject().put("owner",id).put("id",room).put("body","鸳鸯")
+                    .put("reference","sent-attachment-21").put("items",new org.json.JSONArray().put(
+                            new JSONObject().put("kind","photo").put("id",media)));
+                String mid=client.call("send",draft.toString(),gen).getString("id");
+                JSONObject item=client.call("sentMedia",sent.toString(),gen).getJSONArray("items").getJSONObject(0);
+                check(item.getBoolean("available")&&item.getBoolean("owned")&&mid.equals(item.getString("id")),"sent list");
+                sent.put("id",mid);
+                JSONObject part=client.call("mediaInfo",sent.toString(),gen).getJSONArray("items").getJSONObject(0);
+                part.put("owner",id).put("id",mid);
+                check(client.sentAttachment(part,gen).length==part.getInt("bytes"),"download length");
+                try {
+                    client.sentAttachment(new JSONObject(part.toString()).put("sha256",new String(new char[64]).replace((char)0,'a')),gen);
+                    throw new AssertionError("changed media exported");
+                }catch(Social.Failure e){check(e.status==409,"sent version status");}
+                try {
+                    client.call("withdrawMedia",new JSONObject(sent.toString()).put("owner","wrong").toString(),gen);
+                    throw new AssertionError("wrong user withdrawal");
+                }catch(Social.Failure e){check(e.status==403,"withdraw owner");}
+                check(client.call("withdrawMedia",sent.toString(),gen).getBoolean("withdrawn"),"media withdrawal");
+                check(!client.call("sentMedia",sent.toString(),gen).getJSONArray("items").getJSONObject(0)
+                    .getBoolean("available"),"withdrawal persisted");
+                try {
+                    client.sentAttachment(part,gen);
+                    throw new AssertionError("withdrawn media exported");
+                }catch(Social.Failure e){check(e.status==404,"withdrawn status");}
+            }
         }finally{client.media.drop(key);}
     }
     private static void accountTools(int generation,String owner,boolean paired)throws Exception{

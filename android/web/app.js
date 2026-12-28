@@ -577,6 +577,7 @@ function act(action){
  if(key==='th')return Threads.act(arg);
  if(key==='pc')return;
  if(key==='desk')return FieldDesk.act(arg);
+ if(key==='sm')return SentMedia.act(arg);
  if(key==='asset')return LocalMedia.act(arg);
  if(key==='fl')return Flock.act(arg);
  if(key==='writeCloud')return Writing.act(arg);
@@ -721,6 +722,7 @@ window.receive=(type,value)=>{
  if(type==='shelfScan'||type==='shelfDone'||type==='archiveReady')return Shelf.result(type,value);
  if(type==='fix')return Atlas.fix(value);
  if(type.startsWith('area'))return Atlas.scopedResult(type.slice(4),value);
+ if(type==='material')return SentMedia.result(value);
  if(type==='attachment')return SocialUI.attached(value);
  if(type==='chatPush')return SocialUI.live(value);
  if(type.startsWith('account'))return SocialUI.receive(type,value);

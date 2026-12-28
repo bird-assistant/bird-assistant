@@ -117,6 +117,27 @@ final class SocialSessionTest {
         }
         check(client.call("observationLibrary",list.toString(),gen).getJSONArray("items").length()==1,
                 "withdrawing a publication removed its private observation");
+        JSONObject change=new JSONObject().put("owner",owner).put("id",id).put("offset",0)
+                .put("reference",stored.getString("reference")).put("beforePlace",stored.getString("place"))
+                .put("beforeNote",stored.getString("note")).put("note","傍晚有两只").put("place","河边");
+        check(id.equals(client.call("editObservation",change.toString(),gen).getString("id")),"edit duplicated observation");
+        JSONObject edited=client.call("observationLibrary",list.toString(),gen).getJSONArray("items").getJSONObject(0);
+        check(edited.getString("note").equals("傍晚有两只")&&edited.getString("place").equals("河边")
+                &&edited.getString("species").equals(species)&&edited.getJSONObject("point").getDouble("latitude")==39.98765,
+                "cloud edit dropped private fields");
+        try{
+            client.call("editObservation",change.toString(),gen);
+            throw new AssertionError("stale observation overwritten");
+        }catch(Social.Failure e){check(e.status==409,"stale observation status");}
+        save.put("localId","record-123");
+        String imported=client.call("batchObservation",save.toString(),gen).getString("id");
+        check(imported.equals(client.call("batchObservation",save.toString(),gen).getString("id")),"duplicate batch retry");
+        org.json.JSONArray copies=client.call("observationLibrary",list.toString(),gen).getJSONArray("items");
+        check(copies.length()==2,"wrong batch size");
+        JSONObject slim=copies.getJSONObject(0);
+        if(!imported.equals(slim.getString("id")))slim=copies.getJSONObject(1);
+        check(slim.getString("place").isEmpty()&&slim.getString("note").isEmpty()&&slim.isNull("point")
+                &&slim.isNull("media")&&!slim.toString().contains("record-123"),"batch exposed private content");
         try{
             client.call("publishObservation",submit.toString(),gen);
             throw new AssertionError("preview replay");

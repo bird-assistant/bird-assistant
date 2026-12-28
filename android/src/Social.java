@@ -17,6 +17,14 @@ final class Social {
     // pairing continues to use only the explicitly permitted map read routes.
     private final LinkedHashSet<String> fieldPreviews=new LinkedHashSet<>();
 
+    private static void putObservationText(JSONObject data,JSONObject p)throws Exception{
+        for(String key:new String[]{"place","note"}){
+            String text=p.optString(key,"").trim();
+            if(text.length()>(key.equals("place")?100:2000))throw new Failure(422);
+            data.put(key,text);
+        }
+    }
+
     private JSONObject fieldAction(String op, JSONObject p, String secret, int generation)throws Exception{
         if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
         if(op.equals("observationLibrary")){
@@ -24,16 +32,47 @@ final class Social {
             if(offset<0)throw new Failure(400);
             return exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null);
         }
-        if(op.equals("saveObservation")){
-            JSONObject data=new JSONObject().put("reference","android-"+segment(p.getString("reference"),HEX))
-                    .put("date",segment(p.getString("date"),"[0-9]{4}-[0-9]{2}-[0-9]{2}"));
-            if(p.has("species"))data.put("species",segment(p.getString("species"),Community.SPECIES));
-            if(p.has("media"))data.put("media",segment(p.getString("media"),"[a-f0-9]{64}"));
-            for(String key:new String[]{"place","note"}){
-                String text=p.optString(key,"").trim();
-                if(text.length()>(key.equals("place")?100:2000))throw new Failure(422);
-                data.put(key,text);
+        if(op.equals("editObservation")){
+            String ref=segment(p.getString("reference"),"android-"+HEX);
+            String id=segment(p.getString("id"),"obs_"+HEX);
+            int offset=p.getInt("offset");
+            if(offset<0)throw new Failure(400);
+            // Re-read the owning page rather than trusting a partial WebView model.
+            // A by-reference PUT is an upsert. Never use it against a missing row.
+            JSONArray rows=exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null)
+                    .getJSONArray("items");
+            for(int i=0;i<rows.length();i++){
+                JSONObject row=rows.getJSONObject(i);
+                if(!id.equals(row.getString("id"))||!ref.equals(row.getString("reference")))continue;
+                if(!p.getString("beforeNote").equals(row.optString("note",""))||
+                   !p.getString("beforePlace").equals(row.optString("place","")))throw new Failure(409);
+                JSONObject data=new JSONObject();
+                for(String key:new String[]{"reference","species","analysis","target","media","date","time","point","camera"})
+                    if(!row.isNull(key))data.put(key,row.get(key));
+                putObservationText(data,p);
+                if(generation!=epoch)throw new Failure(401);
+                JSONObject saved=exchange("PUT","/api/v2/observations/by-reference/"+ref,secret,data,null);
+                if(!id.equals(saved.optString("id")))throw new Failure(409);
+                return saved;
             }
+            throw new Failure(409);
+        }
+        if(op.equals("saveObservation")||op.equals("batchObservation")){
+            boolean batch=op.equals("batchObservation");
+            String date=segment(p.getString("date"),"[0-9]{4}-[0-9]{2}-[0-9]{2}");
+            JSONObject data=new JSONObject().put("date",date);
+            if(p.has("species"))data.put("species",segment(p.getString("species"),Community.SPECIES));
+            if(batch){
+                String local=segment(p.getString("localId"),"[A-Za-z0-9_.:-]{1,120}");
+                String key=p.getString("owner")+"|"+local+"|"+date+"|"+data.optString("species","");
+                String ref=UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString().replace("-","");
+                // Bulk import has no attachment, location, or memo path. Retry is idempotent.
+                data.put("reference","android-"+ref);
+                return exchange("POST","/api/v2/observations",secret,data,null);
+            }
+            data.put("reference","android-"+segment(p.getString("reference"),HEX));
+            if(p.has("media"))data.put("media",segment(p.getString("media"),"[a-f0-9]{64}"));
+            putObservationText(data,p);
             if(p.has("point")){
                 JSONArray coords=p.getJSONArray("point");
                 double lat=coords.getDouble(0),lon=coords.getDouble(1);
@@ -480,7 +519,7 @@ final class Social {
                 return request("PUT",base+action,secret,new JSONObject().put("species",
                         segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
             }
-            case "observationLibrary":case "saveObservation":case "previewObservation":case "publishObservation":
+            case "observationLibrary":case "saveObservation":case "editObservation":case "batchObservation":case "previewObservation":case "publishObservation":
                 return fieldAction(op,p,secret,generation);
             case "ownCells": case "ownRows":return Community.observations(p,op.equals("ownCells"),secret);
             case "ownSighting":{

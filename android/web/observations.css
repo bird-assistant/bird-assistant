@@ -42,3 +42,7 @@
  .obs-summary h2{font-size:18px}
 }
 .obs-box.obs-options{padding-top:3px;padding-bottom:3px}
+.obs-picker{max-height:48vh;overflow:auto;overscroll-behavior:contain;padding:3px 14px}
+.obs-picker span{overflow-wrap:anywhere}
+.obs-page .field-scroll>.field-rowbox{margin-block:14px}
+.obs-page .field-scroll .obs-check[hidden],.obs-page .field-scroll>button[hidden]{display:none}

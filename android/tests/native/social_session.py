@@ -46,7 +46,7 @@ def compile_client(folder):
     start = main.index("    static byte[] read(InputStream")
     end = main.index("\n    }", start) + 6
     (folder / "Main.java").write_text(
-        "package cn.yuji.field; import java.io.*; class Main {\n"
+        "package cn.yuji.field; import java.io.*; class Main { android.content.ContentResolver getContentResolver(){throw new AssertionError();} File getCacheDir(){throw new AssertionError();}\n"
         + main[start:end]
         + "\n}",
         encoding="utf8",
@@ -77,6 +77,7 @@ public class LruCache<K,V> {
             *folder.glob("*.java"),
             src / "Social.java",
             src / "ChatStream.java",
+            src / "DiscussionMedia.java",
             Path(__file__).with_name("SocialSessionTest.java"),
         ],
         check=True,

@@ -157,6 +157,36 @@ final class SocialSessionTest {
         }finally{stream.destroy();}
     }
 
+    private static void pictures(int gen,String id,boolean paired)throws Exception{
+        java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream png=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image,"jpeg",png);
+        String key=client.media.add(png.toByteArray());
+        try{
+            String media=client.call("upload",new JSONObject().put("key",key).toString(),gen).getString("id");
+            if(!paired){
+                JSONObject p=client.call("account","{}",gen).getJSONObject("profile");
+                JSONObject edits=new JSONObject().put("owner",id).put("expectedAvatar",p.getString("avatar"))
+                    .put("nickname",p.getString("nickname")).put("bio",p.getString("bio")).put("avatarMedia",media);
+                client.call("editProfile",edits.toString(),gen);
+                JSONObject fresh=client.call("account","{}",gen).getJSONObject("profile");
+                check(fresh.getString("avatar").startsWith("portrait:")&&fresh.getString("dm").equals("everyone"),"portrait changed preferences");
+                try{
+                    client.call("editProfile",edits.toString(),gen);
+                    throw new AssertionError("stale portrait");
+                }catch(Social.Failure e){check(e.status==409,"portrait conflict");}
+            }
+            JSONObject layout=new JSONObject().put("focus",50).put("status","正在观鸟");
+            JSONObject cover=new JSONObject().put("owner",id).put("key",key).put("layout",layout);
+            JSONObject result=client.call("coverPhoto",cover.toString(),gen);
+            check(result.getString("coverImage").contains("/cover/")&&
+                result.getJSONObject("layout").getString("status").equals("正在观鸟"),"custom cover");
+            String room=client.call("newRoom",new JSONObject().put("name","河岸")
+                .put("reference","11112222333344445555666677778888").toString(),gen).getString("id");
+            JSONObject group=new JSONObject().put("owner",id).put("room",room).put("media",media).put("expectedVersion","");
+            check(client.call("groupPhoto",group.toString(),gen).getString("avatarVersion").length()==64,"group photo");
+        }finally{client.media.drop(key);}
+    }
     private static void accountTools(int generation,String owner,boolean paired)throws Exception{
         JSONObject subject=new JSONObject().put("owner",owner);
         check(client.call("checkins","{}",generation).has("today"),"check-in day");
@@ -222,7 +252,7 @@ final class SocialSessionTest {
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
         if (runs == 0 || op.equals("pair")){
-            live(id);accountTools(generation,id,op.equals("pair"));
+            live(id);accountTools(generation,id,op.equals("pair"));pictures(generation,id,op.equals("pair"));
         }
         if (runs == 0) {field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){

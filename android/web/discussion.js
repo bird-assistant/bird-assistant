@@ -35,11 +35,12 @@ const Portraits=(()=>{
   if(e.target.classList&&e.target.classList.contains('plume'))e.target.remove();
  },true);
  let choice;
- function chooser(profile){
+ function chooser(profile,customizable=false){
   choice={avatar:profile.avatar,frame:profile.frame||'',nickname:profile.nickname};
   const custom=String(profile.avatar).startsWith('portrait:');
   sheet('头像与头像框','更改会同步到鸟友号，匿名帖子仍然匿名。',
-   (custom?'<p>自定义头像请在小程序中更换。</p>':'<div class="faces">'+presets.map((a,i)=>
+   (customizable?btn('so:portraitPhoto','从相册裁剪头像','secondary','image'):custom?'<p>配对账号可更换头像框。</p>':'')+
+   (custom&&!customizable?'':'<div class="faces">'+presets.map((a,i)=>
     '<button aria-label="'+labels[i]+'" aria-pressed="'+(choice.avatar===a)+'" data-act="so:portrait,'+i+'">'+face({avatar:a},choice.nickname)+'</button>').join('')+'</div>')+
    '<h3>头像框</h3><div class="faces frames">'+frames.map((f,i)=>'<button aria-label="'+decor[i]+'" aria-pressed="'+(choice.frame===f)+'" data-act="so:rim,'+i+'">'+
     (i?face({...choice,frame:f},choice.nickname):'无框')+'</button>').join('')+'</div>'+btn('so:saveFace','同步到鸟友号','primary top'));

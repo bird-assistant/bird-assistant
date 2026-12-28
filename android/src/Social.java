@@ -362,6 +362,14 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "coverPhoto":case "groupPhoto":{
+                if(!p.getString("owner").equals(member))throw new Failure(403);
+                if(op.equals("coverPhoto"))return media.cover(p.getString("key"),secret,p.getJSONObject("layout"));
+                String room=segment(p.getString("room"),GROUP);
+                JSONObject opts=new JSONObject().put("media",segment(p.getString("media"),"[0-9a-f]{64}"))
+                    .put("expectedVersion",segment(p.getString("expectedVersion"),"(?:[0-9a-f]{64})?"));
+                return request("PUT","groups/"+room+"/avatar",secret,opts);
+            }
             case "checkins":return list("checkins",secret);
             case "checkIn":return request("POST","checkins",secret,new JSONObject().put("version",1));
             case "withdraw":{

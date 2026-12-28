@@ -142,3 +142,54 @@ const AccountDesk=(()=>{
  }
  return {links,act};
 })();
+
+// The system picker, crop and final publication each belong to the sheet
+// that launched them. Back, logout or cancellation releases temporary JPEGs.
+const IdentityPhoto=(()=>{
+ let preview=null;
+ function clear(){
+  if(preview){
+   native.dropPhoto(preview.key);
+   preview.block.remove();preview=null;
+  }
+ }
+ function pick(kind,save){
+  const dlg=overlay.querySelector('.sheet'),owner=SocialUI.memberId();
+  if(!dlg||!owner||preview)return;
+  const valid=()=>dlg.isConnected&&owner===SocialUI.memberId()&&online;
+  const wide=kind==='cover',name=wide?'主页封面':kind==='portrait'?'公开头像':'群头像';
+  SocialUI.pickIdentity(key=>{
+   const drop=()=>native.dropPhoto(key);
+   if(!valid()){drop();return;}
+   Framing.open({title:'裁剪'+name,src:'staged/'+key+'.jpg',key,fixed:wide?2.6:1,max:wide?1600:768,circle:!wide,
+    valid,abort:drop,apply:result=>{
+     if(result&&result.path!==key)drop();
+     const photo=result?result.path:key;
+     if(!valid()){native.dropPhoto(photo);return;}
+     const block=document.createElement('section');
+     block.className='identity-review';
+     block.innerHTML='<img alt="'+name+'预览" class="'+(wide?'wide':'round-photo')+'" src="staged/'+photo+'.jpg">'+
+      '<p>'+(wide?'将公开封面，同时保存当前标签、状态与精选作品。':kind==='portrait'?'将作为公开头像，匿名帖仍然匿名。':'更新后，群成员会看到新头像。')+'</p>'+
+      '<div class="pairs"><button class="secondary">放弃</button><button class="primary">'+(wide?'保存并公开':'确认更新')+'</button></div>'+
+      '<small role="status"></small>';
+     dlg.insertBefore(block,dlg.querySelector('h2').nextSibling);
+     preview={key:photo,block};
+     const [cancel,confirm]=block.querySelectorAll('button');
+     dlg.scrollTop=0;
+     cancel.onclick=clear;
+     confirm.onclick=async()=>{
+      const current=()=>valid()&&block.isConnected;
+      if(!current()||confirm.disabled)return;
+      cancel.disabled=confirm.disabled=true;confirm.textContent='上传中…';
+      try{await save(photo,current);if(current())clear();}
+      catch(n){
+       if(!current())return;
+       cancel.disabled=false;confirm.disabled=false;confirm.textContent='重试';
+       block.querySelector('small').textContent=n===409?'图片已发生变化，请重新打开。':SocialUI.errorText(n);
+      }
+     };
+    }});
+  });
+ }
+ return {pick,clear};
+})();

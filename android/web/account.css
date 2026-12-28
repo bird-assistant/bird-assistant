@@ -33,3 +33,10 @@
  .account-panel input,.account-panel textarea{padding:8px 12px;min-height:44px}
  .account-panel .account-pref{margin-top:6px}
 }
+.identity-review{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.identity-review~*:not([data-act="close"]){display:none}
+.identity-review img{display:block;margin:0 auto;object-fit:contain}
+.identity-review img.wide{width:100%;max-height:32vh}
+.identity-review img.round-photo{border-radius:50%;width:min(160px,30vh);height:auto;aspect-ratio:1/1;object-fit:cover}
+.identity-review [role=status]{color:var(--red);display:block}
+.sheet .fl-preview+button{margin:0 0 12px}

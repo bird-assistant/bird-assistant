@@ -299,3 +299,55 @@ main[data-page=chat]>.empty>svg{margin-bottom:0}
 .empty-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:-4px}
 .empty-actions button{margin:4px}
 @media(max-height:500px){main[data-page=chat]>.empty{margin-top:12px;padding:14px}}
+
+/* Keep the compose title centred regardless of draft count. */
+[data-page=composePost]>.bar{display:grid;grid-template-columns:1fr auto 1fr}
+[data-page=composePost]>.bar>.round{justify-self:start}
+[data-page=composePost]>.bar>span{justify-self:end}
+.open-drafts{padding:0 6px;font-size:14px;gap:4px;color:var(--green)}
+#postDraftCount{margin:0;font-variant-numeric:tabular-nums}
+.sheet.draft-picker{display:flex;flex-direction:column;max-height:84vh;max-height:84dvh;overflow:hidden;padding:0 17px 9px}
+.draft-heading{flex:none;touch-action:none;padding:9px 0 11px;border-bottom:1px solid var(--line)}
+.draft-grab{height:4px;width:34px;border-radius:5px;margin:0 auto 3px;background:var(--sub);opacity:.4}
+.draft-heading h2{margin:0;font-size:18px}
+.draft-heading button{padding:2px 4px;color:var(--green)}
+.draft-heading small{display:block;font-size:13px}
+.draft-roll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scroll-padding-top:4px}
+.post-draft-row{display:flex;align-items:center;scroll-snap-align:start}
+.post-draft-row+.post-draft-row{border-top:1px solid var(--line)}
+.post-draft-row>button:first-child{flex:1;min-width:0;text-align:left;padding:11px 0}
+.post-draft-row>.round{color:var(--sub);flex:none;margin-right:-6px}
+.post-draft-row>.round svg{width:19px}
+.draft-cover{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:11px;overflow:hidden;background:var(--pale);color:var(--green);margin-right:12px;flex:none}
+.draft-cover img{width:100%;height:100%;object-fit:cover}
+.draft-copy{flex:1;min-width:0}
+.draft-copy>strong{display:flex;align-items:center;gap:5px}
+.draft-copy b,.draft-copy>span,.draft-copy small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.draft-copy em{flex:none;font:500 11px/18px sans-serif;padding:0 6px;border-radius:5px;background:var(--pale);color:var(--green)}
+.draft-copy>span,.draft-copy small{font-size:13px;color:var(--sub);font-weight:400;margin-top:3px}
+.draft-copy small{font-size:12px}
+.draft-picker .resume-edit{flex:none;color:var(--green);font-size:14px;border-top:1px solid var(--line);border-radius:0}
+@media(max-height:460px){
+ .sheet.draft-picker{max-height:96vh}
+ .draft-heading{padding:6px 0}
+ .draft-grab{margin-bottom:0}
+}
+.post-form .film{margin-top:10px}
+.post-form .film .attach-post svg{padding:0;color:inherit;background:none}
+.post-form .film.compose-film{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:6px 10px;align-items:start;margin:16px 0 5px}
+.compose-film>div{min-width:0;margin:0}
+.compose-film .staged-photo,.compose-film .play-clip,.compose-film .attach-post{width:100%;height:27vw;height:min(27vw,124px);max-height:124px;margin:0}
+.compose-film .staged-photo img{width:100%;height:100%;object-fit:cover}
+.compose-film .round,.compose-film .play-clip+.round{padding:5px;right:0;top:0;justify-content:flex-end;align-items:flex-start}
+.compose-film .round svg{width:21px;height:21px}
+.compose-film .attach-post{border:1px dashed var(--sub);border-radius:11px;flex-direction:column;justify-content:center;gap:4px;padding:0;font-size:13px}
+.compose-film .attach-post span{margin:0}
+.compose-film .film-order{grid-column:1/-1;justify-self:end}
+.post-form>.post-mode{margin-top:6px;min-height:52px;border-top:1px solid var(--line);border-radius:0}
+.post-form #discussionText{display:block}
+@media(min-width:560px){.post-form .film.compose-film{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-height:440px){
+ .draft-picker .post-draft-row>button:first-child{padding:6px 0}
+ .draft-picker .draft-cover{width:44px;height:44px}
+ .draft-picker .draft-copy>span{display:none}
+}

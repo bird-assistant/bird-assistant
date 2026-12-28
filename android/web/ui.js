@@ -1,5 +1,7 @@
 'use strict';
 const paths={
+ draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
+ discard:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
  grid:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
  palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18c5.5 0 4-11.6-6-11.6zM7.5 12h.1M10 8h.1m4.3-.4h.1m2.9 3h.1',
  video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',

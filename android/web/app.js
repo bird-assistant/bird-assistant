@@ -446,6 +446,7 @@ let lastDark;
 function render(scroll=0,returning=false){
  Swans.clear();
  const oldPage=root.dataset.page;
+ if(oldPage!==page)BookMix.reset();
  if(root.getAnimations)root.getAnimations().forEach(a=>a.cancel());
  if(lastDark!==!!data.dark){lastDark=!!data.dark;if(native.appearance)native.appearance(lastDark);}
  document.body.classList.toggle('dark',!!data.dark);Look.apply();
@@ -540,6 +541,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='mix')return BookMix.act(arg);
  if(key==='aud')return SoundEvidence.act(arg);
  if(key==='rec')return Recognition.act(arg);
  if(key==='enc')return Encounter.act(arg);
@@ -698,6 +700,7 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ if(type==='mixEnded'||type==='mixError')return BookMix.finish(value,type==='mixError');
  if(type==='speech')return Writing.speech(value);
  if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);
  if(type==='perms'){if(page==='privacy')render();toast('权限状态已更新');return;}

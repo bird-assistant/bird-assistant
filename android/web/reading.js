@@ -139,9 +139,11 @@ const Reading=(()=>{
    paperFace('reading-paper',b.doc.width,b.doc.height)+'</div></div><div id="read-error" role="status"></div>'+
    '<div class="page-turn">'+circle('bk:prev','back','上一页')+cmd('contents',(i+1)+' / '+b.pages.length,'')+circle('bk:next','right','下一页')+'</div>'+
    '<div class="read-tools">'+cmd('zoom',zoom?'全页':'放大','','expand')+(b.remote?cmd('control','在线权限','','lock'):'')+'</div>'+
+   BookMix.entry(b.doc,i,'reader-'+b.id)+
    p.elements.map((e,j)=>e.media?row('bk:play,'+j,'播放'+P.clipLabel(e.type,e.media),partTitle(e.media),'forward'):'').join('');
  }
  function leave(){
+  if(opened)BookMix.reset();
   root.classList.remove('book-blocked');
   stamp++;
   if(opened&&opened.remote){command('drop',opened.id);OnlineBooks.unwatch();}
@@ -222,7 +224,7 @@ const Reading=(()=>{
    }
    case 'zoom':zoom=!zoom;$('.read-frame').classList.toggle('large',zoom);$('.read-tools span').textContent=zoom?'全页':'放大';return;
    case 'play':{
-    const e=opened.pages[opened.at].elements[Number(id)];if(e&&e.media)playJournalPart(e);return;
+    const e=opened.pages[opened.at].elements[Number(id)];if(e&&e.media)BookMix.direct(e);return;
    }
   }
  }

@@ -73,6 +73,7 @@ function sheet(title,desc,actions){
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ BookMix.close();
  IdentityPhoto.clear();
  if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
  Transfer.cancel();

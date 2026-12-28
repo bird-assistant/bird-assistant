@@ -54,9 +54,11 @@ public final class Main extends Activity {
     @Override protected void onStart(){
         super.onStart();
         if(stream!=null)stream.visible(true);
+        if(bookMix!=null)bookMix.active(true);
     }
     @Override protected void onStop(){
         if(stream!=null)stream.visible(false);
+        if(bookMix!=null)bookMix.active(false);
         if(review!=null)review.dismiss();
         if(playback!=null){playback.dismiss();playback=null;}
         if(geo!=null)geo.finish("cancel");
@@ -89,6 +91,7 @@ public final class Main extends Activity {
     private FieldShelf shelf;
     private EncounterStore encounters;
     private BookHub hub;
+    private BookMix bookMix;
     private volatile boolean shelfBusy;
     private ShelfImport imported;
     static byte[] read(InputStream stream,int limit) throws IOException {
@@ -138,6 +141,7 @@ public final class Main extends Activity {
             if(online&&stream.current(stamp)&&data.optString("owner").equals(social.member()))event("chatPush",data);
         }));
         hub=new BookHub(this,social);
+        bookMix=new BookMix(this,hub);
         shelf=new FieldShelf(getFilesDir());
         encounters=new EncounterStore(getFilesDir());
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
@@ -847,6 +851,10 @@ public final class Main extends Activity {
         @JavascriptInterface public void book(String op,String body){
             if(op!=null&&body!=null&&body.length()<=2000000)hub.command(op,body);
             else event("bookError","整本内容过大，请分册分享。");
+        }
+        @JavascriptInterface public void bookAudio(String json){
+            if(json==null||json.length()>1024)return;
+            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())bookMix.command(json);});
         }
         @JavascriptInterface public void play(String path,boolean video){
             playSegment(path,video,0,0,false,false);

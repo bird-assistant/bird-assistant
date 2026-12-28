@@ -194,7 +194,7 @@ const Studio=(()=>{
  }
  function reader(){
   return bar('阅读手帐',b('more','管理','save'))+'<h2 class="kit-heading">'+esc(doc.title)+'</h2>'+
-   '<div class="kit-work"><div>'+sheetPage()+paginate()+'</div><div>'+clips()+
+   '<div class="kit-work"><div>'+sheetPage()+paginate()+'</div><div>'+BookMix.entry(doc,num(),'local')+clips()+
    pair(b('edit','继续创作','primary','edit')+b('whole','分享整本','secondary','share'))+
    b('send','导出本页','','image')+'<p class="kit-help">左右滑动翻页 · 有声画面可轻点播放</p></div></div>';
  }
@@ -780,6 +780,7 @@ const Studio=(()=>{
     return change(()=>addAsset({type:'photo',src:r.photo,width:r.width||600,height:r.height||450}));
    }
    case 'clips':return sheet('让这一页动起来','从系统文件中选择一段录音或视频。原文件的副本仅存本机，单个文件不超过 48 MB。音视频请在阅读页点按播放。',
+    (BookMix.has(doc)?row('sd:mix','配乐与播放','整本配乐、循环与多轨叠播','mic'):'')+
     row('asset:clips','我的素材','已有录音与视频','storage')+row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
     row('sd:import.video','导入视频','最长 1 分钟 · MP4、MOV','film'));
    case 'import':
@@ -963,9 +964,12 @@ const Studio=(()=>{
     try{native.send(paperJpeg(c,.95).split(',')[1],key==='share');}catch(err){toast('请稍后再试');}
     return;
    }
+   case 'mix':return BookMix.edit(doc,num(),settings=>change(()=>{doc.playback=settings;}));
    case 'play':{
     const clip=doc.elements.find(o=>o.id===arg);
-    if(clip&&clip.media)playJournalPart(clip);
+    if(clip&&clip.media){
+     if(page==='readBook')BookMix.direct(clip);else playJournalPart(clip);
+    }
     return;
    }
    case 'prev':case 'next':return turn(num()+(key==='next'?1:-1));

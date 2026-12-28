@@ -16,6 +16,7 @@ from fixtures import assets, mock
 old=Path(sys.argv[1])
 digest=hashlib.sha256(old.read_bytes()).hexdigest()
 v50=digest in {
+    'b8916d651fdd969312fffe94341e64afaac18db87ecb2ea3ff2eecef2832a85b',
     '33fc664a5c7840b83bee09c234acbd9c56f6063aa9a4b0f82fae90565f003ec8',
     'a9880e0bc52aedd2542406ffe2afef92e4e2bc282d59b780d78a043ef73d7946',
     'f3d8f431cd5e5f7260858fbd93151cd69101147567b6e70617731745d2cd6102',
@@ -41,7 +42,7 @@ v41=v42 or digest=="d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e5
 v4=v41 or digest=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
 v3=v4 or digest=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or digest=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.17.apk'
+new=assets.parent/'Yuji-0.5.18.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -137,5 +138,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.17 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.18 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

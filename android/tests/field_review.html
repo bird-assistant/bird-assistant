@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
-<title>羽迹 · 0.5.17 交互与页面复核</title>
+<title>羽迹 · 0.5.18 交互与页面复核</title>
 <style>
 *{box-sizing:border-box}
 body{color:#173932;background:#f2f4ed;font:15px/1.55 Roboto,Arial,"Noto Sans CJK SC",sans-serif;margin:0;padding:0 max(14px,3vw)}
@@ -49,7 +49,7 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 @media(max-width:540px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}#grid button{padding:6px}#grid span{font-size:12px}}
 </style>
 <main>
-<header><h1>羽迹 <small>Android　0.5.17</small></h1><nav aria-label="查看方式">
+<header><h1>羽迹 <small>Android　0.5.18</small></h1><nav aria-label="查看方式">
 <button id="pages" aria-pressed="true">逐页查看</button><button id="demo" aria-pressed="false">地图操作</button><button id="versions" aria-pressed="false">两版对照</button>
 </nav></header>
 <section id="gallery">
@@ -72,9 +72,9 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 <div class="bar"><button id="prev" class="arrow" aria-label="上个界面">‹</button><select id="screen" aria-label="安卓界面"></select>
 <button id="forward" class="arrow" aria-label="下个界面">›</button><button id="wipe" aria-pressed="false">滑动对比</button></div>
 <div id="both" class="board" style="--position:50%">
-<figure><figcaption>0.5.16</figcaption><img id="old" alt="上版"></figure><figure><figcaption>0.5.17</figcaption><img id="current" alt="新版"></figure>
+<figure><figcaption>0.5.17</figcaption><img id="old" alt="上版"></figure><figure><figcaption>0.5.18</figcaption><img id="current" alt="新版"></figure>
 </div>
-<label id="slide" hidden class="switch">0.5.16 <input id="divider" type="range" aria-label="左右分界" value="50"> 0.5.17</label>
+<label id="slide" hidden class="switch">0.5.17 <input id="divider" type="range" aria-label="左右分界" value="50"> 0.5.18</label>
 <div id="scope"><span id="path"></span><span id="boundary"></span></div>
 </section>
 <footer>点开截图可放大，按 Esc 返回。界面来自两版打包资源，使用 Chromium 和模拟数据。地图操作共 17 个状态，输入法以缩小窗口模拟。41 个小程序入口可对应同一安卓页面，入口说明列出了可测试的操作与限制。可用左右方向键切换。</footer>
@@ -107,7 +107,7 @@ for(const select of document.querySelectorAll('select')){
 let tiles=[],index=0,lastFocus;
 function listFrames(){
  const group=el('group').value;
- tiles=groups.get(group)||Object.entries(s.names).map(([key,label])=>['17-360-light-'+key,label]);
+ tiles=groups.get(group)||Object.entries(s.names).map(([key,label])=>['18-360-light-'+key,label]);
  el('grid').replaceChildren();
  el('count').textContent=tiles.length+' 张 · 点击放大';
  tiles.forEach(([id,label],i)=>{
@@ -137,7 +137,7 @@ function show(){
  el('scope').hidden=!route;
  if(route){el('path').textContent=route[2];el('boundary').textContent=route[3]}
  const suffix='-'+el('width').value+'-'+el('mode').value+'-'+k;
- image('old','16'+suffix,'0.5.16 '+s.names[k]);image('current','17'+suffix,'0.5.17 '+s.names[k]);
+ image('old','17'+suffix,'0.5.17 '+s.names[k]);image('current','18'+suffix,'0.5.18 '+s.names[k]);
 }
 function switchMode(map){
  const pages=map===null;

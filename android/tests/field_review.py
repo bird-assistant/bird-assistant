@@ -1,4 +1,4 @@
-"""Offline 0.5.16/17 visual review. Run field.py on both revisions and field_map.py on 0.5.17.
+"""Offline 0.5.17/18 visual review. Run field.py on both revisions and field_map.py on 0.5.18.
 Run the flows listed in routes.py, observations.py and top_slots.py on the new build."""
 import argparse
 import base64
@@ -11,7 +11,7 @@ from review import names, sizes
 from routes import android, inventory
 
 actions = {
-    'list': '本区域鸟讯', 'record': '观察详情', 'bird': '物种资料', 'places': '出现位置',
+    'list': '本区域观察', 'record': '观察详情', 'bird': '鸟种资料', 'places': '出现位置',
     'related': '关联鸟讯', 'search': '找鸟', 'found': '五种鸟的地点', 'filtered': '筛选结果',
     'detail': '地点详情', 'fold': '收起面板', 'insight': '观鸟线索', 'habitat': '生境与月份',
     'advice': '推荐地点', 'trip': '出行顾问', 'keyboard': '输入区域缩小', 'answer': '行程建议',
@@ -23,7 +23,7 @@ windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 �
 def build(previous, current, output, cache):
     cache.mkdir(parents=True, exist_ok=True)
     files = {}
-    for tag, root in [('16', previous), ('17', current)]:
+    for tag, root in [('17', previous), ('18', current)]:
         for name in names:
             for width in sizes:
                 for mode in ('light', 'dark'):
@@ -41,10 +41,39 @@ def build(previous, current, output, cache):
         files[key] = root / (path + '.png')
     for path, (entry, focus, location, scope) in inventory().items():
         sample('小程序入口', path, focus or 'field/360-light-' + entry)
+    # These comparisons include the actual interaction, beyond the generic
+    # route landing page. The baseline pair is optional on fresh checkouts.
+    for tag in ('360-light', '320-dark', '393-light', '812-light'):
+        for phase, name in [('preview','单条鸟讯'),('expanded','展开观察'),('focus','定位到第二条')]:
+            key = 'sighting-motion/' + tag + '-' + phase
+            old = previous.parent / (key + '.png')
+            if old.exists():
+                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.17', str(old.absolute().with_suffix('')))
+            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.18', key)
+    for width in (360, 320, 393, 720, 812):
+        for phase, name in [('feed','单图预览'),('grid','多图与音频'),('collection','本页图集'),
+                            ('detail','原比例照片'),('turn','翻面看参数'),('zoom','全屏浏览'),
+                            ('landscape','横图'),('guide','图鉴竖图'),('wide','图鉴宽图')]:
+            key = f'geometry/{width}-{phase}'
+            old = previous.parent / (key + '.png')
+            if old.exists() and phase in ('grid','guide','feed','detail'):
+                sample('媒体对照 · '+str(width), name+' · 0.5.17', str(old.absolute().with_suffix('')))
+            sample('媒体对照 · '+str(width), name+' · 0.5.18', key)
+    for w in (320,360,812):
+        sample('媒体对照 · '+str(w), '局部重试', f'geometry/{w}-retry')
+    for w in (360,320,393,812):
+        sample('讨论草稿','编辑 · '+str(w),f'post-drafts/{w}-compose')
+        sample('讨论草稿','切换 · '+str(w),f'post-drafts/{w}-list')
+    sample('讨论草稿','九张照片', 'post-drafts/360-nine')
+    for tab, name in [('species','鸟种资料'),('forum','讨论'),('library','分类名录')]:
+        for phase, label in [('0','开始'),('34','拉伸'),('100','落点')]:
+            sample('切换动画',name+' · '+label,f'travel/360-{tab}{phase}')
+    sample('切换动画','图鉴滚动索引','travel/360-taxonomy')
     tabs = dict(home='首页', journal='手帐', focus='识别', latest='最新讨论',
                 user='我的', consent='联网前', mine='尚未发布', bookmarks='账号收藏',
                 local='本机收藏', member='已登录')
     tabs.update({'guest-mine':'访客 · 我的发布','guest-bookmarks':'访客 · 我的收藏'})
+    tabs['scrolled']='滚动中的标题栏'
     for width in ('361x644','320x568','360x696','393x852','673x791','812x375'):
         for theme, suffix in (('浅色','light'), ('深色','dark')):
             for key, title in tabs.items():

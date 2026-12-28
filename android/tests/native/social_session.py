@@ -7,6 +7,7 @@ WeChat identity, outside network or production database is used.
 """
 
 import os
+import json
 import re
 import secrets
 import subprocess
@@ -100,7 +101,7 @@ def exercise(client, app, classpath):
             headers = {
                 k: v
                 for k, v in self.headers.items()
-                if k.lower() in {"authorization", "content-type", "x-sync-owner"}
+                if k.lower() in {"authorization", "content-type", "x-sync-owner", "x-frame-id"}
             }
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if self.path == ROOT + "realtime/events":
@@ -217,9 +218,30 @@ if __name__ == "__main__":
             assert wav[:4] == b"RIFF" and len(wav) == 32044
             return "湖岸"
 
+        sessions = set()
+        tracked = os.environ.get("YUJI_TRACKED_TEST") == "1"
         def vision(port, method, path, *args, **kwargs):
             if path == "/readyz":
-                return 200, {"status": "ready", "models": []}
+                return 200, {"status": "ready", "models": [
+                    {"name": "inference-runtime", "details": {"frame_result_v1": tracked}}]}
+            if path == "/api/v1/vision/sessions":
+                assert tracked and json.loads(args[1]) == {"observation_mode":"live","region_code":"CN"}
+                assert not sessions, "leaked previous camera session"
+                sid = "vs_" + secrets.token_hex(16)
+                sessions.add(sid)
+                return 201, {"session_id":sid,"region_code":"CN","recommended_frame_interval_ms":2500}
+            if method == "DELETE" and path.startswith("/api/v1/vision/sessions/"):
+                sessions.remove(path.rsplit("/",1)[1])
+                return 204, None
+            if path.endswith("/frames?wait_for_result=true"):
+                sid = path.split("/")[-2]
+                assert sid in sessions and b'name="frame"' in args[1]
+                fid = args[1].split(b'name="frame_id"\r\n\r\n')[1].split(b'\r')[0].decode()
+                return 200, {"type":"vision.frame.result","session_id":sid,"frame_id":fid,
+                             "tracks":[{"visibility":"detected","recognizable":True,
+                                        "bbox":{"x1":0.2,"y1":0.2,"x2":0.8,"y2":0.8},
+                                        "species":{"state":"candidate","candidates":[
+                                          {"common_name_zh":"夜鹭","score_type":"relative_similarity"}]}}]}
             assert path == "/api/v1/vision/analyses" and method == "POST"
             assert b'name="image"' in args[1] and b"\xff\xd8\xff" in args[1]
             assert args[2].startswith("multipart/form-data")

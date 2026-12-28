@@ -204,9 +204,16 @@ final class SocialSessionTest {
     private static void cloud(String token)throws Exception{
         byte[] frame=new byte[120];frame[0]=(byte)255;frame[1]=(byte)216;frame[2]=(byte)255;
         CloudFrame connection=new CloudFrame();
-        check(connection.ready(token),"camera service did not become ready");
+        boolean tracked="1".equals(System.getenv("YUJI_TRACKED_TEST"));
+        check(connection.ready(token,"CN")&&connection.tracking()==tracked,"camera capability mismatch");
         check("夜鹭".equals(connection.analyze(token,frame)),"camera crop not analyzed");
+        if(tracked){
+            check(connection.interval()==2500,"server pace ignored");
+            check("夜鹭".equals(connection.analyze(token,frame)),"second frame failed");
+            check("夜鹭".equals(connection.analyze(token,frame,5)),"scene did not rotate");
+        }
         connection.close();
+        connection.retire(token);
         try{
             connection.analyze(token,frame);
             throw new AssertionError("closed camera accepted frames");

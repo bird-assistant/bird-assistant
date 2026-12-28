@@ -367,7 +367,7 @@ public final class Main extends Activity {
             if(clip!=null)clip.delete();
         }
     }
-    private static final int MESSAGE_PERMISSION=58;
+    private static final int MESSAGE_PERMISSION=59;
     private int messageGeneration;
     private long messageBaseline;
     private String messageOwner;
@@ -383,25 +383,28 @@ public final class Main extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
-        if(code==MESSAGE_PERMISSION){
+        // Keep every permission code in the same switch so a duplicate
+        // (previously location and notifications) is a compile error.
+        switch(code){
+        case MESSAGE_PERMISSION:{
             if(messageBusy)enableChecks();
             return;
         }
-        if(code==DRAFT_REQUEST){
+        case DRAFT_REQUEST:{
             event("perms",capturePermissionsJson());
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)startDraftCapture(false);
             else cancelDraftCapture("denied");
             return;
         }
-        if(code==SPEECH_PERMIT){
+        case SPEECH_PERMIT:{
             if(speechId==null)return;
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)beginSpeech();
             else finishSpeech(speechId,null,1);
             return;
         }
-        if(code==MapAccess.PERMISSION){geo.listen();return;}
-        if(code==CAPTURE_PERMIT){event("perms",capturePermissionsJson());return;}
-        if(code==ENCOUNTER_MIC){
+        case MapAccess.PERMISSION:{geo.listen();return;}
+        case CAPTURE_PERMIT:{event("perms",capturePermissionsJson());return;}
+        case ENCOUNTER_MIC:{
             event("perms",capturePermissionsJson());
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED){
                 try{showReview(new SoundRecorder(this,"encRecord"));}
@@ -409,18 +412,22 @@ public final class Main extends Activity {
             }else event("micDenied","");
             return;
         }
-        if(code==MIC_PERMIT){
+        case MIC_PERMIT:{
             event("perms",capturePermissionsJson());
             String action=requested;requested=null;
             if("record".equals(action)&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select("record");
             else event("micDenied","");
             return;
         }
-        if(code!=PERMIT)return;
-        event("perms",capturePermissionsJson());
-        String action=requested;requested=null;
-        if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
-        else event("denied","");
+        case PERMIT:{
+            event("perms",capturePermissionsJson());
+            String action=requested;requested=null;
+            if(action!=null&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)select(action);
+            else event("denied","");
+            return;
+        }
+        default:return;
+        }
     }
     private void pick(boolean camera){
         try{

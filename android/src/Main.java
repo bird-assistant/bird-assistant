@@ -95,6 +95,7 @@ public final class Main extends Activity {
     private MovieBridge films;
     private volatile boolean shelfBusy;
     private ShelfImport imported;
+    private volatile int archiveTicket;
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[32768];
@@ -150,7 +151,8 @@ public final class Main extends Activity {
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME)||f.getName().matches(JournalMovie.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("yuji-archive-")&&f.isDirectory()&&System.currentTimeMillis()-f.lastModified()>86400000L)BookFile.erase(f);
+            else if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME)||f.getName().matches(JournalMovie.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -406,6 +408,16 @@ public final class Main extends Activity {
         if(imported!=null)imported.close();
         imported=null;
     }
+    private static void checkImages(ShelfImport pending)throws IOException{
+        for(Map.Entry<String,File> entry:pending.files.entrySet()){
+            if(!entry.getKey().substring(6).matches(PHOTO))continue;
+            BitmapFactory.Options opt=new BitmapFactory.Options();
+            opt.inJustDecodeBounds=true;
+            BitmapFactory.decodeFile(entry.getValue().getPath(),opt);
+            if(opt.outWidth<1||opt.outHeight<1||(long)opt.outWidth*opt.outHeight>50000000)
+                throw new IOException();
+        }
+    }
     private void importArchive(Uri uri){
         if(uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
             shelfBusy=false;event("archiveReady","cancel");return;
@@ -413,15 +425,11 @@ public final class Main extends Activity {
         worker.execute(()->{
             ShelfImport pending=null;
             try{
-                pending=ShelfImport.open(getContentResolver().openInputStream(uri),getCacheDir());
-                for(Map.Entry<String,File> entry:pending.files.entrySet()){
-                    if(!entry.getKey().substring(6).matches(PHOTO))continue;
-                    BitmapFactory.Options opt=new BitmapFactory.Options();
-                    opt.inJustDecodeBounds=true;
-                    BitmapFactory.decodeFile(entry.getValue().getPath(),opt);
-                    if(opt.outWidth<1||opt.outHeight<1||(long)opt.outWidth*opt.outHeight>50000000)
-                        throw new IOException();
+                try(BufferedInputStream source=new BufferedInputStream(getContentResolver().openInputStream(uri))){
+                    source.mark(8);int lead=source.read();source.reset();
+                    pending=lead=='B'?ShelfImport.account(source,getCacheDir()):ShelfImport.open(source,getCacheDir());
                 }
+                checkImages(pending);
                 synchronized(Main.this){
                     if(isFinishing()||isDestroyed())return;
                     discardArchive();imported=pending;pending=null;
@@ -779,9 +787,12 @@ public final class Main extends Activity {
                 }catch(Exception ex){shelfBusy=false;event("archiveReady","failed");}
             });
         }
+        private boolean ownerCurrent(){
+            return imported.generation<0||(online&&imported.generation==social.epoch());
+        }
         @JavascriptInterface public String archiveRead(String token,boolean paths){
             synchronized(Main.this){
-                if(imported==null||!imported.token.equals(token))return "";
+                if(imported==null||!imported.token.equals(token)||!ownerCurrent())return "";
                 return paths?new JSONObject(imported.names).toString():imported.json;
             }
         }
@@ -792,7 +803,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public boolean archiveCommit(String token,String json){
             synchronized(Main.this){
-                if(imported==null||!imported.token.equals(token))return false;
+                if(imported==null||!imported.token.equals(token)||!ownerCurrent())return false;
                 try{
                     if(json.length()>4000000)return false;
                     Set<String> used=new HashSet<>();
@@ -1361,19 +1372,62 @@ public final class Main extends Activity {
                 if(key!=null)social.media.drop(key);
             }
         }
+        @JavascriptInterface public void stopArchive(int ticket){
+            synchronized(Main.this){
+                if(ticket==archiveTicket)archiveTicket=0;
+            }
+        }
+        private JSONObject archiveCloud(String op,String args,int ticket,int generation)throws Exception{
+            if(args.length()>6500000||ticket<=0)throw new Social.Failure(413);
+            JSONObject p=new JSONObject(args);
+            String owner=p.getString("owner");
+            AccountArchive.Session session=()->{
+                if(!online||generation!=social.epoch()||!owner.equals(social.member())||
+                        archiveTicket!=ticket||Thread.currentThread().isInterrupted())throw new Social.Failure(499);
+                return social.token();
+            };
+            AccountArchive api=new AccountArchive(owner,session,(done,total)->{
+                if(archiveTicket==ticket)event("archiveProgress",ticket+","+done+","+total);
+            });
+            session.token();
+            if(op.equals("backupList"))return api.list();
+            if(op.equals("backupDelete"))return api.delete(p.getString("id"));
+            File blob=File.createTempFile("yuji-archive-",".bin",getCacheDir());
+            ShelfImport pending=null;
+            try{
+                if(op.equals("backupUpload")){
+                    BookFile.write(blob,p,hub::source,true,true);
+                    return api.upload(blob,p.getString("base"));
+                }
+                if(!op.equals("backupRead"))throw new Social.Failure(400);
+                api.download(blob,p.getJSONObject("item"));
+                pending=ShelfImport.account(new FileInputStream(blob),getCacheDir());
+                checkImages(pending);
+                synchronized(Main.this){
+                    session.token();
+                    if(shelfBusy||isFinishing()||isDestroyed())throw new Social.Failure(409);
+                    discardArchive();imported=pending;pending=null;
+                    imported.generation=generation;
+                    return new JSONObject().put("stage",imported.token);
+                }
+            }finally{if(pending!=null)pending.close();blob.delete();}
+        }
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;
             int generation=social.epoch();
+            boolean backup=op.startsWith("backup");
+            if(backup)synchronized(Main.this){archiveTicket=ticket;}
             internet.execute(()->{
                 JSONObject response=new JSONObject();
                 try{
                     if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
-                    response.put("result","observationPhoto".equals(op)?
+                    response.put("result",backup?archiveCloud(op,args,ticket,generation):"observationPhoto".equals(op)?
                             observationPhoto(args,generation):social.call(op,args,generation));
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}
                 }
+                if(backup)stopArchive(ticket);
                 if(online&&social.epoch()==generation)event("account"+ticket,response);
             });
         }

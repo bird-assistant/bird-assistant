@@ -77,7 +77,7 @@ function closeSheet(animate=false){
  Film.close();
  IdentityPhoto.clear();
  if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
- Transfer.cancel();
+ Transfer.cancel();CloudShelf.closed();
  if(document.getElementById('look'))Look.release();
  if(document.getElementById('plan'))Layout.release();
  if(document.getElementById('bookTitle'))Studio.cancelPicks();

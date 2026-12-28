@@ -80,6 +80,8 @@ public class LruCache<K,V> {
             src / "CloudFrame.java",
             src / "JournalMovie.java",
             src / "BookFile.java",
+            src / "AccountArchive.java",
+            src / "ShelfImport.java",
             src / "DiscussionMedia.java",
             Path(__file__).with_name("SocialSessionTest.java"),
         ],
@@ -98,7 +100,7 @@ def exercise(client, app, classpath):
             headers = {
                 k: v
                 for k, v in self.headers.items()
-                if k.lower() in {"authorization", "content-type"}
+                if k.lower() in {"authorization", "content-type", "x-sync-owner"}
             }
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if self.path == ROOT + "realtime/events":

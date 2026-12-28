@@ -1,6 +1,7 @@
 package cn.yuji.field;
 
-import java.io.BufferedReader;
+import java.io.*;
+import org.json.JSONArray;
 import java.io.InputStreamReader;
 import org.json.JSONObject;
 import java.util.concurrent.FutureTask;
@@ -342,6 +343,54 @@ final class SocialSessionTest {
         }
     }
 
+    private static void archive(String owner)throws Exception{
+        File dir=java.nio.file.Files.createTempDirectory("yuji-bk").toFile();
+        try{
+            File archive=new File(dir,"test.bk"),copy=new File(dir,"download.bk");
+            byte[] media=new byte[AccountArchive.CHUNK+8192];new java.util.Random(91).nextBytes(media);
+            JSONObject m=new JSONObject().put("kind","bird-assistant-local-backup").put("version",7)
+                .put("notes",new JSONArray().put(new JSONObject().put("body","测试鸟鸣")))
+                .put("media",new JSONArray().put(new JSONObject().put("id","media-0").put("extension",".wav")));
+            JSONObject data=new JSONObject().put("manifest",m).put("paths",new JSONArray().put("test"));
+            BookFile.write(archive,data,k->new ByteArrayInputStream(media),true,true);
+            int[] phases={0};
+            AccountArchive api=new AccountArchive(owner,client::token,(n,len)->phases[0]++);
+            check(api.list().getJSONArray("items").length()==0,"backup not empty");
+            AccountArchive interrupted=new AccountArchive(owner,()->{
+                if(phases[0]>0)throw new Social.Failure(499);
+                return client.token();
+            },(n,len)->phases[0]++);
+            try{interrupted.upload(archive,"");throw new AssertionError("missing cancellation");}
+            catch(Social.Failure e){check(e.status==499,"cancel error");}
+            check(api.list().getJSONArray("items").length()==0,"unfinished backup exposed");
+            phases[0]=0;
+            JSONObject saved=api.upload(archive,"");
+            api.download(copy,saved);
+            check(phases[0]==4&&java.nio.file.Files.mismatch(archive.toPath(),copy.toPath())<0,"bytes or parts");
+            try(ShelfImport task=ShelfImport.account(new FileInputStream(copy),dir)){
+                check(task.files.size()==1&&task.names.containsKey("bird-backup:media-0"),"staging");
+                check(task.files.values().iterator().next().length()==media.length,"audio");
+            }
+            try{api.upload(archive,"");throw new AssertionError("stale head");}
+            catch(Social.Failure e){check(e.status==409,"stale status");}
+            try{
+                new AccountArchive("bird_0123456789abcdef0123456789abcdef",client::token,(n,len)->{}).list();
+                throw new AssertionError("identity mismatch");
+            }catch(Social.Failure e){check(e.status==409,"owner status");}
+            String id=saved.getString("id");
+            saved.put("sha256","a".repeat(64));
+            try{api.download(copy,saved);throw new AssertionError("bad digest accepted");}
+            catch(IOException e){check(!copy.exists(),"quarantine");}
+            JSONObject head=api.upload(archive,id);
+            JSONObject newest=api.upload(archive,head.getString("id"));
+            JSONArray rows=api.list().getJSONArray("items");
+            check(rows.length()==2&&rows.getJSONObject(0).getString("id").equals(newest.getString("id")),"retention");
+            for(int i=0;i<2;i++)api.delete(rows.getJSONObject(i).getString("id"));
+            check(api.list().getJSONArray("items").length()==0,"cleanup");
+            System.err.println("Account archive passed cancellation, retry, hash, owner, stale head, two versions and deletion");
+        }finally{BookFile.erase(dir);}
+    }
+
     private static String session(String op, JSONObject payload, String expected) throws Exception {
         boolean keep = !op.equals("pair") && runs != 1;
         disk.unavailable = runs == 2;
@@ -360,7 +409,7 @@ final class SocialSessionTest {
             accountTools(generation,id,op.equals("pair"));
             pictures(generation,id,op.equals("pair"));
         }
-        if (runs == 0) {film(id,generation);field(generation);ownObservations(generation,id);}
+        if (runs == 0) {archive(id);film(id,generation);field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){
             try{
                 client.call("observationLibrary",new JSONObject().put("owner",id).put("offset",0).toString(),generation);

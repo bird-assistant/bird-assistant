@@ -12,13 +12,15 @@ const Transfer=(()=>{
   return p;
  };
  function read(token){
-  const incoming=JSON.parse(native.archiveRead(token,false)),names=JSON.parse(native.archiveRead(token,true));
+  const raw=JSON.parse(native.archiveRead(token,false)),names=JSON.parse(native.archiveRead(token,true));
+  const bird=raw.kind==='bird-assistant-local-backup';
+  const incoming=bird?BackupFormat.project(raw,names):raw;
   const media=/^local\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|mov|mp3|m4a|aac|wav|ogg)$/;
   function path(v,kind='photo'){
    if(!v)return '';
    if(kind==='photo'&&/^(?:\/journal\/assets\/papers\/[a-z0-9-]+|mandarin-water|common-kingfisher|honghu-lotus|summer-palace)\.jpg$/.test(v))return v;
-   check(typeof v==='string'&&media.test(v)&&Object.prototype.hasOwnProperty.call(names,v));
-   const fresh=names[v];check(typeof fresh==='string'&&media.test(fresh)&&v.slice(v.lastIndexOf('.'))===fresh.slice(fresh.lastIndexOf('.')));
+   check(typeof v==='string'&&(bird?/^bird-backup:media-[0-9]{1,5}$/.test(v):media.test(v))&&Object.prototype.hasOwnProperty.call(names,v));
+   const fresh=names[v];check(typeof fresh==='string'&&media.test(fresh)&&(bird||v.slice(v.lastIndexOf('.'))===fresh.slice(fresh.lastIndexOf('.'))));
    check((kind==='photo'?/\.(jpg|png|webp)$/:kind==='video'?/\.(mp4|mov)$/:/\.(mp4|mp3|m4a|aac|wav|ogg)$/).test(fresh));
    return fresh;
   }
@@ -78,7 +80,7 @@ const Transfer=(()=>{
   }
   function memo(n){
    const row={id:n.id,body:text(n.body),title:text(n.title),date:text(n.date),tags:text(n.tags),folder:text(n.folder),
-    pin:!!n.pin,link:safeId(n.link)?n.link:'',time:Number.isSafeInteger(n.time)?n.time:0,rev:1};
+    pin:!!n.pin,link:safeId(n.link)?n.link:'',time:Number.isSafeInteger(n.time)?n.time:0,rev:Number.isSafeInteger(n.rev)&&n.rev>0?n.rev:1};
    if(n.attachments!=null){
     check(Array.isArray(n.attachments)&&n.attachments.length<=6);
     row.attachments=n.attachments.map(attachment);
@@ -99,6 +101,7 @@ const Transfer=(()=>{
    check(Array.isArray(list)&&list.length<=10000);
    out[key]=list.map(n=>{check(safeId(n.id)&&!ids.has(n.id));ids.add(n.id);return project(n);});
   }
+  out.warning=bird?incoming.warning:'';
   return out;
  }
 
@@ -114,7 +117,23 @@ const Transfer=(()=>{
   if(token==='cancel')return;
   try{
    current={token,snapshot:data};
-   const book=read(token),{change,count}=compare(book);
+   const book=read(token);
+   current.book=book;current.compare=compare;
+   current.conflicts=book.memos.filter(m=>{
+    const existing=(data.memos||[]).find(n=>n.id===m.id);
+    return existing&&!existing.removed&&['body','title','folder','tags','link','pin','time','location'].some(k=>JSON.stringify(existing[k]||'')!==JSON.stringify(m[k]||''));
+   });
+   review(false);
+  }catch(err){
+   cancel();
+   sheet('未导入','文件不完整、内容不受支持或超过容量限制。本机资料保持不变。','');
+  }
+ }
+ function review(copies){
+   if(!current||data!==current.snapshot)return closeSheet();
+   const {book,compare,conflicts}=current;
+   const memos=copies?book.memos.concat(conflicts.map(m=>({...m,id:'n'+P.uid(),title:('恢复副本 · '+m.title).slice(0,64),rev:1}))):book.memos;
+   const {change,count}=compare({...book,memos});
    const report=[['records','观察','focus'],['books','手帐','journal'],['memos','笔记','edit'],['stars','收藏鸟种','mark'],['places','收藏地点','pin'],['trips','出行清单','calendar']];
    current.next=Object.assign({},data,change);
    let rows='';
@@ -126,14 +145,11 @@ const Transfer=(()=>{
    }
    if(change.plan)rows+='<div>'+icon('calendar')+'<b>当前出行计划</b><strong>新增 1</strong></div>';
    sheet(count?'确认导入':'无需导入',count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
-    '<div class="import-list">'+rows+'</div>'+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
+    '<div class="import-list">'+rows+'</div>'+(book.warning?'<p>本次跳过'+esc(book.warning)+'。</p>':'')+
+    (conflicts.length?'<button class="cell cloud-copy" aria-pressed="'+copies+'" data-act="backup:copies,'+(copies?0:1)+'">'+icon(copies?'check':'plus')+'<span>'+conflicts.length+' 篇同编号笔记有差异<small>'+(copies?'将另存副本，点击改为跳过':'默认跳过，点击另存副本')+'</small></span></button>':'')+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
      '<div class="zip-actions">'+btn('close','取消','secondary')+btn('shelf:adopt','导入 '+count+' 项')+'</div>':''));
    if(count)overlay.querySelector('.sheet>button:last-child').remove();
-   else cancel();
-  }catch(err){
-   cancel();
-   sheet('未导入','文件不完整、内容不受支持或超过容量限制。本机资料保持不变。','');
-  }
+   else if(!conflicts.length)cancel();
  }
  function accept(){
   if(!current||data!==current.snapshot||page!=='storage'){
@@ -145,5 +161,5 @@ const Transfer=(()=>{
   }
   current=null;data=next;closeSheet();render();toast('已补回缺少的内容');
  }
- return {ready,cancel,accept};
+ return {ready,cancel,accept,review};
 })();

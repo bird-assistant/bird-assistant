@@ -14,6 +14,7 @@ final class ShelfImport implements Closeable {
     final Map<String,File> files=new LinkedHashMap<>();
     final File cache;
     String json;
+    int generation=-1;
     interface Writer { boolean store(); }
 
     private ShelfImport(File dir){cache=dir;}
@@ -68,6 +69,34 @@ final class ShelfImport implements Closeable {
         }finally{
             if(zip!=null)zip.delete();
             if(!ready)pending.close();
+        }
+    }
+
+    // Never use a manifest id as a destination. Map each validated token to
+    // a fresh private file and let the reviewed merge select which ones survive.
+    static ShelfImport account(InputStream in,File cache)throws Exception{
+        ShelfImport task=new ShelfImport(cache);
+        File stage=new File(cache,"yuji-archive-"+task.token);
+        boolean ok=false;
+        try(InputStream data=in){
+            org.json.JSONObject doc=BookFile.unpack(data,stage,true,true);
+            org.json.JSONArray media=doc.getJSONArray("media");
+            for(int i=0;i<media.length();i++){
+                org.json.JSONObject entry=media.getJSONObject(i);
+                String id=entry.getString("id"),ext=entry.getString("extension");
+                String fresh="local/"+UUID.randomUUID()+ext;
+                if(!fresh.matches(MEDIA))continue; // Unsupported mini-program formats cannot be adopted.
+                File extracted=new File(stage,id+ext);
+                File part=new File(cache,"yuji-archive-"+UUID.randomUUID()+".part");
+                check(!part.exists()&&extracted.renameTo(part));
+                task.files.put(fresh,part);
+                task.names.put("bird-backup:"+id,fresh);
+            }
+            task.json=doc.toString();
+            ok=true;return task;
+        }finally{
+            BookFile.erase(stage);
+            if(!ok)task.close();
         }
     }
 

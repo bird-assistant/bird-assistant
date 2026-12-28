@@ -49,3 +49,7 @@
 .rec-cloud p{margin:6px 0 0}
 .rec-err{color:var(--red);margin:8px 0}
 #heardList{max-height:36vh;overflow:auto}
+.rec-weak{margin-top:10px;border-top:1px solid var(--line)}
+.rec-weak summary{min-height:46px;padding:12px 2px;color:var(--green);font-size:15px;line-height:1.45;cursor:pointer}
+.rec-weak summary:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}
+.rec-weak>button:last-child:not(.cell){color:var(--green);font-weight:600;margin:auto}

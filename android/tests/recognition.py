@@ -150,6 +150,16 @@ def review(browser, w, h, dark):
     assert ev("page==='edit'&&data.draft.name==='白腹锦鸡'&&data.draft.latin==='Chrysolophus amherstiae'")
     click('commit')
     assert ev("page==='record'&&!data.records[0].onlinePhoto&&data.records[0].name==='白腹锦鸡'")
+    # A classifier returns ranks even for the emulator colour bars. Keep those
+    # available, but do not suggest the central crop is a confirmed detection.
+    ev("receive('photo',JSON.stringify({photo:'common-kingfisher.jpg',width:720,height:1280,located:true,ranks:[[166,18],[567,7]],targets:[]}))")
+    assert '待辨认' in p.locator('.rec-heading').inner_text()
+    assert not p.locator('.rec-scroll [data-act="pick:166"]').is_visible()
+    assert not p.locator('.rec-scroll [data-act="lib:shortlist"]').is_visible()
+    p.locator('.rec-weak summary').tap()
+    assert p.locator('.rec-scroll [data-act="pick:166"]').is_visible()
+    p.locator('.rec-weak summary').tap()
+    drop()
     # Stale photo response after draft discard must be ignored.
     ev("receive('photo',JSON.stringify({photo:'common-kingfisher.jpg',width:1600,height:900,ranks:[[166,152]],targets:[]}))")
     click('rec:cloud')

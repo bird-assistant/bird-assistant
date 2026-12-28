@@ -1,4 +1,4 @@
-"""Offline 0.5.19/20 visual review. Run field.py on both revisions and field_map.py on 0.5.20.
+"""Offline 0.5.20/21 visual review. Run field.py on both revisions and field_map.py on 0.5.21.
 Run the flows listed in routes.py, observations.py top_slots.py and motion_frames.py on the new build."""
 import argparse
 import base64
@@ -20,10 +20,10 @@ actions = {
 windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 × 375 · 浅色', 680: '680 × 791 · 深色'}
 
 
-def build(previous, current, output, cache):
+def build(previous, current, output, cache, emulator=None):
     cache.mkdir(parents=True, exist_ok=True)
     files = {}
-    for tag, root in [('19', previous), ('20', current)]:
+    for tag, root in [('20', previous), ('21', current)]:
         for name in names:
             for width in sizes:
                 for mode in ('light', 'dark'):
@@ -39,13 +39,31 @@ def build(previous, current, output, cache):
         key = 'extra-' + str(len(extra))
         extra[key] = [group, caption]
         files[key] = root / (path + '.png')
+    for path, label in [
+        ('discussion/393-capture','拍摄与导入'),('discussion/320-capture','窄屏附件菜单'),
+        ('sent-media/393-entry','本机与已发素材'),('sent-media/393-list','已发附件管理'),
+        ('sent-media/393-parts','逐个另存'),('sent-media/320-ask','撤回确认'),
+        ('cloud-shelf/393-consent','备份范围'),('cloud-shelf/393-saved','云端副本'),
+        ('cloud-shelf/320-merge','恢复前核对'),('observations/393-light-library','私人观察'),
+        ('observations/320-dark-take-home','取回与位置选择'),('observations/393-light-record','单条管理'),
+        ('observations/320-dark-remove','确认移除'),('reminders/393-entry','后台提醒'),
+        ('reminders/320-denied','通知权限受限'),('reminders/812-entry','横屏提醒')
+    ]:
+        sample('0.5.21 新增',label,path)
+    if emulator:
+        for shot, caption in [
+            ('latest', '覆盖安装后 · 进度和草稿'), ('live2', '模拟器相机 · 测试图'),
+            ('shutter', '拍摄后保留原图'), ('classified', '修复前 · 未定位到鸟却提示鸟名'),
+            ('revised', '交付包 · 同一草稿显示待辨认'), ('expand', '主动展开后可核对得分')
+        ]:
+            sample('安卓 9 实装 · 识别前后', caption, str(emulator.resolve() / shot))
     for path, label in [('walk/393-invite','首页入口'),('walk/393-chapters','章节选择'),('walk/320-resume','继续入门'),
                         ('walk/393-06','鸟讯与观察'),('walk/393-11','手帐与分享'),('walk/393-41','实时识别'),
                         ('walk/393-62','编辑与排版'),('walk/393-23','照片正面'),('walk/393-24','翻面看参数'),
                         ('walk/812-24','横屏导览'),('post-shelf/393-options','本机存稿入口'),('post-shelf/320-confirm','保存前说明'),
                         ('post-shelf/393-list','本机副本'),('compare-media/393-switched','对比图集'),
                         ('compare-media/320-three','三鸟对照'),('compare-media/673-local','关联录音')]:
-        sample('0.5.20 新增',label,path)
+        sample('导览与存稿',label,path)
     chapters=['鸟讯地图','手帐与分享','鸟友与消息','观察与随手记','拍照与识别','图鉴与出行','编辑与排版','外观与账号','备份与找回']
     for w in (393,320,812,673):
         for phase, label in [('invite','首页入口'),('resume','断点续看'),('chapters','章节选择')]:
@@ -80,8 +98,8 @@ def build(previous, current, output, cache):
             key = 'sighting-motion/' + tag + '-' + phase
             old = previous.parent / (key + '.png')
             if old.exists():
-                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.19', str(old.absolute().with_suffix('')))
-            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.20', key)
+                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.20', str(old.absolute().with_suffix('')))
+            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.21', key)
     for width in (360, 320, 393, 720, 812):
         for phase, name in [('feed','单图预览'),('grid','多图与音频'),('collection','本页图集'),
                             ('detail','原比例照片'),('turn','翻面看参数'),('zoom','全屏浏览'),
@@ -89,8 +107,8 @@ def build(previous, current, output, cache):
             key = f'geometry/{width}-{phase}'
             old = previous.parent / (key + '.png')
             if old.exists() and phase in ('grid','guide','feed','detail'):
-                sample('媒体对照 · '+str(width), name+' · 0.5.19', str(old.absolute().with_suffix('')))
-            sample('媒体对照 · '+str(width), name+' · 0.5.20', key)
+                sample('媒体对照 · '+str(width), name+' · 0.5.20', str(old.absolute().with_suffix('')))
+            sample('媒体对照 · '+str(width), name+' · 0.5.21', key)
     for w in (320,360,812):
         sample('媒体对照 · '+str(w), '局部重试', f'geometry/{w}-retry')
     for w in (360,320,393,812):
@@ -165,4 +183,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('previous', 'current', 'output', 'cache'):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--emulator", type=Path, help="Optional Android 9 test-pattern captures")
     build(**vars(parser.parse_args()))

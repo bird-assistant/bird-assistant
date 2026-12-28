@@ -66,8 +66,13 @@ const Recognition=(()=>{
  }
  function screen(){
   const d=data.draft, list=ranks(d), targets=d.targets||[], picked=choice(d,active(d));
-  const heading=picked?'已选 · '+picked.name:list.length?'可能是…':'待辨认';
-  const note=!list.length?(d.ranks===null?'此设备暂时无法运行分类模型，可手动选择鸟种。':'没有可靠候选。试试手动选框，或先记下来。'):
+  // With no detected subject the classifier still ranks the centre crop,
+  // even for an empty scene. Do not advertise weak ranks as a positive ID.
+  const weakCenter=!picked&&list.length&&list[0][1]<128&&
+    (!targets.length||targets[active(d)]&&targets[active(d)].center);
+  const compare=list.length>1?btn('lib:shortlist','对比','','compare'):'';
+  const heading=weakCenter?'待辨认':picked?'已选 · '+picked.name:list.length?'可能是…':'待辨认';
+  const note=weakCenter?'试试手动框住鸟，也可以先保存，稍后再辨认。':!list.length?(d.ranks===null?'此设备暂时无法运行分类模型，可手动选择鸟种。':'没有可靠候选。试试手动选框，或先记下来。'):
    (list[0][1]<128?'把握较低，请核对。':'')+'分值表示模型偏好，不代表准确率。';
   const chips=targets.length>1?'<div class="targets scroller">'+targets.map((t,i)=>
     btn('target:'+i,(t.manual?'手选 ':t.center?'中央 ':'目标 ')+(i+1)+(choice(d,i)?' ✓':''),'chip'+(active(d)===i?' on':''))).join('')+'</div>':'';
@@ -79,8 +84,8 @@ const Recognition=(()=>{
     ${chips}</section>
    <section class="rec-info"><div class="rec-scroll">
     <small>${esc(source(d))}</small>
-    <div class="rec-heading"><h2>${esc(heading)}</h2>${list.length>1?btn('lib:shortlist','对比','','compare'):''}</div>
-    <small>${note}</small>${candidates}
+    <div class="rec-heading"><h2>${esc(heading)}</h2>${weakCenter?'':compare}</div>
+    <small>${note}</small>${weakCenter?'<details class="rec-weak"><summary>查看低把握候选</summary><small>仅参考画面中央，分值不代表准确率。</small>'+candidates+compare+'</details>':candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
     ${cloudSection(d)}

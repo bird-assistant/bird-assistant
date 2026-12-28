@@ -299,4 +299,15 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .match-names small{display:block;font-size:12px}
 .match-media{margin-bottom:auto}
 .match-media .match-image img{margin:auto}
-.match-rail .match-3{grid-template-columns:repeat(3,minmax(132px,1fr))}
+@media(max-width:460px){
+ .match-3 .match-turn{min-height:44px;justify-content:center;padding:0 3px;background:var(--pale);border-radius:12px;position:relative;margin:3px 0}
+ .match-3 .match-turn button:first-child{display:none}
+ .match-3 .match-turn button:last-child{position:absolute;top:0;left:0;width:100%;justify-content:flex-end;padding-right:4px}
+ .match-3 .match-turn button:last-child svg{width:15px}
+ .match-3 .match-turn small{margin-right:12px}
+ .match-3 .match-sounds,.match-3 .match-retry{gap:3px;font-size:12px;padding:3px}
+ .match-3 .match-sounds svg,.match-3 .match-retry svg{width:16px}
+ .match-3 .compare-detail b{font-size:14px}
+ .match-3 .match-names{font-size:12px}
+ .match-3 .match-credit span{font-size:11px}
+}

@@ -48,3 +48,4 @@
 }
 .dark .walk-lead{background-image:linear-gradient(to bottom,var(--pale),var(--pale) 27%,#1232298c),url(reeds.jpg)}
 @media(max-width:619px){.walk-grid button:last-child{grid-column:1/-1}.walk-grid button:last-child span{display:flex;align-items:center;justify-content:space-between;flex:1}.walk-grid button:last-child small{margin:0}}
+.walk-invite+.cell{margin-top:12px}

@@ -83,6 +83,8 @@ def exercise(b,w,h,dark):
     ev("Library.act('add,'+b);Library.act('add,'+BirdIndex.find('普通翠鸟').i)")
     p.wait_for_timeout(120);p.screenshot(path=out/f"{w}-three.png")
     assert ev("[...document.querySelectorAll('.compare-card')].every(x=>x.scrollWidth<=x.clientWidth+1)")
+    assert ev("document.querySelector('.match-rail').scrollWidth<=document.querySelector('.match-rail').clientWidth+1")
+    assert ev("[...document.querySelectorAll('.match-turn')].every(x=>x.offsetHeight>=44)")
     assert not errors,errors
     print(w,'species gallery, original-ratio photo, permission, credits, independent paging, tagged clip and stale reads passed',flush=True)
     p.close()

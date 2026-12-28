@@ -1,5 +1,5 @@
 """Offline 0.5.17/18 visual review. Run field.py on both revisions and field_map.py on 0.5.18.
-Run the flows listed in routes.py, observations.py and top_slots.py on the new build."""
+Run the flows listed in routes.py, observations.py top_slots.py and motion_frames.py on the new build."""
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
@@ -91,6 +91,12 @@ def build(previous, current, output, cache):
                         ('discussion/393-compose','发帖'),('discussion/393-front','讨论详情'),('discussion/393-reverse','照片背面'),
                         ('discussion/393-chain','嵌套回复'),('discussion/393-typing','键盘与回复'),('discussion/393-repair','附件检查')]:
         sample('分享与讨论', label, path)
+    frames = root / 'motion-frames'
+    scenes = json.loads((frames / 'index.json').read_text())
+    for name, _, count, _ in scenes:
+        for i in range(count):
+            key = f'{name}-{i}'
+            files[key] = frames / (key + '.png')
     missing = [p for p in files.values() if not p.is_file()]
     if missing:
         raise FileNotFoundError(f'{len(missing)} missing captures, first {missing[0]}')
@@ -115,7 +121,7 @@ def build(previous, current, output, cache):
 
     with ThreadPoolExecutor(max_workers=3) as workers:
         images = list(workers.map(encode, by_digest))
-    catalog = dict(extra=extra, names=names, sizes=sizes, routes=inventory(), actions=actions,
+    catalog = dict(extra=extra, scenes=scenes, names=names, sizes=sizes, routes=inventory(), actions=actions,
                    windows=list(windows.items()), keys=keys, images=images)
     template = (android / 'tests/field_review.html').read_text(encoding='utf8')
     serialized = json.dumps(catalog, separators=(',', ':')).replace('<', r'\u003c')

@@ -47,10 +47,15 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 #gallery .bar{max-width:100%}
 #grid button:focus-visible,#focus button:focus-visible{outline:3px solid #f2aa38}
 @media(max-width:540px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}#grid button{padding:6px}#grid span{font-size:12px}}
+#playback{text-align:center}#playback img{max-height:65vh}
+#playback .bar{margin:10px auto}
+#seek{max-width:min(95vw,380px);margin:0}
+#playback output{min-width:60px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){nav{display:grid;grid-template-columns:1fr 1fr}#seek{max-width:52vw}}
 </style>
 <main>
 <header><h1>羽迹 <small>Android　0.5.18</small></h1><nav aria-label="查看方式">
-<button id="pages" aria-pressed="true">逐页查看</button><button id="demo" aria-pressed="false">地图操作</button><button id="versions" aria-pressed="false">两版对照</button>
+<button id="pages" aria-pressed="true">逐页查看</button><button id="demo" aria-pressed="false">地图操作</button><button id="motion" aria-pressed="false">动效回放</button><button id="versions" aria-pressed="false">两版对照</button>
 </nav></header>
 <section id="gallery">
 <div class="bar"><select id="group" aria-label="截图组"></select><small id="count"></small></div>
@@ -65,6 +70,17 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 <select id="state" aria-label="操作"></select><button id="next" class="arrow" aria-label="下个操作">›</button>
 <select id="viewport" aria-label="窗口与主题"></select></div>
 <figure><img id="action" alt="地图操作"><figcaption id="note" aria-live="polite"></figcaption></figure>
+</section>
+<section id="playback" hidden>
+<div class="bar">
+<select id="scene" aria-label="动效"></select>
+<select id="speed" aria-label="播放速度"><option value="0.25">¼ 倍速</option><option value="0.5">½ 倍速</option><option value="1">原速</option></select>
+</div>
+<img id="still" alt="">
+<div class="bar"><button class="arrow" id="stepBack" aria-label="上一帧">‹</button>
+<button id="play">播放</button><button class="arrow" id="stepNext" aria-label="下一帧">›</button>
+<input type="range" id="seek" min="0" value="0" aria-label="动效时间"><output id="clock" for="seek"></output></div>
+<small>每 32 毫秒采样一次，可逐帧查看。动效取自打包界面，不能用于衡量手机帧率。</small>
 </section>
 <section id="review" hidden>
 <div class="bar"><select id="page" aria-label="小程序入口"></select><select id="width" aria-label="窗口"></select>
@@ -96,6 +112,42 @@ populate('state',labels(s.actions));populate('viewport',s.windows);
 populate('width',Object.entries(s.sizes).map(([w,h])=>[w,w+' × '+h]));
 populate('screen',labels(s.names));populate('page',[['','按小程序入口查看 · 41'],...labels(Object.fromEntries(Object.keys(s.routes).map(k=>[k,k])))]);
 el('width').value='360';el('page').value='field/nearby';el('screen').value='map';
+populate('scene',s.scenes.map(([name,label])=>[name,label]));
+const seek=el('seek');
+let clip=[],timer,playing=false;
+function stop(){
+ clearTimeout(timer);playing=false;el('play').textContent='播放';
+}
+function frame(index){
+ index=Math.min(clip.length-1,Math.max(0,index));
+ seek.value=index;
+ el('still').src=clip[index].src;
+ el('clock').textContent=index?(index-1)*s.scenes[el('scene').selectedIndex][3]+' ms':'操作前';
+ el('stepBack').disabled=!index;el('stepNext').disabled=index===clip.length-1;
+}
+function loadClip(){
+ stop();
+ const [name,label,count]=s.scenes[el('scene').selectedIndex];
+ seek.max=count-1;
+ clip=Array.from({length:count},(_,i)=>{
+  const img=new Image();img.src='data:image/webp;base64,'+s.images[s.keys[name+'-'+i]];return img;
+ });
+ el('still').alt=label;
+ frame(0);
+}
+el('play').onclick=()=>{
+ if(playing)return stop();
+ playing=true;el('play').textContent='暂停';
+ const step=s.scenes[el('scene').selectedIndex][3]/Number(el('speed').value);
+ function tick(i){
+  frame(i);
+  if(i===clip.length-1)return stop();
+  timer=setTimeout(()=>tick(i+1),i?step:310);
+ }
+ tick(+seek.value===clip.length-1?0:+seek.value);
+};
+seek.oninput=()=>{stop();frame(+seek.value)};
+for(const id of ['stepBack','stepNext'])el(id).onclick=()=>move(id==='stepBack'?-1:1);
 function image(id,k,alt){
  const i=el(id);i.src='data:image/webp;base64,'+s.images[s.keys[k]];i.alt=alt;
 }
@@ -128,6 +180,7 @@ el('dismiss').onclick=()=>{el('focus').hidden=true;document.body.style.overflow=
 el('earlier').onclick=()=>zoom(index-1);el('later').onclick=()=>zoom(index+1);
 function show(){
  for(const select of document.querySelectorAll('select'))select.previousElementSibling.textContent=select.selectedOptions[0].text;
+ if(!el('playback').hidden)return loadClip();
  if(!el('gallery').hidden)return listFrames();
  const a=el('state').value,v=el('viewport').value,k=el('screen').value;
  image('action',v+'-'+a,s.actions[a]);
@@ -140,14 +193,18 @@ function show(){
  image('old','17'+suffix,'0.5.17 '+s.names[k]);image('current','18'+suffix,'0.5.18 '+s.names[k]);
 }
 function switchMode(map){
- const pages=map===null;
+ stop();
+ const pages=map===null,isMotion=map==='motion';
+ el('playback').hidden=!isMotion;el('motion').setAttribute('aria-pressed',isMotion);
  el('gallery').hidden=!pages;el('pages').setAttribute('aria-pressed',pages);
- el('demo').setAttribute('aria-pressed',!!map);el('versions').setAttribute('aria-pressed',map===false);
- el('map').hidden=!map;el('review').hidden=map!==false;show();
+ el('demo').setAttribute('aria-pressed',map===true);el('versions').setAttribute('aria-pressed',map===false);
+ el('map').hidden=map!==true;el('review').hidden=map!==false;show();
 }
+el('motion').onclick=()=>switchMode('motion');
 el('pages').onclick=()=>switchMode(null);
 el('demo').onclick=()=>switchMode(true);el('versions').onclick=()=>switchMode(false);
 function move(n){
+ if(!el('playback').hidden){stop();frame(+seek.value+n);return;}
  if(!el('focus').hidden)return zoom(index+n);
  if(!el('gallery').hidden)return;
  const box=el(el('map').hidden?'screen':'state');
@@ -157,6 +214,7 @@ function move(n){
 }
 for(const id of ['back','prev','next','forward'])el(id).onclick=()=>move(['back','prev'].includes(id)?-1:1);
 for(const select of document.querySelectorAll('select'))select.onchange=()=>{
+ if(select.id==='speed'){stop();select.previousElementSibling.textContent=select.selectedOptions[0].text;return;}
  if(select.id==='page'&&select.value)el('screen').value=s.routes[select.value][0];
  if(select.id==='screen')el('page').value='';
  show();

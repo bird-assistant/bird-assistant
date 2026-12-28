@@ -132,8 +132,9 @@ def page(b,w,h):
     print(w,'33 poses per track, interrupted reversals, directions, view reuse, inert exit and quiet mode passed')
     p.close()
 
-with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox','--disable-gpu'])
-    for spec in [(360,700),(320,568),(812,375),(673,791)]:
-        page(b,*spec)
-    b.close()
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox','--disable-gpu'])
+        for spec in [(360,700),(320,568),(812,375),(673,791)]:
+            page(b,*spec)
+        b.close()

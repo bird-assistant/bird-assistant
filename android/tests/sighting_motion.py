@@ -43,18 +43,19 @@ populate="""()=>{
  }));
  send('cells',{clusters:[],total:36});send('records',{items:recordsForMap,total:36});
 }"""
+def serve(route):
+    photos=['mandarin-water','guide-943e36ca','guide-f2858f9f','common-kingfisher',
+            'guide-fa2f9125','guide-215fea89','guide-6429024d','guide-6bb94d7e']
+    url=route.request.url
+    if 'publications/gbif_' in url:
+        j=int(url.split('gbif_')[1].split('/')[0])-1000
+        route.fulfill(path=assets/(photos[j%len(photos)]+'.jpg'),content_type='image/jpeg')
+    else:handler(route)
+
 def run(browser,w,h,dark,reduce):
     p=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN',
                        reduced_motion='reduce' if reduce else 'no-preference')
     p.add_init_script(mock)
-    photos=['mandarin-water','guide-943e36ca','guide-f2858f9f','common-kingfisher',
-            'guide-fa2f9125','guide-215fea89','guide-6429024d','guide-6bb94d7e']
-    def serve(route):
-        url=route.request.url
-        if 'publications/gbif_' in url:
-            j=int(url.split('gbif_')[1].split('/')[0])-1000
-            route.fulfill(path=assets/(photos[j%len(photos)]+'.jpg'),content_type='image/jpeg')
-        else:handler(route)
     p.route('**/*',serve)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -194,8 +195,9 @@ def run(browser,w,h,dark,reduce):
     assert not errors,errors
     p.close()
 
-with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
-    for spec in [(360,644,False,False),(393,852,False,False),(320,568,True,False),(812,375,False,False),(360,780,True,True)]:
-        run(b,*spec)
-    b.close()
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
+        for spec in [(360,644,False,False),(393,852,False,False),(320,568,True,False),(812,375,False,False),(360,780,True,True)]:
+            run(b,*spec)
+        b.close()

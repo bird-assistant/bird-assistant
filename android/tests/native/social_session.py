@@ -76,6 +76,7 @@ public class LruCache<K,V> {
             folder,
             *folder.glob("*.java"),
             src / "Social.java",
+            src / "ChatStream.java",
             Path(__file__).with_name("SocialSessionTest.java"),
         ],
         check=True,
@@ -96,6 +97,19 @@ def exercise(client, app, classpath):
                 if k.lower() in {"authorization", "content-type"}
             }
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            if self.path == ROOT + "realtime/events":
+                # Use the real authenticated subscriber handshake. A finite
+                # stream allows TestClient to return before closing the socket.
+                assert self.headers["Accept"] == "text/event-stream"
+                result = client.get(self.path + "?once=1", headers=headers)
+                result.raise_for_status()
+                self.send_response(result.status_code)
+                self.send_header("Content-Type", result.headers["content-type"])
+                self.end_headers()
+                self.wfile.write(result.content)
+                self.wfile.write(b': keepalive\r\n\r\nevent: chat.message\ndata: {"type":"chat.message",'
+                                 b'"kind":"group","room":"group_' + b'f' * 32 + b'","body":"untrusted"}\n\n')
+                return
             result = client.request(
                 self.command, self.path, headers=headers, content=body
             )

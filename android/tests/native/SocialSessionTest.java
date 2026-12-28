@@ -125,6 +125,30 @@ final class SocialSessionTest {
         }catch(Social.Failure e){check(e.status==403,"wrong account status");}
     }
 
+    private static void live(String owner) throws Exception {
+        java.util.concurrent.LinkedBlockingQueue<JSONObject> events=new java.util.concurrent.LinkedBlockingQueue<>();
+        ChatStream stream=new ChatStream(client,(stamp,item)->events.add(item));
+        try{
+            stream.enable(true);
+            check(events.isEmpty(),"background stream");
+            stream.visible(true);
+            JSONObject ready=events.poll(5,java.util.concurrent.TimeUnit.SECONDS);
+            check(ready!=null && ready.getString("owner").equals(owner) && ready.getString("type").equals("ready"),"ready");
+            JSONObject change=events.poll(5,java.util.concurrent.TimeUnit.SECONDS);
+            check(change!=null && change.getString("room").equals("group_ffffffffffffffffffffffffffffffff") &&
+                change.length()==3 && !change.toString().contains(client.token()),"bad invalidation");
+            stream.visible(false);
+            String peer="bird_11111111111111111111111111111111";
+            JSONObject dm=new JSONObject().put("type","chat.message").put("kind","dm").put("peer",owner).put("sender",peer);
+            check(peer.equals(ChatStream.room(dm,owner)) && owner.equals(ChatStream.room(dm,peer)) &&
+                ChatStream.room(dm,"other")==null,"dm routing");
+            try{
+                ChatStream.readEvent(new java.io.ByteArrayInputStream(new byte[9000]));
+                throw new AssertionError("oversized event");
+            }catch(java.io.IOException expected){}
+        }finally{stream.destroy();}
+    }
+
     private static String session(String op, JSONObject payload, String expected) throws Exception {
         boolean keep = !op.equals("pair") && runs != 1;
         disk.unavailable = runs == 2;
@@ -136,6 +160,7 @@ final class SocialSessionTest {
         check(!account.toString().contains(ticket) && !account.has("refreshToken"), "grant in UI response");
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
+        if (runs == 0 || op.equals("pair")) live(id);
         if (runs == 0) {field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){
             try{

@@ -208,7 +208,7 @@ function stats(){
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.18','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.19','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -705,6 +705,7 @@ window.receive=(type,value)=>{
  if(type==='fix')return Atlas.fix(value);
  if(type.startsWith('area'))return Atlas.scopedResult(type.slice(4),value);
  if(type==='attachment')return SocialUI.attached(value);
+ if(type==='chatPush')return SocialUI.live(value);
  if(type.startsWith('account'))return SocialUI.receive(type,value);
  if(type==='copied')return toast('已复制');
  if(type.startsWith('net')){

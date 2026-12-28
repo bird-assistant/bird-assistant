@@ -7,7 +7,44 @@ const SocialUI=(()=>{
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
  const authenticating=op=>['pair','login','register','adopt'].includes(op);
  let loginMethod='',authJob=null,remembered=false,renewable=false,restoring='',renewal=null;
+ let connected=false,dirty=false,coalescing=0,quietRefresh=false;
+ function live(value){
+  let item;
+  try{item=JSON.parse(value);}catch{return;}
+  if(!me||item.owner!==me.id)return;
+  if(item.type==='down'){connected=false;return;}
+  if(item.type==='ready')connected=true;
+  else if(item.type!=='changed')return;
+  if(page==='inbox'||(page==='thread'&&active&&(!item.room||item.room===active.id))){
+   dirty=true;schedule();
+  }
+ }
+ function schedule(wait=130){
+  if(!coalescing)coalescing=setTimeout(flush,wait);
+ }
+ async function flush(){
+  coalescing=0;
+  if(!dirty||!me||document.hidden||!['inbox','thread'].includes(page))return;
+  if(polling||waiting||busyKeys.size||overlay.firstChild||quietRefresh){schedule(800);return;}
+  if(page==='thread'){
+   const stream=$('.stream');
+   if(!stream||problem)return;
+   if(!atTail(stream)){
+    const stamp=$('.stamp');
+    if(stamp)stamp.textContent='有新消息，滑到底部查看';
+    return;
+   }
+   dirty=false;await receiveNew();
+  }else{
+   dirty=false;quietRefresh=true;
+   try{await loadRooms(true);}finally{quietRefresh=false;}
+  }
+ }
+ document.addEventListener('scroll',e=>{
+  if(dirty&&page==='thread'&&e.target.classList?.contains('stream')&&atTail(e.target))schedule();
+ },true);
  function arm(result){
+  if(native.liveChat)native.liveChat(!document.hidden);
   clearTimeout(expiry);
   renewable=result.renewable===true;remembered=result.remembered===true;
   const life=Math.max(1,Math.min(loginMethod==='pair'?3600:86400,Number(result.sessionSeconds)||3600));
@@ -79,11 +116,14 @@ const SocialUI=(()=>{
  window.addEventListener('online',reconnect);
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
+  dirty=false;
   noteText='';
   ++seq;waiting=false;problem='';
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
  document.addEventListener('visibilitychange',()=>{
+  if(me&&native.liveChat)native.liveChat(!document.hidden);
+  if(document.hidden)connected=false;
   if(!document.hidden&&restoring==='retry')restore();
   if(!document.hidden&&me){
    if(deadline-Date.now()<=(renewable?91000:0))checkSession();
@@ -105,6 +145,8 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
+  if(native.liveChat)native.liveChat(false);
+  clearTimeout(coalescing);coalescing=0;connected=dirty=quietRefresh=false;
   if(FieldPages.active())FieldPages.pop(true,true);Atlas.clearPrivate();FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);renewal=null;restoring='';remembered=renewable=false;deadline=0;loginMethod='';authJob=null;noteText='';parked=[];deleting=null;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
@@ -879,8 +921,9 @@ const SocialUI=(()=>{
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
     tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+(me.profile&&!noteText?Flock.links():'')+'<div id="roomRows">'+roomRows()+'</div>');
  }
- async function loadRooms(){
-  const job=++seq;waiting=true;problem='';render();
+ async function loadRooms(quiet=false){
+  const job=++seq;
+  if(!quiet){waiting=true;problem='';render();}
   try{
    const [dm,group,friends]=await Promise.all([call('inbox'),call('groups'),me.profile?call('friends'):{items:[]}]);
    if(seq!==job)return;
@@ -892,8 +935,11 @@ const SocialUI=(()=>{
    for(const p of friends.items)if(p.relationship==='friends'&&!rooms.some(r=>r.id===p.id))
     rooms.push({id:p.id,name:p.nickname,group:false,stamp:''});
    rooms.sort((a,b)=>String(b.stamp).localeCompare(String(a.stamp)));
-  }catch(n){if(seq===job)problem=errorText(n);}
-  if(seq===job){waiting=false;if(page==='inbox')render();}
+  }catch(n){if(quiet)return;if(seq===job)problem=errorText(n);}
+  if(seq===job&&quiet){
+   const list=$('#roomRows');
+   if(page==='inbox'&&list){problem='';list.innerHTML=roomRows();}
+  }else if(seq===job){waiting=false;if(page==='inbox')render();}
  }
  const draftFor=()=>drafts[active.id]||(drafts[active.id]={body:''});
  function quote(q,cmd){
@@ -968,7 +1014,14 @@ const SocialUI=(()=>{
    if(current()&&$('.stamp'))$('.stamp').textContent='自动更新暂停 · 可手动刷新';
   }finally{polling=false;}
  }
- setInterval(()=>{if(page==='thread'&&me)receiveNew();},12000);
+ // A missed event is recovered on ready or via periodic reconciliation.
+ function reconcile(up){
+  if(connected===up&&me&&!document.hidden&&['thread','inbox'].includes(page)){
+   dirty=true;schedule();
+  }
+ }
+ setInterval(()=>reconcile(false),12000);
+ setInterval(()=>reconcile(true),60000);
  async function loadThread(earlier=false){
   const task=++seq,r=active,args={id:r.id},s=$('.stream'),distance=s?s.scrollHeight-s.scrollTop:0;
   if(earlier&&lines.length){args.before=lines[0].created;args.before_id=lines[0].id;}
@@ -1285,5 +1338,5 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {live,nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

@@ -48,7 +48,12 @@ public final class Main extends Activity {
         if(review!=null)review.pause();
         super.onPause();
     }
+    @Override protected void onStart(){
+        super.onStart();
+        if(stream!=null)stream.visible(true);
+    }
     @Override protected void onStop(){
+        if(stream!=null)stream.visible(false);
         if(review!=null)review.dismiss();
         if(playback!=null){playback.dismiss();playback=null;}
         if(geo!=null)geo.finish("cancel");
@@ -63,6 +68,7 @@ public final class Main extends Activity {
     private boolean ready;
     private final List<String> queue=new ArrayList<>();
     private Social social;
+    private ChatStream stream;
     private volatile boolean online;
     // One queued replacement per channel. Fast drags must never starve login,
     // forum traffic or a new map of workers with obsolete viewport requests.
@@ -125,6 +131,9 @@ public final class Main extends Activity {
         super.onCreate(state);
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
         social=new Social(new SessionVault(this));
+        stream=new ChatStream(social,(stamp,data)->runOnUiThread(()->{
+            if(online&&stream.current(stamp)&&data.optString("owner").equals(social.member()))event("chatPush",data);
+        }));
         hub=new BookHub(this,social);
         shelf=new FieldShelf(getFilesDir());
         encounters=new EncounterStore(getFilesDir());
@@ -213,7 +222,7 @@ public final class Main extends Activity {
         discardArchive();
         clearStagedBook();clearClip();
         geo.enabled=false;viewport.clear();geo.finish(null);
-        online=false;social.detach();
+        online=false;stream.destroy();social.detach();
         hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
@@ -1113,9 +1122,12 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public boolean savedLogin(){return social.saved();}
+        @JavascriptInterface public void liveChat(boolean active){
+            stream.enable(active&&online);
+        }
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active){viewport.clear();social.forget();}
+            if(!active){viewport.clear();stream.enable(false);social.forget();}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;
@@ -1126,7 +1138,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void logout(){
-            String token=social.token();social.forget();
+            String token=social.token();stream.enable(false);social.forget();
             if(token!=null&&online)internet.execute(()->{
                 Social.revoke(token);
             });

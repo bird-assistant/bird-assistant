@@ -504,9 +504,62 @@ function render(scroll=0,returning=false){
  if(page==='plan'&&fromMap&&fromMap.consult&&planPoint)Advisor.open(planForm());
 }
 function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:'',theme:0};}
+// A chooser may be cancelled or return after the observation has changed.
+// Stage the new image in memory until the original draft can safely be replaced.
+const PhotoIntake=(()=>{
+ let expected=null,pending=null;
+ function launch(action){
+  expected=data.draft||null;busy=true;
+  if(action.includes('-'))toast('正在本机识别…');
+  try{native.photo(action);}
+  catch(e){busy=false;reset();toast('无法打开相册或相机，请重试。');}
+ }
+ function reset(){expected=null;}
+ function dismiss(){
+  if(!pending)return;
+  const {item}=pending;
+  pending=null;
+  Studio.release(RecordPhoto.sources(item));
+ }
+ function save(item,previous){
+  if(!patch({draft:Object.assign(fresh(),item)}))return false;
+  pending=null;
+  if(previous){
+   Recognition.cancelOnline();SoundEvidence.cancelOnline();
+   Studio.release(RecordPhoto.sources(previous));
+   closeSheet();
+  }
+  exactSpecies='';go('identify');return true;
+ }
+ function confirm(){
+  if(!pending)return;
+  const {item,previous}=pending;
+  if(previous!==data.draft){
+   closeSheet();return toast('草稿已有更新，已保留当前更改。');
+  }
+  save(item,previous);
+ }
+ function receive(item){
+  const previous=expected;
+  reset();
+  if(previous!==(data.draft||null)||pending){
+   Studio.release(RecordPhoto.sources(item).filter(path=>!pending||!RecordPhoto.sources(pending.item).includes(path)));
+   return toast('草稿已有更新，已保留当前更改。');
+  }
+  if(!previous){
+   if(!save(item,null))Studio.release(RecordPhoto.sources(item));
+   return;
+  }
+  sheet('使用新照片？','将放弃原观察草稿中的未保存更改。已保存的记录不受影响，取消可保留原草稿。',
+   '<img class="intake-preview" src="'+esc(item.photo)+'" alt="新选的照片">'+btn('replaceDraft','放弃原草稿，使用新照片','danger'));
+  pending={item,previous};
+ }
+ return {launch,reset,dismiss,receive,confirm};
+})();
 function start(action){
  if(data.draft&&action==='modify'&&data.draft.id===current)return go('edit');
- if(data.draft)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
+ const image=['camera','finder','system','album','live','mandarin-water','common-kingfisher'].includes(action);
+ if(data.draft&&!image)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
  if(action==='audio'||action==='record')return SoundEvidence.begin(action);
  if(action==='camera'){
   return sheet('拍照识别','照片只在本机识别。拍摄需要相机权限，也可以只从相册选择。',
@@ -519,9 +572,7 @@ function start(action){
  }else if(action==='modify'){
   if(patch({draft:Object.assign({},byId(current))}))go('edit');
  }else{
-  busy=true;
-  if(action.indexOf('-')!==-1)toast('正在本机识别…');
-  native.photo(action);
+  PhotoIntake.launch(action);
  }
 }
 function removeDraft(){
@@ -570,6 +621,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='replaceDraft')return PhotoIntake.confirm();
  if(key==='tour')return Walk.start(arg);
  if(key==='film')return Film.act(arg);
  if(key==='mix')return BookMix.act(arg);
@@ -784,17 +836,14 @@ window.receive=(type,value)=>{
  if(type==='insert')return Studio.imported(JSON.parse(value));
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
+ if(['denied','error','cancel'].includes(type))PhotoIntake.reset();
  if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
   btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
  if(type==='micDenied')return sheet('还可以导入已有录音','没有获得麦克风权限。你可以从本机文件中选择已有录音，或前往系统设置开启麦克风权限。',
   btn('photo:audio','导入录音文件','primary','mic'));
  if(type==='error')return toast(value);
  if(type==='saved')return toast('文件已保存');
- if(type==='photo'){
-  const item=JSON.parse(value);
-  if(data.draft){native.remove(item.photo);return toast("已有草稿，新照片未覆盖它。");}
-  if(patch({draft:Object.assign(fresh(),item)}))go('identify');else native.remove(item.photo);
- }
+ if(type==='photo')return PhotoIntake.receive(JSON.parse(value));
 };
 let lastOffset=0;
 document.addEventListener('click',e=>{

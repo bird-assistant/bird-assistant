@@ -73,6 +73,7 @@ function sheet(title,desc,actions){
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ PhotoIntake.dismiss();
  BookMix.close();
  Film.close();
  IdentityPhoto.clear();

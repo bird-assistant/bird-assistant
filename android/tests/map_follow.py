@@ -88,6 +88,21 @@ def run(browser,w,h):
         const a=$('.atlas-tools').getBoundingClientRect(),b=$('.tile-toggle').getBoundingClientRect();
         return !a.width||a.bottom<=b.top||a.right<=b.left||a.top>=b.bottom;
     }'''), 'zoom and layer controls overlap'
+    # Locate the preview, then read its species before the area call returns.
+    # A different camera must not turn a just-tapped row into a dead button.
+    tap('preview')
+    page.wait_for_timeout(350)
+    ev("window.beforeLocate=recent().id;Atlas.act('focus,0')")
+    page.wait_for_function("()=>recent().id!==beforeLocate")
+    assert '白鹭' in page.locator('.atlas-item').inner_text()
+    page.locator('.atlas-item [data-act^="geo:record,"]').tap()
+    page.locator('[data-act="fp:guide"]').tap()
+    page.wait_for_function("()=>!!FieldPages.current()")
+    assert ev("FieldPages.current().b.name==='白鹭'")
+    ev("reply('黑天鹅',2)")
+    page.wait_for_timeout(90)
+    assert ev("FieldPages.current().b.name==='白鹭'")
+    ev("FieldPages.pop(true,true);FieldPages.pop(true,true)")
     assert not errors,errors
     print(w, 'pan, nearest preview, ordered list, release lock, ignore late result, short and long drawers passed')
     page.close()

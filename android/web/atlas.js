@@ -116,6 +116,10 @@ const Atlas=(()=>{
  const publicFilter=()=>scope==='all'||scope==='public'?sourceFilter:'all';
  const fromSource=v=>publicFilter()==='all'||(publicFilter()==='external'?v.external:!v.external);
  const stale=()=>remoteScope()&&(regionLoading||regionError)&&!locked&&!subset;
+ // Locating a preview starts another region query. Its exact record remains
+ // usable even when that query is slow. Generic rows from the previous region
+ // remain inert until replaced, including after a failed refresh.
+ const canOpen=v=>!!v&&(!stale()||!!(extraPoint&&extraPoint.key===v.key&&activeKey===v.key));
  const displayed=()=>subset?subset.rows:locked?locked.rows:shown;
  const selectedKey=()=>activeKey||(picked&&picked.key);
  const cursorNow=()=>subset?subset.cursor:locked?locked.cursor:cursor;
@@ -194,7 +198,13 @@ const Atlas=(()=>{
   regionSpec=spec;
   if(open===2&&!locked&&!subset){
    const list=$('.atlas-list');
-   if(list){list.classList.add('updating');list.querySelectorAll('button').forEach(b=>b.disabled=true);}
+   if(list){
+    list.classList.add('updating');
+    list.querySelectorAll('.atlas-item').forEach((row,i)=>{
+     const disabled=!canOpen(rowNodes[i]);
+     row.querySelectorAll('button').forEach(b=>b.disabled=disabled);
+    });
+   }
   }
   regionTimer=setTimeout(()=>{
    if(!currentRegion(gen))return;
@@ -463,6 +473,11 @@ const Atlas=(()=>{
    img.alt='腾讯地图';img.decoding='async';
    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no('bad-image');img.src=r.image;});
    if(!fresh())return;
+   // Android can signal 'load' one paint before the image is compositable.
+   // Keep the old attributed frame in place for that paint, and reject a
+   // decode that completes after a gesture, permission change or exit.
+   if(img.decode)try{await img.decode();}catch(e){if(!img.naturalWidth)throw 'bad-image';}
+   if(!fresh())return;
    const expectScale=r.scale===2?2:1;
    if((img.naturalWidth!==rw*expectScale&&img.naturalWidth!==rw)||(img.naturalHeight!==rh*expectScale&&img.naturalHeight!==rh))throw 'bad-image';
    // Keep 1:1 logical Mercator pixels (rw x rh) so pins never drift from the base map.
@@ -635,7 +650,7 @@ const Atlas=(()=>{
    alignBase();
    if(!tracking&&signature!==desiredFrame){
     clearTimeout(tilesTimer);frameId++;desiredFrame=signature;
-    tilesTimer=setTimeout(streetLayer,base?145:20);
+    tilesTimer=setTimeout(streetLayer,base?90:20);
    }
   }
  }
@@ -661,7 +676,7 @@ const Atlas=(()=>{
  },true);
  function item(v,ind,listing=open===2){
   const guide=!!(v.r.speciesId||BirdIndex.find(v.name));
-  const off=stale()?' disabled':'';
+  const off=canOpen(v)?'':' disabled';
   const saved=marks().includes(v.key);
   const src=photo(v);
   const origin=v.cloud?'私密':v.mine?'本机':v.external?(v.r.source||'GBIF').split(' · ')[0]:'羽迹';
@@ -718,7 +733,7 @@ const Atlas=(()=>{
   const one=extraPoint||picked;
   // Don't replace a displayed thumbnail when the settled response has
   // the same content. Reuse its buttons, updating the backing row objects.
-  const previewKey=open===1&&!mode&&one?JSON.stringify([summary,one.key,activeKey,one.name,subtitle(one),photo(one),one.r.source,one.r.speciesId,marks().includes(one.key),stale(),ordered.length>1]):'';
+  const previewKey=open===1&&!mode&&one?JSON.stringify([summary,one.key,activeKey,one.name,subtitle(one),photo(one),one.r.source,one.r.speciesId,marks().includes(one.key),canOpen(one),ordered.length>1]):'';
   if(previewKey&&box._previewKey===previewKey&&box.querySelector('.atlas-item')){
    const index=ordered.indexOf(one);
    if(index>=0&&rowNodes[index]&&rowNodes[index].key===one.key){
@@ -1143,7 +1158,12 @@ const Atlas=(()=>{
    fn(b?(a.clientX+b.clientX)/2:a.clientX,b?(a.clientY+b.clientY)/2:a.clientY,b?Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY):0);
   };
   surface.addEventListener('click',e=>{if(!e.target.closest('button')&&taxonSession)dismissSearch();});
-  surface.addEventListener('touchstart',e=>touch(e,start),{passive:true});
+  surface.addEventListener('touchstart',e=>{
+   // Ignore the compatibility click produced by the drag itself. A new
+   // physical touch can tap a marker immediately after the drag ends.
+   if(e.touches.length===1&&!tracking)ignore=0;
+   touch(e,start);
+  },{passive:true});
   surface.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();touch(e,move);},{passive:false});
   surface.addEventListener('touchend',e=>{stop(e);if(e.touches.length)touch(e,start);});
   surface.addEventListener('touchcancel',stop);
@@ -1223,11 +1243,13 @@ const Atlas=(()=>{
  function toolbarState(){
   const control=$('[data-act="geo:filterFold"]'),active=!!(dates||period||scope!=='all'||match.length||radius||publicFilter()!=='all');
   if(!control)return;
-  stage.classList.toggle('filters-folded',filtersFolded);
+  // The independent walkthrough preview intentionally has no live camera.
+  const panel=control.closest('.atlas'),fold=panel===stage&&filtersFolded;
+  panel.classList.toggle('filters-folded',fold);
   control.classList.toggle('applied',active);
   control.setAttribute('aria-controls','atlas-filters');
-  control.setAttribute('aria-expanded',String(!filtersFolded));
-  const label=(filtersFolded?'展开':'收起')+'筛选'+(active?'，已有筛选条件':'');
+  control.setAttribute('aria-expanded',String(!fold));
+  const label=(fold?'展开':'收起')+'筛选'+(active?'，已有筛选条件':'');
   control.setAttribute('aria-label',label);control.dataset.hint=label;
  }
  function foldFilters(fold){
@@ -1359,7 +1381,7 @@ const Atlas=(()=>{
   return remoteScope()?readRegion(regionEpoch,regionSpec,cursor):sendBounds(true);
  }
  function locateRow(v){
-  if(!v||stale())return;
+  if(!canOpen(v))return;
   anchor();dismissSearch();
   pulseUntil=Date.now()+1550;cellSelection=null;spot=null;wanted=false;moved=true;
   if((open===2||foldedList)&&!locked){
@@ -1385,7 +1407,7 @@ const Atlas=(()=>{
   ],{duration:228,easing:'cubic-bezier(.15,.76,.23,1)'});
  }
  function detail(v){
-  if(!v||stale())return;
+  if(!canOpen(v))return;
   anchor();dismissSearch();FieldPages.record(v,photo(v),false,false,FieldPages.sequence(rowNodes,v));
  }
  function mark(v){
@@ -1690,7 +1712,7 @@ const Atlas=(()=>{
    case 'record':return detail(rowNodes[i]);
    case 'plan':return mapPlan(rowNodes[i]);
    case 'species':{
-    const a=rowNodes[i];if(a&&!stale())FieldPages.bird(BirdIndex.forRow(a));return;
+    const a=rowNodes[i];if(canOpen(a))FieldPages.bird(BirdIndex.forRow(a));return;
    }
    case 'use':{
     const p=unproject(center).map(n=>+n.toFixed(5));

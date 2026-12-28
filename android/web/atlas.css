@@ -225,7 +225,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-dock[data-open="2"]{height:53%;padding-bottom:6px}
 .atlas .atlas-dock[data-open="2"] .dock-grip,.atlas .atlas-dock[data-open="0"] .dock-grip{flex-direction:column;align-items:flex-start;justify-content:center}
 .atlas-dock:not([data-open="1"]) .dock-grip small{margin:1px 0 0;font-size:11px;max-width:100%}
-.atlas-list.updating{pointer-events:none;opacity:.54}
+.atlas-list.updating .atlas-item:not(.picked){opacity:.54}
 .atlas-dock .atlas-list .atlas-item{min-height:70px;padding:4px 0 4px 5px}
 .atlas-item .site-jump{flex:none;min-width:44px;min-height:50px;flex-direction:column;color:var(--green);padding:4px 5px;border-radius:12px}
 .atlas .atlas-item .site-jump small{margin:1px 0 0;font-size:11px;line-height:1.35;color:inherit}

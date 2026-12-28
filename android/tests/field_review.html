@@ -38,8 +38,14 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 #grid span{font-size:14px;display:block;margin-bottom:9px;overflow-wrap:anywhere}
 #grid img{max-height:none;max-width:none;width:100%;height:auto;border-radius:9px;box-shadow:none}
 #grid button:hover{background:#e3f2e6}
-#focus{position:fixed;inset:0;background:#061d19f5;z-index:5;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:auto;padding:12px}
-#focus img{max-width:95vw;max-height:calc(100vh - 116px);width:auto;object-fit:contain;border-radius:10px}
+#focus{position:fixed;inset:0;background:#081f1a;z-index:5;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:auto;padding:12px}
+#focus img{max-width:100%;max-height:calc(100vh - 116px);width:auto;object-fit:contain;border-radius:0;touch-action:pan-y pinch-zoom;user-select:none;min-height:0;margin:0 auto}
+#focus .bar{max-width:100%;flex:none}
+#focus .bar button{color:#133e34;background:#f4f7ee;border-color:#f4f7ee;flex-shrink:0;font-size:23px}
+#focusTitle{min-width:0;line-height:1.35}
+#focus #opposite{margin:8px auto 0;min-height:42px;padding:0 14px;background:#174638;color:white;border:1px solid #88b8a8}
+#focus #opposite[hidden]{display:none}
+#focus img:active{cursor:grabbing}
 #focus .bar{margin:6px auto;flex-wrap:nowrap}
 #focusTitle{max-width:60vw;text-align:center;font-weight:600;overflow-wrap:anywhere}
 #focus button{padding:0;min-width:44px}
@@ -52,6 +58,23 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 #seek{max-width:min(95vw,380px);margin:0}
 #playback output{min-width:60px;font-variant-numeric:tabular-nums}
 @media(max-width:520px){nav{display:grid;grid-template-columns:1fr 1fr}#seek{max-width:52vw}}
+#playback img{border-radius:0}
+@media(max-width:740px){
+ #playback:not([hidden]){display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh}
+ #playback img{height:calc(100vh - 206px);height:calc(100svh - 206px);max-height:none;min-height:188px}
+ #playback .bar:first-child{flex-wrap:nowrap;width:100%}
+ #playback .bar:first-child .picker{min-width:0}
+ #select-speed{flex-shrink:0}
+ #seek{max-width:50vw}
+ #playback .bar{margin:7px 0}
+}
+@media(max-height:510px) and (min-width:540px){
+ #playback:not([hidden]){display:grid;grid-template-columns:1fr minmax(315px,1.4fr);gap:0 12px;align-items:center;min-height:100vh;min-height:100svh;align-content:center}
+ #playback .bar:first-child{flex-wrap:wrap}
+ #playback img{grid-column:1;grid-row:1/4;max-height:94vh;max-height:94svh;height:auto;min-height:0}
+ #playback>:not(img){grid-column:2}
+ #seek{max-width:38vw}
+}
 </style>
 <main>
 <header><h1>羽迹 <small>Android　0.5.18</small></h1><nav aria-label="查看方式">
@@ -62,8 +85,9 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 <div id="grid"></div>
 </section>
 <section id="focus" hidden role="dialog" aria-modal="true" aria-label="查看截图">
-<div class="bar"><button id="earlier" aria-label="上一张">‹</button><div id="focusTitle"></div><button id="later" aria-label="下一张">›</button><button id="dismiss" aria-label="关闭">×</button></div>
-<img id="large" alt="">
+<div class="bar"><button id="earlier" aria-label="上一张">‹</button><div id="focusTitle" aria-live="polite"></div><button id="later" aria-label="下一张">›</button><button id="dismiss" aria-label="关闭">×</button></div>
+<img id="large" alt="" draggable="false">
+<button id="opposite" hidden></button>
 </section>
 <section id="map" hidden>
 <div class="bar"><button class="arrow" aria-label="上个操作" id="back">‹</button>
@@ -93,7 +117,7 @@ body{font-size:14px}.bar,nav{gap:6px}.bar{margin:10px auto}button,select{padding
 <label id="slide" hidden class="switch">0.5.17 <input id="divider" type="range" aria-label="左右分界" value="50"> 0.5.18</label>
 <div id="scope"><span id="path"></span><span id="boundary"></span></div>
 </section>
-<footer>点开截图可放大，按 Esc 返回。界面来自两版打包资源，使用 Chromium 和模拟数据。地图操作共 17 个状态，输入法以缩小窗口模拟。41 个小程序入口可对应同一安卓页面，入口说明列出了可测试的操作与限制。可用左右方向键切换。</footer>
+<footer>点开截图后左右滑动或按方向键切换，按 Esc 返回。界面来自两版打包资源，使用 Chromium 和模拟数据。地图操作共 17 个状态，输入法以缩小窗口模拟。41 个小程序入口可对应同一安卓页面，入口说明列出了可测试的操作与限制。</footer>
 </main>
 <script>
 const s=/*CAPTURES*/null;
@@ -170,12 +194,38 @@ function listFrames(){
   el('grid').append(tile);
  });
 }
+function paired(label){
+ if(!/ · 0[.]5[.]1[78]$/.test(label))return -1;
+ const other=label.slice(0,-1)+(label.endsWith('7')?'8':'7');
+ return tiles.findIndex(t=>t[1]===other);
+}
 function zoom(i){
  index=(i+tiles.length)%tiles.length;
  const [id,label]=tiles[index];
  image('large',id,label);el('focusTitle').textContent=(index+1)+' / '+tiles.length+'　'+label;
+ const twin=paired(label);
+ el('opposite').hidden=twin<0;
+ if(twin>=0)el('opposite').textContent='切换到 '+tiles[twin][1].slice(-6);
+ else if(el('focus').hidden===false&&!el('focus').contains(document.activeElement))el('dismiss').focus({preventScroll:true});
  el('focus').hidden=false;document.body.style.overflow='hidden';
 }
+el('opposite').onclick=()=>{
+ const i=paired(tiles[index][1]);
+ if(i>=0)zoom(i);
+};
+let down;
+el('large').onpointerdown=e=>{
+ if(!e.isPrimary){down=null;return;}
+ down={x:e.clientX,y:e.clientY,id:e.pointerId};
+ el('large').setPointerCapture(e.pointerId);
+};
+el('large').onpointercancel=()=>{down=null;};
+el('large').onpointerup=e=>{
+ const start=down;down=null;
+ if(!start||start.id!==e.pointerId)return;
+ const dx=e.clientX-start.x,dy=e.clientY-start.y;
+ if(Math.abs(dx)>=38&&Math.abs(dx)>1.5*Math.abs(dy))zoom(index+(dx<0?1:-1));
+};
 el('dismiss').onclick=()=>{el('focus').hidden=true;document.body.style.overflow='';lastFocus.focus({preventScroll:true})};
 el('earlier').onclick=()=>zoom(index-1);el('later').onclick=()=>zoom(index+1);
 function show(){
@@ -200,7 +250,10 @@ function switchMode(map){
  el('demo').setAttribute('aria-pressed',map===true);el('versions').setAttribute('aria-pressed',map===false);
  el('map').hidden=map!==true;el('review').hidden=map!==false;show();
 }
-el('motion').onclick=()=>switchMode('motion');
+el('motion').onclick=()=>{
+ switchMode('motion');
+ if(innerWidth<=740||innerHeight<=510)el('playback').scrollIntoView({block:'start'});
+};
 el('pages').onclick=()=>switchMode(null);
 el('demo').onclick=()=>switchMode(true);el('versions').onclick=()=>switchMode(false);
 function move(n){
@@ -223,8 +276,8 @@ document.onkeydown=e=>{
  if(!el('focus').hidden){
   if(e.key==='Escape')return el('dismiss').click();
   if(e.key==='Tab'){
-   const buttons=[el('earlier'),el('later'),el('dismiss')];
-   buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?2:1))%3].focus();e.preventDefault();return;
+   const buttons=Array.from(el('focus').querySelectorAll('button:not([hidden])'));
+   buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?buttons.length-1:1))%buttons.length].focus();e.preventDefault();return;
   }
  }
  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;

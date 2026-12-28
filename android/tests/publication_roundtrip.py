@@ -141,14 +141,20 @@ def exercise(client, app, reviewer):
         page.expose_function("socialRequest", social)
         page.expose_function("publicRequest", query)
 
+        picture_reads = []
+
         def serve(route):
             path = route.request.url.split("androidplatform.net/", 1)[-1]
-            if path.startswith("api/v1/community/publications/"):
-                res = client.get("/" + path)
-                res.raise_for_status()
-                route.fulfill(
-                    body=res.content, content_type=res.headers["content-type"]
-                )
+            # Main.java strips the WebView's local "api" prefix and passes
+            # the remaining /api/v1/... path to the community transport.
+            if path.startswith("api/api/v1/community/publications/"):
+                res = client.get(path[3:])
+                # The public URL is intentionally unavailable during review.
+                # Deliver the actual response so the WebView can show its retry UI.
+                if res.is_success:
+                    picture_reads.append(path[3:])
+                route.fulfill(status=res.status_code, body=res.content,
+                              content_type=res.headers["content-type"])
             else:
                 handler(route)
 
@@ -170,6 +176,9 @@ def exercise(client, app, reviewer):
         click("so:pair")
         wait("#pairCode", state="detached")
         wait(".feed-entry")
+        image = page.locator(".feed-entry .front-photo img").first
+        image.evaluate("img => img.decode()")
+        assert gallery in picture_reads and image.evaluate("img => img.naturalWidth > 0")
         click("pc:turn")
         wait(".flip-target[aria-pressed=true]")
         assert "OM-1" in page.inner_text(".feed-entry")
@@ -224,9 +233,13 @@ def exercise(client, app, reviewer):
         assert visible["gallery"][0]["manualCamera"] == specs
         assert client.get(gallery).content == initial.content
         assert any(row["id"] == reply for row in visible["replies"])
+        picture_reads.clear()
         click("so:latest")
         wait(".feed-entry")
         assert updated in page.inner_text(".feed-entry")
+        image = page.locator(".feed-entry .front-photo img").first
+        image.evaluate("img => img.decode()")
+        assert gallery in picture_reads and image.evaluate("img => img.naturalWidth > 0")
         click("pc:turn")
         wait(".flip-target[aria-pressed=true]")
         assert "OM-1" in page.inner_text(".feed-entry")

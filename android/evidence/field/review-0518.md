@@ -48,3 +48,7 @@
 在 android 目录构建预览包。构建会重建 .build，先保留上版截图。tests/field.py 覆盖五种尺寸与两种主题，tests/routes.py 校对入口。tests/sighting_motion.py、tests/media_geometry.py、tests/navigation_motion.py、tests/post_drafts.py、tests/photo_recovery.py 和 tests/top_slots.py 分别校验上述交互。node tests/guide.cjs 直接读取打包后的 FieldKit，检查分类、搜索、分页与收藏顺序。
 
 先完成 tests/field_review.py 引用的页面流程，再运行 python tests/motion_frames.py 采集四组动画。使用 python tests/field_review.py 旧版截图目录 .build/field review.html cache 导出离线对照页。旧版截图目录指上版的 .build/field。动画回放按浏览器时间轴采样，不能用于估算真机帧率。
+
+在离线复核页点开图片后可左右滑动。出现「切换到」时，可直接切换同一组条件下的前后版本。用 python tests/review_player.py review.html 检查离线解码、切换、滑动、回放、逐帧和窄屏操作区。
+
+用 tests/publication_roundtrip.py 在临时本地服务创建两名用户，按 Main.java 的路径读取照片。验证图片确实加载、回复置顶、改署名冲突、重新审核期间公开照片返回 404，以及通过后原图、参数和回复仍在。该脚本不向线上平台发帖。

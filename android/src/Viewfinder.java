@@ -16,7 +16,7 @@ import java.io.*;
 import java.nio.*;
 import java.util.*;
 
-/** Camera2 lenses exposed to this app. No Google services, video, or camera upload. */
+/** Camera2 lenses exposed to this app. Local by default. Cloud review requires separate per-visit consent. */
 public final class Viewfinder extends Activity {
     static final int SYSTEM=RESULT_FIRST_USER, PICKER=RESULT_FIRST_USER+1, SAVE=12;
     static final int INK=0xff0c1d1b, SOFT=0xff203632, GOLD=0xffffd57d, WHITE=0xfff9faf3;
@@ -30,9 +30,11 @@ public final class Viewfinder extends Activity {
     Surface surface;
     TextureView preview;
     LiveOverlay overlay;
+    LiveReview assist;
     boolean live, roi;
     TextView toggle, regionBtn;
     void liveButton(){
+        assist.reset();
         toggle.setText(live?"实时 · 开":"实时 · 关");
         toggle.setTextColor(live?GOLD:WHITE);
         toggle.setContentDescription(live?"关闭实时识别":"打开实时识别");
@@ -115,6 +117,7 @@ public final class Viewfinder extends Activity {
         GradientDrawable ring=new GradientDrawable();ring.setStroke(dp(2),GOLD);
         ring.setCornerRadius(dp(14));reticle.setBackground(ring);
         frame.addView(reticle,new FrameLayout.LayoutParams(dp(62),dp(62)));
+        assist=new LiveReview(this);
         review=new ImageView(this);review.setBackgroundColor(INK);review.setScaleType(ImageView.ScaleType.FIT_CENTER);
         review.setVisibility(View.GONE);host.addView(review);
         toolbar=line();toolbar.setOrientation(LinearLayout.VERTICAL);toolbar.setPadding(dp(9),dp(6),dp(9),dp(8));
@@ -250,8 +253,9 @@ public final class Viewfinder extends Activity {
             restart();
         else fit();
     }
-    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override protected void onDestroy(){if(assist!=null)assist.destroy();if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
+        if(assist!=null)assist.stop();
         if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
         main.removeCallbacks(timedOut);main.removeCallbacks(captureNow);

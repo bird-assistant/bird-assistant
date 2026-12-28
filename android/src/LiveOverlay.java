@@ -39,6 +39,7 @@ final class LiveOverlay extends View {
         int w=camera.preview.getWidth(),h=camera.preview.getHeight();
         if(w<2||h<2)return false;
         if(track.focusAt(px/w,py/h)){
+            camera.assist.reset();
             status("已切换追踪目标 · 稳住镜头");
             invalidate();
             return true;
@@ -73,6 +74,7 @@ final class LiveOverlay extends View {
         paint.setTextSize(14*dp);paint.setStrokeWidth(2*dp);
     }
     void reset(){
+        camera.assist.reset();
         track.reset();camera.main.removeCallbacks(inspect);posted=false;
         camera.main.removeCallbacks(timeout);invalidate();next=SystemClock.elapsedRealtime()+150;
         if(camera.live&&camera.session!=null&&!camera.shooting)
@@ -117,6 +119,7 @@ final class LiveOverlay extends View {
         occupied=true;
         final int ticket=track.epoch;
         final boolean useRoi=roi;
+        final int scene=camera.assist.scene();
         track.expire(now);
         final BirdBoxes.Box previous=track.box;
         worker.execute(()->{
@@ -132,6 +135,7 @@ final class LiveOverlay extends View {
                         candidate=birds.getJSONArray(ranks.getJSONArray(0).getInt(0)).getString(0);
                     }
                 }
+                camera.assist.sample(frame,box,now,scene);
                 final String name=candidate;
                 final List<BirdBoxes.Box> finalFound=found;
                 camera.main.post(()->{

@@ -77,6 +77,7 @@ public class LruCache<K,V> {
             *folder.glob("*.java"),
             src / "Social.java",
             src / "ChatStream.java",
+            src / "CloudFrame.java",
             src / "DiscussionMedia.java",
             Path(__file__).with_name("SocialSessionTest.java"),
         ],
@@ -192,6 +193,7 @@ if __name__ == "__main__":
                 trip_api_key="mock-provider-disabled-in-test",
                 allow_anonymous=False,
                 android_link=True,
+                android_recognition=True,
                 android_native_auth=True,
                 mobile_signing_key=secrets.token_hex(32),
             )
@@ -210,7 +212,19 @@ if __name__ == "__main__":
             assert wav[:4] == b"RIFF" and len(wav) == 32044
             return "湖岸"
 
+        def vision(port, method, path, *args, **kwargs):
+            if path == "/readyz":
+                return 200, {"status": "ready", "models": []}
+            assert path == "/api/v1/vision/analyses" and method == "POST"
+            assert b'name="image"' in args[1] and b"\xff\xd8\xff" in args[1]
+            assert args[2].startswith("multipart/form-data")
+            return 200, {"model": {"ready": True, "backend": "fixture"},
+                         "state": "candidate", "candidates": [
+                            {"common_name_zh": "夜鹭", "score_type": "relative_similarity"}]}
+
         with TestClient(app) as client, patch(
+            "bird_business.android_recognition._vision_proxy", side_effect=vision
+        ), patch(
             "bird_business.trip_evidence.weather_at", return_value={"available": False, "hours": []}
         ), patch("bird_business.trip.run_harness", side_effect=AssertionError("no provider in tests")):
             app.state.journal_assist_upstream = lambda settings, brief: {
@@ -222,5 +236,5 @@ if __name__ == "__main__":
             app.state.transcription_upstream = confirm_speech
             exercise(client, app, cp)
         print(
-            "Passed species, public/own observations, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, SSE, dictation, note Q&A, custom photos, badges, withdrawal and device revocation"
+            "Passed species, edited/batched observations, cloud camera frames, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, SSE, dictation, note Q&A, custom photos, badges, withdrawal and device revocation"
         )

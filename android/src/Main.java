@@ -259,6 +259,7 @@ public final class Main extends Activity {
         try{
             capture="capture-"+UUID.randomUUID()+".jpg";
             worker.execute(this::releaseModels);
+            LiveReview.allow(online?social:null,capture);
             startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture)
                 .putExtra("live","live".equals(action)),FINDER);
         }catch(Exception ex){capture=null;error("无法打开取景器，请选择系统相机或相册。");}
@@ -556,6 +557,7 @@ public final class Main extends Activity {
             return;
         }
         if(code==FINDER){
+            LiveReview.allow(null,null);
             if(capture==null){error("拍摄已中断，请重试。");return;}
             File f=new File(getCacheDir(),capture);capture=null;
             if(status==RESULT_OK&&f.isFile()){

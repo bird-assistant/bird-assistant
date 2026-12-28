@@ -154,6 +154,26 @@ final class SocialSessionTest {
         }catch(Social.Failure e){check(e.status==403,"wrong account status");}
     }
 
+    private static void cloud(String token)throws Exception{
+        byte[] frame=new byte[120];frame[0]=(byte)255;frame[1]=(byte)216;frame[2]=(byte)255;
+        CloudFrame connection=new CloudFrame();
+        check(connection.ready(token),"camera service did not become ready");
+        check("夜鹭".equals(connection.analyze(token,frame)),"camera crop not analyzed");
+        connection.close();
+        try{
+            connection.analyze(token,frame);
+            throw new AssertionError("closed camera accepted frames");
+        }catch(java.io.IOException expected){}
+        JSONObject result=new JSONObject().put("state","unknown")
+                .put("model",new JSONObject().put("ready",true).put("backend","fixture"));
+        check(CloudFrame.candidate(result).isEmpty(),"invented a species for unknown frame");
+        result.getJSONObject("model").put("backend","mock");
+        try{
+            CloudFrame.candidate(result);
+            throw new AssertionError("mock model accepted");
+        }catch(java.io.IOException expected){}
+    }
+
     private static void live(String owner) throws Exception {
         java.util.concurrent.LinkedBlockingQueue<JSONObject> events=new java.util.concurrent.LinkedBlockingQueue<>();
         ChatStream stream=new ChatStream(client,(stamp,item)->events.add(item));
@@ -288,7 +308,11 @@ final class SocialSessionTest {
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
         if (runs == 0 || op.equals("pair")){
-            live(id);writing(generation);accountTools(generation,id,op.equals("pair"));pictures(generation,id,op.equals("pair"));
+            cloud(ticket);
+            live(id);
+            writing(generation);
+            accountTools(generation,id,op.equals("pair"));
+            pictures(generation,id,op.equals("pair"));
         }
         if (runs == 0) {field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){

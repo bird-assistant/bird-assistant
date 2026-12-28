@@ -203,6 +203,12 @@ def test_conversation_attachments_bind_owner_and_context_then_withdraw_atomicall
         ).status_code
         == 409
     )
+    detailed = MEDIA + "/sent?details=true"
+    parts = client.get(detailed, headers=author).json()["items"]
+    assert len(parts) == 1 and parts[0]["created"] and parts[0]["id"] == key
+    assert parts[0]["kinds"] == ["photo", "audio"] and "path" not in parts[0]
+    assert not client.get(detailed, headers=reader).json()["items"]
+    assert not client.get(detailed + "&offset=1", headers=author).json()["items"]
     manifest = MEDIA + "/messages/" + key
     assert client.get(manifest).status_code == 404
     assert client.get(manifest, headers=other).status_code == 404
@@ -232,6 +238,7 @@ def test_conversation_attachments_bind_owner_and_context_then_withdraw_atomicall
     assert client.get(media, headers=reader).status_code == 404
     assert client.delete(ROOT + "/clips/" + selected[0], headers=author).is_success
     assert client.get(MEDIA + "/sent", headers=author).json()["items"][0]["available"] is False
+    assert client.get(detailed, headers=author).json()["items"][0]["kinds"] == []
 
 
 @pytest.mark.parametrize("kind", ["chat", "group"])

@@ -162,8 +162,31 @@ def owner_photo(
 
 
 @router.get("/sent")
-def sent(database: DB, owner: Member, offset: Annotated[int, Query(ge=0, le=10000)] = 0):
+def sent(
+    database: DB, owner: Member, offset: Annotated[int, Query(ge=0, le=10000)] = 0, details: bool = False
+):
     with database.transaction() as db:
+        if details:
+            # Keep legacy paging order unchanged. Never include names, bodies, or a
+            # downloadable path in this list. Viewing an item checks membership anew.
+            rows = db.execute(
+                "SELECT a.message, COALESCE(d.created,g.created,'') AS sent_at "
+                "FROM message_attachments a "
+                "LEFT JOIN messages d ON d.id=a.message AND d.sender=a.owner "
+                "LEFT JOIN group_messages g ON g.id=a.message AND g.sender=a.owner "
+                "WHERE a.owner=? AND a.position=0 ORDER BY sent_at DESC,a.message DESC LIMIT 21 OFFSET ?",
+                (owner, offset),
+            ).fetchall()
+            items = []
+            for key, created in rows[:20]:
+                parts = db.execute(
+                    "SELECT kind FROM message_attachments "
+                    "WHERE message=? AND owner=? AND state='active' ORDER BY position",
+                    (key, owner),
+                ).fetchall()
+                item = m.message_summary(db, key, owner)
+                items.append({**item, "created": created, "kinds": [part[0] for part in parts]})
+            return {"items": items, "more": len(rows) > 20}
         rows = db.execute(
             "SELECT DISTINCT message FROM message_attachments "
             "WHERE owner=? ORDER BY message DESC LIMIT 21 OFFSET ?",

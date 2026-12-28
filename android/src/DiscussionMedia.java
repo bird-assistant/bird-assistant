@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.json.*;
 
-// Only files explicitly selected by the user in this session can be attached.
+// Only user-selected files or explicitly restored private snapshots can be attached.
 // Photos stay in memory, clips use short-lived cache files. Never interpret a WebView argument as a file or a URL.
 final class DiscussionMedia {
     private final Map<String,byte[]> staged=new HashMap<>();
@@ -34,6 +34,7 @@ final class DiscussionMedia {
         File f=clips.remove(key);
         if(f!=null)f.delete();
     }
+    synchronized String kind(String key){return types.get(key);}
     synchronized String preview(String key){return previews.get(key);}
     synchronized String addClip(File path,String kind,String preview)throws IOException{
         if(clips.size()>=6)throw new IOException();

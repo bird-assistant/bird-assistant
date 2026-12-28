@@ -1313,6 +1313,28 @@ public final class Main extends Activity {
                 }
             });
         }
+        // Draft snapshots run on the file worker. They never go through the HTTP dispatcher.
+        @JavascriptInterface public void postShelf(String op,String json,int ticket){
+            if(!online||json==null||json.length()>48000)return;
+            int generation=social.epoch();
+            worker.execute(()->{
+                JSONObject response=new JSONObject();
+                try{
+                    String owner=social.member();
+                    if(!online||social.epoch()!=generation||owner==null)return;
+                    JSONObject args=new JSONObject(json);
+                    PostShelf shelf=new PostShelf(getNoBackupFilesDir(),getCacheDir());
+                    synchronized(social.media){
+                        if(social.epoch()!=generation)return;
+                        response.put("result",shelf.run(owner,social.media,op,args));
+                    }
+                }catch(Exception e){
+                    try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
+                    catch(JSONException ignored){}
+                }
+                if(online&&social.epoch()==generation)event("account"+ticket,response);
+            });
+        }
         @JavascriptInterface public String draftInventory(){return social.media.inventory();}
         @JavascriptInterface public String clipPreview(String key){return online?social.media.preview(key):null;}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}

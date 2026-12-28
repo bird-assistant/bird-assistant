@@ -498,6 +498,69 @@ const SocialUI=(()=>{
   postDraft.preview=null;
   closeSheet(true);render();
  }
+ // Copies are explicit. Never serialize preview tokens, remote attachment IDs or posters.
+ function localCopy(op,args){
+  return new Promise((resolve,reject)=>{
+   if(!me||!native.postShelf)return reject(403);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);reject(0);},30000);
+   jobs.set(id,{timer,resolve,reject,op:'localCopy'});
+   try{native.postShelf(op,JSON.stringify({...args,owner:me.id}),id);}
+   catch(e){clearTimeout(timer);jobs.delete(id);reject(0);}
+  });
+ }
+ function copyList(result){
+  const items=result.items.sort((a,b)=>b.created-a.created);
+  const used=Math.ceil(result.used/104857.6)/10;
+  const rows=items.map(item=>{
+   const title=item.broken?'损坏的副本':item.title||'未命名讨论';
+   const d=new Date(item.created),time=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+   return '<div class="copy-row">'+(item.broken?'<span>损坏的副本</span>':row('so:copyOpen,'+item.id,title,time+' · '+item.count+' 份附件','draftPages'))+
+     circle('so:copyAsk,'+item.id,'discard','删除本机副本 '+esc(words(title,18)))+'</div>';
+  }).join('');
+  sheet('本机存稿',items.length+' / '+result.max+' 份 · '+used+' / '+result.limit/1048576+' MiB。打开后生成一份可编辑草稿，原副本仍保留。',
+   '<div class="copy-list">'+(rows||'<p>还没有存稿。打开草稿，点「保存到本机」即可留一份副本。</p>')+'</div>'+btn('so:drafts','返回讨论草稿','secondary top','back'));
+  $('.copy-list').items=items;
+  $('#overlay [data-act=close]').textContent='完成';
+ }
+ async function copyAction(cmd,id){
+  if(!native.postShelf||!me||page!=='composePost'||postDraft.sending||selection||Revision.active())return;
+  const target=overlay.querySelector('.sheet'),stamp=epoch;
+  if(!target)return;
+  const live=()=>target.isConnected&&stamp===epoch&&page==='composePost';
+  const item=$('.copy-list')&&$('.copy-list').items.find(x=>x.id===id);
+  if(cmd==='copyAsk'&&item){
+   sheet('删除本机副本？','将永久移除「'+(item.title||'未命名讨论')+'」的本机副本及其中的附件。不会删除正在编辑的草稿或原始素材。',
+    btn('so:copyDelete,'+id,'删除副本','danger top copy-confirm'));
+   return;
+  }
+  if(cmd==='copyPrompt'&&hasPost(postDraft)&&$('.draft-picker')){
+   sheet('保存当前草稿？','保存文字、署名和附件副本，包括裁剪前照片及音视频原文件。仅限本机同一鸟友号读取。退出账号或发布后仍保留，卸载时清除。',
+    btn('so:copySave','保存到本机','primary top save-copy','storage'));
+   return;
+  }
+  try{
+   if(cmd==='copySave'&&$('.save-copy')&&hasPost(postDraft)){
+    const {title,body,signed,images=[]}=postDraft;
+    const list=images.map(({kind,key,source,crop,shape,specs})=>({kind,key,source:source||'',crop,shape,specs}));
+    await localCopy('save',{title,body,signed:!!signed,images:list});
+    if(live()){closeSheet();toast('已保存副本 · 从草稿中的「本机存稿」打开');}
+   }else if(cmd==='copyList'||(cmd==='copyDelete'&&$('.copy-confirm'))){
+    const result=await localCopy(cmd==='copyList'?'list':'delete',{id});
+    if(live())copyList(result);
+   }else if(cmd==='copyOpen'&&item&&!item.broken){
+    const d=await localCopy('open',{id});
+    if(!live()){clearImages(d);return;}
+    for(const m of d.images)clipDetails(m);
+    if(hasPost(postDraft))parked.unshift(postDraft);
+    postDraft={title:d.title,body:d.body,signed:!!(d.signed&&me.profile),images:d.images};
+    closeSheet();render();toast('已打开副本 · 发布前请重新预览');
+   }
+  }catch(code){
+   if(!live())return;
+   toast(code===413?'本机存稿已满，请先删除不需要的副本':code===410?'有附件已失效，请检查后重试':
+     code===404?'副本已不存在，请重新打开存稿列表':'操作未完成，请检查设备空间和临时附件数量');
+  }
+ }
  function draftPicker(){
   deleting=null;
   const entries=hasPost(postDraft)?[postDraft,...parked]:parked.slice();
@@ -516,7 +579,8 @@ const SocialUI=(()=>{
   overlay.innerHTML='<div class="shade"><div role="dialog" aria-modal="true" aria-labelledby="draftHeading" class="sheet draft-picker">'+
    '<div class="draft-heading"><div class="draft-grab" aria-hidden="true"></div><div class="between"><h2 id="draftHeading">讨论草稿</h2>'+
    (hasPost(postDraft)?btn('so:newDraft','新建','','plus'):circle('close','cross','关闭草稿列表'))+
-   '</div><small>暂存于本次使用，关闭应用或退出账号后清空。</small></div>'+
+   '</div><small>'+(native.postShelf?'临时草稿在退出后清空。需要保留时，请保存副本。':'暂存于本次使用，关闭应用或退出账号后清空。')+'</small>'+
+   (native.postShelf?'<div class="copy-tools">'+btn('so:copyList','本机存稿','','storage')+(hasPost(postDraft)?btn('so:copyPrompt','保存到本机','','plus'):'')+'</div>':'')+'</div>'+
    '<div class="draft-roll">'+(items||'<p>还没有草稿，写下内容或添加附件后会在这里显示。</p>')+'</div>'+
    (hasPost(postDraft)?btn('close','返回编辑','resume-edit'):'')+'</div></div>';
   const box=overlay.querySelector('.draft-picker'),head=box.querySelector('.draft-heading');
@@ -780,15 +844,18 @@ const SocialUI=(()=>{
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
   if(!d.images)d.images=[];
   const item={key,kind:pickType};
-  if(pickType!=='photo'&&native.clipPreview){
+  clipDetails(item);
+  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
+ }
+ function clipDetails(item){
+  if(item.kind!=='photo'&&native.clipPreview){
    try{
-    const info=JSON.parse(native.clipPreview(key));
+    const info=JSON.parse(native.clipPreview(item.key));
     if(info&&info.ms>0&&info.ms<=60000)item.seconds=Math.ceil(info.ms/100)/10;
     if(info&&info.jpeg&&info.jpeg.length<=128000&&/^[a-z0-9+/]+=*$/i.test(info.jpeg))
      item.poster='data:image/jpeg;base64,'+info.jpeg;
    }catch(err){/* Playback stays available if Android cannot decode a cover. */}
   }
-  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
  }
  function updateStrip(d){
   if(d===postDraft)render(window.scrollY);
@@ -1277,6 +1344,8 @@ const SocialUI=(()=>{
     go('composePost');
     if(!hasPost(postDraft)&&parked.length)draftPicker();
     return;
+   case 'copyList':case 'copyPrompt':case 'copySave':case 'copyOpen':case 'copyAsk':case 'copyDelete':
+    return once('postShelf',()=>copyAction(cmd,i));
    case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
    case 'preview':return once('preview',previewPost);
    case 'publish':return once('publish',publishPost);

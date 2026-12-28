@@ -351,3 +351,15 @@ main[data-page=chat]>.empty>svg{margin-bottom:0}
  .draft-picker .draft-cover{width:44px;height:44px}
  .draft-picker .draft-copy>span{display:none}
 }
+.copy-tools,.copy-row{display:flex;align-items:center;justify-content:space-between}
+.copy-tools{margin:6px 0 -6px}
+.copy-tools button{font-size:14px;min-height:44px;white-space:normal}
+.copy-row{border-bottom:1px solid var(--line);gap:6px}
+.copy-row .cell,.copy-row .body{flex:1;min-width:0;overflow-wrap:anywhere}
+.copy-row .cell{border:0;padding:12px 10px}
+.copy-row .round{color:var(--sub);flex-shrink:0;min-width:44px;min-height:44px}
+.copy-list .cell small{font-size:12px}
+@media(max-width:350px){.copy-tools button{font-size:13px;gap:4px}}
+.copy-list .cell{min-height:60px;margin:4px 0}
+.copy-list .body{line-height:1.5}
+.copy-list .cell svg{flex-shrink:0;width:18px}
